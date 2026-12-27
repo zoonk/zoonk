@@ -52,9 +52,11 @@ async function count({
     // Its own amount is a calendar month's. The one trials share may have room again by tomorrow.
     const isItsOwn = full.some(({ where }) => where.subscriptionId);
     const [year, month, day] = [now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()];
+
     const until = new Date(
       isItsOwn ? Date.UTC(year, month + 1, 1) : Date.UTC(year, month, day + 1),
     );
+
     await stopAi({ now, school, until });
   }
 

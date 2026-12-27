@@ -24,6 +24,7 @@ import { CardInvoices } from "./card-invoices";
 import { CardPlan } from "./card-plan";
 import { ContractPayments } from "./contract-payments";
 import { FileRow } from "./file-row";
+import { OtherPlanWords } from "./other-plan-words";
 import { PlanOffers } from "./plan-offers";
 import { PlanRow } from "./plan-row";
 import { getPlanHas, getPlanName } from "./plan-words";
@@ -258,24 +259,15 @@ async function OtherPlan({
 }: {
   more: NonNullable<SchoolContract["more"]>;
 }) {
-  const [t, locale, name, has] = await Promise.all([
-    getExtracted(),
+  const [locale, name, has] = await Promise.all([
     getAppLocale(),
     getPlanName("schoolAndLessons"),
     getPlanHas("schoolAndLessons"),
   ]);
 
   return (
-    <Surface className="flex flex-col gap-1 p-5">
-      <h2 className="text-sm font-medium">{name}</h2>
-      <p className="text-muted-foreground text-sm">{has}</p>
-      <p className="text-muted-foreground text-sm">
-        {t({
-          description: "What a school would pay a month if it added lessons to its plan.",
-          message: "{price} a month for everything",
-          values: { price: formatPrice(amount, currency, locale) },
-        })}
-      </p>
+    <Surface className="p-5">
+      <OtherPlanWords has={has} monthly={formatPrice(amount, currency, locale)} name={name} />
     </Surface>
   );
 }

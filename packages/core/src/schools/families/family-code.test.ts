@@ -38,9 +38,7 @@ describe("the code that opens a family's page", () => {
     return { adultId: contact?.personId ?? "", contactId: contact?.id ?? "" };
   }
 
-  const codeSent = () =>
-    /\d{6}/u.exec(mail.to(world.accounts.mother.email.toLowerCase()).at(-1)?.title ?? "")?.[0] ??
-    "";
+  const codeSent = () => mail.codeTo(world.accounts.mother.email.toLowerCase());
 
   const pass = (code: string, joinsAccount = false) =>
     passFamilyCode({ code, joinsAccount, link: world.link });

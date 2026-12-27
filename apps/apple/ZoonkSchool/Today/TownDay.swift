@@ -82,7 +82,7 @@ private struct TownSchools: View {
       everyoneHere.listBlock()
 
       if schools.count > Self.easyToSee {
-        SchoolSearch(typed: $typed)
+        SearchField(prompt: Text("School name", tableName: "Today"), typed: $typed)
         if !needs.isEmpty {
           FilterChips(
             groups: [Only.needs], selection: $only, name: Text("Schools", tableName: "Today")
@@ -90,7 +90,7 @@ private struct TownSchools: View {
             if group == nil {
               Text(
                 "All", tableName: "Today",
-                comment: "Every school of a town, beside only those that need its office.")
+                comment: "[town-schools-filter] Every school of a town, beside only those that need its office.")
               Text(schools.count, format: .number)
             } else {
               Text(
@@ -132,32 +132,6 @@ private struct TownSchools: View {
           comment:
             "Under how many of a town's students are at school. Not every school has said yet."))
     }
-  }
-}
-
-private struct SchoolSearch: View {
-  @Binding var typed: String
-  @FocusState private var isFocused: Bool
-
-  private let prompt = Text("School name", tableName: "Today")
-
-  var body: some View {
-    HStack(spacing: 10) {
-      Image(systemName: "magnifyingglass")
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
-
-      TextField(text: $typed, prompt: prompt) { prompt }
-        .autocorrectionDisabled()
-        .submitLabel(.search)
-        .focused($isFocused)
-    }
-    .typeStyle(.body)
-    .fieldBorder(isFocused: isFocused)
-    .contentShape(.rect)
-    .onTapGesture { isFocused = true }
-    .listRowSeparator(.hidden)
-    .listBlock()
   }
 }
 

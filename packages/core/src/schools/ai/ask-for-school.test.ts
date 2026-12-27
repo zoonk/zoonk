@@ -1,8 +1,10 @@
 import { meterAiCost } from "@zoonk/ai/ai-lock";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
-import { endPlan } from "../_test-utils/plan-end";
+import { endOfPlan, endPlan } from "../_test-utils/plan-end";
 import { CONTRACT, TRIAL } from "../_test-utils/school-contracts";
 import { readSchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "./ai-tools";
@@ -133,6 +135,7 @@ describe(askForSchool, () => {
     }
 
     const last = await makeOneSchool({ contract: TRIAL });
+
     await expect(ask(last, 0.1)).resolves.toBeNull();
 
     // It used nothing of its own, so it isn't left without any for the month.
@@ -146,11 +149,38 @@ describe(askForSchool, () => {
     await endPlan([school.schoolId], 40);
 
     await expect(ask(school, 0.1)).resolves.toBeNull();
-    await expect(ask(school, 0.1, { startedAt: new Date() })).resolves.toBe("said");
     await expect(ask(school, 0.1, { isSafety: true })).resolves.toBe("said");
 
+    // Begun while it still paid, and weeks later.
+
+    const startedAt = endOfPlan(41);
+
+    await expect(ask(school, 0.1, { startedAt })).resolves.toBeNull();
+
     const facts = foundRow([await readSchoolFacts(school.schoolId)].filter((one) => one !== null));
+
     expect(isAiToolOn(facts, "plansAndTests")).toBe(false);
+  });
+
+  it("finishes what was begun on the last day of a trial, that day and no longer", async () => {
+    const school = await makeOneSchool({ contract: TRIAL });
+    const startedAt = new Date();
+
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date(startedAt.getTime() + 1000) })
+      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+
+    goTo(
+      getIsoDay({ now: new Date(startedAt.getTime() + MS_PER_DAY), timeZone: "America/Chicago" }),
+    );
+
+    await expect(ask(school, 0.1, { startedAt })).resolves.toBe("said");
+    await expect(ask(school, 0.1)).resolves.toBeNull();
+
+    goTo(getIsoDay({ now: new Date(startedAt.getTime() + 3 * MS_PER_DAY), timeZone: "UTC" }));
+
+    await expect(ask(school, 0.1, { startedAt })).resolves.toBeNull();
   });
 
   it("holds a school with no plan like a trial, in the same pot", async () => {

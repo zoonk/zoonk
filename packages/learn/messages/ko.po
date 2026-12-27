@@ -5585,7 +5585,8 @@ msgctxt "XOvOCR"
 msgid "The call didn’t start. Try again in a moment."
 msgstr "대화를 시작하지 못했어요. 잠시 후 다시 시도해 보세요."
 
-#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
+#. [practice-call] Starts a live practice call with the lesson's character.
+#. [practice-call] A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/use-unit-call-name.ts
 msgctxt "7YNWfY"

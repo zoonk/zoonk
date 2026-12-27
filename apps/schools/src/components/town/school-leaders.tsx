@@ -47,7 +47,16 @@ function LeaderRow({ leader: { email, isIn, name, phone } }: { leader: Leader })
         )}
       </ListRowContent>
       {phone && (
-        <a aria-label={t("Call {name}", { name })} className={reach} href={`tel:${phone}`}>
+        <a
+          aria-label={t({
+            description: "[phone] Opens the phone's own dialer on a principal's number.",
+            id: "phoneSomeone",
+            message: "Call {name}",
+            values: { name },
+          })}
+          className={reach}
+          href={`tel:${phone}`}
+        >
           <PhoneIcon aria-hidden="true" />
         </a>
       )}

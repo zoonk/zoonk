@@ -136,7 +136,9 @@ private struct LeaderRow: View {
       HStack(spacing: 8) {
         if let phone = leader.phone {
           reach("tel:\(phone.filter { !$0.isWhitespace })", symbol: "phone") {
-            Text("Call \(leader.name)", tableName: "Today")
+            Text(
+              "Call \(leader.name)", tableName: "Today",
+              comment: "[phone] Opens the phone's own dialer on a principal's number.")
           }
         }
         if let email = leader.email {

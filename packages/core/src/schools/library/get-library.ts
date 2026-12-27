@@ -35,7 +35,12 @@ import { readMoreToCome } from "./more-to-come";
 import { listOwnLessons, toLessonId } from "./own-lessons";
 import { listItemPlans, listWrittenItems, pickPlan } from "./shared-items";
 import { listItemTasks } from "./shared-tasks";
-import { followsItem, listTrackItems, readLibraryItem } from "./teaching-tracks";
+import {
+  followsItem,
+  listTrackItems,
+  readLibraryItem,
+  readTeachingWithLessons,
+} from "./teaching-tracks";
 
 const DAYS_AHEAD = 21;
 
@@ -94,14 +99,7 @@ function listClassesToWriteFor({
 export async function getFileClasses({ schoolId }: { schoolId: string }) {
   "use cache: private";
 
-  const [answer, own] = await Promise.all([
-    askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId }),
-    askSchool(listOwnLessons, { schoolId }),
-  ]);
-
-  if (own.status !== "ready") {
-    return own;
-  }
+  const answer = await readTeachingWithLessons(schoolId);
 
   return answer.status === "ready"
     ? {

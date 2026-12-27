@@ -1248,6 +1248,11 @@ msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
 msgstr "Spróbuj ponownie utworzyć mapę myśli: {arg1}"
 
+#. [town-schools-filter] Every school of a town, beside only those that need its office.
+msgctxt "Kue84P"
+msgid "All"
+msgstr "Wszystkie"
+
 #. The material saved on Start couldn't be loaded
 msgctxt "KxlpwC"
 msgid "We couldn’t load your material."
@@ -1879,11 +1884,6 @@ msgstr "Dziś nie dodasz już nowych celów. Kolejne dodasz jutro lub po wykupie
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Sprawdź połączenie z internetem."
-
-#. Every school of a town, beside only those that need its office.
-msgctxt "UtD7AG"
-msgid "All"
-msgstr "Wszystkie"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
@@ -3680,10 +3680,6 @@ msgstr "Nie udało się wczytać twojego planu"
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"
 msgstr "Rozdział {arg1}: {arg2}"
-
-msgctxt "zFcfbi"
-msgid "No students yet"
-msgstr "Jeszcze nie ma uczniów"
 
 #. Error shown when an account deletion code belongs to a different account
 msgctxt "zJwNhj"

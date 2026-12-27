@@ -13,8 +13,8 @@ import { changePerson } from "../people/change-person";
 import { seeContacts } from "../people/family";
 import { saveHomeAddress } from "../people/home-address";
 import { seePerson } from "../people/see-person";
-import { findPlace } from "../places/find-place";
 import { openSchool } from "../schools/open-school";
+import { bring } from "./_test-utils/bring";
 import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
 import { forgetDueLists } from "./forget-list";
 import {
@@ -24,12 +24,8 @@ import {
   startImport,
   undoImport,
 } from "./import-capabilities";
-import { keepNeeded } from "./keep-needed";
 import { type ListAnswers } from "./list-contract";
-import { readList, readListText } from "./read-list";
 import { seeImport } from "./see-import";
-
-type UglyFile = typeof BRAZIL;
 
 async function open(place: string, { confirmed = true } = {}) {
   const principal = await userFixture({ name: "Dana Cole" });
@@ -58,27 +54,6 @@ async function open(place: string, { confirmed = true } = {}) {
   }
 
   return { principal, schoolId: opened.schoolId, sessionId };
-}
-
-async function bring(schoolId: string, file: UglyFile | string): Promise<string> {
-  const read = typeof file === "string" ? readListText(file) : await readList(file);
-  const started = await changeSchool(startImport, { fileName: "list", schoolId });
-
-  if (started.status !== "ready" || read.status !== "read") {
-    throw new Error(`${started.status} ${read.status}`);
-  }
-
-  const { importId, keepsRecords, place: code, settings } = started.data;
-  const place = findPlace({ changes: settings, code });
-
-  await changeSchool(fillImport, {
-    chosen: {},
-    importId,
-    schoolId,
-    ...keepNeeded({ chosen: {}, keepsRecords, place, sheets: read.sheets }),
-  });
-
-  return importId;
 }
 
 async function look(schoolId: string, importId: string) {

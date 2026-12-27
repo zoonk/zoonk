@@ -1248,6 +1248,11 @@ msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
 msgstr "{arg1} için zihin haritası oluşturmayı tekrar dene"
 
+#. [town-schools-filter] Every school of a town, beside only those that need its office.
+msgctxt "Kue84P"
+msgid "All"
+msgstr "Tümü"
+
 #. The material saved on Start couldn't be loaded
 msgctxt "KxlpwC"
 msgid "We couldn’t load your material."
@@ -1879,11 +1884,6 @@ msgstr "Bugünkü yeni hedef sınırına ulaştın. Yarın yenilerini ekleyebili
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Bağlantını kontrol et."
-
-#. Every school of a town, beside only those that need its office.
-msgctxt "UtD7AG"
-msgid "All"
-msgstr "Tümü"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
@@ -3680,10 +3680,6 @@ msgstr "Planın yüklenemedi"
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"
 msgstr "Ünite {arg1}: {arg2}"
-
-msgctxt "zFcfbi"
-msgid "No students yet"
-msgstr "Henüz öğrenci yok"
 
 #. Error shown when an account deletion code belongs to a different account
 msgctxt "zJwNhj"

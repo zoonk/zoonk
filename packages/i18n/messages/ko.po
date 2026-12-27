@@ -1248,6 +1248,11 @@ msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
 msgstr "{arg1}의 마인드맵 다시 만들기"
 
+#. [town-schools-filter] Every school of a town, beside only those that need its office.
+msgctxt "Kue84P"
+msgid "All"
+msgstr "전체"
+
 #. The material saved on Start couldn't be loaded
 msgctxt "KxlpwC"
 msgid "We couldn’t load your material."
@@ -1879,11 +1884,6 @@ msgstr "오늘은 새 목표를 더 추가할 수 없어요. 내일 다시 추�
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "인터넷 연결을 확인해 보세요."
-
-#. Every school of a town, beside only those that need its office.
-msgctxt "UtD7AG"
-msgid "All"
-msgstr "전체"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
@@ -3680,10 +3680,6 @@ msgstr "계획을 불러오지 못했어요"
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"
 msgstr "챕터 {arg1}: {arg2}"
-
-msgctxt "zFcfbi"
-msgid "No students yet"
-msgstr "아직 학생이 없어요"
 
 #. Error shown when an account deletion code belongs to a different account
 msgctxt "zJwNhj"

@@ -50,12 +50,16 @@ export function makeFakeChannel(kind: SendingChannel, { canLookUp = false } = {}
     },
   };
 
+  const to = (address: string) => sent.filter((message) => message.address === address);
+
   return {
     channel,
+    /** The code in the last one to this address. */
+    codeTo: (address: string) => /\d{6}/u.exec(to(address).at(-1)?.title ?? "")?.[0] ?? "",
     /** How the next ones to this address go, in order. After them, it takes everything. */
     next: (address: string, ...how: Answer[]) => answers.set(address, how),
     sent,
-    to: (address: string) => sent.filter((message) => message.address === address),
+    to,
     writtenBack,
   };
 }

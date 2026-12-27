@@ -10,6 +10,7 @@
     <!-- For screen readers, on a class: how much of the year's curriculum was taught. %1$s is a share, such as 40%. -->
     <string name="school_classes_taught">%1$s taught</string>
     <string name="school_class_subjects">Subjects</string>
+    <!-- [school-need] A class nobody was put in yet. -->
     <string name="school_class_no_students">No students yet</string>
     <!-- What some students answered: %1$s is what they were asked and %2$s the wrong answer they all gave. -->
     <string name="school_class_they_said">%1$s They said %2$s</string>

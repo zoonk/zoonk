@@ -45,6 +45,7 @@ export function unseal(sealed: string): string {
   const decipher = createDecipheriv(ALGORITHM, getKey(), Buffer.from(iv, "base64url"), {
     authTagLength: TAG_BYTES,
   });
+
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
 
   return Buffer.concat([

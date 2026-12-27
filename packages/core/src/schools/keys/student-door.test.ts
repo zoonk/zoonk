@@ -67,9 +67,6 @@ describe("a student who types their own email", { timeout: 60_000 }, () => {
   let email: string;
   let flush: () => Promise<void>;
 
-  const codeAt = (address: string) =>
-    /\d{6}/u.exec(mail.to(address).at(-1)?.title ?? "")?.[0] ?? "";
-
   const ask = async (address: string, attemptId: string) => {
     const { status } = await askAtStudentDoor({ address, attemptId });
     await flush();
@@ -80,7 +77,7 @@ describe("a student who types their own email", { timeout: 60_000 }, () => {
   const getCode = async (address: string) => {
     const attemptId = randomUUID();
     await ask(address, attemptId);
-    return { address, attemptId, code: codeAt(address) };
+    return { address, attemptId, code: mail.codeTo(address) };
   };
 
   /** As the office does it on the student's page. */
@@ -106,7 +103,7 @@ describe("a student who types their own email", { timeout: 60_000 }, () => {
     // It may be somebody else's inbox, so it names nobody.
     expect(JSON.stringify(mail.sent)).not.toContain("Ava");
 
-    const sent = { address: email, attemptId, code: codeAt(email) };
+    const sent = { address: email, attemptId, code: mail.codeTo(email) };
 
     await expect(pass({ ...sent, isSharedDevice: null })).resolves.toStrictEqual({
       status: "askDevice",
@@ -144,7 +141,7 @@ describe("a student who types their own email", { timeout: 60_000 }, () => {
     const walk = async (address: string) => {
       const attemptId = randomUUID();
       const said: string[] = [await ask(address, attemptId)];
-      const code = wrongFor(codeAt(address));
+      const code = wrongFor(mail.codeTo(address));
 
       for (let at = 0; at <= TRIES; at += 1) {
         // oxlint-disable-next-line no-await-in-loop -- One guess after another.
@@ -220,7 +217,7 @@ describe("a student who types their own email", { timeout: 60_000 }, () => {
     const attemptId = randomUUID();
     await askAtFamilyDoor({ address: shared, attemptId });
     await flush();
-    const asFamily = { address: shared, attemptId, code: codeAt(shared) };
+    const asFamily = { address: shared, attemptId, code: mail.codeTo(shared) };
 
     await expect(pass(asFamily)).resolves.toStrictEqual({ status: "gone" });
 
@@ -279,7 +276,7 @@ describe("a student who types their own email", { timeout: 60_000 }, () => {
     const attemptId = randomUUID();
     await askAtFamilyDoor({ address: shared, attemptId });
     await flush();
-    const code = codeAt(shared);
+    const code = mail.codeTo(shared);
 
     await expect(
       passFamilyDoor({ address: shared, attemptId, code, joinsAccount: false }),
@@ -288,7 +285,7 @@ describe("a student who types their own email", { timeout: 60_000 }, () => {
     await askFamilyCode(world.link);
 
     await expect(
-      passFamilyCode({ code: codeAt(shared), joinsAccount: false, link: world.link }),
+      passFamilyCode({ code: mail.codeTo(shared), joinsAccount: false, link: world.link }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     // Where nobody is there to choose, the student's goes, and whoever is in with it is out.

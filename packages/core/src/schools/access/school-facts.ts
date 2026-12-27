@@ -37,7 +37,7 @@ function toFacts({ now, plan, row }: { now: Date; plan: SchoolPlan; row: SchoolR
   const chosen = readSchoolSettings(row.settings);
 
   const facts: Omit<SchoolFacts, typeof opened> = {
-    aiStop: readAiStop({ now, plan, stored: row.aiStop }),
+    aiStop: readAiStop({ now, plan, stored: row.aiStop, timeZone: row.timeZone }),
     chosen,
     color: row.color,
     crestUrl: row.crestUrl,

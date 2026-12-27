@@ -147,7 +147,9 @@ private struct SeenClassPage: View {
 
       Section {
         if seen.students.isEmpty {
-          Text("No students yet", tableName: "Teacher")
+          Text(
+            "No students yet", tableName: "Teacher",
+            comment: "[school-need] A class nobody was put in yet.")
             .typeStyle(.body)
             .foregroundStyle(.mutedForeground)
             .listBlock()

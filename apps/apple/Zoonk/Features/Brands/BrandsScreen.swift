@@ -76,7 +76,9 @@ private struct BrandList: View {
         }
 
         Section {
-          BrandSearchField(query: $query)
+          // Under the title on a wide window, as on main: in the bar it would shrink to a second
+          // magnifier beside the app's own search.
+          SearchField(prompt: searchPrompt, typed: $query)
         }
       }
 
@@ -276,34 +278,6 @@ private struct BrandsFailure: View {
 }
 
 private let searchPrompt = Text("Search brands", tableName: "Brands")
-
-/// Under the title on a wide window, as on main: in the bar it would shrink to a second magnifier
-/// beside the app's own search.
-private struct BrandSearchField: View {
-  @Binding var query: String
-  @FocusState private var isFocused: Bool
-
-  var body: some View {
-    HStack(spacing: 10) {
-      Image(systemName: "magnifyingglass")
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
-
-      TextField(text: $query, prompt: searchPrompt) {
-        searchPrompt
-      }
-      .autocorrectionDisabled()
-      .submitLabel(.search)
-      .focused($isFocused)
-    }
-    .typeStyle(.body)
-    .fieldBorder(isFocused: isFocused)
-    .contentShape(.rect)
-    .onTapGesture { isFocused = true }
-    .listRowSeparator(.hidden)
-    .listBlock()
-  }
-}
 
 /// On a phone the field is pinned under the bar, which names the page.
 private struct BrandsBar: ViewModifier {

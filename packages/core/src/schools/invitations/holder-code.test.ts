@@ -63,7 +63,7 @@ describe("a letter that goes home in a child's bag", () => {
       return answer.status === "ready" ? answer.data.invited : [];
     });
 
-  const codeIn = (phone: string) => /\d{6}/u.exec(texts.to(phone).at(-1)?.title ?? "")?.[0] ?? "";
+  const codeIn = (phone: string) => texts.codeTo(phone);
 
   beforeAll(async () => {
     world = await makeSchoolWorld();

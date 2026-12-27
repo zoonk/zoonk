@@ -155,6 +155,26 @@ async function answerRight(lessonId: string) {
   return Promise.all(answers);
 }
 
+/** An answer nobody could look for danger in yet, and how it stands whenever it's read. */
+async function answerUnwatched() {
+  await setHelp("on");
+
+  vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
+    typedGrade({ feedback: "Yes.", isCorrect: true, score: 1 }),
+  );
+
+  vi.mocked(checkStudentDanger).mockRejectedValueOnce(new Error("Bad gateway"));
+  const { typedId, workId } = await openLesson();
+  await answer({ stepId: typedId, workId }, { kind: "typedAnswer", text: WORDS });
+
+  return () =>
+    world.within((client) =>
+      client.query.workAnswers
+        .findFirst({ where: { questionKey: typedId, workId } })
+        .then(foundRow),
+    );
+}
+
 describe("a model hearing about a student", () => {
   const exits = recordAiExits();
 
@@ -304,29 +324,12 @@ describe("a model hearing about a student", () => {
   });
 
   it("gives an answer back to the teacher when nobody could look for danger in it", async () => {
-    await setHelp("on");
-
-    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
-      typedGrade({ feedback: "Yes.", isCorrect: true, score: 1 }),
-    );
-
-    vi.mocked(checkStudentDanger).mockRejectedValueOnce(new Error("Bad gateway"));
-    const { typedId, workId } = await openLesson();
-
-    await answer({ stepId: typedId, workId }, { kind: "typedAnswer", text: WORDS });
-
-    const read = () =>
-      world.within((client) =>
-        client.query.workAnswers
-          .findFirst({ where: { questionKey: typedId, workId } })
-          .then(foundRow),
-      );
-
+    const read = await answerUnwatched();
     const saved = await read();
-    const rowId = saved?.id ?? "";
+    const rowId = saved.id;
     const { schoolId } = world.home;
 
-    expect(saved?.verdict).toBe("right");
+    expect(saved.verdict).toBe("right");
     await expect(db.$count(tables.schoolDues, eq(tables.schoolDues.rowId, rowId))).resolves.toBe(1);
 
     vi.mocked(checkStudentDanger).mockRejectedValueOnce(new Error("Bad gateway"));
@@ -337,21 +340,7 @@ describe("a model hearing about a student", () => {
   });
 
   it("still looks for danger in what was written before the school's plan lost every other use of AI", async () => {
-    await setHelp("on");
-
-    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
-      typedGrade({ feedback: "Yes.", isCorrect: true, score: 1 }),
-    );
-
-    vi.mocked(checkStudentDanger).mockRejectedValueOnce(new Error("Bad gateway"));
-    const { typedId, workId } = await openLesson();
-    await answer({ stepId: typedId, workId }, { kind: "typedAnswer", text: WORDS });
-
-    const { id: rowId } = await world.within((client) =>
-      client.query.workAnswers
-        .findFirst({ where: { questionKey: typedId, workId } })
-        .then(foundRow),
-    );
+    const { id: rowId } = await (await answerUnwatched())();
 
     const setPlan = (plan: "school" | "schoolAndLessons") =>
       db

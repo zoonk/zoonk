@@ -11,12 +11,10 @@ import { workInSchool } from "../access/work-in-school";
 import { makeClass } from "../classes/make-class";
 import { addNamedSubject } from "../classes/own-subjects";
 import { seeClassSetup } from "../classes/see-class-setup";
-import { answerImport, fillImport, saveImport, startImport } from "../imports/import-capabilities";
-import { keepNeeded } from "../imports/keep-needed";
-import { readListText } from "../imports/read-list";
+import { bring } from "../imports/_test-utils/bring";
+import { answerImport, saveImport } from "../imports/import-capabilities";
 import { seeImport } from "../imports/see-import";
 import { addGuardian } from "../people/family";
-import { findPlace } from "../places/find-place";
 import { getMyAreas } from "./my-schools";
 import { openSchool } from "./open-school";
 
@@ -99,25 +97,10 @@ describe("a university", { timeout: 60_000 }, () => {
   });
 
   it("brings a list with no question about grades or whose the emails are", async () => {
-    const started = await changeSchool(startImport, { fileName: "list", schoolId });
-
-    const read = readListText(
+    const importId = await bring(
+      schoolId,
       "Nome\tTurma\tE-mail\nBeatriz Lacerda\tCálculo 1 - A\tbeatriz@uni.example\nDalva Moura\tDireito Civil 2\tdalva@uni.example",
     );
-
-    if (started.status !== "ready" || read.status !== "read") {
-      throw new Error(`${started.status} ${read.status}`);
-    }
-
-    const { importId, keepsRecords, place: code, settings } = started.data;
-    const place = findPlace({ changes: settings, code });
-
-    await changeSchool(fillImport, {
-      chosen: {},
-      importId,
-      schoolId,
-      ...keepNeeded({ chosen: {}, keepsRecords, place, sheets: read.sheets }),
-    });
 
     await expect(askSchool(seeImport, { importId, schoolId })).resolves.toMatchObject({
       data: { doubts: { classes: [], emails: null, grades: [], pair: null, sharedName: null } },

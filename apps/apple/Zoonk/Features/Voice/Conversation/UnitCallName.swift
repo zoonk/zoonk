@@ -11,7 +11,7 @@ struct UnitCallName: Equatable {
     if let characterName {
       title = String(
         localized: "Call \(characterName)", table: "Voice",
-        comment: "Starts a live call with the character")
+        comment: "[practice-call] Starts a live practice call with the lesson's character.")
       situation = scenarioTitle
     } else {
       title = LearnKind.conversation.name

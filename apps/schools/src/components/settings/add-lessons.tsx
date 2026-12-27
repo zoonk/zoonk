@@ -2,6 +2,7 @@
 
 import { Surface } from "@zoonk/learn/_components/surface";
 import { useExtracted } from "next-intl";
+import { OtherPlanWords } from "./other-plan-words";
 import { PlanChangeButton } from "./plan-change-button";
 
 /** From School to School and lessons, with what's charged now said before it is. */
@@ -25,17 +26,7 @@ export function AddLessons({
 
   return (
     <Surface className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-sm font-medium">{name}</h2>
-        <p className="text-muted-foreground text-sm">{has}</p>
-        <p className="text-muted-foreground text-sm">
-          {t({
-            description: "What a school would pay a month if it added lessons to its plan.",
-            message: "{price} a month for everything",
-            values: { price: monthly },
-          })}
-        </p>
-      </div>
+      <OtherPlanWords has={has} monthly={monthly} name={name} />
       <PlanChangeButton
         change={{ schoolId, what: "addLessons" }}
         description={

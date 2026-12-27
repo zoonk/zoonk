@@ -236,6 +236,14 @@ describe("a test on paper", () => {
 describe("a test answered with cards", () => {
   let school: TestSchool;
 
+  const showCard = (name: typeof ANA, choice: number) => ({
+    at: "2026-09-15T15:00:00.000Z",
+    choice,
+    enrollmentId: school.enrollmentId(name),
+    id: randomUUID(),
+    via: "card" as const,
+  });
+
   beforeEach(async () => {
     forbidAi();
     school = await makeTestSchool();
@@ -249,13 +257,9 @@ describe("a test answered with cards", () => {
     const sent = {
       asked: [
         {
-          answers: [ANA, BO].map((name, index) => ({
-            at: "2026-09-15T15:00:00.000Z",
-            choice: ((first?.right ?? 0) + index) % 4,
-            enrollmentId: school.enrollmentId(name),
-            id: randomUUID(),
-            via: "card" as const,
-          })),
+          answers: [ANA, BO].map((name, index) =>
+            showCard(name, ((first?.right ?? 0) + index) % 4),
+          ),
           hands: null,
           questionId: first?.id ?? "",
         },
@@ -306,19 +310,7 @@ describe("a test answered with cards", () => {
     await ready(
       changeSchool(saveRoom, {
         asked: [
-          {
-            answers: [
-              {
-                at: "2026-09-15T15:00:00.000Z",
-                choice: first?.right ?? 0,
-                enrollmentId: school.enrollmentId(ANA),
-                id: randomUUID(),
-                via: "card",
-              },
-            ],
-            hands: null,
-            questionId: first?.id ?? "",
-          },
+          { answers: [showCard(ANA, first?.right ?? 0)], hands: null, questionId: first?.id ?? "" },
         ],
         by: room.seenBy,
         classSubjectId: room.classSubjectId,

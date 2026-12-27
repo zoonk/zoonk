@@ -321,7 +321,9 @@
     "Next question" : {},
     "No adult gets messages" : {},
     "No class this day" : {},
-    "No students yet" : {},
+    "No students yet" : {
+      "comment" : "[school-need] A class nobody was put in yet."
+    },
     "No time fits there. Look at the hours again." : {},
     "Nobody gets messages for %@" : {
       "comment" : "The names of students with no adult who gets messages."

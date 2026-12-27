@@ -247,7 +247,9 @@ struct CallButtonTitle: View {
 
   var body: some View {
     if let callee {
-      Text("Call \(callee)", tableName: "Voice")
+      Text(
+        "Call \(callee)", tableName: "Voice",
+        comment: "[practice-call] Starts a live practice call with the lesson's character.")
     } else {
       Text("Start call", tableName: "Voice")
     }

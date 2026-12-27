@@ -18,6 +18,7 @@ import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import { askAtFamilyDoor, passFamilyDoor, takesPhones } from "./family-door";
 import { listChildren } from "./list-children";
 
+// copied-on-purpose: the family's door and the student's are two, and each is tried whole in its own file.
 const channels = vi.hoisted(() => ({ open: new Map() }));
 
 vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
@@ -105,9 +106,6 @@ describe("a family that types the phone or email their school has", { timeout: 6
   let mother: string;
   let flush: () => Promise<void>;
 
-  const codeAt = (address: string, by = mail) =>
-    /\d{6}/u.exec(by.to(address).at(-1)?.title ?? "")?.[0] ?? "";
-
   const ask = async (address: string, attemptId: string) => {
     const { status } = await askAtFamilyDoor({ address, attemptId });
     await flush();
@@ -135,10 +133,11 @@ describe("a family that types the phone or email their school has", { timeout: 6
 
     await expect(ask(` ${mother.toUpperCase()} `, attemptId)).resolves.toBe("sent");
 
+    // copied-on-purpose: the student's door says the same of its own letter.
     expect(mail.sent).toHaveLength(1);
     expect(JSON.stringify(mail.sent)).not.toContain("Ava");
 
-    const code = codeAt(mother);
+    const code = mail.codeTo(mother);
     const sent = { address: mother, attemptId, code };
 
     // Tapped twice, it opens once.
@@ -165,7 +164,7 @@ describe("a family that types the phone or email their school has", { timeout: 6
       expect(mail.to(address)).toStrictEqual([]);
 
       await flush();
-      const wrong = wrongFor(codeAt(address));
+      const wrong = wrongFor(mail.codeTo(address));
 
       for (let turn = 0; turn <= TRIES; turn += 1) {
         // oxlint-disable-next-line no-await-in-loop -- One guess after another, as somebody types them.
@@ -214,7 +213,7 @@ describe("a family that types the phone or email their school has", { timeout: 6
   it("keeps their own code while somebody else guesses at the same address", async () => {
     const [theirs, other] = [randomUUID(), randomUUID()];
     await ask(mother, theirs);
-    const right = codeAt(mother);
+    const right = mail.codeTo(mother);
     await ask(mother, other);
 
     const stranger = { address: mother, attemptId: other };
@@ -225,7 +224,7 @@ describe("a family that types the phone or email their school has", { timeout: 6
       Array.from({ length: TRIES + 2 }, () => pass({ ...stranger, code: wrongFor(right) })),
     );
 
-    await expect(pass({ ...stranger, code: codeAt(mother) })).resolves.toBe("gone");
+    await expect(pass({ ...stranger, code: mail.codeTo(mother) })).resolves.toBe("gone");
     await expect(pass({ address: mother, attemptId: theirs, code: right })).resolves.toBe("ready");
   });
 
@@ -236,7 +235,7 @@ describe("a family that types the phone or email their school has", { timeout: 6
 
     await expect(ask("(503) 555-0142", attemptId)).resolves.toBe("sent");
 
-    const code = codeAt("+15035550142", texts);
+    const code = texts.codeTo("+15035550142");
 
     // The same phone, with its country this time.
     await expect(pass({ address: "+1 503 555 0142", attemptId, code })).resolves.toBe("ready");
@@ -264,7 +263,7 @@ describe("a family that types the phone or email their school has", { timeout: 6
 
     const attemptId = randomUUID();
     await ask(mother, attemptId);
-    const code = codeAt(mother);
+    const code = mail.codeTo(mother);
 
     await inside(world.home.schoolId, (client) =>
       client
@@ -308,7 +307,7 @@ describe("a family that types the phone or email their school has", { timeout: 6
       const attemptId = randomUUID();
       // oxlint-disable-next-line no-await-in-loop -- Each is somebody's way in, on another day.
       await ask(mother, attemptId);
-      const sent = { address: mother, attemptId, code: codeAt(mother) };
+      const sent = { address: mother, attemptId, code: mail.codeTo(mother) };
       mail.sent.length = 0;
       // oxlint-disable-next-line no-await-in-loop -- It changes between the code and typing it.
       await inside(schoolId, async (client) => change(client));
@@ -392,7 +391,7 @@ describe("a family that types the phone or email their school has", { timeout: 6
     );
 
     await signInToSchool(father);
-    const sent = { address: shared, attemptId, code: codeAt(shared) };
+    const sent = { address: shared, attemptId, code: mail.codeTo(shared) };
 
     await expect(pass(sent)).resolves.toBe("adultSignedIn");
 
@@ -455,7 +454,7 @@ describe("a family that types the phone or email their school has", { timeout: 6
     await ask(shared, attemptId);
     const account = await userFixture({ name: "frank moss" });
     await signInToSchool(account);
-    const sent = { address: shared, attemptId, code: codeAt(shared), joinsAccount: true };
+    const sent = { address: shared, attemptId, code: mail.codeTo(shared), joinsAccount: true };
 
     await expect(pass(sent)).resolves.toBe("joined");
 
@@ -485,7 +484,7 @@ describe("a family that types the phone or email their school has", { timeout: 6
     const attemptId = randomUUID();
     await ask(shared, attemptId);
     await signInToSchool(world.accounts.mathTeacher);
-    const sent = { address: shared, attemptId, code: codeAt(shared), joinsAccount: true };
+    const sent = { address: shared, attemptId, code: mail.codeTo(shared), joinsAccount: true };
 
     await expect(pass(sent)).resolves.toBe("joined");
     await expect(seeChildren()).resolves.toStrictEqual([childId]);

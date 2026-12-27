@@ -7,6 +7,7 @@ import { StudentDay } from "@/components/student-app/student-day";
 import { type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
+import { type ComponentProps } from "react";
 import { SchoolApp, SchoolRoot } from "./school-app";
 import { CLASS_NAME, TODAY, toId, useCast, useSchoolPlace } from "./school-data";
 
@@ -33,11 +34,32 @@ export function PicturePassword() {
 
 const LESSON_MINUTES = 12;
 
+function StudentScreen({ day, goal }: Pick<ComponentProps<typeof StudentDay>, "day" | "goal">) {
+  const t = useExtracted("schoolDemo");
+  const { language } = useSchoolPlace();
+  const { student } = useCast();
+
+  return (
+    <SchoolApp at="/today" who="student">
+      <SchoolRoot person={{ buddy: BUDDY, name: student }} title={t("Today")}>
+        <StudentDay
+          day={day}
+          events={[]}
+          goal={goal}
+          hasLessons
+          languages={[language]}
+          me={ME}
+          today={TODAY}
+        />
+      </SchoolRoot>
+    </SchoolApp>
+  );
+}
+
 /** One thing to do now, then what's due. */
 export function StudentToday() {
   const t = useExtracted("schoolDemo");
-  const { language, place } = useSchoolPlace();
-  const { student } = useCast();
+  const { place } = useSchoolPlace();
 
   const toItem = (
     item: Partial<DayItem> & Pick<DayItem, "dueOn" | "kind" | "title"> & { of: string },
@@ -60,64 +82,54 @@ export function StudentToday() {
   };
 
   return (
-    <SchoolApp at="/today" who="student">
-      <SchoolRoot person={{ buddy: BUDDY, name: student }} title={t("Today")}>
-        <StudentDay
-          hasLessons
-          day={{
-            catchUp: null,
-            due: [
-              toItem({
-                dueOn: "2027-03-12",
-                kind: "file",
-                of: "science",
-                title: t("A plant in the dark"),
-              }),
-              toItem({
-                dueOn: "2027-03-12",
-                kind: "practice",
-                of: "math",
-                title: t("Ten questions on ratios"),
-              }),
-              toItem({
-                dueOn: "2027-03-15",
-                hasWords: true,
-                kind: "writing",
-                of:
-                  place.subjects.find(({ key }) =>
-                    ["english", "language", "portuguese"].includes(key),
-                  )?.key ?? "",
-                title: t("My street, in 150 words"),
-              }),
-            ],
-            isInClass: true,
-            next: [],
-            replies: [],
-            tests: [
-              toItem({
-                dueOn: "2027-03-18",
-                isOpen: false,
-                kind: "test",
-                of: "math",
-                title: t("Ratios test"),
-              }),
-            ],
-            top: toItem({
-              dueOn: null,
-              kind: "lesson",
-              minutes: LESSON_MINUTES,
-              of: "math",
-              title: t("Paint that matches"),
-            }),
-          }}
-          events={[]}
-          goal={null}
-          languages={[language]}
-          me={ME}
-          today={TODAY}
-        />
-      </SchoolRoot>
-    </SchoolApp>
+    <StudentScreen
+      day={{
+        catchUp: null,
+        due: [
+          toItem({
+            dueOn: "2027-03-12",
+            kind: "file",
+            of: "science",
+            title: t("A plant in the dark"),
+          }),
+          toItem({
+            dueOn: "2027-03-12",
+            kind: "practice",
+            of: "math",
+            title: t("Ten questions on ratios"),
+          }),
+          toItem({
+            dueOn: "2027-03-15",
+            hasWords: true,
+            kind: "writing",
+            of:
+              place.subjects.find(({ key }) => ["english", "language", "portuguese"].includes(key))
+                ?.key ?? "",
+            title: t("My street, in 150 words"),
+          }),
+        ],
+        isInClass: true,
+        next: [],
+        replies: [],
+        tests: [
+          toItem({
+            dueOn: "2027-03-18",
+            isOpen: false,
+            kind: "test",
+            of: "math",
+            title: t("Ratios test"),
+          }),
+        ],
+        top: toItem({
+          dueOn: null,
+          kind: "lesson",
+          minutes: LESSON_MINUTES,
+          of: "math",
+          title: t("Paint that matches"),
+        }),
+      }}
+      goal={null}
+    />
   );
 }
 
@@ -125,32 +137,19 @@ const SO_FAR = 0.7;
 
 /** Everything done, and how far the class is with what it does together this week. */
 export function ClassGoal() {
-  const t = useExtracted("schoolDemo");
-  const { language } = useSchoolPlace();
-  const { student } = useCast();
-
   return (
-    <SchoolApp at="/today" who="student">
-      <SchoolRoot person={{ buddy: BUDDY, name: student }} title={t("Today")}>
-        <StudentDay
-          hasLessons
-          day={{
-            catchUp: null,
-            due: [],
-            isInClass: false,
-            next: [],
-            replies: [],
-            tests: [],
-            top: null,
-          }}
-          events={[]}
-          goal={{ share: SO_FAR }}
-          languages={[language]}
-          me={ME}
-          today={TODAY}
-        />
-      </SchoolRoot>
-    </SchoolApp>
+    <StudentScreen
+      day={{
+        catchUp: null,
+        due: [],
+        isInClass: false,
+        next: [],
+        replies: [],
+        tests: [],
+        top: null,
+      }}
+      goal={{ share: SO_FAR }}
+    />
   );
 }
 

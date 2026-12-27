@@ -87,7 +87,7 @@ describe("with everything a school can turn on, AI", () => {
     });
 
     workId = await playWithAi();
-  });
+  }, 60_000);
 
   it("never gives a final grade", async () => {
     const { enrollmentId } = world.home;

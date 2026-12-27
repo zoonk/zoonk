@@ -29,9 +29,6 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
   const work = () => runSchoolWork(schoolId);
 
-  const codeAt = (address: string) =>
-    /\d{6}/u.exec(mail.to(address).at(-1)?.title ?? "")?.[0] ?? "";
-
   const listContacts = () =>
     world.within((client) =>
       client.query.contacts.findMany({
@@ -101,7 +98,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       expect(mail.sent).toMatchObject([{ school: "Riverside Middle School" }]);
       await expect(listContacts()).resolves.toMatchObject([{ address: old }]);
 
-      const right = codeAt(NEW);
+      const right = mail.codeTo(NEW);
       const wrong = right === "000000" ? "000001" : "000000";
 
       const pass = (changes: { address?: string; code?: string }) =>
@@ -136,7 +133,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
       await asMother(() => askNewContact({ ...to(), address: childs }));
 
-      await expect(pass({ address: childs, code: codeAt(childs) })).resolves.toMatchObject({
+      await expect(pass({ address: childs, code: mail.codeTo(childs) })).resolves.toMatchObject({
         reason: "studentEmail",
         status: "refused",
       });
@@ -154,7 +151,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
     it("lets the one they had hear of it before it can be taken out, even when our worker dies", async () => {
       await asMother(() => askNewContact(to()));
-      await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
+      await asMother(() => passNewContact({ ...to(), code: mail.codeTo(NEW) }));
       const [first] = await listContacts();
 
       const removeOld = () =>
@@ -205,7 +202,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
     it("reaches the one they had though its messages were turned off right after", async () => {
       await asMother(() => askNewContact(to()));
-      await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
+      await asMother(() => passNewContact({ ...to(), code: mail.codeTo(NEW) }));
 
       await turnOffOld();
 
@@ -217,7 +214,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
           passNewContact({
             ...to(),
             address: "second@example.com",
-            code: codeAt("second@example.com"),
+            code: mail.codeTo("second@example.com"),
           }),
         ),
       ).resolves.toStrictEqual({ reason: "tellingThem", status: "refused" });
@@ -231,7 +228,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       await turnOffOld();
 
       await asMother(() => askNewContact(to()));
-      await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
+      await asMother(() => passNewContact({ ...to(), code: mail.codeTo(NEW) }));
       const [first, second] = await listContacts();
 
       // Somebody signs in with the old one meanwhile, and the words still name the new one.
@@ -253,7 +250,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
     it("keeps one of two that are taken out at the same moment", async () => {
       await asMother(() => askNewContact(to()));
-      await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
+      await asMother(() => passNewContact({ ...to(), code: mail.codeTo(NEW) }));
       await work();
 
       const contacts = await listContacts();

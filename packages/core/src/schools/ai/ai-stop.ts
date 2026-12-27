@@ -1,6 +1,8 @@
+import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { z } from "zod";
-import { type SchoolPlan } from "../plans/school-plan";
+import { type SchoolPlan, getLastDays } from "../plans/school-plan";
 
 const storedSchema = z.object({
   at: z.coerce.date(),
@@ -16,8 +18,19 @@ export function isPaid({ isTrial, name }: Pick<SchoolPlan, "isTrial" | "name">):
   return name !== null && !isTrial;
 }
 
-/** Nothing new changes in a school whose plan is over, so all that goes on is what somebody had begun. */
-const IS_OVER: ReadonlySet<SchoolPlan["state"]> = new Set(["closed", "readOnly"]);
+/** The first moment nothing of the school's changes anymore. Null while its plan still works. */
+function getOverAt(plan: SchoolPlan, timeZone: string): Date | null {
+  if (!plan.endsAt || (plan.state !== "closed" && plan.state !== "readOnly")) {
+    return null;
+  }
+
+  const { worksUntil } = getLastDays({ ...plan, endsAt: plan.endsAt, timeZone });
+
+  return getStartOfLocalDay({
+    localDate: parseIsoDay(addIsoDays({ day: worksUntil, days: 1 })),
+    timeZone,
+  });
+}
 
 /**
  * Null while a plan that's paid runs, which never stops, and for a trial with something left. One that's over has
@@ -27,18 +40,22 @@ export function readAiStop({
   now,
   plan,
   stored,
+  timeZone,
 }: {
   now: Date;
   plan: SchoolPlan;
   stored: unknown;
+  timeZone: string;
 }): AiStop | null {
-  if (IS_OVER.has(plan.state)) {
-    return { at: now, trialId: plan.subscriptionId, until: new Date(now.getTime() + MS_PER_DAY) };
-  }
-
   const stop = storedSchema.nullable().parse(stored);
   const isSame = !isPaid(plan) && stop?.trialId === plan.subscriptionId;
-  return stop && isSame && stop.until > now ? stop : null;
+
+  if (stop && isSame && stop.until > now) {
+    return stop;
+  }
+
+  const at = getOverAt(plan, timeZone);
+  return at && { at, trialId: plan.subscriptionId, until: new Date(now.getTime() + MS_PER_DAY) };
 }
 
 /**

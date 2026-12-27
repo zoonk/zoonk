@@ -9,6 +9,7 @@ import { type Metadata } from "next";
 
 type Props = PageProps<"/[lang]/home/[currency]">;
 
+// copied-on-purpose: Next reads how a route is kept from the route's own file, so prices repeat home.
 export const ensureStatic = "navigation";
 
 export const instant = { unstable_disableValidation: true };

@@ -10000,13 +10000,6 @@ msgctxt "PyqAXi"
 msgid "Type the code we sent to {email}."
 msgstr "Saisissez le code envoyé à {email}."
 
-#. What a school would pay a month if it added lessons to its plan.
-#: src/components/settings/add-lessons.tsx
-#: src/components/settings/contract-view.tsx
-msgctxt "bw5V7z"
-msgid "{price} a month for everything"
-msgstr "{price} par mois, tout compris"
-
 #: src/components/settings/add-lessons.tsx
 msgctxt "qfssby"
 msgid "It’s the difference for the rest of this month. From the next one, everything is {price} a month."
@@ -10455,6 +10448,12 @@ msgstr "Prévient {name}"
 msgctxt "3fmIfj"
 msgid "Add your own"
 msgstr "Ajouter la vôtre"
+
+#. What a school would pay a month if it added lessons to its plan.
+#: src/components/settings/other-plan-words.tsx
+msgctxt "bw5V7z"
+msgid "{price} a month for everything"
+msgstr "{price} par mois, tout compris"
 
 #. Under a month's price for the whole school: what one student costs.
 #: src/components/settings/plan-offers.tsx
@@ -12927,8 +12926,9 @@ msgctxt "UoR8C2"
 msgid "Hasn’t signed in yet"
 msgstr "Pas encore de connexion"
 
+#. [phone] Opens the phone's own dialer on a principal's number.
 #: src/components/town/school-leaders.tsx
-msgctxt "7YNWfY"
+msgctxt "phoneSomeone"
 msgid "Call {name}"
 msgstr "Appeler {name}"
 

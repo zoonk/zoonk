@@ -69,7 +69,7 @@
       "comment" : "Starts setting up the person's own school."
     },
     "All" : {
-      "comment" : "Every school of a town, beside only those that need its office."
+      "comment" : "[town-schools-filter] Every school of a town, beside only those that need its office."
     },
     "All done" : {},
     "Answer key to check" : {
@@ -79,7 +79,9 @@
     "Attendance" : {},
     "Attendance not taken" : {},
     "Attendance not taken, %@" : {},
-    "Call %@" : {},
+    "Call %@" : {
+      "comment" : "[phone] Opens the phone's own dialer on a principal's number."
+    },
     "Came in late" : {},
     "Choose how" : {
       "comment" : "[button] Opens a test somebody else made, for a teacher to pick paper or screens and a day."

@@ -1,7 +1,7 @@
 import "server-only";
 import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { type TeachingTrack, listTeaching } from "../teaching/list-teaching";
+import { type Teaching, type TeachingTrack, listTeaching } from "../teaching/list-teaching";
 import { type LibraryItem, type ListedItem } from "./library-contract";
 import { type SearchedItem, listOwnItem, listOwnItems } from "./list-own-items";
 import { listOwnLessons } from "./own-lessons";
@@ -48,8 +48,8 @@ export function followsItem(item: LibraryItem, track: TeachingTrack): boolean {
   );
 }
 
-/** The classes somebody plans for at one school with our library, each grade of one on its own. */
-export async function readTracks(schoolId: string): Promise<SchoolAnswer<TeachingTrack[]>> {
+/** What somebody teaches at one school with our library. It isn't there without our lessons. */
+export async function readTeachingWithLessons(schoolId: string): Promise<SchoolAnswer<Teaching>> {
   const [answer, own] = await Promise.all([
     askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId }),
     askSchool(listOwnLessons, { schoolId }),
@@ -59,6 +59,12 @@ export async function readTracks(schoolId: string): Promise<SchoolAnswer<Teachin
     return own;
   }
 
+  return answer;
+}
+
+/** The classes somebody plans for there, each grade of one on its own. */
+export async function readTracks(schoolId: string): Promise<SchoolAnswer<TeachingTrack[]>> {
+  const answer = await readTeachingWithLessons(schoolId);
   return answer.status === "ready" ? { data: answer.data.tracks, status: "ready" } : answer;
 }
 
