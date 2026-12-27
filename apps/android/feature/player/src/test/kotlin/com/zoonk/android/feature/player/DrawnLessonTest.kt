@@ -60,8 +60,8 @@ class DrawnLessonTest {
     private val board = lesson.steps.first { it.isDrawnBoard }
     private val fields = ((board.content as StepContent.Activity).content as CategorizeContent).value.fields
     private val names = fields.groups.associate { it.id to it.label }
-    private val first = fields.items.first()
-    private val wrong = fields.groups.first { it.id != first.groupId }
+    private val opener = fields.items.first()
+    private val wrong = fields.groups.first { it.id != opener.groupId }
 
     private fun sentPairs(): Map<String, String>? {
         rule.waitUntil { harness.api.checks.isNotEmpty() }
@@ -110,12 +110,12 @@ class DrawnLessonTest {
         rule.onNodeWithText(appString(R.string.player_action_continue)).assertIsNotEnabled()
 
         rule.onNodeWithText(wrong.label).performScrollTo().performClick()
-        rule.onNodeWithText(first.why, substring = true).assertExists()
+        rule.onNodeWithText(opener.why, substring = true).assertExists()
         fields.items.forEach { rule.onNodeWithText(names.getValue(it.groupId)).performScrollTo().performClick() }
 
         rule.onNodeWithText(appString(R.string.player_all_in_place)).assertExists()
         val sent = sentPairs()
-        assertEquals(fields.items.associate { it.id to it.groupId } + (first.id to wrong.id), sent)
+        assertEquals(fields.items.associate { it.id to it.groupId } + (opener.id to wrong.id), sent)
         assertEquals(
             1,
             harness.viewModel.state.value!!
@@ -130,7 +130,7 @@ class DrawnLessonTest {
     /** Any platform may have kept the place, so the board's work is read as web writes it. */
     @Test
     fun aBoardLeftHalfwayOpensOnTheSameSituationWithItsFirstMissStillCounted() {
-        val made = """{"firstTaps":{"${first.id}":"${wrong.id}"},"landed":1,"tried":[]}"""
+        val made = """{"firstTaps":{"${opener.id}":"${wrong.id}"},"landed":1,"tried":[]}"""
         val place = kept(board, LessonPlace.View.EXERCISE).copy(draft = PracticeDraft(null, 2, 0, mapOf("board" to made)))
         harness.play(lesson.copy(steps = listOf(board), place = place)) { runPlace = place }
 
@@ -138,7 +138,7 @@ class DrawnLessonTest {
         val miss = fields.groups.first { it.id != second.groupId }
         rule.onNodeWithText(miss.label).performScrollTo().performClick()
         assertEquals(
-            """{"firstTaps":{"${first.id}":"${wrong.id}","${second.id}":"${miss.id}"},"landed":1,"tried":["${miss.id}"]}""",
+            """{"firstTaps":{"${opener.id}":"${wrong.id}","${second.id}":"${miss.id}"},"landed":1,"tried":["${miss.id}"]}""",
             harness.viewModel.state.value!!
                 .localPlace
                 ?.draft
@@ -149,7 +149,7 @@ class DrawnLessonTest {
 
         val sent = sentPairs()
         assertEquals(
-            fields.items.associate { it.id to it.groupId } + (first.id to wrong.id) + (second.id to miss.id),
+            fields.items.associate { it.id to it.groupId } + (opener.id to wrong.id) + (second.id to miss.id),
             sent,
         )
     }
