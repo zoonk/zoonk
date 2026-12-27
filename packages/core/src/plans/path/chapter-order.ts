@@ -11,7 +11,6 @@ type Planned = {
   settings: PlanSettings;
 };
 
-/** The turns a learn goal's subjects take when they don't build on each other, or null. */
 export function mixSubjects({
   graph,
   prerequisites,

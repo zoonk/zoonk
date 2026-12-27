@@ -301,7 +301,6 @@ describe(buildPath, () => {
   });
 
   describe("a goal of subjects that don't build on each other", () => {
-    // Its graph teaches one subject per round, so general knowledge stayed on maps for weeks.
     const skills = [
       skill("maps", { area: "Geography", lessons: 7 }),
       skill("climate", { area: "Geography", lessons: 4 }),
