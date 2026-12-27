@@ -1,5 +1,6 @@
 import { isCurrentEdition } from "@zoonk/core/library/exams/blueprint-reading";
 import { type ExamIdentity, buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
+import { findNamedExam } from "@zoonk/core/library/exams/find-named-exam";
 import { findSameExam } from "@zoonk/core/library/exams/find-same-exam";
 
 type ExamBlueprintLookup = {
@@ -52,4 +53,12 @@ export async function findExamBlueprintStep({
     identityKey: blueprint.identityKey,
     isCurrent: isCurrentEdition({ blueprint, now: new Date() }),
   };
+}
+
+export async function findNamedExamStep({
+  country,
+  name,
+}: Parameters<typeof findNamedExam>[0]): Promise<string | null> {
+  "use step";
+  return findNamedExam({ country, name });
 }

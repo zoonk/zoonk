@@ -1,8 +1,9 @@
 import "server-only";
 import { type CourseIconParams, generateCourseIcon } from "@zoonk/ai/tasks/courses/course-icon";
-import { db, matching, tables } from "@zoonk/db";
+import { type Course, db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
+import { listExamPageSubjects } from "../../exams/page/exam-page-subjects";
 import { uploadOptimizedImage } from "../../images/upload-optimized-image";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { isBlank } from "../media/_utils/draw-image";
@@ -18,6 +19,19 @@ function toIconProvenanceData(provenance: LibraryProvenance) {
     iconPromptVersion: provenance.promptVersion,
     iconRunId: provenance.runId,
   };
+}
+
+/**
+ * An exam's art is drawn from what it tests. Given its name, the model draws the logo of who holds
+ * it, and the page would pass for the official one.
+ */
+async function getIconTopic(course: Course) {
+  if (course.format !== "exam") {
+    return { description: course.description, title: course.title };
+  }
+
+  const subjects = await listExamPageSubjects(course.id);
+  return { title: [...new Set(subjects.map(({ subject }) => subject.name))].join(", ") };
 }
 
 /** Internal workflow bridge, not an app authorization boundary. */
@@ -36,8 +50,8 @@ export async function drawCourseIcon({
 
   const { data, provenance } = await generateCourseIcon({
     analytics,
-    description: course.description,
-    title: course.title,
+    language: course.language,
+    ...(await getIconTopic(course)),
   });
 
   const image = data.image.uint8Array;

@@ -72,11 +72,8 @@ export function toCourseResource(course: CourseResource) {
     contentCountry: course.contentCountry,
     description: course.description,
     editions: course.editions.map(({ id, language, title }) => ({ id, language, title })),
-    examplePlan: course.examplePlan && {
-      chapterAreas:
-        course.examplePlan.chapterAreas &&
-        [...course.examplePlan.chapterAreas].map(([chapterId, area]) => ({ area, chapterId })),
-    },
+    exam: course.exam,
+    examplePlan: null,
     format: course.format,
     generationId: course.outlineRunId,
     generationStatus: course.outlineStatus ?? "pending",

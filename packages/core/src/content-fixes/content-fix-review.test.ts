@@ -116,7 +116,6 @@ describe("content fix regressions", () => {
       createdAt: new Date("2026-01-01"),
       generatedAt: new Date("2026-01-01"),
       graph,
-      primaryCourseId: course.id,
       updatedAt: new Date("2026-01-01"),
     });
 
@@ -149,14 +148,8 @@ describe("content fix regressions", () => {
     expect({
       inverse: inverse.status,
       lessons: (stored.graph as typeof graph).skills[0]?.lessons,
-      primaryCourseKept: stored.primaryCourseId === course.id,
       updatedAtMoved: stored.updatedAt.getTime() > row.updatedAt.getTime(),
-    }).toStrictEqual({
-      inverse: "proposed",
-      lessons: 2,
-      primaryCourseKept: true,
-      updatedAtMoved: true,
-    });
+    }).toStrictEqual({ inverse: "proposed", lessons: 2, updatedAtMoved: true });
 
     assert(inverse.status === "proposed");
     const { key } = await signInStaffWithPasskey();

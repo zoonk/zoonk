@@ -122,6 +122,7 @@ const NOT_FIXED: Record<string, string> = {
   OnboardingMissions: ONE_LEARNERS,
   "Organization: an account's organization":
     "Better Auth owns organizations research didn't write.",
+  PageRequest: "What staff asked for; the course or exam it made is fixed as one.",
   Passkey: SIGN_IN,
   Plan: ONE_LEARNERS,
   PlanChange: ONE_LEARNERS,

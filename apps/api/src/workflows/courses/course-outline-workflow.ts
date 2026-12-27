@@ -80,7 +80,10 @@ async function writeBand({ context, plan: needed }: { context: RunContext; plan:
     await replanWaitingGoals({ context, goalIds: [], skillIds: taughtSkillIds });
   }
 
-  if (plan.skills.length === 0 && plan.extensions.length === 0) {
+  // A level asked for whole names no skills: only one whose every skill turned out taught is done.
+  const asksForSkills = needed.skills.length > 0 || needed.extensions.length > 0;
+
+  if (asksForSkills && plan.skills.length === 0 && plan.extensions.length === 0) {
     return [];
   }
 

@@ -6,6 +6,8 @@ import { getCourseGoalIds } from "./find-course-goal";
 type GoalStart = {
   card?: CardPlace;
   courseStart?: { courseId: string };
+  /** The exam's page it starts from: the goal itself is the one a typed exam makes. */
+  examPageId?: string;
   organizationId?: string | null;
   select: boolean;
   sourcePlanId?: string;
@@ -18,7 +20,7 @@ type GoalStart = {
  */
 export async function findStartedGoal(
   tx: TransactionClient,
-  { card, courseStart, organizationId = null, select, sourcePlanId, userId }: GoalStart,
+  { card, courseStart, examPageId, organizationId = null, select, sourcePlanId, userId }: GoalStart,
 ): Promise<{ goalId: string; opens: boolean } | null> {
   if (sourcePlanId) {
     const copy = await tx.query.goals.findFirst({
@@ -31,8 +33,9 @@ export async function findStartedGoal(
     }
   }
 
-  const goals = courseStart ? await getCourseGoalIds(tx, { organizationId, userId }) : null;
-  const goalId = courseStart && goals?.get(courseStart.courseId);
+  const courseId = courseStart?.courseId ?? examPageId;
+  const goals = courseId ? await getCourseGoalIds(tx, { organizationId, userId }) : null;
+  const goalId = courseId && goals?.get(courseId);
   return goalId ? { goalId, opens: Boolean((card ?? sourcePlanId) && select) } : null;
 }
 

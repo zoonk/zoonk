@@ -6,14 +6,14 @@ import { type PlannerLesson } from "../path/plan-units";
 import { getSettledSkillIds, getStartedSkillIds } from "../path/settled-skills";
 import { getSpareLessons, keepTopicLessons } from "../path/topic-lessons";
 import { keepPastBasicsBands } from "./level-bands";
-import { type PlanContext } from "./plan-context";
+import { type PathContext } from "./plan-context";
 import { type loadPlannerInputs } from "./planner-inputs";
 import { isWorkFinished } from "./work-progress";
 
 function keepFinishedTopics({
   items,
   lessons,
-}: Pick<PlanContext, "items"> & { lessons: PlannerLesson[] }) {
+}: Pick<PathContext, "items"> & { lessons: PlannerLesson[] }) {
   if (!lessons.some((lesson) => lesson.linkedSkillIds)) {
     return lessons;
   }
@@ -43,7 +43,7 @@ function makeRoomForDroppedLessons({
   graph,
   items,
   lessons,
-}: Pick<PlanContext, "items"> & { graph: PlanGraph; lessons: readonly PlannerLesson[] }) {
+}: Pick<PathContext, "items"> & { graph: PlanGraph; lessons: readonly PlannerLesson[] }) {
   const loaded = new Set(lessons.map((lesson) => lesson.lessonId));
 
   const dropped = Map.groupBy(
@@ -88,7 +88,7 @@ export function shapePlannerInputs<
   state,
   writtenSkillIds,
 }: {
-  context: PlanContext;
+  context: PathContext;
   examDomains?: ExamDomains;
   loaded: Loaded;
   resolved: PlanState["graph"];

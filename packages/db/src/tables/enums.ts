@@ -61,6 +61,8 @@ import {
   MistakeStatus,
   NewsletterSource,
   OnboardingDraftStatus,
+  PageRequestKind,
+  PageRequestState,
   PlanChangeStatus,
   PlanItemKind,
   PlanItemStatus,
@@ -211,6 +213,8 @@ export const planItemStatus = namedEnum("PlanItemStatus", PlanItemStatus, {
   testedOut: "tested_out",
 });
 export const planSetupTask = pgEnum("PlanSetupTask", PlanSetupTask);
+export const pageRequestKind = pgEnum("PageRequestKind", PageRequestKind);
+export const pageRequestState = pgEnum("PageRequestState", PageRequestState);
 export const planChangeStatus = pgEnum("PlanChangeStatus", PlanChangeStatus);
 export const researchUploadReason = namedEnum("ResearchUploadReason", ResearchUploadReason, {
   classMaterial: "class_material",

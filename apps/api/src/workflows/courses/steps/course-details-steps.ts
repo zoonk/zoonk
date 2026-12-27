@@ -2,7 +2,10 @@ import {
   type CourseContentWrite,
   collectCourseContentTags,
 } from "@zoonk/core/cache/revalidate-course-content";
-import { writeCourseDetails } from "@zoonk/core/library/courses/course-details";
+import {
+  listCoursesWithoutSearchText,
+  writeCourseDetails,
+} from "@zoonk/core/library/courses/course-details";
 import { drawCourseIcon, saveCourseIcon } from "@zoonk/core/library/courses/course-icon";
 import { getCourseReaders } from "@zoonk/core/library/courses/course-readers";
 import {
@@ -48,4 +51,10 @@ export async function saveCourseIconStep(
   "use step";
 
   return collectCourseContentTags(() => saveCourseIcon({ courseId: context.courseId, icon }));
+}
+
+export async function listCoursesWithoutSearchTextStep(): Promise<string[]> {
+  "use step";
+
+  return listCoursesWithoutSearchText();
 }

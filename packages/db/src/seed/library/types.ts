@@ -1,6 +1,12 @@
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { type CourseFormat, type CourseLevel, type ItemFormat, type StepKind } from "../../index";
+import {
+  type CourseFormat,
+  type CourseLevel,
+  type GoalKind,
+  type ItemFormat,
+  type StepKind,
+} from "../../index";
 import { type Localized, type LocalizedObject, type SeedLanguage } from "../_utils/localize";
 
 export type SeedSkill = {
@@ -107,6 +113,8 @@ export type SeedCourse = {
   title: Localized;
   description: Localized;
   format: CourseFormat;
+  /** The goals that follow it, when its format doesn't say: an exam is taught in subject courses. */
+  goalKind?: GoalKind;
   category: CourseCategory;
   languages: readonly SeedLanguage[];
   targetLanguage?: string;

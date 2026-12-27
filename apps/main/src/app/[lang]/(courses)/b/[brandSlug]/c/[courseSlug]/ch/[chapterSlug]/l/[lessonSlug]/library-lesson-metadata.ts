@@ -40,6 +40,6 @@ export async function getLibraryLessonMetadata({
       follow: true,
       index: route.isListed && getContentLocale(route.course.language) === locale,
     },
-    title: lesson.title,
+    title: `${lesson.title} - ${route.course.title}`,
   };
 }

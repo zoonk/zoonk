@@ -3,7 +3,7 @@
  * Oct 2026), as our canonical tags. Irish, Malagasy, Ukrainian and Urdu aren't in its table, but
  * Flash still reads them right (checked 30 Oct 2026).
  */
-const TTS_SUPPORTED_LANGUAGE_CODES = [
+export const TTS_SUPPORTED_LANGUAGE_CODES = [
   "ace",
   "af",
   "ak",

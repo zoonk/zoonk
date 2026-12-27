@@ -1,22 +1,17 @@
 import "server-only";
-import { db, eq, foundRow, tables } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findPublishedCourseEditions } from "../courses/list-published-course-editions";
 import { findListedAsId } from "../courses/listed-course";
-import { getExamCalendarDay, getPlanExamDays } from "../exams/_utils/plan-exam-days";
-import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { instrumentIdSchema } from "../library/instruments/play-contract";
 import { publishInstrumentCourse } from "../library/instruments/publish-instrument-course";
 import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
-import { fromIsoDate, toIsoDate } from "../plans/path/plan-date";
-import { getTargetDateBounds } from "../plans/target-date-bounds";
 import { getLearnerSession } from "../users/get-session";
-import { loadCourseExam } from "./_utils/course-exam";
-import { getCourseGoalKind } from "./_utils/course-goal-kind";
+import { type CourseExam, loadCourseExam } from "./_utils/course-exam";
+import { type ResolvedStart, toCourseGoalDraft, toExamGoalDraft } from "./_utils/course-goal-draft";
 import { loadCourseOutline } from "./_utils/course-outline";
+import { type CourseGoalOrigin } from "./_utils/create-goal-records";
+import { setDefaultExamDate } from "./_utils/default-exam-date";
 import { getCourseGoalIds } from "./_utils/find-course-goal";
 import { findStartableCourse } from "./_utils/startable-course";
 import { type CoursePathStartInput, coursePathStartInputSchema } from "./course-start-contract";
@@ -146,107 +141,6 @@ export async function findCoursePathStart(
     : null;
 }
 
-function toCourseGoalDraft({
-  course,
-  decision,
-  examBlueprintId,
-  input,
-}: {
-  course: NonNullable<Awaited<ReturnType<typeof resolveStart>>>["course"];
-  decision: NonNullable<Awaited<ReturnType<typeof resolveStart>>>["decision"];
-  examBlueprintId: string | undefined;
-  input: CoursePathStartInput;
-}): GoalDraft {
-  const answered = [
-    input.targetDate !== undefined && "targetDate",
-    input.level !== undefined && "level",
-  ].filter(Boolean);
-
-  return {
-    details: {
-      ...(answered.length > 0 && { answered }),
-      ...(input.level && { level: input.level }),
-      ...(input.level === null && { placementRequested: true }),
-    },
-    displayName: course.title,
-    examBlueprintId: decision.kind === "learnerLanguage" ? undefined : examBlueprintId,
-    kind: getCourseGoalKind(course),
-    language: decision.kind === "learnerLanguage" ? decision.language : course.language,
-    primaryCourseId: decision.kind === "learnerLanguage" ? undefined : course.id,
-    prompt: course.title,
-    targetDate: input.targetDate ?? undefined,
-    targetLanguage: course.targetLanguage ?? undefined,
-    title: course.title,
-  };
-}
-
-function findDefaultExamDay(exam: Awaited<ReturnType<typeof loadCourseExam>>): string | null {
-  if (!exam) {
-    return null;
-  }
-
-  const { blueprint } = exam;
-  const { today } = getExamCalendarDay({ edition: blueprint.edition, now: new Date() });
-
-  return getPlanExamDays({ blueprint, details: {}, goalDate: null, today }).days[0]?.date ?? null;
-}
-
-async function setDefaultExamDate({
-  exam,
-  goal,
-  input,
-  userId,
-}: {
-  exam: Awaited<ReturnType<typeof loadCourseExam>>;
-  goal: GoalView;
-  input: CoursePathStartInput;
-  userId: string;
-}): Promise<GoalView> {
-  const day =
-    goal.examBlueprintId && input.targetDate === undefined ? findDefaultExamDay(exam) : null;
-
-  const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
-  const today = toIsoDate(getDateInTimeZone({ date: new Date(), timeZone }));
-
-  if (!day || day > getTargetDateBounds(today).max) {
-    return goal;
-  }
-
-  const goalId = goal.id;
-
-  await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    const [current, plan] = await Promise.all([
-      tx.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
-      tx.query.plans.findFirst({ where: { goalId } }).then(foundRow),
-    ]);
-
-    const settings = isJsonObject(plan.settings) ? plan.settings : {};
-    const targetDate = fromIsoDate(day);
-
-    if (current.targetDate?.getTime() === targetDate.getTime() && settings.noticeDate === day) {
-      return unchanged(null);
-    }
-
-    foundRow(
-      await tx
-        .update(tables.goals)
-        .set({ targetDate })
-        .where(eq(tables.goals.id, goalId))
-        .returning({ id: tables.goals.id }),
-    );
-
-    foundRow(
-      await tx
-        .update(tables.plans)
-        .set({ settings: { ...settings, noticeDate: day } })
-        .where(eq(tables.plans.goalId, goalId))
-        .returning({ id: tables.plans.id }),
-    );
-  });
-
-  return { ...goal, examDate: day };
-}
-
 /**
  * Guests can start one. It counts against the goal limits, and the learner's goal already on the
  * course comes back instead of a second one.
@@ -276,12 +170,19 @@ async function startCourse(asked: {
   }
 
   const { course, decision } = start;
+  const exam = await loadCourseExam(course.id);
+
+  if (exam) {
+    return startExam({ ...start, courseId, exam, input, userId });
+  }
+
+  if (input.targetDate !== undefined) {
+    return { status: "notExam" };
+  }
+
   const chapterId = decision.kind === "same" ? (input.chapterId ?? null) : null;
 
-  const [outline, exam] = await Promise.all([
-    chapterId ? loadCourseOutline({ courseId: course.id, userId }) : [],
-    loadCourseExam(course.id),
-  ]);
+  const outline = chapterId ? await loadCourseOutline({ courseId: course.id, userId }) : [];
 
   if (chapterId && !outline.some((chapter) => chapter.chapterId === chapterId)) {
     return { status: "notFound" };
@@ -289,11 +190,7 @@ async function startCourse(asked: {
 
   const courseStart: CourseStart = { chapterId };
 
-  const draft = toCourseGoalDraft({ course, decision, examBlueprintId: exam?.blueprint.id, input });
-
-  if (input.targetDate !== undefined && draft.kind !== "exam") {
-    return { status: "notExam" };
-  }
+  const draft = toCourseGoalDraft({ course, decision, input });
 
   const origin = {
     courseStart: {
@@ -306,10 +203,20 @@ async function startCourse(asked: {
     },
   };
 
-  const shared = { goals: [draft], timeZone: input.timeZone };
+  return createStartedGoal({ draft, input, origin });
+}
 
+async function createStartedGoal({
+  draft,
+  input,
+  origin,
+}: {
+  draft: GoalDraft;
+  input: CoursePathStartInput;
+  origin: { courseStart: CourseGoalOrigin } | { examPageId: string };
+}): Promise<CoursePathStartResult> {
   const { createPathGoals } = await import("./create-goals");
-  const created = await createPathGoals(shared, origin);
+  const created = await createPathGoals({ goals: [draft], timeZone: input.timeZone }, origin);
 
   if (created.status === "existing") {
     return toExistingResult(created.goalId);
@@ -325,9 +232,27 @@ async function startCourse(asked: {
 
   const [goal] = created.goals;
 
-  return goal
-    ? { goal: await setDefaultExamDate({ exam, goal, input, userId }), status: "created" }
-    : { status: "notFound" };
+  return goal ? { goal, status: "created" } : { status: "notFound" };
+}
+
+async function startExam({
+  courseId,
+  exam,
+  input,
+  userId,
+  ...start
+}: ResolvedStart & {
+  courseId: string;
+  exam: CourseExam;
+  input: CoursePathStartInput;
+  userId: string;
+}): Promise<CoursePathStartResult> {
+  const draft = toExamGoalDraft({ ...start, exam, input });
+  const started = await createStartedGoal({ draft, input, origin: { examPageId: courseId } });
+
+  return started.status === "created"
+    ? { ...started, goal: await setDefaultExamDate({ exam, goal: started.goal, input, userId }) }
+    : started;
 }
 
 export function startCoursePath({
