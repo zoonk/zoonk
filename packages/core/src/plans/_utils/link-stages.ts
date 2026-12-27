@@ -1,9 +1,13 @@
 import "server-only";
-import { asc, db } from "@zoonk/db";
+import { type GoalKind, asc, db } from "@zoonk/db";
+import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
+import { mixSubjects } from "../path/chapter-order";
 import { cutLevel } from "../path/cut-path-stages";
 import { type CutPathStage } from "../path/keep-stages";
 import { runsOf } from "../path/lesson-blocks";
-import { type PlanGraph } from "../path/plan-state";
+import { orderStageChapters } from "../path/order-stage-chapters";
+import { type PlanGraph, parsePlanSettings } from "../path/plan-state";
+import { keepTeachingOrder } from "../path/skill-order";
 
 type LinkTopic = { lessons: number; name: string };
 
@@ -69,11 +73,41 @@ async function listLinkSources({ courseOutline, skills }: PlanGraph): Promise<Li
   }));
 }
 
+async function orderTopics({
+  graph,
+  items,
+  kind,
+}: {
+  graph: PlanGraph;
+  items: TopicLesson[];
+  kind: GoalKind;
+}): Promise<TopicLesson[]> {
+  if (kind !== "learn") {
+    return items;
+  }
+
+  const skillIds = graph.skills.map((skill) => skill.skillId);
+
+  const prerequisites = keepTeachingOrder({
+    prerequisites: await loadSkillPrerequisites(skillIds),
+    skillIds,
+  });
+
+  const order = mixSubjects({ graph, prerequisites, settings: parsePlanSettings({}) });
+  return order ? orderStageChapters({ items, order, prerequisites }) : items;
+}
+
 /**
  * A shared plan's public topics cut into the stages a newcomer's plan starts with: blocks of up to
  * four lessons of one topic, three blocks a stage, as the plan's own path is cut.
  */
-export async function cutLinkStages(graph: PlanGraph): Promise<LinkStage[]> {
+export async function cutLinkStages({
+  graph,
+  kind,
+}: {
+  graph: PlanGraph;
+  kind: GoalKind;
+}): Promise<LinkStage[]> {
   const sources = await listLinkSources(graph);
 
   const items = sources.map(({ id, lessons, name, round }): TopicLesson => ({
@@ -86,5 +120,5 @@ export async function cutLinkStages(graph: PlanGraph): Promise<LinkStage[]> {
     status: "todo",
   }));
 
-  return cutLevel(items).map((stage) => toLinkStage(stage));
+  return cutLevel(await orderTopics({ graph, items, kind })).map((stage) => toLinkStage(stage));
 }

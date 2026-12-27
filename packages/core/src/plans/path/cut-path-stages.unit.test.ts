@@ -25,7 +25,7 @@ const counts = (rows: ChapterLesson[]) => rows.reduce((sum, item) => sum + (item
 function cut(
   items: ChapterLesson[],
   saved: SavedStop[] = [],
-  kind: Exclude<ChapterOrder["kind"], "exam"> = "learn",
+  kind: Exclude<ChapterOrder["kind"], "exam" | "mixed"> = "learn",
   oneStage = false,
 ) {
   const path = cutPathStages({ items, oneStage, order: { kind }, prerequisites: new Map(), saved });

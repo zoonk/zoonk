@@ -48,7 +48,7 @@ type RankedSkill = PlanGraphSkill & {
   rank: number;
 };
 
-function isFocused({
+export function getSteer({
   area,
   settings,
   skillId,
@@ -56,9 +56,11 @@ function isFocused({
   area: string;
   settings: PlanSettings;
   skillId: string;
-}): boolean {
+}): { focused: boolean; reduced: boolean } {
   const part = settings.focusParts.find((focusPart) => focusPart.area === area);
-  return settings.focusAreas.includes(area) && (!part || part.skillIds.includes(skillId));
+  const focused = settings.focusAreas.includes(area) && (!part || part.skillIds.includes(skillId));
+
+  return { focused, reduced: !focused && settings.reducedAreas.includes(area) };
 }
 
 /**
@@ -100,8 +102,11 @@ function rankSkills({
     );
 
   const kept = studied.map(({ area, index, skill }) => {
-    const focused = isFocused({ area, settings: input.settings, skillId: skill.skillId });
-    const reduced = !focused && input.settings.reducedAreas.includes(area);
+    const { focused, reduced } = getSteer({
+      area,
+      settings: input.settings,
+      skillId: skill.skillId,
+    });
 
     const readiness = input.readiness.get(skill.skillId);
     const mockMiss = input.mockMisses?.get(skill.skillId);

@@ -22,8 +22,15 @@ type Exam = {
   }[];
 };
 
+/** A learn goal made of subjects that don't build on each other: a block of each in turn. */
+type Mixed = {
+  kind: "mixed";
+  skills: readonly { focused: boolean; reduced: boolean; skillId: string; subject: string }[];
+};
+
 export type ChapterOrder =
   | Exam
+  | Mixed
   /** `plays`: an instrument's path, whose stages end with a piece to play instead of a fight. */
   | { kind: "learn" | "explain" | "language"; plays?: boolean };
 
@@ -72,8 +79,33 @@ function languageTurn(items: readonly ChapterLesson[]): Turn {
   };
 }
 
+function mixedTurn({ skills }: Mixed) {
+  const bySkill = new Map(skills.map((skill) => [skill.skillId, skill]));
+
+  return (items: readonly ChapterLesson[]): Turn => {
+    const [skill] = items.flatMap((item) => bySkill.get(item.skillId ?? "") ?? []);
+
+    return {
+      area: skill?.subject ?? "",
+      extra: false,
+      focused: skill?.focused ?? false,
+      // A skipped block takes its subject's turn, or skipping a subject would bring it back sooner.
+      size: Number(items.some((item) => item.status !== "testedOut")),
+      weight: getSteerFactor(skill ?? {}),
+    };
+  };
+}
+
+function getTurn(order: ChapterOrder) {
+  if (order.kind === "exam") {
+    return examTurn(order);
+  }
+
+  return order.kind === "mixed" ? mixedTurn(order) : languageTurn;
+}
+
 export function chapterTurns(order: ChapterOrder) {
-  const turn = order.kind === "exam" ? examTurn(order) : languageTurn;
+  const turn = getTurn(order);
   const credit = new Map<string, number>();
 
   return <Item extends ChapterLesson>({
@@ -87,7 +119,7 @@ export function chapterTurns(order: ChapterOrder) {
       ? ready.find((items) => items[0] && chapterKey(items[0]) === preferred)
       : undefined;
 
-    if (order.kind !== "exam" && order.kind !== "language") {
+    if (order.kind === "learn" || order.kind === "explain") {
       return first ?? ready[0];
     }
 

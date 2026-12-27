@@ -46,6 +46,8 @@ export type SkillGraphExpected = {
   outcomeWithinLessons?: number;
   practitionerCourse?: boolean;
   reuse?: string[];
+  /** Whether the plan reads its areas as subjects that don't build on each other, which take turns. */
+  separateSubjects?: boolean;
   writtenOptionSection?: string;
 };
 

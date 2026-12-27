@@ -986,6 +986,7 @@
     "./plans/own-level-contract": "./src/plans/own-level-contract.ts",
     "./plans/path-plan-contract": "./src/plans/path-plan-contract.ts",
     "./plans/path-stage-contract": "./src/plans/path-stage-contract.ts",
+    "./plans/path/chapter-order": "./src/plans/path/chapter-order.ts",
     "./plans/path/cut-path-stages": "./src/plans/path/cut-path-stages.ts",
     "./plans/path/decide-path-change": "./src/plans/path/decide-path-change.ts",
     "./plans/path/edit-path": "./src/plans/path/edit-path.ts",
