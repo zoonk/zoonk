@@ -186,6 +186,16 @@ describe(voiceClip, () => {
     );
   });
 
+  it("asks for a reading the other way after a clip that couldn't be used", async () => {
+    vi.mocked(voiceClipWithModel).mockImplementation(async ({ model }) => rejected(model));
+
+    await voiceClip({ ...openPhrase, language: "en", reading: updateReading, text: "update" });
+
+    expect(
+      vi.mocked(voiceClipWithModel).mock.calls.map(([input]) => input.readingClearly),
+    ).toStrictEqual([false, true, false, true]);
+  });
+
   it("leaves a reading owed when the only reachable voice gets just the spelling", async () => {
     vi.mocked(voiceClipWithModel).mockImplementation(async ({ model }) =>
       model === MAI_VOICE ? voiced(model) : { reason: "Unavailable", status: "unavailable" },

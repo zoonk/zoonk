@@ -85,11 +85,17 @@ async function checkReading(audio: Uint8Array, { language, reading, text }: Lang
   });
 
   const { heard } = said.data;
+  const conclusion = ` Requested /${reading.ipa}/, heard /${heard}/ (${said.data.reading}).`;
+
+  if (said.data.reading === "otherWords" || !heard) {
+    return { conclusion, matches: false, usage: toTokenUsage(said.usage) };
+  }
+
   const match = await matchClipReading({ heard, language, reading, text, useFallback: false });
 
   return {
-    conclusion: ` Requested /${reading.ipa}/, heard /${heard}/ (${said.data.reading}).`,
-    matches: said.data.reading !== "otherWords" && match.data.matches,
+    conclusion,
+    matches: match.data.matches,
     usage: addUsage(toTokenUsage(said.usage), toTokenUsage(match.usage)),
   };
 }

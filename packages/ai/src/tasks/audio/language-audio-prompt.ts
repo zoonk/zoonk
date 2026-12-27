@@ -24,6 +24,11 @@ const NATIVE_SOUNDS_TEMPLATE =
 const WORD_IPA_TEMPLATE =
   "The text is the {{LANGUAGE}} word, not the English word spelled the same. Pronounce it /{{IPA}}/.";
 
+/**
+ * Quotes the word from its stress on, though for "ˈædrɛs" that's more than one syllable: 25 of 30
+ * clips were right with it, against 17 of 25 of the same words when told to stress the syllable
+ * after ˈ (26 Dec 2026).
+ */
 function describeSpokenReading({ language, reading }: { language: string; reading: WordReading }) {
   const meaningLanguage = getPromptLanguageName({ language: reading.learnerLanguage });
   const [, stressed, ...otherStresses] = reading.ipa?.split("ˈ") ?? [];

@@ -82,6 +82,8 @@ type Context = Pick<VoiceClipInput, "strictEnding" | "usage"> & {
  */
 type Walk = {
   kept: ClipCandidate | null;
+  /** How the next try asks for a word's reading: the other way from the try before it. */
+  readingClearly: boolean;
   unkept: readonly Heard[];
   unreachable: boolean;
   voiced: ClipCandidate[];
@@ -161,14 +163,16 @@ async function walkModels(
     ...clip,
     lookAlike: plan.lookAlike,
     model,
-    readingClearly: Boolean(clip.reading) && walk.voiced.length % 2 === 1,
+    readingClearly: walk.readingClearly,
     requestedModel,
     ...(usage ? { usage } : {}),
   });
 
+  const readingClearly = !walk.readingClearly;
+
   if (voicing.status !== "voiced") {
     const unreachable = walk.unreachable || voicing.status === "unavailable";
-    return walkModels(context, rest, { ...walk, unreachable });
+    return walkModels(context, rest, { ...walk, readingClearly, unreachable });
   }
 
   walk.voiced.push(voicing.candidate);
@@ -183,6 +187,7 @@ async function walkModels(
 
   return walkModels(context, rest, {
     ...walk,
+    readingClearly,
     unkept: beatsNone ? [...walk.unkept, heard] : walk.unkept,
   });
 }
@@ -246,7 +251,7 @@ export async function voiceClip({
 
   const context = { clip, plan, strictEnding, usage };
   const voiced: ClipCandidate[] = [];
-  const start = { kept: null, unkept: [], unreachable: false, voiced };
+  const start = { kept: null, readingClearly: false, unkept: [], unreachable: false, voiced };
 
   const walk = await walkModels(context, plan.models.slice(0, maxVoicings), start).catch(
     async (error: unknown) => {
