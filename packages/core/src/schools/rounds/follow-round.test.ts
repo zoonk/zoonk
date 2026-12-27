@@ -324,7 +324,8 @@ describe("a test many classes take", () => {
   it("stops a student in the middle of it when its last day moves earlier", async () => {
     const roundId = await town.giveRoundTo(town.townId);
     await town.follow();
-    const assignmentId = (await school.copies())[0]?.id ?? "";
+    const own = (await school.copies()).find(({ className }) => className === "6A");
+    const assignmentId = own?.id ?? "";
     await school.asPrincipal();
     const change = { kind: "way", way: "screens" } as const;
     await ready(changeSchool(changeTest, { assignmentId, change }));
