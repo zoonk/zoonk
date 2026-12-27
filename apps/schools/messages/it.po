@@ -8591,7 +8591,7 @@ msgctxt "ofuGfT"
 msgid "Schools"
 msgstr ""
 
-#. [tab] What a town's students answer in ordinary lessons, beside the tests it gave.
+#. What a town's students answer in ordinary lessons, beside the tests it gave.
 #: src/components/results/town-view.tsx
 msgctxt "1ooK0d"
 msgid "Every day"
