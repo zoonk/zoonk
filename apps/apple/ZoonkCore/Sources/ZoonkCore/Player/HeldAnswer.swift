@@ -7,14 +7,15 @@ public struct HeldAnswer: Codable, Hashable, Sendable {
   public let stepId: String
   public let answer: LessonAnswer
   public let attemptId: String
-  public let runId: String
+  /// Nil until the lesson's start gives it one.
+  public var runId: String?
   public let durationMs: Int
   public let usedHelp: Bool
   public let grade: LocalGrade
   public let answeredAt: Date
 
   public init(
-    stepId: String, answer: LessonAnswer, attemptId: String, runId: String, durationMs: Int,
+    stepId: String, answer: LessonAnswer, attemptId: String, runId: String?, durationMs: Int,
     usedHelp: Bool, grade: LocalGrade, answeredAt: Date
   ) {
     self.stepId = stepId
@@ -52,7 +53,9 @@ public struct HeldLessonAnswers {
 
   public func read() -> [HeldAnswer] {
     let linked = Set(guestKeys.values).flatMap { guestKey in
-      entries(guestKey).filter { guestKeys[$0.runId] == guestKey }
+      entries(guestKey).filter { answer in
+        answer.runId.map { guestKeys[$0] == guestKey } ?? true
+      }
     }
     let own = entries(key)
     return linked.isEmpty ? own : (own + linked).sorted { $0.answeredAt < $1.answeredAt }
@@ -63,12 +66,19 @@ public struct HeldLessonAnswers {
       ?? []
   }
 
+  /// One kept before its run started is replaced in its place, so the order they were given stays.
   public func keep(_ answer: HeldAnswer) {
-    write(entries(key) + [answer], to: key)
+    var kept = entries(key)
+    if let index = kept.firstIndex(where: { $0.attemptId == answer.attemptId }) {
+      kept[index] = answer
+    } else {
+      kept.append(answer)
+    }
+    write(kept, to: key)
   }
 
   public func drop(_ answer: HeldAnswer) {
-    for source in Set([key, guestKeys[answer.runId]].compactMap { $0 }) {
+    for source in Set([key] + guestKeys.values) {
       write(entries(source).filter { $0.attemptId != answer.attemptId }, to: source)
     }
   }

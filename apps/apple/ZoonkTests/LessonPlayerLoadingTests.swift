@@ -1628,6 +1628,36 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertNotEqual(opened.state?.currentStep?.id, "one")
   }
 
+  /// The learner answers while the start is on its way, it fails and they leave.
+  func testAnswersGivenBeforeAStartThatFailedComeBackAndGoToTheNextRun() async throws {
+    let defaults = ownDefaults()
+    let transport = HeldAnswersTransport(runAnswers: "[]")
+    await transport.failNextStart()
+    let left = try checksPlayer(defaults: defaults, transport: transport, activated: false)
+    await left.load()
+    left.select(.check(optionId: "right"))
+    await left.check()
+    left.continueLesson()
+    await waitUntil { left.state?.run == .refused(.failed) }
+    left.leave()
+
+    let opened = try checksPlayer(defaults: defaults, transport: transport, activated: false)
+    await opened.load()
+
+    XCTAssertEqual(opened.state?.results["one"]?.isCorrect, true)
+    XCTAssertEqual(opened.state?.currentStep?.id, "two")
+
+    opened.act()
+    _ = try await waitForTestCondition("The kept answer never reached the run") {
+      await transport.requests.count >= 3
+    }
+
+    let requests = await transport.requests
+    XCTAssertEqual(requests.prefix(2), ["start", "start"])
+    XCTAssertTrue(requests[2].hasPrefix("check "))
+    XCTAssertEqual(opened.state?.currentStep?.id, "two")
+  }
+
   func testALinkCountsAMissTheServerAlreadyHasOnce() async throws {
     let defaults = ownDefaults()
     let transport = HeldAnswersTransport(runAnswers: "[]")
@@ -2204,6 +2234,7 @@ private actor HeldAnswersTransport: ClientTransport {
   private var failingChecks: Set<Int> = []
   private var heldCheck: Int?
   private var heldCheckGate: TestContinuation<Void>?
+  private var failsNextStart = false
   private(set) var requests: [String] = []
   private(set) var isHoldingCheck = false
   /// Each finish's `unplayableStepIds`.
@@ -2211,6 +2242,10 @@ private actor HeldAnswersTransport: ClientTransport {
 
   init(runAnswers: String) {
     self.runAnswers = runAnswers
+  }
+
+  func failNextStart() {
+    failsNextStart = true
   }
 
   func failChecks(on stepIds: Set<String>) {
@@ -2252,6 +2287,10 @@ private actor HeldAnswersTransport: ClientTransport {
       return jsonResponse(#"{"status":"updated"}"#)
     case "createLibraryLessonStart":
       requests.append("start")
+      if failsNextStart {
+        failsNextStart = false
+        throw URLError(.networkConnectionLost)
+      }
       return jsonResponse(
         #"{"answers": \#(runAnswers), "hyperdrive": {"knownStepIds": [], "streak": 0}, "optionalStepIds": [], "replay": false, "saved": false, "sessionId":null, "runId": "run", "startedAt": "2026-11-07T09:00:00.000Z"}"#,
         status: .created)

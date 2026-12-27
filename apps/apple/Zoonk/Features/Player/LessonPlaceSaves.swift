@@ -5,9 +5,15 @@ import UIKit
 @MainActor
 final class LessonPlaceSaves {
   private struct Pending: Codable, Equatable {
+    struct Input: Codable, Equatable {
+      let place: LessonPlace
+      /// Nil until the lesson's start gives it one.
+      var runId: String?
+    }
+
     let visit: UUID
     let date: Date
-    let input: Components.Schemas.LessonPlaceInput
+    var input: Input
   }
 
   /// How long a place that can wait stays only on this device.
@@ -74,16 +80,23 @@ final class LessonPlaceSaves {
     }.max { ($0.draft?.revision ?? 0) < ($1.draft?.revision ?? 0) }
     let latest = pending.map(\.input.place).filter { order.contains($0.stepId) }
       .max { ($0.retry?.revision ?? 0) < ($1.retry?.revision ?? 0) }
-    var kept = local ?? server ?? (latest?.retry == nil ? nil : latest)
+    // The server never heard of a place kept without a run, so all of it counts, not only its work.
+    let unknown = pending.filter { $0.input.runId == nil && order.contains($0.input.place.stepId) }
+      .map(\.input.place)
+    var kept = (local ?? server).map { $0.adding(unknown, order: order) }
+      ?? unknown.last.map { $0.adding(unknown.dropLast(), order: order) }
+      ?? (latest?.retry == nil ? nil : latest)
     kept?.retry = [server?.retry, latest?.retry].compactMap { $0 }.max { $0.revision < $1.revision }
     return kept
   }
 
   /// `waits`: more places follow in a row, so the server gets only the latest every few seconds.
-  func keep(_ place: LessonPlace, runId: String, waits: Bool = false) {
+  /// Without a run it stays on the device until `start(runId:)`.
+  func keep(_ place: LessonPlace, runId: String?, waits: Bool = false) {
     guard cache.session.authenticatedSession == identity else { return }
     let next = Pending(visit: visit, date: .now, input: .init(place: place, runId: runId))
     pending = pending.filter { $0.visit != visit } + [next]
+    guard runId != nil else { return }
 
     if waits, let sentAt, sentAt.duration(to: .now) < Self.wait {
       later =
@@ -97,6 +110,20 @@ final class LessonPlaceSaves {
     }
   }
 
+  /// Gives the places kept without a run the one the lesson's start gave. One on a screen the lesson
+  /// no longer has would open its old version.
+  func start(runId: String, order: [String]) {
+    guard cache.session.authenticatedSession == identity else { return }
+    pending = pending.compactMap { entry in
+      guard entry.input.runId == nil else { return entry }
+      guard order.contains(entry.input.place.stepId) else { return nil }
+      var started = entry
+      started.input.runId = runId
+      return started
+    }
+    send()
+  }
+
   func finished(runId: String) {
     pending.removeAll { $0.input.runId == runId }
   }
@@ -104,7 +131,7 @@ final class LessonPlaceSaves {
   func send() {
     later?.cancel()
     later = nil
-    guard sending == nil, !pending.isEmpty else { return }
+    guard sending == nil, pending.contains(where: { $0.input.runId != nil }) else { return }
     // Leaving the app is when the latest place matters most to the learner's other devices.
     let time = BackgroundTime("Save place")
     sending = Task {
@@ -115,14 +142,14 @@ final class LessonPlaceSaves {
       var tried: [Pending] = []
       // A place kept while another was on its way goes next, unless it waits its turn.
       while let next = pending.first(where: {
-        !tried.contains($0) && !(later != nil && $0.visit == visit)
-      }) {
+        $0.input.runId != nil && !tried.contains($0) && !(later != nil && $0.visit == visit)
+      }), let runId = next.input.runId {
         tried.append(next)
         sentAt = .now
         let result = await cache.mutate(invalidating: [.userProgress], wrote: { $0 }) { current in
           guard current == identity else { throw CancellationError() }
           return try await api.updatePlace(
-            id: lessonId, input: next.input, token: current.bearerToken)
+            id: lessonId, input: .init(place: next.input.place, runId: runId), token: current.bearerToken)
         }
         switch result {
         case .done: pending.removeAll { $0 == next }

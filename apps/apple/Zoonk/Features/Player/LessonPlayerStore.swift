@@ -192,8 +192,6 @@ final class LessonPlayerStore {
   private var exampleLinesWritten = false
   private(set) var refusedSteps: Set<String> = []
   private(set) var held: [HeldAnswer] = []
-  /// Device-graded answers given before the run started, held with its id once it does.
-  private var heldForRun: [(_ runId: String) -> HeldAnswer] = []
   private var heldOnDevice: HeldLessonAnswers?
   private var placeSaves: LessonPlaceSaves?
   private var localPlace: LessonPlace?
@@ -459,11 +457,14 @@ final class LessonPlayerStore {
     if screen != .playing { openedAt = .now }
     self.lesson = lesson
     originalPractice = nil
-    heldForRun = []
     var state = LessonPlayerState(
       lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil)
     leaveOutDictation(&state)
     localPlace = nil
+    heldOnDevice = session.account.map {
+      HeldLessonAnswers(
+        learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults, guestRuns: lesson.guestRuns)
+    }
     // A start sends what this device kept and brings it back. Without one, the lesson shows it as is.
     let unsent = activated ? [] : keptAnswers(lesson).map(\.runAnswer)
     let known = lesson.resume.adding(held: unsent).filter { state.steps[$0.stepId] != nil }
@@ -489,11 +490,35 @@ final class LessonPlayerStore {
   }
 
   private func keptAnswers(_ lesson: PlayableLesson) -> [HeldAnswer] {
-    session.account.map {
-      HeldLessonAnswers(
-        learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults, guestRuns: lesson.guestRuns
-      ).read()
-    } ?? []
+    (heldOnDevice?.read() ?? []).filter { answer in
+      let counts = answer.runId != nil || stillCounts(answer, in: lesson)
+      if !counts { heldOnDevice?.drop(answer) }
+      return counts
+    }
+  }
+
+  /// An answer kept without a run can come back to a lesson written again since, and nothing on the
+  /// server says which version it was given on. It still counts on a screen that's still there and
+  /// grades it as the learner saw it graded.
+  private func stillCounts(_ answer: HeldAnswer, in lesson: PlayableLesson) -> Bool {
+    guard answer.answeredAt.timeIntervalSinceNow > -7 * 86400,
+      let step = lesson.steps.first(where: { $0.id == answer.stepId })
+    else { return false }
+
+    if let grade = LessonGrading.grade(answer.answer, step: step) {
+      return grade.isCorrect == answer.grade.isCorrect
+    }
+
+    // Some activities are graded by the canvas that draws them.
+    return step.kind == .activity
+  }
+
+  /// Gives the answers kept without a run the one the lesson's start gave.
+  private func holdInRun(_ runId: String) {
+    for index in held.indices where held[index].runId == nil {
+      held[index].runId = runId
+      heldOnDevice?.keep(held[index])
+    }
   }
 
   func leave() {
@@ -671,11 +696,7 @@ final class LessonPlayerStore {
 
     // Answers held from an earlier visit go first, so the run they place the learner by has them;
     // the run starts whatever happened to them.
-    heldOnDevice = session.account.map {
-      HeldLessonAnswers(
-        learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults, guestRuns: lesson.guestRuns)
-    }
-    held = heldOnDevice?.read() ?? []
+    held = keptAnswers(lesson)
     if placeSaves == nil {
       placeSaves = LessonPlaceSaves(
         lessonId: lesson.id, identity: identity, cache: cache, api: api, defaults: defaults)
@@ -710,6 +731,8 @@ final class LessonPlayerStore {
       self.studySessionId = run.sessionId
       let drafts = state?.drafts ?? [:]
       let place = placeSaves?.restoring(run.place, order: lesson.steps.map(\.id)) ?? run.place
+      holdInRun(run.runId)
+      placeSaves?.start(runId: run.runId, order: lesson.steps.map(\.id))
       func start(_ player: inout LessonPlayerState?) {
         player?.startRun(
           runId: run.runId, answers: run.answers,
@@ -722,13 +745,6 @@ final class LessonPlayerStore {
       if originalPractice != nil { start(&originalPractice) }
       if !acted {
         works = works.filter { key, _ in drafts[key.stepId] == state?.drafts[key.stepId] }
-      }
-      for answer in heldForRun {
-        hold(answer(run.runId))
-      }
-      heldForRun = []
-      if let localPlace {
-        placeSaves?.keep(localPlace, runId: run.runId)
       }
       sendUnsaved()
     case .setupRequired:
@@ -1252,9 +1268,7 @@ final class LessonPlayerStore {
     else { return }
     originalPractice?.keepRetry(from: place)
     localPlace = place
-    if let runId = state.runId {
-      placeSaves?.keep(place, runId: runId, waits: isMidPart)
-    }
+    placeSaves?.keep(place, runId: state.runId, waits: isMidPart)
   }
 
   /// A running set keeps its place on every sound. Mid-part the server can have it a little later;
@@ -1399,18 +1413,10 @@ final class LessonPlayerStore {
       // Held before anything moves on, so finishing waits for it.
       if answer.isRecorded {
         let usedHelp = state.helped.contains(step.id)
-        let answeredAt = Date.now
-        let held = { runId in
+        hold(
           HeldAnswer(
-            stepId: step.id, answer: answer, attemptId: attemptId, runId: runId,
-            durationMs: durationMs, usedHelp: usedHelp, grade: grade, answeredAt: answeredAt)
-        }
-
-        if let runId = self.state?.runId {
-          hold(held(runId))
-        } else {
-          heldForRun.append(held)
-        }
+            stepId: step.id, answer: answer, attemptId: attemptId, runId: self.state?.runId,
+            durationMs: durationMs, usedHelp: usedHelp, grade: grade, answeredAt: .now))
       }
 
       self.state?.resolve(
@@ -1524,10 +1530,10 @@ final class LessonPlayerStore {
       }
 
       saving[stepId] = Task {
-        while let next = held.first(where: { $0.stepId == stepId }) {
+        while let next = held.first(where: { $0.stepId == stepId }), let runId = next.runId {
           sendAgain.remove(stepId)
 
-          if await record(next) {
+          if await record(next, runId: runId) {
             sendUnsaved()
           } else if !sendAgain.contains(stepId) {
             break
@@ -1553,7 +1559,7 @@ final class LessonPlayerStore {
 
   /// Kept when the send fails, a 401 included; let go once the server has it or refuses it for good
   /// (the run ended, the answer doesn't fit the screen).
-  private func record(_ answer: HeldAnswer) async -> Bool {
+  private func record(_ answer: HeldAnswer, runId: String) async -> Bool {
     let identity = identity
     await spokenDisputes.values.settlePendingDisputes()
     guard isCurrent(identity) else { return false }
@@ -1562,7 +1568,7 @@ final class LessonPlayerStore {
     let recorded = await write(invalidating: [.lessonProgress(lessonId)]) { token in
       try await api.checkStep(
         stepId: answer.stepId, answer: answer.answer, attemptId: answer.attemptId,
-        durationMs: answer.durationMs, runId: answer.runId, usedHelp: answer.usedHelp,
+        durationMs: answer.durationMs, runId: runId, usedHelp: answer.usedHelp,
         token: token)
     }
 
@@ -1681,7 +1687,7 @@ final class LessonPlayerStore {
     // Every answer reaches the server before the run is finished, other windows' included. This
     // window's answers keep the order they were given, so a clock set back can't send a retry
     // before its miss; only another window's answers are placed by time.
-    let othersHeld = (heldOnDevice?.read() ?? [])
+    let othersHeld = (lesson.map(keptAnswers) ?? [])
       .filter { kept in !held.contains { $0.attemptId == kept.attemptId } }
       .sorted { $0.answeredAt < $1.answeredAt }
 
@@ -1689,6 +1695,7 @@ final class LessonPlayerStore {
       let later = held.firstIndex { $0.stepId == other.stepId && $0.answeredAt > other.answeredAt }
       held.insert(other, at: later ?? held.endIndex)
     }
+    holdInRun(runId)
 
     sendUnsaved()
     await heldAnswersSent()
