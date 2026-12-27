@@ -161,7 +161,7 @@ type FormState = AdminActionState & { found: FoundPage | null };
 function FoundPageRow({ page }: { page: FoundPage }) {
   return (
     <div
-      className="bg-muted flex items-center justify-between gap-3 rounded-lg px-3 py-2.5"
+      className="bg-muted mt-4 flex items-center justify-between gap-3 rounded-lg px-3 py-2.5"
       role="status"
     >
       <span className="min-w-0">

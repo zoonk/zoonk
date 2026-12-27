@@ -219,19 +219,21 @@ private struct ExamSubjectRows: View {
       if subject.topics.isEmpty {
         row(subject)
       } else {
-        SubjectFold(
-          topics: subject.topics,
-          isOpen: $disclosures.isExpanded("\(key):\(index)", otherwise: false)
-        ) {
-          row(subject)
+        let isOpen = $disclosures.isExpanded("\(key):\(index)", otherwise: false)
+
+        SubjectFold(topics: subject.topics, isOpen: isOpen) {
+          // An exam can name every job a subject is for: one line until the subject opens.
+          row(subject, onlyForLines: isOpen.wrappedValue ? nil : 1)
         }
       }
     }
     .keepsChevronColumn(subjects.contains { !$0.topics.isEmpty })
   }
 
-  private func row(_ subject: ExamPage.Subject) -> some View {
-    ListRow(subject.name, description: onlyFor(subject)) {
+  private func row(_ subject: ExamPage.Subject, onlyForLines: Int? = nil) -> some View {
+    ListRow(
+      subject.name, description: onlyFor(subject), descriptionLineLimit: onlyForLines
+    ) {
       EmptyView()
     } trailing: {
       if let questions = subject.questions {

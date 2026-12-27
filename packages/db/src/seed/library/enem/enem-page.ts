@@ -6,8 +6,8 @@ import { libraryIds } from "../library-ids";
 const SLUG = t("enem", "enem-pt");
 
 const DESCRIPTION = t(
-  "Brazil's national high school exam, topic by topic, in the order that pays off most.",
-  "O Exame Nacional do Ensino Médio, assunto por assunto, na ordem que mais rende.",
+  "Brazil's national high school exam: four areas of 45 questions each and an essay, over two Sundays.",
+  "O Exame Nacional do Ensino Médio: quatro áreas com 45 questões cada e uma redação, em dois domingos.",
 );
 
 const LANDING_PAGE = {
@@ -26,8 +26,8 @@ const LANDING_PAGE = {
     t("Plan an essay with a clear proposal", "Planejar uma redação com proposta clara"),
   ],
   valueProposition: t(
-    "Answer ENEM's questions, read its texts and data, and write a clear essay",
-    "Resolver questões do ENEM, interpretar textos e dados e escrever uma redação clara",
+    "Answer ENEM's questions, read its texts and data, and write a clear essay.",
+    "Resolver questões do ENEM, interpretar textos e dados e escrever uma redação clara.",
   ),
 };
 

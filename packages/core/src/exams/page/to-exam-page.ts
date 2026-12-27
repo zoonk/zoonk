@@ -64,6 +64,17 @@ function toPart({
   const choices = listChoiceGroups({ choiceGroups: structure.choiceGroups, subjects });
   const chosen = new Set(choices.map((choice) => choice.name));
 
+  const everyones = subjects
+    .filter((subject) => !(subject.choiceGroup && chosen.has(subject.choiceGroup)))
+    .map((subject) => toSubject(subject));
+
+  const questions = (name && getPartSeats({ name, structure })) || null;
+
+  // A part that is one subject, such as the essay, would say its name twice.
+  const isItsSubject =
+    choices.length === 0 &&
+    everyones.every((subject) => subject.name === name && (subject.questions || !questions));
+
   return {
     choices: choices.map(({ fewest, fixedPicks, name: choice, options, take }) => ({
       fewest,
@@ -71,11 +82,9 @@ function toPart({
       options: options.map((option) => toSubject(option)),
       take: fixedPicks.length > 0 ? null : take,
     })),
-    name,
-    questions: (name && getPartSeats({ name, structure })) || null,
-    subjects: subjects
-      .filter((subject) => !(subject.choiceGroup && chosen.has(subject.choiceGroup)))
-      .map((subject) => toSubject(subject)),
+    name: isItsSubject ? null : name,
+    questions: isItsSubject ? null : questions,
+    subjects: everyones,
   };
 }
 

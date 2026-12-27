@@ -18,6 +18,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
@@ -196,7 +197,14 @@ private fun SubjectRows(
                 if (subject.onlyFor.isEmpty()) {
                     null
                 } else {
-                    { Text(stringResource(R.string.catalog_exam_only_for, subject.onlyFor.joinToString(", "))) }
+                    {
+                        Text(
+                            stringResource(R.string.catalog_exam_only_for, subject.onlyFor.joinToString(", ")),
+                            // An exam can name every job a subject is for: one line until the subject opens.
+                            maxLines = if (opens && !expanded) 1 else Int.MAX_VALUE,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 },
             meta = subject.questions?.let { { Text(questionCount(it)) } },
             onClick = if (opens) ({ disclosures.toggle(subjectKey, byDefault = false) }) else null,

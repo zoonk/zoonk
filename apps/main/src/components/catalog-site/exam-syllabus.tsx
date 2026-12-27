@@ -199,7 +199,10 @@ export async function ExamSyllabus({
           {description && <p className="st-lead st-whole-lead">{description}</p>}
           <div className="st-outline">
             {exam.parts.map((part) => (
-              <SyllabusPart key={part.name} part={part} />
+              <SyllabusPart
+                key={part.name ?? part.subjects[0]?.name ?? part.choices[0]?.name}
+                part={part}
+              />
             ))}
           </div>
         </div>
