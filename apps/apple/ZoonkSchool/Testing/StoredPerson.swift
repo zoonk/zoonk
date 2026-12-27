@@ -79,12 +79,15 @@
 
     var openLesson: SchoolLesson? { lesson.map { SchoolLesson(assignmentID: $0.assignmentId) } }
 
-    /// Kept in the real Keychain with `ZOONK_KEEPS_PEOPLE`, to open the app again as them.
+    /// Kept in the real Keychain with `ZOONK_KEEPS_PEOPLE`, to open the app again as them. `new` first
+    /// clears what an earlier run left, as if the app had just been installed.
     @MainActor
     func dependencies() -> SchoolDependencies {
       let client = SchoolsClient(
         baseURL: URL(string: "https://api.zoonk.test")!, transport: StoredTransport(stored: self))
-      let keeps = debugLaunchValue("ZOONK_KEEPS_PEOPLE") != nil
+      let keeping = debugLaunchValue("ZOONK_KEEPS_PEOPLE")
+      if keeping == "new" { try? FileManager.default.removeItem(at: .applicationSupportDirectory) }
+      let keeps = keeping != nil
       let people: any PeopleHereStoring = keeps ? KeychainPeople() : PeopleHereInMemory()
 
       if (try? people.read())?.current == nil, let person {

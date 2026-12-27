@@ -107,8 +107,9 @@ struct ZoonkSchoolUITests {
   }
 
   @Test func theAppOpensAgainAsWhoeverWasHereUntilTheSchoolEndsIt() throws {
-    app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "1"
+    app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "new"
     try start(as: "family")
+    app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "1"
     try #require(app.tabBars.buttons["Messages"].waitForExistence(timeout: 30))
     app.terminate()
 

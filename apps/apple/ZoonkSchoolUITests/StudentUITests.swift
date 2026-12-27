@@ -10,8 +10,9 @@ struct StudentUITests {
 
   /// The line drops after the first answer, and then the app is closed.
   @Test func aTestGoesOnWithNoSignalAndAfterTheAppWasClosed() throws {
-    app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "1"
+    app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "new"
     try start(first: Self.noLine(for: ["answerTest", "beatTest", "handInTest"]))
+    app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "1"
     try press("Start")
     try find("30 min")
     try press("Start")
