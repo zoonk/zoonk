@@ -25,8 +25,11 @@ export type HeadingMeaning =
 /** Words a heading may hold and that change nothing. */
 type Filler = "filler";
 
+/** An address only whoever studies or works there gets, so it's never their family's. */
+type OwnEmail = "ownEmail";
+
 /** As people write them at the top of a column, with no accents, in the app's languages. */
-const WORDS: Record<Filler | HeadingMeaning | HeadingPerson, string> = {
+const WORDS: Record<Filler | HeadingMeaning | HeadingPerson | OwnEmail, string> = {
   address:
     "endereco, endereco completo, logradouro, rua, avenida, bairro, cep, cidade, municipio, complemento, uf, residencia, address, street, street address, home address, postal address, mailing address, address line, house number, town, city, zip, zip code, postcode, post code, postal code, apt, apartment, direccion, domicilio, calle, colonia, barrio, ciudad, localidad, codigo postal, cp, adresse, adresse postale, rue, ville, code postal, anschrift, wohnanschrift, strasse, straße, hausnummer, plz, postleitzahl, ort, wohnort, indirizzo, via, citta, cap, comune, provincia, adres, ulica, kod pocztowy, miasto, miejscowosc, adresi, ev adresi, mahalle, ilce, sehir, posta kodu, 住所, 郵便番号, 주소, 우편번호",
   birthDate:
@@ -57,6 +60,8 @@ const WORDS: Record<Filler | HeadingMeaning | HeadingPerson, string> = {
     "last name first name, last first, last name first, surname forename, surname first name, apellidos y nombres, apellidos y nombre, apellido y nombre, apellidos nombre, apellidos nombres, cognome e nome, cognome nome, nom et prenom, nom prenom, nom prenoms, nachname vorname, name vorname, nazwisko i imie, nazwisko imie",
   officialNumber:
     "matricula, no matricula, numero de matricula, student id, id, id number, student number, upn, uln, adno, admission number, admission no, ra, rm, cpf, curp, inep, codigo inep, cod inep, id inep, nis, identificacao unica, legajo, dni, documento, state id, ssid, registro, numero de registro, codigo, cod, code, codice fiscale, pesel, tc, tc no, tc kimlik, tc kimlik no, kimlik no, okul no, schulernummer, ine, 学籍番号, 학번",
+  ownEmail:
+    "institutional email, school email, college email, university email, academic email, institutional e mail, school e mail, college e mail, university e mail, email institucional, e mail institucional, email academico, e mail academico, email universitario, e mail universitario, correo institucional, correo universitario, correo academico, correo electronico institucional, email institutionnel, e mail institutionnel, adresse universitaire, mail universitaire, hochschul email, hochschul e mail, uni email, uni e mail, schul email, schul e mail, email istituzionale, e mail istituzionale, email uczelniany, e mail uczelniany, adres uczelniany, email szkolny, kurumsal email, kurumsal e posta, kurumsal eposta, universite e posta, okul e posta, 学校メール, 大学メール, 学内メール, 학교이메일, 대학이메일",
   person:
     "aluno, aluna, alunos, alunas, estudante, estudantes, student, students, pupil, pupils, learner, learners, child, children, crianca, criancas, alumno, alumna, alumnos, alumnas, nino, nina, estudiante, estudiantes, eleve, eleves, enfant, schuler, schulerin, kind, alunno, alunna, alunni, studente, studenti, uczen, uczennica, ucznia, dziecko, ogrenci, 児童, 生徒, 学生, 園児, 학생",
   phone:

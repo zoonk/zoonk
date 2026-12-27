@@ -65,6 +65,9 @@
   "schoolLessonsPlanName": "Scuola e lezioni",
   "schoolPlanBilled": "Zoonk per le scuole, al mese. Ogni addebito conta gli studenti di quel giorno, e i nuovi sono gratis fino al successivo.",
   "schoolPlanName": "Scuola",
+  "schoolWayInAction": "Accedi",
+  "schoolWayInIntro": "Puoi usare Zoonk con {school}. Accedi con questo indirizzo email e ti invieremo un codice.",
+  "schoolWayInSubject": "{school}: accedi a Zoonk",
   "schoolWordsAction": "Leggi",
   "schoolWordsIntro": "{school}: una famiglia ha scritto di uno studente che oggi non è a scuola.",
   "schoolWordsSubject": "Una famiglia ha scritto di un’assenza"

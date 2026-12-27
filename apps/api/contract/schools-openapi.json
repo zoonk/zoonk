@@ -1207,6 +1207,79 @@
         }
       }
     },
+    "/schools/askForStudentCode": {
+      "post": {
+        "operationId": "askForStudentCode",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Ask for student code",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskForStudentCodeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AskForStudentCodeOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/askToCorrectAlert": {
       "post": {
         "operationId": "askToCorrectAlert",
@@ -8238,6 +8311,79 @@
         }
       }
     },
+    "/schools/signInStudentByEmail": {
+      "post": {
+        "operationId": "signInStudentByEmail",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Sign in student by email",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInStudentByEmailInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignInStudentByEmailOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/signInWithPictures": {
       "post": {
         "operationId": "signInWithPictures",
@@ -11461,6 +11607,31 @@
         "required": [
           "asked"
         ],
+        "additionalProperties": false
+      },
+      "AskForStudentCodeInput": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "address",
+          "attemptId"
+        ],
+        "additionalProperties": false
+      },
+      "AskForStudentCodeOutput": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       },
       "AskToCorrectAlertInput": {
@@ -42693,6 +42864,9 @@
       "SeeClassOutput": {
         "type": "object",
         "properties": {
+          "hasFamilies": {
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
           },
@@ -42857,6 +43031,7 @@
           }
         },
         "required": [
+          "hasFamilies",
           "id",
           "languages",
           "may",
@@ -43929,6 +44104,9 @@
       "SeeNotesOutput": {
         "type": "object",
         "properties": {
+          "hasFamilies": {
+            "type": "boolean"
+          },
           "kinds": {
             "type": "array",
             "items": {
@@ -44021,6 +44199,7 @@
           }
         },
         "required": [
+          "hasFamilies",
           "kinds",
           "notes",
           "today"
@@ -44380,6 +44559,9 @@
           "givenName": {
             "type": "string"
           },
+          "hasFamilies": {
+            "type": "boolean"
+          },
           "hasLeft": {
             "type": "boolean"
           },
@@ -44531,6 +44713,7 @@
           "enrollments",
           "familyName",
           "givenName",
+          "hasFamilies",
           "hasLeft",
           "id",
           "isJoinedTo",
@@ -47066,6 +47249,67 @@
         ],
         "additionalProperties": false
       },
+      "SignInStudentByEmailInput": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "isSharedDevice": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "schoolId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "address",
+          "attemptId",
+          "code",
+          "isSharedDevice",
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "SignInStudentByEmailOutput": {
+        "type": "object",
+        "properties": {
+          "schools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentsSchool"
+            }
+          },
+          "session": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignInWithPicturesOutput"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schools",
+          "session"
+        ],
+        "additionalProperties": false
+      },
       "SignInWithPicturesInput": {
         "type": "object",
         "properties": {
@@ -47652,6 +47896,32 @@
           "completedOn",
           "language",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "StudentsSchool": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "type": "string"
+          },
+          "crestUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "crestUrl",
+          "id",
+          "name"
         ],
         "additionalProperties": false
       },

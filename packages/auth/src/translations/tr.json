@@ -65,6 +65,9 @@
   "schoolLessonsPlanName": "Okul ve dersler",
   "schoolPlanBilled": "Okullar için Zoonk, aylık. Her faturada o günkü öğrenciler sayılır, yeni gelenler bir sonrakine kadar ücretsizdir.",
   "schoolPlanName": "Okul",
+  "schoolWayInAction": "Giriş yap",
+  "schoolWayInIntro": "{school} ile Zoonk’u kullanabilirsiniz. Bu e-posta adresiyle giriş yapın, size bir kod gönderelim.",
+  "schoolWayInSubject": "{school}: Zoonk’a giriş yapın",
   "schoolWordsAction": "Oku",
   "schoolWordsIntro": "{school}: Bir aile, bugün okulda olmayan bir öğrenci hakkında yazdı.",
   "schoolWordsSubject": "Bir aile devamsızlık hakkında yazdı"

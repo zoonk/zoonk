@@ -207,6 +207,8 @@ async function writeFamily(world: SchoolWorld, word: string) {
         })),
       );
 
+    await database.insert(tables.studentEmails).values({ address: word, personId });
+
     await database
       .insert(tables.absences)
       .values({

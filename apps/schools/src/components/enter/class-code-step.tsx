@@ -60,7 +60,7 @@ export function ClassCodeStep({
           {problem === "failed" && t("That didn’t work. Try again.")}
         </p>
       </div>
-      <OtherWays />
+      <OtherWays showsEmail />
     </StepPage>
   );
 }

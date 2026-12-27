@@ -19,6 +19,7 @@ import { openChannels } from "../messages/channels/open-channels";
 import { fillWords, getFamilyWords } from "../messages/family-words/family-words";
 import { type ReachableContact, listWaysToReach } from "../messages/plan-delivery";
 import { getSchoolLanguage, pickLanguage } from "../messages/read-message";
+import { isChildsEmail } from "../people/student-emails";
 import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { hideAddress, sendFamilyCode, writeToContact } from "./family-code";
 
@@ -100,6 +101,11 @@ export const addOwnContact = defineSchoolChange({
 
     if (!found || !proof || !isSame(signProven({ address: found.address, personId }), proof)) {
       return refuse("notProven");
+    }
+
+    // Their child reads that inbox, and would open this page with it.
+    if (await isChildsEmail(db, { address: found.address, adultId: actor.personId })) {
+      return refuse("studentEmail");
     }
 
     const { contacts, person: me } = await holdContacts(db, actor.personId);

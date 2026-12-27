@@ -8,7 +8,7 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { KeyRoundIcon, LogInIcon, PlusIcon, ScanQrCodeIcon } from "lucide-react";
+import { KeyRoundIcon, LogInIcon, MailIcon, PlusIcon, ScanQrCodeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** The other ways in, under the one this screen asks for. */
@@ -16,11 +16,14 @@ export function OtherWays({
   onAnotherClass,
   showsCamera = true,
   showsCode = false,
+  showsEmail = false,
 }: {
   onAnotherClass?: () => void;
   showsCamera?: boolean;
   /** Back to the class's code, from a screen that has no box for it. */
   showsCode?: boolean;
+  /** For an older student. Never on a tablet a class shares, where it's one more thing to read. */
+  showsEmail?: boolean;
 }) {
   const t = useExtracted();
 
@@ -43,6 +46,16 @@ export function OtherWays({
           </ListRowIcon>
           <ListRowContent>
             <ListRowTitle>{t("Use my class’s code")}</ListRowTitle>
+          </ListRowContent>
+        </ListRowLink>
+      )}
+      {showsEmail && (
+        <ListRowLink href="/email">
+          <ListRowIcon>
+            <MailIcon aria-hidden="true" />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>{t("Use my email")}</ListRowTitle>
           </ListRowContent>
         </ListRowLink>
       )}

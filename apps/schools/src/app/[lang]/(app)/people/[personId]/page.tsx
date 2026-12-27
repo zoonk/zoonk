@@ -92,7 +92,8 @@ async function Person({ params, searchParams }: Props) {
           away={
             schoolClass &&
             wide.attendance === "change" &&
-            person.keepsRecords && (
+            person.keepsRecords &&
+            person.hasFamilies && (
               <StudentAway
                 name={student.name.full}
                 personId={personId}

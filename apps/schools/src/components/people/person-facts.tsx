@@ -2,7 +2,11 @@
 
 import { FormSheet } from "@/components/app/form-sheet";
 import { TextField } from "@/components/app/text-field";
-import { changePersonAction, saveHomeAddressAction } from "@/lib/people-actions";
+import {
+  changePersonAction,
+  saveHomeAddressAction,
+  saveStudentEmailsAction,
+} from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
 import {
@@ -25,16 +29,26 @@ import { usePersonReasons } from "./use-person-reasons";
 
 const MAX_ADDRESS = 300;
 
-type Address = { canChangeAddress: boolean; homeAddress: string | null };
+const MAX_EMAILS = 600;
+const NO_EMAILS: readonly string[] = [];
+
+/** Kept with the family's contacts, which not everybody who changes a name may change. */
+type Reach = {
+  canChangeReach: boolean;
+  /** What the student logs in with. */
+  emails: readonly string[];
+  homeAddress: string | null;
+};
 
 function FactsForm({
-  canChangeAddress,
+  canChangeReach,
+  emails,
   homeAddress,
   isStudent,
   onClose,
   open,
   person,
-}: Address & { isStudent: boolean; onClose: () => void; open: boolean; person: SeenPerson }) {
+}: Reach & { isStudent: boolean; onClose: () => void; open: boolean; person: SeenPerson }) {
   const t = useExtracted();
   const id = useId();
   const { change, pending } = useChange(usePersonReasons());
@@ -43,30 +57,41 @@ function FactsForm({
   const [calledName, setCalledName] = useState(person.calledName ?? "");
   const [birthDate, setBirthDate] = useState(person.birthDate ?? "");
   const [address, setAddress] = useState(homeAddress ?? "");
+  const ownEmails = emails.join(", ");
+  const [email, setEmail] = useState(ownEmails);
   const [numbers, setNumbers] = useState(person.numbers);
 
-  // It's kept with the family's contacts, which not everybody who changes a name may change.
+  const saveEmails = async () =>
+    email.trim() === ownEmails
+      ? null
+      : saveStudentEmailsAction({ emails: email.trim(), personId: person.id });
+
   const saveAddress = async () =>
     address.trim() === (homeAddress ?? "")
       ? null
       : saveHomeAddressAction({ address: address.trim() || null, personId: person.id });
 
   const save = async () => {
-    const saved = await saveAddress();
+    for (const saveOne of [saveEmails, saveAddress]) {
+      // oxlint-disable-next-line no-await-in-loop -- The first that's turned down says why.
+      const saved = await saveOne();
 
-    return saved && saved.status !== "ready"
-      ? saved
-      : changePersonAction({
-          facts: {
-            birthDate: birthDate || null,
-            calledName: calledName.trim() || null,
-            familyName: familyName.trim() || null,
-            givenName,
-            languages: person.languages,
-            numbers: numbers.filter(({ value }) => value.trim()),
-          },
-          personId: person.id,
-        });
+      if (saved && saved.status !== "ready") {
+        return saved;
+      }
+    }
+
+    return changePersonAction({
+      facts: {
+        birthDate: birthDate || null,
+        calledName: calledName.trim() || null,
+        familyName: familyName.trim() || null,
+        givenName,
+        languages: person.languages,
+        numbers: numbers.filter(({ value }) => value.trim()),
+      },
+      personId: person.id,
+    });
   };
 
   return (
@@ -98,7 +123,16 @@ function FactsForm({
           value={birthDate}
         />
       )}
-      {canChangeAddress && (
+      {canChangeReach && (
+        <TextField
+          autoComplete="off"
+          label={t("Student’s own email")}
+          maxLength={MAX_EMAILS}
+          onChange={setEmail}
+          value={email}
+        />
+      )}
+      {canChangeReach && (
         <TextField
           autoComplete="off"
           label={t("Home address")}
@@ -130,11 +164,12 @@ function FactsForm({
 
 /** Names, birth date, numbers and languages, as the office keeps them. */
 export function PersonFacts({
-  canChangeAddress = false,
+  canChangeReach = false,
+  emails = NO_EMAILS,
   homeAddress = null,
   isStudent,
   person,
-}: Partial<Address> & { isStudent: boolean; person: SeenPerson }) {
+}: Partial<Reach> & { isStudent: boolean; person: SeenPerson }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const formatDate = useFormatIsoDate();
@@ -150,6 +185,7 @@ export function PersonFacts({
       name: t("Born"),
       value: formatDate(person.birthDate, "row", { year: "always" }),
     },
+    emails.length > 0 && { name: t("Email"), value: emails.join(", ") },
     homeAddress && { name: t("Home address"), value: homeAddress },
     ...person.numbers.map(({ label, value }) => ({ name: label, value })),
     person.languages.length > 0 && {
@@ -193,7 +229,8 @@ export function PersonFacts({
         ))}
       </ListGroup>
       <FactsForm
-        canChangeAddress={canChangeAddress}
+        canChangeReach={canChangeReach}
+        emails={emails}
         homeAddress={homeAddress}
         isStudent={isStudent}
         key={String(isOpen)}

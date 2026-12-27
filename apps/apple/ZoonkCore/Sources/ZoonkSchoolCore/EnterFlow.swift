@@ -16,6 +16,11 @@ public enum EnterStep: Hashable, Sendable {
   case camera
   /// A card's square was read, by this camera or the phone's own.
   case card(String)
+  /// An older student's own email, which their school wrote for them.
+  case studentEmail
+  case studentCode(StudentEmail)
+  /// Their code was right at more than one.
+  case pickSchool([StudentsSchool])
   /// What they gave was right, on a device nobody said whose it is.
   case device
   case askTeacher(schoolLeft: Bool)
@@ -72,6 +77,8 @@ public final class EnterFlow {
 
   public var email = ""
   public var address = ""
+  /// What an older student's school has for them. Never an adult's, whose email is another account's.
+  public var studentEmail = ""
   /// The boxes of whichever code this step asks for, emptied with each try.
   public var code = "" {
     didSet { if !code.isEmpty { problem = nil } }
@@ -89,6 +96,8 @@ public final class EnterFlow {
   @ObservationIgnored private var asking: Task<Void, Never>?
   /// What a child gave, held in memory while they say whose device it is.
   @ObservationIgnored private var given: ((_ isShared: Bool?) -> Void)?
+  /// The same for a right code that opens more than one school.
+  @ObservationIgnored private var picking: ((_ schoolId: String) -> Void)?
 
   public init(waysIn: any WaysIn, sessions: SchoolSessions) {
     self.waysIn = waysIn
@@ -124,6 +133,7 @@ public final class EnterFlow {
     leave()
     path = next
     if next.last != .device { given = nil }
+    if case .pickSchool = next.last {} else { picking = nil }
     if step == .number, classes == nil { loadClasses() }
   }
 
@@ -286,6 +296,63 @@ public final class EnterFlow {
     attempt(nil)
   }
 
+  @ObservationIgnored private var askedAsStudent: StudentEmail?
+
+  /// The answer is the same for an email no school has, so the next step says "if".
+  public func sendStudentCode() {
+    let typed = studentEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !typed.isEmpty else { return }
+    // The same address keeps its try, so an earlier code still on its way opens it too.
+    let email =
+      askedAsStudent.flatMap { $0.address == typed ? $0 : nil }
+      ?? StudentEmail(address: typed, attempt: UUID())
+    askedAsStudent = email
+    sendStudentCode(to: email)
+  }
+
+  private func sendStudentCode(to email: StudentEmail) {
+    ask {
+      try await self.waysIn.sendStudentCode(to: email)
+      return { self.go(.studentCode(email)) }
+    }
+  }
+
+  public func pick(schoolId: String) {
+    picking?(schoolId)
+  }
+
+  /// Each question a right code leads to sends that same code again with its answer.
+  private func enter(_ email: StudentEmail, code: String, isShared: Bool?, schoolId: String?) {
+    ask {
+      switch try await self.waysIn.student(
+        email, code: code, isShared: isShared, schoolId: schoolId)
+      {
+      case .started(let session):
+        try await self.sessions.open(session)
+        return nil
+      case .pickSchool(let schools):
+        return {
+          self.go(.pickSchool(schools))
+          self.picking = {
+            self.enter(email, code: code, isShared: isShared, schoolId: $0)
+          }
+        }
+      }
+    } refused: { error in
+      switch (error as? SchoolRefusal)?.reason {
+      case "askDevice":
+        self.go(.device)
+        self.given = { self.enter(email, code: code, isShared: $0, schoolId: schoolId) }
+        return true
+      case "gone":
+        // It ended while they were asked, so they're back where another one is sent.
+        self.go(.studentCode(email))
+        return false
+      default: return false
+      }
+    }
+  }
+
   /// Over the numbers, so going back is for the next child.
   private func askTeacher(schoolLeft: Bool) {
     let start = studentStart
@@ -400,6 +467,10 @@ public final class EnterFlow {
         return true
       }
     case .cardCode(let number): give(typed, number: number)
+    case .studentCode(let email):
+      // A tablet classes share doesn't ask whose it is.
+      let isKnown = !sessions.here.classCodes.isEmpty
+      enter(email, code: typed, isShared: isKnown ? true : nil, schoolId: nil)
     case .familyCode(let address, _): enter(address, code: typed, joins: false)
     default: break
     }
@@ -412,6 +483,7 @@ public final class EnterFlow {
         try await self.waysIn.sendEmailCode(to: email)
         return nil
       }
+    case .studentCode(let email): sendStudentCode(to: email)
     case .familyCode: sendFamilyCode()
     default: break
     }

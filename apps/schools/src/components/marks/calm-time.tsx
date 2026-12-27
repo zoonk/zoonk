@@ -24,10 +24,12 @@ const HOURS = ["15:00", "16:00", "17:00", "18:00", "19:00"];
 export function CalmTime({
   calmTime,
   canChange,
+  hasFamilies,
   schoolId,
 }: {
   calmTime: string;
   canChange: boolean;
+  hasFamilies: boolean;
   schoolId: string;
 }) {
   const t = useExtracted();
@@ -73,12 +75,14 @@ export function CalmTime({
             )}
           </ListRowTrailing>
         </ListRow>
-        <ListRow className="items-center">
-          <ListRowIcon />
-          <ListRowContent>
-            <ListRowTitle>{t("Families, two hours later")}</ListRowTitle>
-          </ListRowContent>
-        </ListRow>
+        {hasFamilies && (
+          <ListRow className="items-center">
+            <ListRowIcon />
+            <ListRowContent>
+              <ListRowTitle>{t("Families, two hours later")}</ListRowTitle>
+            </ListRowContent>
+          </ListRow>
+        )}
       </ListGroup>
     </PageSection>
   );

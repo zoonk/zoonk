@@ -7,6 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { type Place, findPlace } from "../places/find-place";
+import { isForGrownUps } from "../places/grown-ups";
 import { openYear } from "../places/open-year";
 import { localizedSchema } from "../places/place-schema";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
@@ -28,7 +29,7 @@ const scaleSchema = z.object({
 });
 
 const startSchema = z.object({
-  /** Every grade the place has, for choosing which ones the school teaches. */
+  /** Every grade the place has, for choosing which ones the school teaches. None at a university. */
   allGrades: z.array(namedSchema),
   /** The official ones its subjects follow, by name. Empty where none is ready. */
   curricula: z.array(z.string()),
@@ -115,7 +116,7 @@ export const seeSchoolStart = defineSchoolRead({
     );
 
     return {
-      allGrades: official.stages.flatMap(({ grades }) => grades),
+      allGrades: isForGrownUps(rules) ? [] : official.stages.flatMap(({ grades }) => grades),
       curricula: [...new Set(frameworks.map(({ name }) => name))].toSorted((a, b) =>
         a.localeCompare(b),
       ),

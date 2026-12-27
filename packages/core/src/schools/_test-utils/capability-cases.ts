@@ -199,6 +199,10 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   saveHomeAddress: { ...onPerson, input: ({ personId }) => ({ address: "12 Elm St", personId }) },
   saveImport: onImport,
+  saveStudentEmails: {
+    ...onPerson,
+    input: ({ personId }) => ({ emails: `${personId}@example.com`, personId }),
+  },
   seeAgreement: {
     can: SETTINGS_READERS,
     canElsewhere: SETTINGS_READERS,

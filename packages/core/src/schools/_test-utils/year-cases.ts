@@ -42,6 +42,8 @@ function restoreSubject({ home, homeElsewhere }: SchoolWorld) {
 /** The year, its classes, its courses and how the school works. */
 export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   addClassSubject: everywhere(CLASS_KEEPERS, ({ classId }) => ({ classId, subjectKey: "art" })),
+  // Only a university writes its own, and only whoever may is told so.
+  addNamedSubject: everywhere(CLASS_KEEPERS, ({ classId }) => ({ classId, name: "Calculus 1" })),
   addSchoolDays: everywhere(CLASS_KEEPERS, ({ yearId }) => ({
     from: "2026-10-05",
     kind: "no-class",

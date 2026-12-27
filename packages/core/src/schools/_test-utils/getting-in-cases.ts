@@ -41,6 +41,12 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ role: "own-nobody", schoolId }),
   },
+  // Nobody there has an email, and only whoever may write to them hears it.
+  emailClass: {
+    can: LETS_STUDENTS_IN,
+    canElsewhere: LETS_ANY_STUDENT_IN,
+    input: ({ classId }) => ({ classId }),
+  },
   endHold: {
     can: ["office", "principal"],
     canElsewhere: ["office", "principal"],

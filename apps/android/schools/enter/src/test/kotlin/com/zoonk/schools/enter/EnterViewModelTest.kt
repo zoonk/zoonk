@@ -12,6 +12,9 @@ import com.zoonk.schools.data.FamilyProof
 import com.zoonk.schools.data.MemoryPeople
 import com.zoonk.schools.data.NewSession
 import com.zoonk.schools.data.SchoolSessions
+import com.zoonk.schools.data.StudentAnswer
+import com.zoonk.schools.data.StudentEmail
+import com.zoonk.schools.data.StudentsSchool
 import com.zoonk.schools.data.WaysIn
 import com.zoonk.schools.data.who
 import kotlinx.coroutines.CompletableDeferred
@@ -68,6 +71,28 @@ private class HeldCards : WaysIn {
         given: String,
         isShared: Boolean?,
     ): NewSession = error("Not asked")
+
+    /** Each student's code that was tried, with what it went along with. */
+    val students = mutableListOf<String>()
+    val studentCodes = mutableListOf<StudentEmail>()
+    var schools = emptyList<StudentsSchool>()
+
+    override suspend fun studentCode(email: StudentEmail) {
+        studentCodes += email
+    }
+
+    override suspend fun student(
+        email: StudentEmail,
+        code: String,
+        isShared: Boolean?,
+        schoolId: String?,
+    ): StudentAnswer {
+        students += "$code $schoolId $isShared"
+        refusals.removeFirstOrNull()?.let { throw ApiException(ApiError.Unavailable, "REFUSED", 409, it) }
+        if (schoolId == null && schools.isNotEmpty()) return StudentAnswer.PickSchool(schools)
+        if (isShared == null) throw ApiException(ApiError.Unavailable, "REFUSED", 409, refusal("askDevice", ""))
+        return StudentAnswer.In(NewSession("ava", SessionKind.School))
+    }
 
     override suspend fun takesPhones() = false
 
@@ -172,6 +197,40 @@ class EnterViewModelTest {
         }
 
     @Test
+    fun `a student's one code goes with the school they pick and then with whose device it is`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val sessions = sessions()
+            val model = EnterViewModel(cards, sessions, EnterStep.StudentAddress, SavedStateHandle())
+            cards.schools = listOf(StudentsSchool("one", "One", null, null), StudentsSchool("two", "Two", null, null))
+            model.studentEmail.setTextAndPlaceCursorAtEnd(" ava@uni.example ")
+            model.sendStudentCode()
+            model.checkStudentCode("246810")
+            model.pickSchool("two")
+            assertEquals(EnterStep.Device, model.step)
+
+            model.sayDevice(isShared = false)
+            assertEquals(listOf("246810 null null", "246810 two null", "246810 two false"), cards.students)
+            assertEquals("ava", sessions.current?.bearerToken)
+        }
+
+    @Test
+    fun `a student's code that ended while they were asked is sent again to the same email`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val model = EnterViewModel(cards, sessions(), EnterStep.StudentAddress, SavedStateHandle())
+            model.studentEmail.setTextAndPlaceCursorAtEnd("ava@uni.example")
+            model.sendStudentCode()
+            model.checkStudentCode("246810")
+            cards.refusals += refusal("gone", "")
+            model.sayDevice(isShared = false)
+
+            assertEquals(EnterStep.StudentCode(cards.studentCodes.single()), model.step)
+            assertEquals(EnterProblem.Gone, model.problem)
+            model.sendStudentCodeAgain()
+            assertEquals(1, cards.studentCodes.toSet().size)
+            assertNull(model.problem)
+        }
+
+    @Test
     fun `an account the school has as somebody else leaves before the same code opens the family's page`() =
         runTest(UnconfinedTestDispatcher()) {
             val sessions = SchoolSessions(api, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}).apply { restore() }
@@ -195,9 +254,9 @@ class EnterViewModelTest {
             assertEquals(listOf("grace"), api.left)
             assertTrue(model.isIn)
         }
-
-    private fun refusal(
-        reason: String,
-        name: String,
-    ) = JsonObject(mapOf("reason" to JsonPrimitive(reason), "name" to JsonPrimitive(name)))
 }
+
+private fun refusal(
+    reason: String,
+    name: String,
+) = JsonObject(mapOf("reason" to JsonPrimitive(reason), "name" to JsonPrimitive(name)))

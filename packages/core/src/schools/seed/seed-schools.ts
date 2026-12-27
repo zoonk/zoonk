@@ -17,6 +17,7 @@ import { type SeededRound, seedRound } from "./seed-rounds";
 import { listTownClasses, seedTown, tallySeeded } from "./seed-town";
 import { seedTraining } from "./seed-training";
 import { seedUnits } from "./seed-units";
+import { LARKFIELD, seedUniversity } from "./seed-university";
 import { seedWritingTasks } from "./seed-writing-tasks";
 import { seededId } from "./seeded-ids";
 import {
@@ -701,6 +702,7 @@ export const SCHOOLS: SeededSchool[] = [
   OAKFIELD,
   ORRIN,
   HARBOR,
+  LARKFIELD,
 ];
 
 const ROUNDS: readonly SeededRound[] = [
@@ -862,6 +864,7 @@ export async function seedSchools(): Promise<void> {
     },
   ]);
 
+  await seedUniversity();
   await seedClassYear(YEAR_AT_JARDIM);
   await seedExam({ className: "9º A", school: JARDIM, teacher: ["Caetano", "Mello"] });
 

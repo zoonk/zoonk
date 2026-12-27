@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** What someone had chosen before they signed in. */
-function readChosen({ name, place, school, town }: Query): ChosenSchool | null {
+function readChosen({ name, place, school, town, university }: Query): ChosenSchool | null {
   if (typeof name !== "string" || !name) {
     return null;
   }
@@ -30,7 +30,9 @@ function readChosen({ name, place, school, town }: Query): ChosenSchool | null {
     return null;
   }
 
-  return where ? { from: "typed", name, place, town: where } : { from: "alone", name, place };
+  return where
+    ? { from: "typed", isUniversity: university !== undefined, name, place, town: where }
+    : { from: "alone", name, place };
 }
 
 async function Steps({ searchParams }: Pick<PageProps<"/[lang]/new">, "searchParams">) {

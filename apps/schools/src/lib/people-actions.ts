@@ -26,6 +26,7 @@ import {
 } from "@zoonk/core/schools/people/health-notes";
 import { saveHomeAddress } from "@zoonk/core/schools/people/home-address";
 import { joinPeople, splitPeople } from "@zoonk/core/schools/people/join-people";
+import { saveStudentEmails } from "@zoonk/core/schools/people/student-emails";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -43,6 +44,12 @@ export async function saveHomeAddressAction(
   input: Unchecked<z.input<typeof saveHomeAddress.input>>,
 ) {
   return runChange(saveHomeAddress, input);
+}
+
+export async function saveStudentEmailsAction(
+  input: Unchecked<z.input<typeof saveStudentEmails.input>>,
+) {
+  return runChange(saveStudentEmails, input);
 }
 
 export async function changePersonAction(input: Unchecked<z.input<typeof changePerson.input>>) {

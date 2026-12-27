@@ -1,7 +1,13 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
-import { addStudentsAction, addSubjectAction, removeClassAction } from "@/lib/class-actions";
+import { TextField } from "@/components/app/text-field";
+import {
+  addNamedSubjectAction,
+  addStudentsAction,
+  addSubjectAction,
+  removeClassAction,
+} from "@/lib/class-actions";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { useChange } from "@/lib/use-change";
 import { writeHours } from "@zoonk/core/schools/classes/class-hours";
@@ -10,6 +16,7 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowDescription,
+  ListRowIcon,
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
@@ -27,6 +34,8 @@ import { ClassFacts } from "./class-facts";
 import { type ClassView, type Person, type SubjectView } from "./class-setup-view";
 import { NOBODY, NamesField, areGradesPicked } from "./names-field";
 import { SubjectSheet } from "./subject-sheet";
+
+const MAX_SUBJECT = 80;
 
 type Props = { schoolClass: ClassView; teachers: readonly Person[] };
 
@@ -104,6 +113,55 @@ function AddSubject({ schoolClass: { canAdd, id } }: Pick<Props, "schoolClass">)
   );
 }
 
+/** A university writes what each class studies, by the name it goes by there. */
+function NameSubject({ schoolClass: { id } }: Pick<Props, "schoolClass">) {
+  const t = useExtracted();
+  const { change, pending } = useChange();
+  const [isOpen, setIsOpen] = useState(false);
+  const [name, setName] = useState("");
+
+  return (
+    <>
+      <ListRowButton aria-haspopup="dialog" onClick={() => setIsOpen(true)}>
+        <ListRowIcon>
+          <PlusIcon aria-hidden="true" />
+        </ListRowIcon>
+        <ListRowContent>
+          <ListRowTitle>{t("Add a subject")}</ListRowTitle>
+        </ListRowContent>
+      </ListRowButton>
+      <FormSheet
+        busy={pending}
+        canSave={name.trim() !== ""}
+        onClose={() => setIsOpen(false)}
+        onSubmit={() =>
+          change(() => addNamedSubjectAction({ classId: id, name }), {
+            onDone: () => {
+              setName("");
+              setIsOpen(false);
+            },
+          })
+        }
+        open={isOpen}
+        title={t("Add a subject")}
+      >
+        <TextField
+          autoComplete="off"
+          autoFocus
+          label={t({
+            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+            message: "Name",
+          })}
+          maxLength={MAX_SUBJECT}
+          onChange={setName}
+          required
+          value={name}
+        />
+      </FormSheet>
+    </>
+  );
+}
+
 function Subjects({ schoolClass, teachers }: Props) {
   const t = useExtracted();
   const [open, setOpen] = useState<string | null>(null);
@@ -121,7 +179,11 @@ function Subjects({ schoolClass, teachers }: Props) {
             subject={one}
           />
         ))}
-        <AddSubject schoolClass={schoolClass} />
+        {schoolClass.namesSubjects ? (
+          <NameSubject schoolClass={schoolClass} />
+        ) : (
+          <AddSubject schoolClass={schoolClass} />
+        )}
       </ListGroup>
       {subject && (
         <SubjectSheet

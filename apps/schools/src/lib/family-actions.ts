@@ -1,6 +1,7 @@
 "use server";
 
 import { announceAbsence, takeBackAbsence } from "@zoonk/core/schools/absences/announce-absence";
+import { typedAddressSchema } from "@zoonk/core/schools/access/typed-address-schema";
 import { recordAiChoice, sayAiChoice } from "@zoonk/core/schools/ai/family-no";
 import { askFamilyCode } from "@zoonk/core/schools/families/family-code";
 import { askAtFamilyDoor } from "@zoonk/core/schools/families/family-door";
@@ -14,7 +15,6 @@ import {
   passNewContact,
   removeOwnContact,
 } from "@zoonk/core/schools/families/own-contacts";
-import { typedAddressSchema } from "@zoonk/core/schools/families/sign-in-tasks";
 import { bookTogether } from "@zoonk/core/schools/meetings/book-meeting";
 import { askToCorrectAlert } from "@zoonk/core/schools/people/health-notes";
 import { type Unchecked } from "@zoonk/utils/unchecked";

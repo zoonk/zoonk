@@ -56,6 +56,7 @@ const CASES: Record<string, TaskCase> = {
     input: ({ home: { personId } }) => ({ address: "not an address", personId }),
     says: "unreadable",
   },
+  askForStudentCode: { input: () => ({ address: "nobody@example.com", attemptId: randomUUID() }) },
   askWhyWrong: {
     ...STUDENT,
     input: ({ home: { given } }) => ({ stepId: given.stepId, workId: given.workId }),
@@ -138,6 +139,16 @@ const CASES: Record<string, TaskCase> = {
       attemptId: randomUUID(),
       code: "123456",
       joinsAccount: false,
+    }),
+    says: "gone",
+  },
+  signInStudentByEmail: {
+    input: () => ({
+      address: "nobody@example.com",
+      attemptId: randomUUID(),
+      code: "123456",
+      isSharedDevice: null,
+      schoolId: null,
     }),
     says: "gone",
   },

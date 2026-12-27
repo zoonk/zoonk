@@ -1,5 +1,6 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { type Place } from "../places/find-place";
+import { isForGrownUps } from "../places/grown-ups";
 import { type GradeName, listGradeNames, readGrades } from "../places/read-grades";
 import {
   type GradeDoubt,
@@ -105,12 +106,14 @@ export function makeClassBook({
   const classes = new Map<string, ListClass>();
 
   /** The class of one line, with the grades its own column gives. */
-  const readSaid = ({ gradeText: written, text }: SaidClass) => {
+  const readSaid = ({ gradeText: typed, text }: SaidClass) => {
     const isByGrade = names.isByGrade(text);
     // A child whose line leaves the grade out is in the "Red" somebody said they're in.
     const picked = isByGrade ? answers.classes[normalizeString(takeName(text).rest)] : undefined;
-    const gradeText = written || (picked?.length === 1 ? (picked[0] ?? "") : "");
-    const column = gradeText ? (readGrades({ grades, typed: gradeText }) ?? []) : [];
+    const gradeText = typed || (picked?.length === 1 ? (picked[0] ?? "") : "");
+    const written = gradeText ? (readGrades({ grades, typed: gradeText }) ?? []) : [];
+    // At a university "Calculus 2" is a class's name, and every class is in the one grade there is.
+    const column = isForGrownUps(place) ? order : written;
     const read = readClassName({ gradeText, grades, pair: pairs.meaningOf(text), text });
 
     return {

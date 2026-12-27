@@ -9,6 +9,8 @@ import { type SchoolSessionRow, readSchoolSession } from "../sessions/read-schoo
 type SchoolPlace = {
   /** The one message a link opened, which is then all they may reach. */
   deliveryId?: string | null;
+  /** The email of their own a student got in with, which does the same as a key. */
+  emailId?: string | null;
   /** The key a student got in with, which keeps them in only while it would let them in. */
   keyId?: string | null;
   personId: string;
@@ -26,7 +28,12 @@ function toCaller(rows: SchoolSessionRow[]): SchoolCaller | null {
   return first && !isMixed
     ? {
         kind: first.kind,
-        places: rows.map(({ keyId, personId, schoolId }) => ({ keyId, personId, schoolId })),
+        places: rows.map(({ emailId, keyId, personId, schoolId }) => ({
+          emailId,
+          keyId,
+          personId,
+          schoolId,
+        })),
       }
     : null;
 }

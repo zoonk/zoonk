@@ -57,6 +57,7 @@ async function Notes({
   return (
     <StudentNotes
       canWrite={canWrite}
+      hasFamilies={answer.data.hasFamilies}
       kinds={answer.data.kinds}
       name={name}
       notes={answer.data.notes}

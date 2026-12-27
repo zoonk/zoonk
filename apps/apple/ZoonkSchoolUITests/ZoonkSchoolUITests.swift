@@ -62,6 +62,32 @@ struct ZoonkSchoolUITests {
     look("today-student")
   }
 
+  @Test func anOlderStudentGetsInWithTheirEmailAtTheSchoolTheyPick() throws {
+    try start(as: "nobody", with: answers(of: "student"))
+    defer { app.terminate() }
+    try press("I’m a student")
+    try #require(app.textFields["Your class’s code"].waitForExistence(timeout: 10))
+    look("email-1-class-code")
+    try press("Use my email")
+
+    let address = app.textFields["What’s your email?"]
+    try #require(address.waitForExistence(timeout: 10))
+    address.typeText("ava@uni.example")
+    look("email-2-address")
+    try press("Send me a code")
+
+    let code = app.textFields["Your code"]
+    try #require(code.waitForExistence(timeout: 10))
+    look("email-3-code")
+    code.typeText("123456")
+    try #require(app.staticTexts["Which school?"].waitForExistence(timeout: 10))
+    look("email-4-schools")
+    try press("Riverbend School")
+    try press("Mine, You stay logged in for a month")
+
+    #expect(app.tabBars.buttons["Subjects"].waitForExistence(timeout: 10))
+  }
+
   @Test func aFamilyGetsInWithTheAddressTheirSchoolHas() throws {
     try start(as: "nobody", with: answers(of: "family"))
     defer { app.terminate() }

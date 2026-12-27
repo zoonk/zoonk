@@ -926,6 +926,7 @@
       "sent": { "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d" },
       "body": {
         "data": {
+          "hasFamilies": true,
           "kinds": [
             { "isSerious": false, "key": "helped", "name": null },
             { "isSerious": false, "key": "workedHard", "name": null },
@@ -1412,6 +1413,7 @@
       "sent": { "personId": "f70b5b62-cc33-73c5-8ead-ea4929b364df" },
       "body": {
         "data": {
+          "hasFamilies": true,
           "kinds": [
             { "isSerious": false, "key": "helped", "name": null },
             { "isSerious": false, "key": "workedHard", "name": null },
