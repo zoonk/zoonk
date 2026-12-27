@@ -1,4 +1,5 @@
 import { normalizeString } from "@zoonk/utils/string";
+import { isForGrownUps } from "../places/grown-ups";
 import { type Stage } from "../places/place-schema";
 
 export type ClassToMove = { gradeKeys: string[]; id: string; name: string };
@@ -9,6 +10,12 @@ function listGradeKeys(stages: Stage[]): string[] {
 
 export function getNextGrade({ grade, stages }: { grade: string; stages: Stage[] }): string | null {
   const keys = listGradeKeys(stages);
+
+  // A university has no grade to go up to, and its students go on.
+  if (isForGrownUps({ stages }) && keys.length === 1) {
+    return keys.includes(grade) ? grade : null;
+  }
+
   const place = keys.indexOf(grade);
   return place === -1 ? null : (keys[place + 1] ?? null);
 }

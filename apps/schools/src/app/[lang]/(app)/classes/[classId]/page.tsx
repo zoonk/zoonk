@@ -78,6 +78,7 @@ async function Class({ params, searchParams }: Props) {
       {students.length > 0 ? (
         <>
           <StudentList
+            hasFamilies={seen.hasFamilies}
             noteKinds={seen.noteKinds}
             states={learning?.students ?? {}}
             students={students}

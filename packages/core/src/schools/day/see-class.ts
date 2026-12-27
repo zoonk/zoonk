@@ -5,6 +5,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourses } from "../classes/name-courses";
 import { listNoteKinds } from "../notes/note-kinds";
+import { isForGrownUps } from "../places/grown-ups";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
@@ -23,9 +24,11 @@ export const shownNameSchema = z
   .meta({ id: "ShownName" });
 
 const classSchema = z.object({
+  /** What this person may also do here, so the page offers only that. */
+  /** False at a university, where nobody writes to a family. */
+  hasFamilies: z.boolean(),
   id: z.string(),
   languages: z.array(z.string()),
-  /** What this person may also do here, so the page offers only that. */
   may: z.object({
     askRoom: z.boolean(),
     changeClass: z.boolean(),
@@ -115,6 +118,7 @@ export const seeClass = defineSchoolRead({
     const alerts = await readAlerts({ db, personIds: students.map(({ personId }) => personId) });
 
     return {
+      hasFamilies: !isForGrownUps(school.settings.place),
       id: classId,
       languages,
       may: {

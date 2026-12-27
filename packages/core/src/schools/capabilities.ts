@@ -17,6 +17,7 @@ import {
 } from "./classes/change-class";
 import { listClasses } from "./classes/list-classes";
 import { makeClass } from "./classes/make-class";
+import { addNamedSubject } from "./classes/own-subjects";
 import { seeClassSetup } from "./classes/see-class-setup";
 import { seeNewClass } from "./classes/see-new-class";
 import { listTeachers, setClassTeacher, setSubjectTeacher } from "./classes/teachers";
@@ -182,6 +183,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
 
   // Its classes and how the school works.
   addClassSubject,
+  addNamedSubject,
   addStudentsToClass,
   changeClass,
   removeClass,

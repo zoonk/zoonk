@@ -117,7 +117,10 @@ async function Invite({
   ]);
 
   const canInviteFamilies =
-    areas.contacts === "change" && school.keepsRecords && found.status === "ready";
+    areas.contacts === "change" &&
+    school.keepsRecords &&
+    school.hasFamilies &&
+    found.status === "ready";
 
   const classes = canInviteFamilies ? found.data : [];
   const canInviteStaff = areas.roles === "change";

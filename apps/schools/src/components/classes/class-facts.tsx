@@ -145,15 +145,17 @@ export function ClassFacts({
           onOpen={() => setOpen("name")}
           value={name}
         />
-        <DetailRow
-          icon={GraduationCapIcon}
-          label={t("Grade")}
-          onOpen={() => setOpen("grades")}
-          value={grades
-            .filter(({ key }) => gradeKeys.includes(key))
-            .map((grade) => grade.name)
-            .join(", ")}
-        />
+        {grades.length > 1 && (
+          <DetailRow
+            icon={GraduationCapIcon}
+            label={t("Grade")}
+            onOpen={() => setOpen("grades")}
+            value={grades
+              .filter(({ key }) => gradeKeys.includes(key))
+              .map((grade) => grade.name)
+              .join(", ")}
+          />
+        )}
         {!isAlone && (
           <DetailRow
             icon={SunMediumIcon}

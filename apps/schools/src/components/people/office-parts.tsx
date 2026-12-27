@@ -20,7 +20,7 @@ export async function OfficeParts({ areas, person }: { areas: SchoolAreas; perso
     getExtracted(),
     getClassChoices({ schoolId }),
     getContacts({ personId: id }),
-    person.keepsRecords ? getAiNoes({ personId: id }) : null,
+    person.keepsRecords && person.hasFamilies ? getAiNoes({ personId: id }) : null,
   ]);
 
   return (
@@ -33,7 +33,7 @@ export async function OfficeParts({ areas, person }: { areas: SchoolAreas; perso
         isStudent
         person={person}
       />
-      {person.keepsRecords && contacts.status === "ready" && (
+      {person.keepsRecords && person.hasFamilies && contacts.status === "ready" && (
         <PersonFamily
           adults={contacts.data.adults}
           canChange={areas.custody === "change"}
@@ -52,7 +52,13 @@ export async function OfficeParts({ areas, person }: { areas: SchoolAreas; perso
       )}
       {noes?.status === "ready" && <PersonAi {...noes.data} personId={id} />}
       {areas.exports && person.keepsRecords && (
-        <FamilyAsks hasLeft={person.hasLeft} name={person.name} personId={id} schoolId={schoolId} />
+        <FamilyAsks
+          hasFamily={person.hasFamilies}
+          hasLeft={person.hasLeft}
+          name={person.name}
+          personId={id}
+          schoolId={schoolId}
+        />
       )}
       <SamePerson person={person} />
     </>

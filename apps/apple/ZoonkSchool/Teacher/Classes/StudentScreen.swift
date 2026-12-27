@@ -230,7 +230,8 @@ private struct Notes: View {
             Button {
               notes.start(
                 .init(
-                  personID: page.personID, name: page.name, kinds: read.kinds.map(NoteKind.init)))
+                  personID: page.personID, name: page.name, kinds: read.kinds.map(NoteKind.init),
+                  hasFamilies: read.hasFamilies))
             } label: {
               Label {
                 Text("Add a note", tableName: "Teacher")

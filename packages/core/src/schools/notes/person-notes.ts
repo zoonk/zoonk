@@ -6,6 +6,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { getSchoolDay } from "../access/school-day";
 import { seal, unseal } from "../access/seal";
 import { startTellingHelpers } from "../due/start-due-work";
+import { isForGrownUps } from "../places/grown-ups";
 import { reportNote, unreportNote } from "../safety/open-asks";
 import { nameWriters } from "./name-writers";
 import { listNoteKinds } from "./note-kinds";
@@ -40,7 +41,13 @@ export const seeNotes = defineSchoolRead({
   input: ofPerson,
   isOnPhone: true,
   name: "seeNotes",
-  output: z.object({ kinds: z.array(kindSchema), notes: z.array(noteSchema), today: z.iso.date() }),
+  output: z.object({
+    /** False at a university, where a note is for nobody's family. */
+    hasFamilies: z.boolean(),
+    kinds: z.array(kindSchema),
+    notes: z.array(noteSchema),
+    today: z.iso.date(),
+  }),
   run: async ({ actor, db, may, now, school }, { personId }) => {
     const isStaff = actor.audience === "staff";
 
@@ -55,6 +62,7 @@ export const seeNotes = defineSchoolRead({
     const mayFix = isStaff && may("change", "notes");
 
     return {
+      hasFamilies: !isForGrownUps(school.settings.place),
       kinds,
       notes: notes.map(({ familySees, happenedOn, id, kind, words, writtenById }) => ({
         canRemove: mayFix && writtenById === actor.personId,

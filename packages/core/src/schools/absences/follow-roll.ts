@@ -7,6 +7,7 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { type SeenDay, readSeenDays } from "../attendance/read-seen";
 import { finishSchoolWork, hurrySchoolWorks } from "../due/school-due";
+import { isForGrownUps } from "../places/grown-ups";
 import { askOn, tellArrived } from "./absence-news";
 import {
   type AbsenceCase,
@@ -348,6 +349,11 @@ export async function followRoll({
 }: Pick<Following, "by" | "day" | "db" | "now" | "school"> & {
   enrollmentIds: readonly string[];
 }): Promise<{ isRinging: boolean }> {
+  // Nobody looks for a grown-up who didn't come to a lecture. The attendance has it.
+  if (isForGrownUps(school.settings.place)) {
+    return { isRinging: false };
+  }
+
   const personIds = await holdChildren(db, enrollmentIds);
 
   await db.execute(sql`

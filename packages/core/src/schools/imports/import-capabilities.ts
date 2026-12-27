@@ -203,6 +203,7 @@ export const saveImport = defineSchoolChange({
       keepsRecords: school.keepsRecords,
       list,
       place,
+      schoolId: school.id,
       today: getSchoolDay({ now, timeZone: school.timeZone }),
       year,
     });

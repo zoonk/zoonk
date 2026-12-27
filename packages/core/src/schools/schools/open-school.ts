@@ -12,6 +12,7 @@ import { getSignedInAdult } from "../access/signed-in-adult";
 import { readPersonName } from "../imports/read-person-name";
 import { pickStages, toSchoolSearch } from "../official-schools/official-school";
 import { findPlace } from "../places/find-place";
+import { startUniversity } from "../places/university";
 
 const MAX_TEXT = 120;
 const text = z.string().trim().min(1).max(MAX_TEXT);
@@ -48,7 +49,15 @@ const inputSchema = z.discriminatedUnion("from", [
     from: z.literal("list"),
     officialSchoolId: uuidSchema(),
   }),
-  z.strictObject({ ...shared, from: z.literal("typed"), name: text, place: country, town: text }),
+  z.strictObject({
+    ...shared,
+    from: z.literal("typed"),
+    /** A university or a college, where everyone who studies is a grown-up. */
+    isUniversity: z.boolean().default(false),
+    name: text,
+    place: country,
+    town: text,
+  }),
   z.strictObject({ ...shared, from: z.literal("alone"), name: text, place: country }),
 ]);
 
@@ -155,7 +164,10 @@ async function findNew({
     officialNumber: null,
     officialSchoolId: null,
     place: input.place,
-    settings: {},
+    settings:
+      input.from === "typed" && input.isUniversity
+        ? { place: startUniversity(findPlace({ code: input.place })) }
+        : {},
     town: input.from === "typed" ? input.town : null,
   };
 }

@@ -63,12 +63,13 @@ internal fun SaysNotes(
     }
 }
 
-/** What happened with [name], for their teachers and, if they say so, their family. */
+/** What happened with [name], for their teachers and, if they say so and [hasFamilies], their family. */
 @Composable
 internal fun QuickNote(
     personId: String,
     name: String,
     kinds: List<SeeClassOutputNoteKindsInner>,
+    hasFamilies: Boolean,
     model: NoteViewModel,
     onClose: () -> Unit,
 ) {
@@ -104,9 +105,11 @@ internal fun QuickNote(
             placeholder = { Text(more) },
             maxLength = MOST_WORDS,
         )
-        Choices(stringResource(R.string.school_note_who_reads)) {
-            SelectionChip(stringResource(R.string.school_note_teachers), !familySees, onClick = { familySees = false })
-            SelectionChip(stringResource(R.string.school_note_family), familySees, onClick = { familySees = true })
+        if (hasFamilies) {
+            Choices(stringResource(R.string.school_note_who_reads)) {
+                SelectionChip(stringResource(R.string.school_note_teachers), !familySees, onClick = { familySees = false })
+                SelectionChip(stringResource(R.string.school_note_family), familySees, onClick = { familySees = true })
+            }
         }
     }
 }

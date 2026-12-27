@@ -165,7 +165,9 @@ export function ConfirmSchool({
           <Fact
             icon={PresentationIcon}
             label={nameGradeRange(toName(first.name), toName(last.name))}
-            onEdit={start.isDone ? undefined : () => setEditing("grades")}
+            onEdit={
+              start.isDone || start.allGrades.length === 0 ? undefined : () => setEditing("grades")
+            }
           />
         )}
         {start.scale && (

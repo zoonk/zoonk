@@ -82,10 +82,12 @@ const NO_STATES: readonly SkillState[] = [];
 
 /** Each student with what everyone must know about them and the unit's skills. */
 export function StudentList({
+  hasFamilies,
   noteKinds,
   states,
   students,
 }: {
+  hasFamilies: boolean;
   noteKinds: SeenClass["noteKinds"];
   /** By person. */
   states: Partial<Record<string, SkillState[]>>;
@@ -114,7 +116,12 @@ export function StudentList({
           );
         })}
       </ListGroup>
-      <QuickNote kinds={noteKinds} onClose={() => setPerson(null)} person={person} />
+      <QuickNote
+        hasFamilies={hasFamilies}
+        kinds={noteKinds}
+        onClose={() => setPerson(null)}
+        person={person}
+      />
     </>
   );
 }

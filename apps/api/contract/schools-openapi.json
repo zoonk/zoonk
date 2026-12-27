@@ -42873,6 +42873,9 @@
               "type": "string"
             }
           },
+          "hasFamilies": {
+            "type": "boolean"
+          },
           "may": {
             "type": "object",
             "properties": {
@@ -43030,6 +43033,7 @@
         "required": [
           "id",
           "languages",
+          "hasFamilies",
           "may",
           "name",
           "noteKinds",
@@ -44100,6 +44104,9 @@
       "SeeNotesOutput": {
         "type": "object",
         "properties": {
+          "hasFamilies": {
+            "type": "boolean"
+          },
           "kinds": {
             "type": "array",
             "items": {
@@ -44192,6 +44199,7 @@
           }
         },
         "required": [
+          "hasFamilies",
           "kinds",
           "notes",
           "today"
@@ -44551,6 +44559,9 @@
           "givenName": {
             "type": "string"
           },
+          "hasFamilies": {
+            "type": "boolean"
+          },
           "hasLeft": {
             "type": "boolean"
           },
@@ -44702,6 +44713,7 @@
           "enrollments",
           "familyName",
           "givenName",
+          "hasFamilies",
           "hasLeft",
           "id",
           "isJoinedTo",

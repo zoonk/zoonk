@@ -5,7 +5,7 @@ import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
 import { getRollComparison } from "../classes/roll-order";
-import { listSubjectKeys } from "../classes/subject-keys";
+import { listFirstSubjects } from "../classes/subject-keys";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
 import { type Place } from "../places/find-place";
 import { type YearRules } from "../places/year-schema";
@@ -92,7 +92,7 @@ function listNewClasses({
         roles: [],
         room: from.room,
         shift: from.shift,
-        subjects: listSubjectKeys({ gradeKeys: [next], rules }).map((subjectKey) => ({
+        subjects: listFirstSubjects({ gradeKeys: [next], rules }).map((subjectKey) => ({
           grades: [],
           roles: [],
           subjectKey,

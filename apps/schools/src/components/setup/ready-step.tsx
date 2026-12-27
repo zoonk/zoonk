@@ -19,7 +19,12 @@ function toQuery(chosen: ChosenSchool): Record<string, string> {
   }
 
   return from === "typed"
-    ? { name, place: chosen.place, town: chosen.town }
+    ? {
+        name,
+        place: chosen.place,
+        town: chosen.town,
+        ...(chosen.isUniversity && { university: "1" }),
+      }
     : { name, place: chosen.place };
 }
 

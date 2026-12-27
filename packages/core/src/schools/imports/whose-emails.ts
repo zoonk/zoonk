@@ -1,4 +1,5 @@
 import { type Place } from "../places/find-place";
+import { isForGrownUps } from "../places/grown-ups";
 import { joinContacts } from "./join-lines";
 import { type ListAdult, type ListAnswers, type ListStudent } from "./list-contract";
 
@@ -12,13 +13,10 @@ export function withEmails<T extends Pick<ListStudent, "contacts" | "emails">>(
 
 /** Younger than this, an email beside a child's name is their home's, and nobody is asked. */
 const OWN_EMAIL_FROM_AGE = 12;
-const GROWN_UP = 18;
 
 /** Where everyone is a grown-up, an email beside a name is that person's. */
 export function whoseEmails({ answers, place }: { answers: ListAnswers; place: Place }) {
-  const ages = place.stages.flatMap(({ grades }) => grades.map(({ age }) => age));
-  const isForGrownUps = ages.length > 0 && ages.every((age) => age >= GROWN_UP);
-  return answers.emails ?? (isForGrownUps ? "students" : undefined);
+  return answers.emails ?? (isForGrownUps(place) ? "students" : undefined);
 }
 
 export function findEmailDoubt({

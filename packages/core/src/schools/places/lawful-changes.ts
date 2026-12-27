@@ -1,4 +1,5 @@
 import { type Place } from "./find-place";
+import { isGrownUp } from "./grown-ups";
 import { type AttendanceMinimum, type Grade } from "./place-schema";
 import { matchGrade, ruleFor, rulesFor } from "./rule-for";
 import { getPassMark, getPassShare, isMarked } from "./scale-values";
@@ -21,12 +22,19 @@ function listGrades(place: Place): Grade[] {
   return place.stages.flatMap((stage) => stage.grades);
 }
 
-/** Every grade of the school beside the place's own, which holds the law for it. */
+/**
+ * Every grade of the school beside the place's own, which holds the law for it. A place's files are about schools, so
+ * a grade of grown-ups that isn't one of theirs has none.
+ */
 function pairGrades({ chosen, official }: Places) {
-  return listGrades(chosen).map((grade) => ({
-    grade: grade.key,
-    lawGrade: matchGrade({ grade, stages: official.stages })?.key ?? grade.key,
-  }));
+  const own = new Set(listGrades(official).map(({ key }) => key));
+
+  return listGrades(chosen)
+    .filter((grade) => own.has(grade.key) || !isGrownUp(grade))
+    .map((grade) => ({
+      grade: grade.key,
+      lawGrade: matchGrade({ grade, stages: official.stages })?.key ?? grade.key,
+    }));
 }
 
 function isWeaker({ asked, law }: { asked: AttendanceMinimum | null; law: AttendanceMinimum }) {

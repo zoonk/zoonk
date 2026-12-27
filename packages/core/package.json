@@ -1146,6 +1146,7 @@
     "./schools/classes/class-shape": "./src/schools/classes/class-shape.ts",
     "./schools/classes/get-classes": "./src/schools/classes/get-classes.ts",
     "./schools/classes/make-class": "./src/schools/classes/make-class.ts",
+    "./schools/classes/own-subjects": "./src/schools/classes/own-subjects.ts",
     "./schools/classes/read-student-names": "./src/schools/classes/read-student-names.ts",
     "./schools/classes/room-things": "./src/schools/classes/room-things.ts",
     "./schools/classes/teachers": "./src/schools/classes/teachers.ts",

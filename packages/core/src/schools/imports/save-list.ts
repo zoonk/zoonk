@@ -1,6 +1,8 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { isUuid } from "@zoonk/utils/uuid";
+import { nameSubjects } from "../classes/own-subjects";
+import { isForGrownUps } from "../places/grown-ups";
 import { followRoundsAgain } from "../rounds/follow-round";
 import { type Filled } from "./import-content";
 import { saveClasses, saveEnrollments } from "./save-classes";
@@ -25,7 +27,7 @@ function keepAllowed({ can, list, ...saving }: Saving): Saving {
 /** Everything a list says, in the transaction that saves it. */
 export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made: MadeRows }> {
   const saving = keepAllowed(asked);
-  const { can, db, keepsRecords, list } = saving;
+  const { can, db, keepsRecords, list, place, schoolId, year } = saving;
   const adults = keepsRecords && can.custody ? list.adults : [];
   const listed = list.students.map(({ id }) => id);
 
@@ -73,8 +75,22 @@ export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made:
     toOwnNumber,
   });
 
+  // A university's staff list is what says its subjects.
+  const { subjects: named } = isForGrownUps(place)
+    ? await nameSubjects(db, {
+        names: list.staff.flatMap(({ teaches }) => teaches.flatMap(({ subjects }) => subjects)),
+        schoolId,
+        yearId: year.id,
+      })
+    : place;
+
   // A practice space writes a phone only for someone who works here, so the job comes first.
-  const { roles, subjects } = await saveRoles({ classes, ids, saving });
+  const { roles, subjects } = await saveRoles({
+    classes,
+    ids,
+    saving: { ...saving, place: { ...place, subjects: named } },
+  });
+
   const saved = can.contacts ? await saveContacts({ adults, ids, saving }) : [];
   const guardians = can.custody ? await saveGuardians({ ids, saving }) : [];
   const studentEmails = can.contacts ? await saveEmails({ ids, saving }) : [];
@@ -82,6 +98,7 @@ export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made:
   const contacts = await settleSharedEmails(db, {
     childIds: listed.map((id) => ids.get(id) ?? id),
     contactIds: saved,
+    emailIds: studentEmails,
   });
 
   const enrollments = await saveEnrollments({ classes, ids, saving });
