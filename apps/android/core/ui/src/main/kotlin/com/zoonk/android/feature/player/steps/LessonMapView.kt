@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,16 +32,22 @@ import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.player.drawing.Drawing
+import com.zoonk.android.feature.player.drawing.DrawingPart
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonMapIdeasInner
+import com.zoonk.api.models.LessonMapIdeasInnerCasesInner
 
 /**
  * The lesson's ideas as a mind map around its title (concept 3's end screen), always all in view,
@@ -51,7 +60,7 @@ fun LessonMapView(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        MindMap(content.title, content.map.ideas)
+        MindMap(content.title, content.map.what, content.map.ideas, content.drawing)
         if (content.map.shape == LessonMap.Shape.NESTED) {
             Text(
                 stringResource(R.string.player_lesson_map_nested),
@@ -71,25 +80,21 @@ fun LessonMapView(
 @Composable
 private fun MindMap(
     title: String,
+    what: String?,
     ideas: List<LessonMapIdeasInner>,
+    drawing: Drawing?,
 ) {
     val line = MaterialTheme.colorScheme.outline
     var branches by remember { mutableStateOf(emptyList<Pair<Offset, Offset>>()) }
 
     Layout(
         content = {
-            Text(
-                title,
-                Modifier
-                    .semantics { traversalIndex = -1f }
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
-                    .padding(12.dp, 6.dp),
-                style = MaterialTheme.typography.titleSmall,
-            )
+            MapCenter(title, what)
             ideas.forEachIndexed { index, idea ->
                 MindMapIdea(
-                    index,
+                    if (ideas.all { it.cases == null }) index + 1 else null,
                     idea,
+                    drawing,
                     Modifier.semantics {
                         collectionItemInfo = CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
                     },
@@ -115,18 +120,25 @@ private fun MindMap(
                 },
     ) { measurables, constraints ->
         val width = constraints.maxWidth
-        val twoColumns = width >= (TWO_COLUMNS * fontScale).roundToPx()
+        val casesAt = ideas.indexOfFirst { it.cases != null }
+        val twoColumns = width >= ((if (casesAt < 0) TWO_COLUMNS else TWO_SHORT_COLUMNS) * fontScale).roundToPx()
         val gap = MIND_MAP_GAP.roundToPx()
         val cardWidth = if (twoColumns) (width - gap) / 2 else width
-        val slots = if (twoColumns) ideaSlots(ideas.size) else List(ideas.size) { IdeaSlot(0, it + 1) }
+        val slots =
+            when {
+                !twoColumns -> List(ideas.size) { IdeaSlot(0, it + 1, isWide = true) }
+                casesAt >= 0 -> slotsAroundCases(ideas.size, casesAt)
+                else -> ideaSlots(ideas.size)
+            }
         val rows = slotRows(slots)
         val pill = measurables.first().measure(Constraints(maxWidth = (width * PILL_SHARE).toInt()))
         val cardParts = measurables.drop(1)
-        val heights = cardParts.map { it.minIntrinsicHeight(cardWidth) }
+        val widths = slots.map { if (it.isWide) width else cardWidth }
+        val heights = cardParts.mapIndexed { index, item -> item.minIntrinsicHeight(widths[index]) }
         val cards =
             cardParts.mapIndexed { index, item ->
                 val rowHeight = heights.filterIndexed { other, _ -> slots[other].row == slots[index].row }.max()
-                item.measure(Constraints.fixed(cardWidth, rowHeight))
+                item.measure(Constraints.fixed(widths[index], rowHeight))
             }
         val tops = mutableMapOf<Int, Int>()
         val height =
@@ -143,8 +155,9 @@ private fun MindMap(
                 top + spacing +
                     if (row == 0) pill.height else cards.filterIndexed { index, _ -> slots[index].row == row }.maxOf { it.height }
             }
-        val cardX = { slot: IdeaSlot -> (width - cardWidth) / 2 * (slot.column + 1) }
-        val hub = Offset(width / 2f, tops.getValue(0) + pill.height / 2f)
+        val cardX = { slot: IdeaSlot -> if (slot.isWide) 0 else (width - cardWidth) / 2 * (slot.column + 1) }
+        val hubTop = Offset(width / 2f, tops.getValue(0).toFloat())
+        val hubBottom = hubTop.copy(y = hubTop.y + pill.height)
         val mirror = layoutDirection == LayoutDirection.Rtl
 
         branches =
@@ -152,7 +165,8 @@ private fun MindMap(
                 val slot = slots[index]
                 val middle = cardX(slot) + card.width / 2f
                 val top = tops.getValue(slot.row)
-                hub to Offset(if (mirror) width - middle else middle, (if (slot.row < 0) top + card.height else top).toFloat())
+                (if (slot.row < 0) hubTop else hubBottom) to
+                    Offset(if (mirror) width - middle else middle, (if (slot.row < 0) top + card.height else top).toFloat())
             }
 
         layout(width, height) {
@@ -162,10 +176,42 @@ private fun MindMap(
     }
 }
 
+/** The lesson's title, and what its idea is: the map's center, part of the page so nobody takes it for a button. */
+@Composable
+private fun MapCenter(
+    title: String,
+    what: String?,
+) {
+    Column(
+        Modifier
+            .semantics(mergeDescendants = true) { traversalIndex = -1f }
+            .background(MaterialTheme.colorScheme.background, MaterialTheme.shapes.large)
+            .padding(12.dp, 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        val balanced = LineBreak.Heading
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge.copy(lineBreak = balanced),
+            textAlign = TextAlign.Center,
+        )
+        what?.let {
+            Text(
+                it,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium.copy(lineBreak = balanced),
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
 @Composable
 private fun MindMapIdea(
-    index: Int,
+    number: Int?,
     idea: LessonMapIdeasInner,
+    drawing: Drawing?,
     modifier: Modifier,
 ) {
     Column(
@@ -179,7 +225,7 @@ private fun MindMapIdea(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             idea.icon?.let { LessonIconImage(it, CARD_ICON) }
             Column {
-                Text(count(index + 1), color = MaterialTheme.zoonk.faint, style = MaterialTheme.zoonkType.data)
+                if (number != null) Text(count(number), color = MaterialTheme.zoonk.faint, style = MaterialTheme.zoonkType.data)
                 idea.label?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
             }
         }
@@ -191,14 +237,50 @@ private fun MindMapIdea(
                     color = if (idea.label == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
         )
+        val cases = idea.cases
+        if (cases != null && drawing != null) MapCases(cases, drawing)
     }
 }
 
-private const val PILL_SHARE = 0.7f
+/** The lesson's cases side by side: what each looks like, the word they know, then its name. */
+@Composable
+private fun MapCases(
+    cases: List<LessonMapIdeasInnerCasesInner>,
+    drawing: Drawing,
+) {
+    Column {
+        cases.forEachIndexed { index, case ->
+            if (index > 0) HorizontalDivider()
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = CASE_HEIGHT).padding(vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DrawingPart(drawing, case.place.toInt(), case.part, Modifier.width(CASE_WIDTH))
+                Column(Modifier.weight(1f)) {
+                    Text(case.word, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                    case.realName?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)) }
+                    case.line?.let {
+                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private const val PILL_SHARE = 0.8f
+
+private val CASE_WIDTH = 100.dp
+
+private val CASE_HEIGHT = 48.dp
 
 private val HAIRLINE = 1.dp
 
 private val TWO_COLUMNS = 352.dp
+
+/** With the cases on a line of their own, only short ideas share one. */
+private val TWO_SHORT_COLUMNS = 312.dp
 
 private val MIND_MAP_GAP = 12.dp
 

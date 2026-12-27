@@ -6,6 +6,10 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.android.feature.activities.play.canDrawFrom
+import com.zoonk.android.feature.player.drawing.Drawing
+import com.zoonk.android.feature.player.drawing.toEndings
+import com.zoonk.android.feature.player.drawing.toScreen
+import com.zoonk.android.feature.player.drawing.toTitle
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.api.ApiJson
 import com.zoonk.api.encodeWithKnownEnums
@@ -49,6 +53,7 @@ import kotlinx.serialization.json.put
 import java.util.UUID
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentPlayValue as PlayContent
 
@@ -100,6 +105,7 @@ data class PlayableLesson(
     val goalConnection: String? = null,
     val place: LessonPlace? = null,
     val deferredPractice: com.zoonk.api.models.ExplanationLessonDeferredPractice? = null,
+    val drawing: Drawing? = null,
 )
 
 fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
@@ -110,6 +116,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
 
         is PlayableLibraryLessonResponse.PlayableLibraryLessonResponseReadyValue -> {
             val lesson = value.lesson
+            val drawing = lesson.drawing?.let(Drawing::read)
             LessonLoad.Ready(
                 PlayableLesson(
                     id = lesson.id.toString(),
@@ -118,7 +125,8 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     language = lesson.language,
                     targetLanguage = lesson.targetLanguage,
                     chapterId = lesson.chapter?.id?.toString(),
-                    steps = lesson.steps.toLessonSteps(),
+                    steps = lesson.steps.toLessonSteps(lesson.title, drawing),
+                    drawing = drawing,
                     appliedFigures = lesson.appliedFigures.orEmpty(),
                     pendingChangeId = lesson.pendingChangeId,
                     map = lesson.summary.withIdeas(),
@@ -153,7 +161,7 @@ fun ExplanationLesson.toPlayableLesson(): PlayableLesson =
         language = language,
         targetLanguage = targetLanguage,
         chapterId = chapter?.id?.toString(),
-        steps = steps.toLessonSteps(),
+        steps = steps.toLessonSteps(title, drawing = null),
         appliedFigures = appliedFigures.orEmpty(),
         map = summary.withIdeas(),
         tutorSuggestions = tutorSuggestions,
@@ -164,27 +172,65 @@ private fun LessonMap?.withIdeas() = this?.takeIf { it.ideas.isNotEmpty() }
 private fun PlayableLibraryLessonResponseNotGeneratedLesson.toOutline() =
     LessonOutline(id = id.toString(), title = title, description = description)
 
-private fun List<PlayableLibraryStep>.toLessonSteps() = mapIndexed { index, step -> step.toLessonStep(index) }
+private fun List<PlayableLibraryStep>.toLessonSteps(
+    title: String,
+    drawing: Drawing?,
+) = mapIndexed { index, step -> step.toLessonStep(index, title, drawing) }
 
 /**
  * The lesson's screen at [index] as the app plays it. One this build can't show becomes [StepContent.Unsupported] instead of
  * failing the lesson: the learner can update the app or go on without it. That's a kind it doesn't know, or a known kind whose
  * content holds a value newer than the build (a variant, a layout, a language), which it would otherwise draw as something else.
+ * [title] and [drawing] are its lesson's, for a drawn screen; one this build can't draw shows its content's own words.
  */
-fun PlayableLibraryStep.toLessonStep(index: Int = 0): LessonStep = supportedStep()?.takeIf { it.content.isKnown } ?: unsupported(index)
+fun PlayableLibraryStep.toLessonStep(
+    index: Int = 0,
+    title: String = "",
+    drawing: Drawing? = null,
+): LessonStep =
+    supportedStep()?.takeIf { it.content.isKnown }?.let { it.copy(content = it.content.drawnFrom(title, drawing)) } ?: unsupported(index)
+
+private fun StepContent.drawnFrom(
+    title: String,
+    drawing: Drawing?,
+): StepContent =
+    when (this) {
+        is StepContent.Activity -> {
+            copy(
+                drawn =
+                    (content as? CategorizeContent)
+                        ?.value
+                        ?.fields
+                        ?.drawn
+                        ?.toEndings(drawing),
+            )
+        }
+
+        is StepContent.Explanation -> {
+            copy(drawn = content.drawn?.toScreen(drawing))
+        }
+
+        is StepContent.Fact -> {
+            copy(drawn = content.drawn?.toTitle(title, drawing))
+        }
+
+        else -> {
+            this
+        }
+    }
 
 /**
  * Whether every value in a screen's own content is one this build knows. An activity decides in [activityFrame], which can still
- * ask a choice without its canvas, and an explanation's explore is an extra it leaves out on its own.
+ * ask a choice without its canvas, and an explanation's explore is an extra it leaves out on its own, as how a screen is drawn is.
  */
 private val StepContent.isKnown: Boolean
     get() =
         when (this) {
             is StepContent.Activity, is StepContent.Map, is StepContent.Unsupported -> true
             is StepContent.Check -> content.knownBy(CheckStepContent.serializer()) && content.visual.isReadable
-            is StepContent.Explanation -> content.copy(explore = null).knownBy(ExplanationStepContent.serializer())
+            is StepContent.Explanation -> content.copy(drawn = null, explore = null).knownBy(ExplanationStepContent.serializer())
             is StepContent.Guess -> content.knownBy(GuessHook.serializer()) && content.visual.isReadable
-            is StepContent.Fact -> content.knownBy(TextHook.serializer())
+            is StepContent.Fact -> content.copy(drawn = null).knownBy(TextHook.serializer())
             is StepContent.SpokenAnswer -> content.knownBy(SpokenAnswerStepContent.serializer())
             is StepContent.Summary -> content.knownBy(SummaryStepContent.serializer())
             is StepContent.TypedAnswer -> content.knownBy(TypedAnswerStepContent.serializer()) && content.visual.isReadable
@@ -519,7 +565,7 @@ private fun activityFrame(content: ActivityStepContent): ActivityFrame? {
             )
         }
     }
-    val supported = encodeWithKnownEnums(serializer, content.withPlayableInstruments())
+    val supported = encodeWithKnownEnums(serializer, content.withPlayableInstruments().withoutDrawing())
     if (supported != null) {
         val frame = ApiJson.decodeFromJsonElement(ActivityFrame.serializer(), supported)
         return frame
@@ -532,6 +578,9 @@ private fun activityFrame(content: ActivityStepContent): ActivityFrame? {
     if (canvasOwnsAnswer(frame.template) || encodeWithKnownEnums(ActivityCheck.serializer(), frame.check) == null) return null
     return frame.copy(hasSupportedCanvas = false)
 }
+
+private fun ActivityStepContent.withoutDrawing(): ActivityStepContent =
+    if (this is CategorizeContent) CategorizeContent(value.copy(fields = value.fields.copy(drawn = null))) else this
 
 private fun ActivityStepContent.withPlayableInstruments(): ActivityStepContent {
     if (this !is KeyboardContent || Instruments.UNKNOWN_DEFAULT_OPEN_API !in value.fields.instruments) return this

@@ -193,7 +193,12 @@ fun StepView(
             }
 
             is StepContent.Activity -> {
-                ActivityView(step, content, answer, result, state, actions, navigator, part)
+                val endings = content.drawn
+                if (endings == null) {
+                    ActivityView(step, content, answer, result, state, actions, navigator, part)
+                } else {
+                    EndingsView(step, content, endings, isChecked = result != null, locked, actions, part, marking)
+                }
             }
 
             is StepContent.Language -> {
@@ -252,11 +257,11 @@ val LessonStep.fillsPage: Boolean
                 }
 
                 is StepContent.Fact -> {
-                    part.content.visual != null
+                    part.content.visual != null || part.drawn != null
                 }
 
                 is StepContent.Explanation -> {
-                    part.content.visual != null || part.explore != null
+                    part.content.visual != null || part.explore != null || part.drawn != null
                 }
 
                 is StepContent.WorkedExample -> {
@@ -272,7 +277,7 @@ val LessonStep.fillsPage: Boolean
                 }
 
                 is StepContent.Activity -> {
-                    part.frame.asksAboutCanvas
+                    part.frame.asksAboutCanvas || part.drawn != null
                 }
 
                 is StepContent.Language -> {
@@ -301,11 +306,11 @@ val LessonStep.drawsTurn: Boolean
             }
 
             is StepContent.Explanation -> {
-                image != null || isOwnPictureDrawing || content.content.visual != null || content.explore != null
+                image != null || isOwnPictureDrawing || content.content.visual != null || content.explore != null || content.drawn != null
             }
 
             is StepContent.Fact -> {
-                image != null || isOwnPictureDrawing || content.content.visual != null
+                image != null || isOwnPictureDrawing || content.content.visual != null || content.drawn != null
             }
 
             is StepContent.Language -> {

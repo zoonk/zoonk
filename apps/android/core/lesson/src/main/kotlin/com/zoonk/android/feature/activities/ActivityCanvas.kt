@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -65,6 +66,7 @@ fun ActivityCanvas(
     modifier: Modifier = Modifier,
     description: String? = null,
     gap: Dp = 12.dp,
+    padding: PaddingValues = PaddingValues(CANVAS_PADDING),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -74,7 +76,7 @@ fun ActivityCanvas(
                 .clip(RoundedCornerShape(ZoonkRadius.xl + CANVAS_PADDING))
                 .background(activityCanvasColor())
                 .then(if (description == null) Modifier else Modifier.semantics { contentDescription = description })
-                .padding(CANVAS_PADDING),
+                .padding(padding),
         verticalArrangement = Arrangement.spacedBy(gap),
     ) {
         content()

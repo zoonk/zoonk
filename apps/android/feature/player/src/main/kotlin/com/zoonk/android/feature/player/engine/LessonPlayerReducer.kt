@@ -23,6 +23,11 @@ sealed interface LessonAction {
         val waits: Boolean = false,
     ) : LessonAction
 
+    data class DrawnWorked(
+        val stepId: String,
+        val work: DrawnWork,
+    ) : LessonAction
+
     data class PracticeHint(
         val stepId: String,
     ) : LessonAction
@@ -146,6 +151,10 @@ fun reduce(
 
         is LessonAction.PracticeEdit -> {
             if (action.stepId == state.currentStep?.id) state.editPractice(action.key, action.value) else state
+        }
+
+        is LessonAction.DrawnWorked -> {
+            state.keepDrawnWork(action.stepId, action.work)
         }
 
         is LessonAction.PracticeHint -> {
@@ -293,6 +302,7 @@ private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
 
     if (phase != LessonPhase.Playing) return this
     if (bridge) return copy(startedPractices = startedPractices + step.id, stepStartedAt = now)
+    if (waitsForDrawing(step)) return this
     if (step.isReadStep) return continueReading(now)
 
     return this
@@ -348,6 +358,7 @@ private fun LessonPlayerState.resumeFrom(
             results = results.filterKeys(isGuess),
             rounds = rounds,
             skippedWritingStepIds = skipped,
+            drawnWork = drawnWork,
         )
 
     if (available.queue.isEmpty()) return this

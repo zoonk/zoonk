@@ -1,0 +1,330 @@
+package com.zoonk.android.feature.player.steps
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.activityCanvasColor
+import com.zoonk.android.feature.player.drawing.DrawingBoard
+import com.zoonk.android.feature.player.drawing.DrawingShow
+import com.zoonk.android.feature.player.drawing.DrawnPlayState
+import com.zoonk.android.feature.player.drawing.DrawnResult
+import com.zoonk.android.feature.player.drawing.DrawnScreen
+import com.zoonk.android.feature.player.drawing.DrawnTitle
+import com.zoonk.android.feature.player.drawing.LocalDrawnPlay
+import com.zoonk.android.feature.player.drawing.NamedIcon
+import com.zoonk.android.feature.player.drawing.id
+import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.ui.components.FeedbackTone
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.windowHeight
+import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.theme.zoonkType
+
+/** How much room a drawn screen's window leaves, so its whole task fits without scrolling. */
+internal enum class DrawnRoom {
+    Tight,
+    Snug,
+    Roomy,
+    ;
+
+    companion object {
+        @Composable
+        fun current(): DrawnRoom {
+            val height = windowHeight()
+            return if (height < TIGHT_HEIGHT) {
+                Tight
+            } else if (height < SNUG_HEIGHT) {
+                Snug
+            } else {
+                Roomy
+            }
+        }
+    }
+}
+
+@Composable
+internal fun DrawnPanel(
+    room: DrawnRoom,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val narrow =
+        with(LocalDensity.current) {
+            LocalWindowInfo.current.containerSize.width
+                .toDp()
+        } < NARROW_WIDTH
+    val top =
+        when (room) {
+            DrawnRoom.Tight -> 10.dp
+            DrawnRoom.Snug -> 12.dp
+            DrawnRoom.Roomy -> 16.dp
+        }
+    ActivityCanvas(modifier, padding = PaddingValues(horizontal = if (narrow) 8.dp else 16.dp, vertical = top)) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { content() }
+    }
+}
+
+/** Where the lesson is, on a window tall enough to keep the drawing and its words first. */
+@Composable
+internal fun DrawnStrip(
+    step: LessonStep,
+    marking: LessonMarking?,
+) {
+    if (marking != null && windowHeight() >= STRIP_HEIGHT) IdeaStrip(marking.map, step.marks)
+}
+
+@Composable
+internal fun DrawnTitleView(
+    title: DrawnTitle,
+    text: String,
+    part: StepPart,
+    marking: LessonMarking?,
+) {
+    ReadScene {
+        if (part.showsTurn) {
+            ActivityCanvas {
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    title.pictures.forEach { picture ->
+                        Column(
+                            Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            DrawnIcon(picture, TITLE_ICON)
+                            Text(
+                                picture.name,
+                                style =
+                                    MaterialTheme.typography.titleSmall.copy(
+                                        fontWeight = FontWeight.SemiBold,
+                                        lineBreak = LineBreak.Heading,
+                                    ),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        if (part.showsScreen) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                StepTitle(title.title)
+                RichText(text, style = MaterialTheme.zoonkType.lessonText, marksTerms = true)
+            }
+            marking?.map?.let { OpeningMap(it) }
+        }
+    }
+}
+
+/** An icon, or its room while it isn't drawn. */
+@Composable
+internal fun DrawnIcon(
+    named: NamedIcon,
+    size: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val icon = named.icon
+    if (icon == null) Box(modifier.size(size)) else LessonIconImage(icon, size, modifier)
+}
+
+@Composable
+internal fun DrawnExplanationView(
+    step: LessonStep,
+    title: String?,
+    screen: DrawnScreen,
+    part: StepPart,
+    marking: LessonMarking?,
+) {
+    when (screen) {
+        is DrawnScreen.Uses -> {
+            ReadScene {
+                if (part.showsScreen) {
+                    DrawnStrip(step, marking)
+                    TeachingText(title, screen.text, marks = null, marksTerms = true)
+                }
+                if (part.showsTurn) UseRows(screen.rows)
+            }
+        }
+
+        is DrawnScreen.Still -> {
+            ReadScene {
+                if (part.showsScreen) DrawnStrip(step, marking)
+                if (part.showsTurn) {
+                    DrawnPanel(DrawnRoom.current()) {
+                        val show = DrawingShow(screen.content.place.toInt())
+                        DrawingBoard(screen.drawing, show, activityCanvasColor(), marks = screen.content.marks)
+                    }
+                }
+                if (part.showsScreen) TeachingText(title, screen.content.text, marks = null, marksTerms = true)
+            }
+        }
+
+        is DrawnScreen.Watch -> {
+            ReadScene {
+                if (part.showsScreen) DrawnStrip(step, marking)
+                if (part.showsTurn) PlayedDrawing(screen)
+                if (part.showsScreen) TeachingText(title, screen.content.text, marks = null, marksTerms = true)
+            }
+        }
+
+        is DrawnScreen.Try -> {
+            val room = DrawnRoom.current()
+            val spacing =
+                when (room) {
+                    DrawnRoom.Tight -> 12.dp
+                    DrawnRoom.Snug -> 16.dp
+                    DrawnRoom.Roomy -> 20.dp
+                }
+            QuestionScene(spacing) {
+                if (part.showsScreen) DrawnStrip(step, marking)
+                if (part.showsTurn) PlayedDrawing(screen)
+                if (part.showsScreen) DrawnTask(screen.content.ask, screen.content.text, room)
+            }
+        }
+    }
+}
+
+/** What's new in one quiet line, and what to do in bold, which is enough by itself. */
+@Composable
+internal fun DrawnTask(
+    ask: String,
+    text: String?,
+    room: DrawnRoom,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (room == DrawnRoom.Tight) 4.dp else 8.dp)) {
+        ContextText(text)
+        QuestionText(ask)
+    }
+}
+
+@Composable
+private fun UseRows(rows: List<NamedIcon>) {
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        rows.forEachIndexed { index, row ->
+            if (index > 0) ListDivider()
+            ListRow(
+                headline = { Text(row.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)) },
+                leading = { DrawnIcon(row, ROW_ICON) },
+                leadingIsGlyph = false,
+                supporting = row.does?.let { does -> { Text(does, style = MaterialTheme.typography.bodyMedium) } },
+            )
+        }
+    }
+}
+
+/** The drawing of a watch or a try. Like a film, a tap on one they only watch plays it. */
+@Composable
+private fun PlayedDrawing(screen: DrawnScreen.Played) {
+    val held = LocalDrawnPlay.current
+    val play = held?.play
+    val allowed = (screen as? DrawnScreen.Try)?.content?.moves
+    val touch = if (held == null || play?.canMove == true) Modifier else Modifier.pointerInput(held) { detectTapGestures { held.touch() } }
+
+    DrawnPanel(DrawnRoom.current(), touch) {
+        DrawingBoard(
+            screen.drawing,
+            play?.show ?: DrawingShow(screen.start),
+            activityCanvasColor(),
+            marks = play?.marks.orEmpty(),
+            moves =
+                if (play?.canMove == true) {
+                    screen.drawing.places[play.show.place]
+                        .moves
+                        .filter { allowed == null || it.id in allowed }
+                } else {
+                    emptyList()
+                },
+            onMove = { held?.move(it) },
+        )
+    }
+}
+
+/** What came out, and why, with a way to see it again at the end of its line. */
+@Composable
+fun DrawnVerdict(
+    result: DrawnResult,
+    held: DrawnPlayState,
+) {
+    VerdictBar(result.tone, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        VerdictHeader(result.word) {
+            if (held.play.canReplay) SeeAgain(enabled = !held.play.isBusy, held::replay)
+        }
+        DrawnReason(result.line)
+    }
+}
+
+@Composable
+private fun SeeAgain(
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Icon(
+        painterResource(R.drawable.ic_replay),
+        contentDescription = stringResource(R.string.player_see_again),
+        modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick).size(REPLAY_ICON),
+        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else WAITING),
+    )
+}
+
+@Composable
+private fun DrawnReason(text: String) {
+    if (text.isBlank()) return
+    RichText(
+        text,
+        Modifier.padding(top = 8.dp),
+        style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+        marksTerms = true,
+    )
+}
+
+/** The board of the lesson's endings once each item is on its own, however many tries that took. */
+@Composable
+fun EndingsVerdict(explanation: String?) {
+    VerdictBar(FeedbackTone.Right) {
+        VerdictHeader(stringResource(R.string.player_all_in_place))
+        explanation?.let { DrawnReason(it) }
+    }
+}
+
+private val TIGHT_HEIGHT = 656.dp
+private val SNUG_HEIGHT = 736.dp
+private val STRIP_HEIGHT = 800.dp
+private val NARROW_WIDTH = 376.dp
+private val TITLE_ICON = 64.dp
+private val ROW_ICON = 44.dp
+private val REPLAY_ICON = 20.dp
+private const val WAITING = 0.5f

@@ -319,6 +319,11 @@ internal fun FactHookView(
     part: StepPart,
     marking: LessonMarking?,
 ) {
+    content.drawn?.let {
+        DrawnTitleView(it, content.content.text, part, marking)
+        return
+    }
+
     ReadScene {
         if (part.showsTurn) StepPicture(step, PictureFrame.Hero)
         if (part.showsScreen) BodyText(content.content.text)
@@ -428,6 +433,11 @@ internal fun ExplanationView(
     val explanation = content.content
     val applied = LocalAppliedFigures.current.firstOrNull { it.stepId.toString() == step.id }
     val drawing = remember(applied) { applied?.let { lessonDrawing(it.content) } }
+    val screen = content.drawn
+    if (screen != null && drawing == null) {
+        DrawnExplanationView(step, explanation.title, screen, part, marking)
+        return
+    }
 
     ReadScene {
         if (part.showsScreen && marking != null) IdeaStrip(marking.map, step.marks)

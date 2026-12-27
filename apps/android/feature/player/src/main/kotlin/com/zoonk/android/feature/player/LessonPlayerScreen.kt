@@ -2,6 +2,8 @@ package com.zoonk.android.feature.player
 
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
@@ -47,6 +49,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -54,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -93,6 +97,10 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.ReportProblemItem
+import com.zoonk.android.feature.player.drawing.DrawnPlayState
+import com.zoonk.android.feature.player.drawing.DrawnScreen
+import com.zoonk.android.feature.player.drawing.LocalDrawnPlay
+import com.zoonk.android.feature.player.drawing.rememberDrawnPlay
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -104,7 +112,9 @@ import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
 import com.zoonk.android.feature.player.engine.bridge
+import com.zoonk.android.feature.player.engine.drawnPlay
 import com.zoonk.android.feature.player.engine.hasWordBank
+import com.zoonk.android.feature.player.engine.isDrawnBoard
 import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.isNumberAnswer
 import com.zoonk.android.feature.player.engine.isReadStep
@@ -122,11 +132,13 @@ import com.zoonk.android.feature.player.language.rememberLessonLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.steps.DrawnVerdict
+import com.zoonk.android.feature.player.steps.EndingsVerdict
 import com.zoonk.android.feature.player.steps.FillingColumn
 import com.zoonk.android.feature.player.steps.LessonMapView
 import com.zoonk.android.feature.player.steps.LocalAppliedFigures
-import com.zoonk.android.feature.player.steps.LocalBuddyLook
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
+import com.zoonk.android.feature.player.steps.LocalBuddyLook
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.feature.player.steps.LocalScreenArrival
 import com.zoonk.android.feature.player.steps.LocalScreenWork
@@ -162,8 +174,10 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LocalAnswerArrives
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.LocalPrivatePictures
@@ -201,6 +215,7 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.spreadShows
+import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
@@ -290,6 +305,10 @@ fun LessonPlayer(
     val spoken = (exercise?.content as? StepContent.Activity)?.content as? SpeakContent
     val playing = remember(exercise) { exercise?.playSet }
     val stepKeys = remember(viewModel) { StepKeys() }
+    val drawnPlay =
+        rememberUpdatedState(
+            rememberDrawnPlay(shownStep, state) { id, work -> viewModel.dispatch(LessonAction.DrawnWorked(id, work)) },
+        )
     val actions =
         remember(viewModel) {
             object : StepActions {
@@ -328,6 +347,7 @@ fun LessonPlayer(
                     val primary = screen.primary?.takeIf { it.enabled } ?: return
 
                     when {
+                        primary.words != null -> drawnPlay.value?.press()
                         primary.turn != null -> select(LessonAnswer.Activity(requireNotNull(primary.turn).answer))
                         primary.reveals -> screen.step?.let { dontKnow(it.id) }
                         primary.isCheck -> viewModel.check()
@@ -607,6 +627,7 @@ fun LessonPlayer(
                                     offersDontKnow(screen, state),
                                     language.prompt,
                                     primaryFocus,
+                                    drawnPlay = drawnPlay.value,
                                     onBack = { viewModel.dispatch(LessonAction.GoBack) },
                                     ask = askButton,
                                 )
@@ -622,7 +643,7 @@ fun LessonPlayer(
                 state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) }
                     ?: disputeNote(shown?.let { viewModel.disputeFor(it.step.id) }),
             barBand =
-                feedback?.band(askButton, actions::runPrimary) ?: shown?.let { verdict ->
+                feedback?.band(askButton, actions::runPrimary) ?: drawnBand(drawnPlay.value, shown) ?: shown?.let { verdict ->
                     {
                         val prompt = language.prompt
                         val exercise = verdict.step.content as? StepContent.Language
@@ -643,8 +664,12 @@ fun LessonPlayer(
                         )
                     }
                 },
-            barTone = feedback?.verdict?.tone ?: shown?.tone,
-            barArrives = state?.reviewing == false,
+            barTone =
+                feedback?.verdict?.tone ?: drawnPlay.value
+                    ?.play
+                    ?.result
+                    ?.tone ?: shown?.let { if (it.step.isDrawnBoard) FeedbackTone.Right else it.tone },
+            barArrives = state?.reviewing == false && drawnPlay.value?.play?.turn != 0,
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).onLessonInput(viewModel::act)) {
                 if (state == null || screen == null) {
@@ -664,6 +689,7 @@ fun LessonPlayer(
                         LocalAnswerArrives provides !state.reviewing,
                         LocalPrimaryFocus provides primaryFocus,
                         LocalBuddyLook provides tutor.identity.look,
+                        LocalDrawnPlay provides drawnPlay.value,
                         LocalOptionKeys provides true,
                         LocalStepMenuItem provides stepMenuItem,
                         LocalVisibleAnswer provides visibleAnswer,
@@ -914,8 +940,9 @@ private fun Content(
                         },
                     )
                 }
-            // A knowledge lesson's reading sits on paper; the message for a screen the app can't show isn't reading.
-            val onPaper = !language.languages.isLanguageLesson && step.isReadStep && !step.isUnsupported
+            // A knowledge lesson's reading sits on paper; the message for a screen the app can't show isn't reading, nor is a try.
+            val onPaper =
+                !language.languages.isLanguageLesson && step.isReadStep && !step.isUnsupported && step.drawnPlay !is DrawnScreen.Try
 
             CompositionLocalProvider(
                 LocalScreenWork provides work,
@@ -938,7 +965,7 @@ private fun Content(
                     // What reveals itself on the turn's page (a card's why) leaves no sliver of the question at its top, as main's.
                     val revealPage = remember(turnPageScroll) { RevealPage(turnPageScroll) }
                     val checkedBoard =
-                        state.phase == LessonPhase.Feedback &&
+                        state.phase == LessonPhase.Feedback && !step.isDrawnBoard &&
                             (step.isMatchBoard || (step.content as? StepContent.Activity)?.content is CategorizeContent)
                     LaunchedEffect(checkedBoard) {
                         if (checkedBoard && !state.reviewing) turnPageScroll.scrollTo(0)
@@ -1186,6 +1213,7 @@ private fun ActionBar(
     prompt: PromptAudio?,
     primaryFocus: FocusRequester,
     onBack: () -> Unit,
+    drawnPlay: DrawnPlayState? = null,
     backEnabled: Boolean = screen.canGoBack,
     onPrimary: () -> Unit = actions::runPrimary,
     ask: @Composable () -> Unit,
@@ -1223,14 +1251,42 @@ private fun ActionBar(
                 Button(
                     busy = primary.busy,
                     onClick = onPrimary,
-                    modifier = width.focusMoveTarget(primaryFocus),
-                    enabled = primary.enabled,
-                    trailingIcon = if (barKeys != null) enterHint() else null,
-                ) { Text(stringResource(primary.turn?.label ?: primary.label.actionLabel())) }
+                    modifier = width.focusMoveTarget(primaryFocus).pointedAt(drawnPlay?.points ?: 0),
+                    enabled = primary.enabled && (primary.words == null || drawnPlay?.play?.isBusy != true),
+                    leadingIcon = if (primary.words == null) null else ({ ButtonIcon(R.drawable.ic_play_arrow) }),
+                    trailingIcon = if (barKeys != null && primary.words == null) enterHint() else null,
+                ) { Text(primary.words ?: stringResource(primary.turn?.label ?: primary.label.actionLabel())) }
             }
         }
     }
 }
+
+/** What a drawn screen says in the bar, in place of an answer's verdict; null on any other. */
+private fun drawnBand(
+    play: DrawnPlayState?,
+    shown: ShownVerdict?,
+): (@Composable () -> Unit)? {
+    val result = play?.play?.result
+    if (result != null) return { DrawnVerdict(result, play) }
+    return shown?.takeIf { it.step.isDrawnBoard }?.let { { EndingsVerdict(it.result.feedback) } }
+}
+
+/** Moves once each time the learner touches the drawing where this button is what does something. */
+@Composable
+private fun Modifier.pointedAt(times: Int): Modifier {
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(times) {
+        if (times == 0) return@LaunchedEffect
+        scale.animateTo(POINTED, tween(ZoonkMotion.BASE_MILLIS, easing = ZoonkMotion.EaseOut))
+        scale.animateTo(1f, tween(ZoonkMotion.BEAT_MILLIS, easing = ZoonkMotion.EaseOut))
+    }
+    return graphicsLayer {
+        scaleX = scale.value
+        scaleY = scale.value
+    }
+}
+
+private const val POINTED = 1.035f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

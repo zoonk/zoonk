@@ -16,7 +16,7 @@ import com.zoonk.android.ui.components.TaskSegment
 
 enum class PrimaryLabel { Start, SeeResult, Check, Continue, NextStep, SeeAnswer, Send, TryAgain }
 
-/** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
+/** [words] name what pressing it does to the screen's drawing. [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
 data class PrimaryAction(
     val isCheck: Boolean,
@@ -25,6 +25,7 @@ data class PrimaryAction(
     val enabled: Boolean = true,
     val reveals: Boolean = false,
     val turn: PracticeTurn? = null,
+    val words: String? = null,
 )
 
 /**
@@ -53,9 +54,9 @@ val LessonStep.isMatchBoard: Boolean
 
 private const val MATCH_PAIRS = "matchPairs"
 
-/** Main's self-checking screens: a match board checks each pair as it's made, and a code runner the run that prints its output. */
+/** Main's self-checking screens: a match board checks each pair as it's made, a drawn board each tap, and a code runner the run that prints its output. */
 private val LessonStep.checksItself: Boolean
-    get() = isMatchBoard || (content as? StepContent.Activity)?.frame?.template == CODE_RUNNER
+    get() = isMatchBoard || isDrawnBoard || (content as? StepContent.Activity)?.frame?.template == CODE_RUNNER
 
 private const val CODE_RUNNER = "codeRunner"
 
@@ -80,6 +81,10 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (bridge) return PrimaryAction(false, PrimaryLabel.Start)
     if (missedTry != null) return PrimaryAction(isCheck = false, label = PrimaryLabel.TryAgain)
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
+    if (waitsForDrawing(step)) {
+        val press = step.drawnPlay?.press
+        return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue, enabled = press != null, words = press)
+    }
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 
     if (step.practice != null) {
@@ -216,7 +221,7 @@ fun LessonPlayerState.screen(): LessonScreen {
         canGoBack = original != null || (step != null && canGoBack),
         canGoForward =
             step != null && run !is LessonRun.Refused &&
-                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && (step.isReadStep || bridge))),
+                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && (step.isReadStep || bridge) && !waitsForDrawing(step))),
         canKnowThis = isPlaying && quickCheck == null && step?.content is StepContent.Explanation && quickCheckQueue().isNotEmpty(),
         hyperdriveStreak = if (original == null && phase == LessonPhase.Feedback && step != null) hyperdriveStreak(step.id) else null,
         quickCheck = quickCheck?.let { position to queue.size },
