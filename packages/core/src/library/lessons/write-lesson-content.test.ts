@@ -473,7 +473,7 @@ describe(writeLessonContent, () => {
       changedScreens: [4],
       lesson: withScreen(draft, 4, {
         ...practice,
-        content: practice.content.replace("Show the rise", "Track the rise"),
+        content: practice.content.replace("Warm it up", "Bring it up"),
       }),
     });
 

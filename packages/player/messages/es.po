@@ -21,62 +21,6 @@ msgctxt "4M_1qG"
 msgid "Tap along"
 msgstr "Toca al ritmo"
 
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "iNWAkL"
-msgid "Your guess is close to the real value."
-msgstr "Tu suposición está cerca del valor real."
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "PHGIKA"
-msgid "Your guess is off by {difference}."
-msgstr "Tu suposición está a {difference} del valor real."
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "8W-avc"
-msgid "Your guess is about {times} times too big."
-msgstr "Tu suposición es aproximadamente {times} veces mayor que el valor real."
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "um3isI"
-msgid "Your guess is about {times} times too small."
-msgstr "Tu suposición es aproximadamente {times} veces menor que el valor real."
-
-#: src/activities/_components/activity-guess-reveal.tsx
-msgctxt "U7UHyC"
-msgid "A scale from {min} to {max}."
-msgstr "Una escala de {min} a {max}."
-
-#: src/activities/_components/activity-guess-reveal.tsx
-msgctxt "Aoorg3"
-msgid "A scale from {min} to {max}. The real value is {actual}."
-msgstr "Una escala de {min} a {max}. El valor real es {actual}."
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "y4KrGY"
-msgid "Real value: {value}"
-msgstr "Valor real: {value}"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "sZ6Tmg"
-msgid "Move the slider to guess"
-msgstr "Mueve el control para estimar"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "09XKt8"
-msgid "Your guess: {value}"
-msgstr "Tu suposición: {value}"
-
-#. [slider-label] Names the control the learner uses to enter a numerical estimate.
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "numericalGuessLabel"
-msgid "Your guess"
-msgstr "Tu suposición"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "8RsqoE"
-msgid "No guess yet"
-msgstr "Aún no hay una suposición"
-
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
 msgid "{output}: {value}, {note}."
@@ -111,12 +55,6 @@ msgstr "Reducir {label}"
 msgctxt "6G5ylH"
 msgid "Increase {label}"
 msgstr "Aumentar {label}"
-
-#. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
-#: src/activities/_components/guess-format.ts
-msgctxt "da0cNH"
-msgid "Unit: {unit}"
-msgstr "Unidad: {unit}"
 
 #: src/activities/_components/guitar-fretboard.tsx
 msgctxt "MgBNC_"

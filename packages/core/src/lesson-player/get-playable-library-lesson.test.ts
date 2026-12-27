@@ -242,8 +242,12 @@ describe(getPlayableLibraryLesson, () => {
   });
 
   it("lays out an activity's choice check for the sitting", async () => {
+    const { notationPlayer } = activityContentFixtures;
+    const { options } = FIVE_OPTION_CHECK;
+    const content = { ...notationPlayer, check: { ...notationPlayer.check, options } };
+
     const { lesson } = await setupPlayableLesson({
-      steps: [{ content: activityContentFixtures.notationPlayer, kind: "activity" }, "summary"],
+      steps: [{ content, kind: "activity" }, "summary"],
     });
 
     const readOrder = async () => {
@@ -253,11 +257,10 @@ describe(getPlayableLibraryLesson, () => {
       return check?.kind === "choice" ? check.options.map((option) => option.id) : [];
     };
 
-    const stored = activityContentFixtures.notationPlayer.check.options.map((option) => option.id);
     const shown = await readOrder();
 
-    expect(shown.toSorted()).toStrictEqual(stored.toSorted());
-    expect(shown).not.toStrictEqual(stored);
+    expect(shown.toSorted()).toStrictEqual(STORED_CHECK_ORDER.toSorted());
+    expect(shown).not.toStrictEqual(STORED_CHECK_ORDER);
     await expect(readOrder()).resolves.toStrictEqual(shown);
   });
 

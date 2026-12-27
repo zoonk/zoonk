@@ -686,7 +686,7 @@ describe("Hands-on practice", () => {
       const cue = page.getByText("Start with the part you know.");
       const slider = page.getByRole("slider", { name: "Rate per year" });
       await vi.advanceTimersByTimeAsync(60_000);
-      await pressOnSlider("Rate per year", "ArrowLeft", 1);
+      await pressOnSlider("Rate per year", "ArrowRight", 1);
       await vi.advanceTimersByTimeAsync(60_000);
       await pressOnSlider("Rate per year", "ArrowLeft", 1);
 

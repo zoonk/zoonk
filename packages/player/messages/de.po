@@ -21,62 +21,6 @@ msgctxt "4M_1qG"
 msgid "Tap along"
 msgstr "Mittippen"
 
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "iNWAkL"
-msgid "Your guess is close to the real value."
-msgstr "Deine Schätzung liegt nah am tatsächlichen Wert."
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "PHGIKA"
-msgid "Your guess is off by {difference}."
-msgstr "Deine Schätzung weicht um {difference} ab."
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "8W-avc"
-msgid "Your guess is about {times} times too big."
-msgstr "Deine Schätzung ist etwa {times}-mal zu groß."
-
-#: src/activities/_components/activity-guess-comparison.tsx
-msgctxt "um3isI"
-msgid "Your guess is about {times} times too small."
-msgstr "Deine Schätzung ist etwa {times}-mal zu klein."
-
-#: src/activities/_components/activity-guess-reveal.tsx
-msgctxt "U7UHyC"
-msgid "A scale from {min} to {max}."
-msgstr "Eine Skala von {min} bis {max}."
-
-#: src/activities/_components/activity-guess-reveal.tsx
-msgctxt "Aoorg3"
-msgid "A scale from {min} to {max}. The real value is {actual}."
-msgstr "Eine Skala von {min} bis {max}. Der tatsächliche Wert ist {actual}."
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "y4KrGY"
-msgid "Real value: {value}"
-msgstr "Tatsächlicher Wert: {value}"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "sZ6Tmg"
-msgid "Move the slider to guess"
-msgstr "Schätze mit dem Regler"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "09XKt8"
-msgid "Your guess: {value}"
-msgstr "Deine Schätzung: {value}"
-
-#. [slider-label] Names the control the learner uses to enter a numerical estimate.
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "numericalGuessLabel"
-msgid "Your guess"
-msgstr "Deine Schätzung"
-
-#: src/activities/_components/activity-guess-scale.tsx
-msgctxt "8RsqoE"
-msgid "No guess yet"
-msgstr "Noch keine Schätzung"
-
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
 msgid "{output}: {value}, {note}."
@@ -111,12 +55,6 @@ msgstr "{label} verringern"
 msgctxt "6G5ylH"
 msgid "Increase {label}"
 msgstr "{label} erhöhen"
-
-#. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
-#: src/activities/_components/guess-format.ts
-msgctxt "da0cNH"
-msgid "Unit: {unit}"
-msgstr "Einheit: {unit}"
 
 #: src/activities/_components/guitar-fretboard.tsx
 msgctxt "MgBNC_"

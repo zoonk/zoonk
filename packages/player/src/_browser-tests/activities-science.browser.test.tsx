@@ -74,5 +74,3 @@ describe("science activities", () => {
       .toBeVisible();
   });
 });
-
-describe("science activities with a keyboard only", () => {});

@@ -359,13 +359,13 @@ describe(gradeStepAnswer, () => {
     const activity = activityStep(playableStepContent.activity);
 
     const right = gradeStepAnswer({
-      answer: { answer: { kind: "numeric", value: 5 }, kind: "activity" },
+      answer: { answer: { kind: "numeric", value: 3869.68 }, kind: "activity" },
       language: "en",
       step: activity,
     });
 
     const wrong = gradeStepAnswer({
-      answer: { answer: { kind: "numeric", value: 4 }, kind: "activity" },
+      answer: { answer: { kind: "numeric", value: 2653.3 }, kind: "activity" },
       language: "en",
       step: activity,
     });
@@ -373,10 +373,10 @@ describe(gradeStepAnswer, () => {
     expect(right).toMatchObject({ correctAnswer: null, isCorrect: true });
 
     expect(wrong).toStrictEqual({
-      answerText: "4 °C",
-      correctAnswer: "5 °C",
-      expected: { kind: "numeric", value: 5 },
-      feedback: "Start at −3 and go up 8: it takes 3 to reach zero, then 5 more.",
+      answerText: "$2,653",
+      correctAnswer: "$3,870",
+      expected: { kind: "numeric", value: 3869.68 },
+      feedback: "At 7% a year, $1,000 grows to $3,869.68 in 20 years.",
       isCorrect: false,
     });
 

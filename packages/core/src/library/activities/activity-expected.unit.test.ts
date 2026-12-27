@@ -85,7 +85,7 @@ describe(getActivityExpected, () => {
       (content) => getActivityTemplate(content.template)?.computeExpected(content.fields) ?? [],
     );
 
-    expect(new Set(ends.map((end) => end.kind)).size).toBeGreaterThan(10);
+    expect(new Set(ends.map((end) => end.kind)).size).toBeGreaterThan(9);
 
     for (const answer of ends) {
       const expected = { answer, kind: "interaction" };

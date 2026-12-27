@@ -220,7 +220,7 @@ describe("option pictures", () => {
   });
 });
 
-const activity = activityContentFixtures.notationPlayer;
+const activity = activityContentFixtures.chartReader;
 const hook = playableStepContent.hook;
 const exercise = playableStepContent.multipleChoice;
 

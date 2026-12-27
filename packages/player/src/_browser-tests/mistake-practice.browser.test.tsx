@@ -195,10 +195,10 @@ describe("exact lesson mistake practice", () => {
     const content = activityContentFixtures.categorize;
     openPractice(activityStep({ content }), { answer });
 
-    await sortCard({ group: "Same substance", item: "Burning wood" });
     await sortCard({ group: "Same substance", item: "Melting ice" });
     await sortCard({ group: "New substance", item: "Rusting iron" });
-    const card = page.getByText(/^Burning wood/u);
+    await sortCard({ group: "Same substance", item: "Burning wood" });
+    const card = page.getByText("Burning wood", { exact: true });
     const top = card.element().getBoundingClientRect().top;
     await page.getByRole("button", { name: /^Check/u }).click();
 
