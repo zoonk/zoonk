@@ -2,7 +2,6 @@ import "server-only";
 import { type Filter, eq, foundRow, lt, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { waitForChanges } from "../access/closed-year";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { YEAR_ENDED, getSchoolDay } from "../access/school-day";
@@ -100,11 +99,11 @@ export const openSchoolYear = defineSchoolChange({
 export const closeSchoolYear = defineSchoolChange({
   alsoChanges: EVERY_AREA,
   area: "settings",
+  closesYear: true,
   input,
   name: "closeSchoolYear",
   output: z.object({}),
   run: async ({ db, now, school, target }) => {
-    await waitForChanges(db, target.id);
     const { id, name, rules, state } = await holdYear(db, target.id);
 
     if (state !== "open") {

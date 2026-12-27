@@ -11,24 +11,24 @@ import { type FoundTarget } from "./targets";
 const toLock = (yearId: ReturnType<typeof sql>) =>
   sql`hashtextextended('school-year-closing:' || ${yearId}, 0)`;
 
-/** Before a year is closed, until that's saved. */
-export async function waitForChanges(db: SchoolsDb, yearId: string): Promise<void> {
-  await db.execute(sql`SELECT pg_advisory_xact_lock(${toLock(sql`${yearId}::text`)})::text`);
-}
-
 /**
  * Nothing about a class changes once its year has ended, in any area, but what a capability says may still be
- * put right.
+ * put right. Asked before anything else is held, so whoever closes a year and whoever changes it wait in one order.
  */
 export async function refuseClosedYear({
-  capability: { inClosedYear },
+  capability: { closesYear, inClosedYear },
   db,
-  target: { classId },
+  target: { classId, id },
 }: {
-  capability: Pick<ChangeCapability, "inClosedYear">;
+  capability: Pick<ChangeCapability, "closesYear" | "inClosedYear">;
   db: SchoolsDb;
-  target: Pick<FoundTarget, "classId">;
+  target: Pick<FoundTarget, "classId" | "id">;
 }): Promise<void> {
+  if (closesYear) {
+    await db.execute(sql`SELECT pg_advisory_xact_lock(${toLock(sql`${id}::text`)})::text`);
+    return;
+  }
+
   if (!classId || inClosedYear) {
     return;
   }

@@ -140,12 +140,13 @@ async function saveChange({
 
   const holding = { day: getSchoolDay({ now, timeZone: school.timeZone }), db, grant, target };
 
+  // Before anything is held: closing a year waits for this change, and then changes every place in the year.
+  await refuseWhatIsOver({ capability, db, found, prepared });
+
   // A town's role is a row of the town's, which this school's change can't touch.
   if (isOwn && !(await holdGrant(holding))) {
     return { outcome: NOT_FOUND, tags: [] };
   }
-
-  await refuseWhatIsOver({ capability, db, found, prepared });
 
   const receipt = key && isOwn ? { key, personId: grant.personId } : null;
 

@@ -101,6 +101,8 @@ type ChangeSpec<
   Shape<Area, Input, Output> & {
     /** Other areas whose pages show it, so their reads are read again too. */
     alsoChanges?: readonly SchoolArea[];
+    /** Ends the year it's about, so it waits for every change of the year's classes that already began. */
+    closesYear?: true;
     /**
      * A phone may send it late, with its key. After its person left, it's kept for the office instead of lost,
      * and something has to show it there, as `late-attendance.ts` does.
@@ -210,6 +212,7 @@ export type ChangeCapability<
 > = Declared<Area, Input, Output> & {
   action: "change";
   alsoChanges: readonly SchoolArea[];
+  closesYear: boolean;
   fromQueue: boolean;
   inClosedYear: boolean;
   /** Never left out, so a capability that asks for it can't lose it on the way to the runner. */
@@ -338,6 +341,7 @@ export function defineSchoolChange<
     ...declare(spec),
     action: "change",
     alsoChanges: spec.alsoChanges ?? [],
+    closesYear: spec.closesYear ?? false,
     fromQueue: spec.fromQueue ?? false,
     inClosedYear: spec.inClosedYear ?? false,
     isOwnWork: spec.isOwnWork ?? false,

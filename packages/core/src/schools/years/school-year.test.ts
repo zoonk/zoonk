@@ -39,6 +39,14 @@ function setToday(day: string) {
   vi.setSystemTime(new Date(`${day}T12:00:00Z`));
 }
 
+async function makeOneClass() {
+  const school = await makeOneSchool({
+    classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
+  });
+
+  return { classId: school.classId("6A"), school };
+}
+
 async function readDayLengths(yearId: string) {
   const { calendars } = await ready(askSchool(seeSchoolYear, { yearId }));
   return calendars.map(({ minutesADay }) => minutesADay);
@@ -474,15 +482,12 @@ describe("a school's year", () => {
   });
 
   it("closes only once a change of one of its classes that began before is saved", async () => {
-    const school = await makeOneSchool({
-      classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
-    });
-
+    const { classId, school } = await makeOneClass();
     const { yearId } = school;
 
     const change = {
-      capability: { inClosedYear: false },
-      target: { classId: school.classId("6A") },
+      capability: { closesYear: false, inClosedYear: false },
+      target: { classId, id: classId },
     };
 
     setToday("2027-07-20");
@@ -604,11 +609,7 @@ describe("a school's year", () => {
   });
 
   it("has everyone in class on the first day, when next year starts earlier than it was planned", async () => {
-    const school = await makeOneSchool({
-      classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
-    });
-
-    const classId = school.classId("6A");
+    const { classId, school } = await makeOneClass();
 
     const { yearId } = await ready(
       changeSchool(makeNextYear, {
