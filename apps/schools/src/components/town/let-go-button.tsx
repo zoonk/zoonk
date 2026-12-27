@@ -45,7 +45,7 @@ export function LetGoButton({
       title={t("Take {school} off your list?", { school: name })}
       variant="ghost"
     >
-      {t({ description: "[button] A town lets go of one of its schools.", message: "Take it off" })}
+      {t({ description: "A town lets go of one of its schools.", message: "Take it off the list" })}
     </SureButton>
   );
 }

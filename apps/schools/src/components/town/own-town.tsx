@@ -117,7 +117,10 @@ function TownAsk({
       )}
       <div className="flex gap-2">
         <Button busy={pending} onClick={() => answer(true)} size="xl" type="button">
-          {t({ description: "[button] Yes, this school is one of the town's.", message: "Yes" })}
+          {t({
+            description: "[pass-option] Yes, this school is one of the town's.",
+            message: "Yes",
+          })}
         </Button>
         <Button
           disabled={pending}
@@ -126,7 +129,10 @@ function TownAsk({
           type="button"
           variant="outline"
         >
-          {t({ description: "[button] No, this school isn't one of the town's.", message: "No" })}
+          {t({
+            description: "[pass-option] No, this school isn't one of the town's.",
+            message: "No",
+          })}
         </Button>
       </div>
     </section>
@@ -166,7 +172,7 @@ function InTown({ schoolId, town }: { schoolId: string; town: NonNullable<SeenTo
         title={t("Leave {town}?", { town: name })}
         variant="ghost"
       >
-        {t({ description: "[button] A school leaves its town.", message: "Leave" })}
+        {t({ description: "A school leaves its town.", message: "Leave this town" })}
       </SureButton>
     </section>
   );

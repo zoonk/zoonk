@@ -25,14 +25,14 @@ function useTakenWords() {
 
   return {
     asked: t({
-      description: "[town-school] The town asked this school to join.",
-      message: "Asked",
+      description: "The town asked this school to join.",
+      message: "Waiting for an answer",
     }),
     elsewhere: t({
       description: "[town-school] This school is in another town or group's list.",
       message: "In another network",
     }),
-    here: t({ description: "[town-school] The school is in this town already.", message: "Added" }),
+    here: t({ description: "The school is in this town already.", message: "Added" }),
     saidNo: t({
       description: "[town-school] The school was asked to join the town and said no.",
       message: "Said no",

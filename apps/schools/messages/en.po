@@ -2225,7 +2225,7 @@ msgid "Take {name} off {child}?"
 msgstr "Take {name} off {child}?"
 
 #. [pass-option] An answer to a question on the screen.
-#. [button] No, this school isn't one of the town's.
+#. [pass-option] No, this school isn't one of the town's.
 #: src/components/absences/family-requests.tsx
 #: src/components/attention/talk-row.tsx
 #: src/components/setup/same-person-doubts.tsx
@@ -2235,7 +2235,7 @@ msgid "No"
 msgstr "No"
 
 #. [pass-option] An answer to a question on the screen.
-#. [button] Yes, this school is one of the town's.
+#. [pass-option] Yes, this school is one of the town's.
 #: src/components/absences/family-requests.tsx
 #: src/components/attention/talk-row.tsx
 #: src/components/family/account-here.tsx
@@ -2951,7 +2951,7 @@ msgstr "Are they here?"
 #. Saves a new column of marks.
 #. Adds a link to a class plan.
 #. Gives someone a role.
-#. [button] Puts what was typed on a list.
+#. Puts what was typed on a list.
 #. Saves a day someone is adding to the school year.
 #: src/components/attention/add-sheet.tsx
 #: src/components/classes/class-setup.tsx
@@ -3546,7 +3546,7 @@ msgid "Not written yet"
 msgstr "Not written yet"
 
 #. For screen readers: the classes already have this course.
-#. [town-school] The school is in this town already.
+#. The school is in this town already.
 #: src/components/courses/course-card.tsx
 #: src/components/town/school-choice.tsx
 msgctxt "rIAJlE"
@@ -13036,7 +13036,9 @@ msgid "{count, plural, one {# family} other {# families}}"
 msgstr "{count, plural, one {# family} other {# families}}"
 
 #. Families who wrote to the school or asked for something.
+#. The town asked this school to join.
 #: src/components/today/use-waiting-lines.ts
+#: src/components/town/school-choice.tsx
 msgctxt "qxs4Pr"
 msgid "Waiting for an answer"
 msgstr "Waiting for an answer"
@@ -13157,11 +13159,11 @@ msgctxt "6Q518_"
 msgid "Take {school} off your list?"
 msgstr "Take {school} off your list?"
 
-#. [button] A town lets go of one of its schools.
+#. A town lets go of one of its schools.
 #: src/components/town/let-go-button.tsx
-msgctxt "4r0NB1"
-msgid "Take it off"
-msgstr "Take it off"
+msgctxt "UYAPkv"
+msgid "Take it off the list"
+msgstr "Take it off the list"
 
 #: src/components/town/own-town.tsx
 msgctxt "1aCm_D"
@@ -13263,11 +13265,11 @@ msgctxt "qC_bOS"
 msgid "Leave {town}?"
 msgstr "Leave {town}?"
 
-#. [button] A school leaves its town.
+#. A school leaves its town.
 #: src/components/town/own-town.tsx
-msgctxt "fnihsY"
-msgid "Leave"
-msgstr "Leave"
+msgctxt "FV20a8"
+msgid "Leave this town"
+msgstr "Leave this town"
 
 #. After a town's office added schools: these ones were opened by somebody already, so each has to say yes.
 #: src/components/town/pick-schools.tsx
@@ -13295,12 +13297,6 @@ msgstr "No school by that name"
 msgctxt "AJ4Bsi"
 msgid "{count, plural, =0 {Add schools} one {Add # school} other {Add # schools}}"
 msgstr "{count, plural, =0 {Add schools} one {Add # school} other {Add # schools}}"
-
-#. [town-school] The town asked this school to join.
-#: src/components/town/school-choice.tsx
-msgctxt "zXv5ss"
-msgid "Asked"
-msgstr "Asked"
 
 #. [town-school] This school is in another town or group's list.
 #: src/components/town/school-choice.tsx

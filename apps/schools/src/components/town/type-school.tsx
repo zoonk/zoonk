@@ -58,7 +58,7 @@ export function TypeSchool({
         />
       </div>
       <Button disabled={!typed} type="submit" variant="outline">
-        {t({ description: "[button] Puts what was typed on a list.", message: "Add" })}
+        {t({ description: "Puts what was typed on a list.", message: "Add" })}
       </Button>
     </form>
   );
