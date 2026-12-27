@@ -10,7 +10,7 @@ import { DrawingShapes } from "./drawing-shapes";
 
 /** The room it has on the map; the last question gives it more. */
 const MAP_BOX = { height: 84, width: 148 };
-const LEAST_TEXT = 11;
+const LEAST_TEXT = 10;
 /** Lines drawn at less than half their size are thickened, up to twice. */
 const LEAST_LINE = 0.5;
 /** How far capitals rise over their baseline, as a part of the letters' size. */
