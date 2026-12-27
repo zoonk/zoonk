@@ -22,9 +22,8 @@ struct FillingScrollView<Content: View>: View {
             minHeight: fillsHeight || centersContent ? visibleHeight : nil,
             alignment: centersContent ? .center : .top)
       }
-      .onScrollGeometryChange(for: CGFloat.self, of: \.containerSize.height) { _, height in
-        visibleHeight = height
-      }
+      // The scroll view's own geometry can keep the height from before a phone was turned.
+      .onGeometryChange(for: CGFloat.self, of: \.size.height) { visibleHeight = $0 }
       .onGeometryChange(for: CGFloat.self) {
         max(0, $0.safeAreaInsets.bottom - $0.safeAreaInsets.top)
       } action: {
