@@ -11,9 +11,10 @@ import { getSchoolTag } from "../access/school-tags";
 import { getSignedInAdult } from "../access/signed-in-adult";
 import { beginTrial } from "../billing/start-trial";
 import { readPersonName } from "../imports/read-person-name";
-import { pickStages, toSchoolSearch } from "../official-schools/official-school";
+import { toSchoolSearch } from "../official-schools/official-school";
 import { findPlace } from "../places/find-place";
 import { startUniversity } from "../places/university";
+import { toListedSchool } from "./create-schools";
 
 const MAX_TEXT = 120;
 const text = z.string().trim().min(1).max(MAX_TEXT);
@@ -69,7 +70,8 @@ type OpenSchoolAnswer =
   | { schoolId: string; status: "opened" }
   /**
    * Someone opened this one. `canOpenApart` is false once our team confirmed who answers for it, or while
-   * nobody is in the one our team opened: its plan is there, and a second school wouldn't have it.
+   * nobody is in the one our team opened: its plan is there, and a second school wouldn't have it. A town's that
+   * nobody is in holds nobody back: the town can ask the second one, and its yes takes the empty one's place.
    */
   | { canOpenApart: boolean; isEmpty: boolean; name: string; schoolId: string; status: "taken" }
   | { status: "invalid" | "notFound" | "signedOut" };
@@ -107,7 +109,7 @@ async function findListed({
     where: { id: officialSchoolId },
     with: {
       schools: {
-        columns: { confirmedAt: true, id: true, name: true },
+        columns: { confirmedAt: true, id: true, name: true, parentId: true },
         // PostgreSQL puts the ones nobody confirmed last.
         orderBy: (row) => [asc(row.confirmedAt), asc(row.createdAt)],
         with: { logins: { columns: { userId: true } } },
@@ -124,23 +126,14 @@ async function findListed({
   );
 
   const isEmpty = first?.logins.length === 0;
-  const canOpenApart = !first?.confirmedAt && !isEmpty;
+  // A town may have added one that isn't its own, so nobody waits for its office to answer.
+  const canOpenApart = !first?.confirmedAt && (!isEmpty || first.parentId !== null);
 
   if (first && !(apart && canOpenApart)) {
     return { canOpenApart, isEmpty, name: first.name, schoolId: first.id, status: "taken" };
   }
 
-  const { stages } = findPlace({ code: listed.place });
-
-  return {
-    kind: "school",
-    name: listed.name,
-    officialNumber: listed.number,
-    officialSchoolId,
-    place: listed.place,
-    settings: { place: { stages: pickStages({ offered: listed.stages, stages }) } },
-    town: listed.town,
-  };
+  return toListedSchool(listed);
 }
 
 async function findNew({

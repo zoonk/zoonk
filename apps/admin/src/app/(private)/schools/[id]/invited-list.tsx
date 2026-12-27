@@ -1,8 +1,8 @@
 "use client";
 
 import { StateMark } from "@/components/state-mark";
+import { type InvitedLeader } from "@zoonk/core/schools/invitations/send-leader";
 import { showCode } from "@zoonk/core/schools/keys/key-code";
-import { type InvitedLeader } from "@zoonk/core/schools/staff/invite-leaders";
 
 const SENT = {
   emailed: { state: "approved", words: "Emailed" },

@@ -28,6 +28,8 @@ function after(days: number) {
 const takeAttendance = { action: "change", area: "attendance" } as const;
 const seeAttendance = { action: "see", area: "attendance" } as const;
 const takeEverythingOut = { action: "change", area: "exports" } as const;
+/** A town whose schools try for themselves brings them without a plan. */
+const bringSchools = { action: "change", area: "schools" } as const;
 const playLesson = { action: "change", area: "learning", needsLessons: true } as const;
 
 describe("what a plan opens", () => {
@@ -78,7 +80,7 @@ describe("what a plan opens", () => {
     expect(states).toStrictEqual(["notice", "readOnly"]);
   });
 
-  it("leaves lessons out of School, and everything where there was never a plan", () => {
+  it("leaves lessons out of School, and everything but bringing schools where there was never a plan", () => {
     const none = toSchoolPlan({ now: ENDS, plan: undefined, timeZone });
     const school = { name: "school", state: "active" } as const;
     const lessons = { name: "schoolAndLessons", state: "active" } as const;
@@ -87,11 +89,12 @@ describe("what a plan opens", () => {
       [none, school, lessons].map((plan) => [
         checkPlan(plan, takeAttendance),
         checkPlan(plan, playLesson),
+        checkPlan(plan, bringSchools),
       ]),
     ).toStrictEqual([
-      ["absent", "absent"],
-      ["open", "absent"],
-      ["open", "open"],
+      ["absent", "absent", "open"],
+      ["open", "absent", "open"],
+      ["open", "open", "open"],
     ]);
   });
 

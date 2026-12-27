@@ -137,6 +137,29 @@ export async function beginTrial(
     return;
   }
 
+  await writeTrial(tx, {
+    endsAt,
+    endsOn,
+    person,
+    schoolId,
+    spendsFromId: first?.id,
+    startsAt,
+    startsOn,
+  });
+}
+
+type Trial = Days & {
+  endsAt: Date;
+  person: Person;
+  schoolId: string;
+  spendsFromId: string | undefined;
+  startsAt: Date;
+};
+
+async function writeTrial(
+  tx: TransactionClient,
+  { endsAt, endsOn, person, schoolId, spendsFromId, startsAt, startsOn }: Trial,
+): Promise<void> {
   const { id: subscriptionId } = foundRow(
     await tx
       .insert(tables.subscriptions)
@@ -160,11 +183,54 @@ export async function beginTrial(
       givenAt: new Date(),
       organizationId: schoolId,
       product: "schools",
-      spendsFromId: first?.id,
+      spendsFromId,
       startsOn: parseIsoDay(startsOn),
       state: "agreed",
       subscriptionId,
     });
+}
+
+/**
+ * A school that just left a town whose plan it had. Its classes go on for thirty days, while it picks a plan of its
+ * own, also when it tried once before it was the town's: what it had ends without its principal choosing the day.
+ */
+export async function giveDaysAfterTown(tx: TransactionClient, schoolId: string): Promise<void> {
+  const family = foundRow(await findSigner(schoolId, tx));
+
+  const login = await tx.query.schoolLogins.findFirst({
+    columns: {},
+    orderBy: { createdAt: "asc" },
+    where: { schoolId },
+    with: { user: { columns: { email: true, id: true, name: true } } },
+  });
+
+  if (!login) {
+    return;
+  }
+
+  const { timeZone } = family;
+  const today = getIsoDay({ now: new Date(), timeZone });
+  const days = pickDays({ ownEnd: null, today });
+  const { endsAt, startsAt } = toMoments({ ...days, timeZone });
+  const first = await findFirstTrial({ person: login.user, schoolId, tx });
+
+  const onThoseDays = await claimPlanDays({
+    asked: { coveredIds: [], endsAt, referenceId: schoolId, startsAt },
+    family,
+    product: "schools",
+    tx,
+  });
+
+  if (onThoseDays.length === 0) {
+    await writeTrial(tx, {
+      ...days,
+      endsAt,
+      person: login.user,
+      schoolId,
+      spendsFromId: first?.id,
+      startsAt,
+    });
+  }
 }
 
 /** The first of its people comes in to a school our team opened and gave no plan: its days start with them. */

@@ -5,8 +5,11 @@ import { getSchoolReader } from "../access/reader";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { findTestsNotGiven } from "../rounds/town-tests";
+import { type TownChoices, findTownSchools } from "./find-schools";
 import { listTownSchools, townSchoolSchema } from "./list-town-schools";
+import { type SeenTown, seeTown } from "./see-town";
 import { type SeenTownSchool, seeTownSchool } from "./see-town-school";
+import { type TownStart, seeTownStart } from "./town-start";
 
 export const townSchoolsSchema = z.object({
   /** When it was read, which says what's late. */
@@ -79,4 +82,30 @@ export async function getTownSchool(
   return answer.data
     ? { data: { school: answer.data, townId }, status: "ready" }
     : { status: "notFound" };
+}
+
+/** What a town's office still has to do so each of its schools works. */
+export async function getTownStart(townId: string): Promise<SchoolAnswer<TownStart>> {
+  "use cache: private";
+  cacheLife("minutes");
+
+  return askSchool(seeTownStart, { schoolId: townId });
+}
+
+/** The official schools a town may add: its own at first, those of a town it picks, or what it looks for. */
+export async function getTownChoices(
+  townId: string,
+  { inTown = null, typed = "" }: { inTown?: string | null; typed?: string } = {},
+): Promise<SchoolAnswer<TownChoices>> {
+  "use cache: private";
+  cacheLife("minutes");
+
+  return askSchool(findTownSchools, { inTown, schoolId: townId, typed });
+}
+
+/** The town a school is in or was asked by, for whoever may answer it. */
+export async function getSeenTown(schoolId: string): Promise<SchoolAnswer<SeenTown>> {
+  "use cache: private";
+
+  return askSchool(seeTown, { schoolId });
 }

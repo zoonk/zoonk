@@ -35,6 +35,8 @@ export const SCHOOL_AREAS = {
   roles: { secondStep: "change" },
   /** A test many classes take at once, a town's or a school's own. */
   rounds: {},
+  /** Which schools a town has: the ones it adds, asks for, invites a principal to and lets go of. */
+  schools: { secondStep: "change" },
   settings: {},
   /** Plans and the class diary. */
   teaching: {},

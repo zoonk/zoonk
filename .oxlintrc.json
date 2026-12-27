@@ -622,6 +622,8 @@
         "packages/core/src/schools/due/school-due.ts",
         "packages/core/src/schools/room/follow-board.ts",
         "packages/core/src/schools/safety/helper-address.ts",
+        "packages/core/src/schools/roles/find-deciders.ts",
+        "packages/core/src/schools/town/around-town.ts",
         "packages/core/src/schools/billing/**",
         "packages/core/src/schools/data/as-owner.ts",
         "packages/core/src/schools/data/delete-closed-school.ts",

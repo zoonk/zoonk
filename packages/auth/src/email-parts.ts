@@ -74,7 +74,7 @@ export async function sendLetter({
     parts: [
       emailText(fillWords(intro, values)),
       ...(action ? [emailButton(action.label, action.url)] : []),
-      ...(note ? [emailNote(note)] : []),
+      ...(note ? [emailNote(fillWords(note, values))] : []),
     ],
     replyTo,
     subject: fillWords(subject, values),

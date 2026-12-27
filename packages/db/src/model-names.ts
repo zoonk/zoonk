@@ -177,6 +177,7 @@ export const MODEL_NAMES = {
   schoolReceipts: "SchoolReceipt",
   schoolRoles: "SchoolRole",
   schoolSessions: "SchoolSession",
+  schoolTownAsks: "SchoolTownAsk",
   schoolYears: "SchoolYear",
   schools: "School",
   sentences: "Sentence",

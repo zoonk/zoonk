@@ -5,8 +5,8 @@ import { LabeledField } from "@/components/contracts/labeled-field";
 import { formatCount } from "@/lib/format";
 import { submitWithPasskey } from "@/lib/submit-with-passkey";
 import { type AdminActionState, useAdminActionState } from "@/lib/use-admin-action-state";
+import { type InvitedLeader } from "@zoonk/core/schools/invitations/send-leader";
 import { showCode } from "@zoonk/core/schools/keys/key-code";
-import { type InvitedLeader } from "@zoonk/core/schools/staff/invite-leaders";
 import { type CardSchool, PrintCards } from "@zoonk/print/print-cards";
 import { Button } from "@zoonk/ui/components/button";
 import {

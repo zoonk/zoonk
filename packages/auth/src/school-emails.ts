@@ -55,6 +55,67 @@ export async function sendSchoolInvitation({
   });
 }
 
+/** To whoever leads a school, from a town that says it's one of its own. */
+export async function sendSchoolTownAsk({
+  email,
+  language,
+  person,
+  school,
+  town,
+  url,
+}: ToSchool & { person: string; town: string }): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    action: { label: t.schoolTownAskAction, url },
+    email,
+    intro: t.schoolTownAskIntro,
+    note: t.schoolTownAskNote,
+    subject: t.schoolTownAskSubject,
+    values: { person: shortenName(person), school, town },
+  });
+}
+
+/** To a town's office, with who said yes for the school: only the office knows if that's who runs it. */
+export async function sendSchoolTownJoined({
+  email,
+  language,
+  person,
+  personEmail,
+  school,
+  url,
+}: ToSchool & { person: string; personEmail: string }): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    action: { label: t.schoolTownJoinedAction, url },
+    email,
+    intro: t.schoolTownJoinedIntro,
+    note: t.schoolTownJoinedNote,
+    subject: t.schoolTownJoinedSubject,
+    values: { email: personEmail, person: shortenName(person), school },
+  });
+}
+
+/** To the other of the two, once a school or its town ended it. */
+export async function sendSchoolTownEnded({
+  email,
+  language,
+  school,
+  town,
+  url,
+}: ToSchool & { town: string }): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    action: { label: t.schoolTownEndedAction, url },
+    email,
+    intro: t.schoolTownEndedIntro,
+    subject: t.schoolTownEndedSubject,
+    values: { school, town },
+  });
+}
+
 /** To a student whose school wrote this address as their own, with the page they log in on. */
 export async function sendSchoolWayIn({ email, language, school, url }: ToSchool): Promise<void> {
   const t = await getTranslation(language);

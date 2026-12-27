@@ -98,6 +98,7 @@ const READY_ROLES = {
     people: "see",
     results: "change",
     rounds: "change",
+    schools: "change",
     settings: "see",
   },
 } as const satisfies Record<string, RoleAccess>;

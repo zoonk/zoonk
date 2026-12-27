@@ -144,6 +144,7 @@ const NEVER_READ_ONLY: ReadonlySet<SchoolArea> = new Set([
   "exports",
   "money",
   "roles",
+  "schools",
 ]);
 
 /** Nobody is in a school that never had a plan: whoever comes in first starts its trial. */
@@ -187,6 +188,11 @@ export function checkPlan(
   { name, state }: Pick<SchoolPlan, "name" | "state">,
   { action, area, needsLessons = false }: Asked,
 ): "absent" | "open" | "readOnly" {
+  // A town may have no plan while its schools try for themselves, and still brings them and invites who runs each.
+  if (state === "none" && area === "schools") {
+    return "open";
+  }
+
   if (
     IS_CLOSED.has(state) &&
     !(NEVER_CLOSED.has(area) && (action === "see" || area !== "settings"))

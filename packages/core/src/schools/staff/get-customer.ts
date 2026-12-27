@@ -7,9 +7,9 @@ import { pickContract } from "../../contracts/contract-needs";
 import { findPlan, readHeldPlans } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { readLeaders } from "../roles/leaders";
 import { readAiMonth } from "./ai-month";
 import { sumStudents } from "./customer-row";
-import { readLeaders } from "./leaders";
 import { readMonthlyUse } from "./monthly-use";
 
 function findRequest(id: string) {

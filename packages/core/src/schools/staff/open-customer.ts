@@ -1,7 +1,6 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type TransactionClient, asc, db, matching, sql, tables } from "@zoonk/db";
+import { type TransactionClient, asc, db, matching, tables } from "@zoonk/db";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -11,8 +10,10 @@ import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { setUpNewSchool } from "../access/in-schools";
 import { toSchoolTarget } from "../access/targets";
 import { writeSchoolHistory } from "../history/write-history";
+import { lockListed } from "../official-schools/lock-listed";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { findPlace } from "../places/find-place";
+import { createSchools, toListedSchool } from "../schools/create-schools";
 
 const MAX_NAME = 120;
 const MOST_FOUND = 100;
@@ -46,6 +47,8 @@ export type SchoolToOpen = Awaited<ReturnType<typeof findSchoolsToOpen>>[number]
 
 const inputSchema = z
   .strictObject({
+    /** A town or a network that adds its own schools, typed by its name. */
+    isNetwork: z.boolean().default(false),
     /** The network's, or the school's own when it's in no official list. */
     name: z.string().trim().min(1).max(MAX_NAME).nullable(),
     officialSchoolIds: z.array(uuidSchema()),
@@ -71,43 +74,13 @@ export type OpenCustomerResult =
   | { names: string[]; status: "inAnotherNetwork" }
   | { status: "changed" | "invalid" };
 
-type NewSchool = Omit<typeof tables.schools.$inferInsert, "id">;
-
-async function createSchools(tx: TransactionClient, schools: NewSchool[]): Promise<string[]> {
-  const rows = schools.map((school) => ({ ...school, id: randomUUID() }));
-
-  if (rows.length === 0) {
-    return [];
-  }
-
-  await tx
-    .insert(tables.organizations)
-    .values(rows.map(({ id, name }) => ({ id, kind: "school", name, slug: `school-${id}` })));
-
-  await tx.insert(tables.schools).values(rows);
-  return rows.map(({ id }) => id);
-}
-
 /** Of the schools opened from one official line, the confirmed one, or else the oldest. */
 const FIRST_OPENED = {
-  columns: { id: true, name: true, parentId: true },
+  columns: { id: true },
   limit: 1,
   // PostgreSQL puts the ones with no date last.
   orderBy: (row: typeof tables.schools) => [asc(row.confirmedAt), asc(row.createdAt)],
 } as const;
-
-/** Each line with the school someone already opened from it, the confirmed one first. */
-async function lockListed(tx: TransactionClient, ids: readonly string[]) {
-  // In one order, and whoever opens the same lines at the same moment waits here.
-  await tx.execute(
-    sql`SELECT 1 FROM official_schools WHERE id = ANY (${sql.param(ids)}::uuid[]) ORDER BY id FOR UPDATE`,
-  );
-
-  return tx.query.officialSchools.findMany({
-    where: { id: { in: [...ids] } },
-    with: { schools: FIRST_OPENED },
-  });
-}
 
 /** The schools already here that a new network would take in: of each official one, the one we'd use. */
 async function findJoining(officialSchoolIds: readonly string[]): Promise<string[]> {
@@ -126,10 +99,10 @@ async function findJoining(officialSchoolIds: readonly string[]): Promise<string
 
 async function openTyped(
   tx: TransactionClient,
-  { name, place, timeZone }: Pick<Input, "name" | "place" | "timeZone">,
+  { isNetwork, name, place, timeZone }: Pick<Input, "isNetwork" | "name" | "place" | "timeZone">,
 ): Promise<string> {
   const [id = ""] = await createSchools(tx, [
-    { kind: "school", name: name ?? "", place: place ?? "", timeZone },
+    { kind: isNetwork ? "network" : "school", name: name ?? "", place: place ?? "", timeZone },
   ]);
 
   return id;
@@ -151,7 +124,7 @@ async function openListed(
   }
 
   const isNetwork = lines.length > 1;
-  const already = lines.flatMap(({ schools }) => schools);
+  const already = lines.flatMap(({ schools }) => schools.slice(0, 1));
   const taken = already.filter(({ parentId }) => parentId !== null);
 
   if (isNetwork && taken.length > 0) {
@@ -175,16 +148,7 @@ async function openListed(
     tx,
     lines
       .filter(({ schools }) => schools.length === 0)
-      .map(({ id, isPublic, name: listedName, number, place }) => ({
-        isPublic,
-        kind: "school",
-        name: listedName,
-        officialNumber: number,
-        officialSchoolId: id,
-        parentId: networkId,
-        place,
-        timeZone,
-      })),
+      .map((line) => ({ ...toListedSchool(line), parentId: networkId, timeZone })),
   );
 
   if (networkId) {

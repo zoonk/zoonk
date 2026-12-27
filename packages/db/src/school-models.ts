@@ -17,6 +17,7 @@ const LOOKUP_MODELS: ReadonlySet<string> = new Set([
   "SchoolKey",
   "SchoolLogin",
   "SchoolSession",
+  "SchoolTownAsk",
 ]);
 
 /** `table` is the name the database knows, for SQL that goes over all of them. */

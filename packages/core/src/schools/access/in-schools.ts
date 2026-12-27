@@ -126,6 +126,32 @@ export function inSchools<T>(
 }
 
 /**
+ * What a school's change may never write itself, such as which town a school is in: with the ordinary connection's
+ * rights, in the same transaction, so it's saved with the change and its history or not at all. The school's rights
+ * come back after. Whoever calls this has checked what the change found, not only what was sent.
+ */
+export async function besideSchools<T>(
+  client: SchoolsDb,
+  run: (tx: TransactionClient) => Promise<T>,
+): Promise<T> {
+  const [named] = (
+    await client.execute<{ id: string; ids: string; keeps: string }>(sql`
+    SELECT current_setting('app.school_id') AS id, current_setting('app.school_ids') AS ids,
+      current_setting('app.keeps_records') AS keeps, set_config('role', 'none', true)`)
+  ).rows;
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Every `SchoolsDb` is a transaction, typed down.
+  const result = await run(client as TransactionClient);
+
+  // `run` may have written in another school's records.
+  await client.execute(sql`
+    SELECT set_config('app.school_ids', ${named?.ids ?? "{}"}, true), set_config('app.school_id', ${named?.id ?? ""}, true),
+      set_config('app.keeps_records', ${named?.keeps ?? "off"}, true), set_config('role', 'zoonk_schools', true)`);
+
+  return result;
+}
+
+/**
  * The first rows of a school made in this same transaction, which has nobody to check yet. It's a practice
  * space, whatever is written. The ordinary connection's rights come back after.
  */
