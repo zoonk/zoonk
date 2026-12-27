@@ -164,8 +164,6 @@ const OWNERS: Record<string, string> = {
   "Features/Today/TodayScreen.swift: goalSwitch, resuming": "A paused goal's Today has no split.",
   "Features/Tutor/TutorThreadView.swift: decisions":
     "The conversation holds what its cards' answers are waiting for above its lazy turns.",
-  "Features/Tutor/TutorThreadView.swift: pendingAsk":
-    "An offer is its panel's: dropped when the panel leaves; a panel drawn in its place takes it over once the thread is read (TutorConversation.ask).",
   "Features/Tutor/TutorTurnView.swift: blockOpen":
     "The answer owns its link. Its disappearance cancels it, including on resize; another tap is the accepted cost.",
   "Features/Voice/Audio/VoiceAnswerRecorder.swift: grading, recorder":

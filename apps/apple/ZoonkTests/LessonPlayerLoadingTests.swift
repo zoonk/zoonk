@@ -1365,13 +1365,13 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(reopened.state?.steps["check"]?.image?.url, "https://example.com/a.png")
   }
 
-  func testIDidntGetItAsksOnlyAboutTheScreenItWasTappedOn() async throws {
+  func testAnOfferIsOnlyAboutTheScreenItWasTappedOn() async throws {
     let store = try openingPlayer(markedLesson(), transport: OfflineTransport())
     await store.load()
 
-    store.ask(suggestionId: "simpler", sendsAtOnce: true)
+    store.ask(suggestionId: "simpler")
 
-    XCTAssertEqual(store.startingOffer(about: "first")?.sendsAtOnce, true)
+    XCTAssertNotNil(store.startingOffer(about: "first"))
     XCTAssertNil(store.startingOffer(about: "second"), "moving on with Ask open never asks again")
   }
 
@@ -1432,7 +1432,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let store = try openingPlayer(
       markedLesson(), transport: HeldAnswersTransport(runAnswers: "[]"))
     await store.load()
-    store.ask(suggestionId: "simpler", sendsAtOnce: true)
+    store.ask(suggestionId: "simpler")
 
     store.continueLesson()
     XCTAssertEqual(store.state?.currentStep?.id, "second")

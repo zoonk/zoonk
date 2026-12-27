@@ -384,9 +384,6 @@
     "I can talk now" : {},
     "I can’t listen now" : {},
     "I can’t talk now" : {},
-    "I didn’t get this" : {
-      "comment" : "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply."
-    },
     "I didn’t hear anything" : {},
     "I don’t know yet" : {},
     "Idea %lld of %lld" : {
@@ -685,9 +682,6 @@
     "Your answer" : {},
     "Your answer hasn’t been checked, so it won’t be kept." : {},
     "Your answer here didn’t save. Answer it again to finish the lesson." : {},
-    "Your buddy explains this screen more simply" : {
-      "comment" : "VoiceOver hint of the \"I didn't get this\" button under an explanation"
-    },
     "Your drawing" : {},
     "Your example: %@" : {
       "comment" : "VoiceOver label of the learner's personal example"

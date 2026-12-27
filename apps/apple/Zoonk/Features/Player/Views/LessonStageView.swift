@@ -157,7 +157,6 @@ struct LessonStageView: View {
         let recap = state.recap
         let map = store.lesson?.summary
         let teachesKnowledge = store.lesson?.targetLanguage == nil
-        let offersDidntGetIt = store.lesson?.offersDidntGetIt(on: step) == true
         let isUnsupported = step.kind == .unsupported
         // By the thumb on a phone; on a wide window, as on main, right under what it fills.
         let bankAtBottom =
@@ -175,10 +174,6 @@ struct LessonStageView: View {
                 LessonStepNotes(step: step, store: store, isChecked: isChecked)
               }
               .id(Self.screenId)
-
-              if offersDidntGetIt {
-                LessonDidntGetIt(store: store)
-              }
 
               // The page the learner reads ends with what the question rests on.
               if let recap {
@@ -239,9 +234,7 @@ struct LessonStageView: View {
                   take: state.reviewing ? nil : store.spokenDisputes[step.id]?.localTake)
               }
 
-              if spread == nil, offersDidntGetIt {
-                LessonDidntGetIt(store: store)
-              } else if step.strugglePause != nil, !offersHelp, !offersDidntGetIt {
+              if !teachesKnowledge, step.strugglePause != nil, !offersHelp {
                 LessonPauseOffer(step: step, store: store)
               }
 
