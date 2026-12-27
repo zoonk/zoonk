@@ -63,7 +63,7 @@ async function Promises() {
       <div className="st-wrap st-room">
         <ul className="schools-promises">
           <Promise icon={BanIcon} title={t("No ads. Nothing sold.")}>
-            {t("Not to students, not to families, not even without names.")}
+            {t("Students and families never see an ad, and we never sell anything about them.")}
           </Promise>
           <Promise icon={ShieldCheckIcon} title={t("Never used to train AI.")}>
             {t("What a student writes, says or gets wrong never teaches a model.")}
@@ -100,7 +100,7 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “Does a child need an email or a phone?”",
             message:
-              "No. Children log in with a class code, a printed card or pictures, and a whole class can work from one phone and paper.",
+              "No, but they can use them. Lessons open on their own phone, or on a computer or tablet at school. A child without an email logs in with a class code, a printed card or pictures.",
           }),
           question: t("Does a child need an email or a phone?"),
         },

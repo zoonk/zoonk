@@ -27,7 +27,7 @@ export function SchoolShareCard() {
         {t.rich({
           description:
             "The schools' site's headline: what a school does with it. <em> marks the part on its own line.",
-          message: "Teach every class. <em>Know every student.</em>",
+          message: "Lessons ready. <em>Tests graded.</em>",
           values: { em },
         })}
       </Headline>

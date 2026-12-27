@@ -100,7 +100,7 @@ export async function ReportScene() {
       <Piece
         alt={t({
           description: "Describes a picture for people who can't see it.",
-          message: "A child’s report in Spanish.",
+          message: "A child’s report, as their family opens it.",
         })}
         at={[110, 60, 380, 4]}
         cut={440}

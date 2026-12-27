@@ -3,7 +3,7 @@ import { type MarkdownSite } from "@zoonk/page-markdown/site";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
 
-/** Every place's prices, since the page shows the first and the rest are behind its menu. */
+/** Every place's prices, since the page shows the reader's own. */
 const getPriceFacts = () =>
   Object.fromEntries(
     Object.entries(PRICES).map(([place, { currency, schoolAndLessons, school }]) => [
@@ -29,6 +29,7 @@ export const MARKDOWN_SITE: MarkdownSite = {
         { facts: getPriceFacts, path: "/pricing" },
         { path: "/towns" },
         { path: "/safety" },
+        { path: "/contact" },
       ],
       title: "Pages",
     },

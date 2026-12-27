@@ -1,10 +1,12 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { SCHOOL_SESSION_COOKIE } from "@zoonk/core/schools/sessions/school-session-token";
+import { rewriteTo } from "@zoonk/learner-web/i18n/rewrite-to";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { DEVICE_CLASSES_COOKIE } from "./lib/device-classes-cookie";
+import { DEFAULT_PRICE_PLACE, getVisitorPlace } from "./lib/price-place";
 
 /** Each public page names its own alternates, and only `rememberLocale` saves a language. */
 const localize = createMiddleware({ ...routing, alternateLinks: false, localeCookie: false });
@@ -32,6 +34,18 @@ function getOwnPage(cookies: NextRequest["cookies"]): "/student" | "/today" | nu
   return cookies.has(DEVICE_CLASSES_COOKIE) ? "/student" : null;
 }
 
+const PRICED_PATH = new RegExp(
+  `^/(?<locale>${SUPPORTED_LOCALES.join("|")})(?<page>/pricing)?/?$`,
+  "u",
+);
+
+/** A static page for each place's prices, so each is cached for everyone there and no cookie is set. */
+function getPricedPathname(resolved: string, request: NextRequest): string | null {
+  const { locale, page = "/home" } = PRICED_PATH.exec(resolved)?.groups ?? {};
+  const place = getVisitorPlace(request.headers);
+  return locale && place !== DEFAULT_PRICE_PLACE ? `/${locale}${page}/${place}` : null;
+}
+
 /** It runs in every region ahead of the CDN's cache, far from the database, so it reads only the request. */
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -53,7 +67,11 @@ export default function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  return response;
+  if (response.headers.has("location")) {
+    return response;
+  }
+
+  return rewriteTo({ getPathname: getPricedPathname, request, response }) ?? response;
 }
 
 export const config = { matcher: ["/((?!api|auth/callback|_next|_vercel|.*\\..*).*)"] };

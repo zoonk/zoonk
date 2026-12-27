@@ -1,22 +1,13 @@
 /* What only the schools' site has: three prices for the size a visitor picks, and its promises. */
 
-.schools-choose {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px 48px;
-  width: min(calc(860 * var(--u)), 100%);
+.schools-size {
+  width: min(calc(620 * var(--u)), 100%);
   margin: calc(48 * var(--u)) auto 0;
 
   @media (width < 64rem) {
     width: 100%;
     margin-top: 32px;
   }
-}
-
-.schools-size {
-  flex: 1 1 280px;
 }
 
 .schools-size-words {
@@ -87,7 +78,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.schools-bill-notes {
+.schools-bill-note {
   margin-top: 28px;
   text-align: center;
 
@@ -126,5 +117,72 @@
     line-height: 28px;
     letter-spacing: -0.01em;
     color: var(--st-muted);
+  }
+}
+
+.schools-mixer {
+  --mixer-blue: oklch(0.62 0.15 250);
+  --mixer-yellow: oklch(0.87 0.16 95);
+  padding: 0 calc(24 * var(--u)) calc(22 * var(--u));
+}
+
+.schools-batches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(16 * var(--u));
+}
+
+.schools-paint {
+  display: block;
+  height: calc(210 * var(--u));
+  border-radius: calc(18 * var(--u));
+
+  @media (width < 64rem) {
+    height: calc(150 * var(--u));
+  }
+}
+
+.schools-cups {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: calc(6 * var(--u));
+  margin-top: calc(12 * var(--u));
+
+  & i {
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: var(--mixer-blue);
+  }
+
+  &[data-color="yellow"] {
+    /* Two rows are kept, so nothing moves as cups are added. */
+    grid-template-rows: repeat(2, auto);
+    margin-top: calc(6 * var(--u));
+
+    & i {
+      background: var(--mixer-yellow);
+    }
+  }
+}
+
+.schools-mixer .st-range {
+  margin-top: calc(14 * var(--u));
+}
+
+.schools-mixer-why {
+  display: flex;
+  gap: 8px;
+  /* Its room is kept, so nothing moves when it's right. */
+  min-height: 48px;
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 560;
+
+  & svg {
+    flex: none;
+    width: 20px;
+    height: 24px;
+    color: var(--st-accent);
   }
 }

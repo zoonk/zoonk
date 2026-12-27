@@ -1,17 +1,12 @@
-import { getFirstPlace } from "@/lib/first-price-place";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
-import { PRICES } from "@zoonk/core/schools/billing/prices";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { SiteBar, SiteBarField, SiteBarSubmit } from "@zoonk/ui/components/site-bar";
 import { getExtracted } from "next-intl/server";
-import { formatPlacePrice } from "./place-price";
 
 /** The public pages' one action: a plain form, so it works before any script loads. */
 export async function SchoolBox({ id }: { id: string }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
-
-  const { currency, school } = PRICES[getFirstPlace(locale)];
 
   return (
     <div className="st-start">
@@ -40,10 +35,8 @@ export async function SchoolBox({ id }: { id: string }) {
       </SiteBar>
       <p className="st-note text-balance">
         {t({
-          description:
-            "Under the box where a visitor types their school's name. {price} is the lowest price, such as $8.",
-          message: "See it with your own curriculum. From {price} a student, a year.",
-          values: { price: formatPlacePrice({ amount: school, currency, locale }) },
+          description: "Under the box where a visitor types their school's name.",
+          message: "Try it for 60 days with your whole school. No card needed.",
         })}
       </p>
     </div>

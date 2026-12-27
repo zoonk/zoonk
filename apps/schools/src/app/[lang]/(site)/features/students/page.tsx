@@ -1,3 +1,4 @@
+import { LessonIdea } from "@/components/site/lesson-idea";
 import { PersonPosters } from "@/components/site/person-posters";
 import { Piece } from "@/components/site/pieces";
 import { SchoolBox } from "@/components/site/school-box";
@@ -27,41 +28,6 @@ export async function generateMetadata(): Promise<Metadata> {
       message: "Lessons and homework for students",
     }),
   });
-}
-
-async function LessonIdea() {
-  const t = await getExtracted();
-
-  return (
-    <IdeaField
-      flip
-      headline={t.rich({
-        description:
-          "Students learn by moving and working things out, not by reading first. <em> marks the part on its own line.",
-        message: "Try it. <em>Then it makes sense.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “Try it. Then it makes sense.”",
-        message:
-          "Lessons give them something to move, draw or work out, and say why after each answer.",
-      })}
-      scene={
-        <Scene height={860} phone={665}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A lesson where a student mixes paint until two greens match.",
-            })}
-            at={[110, 60, 380, -4]}
-            name="lesson"
-            phone={[50, 20, 290, -4]}
-          />
-        </Scene>
-      }
-      tone="paper"
-    />
-  );
 }
 
 async function SignInIdea() {
@@ -203,7 +169,7 @@ export default async function StudentsPage() {
       >
         <SchoolBox id="school" />
       </SplitHero>
-      <LessonIdea />
+      <LessonIdea tone="paper" />
       <SignInIdea />
       <GoalIdea />
       <TalkIdea />

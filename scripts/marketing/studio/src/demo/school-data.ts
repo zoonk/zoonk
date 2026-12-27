@@ -69,7 +69,7 @@ const BRAZIL: Cast = {
   helper: { full: "Inês Duarte", initials: "ID", short: "Inês" },
   parent: "Regina Siqueira",
   principal: "Cláudia Peçanha",
-  reported: "Mateo",
+  reported: "Mateus",
   same: [
     ["Maria Souza", "Maria J. Souza"],
     ["Léo Prado", "Leonardo Prado"],

@@ -38,27 +38,37 @@ export async function AbsenceQuestion() {
   );
 }
 
-/** What the teachers wrote, in the language this family reads, whatever the page around it is in. */
+/** What the teachers wrote. Beside English words it's in Spanish, since the page says each family reads its own language. */
 export async function FamilyReport() {
-  const cast = getCast(await getAppLocale());
-  const words = getFamilyWords("es");
+  const [t, locale] = await Promise.all([getExtracted("schoolDemo"), getAppLocale()]);
+  const cast = getCast(locale);
+  const spanish = locale === "en";
+  const language = spanish ? "es" : locale;
+  const words = getFamilyWords(language);
 
   return (
     <FamilyLetter
       message={{
         kind: "report",
-        language: "es",
+        language,
         lines: [
           {
-            subject: "Lenguajes",
+            subject: spanish ? "Lenguajes" : t("Language"),
             subjectKey: "spanish",
-            words: `${cast.reported} lee muy bien en voz alta y ayuda a su mesa con las palabras difíciles.`,
+            words: spanish
+              ? `${cast.reported} lee muy bien en voz alta y ayuda a su mesa con las palabras difíciles.`
+              : t("{child} reads aloud very well and helps their table with the hard words.", {
+                  child: cast.reported,
+                }),
           },
           {
-            subject: "Matemáticas",
+            subject: spanish ? "Matemáticas" : t("Math"),
             subjectKey: "math",
-            words:
-              "Ya suma fracciones con dibujos. Ahora practica cuando los números de abajo cambian.",
+            words: spanish
+              ? "Ya suma fracciones con dibujos. Ahora practica cuando los números de abajo cambian."
+              : t(
+                  "Now adds fractions with drawings, and is practicing when the bottom numbers change.",
+                ),
           },
         ],
         reportOf: toId(1),

@@ -1,4 +1,5 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
+import { rewriteTo } from "@zoonk/learner-web/i18n/rewrite-to";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { MARKDOWN_TYPE, hasMarkdown } from "@zoonk/page-markdown/site";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
@@ -54,31 +55,6 @@ function namesItsOwnLinks({ headers, nextUrl: { pathname } }: NextRequest): bool
     CATALOG_PATH.test(pathname) ||
     PRICING_VARIANT_PATH.test(pathname)
   );
-}
-
-/** Moves an answered request to another page at the same address, keeping next-intl's headers. */
-function rewriteTo({
-  getPathname,
-  request,
-  response,
-}: {
-  getPathname: (resolved: string, request: NextRequest) => string | null;
-  request: NextRequest;
-  response: NextResponse;
-}): NextResponse | null {
-  const resolvedUrl = new URL(response.headers.get("x-middleware-rewrite") ?? request.url);
-  const pathname = getPathname(resolvedUrl.pathname, request);
-
-  if (!pathname) {
-    return null;
-  }
-
-  resolvedUrl.pathname = pathname;
-
-  const headers = new Headers(response.headers);
-  headers.delete("x-middleware-next");
-
-  return NextResponse.rewrite(resolvedUrl, { headers });
 }
 
 /** A static variant per currency, so each is cached for everyone billed in it and no cookie is set. */
