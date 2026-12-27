@@ -1368,6 +1368,18 @@ msgctxt "marketing.bKXldE"
 msgid "Three minutes in, <em>you’re doing it.</em>"
 msgstr "Em 3 minutos, <em>você já pratica.</em>"
 
+#. A course page's description in search results. {description} is one or two whole sentences on what the course teaches.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
+msgctxt "tDQzCI"
+msgid "{description} Start free."
+msgstr "{description} Comece grátis."
+
+#. An exam page's title in search results: {title} is a whole phrase such as “SAT Prep Course Online”, and {year} the next exam's, such as 2027. Put the year where people in your country type it.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
+msgctxt "a-DceQ"
+msgid "{title} {year}"
+msgstr "{title} {year}"
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
 msgctxt "ZgXJH0"
 msgid "{description} An online course in short lessons, with a study plan that starts from what you already know. Start free."

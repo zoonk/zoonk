@@ -25,6 +25,13 @@ const LANDING_PAGE = {
     ),
     t("Plan an essay with a clear proposal", "Planejar uma redação com proposta clara"),
   ],
+  search: {
+    description: t(
+      "Prepare for ENEM with short lessons on math, science, reading and the essay, and a study plan that starts from what you already know.",
+      "Prepare-se para o ENEM com aulas curtas de matemática, ciências, leitura e redação, em um plano de estudos que parte do que você já sabe.",
+    ),
+    title: t("Online ENEM Prep Course", "Curso Preparatório Online para o ENEM"),
+  },
   valueProposition: t(
     "Answer ENEM's questions, read its texts and data, and write a clear essay.",
     "Resolver questões do ENEM, interpretar textos e dados e escrever uma redação clara.",
@@ -55,6 +62,10 @@ export async function writeEnemPage(
         landingPage: {
           audience: LANDING_PAGE.audience.map((line) => line.in(language)),
           outcomes: LANDING_PAGE.outcomes.map((line) => line.in(language)),
+          search: {
+            description: LANDING_PAGE.search.description.in(language),
+            title: LANDING_PAGE.search.title.in(language),
+          },
           valueProposition: LANDING_PAGE.valueProposition.in(language),
         },
         language,

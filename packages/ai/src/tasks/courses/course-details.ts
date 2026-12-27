@@ -1,5 +1,6 @@
 import "server-only";
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
+import { aimForCharacters } from "@zoonk/utils/character-target";
 import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import {
   LANGUAGE_CODE_PATTERN,
@@ -32,6 +33,11 @@ const template = promptTemplate.replace("{{CATEGORIES}}", () => SUBJECT_CATEGORI
 
 export const PAGE_LIST_ITEMS = { audience: 3, outcomes: 4 } as const;
 
+/** Google shows about 60 characters of a title, after which the page adds a year and our name. */
+const SEARCH_TITLE_CHARACTERS = 50;
+
+const SEARCH_DESCRIPTION_CHARACTERS = 135;
+
 const MAX_CATEGORIES = 2;
 
 /** List items are phrases, so a model's closing period goes. */
@@ -43,6 +49,8 @@ const schema = z.object({
   description: z.string(),
   foreignLanguage: z.string().nullable(),
   outcomes: z.array(z.string()),
+  searchDescription: aimForCharacters(z.string(), SEARCH_DESCRIPTION_CHARACTERS),
+  searchTitle: aimForCharacters(z.string(), SEARCH_TITLE_CHARACTERS),
   valueProposition: z.string(),
 });
 
@@ -54,7 +62,13 @@ export type CourseDetails = {
   description: string;
   /** The foreign language the course teaches, whole or in part; null for every other course. */
   foreignLanguage: string | null;
-  landingPage: { audience: string[]; outcomes: string[]; valueProposition: string };
+  landingPage: {
+    audience: string[];
+    outcomes: string[];
+    /** The page's title and description in search results; null when the model wrote no title. */
+    search: { description: string; title: string } | null;
+    valueProposition: string;
+  };
 };
 
 type DetailsChapter = { description: string; level: string; title: string };
@@ -157,6 +171,7 @@ function normalizeCourseDetails({
   raw: RawCourseDetails;
 }): CourseDetails {
   const foreignLanguage = cleanForeignLanguage({ code: raw.foreignLanguage, language });
+  const searchTitle = raw.searchTitle.trim().replace(FINAL_PERIOD, "");
   const teachesLanguage = foreignLanguage !== null || raw.categories.includes("languages");
 
   return {
@@ -168,6 +183,9 @@ function normalizeCourseDetails({
     landingPage: {
       audience: cleanList({ items: raw.audience, max: PAGE_LIST_ITEMS.audience }),
       outcomes: cleanList({ items: raw.outcomes, max: PAGE_LIST_ITEMS.outcomes }),
+      search: searchTitle
+        ? { description: raw.searchDescription.trim(), title: searchTitle }
+        : null,
       valueProposition: raw.valueProposition.trim(),
     },
   };
