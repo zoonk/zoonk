@@ -136,6 +136,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "search-brand-site": "Searches a company's website",
   "sketch-feedback": "Checks the taught shapes in a drawing",
   "skill-graph": "Turns a goal into its skills and their order",
+  "skill-lesson-order": "Orders a skill's lessons, the ones it needs most first",
   "skill-levels": "Places a language skill within its level",
   "solve-items": "Solves questions without their keys to catch wrong ones",
   "source-change-notice": "Writes the line learners see when a source changed",

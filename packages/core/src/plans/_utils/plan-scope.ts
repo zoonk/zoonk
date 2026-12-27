@@ -2,10 +2,11 @@ import "server-only";
 import { type Goal, type Plan, type PlanItem, type TransactionClient } from "@zoonk/db";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
-import { keepSituationLessons } from "../path/language-size";
 import { type PlanGraphSkill, parsePlanGraph, parsePlanSettings } from "../path/plan-state";
+import { getSpareLessons, keepTopicLessons } from "../path/topic-lessons";
 import { type CountedLesson, type PlanScope, type UnwrittenLessons } from "./half-studied";
 import { loadGoalPlannerLessons } from "./planner-lessons";
+import { loadSkillLessonOrders } from "./skill-lesson-orders";
 import { getWorkProgress } from "./work-progress";
 
 type ScopeGoal = Pick<Goal, "examBlueprintId" | "kind" | "language" | "primaryCourseId" | "userId">;
@@ -70,8 +71,8 @@ function listUnwritten({
 
 /**
  * Read from content links, never from how the planner shares lessons out: none in an area the
- * learner removed or held back for good, and on a language plan none past a situation's size. A merged graph entry keeps its own area and estimate under
- * the skill it merged into; otherwise a skill's first entry stands for it, as a re-plan resolves it.
+ * learner removed or held back for good, and none past a topic's size. A merged graph entry keeps
+ * its own area and estimate under the skill it merged into; otherwise a skill's first entry stands for it, as a re-plan resolves it.
  */
 export async function loadPlanScope(
   db: TransactionClient,
@@ -107,31 +108,36 @@ export async function loadPlanScope(
   );
 
   // An award reads the course start the plan saved, never the goal's details the learner can edit.
-  const loaded = await loadGoalPlannerLessons({
-    db,
-    goal: {
-      examBlueprintId: goal.examBlueprintId,
-      kind: goal.kind,
-      language: goal.language,
-      primaryCourseId: goal.primaryCourseId,
-    },
-    graph: { ...graph, skills },
-    userId: goal.userId,
-  });
+  const [loaded, orders] = await Promise.all([
+    loadGoalPlannerLessons({
+      db,
+      goal: {
+        examBlueprintId: goal.examBlueprintId,
+        kind: goal.kind,
+        language: goal.language,
+        primaryCourseId: goal.primaryCourseId,
+      },
+      graph: { ...graph, skills },
+      userId: goal.userId,
+    }),
+    loadSkillLessonOrders(
+      skills.map((skill) => skill.skillId),
+      db,
+    ),
+  ]);
 
-  const planned =
-    goal.kind === "language"
-      ? new Set(
-          keepSituationLessons({
-            graph: { ...graph, skills },
-            items: plan.items,
-            lessons: loaded,
-            settings: parsePlanSettings(plan.settings),
-          }).map((lesson) => lesson.lessonId),
-        )
-      : null;
+  const planned = new Set(
+    keepTopicLessons({
+      graph: { ...graph, skills },
+      items: plan.items,
+      lessons: loaded,
+      orders,
+      settings: parsePlanSettings(plan.settings),
+      spare: getSpareLessons(goal),
+    }).map((lesson) => lesson.lessonId),
+  );
 
-  const counted = loaded.filter((lesson) => !planned || planned.has(lesson.lessonId));
+  const counted = loaded.filter((lesson) => planned.has(lesson.lessonId));
 
   const lessons = [
     ...counted.map(({ chapterId, lessonId, linkedSkillIds, skillIds }) => ({

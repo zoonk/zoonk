@@ -9,14 +9,13 @@ import {
 } from "../../language/aims/language-aims";
 import { AIM_BANDS } from "../../language/aims/language-bands";
 import { getBandRank } from "../../learner/placement/placement-graph";
-import { type ExistingPlanItem } from "./plan-items";
 import {
   type PlanGraph,
   type PlanGraphSkill,
   type PlanSettings,
   type PlanState,
 } from "./plan-state";
-import { DEFAULT_LESSON_MINUTES, type PlannerLesson, assignLessonSkills } from "./plan-units";
+import { DEFAULT_LESSON_MINUTES } from "./plan-units";
 
 const MINUTES_PER_HOUR = 60;
 
@@ -255,89 +254,4 @@ export function sizeLanguageGraph({
     graph: sized,
     planned: { ...sized, skills: sized.skills.filter((skill) => !leftOut.has(skill.skillId)) },
   };
-}
-
-function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
-  return (
-    (a.courseOrder?.round ?? 0) - (b.courseOrder?.round ?? 0) ||
-    (a.courseOrder?.position ?? 0) - (b.courseOrder?.position ?? 0)
-  );
-}
-
-/**
- * A situation's chapters are shared by every learner of the course and can hold more lessons than
- * this plan sizes it to, such as a band shrunk to a narrow gap or chapters written for another
- * plan. The plan takes the lessons the learner finished or skipped, then each situation's next
- * lessons in course order up to its size, plus every lesson they asked to go deeper with. A lesson
- * two situations share counts for the one the path assigns it to and is narrowed to it, so the
- * path's own assignment of what's left can't move it; a settled one counts for the situation the
- * learner settled it under, even once it's linked elsewhere, or another situation's credit would
- * leave its own a lesson short. A situation whose course outline is its size keeps it whole.
- */
-export function keepSituationLessons<Lesson extends PlannerLesson>({
-  graph,
-  items,
-  lessons,
-  settings,
-}: {
-  graph: PlanGraph;
-  items: readonly Pick<ExistingPlanItem, "lessonId" | "skillId" | "status">[];
-  lessons: readonly Lesson[];
-  settings: Pick<PlanSettings, "deepenings">;
-}): Lesson[] {
-  const settledUnder = new Map(
-    items.flatMap((item) =>
-      item.status !== "todo" && item.lessonId ? [[item.lessonId, item.skillId] as const] : [],
-    ),
-  );
-
-  const settled = new Set(settledUnder.keys());
-  const planned = new Set(graph.skills.map((skill) => skill.skillId));
-
-  const pinned = lessons.map((lesson) => {
-    const skillId = settledUnder.get(lesson.lessonId);
-    return skillId && planned.has(skillId) ? { ...lesson, skillIds: [skillId] } : lesson;
-  });
-
-  const deeper = new Set((settings.deepenings ?? []).flatMap((deepening) => deepening.lessonIds));
-
-  const room = new Map(
-    graph.skills.flatMap((skill) => (skill.outlined ? [] : [[skill.skillId, skill.lessons]])),
-  );
-
-  const assigned = assignLessonSkills({ lessons: pinned, skills: graph.skills });
-  const isSettled = (lesson: PlannerLesson) => settled.has(lesson.lessonId);
-
-  const dropped = new Set(
-    pinned
-      .toSorted((a, b) => Number(isSettled(b)) - Number(isSettled(a)) || compareCourseOrder(a, b))
-      .flatMap((lesson) => {
-        const skillId = assigned.get(lesson.lessonId) ?? "";
-        const left = room.get(skillId);
-
-        if (left === undefined || (deeper.has(lesson.lessonId) && !isSettled(lesson))) {
-          return [];
-        }
-
-        room.set(skillId, left - 1);
-        return left > 0 || isSettled(lesson) ? [] : [lesson.lessonId];
-      }),
-  );
-
-  return pinned.flatMap((lesson) => {
-    const skillId = assigned.get(lesson.lessonId);
-
-    if (dropped.has(lesson.lessonId)) {
-      return [];
-    }
-
-    return skillId && room.has(skillId)
-      ? [
-          {
-            ...lesson,
-            skillIds: lesson.skillIds.filter((each) => each === skillId || !room.has(each)),
-          },
-        ]
-      : [lesson];
-  });
 }

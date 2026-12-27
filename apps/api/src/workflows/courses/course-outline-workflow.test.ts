@@ -4,6 +4,7 @@ import {
   streamCourseOutline,
 } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
+import { orderSkillLessons } from "@zoonk/ai/tasks/curriculum/skill-lesson-order";
 import {
   type TeachingChaptersParams,
   findTeachingChapters,
@@ -1103,6 +1104,57 @@ describe(courseOutlineWorkflow, () => {
         [{ analytics: undefined, courseId: course.id }],
         { hook: { token: `course-details:${course.id}` } },
       ],
+    ]);
+  });
+
+  it("gives a goal with room for a few of a topic's new lessons the ones the topic needs most", async () => {
+    const [user, skill, course] = await Promise.all([
+      userFixture(),
+      skillFixture({ language: "pt", name: "Recognize interview questions" }),
+      courseFixture({ language: "pt", outlineStatus: "pending", title: "Entrevistas" }),
+    ]);
+
+    const goal = await goalFixture({ language: "pt", userId: user.id });
+    await db.insert(tables.plans).values({ goalId: goal.id });
+
+    await createGoalPath({
+      goalId: goal.id,
+      graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id], lessons: 2 }]) },
+    });
+
+    const titles = ["Cargos", "Setores"];
+
+    vi.mocked(generateCourseOutline).mockResolvedValue(
+      taskResult({
+        chapters: titles.map((title) => interviewChapter(title, ["questions"])),
+        uncoveredSkillKeys: [],
+      }),
+    );
+
+    vi.mocked(orderSkillLessons).mockImplementation(({ chapters }) =>
+      Promise.resolve(
+        taskResult(chapters.flatMap(({ lessons }) => lessons.map(({ id }) => id)).toReversed()),
+      ),
+    );
+
+    await courseOutlineWorkflow({
+      bands: [
+        {
+          level: "beginner",
+          skills: [
+            { description: skill.description, id: skill.id, key: "questions", name: skill.name },
+          ],
+        },
+      ],
+      courseId: course.id,
+      scope: { ...scope, generalGoal: null, language: "pt" },
+    });
+
+    const items = await lessonItems(goal.id);
+
+    expect(items.map((item) => item.titleSnapshot)).toStrictEqual([
+      "Resultados de um projeto Setores",
+      "Pontos fortes Setores",
     ]);
   });
 

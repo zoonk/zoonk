@@ -268,10 +268,12 @@ export function sizeExamDomains({
             return [];
           }
 
+          const estimate = skill.domain?.estimate ?? skill.lessons;
           const taught = Math.max(1, authored.get(skill.skillId)?.length ?? 0);
           const done = settled.has(skill.skillId);
-          const floor = done ? Math.max(taught, skill.lessons) : taught;
-          const estimate = skill.domain?.estimate ?? skill.lessons;
+
+          // Lessons a course holds past the topic's own size don't make it bigger.
+          const floor = done ? Math.max(taught, skill.lessons) : Math.min(taught, estimate);
 
           return [{ estimate, fixed: done || Boolean(skill.outlined), floor, skill }];
         });

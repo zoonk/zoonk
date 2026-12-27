@@ -57,6 +57,12 @@ export const skills = pgTable(
     /** Null until the item writer was asked for typed-number questions, false when it found none. */
     isQuantitative: boolean("is_quantitative"),
     language: varchar({ length: 10 }).notNull(),
+    /**
+     * Its lessons, the ones it needs most first, ordered once its courses hold more of them than a
+     * plan asks for: a plan takes its lessons from the top. Empty until then, and a lesson added
+     * since is in none of it.
+     */
+    lessonOrder: uuid("lesson_order").array().notNull().default([]),
     level: courseLevel(),
     mainMode: skillMainMode("main_mode"),
     mergedIntoId: uuid("merged_into_id"),

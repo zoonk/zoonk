@@ -1,0 +1,78 @@
+import { orderSkillLessons } from "@zoonk/ai/tasks/curriculum/skill-lesson-order";
+import { db, eq, tables } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it, vi } from "vitest";
+import { listSkillsToOrder, saveSkillLessonOrder } from "../library/curriculum/skill-lesson-order";
+import { pick } from "../stops/_test-utils/path-goal";
+import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
+import { createGoalPath } from "./create-goal-plan";
+import { refreshGoalPath } from "./refresh-goal-path";
+
+vi.mock("@zoonk/ai/tasks/curriculum/skill-lesson-order", () => ({ orderSkillLessons: vi.fn() }));
+
+/** A learner's plan with room for three lessons of a topic, saved when it took its course's whole unit. */
+async function unitPlan() {
+  const [user, library] = await Promise.all([
+    userFixture(),
+    planLibraryFixture({ skills: [{ lessons: 9, size: 9 }] }),
+  ]);
+
+  const { goal, plan } = await unplannedGoalFixture({ kind: "learn", userId: user.id });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
+
+  const skills = library.graph.skills.map((skill) => ({ ...skill, lessons: 3 }));
+  await db.update(tables.plans).set({ graph: { skills } }).where(eq(tables.plans.id, plan.id));
+
+  return { ...library, goal, plan };
+}
+
+async function savedLessons(planId: string) {
+  const items = await db.query.planItems.findMany({
+    orderBy: { position: "asc" },
+    where: { kind: "lesson", planId },
+  });
+
+  return items.map((item) => item.lessonId);
+}
+
+describe("a topic whose course holds more lessons than its plan asks for", () => {
+  it("cuts a plan to the lessons the topic needs most, keeping the one already finished", async () => {
+    const { goal, lessons, plan, skills } = await unitPlan();
+    const ids = lessons.map((lesson) => lesson.id);
+    const skillId = pick(skills, 0).id;
+
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: new Date(), status: "done" })
+      .where(eq(tables.planItems.lessonId, pick(ids, 0)));
+
+    await expect(listSkillsToOrder({ goalIds: [goal.id] })).resolves.toStrictEqual([skillId]);
+
+    vi.mocked(orderSkillLessons).mockResolvedValue({
+      data: [pick(ids, 7), pick(ids, 4), ...ids.filter((_, index) => index !== 7 && index !== 4)],
+    } as never);
+
+    await saveSkillLessonOrder({ skillId, workflowRunId: "order" });
+
+    await expect(listSkillsToOrder({ goalIds: [goal.id] })).resolves.toStrictEqual([]);
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(savedLessons(plan.id)).resolves.toStrictEqual([
+      pick(ids, 0),
+      pick(ids, 4),
+      pick(ids, 7),
+    ]);
+  });
+
+  it("leaves a private topic in its course's order, so no provider reads its lessons for this", async () => {
+    const { goal, skills } = await unitPlan();
+
+    await db
+      .update(tables.skills)
+      .set({ ownerId: goal.userId, visibility: "private" })
+      .where(eq(tables.skills.id, pick(skills, 0).id));
+
+    await expect(listSkillsToOrder({ goalIds: [goal.id] })).resolves.toStrictEqual([]);
+  });
+});

@@ -140,6 +140,7 @@ export const TASK_WAITS = {
   "search-brand-site": "learner",
   "sketch-feedback": "learner",
   "skill-graph": "learner",
+  "skill-lesson-order": "learner",
   "skill-levels": "later",
   "solve-items": "soon",
   "source-change-notice": "later",
