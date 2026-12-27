@@ -1196,7 +1196,7 @@
     "typecheck": "tsrs --noEmit",
     "stripe:company-price": "tsx scripts/stripe-company-price.ts",
     "maps:build": "tsx scripts/base-maps/build-base-maps.ts",
-    "maps:regions": "tsx scripts/geography/build-regions.ts"
+    "maps:data": "tsx scripts/geography/build-map-data.ts"
   },
   "dependencies": {
     "@apple/app-store-server-library": "catalog:",
@@ -1230,15 +1230,12 @@
     "posthog-node": "6.13.5",
     "pyodide": "314.0.8",
     "quickjs-wasi": "3.11.0",
-    "sane-topojson": "4.0.0",
     "sql.js": "1.17.0",
     "stripe": "23.4.0",
     "tar-stream": "3.3.0",
     "tldts": "7.6.10",
-    "topojson-client": "3.1.0",
     "ts-fsrs": "6.0.1",
     "undici": "catalog:",
-    "world-atlas": "2.0.2",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -1253,11 +1250,14 @@
     "@zoonk/tsconfig": "workspace:*",
     "fast-check": "catalog:",
     "polyclip-ts": "0.16.8",
+    "sane-topojson": "4.0.0",
+    "topojson-client": "3.1.0",
     "topojson-simplify": "3.0.3",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "us-atlas": "3.0.1",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "world-atlas": "2.0.2"
   },
   "peerDependencies": {
     "next": "catalog:",

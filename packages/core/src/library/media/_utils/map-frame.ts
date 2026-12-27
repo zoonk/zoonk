@@ -1,7 +1,7 @@
 import "server-only";
-import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
 import { type GeoPermissibleObjects, geoPath } from "d3-geo";
-import { type MapArea } from "../../../geography/map-areas";
+import { type MapArea, type PackedShape } from "../../../geography/map-areas";
 import { createBaseMapProjection } from "../../activities/base-maps/base-map-projection";
 import { type Box } from "./picture-labels";
 
@@ -97,6 +97,7 @@ export function createMapFrame({
   ]);
 
   const path = geoPath(projection).digits(1);
+  const drawn = new Map<GeoPermissibleObjects, string>();
 
   const place = (at: Place): Point | null => {
     const point = projection([at.longitude, at.latitude]);
@@ -116,7 +117,11 @@ export function createMapFrame({
       return { height: bottom - top, width: right - left, x: left, y: top };
     },
     box,
-    draw: (shape) => path(shape) ?? "",
+    draw: (shape) => {
+      const line = drawn.get(shape) ?? path(shape) ?? "";
+      drawn.set(shape, line);
+      return line;
+    },
     middleOf: (areas) => {
       const [x, y] = path.centroid({
         geometries: areas.map(({ geometry }) => geometry),
@@ -138,20 +143,24 @@ export function createMapFrame({
   };
 }
 
-/** Whether any of the area is near the view, so far ones aren't projected at all. */
-export function isNearView({ area, view }: { area: MapArea; view: MapView }): boolean {
-  const [[west, south], [east, north]] = area.bounds;
+/** Whether any of the shape is near the view, so far ones are never unpacked. */
+export function isNearView({
+  shape: { edges },
+  view,
+}: {
+  shape: PackedShape;
+  view: MapView;
+}): boolean {
   const width = view.east - view.west;
   const height = view.north - view.south;
-  const areaEast = east < west ? east + FULL_TURN : east;
 
   const isAcross = [-FULL_TURN, 0, FULL_TURN].some(
-    (turn) => west + turn <= view.east + width && areaEast + turn >= view.west - width,
+    (turn) => edges.west + turn <= view.east + width && edges.east + turn >= view.west - width,
   );
 
   return (
-    south <= view.north + height &&
-    north >= view.south - height &&
-    (isAcross || view.east - view.west > HALF_TURN)
+    edges.south <= view.north + height &&
+    edges.north >= view.south - height &&
+    (isAcross || width > HALF_TURN)
   );
 }

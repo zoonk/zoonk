@@ -1,20 +1,24 @@
 import "server-only";
-import { type LessonMap, type MapColor } from "@zoonk/ai/tasks/images/lesson-map";
+import { type LessonMap, type MapColor } from "@zoonk/ai/tasks/images/lesson-map-schema";
 import { geoContains } from "d3-geo";
 import { type Geometry } from "geojson";
 import {
-  AREA_COLORS,
   type MapArea,
+  type PackedShape,
   loadCountries,
+  loadLakes,
   loadRegions,
-  loadWaters,
+  loadRivers,
+  unpackArea,
+  unpackLake,
+  unpackRiver,
 } from "../../../geography/map-areas";
 import seaPassages from "../../../geography/sea-passages.json" with { type: "json" };
 import { DiagramFlawError } from "./diagram-shapes";
 import { type MapFrame, isNearView } from "./map-frame";
 import { BORDER } from "./map-furniture";
 import { type MapRooms, roomKey } from "./map-labels";
-import { measureRoom } from "./map-room";
+import { type MapRoom, measureRoom } from "./map-room";
 
 type Size = { height: number; width: number };
 
@@ -77,7 +81,7 @@ function pickColors({
   areas: readonly MapArea[];
   fills: readonly Fill[];
 }): Map<string, string> {
-  const own = new Map(areas.map(({ code, color }) => [code, color % AREA_COLORS]));
+  const own = new Map(areas.map(({ code, color }) => [code, color % OWN_COLORS.length]));
   const taken = new Set<number>();
   const colors = new Map<string, string>();
   const chosen = new Set(fills.flatMap(({ color }) => color ?? []));
@@ -94,7 +98,7 @@ function pickColors({
       }
 
       const first = own.get(codes[0] ?? "") ?? 0;
-      const choices = OWN_COLORS.map((_, step) => (first + step) % AREA_COLORS);
+      const choices = OWN_COLORS.map((_, step) => (first + step) % OWN_COLORS.length);
       const isChosen = chosen.has(OWN_COLORS[first] ?? "orange");
       const mayClash = codes.length > 1 || levels.size > 1 || isChosen;
       const free = mayClash ? choices.find((choice) => !taken.has(choice)) : first;
@@ -130,10 +134,11 @@ export async function readGeography({
     codes.filter((code) => isRegionCode(code)).map((code) => code.slice(0, 2)),
   );
 
-  const [countries, regions, waters] = await Promise.all([
+  const [countries, regions, lakes, streams] = await Promise.all([
     loadCountries({ isWide: isWide(frame) }),
     countriesWithRegions.size > 0 ? loadRegions() : [],
-    loadWaters(),
+    loadLakes(),
+    rivers ? loadRivers() : [],
   ]);
 
   const known = new Set([...countries, ...regions].map((area) => area.code));
@@ -145,15 +150,17 @@ export async function readGeography({
     );
   }
 
+  const isNear = (shape: PackedShape) => isNearView({ shape, view });
+
   return {
-    countries: countries.filter(
-      (area) => !countriesWithRegions.has(area.code) && isNearView({ area, view }),
-    ),
-    lakes: waters.lakes,
-    regions: regions.filter(
-      (area) => countriesWithRegions.has(area.code.slice(0, 2)) && isNearView({ area, view }),
-    ),
-    rivers: rivers ? waters.rivers : [],
+    countries: countries
+      .filter((area) => !countriesWithRegions.has(area.code) && isNear(area))
+      .map((area) => unpackArea(area)),
+    lakes: lakes.filter((lake) => isNear(lake)).map((lake) => unpackLake(lake)),
+    regions: regions
+      .filter((area) => countriesWithRegions.has(area.code.slice(0, 2)) && isNear(area))
+      .map((area) => unpackArea(area)),
+    rivers: streams.filter((river) => isNear(river)).map((river) => unpackRiver(river)),
   };
 }
 
@@ -176,7 +183,7 @@ export function drawGround({
   const colors = pickColors({ areas, fills });
 
   const fill = (area: MapArea) => {
-    const own = FILLS[OWN_COLORS[area.color % AREA_COLORS] ?? "orange"];
+    const own = FILLS[OWN_COLORS[area.color % OWN_COLORS.length] ?? "orange"];
     const color = colors.get(area.code) ?? (everyCountry ? own : LAND);
     return `<path d="${draw(area.geometry)}" fill="${color}" stroke="${color}" stroke-width="1"/>`;
   };
@@ -196,12 +203,17 @@ export function drawGround({
   ].join("");
 }
 
+/** Stands for the room only a sea route or a sea's name asks for, on a map without one. */
+const UNASKED: MapRoom = () => 0;
+
 export async function measureRooms({
   canvas,
   everyCountry,
   fills,
   frame,
   geography: { countries, lakes, regions, rivers },
+  hasSeaRoute,
+  hasSurface,
   named,
 }: {
   canvas: Size;
@@ -209,6 +221,8 @@ export async function measureRooms({
   fills: readonly Fill[];
   frame: MapFrame;
   geography: Geography;
+  hasSeaRoute: boolean;
+  hasSurface: boolean;
   named: readonly (readonly string[])[];
 }): Promise<MapRooms> {
   const paint = (areas: readonly MapArea[], fill: string) =>
@@ -238,13 +252,15 @@ export async function measureRooms({
     .join("");
 
   const [ashore, covered, land, sea, ...rooms] = await Promise.all([
-    measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${passages}` }),
+    hasSeaRoute ? measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${passages}` }) : UNASKED,
     measureRoom({ canvas, shapes: paint(colored, "#ffffff") }),
-    measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${barriers}` }),
-    measureRoom({
-      canvas,
-      shapes: `<rect width="100%" height="100%" fill="#ffffff"/>${paint(all, "#000000")}${paintLakes("#ffffff")}${streams}`,
-    }),
+    hasSurface ? measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${barriers}` }) : UNASKED,
+    hasSurface
+      ? measureRoom({
+          canvas,
+          shapes: `<rect width="100%" height="100%" fill="#ffffff"/>${paint(all, "#000000")}${paintLakes("#ffffff")}${streams}`,
+        })
+      : UNASKED,
     ...named.map((codes) =>
       measureRoom({
         canvas,

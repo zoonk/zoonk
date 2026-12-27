@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
 import { safeAsync } from "@zoonk/utils/error";
 import { MARK_RADIUS } from "./map-labels";
 import { type MapRoom, boxAround, isClear } from "./map-room";

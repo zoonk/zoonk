@@ -76,16 +76,14 @@ function toRoom({ data, height, width }: Cells): MapRoom {
   const row = width + 1;
   const sums = new Uint32Array(row * (height + 1));
 
-  data.forEach((isRoom, index) => {
-    const x = index % width;
-    const y = Math.floor(index / width);
+  for (let y = 0; y < height; y += 1) {
+    let across = 0;
 
-    sums[(y + 1) * row + x + 1] =
-      isRoom +
-      (sums[y * row + x + 1] ?? 0) +
-      (sums[(y + 1) * row + x] ?? 0) -
-      (sums[y * row + x] ?? 0);
-  });
+    for (let x = 0; x < width; x += 1) {
+      across += data[y * width + x] ?? 0;
+      sums[(y + 1) * row + x + 1] = across + (sums[y * row + x + 1] ?? 0);
+    }
+  }
 
   return (box) => {
     const left = Math.floor(box.x / SCALE);
@@ -122,9 +120,11 @@ export async function measureRoom({
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(canvas.width)} ${String(canvas.height)}"><rect width="100%" height="100%" fill="#000000"/>${shapes}</svg>`;
   const { data, info } = await sharp(Buffer.from(svg)).raw().toBuffer({ resolveWithObject: true });
 
-  const cells = Uint8Array.from({ length: width * height }, (_, index) =>
-    (data[index * info.channels] ?? 0) >= HALF_BRIGHT ? 1 : 0,
-  );
+  const cells = new Uint8Array(width * height);
+
+  for (let index = 0; index < cells.length; index += 1) {
+    cells[index] = (data[index * info.channels] ?? 0) >= HALF_BRIGHT ? 1 : 0;
+  }
 
   return toRoom({ data: cells, height, width });
 }

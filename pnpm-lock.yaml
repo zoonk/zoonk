@@ -1507,9 +1507,6 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.3.1
-      sane-topojson:
-        specifier: 4.0.0
-        version: 4.0.0
       server-only:
         specifier: 'catalog:'
         version: 0.0.1
@@ -1528,18 +1525,12 @@ importers:
       tldts:
         specifier: 7.6.10
         version: 7.6.10
-      topojson-client:
-        specifier: 3.1.0
-        version: 3.1.0
       ts-fsrs:
         specifier: 6.0.1
         version: 6.0.1
       undici:
         specifier: 'catalog:'
         version: 8.14.1
-      world-atlas:
-        specifier: 2.0.2
-        version: 2.0.2
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1577,6 +1568,12 @@ importers:
       polyclip-ts:
         specifier: 0.16.8
         version: 0.16.8
+      sane-topojson:
+        specifier: 4.0.0
+        version: 4.0.0
+      topojson-client:
+        specifier: 3.1.0
+        version: 3.1.0
       topojson-simplify:
         specifier: 3.0.3
         version: 3.0.3
@@ -1592,6 +1589,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@napi-rs/canvas@1.2.1)(@noble/hashes@2.5.1))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      world-atlas:
+        specifier: 2.0.2
+        version: 2.0.2
 
   packages/db:
     dependencies:

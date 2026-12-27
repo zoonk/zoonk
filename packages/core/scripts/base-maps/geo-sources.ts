@@ -12,7 +12,7 @@ import {
 import usStates10m from "us-atlas/states-10m.json" with { type: "json" };
 import countries50m from "world-atlas/countries-50m.json" with { type: "json" };
 import countries110m from "world-atlas/countries-110m.json" with { type: "json" };
-import { withUkraineWhole } from "../../src/geography/ukraine-borders";
+import { withUkraineWhole } from "./ukraine-borders";
 
 /**
  * The datasets maps are drawn from: Natural Earth (public domain, through world-atlas and

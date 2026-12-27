@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
 import { geoInterpolate } from "d3-geo";
 import { DiagramFlawError } from "./diagram-shapes";
 import { type MapFrame } from "./map-frame";

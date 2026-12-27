@@ -1,8 +1,6 @@
 import "server-only";
-import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
-import { geoArea, geoBounds } from "d3-geo";
-import { type Polygon } from "geojson";
-import { type MapArea, loadCountries, loadRegions } from "../../../geography/map-areas";
+import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
+import { type PackedArea, loadCountries, loadRegions } from "../../../geography/map-areas";
 import { type MapView } from "./map-frame";
 import { isRegionCode } from "./map-ground";
 
@@ -12,21 +10,6 @@ const EDGE_SHARE = 0.03;
 
 /** The room an enlarged place keeps around it for its neighbors' names, as a share of its longer side. */
 const INSET_MARGIN = 0.6;
-
-function toView([[west, south], [east, north]]: MapArea["bounds"]): MapView {
-  return { east: east < west ? east + FULL_TURN : east, north, south, west };
-}
-
-/** The edges of a place's largest piece: the mainland, never its far islands or territories. */
-function readMainland({ geometry }: MapArea): MapView {
-  const pieces = geometry.coordinates.map((coordinates): Polygon => ({
-    coordinates,
-    type: "Polygon",
-  }));
-
-  const [mainland] = pieces.toSorted((a, b) => geoArea(b) - geoArea(a));
-  return toView(geoBounds(mainland ?? geometry));
-}
 
 function join(views: readonly MapView[]): MapView {
   return {
@@ -46,7 +29,7 @@ function grow({ by, view }: { by: number; view: MapView }): MapView {
   };
 }
 
-async function readPlaces(codes: readonly string[]): Promise<MapArea[]> {
+async function readPlaces(codes: readonly string[]): Promise<PackedArea[]> {
   const [countries, regions] = await Promise.all([
     loadCountries({ isWide: false }),
     codes.some((code) => isRegionCode(code)) ? loadRegions() : [],
@@ -95,7 +78,7 @@ export async function readView({
   const height = view.north - view.south;
 
   const cut = (await readPlaces(codes))
-    .map((area) => readMainland(area))
+    .map((area) => area.mainland)
     .filter(({ east, north, south, west }) => {
       const longitude = turnToward({ longitude: (east + west) / 2, view });
       const latitude = (north + south) / 2;
@@ -163,7 +146,7 @@ export async function readInsetView({
   codes,
   view,
 }: NonNullable<LessonMap["inset"]>): Promise<MapView> {
-  const places = (await readPlaces(codes)).map((area) => readMainland(area));
+  const places = (await readPlaces(codes)).map((area) => area.mainland);
 
   if (places.length === 0) {
     return view;

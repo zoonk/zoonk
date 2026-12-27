@@ -1,4 +1,4 @@
-import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { testScene } from "../_test-utils/image-mocks";
@@ -22,7 +22,6 @@ function render(map: Partial<LessonMap> & Pick<LessonMap, "view">) {
       inset: null,
       labels: [],
       marks: [],
-      plan: "",
       rivers: false,
       routes: [],
       ...map,

@@ -2,7 +2,7 @@ import "server-only";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas } from "@zoonk/ai/tasks/images/image-style";
 import { getCanvasSize } from "@zoonk/ai/tasks/images/lesson-diagram";
-import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
 import sharp from "sharp";
 import { loadBundledFonts } from "../../../images/text-fonts";
 import { type MapFrame, createMapFrame } from "./map-frame";
@@ -87,18 +87,20 @@ async function drawMap({
     rivers: map.rivers,
   });
 
+  const asked = map.routes.filter(({ inInset }) => inInset === isInset);
+
   const rooms = await measureRooms({
     canvas,
     everyCountry: map.everyCountry,
     fills,
     frame,
     geography,
+    hasSeaRoute: asked.some(({ bySea }) => bySea),
+    hasSurface: labels.some(({ place }) => place.kind === "surface"),
     named,
   });
 
-  const routes = map.routes
-    .filter(({ inInset }) => inInset === isInset)
-    .map((route) => layRoute({ ashore: rooms.ashore, canvas, frame, route }));
+  const routes = asked.map((route) => layRoute({ ashore: rooms.ashore, canvas, frame, route }));
 
   const marks = readMarks({ frame, isInset, map, rooms });
 

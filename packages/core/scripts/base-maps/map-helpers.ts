@@ -3,7 +3,7 @@ import {
   getActivityBaseMap,
 } from "@zoonk/core/library/activities/base-maps";
 import { geoBounds } from "d3-geo";
-import { COUNTRY_CODES } from "../../src/geography/country-codes";
+import { COUNTRY_CODES } from "./country-codes";
 import { type GeoRectangle, intersect, rectangleShape, toShape } from "./geo-ops";
 import {
   type SourceArea,
