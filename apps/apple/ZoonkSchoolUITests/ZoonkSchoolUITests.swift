@@ -10,7 +10,7 @@ struct ZoonkSchoolUITests {
 
   @Test(arguments: [
     ("teacher", ["Today", "Classes", "Messages"]), ("student", ["Today", "Subjects"]),
-    ("family", ["Today", "Messages"]), ("town", ["Today", "Classes"]),
+    ("family", ["Today", "Messages"]), ("town", ["Today"]),
   ])
   func eachPersonHasTheirOwnPlaces(person: String, places: [String]) throws {
     try start(as: person)
@@ -26,13 +26,23 @@ struct ZoonkSchoolUITests {
     }
   }
 
-  @Test func aTownsOfficeOpensOnTheTestItsSchoolsAreTaking() throws {
+  @Test func aTownsOfficeOpensOnItsSchoolsAndOneOfThem() throws {
     try start(as: "town")
     defer { app.terminate() }
 
     #expect(app.staticTexts["Winter math test"].waitForExistence(timeout: 30))
     #expect(app.staticTexts["3 of 7 classes"].exists)
     #expect(!app.staticTexts["Nothing waiting for you"].exists)
+    #expect(app.staticTexts["here, in the 2 schools counted so far"].exists)
+    look("town-1-schools")
+
+    // A row's label is all of its words, the crest's letters too.
+    app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Alder Elementary")).firstMatch
+      .tap()
+    try #require(app.staticTexts["Dana Whitlock"].waitForExistence(timeout: 10))
+    #expect(app.staticTexts["here, in the 9 classes counted so far"].exists)
+    #expect(app.buttons["Email Dana Whitlock"].exists)
+    look("town-2-school")
   }
 
   @Test func aChildGetsInWithTheirClassesCodeAndPictures() throws {

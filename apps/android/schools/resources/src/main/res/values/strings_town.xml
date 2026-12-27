@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Over the schools of a town, on its office's day. -->
+    <string name="school_town_schools">Schools</string>
+    <!-- Under how many of a town's students are at school. Not every school has said yet. -->
+    <plurals name="school_town_schools_counted">
+        <item quantity="one">here, in the one school counted so far</item>
+        <item quantity="other">here, in the %1$d schools counted so far</item>
+    </plurals>
+    <!-- Under how many students are at school. Not every class has said yet. -->
+    <plurals name="school_town_classes_counted">
+        <item quantity="one">here, in the one class counted so far</item>
+        <item quantity="other">here, in the %1$d classes counted so far</item>
+    </plurals>
+    <string name="school_town_few_students">Fewer than 5 students</string>
+    <!-- [school-need] Nobody who works at this school ever signed in. -->
+    <string name="school_town_nobody_in">Nobody signed in yet</string>
+    <!-- [school-need] A school that brought no list of its students yet. -->
+    <string name="school_town_no_students">No students yet</string>
+    <string name="school_town_attendance_missing">Attendance not taken</string>
+    <!-- [school-need] None of a school's classes began a test its town gave them. %1$s is the test's title, the town's own. -->
+    <string name="school_town_test_to_give">Hasn’t given “%1$s”</string>
+    <string name="school_town_find">School name</string>
+    <string name="school_town_not_found">No school by that name</string>
+    <!-- Every school of a town, beside only those that need its office. -->
+    <string name="school_town_all">All</string>
+    <!-- Only the schools that need something from their town's office. -->
+    <string name="school_town_to_look_at">To look at</string>
+    <!-- Of a school's principal who was invited and never came in. -->
+    <string name="school_town_not_in">Hasn’t signed in yet</string>
+    <!-- A school whose town never invited who runs it. -->
+    <string name="school_town_no_principal">No principal yet</string>
+    <string name="school_town_call">Call %1$s</string>
+    <string name="school_town_email">Email %1$s</string>
+    <!-- How the whole school is doing. -->
+    <string name="school_town_results">Results</string>
+    <!-- The courses a school's teachers took, and for how long. -->
+    <string name="school_town_training">Teacher training, last 12 months</string>
+</resources>

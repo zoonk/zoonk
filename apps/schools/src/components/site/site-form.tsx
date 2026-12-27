@@ -39,6 +39,7 @@ function FormField({
   written: string | undefined;
 }) {
   const id = useId();
+
   const shared = {
     className: OWN_INK,
     defaultValue: written,

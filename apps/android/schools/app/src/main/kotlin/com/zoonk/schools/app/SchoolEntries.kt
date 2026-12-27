@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import com.zoonk.schools.api.models.WhoAmIOutput
+import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.attendance.attendanceEntries
 import com.zoonk.schools.classes.ClassesScreen
 import com.zoonk.schools.classes.classesEntries
@@ -21,6 +22,7 @@ import com.zoonk.schools.student.subjects.SubjectsScreen
 import com.zoonk.schools.student.today.StudentDay
 import com.zoonk.schools.tests.testsEntries
 import com.zoonk.schools.today.TodayScreen
+import com.zoonk.schools.today.townEntries
 import com.zoonk.schools.writing.WriteMenu
 import com.zoonk.schools.writing.writingEntries
 
@@ -53,6 +55,7 @@ internal fun schoolEntries(
                 }
             }
         }
+        townEntries(app, navigator)
         attendanceEntries(app, navigator)
         classesEntries(app, navigator)
         roomEntries(app, navigator)
@@ -68,12 +71,8 @@ internal fun placesOf(here: PeopleHere): List<Place> =
     listOfNotNull(
         Place.Today,
         Place.Subjects.takeIf { here.current?.kind == WhoAmIOutput.Kind.STUDENT },
-        Place.Classes.takeIf {
-            here.school
-                ?.areas
-                .orEmpty()
-                .containsKey("classes")
-        },
+        // A town's office has its schools on Today, and the classes are each school's.
+        Place.Classes.takeIf { here.school?.run { "classes" in areas && kind != WhoAmIOutputSchoolsInner.Kind.NETWORK } ?: false },
         // A family has them everywhere, and the staff where the school keeps families.
         Place.Messages.takeIf { here.school?.run { isFamily || "messages" in areas } ?: false },
     )
