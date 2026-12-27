@@ -3,6 +3,9 @@ import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type LessonDiagram, generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
+import { generateLessonMap } from "@zoonk/ai/tasks/images/lesson-map";
+import { checkLessonMap } from "@zoonk/ai/tasks/images/lesson-map-check";
+import { type LessonMap } from "@zoonk/ai/tasks/images/lesson-map-schema";
 import sharp from "sharp";
 import { vi } from "vitest";
 
@@ -118,6 +121,36 @@ export function mockDiagrams(diagrams: readonly LessonDiagram[]) {
   );
 
   return mock;
+}
+
+/** Inland Latvia, colored. */
+export const TEST_MAP: LessonMap = {
+  areas: [{ codes: ["LV"], color: "highlight" }],
+  everyCountry: false,
+  inset: null,
+  labels: [],
+  marks: [],
+  rivers: false,
+  routes: [],
+  view: { east: 27, north: 57.6, south: 56, west: 23.8 },
+};
+
+export function mockLessonMap(map: LessonMap) {
+  return vi.mocked(generateLessonMap).mockResolvedValueOnce(
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads only the map and the provenance.
+    { data: map, provenance: testImageProvenance } as unknown as Awaited<
+      ReturnType<typeof generateLessonMap>
+    >,
+  );
+}
+
+export function mockMapCheck(problems: string[]) {
+  return vi.mocked(checkLessonMap).mockResolvedValueOnce(
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core reads only the verdict.
+    { data: { passed: problems.length === 0, problems } } as Awaited<
+      ReturnType<typeof checkLessonMap>
+    >,
+  );
 }
 
 /** Holds every draw until all of them have started, so none of them finds another's picture. */
