@@ -89,6 +89,10 @@ runs:
       if: inputs.save == 'true'
       shell: bash
       run: |
+        # Gradle's JVM can outlive the command that started it, and it deletes temporary files, such as
+        # Sentry's command-line tool, as it exits.
+        while pgrep -f GradleDaemon > /dev/null; do sleep 0.1; done
+
         shopt -s nullglob
         mkdir -p "$RUNNER_TEMP/android-build"
         rm -rf apps/android/build/reports
