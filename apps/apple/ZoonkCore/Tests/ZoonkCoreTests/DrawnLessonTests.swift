@@ -248,6 +248,6 @@ struct DrawnLessonTests {
     let small = book.small(shown.part, of: shown.place, scale: 0.4)
 
     #expect(!small.isEmpty)
-    #expect(small.allSatisfy { $0.traits.kind != .text || $0.size * 0.4 >= 12 })
+    #expect(small.allSatisfy { $0.traits.kind != .text || $0.size * 0.4 >= 11 })
   }
 }

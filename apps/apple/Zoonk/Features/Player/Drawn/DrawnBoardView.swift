@@ -4,7 +4,7 @@ import SwiftUI
 /// has landed stays, so at the end the whole lesson is on one screen.
 struct DrawnBoardView: View {
   @Environment(\.isPaneSplit) private var isPaneSplit
-  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.lessonPageHeight) private var pageHeight
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   let stage: DrawingStage
@@ -30,11 +30,10 @@ struct DrawnBoardView: View {
     return VStack(spacing: 12) {
       situation(inHand ?? placing.situations.last)
 
-      endings
-
-      if let why = placing.tried.last.flatMap({ _ in inHand?.why }) {
-        MissNote(explanation: why)
-          .id(placing.tried.count)
+      VStack(spacing: 8) {
+        ForEach(board.endings, id: \.groupId) { ending in
+          row(ending)
+        }
       }
     }
     .frame(maxWidth: DrawingView.maximumWidth)
@@ -69,80 +68,120 @@ struct DrawnBoardView: View {
     }
   }
 
-  private var endings: some View {
-    let columns = isStacked ? 1 : fields.groups.count == 3 ? 3 : 2
+  private func row(_ ending: DrawnBoard.Ending) -> some View {
+    let label = fields.groups.first { $0.id == ending.groupId }?.label ?? ""
 
-    return Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-      ForEach(Array(stride(from: 0, to: fields.groups.count, by: columns)), id: \.self) { start in
-        GridRow {
-          ForEach(fields.groups[start..<min(start + columns, fields.groups.count)]) { group in
-            ending(group, isWide: columns != 3)
-          }
-        }
-      }
-    }
-  }
-
-  @ViewBuilder
-  private func ending(_ group: CategorizeFields.Group, isWide: Bool) -> some View {
-    let landed = placing.landed(in: group.id)
-    let isTried = placing.tried.contains(group.id)
-    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
-
-    Button {
-      tap(group.id)
+    return Button {
+      tap(ending.groupId)
     } label: {
-      VStack(spacing: 6) {
-        if let ending = board.endings.first(where: { $0.groupId == group.id }) {
-          SmallDrawing(stage: stage, place: ending.place, part: ending.part)
-            .frame(maxWidth: .infinity)
-            .frame(height: isWide ? 60 : 76)
-            .opacity(isTried ? 0.4 : 1)
-        }
-
-        let label = LessonRichText(group.label)
-          .typeStyle(.rowTitle.weight(.semibold))
-          .foregroundStyle(Color(.foreground))
-          .multilineTextAlignment(isWide ? .leading : .center)
-
-        if isWide {
-          HStack(spacing: 4) {
-            label.frame(maxWidth: .infinity, alignment: .leading)
-            LandingPlace(landed: landed.map(icon), isOpen: placing.inHand != nil)
-          }
-          .padding(.leading, 6)
-        } else {
-          label
-          Spacer(minLength: 0)
-          LandingPlace(landed: landed.map(icon), isOpen: placing.inHand != nil)
-        }
-      }
-      .padding(.horizontal, 4)
-      .padding(.vertical, 8)
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .answerSurface(landed.isEmpty ? isTried ? .wrong : .idle : .right)
-      .background(Color(.systemBackground), in: shape)
-      .overlay(alignment: .topTrailing) {
-        if isTried {
-          Image(systemName: "xmark")
-            .typeStyle(.meta.weight(.bold).symbol())
-            .foregroundStyle(.destructiveText)
-            .frame(width: 24, height: 24)
-            .background(Color(.systemBackground), in: .circle)
-            .padding(6)
-        }
+      EndingRow(
+        label: label, landed: placing.landed(in: ending.groupId), icons: stage.book.icons,
+        isTried: placing.tried.contains(ending.groupId), why: why(at: ending.groupId),
+        size: EndingSize(endings: board.endings.count, isLow: pageHeight < 640)
+      ) {
+        SmallDrawing(stage: stage, place: ending.place, part: ending.part)
       }
     }
     .buttonStyle(EndingStyle())
-    .disabled(placing.inHand == nil || isTried)
+    .disabled(placing.inHand == nil || placing.tried.contains(ending.groupId))
     .environment(\.answerArrives, true)
-    .accessibilityLabel(Text(verbatim: LessonRichText.spoken(group.label)))
-    .accessibilityValue(
-      Text(verbatim: landed.map { LessonRichText.spoken($0.text) }.joined(separator: ", ")))
+    .accessibilityLabel(Text(verbatim: LessonRichText.spoken(label)))
+    .accessibilityValue(Text(verbatim: said(at: ending.groupId)))
   }
 
-  private func icon(_ situation: DrawnPlacing.Situation) -> LandingPlace.Landed {
-    LandingPlace.Landed(id: situation.id, icon: stage.book.icons[situation.icon])
+  /// Why the tap just made was wrong, said where it was made.
+  private func why(at groupId: String) -> String? {
+    placing.tried.last == groupId ? placing.inHand?.why : nil
+  }
+
+  private func said(at groupId: String) -> String {
+    let miss = why(at: groupId).map {
+      String(localized: "Not quite: \(LessonRichText.spoken($0))", table: "Activities")
+    }
+    let landed = placing.landed(in: groupId).map { LessonRichText.spoken($0.text) }
+    return ([miss].compactMap(\.self) + landed).joined(separator: ", ")
+  }
+}
+
+/// The more endings, the lower each row, so the question and all of them fit on a phone.
+private struct EndingSize {
+  let picture: CGSize
+  /// A row keeps it when why a tap was wrong takes the picture's place.
+  let height: CGFloat
+
+  init(endings: Int, isLow: Bool) {
+    switch endings {
+    case ..<3:
+      picture = CGSize(width: 188, height: isLow ? 88 : 124)
+      height = isLow ? 104 : 140
+    case 3:
+      picture = CGSize(width: 172, height: isLow ? 68 : 96)
+      height = isLow ? 84 : 112
+    default:
+      picture = CGSize(width: 148, height: isLow ? 52 : 74)
+      height = isLow ? 68 : 90
+    }
+  }
+}
+
+/// One of the lesson's endings, as wide as the phone: its picture, its name and what landed there.
+private struct EndingRow<Picture: View>: View {
+  @Environment(\.stacksContent) private var isStacked
+
+  let label: String
+  let landed: [DrawnPlacing.Situation]
+  let icons: [String: LessonIcon]
+  let isTried: Bool
+  let why: String?
+  let size: EndingSize
+  @ViewBuilder let picture: Picture
+
+  var body: some View {
+    let layout =
+      isStacked
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+      : AnyLayout(HStackLayout(spacing: 12))
+
+    layout {
+      if why == nil {
+        picture
+          .frame(width: size.picture.width, height: size.picture.height)
+          .opacity(isTried ? 0.4 : 1)
+      }
+
+      VStack(alignment: .leading, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          LessonRichText(label)
+            .typeStyle(.snugReading.weight(.semibold))
+            .foregroundStyle(Color(.foreground))
+            .multilineTextAlignment(.leading)
+
+          if isTried {
+            Spacer(minLength: 0)
+            Image(systemName: "xmark")
+              .typeStyle(.body.weight(.semibold).symbol())
+              .foregroundStyle(.destructiveText)
+          }
+        }
+
+        if let why {
+          FeedbackLine.notQuite(why)
+            .typeStyle(.body)
+            .foregroundStyle(Color(.foreground))
+            .multilineTextAlignment(.leading)
+        }
+
+        if !landed.isEmpty {
+          LandedSituations(landed: landed, icons: icons)
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .padding(8)
+    .frame(maxWidth: .infinity, minHeight: size.height, alignment: .leading)
+    .answerSurface(landed.isEmpty ? isTried ? .wrong : .idle : .right)
+    .background(.boxBackground, in: .rect(cornerRadius: Radius.xl, style: .continuous))
   }
 }
 
@@ -157,33 +196,18 @@ private struct EndingStyle: ButtonStyle {
   }
 }
 
-/// Where a situation lands on its ending: an open circle until one does.
-private struct LandingPlace: View {
-  struct Landed: Identifiable {
-    let id: String
-    let icon: LessonIcon?
-  }
-
+private struct LandedSituations: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  let landed: [Landed]
-  let isOpen: Bool
+  let landed: [DrawnPlacing.Situation]
+  let icons: [String: LessonIcon]
 
   var body: some View {
-    HStack(spacing: 4) {
-      if landed.isEmpty {
-        Circle()
-          .strokeBorder(
-            Color.mutedForeground.opacity(0.4), style: StrokeStyle(lineWidth: 2, dash: [4, 4])
-          )
-          .frame(width: 36, height: 36)
-          .opacity(isOpen ? 1 : 0)
-      }
-
+    HStack(spacing: -12) {
       ForEach(landed) { one in
-        DrawnIcon(icon: one.icon, size: 26)
+        DrawnIcon(icon: icons[one.icon], size: 24)
           .frame(width: 36, height: 36)
-          .background(Color(.systemBackground), in: .circle)
+          .background(.boxBackground, in: .circle)
           .overlay(Circle().strokeBorder(.success, lineWidth: 1.5))
           .transition(
             reduceMotion ? .identity : .offset(y: -46).combined(with: .scale(scale: 1.2)))

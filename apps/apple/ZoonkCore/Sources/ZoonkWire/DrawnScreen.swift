@@ -27,6 +27,8 @@ public struct DrawnStill: Codable, Hashable, Sendable {
   public let place: Int
   public let text: String
   public let marks: [String]
+  /// The part the words are about. The rest is faded.
+  public let look: DrawingArea?
 }
 
 public struct DrawnWatch: Codable, Hashable, Sendable {

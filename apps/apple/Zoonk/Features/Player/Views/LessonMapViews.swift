@@ -347,7 +347,7 @@ private struct LessonMapCases: View {
 
   let cases: [LessonSummary.Case]
 
-  private static let room = CGSize(width: 100, height: 72)
+  private static let room = CGSize(width: 148, height: 84)
 
   var body: some View {
     let sizes = cases.map { shown in

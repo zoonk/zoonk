@@ -36,6 +36,8 @@ final class DrawnPlayer {
   private var running: Running?
   private(set) var isMoving = false
   private var soundsEnabled = true
+  /// They've had a finger on it or tried it, so nothing has to show them how anymore.
+  private(set) var hasTouched = false
   @ObservationIgnored private var task: Task<Void, Never>?
   /// A drag is no tap, so the lesson hears here that the learner acted.
   @ObservationIgnored var touched: (@MainActor () -> Void)?
@@ -88,6 +90,12 @@ final class DrawnPlayer {
     return book.places[trying.place].moves.filter(trying.allows)
   }
 
+  /// Whether this screen is one to touch. A watch, and a try with nothing to move, are looked at.
+  var isTouched: Bool {
+    guard case .trying(let trying) = screen, !trying.isSet else { return false }
+    return book.places[trying.attempt.start].moves.contains(where: trying.allows)
+  }
+
   /// The film has left its thing somewhere else, so nothing points at it until it's touched again.
   var hasRun: Bool {
     guard case .trying(let trying) = screen else { return false }
@@ -116,7 +124,12 @@ final class DrawnPlayer {
     return Set(watching.isSeen ? watching.watch.afterMarks : watching.watch.marks)
   }
 
-  func shapes(at date: Date) -> [PaintedShape] {
+  /// The drawing as this screen shows it.
+  func shown(at date: Date) -> [PaintedShape] {
+    isTouched ? shapes(at: date) : book.plain(shapes(at: date))
+  }
+
+  private func shapes(at date: Date) -> [PaintedShape] {
     if let held { return held.shapes(in: book) }
     if let running {
       return isMoving
@@ -137,7 +150,7 @@ final class DrawnPlayer {
 
   func press(soundsEnabled: Bool) {
     self.soundsEnabled = soundsEnabled
-    touched?()
+    touch()
 
     switch screen {
     case .watching(var watching):
@@ -179,7 +192,7 @@ final class DrawnPlayer {
     self.soundsEnabled = soundsEnabled
     let before = shapes(at: .now)
     held = nil
-    touched?()
+    touch()
     guard case .trying(var trying) = screen else { return }
 
     if place != trying.place {
@@ -195,6 +208,7 @@ final class DrawnPlayer {
     guard let track = held?.track ?? book.track(of: move) else { return }
 
     if held == nil {
+      hasTouched = true
       stop()
       let at = stop(of: move, on: track)
       held = Held(move: move, track: track, from: at, at: at)
@@ -239,6 +253,11 @@ final class DrawnPlayer {
       screen = .trying(trying)
     default: break
     }
+  }
+
+  private func touch() {
+    hasTouched = true
+    touched?()
   }
 
   private func runFilm(of trying: DrawnTrying) {

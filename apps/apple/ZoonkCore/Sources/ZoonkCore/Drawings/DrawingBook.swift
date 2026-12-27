@@ -23,6 +23,8 @@ public final class DrawingBook: Sendable {
   public let places: [DrawingPlace]
   public let icons: [String: LessonIcon]
   private let pictures: [Picture]
+  /// What a finger moves in some place.
+  let touchable: Set<String>
 
   public init(_ drawing: LessonDrawing) {
     let paints = drawing.colors.map {
@@ -33,6 +35,7 @@ public final class DrawingBook: Sendable {
     id = drawing.id
     size = CGSize(width: drawing.width, height: drawing.height)
     places = drawing.places
+    touchable = Set(drawing.places.flatMap { $0.moves.map(\.id) })
     icons = drawing.icons.compactMapValues(\.self)
     pictures = drawing.pictures.map { picture in
       Picture(
@@ -111,5 +114,5 @@ public final class DrawingBook: Sendable {
     }
   }
 
-  private static let leastText = 12.0
+  private static let leastText = 11.0
 }

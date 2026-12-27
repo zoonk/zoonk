@@ -21,7 +21,25 @@ struct DrawnOpeningPictures: View {
       }
     }
     .padding(.vertical, 4)
-    .activityPanel()
+    .drawnGround(isTouched: false)
+  }
+}
+
+extension View {
+  /// A drawing that's only looked at is part of the page, like a picture in a book, and the page's
+  /// dots fade out before it. The panel says it's one to touch.
+  @ViewBuilder
+  fileprivate func drawnGround(isTouched: Bool) -> some View {
+    if isTouched {
+      activityPanel()
+    } else {
+      padding(.vertical, 8)
+        .background {
+          Color(.background)
+            .padding(-12)
+            .blur(radius: 6)
+        }
+    }
   }
 }
 
@@ -110,14 +128,16 @@ struct DrawnExplanationView: View {
       case .uses(let uses):
         DrawnUsesRows(uses: uses)
       case .still(let still):
-        DrawingView(stage: stage, place: still.place, marks: Set(still.marks), name: name)
-          .activityPanel()
+        DrawingView(
+          stage: stage, place: still.place, marks: Set(still.marks), look: still.look, name: name
+        )
+        .drawnGround(isTouched: false)
       case .watch, .attempt:
         if let player {
           PlayedDrawing(
             stage: stage, player: player, name: name, soundsEnabled: soundsEnabled
           )
-          .activityPanel()
+          .drawnGround(isTouched: player.isTouched)
           .contentShape(.rect)
           .onTapGesture {
             if case .watch = drawn {

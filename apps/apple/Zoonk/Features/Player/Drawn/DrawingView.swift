@@ -9,15 +9,20 @@ struct DrawingView: View {
   let stage: DrawingStage
   let place: Int
   let marks: Set<String>
+  /// The part the screen is about. The rest is faded, so the same drawing shows something else on
+  /// each one.
+  let look: DrawingArea?
   /// What the screen says of it, for VoiceOver while the drawing's own words would tell too much.
   let name: String
 
   var body: some View {
-    let shapes = stage.book.start(of: place).shapes
+    let shapes = stage.book.plain(stage.book.start(of: place).shapes)
 
-    DrawingCanvas(stage: stage, shapes: { _ in shapes }, marks: marks, hints: nil, isMoving: false)
-      .drawingLabel(stage.book.label(of: place, hasRun: false) ?? name)
-      .drawingFrame(stage.book)
+    DrawingCanvas(
+      stage: stage, shapes: { _ in shapes }, marks: marks, look: look, hints: nil, isMoving: false
+    )
+    .drawingLabel(stage.book.label(of: place, hasRun: false) ?? name)
+    .drawingFrame(stage.book)
   }
 }
 
@@ -38,12 +43,14 @@ struct PlayedDrawing: View {
 
     ZStack(alignment: .topLeading) {
       DrawingCanvas(
-        stage: stage, shapes: player.shapes, marks: player.marks, hints: hints,
+        stage: stage, shapes: player.shown, marks: player.marks, hints: hints,
         hintsStart: hintsStart, isMoving: player.isMoving || hintsStart != nil
       )
       .drawingLabel(player.label ?? name)
 
       DrawingTouches(stage: stage, player: player, soundsEnabled: soundsEnabled)
+
+      if let way = hints?.hand { DrawingHand(way: way, book: stage.book) }
     }
     .drawingFrame(stage.book)
     .task(id: HintKey(isShown: hints != nil, nods: nods)) {
@@ -87,6 +94,7 @@ private struct DrawingCanvas: View {
   let stage: DrawingStage
   let shapes: @MainActor (Date) -> [PaintedShape]
   let marks: Set<String>
+  var look: DrawingArea?
   let hints: DrawingHints?
   var hintsStart: Date?
   let isMoving: Bool
@@ -118,8 +126,19 @@ private struct DrawingCanvas: View {
         } else {
           painter.paint(shapes, in: context)
         }
+
+        if let look { fade(around: look, in: context) }
       }
     }
+  }
+
+  private func fade(around look: DrawingArea, in context: GraphicsContext) {
+    var path = Path(CGRect(origin: .zero, size: stage.book.size))
+    path.addRoundedRect(
+      in: CGRect(x: look.x, y: look.y, width: look.width, height: look.height),
+      cornerSize: CGSize(width: 14, height: 14), style: .circular)
+    context.fill(
+      path, with: .color(Color(.background).opacity(0.8)), style: FillStyle(eoFill: true))
   }
 }
 
@@ -133,6 +152,11 @@ struct DrawingHints {
     let back, on: Double?
     let isHeld: Bool
     let knob: Knob?
+
+    /// Where a finger holds it.
+    var grip: CGPoint {
+      CGPoint(x: center.x + (knob?.offset.width ?? 0), y: center.y + (knob?.offset.height ?? 0))
+    }
   }
 
   /// A round knob on a track, and the color that tells it from others.
@@ -141,12 +165,17 @@ struct DrawingHints {
     let paint: DrawnPaint?
   }
 
+  /// Lines around what's touched take the panel's color, so they stand off what's behind them.
+  private static let panel = Color(.background).mix(with: .muted, by: 0.5)
+
   static let wait = 0.35
   static let length = 1.8
   /// What nods does it again when nobody has touched it for a while.
   static let pause = 4.85
 
   let nods: Set<String>
+  /// What the hand does, until they do it themselves.
+  let hand: DrawingHandWay?
   private let rings: [DrawingBook.Spot]
   private let handles: [Handle]
 
@@ -185,6 +214,17 @@ struct DrawingHints {
         center: track.point(at: at), size: frame?.size ?? CGSize(width: 44, height: 44),
         back: ways.back, on: ways.on, isHeld: isHeld,
         knob: frame.flatMap { Self.knob(of: move.id, at: $0, in: resting) })
+    }
+
+    if player.hasTouched {
+      hand = nil
+    } else if let drag = moves.first(where: { $0.kind == .drag }), let handle = handles.first,
+      let track = player.book.track(of: drag)
+    {
+      hand = DrawingHandWay(
+        dragging: handle.grip, at: player.stop(of: drag, on: track), on: track)
+    } else {
+      hand = DrawingHandWay(over: spots.map { CGPoint(x: $0.midX, y: $0.midY) })
     }
 
     if moves.isEmpty { return nil }
@@ -241,7 +281,7 @@ struct DrawingHints {
 
     for ring in rings { draw(ring, at: elapsed, in: context) }
     for shape in shapes where crossed(shape) {
-      painter.paint(shape, in: context, halo: Color(.systemBackground))
+      painter.paint(shape, in: context, halo: Self.panel)
     }
     for handle in handles { draw(handle, with: painter, at: elapsed, in: context) }
   }
@@ -272,7 +312,7 @@ struct DrawingHints {
         cornerRadius: (ring.round == 0 ? 8 : ring.round) + out)
     }
 
-    context.stroke(path, with: .color(Color(.systemBackground)), lineWidth: 7)
+    context.stroke(path, with: .color(Self.panel), lineWidth: 7)
     context.stroke(path, with: .color(.vizAccent), lineWidth: 3)
   }
 
@@ -281,9 +321,7 @@ struct DrawingHints {
     in context: GraphicsContext
   ) {
     var context = context
-    context.translateBy(
-      x: handle.center.x + (handle.knob?.offset.width ?? 0),
-      y: handle.center.y + (handle.knob?.offset.height ?? 0))
+    context.translateBy(x: handle.grip.x, y: handle.grip.y)
     let ways = [(handle.back, false), (handle.on, true)].compactMap { way, isOn in
       way.map { (turn: $0, isOn: isOn) }
     }
@@ -302,7 +340,7 @@ struct DrawingHints {
         ellipseIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2))
       context.fill(
         disc, with: .color(handle.knob?.paint.map(painter.color) ?? .vizAccent))
-      context.stroke(disc, with: .color(Color(.systemBackground)), lineWidth: 3)
+      context.stroke(disc, with: .color(Self.panel), lineWidth: 3)
     } else if handle.isHeld {
       context.opacity *= 0.6
     }
@@ -319,7 +357,7 @@ struct DrawingHints {
         let far = reach(way.turn)
         let path = Self.arrow(from: far + 4, to: far + 15, half: 9)
         arrow.stroke(
-          path, with: .color(Color(.systemBackground)),
+          path, with: .color(Self.panel),
           style: StrokeStyle(lineWidth: 3, lineJoin: .round))
         arrow.fill(path, with: .color(.vizAccent))
       }
