@@ -160,7 +160,7 @@ internal fun EndingsView(
                                 EndingRow(
                                     ending = ending,
                                     drawing = endings.drawing,
-                                    box = drawingRoom(groups.size, room),
+                                    box = drawingRoom(if (groups.all { it.part != null }) groups.size else Int.MAX_VALUE, room),
                                     label = fields.groups.first { it.id == ending.groupId }.label,
                                     landed = play.landedOn(ending.groupId).map { things[it].shown },
                                     landsNow = landsNow && !isChecked && homes[play.landed - 1].second == ending.groupId,
@@ -300,7 +300,10 @@ private fun EndingRow(
             .semantics(mergeDescendants = true) {
                 if (isMissed) stateDescription = wrong
                 if (why != null) liveRegion = LiveRegionMode.Polite
-            }.padding(8.dp),
+            }.padding(horizontal = if (ending.part == null) 16.dp else 8.dp, vertical = 8.dp)
+            // Without a picture, the room why a tap was wrong takes is there from the start.
+            .heightIn(min = box.height),
+        contentAlignment = Alignment.CenterStart,
     ) {
         val pictured = @Composable { modifier: Modifier ->
             FlowRow(
@@ -309,7 +312,9 @@ private fun EndingRow(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                DrawingPart(drawing, ending.place.toInt(), ending.part, box, Modifier.height(box.height).alpha(if (isMissed) FADED else 1f))
+                ending.part?.let {
+                    DrawingPart(drawing, ending.place.toInt(), it, box, Modifier.height(box.height).alpha(if (isMissed) FADED else 1f))
+                }
                 // Large text goes under the drawing where a word wouldn't fit beside it.
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     EndingName(label)

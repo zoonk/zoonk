@@ -77,10 +77,11 @@ struct DrawnBoardView: View {
       EndingRow(
         label: label, landed: placing.landed(in: ending.groupId), icons: stage.book.icons,
         isTried: placing.tried.contains(ending.groupId), why: why(at: ending.groupId),
-        size: EndingSize(endings: board.endings.count, isLow: pageHeight < 640)
-      ) {
-        SmallDrawing(stage: stage, place: ending.place, part: ending.part)
-      }
+        size: EndingSize(
+          endings: board.endings.count, isLow: pageHeight < 640,
+          hasPictures: board.endings.allSatisfy { $0.part != nil }),
+        picture: ending.part.map { SmallDrawing(stage: stage, place: ending.place, part: $0) }
+      )
     }
     .buttonStyle(EndingStyle())
     .disabled(placing.inHand == nil || placing.tried.contains(ending.groupId))
@@ -109,8 +110,8 @@ private struct EndingSize {
   /// A row keeps it when why a tap was wrong takes the picture's place.
   let height: CGFloat
 
-  init(endings: Int, isLow: Bool) {
-    switch endings {
+  init(endings: Int, isLow: Bool, hasPictures: Bool) {
+    switch hasPictures ? endings : .max {
     case ..<3:
       picture = CGSize(width: 188, height: isLow ? 88 : 124)
       height = isLow ? 104 : 140
@@ -125,7 +126,7 @@ private struct EndingSize {
 }
 
 /// One of the lesson's endings, as wide as the phone: its picture, its name and what landed there.
-private struct EndingRow<Picture: View>: View {
+private struct EndingRow: View {
   @Environment(\.stacksContent) private var isStacked
 
   let label: String
@@ -134,7 +135,8 @@ private struct EndingRow<Picture: View>: View {
   let isTried: Bool
   let why: String?
   let size: EndingSize
-  @ViewBuilder let picture: Picture
+  /// Nil when the pictures don’t tell the endings apart.
+  let picture: SmallDrawing?
 
   var body: some View {
     let layout =
@@ -143,7 +145,7 @@ private struct EndingRow<Picture: View>: View {
       : AnyLayout(HStackLayout(spacing: 12))
 
     layout {
-      if why == nil {
+      if why == nil, let picture {
         picture
           .frame(width: size.picture.width, height: size.picture.height)
           .opacity(isTried ? 0.4 : 1)
@@ -178,7 +180,8 @@ private struct EndingRow<Picture: View>: View {
       .fixedSize(horizontal: false, vertical: true)
       .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .padding(8)
+    .padding(.vertical, 8)
+    .padding(.horizontal, picture == nil ? 16 : 8)
     .frame(maxWidth: .infinity, minHeight: size.height, alignment: .leading)
     .answerSurface(isTried ? .wrong : landed.isEmpty ? .idle : .right)
     .background(.boxBackground, in: .rect(cornerRadius: Radius.xl, style: .continuous))

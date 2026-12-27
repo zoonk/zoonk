@@ -69773,7 +69773,11 @@
                   "maxLength": 40
                 },
                 "part": {
-                  "$ref": "#/components/schemas/DrawingArea"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/DrawingArea"
+                    }
+                  ]
                 },
                 "place": {
                   "type": "integer",
@@ -69784,12 +69788,11 @@
               },
               "required": [
                 "groupId",
-                "part",
                 "place"
               ],
               "additionalProperties": false
             },
-            "description": "What each of the board's groups looks like: `part` of the drawing at `place`, once its film has run"
+            "description": "What each of the board's groups looks like: `part` of the drawing at `place`, once its film has run. None has a `part` when the pictures wouldn't tell them apart"
           },
           "kind": {
             "type": "string",

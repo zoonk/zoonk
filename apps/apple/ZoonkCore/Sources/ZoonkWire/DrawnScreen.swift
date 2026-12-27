@@ -145,7 +145,8 @@ public struct DrawnBoard: Codable, Hashable, Sendable {
   public struct Ending: Codable, Hashable, Sendable {
     public let groupId: String
     public let place: Int
-    public let part: DrawingArea
+    /// Nil on all of them when their pictures don’t tell them apart.
+    public let part: DrawingArea?
   }
 
   public let kind: Kind

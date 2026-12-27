@@ -140,11 +140,15 @@ const endingsSchema = z
     ...drawnOn,
     asks: z.array(askSchema).min(1),
     endings: z
-      .array(z.object({ groupId: idSchema, part: drawingAreaSchema, place: placeSchema }).strict())
+      .array(
+        z
+          .object({ groupId: idSchema, part: drawingAreaSchema.optional(), place: placeSchema })
+          .strict(),
+      )
       .min(1)
       .meta({
         description:
-          "What each of the board's groups looks like: `part` of the drawing at `place`, once its film has run",
+          "What each of the board's groups looks like: `part` of the drawing at `place`, once its film has run. None has a `part` when the pictures wouldn't tell them apart",
       }),
     kind: z.literal("endings"),
   })

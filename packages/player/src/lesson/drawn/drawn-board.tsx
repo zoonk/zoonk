@@ -111,7 +111,8 @@ function EndingRow({
   why,
 }: {
   arrives: boolean;
-  children: React.ReactNode;
+  /** Its picture, left out when the pictures don't tell the endings apart. */
+  children?: React.ReactNode;
   index: number;
   isOpen: boolean;
   isTried: boolean;
@@ -132,13 +133,14 @@ function EndingRow({
         "bg-background press focus-visible:outline-ring/50 flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl p-2 text-start outline-none focus-visible:outline-3 focus-visible:outline-solid",
         ANSWER_TONE[getTone({ hasLanded: landed.length > 0, isTried })],
         size.row,
+        !children && "px-4",
         arrives && why && "animate-dip",
       )}
       data-slot="drawn-ending"
       onClick={onTap}
       type="button"
     >
-      {!why && (
+      {children && !why && (
         <span
           className={cn(
             "flex max-w-full shrink-0 items-center justify-center overflow-hidden",
@@ -217,7 +219,7 @@ function DrawnBoard({
   const asked = situations[landed];
   const isOpen = asked !== undefined && !isLocked && !result;
   const missed = tried.at(-1);
-  const size = getRowSize(endings.length);
+  const size = endings.every(({ part }) => part) ? getRowSize(endings.length) : ROWS.many;
 
   const tap = (groupId: string) => {
     if (!isOpen || tried.includes(groupId)) {
@@ -277,7 +279,9 @@ function DrawnBoard({
                   size={size}
                   why={why}
                 >
-                  <SmallDrawing box={size.box} drawing={drawing} part={part} place={place} />
+                  {part && (
+                    <SmallDrawing box={size.box} drawing={drawing} part={part} place={place} />
+                  )}
                 </EndingRow>
               );
             })}

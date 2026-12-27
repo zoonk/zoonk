@@ -17,6 +17,7 @@ import {
   placeAt,
   stateKey,
 } from "./program/record-drawing";
+import { withPictures } from "./told-apart";
 import { wordsOfDrawn } from "./words-of-drawn";
 
 export type DrawnScreenToSave = {
@@ -198,11 +199,14 @@ function toBoard({
               itemId: itemId(index),
             })),
             drawing: reader.drawingId,
-            endings: question.places.map((place, index) => ({
-              groupId: groupId(index),
-              part: parts[place.case] ?? wholePanel(packed),
-              place: reader.placeIndex(caseOf(place.case).state),
-            })),
+            endings: withPictures(
+              packed.book,
+              question.places.map((place, index) => ({
+                groupId: groupId(index),
+                part: parts[place.case] ?? wholePanel(packed),
+                place: reader.placeIndex(caseOf(place.case).state),
+              })),
+            ),
             kind: "endings",
           },
           groups: question.places.map((place, index) => ({
