@@ -138,6 +138,75 @@ describe(updateLessonPlace, () => {
     ).resolves.toMatchObject({ status: "invalid" });
   });
 
+  it("keeps a drawing that was played and what was tapped on the lesson's endings", async () => {
+    const drawing = "0199d000-0000-7000-8000-0000000000aa";
+    const { categorize } = activityContentFixtures;
+    const part = { height: 60, width: 80, x: 0, y: 0 };
+
+    const watch = {
+      after: "It fell.",
+      drawing,
+      kind: "watch" as const,
+      place: 1,
+      press: "Let go",
+      start: 0,
+      text: "The ball is in the air.",
+      word: "Down",
+    };
+
+    const board = {
+      ...categorize,
+      fields: {
+        ...categorize.fields,
+        drawn: {
+          asks: categorize.fields.items.map(({ id }) => ({
+            ask: "Where does it go?",
+            icon: "ball",
+            itemId: id,
+          })),
+          drawing,
+          endings: categorize.fields.groups.map(({ id }, place) => ({ groupId: id, part, place })),
+          kind: "endings" as const,
+        },
+      },
+    };
+
+    const { lesson, user, steps } = await setupPlayableLesson({
+      steps: [
+        { content: { drawn: watch, text: watch.text, title: "A ball" }, kind: "explanation" },
+        { content: board, kind: "activity" },
+      ],
+    });
+
+    const lessonId = lesson.id;
+    const { id: runId } = await lessonRunFixture({ lessonId, userId: user.id });
+    const examples = [{ shown: 1, stepId: stepOfKind(steps, "explanation").id }];
+    const played = { ...lessonPlace(examples[0]?.stepId ?? ""), examples };
+
+    await expect(
+      updateLessonPlace({ input: { place: played, runId }, lessonId }),
+    ).resolves.toStrictEqual({ status: "updated" });
+
+    const place = {
+      ...lessonPlace(stepOfKind(steps, "activity").id),
+      draft: {
+        answer: null,
+        revision: 1,
+        shown: 0,
+        work: { board: JSON.stringify({ firstTaps: { i1: "chemical" }, landed: 0, tried: [] }) },
+      },
+      examples,
+      round: 0,
+      view: "exercise" as const,
+    };
+
+    await expect(updateLessonPlace({ input: { place, runId }, lessonId })).resolves.toStrictEqual({
+      status: "updated",
+    });
+
+    await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({ place });
+  });
+
   it("keeps the guess and reading across concurrent saves and a new sitting without claiming a grade", async () => {
     const { lesson, user, steps } = await setupPlayableLesson({
       guest: true,

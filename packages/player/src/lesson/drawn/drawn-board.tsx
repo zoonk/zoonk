@@ -153,6 +153,7 @@ function EndingRow({
           {isTried && (
             <XIcon aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />
           )}
+          {shortcut && <Kbd className="hidden shrink-0 pointer-fine:inline-flex">{shortcut}</Kbd>}
         </span>
         {why && (
           <span aria-hidden="true" className="text-sm leading-snug">
@@ -161,8 +162,6 @@ function EndingRow({
         )}
         {landed.length > 0 && <LandedSituations arrives={arrives} landed={landed} />}
       </span>
-
-      {shortcut && <Kbd className="me-1 hidden pointer-fine:inline-flex">{shortcut}</Kbd>}
     </button>
   );
 }
@@ -170,11 +169,11 @@ function EndingRow({
 function SituationCard({ situation: { icon, text } }: { situation: Situation }) {
   return (
     <span
-      className="bg-background flex items-center gap-2.5 rounded-xl border py-2 ps-2 pe-3.5 [@media(height<41rem)]:py-1"
+      className="bg-background flex max-w-full items-center gap-2.5 rounded-xl border py-2 ps-2 pe-3.5 [@media(height<41rem)]:py-1"
       data-slot="drawn-situation"
     >
-      <DrawnIcon className="size-10" name={icon} size={40} />
-      <span className="text-base leading-snug font-semibold">
+      <DrawnIcon className="size-10 shrink-0" name={icon} size={40} />
+      <span className="min-w-0 text-base leading-snug font-semibold wrap-break-word">
         <LessonRichText text={text} />
       </span>
     </span>
