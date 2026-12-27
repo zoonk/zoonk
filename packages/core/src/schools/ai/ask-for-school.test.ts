@@ -4,8 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { CONTRACT, TRIAL } from "../_test-utils/school-contracts";
 import { readSchoolFacts } from "../access/school-facts";
-import { TRIAL_USD } from "./ai-payment";
 import { askForSchool } from "./ask-for-school";
+
+/** What a trial has for a month. */
+const TRIAL_USD = 50;
 
 type School = Awaited<ReturnType<typeof makeOneSchool>>;
 type Asked = Partial<Parameters<typeof askForSchool>[0]>;

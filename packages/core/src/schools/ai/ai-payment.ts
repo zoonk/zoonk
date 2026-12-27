@@ -7,7 +7,7 @@ import { isPaid } from "./ai-stop";
 
 /** A month's, for every trial together, and for one of them. */
 const TRIALS_MONTH_USD = 250;
-export const TRIAL_USD = 50;
+const TRIAL_USD = 50;
 
 export async function findAiPayment({
   now,
