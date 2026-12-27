@@ -372,7 +372,10 @@ export async function researchWorkflow(input: ResearchInput): Promise<ResearchRe
 
   await recordResearchOutcomeStep({ goalId: goal.id, result });
 
-  if (input.sourceIds?.length && result.status === "ready") {
+  // A goal with nothing to research still follows the material its learner just added.
+  const readsUpload = result.status === "ready" || result.status === "notNeeded";
+
+  if (input.sourceIds?.length && readsUpload) {
     const rebuild = { goalId: goal.id, rebuild: true };
     await startOnce(goalContentWorkflow, [rebuild], getGoalContentToken(rebuild));
   }

@@ -1918,6 +1918,18 @@ describe("research for goals that aren't exams", () => {
     );
   });
 
+  it("rebuilds a goal with nothing to research from the notes its learner added", async () => {
+    const goal = await learnGoal({});
+    vi.mocked(detectChangingFacts).mockResolvedValue("none");
+    const upload = await privateNotice(goal.userId);
+
+    await researchWorkflow({ goalId: goal.id, sourceIds: [upload.id] });
+
+    expect(start).toHaveBeenCalledWith(goalContentWorkflow, [{ goalId: goal.id, rebuild: true }], {
+      hook: { token: `goal-rebuild:${goal.id}` },
+    });
+  });
+
   it("reads a deep learn goal's reference syllabi and links them without freshness checks", async () => {
     const word = `zq${randomUUID().slice(0, 8)}`;
     const goal = await learnGoal({ purpose: "deep" });

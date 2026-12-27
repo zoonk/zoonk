@@ -58,6 +58,10 @@ export const boundaries = {
   "@zoonk/ai/tasks/explain/question-generality": { classifyQuestionGenerality: vi.fn() },
   "@zoonk/ai/tasks/explain/quick-explanation": { generateQuickExplanation: vi.fn() },
   "@zoonk/ai/tasks/goals/find-exam-date": { findExamDate: vi.fn() },
+  // Words that name no material, unless a test says otherwise.
+  "@zoonk/ai/tasks/goals/own-material": {
+    namesOwnMaterial: vi.fn(async () => ({ ownMaterial: false })),
+  },
   "@zoonk/ai/tasks/goals/understand-goal": { understandGoal: vi.fn() },
   "@zoonk/ai/tasks/icons/icon-match": { matchLessonIcons: vi.fn() },
   "@zoonk/ai/tasks/icons/lesson-icon-image": { generateLessonIconImage: vi.fn() },

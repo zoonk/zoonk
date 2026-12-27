@@ -264,6 +264,14 @@ export async function recordGoalResearchRun({
   await db.update(tables.goals).set({ researchRunId: runId }).where(eq(tables.goals.id, goalId));
 }
 
+/**
+ * A learn goal's `classMaterial` comes from the learner's own words, so only their upload or "Not
+ * now" ends it, never what research found. Any other ask is research's.
+ */
+function isLearnersOwnAsk({ kind, researchUploadReason }: Goal): boolean {
+  return kind === "learn" && researchUploadReason === "classMaterial";
+}
+
 /** Internal workflow bridge: the public boundary must already have authorized the goal. */
 export async function recordGoalResearchOutcome({
   goalId,
@@ -281,7 +289,7 @@ export async function recordGoalResearchOutcome({
   await writeLearnerChange({ userId: goal.userId }, async (tx) => {
     const current = await tx.query.goals.findFirst({ where: { id: goalId, userId: goal.userId } });
 
-    if (!current || current.researchUploadReason === uploadReason) {
+    if (!current || current.researchUploadReason === uploadReason || isLearnersOwnAsk(current)) {
       return unchanged(null);
     }
 

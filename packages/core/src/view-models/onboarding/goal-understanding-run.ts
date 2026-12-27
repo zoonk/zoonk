@@ -1,5 +1,6 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { namesOwnMaterial } from "@zoonk/ai/tasks/goals/own-material";
 import { type GoalUnderstanding, understandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
@@ -203,6 +204,50 @@ export async function isUnsafeGoal(draft: UnderstandingRunDraft): Promise<boolea
   return isUnsafePrompt({ prompt: composeGoalWords(draft), userId: draft.userId });
 }
 
+/** Whether the words name material the learner has and didn't attach. */
+export async function lacksOwnMaterial(draft: UnderstandingRunDraft): Promise<boolean> {
+  if (hasMaterial(draft)) {
+    return false;
+  }
+
+  const { ownMaterial } = await namesOwnMaterial({
+    analytics: { contentScope: "personal", distinctId: draft.userId },
+    goal: composeGoalWords(draft),
+  });
+
+  return ownMaterial;
+}
+
+/**
+ * Offered only where the plan would follow it: a language's course is shared, and a public exam is
+ * planned from its notice.
+ */
+function withMaterialOffer(result: GoalUnderstanding): GoalUnderstanding {
+  if (result.route === "unclear") {
+    return { ...result, offersMaterial: true };
+  }
+
+  const main = result.route === "goals" ? result.goals[0] : null;
+  const follows = main?.kind === "learn" || (main?.kind === "exam" && !main.examName);
+  return follows && result.route === "goals" ? { ...result, offersMaterial: true } : result;
+}
+
+function decideReading({
+  lacksMaterial,
+  unsafe,
+  words,
+}: {
+  lacksMaterial: boolean;
+  unsafe: boolean;
+  words: UnderstoodWords;
+}): GoalUnderstanding {
+  if (unsafe) {
+    return { route: "unsafe" };
+  }
+
+  return lacksMaterial ? withMaterialOffer(words.result) : words.result;
+}
+
 /** The draft as it's saved: a guest who makes an account while it's read takes it along, and the guest is gone. */
 async function withCurrentLearner(draft: UnderstandingRunDraft): Promise<UnderstandingRunDraft> {
   const { userId } = foundRow(
@@ -218,14 +263,16 @@ async function withCurrentLearner(draft: UnderstandingRunDraft): Promise<Underst
 /** A declined unsafe intent overrides the understanding route; a reading of the words alone is kept for the learner's same words today. */
 export async function saveGoalReading({
   draft,
+  lacksMaterial,
   unsafe,
   words,
 }: {
   draft: UnderstandingRunDraft;
+  lacksMaterial: boolean;
   unsafe: boolean;
   words: UnderstoodWords;
 }): Promise<GoalReading> {
-  const result: GoalUnderstanding = unsafe ? { route: "unsafe" } : words.result;
+  const result = decideReading({ lacksMaterial, unsafe, words });
 
   if (!hasMaterial(draft)) {
     const { userId } = await withCurrentLearner(draft);

@@ -58,9 +58,13 @@ export type UnderstoodGoalView = {
   scriptChoices: ScriptChoice[];
 };
 
+/**
+ * `offersMaterial`: the learner's words name material they have and didn't attach, so they can add
+ * it before anything is planned.
+ */
 export type GoalUnderstandingView =
-  | { goals: UnderstoodGoalView[]; status: "goals" }
+  | { goals: UnderstoodGoalView[]; offersMaterial?: true; status: "goals" }
   | { question: string; status: "explain" }
   | { instrument: string; instrumentChoices: InstrumentChoice[]; status: "instrument" }
-  | { status: "unclear"; question: string; choices: string[] }
+  | { offersMaterial?: true; status: "unclear"; question: string; choices: string[] }
   | { status: "unsafe" };

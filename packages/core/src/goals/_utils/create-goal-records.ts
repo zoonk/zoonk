@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient, tables } from "@zoonk/db";
+import { type Goal, type ResearchUploadReason, type TransactionClient, tables } from "@zoonk/db";
 import "server-only";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
@@ -92,6 +92,7 @@ type GoalInsert = GoalRecord & {
   planShown?: boolean;
   /** A goal that replaces another keeps its card's answers, though not its place on the card. */
   replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id" | "onboardingDraftId">;
+  researchUploadReason?: ResearchUploadReason | null;
 };
 
 /** Runs in the caller's learner write, so a goal can be created atomically with other writes. */
@@ -122,6 +123,7 @@ export async function insertGoalRecords(
     organizationId,
     planShown = false,
     replacesGoal,
+    researchUploadReason = null,
     sourcePlanId,
     testedLanguage,
     userId,
@@ -188,6 +190,7 @@ export async function insertGoalRecords(
       planRevealedAt: planShown ? new Date() : null,
       prompt: draft.prompt,
       replacesGoalId,
+      researchUploadReason,
       sourceCourseId: courseStart?.sourceCourseId,
       sourcePlanId,
       subjectIsDiscipline,
@@ -318,6 +321,7 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
         draft: found.draft,
         hasMaterial: sourceIds.length > 0,
         planShown: record.sourcePlanId !== undefined,
+        researchUploadReason: found.researchUploadReason,
         sourcePlanId,
       });
 
