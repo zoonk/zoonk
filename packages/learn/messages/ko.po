@@ -6682,16 +6682,6 @@ msgid "We heard “{heard}”"
 msgstr "“{heard}”라고 들렸어요"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "zhvWvI"
-msgid "Listen"
-msgstr "듣기"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "BvZ66J"
-msgid "Slowly"
-msgstr "느리게"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "소리 내어 말할 문장"
@@ -12587,6 +12577,16 @@ msgstr "(듣지 못함)"
 msgctxt "aUHSNM"
 msgid "(heard as {heard})"
 msgstr "({heard}(으)로 들림)"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "zhvWvI"
+msgid "Listen"
+msgstr "듣기"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "BvZ66J"
+msgid "Slowly"
+msgstr "느리게"
 
 #. Stops a recording. Hints tell the learner to press it by this name.
 #: src/speech/record-button.tsx

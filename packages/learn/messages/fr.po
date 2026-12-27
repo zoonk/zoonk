@@ -6682,16 +6682,6 @@ msgid "We heard “{heard}”"
 msgstr "On a entendu « {heard} »"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "zhvWvI"
-msgid "Listen"
-msgstr "Écouter"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "BvZ66J"
-msgid "Slowly"
-msgstr "Lentement"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "La phrase à dire"
@@ -12587,6 +12577,16 @@ msgstr "(non entendu)"
 msgctxt "aUHSNM"
 msgid "(heard as {heard})"
 msgstr "(entendu comme {heard})"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "zhvWvI"
+msgid "Listen"
+msgstr "Écouter"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "BvZ66J"
+msgid "Slowly"
+msgstr "Lentement"
 
 #. Stops a recording. Hints tell the learner to press it by this name.
 #: src/speech/record-button.tsx

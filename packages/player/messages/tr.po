@@ -3752,17 +3752,6 @@ msgid "How to say {word}"
 msgstr "{word} nasıl söylenir"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "zhvWvI"
-msgid "Listen"
-msgstr "Dinle"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "BvZ66J"
-msgid "Slowly"
-msgstr "Yavaş dinle"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "Jj2ROA"
 msgid "What we heard"
 msgstr "Duyduklarımız"
@@ -4019,6 +4008,11 @@ msgstr "Şu an konuşamam"
 msgctxt "UwEXD9"
 msgid "I can talk now"
 msgstr "Şimdi konuşabilirim"
+
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "zhvWvI"
+msgid "Listen"
+msgstr "Dinle"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "2Ti7Hb"

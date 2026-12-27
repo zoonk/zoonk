@@ -6682,16 +6682,6 @@ msgid "We heard “{heard}”"
 msgstr "“{heard}” duyduk"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "zhvWvI"
-msgid "Listen"
-msgstr "Dinle"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "BvZ66J"
-msgid "Slowly"
-msgstr "Yavaş dinle"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "Söylenecek cümle"
@@ -12587,6 +12577,16 @@ msgstr "(duyulmadı)"
 msgctxt "aUHSNM"
 msgid "(heard as {heard})"
 msgstr "(şöyle duyuldu: {heard})"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "zhvWvI"
+msgid "Listen"
+msgstr "Dinle"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "BvZ66J"
+msgid "Slowly"
+msgstr "Yavaş dinle"
 
 #. Stops a recording. Hints tell the learner to press it by this name.
 #: src/speech/record-button.tsx
