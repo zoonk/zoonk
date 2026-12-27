@@ -1590,7 +1590,7 @@ msgstr "{onTime} de {total, plural, =0 {# toques} one {# toque} other {# toques}
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "LPw10l"
 msgid "{count, plural, one {# tap} other {# taps}}"
-msgstr "{count, plural, =0 {# batidas} one {# batida} other {# batidas}}"
+msgstr "{count, plural, one {# toque} other {# toques}}"
 
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "V8V6gJ"
