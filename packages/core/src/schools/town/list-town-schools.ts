@@ -39,7 +39,7 @@ export function takesAttendance(school: SchoolFacts): boolean {
   return checkOpen(school, { action: "see", area: "attendance", audiences: STAFF }) !== "absent";
 }
 
-export const byName = (a: { name: string }, b: { name: string }) =>
+const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, undefined, { numeric: true });
 
 /**

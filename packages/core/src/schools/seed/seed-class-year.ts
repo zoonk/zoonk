@@ -28,9 +28,13 @@ const STEP = 0.1;
 const BEST = 10;
 
 /** Between 6.2 and 9.6 of 10, the same each time it's written. */
-function toOrdinaryMark(turn: number, { max, min }: { max: number; min: number }): number {
-  const mark = LOWEST + (((turn * TURNS) % (TURNS * 2 + 1)) / (TURNS * 2 + 1)) * SPREAD;
-  return roundToStep({ rounding: "nearest", step: STEP, value: min + (mark / BEST) * (max - min) });
+function toOrdinaryMark(
+  turn: number,
+  { better, max, min }: { better: "higher" | "lower"; max: number; min: number },
+): number {
+  const share = (LOWEST + (((turn * TURNS) % (TURNS * 2 + 1)) / (TURNS * 2 + 1)) * SPREAD) / BEST;
+  const from = better === "higher" ? share : 1 - share;
+  return roundToStep({ rounding: "nearest", step: STEP, value: min + from * (max - min) });
 }
 
 /** A year of one class so far, with every term that's over closed and all but the last of them shared. */
