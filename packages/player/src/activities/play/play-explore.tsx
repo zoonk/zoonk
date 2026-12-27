@@ -53,9 +53,9 @@ function NewThing({ labelId, score }: { labelId: string; score: Score }) {
     const next = steps[index];
     setPicked(index);
     sound.stop();
-    await sound.open();
+    const isOpen = await sound.open();
 
-    if (next) {
+    if (next && isOpen) {
       sound.play([{ inMs: 0, lastsMs: HEAR_MS, midis: stepMidis(next) }]);
     }
   }

@@ -120,4 +120,30 @@ test.describe("A company's page", () => {
 
     expect(refused.status()).toBe(422);
   });
+
+  test("opens the tables of a spreadsheet, a document, a CSV and a PDF once it's built", async () => {
+    const [{ organization }, { api }] = await Promise.all([
+      brandSiteFixture(),
+      createBearerLearner({ baseURL, prefix: "brand-files" }),
+    ]);
+
+    const { id } = await readBody({
+      response: await api.post(`/v1/brands/${organization.slug}/requests`, {
+        data: { language: "en", words: "towns.csv towns.docx towns.pdf towns.xlsx" },
+      }),
+      schema: brandRequestViewSchema,
+      status: ACCEPTED,
+    });
+
+    await expect(waitUntilRead(api, id)).resolves.toBe("beyond");
+
+    const request = await readBody({
+      response: await api.get(`/v1/brand-requests/${id}`),
+      schema: brandRequestViewSchema,
+    });
+
+    const towns = "Town 2010 2022, Harborview 1200 1450, Millbrook 860 910, Stonebridge 430 395";
+
+    expect(request.need).toBe([towns, towns, towns, towns].join("; "));
+  });
 });

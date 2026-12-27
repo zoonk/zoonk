@@ -217,21 +217,30 @@ describe(serializeExerciseSteps, () => {
     expect(result.map((step) => step.sentence?.readsItself)).toStrictEqual([true, false]);
   });
 
-  it("serializes other orders using the segmenter of each screen", () => {
-    const [step] = serialize({
+  it("serializes other orders using the segmenter of each screen, and none for a reply, whose cue may rule them out", () => {
+    const sentence = makeSentence({
+      otherSentenceOrders: ["The bus arrived yesterday."],
+      otherTranslationOrders: ["昨日は紅茶を飲みました。"],
+      sentence: "Yesterday the bus arrived.",
+      translation: "紅茶を昨日は飲みました。",
+    });
+
+    const [step, reply] = serialize({
       steps: [
+        makeStep({ content: {}, kind: "reading", sentence }),
         makeStep({
-          content: {},
-          kind: "reading",
-          sentence: makeSentence({
-            otherSentenceOrders: ["The bus arrived yesterday."],
-            otherTranslationOrders: ["昨日は紅茶を飲みました。"],
-            sentence: "Yesterday the bus arrived.",
-            translation: "紅茶を昨日は飲みました。",
-          }),
+          content: {
+            cue: "昨日のことを言いましょう。",
+            partner: "友だち",
+            thread: [{ speaker: "them", text: "Did the bus come?" }],
+          },
+          kind: "reply",
+          sentence,
         }),
       ],
     });
+
+    expect(reply?.sentence?.otherSentenceOrders).toStrictEqual([]);
 
     expect(step?.sentence?.otherSentenceOrders).toStrictEqual([
       ["The", "bus", "arrived", "yesterday."],
@@ -338,16 +347,38 @@ describe(withTileWords, () => {
       translation: "책을 읽어요.",
       vocabulary: "read",
     },
+    {
+      language: "en",
+      otherOrders: ["the fitting room? Where is"],
+      sentence: "Where is the fitting room?",
+      tiles: ["where", "is", "the", "fitting", "room"],
+      translation: "Onde fica o provador?",
+    },
+    {
+      language: "en",
+      otherOrders: ["Today, London is busy."],
+      sentence: "London is busy today.",
+      tiles: ["London", "is", "busy", "today"],
+      translation: "Londres está movimentada hoje.",
+    },
   ])(
     "removes sentence cues without changing the answer to $sentence",
-    ({ language, learnerLanguage = "pt", sentence, translation, tiles, vocabulary }) => {
+    ({
+      language,
+      learnerLanguage = "pt",
+      otherOrders = [],
+      sentence,
+      translation,
+      tiles,
+      vocabulary,
+    }) => {
       const [exercise] = serialize({
         lessonWords: vocabulary ? [makeLessonWord({ word: vocabulary })] : [],
         steps: [
           makeStep({
             content: {},
             kind: "reading",
-            sentence: makeSentence({ sentence, translation }),
+            sentence: makeSentence({ otherSentenceOrders: otherOrders, sentence, translation }),
           }),
         ],
       });

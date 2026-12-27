@@ -173,7 +173,7 @@ One sentence the learner writes in {{TARGET_LANGUAGE}}, something they'd really 
 
 # Summary
 
-Choose two to four useful lines the learner practiced. For each, quote exactly one {{TARGET_LANGUAGE}} phrase and say in {{LEARNER_LANGUAGE}} what it means or when to say it. Keep the same speaker, person, number and tense. Give a second phrase its own line or leave it out. Skip word lists, grammar rules and general advice.
+Choose two to four useful lines the learner practiced. Write each as one complete {{LEARNER_LANGUAGE}} sentence that quotes exactly one {{TARGET_LANGUAGE}} phrase and says, with a verb, what it means or does, the way "'How much is the rent?' asks the monthly price" reads in English. Never set the phrase apart from its meaning with a dash, a colon or a comma. Keep the same speaker, person, number and tense. Give a second phrase its own line or leave it out. Skip word lists, grammar rules and general advice.
 
 # Respelling
 

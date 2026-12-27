@@ -2,7 +2,8 @@
 
 import { estimateDeviceDelay } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useEffect, useRef, useState } from "react";
-import { scheduleClick, startActivityAudio, stopRun } from "../_utils/activity-audio";
+import { scheduleClick, stopRun } from "../_utils/activity-audio";
+import { useActivityAudio } from "../_utils/use-activity-audio";
 import {
   CALIBRATION_CLICKS,
   CALIBRATION_COUNT_IN,
@@ -53,6 +54,7 @@ function scheduleClicks(context: AudioContext) {
 }
 
 export function useDelayCalibration() {
+  const startAudio = useActivityAudio();
   const [phase, setPhase] = useState<CalibrationPhase>({ kind: "idle" });
   const run = useRef<Run | null>(null);
   const starts = useRef(0);
@@ -105,7 +107,7 @@ export function useDelayCalibration() {
     stopRun(run);
     starts.current += 1;
     const started = starts.current;
-    const context = await startActivityAudio();
+    const context = await startAudio();
 
     if (started !== starts.current) {
       return;

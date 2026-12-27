@@ -74,9 +74,15 @@ async function writeCourse(target: CourseTarget): Promise<string> {
 
   const { chapters, course, lessons } = saved;
 
+  // Each edition's page links to the others.
+  const editions = await db.query.courses.findMany({
+    columns: { id: true },
+    where: { instrument: target.instrument },
+  });
+
   revalidateCourseContent([
     COURSE_LIST_CACHE_TAG,
-    getCourseCacheTag(course.id),
+    ...editions.map((edition) => getCourseCacheTag(edition.id)),
     getCourseCurriculumCacheTag(course.id),
     getCourseRouteCacheTag({ brandSlug: organization.slug, courseSlug: course.slug }),
     ...chapters.map((chapter) => getLibraryChapterCacheTag(chapter.id)),

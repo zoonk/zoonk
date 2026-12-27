@@ -312,6 +312,16 @@ export function cleanLanguageActivities(
   };
 }
 
+const RECAP_PHRASE_DASH = /^(?<phrase>["'`“‘„«»「『][^—]*["'`”’“»«」』])\s*—\s*(?=[^—]*$)/u;
+
+/**
+ * A recap line is a quoted phrase and what it means, so a dash between them becomes a colon. The
+ * comma that replaces other em dashes would split the phrase from its verb: “Is that right?”, asks…
+ */
+function cleanRecapLine(line: string): string {
+  return cleanProse(line).replace(RECAP_PHRASE_DASH, "$<phrase>: ");
+}
+
 export function cleanLanguageLesson(input: CleanLessonInput): LanguageLessonContent {
   const { content, sameLanguage, targetLanguage } = input;
 
@@ -319,7 +329,7 @@ export function cleanLanguageLesson(input: CleanLessonInput): LanguageLessonCont
     ...cleanLanguageActivities(content, targetLanguage),
     practice: cleanPractice(content),
     sentences: cleanSentences(input),
-    summary: content.summary.map(cleanProse).filter(Boolean),
+    summary: content.summary.map(cleanRecapLine).filter(Boolean),
     tip: cleanLanguageTip({ sameLanguage, targetLanguage, tip: content.tip }),
     words: cleanWords(input),
     writing: cleanWriting(content),
