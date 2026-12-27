@@ -233,13 +233,23 @@ export const listTeaching = defineSchoolList({
   input: z.strictObject({
     /** Everything one class has, for whoever looks after it too. */
     classId: uuidSchema().optional(),
+    /** The same for one subject of a class. */
+    classSubjectId: uuidSchema().optional(),
     range: rangeSchema,
     schoolId: uuidSchema().optional(),
   }),
   name: "listTeaching",
   output: teachingSchema,
-  run: async ({ now, personIds, reach, schools }, { classId, range: asked }) => {
-    const taught = await listTaughtSubjects({ classId, now, personIds, reach, schools });
+  run: async ({ now, personIds, reach, schools }, { classId, classSubjectId, range: asked }) => {
+    const taught = await listTaughtSubjects({
+      classId,
+      classSubjectId,
+      now,
+      personIds,
+      reach,
+      schools,
+    });
+
     const sessions = await readSessions({ reach, taught });
     const calendarOf = makeCalendars();
     const todayAt = (timeZone: string) => toIsoDay(getSchoolDay({ now, timeZone }));
@@ -300,7 +310,7 @@ export const listTeaching = defineSchoolList({
             })),
           );
 
-        const own = sessions.filter(({ classSubjectId }) => classSubjectId === subject.id);
+        const own = sessions.filter((session) => session.classSubjectId === subject.id);
 
         return toGradeTracks(one).map((grade) => {
           const planned = own.filter(

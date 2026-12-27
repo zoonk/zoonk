@@ -229,6 +229,24 @@ async function getExamPage(item: LibraryItem): Promise<SchoolAnswer<LibraryPage>
   };
 }
 
+/** What somebody teaches, or the class they came from when they look after it and don't teach it. */
+async function readTeachingFor(
+  classSubjectId: string | undefined,
+): Promise<SchoolAnswer<Teaching>> {
+  const mine = await askSchool(listTeaching, { range: AHEAD });
+
+  if (
+    !classSubjectId ||
+    mine.status !== "ready" ||
+    mine.data.tracks.some((track) => track.classSubjectId === classSubjectId)
+  ) {
+    return mine;
+  }
+
+  const theirs = await askSchool(listTeaching, { classSubjectId, range: AHEAD });
+  return theirs.status === "ready" && theirs.data.tracks.length > 0 ? theirs : mine;
+}
+
 /** One official item: what it says, what's ready to teach it, and the class it would go to. */
 export async function getLibraryPage({
   classSubjectId,
@@ -242,7 +260,7 @@ export async function getLibraryPage({
 }): Promise<SchoolAnswer<LibraryPage>> {
   "use cache: private";
 
-  const teaching = await askSchool(listTeaching, { range: AHEAD });
+  const teaching = await readTeachingFor(classSubjectId);
 
   if (teaching.status !== "ready") {
     return teaching;

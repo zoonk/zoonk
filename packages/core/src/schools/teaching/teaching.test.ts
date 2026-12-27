@@ -8,6 +8,7 @@ import { writeItems, writePlan } from "../_test-utils/written-item";
 import { changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
 import { sayHowItWent } from "../day/say-how-it-went";
+import { getLibraryPage } from "../library/get-library";
 import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
 import { getPlan, getPlanDraft } from "./get-plan";
@@ -233,6 +234,18 @@ describe("a teacher's plans", () => {
         },
       },
     });
+  });
+
+  it("opens a topic for the class a principal came from, whom they don't teach", async () => {
+    const { classSubjectId, items, school } = await makeMathTeacher();
+    await school.signIn();
+    const page = { itemId: items.first, schoolId: school.schoolId };
+
+    await expect(getLibraryPage({ ...page, classSubjectId })).resolves.toMatchObject({
+      data: { track: { className: "6A" } },
+    });
+
+    await expect(getLibraryPage(page)).resolves.toMatchObject({ data: { track: null } });
   });
 
   it("suggests nothing on a holiday, and takes no plan there", async () => {

@@ -116,12 +116,14 @@ function PlanBody({
   actions,
   fit,
   onWrite,
+  ready,
   view,
   words,
 }: {
   actions: PlanActions;
   fit: React.ReactNode;
   onWrite: (words: string) => void;
+  ready: React.ReactNode;
   view: PlanView;
   words: string;
 }) {
@@ -136,7 +138,12 @@ function PlanBody({
   }
 
   if (!content) {
-    return wait && <NotWritten isWriting={item.isWriting} wait={wait} />;
+    return (
+      <div className="flex flex-col gap-9">
+        {wait && <NotWritten isWriting={item.isWriting} wait={wait} />}
+        {ready}
+      </div>
+    );
   }
 
   return (
@@ -200,7 +207,15 @@ function PlanBody({
  * One class on one page, whether it's about to be planned, planned, taught or read by whoever looks after the
  * school's classes.
  */
-export function PlanScreen({ fit, ...view }: PlanView & { fit: React.ReactNode }) {
+export function PlanScreen({
+  fit,
+  ready = null,
+  ...view
+}: PlanView & {
+  fit: React.ReactNode;
+  /** What can be taught already while the plan is being written. */
+  ready?: React.ReactNode;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const { back, draft, page, schoolClass, seen } = view;
@@ -254,7 +269,14 @@ export function PlanScreen({ fit, ...view }: PlanView & { fit: React.ReactNode }
           {t("This class has no free time in the next weeks.")}
         </p>
       )}
-      <PlanBody actions={actions} fit={fit} onWrite={setWords} view={view} words={words} />
+      <PlanBody
+        actions={actions}
+        fit={fit}
+        onWrite={setWords}
+        ready={ready}
+        view={view}
+        words={words}
+      />
       {isPicking && (
         <PickTime
           canTrade={seen !== null}

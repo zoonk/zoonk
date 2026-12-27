@@ -46,22 +46,25 @@ export function isTaughtBy({
 }
 
 /**
- * Every subject of every class this person teaches today, in all their schools. For one class, all of it that
- * they reach: whoever looks after a school's classes teaches none of them.
+ * Every subject of every class this person teaches today, in all their schools. For one class or one
+ * subject of it, all that they reach: whoever looks after a school's classes teaches none of them.
  */
 export async function listTaughtSubjects({
   classId,
+  classSubjectId,
   now,
   personIds,
   reach,
   schools,
 }: {
   classId?: string;
+  classSubjectId?: string;
   now: Date;
   personIds: readonly string[];
   reach: SchoolReach;
   schools: readonly SchoolFacts[];
 }) {
+  const isAsked = classId !== undefined || classSubjectId !== undefined;
   const mine = new Set(personIds);
   const isMe = ({ personId }: HeldRole) => mine.has(personId);
   const held = { ...liveRole(now), personId: { in: [...personIds] } };
@@ -70,9 +73,11 @@ export async function listTaughtSubjects({
   const rows = await reach.classSubjects.findMany({
     orderBy: { id: "asc" },
     where: {
-      ...(classId
-        ? { classId }
-        : { OR: [{ roles: held }, { schoolClass: { roles: held } }, { schoolId: { in: solo } }] }),
+      ...(classId && { classId }),
+      ...(classSubjectId && { id: classSubjectId }),
+      ...(!isAsked && {
+        OR: [{ roles: held }, { schoolClass: { roles: held } }, { schoolId: { in: solo } }],
+      }),
       schoolClass: { year: { state: "open" } },
     },
     with: {
@@ -101,7 +106,11 @@ export async function listTaughtSubjects({
     if (
       !school ||
       !yearRules ||
-      !(classId || isTaughtBy({ classRoles: schoolClass.roles, isMe, isSolo, subjectRoles: roles }))
+      !(
+        classId ||
+        classSubjectId ||
+        isTaughtBy({ classRoles: schoolClass.roles, isMe, isSolo, subjectRoles: roles })
+      )
     ) {
       return [];
     }
