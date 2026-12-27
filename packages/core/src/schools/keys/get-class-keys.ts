@@ -5,7 +5,7 @@ import { getSchoolTag } from "../access/school-tags";
 import { seeClassKeys } from "./class-keys";
 import { listLockedOut } from "./locked-out";
 
-/** It also shows who's in the class, by name, and whether the school lets students in. */
+/** It also shows who's in the class, by name, who has an email of their own, and whether the school lets students in. */
 export async function getClassKeys({ classId }: { classId: string }) {
   "use cache: private";
 
@@ -16,6 +16,7 @@ export async function getClassKeys({ classId }: { classId: string }) {
 
     cacheTag(
       getSchoolTag({ area: "classes", schoolId }),
+      getSchoolTag({ area: "contacts", schoolId }),
       getSchoolTag({ area: "people", schoolId }),
       getSchoolTag({ area: "settings", schoolId }),
     );

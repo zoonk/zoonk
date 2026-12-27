@@ -4,6 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { followRoundsAgain } from "../rounds/follow-round";
 import { type Filled } from "./import-content";
 import { saveClasses, saveEnrollments } from "./save-classes";
+import { saveEmails } from "./save-emails";
 import {
   fillKnown,
   findAdults,
@@ -75,6 +76,7 @@ export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made:
   // A practice space writes a phone only for someone who works here, so the job comes first.
   const { roles, subjects } = await saveRoles({ classes, ids, saving });
   const contacts = can.contacts ? await saveContacts({ adults, ids, saving }) : [];
+  const studentEmails = can.contacts ? await saveEmails({ ids, saving }) : [];
   const guardians = can.custody ? await saveGuardians({ ids, saving }) : [];
   const enrollments = await saveEnrollments({ classes, ids, saving });
   await followRoundsAgain(saving.db, new Date());
@@ -88,6 +90,7 @@ export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made:
       guardians,
       people,
       roles,
+      studentEmails,
       subjects: [...classes.subjects, ...subjects],
     },
   };

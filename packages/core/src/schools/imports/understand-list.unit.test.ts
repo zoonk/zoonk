@@ -721,6 +721,84 @@ describe("a big school", () => {
   });
 });
 
+function showEmails({ adults, doubts, students }: Understood) {
+  return {
+    adults: adults.map(({ contacts }) => contacts.map(({ address }) => address)),
+    asks: doubts.emails,
+    home: students.map(({ contacts }) => contacts.map(({ address }) => address)),
+    own: students.map(({ emails }) => emails),
+  };
+}
+
+const readEmailsIn = (text: string, more: Partial<Parameters<typeof understand>[0]> = {}) =>
+  showEmails(understand({ code: "BR", read: readListText(text), ...more }));
+
+describe("emails in a list of students", () => {
+  it("are theirs when the heading says so, and never their mother's", () => {
+    expect(
+      readEmailsIn(
+        "Nome,Turma,E-mail do aluno,Nome da mãe,E-mail da mãe\nAna Lima,9A,ana@uni.example,Rosa Lima,rosa@mail.example",
+      ),
+    ).toStrictEqual({
+      adults: [["rosa@mail.example"]],
+      asks: null,
+      home: [[]],
+      own: [["ana@uni.example"]],
+    });
+
+    expect(
+      readEmailsIn("Nome,Turma,E-mail institucional\nAna Lima,9A,ana@uni.example").own,
+    ).toStrictEqual([["ana@uni.example"]]);
+  });
+
+  it("are asked about once when it only says Email, and are the family's until somebody answers", () => {
+    const list = "Nome,Turma,Email\nAna Lima,9A,Ana@Uni.example\nBia Reis,9A,bia@uni.example";
+    const homes = [["ana@uni.example"], ["bia@uni.example"]];
+
+    expect(readEmailsIn(list)).toMatchObject({
+      asks: "ana@uni.example",
+      home: homes,
+      own: [[], []],
+    });
+
+    expect(readEmailsIn(list, { answers: { emails: "family" } })).toMatchObject({
+      asks: null,
+      home: homes,
+      own: [[], []],
+    });
+
+    expect(readEmailsIn(list, { answers: { emails: "students" } })).toMatchObject({
+      asks: null,
+      home: [[], []],
+      own: homes,
+    });
+
+    // Nobody asks about a first grade.
+    expect(readEmailsIn("Nome,Turma,Email\nAna Lima,1A,rosa@mail.example")).toMatchObject({
+      asks: null,
+      home: [["rosa@mail.example"]],
+      own: [[]],
+    });
+  });
+
+  it("are nobody's own when two students share one, or their parent has it too", () => {
+    const answers = { emails: "students" } as const;
+
+    expect(
+      readEmailsIn(
+        "Nome,Turma,Email\nAna Lima,9A,home@mail.example\nBia Lima,8A,home@mail.example",
+        { answers },
+      ),
+    ).toMatchObject({ home: [["home@mail.example"], ["home@mail.example"]], own: [[], []] });
+
+    expect(
+      readEmailsIn(
+        "Nome,Turma,Email do aluno,Nome da mãe,Email da mãe\nAna Lima,9A,rosa@mail.example,Rosa Lima,rosa@mail.example",
+      ),
+    ).toMatchObject({ adults: [["rosa@mail.example"]], home: [[]], own: [[]] });
+  });
+});
+
 describe("a file made to do harm", () => {
   it("stops at a few merged cells that claim a million rows", async () => {
     const bytes = writeWorkbook([

@@ -21,6 +21,8 @@ export type ListStudent = ListPerson & {
   adults: { adultId: string; relation: string }[];
   /** The first is their own class, and the others are extra ones. */
   classKeys: string[];
+  /** Theirs, to log in with. A family's is among its contacts. */
+  emails: string[];
   /** By class. Null in one of several grades until somebody says which is theirs. */
   grades: Record<string, string | null>;
   /** In one line, from however many columns had it. */
@@ -68,6 +70,8 @@ export type ListAnswers = {
   /** The class of everyone the list gives none, such as a teacher's own list of names. */
   classForRest?: { gradeKeys: string[]; name: string };
   classes: Record<string, string[]>;
+  /** Whose the emails are under a heading that doesn't say. */
+  emails?: "family" | "students";
   /** What "Red" is beside several grades: one class, or one in each. */
   names?: "byGrade" | "together";
   /** What "6/7" is in this list. */

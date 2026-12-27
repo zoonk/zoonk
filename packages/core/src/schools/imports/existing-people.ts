@@ -71,6 +71,7 @@ export async function readExistingPeople({
         where: { ...inClassFrom(today), schoolClass: { year: { state: "open" } } },
         with: { schoolClass: { columns: { gradeKeys: true, name: true } } },
       },
+      studentEmails: { columns: { address: true } },
     },
   });
 
@@ -94,8 +95,8 @@ export async function readExistingPeople({
       .flatMap(({ classes }) => classes)
       .map((one) => ({ gradeKeys: one.gradeKeys, key: toClassKey(grades, one) })),
     staff: staff.map((person) => ({ ...toComparable(person), classKeys: [] })),
-    students: students.map(({ adults, enrollments, ...person }) => ({
-      ...toComparable(person),
+    students: students.map(({ adults, contacts, enrollments, studentEmails, ...person }) => ({
+      ...toComparable({ ...person, contacts: [...contacts, ...studentEmails] }),
       classKeys: enrollments.map(({ schoolClass }) => toClassKey(grades, schoolClass)),
       grades: Object.fromEntries(
         enrollments.map(({ gradeKey, schoolClass }) => [toClassKey(grades, schoolClass), gradeKey]),

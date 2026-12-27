@@ -7,8 +7,10 @@ import { NAME_PARTS } from "../day/shown-name";
 
 export const MOST_WRONG_TRIES = 5;
 
+const OWN_EMAILS = { studentEmails: { columns: { address: true, id: true } } } as const;
+
 /** Everyone in a class today or soon, so a card is ready before a child's first day, or as its year ended. */
-export function listKeyStudents({
+export async function listKeyStudents({
   classId,
   db,
   now,
@@ -21,14 +23,26 @@ export function listKeyStudents({
 }) {
   const day = getSchoolDay({ now, timeZone: school.timeZone });
 
-  return db.query.enrollments.findMany({
+  const students = await db.query.enrollments.findMany({
     columns: { gradeKey: true, id: true, number: true },
     // Whoever has no number comes last.
     // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
     orderBy: { number: "asc", person: { searchName: "asc" } },
     where: { ...notLeftOn(day), classId },
-    with: { person: NAME_PARTS },
+    with: {
+      person: {
+        ...NAME_PARTS,
+        with: { ...OWN_EMAILS, merged: { columns: { id: true }, with: OWN_EMAILS } },
+      },
+    },
   });
+
+  return students.map(({ person: { merged, studentEmails, ...person }, ...student }) => ({
+    ...student,
+    /** On another record that turned out to be theirs too. */
+    emails: [studentEmails, ...merged.map((other) => other.studentEmails)].flat(),
+    person,
+  }));
 }
 
 /** A child finds themselves by number, so whoever has none gets the next. */

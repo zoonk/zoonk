@@ -33,6 +33,7 @@ const madeSchema = z.object({
   guardians: z.array(z.string()),
   people: z.array(z.string()),
   roles: z.array(z.string()),
+  studentEmails: z.array(z.string()),
   subjects: z.array(z.string()),
 }) satisfies z.ZodType<MadeRows>;
 
@@ -126,6 +127,7 @@ function addAnswers(old: ListAnswers, given: Partial<ListAnswers>): ListAnswers 
   return {
     classForRest: given.classForRest ?? old.classForRest,
     classes: { ...old.classes, ...given.classes },
+    emails: given.emails ?? old.emails,
     names: given.names ?? old.names,
     pairs: given.pairs ?? old.pairs,
     rows: { ...old.rows, ...Object.fromEntries(rows) },
@@ -247,7 +249,7 @@ export const undoImport = defineSchoolChange({
     const made = madeSchema.parse(row.made);
 
     const areas = [
-      made.contacts.length > 0 && ("contacts" as const),
+      made.contacts.length + made.studentEmails.length > 0 && ("contacts" as const),
       made.guardians.length > 0 && ("custody" as const),
       made.roles.length > 0 && ("roles" as const),
     ].filter((area) => area !== false);

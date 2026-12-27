@@ -11,6 +11,7 @@ import { readHomeAddress } from "./home-address";
 import { toShownName } from "./list-people";
 import { toNameFields } from "./person-fields";
 import { listPersonIds } from "./person-ids";
+import { isChildsEmail, readStudentEmails } from "./student-emails";
 
 const MAX_NAME = 120;
 const MAX_RELATION = 40;
@@ -77,6 +78,8 @@ export const seeContacts = defineSchoolRead({
     /** Where a student lives. */
     homeAddress: z.string().nullable(),
     own: z.array(contactSchema),
+    /** What a student logs in with. Never where their family is written to. */
+    studentEmails: z.array(z.string()),
   }),
   run: async ({ db, school }, { personId }) => {
     const ids = await listPersonIds(db, personId);
@@ -110,6 +113,7 @@ export const seeContacts = defineSchoolRead({
       })),
       homeAddress: await readHomeAddress(db, personId),
       own: toContacts({ contacts: own, person, school }),
+      studentEmails: (await readStudentEmails(db, ids)).map(({ address }) => address),
     };
   },
   target,
@@ -286,6 +290,11 @@ export const addContact = defineSchoolChange({
 
     if (!found) {
       return refuse("unreadable");
+    }
+
+    // The child would open their family's page with it.
+    if (await isChildsEmail(db, { address: found.address, adultId: personId })) {
+      return refuse("studentEmail");
     }
 
     const key = { ...found, personId };

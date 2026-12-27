@@ -1,7 +1,7 @@
 import "server-only";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { sixDigitsSchema } from "../access/sent-code";
+import { typedAddressSchema } from "../access/typed-address-schema";
 import { type TaskAnswer, defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { startedSessionSchema, toStartedSession } from "../sessions/session-contract";
 import { askFamilyCode, passFamilyCode } from "./family-code";
@@ -9,7 +9,6 @@ import { askAtFamilyDoor, passFamilyDoor, takesPhones } from "./family-door";
 import { type FamilyCodeAnswer } from "./open-family-page";
 
 const MAX_LINK = 120;
-const MAX_ADDRESS = 200;
 
 /** What a message's address holds. An old one still says where to send a code. */
 const link = z.string().max(MAX_LINK);
@@ -56,12 +55,6 @@ export const signInFamily = defineSchoolTask({
   name: "signInFamily",
   output: signedIn,
   run: async (proof) => toSignedIn(await passFamilyCode(proof)),
-});
-
-/** What a family with no message types, and a new id of the device's own each time somebody starts. */
-export const typedAddressSchema = z.strictObject({
-  address: z.string().trim().min(1).max(MAX_ADDRESS),
-  attemptId: uuidSchema(),
 });
 
 const typedCodeSchema = typedAddressSchema.extend({

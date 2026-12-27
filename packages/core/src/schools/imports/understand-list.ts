@@ -11,7 +11,6 @@ import {
   type ListAdult,
   type ListAnswers,
   type ListClass,
-  type ListContact,
   type ListStaff,
   type ListStudent,
   type PairDoubt,
@@ -24,12 +23,21 @@ import { type ListSheet } from "./read-list";
 import { type ReadRow, readPeople } from "./read-people";
 import { findFirstName } from "./read-person-name";
 import { settleColumns } from "./settle-columns";
+import {
+  findEmailDoubt,
+  joinContacts,
+  settleEmails,
+  whoseEmails,
+  withEmails,
+} from "./whose-emails";
 
 export type UnderstoodList = {
   adults: ListAdult[];
   classes: ListClass[];
   doubts: {
     classes: ClassDoubt[];
+    /** One of the emails nobody said whose they are, in a list with children old enough for their own. */
+    emails: string | null;
     grades: GradeDoubt[];
     /** Students with no class in the list. */
     noClass: number;
@@ -91,10 +99,6 @@ function unique<T>(items: readonly T[], toKey: (item: T) => string): T[] {
     seen.add(toKey(item));
     return isNew;
   });
-}
-
-function joinContacts(contacts: readonly ListContact[]): ListContact[] {
-  return unique(contacts, ({ address, channel }) => `${channel} ${address}`);
 }
 
 type AnyPerson = Pick<
@@ -204,7 +208,7 @@ function joinAdults(rows: { adults: ReadRow["adults"]; studentId: string }[]) {
  * answer is the list read again with it, and nothing is saved here.
  */
 export function understandList({
-  answers,
+  answers: given,
   chosen = {},
   existing = { staff: [], students: [] },
   place,
@@ -219,6 +223,7 @@ export function understandList({
   sheets: ListSheet[];
   today: string;
 }): UnderstoodList {
+  const answers = { ...given, emails: whoseEmails({ answers: given, place }) };
   const grades = listGradeNames(place.stages);
   const language = getListLanguage(place);
   const tables = findTables({ grades, sheets }).map((table) => applyChosen(table, chosen));
@@ -271,7 +276,7 @@ export function understandList({
   const sameStudents = findSamePeople({
     answers: answers.samePerson,
     here: existing.students,
-    listed: students,
+    listed: students.map((student) => withEmails(student)),
   });
 
   const sameStaff = findSamePeople({
@@ -294,7 +299,7 @@ export function understandList({
 
   const hereById = new Map(existing.students.map((student) => [student.id, student]));
 
-  const allStudents = joined.map(([id, same]): ListStudent => {
+  const everyone = joined.map(([id, same]) => {
     const { adultRows: _adults, inClasses: _classes, ...person } = joinPerson(id, same);
     const classKeys = [...new Set(same.flatMap((one) => one.classKeys))];
     const picked = same.flatMap(({ id: row }) => answers.rows[row]?.gradeKey ?? []);
@@ -321,11 +326,15 @@ export function understandList({
       ...person,
       adults: (linksOf.get(id) ?? []).map(({ adultId, relation }) => ({ adultId, relation })),
       classKeys,
+      emails: [...new Set(same.flatMap(({ emails }) => emails))],
       grades: Object.fromEntries(classKeys.map((key) => [key, findGrade(key)])),
       homeAddress: same.find(({ homeAddress }) => homeAddress)?.homeAddress ?? null,
       rollNumber: same.find(({ rollNumber }) => rollNumber)?.rollNumber ?? null,
+      unsaid: same.flatMap(({ unsaid }) => unsaid),
     };
   });
+
+  const allStudents: ListStudent[] = settleEmails(everyone, adults);
 
   const allStaff = groupById(staff, (id) => sameStaff.groups.topOf(id)).map(([id, same]) => ({
     ...joinPerson(id, same),
@@ -347,6 +356,7 @@ export function understandList({
           name,
           students: allStudents.filter(({ classKeys }) => classKeys.includes(key)).length,
         })),
+      emails: findEmailDoubt({ answers, place, students: everyone }),
       grades: listGradeDoubts({ classes, students: allStudents }),
       noClass: allStudents.filter(({ classKeys }) => classKeys.length === 0).length,
       pair: book.pairDoubt,

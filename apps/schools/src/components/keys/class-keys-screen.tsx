@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  emailClassAction,
   makeClassCardsAction,
   openClassCodeAction,
   openClassPicturesAction,
@@ -16,12 +17,23 @@ import {
   ListRowDescription,
   ListRowLeading,
   ListRowTitle,
+  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { type CardToPrint } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { CircleAlertIcon, EyeIcon, EyeOffIcon, PrinterIcon, RefreshCwIcon } from "lucide-react";
+import { SendIcon } from "@zoonk/ui/components/send-icon";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { SCHOOLS_URL } from "@zoonk/utils/url";
+import {
+  CircleAlertIcon,
+  EyeIcon,
+  EyeOffIcon,
+  MailIcon,
+  PrinterIcon,
+  RefreshCwIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
@@ -32,6 +44,9 @@ import { StudentKeysSheet } from "./student-keys-sheet";
 export type SeenClassKeys = z.output<typeof seeClassKeys.output>;
 type Student = SeenClassKeys["students"][number];
 type ClassPictures = { enrollmentId: string; pictures: KeyPicture[] }[];
+/** As somebody types it, or writes it on a board. */
+const EMAIL_ADDRESS = `${new URL(SCHOOLS_URL).host}/email`;
+
 type MadeCard = { code: string; link: string; name: string; number: number | null };
 
 function toCard({ code, link, name, number }: MadeCard): CardToPrint {
@@ -94,6 +109,41 @@ function ClassCode({
   );
 }
 
+/** Where whoever has an email of their own logs in, with nothing to hand out. */
+function EmailWay({ classId, isPrimary }: { classId: string; isPrimary: boolean }) {
+  const t = useExtracted();
+  const { change, pending } = useChange({ justSent: t("They got it a few minutes ago.") });
+
+  const send = () =>
+    change(() => emailClassAction({ classId }), {
+      onDone: ({ students }) =>
+        showSuccessToast(
+          t("{count, plural, one {Sent to # student} other {Sent to # students}}", {
+            count: students,
+          }),
+        ),
+    });
+
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="text-muted-foreground text-sm">{t("With their own email")}</h2>
+        <p className="font-mono text-xl font-semibold wrap-anywhere sm:text-2xl">{EMAIL_ADDRESS}</p>
+      </div>
+      <Button
+        busy={pending}
+        icon={<SendIcon aria-hidden="true" />}
+        onClick={send}
+        size={isPrimary ? "lg" : undefined}
+        type="button"
+        variant={isPrimary ? "default" : "outline"}
+      >
+        {t("Email them the link")}
+      </Button>
+    </div>
+  );
+}
+
 /** Small enough for a row, and named for whoever can't see them. */
 function ChildPictures({ pictures }: { pictures: readonly KeyPicture[] }) {
   const names = usePictureNames();
@@ -136,6 +186,12 @@ function StudentRow({
         )}
       </ListRowContent>
       {pictures.length > 0 && <ChildPictures pictures={pictures} />}
+      {student.hasEmail && (
+        <ListRowTrailing>
+          <MailIcon aria-hidden="true" className="size-4" />
+          <span className="sr-only">{t("Has their own email")}</span>
+        </ListRowTrailing>
+      )}
     </ListRowButton>
   );
 }
@@ -152,9 +208,22 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
   const lockedOut = students.filter(({ isLockedOut }) => isLockedOut);
   const others = students.filter(({ isLockedOut }) => !isLockedOut);
 
+  const byEmail = students.filter(({ hasEmail }) => hasEmail);
+  const haveAllEmails = students.length > 0 && byEmail.length === students.length;
+
+  /** Whoever has an email needs no card, and gets one from their own row. */
+  const needCards = new Set(
+    students.flatMap(({ enrollmentId, hasEmail }) => (hasEmail ? [] : [enrollmentId])),
+  );
+
   const printAll = () =>
     change(() => makeClassCardsAction({ classId }), {
-      onDone: ({ cards }) => setPrinting(cards.map((card) => toCard(card))),
+      onDone: ({ cards }) =>
+        setPrinting(
+          cards
+            .filter(({ enrollmentId }) => needCards.has(enrollmentId))
+            .map((card) => toCard(card)),
+        ),
     });
 
   const showPictures = () =>
@@ -166,7 +235,10 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
 
   return (
     <>
-      <ClassCode classId={classId} code={code} letsBackIn={lockedOut.length > 1} />
+      {(!haveAllEmails || code) && (
+        <ClassCode classId={classId} code={code} letsBackIn={lockedOut.length > 1} />
+      )}
+      {byEmail.length > 0 && <EmailWay classId={classId} isPrimary={haveAllEmails} />}
       <ListGroup>
         {[...lockedOut, ...others].map((student) => (
           <StudentRow
@@ -180,41 +252,43 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
           />
         ))}
       </ListGroup>
-      <BottomBar>
-        <BottomBarActions
-          secondary={
-            hasPictures && (
-              <Button
-                aria-pressed={pictures.length > 0}
-                disabled={pending}
-                icon={
-                  pictures.length > 0 ? (
-                    <EyeOffIcon aria-hidden="true" />
-                  ) : (
-                    <EyeIcon aria-hidden="true" />
-                  )
-                }
-                onClick={() => (pictures.length > 0 ? setPictures([]) : showPictures())}
-                size="lg"
-                type="button"
-                variant="outline"
-              >
-                {pictures.length > 0 ? t("Hide their pictures") : t("Show their pictures")}
-              </Button>
-            )
-          }
-        >
-          <Button
-            busy={pending}
-            icon={<PrinterIcon aria-hidden="true" />}
-            onClick={printAll}
-            size="lg"
-            type="button"
+      {!haveAllEmails && (
+        <BottomBar>
+          <BottomBarActions
+            secondary={
+              hasPictures && (
+                <Button
+                  aria-pressed={pictures.length > 0}
+                  disabled={pending}
+                  icon={
+                    pictures.length > 0 ? (
+                      <EyeOffIcon aria-hidden="true" />
+                    ) : (
+                      <EyeIcon aria-hidden="true" />
+                    )
+                  }
+                  onClick={() => (pictures.length > 0 ? setPictures([]) : showPictures())}
+                  size="lg"
+                  type="button"
+                  variant="outline"
+                >
+                  {pictures.length > 0 ? t("Hide their pictures") : t("Show their pictures")}
+                </Button>
+              )
+            }
           >
-            {t("Print their cards")}
-          </Button>
-        </BottomBarActions>
-      </BottomBar>
+            <Button
+              busy={pending}
+              icon={<PrinterIcon aria-hidden="true" />}
+              onClick={printAll}
+              size="lg"
+              type="button"
+            >
+              {t("Print their cards")}
+            </Button>
+          </BottomBarActions>
+        </BottomBar>
+      )}
       {opened && (
         <StudentKeysSheet
           onClose={() => {

@@ -65,6 +65,9 @@
   "schoolRenewalCount": "その日に生徒数を数え直すため、金額が変わることがあります。",
   "schoolRenewalIntro": "{school}：プランは{day}に更新されます。今日の生徒数（{students}人）では、1年分で{amount}です。",
   "schoolRenewalSubject": "{school}：プランは{day}に更新されます",
+  "schoolWayInAction": "ログイン",
+  "schoolWayInIntro": "{school}でZoonkを使えます。このメールアドレスでログインすると、コードをお送りします。",
+  "schoolWayInSubject": "{school}：Zoonkにログイン",
   "schoolWordsAction": "読む",
   "schoolWordsIntro": "{school}：今日学校に来ていない生徒について、ご家庭から連絡がありました。",
   "schoolWordsSubject": "欠席についてご家庭から連絡がありました"

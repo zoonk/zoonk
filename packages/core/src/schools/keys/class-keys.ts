@@ -12,7 +12,7 @@ import { MOST_WRONG_TRIES, listKeyStudents, numberStudents } from "./key-student
 import { ensureKeys, letBackIn, listLiveKeys, stopKeys } from "./live-keys";
 
 /** A practice space keeps no student, and nobody signs in until two people answer when one asks for help. */
-function mustLetStudentsIn(school: SchoolFacts): void {
+export function mustLetStudentsIn(school: SchoolFacts): void {
   if (!school.keepsRecords) {
     refuse("practiceSpace");
   }
@@ -41,6 +41,17 @@ function findMissing({ isClosed, school }: { isClosed: boolean; school: SchoolFa
   return letsStudentsIn(school) ? null : ("helpers" as const);
 }
 
+const keyStudentSchema = z.object({
+  /** Their own, for whoever may see how to reach them. */
+  emails: z.array(z.string()),
+  enrollmentId: z.string(),
+  hasEmail: z.boolean(),
+  isLockedOut: z.boolean(),
+  name: z.string(),
+  number: z.number().nullable(),
+  way: z.enum(["card", "pictures"]),
+});
+
 /** How a class gets in, and who can't. Its code is here because the teacher writes it on the board. */
 export const seeClassKeys = defineSchoolRead({
   area: "keys",
@@ -58,17 +69,9 @@ export const seeClassKeys = defineSchoolRead({
       name: z.string(),
       place: z.string(),
     }),
-    students: z.array(
-      z.object({
-        enrollmentId: z.string(),
-        isLockedOut: z.boolean(),
-        name: z.string(),
-        number: z.number().nullable(),
-        way: z.enum(["card", "pictures"]),
-      }),
-    ),
+    students: z.array(keyStudentSchema),
   }),
-  run: async ({ db, now, school }, { classId }) => {
+  run: async ({ db, may, now, school }, { classId }) => {
     const [schoolClass, codes, students] = [
       foundRow(
         await db.query.schoolClasses.findFirst({
@@ -87,18 +90,21 @@ export const seeClassKeys = defineSchoolRead({
     });
 
     const [code] = codes;
+    const seesContacts = may("see", "contacts");
 
     return {
       className: schoolClass.name,
       code: code ? deriveCode(code) : null,
       missing: findMissing({ isClosed: schoolClass.year.state === "closed", school }),
       school,
-      students: students.map(({ gradeKey, id, number, person }) => {
+      students: students.map(({ emails, gradeKey, id, number, person }) => {
         const way = getSignInWay({ gradeKey, school });
         const own = keys.filter(({ enrollmentId, kind }) => enrollmentId === id && kind === way);
 
         return {
+          emails: seesContacts ? emails.map(({ address }) => address) : [],
           enrollmentId: id,
+          hasEmail: emails.length > 0,
           isLockedOut:
             own.some(({ wrongTries }) => wrongTries >= MOST_WRONG_TRIES) &&
             own.every(({ stoppedAt }) => stoppedAt !== null),

@@ -5,6 +5,7 @@ import { tellAbsence } from "@zoonk/core/schools/absences/tell-absence";
 import { tellNewContact } from "@zoonk/core/schools/families/own-contacts";
 import { tellReport } from "@zoonk/core/schools/families/tell-report";
 import { tellYear } from "@zoonk/core/schools/families/tell-year";
+import { sendWayIn } from "@zoonk/core/schools/keys/email-class";
 import { deliverMessage } from "@zoonk/core/schools/messages/deliver-message";
 import {
   listLanguagesToWrite,
@@ -65,6 +66,12 @@ export async function tellNewContactStep(contact: DueRow): Promise<void> {
   "use step";
 
   await runWithAiClosed(() => tellNewContact(contact));
+}
+
+export async function sendStudentWayInStep(email: DueRow): Promise<void> {
+  "use step";
+
+  await runWithAiClosed(() => sendWayIn(email));
 }
 
 export async function tellSchoolReportStep(report: DueRow): Promise<void> {

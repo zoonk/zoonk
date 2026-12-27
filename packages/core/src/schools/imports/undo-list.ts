@@ -45,7 +45,7 @@ async function findKeptClasses(
 
 async function findKeptPeople(
   db: SchoolsDb,
-  { contacts, enrollments, guardians, people, roles }: MadeRows,
+  { contacts, enrollments, guardians, people, roles, studentEmails }: MadeRows,
   { savedAt }: Touched,
 ): Promise<Set<string>> {
   const since = { updatedAt: { gt: savedAt } };
@@ -74,6 +74,7 @@ async function findKeptPeople(
         { rolesAbout: true },
         { roles: someOther(roles) },
         { contacts: someOther(contacts) },
+        { studentEmails: someOther(studentEmails) },
         { adults: someOther(guardians) },
         { children: someOther(guardians) },
         { enrollments: someOther(enrollments) },
@@ -193,6 +194,16 @@ export async function undoList({
       matching.contacts({
         ...untouched,
         id: { in: [...made.contacts] },
+        personId: { notIn: [...keptPeople] },
+      }),
+    );
+
+  await db
+    .delete(tables.studentEmails)
+    .where(
+      matching.studentEmails({
+        ...untouched,
+        id: { in: [...made.studentEmails] },
         personId: { notIn: [...keptPeople] },
       }),
     );

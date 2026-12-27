@@ -1604,6 +1604,10 @@ export const relations = defineRelations(tables, (r) => ({
       from: [r.schoolPeople.schoolId, r.schoolPeople.id],
       to: [r.meetingSlots.schoolId, r.meetingSlots.childId],
     }),
+    studentEmails: r.many.studentEmails({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.studentEmails.schoolId, r.studentEmails.personId],
+    }),
     trainingLessons: r.many.trainingLessons({
       from: [r.schoolPeople.schoolId, r.schoolPeople.id],
       to: [r.trainingLessons.schoolId, r.trainingLessons.personId],
@@ -1639,6 +1643,10 @@ export const relations = defineRelations(tables, (r) => ({
     contact: r.one.contacts({
       from: [r.schoolSessions.schoolId, r.schoolSessions.contactId],
       to: [r.contacts.schoolId, r.contacts.id],
+    }),
+    email: r.one.studentEmails({
+      from: [r.schoolSessions.schoolId, r.schoolSessions.emailId],
+      to: [r.studentEmails.schoolId, r.studentEmails.id],
     }),
     key: r.one.schoolKeys({
       from: [r.schoolSessions.schoolId, r.schoolSessions.keyId],
@@ -1857,6 +1865,13 @@ export const relations = defineRelations(tables, (r) => ({
     sources: r.many.stepSources({ from: r.steps.id, to: r.stepSources.stepId }),
     tutorFigures: r.many.tutorFigures({ from: r.steps.id, to: r.tutorFigures.stepId }),
     word: r.one.words({ from: r.steps.wordId, to: r.words.id }),
+  },
+  studentEmails: {
+    person: r.one.schoolPeople({
+      from: [r.studentEmails.schoolId, r.studentEmails.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
   },
   studyReminders: {
     pushSession: r.one.sessions({ from: r.studyReminders.pushSessionId, to: r.sessions.id }),

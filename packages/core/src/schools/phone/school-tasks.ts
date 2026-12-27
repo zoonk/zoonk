@@ -11,8 +11,10 @@ import {
   signInFamilyByAddress,
 } from "../families/sign-in-tasks";
 import {
+  askForStudentCode,
   findClass,
   leaveDevice,
+  signInStudentByEmail,
   signInWithPictures,
   signInWithScan,
   signOutEverywhere,
@@ -38,6 +40,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   askForCodeByAddress,
   askForFamilyCode,
   askForNewContact,
+  askForStudentCode,
   askWhyWrong,
   checkLessonAnswer,
   findClass,
@@ -61,6 +64,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   sendWorkFile,
   signInFamily,
   signInFamilyByAddress,
+  signInStudentByEmail,
   signInWithPictures,
   signInWithScan,
   signOutEverywhere,

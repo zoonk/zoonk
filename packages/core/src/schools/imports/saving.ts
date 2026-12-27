@@ -11,6 +11,7 @@ export type MadeRows = {
   guardians: string[];
   people: string[];
   roles: string[];
+  studentEmails: string[];
   subjects: string[];
 };
 

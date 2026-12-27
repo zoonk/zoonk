@@ -65,6 +65,9 @@
   "schoolRenewalCount": "O gün öğrencilerinizi yeniden sayarız, bu yüzden tutar değişebilir.",
   "schoolRenewalIntro": "{school}: Paket {day} tarihinde yenilenir. Bugünkü öğrenci sayısıyla ({students}) yıllık tutar {amount}.",
   "schoolRenewalSubject": "{school}: Paket {day} tarihinde yenilenir",
+  "schoolWayInAction": "Giriş yap",
+  "schoolWayInIntro": "{school} ile Zoonk’u kullanabilirsiniz. Bu e-posta adresiyle giriş yapın, size bir kod gönderelim.",
+  "schoolWayInSubject": "{school}: Zoonk’a giriş yapın",
   "schoolWordsAction": "Oku",
   "schoolWordsIntro": "{school}: Bir aile, bugün okulda olmayan bir öğrenci hakkında yazdı.",
   "schoolWordsSubject": "Bir aile devamsızlık hakkında yazdı"

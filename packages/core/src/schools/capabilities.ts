@@ -53,6 +53,7 @@ import {
   openStudentPictures,
   seeClassKeys,
 } from "./keys/class-keys";
+import { emailClass } from "./keys/email-class";
 import { listLockedOut } from "./keys/locked-out";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
 import { dropLateChange, keepLateChange, seeLateChanges } from "./late/late-changes";
@@ -82,6 +83,7 @@ import { saveHomeAddress } from "./people/home-address";
 import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
+import { saveStudentEmails } from "./people/student-emails";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
 import { endRole, giveRole } from "./roles/staff-roles";
 import { ROOM_CAPABILITIES } from "./room/room-capabilities";
@@ -160,6 +162,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   removeHealthNote,
   saveHealthNote,
   saveHomeAddress,
+  saveStudentEmails,
   saveImport,
   seeAgreement,
   seeAiHelp,
@@ -218,6 +221,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   // The teacher's day.
   addBoardPhoto,
   dropLateChange,
+  emailClass,
   keepLateChange,
   seeLateChanges,
   listToday,

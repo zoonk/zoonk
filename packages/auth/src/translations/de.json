@@ -65,6 +65,9 @@
   "schoolRenewalCount": "An diesem Tag zählen wir die Kinder neu, deshalb kann sich der Betrag ändern.",
   "schoolRenewalIntro": "{school}: Der Tarif verlängert sich am {day}. Mit den {students} Kindern von heute sind das {amount} für das Jahr.",
   "schoolRenewalSubject": "{school}: Der Tarif verlängert sich am {day}",
+  "schoolWayInAction": "Anmelden",
+  "schoolWayInIntro": "Sie können Zoonk mit {school} nutzen. Melden Sie sich mit dieser E-Mail-Adresse an, und wir senden Ihnen einen Code.",
+  "schoolWayInSubject": "{school}: bei Zoonk anmelden",
   "schoolWordsAction": "Lesen",
   "schoolWordsIntro": "{school}: Eine Familie hat wegen eines Kindes geschrieben, das heute nicht in der Schule ist.",
   "schoolWordsSubject": "Eine Familie hat wegen einer Fehlzeit geschrieben"

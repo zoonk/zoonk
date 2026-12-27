@@ -27,7 +27,8 @@ export async function OfficeParts({ areas, person }: { areas: SchoolAreas; perso
     <>
       <PersonClasses classes={classes.status === "ready" ? classes.data : []} person={person} />
       <PersonFacts
-        canChangeAddress={areas.contacts === "change" && person.keepsRecords}
+        canChangeReach={areas.contacts === "change" && person.keepsRecords}
+        emails={contacts.status === "ready" ? contacts.data.studentEmails : []}
         homeAddress={contacts.status === "ready" ? contacts.data.homeAddress : null}
         isStudent
         person={person}

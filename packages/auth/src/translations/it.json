@@ -65,6 +65,9 @@
   "schoolRenewalCount": "Quel giorno contiamo di nuovo gli studenti, quindi l’importo può cambiare.",
   "schoolRenewalIntro": "{school}: la formula si rinnova il {day}. Con i {students} studenti di oggi, sono {amount} per l’anno.",
   "schoolRenewalSubject": "{school}: la formula si rinnova il {day}",
+  "schoolWayInAction": "Accedi",
+  "schoolWayInIntro": "Puoi usare Zoonk con {school}. Accedi con questo indirizzo email e ti invieremo un codice.",
+  "schoolWayInSubject": "{school}: accedi a Zoonk",
   "schoolWordsAction": "Leggi",
   "schoolWordsIntro": "{school}: una famiglia ha scritto di uno studente che oggi non è a scuola.",
   "schoolWordsSubject": "Una famiglia ha scritto di un’assenza"

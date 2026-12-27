@@ -100,6 +100,7 @@ function HowWeReachYou({
 
   const { change, pending } = useChange({
     lastOne: t("Add another way to reach you first."),
+    studentEmail: t("That’s your child’s own email. Write yours."),
     tellingThem: t("Try again in a minute. We’re telling this one about the new one first."),
   });
 

@@ -52,6 +52,7 @@ export const TABLE_READERS: Record<
     }),
   school_roles: (db, page) => db.query.schoolRoles.findMany(page),
   school_years: (db, page) => db.query.schoolYears.findMany(page),
+  student_emails: (db, page) => db.query.studentEmails.findMany(page),
   teaching_plans: (db, page) => db.query.teachingPlans.findMany(page),
   term_results: (db, page) => db.query.termResults.findMany(page),
   test_rounds: (db, page) => db.query.testRounds.findMany(page),

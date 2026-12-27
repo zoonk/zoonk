@@ -128,6 +128,16 @@ export async function findSchoolsWithAddress(address: string): Promise<string[]>
   return rows.map(({ id }) => id);
 }
 
+/** The schools that wrote down this very email as a student's own. Never whose it is. */
+export async function findSchoolsWithStudentEmail(address: string): Promise<string[]> {
+  const rows = (
+    await db.execute<{ id: string }>(sql`
+    SELECT find_schools_with_student_email(${address}) AS id`)
+  ).rows;
+
+  return rows.map(({ id }) => id);
+}
+
 /** This school and every other one the same accounts open, for what's given once to a person. */
 export async function listSchoolsOfItsPeople(id: string): Promise<string[]> {
   const logins = await db

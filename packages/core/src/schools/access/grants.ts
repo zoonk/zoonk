@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolReach as SchoolReachKind, sql } from "@zoonk/db";
+import { type Filter, type SchoolReach as SchoolReachKind, sql } from "@zoonk/db";
 import { type SchoolsDb } from "./in-schools";
 import { getSchoolDay, keepYearNow, letsInOn, openOn } from "./school-day";
 import { type SchoolFacts } from "./school-facts";
@@ -247,8 +247,9 @@ export function letsStudentsIn(
 }
 
 /**
- * A student is in only while an enrollment is open, and as long as the key that let them in would do it
- * again: one for a class they left, or a year that's closed, may be in anybody's hands.
+ * A student is in only while an enrollment is open, and as long as what let them in would do it again: a key for
+ * a class they left, or a year that's closed, may be in anybody's hands. Their own email is theirs in any class,
+ * and on a record that was joined to this one too.
  */
 async function listStudentGrants({
   caller,
@@ -258,11 +259,18 @@ async function listStudentGrants({
 }: Input & { caller: SchoolCaller }): Promise<Grant[]> {
   const ready = schools.filter((school) => letsStudentsIn(school));
 
-  const withKey = caller.places.flatMap(({ keyId, personId }) =>
-    keyId ? [{ keyId, personId }] : [],
-  );
+  const open = letsInOn({ now, schools: ready });
 
-  if (ready.length === 0 || withKey.length === 0) {
+  const letIn = caller.places.flatMap(({ emailId, keyId, personId }): Filter<"enrollments">[] => {
+    if (emailId) {
+      const email = { studentEmails: { id: emailId } };
+      return [{ person: { OR: [email, { merged: email }], enrollments: open }, personId }];
+    }
+
+    return keyId ? [{ person: { enrollments: { ...open, keys: { id: keyId } } }, personId }] : [];
+  });
+
+  if (ready.length === 0 || letIn.length === 0) {
     return [];
   }
 
@@ -277,13 +285,7 @@ async function listStudentGrants({
       schoolId: true,
       startsOn: true,
     },
-    where: {
-      AND: [openOn({ now, schools: ready })],
-      OR: withKey.map(({ keyId, personId }) => ({
-        person: { enrollments: { ...letsInOn({ now, schools: ready }), keys: { id: keyId } } },
-        personId,
-      })),
-    },
+    where: { AND: [openOn({ now, schools: ready })], OR: letIn },
     with: { schoolClass: { columns: { yearId: true } } },
   });
 
