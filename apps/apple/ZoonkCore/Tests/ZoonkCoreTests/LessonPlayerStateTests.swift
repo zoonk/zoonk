@@ -1,8 +1,28 @@
 import XCTest
+import ZoonkWire
 
 @testable import ZoonkCore
 
 final class LessonPlayerStateTests: XCTestCase {
+  func testExamplePartsRevealedBeforeAStartCountPastTheServers() {
+    func place(shown: Int) -> LessonPlace {
+      var place = LessonPlace(atMap: false, stepId: "example")
+      place.examples = [.init(shown: shown, stepId: "example")]
+      return place
+    }
+
+    XCTAssertEqual(
+      place(shown: 1).adding([place(shown: 3)], order: ["example"]), place(shown: 3))
+    XCTAssertEqual(
+      place(shown: 3).adding([place(shown: 1)], order: ["example"]), place(shown: 3))
+
+    var intro = place(shown: 1)
+    intro.view = .bridge
+    var exercise = place(shown: 1)
+    exercise.view = .exercise
+    XCTAssertEqual(intro.adding([exercise], order: ["example"]).view, .exercise)
+  }
+
   func testBudgetRestoresUnfinishedWorkAndCompletesWithoutAMissOrRetry() throws {
     let json = """
       [{"kind":"activity","position":0,"id":"old","content":{"template":"codeRunner",

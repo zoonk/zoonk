@@ -13,11 +13,21 @@ extension LessonPlace {
       let isFurther = reached(other) > reached(place)
       var merged = isFurther ? other : place
       let behind = isFurther ? place : other
+      if behind.stepId == merged.stepId, (behind.round ?? 0) == (merged.round ?? 0) {
+        let views: [PracticeView] = [.bridge, .exercise, .debrief]
+        merged.view = views.last { $0 == merged.view || $0 == behind.view }
+        merged.draft =
+          merged.view == .exercise
+          ? [merged.draft, behind.draft].compactMap { $0 }.max { $0.revision < $1.revision } : nil
+      }
       merged.guesses += behind.guesses.filter { guess in
         !merged.guesses.contains { $0.stepId == guess.stepId }
       }
-      merged.examples += behind.examples.filter { example in
-        !merged.examples.contains { $0.stepId == example.stepId }
+      for example in behind.examples {
+        let index = merged.examples.firstIndex { $0.stepId == example.stepId }
+        if let index, merged.examples[index].shown >= example.shown { continue }
+        if let index { merged.examples.remove(at: index) }
+        merged.examples.append(example)
       }
       merged.samples += behind.samples.filter { !merged.samples.contains($0) }
       return merged
