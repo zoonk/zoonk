@@ -184,7 +184,10 @@ public struct DrawnPlacing: Equatable, Sendable {
 
   public var draft: [String: String] {
     let progress = Progress(firstTaps: firstTaps, landed: landed, tried: tried)
-    guard let data = try? JSONEncoder().encode(progress) else { return [:] }
+    // The same taps always read the same, so a place saves only when something changed.
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    guard let data = try? encoder.encode(progress) else { return [:] }
     return [Self.draftKey: String(decoding: data, as: UTF8.self)]
   }
 
