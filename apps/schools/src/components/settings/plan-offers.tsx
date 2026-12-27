@@ -36,16 +36,11 @@ async function OfferCard({
         <div className="flex flex-col gap-1">
           <BigQuantity className="text-3xl">{formatPrice(amount, currency, locale)}</BigQuantity>
           <span className="text-muted-foreground text-sm">
-            {perStudent === null
-              ? t({
-                  description: "Under a year's price, for a small school: the least a school pays.",
-                  message: "a year, the smallest bill",
-                })
-              : t({
-                  description: "Under a year's price for the whole school: what one student costs.",
-                  message: "a year, {price} a student",
-                  values: { price: formatPrice(perStudent, currency, locale) },
-                })}
+            {t({
+              description: "Under a month's price for the whole school: what one student costs.",
+              message: "a month, {price} a student",
+              values: { price: formatPrice(perStudent, currency, locale) },
+            })}
           </span>
         </div>
         {leftOut && <p className="text-muted-foreground text-sm">{leftOut}</p>}
@@ -54,7 +49,7 @@ async function OfferCard({
         sent={{ plan, schoolId, what: "checkout" }}
         variant={isFirst ? "default" : "outline"}
       >
-        {t({ description: "Opens the page to pay a plan for a year.", message: "Pay for a year" })}
+        {t({ description: "Opens the page to pay a plan by card.", message: "Pay by card" })}
       </PlanButton>
     </Surface>
   );
@@ -82,7 +77,7 @@ async function TrialCard({ schoolId }: { schoolId: string }) {
   );
 }
 
-/** What a school can pay for, each at its own year's price, and the trial while it never had one. */
+/** What a school can pay for, each at its own month's price, and the trial while it never had one. */
 export async function PlanOffers({
   firstChargeOn,
   isWaiting,
@@ -109,8 +104,6 @@ export async function PlanOffers({
 
   const canTry = state === "none" && !isWaiting;
   const most = offers.at(-1);
-  // A small school pays the smallest bill either way, so the plan with less in it isn't worth a choice.
-  const shown = offers.filter((offer) => offer === most || offer.amount !== most?.amount);
 
   return (
     <>
@@ -130,7 +123,7 @@ export async function PlanOffers({
             : t({ description: "Over the two plans a school can pay for.", message: "Plans" })}
         </PageSectionTitle>
         <div className="grid gap-4 sm:grid-cols-2">
-          {shown.toReversed().map((offer) => (
+          {offers.toReversed().map((offer) => (
             <OfferCard
               isFirst={offer === most && !canTry && !isWaiting}
               key={offer.plan}

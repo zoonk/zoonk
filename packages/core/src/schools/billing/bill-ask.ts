@@ -44,8 +44,7 @@ const billSchema = z.object({
       lastDay: z.iso.date(),
       /** The next bill, if students were counted today. */
       next: z.object({ amount: z.number(), students: z.number() }),
-      /** Null for the smallest bill. */
-      perStudent: z.number().nullable(),
+      perStudent: z.number(),
       /** The one it pays for. A trial has everything until it ends. */
       plan: z.enum(CONTRACT_PLANS.schools),
       /** The day it's paid again. */
@@ -53,7 +52,7 @@ const billSchema = z.object({
       /** Asked to stop, so it isn't charged again. */
       stops: z.boolean(),
       students: z.number(),
-      upgrade: z.object({ dueNow: z.number(), yearly: z.number() }).nullable(),
+      upgrade: z.object({ dueNow: z.number(), monthly: z.number() }).nullable(),
     })
     .nullable(),
   /** The first bill of a way to pay that takes days, such as a boleto, which opens the plan once it's paid. */

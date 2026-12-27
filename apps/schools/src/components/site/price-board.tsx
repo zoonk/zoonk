@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  LARGE_SCHOOL,
-  PRICES,
-  type PricePlace,
-  getYearPrice,
-} from "@zoonk/core/schools/billing/prices";
+import { PRICES, type PricePlace, getMonthPrice } from "@zoonk/core/schools/billing/prices";
 import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
@@ -20,8 +15,6 @@ import { formatPlacePrice } from "./place-price";
 const SIZES = [50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000];
 const FIRST_SIZE = 300;
 
-type Year = ReturnType<typeof getYearPrice>;
-
 /** Writes the place's own amounts, in the page's language. */
 function usePlacePrice(place: PricePlace) {
   const locale = useAppLocale();
@@ -30,7 +23,7 @@ function usePlacePrice(place: PricePlace) {
   return (amount: number) => formatPlacePrice({ amount, currency, locale });
 }
 
-/** One plan's price for a student, and its year for the school's size. */
+/** One plan's price for a student, and its month for the school's size. */
 function PlanCard({
   children,
   go,
@@ -40,7 +33,7 @@ function PlanCard({
   name,
   price,
 }: {
-  /** The year's bill. */
+  /** The month's bill. */
   children: React.ReactNode;
   go: string;
   href: string;
@@ -62,32 +55,6 @@ function PlanCard({
   );
 }
 
-function YearBill({ place, year }: { place: PricePlace; year: Year }) {
-  const t = useExtracted("prices");
-  const price = usePlacePrice(place);
-  const bill = price(year.bill);
-
-  if (year.isSmallest) {
-    return t({
-      description: "On a price card, for a small school: the least a school pays.",
-      message: "{bill} a year, the smallest bill",
-      values: { bill },
-    });
-  }
-
-  return year.large
-    ? t({
-        description: "On a price card: a year for a large school, already with its discount.",
-        message: "{bill} a year, with a third off",
-        values: { bill },
-      })
-    : t({
-        description: "On a price card: a year for the number of students chosen above.",
-        message: "{bill} a year",
-        values: { bill },
-      });
-}
-
 function PaidCard({
   href,
   lines,
@@ -105,7 +72,7 @@ function PaidCard({
 }) {
   const t = useExtracted("prices");
   const price = usePlacePrice(place);
-  const year = getYearPrice({ place, plan, students });
+  const month = getMonthPrice({ place, plan, students });
 
   return (
     <PlanCard
@@ -119,15 +86,19 @@ function PaidCard({
       name={name}
       price={
         <PlanPrice
-          amount={price(year.student)}
+          amount={price(month.student)}
           per={t({
-            description: "Beside a price: what it pays for, one student for one year.",
-            message: "a student, a year",
+            description: "Beside a price: what it pays for, one student for one month.",
+            message: "a student, a month",
           })}
         />
       }
     >
-      <YearBill place={place} year={year} />
+      {t({
+        description: "On a price card: a month for the number of students chosen above.",
+        message: "{bill} a month",
+        values: { bill: price(month.bill) },
+      })}
     </PlanCard>
   );
 }
@@ -166,37 +137,6 @@ function SizeSlider({
         type="range"
         value={SIZES.indexOf(students)}
       />
-    </div>
-  );
-}
-
-/** What the bill does at each end, said once under the cards. */
-function BillNotes({ place }: { place: PricePlace }) {
-  const t = useExtracted("prices");
-  const price = usePlacePrice(place);
-  const locale = useAppLocale();
-  const { smallestBill } = PRICES[place];
-
-  return (
-    <div className="st-note schools-bill-notes">
-      <p>
-        {t({
-          description: "Under the prices: the least a school pays in a year.",
-          message: "The smallest bill is {bill} a year.",
-          values: { bill: price(smallestBill) },
-        })}
-      </p>
-      {!("sizeIncluded" in PRICES[place]) && (
-        <p>
-          {t({
-            description: "Under the prices: a plan costs less for large schools and networks.",
-            message: "From {count} students, School and lessons is a third off.",
-            values: {
-              count: new Intl.NumberFormat(getFormattingLocale(locale)).format(LARGE_SCHOOL),
-            },
-          })}
-        </p>
-      )}
     </div>
   );
 }
@@ -290,7 +230,6 @@ export function PriceBoard({
           students={students}
         />
       </div>
-      <BillNotes place={place} />
     </>
   );
 }

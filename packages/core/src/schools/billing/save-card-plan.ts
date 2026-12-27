@@ -27,7 +27,7 @@ export function getId(object: string | { id: string } | null | undefined): strin
   return typeof object === "string" ? object : (object?.id ?? null);
 }
 
-/** The one line a school's subscription has: students, or the smallest bill. */
+/** The one line a school's subscription has: its students. */
 export function getItem(subscription: Stripe.Subscription): Stripe.SubscriptionItem {
   const [item] = subscription.items.data;
 
@@ -42,7 +42,7 @@ function toRow(subscription: Stripe.Subscription, plan: CardPlan) {
   const { current_period_end: end, current_period_start: start } = getItem(subscription);
 
   return {
-    billingInterval: "year",
+    billingInterval: "month",
     cancelAt: subscription.cancel_at ? toDate(subscription.cancel_at) : null,
     cancelAtPeriodEnd: subscription.cancel_at_period_end,
     canceledAt: subscription.canceled_at ? toDate(subscription.canceled_at) : null,

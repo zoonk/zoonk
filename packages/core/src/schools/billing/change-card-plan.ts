@@ -27,7 +27,7 @@ function isStopping({ cancel_at, cancel_at_period_end }: Stripe.Subscription): b
   return cancel_at_period_end || cancel_at !== null;
 }
 
-/** What was paid stays: the plan goes on to the end of its year, or of its trial, and isn't charged again. */
+/** What was paid stays: the plan goes on to the end of its month, or of its trial, and isn't charged again. */
 export async function stopRenewing(schoolId: string): Promise<boolean> {
   const running = await findRunning(schoolId);
 
@@ -66,10 +66,10 @@ function getProduct(item: Stripe.SubscriptionItem): string {
   return typeof product === "string" ? product : product.id;
 }
 
-/** What lessons cost: the difference for the rest of this year now, and each year after. */
+/** What lessons cost: the difference for the rest of this month now, and each month after. */
 export async function previewUpgrade(
   running: SavedCardPlan,
-): Promise<{ dueNow: number; yearly: number } | null> {
+): Promise<{ dueNow: number; monthly: number } | null> {
   const upgrade = await toUpgrade(running);
 
   if (!upgrade) {
@@ -81,7 +81,7 @@ export async function previewUpgrade(
   const { price, quantity } = toLine(quote);
 
   if (subscription.status === "trialing") {
-    return { dueNow: 0, yearly: quote.amount };
+    return { dueNow: 0, monthly: quote.amount };
   }
 
   const invoice = await stripeClient.invoices.createPreview({
@@ -92,7 +92,7 @@ export async function previewUpgrade(
     },
   });
 
-  return { dueNow: Math.max(0, invoice.amount_due), yearly: quote.amount };
+  return { dueNow: Math.max(0, invoice.amount_due), monthly: quote.amount };
 }
 
 async function applyUpgrade({

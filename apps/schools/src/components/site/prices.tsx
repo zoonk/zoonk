@@ -14,23 +14,8 @@ async function getPlaces(): Promise<{ name: string; place: PricePlace }[]> {
   const regions = new Intl.DisplayNames([locale], { type: "region" });
 
   return PRICE_PLACES.map((place) => {
-    const prices = PRICES[place];
-    const country = prices.country && regions.of(prices.country);
-
-    if (!country) {
-      return { name: t("Another country"), place };
-    }
-
-    if (!("kind" in prices)) {
-      return { name: country, place };
-    }
-
-    const name =
-      prices.kind === "public"
-        ? t("{country}, public schools", { country })
-        : t("{country}, private schools", { country });
-
-    return { name, place };
+    const { country } = PRICES[place];
+    return { name: (country && regions.of(country)) ?? t("Another country"), place };
   });
 }
 

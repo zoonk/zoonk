@@ -29,7 +29,7 @@ function getFailingSince(subscription: Stripe.Subscription): Date | null {
   return isUnpaid(subscription) ? toDate(getItem(subscription).current_period_start) : null;
 }
 
-/** The next year's bill, for whoever studies there now. It changes nothing that was paid. */
+/** The next month's bill, for whoever studies there now. It changes nothing that was paid. */
 async function countAgain({ plan, schoolId, subscription }: SavedCardPlan): Promise<boolean> {
   const quote = await quoteSchool({ plan: plan.plan, schoolId });
   const { price, quantity } = toLine(quote);

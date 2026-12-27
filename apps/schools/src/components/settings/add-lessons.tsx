@@ -7,13 +7,13 @@ import { PlanChangeButton } from "./plan-change-button";
 /** From School to School and lessons, with what's charged now said before it is. */
 export function AddLessons({
   dueNow,
+  monthly,
   schoolId,
-  yearly,
 }: {
   /** Null when nothing is, such as during a trial. */
   dueNow: string | null;
+  monthly: string;
   schoolId: string;
-  yearly: string;
 }) {
   const t = useExtracted();
 
@@ -23,9 +23,9 @@ export function AddLessons({
         <h2 className="text-sm font-medium">{t("Lessons each student does on their own")}</h2>
         <p className="text-muted-foreground text-sm">
           {t({
-            description: "What a school would pay a year if it added lessons to its plan.",
-            message: "{price} a year for everything",
-            values: { price: yearly },
+            description: "What a school would pay a month if it added lessons to its plan.",
+            message: "{price} a month for everything",
+            values: { price: monthly },
           })}
         </p>
       </div>
@@ -34,11 +34,11 @@ export function AddLessons({
         description={
           dueNow
             ? t(
-                "It’s the difference for the rest of this year. From the next one, everything is {price} a year.",
-                { price: yearly },
+                "It’s the difference for the rest of this month. From the next one, everything is {price} a month.",
+                { price: monthly },
               )
-            : t("Nothing to pay now. From the next payment, everything is {price} a year.", {
-                price: yearly,
+            : t("Nothing to pay now. From the next payment, everything is {price} a month.", {
+                price: monthly,
               })
         }
         title={

@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
 const FIRST_PLACE: Partial<Record<SupportedLocale, PricePlace>> = {
   [DEFAULT_LOCALE]: "us",
   es: "mx",
-  pt: "br-private",
+  pt: "br",
 };
 
 export function getFirstPlace(locale: SupportedLocale): PricePlace {

@@ -16,7 +16,6 @@ async function readRunning(running: SavedCardPlan): Promise<SchoolBill["running"
   const item = getItem(subscription);
   const unit = item.price.unit_amount ?? 0;
   const quantity = item.quantity ?? 1;
-  const isPerStudent = quantity === plan.students;
 
   const { timeZone } = foundRow(
     await db.query.schools.findFirst({ columns: { timeZone: true }, where: { id: schoolId } }),
@@ -39,7 +38,7 @@ async function readRunning(running: SavedCardPlan): Promise<SchoolBill["running"
     isTrial: subscription.status === "trialing",
     lastDay: toDay(new Date(endsAt.getTime() - 1)),
     next: { amount: next.amount, students: next.students },
-    perStudent: isPerStudent ? unit : null,
+    perStudent: unit,
     plan: plan.plan,
     renewsOn: toDay(endsAt),
     stops: subscription.cancel_at_period_end || subscription.cancel_at !== null,

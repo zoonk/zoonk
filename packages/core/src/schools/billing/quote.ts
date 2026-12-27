@@ -1,39 +1,30 @@
 import { getMinorDigits } from "@zoonk/utils/currency";
 import { type SchoolPlanName } from "../plans/school-plan";
-import { PRICES, getPricePlace, getYearPrice } from "./prices";
+import { PRICES, getMonthPrice, getPricePlace } from "./prices";
 
 export type Quote = {
-  /** A year, in the currency's smallest unit. */
+  /** A month, in the currency's smallest unit. */
   amount: number;
   currency: string;
-  /** Null when the smallest bill is what's paid. */
-  perStudent: number | null;
+  perStudent: number;
   plan: SchoolPlanName;
   students: number;
 };
 
-/** What a year costs a school this size, where it is. */
-export function quoteYear({
-  isPublic,
+/** What a month costs a school this size, where it is. */
+export function quoteMonth({
   place,
   plan,
   students,
 }: {
-  isPublic: boolean | null;
   place: string;
   plan: SchoolPlanName;
   students: number;
 }): Quote {
-  const pricePlace = getPricePlace({ isPublic, place });
+  const pricePlace = getPricePlace(place);
   const { currency } = PRICES[pricePlace];
-  const { bill, isSmallest, student } = getYearPrice({ place: pricePlace, plan, students });
+  const { bill, student } = getMonthPrice({ place: pricePlace, plan, students });
   const toMinor = (units: number) => units * 10 ** getMinorDigits(currency);
 
-  return {
-    amount: toMinor(bill),
-    currency,
-    perStudent: isSmallest ? null : toMinor(student),
-    plan,
-    students,
-  };
+  return { amount: toMinor(bill), currency, perStudent: toMinor(student), plan, students };
 }

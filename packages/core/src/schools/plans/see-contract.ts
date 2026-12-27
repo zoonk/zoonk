@@ -8,7 +8,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFirstCharge } from "../billing/first-charge";
-import { quoteYear } from "../billing/quote";
+import { quoteMonth } from "../billing/quote";
 import { countStudents } from "../people/count-students";
 import { readPlanSurroundings } from "./plan-lender";
 import { getLastDays } from "./school-plan";
@@ -59,14 +59,13 @@ const outputSchema = z.object({
   lentBy: z.string().nullable(),
   /** The first day of the plan agreed for later. */
   nextOn: day.nullable(),
-  /** What a year of each plan costs with today's students. Null when there's nothing to pay for here. */
+  /** What a month of each plan costs with today's students. Null when there's nothing to pay for here. */
   offers: z
     .array(
       z.object({
         amount: z.number(),
         currency: z.string(),
-        /** Null for the smallest bill. */
-        perStudent: z.number().nullable(),
+        perStudent: z.number(),
         plan: z.enum(CONTRACT_PLANS.schools),
         students: z.number(),
       }),
@@ -193,14 +192,11 @@ async function readOffers({
     return null;
   }
 
-  const { isPublic, place } = foundRow(
-    await db.query.schools.findFirst({
-      columns: { isPublic: true, place: true },
-      where: { id: school.id },
-    }),
+  const { place } = foundRow(
+    await db.query.schools.findFirst({ columns: { place: true }, where: { id: school.id } }),
   );
 
-  return CONTRACT_PLANS.schools.map((plan) => quoteYear({ isPublic, place, plan, students }));
+  return CONTRACT_PLANS.schools.map((plan) => quoteMonth({ place, plan, students }));
 }
 
 /** What was agreed with us and what's owed, for whoever handles the school's money and nobody else. */
