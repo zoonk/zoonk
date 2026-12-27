@@ -252,7 +252,9 @@ export async function measureRooms({
     .join("");
 
   const [ashore, covered, land, streams, sea, ...rooms] = await Promise.all([
-    hasSeaRoute ? measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${passages}` }) : UNASKED,
+    hasSeaRoute
+      ? measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${barriers}${passages}` })
+      : UNASKED,
     measureRoom({ canvas, shapes: paint(colored, "#ffffff") }),
     hasSurface ? measureRoom({ canvas, shapes: `${paint(all, "#ffffff")}${barriers}` }) : UNASKED,
     rivers.length > 0 ? measureRoom({ canvas, shapes: paintRivers("#ffffff") }) : UNASKED,

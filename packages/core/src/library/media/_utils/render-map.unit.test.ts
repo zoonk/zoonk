@@ -158,6 +158,35 @@ describe(renderMap, () => {
     await expect(image).rejects.toThrow(DiagramFlawError);
   });
 
+  it.each([
+    {
+      name: "across a lake",
+      points: [
+        { latitude: 43.04, longitude: -87.9 },
+        { latitude: 43.23, longitude: -86.25 },
+      ],
+      rivers: false,
+      view: { east: -84, north: 46.5, south: 41, west: -90 },
+    },
+    {
+      name: "along a river",
+      points: [
+        { latitude: 24.09, longitude: 32.9 },
+        { latitude: 30.04, longitude: 31.24 },
+      ],
+      rivers: true,
+      view: { east: 37, north: 32, south: 22, west: 28 },
+    },
+  ])("takes a boat $name", async ({ points, rivers, view }) => {
+    const image = render({
+      rivers,
+      routes: [{ arrow: true, bySea: true, dashed: false, inInset: false, points }],
+      view,
+    });
+
+    await expect(image).resolves.toBeInstanceOf(Uint8Array);
+  });
+
   it("keeps a city's name off the river it stands on", async () => {
     const belgrade = { latitude: 44.79, longitude: 20.45 };
     const danube = { rivers: true, view: { east: 31, north: 50, south: 41, west: 14 } };

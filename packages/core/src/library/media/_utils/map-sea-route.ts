@@ -168,7 +168,7 @@ export function findSeaRoute({
 
     if (longestCrossing({ cells, grid }) > LONGEST_CROSSING) {
       throw new DiagramFlawError(
-        "a ship's way crosses land: show the sea it goes around by, or name the strait or canal it takes",
+        "a ship's way crosses land: show the water it takes, with `rivers` true for a trip along one",
       );
     }
 
