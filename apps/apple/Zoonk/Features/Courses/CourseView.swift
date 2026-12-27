@@ -89,16 +89,18 @@ private struct CourseLandingList: View {
 
   @ViewBuilder
   private var contents: some View {
-    let example = detail.course.examplePlan
-
     CourseFitSections(landingPage: detail.course.landingPage)
 
-    CourseOutlineSections(
-      detail: detail, example: example, lead: outlineLead,
-      learner: OutlineLearner(
-        signedIn: !session.state.isSignedOut, summary: learner.summary.state,
-        courseID: detail.course.id),
-      disclosures: $outline)
+    if let exam = detail.course.exam {
+      ExamSyllabusSections(exam: exam, lead: outlineLead, disclosures: $outline)
+    } else if !detail.course.isExam {
+      CourseOutlineSections(
+        detail: detail, lead: outlineLead,
+        learner: OutlineLearner(
+          signedIn: !session.state.isSignedOut, summary: learner.summary.state,
+          courseID: detail.course.id),
+        disclosures: $outline)
+    }
   }
 
   /// The learner's goal that follows this course. Its page offers "Continue your plan" then, since
@@ -198,7 +200,9 @@ private struct CourseHeroSection: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        if detail.course.contentCountry != nil || detail.course.audience == "practitioner" {
+        if let exam = detail.course.exam {
+          ExamFacts(exam: exam)
+        } else if detail.course.contentCountry != nil || detail.course.audience == "practitioner" {
           ContentCountryFacts(
             country: detail.course.contentCountry,
             forProfessionals: detail.course.audience == "practitioner")
@@ -252,9 +256,8 @@ struct CourseHeroLine<Content: View>: View {
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Image(systemName: symbol)
+      RowSymbol(symbol)
         .markColumn()
-        .accessibilityHidden(true)
 
       content
     }

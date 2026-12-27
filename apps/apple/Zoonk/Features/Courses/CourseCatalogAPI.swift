@@ -193,7 +193,7 @@ private func makeCourse(
     editions: payload.editions.map {
       CourseEdition(id: $0.id, language: $0.language, title: $0.title)
     },
-    examplePlan: payload.examplePlan.map { makeCoursePlanExample($0.value1) },
+    exam: payload.exam.map { makeExamPage($0.value1) },
     isExam: payload.format == .exam,
     instrument: payload.instrument.map {
       CourseInstrument(isSung: $0.value1.family == .voice)
@@ -301,11 +301,26 @@ private func makeCatalogCourseSearchResult(
     title: payload.title)
 }
 
-private func makeCoursePlanExample(
-  _ payload: Components.Schemas.CoursePlanExample
-) -> CoursePlanExample {
-  CoursePlanExample(
-    chapterAreas: payload.chapterAreas.map { areas in
-      areas.map { CoursePlanExample.ChapterArea(area: $0.area, chapterID: $0.chapterId) }
+private func makeExamPage(_ payload: Components.Schemas.ExamPage) -> ExamPage {
+  ExamPage(
+    board: payload.board, examDate: payload.examDate, examDateExpected: payload.examDateExpected,
+    noticeURL: payload.noticeUrl.flatMap(URL.init(string:)),
+    parts: payload.parts.map { part in
+      ExamPage.Part(
+        choices: part.choices.map {
+          ExamPage.Choice(
+            fewest: $0.fewest, name: $0.name, options: $0.options.map(makeExamPageSubject),
+            take: $0.take)
+        },
+        name: part.name, questions: part.questions,
+        subjects: part.subjects.map(makeExamPageSubject))
     })
+}
+
+private func makeExamPageSubject(
+  _ payload: Components.Schemas.ExamPageSubject
+) -> ExamPage.Subject {
+  ExamPage.Subject(
+    name: payload.name, onlyFor: payload.onlyFor, questions: payload.questions,
+    topics: payload.topics)
 }
