@@ -1,8 +1,8 @@
 import "server-only";
-import { type School, db, matching, sql, tables } from "@zoonk/db";
+import { type School, db, sql, tables } from "@zoonk/db";
 import { findPlans } from "../../contracts/find-plans";
 import { findPlace } from "../places/find-place";
-import { type SchoolPlan, toSchoolPlan } from "../plans/school-plan";
+import { type SchoolPlan, limitToPlan, toSchoolPlan } from "../plans/school-plan";
 import { type SchoolSettings, readSchoolSettings } from "../schools/school-settings";
 
 declare const opened: unique symbol;
@@ -18,6 +18,7 @@ export type SchoolFacts = OpenSchool &
     networkName: string | null;
     /** Its own or its network's, now. */
     plan: SchoolPlan;
+    /** What it decided for itself, less what its plan doesn't have. */
     settings: SchoolSettings;
   };
 
@@ -39,7 +40,7 @@ function toFacts(row: SchoolRow, plan: SchoolPlan): SchoolFacts {
     parentId: row.parentId,
     place: row.place,
     plan,
-    settings: readSchoolSettings(row.settings),
+    settings: limitToPlan(readSchoolSettings(row.settings), plan),
     timeZone: row.timeZone,
   };
 
@@ -126,16 +127,6 @@ export async function findSchoolsWithAddress(address: string): Promise<string[]>
   ).rows;
 
   return rows.map(({ id }) => id);
-}
-
-/** This school and every other one the same accounts open, for what's given once to a person. */
-export async function listSchoolsOfItsPeople(id: string): Promise<string[]> {
-  const logins = await db
-    .selectDistinct({ schoolId: tables.schoolLogins.schoolId })
-    .from(tables.schoolLogins)
-    .where(matching.schoolLogins({ user: { schoolLogins: { schoolId: id } } }));
-
-  return [...new Set([id, ...logins.map(({ schoolId }) => schoolId)])];
 }
 
 export async function readSchoolFacts(id: string): Promise<SchoolFacts | null> {

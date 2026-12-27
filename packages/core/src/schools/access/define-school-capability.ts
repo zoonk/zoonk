@@ -31,6 +31,11 @@ type Shape<Area extends SchoolArea, Input extends z.ZodObject, Output extends z.
    */
   isOnPhone?: true;
   name: string;
+  /**
+   * Part of School and lessons only: what we write, and what a student does on a screen or a model does for
+   * anyone. A school on the other plan is answered as if it weren't there.
+   */
+  needsLessons?: true;
   /** What leaves. Anything `run` returns beyond it is dropped, so a test's key never travels. */
   output: Output;
 };
@@ -172,6 +177,7 @@ type Declared<Area extends SchoolArea, Input extends z.ZodObject, Output extends
   input: Input;
   isOnPhone: boolean;
   name: string;
+  needsLessons: boolean;
   output: Output;
 };
 
@@ -279,9 +285,18 @@ function declare<Area extends SchoolArea, Input extends z.ZodObject, Output exte
   input,
   isOnPhone,
   name,
+  needsLessons,
   output,
 }: Shape<Area, Input, Output>): Declared<Area, Input, Output> {
-  return { area, audiences, input, isOnPhone: isOnPhone ?? false, name, output };
+  return {
+    area,
+    audiences,
+    input,
+    isOnPhone: isOnPhone ?? false,
+    name,
+    needsLessons: needsLessons ?? false,
+    output,
+  };
 }
 
 /**

@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "21ce311b-09f1-4378-ab64-0aaebca18192",
+  "prevIds": [
+    "dcbb227d-0bd6-454c-8d87-1a416918ad23"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "ContentPayer"
+      ],
+      "writes": [
+        "s|enum|public.ContentPayer",
+        "n|enum|public.ContentPayer",
+        "e|enum|public.ContentPayer",
+        "n|type|public.ContentPayer",
+        "s|colprop|public.content_writings.payer.type",
+        "s|colprop|public.content_writings.payer.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.content_writings",
+        "n|sch|public",
+        "n|col|public.content_writings.payer"
+      ],
+      "sqlHash": "7f9655e8b56a6c21"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"ContentPayer\"]",
+      "set": {
+        "values": [
+          "contract",
+          "trial",
+          "zoonk"
+        ]
+      }
+    }
+  ]
+}

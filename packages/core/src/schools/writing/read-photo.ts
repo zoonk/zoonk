@@ -25,6 +25,7 @@ export const seePhotoToRead = defineSchoolRead({
   audiences: ["student"],
   input: z.strictObject({ name: z.string(), workId: uuidSchema() }),
   name: "seePhotoToRead",
+  needsLessons: true,
   output: z
     .object({
       language: z.string(),

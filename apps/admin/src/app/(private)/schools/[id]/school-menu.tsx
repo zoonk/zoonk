@@ -6,10 +6,11 @@ import { LabeledField } from "@/components/contracts/labeled-field";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { BanIcon, XIcon } from "lucide-react";
+import { BanIcon, CalendarPlusIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { declineRequestAction } from "./_actions/decline-request";
 import { endPlanAction } from "./_actions/end-plan";
+import { extendTrialAction } from "./_actions/extend-trial";
 
 function WhyField({ required }: { required: boolean }) {
   const [why, setWhy] = useState("");
@@ -36,6 +37,7 @@ export function SchoolMenu({
   running,
   schoolId,
   today,
+  trial,
 }: {
   name: string;
   requestId: string | null;
@@ -43,16 +45,18 @@ export function SchoolMenu({
   running: { endsOn: string; id: string } | null;
   schoolId: string | null;
   today: string;
+  /** Its trial, running or over, while no other plan came after it. */
+  trial: { endsOn: string; id: string } | null;
 }) {
-  const [dialog, setDialog] = useState<"decline" | "end" | null>(null);
+  const [dialog, setDialog] = useState<"decline" | "end" | "extend" | null>(null);
   const [lastDay, setLastDay] = useState(today);
 
-  const dialogOf = (kind: "decline" | "end") => ({
+  const dialogOf = (kind: "decline" | "end" | "extend") => ({
     onOpenChange: (open: boolean) => setDialog(open ? kind : null),
     open: dialog === kind,
   });
 
-  if (!requestId && !running) {
+  if (!requestId && !running && !trial) {
     return null;
   }
 
@@ -63,6 +67,12 @@ export function SchoolMenu({
           <DropdownMenuItem onClick={() => setDialog("decline")}>
             <XIcon aria-hidden="true" />
             Close the request
+          </DropdownMenuItem>
+        )}
+        {trial && (
+          <DropdownMenuItem onClick={() => setDialog("extend")}>
+            <CalendarPlusIcon aria-hidden="true" />
+            Make the trial longer
           </DropdownMenuItem>
         )}
         {running && (
@@ -85,10 +95,37 @@ export function SchoolMenu({
       </AdminConfirmDialog>
 
       <AdminConfirmDialog
+        {...dialogOf("extend")}
+        action={extendTrialAction}
+        confirmLabel="Save"
+        description="Everything opens again if it was over. What it had written still counts."
+        title={`Make ${name}’s trial longer?`}
+      >
+        <input name="contractId" type="hidden" value={trial?.id ?? ""} />
+        <input name="schoolId" type="hidden" value={schoolId ?? ""} />
+        <LabeledField label="Its new last day">
+          {(id) => (
+            <Input
+              defaultValue={trial?.endsOn}
+              id={id}
+              min={trial && trial.endsOn > today ? trial.endsOn : today}
+              name="lastDay"
+              required
+              type="date"
+            />
+          )}
+        </LabeledField>
+      </AdminConfirmDialog>
+
+      <AdminConfirmDialog
         {...dialogOf("end")}
         action={endPlanAction}
         confirmLabel="End it"
-        description="Everything goes on for 30 days after that. Then it’s read only, with 90 days to take the records."
+        description={
+          trial
+            ? "It’s read only after that, with 90 days to take the records."
+            : "Everything goes on for 30 days after that. Then it’s read only, with 90 days to take the records."
+        }
         destructive
         title={`End ${name}’s plan?`}
       >

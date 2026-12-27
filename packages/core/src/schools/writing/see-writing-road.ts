@@ -95,6 +95,7 @@ export const seeWritingRoad = defineSchoolRead({
   input: ofChild,
   isOnPhone: true,
   name: "seeWritingRoad",
+  needsLessons: true,
   output: roadSchema.nullable(),
   run: async ({ actor, db, may, now, school }, { personId }) => {
     const subjectKeys = await listTheirSubjects({
@@ -149,6 +150,7 @@ export const seeShownWriting = defineSchoolRead({
   input: ofChild,
   isOnPhone: true,
   name: "seeShownWriting",
+  needsLessons: true,
   output: shownSchema.nullable(),
   run: async ({ db, school }, { personId }) => {
     const { checks } = await readChecks(db, { onlyShown: true, personId });

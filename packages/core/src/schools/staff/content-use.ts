@@ -13,7 +13,7 @@ import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_util
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { readSharedLibrary } from "../access/shared-library";
-import { getPlanLimit } from "../content/content-limits";
+import { getPlanLimit, listMarks } from "../content/content-limits";
 import { nameCourse } from "../content/name-course";
 import { isSchoolPlanName } from "../plans/school-plan";
 
@@ -120,7 +120,7 @@ function toCourses({
   });
 }
 
-/** What our AI wrote on a customer's contract, and the most it may come to. Null with no contract now. */
+/** What our AI wrote on a customer's contract, beside what's usual, or the most a trial may. Null with no contract now. */
 export async function getContentUse(id: string) {
   const staff = await getStaffSessionUser();
 
@@ -151,10 +151,10 @@ export async function getContentUse(id: string) {
   const isTrial = contract.price === null;
   const { contentUsd, students } = await findPlanSize(subscriptionId);
 
-  const limit = getPlanLimit({
-    now,
-    terms: { cardMonth: null, contentUsd, isTrial, name, students, subscriptionId },
-  });
+  const terms = { cardMonth: null, contentUsd, isTrial, name, students, subscriptionId };
+  const [usual] = listMarks({ now, terms });
+  // A plan that's paid stops only where nothing honest gets, so what's usual says more.
+  const limit = isTrial || !usual ? getPlanLimit({ now, terms }) : usual;
 
   const [rows, spentUsd] = await Promise.all([
     db.query.contentWritings.findMany({
@@ -182,7 +182,7 @@ export async function getContentUse(id: string) {
 
 const MOST_USD = 100_000;
 
-/** Null goes back to the usual amount. It never stops what's being written. */
+/** The most a trial may have, or when we hear of a plan that's paid. Null goes back to the usual amount. */
 export async function changeContentLimit({
   approval,
   contractId,

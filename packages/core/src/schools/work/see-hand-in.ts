@@ -63,6 +63,7 @@ export const seeHandIn = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   isOnPhone: true,
   name: "seeHandIn",
+  needsLessons: true,
   output: handInSchema.nullable(),
   run: async (given, { assignmentId }) => {
     const { db } = given;

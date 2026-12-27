@@ -65,6 +65,11 @@
   "schoolLessonsPlanName": "Szkoła i lekcje",
   "schoolPlanBilled": "Zoonk dla szkół, co miesiąc. Każdy rachunek liczy uczniów z tego dnia, a nowi są za darmo do następnego.",
   "schoolPlanName": "Szkoła",
+  "schoolTrialEndingAction": "Wybierz pakiet",
+  "schoolTrialEndingIntro": "Pakiet Szkoła ma obecność, oceny, sprawdziany na papierze i wiadomości do rodzin. Drugi ma też nasze lekcje.",
+  "schoolTrialEndingNote": "Nic nie przepada. Bez pakietu możesz przez 90 dni wszystko czytać i pobierać, a po wybraniu pakietu wszystko wraca.",
+  "schoolTrialEndingPrices": "{school}: okres próbny kończy się {day}. Przy dzisiejszej liczbie uczniów ({students}) pakiet Szkoła kosztuje {only} miesięcznie, a Szkoła i lekcje {all}.",
+  "schoolTrialEndingSubject": "{school}: okres próbny kończy się {day}",
   "schoolWordsAction": "Przeczytaj",
   "schoolWordsIntro": "{school}: rodzina napisała w sprawie ucznia, którego dziś nie ma w szkole.",
   "schoolWordsSubject": "Rodzina napisała w sprawie nieobecności"

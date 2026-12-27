@@ -129,6 +129,7 @@ export const saveStage = defineSchoolChange({
   area: "work",
   input: childSchema.extend({ stageKey: z.string().nullable() }),
   name: "saveStage",
+  needsLessons: true,
   output: z.object({ workId: uuidSchema() }),
   run: async ({ actor, db, now, school, target }, { classSubjectId, enrollmentId, stageKey }) => {
     const asked = { actor, classId: target.classId, db, enrollmentId, now, school };
@@ -188,6 +189,7 @@ export const setStagePhoto = defineSchoolChange({
   /** `storeStagePhoto` stores the file where the answer says. */
   input: childSchema.extend({ ending: z.enum(WORK_FILE_ENDINGS).nullable() }),
   name: "setStagePhoto",
+  needsLessons: true,
   output: z.object({
     claimed: claimedFileSchema.nullable(),
     files: z.array(shownFileSchema),
@@ -246,6 +248,7 @@ export const showStages = defineSchoolChange({
   }),
   isOnPhone: true,
   name: "showStages",
+  needsLessons: true,
   output: z.object({ workIds: z.array(uuidSchema()) }),
   run: async ({ db, now, school }, { classSubjectId, isShown, workIds }) => {
     if (!school.keepsRecords) {

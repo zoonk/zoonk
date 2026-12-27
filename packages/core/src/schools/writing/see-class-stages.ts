@@ -55,6 +55,7 @@ export const seeClassStages = defineSchoolRead({
   area: "work",
   input: z.strictObject({ classId: uuidSchema() }),
   name: "seeClassStages",
+  needsLessons: true,
   output: classStagesSchema.nullable(),
   run: async ({ actor, db, may, now, school }, { classId }) => {
     const early = await readEarlyClass({ actor, classId, db, now, school });

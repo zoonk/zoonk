@@ -59,6 +59,7 @@ export const openBoard = defineSchoolChange({
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   isPassing: true,
   name: "openBoard",
+  needsLessons: true,
   output: z.object({ code: z.string() }),
   run: async ({ db, now, school: { timeZone }, target }) => {
     const { classId } = target;

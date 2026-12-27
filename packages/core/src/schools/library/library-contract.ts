@@ -79,10 +79,8 @@ export type WrittenLesson = {
 
 /** Why there's no class to give from an item yet. */
 export type ItemWait =
-  /** Nobody asked for it. `opensOn` is the day it could be written, when the money for this month is gone. */
-  | { kind: "notWritten"; opensOn: string | null }
   /**
-   * `noneLeft`: the school's plan has nothing left for new ones. `own`: from the school's own curriculum,
-   * which nobody else reads. `stopped`: it didn't pass its readers, so our team looks at it.
+   * `needsPlan`: it's written once the school picks a plan. `notWritten`: nobody asked for it. `own`: from the
+   * school's own curriculum, which nobody else reads. `stopped`: it didn't pass its readers, so our team looks at it.
    */
-  | { kind: "noneLeft" | "own" | "stopped" | "tooYoung" | "writing" };
+  { kind: "needsPlan" | "notWritten" | "own" | "stopped" | "tooYoung" | "writing" };

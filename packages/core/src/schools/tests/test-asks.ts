@@ -2,10 +2,13 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { refuse } from "../access/define-school-capability";
+import { type SchoolFacts } from "../access/school-facts";
+import { hasLessons } from "../plans/school-plan";
 import { type GivenQuestion } from "../work/assignment-content";
 import { copyBankQuestions } from "../work/practice-questions";
 import { ownQuestionSchema, toQuestion } from "./own-question";
-import { MOST_MINUTES, MOST_TRIES, MOST_VERSIONS, TEST_WAYS } from "./test-rules";
+import { MOST_MINUTES, MOST_TRIES, MOST_VERSIONS, TEST_WAYS, type TestWay } from "./test-rules";
 
 export const minutesSchema = z.int().min(1).max(MOST_MINUTES).nullable();
 export const triesSchema = z.int().min(1).max(MOST_TRIES);
@@ -33,6 +36,21 @@ export const testSetupSchema = z.strictObject({
   versions: versionsSchema,
   way: z.enum(TEST_WAYS),
 });
+
+/**
+ * The bank's questions are ours, and a screen is for a student who has lessons on one: a school on the other plan
+ * makes its tests of its own questions, on paper or with cards.
+ */
+export function refuseOurs(school: Pick<SchoolFacts, "plan">, copied: readonly unknown[]): void {
+  if (copied.length > 0 && !hasLessons(school.plan)) {
+    refuse("noQuestions");
+  }
+}
+
+/** The way it starts, or paper when that one isn't there for this school. */
+export function pickWay(school: Pick<SchoolFacts, "plan">, way: TestWay): TestWay {
+  return way === "screens" && !hasLessons(school.plan) ? "paper" : way;
+}
 
 /** What the library says of each, read before a school's records open. */
 export async function loadAsks({ asks }: { asks: readonly Ask[] }) {

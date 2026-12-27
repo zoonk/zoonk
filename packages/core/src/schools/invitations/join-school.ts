@@ -3,6 +3,7 @@ import { type SchoolKey, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { returnTry, takeTry } from "../access/daily-tries";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
+import { beginTrialOnEntry } from "../billing/start-trial";
 import { NAME_PARTS, getFirstName, getFullName } from "../day/shown-name";
 import { findKeyByCode, findKeyByLink } from "../keys/find-key";
 import { getSchoolRole } from "../roles/role-list";
@@ -278,6 +279,7 @@ export async function joinSchool(
     return { status: taken ?? "notFound" };
   }
 
+  await beginTrialOnEntry({ schoolId, userId: adult.userId });
   clearJoined(schoolId);
   return { schoolId, status: "ready" };
 }

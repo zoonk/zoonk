@@ -9,6 +9,8 @@ export type Asked = {
   area: SchoolArea;
   /** Whom the capability is for. A student's or a family's own is never the staff's by accident. */
   audiences: readonly SchoolAudience[];
+  /** Only School and lessons has it. */
+  needsLessons?: boolean;
 };
 
 /** Whether a role gives this area at all, wherever it reaches. */

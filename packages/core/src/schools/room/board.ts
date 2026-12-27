@@ -257,6 +257,7 @@ export const showOnBoard = defineSchoolChange({
   isPassing: true,
   load: ({ classSubjectId, shown }) => loadShown({ classSubjectId, shown }),
   name: "showOnBoard",
+  needsLessons: true,
   output: z.object({}),
   run: async (
     { db, loaded, now, school, target },

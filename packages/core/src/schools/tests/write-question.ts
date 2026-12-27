@@ -42,6 +42,7 @@ export const askForQuestion = defineSchoolChange({
   isPassing: true,
   load: ({ skillId }) => readTestSkill(skillId),
   name: "askForQuestion",
+  needsLessons: true,
   output: askedSchema,
   run: async ({ db, loaded: skill, now, school, target }, { assignmentId, skillId }) => {
     const { content, row, rules } = await holdDraftTest(db, assignmentId);

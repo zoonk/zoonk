@@ -15,6 +15,7 @@ export type StaffWrite = {
     | "changePlan"
     | "endContract"
     | "eraseMemoryFact"
+    | "extendTrial"
     | "freshnessCommand"
     | "giveContract"
     | "inviteSchoolLeaders"

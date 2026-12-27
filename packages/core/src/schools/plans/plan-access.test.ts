@@ -41,6 +41,7 @@ const playLesson = defineSchoolChange({
   audiences: ["student"],
   input: ofClass,
   name: "playLesson",
+  needsLessons: true,
   output: done,
   run: async () => ({ after: {}, before: null, output: {} }),
   target,

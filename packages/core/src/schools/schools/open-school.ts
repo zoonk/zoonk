@@ -9,6 +9,7 @@ import { AREA_NAMES } from "../access/areas";
 import { setUpNewSchool } from "../access/in-schools";
 import { getSchoolTag } from "../access/school-tags";
 import { getSignedInAdult } from "../access/signed-in-adult";
+import { beginTrial } from "../billing/start-trial";
 import { readPersonName } from "../imports/read-person-name";
 import { pickStages, toSchoolSearch } from "../official-schools/official-school";
 import { findPlace } from "../places/find-place";
@@ -196,7 +197,7 @@ async function writeFirstPerson({
 }
 
 /**
- * Opens a practice space for whoever is signed in. It proves nothing about who runs the school: until our
+ * Opens a practice space for whoever is signed in, with everything in it for its first days. It proves nothing about who runs the school: until our
  * team confirms who answers for its records, the database keeps first names or numbers there and no more.
  */
 export async function openSchool(sent: OpenSchoolInput): Promise<OpenSchoolAnswer> {
@@ -235,6 +236,7 @@ export async function openSchool(sent: OpenSchoolInput): Promise<OpenSchoolAnswe
 
     await tx.insert(tables.schools).values({ ...found, id, timeZone: input.timeZone });
     await writeFirstPerson({ account: adult.user, id, kind: found.kind, tx });
+    await beginTrial(tx, { person: adult.user, schoolId: id });
 
     return { schoolId: id, status: "opened" };
   });

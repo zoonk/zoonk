@@ -34,6 +34,7 @@ export const takeCertificate = defineSchoolChange({
   isOwnWork: true,
   load: ({ courseId }) => loadCatalogCourse(courseId),
   name: "takeCertificate",
+  needsLessons: true,
   output: z.object({
     code: z.string(),
     completedOn: z.iso.date(),
@@ -131,6 +132,7 @@ export const seeCertificates = defineSchoolRead({
   input: z.strictObject({ personId: uuidSchema() }),
   isOnPhone: true,
   name: "seeCertificates",
+  needsLessons: true,
   output: z.object({
     certificates: z.array(certificateSchema),
     name: z.string(),

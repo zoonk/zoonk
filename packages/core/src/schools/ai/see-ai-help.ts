@@ -10,6 +10,7 @@ export const seeAiHelp = defineSchoolRead({
   audiences: ["student"],
   input: z.strictObject({ tool: z.enum(STUDENT_TOOLS).optional(), workId: uuidSchema() }),
   name: "seeAiHelp",
+  needsLessons: true,
   output: z.object({ isOn: z.boolean(), schoolId: uuidSchema() }),
   run: async ({ db, now, school }, { tool, workId }) => {
     const { enrollmentId } = foundRow(

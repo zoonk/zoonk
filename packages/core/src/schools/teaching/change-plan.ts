@@ -40,6 +40,7 @@ export const changeClassPlan = defineSchoolChange({
   area: "teaching",
   input: onPlan.extend({ ...seen, content: ownClassSchema, said: saidSchema.nullable() }),
   name: "changeClassPlan",
+  needsLessons: true,
   output: z.object({ revision: z.int() }),
   run: async ({ actor, db }, { content, revision, said, sessionId }) => {
     const session = await lockPlan(db, sessionId);
@@ -120,6 +121,7 @@ export const undoPlanChange = defineSchoolChange({
   area: "teaching",
   input: onPlan.extend(seen),
   name: "undoPlanChange",
+  needsLessons: true,
   output: z.object({ revision: z.int() }),
   run: async ({ db }, { revision, sessionId }) => {
     const { ownPlan, planId } = await lockPlan(db, sessionId);
@@ -190,6 +192,7 @@ export const answerNewerPlan = defineSchoolChange({
   input: onPlan.extend({ ...seen, planId: uuidSchema(), take: z.boolean() }),
   load: loadNewer,
   name: "answerNewerPlan",
+  needsLessons: true,
   output: z.object({}),
   run: async ({ db, loaded }, { planId, revision, sessionId, take }) => {
     const row = foundRow(await db.query.classSessions.findFirst({ where: { id: sessionId } }));

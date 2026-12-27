@@ -60,6 +60,19 @@ function findRunning({ contracts, currentId }: SchoolCustomerDetail) {
     : null;
 }
 
+/** Its trial, which can be made longer until it has another plan. */
+function findTrial({ contracts, currentPlanId, plans }: SchoolCustomerDetail) {
+  const trial = contracts.find(({ price, state }) => state === "agreed" && price === null);
+  const other = contracts.some(({ price, state }) => state === "agreed" && price !== null);
+
+  const isOnlyPlan =
+    !currentPlanId || plans.find(({ id }) => id === currentPlanId)?.isCard === false;
+
+  return trial?.endsOn && !other && isOnlyPlan
+    ? { endsOn: toIsoDay(trial.endsOn), id: trial.id }
+    : null;
+}
+
 function findRequest({ contracts }: SchoolCustomerDetail) {
   return contracts.find(({ state }) => state === "asked")?.id ?? null;
 }
@@ -98,6 +111,7 @@ function SchoolHeader({ customer }: { customer: SchoolCustomerDetail }) {
           running={running}
           schoolId={school.id}
           today={today}
+          trial={findTrial(customer)}
         />
       }
       parents={PARENTS}
@@ -151,6 +165,7 @@ function RequestPage({ request }: { request: ShownContract }) {
             running={null}
             schoolId={null}
             today={toIsoDay(request.createdAt)}
+            trial={null}
           />
         }
         parents={PARENTS}

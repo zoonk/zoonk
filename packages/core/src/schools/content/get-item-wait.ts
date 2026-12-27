@@ -1,5 +1,5 @@
 import "server-only";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { type ContentPiece } from "@zoonk/db/enums";
 import { listFullLimits } from "../../library/official-units/claim-writing";
 import { readSchoolFacts } from "../access/school-facts";
 import { type ItemWait } from "../library/library-contract";
@@ -7,37 +7,26 @@ import { pickStage } from "../work/old-enough";
 import { findPayment, listPieces } from "./content-payment";
 import { readContentState } from "./content-state";
 
-/** Why an item has no class to give yet. Whoever asks was already let into this school's teaching. */
-/** `opensAt` is when it has room again. Null when its plan has nothing left. */
-type Room = { isFull: false } | { isFull: true; opensAt: Date | null };
-
-async function readRoom({
-  isWriting,
-  now,
+/**
+ * Whether nothing new is written for this school until it picks a plan: its trial had all it may, or its plan is
+ * over. One that pays is never told of a stop, since our team was.
+ */
+export async function waitsForPlan({
+  pieces,
   schoolId,
 }: {
-  isWriting: boolean;
-  now: Date;
+  pieces: readonly ContentPiece[];
   schoolId: string;
-}): Promise<Room> {
+}): Promise<boolean> {
+  const now = new Date();
   const school = await readSchoolFacts(schoolId);
   const payment = school && (await findPayment({ now, school }));
 
   if (!payment) {
-    return { isFull: true, opensAt: null };
+    return true;
   }
 
-  const full = await listFullLimits({ payment, pieces: listPieces(school, { isWriting }) });
-  const { endsAt } = school.plan;
-
-  // A plan that's over by then has nothing to wait for.
-  const opens = full.map(({ opensAt }) =>
-    opensAt && endsAt && endsAt <= opensAt ? null : opensAt,
-  );
-
-  return full.length === 0
-    ? { isFull: false }
-    : { isFull: true, opensAt: opens.includes(null) ? null : (opens[0] ?? null) };
+  return payment.payer === "trial" && (await listFullLimits({ payment, pieces })).length > 0;
 }
 
 /** What of this item isn't there yet, while something else of it can be used. */
@@ -96,11 +85,9 @@ export async function getItemWait({
     return { kind: "tooYoung" };
   }
 
-  const now = new Date();
-
-  const [state, room] = await Promise.all([
+  const [state, needsPlan] = await Promise.all([
     readContentState({ itemIds: [itemId], language, stage }),
-    readRoom({ isWriting, now, schoolId }),
+    waitsForPlan({ pieces: listPieces({ isWriting }), schoolId }),
   ]);
 
   const { classPlan = "none" } = state.get(itemId) ?? {};
@@ -109,12 +96,10 @@ export async function getItemWait({
     return { kind: classPlan };
   }
 
-  if (room.isFull) {
-    return room.opensAt
-      ? { kind: "notWritten", opensOn: toIsoDay(room.opensAt) }
-      : { kind: "noneLeft" };
+  if (needsPlan) {
+    return { kind: "needsPlan" };
   }
 
   // Its turn comes within minutes, which is the same to whoever waits.
-  return isAsked ? { kind: "writing" } : { kind: "notWritten", opensOn: null };
+  return isAsked ? { kind: "writing" } : { kind: "notWritten" };
 }

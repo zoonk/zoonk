@@ -61,6 +61,7 @@ export const seeRubrics = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   name: "seeRubrics",
+  needsLessons: true,
   output: rubricsSchema,
   run: async ({ actor, db, now, school, target }, { classSubjectId }) => {
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });

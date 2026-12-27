@@ -38,6 +38,7 @@ export const seeClassWriting = defineSchoolRead({
   area: "work",
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeClassWriting",
+  needsLessons: true,
   output: classWritingSchema,
   run: async ({ db, now, school }, { assignmentId }) => {
     const { classId, classSubjectId, content, createdAt, givenById, kind, works } = foundRow(

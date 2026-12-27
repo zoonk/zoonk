@@ -10,7 +10,7 @@ import { listSubjectKeys } from "../classes/subject-keys";
 import { changeQuestions, refuseTooOld, testTitleSchema } from "../tests/draft-test";
 import { toDraftContent } from "../tests/hold-test";
 import { QUESTION_CHANGES, loadQuestionChange } from "../tests/question-change";
-import { askSchema, loadAsks, toGivenQuestions } from "../tests/test-asks";
+import { askSchema, loadAsks, refuseOurs, toGivenQuestions } from "../tests/test-asks";
 import { MOST_QUESTIONS } from "../tests/test-rules";
 import { type GivenQuestion } from "../work/assignment-content";
 import { type copyBankQuestions } from "../work/practice-questions";
@@ -195,6 +195,7 @@ export const addRoundTests = defineSchoolChange({
   name: "addRoundTests",
   output: z.object({}),
   run: async ({ db, loaded, now, school }, { grades, roundId, subjectKey }) => {
+    refuseOurs(school, loaded.copied);
     const { beforeId, title } = await holdDraftRound(db, roundId);
     const rules = await readOfficeRules({ db, now, school });
     const before = beforeId ? await readRoundTests(db, beforeId) : [];
@@ -250,6 +251,7 @@ export const changeRoundTest = defineSchoolChange({
   name: "changeRoundTest",
   output: z.object({}),
   run: async ({ db, loaded: { copied, skill }, now, school }, { change, roundTestId }) => {
+    refuseOurs(school, copied);
     const { round, test } = await holdRoundTest(db, roundTestId);
 
     if (round.givenAt) {

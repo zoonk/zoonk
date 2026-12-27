@@ -65,6 +65,11 @@
   "schoolLessonsPlanName": "École et leçons",
   "schoolPlanBilled": "Zoonk pour les écoles, au mois. Chaque facture compte les élèves présents ce jour-là, et les nouveaux sont gratuits jusqu’à la suivante.",
   "schoolPlanName": "École",
+  "schoolTrialEndingAction": "Choisir une formule",
+  "schoolTrialEndingIntro": "La formule École comprend les présences, les notes, les contrôles sur papier et les messages aux familles. L’autre a aussi nos leçons.",
+  "schoolTrialEndingNote": "Rien n’est perdu. Sans formule, vous pouvez tout lire et télécharger pendant 90 jours, et en choisir une fait tout revenir.",
+  "schoolTrialEndingPrices": "{school} : l’essai se termine le {day}. Pour vos {students} élèves d’aujourd’hui, École coûte {only} par mois, et École et leçons, {all}.",
+  "schoolTrialEndingSubject": "{school} : votre essai se termine le {day}",
   "schoolWordsAction": "Lire",
   "schoolWordsIntro": "{school} : une famille a écrit au sujet d’un élève qui n’est pas à l’école aujourd’hui.",
   "schoolWordsSubject": "Une famille a écrit au sujet d’une absence"

@@ -119,7 +119,7 @@ describe("a school's contract, as the school sees it", () => {
   it("says the last day it works and the last day to take the records, once it's over", async () => {
     await db
       .update(tables.subscriptions)
-      .set({ periodEnd: new Date("2026-01-01T06:00:00Z") })
+      .set({ periodEnd: new Date("2026-01-01T06:00:00Z"), status: "active" })
       .where(matching.subscriptions({ referenceId: { in: [world.home.schoolId, world.townId] } }));
 
     const answer = await world.as("principal", () => see(world.home.schoolId));

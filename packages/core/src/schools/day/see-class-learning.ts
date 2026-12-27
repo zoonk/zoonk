@@ -164,6 +164,7 @@ export const seeClassLearning = defineSchoolRead({
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   isOnPhone: true,
   name: "seeClassLearning",
+  needsLessons: true,
   output: learningSchema,
   run: async ({ db, now, school, target, teaches }, { classSubjectId }) => {
     const sinceDays = (days: number) => new Date(now.getTime() - days * MS_PER_DAY);

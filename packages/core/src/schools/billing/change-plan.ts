@@ -8,7 +8,6 @@ import { changeSchool, mayChangeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { askBill } from "./ask-bill";
 import { type BillAnswer } from "./bill-ask";
-import { startTrial } from "./start-trial";
 
 /** Written in the school's history once it's done. The plan itself isn't the school's row to change. */
 export const changePlan = defineSchoolChange({
@@ -18,7 +17,7 @@ export const changePlan = defineSchoolChange({
   input: z.strictObject({
     plan: z.enum(CONTRACT_PLANS.schools).optional(),
     schoolId: uuidSchema(),
-    what: z.enum(["addLessons", "cardPage", "checkout", "renewAgain", "stop", "trial"]),
+    what: z.enum(["addLessons", "cardPage", "checkout", "renewAgain", "stop"]),
   }),
   name: "changePlan",
   output: z.object({ url: z.string().nullable() }),
@@ -32,15 +31,14 @@ export const changePlan = defineSchoolChange({
 
 export type PlanChange = z.input<typeof changePlan.input>;
 
-type Person = { email: string; id: string; name: string };
-
 async function makeChange({
   language,
-  person,
+  email,
   sent: { plan, schoolId, what },
 }: {
   language: string;
-  person: Person;
+  /** Theirs, for the invoices. */
+  email: string;
   sent: PlanChange;
 }): Promise<BillAnswer> {
   switch (what) {
@@ -50,14 +48,11 @@ async function makeChange({
     case "checkout":
       return askBill({
         ask: "checkout",
-        email: person.email,
+        email,
         language,
         plan: plan ?? "schoolAndLessons",
         schoolId,
       });
-
-    case "trial":
-      return startTrial({ person, schoolId });
 
     case "cardPage":
     case "renewAgain":
@@ -70,7 +65,7 @@ async function makeChange({
 }
 
 /**
- * Whoever handles a school's money starts its trial, pays, stops, or changes what it pays for. They're checked
+ * Whoever handles a school's money pays, stops, or changes what it pays for. They're checked
  * before anything happens at Stripe, and what they did is in the history after.
  */
 export async function changeSchoolPlan({
@@ -90,8 +85,8 @@ export async function changeSchoolPlan({
     return { status: "signedOut" };
   }
 
-  const { email, id, name } = session.user;
-  const { problem, url = null } = await makeChange({ language, person: { email, id, name }, sent });
+  const { email } = session.user;
+  const { problem, url = null } = await makeChange({ email, language, sent });
 
   if (problem) {
     return { reason: problem, status: "refused" };

@@ -107,7 +107,7 @@ export async function listTaughtSubjects({
     }
 
     const mayDo = (area: SchoolArea) =>
-      checkOpen(school, { action: "change", area, audiences: ["staff"] }) === "open" &&
+      checkOpen(school, { action: "change", area }) === "open" &&
       (isSolo ||
         [...roles, ...schoolClass.roles].some(
           (role) => isMe(role) && mayChange({ area, role: role.role, school }),

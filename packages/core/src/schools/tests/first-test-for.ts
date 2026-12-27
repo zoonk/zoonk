@@ -76,6 +76,7 @@ export const draftFirstTest = defineSchoolChange({
     title: testTitleSchema,
   }),
   name: "draftFirstTest",
+  needsLessons: true,
   output: z.object({ assignmentId: uuidSchema() }),
   run: async ({ db, now, school, target }, { classSubjectId, enrollmentId, title }) => {
     const classId = target.classId ?? "";

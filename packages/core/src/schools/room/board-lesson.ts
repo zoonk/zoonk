@@ -86,6 +86,7 @@ export const seeBoardLesson = defineSchoolRead({
     return shown && version ? { ...shown, stage, version } : null;
   },
   name: "seeBoardLesson",
+  needsLessons: true,
   output: boardLessonSchema.nullable(),
   run: async ({ db, loaded, now, school, target }) => {
     const { classId } = target;

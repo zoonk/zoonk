@@ -157,9 +157,9 @@ function toContract({
   };
 }
 
-function toEnds({ plan: { endsAt, isCard, state }, timeZone }: SchoolFacts) {
+function toEnds({ plan: { endsAt, isCard, isTrial, state }, timeZone }: SchoolFacts) {
   return endsAt && state !== "active" && state !== "none"
-    ? getLastDays({ endsAt, isCard, timeZone })
+    ? getLastDays({ endsAt, isCard, isTrial, timeZone })
     : null;
 }
 
@@ -168,7 +168,7 @@ function toEnds({ plan: { endsAt, isCard, state }, timeZone }: SchoolFacts) {
  */
 function canPay({ kind, plan, ...school }: SchoolFacts): boolean {
   return (
-    kind === "school" &&
+    kind !== "network" &&
     !plan.nextStartsAt &&
     (plan.state !== "active" || isOwnTrial({ plan, ...school }))
   );

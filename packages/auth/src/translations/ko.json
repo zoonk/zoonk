@@ -65,6 +65,11 @@
   "schoolLessonsPlanName": "학교와 레슨",
   "schoolPlanBilled": "학교용 Zoonk 월 이용권이에요. 청구할 때마다 그날의 학생 수를 세고, 새로 온 학생은 다음 청구까지 무료예요.",
   "schoolPlanName": "학교",
+  "schoolTrialEndingAction": "요금제 고르기",
+  "schoolTrialEndingIntro": "학교 요금제에는 출석, 성적, 종이 시험, 가족에게 보내는 메시지가 있어요. 다른 요금제에는 저희 레슨도 있어요.",
+  "schoolTrialEndingNote": "아무것도 사라지지 않아요. 요금제가 없어도 90일 동안 모두 읽고 내려받을 수 있고, 요금제를 고르면 모두 다시 쓸 수 있어요.",
+  "schoolTrialEndingPrices": "{school}: 무료 체험이 {day}에 끝나요. 오늘 학생 수({students}명)로 학교 요금제는 한 달에 {only}, 학교와 레슨 요금제는 {all}이에요.",
+  "schoolTrialEndingSubject": "{school}: 무료 체험이 {day}에 끝나요",
   "schoolWordsAction": "읽기",
   "schoolWordsIntro": "{school}: 오늘 학교에 오지 않은 학생에 대해 보호자가 글을 남겼어요.",
   "schoolWordsSubject": "결석에 대해 보호자가 글을 남겼어요"

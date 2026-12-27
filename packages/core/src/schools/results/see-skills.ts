@@ -106,6 +106,7 @@ export const seeStuckStudents = defineSchoolRead({
   area: "learning",
   input: square.extend({ skillId: uuidSchema() }),
   name: "seeStuckStudents",
+  needsLessons: true,
   output: z.object({
     students: z.array(
       z.object({

@@ -4,7 +4,12 @@ import { type TransactionClient, db, eq, foundRow, matching, sql, tables } from 
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
 /** Something a person may get wrong only so often in 24 hours, whoever they say they are. */
-type Limited = { key: string; limit: number };
+type Limited = {
+  key: string;
+  /** How long each one counts, when it isn't a day. */
+  lastsMs?: number;
+  limit: number;
+};
 
 function countTries(tx: TransactionClient, key: string): Promise<number> {
   return tx.$count(
@@ -17,7 +22,7 @@ function countTries(tx: TransactionClient, key: string): Promise<number> {
  * Takes one of the day's tries before anything is looked up, so many sent at once are still counted one by
  * one. Null when there's none left. Whoever was right gives theirs back with `returnTry`.
  */
-export function takeTry({ key, limit }: Limited): Promise<string | null> {
+export function takeTry({ key, lastsMs = MS_PER_DAY, limit }: Limited): Promise<string | null> {
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))::text`);
 
@@ -28,11 +33,7 @@ export function takeTry({ key, limit }: Limited): Promise<string | null> {
     const { id } = foundRow(
       await tx
         .insert(tables.verifications)
-        .values({
-          expiresAt: new Date(Date.now() + MS_PER_DAY),
-          identifier: key,
-          value: randomUUID(),
-        })
+        .values({ expiresAt: new Date(Date.now() + lastsMs), identifier: key, value: randomUUID() })
         .returning({ id: tables.verifications.id }),
     );
 

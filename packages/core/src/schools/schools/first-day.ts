@@ -14,8 +14,6 @@ import { listHelpers } from "../safety/helpers";
 const NEW_FOR_DAYS = 60;
 
 const firstDaySchema = z.object({
-  /** A school that never had a plan, so attendance, grades and messages wait for one. */
-  hasNoPlan: z.boolean(),
   hasYear: z.boolean(),
   /** Accepted, and our team hasn't said yes yet. */
   isChecking: z.boolean(),
@@ -126,7 +124,6 @@ export const seeFirstDay = defineSchoolRead({
     const isAccepted = agreements > 0;
 
     return {
-      hasNoPlan: school.kind === "school" && school.plan.state === "none",
       hasYear: newest !== undefined,
       isChecking: !school.isConfirmed && isAccepted,
       isSolo: school.kind === "solo",

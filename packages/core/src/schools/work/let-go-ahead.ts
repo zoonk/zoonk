@@ -10,6 +10,7 @@ export const letGoAhead = defineSchoolChange({
   area: "teaching",
   input: z.strictObject({ classSubjectId: uuidSchema(), mayGoAhead: z.boolean() }),
   name: "letGoAhead",
+  needsLessons: true,
   output: z.object({ mayGoAhead: z.boolean() }),
   run: async ({ db }, { classSubjectId: id, mayGoAhead }) => {
     const before = foundRow(

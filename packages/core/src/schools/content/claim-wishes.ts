@@ -6,7 +6,7 @@ import {
   claimWriting,
 } from "../../library/official-units/claim-writing";
 import { countRunning } from "../../library/official-units/writing-rows";
-import { tellNothingLeft } from "./tell-nothing-left";
+import { reportStopped, tellContentUse } from "./tell-content-use";
 
 /** What a class needs written, when it needs it, and who pays. */
 export type Wish = {
@@ -50,7 +50,7 @@ async function claimInOrder({
       }
 
       // oxlint-disable-next-line no-await-in-loop -- Only the first of a day does anything.
-      await tellNothingLeft({ full: claim.full, payment });
+      await reportStopped(payment);
     }
   }
 
@@ -73,6 +73,13 @@ export async function claimWishes({ wishes }: { wishes: readonly Wish[] }): Prom
     running: running.later,
     wishes: wishes.filter(({ canWait }) => canWait),
   });
+
+  const payers = new Set(wishes.flatMap(({ payment }) => payment.organizationId ?? []));
+
+  for (const schoolId of payers) {
+    // oxlint-disable-next-line no-await-in-loop -- A few schools a minute, on a connection everybody shares.
+    await tellContentUse(schoolId);
+  }
 
   return { full: new Set([...soon.full, ...later.full]), runs: [...soon.runs, ...later.runs] };
 }

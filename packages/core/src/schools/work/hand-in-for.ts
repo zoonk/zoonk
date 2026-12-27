@@ -32,6 +32,7 @@ export const handInFor = defineSchoolChange({
     enrollmentId: uuidSchema(),
   }),
   name: "handInFor",
+  needsLessons: true,
   output: z.object({
     claimed: claimedFileSchema.nullable(),
     files: z.array(shownFileSchema),

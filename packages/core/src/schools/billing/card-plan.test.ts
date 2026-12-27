@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
@@ -18,7 +18,9 @@ import { openSchoolYear } from "../years/open-and-close";
 import { quoteSchool } from "./card-plan";
 import { changeSchoolPlan } from "./change-plan";
 import { readBill } from "./read-bill";
+import { beginTrial } from "./start-trial";
 import { handleSchoolEvent, tendSchoolBill } from "./sync-card-plan";
+import { tellTrialEnding } from "./tell-trial-ending";
 import type Stripe from "stripe";
 
 // Stripe is an external service; what we save of it is real.
@@ -32,7 +34,7 @@ const STUDENTS = [
 ] as const;
 
 const DAYS_A_MONTH = 30;
-const TRIAL_DAYS = 60;
+const TRIAL_DAYS = 30;
 
 let fake: ReturnType<typeof createFakeStripe>;
 
@@ -66,6 +68,23 @@ type What = Parameters<typeof changeSchoolPlan>[0]["sent"]["what"];
 function change(schoolId: string, what: What, plan?: "school" | "schoolAndLessons") {
   return changeSchoolPlan({ language: "en", sent: { plan, schoolId, what } });
 }
+
+/** What opening it does. */
+async function begin(schoolId: string, person?: { email: string; id: string; name: string }) {
+  const opener = person ?? (await userFixture());
+  await db.transaction((tx) => beginTrial(tx, { person: opener, schoolId }));
+}
+
+const setConfirmed = (schoolId: string, confirmedAt: Date | null) =>
+  db.update(tables.schools).set({ confirmedAt }).where(eq(tables.schools.id, schoolId));
+
+/** A trial with five days left. */
+const aboutEnding = (schoolId: string) => ({
+  email: "dana@zoonk.test",
+  endsOn: getIsoDay({ now: daysFromNow(5), timeZone: "UTC" }),
+  id: schoolId,
+  schoolId,
+});
 
 function hear(subscriptionId: string) {
   const event = { data: { object: { id: subscriptionId, object: "subscription" } } };
@@ -134,19 +153,25 @@ describe("a school that pays by card", () => {
     vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
   });
 
-  it("tries everything for 60 days, once, whichever school it opens", async () => {
+  it("tries everything for 30 days, once, from the day it opens", async () => {
     const { schoolId } = await makeSchool();
 
-    await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "none" });
-
-    const both = await Promise.all([change(schoolId, "trial"), change(schoolId, "trial")]);
-
-    expect(both.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+    await Promise.all([begin(schoolId), begin(schoolId)]);
 
     const plan = await getPlan(schoolId);
 
     expect(plan).toMatchObject({ isTrial: true, name: "schoolAndLessons", state: "active" });
     expect(Number(plan?.endsAt)).toBeGreaterThan(Number(daysFromNow(TRIAL_DAYS - 1)));
+    expect(Number(plan?.endsAt)).toBeLessThan(Number(daysFromNow(TRIAL_DAYS + 1)));
+
+    await expect(
+      db.$count(tables.subscriptions, matching.subscriptions({ referenceId: schoolId })),
+    ).resolves.toBe(1);
+  });
+
+  it("tries nothing more when our team confirmed another as the same school", async () => {
+    const [one, again] = [await makeSchool(), await makeSchool()];
+    await begin(one.schoolId);
 
     const official = foundRow(
       await db
@@ -161,74 +186,70 @@ describe("a school that pays by card", () => {
         .returning(),
     );
 
-    const again = await makeSchool();
-
-    const setConfirmed = (confirmedAt: Date | null) =>
+    const setOfficial = (id: string, confirmedAt: Date | null) =>
       db
         .update(tables.schools)
         .set({ confirmedAt, officialSchoolId: official.id })
-        .where(eq(tables.schools.id, schoolId))
-        .returning()
-        .then(foundRow);
+        .where(eq(tables.schools.id, id));
 
-    await db
-      .update(tables.schools)
-      .set({ confirmedAt: null, officialSchoolId: official.id })
-      .where(eq(tables.schools.id, again.schoolId));
+    await setOfficial(one.schoolId, new Date());
+    await setOfficial(again.schoolId, null);
+    await begin(again.schoolId);
 
-    await setConfirmed(daysFromNow(-1));
-
-    await expect(change(again.schoolId, "trial")).resolves.toStrictEqual({
-      reason: "hasPlan",
-      status: "refused",
-    });
-
-    // A school nobody confirmed may be a stranger using the name, and takes no trial from the real one.
-    await setConfirmed(null);
-
-    await expect(change(again.schoolId, "trial")).resolves.toMatchObject({ status: "ready" });
+    await expect(getPlan(again.schoolId)).resolves.toMatchObject({ state: "readOnly" });
+    // It can still pick a plan the same day, before it has any students.
+    await expect(change(again.schoolId, "checkout")).resolves.toMatchObject({ status: "ready" });
   });
 
-  it("gives a person one trial at a time while their school isn't confirmed", async () => {
-    const one = await makeSchool();
-    await change(one.schoolId, "trial");
-    const two = await makeSchool();
+  it("gives whatever a person opens next the days of their first, while nobody confirmed that one", async () => {
+    const [one, two, three] = [await makeSchool(), await makeSchool(), await makeSchool()];
+    const person = await userFixture();
 
-    const { user } = foundRow(
-      await db.query.schoolLogins.findFirst({
-        where: { schoolId: two.schoolId },
-        with: { user: true },
-      }),
-    );
+    await setConfirmed(one.schoolId, null);
+    await begin(one.schoolId, person);
 
     await db
       .update(tables.organizationContracts)
-      .set({ contactEmail: user.email })
+      .set({ endsOn: parseIsoDay(getIsoDay({ now: daysFromNow(5), timeZone: "UTC" })) })
       .where(eq(tables.organizationContracts.organizationId, one.schoolId));
 
-    const setConfirmed = (confirmedAt: Date | null) =>
-      db
-        .update(tables.schools)
-        .set({ confirmedAt })
-        .where(eq(tables.schools.id, one.schoolId))
-        .returning()
-        .then(foundRow);
+    await begin(two.schoolId, person);
 
-    await setConfirmed(null);
+    const left = Number((await getPlan(two.schoolId))?.endsAt) - Date.now();
 
-    await expect(change(two.schoolId, "trial")).resolves.toStrictEqual({
-      reason: "otherWaits",
-      status: "refused",
-    });
+    expect(left / MS_PER_DAY).toBeGreaterThan(4);
+    expect(left / MS_PER_DAY).toBeLessThan(7);
 
-    await setConfirmed(new Date());
+    // The second one is confirmed already, as every school here is made.
+    await setConfirmed(one.schoolId, new Date());
+    await begin(three.schoolId, person);
 
-    await expect(change(two.schoolId, "trial")).resolves.toMatchObject({ status: "ready" });
+    expect(Number((await getPlan(three.schoolId))?.endsAt)).toBeGreaterThan(
+      Number(daysFromNow(TRIAL_DAYS - 1)),
+    );
+  });
+
+  it("says once, in its last week, what each plan costs, and nothing to whoever picked one", async () => {
+    const [waits, paid] = [await makeSchool(), await makeSchool()];
+    await begin(waits.schoolId);
+    await begin(paid.schoolId);
+    await pay(paid.schoolId);
+
+    await tellTrialEnding(aboutEnding(paid.schoolId));
+
+    expect(sendEmail).not.toHaveBeenCalled();
+
+    await tellTrialEnding(aboutEnding(waits.schoolId));
+    await tellTrialEnding(aboutEnding(waits.schoolId));
+
+    expect(sendEmail).toHaveBeenCalledOnce();
+
+    expect(JSON.stringify(vi.mocked(sendEmail).mock.calls)).toMatch(/\$4 a month.*\$12/u);
   });
 
   it("pays for its students when the trial ends, and keeps every day of it", async () => {
     const { schoolId } = await makeSchool();
-    await change(schoolId, "trial");
+    await begin(schoolId);
     const trial = await getPlan(schoolId);
 
     await expect(askSchool(seeContract, { schoolId })).resolves.toMatchObject({
@@ -293,7 +314,7 @@ describe("a school that pays by card", () => {
 
   it("says it charges today when too little of a trial is left to wait for", async () => {
     const { schoolId } = await makeSchool();
-    await change(schoolId, "trial");
+    await begin(schoolId);
 
     await db
       .update(tables.subscriptions)
@@ -311,7 +332,7 @@ describe("a school that pays by card", () => {
 
   it("has everything until its trial's last day, whatever it picked for after", async () => {
     const { schoolId } = await makeSchool();
-    await change(schoolId, "trial");
+    await begin(schoolId);
     await pay(schoolId, "school");
 
     await expect(getPlan(schoolId)).resolves.toMatchObject({
@@ -492,7 +513,7 @@ describe("a school that pays by card", () => {
 
   it("says once, a week before, that its trial's card is about to pay for the first time", async () => {
     const { schoolId } = await makeSchool();
-    await change(schoolId, "trial");
+    await begin(schoolId);
     const subscriptionId = await pay(schoolId);
 
     const endTrialIn = (days: number) => startMonth(subscriptionId, DAYS_A_MONTH - days);
@@ -509,11 +530,11 @@ describe("a school that pays by card", () => {
     expect(sendEmail).toHaveBeenCalledOnce();
   });
 
-  it("opens no checkout while nobody studies there", async () => {
+  it("pays for one while nobody is in it yet", async () => {
     const { schoolId } = await makeSchool({ students: [] });
+    await pay(schoolId);
 
-    await expect(change(schoolId, "checkout")).resolves.toMatchObject({ status: "refused" });
-    expect(fake.rows.checkouts).toHaveLength(0);
+    expect(getCheckout().line_items).toMatchObject([{ quantity: 1 }]);
   });
 
   it("believes no subscription that only says it's a school's, and nobody without its money", async () => {
@@ -535,6 +556,6 @@ describe("a school that pays by card", () => {
 
     await signInToSchool(await userFixture());
 
-    await expect(change(mine.schoolId, "trial")).resolves.toStrictEqual({ status: "notFound" });
+    await expect(change(mine.schoolId, "checkout")).resolves.toStrictEqual({ status: "notFound" });
   });
 });

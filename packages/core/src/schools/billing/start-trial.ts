@@ -1,23 +1,24 @@
 import "server-only";
 import { type TransactionClient, db, foundRow, matching, sql, tables } from "@zoonk/db";
-import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { claimPlanDays } from "../../contracts/claim-plan-days";
 import { readHeldPlans } from "../../contracts/find-plans";
 import { toMoments } from "../../contracts/plan-days";
-import { countStudentsNow } from "../people/count-students";
 import { findSigner } from "../staff/give-school-plan";
 
 /** The day it starts is the first. */
-const TRIAL_DAYS = 60;
+const TRIAL_DAYS = 30;
 
-/** Who starts it, from their session. */
+/** Who opened it or came in first, from their session: they hear when it's about to end. */
 type Person = { email: string; id: string; name: string };
 
+type Days = { endsOn: string; startsOn: string };
+
 /**
- * Whether this person's trial at another school our team hasn't confirmed is still going, so opening schools
- * that don't exist gives one trial and not many.
+ * The days this person tried another school our team hasn't confirmed, or a class of their own. Whatever they open
+ * next is in the same days, so opening schools that don't exist gives one trial and not many.
  */
-async function hasUnconfirmedTrial({
+async function findOwnDays({
   person,
   schoolId,
   tx,
@@ -25,11 +26,12 @@ async function hasUnconfirmedTrial({
   person: Person;
   schoolId: string;
   tx: TransactionClient;
-}): Promise<boolean> {
+}): Promise<string | null> {
   await tx.execute(sql`SELECT 1 FROM users WHERE id = ${person.id}::uuid FOR UPDATE`);
 
   const started = await tx.query.organizationContracts.findMany({
-    columns: { organizationId: true },
+    columns: { endsOn: true, organizationId: true },
+    orderBy: { startsOn: "desc" },
     where: {
       contactEmail: person.email,
       givenById: { isNull: true },
@@ -40,21 +42,21 @@ async function hasUnconfirmedTrial({
     },
   });
 
-  const ids = started.flatMap(({ organizationId }) => organizationId ?? []);
+  const unconfirmed = await tx.query.schools.findMany({
+    columns: { id: true },
+    where: {
+      confirmedAt: { isNull: true },
+      id: { in: started.flatMap(({ organizationId }) => organizationId ?? []) },
+    },
+  });
 
-  return (
-    (await tx.$count(
-      tables.schools,
-      matching.schools({ confirmedAt: { isNull: true }, id: { in: [...ids] } }),
-    )) > 0
-  );
+  const ids = new Set(unconfirmed.map(({ id }) => id));
+  const last = started.find(({ organizationId }) => organizationId && ids.has(organizationId));
+  return last?.endsOn ? toIsoDay(last.endsOn) : null;
 }
 
-/**
- * This school, and any our team confirmed as the same one of an official list, so a second one gets no second
- * trial. One nobody confirmed may be someone else using the school's name, and takes nothing from it.
- */
-async function listSame(tx: TransactionClient, schoolId: string): Promise<string[]> {
+/** Whether another one our team confirmed as the same of an official list had a plan: a school tries once. */
+async function hadPlanBefore(tx: TransactionClient, schoolId: string): Promise<boolean> {
   const { officialSchoolId } = foundRow(
     await tx.query.schools.findFirst({
       columns: { officialSchoolId: true },
@@ -63,92 +65,117 @@ async function listSame(tx: TransactionClient, schoolId: string): Promise<string
   );
 
   if (!officialSchoolId) {
-    return [schoolId];
+    return false;
   }
 
   await tx.execute(
     sql`SELECT 1 FROM official_schools WHERE id = ${officialSchoolId}::uuid FOR UPDATE`,
   );
 
+  // One nobody confirmed may be someone else using the school's name, and takes nothing from it.
   const same = await tx.query.schools.findMany({
     columns: { id: true },
-    where: { OR: [{ id: schoolId }, { confirmedAt: { isNotNull: true }, officialSchoolId }] },
+    where: { confirmedAt: { isNotNull: true }, id: { ne: schoolId }, officialSchoolId },
   });
 
-  return same.map(({ id }) => id);
+  const organizationIds = same.map(({ id }) => id);
+  return (await readHeldPlans({ db: tx, organizationIds, product: "schools" })).length > 0;
+}
+
+/** One with nothing left to try had its last day yesterday, so it's a school whose trial is over like any other. */
+function pickDays({ ownEnd, today }: { ownEnd: string | null; today: string }): Days {
+  const yesterday = addIsoDays({ day: today, days: -1 });
+
+  if (ownEnd !== null && ownEnd < today) {
+    return { endsOn: yesterday, startsOn: yesterday };
+  }
+
+  return { endsOn: ownEnd ?? addIsoDays({ day: today, days: TRIAL_DAYS - 1 }), startsOn: today };
 }
 
 /**
- * Sixty days with everything, once in a school's life and with no card. It's a contract with no price, as one
- * our team gives, so the same page shows it and our team sees it coming to its end.
+ * Thirty days with everything, from the day a school or a teacher alone opens. Nobody asks for it or gives a card.
+ * It's a contract with no price, as one our team gives, so the same page shows it and our team sees it end. Nothing
+ * for a school that has a plan or had one, or for a town, whose schools try for themselves.
  */
-export async function startTrial({
-  person,
-  schoolId,
-}: {
-  person: Person;
-  schoolId: string;
-}): Promise<{ problem?: "hasPlan" | "otherWaits" }> {
-  const [family, students] = await Promise.all([findSigner(schoolId), countStudentsNow(schoolId)]);
+export async function beginTrial(
+  tx: TransactionClient,
+  { person, schoolId }: { person: Person; schoolId: string },
+): Promise<void> {
+  const family = await findSigner(schoolId, tx);
 
-  // A teacher alone has nothing to try, and a network's schools try for themselves.
-  if (!family || family.kind !== "school") {
-    return { problem: "hasPlan" };
+  if (!family || family.kind === "network") {
+    return;
   }
 
-  return db.transaction(async (tx) => {
-    const { timeZone } = family;
-    const startsOn = getIsoDay({ now: new Date(), timeZone });
-    const endsOn = addIsoDays({ day: startsOn, days: TRIAL_DAYS - 1 });
-    const { endsAt, startsAt } = toMoments({ endsOn, startsOn, timeZone });
-    const same = await listSame(tx, schoolId);
+  const { timeZone } = family;
+  const today = getIsoDay({ now: new Date(), timeZone });
 
-    const onThoseDays = await claimPlanDays({
-      asked: { coveredIds: [], endsAt, referenceId: schoolId, startsAt },
-      family,
-      product: "schools",
-      tx,
-    });
+  const ownEnd = (await hadPlanBefore(tx, schoolId))
+    ? addIsoDays({ day: today, days: -1 })
+    : await findOwnDays({ person, schoolId, tx });
 
-    const before = await readHeldPlans({ db: tx, organizationIds: same, product: "schools" });
+  const { endsOn, startsOn } = pickDays({ ownEnd, today });
+  const { endsAt, startsAt } = toMoments({ endsOn, startsOn, timeZone });
 
-    if (onThoseDays.length > 0 || before.length > 0) {
-      return { problem: "hasPlan" };
-    }
+  const onThoseDays = await claimPlanDays({
+    asked: { coveredIds: [], endsAt, referenceId: schoolId, startsAt },
+    family,
+    product: "schools",
+    tx,
+  });
 
-    if (await hasUnconfirmedTrial({ person, schoolId, tx })) {
-      return { problem: "otherWaits" };
-    }
+  const before = await readHeldPlans({ db: tx, organizationIds: [schoolId], product: "schools" });
 
-    const { id: subscriptionId } = foundRow(
-      await tx
-        .insert(tables.subscriptions)
-        .values({
-          periodEnd: endsAt,
-          periodStart: startsAt,
-          plan: "schoolAndLessons",
-          provider: "zoonk",
-          referenceId: schoolId,
-          status: "trialing",
-        })
-        .returning({ id: tables.subscriptions.id }),
-    );
+  if (onThoseDays.length + before.length > 0) {
+    return;
+  }
 
+  const { id: subscriptionId } = foundRow(
     await tx
-      .insert(tables.organizationContracts)
+      .insert(tables.subscriptions)
       .values({
-        contactEmail: person.email,
-        contactName: person.name || person.email,
-        endsOn: parseIsoDay(endsOn),
-        givenAt: new Date(),
-        organizationId: schoolId,
-        people: students,
-        product: "schools",
-        startsOn: parseIsoDay(startsOn),
-        state: "agreed",
-        subscriptionId,
-      });
+        periodEnd: endsAt,
+        periodStart: startsAt,
+        plan: "schoolAndLessons",
+        provider: "zoonk",
+        referenceId: schoolId,
+        status: "trialing",
+      })
+      .returning({ id: tables.subscriptions.id }),
+  );
 
-    return {};
+  await tx
+    .insert(tables.organizationContracts)
+    .values({
+      contactEmail: person.email,
+      contactName: person.name || person.email,
+      endsOn: parseIsoDay(endsOn),
+      givenAt: new Date(),
+      organizationId: schoolId,
+      product: "schools",
+      startsOn: parseIsoDay(startsOn),
+      state: "agreed",
+      subscriptionId,
+    });
+}
+
+/** The first of its people comes in to a school our team opened and gave no plan: its days start with them. */
+export async function beginTrialOnEntry({
+  schoolId,
+  userId,
+}: {
+  schoolId: string;
+  userId: string;
+}): Promise<void> {
+  const where = matching.subscriptions({ referenceId: schoolId });
+
+  if ((await db.$count(tables.subscriptions, where)) > 0) {
+    return;
+  }
+
+  await db.transaction(async (tx) => {
+    const person = foundRow(await tx.query.users.findFirst({ where: { id: userId } }));
+    await beginTrial(tx, { person, schoolId });
   });
 }

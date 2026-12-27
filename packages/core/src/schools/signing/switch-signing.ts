@@ -18,6 +18,7 @@ export const switchSigning = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "switchSigning",
+  needsLessons: true,
   output: z.object({ isMath: z.boolean(), isOn: z.boolean() }),
   run: async ({ db }, { classSubjectId, isOn, personId }) => {
     foundRow(

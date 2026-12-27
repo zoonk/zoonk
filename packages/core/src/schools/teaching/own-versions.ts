@@ -32,6 +32,7 @@ export const listOwnVersions = defineSchoolList({
   from: () => "everySchool",
   input: z.strictObject({ itemId: uuidSchema() }),
   name: "listOwnVersions",
+  needsLessons: true,
   output: z.object({ versions: z.array(versionSchema) }),
   run: async ({ personIds, reach }, { itemId }) => {
     const rows = await reach.classSessions.findMany({

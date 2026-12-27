@@ -52,6 +52,7 @@ export const startTraining = defineSchoolChange({
   isOwnWork: true,
   load: loadLessonToTake,
   name: "startTraining",
+  needsLessons: true,
   output: z.object({ clockId: uuidSchema(), run: shaped("GivenLessonRun") }),
   run: async ({ actor, db, loaded: { course, played }, now }, { courseId, lessonId, version }) => {
     const { personId } = actor;
@@ -108,6 +109,7 @@ export const answerTraining = defineSchoolChange({
   isOwnWork: true,
   load: loadAnsweredScreen,
   name: "answerTraining",
+  needsLessons: true,
   output: lessonAnswerOutput,
   run: async (
     { actor: { personId }, db, loaded: { receivedAt, screen } },
@@ -142,6 +144,7 @@ export const keepTrainingPlace = defineSchoolChange({
   isOwnWork: true,
   load: ({ lessonId, version }) => loadGivenRows({ lessonId, version }),
   name: "keepTrainingPlace",
+  needsLessons: true,
   output: moved,
   run: async ({ actor: { personId }, db, loaded: steps }, { lessonId, place, runId, version }) => {
     const held = await holdTraining({ db, id: runId, personId });
@@ -172,6 +175,7 @@ export const keepTrainingClock = defineSchoolChange({
   input: z.strictObject({ ...atSchool, clock: lessonClockInputSchema }),
   isOwnWork: true,
   name: "keepTrainingClock",
+  needsLessons: true,
   output: moved,
   run: async ({ actor: { personId }, db }, { clock }) => {
     const held = await holdTraining({ db, id: clock.runId, personId });
@@ -271,6 +275,7 @@ export const finishTraining = defineSchoolChange({
     return course && screens ? { course, screens } : null;
   },
   name: "finishTraining",
+  needsLessons: true,
   output: z.object({
     /** Once the last lesson of the course is done. */
     certificate: z

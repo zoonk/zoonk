@@ -1,7 +1,7 @@
 import { chunk } from "@zoonk/utils/chunk";
 
 /** How many official items are written together: about two weeks of classes. */
-export const UNIT_ITEMS = 5;
+const UNIT_ITEMS = 5;
 
 export type FoundUnit = {
   /** How many of the class's times come before the first one that needs it. */

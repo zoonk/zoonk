@@ -2,11 +2,11 @@ import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { type ContractPlan } from "../../contracts/contract-terms";
 import { type PlanNow } from "../../contracts/find-plans";
 import { type SchoolAction, type SchoolArea } from "../access/areas";
-import { type SchoolAudience } from "../access/grants";
+import { AI_TOOLS, type SchoolSettings } from "../schools/school-settings";
 
 /**
- * How long everything goes on after a plan ends, while a school and our team agree on the next one. A card pays by
- * the month and is asked for two weeks when it fails, so nothing goes on after it.
+ * How long everything goes on after a contract ends, while a school and our team agree on the next one. A trial
+ * says its last day a week before, and a card is asked for two weeks when it fails, so nothing goes on after them.
  */
 const READ_ONLY_AFTER_DAYS = 30;
 /** How long a school can still read and take its records after that. */
@@ -20,7 +20,7 @@ export type SchoolPlan = {
   /** Paid by card or another way Stripe takes, so it renews by itself. */
   isCard: boolean;
   isTrial: boolean;
-  /** What it has now. Null for a teacher alone, or a school that never had one. */
+  /** What it has now. Null for a school that never had one. */
   name: SchoolPlanName | null;
   /** When the first plan agreed for later starts. */
   nextStartsAt: Date | null;
@@ -56,10 +56,14 @@ export function isSchoolPlanName(name: string): name is SchoolPlanName {
 export function getLastDays({
   endsAt,
   isCard,
+  isTrial,
   timeZone,
-}: Pick<SchoolPlan, "isCard"> & { endsAt: Date; timeZone: string }) {
+}: Pick<SchoolPlan, "isCard" | "isTrial"> & { endsAt: Date; timeZone: string }) {
   const endedOn = getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone });
-  const worksUntil = isCard ? endedOn : addIsoDays({ day: endedOn, days: READ_ONLY_AFTER_DAYS });
+
+  const worksUntil =
+    isCard || isTrial ? endedOn : addIsoDays({ day: endedOn, days: READ_ONLY_AFTER_DAYS });
+
   return { endedOn, readUntil: addIsoDays({ day: worksUntil, days: DOWNLOAD_DAYS }), worksUntil };
 }
 
@@ -67,10 +71,16 @@ function getEndedState({
   endsAt,
   hasNext,
   isCard,
+  isTrial,
   now,
   timeZone,
-}: Pick<SchoolPlan, "isCard"> & { endsAt: Date; hasNext: boolean; now: Date; timeZone: string }) {
-  const { readUntil, worksUntil } = getLastDays({ endsAt, isCard, timeZone });
+}: Pick<SchoolPlan, "isCard" | "isTrial"> & {
+  endsAt: Date;
+  hasNext: boolean;
+  now: Date;
+  timeZone: string;
+}) {
+  const { readUntil, worksUntil } = getLastDays({ endsAt, isCard, isTrial, timeZone });
   const today = getIsoDay({ now, timeZone });
 
   if (today <= worksUntil) {
@@ -112,21 +122,13 @@ export function toSchoolPlan({
             endsAt: held.endsAt,
             hasNext: nextStartsAt !== null,
             isCard,
+            isTrial: held.isTrial,
             now,
             timeZone,
           }),
     subscriptionId: held.id,
   };
 }
-
-/** What running a school adds to a teacher alone. */
-const SCHOOL_ONLY: ReadonlySet<SchoolArea> = new Set([
-  "attendance",
-  "marks",
-  "messages",
-  "results",
-  "rounds",
-]);
 
 /**
  * What a school that left may still change: who has access, which adult may see a child, who a child asked
@@ -140,19 +142,38 @@ const NEVER_READ_ONLY: ReadonlySet<SchoolArea> = new Set([
   "roles",
 ]);
 
+/** Nobody is in a school that never had a plan: whoever comes in first starts its trial. */
+const IS_CLOSED: ReadonlySet<SchoolPlan["state"]> = new Set(["closed", "none"]);
+
 /** What's left to whoever answers for a school whose records are about to go. */
 const NEVER_CLOSED: ReadonlySet<SchoolArea> = new Set(["exports", "money", "settings"]);
 
-type Asked = { action: SchoolAction; area: SchoolArea; audiences: readonly SchoolAudience[] };
-
-/** Lessons a student does alone are what School and lessons adds. */
+/** Our lessons, plans, worksheets and questions, what students do on a screen, and what a model does for anyone. */
 export function hasLessons({ name }: Pick<SchoolPlan, "name">): boolean {
   return name === "schoolAndLessons";
 }
 
-function needsLessons({ area, audiences }: Asked): boolean {
-  return area === "learning" && audiences.every((audience) => audience === "student");
+/**
+ * What a school set for itself, as its plan lets it: without lessons a model only puts messages in a family's
+ * language. What it chose is kept, and is back with the other plan.
+ */
+export function limitToPlan(settings: SchoolSettings, plan: SchoolPlan): SchoolSettings {
+  if (hasLessons(plan)) {
+    return settings;
+  }
+
+  const { messages } = settings.aiTools;
+  const off = Object.fromEntries(AI_TOOLS.map((tool) => [tool, false]));
+
+  return {
+    ...settings,
+    ai: {},
+    aiTools: { ...off, messages: messages ?? true },
+    readsPlans: false,
+  };
 }
+
+type Asked = { action: SchoolAction; area: SchoolArea; needsLessons?: boolean };
 
 /**
  * Whether the school's plan has this. `absent` is answered as if it weren't there, and `readOnly` is said,
@@ -160,18 +181,16 @@ function needsLessons({ area, audiences }: Asked): boolean {
  */
 export function checkPlan(
   { name, state }: Pick<SchoolPlan, "name" | "state">,
-  asked: Asked,
+  { action, area, needsLessons = false }: Asked,
 ): "absent" | "open" | "readOnly" {
-  const { action, area } = asked;
-
   if (
-    state === "closed" &&
+    IS_CLOSED.has(state) &&
     !(NEVER_CLOSED.has(area) && (action === "see" || area !== "settings"))
   ) {
     return "absent";
   }
 
-  if ((name === null && SCHOOL_ONLY.has(area)) || (!hasLessons({ name }) && needsLessons(asked))) {
+  if (needsLessons && !hasLessons({ name })) {
     return "absent";
   }
 

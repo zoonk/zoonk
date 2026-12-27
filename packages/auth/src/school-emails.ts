@@ -128,6 +128,41 @@ export async function sendSchoolFirstPayment({
   });
 }
 
+/** A week before a school's trial ends with no plan picked, with what each one would cost today. */
+export async function sendSchoolTrialEnding({
+  email,
+  language,
+  on,
+  prices,
+  school,
+  students,
+  url,
+}: ToSchool & {
+  /** The last day of the trial. */
+  on: Date;
+  /** A month of each plan, in the currency's smallest unit. */
+  prices: { currency: string; school: number; schoolAndLessons: number };
+  students: number;
+}): Promise<void> {
+  const t = await getTranslation(language);
+  const { currency } = prices;
+
+  await sendLetter({
+    action: { label: t.schoolTrialEndingAction, url },
+    email,
+    intro: `${t.schoolTrialEndingPrices} ${t.schoolTrialEndingIntro}`,
+    note: t.schoolTrialEndingNote,
+    subject: t.schoolTrialEndingSubject,
+    values: {
+      all: formatPrice(prices.schoolAndLessons, currency, language),
+      day: toDay(on, language),
+      only: formatPrice(prices.school, currency, language),
+      school,
+      students: new Intl.NumberFormat(language).format(students),
+    },
+  });
+}
+
 /** Once for each bill that wasn't paid when it came. */
 export async function sendSchoolPaymentFailed({
   email,

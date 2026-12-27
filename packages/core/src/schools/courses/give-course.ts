@@ -113,6 +113,7 @@ export const giveCourseToGrade = defineSchoolChange({
   input: toGrade,
   load: loadCourse,
   name: "giveCourseToGrade",
+  needsLessons: true,
   /** `giftId` is what Undo names, so it takes back this press and nothing else. */
   output: z.object({ classes: z.number(), giftId: uuidSchema() }),
   run: async ({ db, loaded, now, school }, { schoolId: _schoolId, ...given }) => {
@@ -140,6 +141,7 @@ export const takeCourseFromGrade = defineSchoolChange({
   area: "teaching",
   input: z.strictObject({ giftId: uuidSchema(), schoolId: uuidSchema() }),
   name: "takeCourseFromGrade",
+  needsLessons: true,
   output: z.object({ classes: z.number() }),
   run: async ({ db, now }, { giftId }) => {
     const gifted = await findGifted({ db, giftId });
@@ -156,6 +158,7 @@ export const giveCourseToClass = defineSchoolChange({
   input: toClass,
   load: loadCourse,
   name: "giveCourseToClass",
+  needsLessons: true,
   output: z.object({ giftId: uuidSchema() }),
   run: async ({ actor, db, loaded, now }, { classId, ...given }) => {
     const { gradeKeys, rules } = await readClassRules(db, classId);
@@ -229,6 +232,7 @@ export const takeCourseFromClass = defineSchoolChange({
   area: "teaching",
   input: z.strictObject({ classId: uuidSchema(), giftId: uuidSchema() }),
   name: "takeCourseFromClass",
+  needsLessons: true,
   output: z.object({}),
   run: async ({ actor, db, now }, { classId, giftId }) => {
     const gifted = await findGifted({ classId, db, giftId });

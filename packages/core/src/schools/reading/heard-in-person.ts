@@ -17,6 +17,7 @@ export const heardInPerson = defineSchoolChange({
   area: "work",
   input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
   name: "heardInPerson",
+  needsLessons: true,
   output: z.object({ workId: uuidSchema() }),
   run: async ({ db, now, target }, { assignmentId, enrollmentId }) => {
     const { classId } = target;

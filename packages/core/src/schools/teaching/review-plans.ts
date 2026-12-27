@@ -48,6 +48,7 @@ export const sendPlans = defineSchoolChange({
     sessionIds: z.array(uuidSchema()).min(1).max(MOST_AT_ONCE),
   }),
   name: "sendPlans",
+  needsLessons: true,
   output: z.object({ sent: z.int() }),
   run: async ({ db, now, school }, { classSubjectId, sessionIds }) => {
     if (!school.settings.readsPlans) {
@@ -96,6 +97,7 @@ export const answerPlan = defineSchoolChange({
     words: wordsSchema,
   }),
   name: "answerPlan",
+  needsLessons: true,
   output: z.object({}),
   run: async ({ actor, db, may, now }, { read, sessionId, state, words }) => {
     const { ownPlan, planId, plannedById, review: saved } = await lockSession(db, sessionId);
@@ -166,6 +168,7 @@ export const listPlansToRead = defineSchoolList({
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listPlansToRead",
+  needsLessons: true,
   output: toReadSchema,
   run: async ({ now, personIds, reach, schools }) => {
     const [school] = schools;

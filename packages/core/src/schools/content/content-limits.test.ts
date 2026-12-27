@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { type ContentPayer, db, eq, foundRow, sameAs, tables } from "@zoonk/db";
+import { sendEmail } from "@zoonk/mailer";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { reportFailure } from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { listFullLimits, readSpent } from "../../library/official-units/claim-writing";
+import { readSpent } from "../../library/official-units/claim-writing";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { oweSchoolWork } from "../due/school-due";
 import { claimOwedContent } from "./claim-owed-content";
-import { getPlanLimit, getTrialsPot } from "./content-limits";
+import { getTrialsPot } from "./content-limits";
 import { findPayment } from "./content-payment";
 import { getItemWait } from "./get-item-wait";
-import { tellNothingLeft } from "./tell-nothing-left";
 
 vi.mock("@zoonk/utils/logger", async (original) => ({
   ...(await original<object>()),
@@ -163,58 +163,67 @@ async function payByCard({ schoolId }: School, { seats }: { seats: number }) {
 const addMonths = (date: Date, months: number) =>
   new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, date.getUTCDate()));
 
+/** What our team was told, by its subject and what it says. */
+const listTold = () =>
+  vi.mocked(sendEmail).mock.calls.map(([{ subject, ...said }]) => [subject, JSON.stringify(said)]);
+
 describe("how much a plan may have written", () => {
   beforeEach(() => {
     vi.mocked(reportFailure).mockReset();
+    vi.mocked(sendEmail).mockReset();
+    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
   });
 
-  it.each([
-    { limitUsd: 36, name: "schoolAndLessons", students: 3 },
-    { limitUsd: 3000, name: "schoolAndLessons", students: 300 },
-    { limitUsd: 5000, name: "schoolAndLessons", students: 20_000 },
-    { limitUsd: 900, name: "school", students: 300 },
-    { isTrial: true, limitUsd: 30, name: "schoolAndLessons", students: 300 },
-    { contentUsd: 0, limitUsd: 0, name: "schoolAndLessons", students: 300 },
-    { contentUsd: 7000, limitUsd: 7000, name: "school", students: 300 },
-  ] as const)(
-    "is $limitUsd a year for $students students of $name",
-    ({ limitUsd, name, students, ...rest }) => {
-      const terms = {
-        cardMonth: null,
-        contentUsd: null,
-        isTrial: false,
-        name,
-        students,
-        subscriptionId: "plan",
-        ...rest,
-      };
+  it("goes on for a plan that pays, whatever it had written, and only our team hears of it", async () => {
+    const school = await makeOneSchool({ classes: [CLASS], contract: null });
+    const { subscriptionId } = await payByCard(school, { seats: 100 });
+    const { claim, wait } = await askForItem(school);
+    await spend({ costUsd: 1200, payer: "contract", subscriptionId });
 
-      expect(getPlanLimit({ now: new Date(), terms })).toMatchObject({ limitUsd });
-    },
-  );
+    await expect(wait()).resolves.toStrictEqual({ kind: "writing" });
+    await expect(claim().then(({ runs }) => runs)).resolves.toHaveLength(1);
 
-  it("counts the last 12 months, whatever a plan spent before them", async () => {
+    const about = await askForItem(school);
+    await about.claim();
+
+    // Once for the month and once for the year, and not again the next time.
+    expect(listTold()).toHaveLength(2);
+    expect(reportFailure).not.toHaveBeenCalled();
+  });
+
+  it("stops one that pays only where nothing honest gets, and the school isn't told", async () => {
     const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
+    const { claim, wait } = await askForItem(school);
     const { subscriptionId } = await readPayment(school);
+    await spend({ costUsd: 5000, payer: "contract", subscriptionId });
 
-    const listFull = async () =>
-      listFullLimits({ payment: await readPayment(school), pieces: ["classPlan", "lessons"] });
+    await expect(claim().then(({ runs }) => runs)).resolves.toHaveLength(0);
 
-    const spendIn = (months: number) =>
-      spend({
-        costUsd: 2999,
-        createdAt: addMonths(new Date(), -months),
-        payer: "contract",
-        subscriptionId,
-      });
+    await claim();
 
-    await spendIn(13);
+    expect(reportFailure).toHaveBeenCalledOnce();
+    await expect(wait()).resolves.toStrictEqual({ kind: "writing" });
+  });
 
-    await expect(listFull()).resolves.toStrictEqual([]);
+  it("gives a month its card didn't pay no more than a trial has", async () => {
+    const school = await makeOneSchool({ classes: [CLASS], contract: null });
+    const { subscriptionId } = await payByCard(school, { seats: 0 });
+    const { claim } = await askForItem(school);
+    await spend({ costUsd: 250, payer: "contract", subscriptionId });
 
-    await spendIn(11);
+    await expect(claim().then(({ runs }) => runs)).resolves.toHaveLength(0);
+  });
 
-    await expect(listFull()).resolves.toMatchObject([{ limitUsd: 3000, opensAt: null }]);
+  it("writes nothing on School, and keeps what's owed for the day it has lessons", async () => {
+    const plan = { ...CONTRACT, plan: "school" } as const;
+    const school = await makeOneSchool({ classes: [CLASS], contract: plan });
+    const { claim } = await askForItem(school);
+
+    await expect(claim().then(({ runs }) => runs)).resolves.toHaveLength(0);
+
+    await expect(
+      db.query.schoolDues.findMany({ where: { kind: "writeCourse", schoolId: school.schoolId } }),
+    ).resolves.toHaveLength(1);
   });
 
   it("counts what each call came to, however late it was saved", async () => {
@@ -236,41 +245,6 @@ describe("how much a plan may have written", () => {
     await saveCall({ contentWritingId: id, costUsd: 1.3 });
 
     await expect(own && readSpent(own)).resolves.toBeCloseTo(1.8);
-  });
-
-  it("gives a plan paid by card a month's part until its next bill, and our team hears nothing of it", async () => {
-    const school = await makeOneSchool({ classes: [CLASS], contract: null });
-    const { subscriptionId } = await payByCard(school, { seats: 300 });
-
-    const { limits, ...payment } = await readPayment(school);
-    const [year, month] = limits;
-
-    expect(payment).toMatchObject({ payer: "contract", subscriptionId });
-    expect([year?.limitUsd, month?.limitUsd]).toStrictEqual([3000, 420]);
-
-    const { claim, wait } = await askForItem(school);
-    const before = { costUsd: 420, payer: "contract", subscriptionId } as const;
-    await spend({ ...before, createdAt: addMonths(new Date(), -2) });
-
-    await expect(wait()).resolves.toStrictEqual({ kind: "writing" });
-
-    await spend(before);
-
-    await expect(wait()).resolves.toStrictEqual({
-      kind: "notWritten",
-      opensOn: month?.opensAt?.toISOString().slice(0, 10),
-    });
-
-    await claim();
-
-    expect(reportFailure).not.toHaveBeenCalled();
-  });
-
-  it("gives a school that pays for two students what a teacher with no plan has", async () => {
-    const school = await makeOneSchool({ classes: [CLASS], contract: null });
-    await payByCard(school, { seats: 2 });
-
-    await expect(readPayment(school)).resolves.toMatchObject({ payer: "alone" });
   });
 
   it("goes on with what a trial spent once a card is added to it", async () => {
@@ -301,11 +275,29 @@ describe("how much a plan may have written", () => {
     } = await readPayment(school);
 
     expect(payment).toMatchObject({ payer: "trial", subscriptionId });
-    expect(own).toMatchObject({ limitUsd: 30 });
     await expect(own && readSpent(own)).resolves.toBe(30);
   });
 
-  it("gives the last of the trials' pot to one of two that ask at once, and our team hears it once", async () => {
+  it("tells our team at half of a trial, and the trial only that a plan has it written", async () => {
+    const school = await makeOneSchool({ classes: [CLASS], contract: TRIAL });
+    const { subscriptionId } = await readPayment(school);
+    const { claim, wait } = await askForItem(school);
+    await spend({ costUsd: 130, payer: "trial", subscriptionId });
+    await claim();
+
+    expect(listTold().filter(([, said]) => said?.includes("half of what one trial"))).toHaveLength(
+      1,
+    );
+
+    await spend({ costUsd: 125, payer: "trial", subscriptionId });
+    const next = await askForItem(school);
+
+    await expect(next.wait()).resolves.toStrictEqual({ kind: "needsPlan" });
+    // What's begun is finished.
+    await expect(wait()).resolves.toStrictEqual({ kind: "writing" });
+  });
+
+  it("gives the last of the trials' pot to one of two that ask at once", async () => {
     const trials = [
       await makeOneSchool({ classes: [CLASS], contract: TRIAL }),
       await makeOneSchool({ classes: [CLASS], contract: TRIAL }),
@@ -322,76 +314,6 @@ describe("how much a plan may have written", () => {
 
     const late = asked[claims.findIndex(({ runs }) => runs.length === 0)];
 
-    // It says the day the pot has room again.
-    await expect(late?.wait()).resolves.toStrictEqual({
-      kind: "notWritten",
-      opensOn: pot.opensAt?.toISOString().slice(0, 10),
-    });
-
-    await late?.claim();
-
-    expect(vi.mocked(reportFailure).mock.calls).toStrictEqual([
-      ["Nothing is left for new school content", { key: "trials", tags: undefined }],
-    ]);
-  });
-
-  it("tells our team when the pot of teachers alone is empty, and not when one had their part", async () => {
-    const school = await makeOneSchool({ classes: [CLASS], contract: null });
-    const { limits, ...payment } = await readPayment(school);
-    const [pot, own] = limits;
-
-    await tellNothingLeft({ full: own ? [own] : [], payment: { ...payment, limits } });
-
-    expect(reportFailure).not.toHaveBeenCalled();
-
-    await tellNothingLeft({ full: pot ? [pot] : [], payment: { ...payment, limits } });
-    await tellNothingLeft({ full: limits, payment: { ...payment, limits } });
-
-    expect(vi.mocked(reportFailure).mock.calls).toStrictEqual([
-      ["Nothing is left for new school content", { key: "alone", tags: undefined }],
-    ]);
-  });
-
-  it("promises no day to a trial that's over before the pot has room", async () => {
-    const pot = getTrialsPot(new Date());
-    const [endsOn = ""] = (pot.opensAt?.toISOString() ?? "").split("T");
-    const lastDay = addMonths(new Date(`${endsOn}T00:00:00Z`), 0);
-    lastDay.setUTCDate(lastDay.getUTCDate() - 1);
-
-    const school = await makeOneSchool({
-      classes: [CLASS],
-      contract: { ...TRIAL, endsOn: lastDay.toISOString().slice(0, 10) },
-      timeZone: "UTC",
-    });
-
-    const { wait } = await askForItem(school);
-    await spend({ costUsd: pot.limitUsd, payer: "trial" });
-
-    await expect(wait()).resolves.toStrictEqual({ kind: "noneLeft" });
-  });
-
-  it("tells our team which contract has nothing left, once a day and without the school's name", async () => {
-    const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
-    const { claim, wait } = await askForItem(school);
-    const { subscriptionId } = await readPayment(school);
-    await spend({ costUsd: 3000, payer: "contract", subscriptionId });
-
-    await claim();
-    await claim();
-
-    const { id } = foundRow(
-      await db.query.organizationContracts.findFirst({
-        where: { organizationId: school.schoolId },
-      }),
-    );
-
-    expect(vi.mocked(reportFailure).mock.calls).toStrictEqual([
-      [
-        "Nothing is left for new school content",
-        { key: "plan", tags: { "contract.id": id, "subscription.id": subscriptionId } },
-      ],
-    ]);
-
-    await expect(wait()).resolves.toStrictEqual({ kind: "noneLeft" });
+    await expect(late?.wait()).resolves.toStrictEqual({ kind: "needsPlan" });
   });
 });

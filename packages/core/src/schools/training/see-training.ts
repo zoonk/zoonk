@@ -46,6 +46,7 @@ export const seeTraining = defineSchoolRead({
   area: "teaching",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeTraining",
+  needsLessons: true,
   output: z.object({
     certificates: z.array(trainingCertificateSchema),
     lessons: z.array(
@@ -97,6 +98,7 @@ export const seeTrainingLesson = defineSchoolRead({
   }),
   load: loadLessonToTake,
   name: "seeTrainingLesson",
+  needsLessons: true,
   output: z.object({
     learnerId: uuidSchema(),
     played: z
@@ -147,6 +149,7 @@ export const listTrainingHours = defineSchoolList({
   from: () => "everySchool",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listTrainingHours",
+  needsLessons: true,
   output: z.object({
     finished: z.array(
       trainingCertificateSchema
@@ -220,6 +223,7 @@ export const seeTrainingStart = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ runId: uuidSchema(), schoolId: uuidSchema() }),
   name: "seeTrainingStart",
+  needsLessons: true,
   output: z.date().nullable(),
   run: async ({ actor, db }, { runId }) => {
     const row = await db.query.trainingLessons.findFirst({

@@ -72,6 +72,7 @@ describe("what a phone sends late", () => {
     const late = {
       key: randomUUID(),
       name: "saveRoom",
+      needsLessons: true,
       sent: {
         asked: [
           {
@@ -222,6 +223,7 @@ describe("what a phone sends late", () => {
       const late = {
         key: randomUUID(),
         name: "answerTest",
+        needsLessons: true,
         sent: {
           answer: { selectedIndex: 0 },
           at: new Date().toISOString(),

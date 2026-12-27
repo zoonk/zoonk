@@ -17,6 +17,8 @@ import { type LoadedQuestion, QUESTION_CHANGES, loadQuestionChange } from "./que
 import {
   askSchema,
   loadAsks,
+  pickWay,
+  refuseOurs,
   testSetupSchema,
   toGivenQuestions,
   triesSchema,
@@ -91,6 +93,7 @@ export const draftTest = defineSchoolChange({
       return refuse("yearClosed");
     }
 
+    refuseOurs(school, copied);
     refuseTooOld(copied, getYoungestInClass(given));
 
     if (isOnlyOne) {
@@ -113,7 +116,7 @@ export const draftTest = defineSchoolChange({
         kind: "test",
         rules: toJson({
           ...setup,
-          ...(isWithoutCards && { way: "paper" }),
+          ...(setup?.way && { way: isWithoutCards ? "paper" : pickWay(school, setup.way) }),
           ...(exam && { exam: madeFromExamSchema.parse(exam) }),
           isFirst,
           levels: toLevels(copied),
@@ -246,6 +249,7 @@ export const changeTest = defineSchoolChange({
     { actor, db, loaded: { copied, skill }, now, school, target },
     { assignmentId, change },
   ) => {
+    refuseOurs(school, copied);
     const { content, row, rules } = await holdDraftTest(db, assignmentId);
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });
 
@@ -282,7 +286,10 @@ export const changeTest = defineSchoolChange({
         .set({
           ...(next && { content: toDraftContent(next) }),
           rules: toJson({
-            ...changeRules(rules, change),
+            ...changeRules(
+              rules,
+              change.kind === "way" ? { ...change, way: pickWay(school, change.way) } : change,
+            ),
             levels: { ...rules.levels, ...toLevels(copied) },
           } satisfies TestRules),
           ...(change.kind === "title" && { title: change.title }),

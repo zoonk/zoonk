@@ -12,10 +12,10 @@ export function endOfPlan(daysAgo: number, timeZone = "America/Chicago"): Date {
   });
 }
 
-/** Moves the end of the plan these schools stand on, or of the town's that has them. */
+/** Moves the end of the contract these schools stand on, or of the town's that has them. */
 export function endPlan(referenceIds: readonly string[], daysAgo: number) {
   return db
     .update(tables.subscriptions)
-    .set({ periodEnd: endOfPlan(daysAgo) })
+    .set({ periodEnd: endOfPlan(daysAgo), status: "active" })
     .where(matching.subscriptions({ referenceId: { in: [...referenceIds] } }));
 }

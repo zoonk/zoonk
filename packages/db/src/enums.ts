@@ -202,8 +202,6 @@ export type ContentPiece = (typeof ContentPiece)[keyof typeof ContentPiece];
 export const ContentPayer = {
   contract: "contract",
   trial: "trial",
-  /** The one pot every teacher with no plan shares. */
-  alone: "alone",
   /** Zoonk's, for what our team writes ahead. */
   zoonk: "zoonk",
 } as const;

@@ -253,6 +253,7 @@ export const saveRoom = defineSchoolChange({
   isOnPhone: true,
   load: async ({ sealed }) => openRoomSet(sealed),
   name: "saveRoom",
+  needsLessons: true,
   output: z.object({ questionIds: z.array(z.string()), saved: z.int() }),
   run: async (
     { actor, db, loaded: set, now, school, target },

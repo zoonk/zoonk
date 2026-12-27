@@ -7,6 +7,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { takeTry } from "../access/daily-tries";
 import { workInSchool } from "../access/work-in-school";
 import { askAboutMessage, mayAiReadMessage } from "../ai/ask-about-message";
+import { hasLessons } from "../plans/school-plan";
 import { hideNames } from "./hide-names";
 import { listNameWords } from "./names-of-school";
 import { type SeenMessage } from "./see-message";
@@ -43,7 +44,10 @@ export async function hearAnswer({
     );
 
     const { aboutId } = message;
-    const isAllowed = await mayAiReadMessage({ aboutId, childIds, db, school });
+
+    const isAllowed =
+      hasLessons(school.plan) && (await mayAiReadMessage({ aboutId, childIds, db, school }));
+
     return isAllowed ? { names: await listNameWords(db) } : null;
   });
 

@@ -72,6 +72,7 @@ export const seeToCheck = defineSchoolRead({
   area: "work",
   input: z.strictObject({ assignmentId: uuidSchema(), personId: uuidSchema().optional() }),
   name: "seeToCheck",
+  needsLessons: true,
   output: toCheckSchema,
   run: async ({ db, now, school, target, teaches }, { assignmentId, personId }) => {
     const assignment = foundRow(
@@ -191,6 +192,7 @@ export const checkAnswer = defineSchoolChange({
     workId: uuidSchema(),
   }),
   name: "checkAnswer",
+  needsLessons: true,
   needsSecondStep: ({ why }) => why !== undefined,
   output: z.object({ verdict: z.enum(["right", "waiting", "wrong"]) }),
   run: async (
@@ -280,6 +282,7 @@ export const checkWork = defineSchoolChange({
     workId: uuidSchema(),
   }),
   name: "checkWork",
+  needsLessons: true,
   output: z.object({ workId: uuidSchema() }),
   run: async ({ actor, db, now }, { points = [], result, words, workId }) => {
     const held = await holdWork(db, workId);

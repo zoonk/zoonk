@@ -65,6 +65,11 @@
   "schoolLessonsPlanName": "Okul ve dersler",
   "schoolPlanBilled": "Okullar için Zoonk, aylık. Her faturada o günkü öğrenciler sayılır, yeni gelenler bir sonrakine kadar ücretsizdir.",
   "schoolPlanName": "Okul",
+  "schoolTrialEndingAction": "Paket seç",
+  "schoolTrialEndingIntro": "Okul paketinde yoklama, notlar, kâğıt sınavlar ve ailelere mesajlar var. Diğerinde derslerimiz de var.",
+  "schoolTrialEndingNote": "Hiçbir şey kaybolmaz. Paket olmadan 90 gün boyunca her şeyi okuyup indirebilirsiniz, bir paket seçince hepsi geri gelir.",
+  "schoolTrialEndingPrices": "{school}: Deneme süresi {day} tarihinde bitiyor. Bugünkü öğrenci sayısıyla ({students}) Okul ayda {only}, Okul ve dersler {all}.",
+  "schoolTrialEndingSubject": "{school}: Deneme süreniz {day} tarihinde bitiyor",
   "schoolWordsAction": "Oku",
   "schoolWordsIntro": "{school}: Bir aile, bugün okulda olmayan bir öğrenci hakkında yazdı.",
   "schoolWordsSubject": "Bir aile devamsızlık hakkında yazdı"

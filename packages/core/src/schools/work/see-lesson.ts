@@ -23,6 +23,7 @@ export const seeGivenWork = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   isOnPhone: true,
   name: "seeGivenWork",
+  needsLessons: true,
   output: z.object({
     classSubjectId: uuidSchema(),
     courseId: uuidSchema().nullable(),
@@ -61,6 +62,7 @@ export const seeGivenLesson = defineSchoolRead({
   isOnPhone: true,
   load: loadToPlay,
   name: "seeGivenLesson",
+  needsLessons: true,
   output: z.object({
     given: z
       .object({
@@ -124,6 +126,7 @@ export const seeNextLesson = defineSchoolRead({
   isOnPhone: true,
   load: ({ courseId }) => loadCourseLessons(courseId),
   name: "seeNextLesson",
+  needsLessons: true,
   output: z.object({ lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable() }),
   run: async (given, { classSubjectId, courseId }) => {
     const { actor, db, loaded } = given;
@@ -147,6 +150,7 @@ export const seeLessonStart = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ workId: uuidSchema() }),
   name: "seeLessonStart",
+  needsLessons: true,
   output: z.date(),
   run: async ({ db }, { workId }) => {
     const work = foundRow(

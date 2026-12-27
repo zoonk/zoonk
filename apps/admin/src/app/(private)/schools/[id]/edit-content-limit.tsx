@@ -36,12 +36,12 @@ export function EditContentLimit({
         description={
           isTrial
             ? "An amount set here is outside what all trials share. Empty goes back to the usual one."
-            : "What’s being written is finished either way. Empty goes back to the usual amount."
+            : "Nothing stops here. We get an email. Empty goes back to the usual amount."
         }
         onOpenChange={setOpen}
         open={open}
         sheet
-        title="Most to write on this contract"
+        title={isTrial ? "Most to write in this trial" : "Tell us past this amount"}
       >
         <input name="contractId" type="hidden" value={contractId} />
         <LabeledField

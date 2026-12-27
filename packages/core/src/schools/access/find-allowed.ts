@@ -14,8 +14,8 @@ import { hasSecondStep } from "./second-step";
 import { type FoundTarget, type SchoolTarget, findTarget } from "./targets";
 
 export function toAsked(capability: SchoolCapability): Asked {
-  const { action, area, audiences } = capability;
-  return { action: "asks" in capability ? capability.asks : action, area, audiences };
+  const { action, area, audiences, needsLessons } = capability;
+  return { action: "asks" in capability ? capability.asks : action, area, audiences, needsLessons };
 }
 
 /**

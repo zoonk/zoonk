@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type SchoolArea } from "../access/areas";
 import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
-import { checkPlan } from "../plans/school-plan";
+import { checkPlan, hasLessons } from "../plans/school-plan";
 import { changeSettings } from "./change-settings";
 import { type SchoolTool, isToolOn } from "./tools";
 
@@ -13,23 +13,22 @@ const READS_PLANS = "readsPlans" as const;
 const toolSchema = z.enum([...areaTools.options, READS_PLANS]);
 const toolsSchema = z.object({ tools: z.array(z.object({ on: z.boolean(), tool: toolSchema })) });
 
-/** Only what its plan has: a teacher alone has none of them. */
+/** Only what its plan has. */
 export const seeSchoolTools = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSchoolTools",
   output: toolsSchema,
   run: async ({ school: { kind, plan, settings } }) => {
-    const has = (area: SchoolArea) =>
-      checkPlan(plan, { action: "see", area, audiences: ["staff"] }) === "open";
+    const has = (area: SchoolArea) => checkPlan(plan, { action: "see", area }) === "open";
 
     return {
       tools: [
         ...areaTools.options
           .filter((tool) => has(tool))
           .map((tool) => ({ on: isToolOn({ settings, tool }), tool })),
-        // A teacher alone has nobody to read theirs.
-        ...(kind === "solo" || !has("teaching")
+        // A teacher alone has nobody to read theirs, and without our plans there are none to read.
+        ...(kind === "solo" || !hasLessons(plan)
           ? []
           : [{ on: settings.readsPlans, tool: READS_PLANS }]),
       ],

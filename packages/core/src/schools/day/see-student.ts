@@ -19,6 +19,7 @@ export const seeStudentLearning = defineSchoolRead({
   input: ofPerson,
   isOnPhone: true,
   name: "seeStudentLearning",
+  needsLessons: true,
   output: z.object({
     languages: z.array(z.string()),
     subjects: z.array(

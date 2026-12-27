@@ -40,6 +40,7 @@ export const startTest = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "startTest",
+  needsLessons: true,
   output: startedSchema,
   run: async (given, { assignmentId }) => {
     const { db, now } = given;
@@ -165,6 +166,7 @@ export const beatTest = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "beatTest",
+  needsLessons: true,
   output: beatSchema,
   run: async ({ db, now }, { workId }) => {
     const { clock, isOver, work } = await holdRunning({ db, now, workId });
@@ -200,6 +202,7 @@ export const answerTest = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "answerTest",
+  needsLessons: true,
   output: beatSchema,
   run: async (
     { db, now, school },
@@ -281,6 +284,7 @@ export const handInTest = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "handInTest",
+  needsLessons: true,
   output: z.object({}),
   run: async ({ db, now }, { workId }) => {
     const { isOver, work } = await holdRunning({ db, now, workId });

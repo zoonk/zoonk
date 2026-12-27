@@ -29,6 +29,7 @@ export const seeWithoutNames = defineSchoolRead({
   area: "teaching",
   input: reportSchema.pick({ classSubjectId: true, message: true }),
   name: "seeWithoutNames",
+  needsLessons: true,
   output: z.object({ message: z.string() }),
   run: async ({ db }, { message }) => ({
     message: hideNames(message, await listNameWords(db)).text.replaceAll(/⟦\d+⟧/gu, "…"),

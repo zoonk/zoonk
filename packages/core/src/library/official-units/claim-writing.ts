@@ -32,11 +32,9 @@ const FORECAST_USD: Record<ContentPiece, number> = {
 /** The most that may be spent on some of what's written, and which. Dollars. */
 export type ContentLimit = {
   limitUsd: number;
-  /** When it has room again by itself. Null when that's not a day anybody can name. */
-  opensAt: Date | null;
   /** Null counts everything since the first. */
   since: Date | null;
-  where: { organizationIds?: readonly string[]; payer?: ContentPayer; subscriptionId?: string };
+  where: { payer?: ContentPayer; subscriptionId?: string };
 };
 
 /** Who pays, and every limit a new piece has to fit in. */
@@ -48,25 +46,20 @@ export type ContentPayment = {
   subscriptionId: string | null;
 };
 
-/** One amount a month for all of a payer's together, or for some of them. */
+/** One amount a month for all of a payer's together. */
 export function getPot({
   limitUsd,
   now,
-  organizationIds,
   payer,
 }: {
   limitUsd: number;
   now: Date;
-  organizationIds?: readonly string[];
   payer: ContentPayer;
 }): ContentLimit {
-  const startOf = (month: number) => new Date(Date.UTC(now.getUTCFullYear(), month, 1));
-
   return {
     limitUsd,
-    opensAt: startOf(now.getUTCMonth() + 1),
-    since: startOf(now.getUTCMonth()),
-    where: { organizationIds, payer },
+    since: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
+    where: { payer },
   };
 }
 
@@ -130,17 +123,13 @@ export async function readCosts(
 }
 
 export async function readSpent(
-  {
-    since,
-    where: { organizationIds, payer, subscriptionId },
-  }: Pick<ContentLimit, "since" | "where">,
+  { since, where: { payer, subscriptionId } }: Pick<ContentLimit, "since" | "where">,
   client: WritingDb = db,
 ): Promise<number> {
   const rows = await client.query.contentWritings.findMany({
     columns: { forecastUsd: true, id: true, state: true },
     where: {
       ...(since && { createdAt: { gte: since } }),
-      ...(organizationIds && { organizationId: { in: [...organizationIds] } }),
       ...(payer && { payer }),
       ...(subscriptionId && { subscriptionId }),
     },

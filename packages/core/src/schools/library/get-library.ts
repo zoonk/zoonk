@@ -45,8 +45,8 @@ export type NextForClass = Suggestion & { track: TeachingTrack };
 /** A lesson from a teacher's file, with a class of theirs that could have it. */
 export type OwnLibraryLesson = {
   id: string;
-  /** `stopped`: it failed, and they can ask again. `noneLeft`: the school's plan has nothing left for new ones. */
-  state: "noneLeft" | "ready" | "stopped" | "writing";
+  /** `stopped`: it failed, and they can ask again. `needsPlan`: it's written once the school picks a plan. */
+  state: "needsPlan" | "ready" | "stopped" | "writing";
   title: string;
   track: TeachingTrack | null;
 };

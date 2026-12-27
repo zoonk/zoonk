@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type HeldPlan } from "../../contracts/plan-days";
-import { checkPlan, toSchoolPlan } from "./school-plan";
+import { schoolSettingsSchema } from "../schools/school-settings";
+import { checkPlan, limitToPlan, toSchoolPlan } from "./school-plan";
 
 const ENDS = new Date("2028-02-01T03:00:00Z");
 const DAY_MS = 86_400_000;
@@ -23,11 +24,10 @@ function after(days: number) {
   return toSchoolPlan({ now, plan: { current: null, last: HELD, next: null }, timeZone });
 }
 
-const staff = ["staff"] as const;
-const takeAttendance = { action: "change", area: "attendance", audiences: staff } as const;
-const seeAttendance = { action: "see", area: "attendance", audiences: staff } as const;
-const takeEverythingOut = { action: "change", area: "exports", audiences: staff } as const;
-const playLesson = { action: "change", area: "learning", audiences: ["student"] } as const;
+const takeAttendance = { action: "change", area: "attendance" } as const;
+const seeAttendance = { action: "see", area: "attendance" } as const;
+const takeEverythingOut = { action: "change", area: "exports" } as const;
+const playLesson = { action: "change", area: "learning", needsLessons: true } as const;
 
 describe("what a plan opens", () => {
   it("goes on for 30 days after it ends, can be read for 90 more, and then is only its owner's to take", () => {
@@ -52,10 +52,13 @@ describe("what a plan opens", () => {
     ]);
   });
 
-  it("goes on for the last day a card paid and no other, since paying every second month would do", () => {
+  it.each([
+    { provider: "stripe" as const, why: "a card paid, since paying every second month would do" },
+    { isTrial: true, why: "a trial has" },
+  ])("goes on for the last day $why, and no other", ({ why: _why, ...kind }) => {
     const states = [-1, 0.9, 1, 89.9, 91].map((days) => {
       const now = new Date(ENDS.getTime() + (days - 1) * DAY_MS);
-      const last = { ...HELD, provider: "stripe" as const };
+      const last = { ...HELD, ...kind };
       return toSchoolPlan({ now, plan: { current: null, last, next: null }, timeZone }).state;
     });
 
@@ -74,7 +77,7 @@ describe("what a plan opens", () => {
     expect(states).toStrictEqual(["notice", "readOnly"]);
   });
 
-  it("leaves attendance out for a teacher alone, and lessons out of School", () => {
+  it("leaves lessons out of School, and everything where there was never a plan", () => {
     const none = toSchoolPlan({ now: ENDS, plan: undefined, timeZone });
     const school = { name: "school", state: "active" } as const;
     const lessons = { name: "schoolAndLessons", state: "active" } as const;
@@ -91,11 +94,23 @@ describe("what a plan opens", () => {
     ]);
   });
 
+  it("lets a model only put messages in a family's language on School, and keeps what was chosen", () => {
+    const chosen = schoolSettingsSchema.parse({ ai: { "6": "on" }, aiTools: { comments: true } });
+    const school = { ...after(-1), name: "school" } as const;
+
+    expect(limitToPlan(chosen, school)).toMatchObject({
+      ai: {},
+      aiTools: { comments: false, messages: true, plansAndTests: false, questions: false },
+    });
+
+    expect(limitToPlan(chosen, after(-1))).toStrictEqual(chosen);
+  });
+
   it("never stops a school from keeping a child safe", () => {
     const plan = after(60);
 
     const safety = (["care", "custody", "roles"] as const).map((area) =>
-      checkPlan(plan, { action: "change", area, audiences: staff }),
+      checkPlan(plan, { action: "change", area }),
     );
 
     expect(new Set(safety)).toStrictEqual(new Set(["open"]));

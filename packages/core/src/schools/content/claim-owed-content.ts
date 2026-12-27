@@ -9,9 +9,7 @@ import {
   type ItemPiece,
   type WantedItem,
   type WritingKey,
-  forecastItems,
 } from "../../library/official-units/claim-writing";
-import { type SchoolFacts } from "../access/school-facts";
 import { readSharedLibrary } from "../access/shared-library";
 import { workInSchool } from "../access/work-in-school";
 import { type TakenWork, delaySchoolWork, finishSchoolWork } from "../due/school-due";
@@ -20,7 +18,7 @@ import { type Wish, claimWishes } from "./claim-wishes";
 import { findPayment, listPieces } from "./content-payment";
 import { type ItemState, readContentState } from "./content-state";
 import { listFamilyLanguages } from "./family-languages";
-import { UNIT_ITEMS, findUnits } from "./find-units";
+import { findUnits } from "./find-units";
 import { type HomeTranslation, claimHomeTranslations, listHomeTranslations } from "./home-idea";
 import { wishForOwnLesson } from "./own-lesson-work";
 import { type PlacedCourse, findPlacedCourses, placeCourses } from "./place-courses";
@@ -124,7 +122,7 @@ async function wishForItem({
             : [],
         ),
         payment: await findPayment({ now, school: found.school }),
-        piecesFor: (stage) => listPieces(found.school, item, stage),
+        piecesFor: (stage) => listPieces(item, stage),
       }
     : { asked: [], payment: null, piecesFor: () => [] };
 }
@@ -166,17 +164,15 @@ async function answerItem({ now, work }: { now: Date; work: TakenWork }): Promis
 async function wishForTrack({
   now,
   payment,
-  school,
   track,
 }: {
   now: Date;
   payment: ContentPayment;
-  school: SchoolFacts;
   track: AskedTrack;
 }): Promise<{ isBeingWritten: boolean; wishes: Wish[] }> {
   const items = await listGradeItems(track);
 
-  const piecesOf = new Map(items.map((item) => [item.id, listPieces(school, item, track.stage)]));
+  const piecesOf = new Map(items.map((item) => [item.id, listPieces(item, track.stage)]));
 
   const units = findUnits({
     isOnlyFirst: payment.payer === "trial",
@@ -207,14 +203,6 @@ async function wishForTrack({
   };
 }
 
-/** A small school's plan never has enough for a whole unit, so it has one item at a time written, when it's planned. */
-function holdsUnit({ payment, school }: { payment: ContentPayment; school: SchoolFacts }): boolean {
-  const unitUsd =
-    UNIT_ITEMS * forecastItems([{ pieces: listPieces(school, { isWriting: false }) }]);
-
-  return payment.limits.every(({ limitUsd }) => limitUsd >= unitUsd);
-}
-
 /** A class's course: the unit it's in and the one after. */
 async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
   const found = await workInSchool(work.schoolId, async ({ db, school }) => ({
@@ -235,25 +223,9 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
     return { courses, home: [], waitsFor: "money", wishes: [], work };
   }
 
-  // A teacher with no plan has one item at a time written, when they plan it.
-  if (payment.payer === "alone") {
-    return {
-      courses,
-      home: [],
-      waitsFor: courses.length > 0 ? "money" : "nothing",
-      wishes: [],
-      work,
-    };
-  }
+  const answers = await Promise.all(tracks.map((track) => wishForTrack({ now, payment, track })));
 
-  const answers = await Promise.all(
-    tracks.map((track) => wishForTrack({ now, payment, school: found.school, track })),
-  );
-
-  const wishes = holdsUnit({ payment, school: found.school })
-    ? answers.flatMap((answer) => answer.wishes)
-    : [];
-
+  const wishes = answers.flatMap((answer) => answer.wishes);
   const isBeingWritten = answers.some((answer) => answer.isBeingWritten);
 
   const home = await Promise.all(

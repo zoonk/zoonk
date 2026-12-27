@@ -65,6 +65,11 @@
   "schoolLessonsPlanName": "学校とレッスン",
   "schoolPlanBilled": "学校向けZoonkの月額プランです。請求のたびにその日の生徒数を数え、新しい生徒は次の請求まで無料です。",
   "schoolPlanName": "学校",
+  "schoolTrialEndingAction": "プランを選ぶ",
+  "schoolTrialEndingIntro": "「学校」プランには、出席、成績、紙のテスト、保護者へのメッセージがあります。もう一方には、私たちのレッスンもあります。",
+  "schoolTrialEndingNote": "何も失われません。プランがなくても90日間はすべて読んでダウンロードでき、プランを選ぶと元どおりに使えます。",
+  "schoolTrialEndingPrices": "{school}：無料期間は{day}に終わります。今日の生徒数（{students}人）では、「学校」は月{only}、「学校とレッスン」は月{all}です。",
+  "schoolTrialEndingSubject": "{school}：無料期間は{day}に終わります",
   "schoolWordsAction": "読む",
   "schoolWordsIntro": "{school}：今日学校に来ていない生徒について、ご家庭から連絡がありました。",
   "schoolWordsSubject": "欠席についてご家庭から連絡がありました"

@@ -34,6 +34,7 @@ export const listCourseGrades = defineSchoolList({
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "listCourseGrades",
+  needsLessons: true,
   output: z.object({
     classes: z.array(shelfClassSchema),
     grades: z.array(gradeSchema),

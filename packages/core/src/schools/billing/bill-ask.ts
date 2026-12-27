@@ -61,7 +61,7 @@ export type SchoolBill = z.infer<typeof billSchema>;
 
 export const billAnswerSchema = z.object({
   bill: billSchema.optional(),
-  problem: z.enum(["cardFailed", "hasPlan", "notYours", "otherWaits"]).optional(),
+  problem: z.enum(["cardFailed", "hasPlan", "notYours"]).optional(),
   url: z.string().optional(),
 });
 

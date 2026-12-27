@@ -97,6 +97,7 @@ export const seeReadAloud = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   isOnPhone: true,
   name: "seeReadAloud",
+  needsLessons: true,
   output: readingSchema.nullable(),
   run: async (given, { assignmentId }) => {
     const { actor, db, now, school } = given;
@@ -152,6 +153,7 @@ export const startReading = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "startReading",
+  needsLessons: true,
   output: ownReading,
   run: async (given, { assignmentId }) => {
     const { actor, db, now, school } = given;
@@ -208,6 +210,7 @@ export const seeReadingPlace = defineSchoolRead({
   audiences: STUDENT,
   input: z.strictObject({ workId: uuidSchema() }),
   name: "seeReadingPlace",
+  needsLessons: true,
   output: z.object({ language: z.string(), schoolId: uuidSchema(), text: z.string() }).nullable(),
   run: async ({ db, school }, { workId }) => {
     const work = foundRow(await db.query.works.findFirst({ where: { id: workId } }));
@@ -227,6 +230,7 @@ export const finishReading = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "finishReading",
+  needsLessons: true,
   output: z.object({ hardWords: z.array(z.string()), pace: z.int().nullable() }),
   run: async ({ db, now }, { attemptId, workId }) => {
     const held = await holdWork(db, workId);

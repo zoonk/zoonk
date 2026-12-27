@@ -71,6 +71,7 @@ export const seeRoom = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ classId: uuidSchema(), classSubjectId: uuidSchema().optional() }),
   name: "seeRoom",
+  needsLessons: true,
   output: roomViewSchema.nullable(),
   run: async ({ actor, db, now, school }, { classId, classSubjectId: asked }) => {
     const given = await readClassToGive({ classId, db, now, school });

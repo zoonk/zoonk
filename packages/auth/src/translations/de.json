@@ -65,6 +65,11 @@
   "schoolLessonsPlanName": "Schule und Lektionen",
   "schoolPlanBilled": "Zoonk für Schulen, monatlich. Jede Rechnung zählt die Kinder an diesem Tag, und neue kosten bis zur nächsten nichts.",
   "schoolPlanName": "Schule",
+  "schoolTrialEndingAction": "Tarif auswählen",
+  "schoolTrialEndingIntro": "Der Tarif Schule hat Anwesenheit, Noten, Tests auf Papier und Nachrichten an Familien. Der andere hat auch unsere Lektionen.",
+  "schoolTrialEndingNote": "Nichts geht verloren. Ohne Tarif können Sie 90 Tage lang alles lesen und herunterladen, und mit einem Tarif ist alles wieder da.",
+  "schoolTrialEndingPrices": "{school}: Die Testphase endet am {day}. Für die {students} Kinder von heute kostet Schule {only} im Monat und Schule und Lektionen {all}.",
+  "schoolTrialEndingSubject": "{school}: Ihre Testphase endet am {day}",
   "schoolWordsAction": "Lesen",
   "schoolWordsIntro": "{school}: Eine Familie hat wegen eines Kindes geschrieben, das heute nicht in der Schule ist.",
   "schoolWordsSubject": "Eine Familie hat wegen einer Fehlzeit geschrieben"

@@ -27,6 +27,7 @@ export const seeStanding = defineSchoolRead({
     skillIds: z.array(uuidSchema()).max(MOST_SKILLS),
   }),
   name: "seeStanding",
+  needsLessons: true,
   output: z.object({
     /** Who tried one of them and doesn't have it yet. */
     behind: z.array(studentSchema),

@@ -97,6 +97,7 @@ export const keepDraft = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "keepDraft",
+  needsLessons: true,
   output: keptDraft,
   run: async (given, { assignmentId, over, pasted: hasPasted, text }) => {
     const { db, now } = given;
@@ -151,6 +152,7 @@ export const addWorkFile = defineSchoolChange({
   input: inAssignment.extend({ ending: z.enum(WORK_FILE_ENDINGS) }),
   isOwnWork: true,
   name: "addWorkFile",
+  needsLessons: true,
   output: withFiles.extend({ claimed: claimedFileSchema }),
   run: async (given, { assignmentId, ending }) => {
     const { db, school } = given;
@@ -175,6 +177,7 @@ export const removeWorkFile = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "removeWorkFile",
+  needsLessons: true,
   output: withFiles,
   run: async (given, { assignmentId, name }) => {
     const { db, school } = given;
@@ -209,6 +212,7 @@ export const handIn = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "handIn",
+  needsLessons: true,
   /** `isToRead` when a first read is owed before the teacher's: `startFirstRead` begins it. */
   output: ownWork.extend({ isToRead: z.boolean() }),
   run: async (given, { assignmentId, over, pasted: hasPasted, text }) => {
@@ -271,6 +275,7 @@ export const takeBackHandIn = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "takeBackHandIn",
+  needsLessons: true,
   output: ownWork,
   run: async ({ db }, { workId }) => {
     const held = await holdWork(db, workId);

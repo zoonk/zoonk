@@ -34,6 +34,7 @@ export const startLesson = defineSchoolChange({
   isOwnWork: true,
   load: loadToPlay,
   name: "startLesson",
+  needsLessons: true,
   output: z.object({ clockId: uuidSchema(), run: shaped("GivenLessonRun") }),
   run: async (given, sent) => {
     const player = await findLessonPlayer(given, sent);
@@ -84,6 +85,7 @@ export const openNextLesson = defineSchoolChange({
     return { lessons, loaded: version ? await loadToPlay({ lessonId, version }) : null, version };
   },
   name: "openNextLesson",
+  needsLessons: true,
   output: z.object({ assignmentId: uuidSchema() }),
   run: async (given, { classSubjectId, courseId, lessonId }) => {
     const { actor, db, target } = given;
@@ -132,6 +134,7 @@ export const answerGivenLesson = defineSchoolChange({
   isOwnWork: true,
   load: loadAnsweredScreen,
   name: "answerGivenLesson",
+  needsLessons: true,
   output: lessonAnswerOutput,
   run: async (
     { db, loaded: { receivedAt, screen }, school },
@@ -167,6 +170,7 @@ export const keepLessonPlace = defineSchoolChange({
   isOwnWork: true,
   load: ({ lessonId, version }) => loadGivenRows({ lessonId, version }),
   name: "keepLessonPlace",
+  needsLessons: true,
   output: movedSchema,
   run: async ({ db, loaded: steps }, { place, workId, ...given }) => ({
     after: {},
@@ -183,6 +187,7 @@ export const keepLessonClock = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "keepLessonClock",
+  needsLessons: true,
   output: movedSchema,
   run: async ({ db }, input) => ({
     after: {},
@@ -209,6 +214,7 @@ export const finishLesson = defineSchoolChange({
       : null;
   },
   name: "finishLesson",
+  needsLessons: true,
   output: z.object({
     /** Null when an answer they gave never arrived, so the lesson goes back to it. */
     finished: z.object(finishedLessonFields).nullable(),

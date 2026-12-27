@@ -65,6 +65,11 @@
   "schoolLessonsPlanName": "Escuela y lecciones",
   "schoolPlanBilled": "Zoonk para escuelas, por mes. Cada cobro cuenta a los estudiantes de ese día, y los nuevos son gratis hasta el siguiente.",
   "schoolPlanName": "Escuela",
+  "schoolTrialEndingAction": "Elegir un plan",
+  "schoolTrialEndingIntro": "El plan Escuela tiene asistencia, calificaciones, exámenes en papel y mensajes a las familias. El otro también tiene nuestras lecciones.",
+  "schoolTrialEndingNote": "No se pierde nada. Sin un plan, puedes leer y descargar todo durante 90 días, y elegir uno lo trae todo de vuelta.",
+  "schoolTrialEndingPrices": "{school}: la prueba termina el {day}. Para los {students} estudiantes de hoy, Escuela cuesta {only} al mes, y Escuela y lecciones, {all}.",
+  "schoolTrialEndingSubject": "{school}: tu prueba termina el {day}",
   "schoolWordsAction": "Leer",
   "schoolWordsIntro": "{school}: una familia escribió sobre un estudiante que hoy no está en la escuela.",
   "schoolWordsSubject": "Una familia escribió sobre una falta"

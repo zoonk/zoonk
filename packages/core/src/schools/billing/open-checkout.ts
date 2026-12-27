@@ -62,7 +62,7 @@ export async function openCheckout({
 }): Promise<{ problem: "hasPlan" | "notYours" } | { url: string }> {
   const school = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
 
-  if (school.kind !== "school") {
+  if (school.kind === "network") {
     return { problem: "notYours" };
   }
 
@@ -89,11 +89,6 @@ export async function openCheckout({
     }),
     quoteSchool({ plan, schoolId }),
   ]);
-
-  // Nobody to pay for yet.
-  if (quote.students === 0) {
-    return { problem: "notYours" };
-  }
 
   const { price, quantity } = toLine(quote);
   const metadata = toMetadata({ organizationId: schoolId, plan, students: quote.students });

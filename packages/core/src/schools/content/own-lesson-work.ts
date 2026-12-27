@@ -1,14 +1,12 @@
 import "server-only";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { readFileLesson } from "../../library/lessons/keep-file-lessons";
-import { type ContentPayment, listFullLimits } from "../../library/official-units/claim-writing";
 import { listClaimed } from "../../library/official-units/writing-rows";
-import { type SchoolFacts, readSchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { type TakenWork } from "../due/school-due";
-import { hasLessons } from "../plans/school-plan";
 import { type Wish } from "./claim-wishes";
 import { findPayment } from "./content-payment";
+import { waitsForPlan } from "./get-item-wait";
 
 const PIECES = ["ownLesson"] as const;
 /** A lesson is as long as its topic, whatever the class's hour. */
@@ -51,17 +49,6 @@ export function getOwnLessonState({
   return !loaded || (endedAt && endedAt >= askedAt) ? "stopped" : "asked";
 }
 
-/** Lessons are for a plan that has them, a school's own too. */
-async function findLessonPayment({
-  now,
-  school,
-}: {
-  now: Date;
-  school: Pick<SchoolFacts, "id" | "plan">;
-}): Promise<ContentPayment | null> {
-  return hasLessons(school.plan) ? findPayment({ now, school }) : null;
-}
-
 /** What one lesson a teacher asked for from their own file still needs. */
 export async function wishForOwnLesson({
   now,
@@ -87,7 +74,7 @@ export async function wishForOwnLesson({
     return { waitsFor: state === "writing" ? "turn" : "nothing", wishes: [] };
   }
 
-  const payment = await findLessonPayment({ now, school: found.school });
+  const payment = await findPayment({ now, school: found.school });
 
   if (!payment) {
     return { waitsFor: "money", wishes: [] };
@@ -121,20 +108,8 @@ export async function wishForOwnLesson({
   };
 }
 
-/** `noneLeft`: the school's plan has nothing left for new lessons. */
-export type OwnLessonShown = "noneLeft" | "ready" | "stopped" | "writing";
-
-async function hasRoom(schoolId: string): Promise<boolean> {
-  const school = await readSchoolFacts(schoolId);
-  const payment = school && (await findLessonPayment({ now: new Date(), school }));
-
-  if (!payment) {
-    return false;
-  }
-
-  const full = await listFullLimits({ payment, pieces: PIECES });
-  return full.length === 0;
-}
+/** `needsPlan`: it's written once the school picks a plan. */
+export type OwnLessonShown = "needsPlan" | "ready" | "stopped" | "writing";
 
 /** What a teacher sees of each. One that waits for its turn gets it within minutes, which is the same to them. */
 export async function listOwnLessonStates({
@@ -152,7 +127,9 @@ export async function listOwnLessonStates({
   );
 
   const isAsked = read.some(({ state }) => state === "asked");
-  const asked = isAsked && !(await hasRoom(schoolId)) ? "noneLeft" : "writing";
+
+  const asked =
+    isAsked && (await waitsForPlan({ pieces: PIECES, schoolId })) ? "needsPlan" : "writing";
 
   return new Map(read.map(({ id, state }) => [id, state === "asked" ? asked : state]));
 }

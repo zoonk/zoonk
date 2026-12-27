@@ -215,6 +215,7 @@ export const giveWork = defineSchoolChange({
   }),
   load: ({ work }) => loadWork(work),
   name: "giveWork",
+  needsLessons: true,
   output: z.object({ assignmentId: uuidSchema() }),
   run: async (
     { actor, db, loaded, now, school, target },
