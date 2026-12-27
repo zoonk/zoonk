@@ -413,6 +413,56 @@ test.describe("Material that's read after it's added", () => {
     expect(next.sourceIds).not.toContain(source.id);
   });
 
+  test("material a goal's words name is added to it before it's planned", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const words = `learn what my notes say ${uniqueTag()}`;
+    const source = await addUpload({ extractedText: NOTES, title: "Notes", userId: user.id });
+    const resumeReads = await stopRuns({ page });
+
+    await page.route("**/v1/uploads", (route) =>
+      route.fulfill({
+        json: { source: { id: source.id, readStatus: "readable", title: source.title } },
+      }),
+    );
+
+    await page.goto("/start");
+    await page.getByRole("textbox", { name: "I want to" }).fill(words);
+    await page.getByRole("textbox", { name: "I want to" }).press("Enter");
+
+    const retry = page.getByRole("button", { name: "Try again" });
+
+    await expect(retry).toBeVisible();
+
+    await resumeReads();
+
+    await db
+      .update(tables.onboardingDrafts)
+      .set({
+        status: "understood",
+        understanding: { choices: [], offersMaterial: true, question: "Which?", status: "unclear" },
+      })
+      .where(eq(tables.onboardingDrafts.prompt, words));
+
+    await retry.click();
+    await pasteInto(page.getByRole("textbox", { name: "Your material" }), "https://example.com");
+
+    await expect(page.getByRole("button", { name: /^Remove/u })).toBeVisible();
+
+    // An upload makes the page's other reads stale: none of them may start this step over.
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+    await expect
+      .poll(() =>
+        db.query.onboardingDrafts
+          .findFirst({ orderBy: { createdAt: "desc" }, where: { prompt: words } })
+          .then((draft) => draft?.sourceIds),
+      )
+      .toStrictEqual([source.id]);
+  });
+
   test("material taken out of the box while the goal waits for it doesn't go with the goal", async ({
     userWithoutProgress: page,
   }) => {
