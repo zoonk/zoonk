@@ -138,6 +138,37 @@ const listClasses = (rows: readonly ResultRow[]) =>
     listShown({ count: countStudents, idOf: ({ classId }) => classId, rows: own }),
   );
 
+type Found = Awaited<ReturnType<typeof readResultsYear>>;
+
+/**
+ * The term somebody asked for, or the last one with anything to show: a new one has nothing until its first
+ * marks close, and the one before it is what there is to see.
+ */
+async function pickTerm(
+  db: SchoolsDb,
+  {
+    asked,
+    now,
+    timeZone,
+    year: { id: yearId, terms },
+  }: { asked: string | null; now: Date; timeZone: string; year: NonNullable<Found> },
+) {
+  const own = terms.find(({ key }) => key === asked);
+  const latest = own ? [own] : terms.toReversed();
+
+  for (const term of latest) {
+    // oxlint-disable-next-line no-await-in-loop -- The last one nearly always has something.
+    const has = await hasResults(db, { now, term, timeZone, yearId });
+
+    if (has.answers || has.marks) {
+      return { has, term };
+    }
+  }
+
+  const [term] = latest;
+  return term ? { has: { answers: false, marks: false }, term } : null;
+}
+
 /**
  * The whole school in one picture, by grade and subject, beside the term before. It never says who teaches
  * what and never puts one class over another: they come in the school's own order, each beside itself.
@@ -157,15 +188,15 @@ export async function readResults({
   withWriting?: boolean;
 }): Promise<Results | null> {
   const year = await readResultsYear({ db, now, school });
-  const term = year?.terms.find(({ key }) => key === asked.termKey) ?? year?.terms.at(-1);
+  const { timeZone } = school;
+  const picked = year && (await pickTerm(db, { asked: asked.termKey, now, timeZone, year }));
 
-  if (!year || !term) {
+  if (!year || !picked) {
     return null;
   }
 
   const { id: yearId, rules, terms } = year;
-  const { timeZone } = school;
-  const has = await hasResults(db, { now, term, timeZone, yearId });
+  const { has, term } = picked;
   const measures = MEASURES.filter((one) => has[one]);
   const by = measures.find((one) => one === asked.measure) ?? measures[0] ?? "marks";
   const last = terms[terms.indexOf(term) - 1];

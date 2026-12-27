@@ -5,7 +5,8 @@ import { type ContractPrice } from "../../contracts/contract-terms";
 import { addMonths } from "../../contracts/payment-days";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { type MonthlyUse } from "../staff/monthly-use";
-import { seedHistory } from "./seed-office";
+import { seedPractice } from "./seed-class-work";
+import { type SeededTalk, seedHistory, seedTalks } from "./seed-office";
 import { seededId } from "./seeded-ids";
 import { type SeededContract } from "./write-contract";
 import { type SeededSchool, writeSchool } from "./write-school";
@@ -57,6 +58,7 @@ type Customer = Pick<SeededSchool, "families" | "life"> & {
   payer?: { email: string; name: readonly [string, string]; role: "finance" | "principal" };
   /** For each of its schools, or for itself. */
   schools: readonly { name: string; students: number }[];
+  talks?: readonly SeededTalk[];
   timeZone: string;
 };
 
@@ -204,6 +206,16 @@ export const CUSTOMERS: readonly Customer[] = [
     payer: { email: "joan@zoonk.test", name: ["Joan", "Ellery"], role: "principal" },
     place: "US",
     schools: [{ name: "Maple Street School", students: 240 }],
+    talks: [
+      {
+        about: ["Bridget", "Kane"],
+        adult: ["Orla", "Kane"],
+        answer: "Yes, she can take them home on Friday.",
+        language: "en",
+        staff: ["Joan", "Ellery"],
+        words: "Can Bridget keep her drawings from the art show?",
+      },
+    ],
     timeZone: "America/New_York",
   },
 ];
@@ -221,7 +233,10 @@ function toUse(students: number, monthsAgo: number): MonthlyUse {
   };
 }
 
-async function writeCustomer({ payer, schools, ...customer }: Customer): Promise<void> {
+async function writeCustomer(
+  { payer, schools, talks = [], ...customer }: Customer,
+  itemIds: readonly string[],
+): Promise<void> {
   const shared = {
     confirmed: true,
     place: customer.place,
@@ -239,6 +254,21 @@ async function writeCustomer({ payer, schools, ...customer }: Customer): Promise
 
   await writeSchool(own);
   await seedHistory(own);
+  await seedTalks(own, talks);
+
+  // Before its plan ended, for one that has classes to have done anything.
+  await Promise.all(
+    own.classes.map(({ name: className }) =>
+      seedPractice({
+        className,
+        daysAgo: 75,
+        itemIds,
+        school: own,
+        subject: "math",
+        teacher: payer?.name ?? ["", ""],
+      }),
+    ),
+  );
 
   const places =
     customer.kind === "network"
@@ -340,9 +370,9 @@ async function writeWaitingSchool(): Promise<void> {
 }
 
 /** What our team would find in Admin: somebody asking, somebody late, somebody ending. */
-export async function seedCustomers(): Promise<void> {
+export async function seedCustomers({ itemIds }: { itemIds: readonly string[] }): Promise<void> {
   await writeOfficialSchools();
-  await Promise.all([writeWaitingSchool(), ...CUSTOMERS.map((one) => writeCustomer(one))]);
+  await Promise.all([writeWaitingSchool(), ...CUSTOMERS.map((one) => writeCustomer(one, itemIds))]);
 
   await db
     .insert(tables.organizationContracts)

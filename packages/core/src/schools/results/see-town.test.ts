@@ -228,6 +228,19 @@ describe("a town's results", () => {
     expect(hidden).toStrictEqual(hidden.map(() => ({ data: null, status: "ready" })));
   });
 
+  it("draws one school by itself, with no number where it would give a smaller one away", async () => {
+    const [cedar = "", birch = ""] = town.ids;
+
+    const seeOne = async (insideId: string) => {
+      const { cells } = await ready(askSchool(seeTownResults, { ...everyDay(), insideId }));
+      return cells.map(({ share }) => share);
+    };
+
+    await expect(seeOne(cedar)).resolves.toStrictEqual([0.7]);
+    await expect(seeOne(birch)).resolves.toStrictEqual([null]);
+    await expect(seeOne(other.ids[0] ?? "")).resolves.toStrictEqual([]);
+  });
+
   it("keeps two towns of one person apart, and is nobody's who works at one school of it", async () => {
     await expect(
       ready(askSchool(seeTownResults, { schoolId: other.townId, source: null })),

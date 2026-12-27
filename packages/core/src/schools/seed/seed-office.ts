@@ -25,6 +25,10 @@ export async function seedTalks(
   { key }: SeededSchool,
   talks: readonly SeededTalk[],
 ): Promise<void> {
+  if (talks.length === 0) {
+    return;
+  }
+
   const now = Date.now();
   const person = (name: SeededName) => seededPersonId(key, name);
 

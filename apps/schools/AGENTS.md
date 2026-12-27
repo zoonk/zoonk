@@ -45,6 +45,7 @@ One app for everyone in a school: teachers, students, families, the office and t
 - **The camera is `src/camera`** for whatever a phone reads, cards and paper, and nothing keeps, draws or sends a frame ([the camera](src/camera/AGENTS.md)).
 - **A test's sheet is printed and read by `getSheetPages`** (`src/lib/tests`). Its measures never change: old sheets still get read.
 - **The class's board** (`/board`) is a computer nobody signed in on. It draws only what the teacher's phone put there, sized by its own width (`cqw`) for the back row: no student's name, no score, and no answer before "Show the answer".
+- **No page in a menu is ever blank for whoever has it.** Before adding a place, open it as each kind of person: where it can only say "nothing yet", it isn't in their menu. A town's office has its schools on Today and opens one at `/schools/<id>`; its classes and its people are each school's.
 - **Children use the signed-in screens,** so nothing in them counts visits or presses. Visit counts live only in `(site)/layout.tsx`.
 - **Every school and person in a drawing or a test is made up,** and comes from several countries.
 - **The icon** is our mark on pencil yellow (`#FFC72C`): web, iOS and Android.

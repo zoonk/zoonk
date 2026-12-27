@@ -5,7 +5,7 @@ import { countSchoolsUse } from "../staff/count-school-use";
 import { VELDORA_RULES } from "./invented-rules";
 import { seedClassLesson } from "./seed-class-lesson";
 import { seedClassTest } from "./seed-class-test";
-import { seedClassWork } from "./seed-class-work";
+import { seedClassWork, seedPractice } from "./seed-class-work";
 import { seedClassWriting } from "./seed-class-writing";
 import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
@@ -640,6 +640,10 @@ const ACACIAS: SeededSchool = {
         ["Ximena", ""],
         ["Yael", ""],
         ["Emiliano", ""],
+        ["Regina", ""],
+        ["Matías", ""],
+        ["Valeria", ""],
+        ["Tadeo", ""],
       ],
       subjects: ["math"],
     },
@@ -663,6 +667,10 @@ const ACACIAS: SeededSchool = {
     price: price(16_800_000, { currency: "MXN" }),
   }),
   key: "seed-acacias",
+  life: [
+    { className: "6.º A", subject: "math" },
+    { className: "1.º A", hasMarks: false, subject: "science" },
+  ],
   name: "Colegio Las Acacias",
   place: "MX",
   staff: [
@@ -694,6 +702,9 @@ const OAKFIELD: SeededSchool = {
         ["Imogen", ""],
         ["Rafi", ""],
         ["Wren", ""],
+        ["Osian", ""],
+        ["Beatrix", ""],
+        ["Kwame", ""],
       ],
       subjects: ["math"],
     },
@@ -701,6 +712,7 @@ const OAKFIELD: SeededSchool = {
   confirmed: true,
   contract: ENDING_TRIAL,
   key: "seed-oakfield",
+  life: [{ className: "5 Elm", subject: "math" }],
   name: "Oakfield Primary",
   place: "GB-ENG",
   staff: [
@@ -1130,6 +1142,16 @@ export async function seedSchools(): Promise<void> {
   ]);
 
   await seedClassYear(YEAR_AT_JARDIM);
+  await seedClassYear({ className: "6.º A", school: ACACIAS });
+
+  await seedPractice({
+    ...practice,
+    className: "5 Elm",
+    daysAgo: 20,
+    school: OAKFIELD,
+    subject: "math",
+    teacher: ["Alun", "Rees"],
+  });
   await seedExam({ className: "9º A", school: JARDIM, teacher: ["Caetano", "Mello"] });
 
   await seedFamilies({
@@ -1163,7 +1185,7 @@ export async function seedSchools(): Promise<void> {
   await seedTown({ schools: [...TOWN_SCHOOLS, IPE], town: TOWN });
   await tallySeeded([RIVERBEND, RIO_MANSO]);
   await payByCard(RIVERBEND);
-  await seedCustomers();
+  await seedCustomers(practice);
 
   // The counts our team sees, from the students above.
   const now = new Date();

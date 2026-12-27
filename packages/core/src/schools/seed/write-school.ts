@@ -329,13 +329,13 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
       if (contacts.length > 0) {
         await client.insert(tables.contacts).values(contacts).onConflictDoNothing();
       }
+    }
 
-      const today = getIsoDay({ now: new Date(), timeZone: school.timeZone });
+    const today = getIsoDay({ now: new Date(), timeZone: school.timeZone });
 
-      for (const life of seeded.life ?? []) {
-        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        await writeClassLife({ classes, db: client, key, life, rules, today });
-      }
+    for (const life of seeded.life ?? []) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await writeClassLife({ classes, db: client, key, life, rules, today });
     }
   });
 
