@@ -12,6 +12,7 @@ import { type WrittenWords } from "./make-drawn-lesson";
 import { withStage } from "./page/open-stage";
 import { recordDrawing } from "./program/record-drawing";
 import { type LessonToSave, saveLessonScreens } from "./save-lesson-screens";
+import { screenProblems } from "./screen-problems";
 
 /** Internal workflow bridge: every picture the lesson names, for its run to draw what's missing. */
 export async function listLessonPictures({
@@ -52,6 +53,12 @@ export async function saveDrawnLesson({
   const { drawing, screens, summary } = await withStage(load, (stage) =>
     assembleDrawnLesson({ icons, lesson, parts: crops, program, recorded, stage }),
   );
+
+  const unfit = screenProblems(screens);
+
+  if (unfit.length > 0) {
+    throw new Error(`A drawn lesson has screens no app can read: ${unfit.join("; ")}`);
+  }
 
   return saveLessonScreens({
     ...saved,

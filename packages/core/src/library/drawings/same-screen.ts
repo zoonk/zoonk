@@ -27,16 +27,20 @@ function createLooks({ colors, pictures, places, shapes }: DrawingBook) {
       return shape ? [paint(shape)] : [];
     });
 
+  const movesAt = (at: number, moves: JsonValue | undefined) =>
+    (places[at]?.moves ?? [])
+      .filter(({ id }) => !Array.isArray(moves) || moves.includes(id))
+      .map((move) => ({
+        kind: move.kind,
+        label: move.label,
+        stops: move.kind === "tap" ? [{ label: "", to: move.to }] : move.stops,
+      }));
+
   const reach = (start: number, moves: JsonValue | undefined): number[] => {
     const seen = new Set([start]);
 
     for (const at of seen) {
-      for (const move of places[at]?.moves ?? []) {
-        if (!Array.isArray(moves) || moves.includes(move.id)) {
-          const next = move.kind === "tap" ? [move.to] : move.stops.map(({ to }) => to);
-          next.forEach((to) => seen.add(to));
-        }
-      }
+      movesAt(at, moves).forEach(({ stops }) => stops.forEach(({ to }) => seen.add(to)));
     }
 
     return [...seen];
@@ -55,6 +59,7 @@ function createLooks({ colors, pictures, places, shapes }: DrawingBook) {
         },
       );
     },
+    movesAt,
     reach,
     wordOf: (id: JsonValue): string => {
       const shape = shapes.find((one) => one.id === id);
@@ -92,12 +97,26 @@ function unfold(value: JsonValue, looks: Looks, key = ""): JsonValue {
     : value;
 }
 
-/** Everywhere a finger can take a try, since a learner sees those too and no answer has to name them. */
+/** Everywhere a finger can take a try and by which move, since a learner sees those too and no answer has to name them. */
 function wayOf(drawn: JsonValue | undefined, looks: Looks): JsonValue {
   return isJsonObject(drawn) && drawn.kind === "try" && typeof drawn.start === "number"
     ? looks
         .reach(drawn.start, drawn.moves)
-        .map((place) => looks.lookOf(place))
+        .map((place) =>
+          JSON.stringify([
+            looks.lookOf(place),
+            looks
+              .movesAt(place, drawn.moves)
+              .map(({ kind, label, stops }) =>
+                JSON.stringify([
+                  kind,
+                  label,
+                  stops.map((stop) => [stop.label, looks.lookOf(stop.to)]),
+                ]),
+              )
+              .toSorted(),
+          ]),
+        )
         .toSorted()
     : null;
 }

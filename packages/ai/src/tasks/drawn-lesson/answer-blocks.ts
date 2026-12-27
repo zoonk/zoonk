@@ -57,7 +57,7 @@ function isContainer(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-/** A copy of a lesson with a new value where each path already has one, such as `cases[1].after`. */
+/** A copy of a lesson with a new value at each path, such as `cases[1].after`, or the field it lacked. */
 export function changeWords(lesson: unknown, changes: readonly WordsChange[]): unknown {
   const changed: unknown = structuredClone(lesson);
 
@@ -70,11 +70,17 @@ export function changeWords(lesson: unknown, changes: readonly WordsChange[]): u
     const last = keys.pop();
 
     const owner = keys.reduce<unknown>(
-      (at, key) => (isContainer(at) ? at[key] : undefined),
+      (at, key) => (isContainer(at) && Object.hasOwn(at, key) ? at[key] : undefined),
       changed,
     );
 
-    if (last !== undefined && isContainer(owner) && Object.hasOwn(owner, last)) {
+    const fits =
+      isContainer(owner) &&
+      last !== undefined &&
+      last !== "__proto__" &&
+      (Object.hasOwn(owner, last) || !Array.isArray(owner));
+
+    if (fits) {
       owner[last] = value;
     }
   }

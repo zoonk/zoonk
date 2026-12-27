@@ -4,6 +4,9 @@ import { z } from "zod";
 const MOST_ANSWERS = 5;
 const MOST_PLACES = 4;
 
+/** Words a screen can't do without. An empty one would leave a screen no app can read. */
+export const saidSchema = z.string().trim().min(1);
+
 /** Fields of a drawing's state, as its program names them. */
 const stateSchema = z.record(z.string(), z.union([z.boolean(), z.number(), z.string()]));
 
@@ -18,24 +21,24 @@ const ruleSchema = z.record(
   ]),
 );
 
-const answerSchema = z.object({ line: z.string(), word: z.string() });
+const answerSchema = z.object({ line: saidSchema, word: saidSchema });
 const triedSchema = answerSchema.extend({ when: ruleSchema });
 
 const drawnCaseSchema = z.object({
-  after: z.string(),
-  id: z.string(),
-  name: z.string(),
-  press: z.string(),
+  after: saidSchema,
+  id: saidSchema,
+  name: saidSchema,
+  press: saidSchema,
   start: stateSchema.optional(),
   state: stateSchema,
-  text: z.string(),
-  title: z.string(),
+  text: saidSchema,
+  title: saidSchema,
 });
 
 const drawnTrySchema = z.object({
-  ask: z.string(),
+  ask: saidSchema,
   misses: z.array(triedSchema).default([]),
-  only: z.array(z.string()).optional(),
+  only: z.array(saidSchema).optional(),
   other: answerSchema.optional(),
   start: stateSchema,
   surprise: z.boolean().optional(),
@@ -46,34 +49,34 @@ const drawnTrySchema = z.object({
 /** A situation, what's asked about it and its answers, one of them right. */
 export const examQuestionSchema = z.object({
   answers: z
-    .array(z.object({ right: z.boolean(), text: z.string(), why: z.string() }))
+    .array(z.object({ right: z.boolean(), text: saidSchema, why: saidSchema }))
     .min(2)
     .max(MOST_ANSWERS),
-  ask: z.string(),
-  text: z.string(),
+  ask: saidSchema,
+  text: z.string().default(""),
 });
 
 const writtenQuestionSchema = z.object({
-  accepted: z.array(z.string()).default([]),
-  answer: z.string(),
-  ask: z.string(),
-  text: z.string(),
-  why: z.string(),
+  accepted: z.array(saidSchema).default([]),
+  answer: saidSchema,
+  ask: saidSchema,
+  text: z.string().default(""),
+  why: saidSchema,
 });
 
 const questionSchema = z.object({
-  explanation: z.string(),
+  explanation: saidSchema,
   places: z
-    .array(z.object({ case: z.string(), text: z.string() }))
+    .array(z.object({ case: saidSchema, text: saidSchema }))
     .min(2)
     .max(MOST_PLACES),
   put: z
     .array(
       z.object({
-        ask: z.string(),
+        ask: saidSchema,
         at: z.int().min(0),
-        shows: z.object({ icon: z.string(), text: z.string() }),
-        why: z.string(),
+        shows: z.object({ icon: saidSchema, text: saidSchema }),
+        why: saidSchema,
       }),
     )
     .min(3),
@@ -83,17 +86,17 @@ const questionSchema = z.object({
 /** What a lesson says before anything is shown, whatever it's taught on. */
 export const lessonStartShape = {
   ideas: z
-    .array(z.object({ about: z.string(), icon: z.string(), label: z.string(), text: z.string() }))
+    .array(z.object({ about: saidSchema, icon: saidSchema, label: saidSchema, text: saidSchema }))
     .min(3),
   opening: z.object({
-    picture: z.array(z.object({ icon: z.string(), label: z.string() })).min(2),
-    text: z.string(),
+    picture: z.array(z.object({ icon: saidSchema, label: saidSchema })).min(2),
+    text: saidSchema,
   }),
-  title: z.string(),
+  title: saidSchema,
   uses: z.object({
-    rows: z.array(z.object({ does: z.string(), icon: z.string(), name: z.string() })).min(2),
-    text: z.string(),
-    title: z.string(),
+    rows: z.array(z.object({ does: saidSchema, icon: saidSchema, name: saidSchema })).min(2),
+    text: saidSchema,
+    title: saidSchema,
   }),
 };
 
@@ -108,19 +111,19 @@ export const drawnLessonSchema = z.object({
   ...lessonStartShape,
   ...examEndShape,
   cases: z.array(drawnCaseSchema).min(2),
-  first: z.array(z.object({ state: stateSchema, text: z.string(), title: z.string() })).default([]),
+  first: z.array(z.object({ state: stateSchema, text: saidSchema, title: saidSchema })).default([]),
   map: z.object({
     names: z
       .array(
         z.object({
-          case: z.string(),
+          case: saidSchema,
           line: z.string().default(""),
           realName: z.string().default(""),
-          word: z.string(),
+          word: saidSchema,
         }),
       )
       .min(1),
-    what: z.string(),
+    what: saidSchema,
   }),
   practice: z.array(drawnTrySchema).default([]),
   question: questionSchema.optional(),
