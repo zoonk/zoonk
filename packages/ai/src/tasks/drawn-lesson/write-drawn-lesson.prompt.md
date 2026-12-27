@@ -74,7 +74,7 @@ One JSON object and nothing else. Icons are names from `ICONS`.
   "first": [none or more { "title": "", "text": "", "state": {} }],
   "cases": [{ "id": "", "name": "what came out, 1 to 4 words", "title": "", "text": "what's there, what's about to happen and where to look", "press": "a verb and what happens, 19 characters at most", "after": "what came out and why", "start": {only when it opens somewhere else}, "state": {} }],
   "practice": [none or more, one thing to do on each {
-    "text": "one short sentence, 90 characters at most: who needs it, or what's new here. On the first one, that now it's their turn. Empty when `ask` says it all",
+    "text": "one short sentence, 90 characters at most: who needs it, or what's new here. On the first one, that now it's their turn. Never where the thing they move is now, which stops being true as soon as they move it. Empty when `ask` says it all",
     "ask": "what to do and what to get, about 60 characters",
     "only": [the ids that can be touched here, left out when it's all of them],
     "surprise": true on the first screen of the surprise, left out on the others,
