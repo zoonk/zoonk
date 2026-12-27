@@ -14,6 +14,7 @@ import { shaped } from "../access/shaped";
 import { type ClassGoal, classGoalSchema, readClassGoal } from "../goal/class-goal";
 import { type SharedPlan } from "../library/library-contract";
 import { getSharedPlan } from "../library/shared-items";
+import { hasLessons } from "../plans/school-plan";
 import { toJson } from "../work/to-json";
 import { loadBoardLesson, readClassForLesson } from "./board-lesson";
 import { boardStepSchema, readBoardStep } from "./board-step";
@@ -228,7 +229,7 @@ function readGoal({
   classId,
   db,
   now,
-  school: { timeZone },
+  school: { plan, timeZone },
   shown,
 }: {
   classId: string;
@@ -237,7 +238,7 @@ function readGoal({
   school: SchoolFacts;
   shown: Shown;
 }): Promise<ClassGoal | null> | null {
-  return shown.kind === "finish" && shown.isSaved
+  return shown.kind === "finish" && shown.isSaved && hasLessons(plan)
     ? readClassGoal({ classId, db, now, timeZone })
     : null;
 }
@@ -257,7 +258,6 @@ export const showOnBoard = defineSchoolChange({
   isPassing: true,
   load: ({ classSubjectId, shown }) => loadShown({ classSubjectId, shown }),
   name: "showOnBoard",
-  needsLessons: true,
   output: z.object({}),
   run: async (
     { db, loaded, now, school, target },
@@ -269,7 +269,7 @@ export const showOnBoard = defineSchoolChange({
     if (
       loaded &&
       "lesson" in loaded &&
-      !(await readClassForLesson({ classId, db, loaded, now, school }))
+      !(hasLessons(school.plan) && (await readClassForLesson({ classId, db, loaded, now, school })))
     ) {
       return refuse("notThere");
     }

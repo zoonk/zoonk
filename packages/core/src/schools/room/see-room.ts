@@ -12,6 +12,7 @@ import { readTheirSubjects } from "../day/their-subjects";
 import { findPlace } from "../places/find-place";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
+import { hasLessons } from "../plans/school-plan";
 import { listClassCourses } from "../work/class-course";
 import { listAskedItems, listClassLessons } from "../work/class-place";
 import { readClassToGive } from "../work/given-to";
@@ -27,6 +28,8 @@ export const roomViewSchema = z.object({
   /** The course each grade follows here, with how old its students are. */
   courses: z.array(z.object({ age: z.int(), courseId: z.string(), gradeKey: z.string() })),
   day: z.iso.date(),
+  /** Without our lessons, the only questions there are to ask are a test's own. */
+  hasLessons: z.boolean(),
   /** Whether a question with a picture can be shown to everyone. */
   hasProjector: z.boolean(),
   languages: z.array(z.string()),
@@ -71,7 +74,6 @@ export const seeRoom = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ classId: uuidSchema(), classSubjectId: uuidSchema().optional() }),
   name: "seeRoom",
-  needsLessons: true,
   output: roomViewSchema.nullable(),
   run: async ({ actor, db, now, school }, { classId, classSubjectId: asked }) => {
     const given = await readClassToGive({ classId, db, now, school });
@@ -129,6 +131,7 @@ export const seeRoom = defineSchoolRead({
       classSubjectId,
       courses,
       day: today,
+      hasLessons: hasLessons(school.plan),
       hasProjector:
         roomSchema.safeParse(schoolClass.room).data?.has?.includes("projector") ?? false,
       languages: rules.languages,

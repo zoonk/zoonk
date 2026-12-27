@@ -7,7 +7,7 @@ import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
 import { ANA, BO, DEE, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { toOptions } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { getTestRoom } from "../room/get-room";
+import { getRoom, getTestRoom } from "../room/get-room";
 import { saveRoom } from "../room/save-room";
 import { listMyWork } from "../student/list-my-work";
 import { storeSheet } from "../work/store-work-file";
@@ -290,5 +290,49 @@ describe("a test answered with cards", () => {
         sealed: otherRoom.set?.sealed ?? "",
       }),
     ).resolves.toMatchObject({ reason: "otherQuestions", status: "refused" });
+  });
+
+  it("is asked in a school without our lessons, where a room of our own questions isn't there", async () => {
+    const assignmentId = await school.give([{ kind: "way", way: "cards" }]);
+
+    await db
+      .update(tables.subscriptions)
+      .set({ plan: "school", status: "active" })
+      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+
+    const room = await ready(getTestRoom(assignmentId));
+    const [first] = room.set?.questions ?? [];
+
+    await ready(
+      changeSchool(saveRoom, {
+        asked: [
+          {
+            answers: [
+              {
+                at: "2026-09-15T15:00:00.000Z",
+                choice: first?.right ?? 0,
+                enrollmentId: school.enrollmentId(ANA),
+                id: randomUUID(),
+                via: "card",
+              },
+            ],
+            hands: null,
+            questionId: first?.id ?? "",
+          },
+        ],
+        by: room.seenBy,
+        classSubjectId: room.classSubjectId,
+        day: "2026-09-15",
+        roomId: randomUUID(),
+        sealed: room.set?.sealed ?? "",
+        teams: [],
+      }),
+    );
+
+    await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 1 });
+
+    await expect(
+      getRoom({ classId: room.classId, classSubjectId: room.classSubjectId }),
+    ).resolves.toStrictEqual({ status: "notFound" });
   });
 });

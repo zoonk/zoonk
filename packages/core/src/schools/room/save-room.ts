@@ -243,7 +243,8 @@ async function openWorks({
 /**
  * What a room answered to the questions that are over. A card is whoever had its number in this class that
  * day, so one that isn't in the class, or whose student the attendance says is away, says nothing. Someone who
- * showed no card has no answer, which is never a wrong one.
+ * showed no card has no answer, which is never a wrong one. A test with a school's own questions is asked with
+ * cards too, so this is in every plan: a set of ours was sealed where the school had our lessons.
  */
 export const saveRoom = defineSchoolChange({
   alsoChanges: ["learning", "marks", "results", "work"],
@@ -253,7 +254,6 @@ export const saveRoom = defineSchoolChange({
   isOnPhone: true,
   load: async ({ sealed }) => openRoomSet(sealed),
   name: "saveRoom",
-  needsLessons: true,
   output: z.object({ questionIds: z.array(z.string()), saved: z.int() }),
   run: async (
     { actor, db, loaded: set, now, school, target },

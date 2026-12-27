@@ -36,7 +36,7 @@ const CARD_FORMATS = ["multipleChoice", "trueFalse"] as const;
 type Seen = z.output<typeof roomViewSchema>;
 
 const roomToAskSchema = roomViewSchema
-  .omit({ askedItemIds: true, courses: true, lessonIds: true })
+  .omit({ askedItemIds: true, courses: true, hasLessons: true, lessonIds: true })
   .extend({
     /** Lessons of the class to put on the board: its latest first, and then the next ones. */
     lessons: z.array(z.object({ id: z.string(), title: z.string() })),
@@ -57,6 +57,17 @@ const roomToAskSchema = roomViewSchema
   })
   .meta({ id: "RoomToAsk" });
 export type RoomToAsk = z.output<typeof roomToAskSchema>;
+
+/** What a room is told of its class, without what its questions were picked by. */
+function tellRoom({
+  askedItemIds: _asked,
+  courses: _courses,
+  hasLessons: _hasLessons,
+  lessonIds: _lessons,
+  ...told
+}: Seen) {
+  return told;
+}
 
 /** The lessons a class is at, its latest first, and then the next ones, to see what it already knows. */
 async function listLessonsNow(room: Seen): Promise<string[]> {
@@ -212,12 +223,11 @@ export async function getTestRoom(assignmentId: string): Promise<SchoolAnswer<Ro
     const room = await askSchool(seeRoom, { classId, classSubjectId });
 
     return withData(room, async (seen) => {
-      const { askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...rest } = seen;
       const asked = listAsked({ content }).map((one) => toRoomQuestion({ ...one, level: 0 }));
 
       return {
         data: {
-          ...rest,
+          ...tellRoom(seen),
           lessons: [],
           set: {
             questions: asked,
@@ -249,37 +259,43 @@ export async function getRoom({
 }): Promise<SchoolAnswer<RoomToAsk | null>> {
   "use cache: private";
 
-  return withData(await askSchool(seeRoom, { classId, classSubjectId }), async (room) => {
-    const { askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...rest } = room;
-    const age = getYoungest(room);
-    const lessonIds = await listLessonsNow(room);
+  return withData(
+    await askSchool(seeRoom, { classId, classSubjectId }),
+    async (room): Promise<SchoolAnswer<RoomToAsk>> => {
+      if (!room.hasLessons) {
+        return { status: "notFound" };
+      }
 
-    const [names, skills] = await Promise.all([
-      getLessonNameRows(toIdKey(lessonIds)),
-      age === null ? [] : listSkills({ age, lessonIds }),
-    ]);
+      const age = getYoungest(room);
+      const lessonIds = await listLessonsNow(room);
 
-    const skill = skills.find(({ id }) => id === skillId) ?? skills[0];
+      const [names, skills] = await Promise.all([
+        getLessonNameRows(toIdKey(lessonIds)),
+        age === null ? [] : listSkills({ age, lessonIds }),
+      ]);
 
-    const planned = sessionId
-      ? await makePlanSet({ classSubjectId: room.classSubjectId, sessionId })
-      : null;
+      const skill = skills.find(({ id }) => id === skillId) ?? skills[0];
 
-    return {
-      data: {
-        ...rest,
-        lessons: lessonIds.flatMap((id) => {
-          const title = names.find((row) => row.id === id)?.title;
-          return title ? [{ id, title }] : [];
-        }),
-        set:
-          planned ??
-          (skill && age !== null ? await makeSet({ age, room, skillId: skill.id }) : null),
-        skills,
-      },
-      status: "ready",
-    };
-  });
+      const planned = sessionId
+        ? await makePlanSet({ classSubjectId: room.classSubjectId, sessionId })
+        : null;
+
+      return {
+        data: {
+          ...tellRoom(room),
+          lessons: lessonIds.flatMap((id) => {
+            const title = names.find((row) => row.id === id)?.title;
+            return title ? [{ id, title }] : [];
+          }),
+          set:
+            planned ??
+            (skill && age !== null ? await makeSet({ age, room, skillId: skill.id }) : null),
+          skills,
+        },
+        status: "ready",
+      };
+    },
+  );
 }
 
 export const openRoom = defineSchoolTask({

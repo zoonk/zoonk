@@ -13,6 +13,8 @@ const schoolSchema = z.object({
   areas: schoolAreasSchema,
   color: z.string().nullable(),
   crestUrl: z.string().nullable(),
+  /** The school has our lessons. Without them a student has their test days and their marks. */
+  hasLessons: z.boolean(),
   id: z.string(),
   /** Whether they get in here as a child's family. */
   isFamily: z.boolean(),

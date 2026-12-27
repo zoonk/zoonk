@@ -53158,6 +53158,9 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "hasLessons": {
+                  "type": "boolean"
+                },
                 "id": {
                   "type": "string"
                 },
@@ -53212,6 +53215,7 @@
                 "areas",
                 "color",
                 "crestUrl",
+                "hasLessons",
                 "id",
                 "isFamily",
                 "keepsRecords",
