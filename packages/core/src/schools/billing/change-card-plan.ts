@@ -1,13 +1,19 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { db } from "@zoonk/db";
 import { getPortalConfigurationId } from "../../brands/billing/open-portal";
 import { findPlan } from "../../contracts/find-plans";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
 import { makePlanProduct, quoteSchool, toLine, toMetadata } from "./card-plan";
-import { type SavedCardPlan, getId, getItem, keepCardPlan, saveCardPlan } from "./save-card-plan";
+import {
+  type SavedCardPlan,
+  getId,
+  getItem,
+  isMonthPaid,
+  keepCardPlan,
+  saveCardPlan,
+} from "./save-card-plan";
 import { findCustomer } from "./sync-card-plan";
 import type Stripe from "stripe";
 
@@ -49,9 +55,12 @@ export async function renewAgain(schoolId: string): Promise<"done" | "hasPlan" |
     : "notYours";
 }
 
-/** Lessons for the students already counted. Null for a plan that has them, or whose bill waits. */
+/**
+ * Lessons for the students already counted. Null for a plan that has them, or whose month isn't paid yet, which takes
+ * Stripe about an hour: the difference is on top of what was paid.
+ */
 async function toUpgrade({ plan, schoolId, subscription }: SavedCardPlan) {
-  if (plan.plan === EVERY_LESSON || isUnpaid(subscription) || isStopping(subscription)) {
+  if (plan.plan === EVERY_LESSON || !isMonthPaid(subscription) || isStopping(subscription)) {
     return null;
   }
 

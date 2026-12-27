@@ -395,9 +395,9 @@ describe("a school that pays by card", () => {
     await expect(countPaidFor()).resolves.toBe(200);
   });
 
-  it("has a month's students for what's written only once that month is paid", async () => {
+  it("has a month's students for what's written, and can add lessons, only once that month is paid", async () => {
     const { schoolId } = await makeSchool();
-    const subscriptionId = await pay(schoolId);
+    const subscriptionId = await pay(schoolId, "school");
 
     const seats = () =>
       db.query.subscriptions
@@ -416,6 +416,8 @@ describe("a school that pays by card", () => {
     await hear(subscriptionId);
 
     await expect(seats()).resolves.toBe(0);
+    await expect(readBill(schoolId)).resolves.toMatchObject({ running: { upgrade: null } });
+    await expect(change(schoolId, "addLessons")).resolves.toMatchObject({ status: "refused" });
 
     fake.set("invoices", bill, { status: "paid" });
     await hear(subscriptionId);

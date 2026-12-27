@@ -55,6 +55,11 @@ function toRow(subscription: Stripe.Subscription, plan: CardPlan) {
   };
 }
 
+/** Its last invoice is this month's, or lessons added to a month that was paid. */
+export function isMonthPaid(subscription: Stripe.Subscription): boolean {
+  return getLatestInvoice(subscription)?.status === "paid";
+}
+
 /**
  * The students this month's bill was paid for, and none until it is. The count for the next bill is made before
  * this month ends, and nobody has paid for it yet.
@@ -74,7 +79,7 @@ function countPaid({
     return known.seats;
   }
 
-  return getLatestInvoice(subscription)?.status === "paid" ? plan.students : 0;
+  return isMonthPaid(subscription) ? plan.students : 0;
 }
 
 /** Paying ends a trial that costs nothing, on the same moment the paid plan starts. */
