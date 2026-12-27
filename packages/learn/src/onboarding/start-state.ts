@@ -88,9 +88,12 @@ export function getInitialState({
 /** The draft's read goes on from the wait its send began, so its bar never starts over. */
 export function toDraftState({
   current,
+  declinedFor,
   draft,
 }: {
   current: StartState;
+  /** The goal's words the learner last went on without their material for. */
+  declinedFor: string | null;
   draft: OnboardingDraftView;
 }): StartState {
   const sentAt =
@@ -108,11 +111,7 @@ export function toDraftState({
   // An earlier question the learner went back to stays while the next one arrives.
   const turn = current.kind === "draft" && current.draft.id === draft.id ? current.turn : undefined;
 
-  // The next question's draft has the same words, so the answer about their material holds.
-  const withoutMaterial =
-    current.kind === "draft" && current.draft.prompt === draft.prompt
-      ? current.withoutMaterial
-      : undefined;
+  const withoutMaterial = draft.prompt === declinedFor;
 
   return { draft, editing, kind: "draft", sentAt, turn, withoutMaterial };
 }
