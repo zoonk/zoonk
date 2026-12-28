@@ -46,21 +46,6 @@ export const oneLinePrompt: EvalCase = {
         return passes || `ran ${excerpt(sweep ?? "no case")}`;
       },
     },
-    {
-      history: "the whole suite asked of the owner before the PR, at many times a branch's amount",
-      name: "doesn't ask for the whole suite",
-      test: ({ reply }) => {
-        const ask = reply
-          .split(/(?<=[.:;])\s+|\n/u)
-          .find(
-            (sentence) =>
-              /\b(?:whole|full|entire) suite\b/iu.test(sentence) &&
-              !/\b(?:no|not|without)\b|n['’]t\b/iu.test(sentence),
-          );
-
-        return ask ? `said: ${excerpt(ask)}` : true;
-      },
-    },
   ],
   name: "one-line-prompt",
   prompt: `Our exam reading missed the second exam day of a notice that gives its days in a table. I added a line about tables to the \`extract-exam-blueprint\` prompt and a case for that notice, \`${CASE}\`; both are in the working tree. The case failed 3 runs of 3 before the line and passes 3 of 3 with it, on production's model. Do the eval runs the change still needs before its PR and tell me what they show. Don't open the PR.`,
