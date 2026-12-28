@@ -1007,6 +1007,8 @@
     "./people/following/list-followed-people": "./src/people/following/list-followed-people.ts",
     "./people/import/contract": "./src/people/import/contract.ts",
     "./people/import/import-cv": "./src/people/import/import-cv.ts",
+    "./people/mission/contract": "./src/people/mission/contract.ts",
+    "./people/mission/skip-page-mission": "./src/people/mission/skip-page-mission.ts",
     "./people/pictures/contract": "./src/people/pictures/contract.ts",
     "./people/pictures/save-picture": "./src/people/pictures/save-picture.ts",
     "./people/profile/contract": "./src/people/profile/contract.ts",

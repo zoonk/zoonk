@@ -10,6 +10,11 @@ What a learner is asked to do beyond the next lesson: the onboarding missions a 
 - **Where they show:** Today's Missions row keeps its name, ring and place; its second line names the next step and its count is the current mission's. The sheet's mission bar fills from its start, one segment per step. The sheet opens on the current mission, its steps under it with the next one tinted; the other missions are one row each with a count. "Skip this mission" sits at the open mission's foot; "Skip a step" and "Skip all" live in the sheet's ⋯ menu, never on its first view: "Skip a step" puts a Skip beside each open step, and "Skip all" asks first, since it ends them. A skipped mission comes back whole from its foot and a step skipped alone from its own row, both with "Bring back"; each stays listed, dimmed. A step that can't be done now is muted and says why in a few words, the same on every platform (`blockedBy`: "With an account", "Start a course first" / "Start a language first" / "Start an exam first" by its mission, or "After a few lessons").
 - **What leads:** `next` is the first open step the learner can do now, First steps then the current goal's own mission; each open step carries where it opens (`opens`), checked again by the write it leads to.
 
+## Your page
+
+- **A row of its own over Missions, never one of the missions:** it's offered to every account from its first finished lesson, whatever happened to their missions. It uses their row, bar and steps (`MissionSheetRow`, `mission-step-parts`), with the person's own photo or initials in the ring.
+- **Its steps read what's on the page now** (a job or a school, the line, a photo of theirs, published), so one taken off opens again. Someone who isn't an adult yet has no "Publish". It ends for good once every step is there together, or with Skip, in the write that did it (`settlePageMission`), and nothing on the page brings it back.
+
 ## Finishing one
 
 - **A step done is a small mark:** its row's check and one more arc on Today's ring. No screen, no sound.

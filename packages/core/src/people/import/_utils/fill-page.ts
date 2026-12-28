@@ -5,6 +5,7 @@ import { lockLearner } from "@zoonk/db/learner-writes";
 import { readSocialLink } from "@zoonk/utils/social-links";
 import { normalizeString } from "@zoonk/utils/string";
 import { getPublicBrandWhere } from "../../../brands/directory/list-brands";
+import { settlePageMission } from "../../mission/settle-page-mission";
 import { type OrderedSection, findNextPosition } from "../../profile/_utils/page-writes";
 import { PAGE_ROW_LIMITS, PAGE_TEXT_LIMITS } from "../../profile/page-limits";
 
@@ -239,6 +240,7 @@ export async function fillPageFromCv({
     const projects = await addProjects({ ...writer, roles });
     const skills = await addSkills(writer);
     const links = await addLinks(writer);
+    await settlePageMission(tx, { userId });
 
     return { links, projects, roles: roles.length, skills };
   });

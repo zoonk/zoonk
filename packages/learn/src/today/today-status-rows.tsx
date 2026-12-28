@@ -14,6 +14,7 @@ import { useLearnRoutes } from "../learn-context";
 import { MissionsRow } from "../missions/missions-row";
 import { MissionsSection } from "../missions/missions-section";
 import { DailyMissionsTomorrow, OnboardingMissionsRow } from "../missions/onboarding-missions-row";
+import { PageMissionRow } from "../missions/page-mission-row";
 import { getLessonAllowance } from "./today-cap";
 import { useTodayScreen } from "./today-context";
 import { TodayWeekSheet } from "./today-week-sheet";
@@ -70,31 +71,53 @@ function TodayLimitRow() {
   );
 }
 
-/** The onboarding missions while they last, the day they end, then the day's three. */
+/** The onboarding missions while they last, and the day they end. */
+function TodayOnboarding() {
+  const { actions, buddy, today } = useTodayScreen();
+  const links = actions.missionLinks.onboarding;
+
+  if (today.onboardingMissions && links) {
+    return (
+      <OnboardingMissionsRow buddy={buddy} links={links} missions={today.onboardingMissions} />
+    );
+  }
+
+  return today.dailyMissionsTomorrow && <DailyMissionsTomorrow />;
+}
+
+function TodayPageMission() {
+  const { actions, person, today } = useTodayScreen();
+
+  return (
+    today.pageMission && (
+      <PageMissionRow links={actions.pageMission} mission={today.pageMission} person={person} />
+    )
+  );
+}
+
+/** One's own page and the onboarding missions, then the day's three, which the read empties before. */
 function TodayMissions({ full }: { full: boolean }) {
   const { actions, buddy, today } = useTodayScreen();
   const missions = { buddy, links: actions.missionLinks, missions: today.missions };
-  const onboarding = actions.missionLinks.onboarding;
 
-  if (today.onboardingMissions && onboarding) {
-    const row = (
-      <OnboardingMissionsRow buddy={buddy} links={onboarding} missions={today.onboardingMissions} />
-    );
+  const rows = (
+    <>
+      <TodayPageMission />
+      <TodayOnboarding />
+    </>
+  );
 
-    return full ? <ListGroup>{row}</ListGroup> : row;
-  }
-
-  if (today.dailyMissionsTomorrow) {
-    return full ? (
-      <ListGroup>
-        <DailyMissionsTomorrow />
-      </ListGroup>
-    ) : (
-      <DailyMissionsTomorrow />
-    );
-  }
-
-  return full ? <MissionsSection {...missions} /> : <MissionsRow {...missions} />;
+  return full ? (
+    <>
+      <ListGroup className="empty:hidden">{rows}</ListGroup>
+      <MissionsSection {...missions} />
+    </>
+  ) : (
+    <>
+      {rows}
+      <MissionsRow {...missions} />
+    </>
+  );
 }
 
 export function TodayStatusRows({ notice }: { notice: React.ReactNode }) {
