@@ -817,7 +817,7 @@ private struct TriedInWaitLead: View {
 
         WaitPanel {
           if let lesson, FirstLessonStatus(lesson) == .ready {
-            ReadyStrip(title: Text(verbatim: lesson.title), facts: lesson.minutes, arrives: true)
+            ReadyStrip(title: Text(withSigns: lesson.title), facts: lesson.minutes, arrives: true)
           } else if stoppedRound == round {
             StoppedStrip(failure: .connection) { round += 1 }
           } else {
@@ -910,7 +910,7 @@ private struct LessonGuestEndingView: View {
       VStack(alignment: .leading, spacing: 12) {
         if let course = fit.course {
           Label {
-            Text(course.title)
+            Text(withSigns: course.title)
               .typeStyle(.body.weight(.semibold))
           } icon: {
             Image(systemName: "book")
@@ -1002,7 +1002,7 @@ struct FirstLessonWaitView: View {
     ) {
       WaitPanel {
         if holding != nil {
-          ReadyStrip(title: Text(verbatim: outline.title), arrives: true)
+          ReadyStrip(title: Text(withSigns: outline.title), arrives: true)
         } else if writing == .failed {
           StoppedStrip(failure: .generation, retry: write)
         } else {
@@ -1181,7 +1181,7 @@ private struct LessonWaitAlternative: View {
     switch alternative {
     case .ReadyAlternativeUnknown: Text(verbatim: "")
     case .ReadyAlternativeLesson(let lesson):
-      Text(lesson.title)
+      Text(withSigns: lesson.title)
     case .ReadyAlternativeReview(let review):
       Text(
         "Review \(review.dueSkills) ideas", tableName: "Player",

@@ -6,13 +6,14 @@ struct FeedbackLine: View {
   var color: Color = .mutedForeground
   var labelStyle: TypeStyle = .body.weight(.medium)
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
 
   var body: some View {
     let line = RichInline(localized: message, inserting: [value.isolated]) {
       label in
       label.foregroundColor = color
-      label.font = labelStyle.runFont(legibility: legibility)
+      label.font = labelStyle.runFont(dynamicTypeSize, legibility: legibility)
     }
     RichInlineText(line)
   }

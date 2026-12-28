@@ -132,7 +132,7 @@ struct UpNextLessonRow: View {
   }
 
   private func row(keepsSeparators: Bool = false) -> some View {
-    ListRow(Text(verbatim: lesson.title)) {
+    ListRow(Text(withSigns: lesson.title)) {
       StatusMark(status: .next)
     }
     .currentRow(keepsSeparators: keepsSeparators)

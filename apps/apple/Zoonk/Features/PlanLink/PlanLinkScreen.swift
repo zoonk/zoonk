@@ -360,7 +360,7 @@ private struct SharedStage: View {
       }
     ) {
       ForEach(Array(topics.enumerated()), id: \.offset) { _, topic in
-        ListRow(Text(topic.name)) {
+        ListRow(Text(withSigns: topic.name)) {
           StatusMark(status: .todo)
         } trailing: {
           if topic.lessons > 0 {

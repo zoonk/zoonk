@@ -45,10 +45,11 @@ final class DrawingStage {
     let key = WordsKey(text: shape.text, face: shape.traits.face, weight: shape.traits.weight)
     if let kept = words[key] { return kept }
 
-    let line = CTLineCreateWithAttributedString(
-      NSAttributedString(
-        string: shape.text,
-        attributes: [.font: Self.font(shape.traits.face, weight: shape.traits.weight)]))
+    let text = NSMutableAttributedString(AttributedString(shape.text).signsApart())
+    text.addAttribute(
+      .font, value: Self.font(shape.traits.face, weight: shape.traits.weight),
+      range: NSRange(location: 0, length: text.length))
+    let line = CTLineCreateWithAttributedString(text)
     let path = CGMutablePath()
 
     for run in CTLineGetGlyphRuns(line) as? [CTRun] ?? [] {
@@ -76,12 +77,6 @@ final class DrawingStage {
   }
 
   private static func font(_ face: DrawingShape.Face?, weight: Int) -> UIFont {
-    let family =
-      switch face {
-      case .mono: "Geist Mono"
-      case .serif: "Georgia"
-      case nil: "Geist"
-      }
     let named: UIFont.Weight =
       switch weight {
       case ..<450: .regular
@@ -91,10 +86,15 @@ final class DrawingStage {
       default: .heavy
       }
 
-    return UIFont(
-      descriptor: UIFontDescriptor(fontAttributes: [
-        .family: family, .traits: [UIFontDescriptor.TraitKey.weight: named],
-      ]), size: pointSize)
+    return switch face {
+    case .mono:
+      UIFont(
+        descriptor: UIFontDescriptor(fontAttributes: [
+          .family: "Geist Mono", .traits: [UIFontDescriptor.TraitKey.weight: named],
+        ]), size: pointSize)
+    case .serif: .withSigns("Georgia", size: pointSize, weight: named)
+    case nil: .geist(pointSize, weight: named)
+    }
   }
 }
 

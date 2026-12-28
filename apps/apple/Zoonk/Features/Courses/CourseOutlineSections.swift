@@ -207,10 +207,10 @@ private struct OutlineZoneLabel<Title: View>: View {
 
       if !expanded {
         ForEach(chapters.prefix(3)) { chapter in
-          Text(verbatim: chapter.title)
+          Text(withSigns: chapter.title)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
-            .layoutPart(.note, text: Text(verbatim: chapter.title))
+            .layoutPart(.note, text: Text(withSigns: chapter.title))
         }
       }
     }
@@ -380,10 +380,10 @@ private struct OutlineChapterRow: View {
         .frame(minWidth: numberWidth, alignment: .leading)
 
       VStack(alignment: .leading, spacing: 4) {
-        Text(chapter.title)
+        Text(withSigns: chapter.title)
           .typeStyle(.body.weight(.semibold))
           .fixedSize(horizontal: false, vertical: true)
-          .layoutPart(.label, text: Text(chapter.title))
+          .layoutPart(.label, text: Text(withSigns: chapter.title))
 
         if !chapter.lessons.isEmpty {
           Text(verbatim: chapter.lessons.map(\.title).joinedFacts())
