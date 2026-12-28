@@ -29,6 +29,9 @@ export type SeatAnswer = {
 /** How long a limited seat is worth waiting for, instead of failing the run. */
 const LONGEST_WAIT_MS = 4 * 60 * 60 * 1000;
 
+const WITHOUT_A_SEAT =
+  "Sign in with `claude`, set CLAUDE_CONFIG_DIR to another login, or pay for Claude's API with --gateway (for a reader, --reader gateway:<model>).";
+
 async function claude({
   args,
   cwd,
@@ -61,7 +64,14 @@ async function claude({
   child.stderr.on("data", (chunk: Buffer) => errors.push(chunk));
 
   const done = new Promise<number | null>((resolve, reject) => {
-    child.once("error", reject);
+    child.once("error", (error: NodeJS.ErrnoException) =>
+      reject(
+        error.code === "ENOENT"
+          ? new Error(`Claude's client isn't installed here. ${WITHOUT_A_SEAT}`)
+          : error,
+      ),
+    );
+
     child.once("close", resolve);
   });
 
@@ -96,7 +106,7 @@ async function qualifySubscription(cwd: string) {
     .safeParse(JSON.parse(stdout));
 
   if (code !== 0 || !status.success) {
-    throw new Error("The client did not authenticate with a first-party Claude subscription.");
+    throw new Error(`This login isn't a Claude subscription. ${WITHOUT_A_SEAT}`);
   }
 
   return status.data.configDirectory;
@@ -185,9 +195,7 @@ class SeatLimitError extends Error {
 
   constructor(resetsAt: number | undefined) {
     super(
-      resetsAt
-        ? `Seat limited until ${new Date(resetsAt).toISOString()}.`
-        : "Seat limited with no reset time.",
+      `Seat limited${resetsAt ? ` until ${new Date(resetsAt).toISOString()}` : ", with no reset time"}. ${WITHOUT_A_SEAT}`,
     );
 
     this.name = "SeatLimitError";

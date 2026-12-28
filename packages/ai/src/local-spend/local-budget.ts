@@ -78,15 +78,9 @@ function readBranch(directory: string): string | null {
 /** AI Gateway takes reporting tags of 1 to 64 characters. */
 const MAX_TAG = 64;
 
-const branches = new Map<string, string>();
-
 /** What a call is counted under, here and in AI Gateway's report. */
 export function localBranch(directory = process.cwd()): string {
-  const branch =
-    branches.get(directory) ?? (readBranch(directory) || basename(directory)).slice(0, MAX_TAG);
-
-  branches.set(directory, branch);
-  return branch;
+  return (readBranch(directory) || basename(directory)).slice(0, MAX_TAG);
 }
 
 const CENT = 0.01;
@@ -227,7 +221,7 @@ export function refuseLocalSpend({
 
   return [
     `Stopped before paying${needUsd > 0 ? ` about ${formatUsd(needUsd)}` : ""}. ${describeLocalSpend({ branch, now })}`,
-    "Settle it for free first: `eval:run --saved`, code checks on saved answers, Claude's evals (they run on the subscription), a seeded persona.",
+    "Settle it for free first: `eval:run --saved`, an eval of a Claude model (it runs on the subscription), a seeded persona.",
     'When only a paid run can, ask the owner for an amount and say what it settles; after their yes, `pnpm ai:spend allow <usd> --why "<their words>"`.',
     "Never wait for a new month or move to another branch: finish the rest and open the handoff with the check that's still open and its forecast.",
   ].join("\n");
@@ -284,7 +278,7 @@ export async function readSpendReport({
   now = new Date(),
   ownKey = false,
 }: {
-  group: "api_key_name" | "day" | "model";
+  group: "api_key_name" | "day";
   key: string;
   now?: Date;
   ownKey?: boolean;

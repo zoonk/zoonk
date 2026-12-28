@@ -108,9 +108,10 @@ describe("local AI spend", () => {
 
     allowBranchSpend({ branch: localBranch(), usd: 1, why: "Yes, one more run" });
     await call();
+    await vi.waitFor(() => expect(readSpendCalls()).toHaveLength(3));
 
     expect(refuseLocalSpend({ branch: localBranch(), needUsd: 1.5 })).toMatch(
-      /\$3\.10 of \$4\.10/u,
+      /\$3\.20 of \$4\.10/u,
     );
 
     expect(refuseLocalSpend({ branch: "another", needUsd: 3 })).toBeNull();

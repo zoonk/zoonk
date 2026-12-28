@@ -30,7 +30,7 @@ function assertRoomToSpend(): void {
   }
 }
 
-/** For a live call, which reaches its provider without `withLocalGateway`. */
+/** For a live call, which reaches its provider without `withLocalGateway`, so its cost isn't counted. */
 export function assertLocalSpend(): void {
   if (isLocalRun() && !isTestEnvironment()) {
     assertRoomToSpend();
@@ -67,21 +67,22 @@ async function countOtherSpend(): Promise<void> {
 const LIST_PRICE = /"marketCost":\s*"?(?<usd>[\d.]+(?:e-?\d+)?)/giu;
 
 async function countAnswer({ answer, headers }: { answer: Response; headers: Headers }) {
-  const { data: body, error } = await safeAsync(() => answer.text());
+  const { error } = await safeAsync(async () => {
+    const body = await answer.text();
+    const usd = Number([...body.matchAll(LIST_PRICE)].at(-1)?.groups?.usd);
+
+    if (usd > 0) {
+      recordLocalCall({
+        branch: localBranch(),
+        job: process.env.npm_lifecycle_event ?? basename(process.argv[1] ?? "node"),
+        model: headers.get("ai-language-model-id") ?? headers.get("ai-model-id") ?? "unknown",
+        usd,
+      });
+    }
+  });
 
   if (error) {
-    logWarning("Couldn't count a model call that ended before its price arrived", { error });
-  }
-
-  const usd = Number([...(body ?? "").matchAll(LIST_PRICE)].at(-1)?.groups?.usd);
-
-  if (usd > 0) {
-    recordLocalCall({
-      branch: localBranch(),
-      job: process.env.npm_lifecycle_event ?? basename(process.argv[1] ?? "node"),
-      model: headers.get("ai-language-model-id") ?? headers.get("ai-model-id") ?? "unknown",
-      usd,
-    });
+    logWarning("Couldn't count what a model call cost", { error });
   }
 }
 

@@ -1,5 +1,5 @@
 import { zoonkGateway } from "@zoonk/ai/gateway";
-import { assertLocalSpend, toLocalGatewayHeaders } from "@zoonk/ai/local-spend/local-gateway";
+import { toLocalGatewayHeaders } from "@zoonk/ai/local-spend/local-gateway";
 import { getGeminiLiveVoice } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
@@ -116,8 +116,6 @@ export async function openGatewayRealtimeCall({
   const { headers, url } = await model.getServerWebSocketConfig();
 
   // A socket skips the gateway's fetch, so it takes the local budget's rules here.
-  assertLocalSpend();
-
   const socket = new NodeWebSocket(url, {
     headers: Object.fromEntries(toLocalGatewayHeaders(headers)),
   });

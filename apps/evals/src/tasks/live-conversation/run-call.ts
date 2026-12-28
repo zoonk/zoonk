@@ -1,3 +1,4 @@
+import { assertLocalSpend } from "@zoonk/ai/local-spend/local-gateway";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import {
   type LiveConversationInstructionsParams,
@@ -143,6 +144,8 @@ function pickCallOpener(model: string) {
  * falls quiet, and answers what the character says.
  */
 export async function runLiveCall({ call, learner, model }: LiveCallRun) {
+  assertLocalSpend();
+
   const instructions = buildLiveConversationInstructions({ ...call, continuesCall: false });
 
   const script = buildLiveCallScript({
