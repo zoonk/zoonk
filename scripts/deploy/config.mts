@@ -2,17 +2,28 @@
  * Vercel builds on the Node 26 its project setting names, so pnpm skips downloading devEngines' runtime.
  * The API's workflows carry the browser that lays out lesson drawings, 73 MB packed, which takes
  * their function past the 250 MB a function gets without asking.
+ *
+ * `saves`: Vercel keeps the build for the next one to continue from. Next's configs read the same
+ * setting, so a build that isn't kept writes no Turbopack cache.
  */
-export const BUILD_ENV = {
-  PNPM_CONFIG_RUNTIME: "false",
-  VERCEL_SUPPORT_LARGE_FUNCTIONS: "1",
-  ZOONK_TRIM_BUILD_CACHE: "1",
-};
+export function getBuildEnv({ saves }: { saves: boolean }): Record<string, string> {
+  return {
+    PNPM_CONFIG_RUNTIME: "false",
+    VERCEL_SUPPORT_LARGE_FUNCTIONS: "1",
+    ...(saves ? { ZOONK_TRIM_BUILD_CACHE: "1" } : { VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD: "1" }),
+  };
+}
 
+/**
+ * `fromNothing`: not even a repeat preview continues from the one before. Turbopack holds the saved
+ * build's work in memory beside its own, and with days of changes between the two, Sites ran out of
+ * 8 GB. Brands compiles in seconds, so it has nothing to gain.
+ */
 export const PROJECTS = [
   {
     app: "api",
     database: true,
+    fromNothing: false,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_API");
     },
@@ -23,6 +34,7 @@ export const PROJECTS = [
   {
     app: "main",
     database: true,
+    fromNothing: false,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_MAIN");
     },
@@ -33,6 +45,7 @@ export const PROJECTS = [
   {
     app: "admin",
     database: true,
+    fromNothing: false,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_ADMIN");
     },
@@ -43,6 +56,7 @@ export const PROJECTS = [
   {
     app: "brands",
     database: false,
+    fromNothing: true,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_BRANDS");
     },
@@ -53,6 +67,7 @@ export const PROJECTS = [
   {
     app: "sites",
     database: true,
+    fromNothing: true,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_SITES");
     },
@@ -63,6 +78,7 @@ export const PROJECTS = [
   {
     app: "schools",
     database: true,
+    fromNothing: true,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_SCHOOLS");
     },
