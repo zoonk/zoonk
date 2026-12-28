@@ -5,8 +5,10 @@ import { type SkillTest, db, foundRow } from "@zoonk/db";
 import { CEFR_LEVELS, type CefrLevel, isCefrLevel } from "@zoonk/utils/cefr";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getLanguageName } from "@zoonk/utils/languages";
+import { countWords } from "@zoonk/utils/string";
 import { z } from "zod";
 import { conversationTurnsSchema } from "../language/conversations/conversation-turn-contract";
+import { WRITING_WORDS } from "./skill-test-contract";
 import { writingTask } from "./talk";
 
 const talkSchema = z.object({ spokenSeconds: z.number(), turns: conversationTurnsSchema });
@@ -68,7 +70,7 @@ async function gradeText({ level, sitting, targetLanguage }: Graded, text: strin
 
   const { data } = await gradeWritingEvidence({
     analytics: analyticsOf(sitting),
-    context: skill,
+    context: `${skill}. Minimum words requested: ${WRITING_WORDS[level]}. Words written: ${countWords(text)}.`,
     conventions: [],
     criteria: [{ id: "writing", text: skill }],
     keyPoints: [],
