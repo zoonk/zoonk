@@ -21,3 +21,9 @@ export function OnDemandGoalErrorAlert({
   const Alert = goalError.useModule({ enabled: error !== null })?.GoalErrorAlert;
   return Alert ? <Alert error={error} signUpHref={signUpHref} /> : null;
 }
+
+/** `GoalErrorMessage` in such a page's bar. */
+export function OnDemandGoalErrorMessage({ error }: { error: GoalError | null }) {
+  const Message = goalError.useModule({ enabled: error !== null })?.GoalErrorMessage;
+  return Message ? <Message error={error} /> : null;
+}
