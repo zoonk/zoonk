@@ -25,6 +25,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getSpeechClipKey } from "../audio/speech-clip-key";
 import { connectLanguageConversation } from "../language/conversations/connect-language-conversation";
 import { getLanguageConversation } from "../language/conversations/get-language-conversation";
+import { redeemGptLiveSdp } from "../language/conversations/gpt-live/gpt-live-calls";
 import { redeemLiveCallSdp } from "../language/conversations/redeem-live-call-sdp";
 import { hearTestCall } from "./heard-calls";
 import { saveLanguageQuestions } from "./language-bank";
@@ -504,6 +505,17 @@ describe("a language sitting", () => {
 
     await isRunning();
 
+    // The first store apps' way in has nobody listening, so it never takes a test's call.
+    await expect(
+      redeemGptLiveSdp({
+        connectionId: await connectionOf(conversationId),
+        conversationId,
+        input: { sdp: "test-offer" },
+      }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await isRunning();
+
     const short = await connectionOf(conversationId);
     await talked(short, 2);
 
@@ -513,14 +525,26 @@ describe("a language sitting", () => {
 
     await expect(callOf(id)).resolves.toBeUndefined();
 
-    // Our server lost a call that ran, so it costs nothing and is made again.
+    // Gone before our line joined, with its row left open: the app's doing, so its time counts.
+    const left = await connectionOf(conversationId);
+    await talked(left, 60);
+    vi.mocked(listenToGptLiveSession).mockResolvedValueOnce();
+    await hearTestCall({ connectionId: left });
+
+    await expect(submitSkillTestTalk(id)).resolves.toMatchObject({ status: "invalidItem" });
+
+    await isRunning();
+
+    // Our line failed while the call went on, so it costs nothing and is made again.
     const lost = await connectionOf(conversationId);
-    await talked(lost, 60);
+    await talked(lost, 30);
+    vi.mocked(listenToGptLiveSession).mockRejectedValueOnce(new Error("The line dropped."));
+
+    await expect(hearTestCall({ connectionId: lost })).rejects.toThrow("The line dropped.");
 
     await expect(submitSkillTestTalk(id)).resolves.toMatchObject({ status: "ready" });
 
     await expect(getSkillTest(id)).resolves.toMatchObject({ sitting: { stage: "paused" } });
-    await expect(callSeconds(user.id)).resolves.toBe(0);
     await expect(callOf(id)).resolves.toBeUndefined();
 
     const again = foundRow(
@@ -529,7 +553,10 @@ describe("a language sitting", () => {
       }),
     );
 
-    expect(again.heldSeconds).toBe(120);
+    // Only the call they left spent anything, and neither the short one nor ours did.
+    expect(again.heldSeconds).toBeGreaterThan(50);
+    expect(again.heldSeconds).toBeLessThanOrEqual(60);
+    await expect(callSeconds(user.id)).resolves.toBeGreaterThanOrEqual(60);
   });
 
   it("goes on with a call its line dropped from, without saying anything twice", async () => {

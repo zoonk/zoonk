@@ -5,7 +5,7 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { connectedTalkSeconds } from "../language/conversations/_utils/live-call-money";
 import { unchanged } from "../learner/_utils/write-learner-change";
 import { type Saved, changeSitting } from "./change-sitting";
-import { readHeard } from "./heard-calls";
+import { readHeard, wasHeard } from "./heard-calls";
 import { ownUser } from "./levels";
 import { pauseClock } from "./pause-clock";
 import { answerRow, isBeingGraded } from "./sitting-state";
@@ -44,8 +44,8 @@ export async function submitSkillTestText(
 const LAST_WORDS_TRIES = 20;
 const LAST_WORDS_WAIT_MS = 500;
 
-/** Our server joins a call well before this. One it still hasn't heard by then, it lost. */
-const JOINED_BY_SECONDS = 10;
+/** Our line says what became of every call well before this, so one it says nothing of is our failure. */
+const REACHED_BY_MS = 10_000;
 
 type Test = { conversationId: string; userId: string };
 
@@ -63,7 +63,7 @@ async function waitForLastWords(test: Test, tries = LAST_WORDS_TRIES): Promise<v
     db.query.skillTests.findFirst({ columns: { heard: true }, where: test }),
   ]);
 
-  if (tries > 0 && calls.some(({ id }) => !sitting?.heard[id]?.isClosed)) {
+  if (tries > 0 && calls.some(({ id }) => sitting?.heard[id]?.state !== "closed")) {
     await delay(LAST_WORDS_WAIT_MS);
     await waitForLastWords(test, tries - 1);
   }
@@ -103,12 +103,18 @@ export async function submitSkillTestTalk(id: string): Promise<Saved> {
 
     const calls = await findCalls(tx, test);
     const now = new Date();
-    const heard = calls.filter((call) => sitting.heard[call.id]);
-    const lost = calls.filter((call) => !sitting.heard[call.id]);
+    const heard = calls.filter((call) => wasHeard(sitting.heard, call));
+    const last = calls.at(-1);
+
+    const isLost =
+      last?.startedAt &&
+      !wasHeard(sitting.heard, last) &&
+      now.getTime() - last.startedAt.getTime() >= REACHED_BY_MS;
+
     const { spokenSeconds, turns } = readHeard(sitting.heard);
     const spoke = turns.some((turn) => turn.speaker === "learner");
 
-    if (!spoke && connectedTalkSeconds(lost, now) >= JOINED_BY_SECONDS) {
+    if (isLost) {
       return unchanged({ status: "lost" as const });
     }
 

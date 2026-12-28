@@ -67,6 +67,7 @@ async function prepareCreation({
   isGuest,
   organizationId,
   providers,
+  takesTests,
   userId,
 }: {
   connectionId: string;
@@ -75,6 +76,7 @@ async function prepareCreation({
   /** The company whose site the call starts on. */
   organizationId?: string;
   providers: readonly LiveCallProvider[];
+  takesTests: boolean;
   userId: string;
 }): Promise<Prepared> {
   return writeLearnerChange<Prepared>({ userId }, async (transaction) => {
@@ -95,7 +97,7 @@ async function prepareCreation({
     const reservedHere =
       connection && providers.includes(getLiveCallProvider(connection.liveModel));
 
-    if (!reservedHere || !conversation) {
+    if (!reservedHere || !conversation || (conversation.skillTest && !takesTests)) {
       return unchanged({ status: "notFound" as const });
     }
 
@@ -176,8 +178,11 @@ async function prepareCreation({
 type RedeemInput = {
   connectionId: string;
   conversationId: string;
-  /** Joins a skill's test call from our server, before its app gets an answer. */
-  hearCall?: (input: { connectionId: string }) => Promise<unknown>;
+  /**
+   * Joins a skill's test call from our server, before its app gets an answer. Null where no test's
+   * call can start.
+   */
+  hearCall: ((input: { connectionId: string }) => Promise<unknown>) | null;
   input: LiveCallSdpInput;
   providers?: readonly LiveCallProvider[];
 };
@@ -197,6 +202,7 @@ async function redeemFor({
     isGuest: viewer.isGuest,
     organizationId: viewer.organizationId,
     providers,
+    takesTests: hearCall !== null,
     userId: viewer.userId,
   });
 
@@ -217,11 +223,7 @@ async function redeemFor({
     });
 
     if (opened && heard) {
-      if (!hearCall) {
-        throw new Error("A skill's test needs its call heard.");
-      }
-
-      await hearCall({ connectionId });
+      await hearCall?.({ connectionId });
     }
 
     return opened;

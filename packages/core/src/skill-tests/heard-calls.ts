@@ -53,7 +53,7 @@ export async function hearTestCall({ connectionId }: { connectionId: string }): 
     return;
   }
 
-  const call = structuredClone(test.heard[connectionId]) ?? { isClosed: false, speech: [] };
+  const call = structuredClone(test.heard[connectionId]) ?? { speech: [], state: "joined" };
   const seen = new Set(call.speech.map((piece) => `${piece.speaker}:${piece.startMs}`));
   const saving = { at: 0, last: Promise.resolve() };
 
@@ -67,7 +67,10 @@ export async function hearTestCall({ connectionId }: { connectionId: string }): 
 
   const { error } = await safeAsync(() =>
     listen({
-      onJoin: save,
+      onJoin: () => {
+        call.state = "joined";
+        save();
+      },
       onSpeech: (piece) => {
         const key = `${piece.speaker}:${piece.startMs}`;
 
@@ -87,12 +90,9 @@ export async function hearTestCall({ connectionId }: { connectionId: string }): 
     }),
   );
 
-  // A call that was over before our line joined was never heard, and stays so.
-  if (saving.at > 0 || test.heard[connectionId]) {
-    call.isClosed = !error;
-    save();
-    await saving.last;
-  }
+  call.state = error ? "lost" : "closed";
+  save();
+  await saving.last;
 
   if (error) {
     throw error;
@@ -107,10 +107,18 @@ function addPiece(turns: Turn[], { speaker, text }: Speech): Turn[] {
     : [...turns, { speaker, text }];
 }
 
+/** False for a call our line lost or never reached: it can't count, so it costs them nothing. */
+export function wasHeard(heard: SkillTest["heard"], { id }: { id: string }): boolean {
+  const call = heard[id];
+  return call !== undefined && call.state !== "lost";
+}
+
 /** What was said over a test's calls, in order, and how long the learner spoke. */
 export function readHeard(heard: SkillTest["heard"]) {
   // A connection's id starts with its time.
-  const calls = Object.entries(heard).toSorted(([one], [other]) => one.localeCompare(other));
+  const calls = Object.entries(heard)
+    .filter(([id]) => wasHeard(heard, { id }))
+    .toSorted(([one], [other]) => one.localeCompare(other));
 
   const speech = calls.map(([, call]) =>
     call.speech.toSorted((one, other) => one.startMs - other.startMs),

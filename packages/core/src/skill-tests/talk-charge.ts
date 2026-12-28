@@ -13,6 +13,7 @@ import {
   connectedTalkSeconds,
   getCallExposureMicros,
 } from "../language/conversations/_utils/live-call-money";
+import { wasHeard } from "./heard-calls";
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -49,7 +50,7 @@ function secondsOf({
   now: Date;
 }) {
   const running = calls.filter(({ state }) => state === "starting" || state === "live");
-  const ended = calls.filter(({ id, state }) => state === "ended" && heard[id]);
+  const ended = calls.filter((call) => call.state === "ended" && wasHeard(heard, call));
   return connectedTalkSeconds(ended, now) + sumOf(running.map(({ heldSeconds }) => heldSeconds));
 }
 

@@ -75,7 +75,12 @@ function offer(
   conversationId: string,
   turns?: ConversationTurn[],
 ) {
-  return redeemLiveCallSdp({ connectionId, conversationId, input: { sdp: "test-offer", turns } });
+  return redeemLiveCallSdp({
+    connectionId,
+    conversationId,
+    hearCall: null,
+    input: { sdp: "test-offer", turns },
+  });
 }
 
 const CALL_SO_FAR: ConversationTurn[] = [

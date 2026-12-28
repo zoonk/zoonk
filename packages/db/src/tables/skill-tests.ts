@@ -17,10 +17,13 @@ import { certificateKind, courseLevel } from "./enums";
 import { languageConversations } from "./language";
 
 export type HeardCall = {
-  /** False while the call goes on, or when our line to it was cut. */
-  isClosed: boolean;
   /** Pieces in the order they came, timed from the call's start. */
   speech: { endMs: number; speaker: "character" | "learner"; startMs: number; text: string }[];
+  /**
+   * What our own line saw: it's on the call, the call is over, or the line failed while the call went
+   * on, which is ours and never something its app can cause.
+   */
+  state: "closed" | "joined" | "lost";
 };
 
 export const skillTests = pgTable(

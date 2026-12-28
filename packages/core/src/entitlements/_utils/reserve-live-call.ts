@@ -20,6 +20,7 @@ import {
   type LiveCallRefusal,
   type LiveCallReservationResult,
 } from "../../language/conversations/live-call-contract";
+import { wasHeard } from "../../skill-tests/heard-calls";
 import { resumeClock } from "../../skill-tests/resume-clock";
 import { canTalk } from "../../skill-tests/sitting-close";
 import {
@@ -68,7 +69,7 @@ async function requestCall({
   });
 
   if (test) {
-    const heard = connected.filter(({ id }) => test.heard[id]);
+    const heard = connected.filter((call) => wasHeard(test.heard, call));
     const seconds = conversation.minutes * SECONDS_PER_MINUTE - connectedTalkSeconds(heard, now);
     return seconds > 0 ? { reconnect: heard.length > 0, seconds } : null;
   }
