@@ -88,10 +88,8 @@ test("somebody fills their own page, and nobody else reads it while it's private
     schema: ownDomainSchema,
   });
 
-  expect(domain).toMatchObject({
-    domain: null,
-    manageUrl: expect.stringMatching(/\/page\/domain$/u) as string,
-  });
+  expect(domain.domain).toBeNull();
+  expect(domain.manageUrl).toMatch(/\/page\/domain$/u);
 
   expect((await visitor.get("/v1/me/page/domain")).status()).toBe(401);
 
