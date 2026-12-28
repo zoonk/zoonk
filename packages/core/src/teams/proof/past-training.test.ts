@@ -466,7 +466,7 @@ describe("a law with other dates for some of its people", () => {
 });
 
 describe("somebody on two sheets of one list", () => {
-  it("took a training once that day, also when the list comes twice", async () => {
+  it("took a training once that day, also when the list comes twice at once", async () => {
     const world = await makeTeamsWorld();
 
     const rows = [
@@ -476,18 +476,25 @@ describe("somebody on two sheets of one list", () => {
       ["Nina Park", "First aid", `${YEAR - 1}-09-01`],
     ];
 
-    const add = async () => {
-      const listId = await start(world, rows);
-      const { kinds } = await get(world, { capability: readPastTraining, sent: { listId } });
+    const listIds = [await start(world, rows), await start(world, rows), await start(world, rows)];
 
-      return get(world, {
-        capability: addPastTraining,
-        sent: { listId, places: Object.fromEntries(kinds.map(({ key }) => [key, null])) },
-      });
-    };
+    const { kinds } = await get(world, {
+      capability: readPastTraining,
+      sent: { listId: listIds[0] ?? "" },
+    });
 
-    await expect(add()).resolves.toStrictEqual({ added: 2 });
-    await expect(add()).resolves.toStrictEqual({ added: 0 });
+    const places = Object.fromEntries(kinds.map(({ key }) => [key, null]));
+
+    const add = (listId: string) =>
+      get(world, { capability: addPastTraining, sent: { listId, places } });
+
+    const [first = "", ...others] = listIds;
+    const atOnce = await Promise.all(others.map((listId) => add(listId)));
+
+    expect(atOnce).toContainEqual({ added: 2 });
+    expect(atOnce).toContainEqual({ added: 0 });
+
+    await expect(add(first)).resolves.toStrictEqual({ added: 0 });
   });
 });
 

@@ -83,6 +83,11 @@ export async function addOutsideProofs(
   { confirmedBy, importId, now, organizationId, proofs: said, source }: Asked,
 ): Promise<number> {
   const db = systemDb(tx, organizationId);
+
+  // Before anything is read, or two lists added at once both miss what the other one adds.
+  const saidOf = [...new Set(said.map(({ personId }) => personId))];
+  await lockPeople(tx, { organizationId, personIds: saidOf });
+
   const proofs = source === "beforeZoonk" ? await dropKnown(db, said) : said;
 
   const personIds = proofs.map(({ personId }) => personId);
@@ -209,9 +214,6 @@ export async function addOutsideProofs(
 
   await inTurn(chunk(rows, ROWS_A_WRITE), (some) => db.insert(tables.teamsProofs).values(some));
 
-  const kept = rows.map(({ personId }) => personId);
-  await lockPeople(tx, { organizationId, personIds: kept });
-
   // What nobody opened yet leaves the list of whoever has it for longer than a month.
   const soon = addDays(today, ROUND_AHEAD_DAYS);
 
@@ -227,6 +229,6 @@ export async function addOutsideProofs(
     }),
   );
 
-  await giveMissing(tx, { now, organizationId, personIds: kept });
+  await giveMissing(tx, { now, organizationId, personIds: rows.map(({ personId }) => personId) });
   return rows.length;
 }
