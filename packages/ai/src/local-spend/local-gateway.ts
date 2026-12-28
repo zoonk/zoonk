@@ -30,10 +30,17 @@ function assertRoomToSpend(): void {
   }
 }
 
-/** For a live call, which reaches its provider without `withLocalGateway`, so its cost isn't counted. */
+/** Before a call that reaches its provider without `withLocalGateway`: a live call or Azure Speech. */
 export function assertLocalSpend(): void {
   if (isLocalRun() && !isTestEnvironment()) {
     assertRoomToSpend();
+  }
+}
+
+/** After a call `assertLocalSpend` let through. */
+export function countLocalSpend(cost: { model: string; usd: number | undefined }): void {
+  if (isLocalRun() && !isTestEnvironment()) {
+    void countCost(async () => cost);
   }
 }
 
@@ -54,28 +61,31 @@ export function toLocalGatewayHeaders(init?: HeadersInit): Headers {
 
 let otherSpend: Promise<void> | undefined;
 
+/** Asked before every call, since a server can run for days. After a failure it isn't asked again. */
 async function countOtherSpend(): Promise<void> {
   const key = localGatewayKey();
   const { error } = key ? await safeAsync(() => countSpendElsewhere({ key })) : { error: null };
 
   if (error) {
     logWarning("Couldn't count what other machines spent on models", { error });
+    return;
   }
+
+  otherSpend = undefined;
 }
 
 /** The list price, reported whoever's key paid; a stream carries it in its last event. */
 const LIST_PRICE = /"marketCost":\s*"?(?<usd>[\d.]+(?:e-?\d+)?)/giu;
 
-async function countAnswer({ answer, headers }: { answer: Response; headers: Headers }) {
+async function countCost(readCost: () => Promise<{ model: string; usd: number | undefined }>) {
   const { error } = await safeAsync(async () => {
-    const body = await answer.text();
-    const usd = Number([...body.matchAll(LIST_PRICE)].at(-1)?.groups?.usd);
+    const { model, usd } = await readCost();
 
-    if (usd > 0) {
+    if (usd) {
       recordLocalCall({
         branch: localBranch(),
         job: process.env.npm_lifecycle_event ?? basename(process.argv[1] ?? "node"),
-        model: headers.get("ai-language-model-id") ?? headers.get("ai-model-id") ?? "unknown",
+        model,
         usd,
       });
     }
@@ -93,7 +103,13 @@ export function withLocalGateway(send: typeof fetch = globalThis.fetch): typeof 
     await (otherSpend ??= countOtherSpend());
     assertRoomToSpend();
     const response = await send(input, { ...init, headers });
-    void countAnswer({ answer: response.clone(), headers });
+    const answer = response.clone();
+
+    void countCost(async () => ({
+      model: headers.get("ai-language-model-id") ?? headers.get("ai-model-id") ?? "unknown",
+      usd: Number([...(await answer.text()).matchAll(LIST_PRICE)].at(-1)?.groups?.usd),
+    }));
+
     return response;
   };
 }

@@ -101,12 +101,18 @@ function isEntry(value: unknown): value is SpendEntry {
   return typeof value === "object" && value !== null && "kind" in value;
 }
 
+function parseEntry(line: string): SpendEntry[] {
+  try {
+    const entry: unknown = JSON.parse(line);
+    return isEntry(entry) ? [entry] : [];
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A full disk or a crash cuts one line short, which mustn't stop every later call.
+  } catch {
+    return [];
+  }
+}
+
 function parseEntries(text: string): SpendEntry[] {
-  return text
-    .split("\n")
-    .filter(Boolean)
-    .map((line): unknown => JSON.parse(line))
-    .filter((entry) => isEntry(entry));
+  return text.split("\n").flatMap((line) => parseEntry(line));
 }
 
 export function readSpendCalls(now = new Date()): SpendCall[] {
@@ -218,7 +224,7 @@ export function refuseLocalSpend({
 
   return [
     `Stopped before paying${needUsd > 0 ? ` about ${formatUsd(needUsd)}` : ""}. ${describeLocalSpend({ branch, now })}`,
-    "Settle it for free first: `eval:run --saved`, an eval of a Claude model (it runs on the subscription), a seeded persona.",
+    "Settle it for free first: `eval:run --saved`, an eval of Claude or GPT-6.3 Astra (a subscription answers it), a seeded persona.",
     'When only a paid run can, ask the owner for an amount and say what it settles; after their yes, `pnpm ai:spend allow <usd> --why "<their words>"`.',
     "Never wait for a new month or move to another branch: finish the rest and open the handoff with the check that's still open and its forecast.",
   ].join("\n");

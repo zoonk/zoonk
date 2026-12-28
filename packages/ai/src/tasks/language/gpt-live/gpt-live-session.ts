@@ -1,6 +1,6 @@
 import "server-only";
 import { getString, isJsonObject } from "@zoonk/utils/json";
-import { assertLocalSpend } from "../../../local-spend/local-gateway";
+import { assertLocalSpend, countLocalSpend } from "../../../local-spend/local-gateway";
 import { computeCallCostUsd } from "../../../pricing/call-cost";
 import { type AiGenerationContext } from "../../../provenance/ai-generation-event";
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
@@ -144,11 +144,13 @@ export async function recordGptLiveUsage({
   seconds: number;
 }): Promise<void> {
   const usage = { audioSeconds: Math.max(LEAST_BILLED_SECONDS, seconds) };
+  const costUsd = computeCallCostUsd({ model: GPT_LIVE_MODEL, usage });
+  countLocalSpend({ model: GPT_LIVE_MODEL, usd: costUsd });
 
   await captureAiGeneration({
     context: analytics,
     provenance: {
-      costUsd: computeCallCostUsd({ model: GPT_LIVE_MODEL, usage }),
+      costUsd,
       generatedAt: new Date().toISOString(),
       latencyMs: 0,
       model: GPT_LIVE_MODEL,
