@@ -868,7 +868,7 @@ private class LimitDetails(
     val limit: UsageLimit,
 )
 
-/** Past this, an onboarding answer that hasn't come back says it didn't save instead of spinning: the API answers in about 3 s at worst. */
+/** Past this, an onboarding answer that hasn't come back says it didn't save instead of spinning: the API answers far sooner. */
 val ANSWER_DEADLINE = 15.seconds
 
 /**

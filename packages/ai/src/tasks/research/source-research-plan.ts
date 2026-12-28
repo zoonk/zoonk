@@ -8,8 +8,8 @@ import { type ResearchTopic, formatResearchGoal, normalizeResearchPlan } from ".
 import promptTemplate from "./source-research-plan.prompt.md";
 
 /**
- * On 12 cases (8 Nov 2026), Luna and Flash Lite each scored 10.00 at $0.26/1k and $0.59/1k, both
- * leaving the learner's employer out of the shared identity and keeping the release they named.
+ * In its eval, Luna and Flash Lite each got every case right, Luna for less, both leaving the
+ * learner's employer out of the shared identity and keeping the release they named.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;

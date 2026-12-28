@@ -7,9 +7,9 @@ import { decideInTime } from "./decide-in-time";
 import instructions from "./goal-tutor-search-words.prompt.md";
 
 /**
- * On 28 cases in the app's 10 languages, 3 runs each (26 Dec 2026), Jev, Decider Flash V1.3 and
- * Gemini Decision 2 caught every personal word. Flash also dropped words the search needed,
- * such as "rent"; Jev and Gemini kept them all, Jev at half the cost and in 0.30 s p50.
+ * In its eval across the app's languages, Jev, Decider Flash V1.3 and Gemini Decision 2 caught
+ * every personal word. Flash also dropped words the search needed, such as "rent"; Jev and Gemini
+ * kept them all, Jev for less.
  */
 const EVALUATION_MODEL = JEV_MODEL_ID;
 const FALLBACK_MODEL = "perplexity/pplx-decider-flash-v1.3";

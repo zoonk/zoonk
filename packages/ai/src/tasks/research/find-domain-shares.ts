@@ -9,8 +9,7 @@ import { type ResearchDocument, toDocumentParts } from "./research-documents";
 
 /**
  * Its own read, since the blueprint reading's schema is at the most states Gemini serves. In the
- * `find-domain-shares` eval (11 Dec 2026), Flash-Lite and Luna each missed one share in 15 to 20
- * runs.
+ * `find-domain-shares` eval, Flash-Lite and Luna each missed only one share.
  */
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna"] as const;

@@ -27,7 +27,7 @@ Run commands from this directory:
 | `make build-ios`     | Build the iPhone and iPad app in Debug configuration.               |
 | `make archive`       | Archive the store build, unsigned unless given a profile.           |
 | `make test`          | Run the hosted unit tests on a free iPhone simulator.               |
-| `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test` (~seconds).  |
+| `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test`.             |
 | `make test-mac`      | Run the Mac-compatible hosted unit tests without a simulator.       |
 | `make ui-test`       | Run the UI tests on a free iPhone simulator.                        |
 | `make format`        | Format Swift source files in place.                                 |
@@ -39,7 +39,7 @@ From the repository root, add `-C apps/apple`, for example `make -C apps/apple c
 
 To check a Release build, run `make build CONFIGURATION=Release`.
 
-`make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`, on CI too. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize), disable CLI index-store writes, and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable 164 non-essential background daemons while keeping StoreKit, Sign in with Apple, push notifications, Universal Links, accessibility, Photos, and Keychain intact (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
+`make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`, on CI too. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize) and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable non-essential background daemons (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
 
 ```sh
 make test TEST_DESTINATION='platform=iOS Simulator,id=<udid>'
@@ -57,23 +57,23 @@ A Swift Testing test's identifier ends in `()`. Without it, no test runs and the
 
 ## CI build reuse
 
-Main's Apple jobs build on top of the build main saved last (`.github/actions/apple-last-build`), so Xcode compiles only what changed since. Xcode reuses a restored file only when its size and its modification time, to the nanosecond, are the ones it recorded. So the saved archive keeps exact times (`tar --format=pax`), `scripts/reuse-build.mts` gives the checkout's files and folders times derived from their content, and the Makefile builds with Xcode's own toolchain on CI.
+Main's Apple jobs build on top of the build main saved last (`.github/actions/apple-last-build`), so Xcode compiles only what changed since. Xcode reuses a restored file only when its modification time is exactly the one it recorded, which `scripts/reuse-build.mts` and the saved archive's format (`tar --format=pax`) take care of.
 
 Each job's summary says how many files Xcode compiled on top of the restored build. When a small change compiles everything, ask Xcode why before changing anything else: after `defaults write com.apple.dt.XCBuild EnableBuildDebugging -bool YES` (and the same for `org.swift.swift-build`), a build writes `completed-build.trace` under `DerivedData/Make/Build/Intermediates.noindex/XCBuildData/buildDebugging-*`. Its `rule-needs-to-run` lines give each task's reason: `invalid-value` for a file that looks changed, `signature-changed` for a command that changed. For the Swift compiler's own reasons, add `-driver-show-incremental` to the target's `OTHER_SWIFT_FLAGS`.
 
 ## Design tokens
 
-Run `pnpm palette` from the repository root to regenerate both apps from `globals.css`, since they read the same values: here the Display P3 colorsets, `AccentColor` tint and `Zoonk/DesignSystem/Radius.swift`. This app's writer is `scripts/generate-palette.mts` (`pnpm --filter apple palette` runs it alone); it shares the parser and color and radius math in [`scripts/theme/`](../../scripts/theme) with Android. Run `pnpm test:deploy scripts/theme/` to check generation drift and text contrast.
+Run `pnpm palette` from the repository root to regenerate both apps from `globals.css`, since they read the same values: here the Display P3 colorsets, `AccentColor` tint and `Zoonk/DesignSystem/Radius.swift`. `pnpm --filter apple palette` writes these alone. Run `pnpm test:deploy scripts/theme/` to check generation drift and text contrast.
 
 The type roles live in `Zoonk/DesignSystem/Typography.swift` (Geist and Geist Mono from `Zoonk/Resources/Fonts`). What each of main's roles and pieces maps to is in the [design-system mapping](../../.agents/skills/apple-human-interface-guidelines/references/design-system.md); a Debug build launched with `ZOONK_DEBUG_GALLERY=1` shows them all.
 
 ## API client
 
-The local `ZoonkCore` Swift package holds the hand-written wire models (`ZoonkWire`, including `code-languages.json`) and framework-independent domain logic, parsers, lesson engine, session/data cache, and pure stores (`ZoonkCore`) with zero external dependencies, so `make test-core` runs `ZoonkCoreTests` natively via `swift test`. The local `ZoonkAPI` Swift package contains the generated public Swift API client against `ZoonkWire`'s type overrides, isolating it from app recompilation. Generated Swift files live in gitignored `ZoonkAPI/Generated/` and are not committed.
+The `ZoonkCore` package holds the hand-written wire models (`ZoonkWire`) and framework-independent logic, including the lesson engine, the data cache and pure stores. The `ZoonkAPI` package holds the generated client, which uses `ZoonkWire`'s types where the generator's configuration overrides them. Generated Swift files live in gitignored `ZoonkAPI/Generated/` and are not committed.
 
-`scripts/api-client.mts` builds the standalone `ZoonkAPIGenerator` package once per toolchain in release mode (`~/.cache/zoonk/api-client-tool`) and caches the generated Swift sources by content hash of the API contract, `openapi-generator-config.yaml`, and `ZoonkAPIGenerator` (`~/.cache/zoonk/api-client`). `make`, `pnpm iphone`, `pnpm ipad`, worktree setup, and the Xcode schemes run it automatically, so fresh worktrees copy the cached Swift files in milliseconds without compiling or running `swift-openapi-generator` during `xcodebuild`. Run `make -C apps/apple api-client` to populate or refresh them directly.
+`make`, `pnpm iphone`, `pnpm ipad`, worktree setup and the Xcode schemes generate the client on their own, from a cache in `~/.cache/zoonk/api-client`. Run `make -C apps/apple api-client` to populate or refresh it directly.
 
-Xcode lists a package's source files when it opens the project, before a scheme's pre-action runs, so files the pre-action writes into an empty `Generated/` would compile only on the next build. `ZoonkAPI`'s `GeneratedClient` build plugin therefore copies `Generated/*.swift` into the build folder when Xcode plans the build, after the pre-action, and the first build of a fresh checkout or `DerivedData` compiles the client. Xcode asks once to trust the plugin; command-line builds pass `-skipPackagePluginValidation`.
+`ZoonkAPI`'s `GeneratedClient` build plugin compiles those files into the first build. Xcode asks once to trust the plugin; command-line builds pass `-skipPackagePluginValidation`.
 
 The committed `apps/api/contract/openapi.json` file is an OpenAPI 3.0 version of the public OpenAPI 3.1 contract, generated from the same schemas, and Android's client is generated from it too. `apps/api/contract/project.mts` adds the hints each client's generator needs as the app builds. It must not be edited by hand. After changing the contract, run one command from the repository root:
 
@@ -85,7 +85,7 @@ CI checks the file byte-for-byte against the source contract, so a stale artifac
 
 The generator only builds the operations listed under `filter` in `ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml`, plus the schemas they use, so endpoints the app doesn't call can't break its build. Add an operation there when a feature starts calling it.
 
-The standalone `ZoonkAPIGenerator` package runs `swift-openapi-generator` and then spreads its three largest files over a fixed set of smaller ones (`GenerateSplitSources`). The generated API is the same. The compiler holds a whole file in memory at once, so smaller files compile in parallel within the memory CI's runner has, and a declaration's file depends only on its name, so a contract change recompiles only the files it touches instead of the whole client. Raise the splitter's file counts if those files grow large again. Once swift-openapi-generator can split its own output directly ([SOAR-0017](https://github.com/apple/swift-openapi-generator/pull/973)), use that and delete `GenerateSplitSources`.
+`ZoonkAPIGenerator` spreads `swift-openapi-generator`'s largest files over smaller ones (`GenerateSplitSources`), so the client compiles within the memory CI's runner has. Raise the splitter's file counts if those files grow large again. Once swift-openapi-generator can split its own output directly ([SOAR-0017](https://github.com/apple/swift-openapi-generator/pull/973)), use that and delete `GenerateSplitSources`.
 
 ### New values
 
@@ -113,18 +113,9 @@ Real live calls on an iOS simulator can abort the app while its audio starts (`A
 
 ## Localization
 
-Write user-facing English literals with a localizable SwiftUI or Foundation API, a translator comment, and the feature's String Catalog table. For example:
+How to write, extract and sync strings is in [AGENTS.md](AGENTS.md#localization).
 
-```swift
-LocalizedStringResource(
-  "Home",
-  table: "Navigation",
-  comment: "Navigation title for the app's primary home section.")
-```
-
-Build the Debug app after changing Swift copy so Xcode extracts the source strings, then run `pnpm --filter apple i18n:sync` from the repository root to write them and their comments to the catalogs, and `pnpm --filter @zoonk/i18n i18n` to translate what is missing.
-
-Keep catalogs together in `Zoonk/Resources/Localization`, named by feature or app surface. Xcode resolves each one from its table basename. The "Add Translations" build phase (`scripts/add-translations.mts`) compiles the other languages' tables into the app before Xcode signs it, so a fresh checkout needs `pnpm install` before building. Fix translations through the [translation rules](../../.agents/guides/translations.md), and don't add manual extraction state for ordinary source-driven strings.
+The "Add Translations" build phase (`scripts/add-translations.mts`) compiles the other languages' tables into the app before Xcode signs it, so a fresh checkout needs `pnpm install` before building. Fix translations through the [translation rules](../../.agents/guides/translations.md).
 
 To change a simulator's language, boot it, run `xcrun simctl spawn <udid> defaults write -g AppleLanguages -array <code>` (and `AppleLocale`), then reboot it. Running `defaults write` on the simulator's `.GlobalPreferences.plist` path changes the Mac's own language instead.
 
@@ -143,7 +134,3 @@ Release builds send their version on every API request (`Zoonk-Client: ios/2.14.
 ## Usage analytics
 
 Release builds send usage analytics to the "Zoonk" project in PostHog, the one the web uses, only while the learner's summary says they share usage data (`analytics.usageDataSharing`). Debug builds and tests name no project, so they never start PostHog. To check what the app sends, add `ZoonkPostHogProjectToken` and `ZoonkPostHogHost` (a local listener's address) to `Zoonk/Info-Debug.plist` for one build, and don't commit them.
-
-## Continuous Integration
-
-On a pull request that changes the Apple app, GitHub Actions checks Swift formatting and `ZoonkCore` purity, and runs `make -C apps/apple test-core` when `ZoonkCore` or a file its tests read changed; run `pnpm apple:check` locally for the hosted Mac unit tests, translations and String Catalogs. After merge, it builds the iPhone and iPad app, checks the String Catalogs and runs the hosted Mac unit tests. The tests that need an iPhone run only when you run them: `make test ONLY_TESTING=ZoonkTests/<Suite>` for the ones a change affects, or the Apple Unit Tests workflow (`gh workflow run apple-tests.yml --ref <branch>`) for the full iPhone suite. Run UI tests locally with `make ui-test`.

@@ -50,6 +50,6 @@ Finish with working Terms of Use and Privacy Policy links in the app language, `
 
 ## What to test after launch
 
-Education titles cluster around “learn”, “language” and “AI”. Few of the listings sampled used “study plan”, “any goal” or “mock exam” (“simulado” in Brazil) in the title or subtitle. Test those phrases where they fit. Make AI credible by showing what it does, such as explaining why an answer was wrong.
+Education titles cluster around “learn”, “language” and “AI”, and few use “study plan”, “any goal” or “mock exam” (“simulado” in Brazil). Test those phrases in the title or subtitle where they fit. Make AI credible by showing what it does, such as explaining why an answer was wrong.
 
 Try Apple's custom product pages and Play's custom store listings for distinct goals such as exam prep and speaking. Test one change at a time with Product Page Optimization or Store Listing Experiments. Compare installs and first lessons by market. Use ratings as evidence only when real, current and allowed on that surface.

@@ -35,7 +35,7 @@ A language is the call's microphone, an exam is the answer's button after a slic
 - A screen has to be full. Capture it on a viewport as short as the part you show, so its own bottom bar comes into the frame.
 - Nothing dark crosses words, a screen or the name. The light from the window goes under them.
 - Words over a busy photo take a little soft shade.
-- The pairing has to be literal. A coffee before a call about rent confused viewers, and a coin before asking the price didn't.
+- The pairing has to be literal. A coin before asking the price works, and a coffee before a call about rent confuses.
 - "Two circles" only reads as the logo when both keep the letters' size and spacing.
 
 ## Making one

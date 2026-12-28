@@ -31,23 +31,22 @@ import { formatPastQuestions } from "./past-question-lines";
 import { formatUsedSituations, getSituationSeed } from "./used-situations";
 
 /**
- * In the `generate-items` eval (8 Nov 2026), Terra scored highest, and the cheaper Luna, Haiku 5.5
- * and Flash Lite wrote wrong keys or facts. Gemini 4 Hydrogen scored lower at nine times the price
- * (18 Nov 2026).
+ * In the `generate-items` eval, Terra scored highest, and the cheaper Luna, Haiku 5.5 and Flash
+ * Lite wrote wrong keys or facts. Gemini 4 Hydrogen scored lower at many times the price.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 
 /**
- * A mock must be as hard as the board's released questions: in the `generate-mock-items` eval (20
- * Nov 2026), Sol rated as hard as them in 11 of 12 runs and Terra in 5. A Review's short exam questions
- * use it too: a blind reader preferred its set to Terra's on all four topics (28 Dec 2026).
+ * A mock must be as hard as the board's released questions: in the `generate-mock-items` eval, Sol
+ * rated as hard as them in nearly every run and Terra in fewer than half. A Review's short exam
+ * questions use it too: a blind reader preferred its sets to Terra's.
  */
 const examModel = "openai/gpt-6.2-sol";
 
 /**
  * Typed, numeric, essay and spoken items skip the key solve, so their keys reach learners as
- * written. In the `generate-items` eval, Gemini Helium's keys all held for less than Hydrogen's (22
- * Dec 2026), and Gemini 3.8 Flash, Sonnet 5.5 and Haiku 5.5 had more keys flagged than Hydrogen.
+ * written. In the `generate-items` eval, Gemini Helium's keys all held for less than Hydrogen's,
+ * and Gemini 3.8 Flash, Sonnet 5.5 and Haiku 5.5 had more keys flagged than Hydrogen.
  */
 const fallbackModels = ["google/gemini-helium"] as const;
 

@@ -26,13 +26,13 @@ Every activity has a check tied to what the learner does ("useful, never decorat
 
 ## Formulas
 
-Formulas use the safe expression language in `expression/`: numbers, variables, `+ - * / ^`, parentheses, unary minus, `pi`, `e`, and the functions `abs acos asin atan cbrt ceil cos deg exp floor ln log log10 log2 max min rad round sign sin sqrt tan`. `log` is the natural logarithm, except in a spreadsheet formula, where it's in base 10 or the base given second. Trig uses radians (`rad(45)` converts degrees). It parses to an AST and never runs code. Evaluation returns `{ ok: false, error }` instead of throwing, and `sampleExpression` evaluates a formula across every slider range before publishing.
+Formulas use the safe expression language in `expression/`: numbers, variables, `+ - * / ^`, parentheses, unary minus, `pi`, `e`, and the functions in `expression-functions.ts`. `log` is the natural logarithm, except in a spreadsheet formula, where it's in base 10 or the base given second. Trig uses radians (`rad(45)` converts degrees). It parses to an AST and never runs code. Evaluation returns `{ ok: false, error }` instead of throwing, and `sampleExpression` evaluates a formula across every slider range before publishing.
 
 ## Validation
 
 `data` is owed only where a tool shows figures a learner could take home as facts about the world (a chart, a map). A template's `needsData` decides it, and its content schema drops `data` where it's `false`, so every read of stored content and every write gets the same content and every client draws its note from `data` alone. A formula's model never carries it: its numbers follow from the formula the lesson teaches, so "not real data" would be untrue.
 
-`validateActivity(content)` runs before publishing and returns `{ ok: true, content }` or `{ ok: false, issues }`. Issue codes: `invalidSchema`, `unknownTemplate`, `missingCheck`, `checkNotAllowed`, `missingInteraction` (nothing to move, order or find), `formulaFails`, `answerMismatch`, `missingDataSource`, `inconsistentFields` and `unknownAsset` (a base map that isn't in core's checked library, `base-maps.ts`). Messages say what to fix, for the writer's repair step.
+`validateActivity(content)` runs before publishing and returns `{ ok: true, content }` or `{ ok: false, issues }`. Issue codes are in `define-activity-template.ts`. Messages say what to fix, for the writer's repair step.
 
 ## Code activities
 

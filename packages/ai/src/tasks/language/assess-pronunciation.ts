@@ -17,15 +17,14 @@ const promptTemplate = `${taskPrompt}\n${regionalFormsPrompt}`;
 
 /**
  * No fallback: other providers' audio models on AI Gateway take only MP3 or WAV, not the WebM and
- * MP4 learners record. Gemini 4 Hydrogen was right on 83.3% of 90 runs to Flash's 95.6% (18 Nov
- * 2026) and wrongly rejected 14 of 48 good clips (Flash 2), at $10.09/1k against $3.54/1k.
+ * MP4 learners record. Gemini 4 Hydrogen was right less often than Flash, wrongly rejected more
+ * good clips and costs more.
  */
 const defaultModel = "google/gemini-3.8-flash";
 
 /**
- * With the transcript as a second listener's guess, low reasoning judged 54 of 54 recordings whose
- * transcript differed from the sentence and 32 of 34 labeled clips (25 Nov 2026); the default
- * reasoning without it judged 52 and 27, at twice the cost and wait (p50 9.7 s against 4.9 s).
+ * With the transcript as a second listener's guess, low reasoning judges better than the default
+ * reasoning without it, sooner and for less.
  */
 const defaultReasoning: Reasoning = "low";
 

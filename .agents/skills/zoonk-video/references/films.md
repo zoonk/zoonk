@@ -1,6 +1,6 @@
 # Making a film
 
-A film is drawn in a browser, frame by frame, by [`scripts/marketing/film/`](../../../../scripts/marketing/film/). A draft of 45 seconds takes about ten seconds, so look often. It needs FFmpeg, and the mix needs a Python environment outside the repo with `numpy` and `scipy`.
+A film is drawn in a browser, frame by frame, by [`scripts/marketing/film/`](../../../../scripts/marketing/film/). A draft renders fast, so look often. It needs FFmpeg, and the mix needs a Python environment outside the repo with `numpy` and `scipy`.
 
 | File                                            | What it is                                                                          |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------- |

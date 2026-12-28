@@ -8,9 +8,8 @@ import taskPrompt from "./find-part-numbers.prompt.md";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 
 /**
- * Its own read, since the blueprint reading's schema is at the most states Gemini serves. At low on
- * 3 cases × 2 runs (9 Dec 2026), Flash-Lite and Luna read every part number right, at $3.26/1k and
- * $7.85/1k.
+ * Its own read, since the blueprint reading's schema is at the most states Gemini serves. In its
+ * eval at low, Flash-Lite and Luna read every part number right, Flash-Lite for less.
  */
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna"] as const;

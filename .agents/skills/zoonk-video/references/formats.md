@@ -1,6 +1,6 @@
 # Formats
 
-From platform docs and creator research, November 2026. Check the platform's page when a number decides something.
+Check the platform's page when a number decides something.
 
 ## Wide, for YouTube, X, LinkedIn and the site
 

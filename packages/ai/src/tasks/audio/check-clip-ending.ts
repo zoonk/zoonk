@@ -9,8 +9,8 @@ import systemPrompt from "./check-clip-ending.prompt.md";
 
 /**
  * Nobody waits on this check, so accuracy decides and cost breaks the tie: in the
- * `check-clip-ending` eval (5 Dec 2026), MiMo caught every addition with no false alarm for the
- * least. It takes no JSON schema, so it writes the answer from the prompt.
+ * `check-clip-ending` eval, MiMo caught every addition with no false alarm for the least. It takes
+ * no JSON schema, so it writes the answer from the prompt.
  */
 const defaultModel = "xiaomi/mimo-v2.6-flash";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

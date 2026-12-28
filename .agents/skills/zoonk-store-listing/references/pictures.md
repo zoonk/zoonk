@@ -58,7 +58,7 @@ Check [Apple screenshots](https://developer.apple.com/help/app-store-connect/ref
 | Play feature graphic (`feature`)              | 1024 × 500                                               | One, up to 15 MB                                                      |
 | Play app icon                                 | 512 × 512                                                | One, up to 1 MB                                                       |
 
-As of December 2026, Play Console offers neither a phone immersive header nor an alt text field on Zoonk’s default listing.
+Play Console offers neither a phone immersive header nor an alt text field on Zoonk’s default listing.
 
 In **Header and Search Results** on iOS and iPadOS 27 and later, the [search artwork](https://developer.apple.com/app-store/asset-best-practices/) replaces screenshots in the search card. It needs to convey what Zoonk does on its own. For stills, use opaque PNGs without an alpha channel. Safe area coordinates are (x, y) from the top left. Preview both crops on each device.
 

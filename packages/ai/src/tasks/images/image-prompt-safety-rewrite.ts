@@ -6,9 +6,9 @@ import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./image-prompt-safety-rewrite.prompt.md";
 
 /**
- * On 4 cases (21 Dec 2026), DeepSeek V4.1 Flash 1214 kept each picture's subject and dropped every
- * protected or unsafe detail at $0.33 per 1k rewrites and 1.4 s, against $1.11 and 11 s for DeepSeek
- * V4 Flash, whose rewrite of one thumbnail lost everything but its topic. Luna costs $0.16.
+ * In its eval, DeepSeek V4.1 Flash 1214 kept each picture's subject and dropped every protected or
+ * unsafe detail, cheaper and far faster than DeepSeek V4 Flash, which lost everything but the topic
+ * of one thumbnail. Luna costs less still.
  */
 const defaultModel = "openai/gpt-6-luna";
 
