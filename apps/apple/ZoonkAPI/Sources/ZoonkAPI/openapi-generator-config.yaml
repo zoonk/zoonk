@@ -49,6 +49,7 @@ filter:
     - answerLanguageLevelTest
     - answerOnboardingQuestion
     - answerPronunciationReview
+    - answerSkillTest
     - answerTestOut
     - askMaterialQuestion
     - blockPerson
@@ -136,6 +137,7 @@ filter:
     - endMockBreak
     - finishLanguageLevelTest
     - finishMock
+    - finishSkillTest
     - finishTestOut
     - followBrand
     - followPerson
@@ -227,6 +229,7 @@ filter:
     - getSavedLibraryMindMap
     - getSharedMindMap
     - getSkillOutline
+    - getSkillTest
     - getSource
     - getSpeakingPaper
     - getStartMaterial
@@ -270,6 +273,7 @@ filter:
     - listReadyLessons
     - listSavedLessons
     - listSharedCompanies
+    - listSkillTests
     - listUnitCalls
     - markCertificateShown
     - markPlanRevealed
@@ -288,6 +292,7 @@ filter:
     - reportPersonProject
     - requestPageReview
     - restoreOnboardingMissionSkip
+    - resumeSkillTest
     - saveLibraryMindMap
     - savePageInterest
     - savePagePhoto
@@ -329,6 +334,7 @@ filter:
     - startLanguageConversation
     - startLanguageLevelTest
     - startMockSpeaking
+    - startSkillTest
     - startTestOut
     - startWriting
     - stopSharingMindMap
@@ -336,6 +342,8 @@ filter:
     - streamGenerationEvents
     - submitEssay
     - submitMockSection
+    - submitSkillTestTalk
+    - submitSkillTestText
     - unblockPerson
     - unfollowBrand
     - unfollowPerson
