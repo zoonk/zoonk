@@ -99,11 +99,17 @@ describe(savePagePicture, () => {
 
     const url = await readImage(person.id);
     const [stored] = [...publicFiles.values()];
-    const { exif, height, orientation, width } = await sharp(stored).metadata();
+    const { exif, hasAlpha, height, orientation, width } = await sharp(stored).metadata();
 
     expect(url).toContain(getPagePictureFolder(person.id));
     expect(url).not.toContain(person.id);
-    expect({ exif, orientation }).toStrictEqual({ exif: undefined, orientation: undefined });
+
+    expect({ exif, hasAlpha, orientation }).toStrictEqual({
+      exif: undefined,
+      hasAlpha: false,
+      orientation: undefined,
+    });
+
     expect(width).toBe(height);
     expect(uploads.size).toBe(0);
   });
