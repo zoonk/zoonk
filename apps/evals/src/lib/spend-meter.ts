@@ -86,6 +86,18 @@ export function meterModelCalls(): void {
   });
 }
 
+/** The calls an answer took, free where a subscription gave it. */
+export function getAnswerCalls({
+  steps,
+}: {
+  steps: Parameters<typeof describeStep>[0][];
+}): ModelCall[] {
+  return steps.map((step) => {
+    const call = toModelCall(describeStep(step));
+    return step.providerMetadata?.[SEAT_TIER] ? { ...call, serviceTier: SEAT_TIER } : call;
+  });
+}
+
 export function getMeteredCalls(start = 0): ModelCall[] {
   return calls
     .slice(start)

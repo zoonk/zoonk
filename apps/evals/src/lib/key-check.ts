@@ -3,12 +3,13 @@ import { Output, generateText } from "ai";
 import z from "zod";
 import { hashJson } from "./comparisons/identity";
 import { readOptional, writeRecord } from "./comparisons/storage";
-import { getCallCost } from "./cost";
+import { getCallsCost } from "./cost";
 import keyFlawsPrompt from "./key-flaws-prompt.md";
 import { PRICES } from "./prices";
-import { keyFlawSchema, toTokenUsage } from "./types";
+import { getAnswerCalls } from "./spend-meter";
+import { keyFlawSchema } from "./types";
 
-const SOLVER_MODEL = "openai/gpt-6.3-astra";
+export const SOLVER_MODEL = "openai/gpt-6.3-astra";
 
 /**
  * Solves are stored by their prompt, not their model, so upgrading the solver to the latest Astra
@@ -62,12 +63,7 @@ export async function solveAnswerKeys({ taskId, ...solve }: KeySolve & { taskId:
     throw new Error("Duplicate answer-key finding.");
   }
 
-  const costUsd = getCallCost({
-    modelId: SOLVER_MODEL,
-    prices: PRICES,
-    usage: toTokenUsage(result.usage),
-  });
-
+  const costUsd = getCallsCost({ calls: getAnswerCalls(result), prices: PRICES });
   await writeRecord(file, solvedSchema, { costUsd, keyFlaws }, true);
   return { costUsd, keyFlaws };
 }

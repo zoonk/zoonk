@@ -1,9 +1,9 @@
-import { describeStep } from "@zoonk/ai/provenance/task-provenance";
 import { Output, type UserContent, generateText } from "ai";
-import { getCallCost } from "../cost";
+import { getCallsCost } from "../cost";
 import { assertTakesNewRuns, getModelById } from "../models";
 import { payForCalls } from "../seats/seat-route";
-import { SEAT_TIER, toModelCall } from "../types";
+import { getAnswerCalls } from "../spend-meter";
+import { SEAT_TIER } from "../types";
 import { pricesFor } from "./reader-prices";
 import { type Comparison, type PacketOutput, type Reader, blindOutputs } from "./schemas";
 import type z from "zod";
@@ -94,18 +94,17 @@ export async function readPacket<T>({
     });
 
   const result = reader.channel === "gateway" ? await payForCalls(read) : await read();
-
-  if (result.finalStep.providerMetadata?.[SEAT_TIER]) {
-    return { channel: "seat" as const, costUsd: 0, response: result.output };
-  }
-
-  const calls = result.steps.map((step) => toModelCall(describeStep(step)));
+  const calls = getAnswerCalls(result);
 
   if (calls.length === 0 || calls.some((call) => call.modelId.split("/")[0] !== reader.family)) {
-    throw new Error(`The gateway did not serve the configured reader family (${reader.family}).`);
+    throw new Error(`Another family answered for the configured reader (${reader.family}).`);
   }
 
-  const costUsd = calls.reduce((total, call) => total + getCallCost({ ...call, prices }), 0);
-
-  return { channel: "gateway" as const, costUsd, response: result.output };
+  return {
+    channel: calls.every((call) => call.serviceTier === SEAT_TIER)
+      ? ("seat" as const)
+      : ("gateway" as const),
+    costUsd: getCallsCost({ calls, prices }),
+    response: result.output,
+  };
 }

@@ -7,7 +7,8 @@ import {
   refuseLocalSpend,
 } from "@zoonk/ai/local-spend/local-budget";
 import { getCallCost } from "../cost";
-import { keySolveFile } from "../key-check";
+import { SOLVER_MODEL, keySolveFile } from "../key-check";
+import { runsOnSeat } from "../seats/seat-route";
 import { type RegisteredTask } from "../types";
 import { checkFile, keySolveFor } from "./checks";
 import { matchingControls } from "./controls";
@@ -142,7 +143,7 @@ export async function forecastKeySolves({
   slots: Manifest["runsCompared"];
   task: RegisteredTask | null;
 }) {
-  if (!manifest.requiresAnswerKeyCheck) {
+  if (!manifest.requiresAnswerKeyCheck || runsOnSeat(SOLVER_MODEL)) {
     return 0;
   }
 
