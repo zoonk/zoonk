@@ -29,9 +29,10 @@ function findPublicCompany(brandSlug: string) {
     .then((row) => row ?? null);
 }
 
+/** In the order its postings came, which a job's places keep. */
 function listOpen(organizationId: string) {
   return db.query.brandOpenings.findMany({
-    orderBy: (row) => [asc(row.title), asc(row.place), asc(row.id)],
+    orderBy: { id: "asc" },
     where: { organizationId, status: "open" },
     with: { products: true },
   });
@@ -50,7 +51,11 @@ export async function listBrandOpenings(brandSlug: string): Promise<BrandOpening
 
   cacheTag(siteTag(company.id));
 
-  return groupByJob(await listOpen(company.id)).flatMap((openings) => {
+  const jobs = groupByJob(await listOpen(company.id)).toSorted(([one], [other]) =>
+    (one?.title ?? "").localeCompare(other?.title ?? "", "en"),
+  );
+
+  return jobs.flatMap((openings) => {
     const [first] = openings;
     const places = toPlaces(openings);
 
@@ -89,7 +94,7 @@ function toPay({
 function findLines(openingId: string) {
   return db.query.openingLines.findMany({
     orderBy: (row) => [asc(row.position)],
-    where: { openingId },
+    where: { openingId, position: { isNotNull: true } },
     with: { skills: true, words: true },
   });
 }

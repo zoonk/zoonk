@@ -339,7 +339,7 @@ async function writeOpening(
       rows.map(({ id, position, section }) => ({
         language: LANGUAGE,
         lineId: id,
-        text: OPENING_LINES[section][position] ?? "",
+        text: OPENING_LINES[section][position ?? 0] ?? "",
       })),
     );
 }

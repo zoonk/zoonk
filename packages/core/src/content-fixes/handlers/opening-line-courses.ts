@@ -8,7 +8,7 @@ import { collectionHandler, collectionIds } from "./collection-handler";
 
 function findLine(db: TransactionClient, id: string) {
   return db.query.openingLines.findFirst({
-    where: { id },
+    where: { id, position: { isNotNull: true } },
     with: { opening: { columns: { id: true, organizationId: true } }, skills: true },
   });
 }

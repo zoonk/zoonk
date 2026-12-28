@@ -107,6 +107,7 @@ async function writeSections(
   }
 
   await writeOwnLines(tx, {
+    keepsRemoved: true,
     language: own,
     lines: sections.flatMap((section) => (said[section] ?? []).map((text) => ({ section, text }))),
     openingId,

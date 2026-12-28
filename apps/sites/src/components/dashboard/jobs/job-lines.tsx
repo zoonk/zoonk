@@ -101,7 +101,7 @@ function ClosedLine({
   return (
     <ListRow className="items-center">
       {canMove && (
-        <span className="-ms-2.5 -me-2.5 flex shrink-0">
+        <span className="-me-2.5 flex shrink-0">
           <SortableGrip label={t("Move “{title}”", { title: text })} />
         </span>
       )}

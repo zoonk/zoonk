@@ -524,8 +524,8 @@ export const openingLines = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     openingId: uuid("opening_id").notNull(),
-    /** From 0 in its section. */
-    position: smallint().notNull(),
+    /** From 0 in its section. Null once the company took the line out: only an undo brings it back. */
+    position: smallint(),
     section: openingSection().notNull(),
   },
   (t) => [
