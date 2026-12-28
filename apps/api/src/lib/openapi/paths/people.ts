@@ -4,7 +4,7 @@ import {
   publicSkillSchema,
 } from "@zoonk/core/people/public/contract";
 import { blockedPeopleSchema, reportInputSchema } from "@zoonk/core/people/safety/contract";
-import { brandOpeningPathParamsSchema } from "../schemas/brands";
+import { brandOpeningPathParamsSchema, brandProductPathParamsSchema } from "../schemas/brands";
 import { brandPathParamsSchema } from "../schemas/paths";
 import {
   companyPeopleQuerySchema,
@@ -19,7 +19,6 @@ import {
   personProjectPathParamsSchema,
   personSkillPathParamsSchema,
   personTieSchema,
-  productPeoplePathParamsSchema,
 } from "../schemas/people";
 import {
   authenticatedResourceErrors,
@@ -59,7 +58,7 @@ export const peoplePaths = {
   "/brands/{brandSlug}/people": {
     get: {
       description:
-        "People who work at a company now, proved it and show it on their page. `now` is what they do there, once the company's team confirmed it.",
+        "People who work at a company now, with a proved job on their public page. `now` is what they do there, once the company's team confirmed it.",
       operationId: "listCompanyPeople",
       requestParams: { path: brandPathParamsSchema, query: companyPeopleQuerySchema },
       responses: {
@@ -74,7 +73,7 @@ export const peoplePaths = {
     get: {
       description: "People who use a product and chose to be named on its page.",
       operationId: "listProductPeople",
-      requestParams: { path: productPeoplePathParamsSchema, query: peoplePageQuerySchema },
+      requestParams: { path: brandProductPathParamsSchema, query: peoplePageQuerySchema },
       responses: {
         "200": jsonResponse(peoplePageSchema, "A page of people, by name"),
         "400": validationErrorResponse,

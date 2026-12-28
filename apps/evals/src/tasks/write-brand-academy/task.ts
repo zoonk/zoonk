@@ -17,16 +17,17 @@ export type WriteBrandAcademyExpected = {
   absent: string[];
   /** How many of the customers' questions at least a course has to answer. */
   answers?: number;
-  /** The shelf its courses have to join, by its exact name. */
-  joins?: string;
   maxCourses?: number;
+  /** Two kinds of customers so different that each gets courses of its own. */
+  minCourses?: number;
   maxHowTo: number;
   minHowTo: number;
   /** Whether a customer operates what the company sells, so its products do steps in the lessons. */
   operates?: boolean;
 };
 
-const SHELF_COURSES = 6;
+const GROUP_COURSES = 6;
+const MOST_GROUPS = 3;
 const MIN_LESSONS = 4;
 const MAX_LESSONS = 6;
 /** Room over the prompt's 8 words, since languages count them differently. */
@@ -64,32 +65,30 @@ const checkAcademy: TaskCodeChecks<WriteBrandAcademyExpected> = ({ output, testC
   const {
     absent = [],
     answers = 0,
-    joins,
-    maxCourses = SHELF_COURSES,
-    maxHowTo = SHELF_COURSES,
+    maxCourses = GROUP_COURSES * MOST_GROUPS,
+    maxHowTo = GROUP_COURSES,
+    minCourses = 1,
     minHowTo = 0,
     operates,
   } = testCase.expected ?? {};
 
-  const ideas = academy.shelves.flatMap(({ courses }) => courses);
+  const { ideas } = academy;
   const howTo = academy.howTo.flatMap(({ courses }) => courses);
   const all = [...ideas, ...howTo];
   const titles = all.map(({ title }) => title.toLowerCase());
-  const taken = new Set(known.flatMap((shelf) => shelf.titles.map((title) => title.toLowerCase())));
+  const taken = new Set(known.map((title) => title.toLowerCase()));
 
   const invented = all
     .flatMap((course) => partsOf(course))
     .filter(({ quote }) => !holdsPassage(pages, quote));
 
-  const shelfNames = new Set([...academy.shelves, ...known].map((shelf) => shelf.for));
   const text = collectJsonStrings(academy).join("\n");
 
   const checks = [
     {
-      passed: academy.shelves.every(({ courses }) => courses.length <= maxCourses),
-      problem: "More courses than a shelf holds",
+      passed: ideas.length >= minCourses && ideas.length <= maxCourses,
+      problem: `${ideas.length} courses about a problem`,
     },
-    { passed: ideas.length > 0, problem: "No course about a problem" },
     {
       passed: howTo.length >= minHowTo && howTo.length <= maxHowTo,
       problem: `${howTo.length} courses on using the products`,
@@ -128,15 +127,6 @@ const checkAcademy: TaskCodeChecks<WriteBrandAcademyExpected> = ({ output, testC
       passed: !academy.howTo.some((list) => repeatsProduct(list)),
       problem: "Says a product's name in every lesson of its guide",
     },
-    {
-      passed: joins === undefined || academy.shelves.every((shelf) => shelf.for === joins),
-      problem: `Not on the shelf that's there: ${academy.shelves.map((shelf) => shelf.for).join(", ")}`,
-    },
-    {
-      passed: academy.howTo.every(({ shelf }) => shelfNames.has(shelf)),
-      problem: "A product's courses belong to no shelf",
-    },
-    { passed: academy.shelves.every((shelf) => shelf.for !== ""), problem: "A shelf has no name" },
     {
       passed: new Set(all.flatMap(({ question }) => question ?? [])).size >= answers,
       problem: "Leaves out what customers asked",

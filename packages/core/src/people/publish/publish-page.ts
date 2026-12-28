@@ -1,8 +1,8 @@
 import "server-only";
 import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
-import { getSession } from "../../users/get-session";
 import { loadOwnPage } from "../profile/_utils/own-page";
+import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
 import { type PageWord, checkPageWords } from "../safety/check-page";
 import { readPageWords } from "./_utils/page-words";
@@ -182,17 +182,13 @@ async function toChange({ changed, userId }: { changed: boolean; userId: string 
 }
 
 export async function publishOwnPage(input: PagePublicationInput): Promise<PublishPageResult> {
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return { status: "unauthorized" };
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  if (session.user.isAnonymous) {
-    return { status: "accountNeeded" };
-  }
-
-  const userId = session.user.id;
+  const { userId } = owner;
   const result = await publishChecked({ input, userId });
 
   if (result.status !== "published" && result.status !== "unchanged") {
@@ -205,17 +201,13 @@ export async function publishOwnPage(input: PagePublicationInput): Promise<Publi
 
 /** Everything stays on it for its owner, whose next Publish checks it all again. */
 export async function unpublishOwnPage(): Promise<OwnPageWriteResult> {
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return { status: "unauthorized" };
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  if (session.user.isAnonymous) {
-    return { status: "accountNeeded" };
-  }
-
-  const userId = session.user.id;
+  const { userId } = owner;
 
   const changed = await db.transaction(async (tx) => {
     await lockLearner(tx, { userId });

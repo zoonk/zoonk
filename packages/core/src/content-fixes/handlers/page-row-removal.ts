@@ -1,8 +1,8 @@
 import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
-import { type FixScope } from "../_utils/fix-scope";
 import { type FixUnit, type Json, type Resolution, refuse } from "../_utils/resolved-change";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
+import { removalProposal } from "./removal-proposal";
 
 type Loaded<State> = {
   /** What it says now, which goes with it. */
@@ -14,13 +14,15 @@ type Loaded<State> = {
 
 /** Deletes a part of a company's page, and its undo. */
 export function pageRowRemoval<Model extends string, State>(spec: {
+  /** The part of its state only the change being undone knows, such as where something was before it. */
+  kept?: (state: State) => Partial<State>;
   load: (db: TransactionClient, id: string) => Promise<Loaded<State> | undefined>;
   model: Model;
   putBack: (
     tx: TransactionClient,
     row: { fields: Record<string, Json>; id: string; state: State },
   ) => Promise<unknown>;
-  remove: (tx: TransactionClient, id: string) => Promise<unknown>;
+  remove: (tx: TransactionClient, row: { id: string; state: State }) => Promise<unknown>;
   rules: string;
   state: z.ZodType<State>;
   table: string;
@@ -42,7 +44,10 @@ export function pageRowRemoval<Model extends string, State>(spec: {
   type Comeback = z.infer<typeof comeback>;
   const targets = ({ id }: { id: string }) => [{ id, model: spec.model, part: "removed" }];
 
-  async function remove(db: TransactionClient, id: string): Promise<Resolution<Removal>> {
+  async function remove(
+    db: TransactionClient,
+    { id, kept }: { id: string; kept?: Partial<State> },
+  ): Promise<Resolution<Removal>> {
     const loaded = await spec.load(db, id);
 
     if (!loaded) {
@@ -59,7 +64,7 @@ export function pageRowRemoval<Model extends string, State>(spec: {
         id,
         model: spec.model,
         op: "remove",
-        state,
+        state: { ...state, ...kept },
         unit,
       }),
       unit,
@@ -109,29 +114,24 @@ export function pageRowRemoval<Model extends string, State>(spec: {
       named: ({ unit }) => unit.id,
       op: "putBack",
       resolve: (db, proposed) => putBack(db, proposed),
-      revert: (db, { id }) => remove(db, id),
+      revert: (db, { id }) => remove(db, { id }),
       stored: comeback,
       toProposed: (stored) => stored,
     }),
-    remove: defineFixHandler<Model, { id: string }, Removal>({
+    remove: defineFixHandler<Model, { id: string; kept?: Partial<State> }, Removal>({
       ...shared,
-      apply: async (tx, { id }) => {
-        await spec.remove(tx, id);
+      apply: async (tx, { id, state }) => {
+        await spec.remove(tx, { id, state });
       },
       op: "remove",
-      proposal: {
-        rules: `{ model: "${spec.model}", id, remove: true }. ${spec.rules}`,
-        schema: z
-          .strictObject({ id: idSchema, model: z.literal(spec.model), remove: z.literal(true) })
-          .transform(({ id }) => ({ id: idSchema.parse(id) })),
-      },
-      resolve: (db, { id }) => remove(db, id),
+      proposal: removalProposal(spec),
+      resolve: (db, proposed) => remove(db, proposed),
       revert: (db, stored) => putBack(db, stored),
       stored: removal,
-      toProposed: ({ id }) => ({ id }),
+      toProposed: ({ id, state }) => ({ id, kept: spec.kept?.(state) }),
       undoes: ({ unit }) => unit.id,
     }),
     /** What undoes adding one. */
-    undoCreate: (db: TransactionClient, id: string, _scope: FixScope) => remove(db, id),
+    undoCreate: remove,
   };
 }

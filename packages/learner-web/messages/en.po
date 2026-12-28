@@ -6,6 +6,52 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#. Over the brands and products the person follows.
+#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
+#: src/brands/brand-directory.tsx
+#: src/brands/follow-button.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr "Following"
+
+#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
+#: src/brands/brand-directory.tsx
+msgctxt "bKArji"
+msgid "“{query}” isn’t here yet."
+msgstr "“{query}” isn’t here yet."
+
+#: src/brands/brand-directory.tsx
+msgctxt "58U15N"
+msgid "No brands here yet."
+msgstr "No brands here yet."
+
+#: src/brands/brand-directory.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "Start a goal"
+
+#: src/brands/brand-directory.tsx
+msgctxt "aPu-Gx"
+msgid "Search brands"
+msgstr "Search brands"
+
+#. In the empty field that searches the list of brands.
+#: src/brands/brand-directory.tsx
+msgctxt "eOps07"
+msgid "Brand or product"
+msgstr "Brand or product"
+
+#: src/brands/brand-directory.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr "Brands"
+
+#. Over the list of every brand, under the ones the person follows.
+#: src/brands/brand-directory.tsx
+msgctxt "7YWPvj"
+msgid "All brands"
+msgstr "All brands"
+
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #: src/brands/brand-row.tsx
 #: src/brands/review-words.ts
@@ -47,66 +93,6 @@ msgctxt "pzsUJc"
 msgid "Follow {brand}"
 msgstr "Follow {brand}"
 
-#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
-#: src/brands/follow-button.tsx
-msgctxt "cPIKU2"
-msgid "Following"
-msgstr "Following"
-
-#: src/brands/following-client.tsx
-msgctxt "UaRGHD"
-msgid "Made by Zoonk"
-msgstr "Made by Zoonk"
-
-#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
-#: src/brands/following-client.tsx
-msgctxt "bKArji"
-msgid "“{query}” isn’t here yet."
-msgstr "“{query}” isn’t here yet."
-
-#: src/brands/following-client.tsx
-msgctxt "58U15N"
-msgid "No brands here yet."
-msgstr "No brands here yet."
-
-#: src/brands/following-client.tsx
-msgctxt "ng8fsM"
-msgid "Start a goal"
-msgstr "Start a goal"
-
-#: src/brands/following-client.tsx
-msgctxt "aPu-Gx"
-msgid "Search brands"
-msgstr "Search brands"
-
-#. Over the list of brands the person follows.
-#: src/brands/following-client.tsx
-msgctxt "HvJkf6"
-msgid "Brands you follow"
-msgstr "Brands you follow"
-
-#. Over the brands the person doesn't follow yet, under the ones they do.
-#: src/brands/following-client.tsx
-msgctxt "44oJPp"
-msgid "More to follow"
-msgstr "More to follow"
-
-#. Over the list of brands when the person follows none yet.
-#: src/brands/following-client.tsx
-msgctxt "v-bxqD"
-msgid "Brands to follow"
-msgstr "Brands to follow"
-
-#: src/brands/following-page.tsx
-msgctxt "jWfWEA"
-msgid "Brands"
-msgstr "Brands"
-
-#: src/brands/following-page.tsx
-msgctxt "HArUHG"
-msgid "Follow the brands you use, and see what’s new to learn from them."
-msgstr "Follow the brands you use, and see what’s new to learn from them."
-
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
 msgid "What applicants already know"
@@ -121,6 +107,12 @@ msgstr "Apply link"
 msgctxt "BH_-Eb"
 msgid "Who can open it"
 msgstr "Who can open it"
+
+#. In a change to a company's page: what its courses are grouped by, such as “Exams”.
+#: src/brands/review-words.ts
+msgctxt "UdtpV7"
+msgid "Topic"
+msgstr "Topic"
 
 #. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
@@ -230,12 +222,6 @@ msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "Your page’s question"
 
-#. In a change to a company's page: the name of a group of courses.
-#: src/brands/review-words.ts
-msgctxt "TBCSFe"
-msgid "Group of courses"
-msgstr "Group of courses"
-
 #. In a change to a lesson: where what a screen says comes from.
 #: src/brands/review-words.ts
 msgctxt "aH4De2"
@@ -266,11 +252,6 @@ msgstr "Team"
 msgctxt "9a9-ww"
 msgid "Title"
 msgstr "Title"
-
-#: src/brands/review-words.ts
-msgctxt "UdtpV7"
-msgid "Topic"
-msgstr "Topic"
 
 #: src/brands/review-words.ts
 msgctxt "JkLHGw"
@@ -317,7 +298,10 @@ msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "Chapters"
 
+#. Names a company's list of courses.
 #: src/brands/review-words.ts
+#: src/company/course-finder.tsx
+#: src/company/product-uses.tsx
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "R85gsW"
 msgid "Courses"
@@ -334,11 +318,31 @@ msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "Lessons"
 
+#. In a change to a company's page: its pages on social networks.
+#: src/brands/review-words.ts
+msgctxt "lNx5yt"
+msgid "Social links"
+msgstr "Social links"
+
 #: src/brands/review-words.ts
 #: src/frame/company-links.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Products"
+
+#. In a change to a company's page: what its courses are grouped by.
+#. Names the row of topics a company's courses can be narrowed to.
+#: src/brands/review-words.ts
+#: src/company/course-topics.tsx
+msgctxt "kc79d3"
+msgid "Topics"
+msgstr "Topics"
+
+#. In a change to a product's page: the things people do with it, such as “Get paid on time”.
+#: src/brands/review-words.ts
+msgctxt "85shNN"
+msgid "What people do with it"
+msgstr "What people do with it"
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
@@ -698,23 +702,34 @@ msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Today"
 
-#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
-#: src/company/academy-parts.tsx
-msgctxt "TJ_eKs"
-msgid "How to use {product}"
-msgstr "How to use {product}"
+#: src/company/course-card.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# lesson} other {# lessons}}"
 
-#. Names the links that jump to each group of courses on a company's page.
-#: src/company/academy-parts.tsx
-msgctxt "TM7OHi"
-msgid "On this page"
-msgstr "On this page"
+#. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
+#: src/company/course-finder.tsx
+msgctxt "xmtnm9"
+msgid "Start here"
+msgstr "Start here"
 
-#. Over the first courses for people who just got one of a company's products, one card for each.
-#: src/company/academy-parts.tsx
-msgctxt "_aBLH2"
-msgid "Get started"
-msgstr "Get started"
+#: src/company/course-finder.tsx
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Search"
+
+#. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
+#: src/company/course-finder.tsx
+msgctxt "HO9CY2"
+msgid "No course on this yet."
+msgstr "No course on this yet."
+
+#. On the page of a company that has no courses yet.
+#: src/company/course-finder.tsx
+msgctxt "O8L6-P"
+msgid "No courses yet."
+msgstr "No courses yet."
 
 #. [start-button] Starts a course from its page.
 #. [start-button] Button that starts a learning activity.
@@ -724,6 +739,43 @@ msgstr "Get started"
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Start"
+
+#. The first in a row of topics over a company's courses: shows every course.
+#: src/company/course-topics.tsx
+msgctxt "zQvVDJ"
+msgid "All"
+msgstr "All"
+
+#: src/company/course-topics.tsx
+msgctxt "jzFcrt"
+msgid "Scroll left"
+msgstr "Scroll left"
+
+#: src/company/course-topics.tsx
+msgctxt "-lsh8v"
+msgid "Scroll right"
+msgstr "Scroll right"
+
+#. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
+#: src/company/finder-field.tsx
+msgctxt "uS3qEu"
+msgid "What do you want to do?"
+msgstr "What do you want to do?"
+
+#: src/company/finder-field.tsx
+msgctxt "mibtMa"
+msgid "Add a file or link"
+msgstr "Add a file or link"
+
+#: src/company/finder-field.tsx
+#: src/company/job-understood.tsx
+#: src/company/request-actions.tsx
+#: src/components/auth-gate.tsx
+#: src/lesson/guest-plan-start.tsx
+#: src/plan/plan-goal-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "Build my plan"
 
 #. Over the place a job is in.
 #: src/company/job-client.tsx
@@ -807,15 +859,6 @@ msgctxt "An59dM"
 msgid "Fix something"
 msgstr "Fix something"
 
-#: src/company/job-understood.tsx
-#: src/company/request-actions.tsx
-#: src/components/auth-gate.tsx
-#: src/lesson/guest-plan-start.tsx
-#: src/plan/plan-goal-start.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "Build my plan"
-
 #. Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help.
 #: src/company/job-understood.tsx
 #: src/company/request-client.tsx
@@ -862,6 +905,65 @@ msgstr "Your photo"
 msgctxt "_n9ikB"
 msgid "Your file"
 msgstr "Your file"
+
+#. Over the last courses on a product's page, after the ones for each thing people do with it.
+#: src/company/product-uses.tsx
+msgctxt "iteS1w"
+msgid "More courses"
+msgstr "More courses"
+
+#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#: src/company/product-uses.tsx
+msgctxt "TJ_eKs"
+msgid "How to use {product}"
+msgstr "How to use {product}"
+
+#: src/company/profile-empties.tsx
+msgctxt "gnWW4l"
+msgid "No jobs here yet"
+msgstr "No jobs here yet"
+
+#. Under “No jobs here yet”, on the page of a company or a product, which has a Follow button. {name} is its name.
+#: src/company/profile-empties.tsx
+msgctxt "NRW35v"
+msgid "Follow {name} to hear about the next one."
+msgstr "Follow {name} to hear about the next one."
+
+#. On a product's page, when its maker hasn't released anything we know of.
+#: src/company/profile-empties.tsx
+msgctxt "T8WScR"
+msgid "Nothing new yet"
+msgstr "Nothing new yet"
+
+#. Under “Nothing new yet”, on the page of a product, which has a Follow button. {name} is its name.
+#: src/company/profile-empties.tsx
+msgctxt "aborcy"
+msgid "Follow {name} to hear what comes out next."
+msgstr "Follow {name} to hear what comes out next."
+
+#. On a company's page, when it hasn't added anything it makes.
+#: src/company/profile-empties.tsx
+msgctxt "txkmSX"
+msgid "No products yet"
+msgstr "No products yet"
+
+#. Where the people who work at a company will be, while there are none.
+#: src/company/profile-empties.tsx
+msgctxt "AX3juQ"
+msgid "Nobody here yet"
+msgstr "Nobody here yet"
+
+#. Under “Nobody here yet”, on a company's page or one of its products'. {name} is the company's name.
+#: src/company/profile-empties.tsx
+msgctxt "AMIxfy"
+msgid "People at {name} show up once they add it to their profile."
+msgstr "People at {name} show up once they add it to their profile."
+
+#. Under “Nobody here yet”, on the page of a company nobody runs yet.
+#: src/company/profile-empties.tsx
+msgctxt "DJoe8e"
+msgid "If this is your company, your team can show up here."
+msgstr "If this is your company, your team can show up here."
 
 #: src/company/request-actions.tsx
 msgctxt "-JBw-b"
@@ -995,6 +1097,7 @@ msgstr "Get the app"
 
 #. [support] The help area for contacting Zoonk.
 #: src/components/account/user-dropdown-menu.tsx
+#: src/profile/product-header.tsx
 #: src/settings/settings-links.tsx
 msgctxt "SENRqu"
 msgid "Help"
@@ -1163,11 +1266,6 @@ msgid "Jobs"
 msgstr "Jobs"
 
 #: src/frame/company-links.tsx
-msgctxt "m_7Y4k"
-msgid "What’s new"
-msgstr "What’s new"
-
-#: src/frame/company-links.tsx
 msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "Dashboard"
@@ -1250,11 +1348,6 @@ msgstr "Level {level}"
 msgctxt "zF7Cth"
 msgid "Guest"
 msgstr "Guest"
-
-#: src/frame/learn-sidebar-links.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "Search"
 
 #: src/frame/learn-sidebar-links.tsx
 msgctxt "G5YSJR"
@@ -1527,6 +1620,12 @@ msgstr "What you’ll study until your goal, and what it covers."
 msgctxt "wRaHK-"
 msgid "Your plan at a glance"
 msgstr "Your plan at a glance"
+
+#. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
+#: src/profile/verified-mark.tsx
+msgctxt "Z8971h"
+msgid "Verified"
+msgstr "Verified"
 
 #: src/pronunciation/pronunciation-page.tsx
 msgctxt "mSmk6Q"

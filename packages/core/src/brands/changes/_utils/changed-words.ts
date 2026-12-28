@@ -64,6 +64,7 @@ export type ChangeKind =
   | "created"
   | "hidden"
   | "highlight"
+  | "links"
   | "merged"
   | "order"
   | "picture"
@@ -100,6 +101,10 @@ export function readChangeKind(
 
   if (items.some((item) => item.kind === "rewrite")) {
     return "rewrite";
+  }
+
+  if (items.some((item) => item.kind === "list" && item.of === "links")) {
+    return "links";
   }
 
   if (

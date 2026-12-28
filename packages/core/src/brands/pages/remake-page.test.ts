@@ -26,7 +26,14 @@ function mockSite(domain: string, kind = "business") {
   >);
 
   vi.mocked(readBrandSite).mockResolvedValue({
-    site: { domain, linked: [], pages: PAGES, siteName: "Papertrail", url: `https://${domain}/` },
+    site: {
+      domain,
+      linked: [],
+      links: null,
+      pages: PAGES,
+      siteName: "Papertrail",
+      url: `https://${domain}/`,
+    },
     status: "read",
   });
 

@@ -1,4 +1,4 @@
-import { db } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { issueEarnedCertificates } from "./certificate-issuance";
@@ -13,6 +13,28 @@ function readIssuedAt(userId: string) {
 }
 
 describe(issueEarnedCertificates, () => {
+  it("dates a tested level by the later lesson completion for a delayed grant", async () => {
+    const userId = await createLearner({ isAnonymous: false });
+    const row = await createCertificate({ userId });
+    const completedAt = new Date(row.createdAt.getTime() + 1000);
+    const where = eq(tables.certificates.userId, userId);
+
+    await db
+      .update(tables.certificates)
+      .set({ completedAt: null, completedOn: null, testedAt: row.createdAt })
+      .where(where);
+
+    await expect(issue(userId, { grantedAt: completedAt })).resolves.toBe(0);
+
+    await db
+      .update(tables.certificates)
+      .set({ completedAt, completedOn: completedAt })
+      .where(where);
+
+    await expect(issue(userId, { grantedAt: row.createdAt })).resolves.toBe(0);
+    await expect(issue(userId, { grantedAt: completedAt })).resolves.toBe(1);
+  });
+
   it("issues a Plus learner's locked certificates once, keeping the first time", async () => {
     const userId = await createLearner({ isAnonymous: false });
     const first = new Date("2026-11-01T12:00:00Z");

@@ -14,9 +14,9 @@ import { uploadImage } from "../../images/upload-image";
 import { isOwnUploadPathname } from "../../library/sources/create-upload-token";
 import { matchesSourceImageSignature } from "../../library/sources/source-image-signature";
 import { deleteUploadedBlob, readUploadedBlob } from "../../library/sources/upload-blob";
-import { getSession } from "../../users/get-session";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
 import { loadOwnPage } from "../profile/_utils/own-page";
+import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
 import { expirePage, owePageNotice } from "../publish/page-notice";
 import { preparePicture } from "./_utils/prepare-picture";
@@ -164,18 +164,6 @@ async function storePicture({
   return { status: "stored" as const, url };
 }
 
-async function getOwner() {
-  const session = await getSession();
-
-  if (!session) {
-    return { status: "unauthorized" as const };
-  }
-
-  return session.user.isAnonymous
-    ? { status: "accountNeeded" as const }
-    : { status: "ready" as const, userId: session.user.id };
-}
-
 /**
  * The one way a picture gets on a page: turned upright, without its camera's data, checked, and
  * stored as ours. The photo is the account's picture everywhere.
@@ -187,7 +175,7 @@ export async function savePagePicture({
   pathname: string;
   target: PictureTarget;
 }): Promise<SavePictureResult> {
-  const owner = await getOwner();
+  const owner = await readPageOwner();
 
   if (owner.status !== "ready") {
     return owner;
@@ -252,7 +240,7 @@ export async function savePagePicture({
 
 /** The file goes too, not only its address. */
 export async function removePagePicture(target: PictureTarget): Promise<OwnPageWriteResult> {
-  const owner = await getOwner();
+  const owner = await readPageOwner();
 
   if (owner.status !== "ready") {
     return owner;

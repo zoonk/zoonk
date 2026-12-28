@@ -6,24 +6,22 @@ import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { PagePreview } from "../page-preview";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { ColorField } from "./color-field";
+import { LinksField } from "./links-field";
 import { LogoField } from "./logo-field";
 import { PageLanguages } from "./page-languages";
+import { useLinks } from "./use-links";
 
-type PageWords = { color: string | null; example: string; line: string | null; name: string };
+type Words = { color: string | null; line: string | null; links: string[] | null; name: string };
 
-/** The page's own words, and the name of each topic by the topic's id. */
-type Words = PageWords & Record<string, string | null>;
+const trim = (value: string | null) => value?.trim() ?? null;
 
-function clean(words: Words): Record<string, string | null> {
-  return Object.fromEntries(
-    Object.entries(words).map(([field, value]) => [field, value?.trim() ?? null] as const),
-  );
+function clean({ color, line, links, name }: Words) {
+  return { color, line: trim(line), links, name: trim(name) };
 }
 
 /** The company's page in small beside what makes it, which changes it as the person types. */
@@ -32,11 +30,12 @@ export function PageForm({
   company,
   courses,
   languages,
+  links: savedLinks,
   page,
   title,
   topics,
-}: Pick<EditableBrandPage, "company" | "courses" | "languages" | "topics"> & {
-  /** Its name, logo and color are an admin's. */
+}: Pick<EditableBrandPage, "company" | "courses" | "languages" | "links" | "topics"> & {
+  /** Its name, logo, color and links are an admin's. */
   canManage: boolean;
   page: NonNullable<EditableBrandPage["page"]>;
   /** What the page is called, which its company's name makes. */
@@ -47,21 +46,19 @@ export function PageForm({
 
   const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({
     clean,
-    saved: {
-      color: company.color,
-      example: page.example,
-      line: page.line,
-      name: company.name,
-      ...Object.fromEntries(topics.map((topic) => [topic.id, topic.name])),
-    },
+    saved: { color: company.color, line: page.line, links: savedLinks, name: company.name },
   });
 
-  const ideas = courses.filter(({ kind }) => kind === "idea");
-  const isChanged = Object.keys(set).length > 0;
+  const links = useLinks({
+    links: words.links ?? [],
+    onChange: (changed) => edit({ links: changed }),
+  });
+
+  const isChanged = Object.keys(set).length > 0 || links.isTyping;
   // One the page never had stays empty until it's written; nothing with words can lose them.
   const isComplete = Object.keys(set).every((field) => field === "color" || set[field]);
 
-  const toTheirs = (field: string, saved: string | null) =>
+  const toTheirs = (field: "line" | "name", saved: string | null) =>
     isTheirs(field) && { onTake: () => takeTheirs(field), words: saved };
 
   return (
@@ -71,11 +68,21 @@ export function PageForm({
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (isChanged && isComplete && !publishing) {
+          if (!isChanged || !isComplete || publishing) {
+            return;
+          }
+
+          const added = links.finish();
+
+          if (added) {
+            const change = links.isTyping
+              ? { set: { ...set, links: added }, was: { ...was, links: savedLinks } }
+              : { set, was };
+
             publish({
               message: t("Your page is updated"),
               onPublished: keep,
-              save: () => publishPageAction({ language: page.language, set, was }),
+              save: () => publishPageAction({ language: page.language, ...change }),
             });
           }
         }}
@@ -120,37 +127,10 @@ export function PageForm({
             theirs={toTheirs("line", page.line)}
             value={words.line ?? ""}
           />
-          <TextField
-            label={t("Example answer")}
-            maxLength={PAGE_LIMITS.line}
-            onChange={(example) => edit({ example })}
-            theirs={toTheirs("example", page.example)}
-            value={words.example}
-          />
-          {topics.length > 0 && (
-            <div className="flex flex-col gap-4">
-              <PageSectionTitle>
-                {t({
-                  description: "In a change to a company's page: what its courses are grouped by.",
-                  message: "Topics",
-                })}
-              </PageSectionTitle>
-              {topics.map((topic, index) => (
-                <TextField
-                  key={topic.id}
-                  label={t({
-                    description:
-                      "Names the field with one topic's name on a company's page. {number} is its place, such as 1.",
-                    message: "Topic {number}",
-                    values: { number: String(index + 1) },
-                  })}
-                  maxLength={PAGE_LIMITS.label}
-                  onChange={(name) => edit({ [topic.id]: name })}
-                  theirs={toTheirs(topic.id, topic.name)}
-                  value={words[topic.id] ?? ""}
-                />
-              ))}
-            </div>
+          {canManage && (
+            <LinksField {...links.field}>
+              {isTheirs("links") && <TheirChange onTake={() => takeTheirs("links")} />}
+            </LinksField>
           )}
         </fieldset>
         <EnterButton
@@ -166,19 +146,13 @@ export function PageForm({
       <div className="bg-muted hidden rounded-2xl p-8 lg:block">
         <PagePreview
           color={words.color}
-          example={words.example}
+          courses={courses}
           line={words.line}
+          links={words.links ?? []}
           logo={company.logo}
           name={words.name}
-          shelves={[
-            ...topics.map(({ id, name }) => ({
-              courses: ideas.filter(({ topicId }) => topicId === id),
-              id,
-              title: words[id] ?? name,
-            })),
-            { courses: ideas.filter(({ topicId }) => topicId === null), id: "others", title: null },
-          ]}
           title={title.replace(company.name, words.name)}
+          topics={topics}
         />
       </div>
     </div>

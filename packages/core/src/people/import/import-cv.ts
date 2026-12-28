@@ -7,8 +7,8 @@ import { claimAssist } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { isOwnUploadPathname } from "../../library/sources/create-upload-token";
 import { deleteUploadedBlob, readUploadedBlob } from "../../library/sources/upload-blob";
-import { getSession } from "../../users/get-session";
-import { type OwnPageRefusal } from "../profile/get-own-page";
+import { readPageOwner } from "../profile/_utils/page-owner";
+import { type OwnPageRefusal } from "../profile/write-result";
 import { type FilledPage, fillPageFromCv } from "./_utils/fill-page";
 import { type CvImportStepName } from "./contract";
 import { openCv } from "./open-cv";
@@ -23,17 +23,13 @@ export type AdmitCvResult =
 
 /** Claims the reading of someone's own upload. The API starts the run that does it. */
 export async function admitCvImport(pathname: string): Promise<AdmitCvResult> {
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return { status: "unauthorized" };
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  if (session.user.isAnonymous) {
-    return { status: "accountNeeded" };
-  }
-
-  const userId = session.user.id;
+  const { userId } = owner;
 
   if (!isOwnUploadPathname({ pathname, userId })) {
     return { status: "notFound" };

@@ -230,16 +230,14 @@ export function ShownWhenStartAway({
 /**
  * The shared bottom bar, out of the page's flow: it shows only after a scroll, so a bar in the flow
  * would leave an empty band at the page's end. `className` hides it from the width where the page's
- * bar or sidebar holds the button; `rowClassName` gives its row the frame's column.
+ * bar holds the button.
  */
 export function StickyStartBar({
   children,
   className,
-  rowClassName,
 }: {
   children: ReactNode;
   className?: string;
-  rowClassName?: string;
 }) {
   return (
     <ShownWhenStartAway
@@ -248,7 +246,7 @@ export function StickyStartBar({
         className,
       )}
     >
-      <BottomBar className={rowClassName}>{children}</BottomBar>
+      <BottomBar>{children}</BottomBar>
     </ShownWhenStartAway>
   );
 }

@@ -1,9 +1,9 @@
+import { USERNAME_ALLOWED_CHARACTERS, USERNAME_MAX_LENGTH } from "@zoonk/auth/username-rules";
 import { followedPersonSchema } from "@zoonk/core/people/following/contract";
 import { personSummarySchema } from "@zoonk/core/people/public/contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { paginationSchema } from "./common";
-import { brandPathParamsSchema } from "./paths";
 
 const MAX_QUERY_LENGTH = 200;
 const MAX_FOUND = 50;
@@ -14,7 +14,13 @@ export const pageRowPathParamsSchema = z
   .meta({ id: "PageRowPathParams" });
 
 export const personPathParamsSchema = z
-  .object({ username: z.string().min(1).meta({ description: "Without its `@`" }) })
+  .object({
+    username: z
+      .string()
+      .regex(USERNAME_ALLOWED_CHARACTERS)
+      .max(USERNAME_MAX_LENGTH)
+      .meta({ description: "Without its `@`" }),
+  })
   .meta({ id: "PersonPathParams" });
 
 export const personProjectPathParamsSchema = personPathParamsSchema
@@ -24,12 +30,6 @@ export const personProjectPathParamsSchema = personPathParamsSchema
 export const personSkillPathParamsSchema = personPathParamsSchema
   .extend({ skillId: uuidSchema() })
   .meta({ id: "PersonSkillPathParams" });
-
-export const productPeoplePathParamsSchema = brandPathParamsSchema
-  .extend({
-    productSlug: z.string().min(1).meta({ description: "The product's name in its address" }),
-  })
-  .meta({ id: "ProductPeoplePathParams" });
 
 export const peoplePageQuerySchema = z
   .object({ cursor: z.string().optional().meta({ description: "Pagination cursor" }) })

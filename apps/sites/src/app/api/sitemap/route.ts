@@ -2,7 +2,7 @@ import { getSiteLanguages } from "@/lib/site";
 import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
-import { listSiteNews, listSiteProducts } from "@zoonk/core/brands/sites/site-content";
+import { listSiteProducts } from "@zoonk/core/brands/sites/site-content";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 
@@ -18,9 +18,8 @@ export async function GET() {
   const languages = getSiteLanguages(site);
   const [language = "en"] = languages;
 
-  const [products, news, jobs, academies] = await Promise.all([
+  const [products, jobs, academies] = await Promise.all([
     listSiteProducts({ language, organizationId }),
-    listSiteNews({ organizationId }),
     listBrandOpenings(site.slug),
     Promise.all(
       languages.map(async (locale) => {
@@ -34,7 +33,6 @@ export async function GET() {
     "/",
     ...(products.length > 0 ? ["/products"] : []),
     ...products.map((product) => `/products/${product.slug}`),
-    ...(news.length > 0 ? ["/news"] : []),
     ...(jobs?.length ? ["/jobs", ...jobs.map((job) => `/jobs/${job.slug}`)] : []),
   ];
 

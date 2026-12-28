@@ -16,6 +16,12 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
           with: {
             brandPages: { columns: { example: true, line: true }, orderBy: { language: "asc" } },
             brandSite: { columns: { color: true, languages: true } },
+            // One without a course too, which only the team sees.
+            brandTopics: {
+              columns: {},
+              orderBy: { position: "asc" },
+              with: { words: { columns: { language: true, name: true } } },
+            },
           },
         })
         .then(foundRow),
@@ -105,15 +111,12 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
 
   const topicOf = new Map(shown.topics.map(({ id, name }) => [id, name]));
 
-  const onPage = {
-    courses: shown.courses.map(({ lessons, line, title, topicId }) => [
-      title,
-      line,
-      lessons,
-      topicOf.get(topicId ?? "") ?? null,
-    ]),
-    topics: shown.topics.map(({ name }) => name),
-  };
+  const onPage = shown.courses.map(({ lessons, line, title, topicId }) => [
+    title,
+    line,
+    lessons,
+    topicOf.get(topicId ?? "") ?? null,
+  ]);
 
   return { courses, documents, items, onPage, openings, organization, problems, products };
 }

@@ -6,6 +6,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
+import { saveFoundLinks } from "../words/save-found-links";
 import { holdsPassage } from "./brand-page-claims";
 import { type PageRun, type PageToPublish, sourceKey } from "./generation";
 import { type BrandSite } from "./read-brand-site";
@@ -87,6 +88,10 @@ export async function saveFoundCompany(input: Found): Promise<boolean> {
         .where(eq(tables.organizations.id, organizationId))
         .returning({ id: tables.organizations.id }),
     );
+
+    if (site.links) {
+      await saveFoundLinks(tx, { links: site.links, organizationId });
+    }
 
     foundRow(
       await tx

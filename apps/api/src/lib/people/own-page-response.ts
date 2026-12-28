@@ -3,8 +3,10 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
 import { type SavePictureResult } from "@zoonk/core/people/pictures/save-picture";
-import { type OwnPageRefusal } from "@zoonk/core/people/profile/get-own-page";
-import { type OwnPageWriteResult } from "@zoonk/core/people/profile/write-result";
+import {
+  type OwnPageRefusal,
+  type OwnPageWriteResult,
+} from "@zoonk/core/people/profile/write-result";
 import { type WorkEmailProofResult } from "@zoonk/core/people/proof/work-email";
 import { type PublishPageResult } from "@zoonk/core/people/publish/publish-page";
 import { NextResponse } from "next/server";

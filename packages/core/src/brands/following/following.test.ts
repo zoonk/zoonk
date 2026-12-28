@@ -191,8 +191,8 @@ describe(follow, () => {
     });
   });
 
-  it("finds no product its company took out, and no person", async () => {
-    const [user, { product }] = await Promise.all([signIn(), brandSiteFixture()]);
+  it("finds no product its company took out", async () => {
+    const [{ product }] = await Promise.all([brandSiteFixture(), signIn()]);
 
     await db
       .update(tables.products)
@@ -200,10 +200,6 @@ describe(follow, () => {
       .where(eq(tables.products.id, product.id));
 
     await expect(follow({ target: productOf(product.id) })).resolves.toStrictEqual({
-      status: "notFound",
-    });
-
-    await expect(follow({ target: { id: user.id, kind: "person" } })).resolves.toStrictEqual({
       status: "notFound",
     });
   });

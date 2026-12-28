@@ -1,11 +1,11 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
-import { getSession } from "../../../users/get-session";
 import { expirePage, owePageNotice } from "../../publish/page-notice";
 import { type PageWord, checkPageWords } from "../../safety/check-page";
 import { type OwnPageWriteResult } from "../write-result";
 import { loadOwnPage } from "./own-page";
+import { readPageOwner } from "./page-owner";
 
 const MAX_CHECKS = 3;
 
@@ -21,14 +21,16 @@ export type PageWriter = { tx: TransactionClient; userId: string };
 
 type Write = (writer: PageWriter) => Promise<PageWrite>;
 
-/** Takes the write back: a public page would have shown words nothing checked. */
-class UncheckedWordsError extends Error {
-  readonly words: PageWord[];
+type Refusal = Exclude<PageWrite, { status: "saved" }>;
 
-  constructor(words: PageWord[]) {
-    super("These words would show unchecked");
-    this.name = "UncheckedWordsError";
-    this.words = words;
+/** Takes back whatever a write did: it can't be done, or a public page would show unchecked words. */
+class RolledBackWriteError extends Error {
+  readonly why: Refusal | { status: "unchecked"; words: PageWord[] };
+
+  constructor(why: RolledBackWriteError["why"]) {
+    super(`A page's write was taken back: ${why.status}`);
+    this.name = "RolledBackWriteError";
+    this.why = why;
   }
 }
 
@@ -58,15 +60,20 @@ async function runWrite({
     await lockLearner(tx, { userId });
     const result = await write({ tx, userId });
 
-    if (result.status !== "saved" || !result.changed || !(await isPublic({ tx, userId }))) {
+    if (result.status !== "saved") {
+      throw new RolledBackWriteError(result);
+    }
+
+    if (!result.changed || !(await isPublic({ tx, userId }))) {
       return result;
     }
 
-    const shows = result.shows ?? [];
-    const unchecked = shows.filter((word) => word.text && !checked.has(getKey(word)));
+    const unchecked = (result.shows ?? []).filter(
+      (word) => word.text && !checked.has(getKey(word)),
+    );
 
     if (unchecked.length > 0) {
-      throw new UncheckedWordsError(unchecked);
+      throw new RolledBackWriteError({ status: "unchecked", words: unchecked });
     }
 
     await owePageNotice(tx, { userId });
@@ -92,11 +99,19 @@ async function writeChecked({
   try {
     return await runWrite({ checked, userId, write });
   } catch (error) {
-    if (!(error instanceof UncheckedWordsError) || checks === MAX_CHECKS) {
+    if (!(error instanceof RolledBackWriteError)) {
       throw error;
     }
 
-    const { words } = error;
+    if (error.why.status !== "unchecked") {
+      return error.why;
+    }
+
+    if (checks === MAX_CHECKS) {
+      throw error;
+    }
+
+    const { words } = error.why;
     const check = await checkPageWords({ userId, words });
 
     return check.status === "passed"
@@ -115,17 +130,13 @@ async function writeChecked({
  * the last one left, and touching only its own columns.
  */
 export async function changeOwnPage(write: Write): Promise<OwnPageWriteResult> {
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return { status: "unauthorized" };
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  if (session.user.isAnonymous) {
-    return { status: "accountNeeded" };
-  }
-
-  const userId = session.user.id;
+  const { userId } = owner;
   const result = await writeChecked({ userId, write });
 
   if (result.status !== "saved") {

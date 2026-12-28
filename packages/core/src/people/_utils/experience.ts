@@ -19,7 +19,7 @@ type Company = Pick<
 const MONTHS = 12;
 const ONGOING = Number.POSITIVE_INFINITY;
 
-/** Only a company that runs its page can say who works there, or give a domain to prove it with. */
+/** `RUNS_ITS_PAGE`, on a row that's been read. */
 export function isOpenCompany(company: Company | null): company is Company {
   const site = company?.brandSite;
   return Boolean(site?.claimedAt && !site.removedAt && site.state === "ready");

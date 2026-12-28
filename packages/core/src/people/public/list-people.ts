@@ -1,10 +1,11 @@
 import "server-only";
-import { db, getAddressWhere } from "@zoonk/db";
+import { and, db, eq, getAddressWhere, isNotNull, matching, sql, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
 import { getPublicBrandWhere } from "../../brands/directory/list-brands";
 import { getPersonCacheTag, siteTag } from "../../cache/tags";
+import { RUNS_ITS_PAGE } from "../_utils/page-rows";
 import { type ListedPerson, foldedMatch, readListedPeople, worksAt } from "./_utils/listed-people";
 import { type PersonSummary } from "./contract";
 
@@ -22,14 +23,15 @@ function tagPeople(people: readonly ListedPerson[]): PersonSummary[] {
   return people.map(({ summary }) => summary);
 }
 
-/** Only a company that runs its page says who works there. */
-async function findPublicCompany(brandSlug: string) {
+/** PostgreSQL takes no null character. */
+function toSearchText(query: string): string {
+  return normalizeString(query.replaceAll("\0", ""));
+}
+
+async function findCompany(brandSlug: string) {
   return db.query.organizations.findFirst({
     columns: { id: true },
-    where: {
-      ...getAddressWhere(brandSlug),
-      brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true }, state: "ready" },
-    },
+    where: { AND: [getAddressWhere(brandSlug), RUNS_ITS_PAGE] },
   });
 }
 
@@ -43,7 +45,7 @@ export async function listCompanyPeople({
 }): Promise<PersonSummary[]> {
   "use cache";
 
-  const company = await findPublicCompany(brandSlug);
+  const company = await findCompany(brandSlug);
 
   if (!company) {
     return [];
@@ -69,29 +71,35 @@ export async function searchCompanyPeople({
   brandSlug: string;
   query: string;
 }): Promise<PersonSummary[]> {
-  const [company, text] = [await findPublicCompany(brandSlug), normalizeString(query)];
+  const [company, text] = [await findCompany(brandSlug), toSearchText(query)];
 
   if (!company || !text) {
     return [];
   }
 
-  const works = worksAt(company.id);
+  const { profileRoles, users } = tables;
+  const hasTitle = and(isNotNull(profileRoles.confirmedAt), foldedMatch(profileRoles.title, text));
+
+  // From the company's own jobs outward, so it never reads through everyone with a page.
+  const found = await db
+    .selectDistinct({ id: profileRoles.userId })
+    .from(profileRoles)
+    .innerJoin(users, eq(users.id, profileRoles.userId))
+    .where(
+      and(
+        matching.profileRoles(worksAt(company.id)),
+        sql`(${foldedMatch(users.name, text)} OR ${hasTitle})`,
+      ),
+    );
+
+  if (found.length === 0) {
+    return [];
+  }
 
   const people = await readListedPeople({
     company: company.id,
     limit: PEOPLE_PAGE_SIZE,
-    where: {
-      OR: [
-        { RAW: (row) => foldedMatch(row.name, text) },
-        {
-          profileRoles: {
-            AND: [works, { confirmedAt: { isNotNull: true } }],
-            RAW: (row) => foldedMatch(row.title, text),
-          },
-        },
-      ],
-      profileRoles: works,
-    },
+    where: { id: { in: found.map(({ id }) => id) } },
   });
 
   return people.map(({ summary }) => summary);
@@ -107,7 +115,7 @@ export async function listOpeningPeople({
 }): Promise<PersonSummary[]> {
   "use cache";
 
-  const company = await findPublicCompany(brandSlug);
+  const company = await findCompany(brandSlug);
 
   const opening =
     company &&
@@ -182,7 +190,7 @@ export async function searchPeople({
   limit: number;
   query: string;
 }): Promise<PersonSummary[]> {
-  const text = normalizeString(query).replace(/^@/u, "");
+  const text = toSearchText(query).replace(/^@/u, "");
 
   if (!text) {
     return [];

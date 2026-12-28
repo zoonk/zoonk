@@ -9,47 +9,23 @@ import { sitePageTags } from "../sites/get-site";
 import { formatAcademySources, gatherAcademyMaterial } from "./academy-material";
 import { type ClaimedAcademy, keepAcademyClaims, keepCheckedCourses } from "./keep-academy-claims";
 import { type AcademyWork } from "./owe-academy";
-import { topicsIn } from "./page-topics";
 import { type AcademyGroup, type SavedCourse, openAcademy, saveAcademyGroup } from "./save-academy";
 
 type Run = { organizationId: string; runId: string };
 
 /** What the page has already, so nothing is written twice. A hidden course counts too. */
-async function listWritten({
-  language,
-  organizationId,
-}: {
-  language: string;
-  organizationId: string;
-}) {
-  const [topics, courses] = await Promise.all([
-    db.query.brandTopics.findMany({ ...topicsIn(language), where: { organizationId } }),
-    db.query.academyCourses.findMany({
-      columns: {},
-      orderBy: { position: "asc" },
-      where: {
-        course: { archivedAt: { isNull: true }, organizationId },
-        originalId: { isNull: true },
-      },
-      with: { course: { columns: { brandTopicId: true, title: true } } },
-    }),
-  ]);
+async function listWritten(organizationId: string): Promise<string[]> {
+  const courses = await db.query.academyCourses.findMany({
+    columns: {},
+    orderBy: { position: "asc" },
+    where: {
+      course: { archivedAt: { isNull: true }, organizationId },
+      originalId: { isNull: true },
+    },
+    with: { course: { columns: { title: true } } },
+  });
 
-  const named = topics.flatMap(({ id, words: [words] }) =>
-    words ? [{ for: words.name, id }] : [],
-  );
-
-  const titlesOn = (isOn: (topicId: string | null) => boolean) =>
-    courses.flatMap(({ course }) => (isOn(course.brandTopicId) ? [course.title] : []));
-
-  const others = titlesOn((topicId) => named.every(({ id }) => id !== topicId));
-
-  const written = named.map((topic) => ({
-    for: topic.for,
-    titles: titlesOn((topicId) => topicId === topic.id),
-  }));
-
-  return others.length > 0 ? [...written, { for: "", titles: others }] : written;
+  return courses.map(({ course }) => course.title);
 }
 
 async function loadProducts({ language, productIds }: AcademyWork) {
@@ -68,7 +44,7 @@ async function loadProducts({ language, productIds }: AcademyWork) {
 }
 
 export type DraftedAcademy = {
-  academy: Pick<ClaimedAcademy, "example" | "howTo" | "promise" | "shelves">;
+  academy: Pick<ClaimedAcademy, "example" | "howTo" | "ideas" | "promise">;
   products: { id: string; line: string; name: string }[];
   provenance: LibraryProvenance;
   questionIds: string[];
@@ -91,7 +67,7 @@ export async function draftAcademy({
       .then(foundRow),
     gatherAcademyMaterial(organizationId),
     loadProducts(work),
-    listWritten({ language, organizationId }),
+    listWritten(organizationId),
   ]);
 
   const { questions, sources } = material;
@@ -112,14 +88,14 @@ export async function draftAcademy({
     questions: questions.map(({ title }) => title),
   });
 
-  const { example, howTo, promise, shelves } = keepAcademyClaims({ academy: data, sources });
+  const { example, howTo, ideas, promise } = keepAcademyClaims({ academy: data, sources });
 
   return {
     academy: {
       example: isTrueLine({ line: example, pages }) ? example : "",
       howTo,
+      ideas,
       promise: isTrueLine({ line: promise, pages }) ? promise : "",
-      shelves,
     },
     products,
     provenance,
@@ -127,7 +103,7 @@ export async function draftAcademy({
   };
 }
 
-/** Internal workflow bridge: the page's line and topics, and a place for each group. */
+/** Internal workflow bridge: the page's line, and a place for each group. */
 export async function placeAcademy({
   draft,
   language,

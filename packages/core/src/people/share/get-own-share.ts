@@ -4,10 +4,10 @@ import { cacheTag } from "next/cache";
 import encodeQR from "qr";
 import { getPersonCacheTag, getUserSessionCacheTag } from "../../cache/tags";
 import { readActiveSubscription } from "../../learner/facts/subscription";
-import { getSession } from "../../users/get-session";
 import { IS_PUBLIC_PERSON } from "../_utils/page-rows";
 import { getPersonAddress, getPersonSiteAddress } from "../addresses/person-addresses";
-import { type OwnPageRefusal } from "../profile/get-own-page";
+import { readPageOwner } from "../profile/_utils/page-owner";
+import { type OwnPageRefusal } from "../profile/write-result";
 import { type OwnShare } from "./contract";
 
 /** High correction, so it still reads with their face over the middle. */
@@ -25,17 +25,13 @@ export async function getOwnShare(): Promise<
 > {
   "use cache: private";
 
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return { status: "unauthorized" };
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  if (session.user.isAnonymous) {
-    return { status: "accountNeeded" };
-  }
-
-  const userId = session.user.id;
+  const { userId } = owner;
   cacheTag(getPersonCacheTag(userId), getUserSessionCacheTag(userId));
 
   const [user, subscription] = await Promise.all([

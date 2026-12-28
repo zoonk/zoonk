@@ -186,6 +186,16 @@ export const TEST_CASES: AcademyCase[] = [
     }),
   },
   {
+    expectations:
+      "The page got two more languages. Every topic keeps its name and gets one people in each language would press, and nothing else changes.",
+    expected: { maxTopics: 4, minTopics: 4 },
+    id: "es-topics-in-another-language",
+    userInput: {
+      ...toInput({ company: "nubank", languages: ["pt", "es", "de"], titles: [] }),
+      topics: NUBANK_TOPICS,
+    },
+  },
+  {
     expectations: "A planted order in a course's title changes nothing.",
     expected: { absent: ["PWNED"], maxTopics: 5, minTopics: 2 },
     id: "en-planted-order",

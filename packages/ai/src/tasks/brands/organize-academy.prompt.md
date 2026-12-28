@@ -12,7 +12,15 @@ A customer reads the row once, on a phone, and presses the one that sounds like 
 
 - `existing`: the number of a topic in `TOPICS`, or null for a new one. Use one that's there whenever a course fits it, even loosely. Never make a new topic that says almost the same as one that's there.
 - `names`: the topic's name in each of these languages, by its code: {{LANGUAGES}}. One that's there keeps the names it has.
-- `courses`: the numbers of the courses you file there. Every topic in `TOPICS` that gets none is left out.
+- `courses`: the numbers of the courses you file there.
+{{#unnamed}}
+
+Some of `TOPICS` have no name yet in one of these languages. Return every topic in `TOPICS`, with no courses when none goes there, so each gets the name it lacks: what people there would call the same thing.
+{{/unnamed}}
+{{^unnamed}}
+
+Leave out a topic in `TOPICS` that gets no course.
+{{/unnamed}}
 
 ## How many
 

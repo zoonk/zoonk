@@ -10,10 +10,10 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { currentFactsWhere } from "../../memory/_utils/memory-fact-view";
 import { splitProfileFavorites } from "../../profile/questions/profile-favorites";
 import { PROFILE_CONTENT } from "../../profile/questions/profile-options";
-import { getSession } from "../../users/get-session";
+import { readPageOwner } from "./_utils/page-owner";
 import { type InterestSuggestions } from "./contract";
-import { type OwnPageRefusal } from "./get-own-page";
 import { PAGE_TEXT_LIMITS } from "./page-limits";
+import { type OwnPageRefusal } from "./write-result";
 
 const VERBS: Readonly<Record<string, InterestVerb>> = {
   activities: InterestVerb.do,
@@ -68,17 +68,13 @@ export async function getInterestSuggestions(): Promise<
 > {
   "use cache: private";
 
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return { status: "unauthorized" };
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  if (session.user.isAnonymous) {
-    return { status: "accountNeeded" };
-  }
-
-  const userId = session.user.id;
+  const { userId } = owner;
 
   cacheTag(
     getLearningProfileCacheTag(userId),

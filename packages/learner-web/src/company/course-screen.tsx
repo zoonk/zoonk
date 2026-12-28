@@ -8,6 +8,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { PageTitle } from "@zoonk/learn/_components/page";
 import { LogInLink, SignUpLinks, SignUpMainLink } from "@zoonk/learn/_components/subscribe-gate";
 import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -44,11 +45,14 @@ export function CourseScreen({
   color,
   companySlug,
   course: { id, imageUrl, lessons, line, title },
+  isInApp = false,
   tryHref,
 }: {
   color: string | null;
   companySlug: string;
   course: Pick<BrandCourse, "id" | "imageUrl" | "lessons" | "line" | "title">;
+  /** In the app's frame, whose bar over it already leads back. */
+  isInApp?: boolean;
   /**
    * For the company's own team before anyone else can start it: where its first lesson plays without
    * a plan, or null while it has none.
@@ -93,31 +97,31 @@ export function CourseScreen({
     );
   };
 
+  const bar = (
+    <BottomBar note={problem}>
+      <BottomBarActions>{drawAction("w-full lg:w-auto lg:px-8", true)}</BottomBarActions>
+    </BottomBar>
+  );
+
   return (
     <CompanyMain
-      bar={
-        tryHref !== null && (
-          <div className="contents lg:hidden">
-            <BottomBar note={problem}>
-              <BottomBarActions>{drawAction("w-full", true)}</BottomBarActions>
-            </BottomBar>
-          </div>
-        )
-      }
+      bar={tryHref !== null && (isInApp ? bar : <div className="contents lg:hidden">{bar}</div>)}
       className={cn(
-        "grid content-start gap-8 pt-2 lg:gap-14 lg:pt-12",
+        "grid content-start gap-8 pt-2 lg:gap-14",
+        !isInApp && "lg:pt-12",
         imageUrl ? "max-w-240 lg:grid-cols-2" : "max-w-2xl",
       )}
+      isInApp={isInApp}
     >
       {imageUrl && (
         <CoursePicture className="aspect-3/2 w-full" color={color} imageUrl={imageUrl} isMain />
       )}
       <div className="flex min-w-0 flex-col gap-8">
         <div className="flex flex-col gap-3">
-          <h1 className="text-headline wrap-anywhere">{title}</h1>
-          <p className="text-muted-foreground text-lg">{line}</p>
+          <PageTitle>{title}</PageTitle>
+          <p className="text-muted-foreground text-base">{line}</p>
         </div>
-        {tryHref !== null && (
+        {!isInApp && tryHref !== null && (
           <div className="flex flex-col items-start gap-4 max-lg:hidden">
             {drawAction("px-8", false)}
             {problem}

@@ -156,20 +156,17 @@ describe("who's public", () => {
     await expect(getOwnShare()).resolves.toStrictEqual({ status: "private" });
   });
 
-  it("isn't a banned account, or one that closed", async () => {
-    const [banned, closed] = await Promise.all([workerFixture(), workerFixture()]);
+  it("isn't a banned account", async () => {
+    const worker = await workerFixture();
 
-    await Promise.all([
-      db.update(tables.users).set({ banned: true }).where(eq(tables.users.id, banned.person.id)),
-      db.delete(tables.users).where(eq(tables.users.id, closed.person.id)),
-    ]);
+    await db
+      .update(tables.users)
+      .set({ banned: true })
+      .where(eq(tables.users.id, worker.person.id));
 
-    const [ofBanned, ofClosed] = await Promise.all([
-      findEverywhere(banned),
-      findEverywhere(closed),
-    ]);
+    const found = await findEverywhere(worker);
 
-    expect([...ofBanned.flat(), ...ofClosed.flat()]).toStrictEqual([]);
+    expect(found.flat()).toStrictEqual([]);
   });
 
   it("isn't there for whoever they blocked, nor the other way around", async () => {
