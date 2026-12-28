@@ -21952,6 +21952,66 @@
         }
       }
     },
+    "/me/page/domain": {
+      "get": {
+        "description": "A domain of the person's own that opens their page, which a subscription includes. Connecting one takes changes to its DNS records, so it's done on the web.",
+        "operationId": "getOwnDomain",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get the person's own domain",
+        "tags": [
+          "People"
+        ],
+        "responses": {
+          "200": {
+            "description": "Their domain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnDomainState"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/page/interest-suggestions": {
       "get": {
         "description": "What the person told Zoonk that could go on their page, in their own words. Nothing sensitive or still being checked is here, and nothing at all with memory off.",
@@ -96358,6 +96418,49 @@
           "changed",
           "id",
           "page"
+        ],
+        "additionalProperties": false
+      },
+      "OwnDomainState": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "$ref": "#/components/schemas/OwnDomain"
+          },
+          "manageUrl": {
+            "type": "string",
+            "description": "Where they connect one or take it off, on the web"
+          }
+        },
+        "required": [
+          "domain",
+          "manageUrl"
+        ],
+        "additionalProperties": false
+      },
+      "OwnDomain": {
+        "nullable": true,
+        "description": "Null when they have none",
+        "type": "object",
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "description": "Such as `ana.com`, without `https://`"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "failing",
+              "live",
+              "removing",
+              "waiting"
+            ],
+            "description": "`waiting` until its DNS records are there, `live` once it opens the page, `failing` when its records went missing, two days before it's taken off, and `removing` while it's being taken off"
+          }
+        },
+        "required": [
+          "hostname",
+          "state"
         ],
         "additionalProperties": false
       },

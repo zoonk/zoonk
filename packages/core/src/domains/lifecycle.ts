@@ -10,7 +10,7 @@ import {
   sql,
   tables,
 } from "@zoonk/db";
-import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_WEEK } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_SECOND, MS_PER_WEEK } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { hasTxt } from "../brands/pages/proofs";
@@ -19,7 +19,8 @@ import { type DomainOwner, getDomainApp, getDomainTags, isDomainPaid } from "./o
 import { detach, inspectDomain } from "./vercel";
 
 const GRACE = 2 * MS_PER_DAY;
-const POLL_INTERVAL = 2 * MS_PER_MINUTE;
+/** Whoever just added a record presses again within seconds. */
+const POLL_INTERVAL = 10 * MS_PER_SECOND;
 const CHECK_WINDOW = MS_PER_DAY - POLL_INTERVAL;
 const SETUP_TTL = MS_PER_WEEK;
 const PROVIDER_TIMEOUT = 30_000;
@@ -174,7 +175,8 @@ async function checkAddress(row: SiteDomain, now: Date) {
       }
 
       if (!fresh.verifiedAt) {
-        return "pending";
+        // The first record is there, so the page has the next one to show.
+        return row.provedAt ? "pending" : "proved";
       }
 
       const failingSince = fresh.failingSince ?? now;
@@ -231,7 +233,8 @@ export async function refreshDomain(id: string) {
     return "removed";
   }
 
-  const after = new Date(now.getTime() - (row.verifiedAt ? CHECK_WINDOW : POLL_INTERVAL));
+  const isSettled = row.verifiedAt && !row.failingSince;
+  const after = new Date(now.getTime() - (isSettled ? CHECK_WINDOW : POLL_INTERVAL));
 
   const lease = await db
     .update(tables.siteDomains)

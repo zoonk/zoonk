@@ -154,13 +154,14 @@ export async function inspectDomain(input: Address & { mode: Mode }) {
     : dns.recommendedCNAME.find((record) => record.rank === 1)?.value;
 
   const records = (domain.verification ?? []).map((record) => ({
+    isDone: domain.verified,
     name: record.domain,
     type: record.type,
     value: record.value,
   }));
 
   if (value) {
-    records.push({ name: hostname, type: apex ? "A" : "CNAME", value });
+    records.push({ isDone: !dns.misconfigured, name: hostname, type: apex ? "A" : "CNAME", value });
   }
 
   return { live: domain.verified && !dns.misconfigured, records };

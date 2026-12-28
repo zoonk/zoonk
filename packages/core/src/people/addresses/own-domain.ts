@@ -11,16 +11,14 @@ import {
   takeDomainDown,
 } from "../../domains/connect";
 import { finishDomain, refreshDomain } from "../../domains/lifecycle";
-import { getSession } from "../../users/get-session";
-
-const unauthorized = { status: "unauthorized" } as const;
+import { readPageOwner } from "../profile/_utils/page-owner";
 
 /** Someone's own domain for their page, which their subscription includes. */
 export async function connectOwnDomain(hostname: string) {
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return unauthorized;
+  if (owner.status !== "ready") {
+    return owner;
   }
 
   const name = domainNameSchema.safeParse(hostname);
@@ -29,27 +27,27 @@ export async function connectOwnDomain(hostname: string) {
     return { status: "invalid" } as const;
   }
 
-  const userId = session.user.id;
-  const added = await addDomainOnce({ hostname: name.data, owner: { userId } });
+  const { userId } = owner;
+  const status = await addDomainOnce({ hostname: name.data, owner: { userId } });
 
-  if (added) {
+  if (status === "added") {
     revalidateCourseContent([getPersonCacheTag(userId)]);
   }
 
-  return { status: added ? "done" : "gone" } as const;
+  return { status };
 }
 
 export async function disconnectOwnDomain(id: string) {
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return unauthorized;
+  if (owner.status !== "ready") {
+    return owner;
   }
 
   const owned = uuidSchema().safeParse(id);
 
   const row = owned.success
-    ? await takeDomainDown(db, { id: owned.data, owner: { userId: session.user.id } })
+    ? await takeDomainDown(db, { id: owned.data, owner: { userId: owner.userId } })
     : null;
 
   if (!row) {
@@ -63,23 +61,23 @@ export async function disconnectOwnDomain(id: string) {
 export async function getOwnDomain() {
   "use cache: private";
 
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return unauthorized;
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  cacheTag(getPersonCacheTag(session.user.id));
-  return describeDomain({ userId: session.user.id });
+  cacheTag(getPersonCacheTag(owner.userId));
+  return { domain: await describeDomain({ userId: owner.userId }), status: "ready" as const };
 }
 
 export async function checkOwnDomain() {
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return unauthorized;
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  const domain = await db.query.siteDomains.findFirst({ where: { userId: session.user.id } });
+  const domain = await db.query.siteDomains.findFirst({ where: { userId: owner.userId } });
   return { status: domain ? await refreshDomain(domain.id) : ("empty" as const) };
 }

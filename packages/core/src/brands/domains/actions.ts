@@ -20,7 +20,7 @@ export const connectDomain = defineBrandAction({
       addDomain(tx, { hostname, owner: { organizationId } }),
     );
 
-    return added ? { status: "done" } : gone;
+    return added === "added" ? { status: "done" } : gone;
   },
 });
 
@@ -50,8 +50,10 @@ export async function getBrandDomain(organizationId?: string) {
     return actor;
   }
 
-  cacheTag(brandTeamTag(actor.organizationId));
-  return describeDomain({ organizationId: actor.organizationId });
+  const { organizationId: companyId } = actor;
+  cacheTag(brandTeamTag(companyId));
+
+  return { domain: await describeDomain({ organizationId: companyId }), status: "ready" as const };
 }
 
 export async function checkBrandDomain(organizationId?: string) {
