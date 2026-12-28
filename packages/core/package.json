@@ -999,6 +999,8 @@
     "./people/following/contract": "./src/people/following/contract.ts",
     "./people/following/follow-person": "./src/people/following/follow-person.ts",
     "./people/following/list-followed-people": "./src/people/following/list-followed-people.ts",
+    "./people/mission/contract": "./src/people/mission/contract.ts",
+    "./people/mission/skip-page-mission": "./src/people/mission/skip-page-mission.ts",
     "./people/profile/contract": "./src/people/profile/contract.ts",
     "./people/profile/get-interest-suggestions": "./src/people/profile/get-interest-suggestions.ts",
     "./people/profile/get-own-page": "./src/people/profile/get-own-page.ts",

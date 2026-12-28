@@ -44,6 +44,8 @@ import {
   decidePlanChangeAction,
 } from "../plan/journey-actions";
 import { CompanyLessonsNotice } from "./company-lessons-notice";
+import { getPageStepHref } from "./page-step-href";
+import { skipPageMissionAction } from "./skip-page-mission-action";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
 import { writtenLessonHref } from "./written-lesson-href";
@@ -258,6 +260,18 @@ export function TodayClient({
           missionLinks,
           mistakesHref: "/mistakes",
           open: (stop) => toStopOpen({ start: taps.start, stop, today }),
+          pageMission: {
+            hrefOf: getPageStepHref,
+            skip: async () => {
+              const skipped = await skipPageMissionAction();
+
+              if (skipped) {
+                refresh();
+              }
+
+              return skipped;
+            },
+          },
           prepare: taps.prepare,
           readLesson: readLessonReadiness,
           readWeeklyRecap: company
@@ -281,6 +295,7 @@ export function TodayClient({
         mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
         news={news}
         notices={toHostNotices({ ...uploadAnswer, data, goalId })}
+        person={learner.status === "ready" ? learner.summary.account : null}
         readAt={readAt}
         speakingEntry={places?.speaking && <SpeakingPracticeRow href="/speaking" />}
         today={today}

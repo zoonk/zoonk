@@ -4,6 +4,7 @@ import { lockLearner } from "@zoonk/db/learner-writes";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getPersonCacheTag } from "../../../cache/tags";
 import { getSession } from "../../../users/get-session";
+import { settlePageMission } from "../../mission/settle-page-mission";
 import { type OwnPageWriteResult } from "../write-result";
 import { loadOwnPage } from "./own-page";
 import { type PageWord, checkShownWords } from "./public-edits";
@@ -58,6 +59,10 @@ async function runWrite({
   return db.transaction(async (tx) => {
     await lockLearner(tx, { userId });
     const result = await write({ tx, userId });
+
+    if (result.status === "saved" && result.changed) {
+      await settlePageMission(tx, { userId });
+    }
 
     if (result.status !== "saved" || !result.shows) {
       return result;

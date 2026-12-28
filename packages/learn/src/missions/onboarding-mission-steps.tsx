@@ -3,9 +3,8 @@
 import { type OnboardingMissionKey } from "@zoonk/core/onboarding-missions/catalog";
 import { type StepOpens } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, LockIcon } from "lucide-react";
+import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   ListRow,
@@ -16,7 +15,7 @@ import {
 } from "../_components/list-group";
 import { StepStartRow } from "../_components/step-open-failed";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { LearnLink } from "../learn-link";
+import { NEXT_STEP_CLASS, StepDoneMark, StepLink } from "./mission-step-parts";
 import {
   type OnboardingMission as Mission,
   type OnboardingMissionLinks,
@@ -28,11 +27,7 @@ function StepMark({ step }: { step: Step }) {
   const Icon = STEP_ICON[step.key];
 
   if (step.state === "done") {
-    return (
-      <span className="bg-brain text-background flex size-6 items-center justify-center rounded-full">
-        <CheckIcon aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
-      </span>
-    );
+    return <StepDoneMark />;
   }
 
   return <Icon aria-hidden="true" className={cn("size-5", step.blockedBy && "opacity-60")} />;
@@ -50,27 +45,19 @@ function StepOpen({
   tinted: boolean;
 }) {
   const target = links.targetOf(opens);
-  const className = cn(tinted && "bg-brain/10 hover:bg-brain/15 font-semibold");
 
   if (typeof target === "function") {
     return (
-      <StepStartRow className={className} start={target}>
+      <StepStartRow className={cn(tinted && NEXT_STEP_CLASS)} start={target}>
         {children}
       </StepStartRow>
     );
   }
 
   return (
-    <LearnLink
-      className={cn(
-        "hover:bg-muted/60 focus-visible:ring-ring/50 -mx-3 flex min-h-12 items-center gap-3 rounded-xl px-3 outline-none focus-visible:ring-[3px]",
-        className,
-      )}
-      href={target}
-    >
+    <StepLink href={target} isNext={tinted}>
       {children}
-      <RowChevron />
-    </LearnLink>
+    </StepLink>
   );
 }
 
@@ -156,18 +143,5 @@ export function StepRow({
         </ListRowTrailing>
       )}
     </ListRow>
-  );
-}
-
-export function MissionBar({ mission }: { mission: Mission }) {
-  return (
-    <span aria-hidden="true" className="flex gap-1.5">
-      {mission.steps.map((step, index) => (
-        <span
-          className={cn("h-2 flex-1 rounded-full", index < mission.done ? "bg-brain" : "bg-muted")}
-          key={step.key}
-        />
-      ))}
-    </span>
   );
 }
