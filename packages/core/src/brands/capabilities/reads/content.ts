@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, asc, db } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import {
   BrandDocumentAudience,
   BrandDocumentOrigin,
@@ -30,6 +30,19 @@ function whereArchived(archived: boolean) {
   } satisfies Filter<"products">;
 }
 
+const useWordsSchema = z.object({ line: z.string().nullable(), title: z.string() });
+
+const useSchema = z.object({
+  id: uuidSchema().meta({ description: "The ProductUse id" }),
+  topicId: uuidSchema()
+    .nullable()
+    .meta({ description: "The BrandTopic whose courses about this product teach it" }),
+  words: z.record(z.string(), useWordsSchema),
+});
+
+const saidSchema = z.object({ about: z.string().nullable(), line: z.string() });
+const productWordsSchema = z.record(z.string(), saidSchema);
+
 export const listProducts = defineCapability({
   command: "products",
   description:
@@ -52,23 +65,12 @@ export const listProducts = defineCapability({
         id: uuidSchema(),
         name: z.string(),
         uses: z
-          .array(
-            z.object({
-              id: uuidSchema().meta({ description: "The ProductUse id" }),
-              topicId: uuidSchema()
-                .nullable()
-                .meta({ description: "The BrandTopic whose courses about this product teach it" }),
-              words: z.record(
-                z.string(),
-                z.object({ line: z.string().nullable(), title: z.string() }),
-              ),
-            }),
-          )
+          .array(useSchema)
           .meta({ description: "What people do with it, by language, in its page's order" }),
         website: z.string(),
-        words: z
-          .record(z.string(), z.object({ about: z.string().nullable(), line: z.string() }))
-          .meta({ description: "What the page says of it, by language: ProductWord" }),
+        words: productWordsSchema.meta({
+          description: "What the page says of it, by language: ProductWord",
+        }),
       }),
     ),
   }),

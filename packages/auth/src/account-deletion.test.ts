@@ -87,7 +87,6 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
         [user, other].map(({ id }) => ({
           consentedAt: now,
           followAgreedAt: now,
-          followedAt: now,
           organizationId: company.id,
           userId: id,
         })),

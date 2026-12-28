@@ -92,8 +92,7 @@ data class BrandJob(
 )
 
 /** Every course on the company's page. */
-val BrandProfile.ownCourses: List<BrandCourse>
-    get() = shelves.flatMap { shelf -> shelf.courses + shelf.guides.flatMap { it.courses } } + firstCourses
+val BrandProfile.ownCourses: List<BrandCourse> get() = allCourses.filterNot { it.byZoonk }
 
 /** What a course's address opens. */
 sealed interface BrandCourseOpening {

@@ -157,7 +157,7 @@ private actor BrandsAPIStub: BrandsAPIClient {
 
   func profile(slug: String, language: String) async throws -> BrandProfile {
     BrandProfile(
-      brand: Self.brands[0], example: nil, productNames: [], shelves: [], firstCourses: held,
+      brand: Self.brands[0], productNames: [], shelves: [], firstCourses: held,
       courses: [])
   }
 

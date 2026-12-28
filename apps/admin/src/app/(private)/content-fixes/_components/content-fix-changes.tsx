@@ -16,13 +16,13 @@ type FieldsChange = Exclude<StoredChange, { op: "setPlan" | "setScreens" }>;
 
 const MODEL_LABELS: Record<StoredChange["model"], string> = {
   AcademyCourse: "Course on the page",
-  AcademyShelf: "Group of courses",
   AnswerExplanation: "Answer explanation",
   BrandDocument: "Document",
   BrandOpening: "Job opening",
   BrandPage: "Brand page",
   BrandProblem: "Problem",
   BrandSite: "Brand page settings",
+  BrandTopic: "Topic on the page",
   Chapter: "Chapter",
   ChapterMindMap: "Chapter mind map",
   ConversationScenario: "Conversation scenario",
@@ -45,6 +45,8 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   Organization: "Brand",
   Product: "Product",
   ProductRelease: "Product release",
+  ProductUse: "Use of a product",
+  ProductWord: "Product on the page",
   Sentence: "Sentence",
   SharedGrade: "Saved grade",
   Skill: "Skill",
@@ -247,6 +249,9 @@ function OperationChange({
     case "putBack":
     case "remove":
     case "rewrite":
+    case "setProducts":
+    case "setTopics":
+    case "setUses":
     case "show":
     case "takeFindings":
       return null;

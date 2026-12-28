@@ -15,7 +15,6 @@ import com.zoonk.api.models.AcademyCoursePlanInput
 import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandCourseProduct
 import com.zoonk.api.models.BrandFollowState
-import com.zoonk.api.models.BrandKind
 import com.zoonk.api.models.BrandOpening
 import com.zoonk.api.models.BrandOpeningSummary
 import com.zoonk.api.models.BrandProfile
@@ -147,30 +146,35 @@ class BrandsStoreTest {
 
     private fun course(slug: String) =
         BrandCourse(
+            byZoonk = false,
             id = UUID.nameUUIDFromBytes(slug.toByteArray()),
             imageUrl = null,
+            isHowTo = false,
+            lessonCount = 1,
             lessons = listOf(slug),
             line = slug,
             product = BrandCourseProduct(UUID.nameUUIDFromBytes(byteArrayOf()), "Bikes", "bikes"),
             slug = slug,
             title = slug,
+            topicId = null,
         )
 
     private fun profile(course: BrandCourse) =
         BrandProfile(
+            allCourses = listOf(course),
             color = null,
-            courses = emptyList(),
             domain = null,
-            example = null,
-            firstCourses = listOf(course),
+            hasJobs = false,
             id = UUID.randomUUID(),
-            kind = BrandKind.COMPANY,
+            isClaimed = true,
+            isVerified = true,
             line = null,
+            links = emptyList(),
             logo = null,
             name = "Halden Bikes",
             products = emptyList(),
-            shelves = emptyList(),
             slug = "halden",
+            topics = emptyList(),
             url = null,
         )
 
@@ -220,14 +224,14 @@ private class FakeBrandsApi(
         language: String,
     ) = if (following) {
         FollowedBrands(
-            listOf(FollowedBrand(null, null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", false, null, emptyList())),
+            listOf(FollowedBrand(null, null, id, true, true, null, null, "Halden Bikes", "halden", false, null, emptyList())),
             emptyList(),
         )
     } else {
         FollowedBrands(
             emptyList(),
             listOf(
-                BrandToFollow(FollowableBrand(null, null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", true, emptyList())),
+                BrandToFollow(FollowableBrand(null, null, id, true, true, null, null, "Halden Bikes", "halden", true, emptyList())),
             ),
         )
     }
@@ -255,7 +259,7 @@ private class FakeBrandsApi(
     private fun brand(
         id: UUID,
         name: String,
-    ) = BrandSummary(null, null, id, BrandKind.COMPANY, null, null, name, name.lowercase())
+    ) = BrandSummary(null, null, id, true, true, null, null, name, name.lowercase())
 
     override suspend fun profile(
         slug: String,

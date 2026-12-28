@@ -67,7 +67,7 @@ export function BrandSearchBox() {
 
 function BrandItem({ brand }: { brand: ListedBrand }) {
   const t = useExtracted();
-  const line = brand.kind === "zoonk" ? t("Made by Zoonk") : brand.line;
+  const line = brand.line ?? (brand.isClaimed ? null : t("Made by Zoonk"));
 
   return (
     <li>

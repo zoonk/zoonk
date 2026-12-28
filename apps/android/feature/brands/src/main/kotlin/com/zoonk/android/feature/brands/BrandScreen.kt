@@ -56,9 +56,9 @@ import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandOpeningSummary
 import com.zoonk.api.models.BrandProfile
-import com.zoonk.api.models.BrandProfileCoursesInner
 import kotlinx.coroutines.launch
 
 /**
@@ -95,7 +95,7 @@ internal fun BrandProfileScreen(
     val language = currentLocale().language
     val listed = remember(brand.id) { app.brands.isListedAsFollowed(brand.id, language) }
     val jobs =
-        if (brand.kind.isByZoonk) {
+        if (!brand.isClaimed) {
             null
         } else {
             app.brands.jobs[brand.slug]
@@ -120,7 +120,7 @@ internal fun BrandProfileScreen(
         onBack = { navigator.back() },
         actions = { VisitorBarLinks(app, navigator, beside = 160.dp) },
     ) { example ->
-        if (brand.kind.isCompany) {
+        if (brand.isClaimed) {
             CompanyBox(brand.slug, example, app, navigator) { navigator.open(AppRoute.Ask(it)) }
         } else {
             OwnGoalBox(brand, example, app, navigator)
@@ -156,7 +156,7 @@ private fun OwnGoalBox(
 
 @Composable
 internal fun madeByNote(brand: BrandProfile): String? =
-    if (brand.kind.isByZoonk) stringResource(R.string.brands_not_made_by, brand.name) else null
+    if (!brand.isClaimed) stringResource(R.string.brands_not_made_by, brand.name) else null
 
 @Composable
 internal fun BrandPage(
@@ -175,7 +175,7 @@ internal fun BrandPage(
         brand.products
             .firstOrNull()
             ?.name
-            ?.takeIf { brand.kind.isByZoonk } ?: brand.name
+            ?.takeIf { !brand.isClaimed } ?: brand.name
 
     PageScaffold(
         onBack = onBack,
@@ -189,8 +189,8 @@ internal fun BrandPage(
                     Modifier.centeredColumn(BRAND_COLUMN_WIDTH).padding(pagePadding()),
                     verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
                 ) {
-                    val ownBox = @Composable { box(brand.example ?: stringResource(R.string.brands_example, subject)) }
-                    if (brand.kind.isByZoonk) {
+                    val ownBox = @Composable { box(stringResource(R.string.brands_example, subject)) }
+                    if (!brand.isClaimed) {
                         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                             NameRow(brand, following, saving, onFollow)
                             Text(
@@ -208,7 +208,7 @@ internal fun BrandPage(
                             ownBox()
                         }
                     }
-                    Courses(brand.courses, navigate)
+                    Courses(brand.allCourses.filter { it.byZoonk }, navigate)
                     Jobs(brand.slug, jobs, navigate)
                 }
             }
@@ -266,7 +266,7 @@ private fun NameRow(
 
 @Composable
 private fun Courses(
-    courses: List<BrandProfileCoursesInner>,
+    courses: List<BrandCourse>,
     navigate: (AppRoute) -> Unit,
 ) = LinkList(stringResource(R.string.brands_courses), courses) { course ->
     ListRow(headline = { Text(course.title) }, onClick = { navigate(AppRoute.CatalogCourse(course.id.toString())) })

@@ -6,6 +6,7 @@ import { COURSE_LIST_CACHE_TAG, companyNameTag, siteTag } from "../../cache/tags
 import { isPrivateSite } from "../sites/private-site";
 import { siteUrl } from "../sites/site-url";
 import { findBrandSubscription } from "../sites/subscription";
+import { offersLanguage } from "./_utils/offered-language";
 import { getPageLine } from "./_utils/page-line";
 import { readPageParts } from "./_utils/page-parts";
 import { type BrandProfile } from "./contract";
@@ -16,7 +17,10 @@ function findBrand({ brandSlug, language }: { brandSlug: string; language: strin
       where: { ...getAddressWhere(brandSlug), kind: "brand", slug: { ne: AI_ORG_SLUG } },
       with: {
         brandOpenings: { columns: { id: true }, limit: 1, where: { status: "open" } },
-        brandPages: { columns: { line: true }, where: { language } },
+        brandPages: {
+          columns: { line: true },
+          where: { language, organization: offersLanguage(language) },
+        },
         brandSite: true,
       },
     })
@@ -58,11 +62,9 @@ export async function getBrandProfile({
     isClaimed ? findBrandSubscription({ organizationId: id }) : null,
   ]);
 
-  if (!isClaimed && parts.courses.length === 0) {
+  if (!isClaimed && parts.allCourses.length === 0) {
     return null;
   }
-
-  const isOffered = !isClaimed || brandSite?.languages.includes(language);
 
   return {
     ...parts,
@@ -72,7 +74,7 @@ export async function getBrandProfile({
     id,
     isClaimed,
     isVerified: domain !== null && subscription !== null,
-    line: getPageLine({ page: isOffered ? brandPages[0] : undefined, products: parts.products }),
+    line: getPageLine({ page: brandPages[0], products: parts.products }),
     logo: isClaimed ? logo : null,
     name,
     slug,
