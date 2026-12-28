@@ -152,7 +152,6 @@ function screenContents(changes: readonly StoredChange[]): Map<string, Json> {
   );
 }
 
-/** The screens a change rewrites, as they are and as it leaves them. */
 function rewrittenScreens(change: StoredChange): { after: object[]; before: object[] } {
   if (change.op === "setScreens") {
     return { after: change.after.screens, before: change.before.screens };

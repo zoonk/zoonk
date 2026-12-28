@@ -32,7 +32,6 @@ export function toPictureNeeds({
   return [...new Map(needs.map((need) => [need.name, need])).values()];
 }
 
-/** The pictures a screen shows beside its words, by the name it looks each one up by. */
 export function namedIcons(step: object): string[] {
   const content = "content" in step ? step.content : null;
   const drawn = isJsonObject(content) && screenPicturesSchema.safeParse(content.drawn).data;
