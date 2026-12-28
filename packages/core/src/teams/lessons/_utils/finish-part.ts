@@ -1,9 +1,11 @@
 import "server-only";
 import { type TeamsOwnAnswer, type TeamsOwnPart } from "@zoonk/db";
+import { sumOf } from "@zoonk/utils/number";
 import {
   findScreensToFinish,
   tallyCompletion,
 } from "../../../lesson-player/_utils/completion-steps";
+import { countAsked } from "../../../lesson-player/_utils/drawn-board";
 import { isAnswerableStep } from "../../../lesson-player/lesson-run";
 import { type LoadedLesson } from "./given-content";
 import { readSavedAnswer } from "./own-answers";
@@ -55,7 +57,7 @@ export function tallyPart(played: Played): PartTally | null {
   const tally = tallyCompletion({
     attempts: kept
       .filter((answer) => isMarked(answer))
-      .map(({ stepId, verdict }) => ({ isCorrect: verdict === "right", stepId })),
+      .map(({ score, stepId, verdict }) => ({ isCorrect: verdict === "right", score, stepId })),
     completedStepIds: new Set(
       kept.filter((answer) => !isMarked(answer)).map(({ stepId }) => stepId),
     ),
@@ -81,7 +83,11 @@ export function tallyPart(played: Played): PartTally | null {
 
   return isDone
     ? {
-        questions: lesson.steps.filter((step) => isAnswerableStep(step)).length,
+        questions: sumOf(
+          lesson.steps
+            .filter((step) => isAnswerableStep(step))
+            .map((step) => (step.kind === "activity" ? countAsked(step.content) : 1)),
+        ),
         right: tally.correctCount,
         wrong: tally.incorrectCount,
       }
