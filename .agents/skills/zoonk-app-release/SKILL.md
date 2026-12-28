@@ -1,11 +1,11 @@
 ---
 name: zoonk-app-release
-description: Use when sending the Zoonk iPhone and Android apps to the App Store and Google Play (the weekly run, an urgent app fix, a build a store refused), or when retiring old app versions by raising `oldest`.
+description: Use when sending the Zoonk iPhone and Android apps to the App Store and Google Play (a release the user asked for, an urgent app fix, a build a store refused), or when retiring old app versions by raising `oldest`.
 ---
 
 # App releases
 
-The web and API go out several times a day, the apps about once a week. You pick a stable release ([zoonk-release](../zoonk-release/SKILL.md)) and build both apps from it, which puts them in TestFlight and Play's internal testing ([apps-build.yml](../../../.github/workflows/apps-build.yml)). Then you test both builds and write what's new. Then [apps-submit.yml](../../../.github/workflows/apps-submit.yml) sends those exact builds to review once the owner approves, and each goes live for everyone when its store approves it. Nothing is built again and the store listings aren't touched.
+The web and API go out several times a day, the apps only when the owner asks: nothing schedules an app release, so never add a task that starts one. You pick a stable release ([zoonk-release](../zoonk-release/SKILL.md)) and build both apps from it, which puts them in TestFlight and Play's internal testing ([apps-build.yml](../../../.github/workflows/apps-build.yml)). Then you test both builds and write what's new. Then [apps-submit.yml](../../../.github/workflows/apps-submit.yml) sends those exact builds to review once the owner approves, and each goes live for everyone when its store approves it. Nothing is built again and the store listings aren't touched.
 
 The approval is the owner's click. Never approve, refuse or work around it, whoever's login you use: the command guard blocks the calls it knows, and the rule covers the rest.
 

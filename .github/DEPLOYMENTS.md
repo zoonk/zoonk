@@ -107,7 +107,7 @@ A new request cancels the previous run for the same PR and its queued/building A
 
 ## Releases and hotfixes
 
-For the regular release, choose a commit that passed CI on `main`, create a `v*` tag on it, and publish a stable GitHub release. The tag workflow reuses successful CI for that exact commit, and the release starts as soon as any CI run of the commit has passed. Publishing the release is the production deployment trigger; the weekly cadence is determined by when releases are published.
+For the regular release, choose a commit that passed CI on `main`, create a `v*` tag on it, and publish a stable GitHub release. The tag workflow reuses successful CI for that exact commit, and the release starts as soon as any CI run of the commit has passed. Publishing the release is the production deployment trigger; no schedule publishes one.
 
 The release job checks out only the deploy scripts, the contract's scripts, the migrations and the workspace manifests, installs only the root and `@zoonk/db`, then requires CI, checks every project has its settings and that every app build in the stores can work with the release, loads the database credentials, checks the web apps run one release, migrates and deploys. The settings check names what a project still needs. CI made the store check too, so it fails only for a build submitted since: its message says what the API has to keep, in a new release. Any other failure is the commit's CI, a migration or build that fails, or a provider outage. Re-run the failed job after an outage: migrations already applied are skipped, and the apps build and go live together again. A failed migration or build needs a fix and a new release.
 
