@@ -4,6 +4,7 @@ import SwiftUI
 struct MockRunnerView: View {
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.windowHeight) private var windowHeight
+  @Environment(\.barKeepsOnlyMain) private var barKeepsOnlyMain
   /// Only where the answer sheet isn't beside the question, so closing iPhone Duo never covers the
   /// question with it.
   @State private var showsAnswerSheet = false
@@ -167,7 +168,7 @@ struct MockRunnerView: View {
   /// Main's `RunnerFooter`: the question map over the buttons, unless the answer sheet is beside.
   private func actionBar(showsMap: Bool) -> some View {
     VStack(spacing: 12) {
-      if showsMap, run.questions.count > 1 {
+      if showsMap, run.questions.count > 1, !barKeepsOnlyMain {
         MockQuestionMap(run: run)
       }
 

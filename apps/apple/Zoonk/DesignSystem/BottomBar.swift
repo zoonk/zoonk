@@ -188,19 +188,14 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   @Environment(\.isInSheet) private var isInSheet
   @Environment(\.isWideBar) private var isWide
   @Environment(\.isTaskScreen) private var isTask
-  @Environment(\.isKeyboardShown) private var isKeyboardShown
-  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.barKeepsOnlyMain) private var keepsOnlyMain
   @State private var columns: [ColumnMargins] = []
   @State private var hasMoreBelow = false
   @State private var paneHasMoreBelow = false
 
   private var column: ColumnMargins? { columns.count == 1 ? columns.first : nil }
 
-  /// Over the keyboard at an accessibility text size, the bar's stacked lines and its note would
-  /// leave the field being typed in no room: the bar keeps only its main action until the keyboard
-  /// goes, which a scroll does.
-  private var isTyping: Bool { isKeyboardShown && isStacked && !isInSheet && band == nil }
-  private var note: BarNote? { isTyping ? nil : shownNote }
+  private var note: BarNote? { keepsOnlyMain && band == nil ? nil : shownNote }
 
   /// A sheet can be exactly as tall as its words, so a note drawn over them would have no free
   /// room to sit in: it takes its own in the bar, and the sheet grows by it.
@@ -262,7 +257,6 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .controlSize(.large)
       .layoutAnchor("bar")
       .environment(\.mainActionFillsRow, !isWide)
-      .environment(\.barShowsOnlyMain, isTyping)
       .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
       .frame(maxWidth: .infinity)
       .barColumn(column, isTask: isTask, spansWideBar: isWide)

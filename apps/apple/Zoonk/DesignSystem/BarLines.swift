@@ -16,7 +16,7 @@ struct BarLines<Content: View>: View {
 
   @Environment(\.displayScale) private var displayScale
   @Environment(\.stacksContent) private var isStacked
-  @Environment(\.barShowsOnlyMain) private var showsOnlyMain
+  @Environment(\.barKeepsOnlyMain) private var showsOnlyMain
 
   var body: some View {
     if showsOnlyMain {
@@ -273,9 +273,10 @@ extension View {
 }
 
 extension EnvironmentValues {
-  /// A bar over the keyboard while its buttons stack: only the main action, so the field being
-  /// typed in keeps its room. The rest comes back with the keyboard's going.
-  @Entry var barShowsOnlyMain = false
+  /// Over the keyboard at an accessibility text size, a bar's stacked lines and its note would
+  /// leave the field being typed in no room: the bar keeps only its main action until the keyboard
+  /// goes, which a scroll does.
+  var barKeepsOnlyMain: Bool { isKeyboardShown && stacksContent && !isInSheet }
 }
 
 extension ContainerValues {
