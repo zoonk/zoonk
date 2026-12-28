@@ -34,7 +34,7 @@ export const PROJECTS = [
   {
     app: "main",
     database: true,
-    fromNothing: false,
+    fromNothing: true,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_MAIN");
     },
