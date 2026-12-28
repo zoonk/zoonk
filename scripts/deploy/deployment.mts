@@ -355,8 +355,8 @@ export async function deploy(target: Target): Promise<void> {
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
   };
 
-  const builds: LabBuild[] = ["as is", "inputmaps", "reads", "inputmaps reads", "notnested"].flatMap((label) =>
-    Array.from({ length: 3 }, (): LabBuild => ({ app: "main", label })),
+  const builds: LabBuild[] = ["as is 2", "inputmaps 2", "reads 2", "inputmaps reads 2"].flatMap((label) =>
+    Array.from({ length: 6 }, (): LabBuild => ({ app: "main", label })),
   );
 
   await Promise.allSettled(
