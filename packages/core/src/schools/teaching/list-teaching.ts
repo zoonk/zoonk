@@ -12,16 +12,14 @@ import { roomThingSchema } from "../classes/class-shape";
 import { findFollowed } from "../classes/find-followed";
 import { nameCoursesOf } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
+import { MOST_AHEAD } from "../day/most-ahead";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
-import { type TaughtSubject, listTaughtSubjects } from "../day/taught-subjects";
+import { type TaughtSubject, listTaughtSubjects, sortTaught } from "../day/taught-subjects";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
 import { readReview } from "./plan-review";
-
-/** Longer than any holiday but the one between two years. */
-const MOST_AHEAD = 62;
 
 const rangeSchema = z.discriminatedUnion("kind", [
   /** From today, or from the first day of a year that hasn't begun. */
@@ -247,14 +245,9 @@ export const listTeaching = defineSchoolList({
   name: "listTeaching",
   output: teachingSchema,
   run: async ({ now, personIds, reach, schools }, { classId, classSubjectId, range: asked }) => {
-    const taught = await listTaughtSubjects({
-      classId,
-      classSubjectId,
-      now,
-      personIds,
-      reach,
-      schools,
-    });
+    const taught = sortTaught(
+      await listTaughtSubjects({ classId, classSubjectId, now, personIds, reach, schools }),
+    );
 
     const sessions = await readSessions({ reach, taught });
     const calendarOf = makeCalendars();

@@ -8,6 +8,7 @@ import { listRoundRooms } from "./list-rooms";
 import { listClassesOf, readProgress } from "./round-progress";
 import { type SeenRound, type SeenRoundTest, seeRound, seeRoundTest } from "./see-round";
 import { type RunningRounds, seeRounds } from "./see-rounds";
+import { seeTestsLeft } from "./see-tests-left";
 
 export type RoundPage = {
   /** How many classes get it as it is now. */
@@ -105,4 +106,12 @@ export async function getRunningRounds(schoolId: string): Promise<SchoolAnswer<R
   "use cache: private";
 
   return askSchool(seeRounds, { schoolId });
+}
+
+/** A class's answers move without its office, so how far each is goes stale in a minute. */
+export async function getTestsLeft(schoolId: string) {
+  "use cache: private";
+  cacheLife("minutes");
+
+  return askSchool(seeTestsLeft, { schoolId });
 }

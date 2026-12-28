@@ -1,35 +1,42 @@
 "use client";
 
-import {
-  getClassKeysPath,
-  getFamiliesWaitingPath,
-  getNotTakenPath,
-  getRollPath,
-} from "@/lib/school-paths";
-import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
+import { getClassKeysPath, getNotTakenPath, getRollPath } from "@/lib/school-paths";
+import { type SeenFamiliesWaiting } from "@zoonk/core/schools/today/see-families-waiting";
 import {
   ClipboardListIcon,
   EarIcon,
   HeartHandshakeIcon,
   KeyRoundIcon,
   type LucideIcon,
-  MessageCircleIcon,
   ShieldAlertIcon,
   UserXIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { nameSome } from "./name-some";
-import { useDrawJoinAsks, useDrawLate, useDrawPlans, useDrawTownAsks } from "./use-office-lines";
+import {
+  useDrawFamilies,
+  useDrawJoinAsks,
+  useDrawLate,
+  useDrawPlans,
+  useDrawTownAsks,
+} from "./use-office-lines";
 import { type PrivateCount, usePrivateCounts } from "./use-private-counts";
 import { type LineKind, type SchoolLineKind, WAITING_ORDER } from "./waiting-order";
+
+type WaitingFamily = SeenFamiliesWaiting["waiting"][number];
 
 /** Everything of one school that may wait for this person today. A part is empty where it isn't theirs. */
 export type WaitingSchool = {
   /** Students who aren't here and still have to be found out about, and whether one of them can't be found. */
   absent: { count: number; isAlarm: boolean };
   crest: { color: string | null; crestUrl: string | null; name: string };
-  /** Families who asked for something, and whom nobody read since yesterday. */
-  families: number;
+  families: {
+    /** Families who asked for something, and whom nobody read since yesterday. */
+    count: number;
+    /** The one message that waits, when it's all there is. */
+    only: WaitingFamily | null;
+    today: string;
+  };
   /** Someone students could ask for, who doesn't work there anymore. */
   goneHelper: string | null;
   guessedAt: { classId: string; className: string }[];
@@ -39,7 +46,11 @@ export type WaitingSchool = {
   /** What a phone sent after its person left. */
   late: { by: string; className: string }[];
   lockedOut: { classId: string; className: string; name: string }[];
-  notTaken: Pick<SchoolDay, "today" | "untaken">;
+  /** Every time of today nobody took, where the page doesn't show the school's day itself. */
+  notTaken: {
+    today: string;
+    untaken: { classId: string; className: string; lateAt: string; slot: number }[];
+  };
   /** Plans teachers sent, where somebody reads them before class. */
   plansToRead: number;
   /** Whose order the page follows. */
@@ -60,6 +71,11 @@ export type WaitingLine = {
   quantity: string | null;
   /** The last day for it, where it has one. */
   until?: string;
+  /** A family's message that somebody else has to open: one press asks them to. */
+  remind?: Pick<WaitingFamily, "canRemind" | "id" | "remindedOn"> & {
+    schoolId: string;
+    today: string;
+  };
   school: WaitingSchool["crest"] | null;
   title: string;
 };
@@ -112,23 +128,6 @@ function useDrawLines() {
               description:
                 "Students the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.",
               message: "Not here",
-            }),
-          },
-        ];
-
-  const families = ({ families: count, id }: WaitingSchool): DrawnLine[] =>
-    count === 0
-      ? []
-      : [
-          {
-            action: open,
-            end: String(count),
-            href: getFamiliesWaitingPath(id),
-            icon: MessageCircleIcon,
-            quantity: t("{count, plural, one {# family} other {# families}}", { count }),
-            title: t({
-              description: "Families who wrote to the school or asked for something.",
-              message: "Waiting for an answer",
             }),
           },
         ];
@@ -217,7 +216,7 @@ function useDrawLines() {
       : [];
   };
 
-  return { absent, ask, families, goneHelper, guessedAt, lockedOut, notTaken, talk };
+  return { absent, ask, goneHelper, guessedAt, lockedOut, notTaken, talk };
 }
 
 /** What waits for this person in every school, the most urgent first. */
@@ -233,6 +232,7 @@ export function useWaitingLines({
 }): WaitingLine[] {
   const latest = usePrivateCounts(counts);
   const draw = useDrawLines();
+  const drawFamilies = useDrawFamilies();
   const drawPlans = useDrawPlans();
   const drawJoinAsks = useDrawJoinAsks();
   const drawLate = useDrawLate();
@@ -246,7 +246,7 @@ export function useWaitingLines({
     const drawn: Record<SchoolLineKind, DrawnLine[]> = {
       absent: school.absent.isAlarm ? [] : absent,
       ask: own.flatMap((one) => draw.ask(one)),
-      families: draw.families(school),
+      families: drawFamilies(school),
       goneHelper: draw.goneHelper(school),
       guessedAt: draw.guessedAt(school),
       joinAsk: drawJoinAsks(school),

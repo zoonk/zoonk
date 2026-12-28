@@ -38,15 +38,21 @@ export function WeekCard({
   }
 
   const { languages = [] } = week.schools.find(({ id }) => id === track.schoolId) ?? {};
+  const subjectName = readName({ language: locale, languages, name: track.subjectName });
+  const hasClasses = new Set(tracks.map(({ classId }) => classId)).size > 1;
+  const hasSubjects = new Set(tracks.map(({ subjectKey }) => subjectKey)).size > 1;
 
   return (
     <WeekClassCard
       isTarget={dragged !== null && takes({ from: dragged, to: shown })}
+      name={[hasClasses && track.className, hasSubjects && shown.title && subjectName]
+        .filter(Boolean)
+        .join(" · ")}
       onDrag={(isOn) => onDrag(isOn && canMove(shown) ? shown : null)}
       onDrop={() => onDrop(shown)}
       onMove={() => onMove(shown)}
       shown={shown}
-      subjectName={readName({ language: locale, languages, name: track.subjectName })}
+      subjectName={subjectName}
       track={track}
       when={when}
     />
@@ -84,13 +90,17 @@ export function WeekGrid(cards: WeekCards) {
   const { isToday, listOver, nameDay, numberDay } = useDayNames(week);
 
   const starts = listStarts(classes);
+  // With no hour to say, the days take the whole width.
+  const hasTimes = starts.some(Boolean);
 
   return (
     <div
       className="grid gap-2 max-lg:hidden"
-      style={{ gridTemplateColumns: `3.25rem repeat(${week.days.length}, minmax(0, 1fr))` }}
+      style={{
+        gridTemplateColumns: `${hasTimes ? "3.25rem " : ""}repeat(${week.days.length}, minmax(0, 1fr))`,
+      }}
     >
-      <span />
+      {hasTimes && <span />}
       {week.days.map((day) => (
         <h2
           className={cn(
@@ -114,9 +124,11 @@ export function WeekGrid(cards: WeekCards) {
       ))}
       {starts.map((start) => (
         <div className="contents" key={start}>
-          <span className="text-muted-foreground pt-3 font-mono text-xs tabular-nums">
-            {start && formatClockTime({ locale, time: start })}
-          </span>
+          {hasTimes && (
+            <span className="text-muted-foreground pt-3 font-mono text-xs tabular-nums">
+              {start && formatClockTime({ locale, time: start })}
+            </span>
+          )}
           {week.days.map(({ date }) => (
             <div className="flex flex-col gap-2" key={date}>
               {classes

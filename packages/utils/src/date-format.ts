@@ -90,10 +90,11 @@ function getIsoRangeOptions({
   end: string;
   start: string;
   today: string;
-  year?: "always";
+  year?: "always" | "never";
 }): IsoDateOptions {
   const withYear =
-    year === "always" || [start, end].some((isoDate) => isInAnotherYear({ isoDate, today }));
+    year !== "never" &&
+    (year === "always" || [start, end].some((isoDate) => isInAnotherYear({ isoDate, today })));
 
   return { ...ROLE_OPTIONS.row, timeZone: "UTC", ...(withYear && { year: "numeric" as const }) };
 }
@@ -154,9 +155,16 @@ export function formatIsoDateRange({
   locale: string;
   start: string;
   today: string;
-  year?: "always";
+  year?: "always" | "never";
 }): string {
-  return getDateFormatter(locale, getIsoRangeOptions(range))
+  const formatter = getDateFormatter(locale, getIsoRangeOptions(range));
+
+  // Asked for a range across New Year's, `formatRange` adds the years whatever its options say.
+  if (range.year === "never" && isInAnotherYear({ isoDate: range.end, today: range.start })) {
+    return [range.start, range.end].map((day) => formatter.format(isoDateToUtc(day))).join(" – ");
+  }
+
+  return formatter
     .formatRange(isoDateToUtc(range.start), isoDateToUtc(range.end))
     .replaceAll(THIN_SPACES, " ");
 }

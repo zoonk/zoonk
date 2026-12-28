@@ -11,6 +11,7 @@ import {
 import { listMySteps } from "../attention/my-steps";
 import { countToTalk, seeToTalk } from "../attention/see-to-talk";
 import { seeHistory } from "../history/see-history";
+import { remindReader } from "../messages/remind-reader";
 import { changeNoteKinds, seeNoteSettings } from "../notes/note-settings";
 import { exportResults } from "../results/export-results";
 import { exportTownResults, listTownRows } from "../results/export-town";
@@ -33,6 +34,7 @@ export const LEADER_CAPABILITIES = [
   listTownRows,
   listMySteps,
   planTalk,
+  remindReader,
   sayItHelped,
   seeAbsenceNotice,
   seeFamiliesWaiting,

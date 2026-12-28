@@ -4,9 +4,11 @@ import {
   deliverSchoolMessageStep,
   listMessageLanguagesStep,
   planSchoolAlarmStep,
+  planSchoolReminderStep,
   planSchoolWordsStep,
   releaseSchoolMessageStep,
   sendSchoolAlarmStep,
+  sendSchoolReminderStep,
   sendSchoolWordsStep,
   sendStudentWayInStep,
   takeDueMessagesStep,
@@ -64,6 +66,25 @@ async function tellWords(): Promise<void> {
   );
 }
 
+/** Whoever leads a school asked somebody there to open what a family wrote. */
+async function remindReaders(): Promise<void> {
+  const reminders = await takeDueMessagesStep("reminders");
+
+  const planned = await settle(
+    "planSchoolReminder",
+    reminders.map((reminder) => planSchoolReminderStep(reminder)),
+  );
+
+  const readers = planned.flatMap((plan) =>
+    plan.status === "fulfilled" ? (plan.value ?? []) : [],
+  );
+
+  await settle(
+    "sendSchoolReminder",
+    readers.map((reader) => sendSchoolReminderStep(reader)),
+  );
+}
+
 /** Copies go out fifty at a time until none is due. */
 async function deliverCopies(line: "copies" | "urgent"): Promise<number> {
   // One school's letter to everyone is many batches, and a child missing at another school waits for none of them.
@@ -118,6 +139,8 @@ export async function schoolMessagesWorkflow({ at }: { at?: string } = {}): Prom
     "tellNewContact",
     contacts.map((contact) => tellNewContactStep(contact)),
   );
+
+  await remindReaders();
 
   const waysIn = await takeDueMessagesStep("waysIn");
 

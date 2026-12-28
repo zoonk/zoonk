@@ -267,6 +267,33 @@ describe("a teacher's plans", () => {
     await expect(plan(MONDAY)).resolves.toMatchObject({ reason: "notThere" });
   });
 
+  it("opens the week of the next class once this one's are over, and still shows what was taught in it", async () => {
+    const { classSubjectId, items, school } = await makeMathTeacher();
+
+    // Written down on a Tuesday, when this class never meets.
+    await school.within((db) =>
+      db
+        .insert(tables.classSessions)
+        .values({
+          classSubjectId,
+          day: new Date("2026-09-15"),
+          state: "taught",
+          taughtItemIds: [items.first],
+        })
+        .returning()
+        .then(foundRow),
+    );
+
+    vi.setSystemTime(new Date("2026-09-19T15:00:00Z"));
+
+    await expect(readWeek(THIS_WEEK)).resolves.toMatchObject({ from: "2026-09-21" });
+
+    const { classes } = await readWeek({ day: MONDAY, firstWeekday: 1 });
+    const taught = classes.filter(({ planned }) => planned);
+
+    expect(taught).toMatchObject([{ time: { day: "2026-09-15" }, title: "Item 1" }]);
+  });
+
   it("never puts a plan over another, and planning the same twice is once", async () => {
     const { items, plan } = await makeMathTeacher();
     const first = await plan(WEDNESDAY);

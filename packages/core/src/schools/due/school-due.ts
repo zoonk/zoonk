@@ -20,6 +20,8 @@ type SchoolDueKind =
   | "prepareMessage"
   /** A text a student handed in, for a first read before their teacher's. */
   | "readWriting"
+  /** A family's message nobody opened, to remind one of the people it went to. */
+  | "remindReader"
   /** A family that didn't know their child was away, until someone writes where the child is. */
   | "raiseAlarm"
   /** One person's copy of a message, to send or to look after until it's opened. */

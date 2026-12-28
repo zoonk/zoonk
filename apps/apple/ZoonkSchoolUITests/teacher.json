@@ -192,7 +192,8 @@
               "className": "6A",
               "count": 7
             }
-          ]
+          ],
+          "untaken": []
         }
       }
     },
@@ -328,7 +329,8 @@
               "className": "6A",
               "count": 7
             }
-          ]
+          ],
+          "untaken": []
         }
       }
     },
@@ -835,7 +837,8 @@
                 "timeZone": "Etc/GMT+10"
               }
             ],
-            "toCheck": []
+            "toCheck": [],
+            "untaken": []
           }
         }
       }

@@ -14,8 +14,8 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted } from "next-intl";
 import { Need } from "../app/need";
+import { CameToday } from "../today/came-today";
 import { useNow } from "../today/use-now";
-import { CameToday } from "./came-today";
 import { useStudentCount } from "./use-student-count";
 
 /** Who's at school today, or that nobody said when somebody should have. */

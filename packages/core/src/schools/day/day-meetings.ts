@@ -4,12 +4,11 @@ import { byClassName } from "../classes/class-order";
 import { toMinutes } from "../day/clock-time";
 import { type Localized } from "../places/place-schema";
 import { listMeetings } from "./class-meets";
+import { MOST_AHEAD } from "./most-ahead";
 import { getMainGrade, makeCalendars } from "./read-class";
 import { toInstant } from "./school-time";
 import { type TaughtSubject } from "./taught-subjects";
 
-/** How far ahead the next class is looked for: past a week off, not past a holiday in the middle of a year. */
-const DAYS_AHEAD = 14;
 const NOON = "12:00";
 /** After every real moment. */
 const LAST = "9999";
@@ -127,7 +126,7 @@ export function makeDayMeetings(taught: readonly TaughtSubject[]) {
     );
 
   const listAfter = (dayOf: (schoolId: string) => string): DayMeeting | null =>
-    Array.from({ length: DAYS_AHEAD }, (_, index) => index + 1)
+    Array.from({ length: MOST_AHEAD }, (_, index) => index + 1)
       .values()
       .map((days) => listOn((schoolId) => addIsoDays({ day: dayOf(schoolId), days })))
       .find((meetings) => meetings.length > 0)?.[0] ?? null;

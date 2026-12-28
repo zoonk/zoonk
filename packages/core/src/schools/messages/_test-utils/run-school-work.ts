@@ -13,6 +13,7 @@ import {
   releaseMessage,
   translateMessage,
 } from "../prepare-message";
+import { REMIND_WORK, planReminder } from "../remind-reader";
 
 const AGAIN_MS = 600_000;
 
@@ -46,10 +47,11 @@ async function runEach<Item>(items: readonly Item[], work: (item: Item) => Promi
 
 /**
  * What the workflow does each minute, for one school alone so tests can share a database: the same steps in the
- * same order. Answers with what died on the way, and who heard of an alarm or that a family wrote.
+ * same order. Answers with what died on the way, and who heard of an alarm, that a family wrote or that one still waits.
  */
 export async function runSchoolWork(schoolId: string) {
   const alarms: { personId: string }[] = [];
+  const reminders: { personId: string }[] = [];
   const words: { personId: string }[] = [];
 
   const died = [
@@ -62,6 +64,10 @@ export async function runSchoolWork(schoolId: string) {
     ...(await runEach(await takeDue(schoolId, TELL_WORK), (row) => tellAbsence(row))),
     ...(await runEach(await takeDue(schoolId, URGENT_WORK), (row) => deliverMessage(row))),
     ...(await runEach(await takeDue(schoolId, CONTACT_WORK), (row) => tellNewContact(row))),
+    ...(await runEach(await takeDue(schoolId, REMIND_WORK), async (row) => {
+      const reader = await planReminder(row);
+      reminders.push(...(reader ? [reader] : []));
+    })),
     ...(await runEach(await takeDue(schoolId, REPORT_WORK), (row) => tellReport(row))),
     ...(await runEach(await takeDue(schoolId, YEAR_WORK), (row) => tellYear(row))),
     ...(await runEach(await takeDue(schoolId, PREPARE_WORK), async (row) => {
@@ -75,6 +81,9 @@ export async function runSchoolWork(schoolId: string) {
     ...(await runEach(await takeDue(schoolId, DELIVERY_WORK), (row) => deliverMessage(row))),
   ];
 
-  const [alarmed, toRead] = [alarms, words].map((told) => told.map(({ personId }) => personId));
-  return { alarmed, died, toRead };
+  const [alarmed, reminded, toRead] = [alarms, reminders, words].map((told) =>
+    told.map(({ personId }) => personId),
+  );
+
+  return { alarmed, died, reminded, toRead };
 }

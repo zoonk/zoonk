@@ -1,9 +1,12 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolArea } from "../access/areas";
 import { checkOpen } from "../access/check-open";
 import { type SchoolReach } from "../access/reach";
 import { getRoleAccess } from "../access/roles";
+import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { byClassName } from "../classes/class-order";
 import { roomSchema } from "../classes/class-shape";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
 import { liveRole } from "../roles/role-rules";
@@ -133,6 +136,14 @@ export async function listTaughtSubjects({
         room: roomSchema.parse(schoolClass.room),
         rules: yearRules,
         school,
+        /** The first day it was theirs. Null for a teacher alone, whose classes always were. */
+        since:
+          [...roles, ...schoolClass.roles]
+            .filter((role) => isMe(role))
+            .map(({ startsAt }) =>
+              toIsoDay(getSchoolDay({ now: startsAt, timeZone: school.timeZone })),
+            )
+            .toSorted()[0] ?? null,
         subject,
         yearId: schoolClass.yearId,
       },
@@ -141,3 +152,13 @@ export async function listTaughtSubjects({
 }
 
 export type TaughtSubject = Awaited<ReturnType<typeof listTaughtSubjects>>[number];
+
+/** By class, and in each class as its school lists the subjects. */
+export function sortTaught(taught: readonly TaughtSubject[]): TaughtSubject[] {
+  const orderOf = ({ rules, subject }: TaughtSubject) =>
+    rules.subjects.findIndex(({ key }) => key === subject.subjectKey);
+
+  return taught.toSorted(
+    (a, b) => byClassName(a.className, b.className) || orderOf(a) - orderOf(b),
+  );
+}

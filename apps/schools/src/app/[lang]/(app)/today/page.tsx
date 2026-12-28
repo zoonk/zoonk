@@ -2,25 +2,28 @@ import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { FamilyDay } from "@/components/family/family-day";
-import { ContractRow } from "@/components/settings/contract-row";
+import { ContractView, ContractViewSkeleton } from "@/components/settings/contract-view";
 import { StudentToday } from "@/components/student-app/student-today";
+import { ClassesToday } from "@/components/today/classes-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { MySteps } from "@/components/today/my-steps";
 import { NewDay } from "@/components/today/new-day";
 import { readWaiting, withOwnDay } from "@/components/today/read-waiting";
-import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
+import { TestsLeft } from "@/components/today/tests-left";
 import { AddSchoolsLink, TownDay, readTown } from "@/components/town/town-day";
-import { canAddSchools, showsPlanToday } from "@/lib/can-open";
+import { canAddSchools, onlySeesMoney } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
+import { getSchoolBill } from "@zoonk/core/schools/billing/get-bill";
 import { getToday } from "@zoonk/core/schools/day/get-day";
+import { getSchoolContract } from "@zoonk/core/schools/plans/get-contract";
+import { getTestsLeft } from "@zoonk/core/schools/rounds/get-round";
 import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
-import { listNextPlans } from "@zoonk/core/schools/teaching/get-plan-list";
+import { listComingLessons } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getPlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import { getTownStart } from "@zoonk/core/schools/town/get-town";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
@@ -31,7 +34,7 @@ import {
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { CalendarDaysIcon, SchoolIcon } from "lucide-react";
+import { CalendarDaysIcon, MessageCircleIcon, SchoolIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -53,7 +56,7 @@ async function readFirstDay(current: CurrentSchool | null) {
   return answer?.status === "ready" ? answer.data : null;
 }
 
-/** A town's office adds schools, and only someone with classes has a week to look at. */
+/** A town's office adds schools, whoever pays talks to us, and only someone with classes has a week to look at. */
 async function TitleLink() {
   const [t, today, current] = await Promise.all([getExtracted(), getToday(), getCurrentSchool()]);
 
@@ -63,6 +66,18 @@ async function TitleLink() {
     return start.status === "ready" && start.data.hasSchools && start.data.confirmed === "yes" ? (
       <AddSchoolsLink />
     ) : null;
+  }
+
+  if (current && onlySeesMoney(current.areas)) {
+    return (
+      <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/help">
+        <MessageCircleIcon aria-hidden="true" data-icon="inline-start" />
+        {t({
+          description: "Opens a conversation with the company behind the product.",
+          message: "Talk to Zoonk",
+        })}
+      </LearnLink>
+    );
   }
 
   return (
@@ -99,27 +114,50 @@ async function Today() {
   );
 }
 
+/** Tests of the school's or its town's that some class still has to take, for whoever gives them. */
+async function readTestsLeft(current: CurrentSchool | null) {
+  const answer =
+    current?.areas.rounds && current.school.kind === "school"
+      ? await getTestsLeft(current.school.id)
+      : null;
+
+  return answer?.status === "ready" && answer.data.tests.length > 0 ? answer.data : null;
+}
+
+/** What the school pays, for whoever has nothing else to do here. */
+async function PlanToday({ schoolId }: { schoolId: string }) {
+  const [contract, bill] = await Promise.all([
+    getSchoolContract({ schoolId }),
+    getSchoolBill({ schoolId }),
+  ]);
+
+  return contract.status === "ready" ? (
+    <ContractView bill={bill} contract={contract.data} schoolId={schoolId} />
+  ) : null;
+}
+
 /** A teacher's day, and what their classes could do next. */
 async function readTeacher() {
   const answer = await getToday();
   const teaches = answer.status === "ready" && answer.data.hasClasses;
 
-  const [nextPlans, news] = teaches
-    ? await Promise.all([listNextPlans(), getPlanNews()])
+  const [coming, news] = teaches
+    ? await Promise.all([listComingLessons(), getPlanNews()])
     : [[], []];
 
-  return { answer, news, nextPlans };
+  return { answer, coming, news };
 }
 
 async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchools>> }) {
   // Which school it is takes no trip of its own, so all that's read here leaves at once.
   const current = await getCurrentSchool();
 
-  const [{ answer, news, nextPlans }, facts, town, waiting] = await Promise.all([
+  const [{ answer, coming, news }, facts, town, waiting, testsLeft] = await Promise.all([
     readTeacher(),
     readFirstDay(current),
     readTown(current),
     mine && readWaiting(mine),
+    readTestsLeft(current),
   ]);
 
   if (answer.status !== "ready") {
@@ -128,6 +166,14 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
 
   if (!current || !waiting) {
     return <NoSchool />;
+  }
+
+  if (onlySeesMoney(current.areas)) {
+    return (
+      <Suspense fallback={<ContractViewSkeleton />}>
+        <PlanToday schoolId={current.school.id} />
+      </Suspense>
+    );
   }
 
   const firstDay = facts && hasFirstDay(facts) ? facts : null;
@@ -143,13 +189,22 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
     schools: waiting.schools,
   });
 
-  const own = { news, nextPlans, schools, today: answer.data };
+  const own = { coming, news, schools, today: answer.data };
 
-  const isNew = firstDay !== null && !answer.data.hasClasses;
-  // Its own card says a plan is over to whoever can pick one.
-  const showsPlan = showsPlanToday(current.areas) && !firstDay?.needsPlan;
-  const hasPicture = day !== null && day.days.length > 0;
-  const hasMore = [isNew, showsPlan, hasPicture, steps.length > 0, town !== null].includes(true);
+  // Their own class, or whoever waits, has the page's one button.
+  const isBusy =
+    answer.data.hasClasses ||
+    schools.some(({ absent, families }) => absent.count > 0 || families.count > 0);
+
+  const hasDay = day !== null && day.classes.length > 0;
+
+  const hasMore = [
+    firstDay !== null && !answer.data.hasClasses,
+    hasDay,
+    steps.length > 0,
+    testsLeft !== null,
+    town !== null,
+  ].includes(true);
 
   // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
@@ -161,15 +216,11 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
       </Suspense>
       {town && <TownDay {...town} />}
       <MySteps steps={steps} />
-      {showsPlan && (
-        <Suspense fallback={null}>
-          <ListGroup>
-            <ContractRow schoolId={current.school.id} />
-          </ListGroup>
-        </Suspense>
-      )}
-      {firstDay && <FirstDay facts={firstDay} schoolId={current.school.id} />}
-      {day && <SchoolPicture day={day} />}
+      {/* The first step of a new school is the page's one button, and once somebody waits it can wait too. */}
+      {testsLeft && isBusy && <TestsLeft {...testsLeft} />}
+      {firstDay && <FirstDay facts={firstDay} isBusy={isBusy} schoolId={current.school.id} />}
+      {testsLeft && !isBusy && <TestsLeft {...testsLeft} />}
+      {day && <ClassesToday day={day} mayTake={current.areas.attendance === "change"} />}
     </div>
   );
 }

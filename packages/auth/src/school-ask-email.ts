@@ -43,3 +43,16 @@ export async function sendSchoolWords({ email, language, school, url }: ToTeam):
     values: { school },
   });
 }
+
+/** To somebody at school whom a family wrote to and who didn't open it, when whoever leads asks them to. */
+export async function sendSchoolReminder({ email, language, school, url }: ToTeam): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    action: { label: t.schoolReminderAction, url },
+    email,
+    intro: t.schoolReminderIntro,
+    subject: t.schoolReminderSubject,
+    values: { school },
+  });
+}

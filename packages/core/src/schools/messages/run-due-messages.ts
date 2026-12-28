@@ -7,6 +7,7 @@ import { YEAR_WORK } from "../families/tell-year";
 import { WAY_IN_WORK } from "../keys/email-class";
 import { DELIVERY_WORK, URGENT_WORK } from "./deliver-message";
 import { PREPARE_WORK } from "./prepare-message";
+import { REMIND_WORK } from "./remind-reader";
 
 const MOST_AT_ONCE = 50;
 
@@ -19,6 +20,7 @@ const KINDS = {
   contacts: CONTACT_WORK,
   copies: DELIVERY_WORK,
   messages: PREPARE_WORK,
+  reminders: REMIND_WORK,
   reports: REPORT_WORK,
   urgent: URGENT_WORK,
   waysIn: WAY_IN_WORK,

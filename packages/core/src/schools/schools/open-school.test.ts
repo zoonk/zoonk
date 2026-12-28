@@ -60,8 +60,8 @@ async function read(schoolId: string) {
   return start.data;
 }
 
-/** Where the first day of a new school with one math class leads. */
-async function readTopics(place: string) {
+/** Whether the first day of a new school with one math class asks for a curriculum. */
+async function asksCurriculum(place: string) {
   const { schoolId } = await makeOneSchool({
     classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
     confirmed: false,
@@ -71,9 +71,7 @@ async function readTopics(place: string) {
 
   const answer = await askSchool(seeFirstDay, { schoolId });
 
-  return answer.status === "ready"
-    ? { hasClass: answer.data.classToPlan !== null, needs: answer.data.needsCurriculum }
-    : answer.status;
+  return answer.status === "ready" ? answer.data.needsCurriculum : answer.status;
 }
 
 describe("opening a school", () => {
@@ -147,9 +145,9 @@ describe("opening a school", () => {
     await expect(pick(listed.id)).resolves.toStrictEqual(one);
   });
 
-  it("starts with a class that has topics, or else with the curriculum they'd come from", async () => {
-    await expect(readTopics("BR")).resolves.toStrictEqual({ hasClass: true, needs: false });
-    await expect(readTopics("PT")).resolves.toStrictEqual({ hasClass: false, needs: true });
+  it("asks for a curriculum only where no class follows one", async () => {
+    await expect(asksCurriculum("BR")).resolves.toBe(false);
+    await expect(asksCurriculum("PT")).resolves.toBe(true);
   });
 
   it("offers the second person to ask the first, and their own only while nobody is confirmed", async () => {

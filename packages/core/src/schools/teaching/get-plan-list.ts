@@ -149,18 +149,27 @@ export async function getPlanList({
   };
 }
 
-export type NextPlan = {
-  classSubjectId: string;
-  day: string;
-  /** Null for the whole class. */
-  gradeKey: string | null;
-  itemId: string;
-  slot: number;
-  title: string;
+/** The next time one subject of a class meets, with what it's on. */
+export type ComingLesson = Pick<
+  TeachingTrack,
+  | "classId"
+  | "className"
+  | "classSubjectId"
+  | "gradeKey"
+  | "isOneOfSeveral"
+  | "schoolId"
+  | "subjectKey"
+  | "subjectName"
+> & {
+  languages: string[];
+  /** What's planned, or what would come next. Null for a subject with no list to follow. */
+  lesson: { itemId: string; planId: string | null; title: string } | null;
+  /** Null once its year has no class left. */
+  time: ClassTime | null;
 };
 
-/** What each class would do the next time it's free, for the card that says a class is coming. */
-export async function listNextPlans(): Promise<NextPlan[]> {
+/** Each class's next day, first to last: what's planned on it, or what would come next. */
+export async function listComingLessons(): Promise<ComingLesson[]> {
   "use cache: private";
 
   const answer = await getTeachingAhead();
@@ -169,24 +178,57 @@ export async function listNextPlans(): Promise<NextPlan[]> {
     return [];
   }
 
-  const next = await Promise.all(
-    answer.data.tracks.map(async (track) => {
-      const [first] = listSuggestions({ items: await listTrackItems(track), track });
+  const { schools, tracks } = answer.data;
 
-      return first
-        ? [
-            {
-              classSubjectId: track.classSubjectId,
-              day: first.time.day,
-              gradeKey: track.isOneOfSeveral ? track.gradeKey : null,
-              itemId: first.item.id,
-              slot: first.time.slot,
-              title: first.item.title,
-            },
-          ]
-        : [];
+  const lessons = await Promise.all(
+    tracks.map(async (track): Promise<ComingLesson[]> => {
+      const ahead = track.times.filter(({ isOver }) => !isOver);
+      const next = ahead.filter(({ day }) => day === ahead[0]?.day);
+      const items = await listTrackItems(track);
+      const suggested = listSuggestions({ items, track });
+
+      const findLesson = ({ day, slot }: ClassTime): ComingLesson["lesson"] => {
+        const isHere = (one: { day: string; slot: number }) => one.day === day && one.slot === slot;
+        const plan = track.planned.find((one) => isHere(one) && one.itemIds.length > 0);
+        const item = suggested.find(({ time }) => isHere(time))?.item;
+
+        if (plan) {
+          const titles = items.filter(({ id }) => plan.itemIds.includes(id));
+
+          return {
+            itemId: plan.itemIds[0] ?? "",
+            planId: plan.id,
+            title: titles.map(({ title }) => title).join(", "),
+          };
+        }
+
+        return item ? { itemId: item.id, planId: null, title: item.title } : null;
+      };
+
+      const own = {
+        classId: track.classId,
+        className: track.className,
+        classSubjectId: track.classSubjectId,
+        gradeKey: track.gradeKey,
+        isOneOfSeveral: track.isOneOfSeveral,
+        languages: schools.find(({ id }) => id === track.schoolId)?.languages ?? [],
+        schoolId: track.schoolId,
+        subjectKey: track.subjectKey,
+        subjectName: track.subjectName,
+      };
+
+      return next.length > 0
+        ? next.map((time) => ({ ...own, lesson: findLesson(time), time }))
+        : [{ ...own, lesson: null, time: null }];
     }),
   );
 
-  return next.flat();
+  const whenOf = ({ time }: ComingLesson) => (time ? `${time.day} ${time.starts ?? "99"}` : "9999");
+
+  // Of two at no hour, the one with something to get ready comes first.
+  const hasNothing = ({ lesson }: ComingLesson) => Number(lesson === null);
+
+  return lessons
+    .flat()
+    .toSorted((a, b) => whenOf(a).localeCompare(whenOf(b)) || hasNothing(a) - hasNothing(b));
 }

@@ -10,11 +10,6 @@ export function hasTopic({ itemIds }: Pick<WeekClass, "itemIds">): boolean {
   return itemIds.length > 0;
 }
 
-/** A class that's over with nothing planned has nothing to say. */
-export function isShown(one: WeekClass): boolean {
-  return hasTopic(one) || one.planned !== null || !one.time.isOver;
-}
-
 /** Whether it can still move: planned or suggested, and nobody said it's over. */
 export function canMove({ itemIds, planned, time }: WeekClass): boolean {
   return itemIds.length > 0 && !time.isOver && (planned?.state ?? "planned") === "planned";

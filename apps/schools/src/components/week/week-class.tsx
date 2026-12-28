@@ -31,14 +31,15 @@ function getHref({ shown, track }: { shown: WeekClass; track: Week["tracks"][num
 }
 
 function ClassWords({
+  name,
   shown: { planned, title },
   subjectName,
-  track,
   when,
 }: {
+  /** Its class and subject, where they have several. */
+  name: string;
   shown: WeekClass;
   subjectName: string;
-  track: Week["tracks"][number];
   when: string | undefined;
 }) {
   const t = useExtracted();
@@ -48,14 +49,14 @@ function ClassWords({
 
   return (
     <>
-      <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
+      <span className="text-muted-foreground flex shrink-0 items-start gap-1.5 text-xs empty:hidden">
         {when && <span className="sr-only">{when}</span>}
-        {track.className}
+        {name}
         {isDone && <DoneMark />}
       </span>
       <span
         className={cn(
-          "line-clamp-4 text-sm leading-5 text-balance wrap-anywhere",
+          "line-clamp-4 shrink-0 text-sm leading-5 text-balance wrap-anywhere",
           title ? "font-medium" : "text-muted-foreground",
           planned?.state === "skipped" && "line-through",
         )}
@@ -77,6 +78,7 @@ function ClassWords({
 /** One class of the week. Dashed until somebody keeps it. */
 export function WeekClassCard({
   isTarget,
+  name,
   onDrag,
   onDrop,
   onMove,
@@ -87,6 +89,8 @@ export function WeekClassCard({
 }: {
   /** While something is dragged, whether it could land here. */
   isTarget: boolean;
+  /** Empty for whoever has one class and one subject. */
+  name: string;
   onDrag: (isOn: boolean) => void;
   onDrop: () => void;
   onMove: () => void;
@@ -104,7 +108,7 @@ export function WeekClassCard({
     // Dragging is a shortcut: the button on each card moves it from a keyboard, a phone or a screen reader.
     <div
       className={cn(
-        "group/class relative flex h-full min-h-24 flex-col rounded-xl",
+        "group/class relative flex min-h-24 shrink-0 grow flex-col rounded-xl",
         isKept ? "bg-muted/60" : "border-input border border-dashed",
         !isKept && !hasTopic(shown) && "border-border/50",
         time.isOver && planned?.state !== "taught" && "opacity-60",
@@ -144,7 +148,7 @@ export function WeekClassCard({
         )}
         href={getHref({ shown, track })}
       >
-        <ClassWords shown={shown} subjectName={subjectName} track={track} when={when} />
+        <ClassWords name={name} shown={shown} subjectName={subjectName} when={when} />
       </LearnLink>
       {isMovable && (
         <Button

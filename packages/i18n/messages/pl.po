@@ -1634,6 +1634,11 @@ msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** z {arg2} pozostało"
 
+#. A class whose attendance nobody took yet. %1$s is the class.
+msgctxt "TLQP9p"
+msgid "Attendance not taken, {arg1}"
+msgstr "Nie sprawdzono obecności, {arg1}"
+
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"

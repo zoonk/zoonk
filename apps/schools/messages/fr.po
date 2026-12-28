@@ -11,6 +11,7 @@ msgstr ""
 #: src/app/[lang]/(app)/absences/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/search/use-page-tasks.ts
+#: src/components/today/classes-today.tsx
 #: src/components/today/use-waiting-lines.ts
 msgctxt "N2hxSk"
 msgid "Not here"
@@ -191,6 +192,7 @@ msgstr "Paramètres de la classe"
 #: src/components/rounds/given-round.tsx
 #: src/components/search/search-dialog.tsx
 #: src/components/teaching/teaching-field.tsx
+#: src/components/today/coming-lessons.tsx
 msgctxt "bl-aGA"
 msgid "Classes"
 msgstr "Classes"
@@ -863,6 +865,7 @@ msgstr "Formule et facturation"
 
 #. Opens a conversation with the company behind the product.
 #: src/app/[lang]/(app)/settings/contract/page.tsx
+#: src/app/[lang]/(app)/today/page.tsx
 msgctxt "OO6boY"
 msgid "Talk to Zoonk"
 msgstr "Parler à Zoonk"
@@ -1060,6 +1063,7 @@ msgid "Sent after they left"
 msgstr "Envoyé après leur départ"
 
 #: src/app/[lang]/(app)/today/not-taken/page.tsx
+#: src/components/today/classes-today.tsx
 #: src/components/today/use-waiting-lines.ts
 #: src/components/town/school-classes.tsx
 #: src/components/town/use-school-need.ts
@@ -1109,11 +1113,12 @@ msgctxt "-SrS8o"
 msgid "The week after"
 msgstr "La semaine suivante"
 
+#. In place of the button that gives a test, when no class has school on the days picked for it.
 #: src/app/[lang]/(app)/week/page.tsx
-#: src/components/today/teacher-day.tsx
-msgctxt "5w4HAJ"
-msgid "No classes coming up"
-msgstr "Aucun cours à venir"
+#: src/components/rounds/draft-round.tsx
+msgctxt "Ii0UvM"
+msgid "No classes on these days"
+msgstr "Aucune classe n’a cours ces jours-là"
 
 #: src/app/[lang]/(enter)/card/page.tsx
 #: src/components/enter/enter-rows.tsx
@@ -2509,7 +2514,6 @@ msgstr "Cette semaine"
 
 #. Since the school year began.
 #: src/components/ask/ask-screen.tsx
-#: src/components/week/week-screen.tsx
 msgctxt "lPShsT"
 msgid "This year"
 msgstr "Cette année"
@@ -2898,9 +2902,9 @@ msgstr "Pas de cours ce jour-là"
 #. How many students are at school today, of how many were expected.
 #: src/components/attendance/here-readout.tsx
 #: src/components/room/room-cards-screen.tsx
+#: src/components/today/came-today.tsx
 #: src/components/today/class-card.tsx
-#: src/components/today/school-picture.tsx
-#: src/components/town/came-today.tsx
+#: src/components/today/classes-today.tsx
 #: src/components/town/school-classes.tsx
 #: src/components/town/town-schools.tsx
 msgctxt "4R2Lii"
@@ -8599,6 +8603,7 @@ msgstr "Commencer le cours"
 
 #. Over the classes a teacher has planned.
 #: src/components/plan/plan-rows.tsx
+#: src/components/today/coming-lessons.tsx
 msgctxt "kp0NPF"
 msgid "Planned"
 msgstr "Prévus"
@@ -9468,12 +9473,6 @@ msgstr "Ajouter un contrôle"
 msgctxt "xQr81T"
 msgid "{count, plural, one {Give to # class} other {Give to # classes}}"
 msgstr "{count, plural, one {Donner à # classe} other {Donner à # classes}}"
-
-#. In place of the button that gives a test, when no class has school on the days picked for it.
-#: src/components/rounds/draft-round.tsx
-msgctxt "Ii0UvM"
-msgid "No classes on these days"
-msgstr "Aucune classe n’a cours ces jours-là"
 
 #. [button] Picks a test's first and last day.
 #: src/components/rounds/draft-round.tsx
@@ -12121,6 +12120,7 @@ msgid "To do"
 msgstr "À faire"
 
 #: src/components/student-app/student-day.tsx
+#: src/components/today/coming-lessons.tsx
 #: src/components/work/give-menu.tsx
 msgctxt "cD9Yz0"
 msgid "Next lessons"
@@ -12784,11 +12784,11 @@ msgctxt "e6alor"
 msgid "Ready: {title}"
 msgstr "Prêt : {title}"
 
-#. A class whose attendance nobody took yet. {name} is the class.
+#. Attendance nobody took yet. {day} is written for the middle of a line, such as “today” or “Friday 25”.
 #: src/components/today/also-waiting.tsx
-msgctxt "jAzLfX"
-msgid "Attendance not taken, {name}"
-msgstr "Appel non fait, {name}"
+msgctxt "aW1vzb"
+msgid "Attendance for {day}"
+msgstr "Appel de {day}"
 
 #. On a teacher's day: what students handed in and nobody read yet.
 #: src/components/today/also-waiting.tsx
@@ -12826,10 +12826,37 @@ msgctxt "63qDlU"
 msgid "Open the class"
 msgstr "Ouvrir la classe"
 
+#. Before what a teacher wrote at the end of the last class, for whoever gives this one.
+#: src/components/today/class-card.tsx
+msgctxt "xQHDoY"
+msgid "From last class:"
+msgstr "Du dernier cours :"
+
 #: src/components/today/class-card.tsx
 msgctxt "zGwzu1"
 msgid "Take attendance"
 msgstr "Faire l’appel"
+
+#: src/components/today/classes-today.tsx
+msgctxt "Fp3nP_"
+msgid "Find a class or a student"
+msgstr "Chercher une classe ou un élève"
+
+#. Shows only the classes whose attendance nobody took.
+#: src/components/today/classes-today.tsx
+msgctxt "bQpafT"
+msgid "{count, plural, one {# class without attendance} other {# classes without attendance}}"
+msgstr "{count, plural, one {# classe sans appel} other {# classes sans appel}}"
+
+#: src/components/today/classes-today.tsx
+msgctxt "EVRpNe"
+msgid "Nobody by that name"
+msgstr "Personne à ce nom"
+
+#: src/components/today/classes-today.tsx
+msgctxt "lc1mUO"
+msgid "Class or student"
+msgstr "Classe ou élève"
 
 #. Messages from families that nobody at school opened since yesterday.
 #: src/components/today/families-waiting.tsx
@@ -12837,38 +12864,15 @@ msgctxt "maP0AI"
 msgid "Nobody opened their message"
 msgstr "Personne n’a ouvert leur message"
 
-#. Whom a family's message is for: the person reading this.
-#: src/components/today/families-waiting.tsx
-msgctxt "paOl8I"
-msgid "To you"
-msgstr "Pour vous"
-
-#. Whom a family's message is for, a teacher by name.
-#: src/components/today/families-waiting.tsx
-msgctxt "-bYgqC"
-msgid "To {name}"
-msgstr "Pour {name}"
-
-#. Opens what a class could learn next, to pick its first topic from.
 #: src/components/today/first-day.tsx
-msgctxt "FP_f_x"
-msgid "Pick a topic"
-msgstr "Choisir un thème"
+msgctxt "_8MFTM"
+msgid "Invite your teachers"
+msgstr "Inviter vos enseignants"
 
 #: src/components/today/first-day.tsx
-msgctxt "6ouZ1w"
-msgid "Get your first lesson ready"
-msgstr "Préparez votre premier cours"
-
-#: src/components/today/first-day.tsx
-msgctxt "93yYjx"
-msgid "Pick the curriculum your lessons follow"
-msgstr "Choisissez le programme que suivent vos cours"
-
-#: src/components/today/first-day.tsx
-msgctxt "Qhftfg"
-msgid "Invite your staff"
-msgstr "Inviter votre personnel"
+msgctxt "I3gvTC"
+msgid "Say when your classes meet"
+msgstr "Indiquer les horaires des classes"
 
 #: src/components/today/first-day.tsx
 msgctxt "rUoEDo"
@@ -12876,9 +12880,14 @@ msgid "Say when your classes meet, and who teaches them"
 msgstr "Indiquer les horaires des classes, et qui enseigne"
 
 #: src/components/today/first-day.tsx
-msgctxt "l_zpC7"
-msgid "Say who answers when a student asks for someone. Then students can log in."
-msgstr "Indiquer qui répond quand un élève demande quelqu’un. Les élèves pourront alors se connecter."
+msgctxt "JyJQyD"
+msgid "Say who answers when a student asks for someone. Students log in only after that."
+msgstr "Indiquer qui répond quand un élève demande quelqu’un. Les élèves ne pourront se connecter qu’ensuite."
+
+#: src/components/today/first-day.tsx
+msgctxt "93yYjx"
+msgid "Pick the curriculum your lessons follow"
+msgstr "Choisissez le programme que suivent vos cours"
 
 #. Opens the page where a school picks its plan.
 #: src/components/today/first-day.tsx
@@ -13032,18 +13041,32 @@ msgctxt "lrbU3F"
 msgid "No class is late with attendance"
 msgstr "Aucun appel en retard"
 
-#. Under how many students are at school. Not every class has said yet.
-#: src/components/today/school-picture.tsx
-#: src/components/town/school-classes.tsx
-msgctxt "LR7Njq"
-msgid "{count, plural, one {here, in the one class counted so far} other {here, in the # classes counted so far}}"
-msgstr "{count, plural, one {là, dans # classe comptée jusqu’ici} other {là, dans les # classes comptées jusqu’ici}}"
+#: src/components/today/remind-button.tsx
+msgctxt "lTg21J"
+msgid "They just opened it"
+msgstr "C’est déjà ouvert"
 
-#. Under how many students came to school on the last day of classes. {day} is a day, such as “Friday” or “Thu, Dec 17”.
-#: src/components/today/school-picture.tsx
-msgctxt "ubOWwl"
-msgid "came on {day}"
-msgstr "étaient là {day}"
+#: src/components/today/remind-button.tsx
+msgctxt "pwyes_"
+msgid "Somebody already reminded them today"
+msgstr "Un rappel a déjà été envoyé aujourd’hui"
+
+#: src/components/today/remind-button.tsx
+msgctxt "TB936J"
+msgid "They can’t log in yet, so talk to them in person"
+msgstr "Pas encore d’accès : parlez-en de vive voix"
+
+#. Somebody at school was emailed today that a family waits for them.
+#: src/components/today/remind-button.tsx
+msgctxt "XhYlWn"
+msgid "Reminded today"
+msgstr "Rappel envoyé aujourd’hui"
+
+#. [button] Emails somebody at school that a family waits for their answer.
+#: src/components/today/remind-button.tsx
+msgctxt "TG6-iC"
+msgid "Remind"
+msgstr "Relancer"
 
 #: src/components/today/teacher-day.tsx
 msgctxt "rqvrlJ"
@@ -13051,9 +13074,9 @@ msgid "Same time as another class"
 msgstr "En même temps qu’un autre cours"
 
 #: src/components/today/teacher-day.tsx
-msgctxt "MtrTNy"
-msgid "Tomorrow"
-msgstr "Demain"
+msgctxt "5w4HAJ"
+msgid "No classes coming up"
+msgstr "Aucun cours à venir"
 
 #: src/components/today/teacher-day.tsx
 msgctxt "Utahjv"
@@ -13093,6 +13116,19 @@ msgctxt "1gUxDx"
 msgid "Sent after {name}’s last day"
 msgstr "Envoyé après le départ : {name}"
 
+#: src/components/today/use-office-lines.ts
+msgctxt "d_sMKK"
+msgid "{count, plural, one {# family} other {# families}}"
+msgstr "{count, plural, one {# famille} other {# familles}}"
+
+#. Families who wrote to the school or asked for something.
+#. The town asked this school to join.
+#: src/components/today/use-office-lines.ts
+#: src/components/town/school-choice.tsx
+msgctxt "qxs4Pr"
+msgid "Waiting for an answer"
+msgstr "En attente d’une réponse"
+
 #. [button] Opens a test somebody else made, for a teacher to pick paper or screens and a day.
 #: src/components/today/use-round-test-lines.ts
 msgctxt "pJa5zf"
@@ -13109,19 +13145,6 @@ msgstr "{count, plural, one {# classe} other {# classes}}"
 msgctxt "AdhnsI"
 msgid "{count, plural, one {A student needs you} other {# students need you}}"
 msgstr "{count, plural, one {# élève a besoin de vous} other {# élèves ont besoin de vous}}"
-
-#: src/components/today/use-waiting-lines.ts
-msgctxt "d_sMKK"
-msgid "{count, plural, one {# family} other {# families}}"
-msgstr "{count, plural, one {# famille} other {# familles}}"
-
-#. Families who wrote to the school or asked for something.
-#. The town asked this school to join.
-#: src/components/today/use-waiting-lines.ts
-#: src/components/town/school-choice.tsx
-msgctxt "qxs4Pr"
-msgid "Waiting for an answer"
-msgstr "En attente d’une réponse"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "qiVSxk"
@@ -13148,6 +13171,18 @@ msgstr "{name} n’arrive pas à se connecter"
 msgctxt "L0c7Tl"
 msgid "{count, plural, one {# student} other {# students}} can’t log in"
 msgstr "{count, plural, one {# élève n’arrive pas} other {# élèves n’arrivent pas}} à se connecter"
+
+#. On a child's family that wrote to the person reading this. {day} is a date, such as “December 25”.
+#: src/components/today/use-who-answers.ts
+msgctxt "EoFDpX"
+msgid "Waiting for your answer since {day}"
+msgstr "Attend votre réponse depuis le {day}"
+
+#. On a child's family that wrote to somebody at school, who didn't open it. {name} is that person and {day} a date, such as “December 25”.
+#: src/components/today/use-who-answers.ts
+msgctxt "V571ey"
+msgid "Waiting for {name} to answer since {day}"
+msgstr "Attend la réponse de {name} depuis le {day}"
 
 #. Schools a town asked to join it, which didn't answer yet or said no.
 #: src/components/town/asked-schools.tsx
@@ -13502,6 +13537,12 @@ msgctxt "d6L7O6"
 msgid "Already on Zoonk. We’ll ask whoever runs it."
 msgstr "Déjà sur Zoonk. Nous demanderons à la personne qui la dirige."
 
+#. Under how many students are at school. Not every class has said yet.
+#: src/components/town/school-classes.tsx
+msgctxt "LR7Njq"
+msgid "{count, plural, one {here, in the one class counted so far} other {here, in the # classes counted so far}}"
+msgstr "{count, plural, one {là, dans # classe comptée jusqu’ici} other {là, dans les # classes comptées jusqu’ici}}"
+
 #. Of a school's principal who was invited and never came in.
 #: src/components/town/school-leaders.tsx
 msgctxt "UoR8C2"
@@ -13574,17 +13615,17 @@ msgctxt "nwV5pP"
 msgid "Find a school by name"
 msgstr "Trouver une école par son nom"
 
-#: src/components/town/town-schools.tsx
-#: src/components/town/type-school.tsx
-msgctxt "bkH0vI"
-msgid "School name"
-msgstr "Nom de l’école"
-
 #. Shows only the schools that need something from their town's office.
 #: src/components/town/town-schools.tsx
 msgctxt "EkLg58"
 msgid "{count, plural, one {# school to look at} other {# schools to look at}}"
 msgstr "{count, plural, one {# école à voir} other {# écoles à voir}}"
+
+#: src/components/town/town-schools.tsx
+#: src/components/town/type-school.tsx
+msgctxt "bkH0vI"
+msgid "School name"
+msgstr "Nom de l’école"
 
 #: src/components/town/type-school.tsx
 msgctxt "xPXFns"
@@ -13644,12 +13685,6 @@ msgstr "Plus de cours"
 msgctxt "VoDM1p"
 msgid "Move {title}"
 msgstr "Déplacer {title}"
-
-#. How much of a year's topics was taught, such as 21 of 34.
-#: src/components/week/week-screen.tsx
-msgctxt "jZk3rY"
-msgid "{taught, number} of {of, number}"
-msgstr "{taught, number} sur {of, number}"
 
 #. [button] Plans every class suggested for a week.
 #: src/components/week/week-screen.tsx

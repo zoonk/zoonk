@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { runSchoolCapability } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
-import { seededSubjectId } from "../seed/seeded-ids";
+import { seededClassId, seededSubjectId } from "../seed/seeded-ids";
 import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
 import { type Today, listToday } from "./list-today";
 
@@ -55,7 +55,7 @@ async function addSchool({
     }
   });
 
-  return id;
+  return { id, key };
 }
 
 async function readToday(): Promise<Today> {
@@ -136,6 +136,58 @@ describe("a teacher's day", () => {
       meetings: [],
       next: { className: "6A", day: "2026-08-24" },
     });
+  });
+
+  it("reminds a teacher of the last roll they owe and of where the class stopped", async () => {
+    vi.useFakeTimers({ now: new Date("2026-09-15T12:00:00Z"), toFake: ["Date"] });
+    const ada = await userFixture();
+
+    const teaches = (inClass: string): SeededAdult => ({
+      email: ada.email,
+      name: ["Ada", "Moss"],
+      place: { inClass, subject: "math" },
+      role: "teacher",
+    });
+
+    const time = { ends: "09:50", starts: "09:00" };
+
+    const { id, key } = await addSchool({
+      staff: [teaches("6A"), teaches("6B")],
+      timeZone: "America/Chicago",
+      times: { "6A": time, "6B": time },
+    });
+
+    // Only 6A ever took attendance here: last Tuesday, and not this Monday.
+    await workInSchool(id, async ({ db }) => {
+      await db
+        .insert(tables.attendanceRolls)
+        .values({
+          classId: seededClassId(key, "6A"),
+          day: new Date("2026-09-08"),
+          expected: [],
+          slot: 1,
+          takenAt: new Date("2026-09-08T14:10:00Z"),
+        });
+
+      await db
+        .insert(tables.classSessions)
+        .values({
+          classSubjectId: seededSubjectId(key, { name: "6A", subject: "math" }),
+          day: new Date("2026-09-14"),
+          note: "We stopped on page 48.",
+          state: "taught",
+        });
+    });
+
+    await signInToSchool(ada);
+    const { meetings, untaken } = await readToday();
+
+    expect(untaken).toMatchObject([{ className: "6A", day: "2026-09-14", slot: 1 }]);
+
+    expect(meetings.map(({ className, note }) => [className, note])).toStrictEqual([
+      ["6A", "We stopped on page 48."],
+      ["6B", null],
+    ]);
   });
 
   it("gives a substitute the classes of whoever they stand in for", async () => {

@@ -13,15 +13,14 @@ import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { listStarts, useDayNames } from "./week-grid";
-import { isShown, toPlaceKey } from "./week-parts";
+import { toPlaceKey } from "./week-parts";
 
 /** The week on paper, for a coordinator or whoever stands in. */
 function WeekPages({ teacher, week }: { teacher: string; week: Week }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const { listOver, nameDay, numberDay } = useDayNames(week);
-  const { days, schools, tracks } = week;
-  const classes = week.classes.filter((one) => isShown(one));
+  const { classes, days, schools, tracks } = week;
   const [school] = schools;
   const [start = week.from, end = start] = [days.at(0)?.date, days.at(-1)?.date];
 

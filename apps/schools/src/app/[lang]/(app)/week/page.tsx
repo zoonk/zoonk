@@ -14,6 +14,7 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { formatIsoDateRange } from "@zoonk/utils/date-format";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -68,10 +69,9 @@ function WeekSkeleton() {
 }
 
 async function ShownWeek({ searchParams }: Props) {
-  const [t, locale, title, { day }, account] = await Promise.all([
+  const [t, locale, { day }, account] = await Promise.all([
     getExtracted(),
     getAppLocale(),
-    getTitle(),
     searchParams,
     getAccount(),
   ]);
@@ -88,15 +88,23 @@ async function ShownWeek({ searchParams }: Props) {
 
   const week = readyOrMissing(answer);
 
+  const [first = week.from] = week.days.map(({ date }) => date);
+
   return (
     <PlaceChildPage
       back={{ href: "/today", label: t("Today") }}
       action={<OtherWeeks from={week.from} />}
-      actions={week.tracks.length > 0 && <PrintWeek teacher={account?.name ?? ""} week={week} />}
-      title={title}
+      actions={week.classes.length > 0 && <PrintWeek teacher={account?.name ?? ""} week={week} />}
+      title={formatIsoDateRange({
+        end: week.days.at(-1)?.date ?? addIsoDays({ day: week.from, days: DAYS_PER_WEEK - 1 }),
+        locale,
+        start: first,
+        today: first,
+        year: "never",
+      })}
     >
-      {week.tracks.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{t("No classes coming up")}</p>
+      {week.classes.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{t("No classes on these days")}</p>
       ) : (
         <WeekScreen key={week.from} week={week} />
       )}

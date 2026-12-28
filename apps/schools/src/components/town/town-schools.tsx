@@ -3,7 +3,6 @@
 import { getTownSchoolPath } from "@/lib/town-paths";
 import { type TownSchools as Town, type TownSchool } from "@zoonk/core/schools/town/get-town";
 import {
-  ListGroup,
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
@@ -12,21 +11,14 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
-import { Toggle } from "@zoonk/ui/components/toggle";
-import { normalizeForSearch } from "@zoonk/utils/string";
-import { CircleAlertIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { Need } from "../app/need";
 import { SchoolCrest } from "../class/school-crest";
+import { CameToday } from "../today/came-today";
+import { DayList } from "../today/day-list";
 import { useNow } from "../today/use-now";
-import { CameToday } from "./came-today";
 import { useSchoolNeed } from "./use-school-need";
 import { useStudentCount } from "./use-student-count";
-
-/** As many as a laptop shows at once. With more, somebody looks for one by its name. */
-const EASY_TO_SEE = 12;
 
 function SchoolRow({ need, school }: { need: string | null; school: TownSchool }) {
   const t = useExtracted();
@@ -55,7 +47,7 @@ function SchoolRow({ need, school }: { need: string | null; school: TownSchool }
         )}
         {need && <Need>{need}</Need>}
       </ListRowContent>
-      {here && <CameToday came={here} most={students} />}
+      {here && <CameToday came={here} />}
     </ListRowLink>
   );
 }
@@ -104,62 +96,33 @@ export function TownSchools({
   const t = useExtracted();
   const now = useNow(asOf);
   const findNeed = useSchoolNeed();
-  const [typed, setTyped] = useState("");
-  const [onlyNeeds, setOnlyNeeds] = useState(false);
-  const rows = schools.map((school) => ({ need: findNeed({ now, school, uninvitedIds }), school }));
-  const needs = rows.filter(({ need }) => need !== null).length;
-  const words = normalizeForSearch(typed);
-
-  const shown = rows.filter(
-    ({ need, school }) =>
-      (!onlyNeeds || need !== null) && normalizeForSearch(school.name).includes(words),
-  );
 
   return (
     <PageSection className="gap-5">
       <EveryoneHere schools={schools} />
-      {schools.length > EASY_TO_SEE && (
-        <div className="flex items-center gap-2">
-          <InputGroup>
-            <InputGroupAddon>
-              <SearchIcon aria-hidden="true" />
-            </InputGroupAddon>
-            <InputGroupInput
-              aria-label={t("Find a school by name")}
-              autoComplete="off"
-              onChange={(event) => setTyped(event.target.value)}
-              placeholder={t("School name")}
-              type="search"
-              value={typed}
-            />
-          </InputGroup>
-          {needs > 0 && (
-            <Toggle
-              aria-label={t({
-                description: "Shows only the schools that need something from their town's office.",
-                message: "{count, plural, one {# school to look at} other {# schools to look at}}",
-                values: { count: needs },
-              })}
-              className="shrink-0"
-              onPressedChange={setOnlyNeeds}
-              pressed={onlyNeeds}
-              variant="outline"
-            >
-              <CircleAlertIcon aria-hidden="true" className="text-warning" />
-              {needs}
-            </Toggle>
-          )}
-        </div>
-      )}
-      {shown.length > 0 ? (
-        <ListGroup>
-          {shown.map(({ need, school }) => (
-            <SchoolRow key={school.id} need={need} school={school} />
-          ))}
-        </ListGroup>
-      ) : (
-        <p className="text-muted-foreground text-sm">{t("No school by that name")}</p>
-      )}
+      <DayList
+        rows={schools.map((school) => {
+          const need = findNeed({ now, school, uninvitedIds });
+
+          return {
+            children: <SchoolRow need={need} school={school} />,
+            hasNeed: need !== null,
+            key: school.id,
+            name: school.name,
+          };
+        })}
+        words={{
+          find: t("Find a school by name"),
+          needs: (count) =>
+            t({
+              description: "Shows only the schools that need something from their town's office.",
+              message: "{count, plural, one {# school to look at} other {# schools to look at}}",
+              values: { count },
+            }),
+          nothing: t("No school by that name"),
+          placeholder: t("School name"),
+        }}
+      />
     </PageSection>
   );
 }

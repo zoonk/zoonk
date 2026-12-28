@@ -1,7 +1,7 @@
 import "server-only";
-import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { getRound, getRunningRounds } from "./get-round";
+import { isHalfOver } from "./is-half-over";
 import { keyToCheckSchema } from "./keys-to-check";
 
 const townTestSchema = z
@@ -67,16 +67,6 @@ export async function getTownSchoolTests({
     const own = page?.progress?.rows.find(({ id }) => id === insideId);
     return own ? [{ ...test, done: own.done, of: own.of }] : [];
   });
-}
-
-/** While most of its days are still to come, a test nobody gave yet is only a test that's coming. */
-function isHalfOver({
-  firstDay,
-  lastDay,
-  today,
-}: Pick<TownTests["tests"][number], "firstDay" | "lastDay" | "today">): boolean {
-  const days = daysBetweenIsoDays({ from: firstDay, to: lastDay });
-  return today >= addIsoDays({ day: firstDay, days: Math.ceil(days / 2) });
 }
 
 /** Of each school that gave its classes none of a test whose days are going by, that test's title. */

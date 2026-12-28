@@ -11,6 +11,7 @@ export function WeekDays(cards: WeekCards) {
   const locale = useAppLocale();
   const { classes, week } = cards;
   const { isToday, listOver, nameDay, numberDay } = useDayNames(week);
+  const hasTimes = classes.some(({ time }) => time.starts !== null);
 
   return (
     <ol className="flex flex-col gap-7 lg:hidden">
@@ -36,12 +37,17 @@ export function WeekDays(cards: WeekCards) {
                 .toSorted((a, b) => (a.time.starts ?? "99").localeCompare(b.time.starts ?? "99"))
                 .map((shown) => (
                   <li
-                    className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-start [&_.min-h-24]:min-h-16"
+                    className={cn(
+                      "grid items-start [&_.min-h-24]:min-h-16",
+                      hasTimes && "grid-cols-[3.25rem_minmax(0,1fr)]",
+                    )}
                     key={toPlaceKey(shown)}
                   >
-                    <span className="text-muted-foreground pt-3 pr-2 font-mono text-xs tabular-nums">
-                      {shown.time.starts && formatClockTime({ locale, time: shown.time.starts })}
-                    </span>
+                    {hasTimes && (
+                      <span className="text-muted-foreground pt-3 pr-2 font-mono text-xs tabular-nums">
+                        {shown.time.starts && formatClockTime({ locale, time: shown.time.starts })}
+                      </span>
+                    )}
                     <WeekCard cards={cards} shown={shown} />
                   </li>
                 ))}

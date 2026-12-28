@@ -11,15 +11,16 @@ export const canAddSchools = ({ schools }: SchoolAreas) => schools === "change";
 
 export const canSeeContract = ({ money }: SchoolAreas) => money !== undefined;
 
-/** Whoever only pays has nothing else on Today, and once a plan is over nothing is more pressing. */
-export const showsPlanToday = (areas: SchoolAreas) =>
-  canSeeContract(areas) && areas.classes !== "change";
+/** Whoever only pays has nothing else here, so the plan is their Today. */
+export const onlySeesMoney = (areas: SchoolAreas) =>
+  canSeeContract(areas) &&
+  Object.keys(areas).every((area) => area === "money" || area === "settings");
 
 /** Whether the settings have any page for this person. */
 export const canOpenSettings = (areas: SchoolAreas) =>
   canChangeRules(areas) ||
   canKeepClasses(areas) ||
-  canSeeContract(areas) ||
+  (canSeeContract(areas) && !onlySeesMoney(areas)) ||
   canTakeRecords(areas) ||
   areas.roles !== undefined ||
   areas.history !== undefined;

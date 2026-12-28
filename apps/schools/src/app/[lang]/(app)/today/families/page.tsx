@@ -35,15 +35,15 @@ async function Families({ searchParams }: Pick<Props, "searchParams">) {
     return <SignInGate next="/today" />;
   }
 
-  const { today, waiting } = readyOrMissing(answer);
+  const seen = readyOrMissing(answer);
   const asked = requests.status === "ready" ? requests.data : [];
 
-  return asked.length + waiting.length === 0 ? (
+  return asked.length + seen.waiting.length === 0 ? (
     <p className="text-muted-foreground text-sm">{t("No family is waiting")}</p>
   ) : (
     <div className="flex flex-col gap-10">
       {asked.length > 0 && <FamilyRequests requests={asked} />}
-      {waiting.length > 0 && <FamiliesWaiting today={today} waiting={waiting} />}
+      {seen.waiting.length > 0 && <FamiliesWaiting schoolId={schoolId} seen={seen} />}
     </div>
   );
 }

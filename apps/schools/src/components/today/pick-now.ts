@@ -44,11 +44,15 @@ export function hasBegun({ startsAt }: TodayMeeting, now: number): boolean {
   return startsAt === null || Date.parse(startsAt) - EARLY_MS <= now;
 }
 
+export function isOver({ endsAt }: TodayMeeting, now: number): boolean {
+  return endsAt !== null && Date.parse(endsAt) <= now;
+}
+
 /** Which class the clock is at. A class nobody gave a time comes after the ones that have one. */
 export function pickNow({ meetings, now }: { meetings: TodayMeeting[]; now: number }): DayNow {
   const timed = meetings.filter(({ startsAt }) => startsAt !== null);
   const untimed = meetings.filter(({ startsAt }) => startsAt === null);
-  const over = timed.filter(({ endsAt }) => endsAt !== null && Date.parse(endsAt) <= now);
+  const over = timed.filter((meeting) => isOver(meeting, now));
   const ahead = timed.filter((meeting) => !over.includes(meeting));
 
   const on = ahead.filter((meeting) => hasBegun(meeting, now));

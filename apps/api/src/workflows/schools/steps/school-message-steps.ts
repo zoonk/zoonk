@@ -1,5 +1,5 @@
 import { runWithAiClosed } from "@zoonk/ai/ai-lock";
-import { sendSchoolAlarm, sendSchoolWords } from "@zoonk/auth/school-ask-email";
+import { sendSchoolAlarm, sendSchoolReminder, sendSchoolWords } from "@zoonk/auth/school-ask-email";
 import { planAlarmToTell, planWordsToTell } from "@zoonk/core/schools/absences/raise-alarm";
 import { tellAbsence } from "@zoonk/core/schools/absences/tell-absence";
 import { tellNewContact } from "@zoonk/core/schools/families/own-contacts";
@@ -12,6 +12,7 @@ import {
   releaseMessage,
   translateMessage,
 } from "@zoonk/core/schools/messages/prepare-message";
+import { type ReaderToRemind, planReminder } from "@zoonk/core/schools/messages/remind-reader";
 import {
   type DueMessages,
   type DueRow,
@@ -119,5 +120,21 @@ export async function sendSchoolWordsStep(person: Person): Promise<void> {
 
   if (address) {
     await sendSchoolWords({ ...address, url: toAbsences(person) });
+  }
+}
+
+export async function planSchoolReminderStep(reminder: DueRow): Promise<ReaderToRemind | null> {
+  "use step";
+
+  return runWithAiClosed(() => planReminder(reminder));
+}
+
+export async function sendSchoolReminderStep(reader: ReaderToRemind): Promise<void> {
+  "use step";
+
+  const address = await readHelperAddress(reader);
+
+  if (address) {
+    await sendSchoolReminder({ ...address, url: `${SCHOOLS_URL}/messages/${reader.deliveryId}` });
   }
 }

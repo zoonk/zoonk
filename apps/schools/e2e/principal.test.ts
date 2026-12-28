@@ -35,10 +35,12 @@ test("a principal finds the class that didn't take attendance, and then how many
 
   await page.goto("/today");
 
-  await expect(page.getByRole("heading", { name: "Attendance not taken" })).toBeVisible();
-  await expect(page.getByText("Nothing waiting for you")).toBeHidden();
+  const main = page.getByRole("main");
 
-  await page.getByRole("link", { name: "Open: Attendance not taken" }).click();
+  await expect(main.getByText("Attendance not taken")).toBeVisible();
+  await expect(main.getByText("Nothing waiting for you")).toBeHidden();
+
+  await main.getByRole("link", { exact: true, name: "6A" }).click();
   await page.getByRole("checkbox", { name: "Student 2" }).click();
   await page.getByRole("button", { name: "Done" }).click();
 
@@ -53,9 +55,12 @@ test("a principal finds the class that didn't take attendance, and then how many
 
   await page.goto("/today");
 
-  await expect(page.getByText("2 of 3")).toBeVisible();
-  await expect(page.getByText("here, in the one class counted so far")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Attendance not taken" })).toBeHidden();
+  await expect(main.getByRole("heading", { name: "2 of 3" })).toBeVisible();
+  await expect(main.getByText("Attendance not taken")).toBeHidden();
+
+  await main.getByRole("link", { name: "Student 2" }).click();
+
+  await expect(page).toHaveURL(/\/people\//u);
 });
 
 test("a principal opens the school's results, from the picture to who needs a hand", async ({

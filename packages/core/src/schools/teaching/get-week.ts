@@ -10,6 +10,7 @@ import {
   type TeachingTrack,
   listTeaching,
 } from "./list-teaching";
+import { getTeachingAhead } from "./teaching-ahead";
 import { type Suggestion, getTeachingLanguage, listSuggestions } from "./teaching-days";
 
 export type WeekClass = {
@@ -57,18 +58,37 @@ async function findSuggestedPlans({
   return new Map(plans.flat());
 }
 
+/** A day nobody teaches on anymore, or never did, with what the diary says of it all the same. */
+function toOwnTime({ day, slot }: PlannedClass): ClassTime {
+  return { day, ends: null, isOver: true, slot, starts: null };
+}
+
+/** The first day from today on with a class. Null when none is coming. */
+async function findNextDay(): Promise<string | null> {
+  const ahead = await getTeachingAhead();
+
+  const days =
+    ahead.status === "ready"
+      ? ahead.data.tracks.flatMap(({ times }) => times.find(({ isOver }) => !isOver)?.day ?? [])
+      : [];
+
+  return days.toSorted()[0] ?? null;
+}
+
 /** The classes between two days: what's planned, what was taught, and what comes next where nothing is. */
 export async function getWeek({
   day,
   firstWeekday,
 }: {
-  /** Any day of it. Null for this week. */
+  /** Any day of it. Null for the week of the next class, or this one when none is coming. */
   day: string | null;
   firstWeekday: number;
 }): Promise<SchoolAnswer<Week>> {
   "use cache: private";
 
-  const shown = await askSchool(listTeaching, { range: { day, firstWeekday, kind: "week" } });
+  const shown = await askSchool(listTeaching, {
+    range: { day: day ?? (await findNextDay()), firstWeekday, kind: "week" },
+  });
 
   if (shown.status !== "ready") {
     return shown;
@@ -83,11 +103,13 @@ export async function getWeek({
 
   const items = await Promise.all(tracks.map((track) => listTrackItems(track)));
 
+  const isInside = (one: { day: string }) => one.day >= from && one.day <= until;
+
   const classes = await Promise.all(
     tracks.map(async (track, index): Promise<WeekClass[]> => {
       const own = items[index] ?? [];
       const all = listSuggestions({ items: own, track });
-      const suggestions = all.filter(({ time }) => time.day >= from && time.day <= until);
+      const suggestions = all.filter(({ time }) => isInside(time));
       const school = schools.find(({ id }) => id === track.schoolId);
 
       const plans = school?.hasLessons
@@ -98,7 +120,19 @@ export async function getWeek({
           })
         : new Map<string, string>();
 
-      const shownTimes = track.times.filter((time) => time.day >= from && time.day <= until);
+      const meets = track.times.filter((time) => isInside(time));
+
+      // The timetable changed since, or somebody wrote it on a day without classes. It happened all the same.
+      const others = track.planned
+        .filter(
+          (one) =>
+            isInside(one) &&
+            one.state !== "planned" &&
+            !meets.some(({ day: on, slot }) => on === one.day && slot === one.slot),
+        )
+        .map((one) => toOwnTime(one));
+
+      const shownTimes = [...meets, ...others];
 
       return shownTimes.map((time) => {
         const isHere = (one: { day: string; slot: number }) =>
@@ -125,10 +159,18 @@ export async function getWeek({
     }),
   );
 
+  const all = classes.flat();
+  const dates = new Set(days.map(({ date }) => date));
+
+  // A class somebody wrote down after the year's last day still has its column.
+  const others = [...new Set(all.map(({ time }) => time.day))].filter((date) => !dates.has(date));
+
   return {
     data: {
-      classes: classes.flat(),
-      days,
+      classes: all,
+      days: [...days, ...others.map((date) => ({ date, events: [], holiday: null }))].toSorted(
+        (a, b) => a.date.localeCompare(b.date),
+      ),
       from,
       progress: tracks.map(({ taughtItemIds }, index) => {
         const ids = new Set(items[index]?.map(({ id }) => id));

@@ -8,6 +8,7 @@ import { getSchoolDay } from "../access/school-day";
 import { findFollowed } from "../classes/find-followed";
 import { getFullName } from "../day/shown-name";
 import { inClassFrom } from "../people/enroll";
+import { findPlace } from "../places/find-place";
 import { isForGrownUps } from "../places/grown-ups";
 import { yearRulesSchema } from "../places/year-schema";
 import { hadNoDays } from "../plans/had-no-days";
@@ -17,12 +18,12 @@ import { listHelpers } from "../safety/helpers";
 
 /** How long after it was confirmed Today still leads a school through what it could set up. */
 const NEW_FOR_DAYS = 60;
+/** One may be away the day a student needs somebody. */
+const FEWEST_HELPERS = 2;
 /** Enough to find one with topics, in a school that just brought hundreds. */
 const MOST_CLASSES = 60;
 
 const firstDaySchema = z.object({
-  /** A class to plan a first lesson for, while the school has planned none. */
-  classToPlan: z.string().nullable(),
   hasYear: z.boolean(),
   /** Accepted, and our team hasn't said yes yet. */
   isChecking: z.boolean(),
@@ -35,7 +36,7 @@ const firstDaySchema = z.object({
   needsCurriculum: z.boolean(),
   /** Someone students could ask for, who doesn't work here anymore. The others answer meanwhile. */
   needsHelperFor: z.string().nullable(),
-  /** Nobody was named to answer when a student asks for a person, so no student gets in yet. */
+  /** Fewer than two people were named to answer when a student asks for a person, so no student gets in yet. */
   needsHelpers: z.boolean(),
   /** No class says when it meets, so Today can't say which one is on. */
   needsHours: z.boolean(),
@@ -45,6 +46,8 @@ const firstDaySchema = z.object({
   needsRest: z.boolean(),
   /** Nobody but the person who opened the school works here yet, and nobody was invited. */
   needsTeam: z.boolean(),
+  /** Its class, when it has just one, whose own page says when it meets. */
+  onlyClassId: z.string().nullable(),
   students: z.number(),
 });
 
@@ -76,29 +79,22 @@ async function findGoneHelper(about: Parameters<typeof listHelpers>[0]): Promise
   return person ? getFullName(person) : null;
 }
 
-type FirstTopics = Pick<FirstDay, "classToPlan" | "needsCurriculum">;
-
-const NO_TOPICS: FirstTopics = { classToPlan: null, needsCurriculum: false };
-
-/**
- * Where a school that planned nothing yet starts, since what it looks for is a lesson ready to teach: its first
- * class with topics to plan, or else the curriculum they'd come from.
- */
-async function findFirstTopics({
+/** Whether a school that planned nothing yet has no class whose subjects follow a curriculum. */
+async function lacksCurriculum({
   db,
   plan,
 }: {
   db: SchoolsDb;
   plan: SchoolPlan;
-}): Promise<FirstTopics> {
+}): Promise<boolean> {
   if (!hasLessons(plan)) {
-    return NO_TOPICS;
+    return false;
   }
 
   const [planned, classes] = await Promise.all([
     db.query.classSessions.findFirst({ columns: { id: true }, where: { itemIds: { ne: [] } } }),
     db.query.schoolClasses.findMany({
-      columns: { gradeKeys: true, id: true },
+      columns: { gradeKeys: true },
       limit: MOST_CLASSES,
       orderBy: { createdAt: "asc" },
       where: { subjects: true, year: { state: "open" } },
@@ -109,21 +105,19 @@ async function findFirstTopics({
     }),
   ]);
 
-  if (planned || classes.length === 0) {
-    return NO_TOPICS;
-  }
-
   const read = classes.map((one) => ({ ...one, rules: yearRulesSchema.parse(one.year.rules) }));
 
-  const withTopics = read.find(({ gradeKeys, rules, subjects }) =>
-    subjects.some((subject) =>
-      gradeKeys.some((gradeKey) => findFollowed({ gradeKey, rules, subject }) !== null),
-    ),
+  return (
+    !planned &&
+    read.length > 0 &&
+    !read.some(
+      ({ gradeKeys, rules, subjects }) =>
+        isForGrownUps(rules) ||
+        subjects.some((subject) =>
+          gradeKeys.some((gradeKey) => findFollowed({ gradeKey, rules, subject }) !== null),
+        ),
+    )
   );
-
-  return withTopics
-    ? { classToPlan: withTopics.id, needsCurriculum: false }
-    : { classToPlan: null, needsCurriculum: !read.some(({ rules }) => isForGrownUps(rules)) };
 }
 
 /** Somebody besides whoever opened it logged in, or was invited to. */
@@ -166,7 +160,8 @@ export const seeFirstDay = defineSchoolRead({
       subjectsWithHours,
       isTeam,
       students,
-      firstTopics,
+      hasNoTopics,
+      firstClasses,
     ] = await Promise.all([
       db.query.schools
         .findFirst({ columns: { confirmedAt: true }, where: { id: school.id } })
@@ -194,7 +189,13 @@ export const seeFirstDay = defineSchoolRead({
       ),
       hasTeam({ db, now }),
       db.$count(tables.enrollments, matching.enrollments(inClassFrom(today))),
-      findFirstTopics({ db, plan: school.plan }),
+      lacksCurriculum({ db, plan: school.plan }),
+      db.query.schoolClasses.findMany({
+        columns: { id: true },
+        limit: 2,
+        orderBy: { id: "asc" },
+        where: { year: { state: "open" } },
+      }),
     ]);
 
     // Some schools never want hours, or a student logging in, and shouldn't read about it for good.
@@ -206,20 +207,24 @@ export const seeFirstDay = defineSchoolRead({
     const isSolo = school.kind === "solo";
 
     return {
-      ...(isNew || isSolo ? firstTopics : NO_TOPICS),
       hasYear: newest !== undefined,
       isChecking: !school.isConfirmed && isAccepted,
       isSolo,
       isYearOver: newest !== undefined && newest.endsOn < today,
       needsAgreement: !school.isConfirmed && !isAccepted,
+      needsCurriculum: (isNew || isSolo) && hasNoTopics,
       needsHelperFor,
-      needsHelpers: isNew && school.keepsRecords && school.settings.helpers.length === 0,
-      needsHours: isNew && subjectsWithHours === 0,
+      needsHelpers:
+        isNew &&
+        findPlace({ code: school.place }).privacy !== undefined &&
+        school.settings.helpers.length < FEWEST_HELPERS,
+      needsHours: (isNew || isSolo) && subjectsWithHours === 0,
       needsPlan: await findOver(db, school.plan),
       needsRest: Boolean(
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),
       needsTeam: isNew && !isTeam,
+      onlyClassId: firstClasses.length === 1 ? (firstClasses[0]?.id ?? null) : null,
       students,
     };
   },

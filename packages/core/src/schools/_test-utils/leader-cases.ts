@@ -137,6 +137,11 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
       replaces: null,
     }),
   },
+  remindReader: {
+    can: WHOLE,
+    canElsewhere: WHOLE,
+    input: ({ schoolId }) => ({ deliveryId: randomUUID(), schoolId }),
+  },
   sayItHelped: {
     ...TALKS_ABOUT,
     input: ({ personId }) => ({

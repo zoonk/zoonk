@@ -22,6 +22,7 @@ import { fixRoundKey } from "./correct-round";
 import { draftRound } from "./draft-round";
 import { followRound, takeRoundsToFollow } from "./follow-round";
 import { giveRound, moveRound, takeBackRound } from "./give-round";
+import { seeTestsLeft } from "./see-tests-left";
 
 type Town = Awaited<ReturnType<typeof makeTown>>;
 
@@ -88,6 +89,25 @@ describe("a test many classes take", () => {
     await Promise.all([followRound(both), followRound(both), followRound(both)]);
 
     await expect(namesOf(school)).resolves.toStrictEqual(["6A 6", "6B 6"]);
+  });
+
+  it("says which classes still have to take it, once half of its days are gone", async () => {
+    await town.giveRoundTo(town.townId);
+    await town.follow();
+    await sit(school, ANA, await giveCopy(school));
+
+    const see = async () => {
+      await school.asPrincipal();
+      return ready(askSchool(seeTestsLeft, { schoolId: school.schoolId }));
+    };
+
+    await expect(see()).resolves.toMatchObject({ tests: [] });
+
+    vi.setSystemTime(new Date(`${LAST_DAY}T15:00:00Z`));
+
+    await expect(see()).resolves.toMatchObject({
+      tests: [{ classes: [{ name: "6B" }], done: 1, lastDay: LAST_DAY, of: 2 }],
+    });
   });
 
   it("gives only one of two people who press at the same moment", async () => {

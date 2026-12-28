@@ -10,6 +10,7 @@ import { askSchoolNow } from "@zoonk/core/schools/access/run-school-capability";
 import { cancelMeeting, offerMeetings } from "@zoonk/core/schools/meetings/offer-times";
 import { openMessage } from "@zoonk/core/schools/messages/open-message";
 import { changeQuietHours } from "@zoonk/core/schools/messages/quiet-hours-settings";
+import { remindReader } from "@zoonk/core/schools/messages/remind-reader";
 import {
   sendMessage,
   sendToSchool,
@@ -35,6 +36,10 @@ export async function takeBackMessageAction(
   sent: Unchecked<z.input<typeof takeBackMessage.input>>,
 ) {
   return runChange(takeBackMessage, sent);
+}
+
+export async function remindReaderAction(sent: Unchecked<z.input<typeof remindReader.input>>) {
+  return runChange(remindReader, sent);
 }
 
 export async function writeInTalkAction(sent: Unchecked<z.input<typeof writeInTalk.input>>) {

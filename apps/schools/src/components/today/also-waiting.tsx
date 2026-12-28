@@ -1,5 +1,6 @@
 "use client";
 
+import { showNearDay, showPastDay } from "@/lib/school-clock";
 import {
   getClassWorkPath,
   getGivenPath,
@@ -8,7 +9,7 @@ import {
   getRollPath,
   getTestPath,
 } from "@/lib/school-paths";
-import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
+import { type Today } from "@zoonk/core/schools/day/list-today";
 import { type PlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import {
   ListGroup,
@@ -20,6 +21,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import {
   CircleAlertIcon,
@@ -30,7 +32,6 @@ import {
   UserPlusIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { getMeetingKey } from "./pick-now";
 import { type WaitingLine } from "./use-waiting-lines";
 import { WaitingRow } from "./waiting-card";
 
@@ -49,7 +50,14 @@ export function AlsoWaiting({
   lines: readonly WaitingLine[];
   /** What changed in the classes this person planned. */
   news: readonly PlanNews[];
-  untaken: TodayMeeting[];
+  /** Each on its day, by its school's clock. */
+  untaken: readonly {
+    classId: string;
+    className: string;
+    day: string;
+    slot: number | undefined;
+    today: string;
+  }[];
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -92,27 +100,27 @@ export function AlsoWaiting({
             <ListRowTrailing className="font-sans">{className}</ListRowTrailing>
           </ListRowLink>
         ))}
-        {untaken.map((meeting) => (
-          <ListRowLink
-            href={getRollPath({
-              classId: meeting.classId,
-              day: meeting.day,
-              slot: meeting.roll?.slot,
-            })}
-            key={getMeetingKey(meeting)}
-          >
+        {untaken.map(({ classId, className, day, slot, today }) => (
+          <ListRowLink href={getRollPath({ classId, day, slot })} key={`${classId}:${day}:${slot}`}>
             <ListRowIcon>
               <ClipboardListIcon />
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>
                 {t({
-                  description: "A class whose attendance nobody took yet. {name} is the class.",
-                  message: "Attendance not taken, {name}",
-                  values: { name: meeting.className },
+                  description:
+                    "Attendance nobody took yet. {day} is written for the middle of a line, such as “today” or “Friday 25”.",
+                  message: "Attendance for {day}",
+                  values: {
+                    day:
+                      day === today
+                        ? showNearDay({ day, locale, today })
+                        : `${showPastDay({ day, locale, today })} ${parseIsoDay(day).getUTCDate()}`,
+                  },
                 })}
               </ListRowTitle>
             </ListRowContent>
+            <ListRowTrailing className="font-sans">{className}</ListRowTrailing>
           </ListRowLink>
         ))}
         {toCheck.map(({ assignmentId, classId, className, count }) => (

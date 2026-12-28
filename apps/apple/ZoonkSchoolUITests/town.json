@@ -50,7 +50,8 @@
           "next": null,
           "roundTests": [],
           "schools": [],
-          "toCheck": []
+          "toCheck": [],
+          "untaken": []
         }
       }
     },
@@ -152,7 +153,8 @@
             "next": null,
             "roundTests": [],
             "schools": [],
-            "toCheck": []
+            "toCheck": [],
+            "untaken": []
           }
         }
       }

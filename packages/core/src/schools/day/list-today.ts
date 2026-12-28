@@ -11,6 +11,7 @@ import { classStateSchema } from "../teaching/class-state";
 import { listFixedTests } from "../tests/list-fixed-tests";
 import { listRoundTests, roundTestToGiveSchema } from "../tests/list-round-tests";
 import { makeDayMeetings } from "./day-meetings";
+import { listUntaken, readNotes, untakenRollSchema } from "./list-earlier";
 import { listNewcomers } from "./list-newcomers";
 import { listToCheck, toCheckSchema } from "./list-to-check";
 import { listTaughtSubjects } from "./taught-subjects";
@@ -35,6 +36,8 @@ const meetingSchema = z.object({
 });
 
 const todayMeetingSchema = meetingSchema.extend({
+  /** What its last class left written for this one, such as where they stopped. */
+  note: z.string().nullable(),
   /** The attendance this class takes now. Null for someone who doesn't take it. */
   roll: z
     .object({
@@ -91,6 +94,8 @@ export const todaySchema = z.object({
   ),
   /** What students handed in and wait for them to read. */
   toCheck: z.array(toCheckSchema),
+  /** The last attendance each class still owes from the days before. */
+  untaken: z.array(untakenRollSchema),
 });
 export type Today = z.output<typeof todaySchema>;
 
@@ -155,27 +160,30 @@ export const listToday = defineSchoolList({
     const next = listNext(dayOf);
 
     // None needs another, so they share a trip.
-    const [rolls, sessions, fixedTests, newcomers, roundTests, toCheck] = await Promise.all([
-      meetings.length === 0
-        ? []
-        : reach.attendanceRolls.findMany({
-            where: { classId: { in: classIds }, day: onDays },
-            with: { marks: { columns: { meaning: true } } },
-          }),
-      taught.length === 0
-        ? []
-        : reach.classSessions.findMany({
-            columns: { board: false, ownPlan: false },
-            where: {
-              classSubjectId: { in: taught.map(({ subject }) => subject.id) },
-              day: { in: [...onDays.in, ...(next ? [parseIsoDay(next.day)] : [])] },
-            },
-          }),
-      listFixedTests({ classSubjectIds: taught.map(({ subject }) => subject.id), now, reach }),
-      listNewcomers({ classIds, now, reach, schools }),
-      listRoundTests({ now, reach, schools, taught }),
-      listToCheck({ now, reach, schools, taught }),
-    ]);
+    const [rolls, sessions, fixedTests, newcomers, roundTests, toCheck, untaken, notes] =
+      await Promise.all([
+        meetings.length === 0
+          ? []
+          : reach.attendanceRolls.findMany({
+              where: { classId: { in: classIds }, day: onDays },
+              with: { marks: { columns: { meaning: true } } },
+            }),
+        taught.length === 0
+          ? []
+          : reach.classSessions.findMany({
+              columns: { board: false, ownPlan: false },
+              where: {
+                classSubjectId: { in: taught.map(({ subject }) => subject.id) },
+                day: { in: [...onDays.in, ...(next ? [parseIsoDay(next.day)] : [])] },
+              },
+            }),
+        listFixedTests({ classSubjectIds: taught.map(({ subject }) => subject.id), now, reach }),
+        listNewcomers({ classIds, now, reach, schools }),
+        listRoundTests({ now, reach, schools, taught }),
+        listToCheck({ now, reach, schools, taught }),
+        listUntaken({ dayOf, listOn, reach, taught }),
+        readNotes({ dayOf, reach, taught }),
+      ]);
 
     const listSessions = (meeting: {
       classSubjectId: string | null;
@@ -212,6 +220,7 @@ export const listToday = defineSchoolList({
 
         return {
           ...meeting,
+          note: over ? null : (notes.get(meeting.classSubjectId ?? "") ?? null),
           plans: listPlans(meeting),
           roll:
             rollSlot === null
@@ -236,6 +245,7 @@ export const listToday = defineSchoolList({
           letsStudentsIn: letsStudentsIn(school),
         })),
       toCheck,
+      untaken,
     };
   },
 });

@@ -134,16 +134,17 @@ describe("a school's day", () => {
 
     const day = await see();
 
-    expect(day.counted).toBe(1);
-
-    expect(day.days).toStrictEqual([
-      { day: FRIDAY, here: 0, of: 1 },
-      { day: TUESDAY, here: 1, of: 2 },
-    ]);
+    expect(day).toMatchObject({ came: { here: 1, of: 2 }, day: TUESDAY });
 
     // Nobody gave 7B a timetable, so it's late ten minutes after nine by the school's clock.
-    expect(day.untaken).toMatchObject([
-      { className: "7B", lateAt: "2026-09-08T14:10:00.000Z", teacher: "Sam Weiss" },
+    expect(day.classes).toMatchObject([
+      { came: { here: 1, of: 2 }, missing: [{ name: "Ben Ito" }], name: "6A", untaken: [] },
+      {
+        came: null,
+        missing: [],
+        name: "7B",
+        untaken: [{ lateAt: "2026-09-08T14:10:00.000Z", teacher: "Sam Weiss" }],
+      },
     ]);
   });
 
@@ -157,16 +158,23 @@ describe("a school's day", () => {
         .then(foundRow),
     );
 
-    const { untaken } = await see();
+    const { classes } = await see();
 
-    expect(untaken).toMatchObject([{ className: "7B", lateAt: "2026-09-08T13:10:00.000Z" }]);
+    expect(classes.find(({ name }) => name === "7B")).toMatchObject({
+      untaken: [{ lateAt: "2026-09-08T13:10:00.000Z" }],
+    });
   });
 
-  it("asks nobody on a day without classes", async () => {
+  it("shows the last day there was on a day without classes", async () => {
     vi.setSystemTime(new Date("2026-09-06T15:00:00Z"));
-    const { untaken } = await see();
+    const { classes, day } = await see();
     vi.setSystemTime(MORNING);
 
-    expect(untaken).toStrictEqual([]);
+    expect(day).toBe(FRIDAY);
+
+    expect(classes).toMatchObject([
+      { came: null, name: "6A", untaken: [{ slot: 1 }] },
+      { came: { here: 0, of: 1 }, missing: [{ name: "Noah Reyes" }], name: "7B", untaken: [] },
+    ]);
   });
 });

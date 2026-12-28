@@ -1,0 +1,56 @@
+"use client";
+
+import { getTestPath } from "@/lib/school-paths";
+import { type TestsLeft as Left } from "@zoonk/core/schools/rounds/see-tests-left";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowDescription,
+  ListRowLink,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import {
+  PageSection,
+  PageSectionDetail,
+  PageSectionHeader,
+  PageSectionTitle,
+} from "@zoonk/learn/_components/page";
+import { useClassesDone } from "../rounds/use-classes-done";
+import { useTestDays } from "../tests/use-test-days";
+
+/** Enough to ask about in a day. The rest are with the test itself, in Results. */
+const MOST_CLASSES = 5;
+
+/** Tests the school gives in many classes, each with the ones that still have to take it and whose they are. */
+export function TestsLeft({ tests, today }: Left) {
+  const sayDone = useClassesDone();
+  const showDays = useTestDays();
+
+  return tests.map(({ classes, done, lastDay, of, roundId, title }) => (
+    <PageSection key={roundId}>
+      <PageSectionHeader>
+        <PageSectionTitle>{title}</PageSectionTitle>
+        <PageSectionDetail>
+          {[showDays({ day: lastDay, opensOn: today, today }), sayDone({ done, of })].join(" · ")}
+        </PageSectionDetail>
+      </PageSectionHeader>
+      <ListGroup>
+        {classes.slice(0, MOST_CLASSES).map(({ assignmentId, name, teacher }) => (
+          <ListRowLink href={getTestPath(assignmentId)} key={assignmentId}>
+            <ListRowContent>
+              <ListRowTitle>{name}</ListRowTitle>
+              {teacher && <ListRowDescription>{teacher}</ListRowDescription>}
+            </ListRowContent>
+          </ListRowLink>
+        ))}
+        {classes.length > MOST_CLASSES && (
+          <ListRowLink href="/results">
+            <ListRowContent>
+              <ListRowTitle>{`+${classes.length - MOST_CLASSES}`}</ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        )}
+      </ListGroup>
+    </PageSection>
+  ));
+}

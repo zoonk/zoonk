@@ -24,6 +24,19 @@ async function readDay({ id, kind }: Mine["schools"][number]): Promise<SchoolDay
   return answer?.status === "ready" ? answer.data : null;
 }
 
+/** The current school's day is on the page itself, and any other's says here which classes are late. */
+function listUntaken(day: SchoolDay | null): WaitingSchool["notTaken"] {
+  return {
+    today: day?.today ?? "",
+    untaken:
+      day?.day === day?.today
+        ? (day?.classes ?? []).flatMap(({ id: classId, name: className, untaken }) =>
+            untaken.map(({ lateAt, slot }) => ({ classId, className, lateAt, slot })),
+          )
+        : [],
+  };
+}
+
 /** Plans waiting for whoever looks after the school's classes. */
 async function countPlans(schoolId: string): Promise<number> {
   const answer = await getPlansToRead({ schoolId });
@@ -55,6 +68,8 @@ async function readFamilies(schoolId: string): Promise<Pick<WaitingSchool, "abse
     getFamiliesWaiting({ schoolId }),
   ]);
 
+  const families = waiting.status === "ready" ? waiting.data : null;
+  const asked = requests.status === "ready" ? requests.data.length : 0;
   const missing = alarms.status === "ready" ? alarms.data.alarms.length : 0;
 
   return {
@@ -62,9 +77,11 @@ async function readFamilies(schoolId: string): Promise<Pick<WaitingSchool, "abse
       count: missing + (alarms.status === "ready" ? alarms.data.waiting : 0),
       isAlarm: missing > 0,
     },
-    families:
-      (requests.status === "ready" ? requests.data.length : 0) +
-      (waiting.status === "ready" ? waiting.data.families : 0),
+    families: {
+      count: asked + (families?.families ?? 0),
+      only: asked === 0 && families?.waiting.length === 1 ? (families.waiting[0] ?? null) : null,
+      today: families?.today ?? "",
+    },
   };
 }
 
@@ -157,14 +174,15 @@ export async function readWaiting(mine: Mine): Promise<{
     schools: working.map(({ color, crestUrl, id, name, roles }, index) => ({
       absent: families[index]?.absent ?? { count: 0, isAlarm: false },
       crest: { color, crestUrl, name },
-      families: families[index]?.families ?? 0,
+      families: families[index]?.families ?? { count: 0, only: null, today: "" },
       goneHelper: null,
       guessedAt: guessedAt.filter(({ schoolId }) => schoolId === id),
       id,
       joinAsks: (joinAsks[index] ?? []).map((ask) => ({ id: ask.id, name: ask.name })),
       late: late[index] ?? [],
       lockedOut: students.filter(({ schoolId }) => schoolId === id),
-      notTaken: { today: days[index]?.today ?? "", untaken: days[index]?.untaken ?? [] },
+      notTaken:
+        id === mine.current?.id ? { today: "", untaken: [] } : listUntaken(days[index] ?? null),
       plansToRead: plans[index] ?? 0,
       reads: getOrder(roles),
       townAsks: townAsks[index] ?? [],

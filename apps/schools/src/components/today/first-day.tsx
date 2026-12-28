@@ -1,4 +1,4 @@
-import { getClassPlanPath } from "@/lib/school-paths";
+import { getClassSetupPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type FirstDay as FirstDayFacts } from "@zoonk/core/schools/schools/first-day";
 import {
@@ -54,7 +54,6 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
     facts.needsPlan !== null ||
     !facts.hasYear ||
     facts.isYearOver ||
-    facts.classToPlan !== null ||
     facts.needsCurriculum ||
     facts.students === 0 ||
     facts.needsRest ||
@@ -66,13 +65,17 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
   );
 }
 
-/** What lets a school with its students in it work every day: a team, hours, and somebody to answer a student. */
+/**
+ * What lets a school with its students in it work every day, in the order that lets people in: its team, when each
+ * class is, and somebody to answer a student, which no student logs in before.
+ */
 async function listTeamJobs({
-  classToPlan,
+  isSolo,
   needsCurriculum,
   needsHelpers,
   needsHours,
   needsTeam,
+  onlyClassId,
   students,
 }: FirstDayFacts): Promise<Job[]> {
   const t = await getExtracted();
@@ -81,48 +84,52 @@ async function listTeamJobs({
     return [];
   }
 
+  const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
+
   return [
-    classToPlan !== null && {
-      action: t({
-        description: "Opens what a class could learn next, to pick its first topic from.",
-        message: "Pick a topic",
-      }),
-      href: getClassPlanPath(classToPlan),
-      icon: BookOpenIcon,
-      label: t("Get your first lesson ready"),
-    },
-    needsCurriculum && {
-      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
-      href: "/settings/grading/curriculum",
-      icon: BookOpenIcon,
-      label: t("Pick the curriculum your lessons follow"),
-    },
     needsTeam && {
       action: t({
         description: "Opens the page that lets staff and families in.",
         message: "Invite",
       }),
-      href: "/people/invite",
+      href: "/people?show=staff&invite=1",
       icon: UserPlusIcon,
-      label: t("Invite your staff"),
+      label: t("Invite your teachers"),
     },
     needsHours && {
-      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
-      href: "/classes",
+      action: open,
+      href: onlyClassId ? getClassSetupPath(onlyClassId) : "/classes",
       icon: CalendarClockIcon,
-      label: t("Say when your classes meet, and who teaches them"),
+      label: isSolo
+        ? t("Say when your classes meet")
+        : t("Say when your classes meet, and who teaches them"),
     },
     needsHelpers && {
       action: t("Pick them"),
       href: "/settings/talk",
       icon: HeartHandshakeIcon,
-      label: t("Say who answers when a student asks for someone. Then students can log in."),
+      label: t("Say who answers when a student asks for someone. Students log in only after that."),
+    },
+    needsCurriculum && {
+      action: open,
+      href: "/settings/grading/curriculum",
+      icon: BookOpenIcon,
+      label: t("Pick the curriculum your lessons follow"),
     },
   ].filter((job) => job !== false);
 }
 
 /** One thing to do now and the rest for later, until nothing's left and the page is the ordinary Today. */
-export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; schoolId: string }) {
+export async function FirstDay({
+  facts,
+  isBusy,
+  schoolId,
+}: {
+  facts: FirstDayFacts;
+  /** Their day, or somebody who waits, already has the page's one button. */
+  isBusy: boolean;
+  schoolId: string;
+}) {
   const t = await getExtracted();
 
   if (facts.needsPlan) {
@@ -189,13 +196,8 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
     },
   ].filter((job) => job !== false);
 
-  // A school that ran for a year has its own day first, such as a family that waits.
-  const canWait =
-    facts.classToPlan === null &&
-    !facts.needsCurriculum &&
-    facts.hasYear &&
-    facts.students > 0 &&
-    (facts.isSolo || facts.isYearOver);
+  // Without a year or a student there's no day yet, and nothing comes before those.
+  const canWait = facts.hasYear && facts.students > 0 && (isBusy || facts.isYearOver);
 
   const first = canWait ? undefined : jobs[0];
   const later = canWait ? jobs : jobs.slice(1);

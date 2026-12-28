@@ -1,5 +1,5 @@
 import { sql } from "@zoonk/db";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -13,54 +13,127 @@ import { byClassName } from "../classes/class-order";
 import { nameTeachersToday } from "../classes/name-teachers";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
+import { getFullName } from "../day/shown-name";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
 import { liveRole } from "../roles/role-rules";
 
 /** How late a class may be with its attendance before anybody else hears about it. */
 const MINUTES_TO_TAKE = 10;
-const DAYS_SHOWN = 10;
+
+const cameSchema = z.object({ here: z.int(), of: z.int() });
+
+const missingSchema = z.object({ id: z.string(), name: z.string() });
+
+const untakenSchema = z.object({
+  lateAt: z.iso.datetime(),
+  slot: z.int(),
+  teacher: z.string().nullable(),
+});
+
+const classDaySchema = z.object({
+  /** Null while it took no attendance. */
+  came: cameSchema.nullable(),
+  id: z.string(),
+  missing: z.array(missingSchema),
+  name: z.string(),
+  /** Every time of the day nobody took, with the moment it's late and whose it is. */
+  untaken: z.array(untakenSchema),
+});
 
 const schoolDaySchema = z.object({
   asOf: z.iso.datetime(),
-  /** Classes that took attendance today. */
-  counted: z.int(),
-  /** The last days anybody took attendance, today last. Each student once, however many lessons they had. */
-  days: z.array(z.object({ day: z.iso.date(), here: z.int(), of: z.int() })),
+  /** Everyone, once, however many classes they had. Null while no class said. */
+  came: cameSchema.nullable(),
+  /** Every class that meets on that day, or that took attendance, from the first grade on. */
+  classes: z.array(classDaySchema),
+  /** Today, or the last day anybody took attendance when nobody has class today. Null before there's one. */
+  day: z.iso.date().nullable(),
   today: z.iso.date(),
-  /** Every time of today nobody took, with the moment it's late. */
-  untaken: z.array(
-    z.object({
-      classId: z.string(),
-      className: z.string(),
-      lateAt: z.iso.datetime(),
-      slot: z.int(),
-      teacher: z.string().nullable(),
-    }),
-  ),
 });
 export type SchoolDay = z.output<typeof schoolDaySchema>;
 
-/** Here is anyone who came to any of it: only a student every roll of the day says is away counts as away. */
-function countDays({ db, today }: { db: SchoolsDb; today: Date }): Promise<SchoolDayRow[]> {
+type Seen = { classId: string; isAway: boolean; personId: string };
+
+/** Everyone each class expected. Away is only a student every one of its rolls of the day says is away. */
+function readCame({ db, day }: { db: SchoolsDb; day: string }): Promise<Seen[]> {
   return db
-    .execute<SchoolDayRow>(sql`
-    WITH shown AS (
-      SELECT DISTINCT day FROM attendance_rolls WHERE day <= ${today}::date ORDER BY day DESC LIMIT ${DAYS_SHOWN}
-    ), students AS (
-      SELECT roll.day, enrollment.person_id,
-        ${IS_AWAY} AS is_away
-      FROM ${EXPECTED}
-      WHERE roll.day IN (SELECT day FROM shown) AND ${WAS_DUE}
-      GROUP BY roll.day, enrollment.person_id
-    )
-    SELECT day, count(*) FILTER (WHERE NOT is_away)::int AS here, count(*)::int AS "of"
-    FROM students GROUP BY day ORDER BY day`)
+    .execute<Seen>(sql`
+    SELECT roll.class_id AS "classId", enrollment.person_id AS "personId", ${IS_AWAY} AS "isAway"
+    FROM ${EXPECTED}
+    WHERE roll.day = ${day}::date AND ${WAS_DUE}
+    GROUP BY roll.class_id, enrollment.person_id`)
     .then(({ rows }) => rows);
 }
 
-type SchoolDayRow = { day: Date; here: number; of: number };
+const count = (seen: readonly Pick<Seen, "isAway">[]) =>
+  seen.length > 0 ? { here: seen.filter(({ isAway }) => !isAway).length, of: seen.length } : null;
 
-/** The day of a whole school: who came, and which classes haven't said. */
+/** Somebody in two classes came when either of them says so. */
+function countPeople(seen: readonly Seen[]) {
+  const people = Map.groupBy(seen, ({ personId }) => personId);
+
+  return count([...people.values()].map((own) => ({ isAway: own.every(({ isAway }) => isAway) })));
+}
+
+function readClasses({ date, db, now }: { date: Date; db: SchoolsDb; now: Date }) {
+  return db.query.schoolClasses.findMany({
+    where: { enrollments: openOnDay(date), year: { state: "open" } },
+    with: {
+      roles: { where: liveRole(now), with: { person: true } },
+      subjects: {
+        orderBy: { id: "asc" },
+        with: { roles: { where: liveRole(now), with: { person: true } } },
+      },
+      year: true,
+    },
+  });
+}
+
+/** Classes come from the first grade on, as their school lists them. */
+function getGradeOrder({
+  gradeKeys,
+  year,
+}: Awaited<ReturnType<typeof readClasses>>[number]): number {
+  const grades = yearRulesSchema.parse(year.rules).stages.flatMap((stage) => stage.grades);
+  return grades.findIndex(({ key }) => key === getMainGrade({ gradeKeys }));
+}
+
+/** Every time each class takes attendance on a day, with when it's late and whose it is. */
+function listTimes({
+  classes,
+  day,
+  timeZone,
+}: {
+  classes: Awaited<ReturnType<typeof readClasses>>;
+  day: string;
+  timeZone: string;
+}) {
+  const calendarOf = makeCalendars();
+  const rulesOf = new Map<string, YearRules>();
+
+  return classes.flatMap(({ gradeKeys, id: classId, roles, subjects, year }) => {
+    const rules = rulesOf.get(year.id) ?? yearRulesSchema.parse(year.rules);
+    rulesOf.set(year.id, rules);
+    const grade = getMainGrade({ gradeKeys });
+    const calendar = calendarOf({ grade, rules, yearId: year.id });
+
+    return listRollSlots({ calendar, date: day, grade, rules, subjects }).map((slot) => {
+      const start = getRollStart({ calendar, day, rules, slot, subjects });
+      const subject = subjects.find(({ id }) => id === slot.classSubjectId);
+
+      return {
+        classId,
+        lateAt: new Date(
+          toInstant({ day, time: start, timeZone }).getTime() + MINUTES_TO_TAKE * MS_PER_MINUTE,
+        ).toISOString(),
+        slot: slot.slot,
+        teacher: nameTeachersToday({ ofClass: roles, ofSubject: subject?.roles ?? [] }),
+      };
+    });
+  });
+}
+
+/** The day of a whole school, class by class: who came, who didn't, and which ones haven't said. */
 export const seeSchoolDay = defineSchoolRead({
   area: "attendance",
   input: z.strictObject({ schoolId: uuidSchema() }),
@@ -70,60 +143,74 @@ export const seeSchoolDay = defineSchoolRead({
     const date = getSchoolDay({ now, timeZone });
     const today = toIsoDay(date);
 
-    const classes = await db.query.schoolClasses.findMany({
-      where: { enrollments: openOnDay(date), year: { state: "open" } },
-      with: {
-        roles: { where: liveRole(now), with: { person: true } },
-        subjects: {
-          orderBy: { id: "asc" },
-          with: { roles: { where: liveRole(now), with: { person: true } } },
-        },
-        year: true,
-      },
+    const last = await db.query.attendanceRolls.findFirst({
+      columns: { day: true },
+      orderBy: { day: "desc" },
+      where: { day: { lte: date } },
     });
+
+    const ofToday = await readClasses({ date, db, now });
+    const times = listTimes({ classes: ofToday, day: today, timeZone });
+    const hasToday = times.length > 0 || (last && toIsoDay(last.day) === today);
+    const day = hasToday ? today : last && toIsoDay(last.day);
+
+    if (!day) {
+      return { asOf: now.toISOString(), came: null, classes: [], day: null, today };
+    }
+
+    const classes = hasToday ? ofToday : await readClasses({ date: parseIsoDay(day), db, now });
+    const expected = hasToday ? times : listTimes({ classes, day, timeZone });
 
     const rolls = await db.query.attendanceRolls.findMany({
       columns: { classId: true, slot: true },
-      where: { day: { eq: date } },
+      where: { day: { eq: parseIsoDay(day) } },
     });
 
+    const seen = await readCame({ day, db });
+
+    const people = await db.query.schoolPeople.findMany({
+      where: { id: { in: seen.flatMap(({ isAway, personId }) => (isAway ? personId : [])) } },
+    });
+
+    const nameOf = new Map(people.map((person) => [person.id, getFullName(person)]));
     const taken = new Set(rolls.map(({ classId, slot }) => `${classId}:${slot}`));
-    const calendarOf = makeCalendars();
-    const rulesOf = new Map<string, YearRules>();
+    const withRoll = new Set(rolls.map(({ classId }) => classId));
 
-    const untaken = classes.flatMap(({ gradeKeys, id: classId, name, roles, subjects, year }) => {
-      const rules = rulesOf.get(year.id) ?? yearRulesSchema.parse(year.rules);
-      rulesOf.set(year.id, rules);
-      const grade = getMainGrade({ gradeKeys });
-      const calendar = calendarOf({ grade, rules, yearId: year.id });
-
-      return listRollSlots({ calendar, date: today, grade, rules, subjects })
-        .filter(({ slot }) => !taken.has(`${classId}:${slot}`))
-        .map((slot) => {
-          const start = getRollStart({ calendar, day: today, rules, slot, subjects });
-          const subject = subjects.find(({ id }) => id === slot.classSubjectId);
-
-          return {
-            classId,
-            className: name,
-            lateAt: new Date(
-              toInstant({ day: today, time: start, timeZone }).getTime() +
-                MINUTES_TO_TAKE * MS_PER_MINUTE,
-            ).toISOString(),
-            slot: slot.slot,
-            teacher: nameTeachersToday({ ofClass: roles, ofSubject: subject?.roles ?? [] }),
-          };
-        });
-    });
-
-    const days = await countDays({ db, today: date });
+    const orderOf = new Map(classes.map((one) => [one.id, getGradeOrder(one)]));
 
     return {
       asOf: now.toISOString(),
-      counted: new Set(rolls.map(({ classId }) => classId)).size,
-      days: days.map(({ day, here, of }) => ({ day: toIsoDay(day), here, of })),
+      came: countPeople(seen),
+      classes: classes
+        .flatMap(({ id, name }) => {
+          const own = seen.filter(({ classId }) => classId === id);
+
+          const untaken = expected.flatMap(({ classId, ...time }) =>
+            classId === id && !taken.has(`${id}:${time.slot}`) ? [time] : [],
+          );
+
+          return withRoll.has(id) || untaken.length > 0
+            ? [
+                {
+                  came: count(own),
+                  id,
+                  missing: own
+                    .flatMap(({ isAway, personId }) =>
+                      isAway ? [{ id: personId, name: nameOf.get(personId) ?? "" }] : [],
+                    )
+                    .toSorted((a, b) => a.name.localeCompare(b.name)),
+                  name,
+                  untaken: untaken.toSorted((a, b) => a.slot - b.slot),
+                },
+              ]
+            : [];
+        })
+        .toSorted(
+          (a, b) =>
+            (orderOf.get(a.id) ?? 0) - (orderOf.get(b.id) ?? 0) || byClassName(a.name, b.name),
+        ),
+      day,
       today,
-      untaken: untaken.toSorted((a, b) => byClassName(a.className, b.className) || a.slot - b.slot),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
