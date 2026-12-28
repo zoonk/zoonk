@@ -1,9 +1,10 @@
 import { type DomainRecord } from "@zoonk/core/domains/connect";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { useExtracted } from "next-intl";
-import { CopyButton } from "../copy-button";
+import { CopyButton } from "../components/copy-button";
 
-export function RecordCard({ record }: { record: DomainRecord }) {
+/** One DNS record to add, each part ready to paste where the domain is managed. */
+export function RecordCard({ record }: { record: Pick<DomainRecord, "name" | "type" | "value"> }) {
   const t = useExtracted();
 
   const parts = [

@@ -3,12 +3,12 @@ import { JobActions } from "@/components/dashboard/jobs/job-actions";
 import { JobFacts, JobSummary } from "@/components/dashboard/jobs/job-facts";
 import { ListPages } from "@/components/dashboard/list-pages";
 import { PeopleRows } from "@/components/dashboard/people-list";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { getCompanyJob } from "@zoonk/core/brands/openings/get-company-job";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

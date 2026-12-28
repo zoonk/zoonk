@@ -432,6 +432,41 @@ msgctxt "VrVzoC"
 msgid "Each chapter’s ideas on one map, to review how they connect."
 msgstr "Her ünitedeki kavramlar, aralarındaki ilişkileri gözden geçirmen için tek bir haritada."
 
+#: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
+msgctxt "aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "Bu adres kullanılamaz. Başka bir adres dene."
+
+#: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "Bu adresi başka bir sayfa zaten kullanıyor."
+
+#: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
+msgstr "İşlem başarısız oldu. Tekrar dene."
+
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+msgctxt "BQu4S8"
+msgid "Your address"
+msgstr ""
+
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+msgctxt "_gOFhv"
+msgid "An address of your own comes with Plus"
+msgstr ""
+
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+msgctxt "Z2VLIQ"
+msgid "Open your page at a web address that’s yours."
+msgstr ""
+
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "Sayfan"
+
 #: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
 msgctxt "l1XTI5"
 msgid "Follow us"

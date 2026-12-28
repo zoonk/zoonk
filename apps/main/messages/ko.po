@@ -432,6 +432,41 @@ msgctxt "VrVzoC"
 msgid "Each chapter’s ideas on one map, to review how they connect."
 msgstr "각 챕터의 내용을 한 장의 마인드맵으로 보며 서로 어떻게 연결되는지 복습할 수 있어요."
 
+#: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
+msgctxt "aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "이 주소는 사용할 수 없어요. 다른 주소를 사용해 보세요."
+
+#: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "다른 페이지에서 이미 이 주소를 사용하고 있어요."
+
+#: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
+msgstr "문제가 생겼어요. 다시 시도해 보세요."
+
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+msgctxt "BQu4S8"
+msgid "Your address"
+msgstr ""
+
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+msgctxt "_gOFhv"
+msgid "An address of your own comes with Plus"
+msgstr ""
+
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+msgctxt "Z2VLIQ"
+msgid "Open your page at a web address that’s yours."
+msgstr ""
+
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "페이지 요금"
+
 #: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
 msgctxt "l1XTI5"
 msgid "Follow us"

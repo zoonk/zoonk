@@ -26,6 +26,7 @@ msgstr "{brand} terá acesso ao seu nome e e-mail."
 
 #: src/brands/follow-button.tsx
 #: src/brands/shared-companies-section.tsx
+#: src/components/confirm-dialog.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Cancelar"
@@ -202,7 +203,9 @@ msgid "Line"
 msgstr "Linha"
 
 #. [item-name] The name of a company or something it has.
+#. [item-name] A DNS record's name.
 #: src/brands/review-words.ts
+#: src/own-domain/record-card.tsx
 msgctxt "itemName"
 msgid "Name"
 msgstr "Nome"
@@ -345,7 +348,7 @@ msgstr "Produtos"
 #: src/brands/review-words.ts
 msgctxt "kc79d3"
 msgid "Topics"
-msgstr ""
+msgstr "Tópicos"
 
 #. In a change to a product's page: the things people do with it, such as “Get paid on time”.
 #: src/brands/review-words.ts
@@ -1041,6 +1044,21 @@ msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "Entre para continuar"
 
+#: src/components/copy-button.tsx
+msgctxt "Hkv-rQ"
+msgid "Copy {what}"
+msgstr "Copiar {what}"
+
+#: src/components/copy-button.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "Copiar"
+
+#: src/components/copy-button.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Copiado"
+
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/see-plan-press.tsx
 msgctxt "nF8bKj"
@@ -1504,6 +1522,92 @@ msgstr "Escreva com suas palavras o que você quer alcançar. O Zoonk pergunta s
 msgctxt "G4ZsrK"
 msgid "Start with your goal"
 msgstr "Comece pelo seu objetivo"
+
+#: src/own-domain/domain-field.tsx
+msgctxt "ayl9xI"
+msgid "Use your own domain"
+msgstr "Use seu próprio domínio"
+
+#. Connects somebody's own web address.
+#: src/own-domain/domain-field.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "Conectar"
+
+#. Stops using somebody's own web address.
+#: src/own-domain/domain-row.tsx
+msgctxt "qj1uhz"
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "SzUdRd"
+msgid "Disconnect {hostname}"
+msgstr "Desconectar {hostname}"
+
+#. {address} is the one their page always has, such as ana.zoonk.me.
+#: src/own-domain/domain-row.tsx
+msgctxt "5RjByw"
+msgid "Links to it stop working. Your page stays at {address}."
+msgstr ""
+
+#: src/own-domain/domain-row.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "Parar de usar este domínio?"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "5vRdzM"
+msgid "We can’t find its DNS records anymore"
+msgstr "Não encontramos mais os registros DNS deste domínio"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "y46LUG"
+msgid "Being disconnected"
+msgstr "Sendo desconectado"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "8RplvC"
+msgid "We couldn’t load the next record. Come back in a few minutes."
+msgstr ""
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "owdZS7"
+msgid "Your records are there. It opens in a few minutes."
+msgstr ""
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "_ia19C"
+msgid "Add this where you manage {domain}"
+msgstr "Adicione isto onde você gerencia {domain}"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "Outra página já usa este endereço."
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "ZsyLbG"
+msgid "We can’t see it yet. It can take an hour to show."
+msgstr ""
+
+#. Looks for the DNS record somebody added.
+#: src/own-domain/domain-steps.tsx
+msgctxt "bXsKZ1"
+msgid "Check now"
+msgstr "Conferir agora"
+
+#. A DNS record's type, such as CNAME.
+#: src/own-domain/record-card.tsx
+msgctxt "-U6ozc"
+msgid "Type"
+msgstr "Tipo"
+
+#. A DNS record's value.
+#: src/own-domain/record-card.tsx
+msgctxt "GufXy5"
+msgid "Value"
+msgstr "Valor"
 
 #: src/plan/chapter-page.tsx
 msgctxt "LzFnTo"

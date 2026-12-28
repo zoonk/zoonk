@@ -3,6 +3,7 @@
 import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { readDocumentAgainAction } from "@/lib/dashboard/document-actions";
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
+import { ConfirmDialog } from "@zoonk/learner-web/components/confirm-dialog";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
@@ -11,7 +12,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { RotateCwIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
-import { ConfirmDialog } from "../confirm-dialog";
 import { usePublish } from "../use-publish";
 import { sendDocument } from "./send-document";
 import { ACCEPTED, useReadableFiles } from "./use-readable-files";

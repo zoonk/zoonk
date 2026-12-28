@@ -4,10 +4,10 @@ import { ACADEMY_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
+import { CopyButton } from "@zoonk/learner-web/components/copy-button";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { PrinterIcon, Share2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { CopyButton } from "./copy-button";
 import { type HomePictureCourse } from "./home-card-pictures";
 
 /** Before anyone comes: the academy as people get it from the company, and the way to send it. */

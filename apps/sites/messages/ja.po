@@ -616,9 +616,7 @@ msgid "Check your email"
 msgstr "メールを確認してください"
 
 #. Asks us to look on the person's website or domain now.
-#. Looks for the DNS records a company added.
 #: src/components/claim-client.tsx
-#: src/components/dashboard/settings/own-domain.tsx
 #: src/components/dashboard/sources/prove-website.tsx
 msgctxt "bXsKZ1"
 msgid "Check now"
@@ -1045,31 +1043,6 @@ msgctxt "k4m7GM"
 msgid "Changes waiting"
 msgstr "承認待ちの変更"
 
-#: src/components/dashboard/confirm-dialog.tsx
-#: src/components/dashboard/settings/team-list.tsx
-#: src/components/setup/edit-company.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "キャンセル"
-
-#: src/components/dashboard/copy-button.tsx
-msgctxt "Hkv-rQ"
-msgid "Copy {what}"
-msgstr "{what}をコピーする"
-
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "コピー"
-
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "コピーしました"
-
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
 msgid "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}"
@@ -1132,6 +1105,16 @@ msgstr "レッスン名"
 msgctxt "47BW_P"
 msgid "What the lesson covers"
 msgstr "レッスンの内容"
+
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "コピーしました"
+
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "コピー"
 
 #. Under “Connect a tool”: title over the words to paste into it once it's there.
 #: src/components/dashboard/courses/ask-your-ai.tsx
@@ -1228,11 +1211,9 @@ msgid "Column {number, number}"
 msgstr "列 {number, number}"
 
 #. [item-name] The name of a company or something it has.
-#. [item-name] A DNS record's name.
 #. [item-name] A company's name.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
-#: src/components/dashboard/settings/record-card.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/setup/edit-company.tsx
 msgctxt "itemName"
@@ -2055,21 +2036,6 @@ msgctxt "JzQxyB"
 msgid "In their words"
 msgstr "本人の言葉"
 
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "5vRdzM"
-msgid "We can’t find its DNS records anymore"
-msgstr "DNSレコードを確認できなくなりました"
-
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "y46LUG"
-msgid "Being disconnected"
-msgstr "接続を解除しています"
-
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "uogIEz"
-msgid "Waiting for your DNS records"
-msgstr "DNSレコードを待っています"
-
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "ipTA5m"
 msgid "Last used today"
@@ -2092,9 +2058,7 @@ msgid "Disconnect {name}"
 msgstr "{name}の接続を解除"
 
 #. Stops an AI tool from reaching a company's page.
-#. Stops using a company's own web address.
 #: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/settings/own-domain.tsx
 msgctxt "qj1uhz"
 msgid "Disconnect"
 msgstr "接続を解除"
@@ -2131,64 +2095,6 @@ msgstr "{people, plural, other {#人がこの言語で書きました}}"
 msgctxt "sqZ1KN"
 msgid "Opens in a new tab"
 msgstr "新しいタブで開きます"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "ayl9xI"
-msgid "Use your own domain"
-msgstr "独自ドメインを使用する"
-
-#. Connects a company's own web address.
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "-vVZ_G"
-msgid "Connect"
-msgstr "接続する"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "wQ6R2U"
-msgid "Another page already uses this address."
-msgstr "このアドレスはすでに別のページで使われています。"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "-oF-cm"
-msgid "We can’t see the records yet. They can take an hour to show."
-msgstr "レコードがまだ確認できません。表示されるまで1時間ほどかかることがあります。"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "_ia19C"
-msgid "Add this where you manage {domain}"
-msgstr "{domain}を管理している場所に追加"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "09S4d7"
-msgid "We couldn’t load the other records. Come back in a few minutes."
-msgstr "ほかのレコードを読み込めませんでした。数分後にもう一度お試しください。"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "SzUdRd"
-msgid "Disconnect {hostname}"
-msgstr "{hostname}の接続を解除"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "このドメインへのリンクは使えなくなります。zoonk.appのアドレスは引き続き使えます。"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "このドメインの使用をやめますか？"
-
-#. A DNS record's type, such as CNAME.
-#: src/components/dashboard/settings/record-card.tsx
-msgctxt "-U6ozc"
-msgid "Type"
-msgstr "種類"
-
-#. A DNS record's value.
-#: src/components/dashboard/settings/record-card.tsx
-msgctxt "GufXy5"
-msgid "Value"
-msgstr "値"
 
 #: src/components/dashboard/settings/role-words.ts
 msgctxt "RGaFUy"
@@ -2291,6 +2197,13 @@ msgstr "{role}に変更"
 msgctxt "x-ICEY"
 msgid "Cancel the invitation to {email}"
 msgstr "{email}への招待を取り消す"
+
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/setup/edit-company.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "キャンセル"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "qJje_s"
@@ -2929,7 +2842,7 @@ msgstr "回答例"
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "kc79d3"
 msgid "Topics"
-msgstr ""
+msgstr "トピック"
 
 #. Names the field with one topic's name on a company's page. {number} is its place, such as 1.
 #: src/components/dashboard/your-page/page-form.tsx

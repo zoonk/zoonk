@@ -2,7 +2,6 @@ import { OtherCourses } from "@/components/dashboard/courses/other-courses";
 import { PageCourses } from "@/components/dashboard/courses/page-courses";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { ListPages } from "@/components/dashboard/list-pages";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { PageLanguages } from "@/components/dashboard/your-page/page-languages";
 import { readyOrMissing, toPageNumber, toSearchText } from "@/lib/dashboard-answer";
 import { type BrandAcademy, getBrandAcademy } from "@zoonk/core/brands/academy/get-brand-academy";
@@ -17,6 +16,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PackageIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
