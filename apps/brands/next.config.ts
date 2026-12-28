@@ -41,6 +41,8 @@ const nextConfig: NextConfig = {
   ],
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   partialPrefetching: true,
+  // Sentry runs only on the server here, so nothing would read the browser's source maps.
+  productionBrowserSourceMaps: false,
   reactCompiler: true,
   rewrites: async () => ({
     afterFiles: [],
