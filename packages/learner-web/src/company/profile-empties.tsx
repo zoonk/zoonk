@@ -1,6 +1,12 @@
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { BookOpenIcon, BriefcaseIcon, PackageIcon, SparklesIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { Link } from "../i18n/navigation";
+import { OWN_PAGE_PATH } from "../people/person-href";
 import { ProfileEmpty } from "../profile/profile-empty";
+
+/** Main serves it from another route, so it isn't one of the app's own to check. */
+const OWN_PAGE: string = OWN_PAGE_PATH;
 
 export function NoCourses() {
   const t = useExtracted();
@@ -67,14 +73,11 @@ export function NoProducts() {
   );
 }
 
-/** `action` is the reader's next step: showing they work there, or claiming a page nobody runs. */
 export function NoPeople({
-  action,
   isClaimed,
   name,
   product,
 }: {
-  action?: React.ReactNode;
   isClaimed: boolean;
   name: string;
   /** On the page of one of its products, which names whoever says they use it. */
@@ -84,7 +87,19 @@ export function NoPeople({
 
   return (
     <ProfileEmpty
-      action={action}
+      action={
+        // Somebody who works there says so on their own page, which asks a guest to sign in first.
+        !isClaimed &&
+        !product && (
+          <Link className={buttonVariants({ variant: "outline" })} href={OWN_PAGE}>
+            {t({
+              description:
+                "Under “People at Acme show up once they add it to their page.”, to somebody who works there: opens the reader's own page.",
+              message: "Add it to your page",
+            })}
+          </Link>
+        )
+      }
       icon={UsersIcon}
       title={t({
         description: "Where the people who work at a company will be, while there are none.",
