@@ -310,7 +310,7 @@ function LessonPlayerFrame() {
   return (
     <div
       className={cn(
-        "ph-no-rageclick bg-background flex h-dvh flex-col overflow-clip",
+        "ph-no-rageclick bg-background keyboard-fills:h-auto keyboard-fills:min-h-dvh flex h-dvh flex-col overflow-clip",
         "with-aside:data-keyboard:fixed with-aside:data-keyboard:inset-x-0 with-aside:data-keyboard:top-(--task-top) with-aside:data-keyboard:bottom-(--task-bottom) with-aside:data-keyboard:h-auto",
         asideRoot?.className,
       )}
@@ -325,7 +325,7 @@ function LessonPlayerFrame() {
       <main
         aria-label={t("Lesson content")}
         className={cn(
-          "relative flex min-h-0 flex-1 scrollbar-gutter-stable flex-col overflow-x-hidden overflow-y-auto outline-none",
+          "keyboard-fills:overflow-visible relative flex min-h-0 flex-1 scrollbar-gutter-stable flex-col overflow-x-hidden overflow-y-auto outline-none",
           dotPaper && "dot-paper",
         )}
         data-slot="task-frame-body"

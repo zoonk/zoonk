@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -57,6 +58,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -68,6 +70,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -162,6 +165,7 @@ import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.LearnerSummaryMissions
 import com.zoonk.api.models.LearnerSummaryPlaces
+import kotlin.math.roundToInt
 
 @Composable
 fun ZoonkApp(
@@ -388,11 +392,16 @@ fun AppShell(
                 navigationSuiteType = navigationSuiteType,
             ) {
                 var contentBottom by remember { mutableFloatStateOf(0f) }
+                var underContent by remember { mutableIntStateOf(0) }
 
                 BoxWithConstraints(
                     Modifier
-                        .consumeWindowInsets(navigationSuiteInsets(navigationSuiteType))
-                        .onGloballyPositioned { contentBottom = it.boundsInRoot().bottom },
+                        // The keyboard covers the navigation bar, so a page rises over it only by what's left of its height.
+                        .consumeWindowInsets(navigationSuiteInsets(navigationSuiteType).union(WindowInsets(bottom = underContent)))
+                        .onGloballyPositioned {
+                            contentBottom = it.boundsInRoot().bottom
+                            underContent = it.findRootCoordinates().size.height - contentBottom.roundToInt()
+                        },
                 ) {
                     val directive = pageDirective(maxWidth)
                     val beside = directive.maxHorizontalPartitions > 1 && entries.hasLeadingList()

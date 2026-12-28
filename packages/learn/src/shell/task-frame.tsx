@@ -38,8 +38,8 @@ export type TaskFrameAside = {
 
 const FIT_CLASS = {
   always: {
-    body: "min-h-0",
-    root: "bar-scroll-scope h-dvh overflow-hidden data-keyboard:fixed data-keyboard:inset-x-0 data-keyboard:top-(--task-top) data-keyboard:bottom-(--task-bottom) data-keyboard:h-auto data-keyboard:min-h-0",
+    body: "keyboard-fills:min-h-dvh min-h-0",
+    root: "bar-scroll-scope keyboard-fills:h-auto keyboard-fills:min-h-dvh keyboard-fills:overflow-visible h-dvh overflow-hidden data-keyboard:fixed data-keyboard:inset-x-0 data-keyboard:top-(--task-top) data-keyboard:bottom-(--task-bottom) data-keyboard:h-auto data-keyboard:min-h-0",
   },
   lg: {
     body: "lg:bar-scroller lg:min-h-0 lg:overflow-y-auto",
