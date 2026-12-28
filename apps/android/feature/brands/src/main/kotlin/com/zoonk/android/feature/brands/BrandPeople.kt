@@ -41,7 +41,6 @@ import com.zoonk.android.feature.people.PeopleList
 import com.zoonk.android.feature.people.PeopleListPage
 import com.zoonk.android.feature.people.PersonRow
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.LoadMoreFooter
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.api.models.PersonSummary
 import kotlinx.coroutines.delay
@@ -80,7 +79,9 @@ internal fun rememberPeople(
     }
     val found =
         if (words.isNotEmpty() && list is PeopleList.Company && searched.isNotEmpty()) {
-            app.people.list[list.copy(words = searched)].collectShown().value
+            app.people.list[list.copy(words = searched)]
+                .collectShown()
+                .value
         } else {
             LoadState.Idle
         }
@@ -151,18 +152,7 @@ internal fun LazyGridScope.people(
             items(people.found ?: state.value.people, key = { "person-${it.username}" }, contentType = { "person" }) { person ->
                 Box(Modifier.padding(top = 12.dp)) { PersonRow(person, isAmongOthers = across > 1) { onOpen(person) } }
             }
-            people.rest?.takeIf { people.found == null }?.let { rest ->
-                wide(key = "people-rest") {
-                    LaunchedEffect(rest.cursor) { if (!rest.isLoading && !rest.failed) rest.load() }
-                    LoadMoreFooter(
-                        isLoading = rest.isLoading,
-                        failed = rest.failed,
-                        loadingLabel = stringResource(R.string.brands_loading_more),
-                        failedText = stringResource(R.string.people_load_failed),
-                        onRetry = rest.load,
-                    )
-                }
-            }
+            people.rest?.takeIf { people.found == null }?.let { moreRows(it, failedText = R.string.people_load_failed) }
         }
     }
 }

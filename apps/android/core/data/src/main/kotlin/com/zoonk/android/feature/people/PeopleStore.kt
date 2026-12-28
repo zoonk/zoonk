@@ -66,10 +66,18 @@ class PeopleStore(
 
     /** The newest news first. */
     val followed: Resource<List<FollowedPerson>> =
-        cache.resource(Audience.SignedIn, setOf(DataDomain.People), isEmpty = { it.isEmpty() }) { session -> session?.let { api.followed(it) } }
+        cache.resource(
+            Audience.SignedIn,
+            setOf(DataDomain.People),
+            isEmpty = { it.isEmpty() },
+        ) { session -> session?.let { api.followed(it) } }
 
     val blocked: Resource<List<BlockedPeoplePeopleInner>> =
-        cache.resource(Audience.SignedIn, setOf(DataDomain.People), isEmpty = { it.isEmpty() }) { session -> session?.let { api.blocked(it) } }
+        cache.resource(
+            Audience.SignedIn,
+            setOf(DataDomain.People),
+            isEmpty = { it.isEmpty() },
+        ) { session -> session?.let { api.blocked(it) } }
 
     private suspend fun read(
         session: AuthenticatedSession?,

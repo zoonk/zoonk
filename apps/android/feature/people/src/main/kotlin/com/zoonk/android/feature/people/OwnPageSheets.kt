@@ -10,7 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -31,12 +30,10 @@ import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.PageScaffold
-import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.Today
 import java.util.UUID
-import kotlinx.coroutines.launch
 
 /** One at a time, over whichever tab is open. */
 @Composable
@@ -97,25 +94,17 @@ internal fun OwnProjectScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val state = app.ownPage.collectPage()
-    val scope = rememberCoroutineScope()
-    val pages = rememberOwnPage(app)
     // Removed from its own sheet, it leaves the list it was on.
     var wasThere by rememberSaveable { mutableStateOf(false) }
 
-    ResourceScaffold(
-        state,
-        onBack = { navigator.back() },
-        onRetry = { scope.launch { app.ownPage.page.refresh() } },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
-    ) { page ->
+    OwnPageFrame(app, navigator) { page, pages ->
         val project = page.projects.firstOrNull { it.id == id }
         if (project == null) {
             if (wasThere) LaunchedEffect(Unit) { navigator.back() }
             PageScaffold(onBack = { navigator.back() }) { padding ->
                 if (!wasThere) NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }, Modifier.padding(padding))
             }
-            return@ResourceScaffold
+            return@OwnPageFrame
         }
         LaunchedEffect(Unit) { wasThere = true }
         ProjectPage(
@@ -144,7 +133,6 @@ internal fun OwnProjectScreen(
                     { PlainFact(stringResource(R.string.people_only_you), R.drawable.ic_visibility_off) }
                 },
         )
-        OwnPageSheets(page, pages, app, navigator)
     }
 }
 

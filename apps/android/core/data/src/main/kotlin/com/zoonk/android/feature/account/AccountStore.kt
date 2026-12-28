@@ -72,7 +72,10 @@ class AccountStore(
     ): AccountFailure? =
         cache.save {
             val result =
-                cache.mutate(invalidating = setOf(DataDomain.UserSession), explained = { it.code == USERNAME_TAKEN || it.status == WORDS_REFUSED }) { session ->
+                cache.mutate(invalidating = setOf(DataDomain.UserSession), explained = {
+                    it.code == USERNAME_TAKEN ||
+                        it.status == WORDS_REFUSED
+                }) { session ->
                     session to
                         api.updateProfile(session, name, username)
                 }

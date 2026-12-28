@@ -87,9 +87,9 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.OwnAddresses
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.Today
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 /** The learner's own page as it's shown now: what's saved, with what's on its way over it. */
 @Composable
@@ -106,6 +106,19 @@ internal fun OwnPageScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
+    OwnPageFrame(app, navigator) { page, pages ->
+        OpenAsked(route, page, pages)
+        OwnPageContent(page, pages, app, navigator, route.tab)
+    }
+}
+
+/** The learner's page as it's read, with the sheets that change it over whatever [content] shows of it. */
+@Composable
+internal fun OwnPageFrame(
+    app: AppContainer,
+    navigator: AppNavigator,
+    content: @Composable (OwnPage, OwnPageViewModel) -> Unit,
+) {
     val state = app.ownPage.collectPage()
     val scope = rememberCoroutineScope()
     val pages = rememberOwnPage(app)
@@ -116,8 +129,7 @@ internal fun OwnPageScreen(
         onRetry = { scope.launch { app.ownPage.page.refresh() } },
         onGoHome = { navigator.showRoot(AppTab.Today) },
     ) { page ->
-        OpenAsked(route, page, pages)
-        OwnPageContent(page, pages, app, navigator, route.tab)
+        content(page, pages)
         OwnPageSheets(page, pages, app, navigator)
     }
 }
@@ -440,7 +452,10 @@ private fun CvWait(pages: OwnPageViewModel) {
             Box(
                 Modifier
                     .size(companyMarkSize(PLACE_MARK))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(companyMarkSize(PLACE_MARK) * PLACE_CORNER_SHARE)),
+                    .background(
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                        RoundedCornerShape(companyMarkSize(PLACE_MARK) * PLACE_CORNER_SHARE),
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 if (pages.isSendingCv) {
@@ -458,7 +473,15 @@ private fun CvWait(pages: OwnPageViewModel) {
             )
         }
         if (!pages.isSendingCv) {
-            GenerationWait(GenerationKind.CvImport, run, onRetry = pages.cvFollower::retry.takeIf { run.failure == GenerationFailure.Connection })
+            GenerationWait(
+                GenerationKind.CvImport,
+                run,
+                onRetry =
+                    pages.cvFollower::retry.takeIf {
+                        run.failure ==
+                            GenerationFailure.Connection
+                    },
+            )
         }
     }
 }

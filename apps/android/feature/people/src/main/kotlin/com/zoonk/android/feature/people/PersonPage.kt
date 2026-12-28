@@ -52,8 +52,8 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.ProfileBelt
 import com.zoonk.api.models.ProfileHeadline
 import com.zoonk.api.models.PublicPerson
-import java.util.UUID
 import kotlinx.coroutines.flow.drop
+import java.util.UUID
 
 /** Somebody else's page, as they show it: who they are, then a tab for each kind of thing on it. */
 @Composable
@@ -277,7 +277,8 @@ private fun PersonFollow(
     FollowButton(name, follows, busy = false) { if (isFollowing == null) onLogIn() else ties.follow(!follows) }
 }
 
-internal val UUID_SAVER = Saver<UUID?, String>(save = { it?.toString().orEmpty() }, restore = { it.ifEmpty { null }?.let(UUID::fromString) })
+internal val UUID_SAVER =
+    Saver<UUID?, String>(save = { it?.toString().orEmpty() }, restore = { it.ifEmpty { null }?.let(UUID::fromString) })
 
 /** Main's `sm:size-24`. */
 internal val WIDE_PHOTO = 96.dp

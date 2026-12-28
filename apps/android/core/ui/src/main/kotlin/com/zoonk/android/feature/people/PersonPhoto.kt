@@ -47,7 +47,13 @@ fun PersonPhoto(
     ) {
         if (photo != null && !failed) {
             // A photo others may see is public, so its request carries no session.
-            AsyncImage(photo, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { failed = true })
+            AsyncImage(
+                photo,
+                contentDescription = null,
+                Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                onError = { failed = true },
+            )
         } else {
             LetterMark(
                 initialsOf(name),

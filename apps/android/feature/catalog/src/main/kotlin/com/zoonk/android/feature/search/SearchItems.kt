@@ -565,7 +565,13 @@ private fun peopleGroup(people: List<PersonSummary>): SearchGroup =
         PEOPLE_GROUP,
         stringResource(R.string.brands_people),
         people.map {
-            SearchItem("person-${it.username}", it.name, SearchAction.Open(AppRoute.Person(it.username)), R.drawable.ic_person, it.now?.title)
+            SearchItem(
+                "person-${it.username}",
+                it.name,
+                SearchAction.Open(AppRoute.Person(it.username)),
+                R.drawable.ic_person,
+                it.now?.title,
+            )
         },
     )
 

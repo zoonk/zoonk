@@ -53,8 +53,8 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.models.ProfileSkill
 import com.zoonk.api.models.PublicSkill
-import java.util.UUID
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /** What someone can do. A check is a test they passed here, alone. */
 internal fun LazyGridScope.skills(

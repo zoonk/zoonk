@@ -65,8 +65,8 @@ import com.zoonk.api.models.OwnInterest
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.PageInterestInput
 import com.zoonk.api.models.PageVisibilityInput
-import java.util.UUID
 import kotlinx.serialization.json.add
+import java.util.UUID
 
 /** One they added: its words, whether people see it, and whether the product's own page names them. */
 @Composable
@@ -116,7 +116,14 @@ internal fun InterestSheet(
         onSave = {
             kind?.let { picked ->
                 val keepsProduct = picked == InterestKind.Use && title.words == interest.title
-                pages.save(PageChange.Interest(id, isNew = false, picked.input(title.words, line.words, interest.productId.takeIf { keepsProduct })), typed)
+                pages.save(
+                    PageChange.Interest(
+                        id,
+                        isNew = false,
+                        picked.input(title.words, line.words, interest.productId.takeIf { keepsProduct }),
+                    ),
+                    typed,
+                )
             }
         },
         onRemove = { pages.save(PageChange.Remove(id, PageSection.Interests), work = PageWork.Remove) },
@@ -125,9 +132,18 @@ internal fun InterestSheet(
         PageField(title, pages, PageLimits.INTEREST, label = stringResource(R.string.people_interest_name))
         PageField(line, pages, PageLimits.INTEREST_LINE, label = stringResource(R.string.people_interest_by))
         Column {
-            SwitchLine(stringResource(R.string.people_on_your_page), interest.isShown) { show(it, isOnProductPage = it && interest.isOnProductPage) }
+            SwitchLine(stringResource(R.string.people_on_your_page), interest.isShown) {
+                show(
+                    it,
+                    isOnProductPage =
+                        it && interest.isOnProductPage,
+                )
+            }
             if (product != null && interest.isShown) {
-                SwitchLine(stringResource(R.string.people_on_product_page, product.name), interest.isOnProductPage) { show(isShown = true, it) }
+                SwitchLine(
+                    stringResource(R.string.people_on_product_page, product.name),
+                    interest.isOnProductPage,
+                ) { show(isShown = true, it) }
             }
         }
     }
@@ -189,7 +205,14 @@ internal fun AddInterestSheet(
         pages.change(
             PageChange.Interest(id, isNew = true, kind.input(title, line, productId)),
             edit = { current ->
-                if (current.interests.any { it.id == id }) current else current.copy(interests = current.interests + kind.added(id, title, line, productId))
+                if (current.interests.any { it.id == id }) {
+                    current
+                } else {
+                    current.copy(
+                        interests =
+                            current.interests + kind.added(id, title, line, productId),
+                    )
+                }
             },
             typed = listOf(title),
         )
@@ -263,7 +286,12 @@ private fun FoundProducts(
     val settled = settledWords(words)
     if (settled.isEmpty()) return
     val found by app.catalog.search[CatalogQuery(currentLocale().language, settled)].collectShown()
-    val products = found.value?.products.orEmpty().takeIf { settled == words }.orEmpty()
+    val products =
+        found.value
+            ?.products
+            .orEmpty()
+            .takeIf { settled == words }
+            .orEmpty()
     if (products.isEmpty()) return
     FoundPanel {
         products.forEachIndexed { index, product ->
@@ -296,7 +324,11 @@ private fun Told(
     if (shown.isEmpty()) return
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             SectionHeader(stringResource(R.string.people_told))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 MarkIcon(R.drawable.ic_lock, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -307,14 +339,14 @@ private fun Told(
                 )
             }
         }
-        Column {
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
             shown.forEachIndexed { index, suggestion ->
                 val kind = InterestKind.of(suggestion.verb.value) ?: return@forEachIndexed
                 val added = page.interests.firstOrNull { interestKey(it.verb.value, it.title) == suggestion.key }
                 if (index > 0) ListDivider()
                 ListRow(
                     headline = { Text(suggestion.title) },
-                    modifier = Modifier.bleed(LIST_ITEM_INSET).semantics { selected = added != null },
+                    modifier = Modifier.semantics { selected = added != null },
                     onClick = { if (added == null) onAdd(suggestion.title, kind) else onRemove(added.id) },
                     leading = { MarkIcon(kind.icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     trailing = { if (added == null) ListRowPlus() else DoneMark() },

@@ -53,7 +53,9 @@ fun UsernameField(
 ) = Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     val status = choice.status
     val isWrong = status == UsernameStatus.Invalid || status == UsernameStatus.Taken
-    val isTheirs = status == UsernameStatus.Available || (status == UsernameStatus.Idle && choice.saved == choice.username && choice.saved.isNotEmpty())
+    val isTheirs =
+        status == UsernameStatus.Available ||
+            (status == UsernameStatus.Idle && choice.saved == choice.username && choice.saved.isNotEmpty())
     val message =
         when (status) {
             UsernameStatus.Taken -> stringResource(R.string.account_username_taken, choice.username)

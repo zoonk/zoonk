@@ -62,7 +62,10 @@ class OwnPageStore(
         }
 
     val mission: Resource<PageMission> =
-        cache.resource(Audience.SignedIn, setOf(DataDomain.OwnPage, DataDomain.UserProgress)) { session -> session?.let { api.mission(it) } }
+        cache.resource(
+            Audience.SignedIn,
+            setOf(DataDomain.OwnPage, DataDomain.UserProgress),
+        ) { session -> session?.let { api.mission(it) } }
 
     /** One change on its way, told from another that does the same, and whose page it's for. */
     class Pending internal constructor(
@@ -145,7 +148,10 @@ class OwnPageStore(
 
     /** Whether it was saved. Today stops offering it for good. */
     suspend fun skipMission(): Boolean =
-        cache.mutate(invalidating = setOf(DataDomain.OwnPage), shows = ShownFailure.ChangeNotSaved) { api.skipMission(it) } is MutationResult.Done
+        cache.mutate(
+            invalidating = setOf(DataDomain.OwnPage),
+            shows = ShownFailure.ChangeNotSaved,
+        ) { api.skipMission(it) } is MutationResult.Done
 
     private companion object {
         const val BAD_REQUEST = 400

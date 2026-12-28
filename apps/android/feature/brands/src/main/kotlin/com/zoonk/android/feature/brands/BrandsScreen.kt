@@ -96,7 +96,14 @@ fun BrandsScreen(
                 .collectShown()
                 .value
         }
-    val people = if (visitor) LoadState.Empty else app.people.followed.collectShown().value
+    val people =
+        if (visitor) {
+            LoadState.Empty
+        } else {
+            app.people.followed
+                .collectShown()
+                .value
+        }
     val found = searchedBrands(app.brands, query, language)
     val refreshing by list.isRefreshing.collectAsStateWithLifecycle()
 
@@ -146,6 +153,21 @@ internal class RestOfList(
     val failed: Boolean,
     val load: () -> Unit,
 )
+
+/** The end of a list, which reads what's after it as it comes into sight. */
+internal fun LazyGridScope.moreRows(
+    rest: RestOfList,
+    @StringRes failedText: Int,
+) = wide(key = "rest") {
+    LaunchedEffect(rest.cursor) { if (!rest.isLoading && !rest.failed) rest.load() }
+    LoadMoreFooter(
+        isLoading = rest.isLoading,
+        failed = rest.failed,
+        loadingLabel = stringResource(R.string.brands_loading_more),
+        failedText = stringResource(failedText),
+        onRetry = rest.load,
+    )
+}
 
 /** Null when all of [list] is here, or its first read is on its way. */
 @Composable
@@ -310,7 +332,9 @@ private fun LazyGridScope.followedRows(
             mark = { ProductMark(product.name, product.imageUrl, size = companyMarkSize(ROW_MARK)) },
         ) { onOpen(product.route, FollowTarget(product.id, FollowTarget.Kind.Product).takeIf { product.isNew }) }
     }
-    brandItems(shown.people, key = { "following-@${it.username}" }) { person -> FollowedPersonRow(person, isAmongOthers) { onOpenPerson(person) } }
+    brandItems(shown.people, key = {
+        "following-@${it.username}"
+    }) { person -> FollowedPersonRow(person, isAmongOthers) { onOpenPerson(person) } }
 }
 
 private fun LazyGridScope.allRows(
@@ -333,16 +357,7 @@ private fun LazyGridScope.allRows(
     }
 
     if (rest != null) {
-        wide(key = "rest") {
-            LaunchedEffect(rest.cursor) { if (!rest.isLoading && !rest.failed) rest.load() }
-            LoadMoreFooter(
-                isLoading = rest.isLoading,
-                failed = rest.failed,
-                loadingLabel = stringResource(R.string.brands_loading_more),
-                failedText = stringResource(R.string.country_load_failed),
-                onRetry = rest.load,
-            )
-        }
+        moreRows(rest, failedText = R.string.country_load_failed)
     } else if (shown.all.isEmpty() && !shown.hasFollowed) {
         wide(key = "no-match") {
             if (found.settled) {

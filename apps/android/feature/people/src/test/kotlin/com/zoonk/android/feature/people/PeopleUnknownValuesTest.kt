@@ -19,13 +19,13 @@ import com.zoonk.api.models.ProfileInterest
 import com.zoonk.api.models.ProfileSkill
 import com.zoonk.api.models.ProjectSkill
 import com.zoonk.api.models.PublicSkill
-import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 
 /** A page stays readable when something on it has a kind, a level or a color this build doesn't know. */
 @RunWith(AndroidJUnit4::class)

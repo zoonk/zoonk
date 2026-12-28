@@ -101,7 +101,11 @@ fun TitledSheet(
             mark?.let { Box(Modifier.padding(horizontal = SHEET_MARGIN)) { it() } }
             Column(Modifier.padding(horizontal = SHEET_MARGIN), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.weight(1f, fill = false).semantics { heading() })
                         beside?.invoke()
                     }

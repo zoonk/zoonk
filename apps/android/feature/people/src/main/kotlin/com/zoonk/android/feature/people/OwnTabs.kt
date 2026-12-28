@@ -194,7 +194,12 @@ internal fun LazyGridScope.ownInterests(
             interest.isShown,
             onSwitch = { pages.show(PageSection.Interests, interest.id, it) },
             by = interest.line,
-            leading = { InterestKind.of(interest.verb.value)?.let { MarkIcon(it.icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
+            leading = {
+                InterestKind
+                    .of(
+                        interest.verb.value,
+                    )?.let { MarkIcon(it.icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            },
         ) { pages.open(PageSheet.Interest(interest.id.toString())) }
     }
     wide(key = "add-interest") { AddRow(R.string.people_add_interest, isFirst = false) { pages.open(PageSheet.AddInterest) } }

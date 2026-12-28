@@ -40,10 +40,12 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.start.picked
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.models.NewPageLink
@@ -51,10 +53,10 @@ import com.zoonk.api.models.OwnAddresses
 import com.zoonk.api.models.OwnLink
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.PageDetailsInput
-import java.net.URI
-import java.util.UUID
 import kotlinx.coroutines.launch
 import retrofit2.create
+import java.net.URI
+import java.util.UUID
 
 /** What's at the top of one's own page. Each address is saved as it's added, so one never waits for the rest of the sheet. */
 @Composable
@@ -96,7 +98,10 @@ internal fun DetailsSheet(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
             )
             if (page.place != null) {
-                SwitchLine(stringResource(R.string.people_on_your_page), page.showsPlace) { pages.showPlace(it, typed = listOf(page.place)) }
+                SwitchLine(
+                    stringResource(R.string.people_on_your_page),
+                    page.showsPlace,
+                ) { pages.showPlace(it, typed = listOf(page.place)) }
             }
         }
         LinksField(page, pages)
@@ -137,7 +142,7 @@ private fun LinksField(
     if (page.links.isNotEmpty()) {
         Column {
             page.links.forEachIndexed { index, link ->
-                if (index > 0) ListDivider()
+                if (index > 0) ListDivider(Modifier.bleed(LIST_ITEM_INSET))
                 LinkRow(link, pages)
             }
         }
@@ -167,7 +172,10 @@ private fun LinkRow(
     val name = linkName(link.url)
     MarkIcon(linkIcon(link.url), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(
-        link.url.removePrefix("https://").removePrefix("www.").removeSuffix("/"),
+        link.url
+            .removePrefix("https://")
+            .removePrefix("www.")
+            .removeSuffix("/"),
         Modifier.weight(1f),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -228,7 +236,13 @@ internal fun PhotoSheet(
         },
     ) {
         PersonPhoto(page.name, page.ownPhoto, PHOTO, Modifier.align(Alignment.CenterHorizontally))
-        if (hasPhoto) SwitchLine(stringResource(R.string.people_on_your_page), page.photoState == OwnPage.PhotoState.SHOWN, pages::showPhoto)
+        if (hasPhoto) {
+            SwitchLine(
+                stringResource(R.string.people_on_your_page),
+                page.photoState == OwnPage.PhotoState.SHOWN,
+                pages::showPhoto,
+            )
+        }
     }
 }
 

@@ -91,7 +91,10 @@ internal fun drawnSquares(rows: List<String>): List<Pair<Int, Int>> {
     val kept = corners(size).map { Triple(it.first, it.second, FINDER) } + Triple(middle, middle, across)
     return rows.flatMapIndexed { y, row ->
         row.mapIndexedNotNull { x, square ->
-            (x to y).takeIf { square == '1' && kept.none { (left, top, width) -> x in left until left + width && y in top until top + width } }
+            (x to y).takeIf {
+                square == '1' &&
+                    kept.none { (left, top, width) -> x in left until left + width && y in top until top + width }
+            }
         }
     }
 }

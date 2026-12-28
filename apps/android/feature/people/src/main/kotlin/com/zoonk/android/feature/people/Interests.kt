@@ -74,7 +74,12 @@ internal fun LazyGridScope.interests(
         val line = interest.line ?: product?.name
         ListRow(
             headline = { Text(interest.title) },
-            leading = { InterestKind.of(interest.verb.value)?.let { MarkIcon(it.icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
+            leading = {
+                InterestKind
+                    .of(
+                        interest.verb.value,
+                    )?.let { MarkIcon(it.icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+            },
             onClick = product?.let { { navigate(AppRoute.Product(it.brandSlug, it.slug)) } },
             meta = line?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
             chevronSpace = interests.any { it.product != null },

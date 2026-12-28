@@ -24,13 +24,13 @@ import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.PageDetailsInput
 import com.zoonk.api.models.PagePublicationInput
 import com.zoonk.api.models.PageVisibilityInput
-import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.UUID
 
 /** What's open over the learner's own page, and the saves its sheets wait for. */
 @OptIn(SavedStateHandleSaveableApi::class)
@@ -130,7 +130,11 @@ internal class OwnPageViewModel(
             saving = null
             if (outcome == PageOutcome.Saved) {
                 refusedWords = emptySet()
-                if (next != null) open(next) else if (closes) close()
+                if (next != null) {
+                    open(next)
+                } else if (closes) {
+                    close()
+                }
             } else {
                 tell(outcome, typed)
             }
@@ -161,7 +165,11 @@ internal class OwnPageViewModel(
         viewModelScope.launch {
             val outcome = store.change(change, edit)
             if (outcome == PageOutcome.Saved) return@launch
-            if (outcome is PageOutcome.Refused && change is PageChange.Interest && change.isNew) refusedInterest.send(started, change.input.title)
+            if (outcome is PageOutcome.Refused && change is PageChange.Interest &&
+                change.isNew
+            ) {
+                refusedInterest.send(started, change.input.title)
+            }
             if (opened != null) tell(outcome, typed) else refusal.send(started, outcome)
             if (outcome is PageOutcome.Refused) refusedWords = outcome.texts
         }

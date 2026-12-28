@@ -101,4 +101,3 @@ internal fun NoPeople(
 
 /** Where a company takes its page over, which is a site of its own. */
 internal const val BRANDS_URL = "https://brands.zoonk.com"
-

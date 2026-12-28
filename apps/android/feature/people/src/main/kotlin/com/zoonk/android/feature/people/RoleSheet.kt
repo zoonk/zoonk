@@ -71,9 +71,9 @@ import com.zoonk.api.models.OwnPlace
 import com.zoonk.api.models.OwnRole
 import com.zoonk.api.models.PageRoleInput
 import com.zoonk.api.models.ProfileBrand
+import kotlinx.coroutines.delay
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
 
 /** One job or school: who, what, when, and whether people see it. The same fields hold either; only their names change. */
 @Composable
@@ -309,7 +309,13 @@ private fun FoundCompanies(
     if (settled.isEmpty()) return
     val found by app.brands.list[BrandList(currentLocale().language, settled)].collectShown()
     // Nothing until it's for this very name.
-    val brands = found.value?.brands.orEmpty().takeIf { settled == words }.orEmpty().take(MAX_FOUND)
+    val brands =
+        found.value
+            ?.brands
+            .orEmpty()
+            .takeIf { settled == words }
+            .orEmpty()
+            .take(MAX_FOUND)
     if (brands.isEmpty()) return
     FoundPanel {
         brands.forEachIndexed { index, brand ->

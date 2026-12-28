@@ -37,10 +37,10 @@ const REASONS: Record<string, string> = {
     "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
   "feature/onboarding PlanLinkViewModel.makeRoom(pause)":
     "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
-  "feature/people OwnPageViewModel.change(edit)":
-    "What the page looks like with the change, handed to the store as it is.",
   "feature/onboarding StartGoalViewModel.settle(explanation)":
     "Called in the same frame, before anything suspends: it builds the goal's input.",
+  "feature/people OwnPageViewModel.change(edit)":
+    "What the page looks like with the change, handed to the store as it is.",
 };
 
 const ROOT = path.join(import.meta.dirname, "..");

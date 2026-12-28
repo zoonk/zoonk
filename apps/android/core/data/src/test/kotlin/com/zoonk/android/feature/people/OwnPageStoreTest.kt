@@ -66,7 +66,11 @@ class OwnPageStoreTest {
             advanceUntilIdle()
             assertEquals(PageOutcome.Saved, second.await())
             assertEquals(listOf("One", "Two"), api.lines)
-            assertEquals("Two", store.page.state.value.value?.line)
+            assertEquals(
+                "Two",
+                store.page.state.value.value
+                    ?.line,
+            )
             assertEquals(emptyList<Any>(), store.edits.value)
             reading.cancel()
         }

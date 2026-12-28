@@ -48,9 +48,9 @@ import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.shareLink
 import com.zoonk.api.models.ReportInput
-import java.util.UUID
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /** Whom, or what of theirs, a menu shares and reports. */
 internal data class PersonTarget(
@@ -97,8 +97,14 @@ internal fun PersonMenu(
     }
 
     when (opened) {
-        PersonMenuOpens.Report -> ReportSheet(target, app) { opened = null }
-        PersonMenuOpens.Block -> ties?.let { BlockDialog(target.name, it) { opened = null } }
+        PersonMenuOpens.Report -> {
+            ReportSheet(target, app) { opened = null }
+        }
+
+        PersonMenuOpens.Block -> {
+            ties?.let { BlockDialog(target.name, it) { opened = null } }
+        }
+
         null -> {}
     }
 }

@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.get
@@ -32,10 +31,12 @@ import com.zoonk.android.ui.components.MenuSelect
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.readOnlyFieldState
+import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatDate
 import com.zoonk.api.models.NewPageRoleEnded
 import com.zoonk.api.models.ProfileDate
-import java.time.Month
+import java.time.LocalDate
 
 /** A month and a year as they're typed, so half a year stays on the screen. */
 @Stable
@@ -46,7 +47,11 @@ internal class TypedDate(
     var month by monthState
 
     /** Null without a year, or one nobody could mean. */
-    val date: NewPageRoleEnded? get() = number?.takeIf { it in FIRST_YEAR..LAST_YEAR }?.let { NewPageRoleEnded(year = it, month = month?.toLong()) }
+    val date: NewPageRoleEnded? get() =
+        number
+            ?.takeIf {
+                it in FIRST_YEAR..LAST_YEAR
+            }?.let { NewPageRoleEnded(year = it, month = month?.toLong()) }
 
     private val number get() = year.words.toLongOrNull()
 
@@ -105,7 +110,10 @@ internal fun MonthSelect(
 ) {
     val locale = currentLocale()
     val label = stringResource(R.string.people_month)
-    val name = { value: Int? -> value?.let { Month.of(it).getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale) } ?: label }
+    val name = { value: Int? ->
+        value?.let { formatDate(LocalDate.now().withDayOfMonth(1).withMonth(it), locale, DateStyle.MonthName) }
+            ?: label
+    }
     MenuSelect(
         label = label,
         options = listOf(null) + (1..MONTHS.toInt()),

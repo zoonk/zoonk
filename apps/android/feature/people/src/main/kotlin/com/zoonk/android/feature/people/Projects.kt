@@ -57,11 +57,13 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.PersonTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LinkLabel
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
@@ -78,8 +80,8 @@ import com.zoonk.api.models.OwnProject
 import com.zoonk.api.models.PersonSummary
 import com.zoonk.api.models.ProfileProject
 import com.zoonk.api.models.Today
-import java.util.UUID
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /** Something somebody made, wherever a page lists them. */
 internal data class ShownProject(
@@ -120,7 +122,9 @@ private fun ProjectTile(
     end: (@Composable () -> Unit)?,
     onOpen: () -> Unit,
 ) = Column(modifier.opens(onOpen), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    project.imageUrl?.let { ProjectImage(it, Modifier.clip(RoundedCornerShape(ZoonkRadius.xl)).alpha(if (project.isShown) 1f else HIDDEN_ALPHA)) }
+    project.imageUrl?.let {
+        ProjectImage(it, Modifier.clip(RoundedCornerShape(ZoonkRadius.xl)).alpha(if (project.isShown) 1f else HIDDEN_ALPHA))
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
@@ -173,7 +177,13 @@ internal fun PersonProjectScreen(
                 stringResource(R.string.people_learn_project_line, project.title, line)
             }
         ProjectPage(
-            ProjectDetails(project.title, project.about ?: line, project.imageUrl, project.link?.url, project.skills.map { it.id to it.facts }),
+            ProjectDetails(
+                project.title,
+                project.about ?: line,
+                project.imageUrl,
+                project.link?.url,
+                project.skills.map { it.id to it.facts },
+            ),
             onBack = { navigator.back() },
             onSkill = { navigator.open(AppRoute.Person(item.username, PersonTab.Skills, skillId = it.toString())) },
             actions = { PersonMenu(PersonTarget(item.username, project.title, item.id), canBlock = false, ties = null, app) },
@@ -257,9 +267,11 @@ private fun ProjectWords(
         if (project.skills.isNotEmpty()) {
             Column {
                 SectionHeader(stringResource(R.string.people_skills_in_it))
-                project.skills.forEachIndexed { index, (id, facts) ->
-                    if (index > 0) ListDivider()
-                    ListRow(headline = { Text(facts.shownName()) }, modifier = Modifier.bleed(LIST_ITEM_INSET), onClick = { onSkill(id) })
+                Column(Modifier.bleed(LIST_ITEM_INSET)) {
+                    project.skills.forEachIndexed { index, (id, facts) ->
+                        if (index > 0) ListDivider()
+                        ListRow(headline = { Text(facts.shownName()) }, onClick = { onSkill(id) })
+                    }
                 }
             }
         }
@@ -289,10 +301,16 @@ internal fun LearnThisButton(
     sender: GoalSenderViewModel,
     goal: String,
     modifier: Modifier = Modifier,
+    /** Under the sheet's main action. */
+    isQuiet: Boolean = false,
 ) {
     val language = currentLocale().language
-    Button(onClick = { sender.send(goal, language) }, modifier = modifier, busy = sender.isSending) {
-        Text(stringResource(R.string.people_learn_this))
+    val send = { sender.send(goal, language) }
+    val words: @Composable RowScope.() -> Unit = { Text(stringResource(R.string.people_learn_this)) }
+    if (isQuiet) {
+        OutlinedButton(onClick = send, modifier = modifier, busy = sender.isSending, size = ButtonSize.Large, content = words)
+    } else {
+        Button(onClick = send, modifier = modifier, busy = sender.isSending, content = words)
     }
 }
 

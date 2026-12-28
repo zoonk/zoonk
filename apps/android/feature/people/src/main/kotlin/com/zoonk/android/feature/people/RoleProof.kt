@@ -54,8 +54,8 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.api.models.OwnRole
 import com.zoonk.api.models.WorkEmailProofInput
-import java.util.UUID
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /** Proving a job with a work email: an address, then the code it got. */
 @OptIn(SavedStateHandleSaveableApi::class)
@@ -113,7 +113,10 @@ internal class RoleProofViewModel(
         if (isWorking) return
         isWorking = true
         viewModelScope.launch {
-            val outcome = store.change(PageChange.Proof(roleId, WorkEmailProofInput(code = typed, email = address, id = UUID.fromString(id))))
+            val outcome =
+                store.change(
+                    PageChange.Proof(roleId, WorkEmailProofInput(code = typed, email = address, id = UUID.fromString(id))),
+                )
             if (outcome != PageOutcome.Saved) {
                 code.clearText()
                 problem = outcome
@@ -145,11 +148,17 @@ internal fun RoleProof(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (role.isEmailProved) ProofLine(stringResource(R.string.people_proved)) { DoneMark() }
                 if (role.isConfirmed) {
-                    ProofLine(stringResource(R.string.people_confirmed_by, company)) { ConfirmedMark(label = null, Modifier.size(markSize())) }
+                    ProofLine(
+                        stringResource(R.string.people_confirmed_by, company),
+                    ) { ConfirmedMark(label = null, Modifier.size(markSize())) }
                 }
             }
         } else if (domain != null) {
-            ProofSteps(company, domain, viewModel(key = "proof-${role.id}") { RoleProofViewModel(role.id, app.ownPage, createSavedStateHandle()) })
+            ProofSteps(
+                company,
+                domain,
+                viewModel(key = "proof-${role.id}") { RoleProofViewModel(role.id, app.ownPage, createSavedStateHandle()) },
+            )
         }
     }
 }
@@ -200,7 +209,7 @@ private fun ProofSteps(
                     contentType = ContentType.EmailAddress
                     contentDescription = label
                 },
-            placeholder = { Text("you@$domain") },
+            placeholder = { Text(exampleAddress(domain)) },
             isError = proof.problem == PageOutcome.NotWorkEmail,
             readOnly = proof.isWorking,
             keyboardOptions = addressKeyboard(KeyboardType.Email, ImeAction.Send),
@@ -237,3 +246,6 @@ private fun ProofSteps(
         }
     }
 }
+
+/** An address, the same in every language, as on the web. */
+private fun exampleAddress(domain: String) = "you@$domain"

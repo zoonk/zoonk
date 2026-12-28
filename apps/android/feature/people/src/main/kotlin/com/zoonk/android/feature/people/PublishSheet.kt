@@ -64,10 +64,10 @@ import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.PageDetailsInput
 import com.zoonk.api.models.ProfileBelt
-import java.time.LocalDate
-import java.util.UUID
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
+import java.time.LocalDate
+import java.util.UUID
 
 /** What's between a page and its public: an address, a look at all of it, and an age. */
 @Composable
@@ -355,7 +355,12 @@ private fun BesideName(
 
     SeenGroup(stringResource(R.string.people_beside_name)) {
         if (hasPhoto) {
-            SeenRow(stringResource(R.string.people_your_photo), null, page.photoState == OwnPage.PhotoState.SHOWN, onChange = pages::showPhoto)
+            SeenRow(
+                stringResource(R.string.people_your_photo),
+                null,
+                page.photoState == OwnPage.PhotoState.SHOWN,
+                onChange = pages::showPhoto,
+            )
         }
         if (belt != null) {
             if (hasPhoto) ListDivider()
@@ -381,7 +386,7 @@ private fun SeenGroup(
     rows: @Composable ColumnScope.() -> Unit,
 ) = Column {
     SectionHeader(title)
-    Column(content = rows)
+    Column(Modifier.bleed(LIST_ITEM_INSET), content = rows)
 }
 
 /** Whole words, with where it was under them, however long either is. */
@@ -395,7 +400,7 @@ private fun SeenRow(
     onChange: (Boolean) -> Unit,
 ) = ListRow(
     headline = { Text(title, color = if (isOn) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant) },
-    modifier = Modifier.bleed(LIST_ITEM_INSET).toggleable(value = isOn, role = Role.Switch, onValueChange = onChange),
+    modifier = Modifier.toggleable(value = isOn, role = Role.Switch, onValueChange = onChange),
     supporting =
         if (detail == null && !isRefused) {
             null

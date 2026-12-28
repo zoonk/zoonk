@@ -20,10 +20,8 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
-import com.zoonk.android.navigation.GateMessage
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.WholeWordsText
@@ -32,8 +30,8 @@ import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.api.models.Today
-import java.util.UUID
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /** Whose page an address is: the learner's own to change, somebody else's as others see it, or one they blocked. */
 @Composable
@@ -72,7 +70,7 @@ private fun WithPerson(
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val account = (session as? SessionState.SignedIn)?.takeUnless { it.isGuest }?.account?.user
     if (username == null || username == account?.username) {
-        if (account == null) OwnPageGate(navigator) else own()
+        if (account == null) PageScaffold(onBack = { navigator.back() }) { padding -> OwnPageGate(navigator, padding) } else own()
         return
     }
 
@@ -92,17 +90,6 @@ private fun WithPerson(
         }
     }
 }
-
-/** A guest has no page until there's an account to keep it. */
-@Composable
-private fun OwnPageGate(navigator: AppNavigator) =
-    PageScaffold(onBack = { navigator.back() }) { padding ->
-        GateMessage(
-            title = stringResource(R.string.people_your_page),
-            description = stringResource(R.string.people_gate),
-            padding = padding,
-        ) { main -> Button(onClick = { navigator.open(AppRoute.Login) }, modifier = main) { Text(stringResource(R.string.gate_log_in)) } }
-    }
 
 /** In the place of somebody's page, for whoever blocked them: it happened, and it can be undone. */
 @Composable

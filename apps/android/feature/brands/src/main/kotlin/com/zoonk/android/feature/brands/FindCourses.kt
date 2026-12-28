@@ -118,7 +118,10 @@ internal class CourseIndex(
             }
         }
         val best = scores.maxOrNull()?.takeIf { it > 0 } ?: return emptyList()
-        return entries.indices.filter { scores[it] >= best / 2 }.sortedByDescending { scores[it] }.map { entries[it].course }
+        return entries.indices
+            .filter { scores[it] >= best / 2 }
+            .sortedByDescending { scores[it] }
+            .map { entries[it].course }
     }
 
     /** The words of a sentence that say what it's about, or all of them when none does. */

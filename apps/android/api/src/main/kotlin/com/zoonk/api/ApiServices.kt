@@ -2,7 +2,6 @@ package com.zoonk.api
 
 import com.zoonk.api.apis.AccountApi
 import com.zoonk.api.apis.BrandsApi
-import com.zoonk.api.apis.PeopleApi
 import com.zoonk.api.apis.CertificatesApi
 import com.zoonk.api.apis.ChaptersApi
 import com.zoonk.api.apis.CodeApi
@@ -23,6 +22,7 @@ import com.zoonk.api.apis.MilestonesApi
 import com.zoonk.api.apis.MindMapsApi
 import com.zoonk.api.apis.MistakesApi
 import com.zoonk.api.apis.OnboardingApi
+import com.zoonk.api.apis.PeopleApi
 import com.zoonk.api.apis.PlansApi
 import com.zoonk.api.apis.ProfileApi
 import com.zoonk.api.apis.ProgressApi

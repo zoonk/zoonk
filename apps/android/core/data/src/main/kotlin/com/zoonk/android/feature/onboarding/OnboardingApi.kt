@@ -550,7 +550,8 @@ private suspend fun ApiClients.uploadToken(
     purpose: UploadTokenRequestPayload.Purpose?,
 ) = clients(session).sources.createUploadToken(
     UploadTokenRequest(
-        payload = UploadTokenRequestPayload(
+        payload =
+            UploadTokenRequestPayload(
                 clientPayload = null,
                 multipart = false,
                 pathname = pathname,

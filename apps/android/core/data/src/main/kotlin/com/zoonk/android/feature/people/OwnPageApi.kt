@@ -170,19 +170,75 @@ class LiveOwnPageApi(
         val picture = (change as? PageChange.Picture)?.file?.let { PagePictureInput(upload(session, photo(it))) }
         return perform {
             when (change) {
-                is PageChange.Details -> people.updateOwnPage(change.input)
-                is PageChange.Role -> if (change.isNew) people.addPageRole(change.asNew()) else people.savePageRole(change.id, change.input)
-                is PageChange.Project -> if (change.isNew) people.addPageProject(change.asNew()) else people.savePageProject(change.id, change.input)
-                is PageChange.Skill -> if (change.isNew) people.addPageSkill(change.asNew()) else people.savePageSkill(change.id, change.input())
-                is PageChange.Interest -> if (change.isNew) people.addPageInterest(change.asNew()) else people.savePageInterest(change.id, change.input)
-                is PageChange.NewLink -> people.addPageLink(change.input)
-                is PageChange.Visibility -> people.setPageVisibility(change.input)
-                is PageChange.Order -> people.orderPageRows(PageOrderInput(change.ids, change.section))
-                is PageChange.Remove -> people.remove(change)
-                is PageChange.Publish -> people.publishOwnPage(change.input)
-                PageChange.Unpublish -> people.unpublishOwnPage()
-                is PageChange.Picture -> people.picture(change.projectId, picture)
-                is PageChange.Proof -> people.provePageRole(change.roleId, change.input)
+                is PageChange.Details -> {
+                    people.updateOwnPage(change.input)
+                }
+
+                is PageChange.Role -> {
+                    if (change.isNew) people.addPageRole(change.asNew()) else people.savePageRole(change.id, change.input)
+                }
+
+                is PageChange.Project -> {
+                    if (change.isNew) {
+                        people.addPageProject(
+                            change.asNew(),
+                        )
+                    } else {
+                        people.savePageProject(change.id, change.input)
+                    }
+                }
+
+                is PageChange.Skill -> {
+                    if (change.isNew) {
+                        people.addPageSkill(
+                            change.asNew(),
+                        )
+                    } else {
+                        people.savePageSkill(change.id, change.input())
+                    }
+                }
+
+                is PageChange.Interest -> {
+                    if (change.isNew) {
+                        people.addPageInterest(
+                            change.asNew(),
+                        )
+                    } else {
+                        people.savePageInterest(change.id, change.input)
+                    }
+                }
+
+                is PageChange.NewLink -> {
+                    people.addPageLink(change.input)
+                }
+
+                is PageChange.Visibility -> {
+                    people.setPageVisibility(change.input)
+                }
+
+                is PageChange.Order -> {
+                    people.orderPageRows(PageOrderInput(change.ids, change.section))
+                }
+
+                is PageChange.Remove -> {
+                    people.remove(change)
+                }
+
+                is PageChange.Publish -> {
+                    people.publishOwnPage(change.input)
+                }
+
+                PageChange.Unpublish -> {
+                    people.unpublishOwnPage()
+                }
+
+                is PageChange.Picture -> {
+                    people.picture(change.projectId, picture)
+                }
+
+                is PageChange.Proof -> {
+                    people.provePageRole(change.roleId, change.input)
+                }
             }
         }
     }

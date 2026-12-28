@@ -113,7 +113,11 @@ internal fun PageMissionRow(
     open: () -> Unit,
 ) {
     val done = mission.steps.count { it.isDone }
-    val next = mission.steps.firstOrNull { !it.isDone }?.key?.step
+    val next =
+        mission.steps
+            .firstOrNull { !it.isDone }
+            ?.key
+            ?.step
     ListRow(
         headline = { Text(stringResource(R.string.people_your_page)) },
         modifier = modifier,

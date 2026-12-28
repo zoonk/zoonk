@@ -1,9 +1,8 @@
 package com.zoonk.android.feature.people
 
-import androidx.compose.ui.semantics.Role
 import com.zoonk.android.navigation.PersonTab
-import java.util.UUID
 import kotlinx.serialization.Serializable
+import java.util.UUID
 
 /** What's open over one's own page, one at a time. Something new has its id from the start, so a save sent twice adds it once. */
 @Serializable

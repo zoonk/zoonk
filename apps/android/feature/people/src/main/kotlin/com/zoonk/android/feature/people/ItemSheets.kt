@@ -39,10 +39,10 @@ import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.PageProjectInput
-import java.net.URI
-import java.util.UUID
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import java.net.URI
+import java.util.UUID
 
 /** Something they made: its picture, a title and as much about it as they like. */
 @Composable
@@ -214,7 +214,13 @@ internal fun OwnSkillSheet(
         isReady = !isTyped || name.words.isNotEmpty(),
         onSave = {
             pages.save(
-                PageChange.Skill(id, isNew = skill == null, name = name.words.takeIf { isTyped }, projectIds = projectIds, roleIds = roleIds),
+                PageChange.Skill(
+                    id,
+                    isNew = skill == null,
+                    name = name.words.takeIf { isTyped },
+                    projectIds = projectIds,
+                    roleIds = roleIds,
+                ),
                 typed,
             )
         },

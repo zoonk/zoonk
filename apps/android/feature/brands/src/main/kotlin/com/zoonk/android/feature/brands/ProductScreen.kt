@@ -112,13 +112,23 @@ private fun ProductPage(
         },
     ) { width ->
         when (tab) {
-            ProductTab.About -> uses(product, width) { navigator.open(it.route(brand.slug)) }
-            ProductTab.Updates -> updates(product, navigator::open)
-            ProductTab.Jobs -> jobs(jobs, brand.slug, product.name, navigator::open) { product.id in it.productIds }
-            ProductTab.People ->
+            ProductTab.About -> {
+                uses(product, width) { navigator.open(it.route(brand.slug)) }
+            }
+
+            ProductTab.Updates -> {
+                updates(product, navigator::open)
+            }
+
+            ProductTab.Jobs -> {
+                jobs(jobs, brand.slug, product.name, navigator::open) { product.id in it.productIds }
+            }
+
+            ProductTab.People -> {
                 people(people, peopleColumns(width), onOpen = { navigator.open(AppRoute.Person(it.username)) }) {
                     NoPeople(brand.name, brand.isClaimed, product.name)
                 }
+            }
         }
     }
 }
