@@ -124,7 +124,7 @@ test("an address leads on when its owner moved or stopped paying, and shows noth
     request.get(urlOf(NORA, "/jonas-weber.zoonk.me")),
   ]);
 
-  expect(left.headers().location).toBe("https://nora-lindqvist.zoonk.me/");
+  expect(left.headers().location).toBe("https://nora-lindqvist.zoonk.me");
   expect(unpaid.headers().location).toMatch(/\/@mina_okafor$/u);
 
   expect([unpublished, removed, inside].map((page) => page.status())).toStrictEqual([
