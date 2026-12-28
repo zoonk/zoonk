@@ -110,6 +110,20 @@ describe(toDrawnScreens, () => {
     });
   });
 
+  it("leaves room for the learner's own example on what it's for, and nowhere else", async () => {
+    const screens = toScreens(await recordDrawing(CUPS), {
+      ...lessonWith({}),
+      opening: { picture: [icon, icon], text: "A cup holds what you pour." },
+    });
+
+    const slots = screens.flatMap(({ content }, index) =>
+      "exampleLineSlot" in content ? [[index, content.exampleLineSlot]] : [],
+    );
+
+    expect(slots).toStrictEqual([[1, { idea: "A cup holds what you pour." }]]);
+    expect(safeParseStepContent("explanation", screens[1]?.content).success).toBe(true);
+  });
+
   it("asks a written question that takes the answer itself, and says why with its verdict", async () => {
     const question = {
       accepted: ["3 mols"],
