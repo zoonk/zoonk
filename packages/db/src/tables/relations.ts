@@ -168,9 +168,15 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   brandOpenings: {
+    /** The ones the company took out too, which nobody reads on its page. */
+    allLines: r.many.openingLines({ from: r.brandOpenings.id, to: r.openingLines.openingId }),
     course: r.one.courses({ from: r.brandOpenings.courseId, to: r.courses.id }),
     goals: r.many.goals({ from: r.brandOpenings.id, to: r.goals.brandOpeningId }),
-    lines: r.many.openingLines({ from: r.brandOpenings.id, to: r.openingLines.openingId }),
+    lines: r.many.openingLines({
+      from: r.brandOpenings.id,
+      to: r.openingLines.openingId,
+      where: { position: { isNotNull: true } },
+    }),
     organization: r.one.organizations({
       from: r.brandOpenings.organizationId,
       optional: false,

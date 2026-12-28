@@ -304,8 +304,8 @@ describe("Openings from a company's jobs page", () => {
 
     await db.insert(tables.brandOpenings).values(
       [
-        { place: "Chicago", slug: "chicago", title: "Field technician" },
         { place: "Houston", slug: "houston", title: "Field Technician" },
+        { place: "Chicago", slug: "chicago", title: "Field technician" },
         { place: "Houston", slug: "sales", team: "Sales", title: "Field technician" },
         { slug: "one", title: "Trainer" },
         { slug: "two", title: "Trainer" },
@@ -321,15 +321,15 @@ describe("Openings from a company's jobs page", () => {
 
     expect(
       listed.map(({ places }) => places.map(({ slug }) => slug).join(" ")).toSorted(),
-    ).toStrictEqual(["chicago houston", "one", "sales", "two"]);
+    ).toStrictEqual(["houston chicago", "one", "sales", "two"]);
 
     await expect(
       getBrandOpening({ brandSlug, language: "en", openingSlug: "houston" }),
     ).resolves.toMatchObject({
       place: "Houston",
       places: [
-        { applyUrl: "https://apply.example/chicago", slug: "chicago" },
         { applyUrl: "https://apply.example/houston", slug: "houston" },
+        { applyUrl: "https://apply.example/chicago", slug: "chicago" },
       ],
     });
   });

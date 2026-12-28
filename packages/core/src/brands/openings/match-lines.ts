@@ -68,13 +68,16 @@ function findLessons({ language, openingId }: OwedMatch) {
   });
 }
 
-/** The requirements no lesson in this language is tied to, so what the company tied stays as it is. */
+/**
+ * The requirements no lesson in this language is tied to, so what the company tied stays as it is. One
+ * it took out is among them, so an undo brings it back with its lessons.
+ */
 function findUntied({ language, openingId }: OwedMatch) {
   return db.query.brandOpenings
     .findFirst({
       where: { id: openingId },
       with: {
-        lines: {
+        allLines: {
           orderBy: (row) => [asc(row.section), asc(row.position)],
           where: { ...REQUIREMENT, NOT: { skills: { skill: { language } } } },
           with: { words: true },
@@ -91,7 +94,7 @@ function findUntied({ language, openingId }: OwedMatch) {
 export async function matchOpeningLines(match: OwedMatch): Promise<void> {
   const [opening, lessons] = await Promise.all([findUntied(match), findLessons(match)]);
 
-  const lines = (opening?.lines ?? []).flatMap(({ id, words }) => {
+  const lines = (opening?.allLines ?? []).flatMap(({ id, words }) => {
     const own = words.find((word) => word.language === opening?.language) ?? words[0];
     return own ? [{ id, text: own.text }] : [];
   });

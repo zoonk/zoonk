@@ -1,0 +1,43 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4b1d4d51-1e71-419d-8472-059832817fd3",
+  "prevIds": [
+    "c9bd9167-2e1b-4633-a57a-813bf50200c6",
+    "a8d1a00e-f106-45ae-bab3-3531c001f7ea",
+    "bd35c1ee-d099-4a20-8f9f-33065e1b249f",
+    "10088f51-595e-4963-9874-7e4240dfe388",
+    "cb323596-cf72-4cfc-a51f-6904e47fb297",
+    "ed52b389-d026-4a44-933c-b8656c266b3a"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "opening_lines",
+        "position"
+      ],
+      "writes": [
+        "s|colprop|public.opening_lines.position.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.opening_lines",
+        "n|sch|public",
+        "n|col|public.opening_lines.position"
+      ],
+      "sqlHash": "82dc6bea3b80699d"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"opening_lines\",\"position\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}
