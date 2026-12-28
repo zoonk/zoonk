@@ -3,27 +3,17 @@
   "version": "10",
   "dialect": "postgres",
   "id": "c9bd9167-2e1b-4633-a57a-813bf50200c6",
-  "prevIds": [
-    "4eb51142-933a-4de7-891f-1b22534571d2"
-  ],
+  "prevIds": ["4eb51142-933a-4de7-891f-1b22534571d2"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "academy_courses",
-        "picture_attempts"
-      ],
+      "statementTarget": ["column", "public", "academy_courses", "picture_attempts"],
       "writes": [
         "s|col|public.academy_courses.picture_attempts",
         "n|col|public.academy_courses.picture_attempts",
         "e|col|public.academy_courses.picture_attempts"
       ],
-      "reads": [
-        "n|tbl|public.academy_courses",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.academy_courses", "n|sch|public"]
     }
   ],
   "deltas": [
