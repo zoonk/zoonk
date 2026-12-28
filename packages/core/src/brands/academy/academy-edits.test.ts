@@ -211,6 +211,69 @@ describe("a company putting its page right", () => {
     );
   });
 
+  it("puts a topic back with its courses, but not one moved to another since", async () => {
+    const { academy, change, show, undo } = await team();
+    const { first, second } = academy.topics;
+    const { last, lead } = academy.courses;
+    const removed = await change({ id: first.id, model: "BrandTopic", remove: true });
+
+    await expect(show()).resolves.toMatchObject({
+      loose: ["Ask for a deposit", "Say no kindly"],
+      topics: [["Close the month"]],
+    });
+
+    await change({ id: last.id, model: "AcademyCourse", set: { topicId: second.id } });
+    await expect(undo(removed)).resolves.toMatchObject({ status: "published" });
+
+    await expect(show()).resolves.toMatchObject({
+      loose: [],
+      topics: [["Ask for a deposit"], ["Say no kindly", "Close the month"]],
+    });
+
+    await expect(
+      change({ id: lead.id, model: "AcademyCourse", set: { topicId: null } }),
+    ).resolves.toMatchObject({ status: "published" });
+  });
+
+  it("keeps the topic a colleague moved a course to, and never takes another company's", async () => {
+    const [{ academy, organizationId, show }, elsewhere] = await Promise.all([
+      team(),
+      companyWorld(),
+    ]);
+
+    const { id } = academy.courses.lead;
+    const { first, second } = academy.topics;
+
+    const move = (topicId: string | null) =>
+      publishEdits({
+        edits: [{ id, model: "AcademyCourse", set: { topicId }, was: { topicId: first.id } }],
+        organizationId,
+      });
+
+    await expect(move(elsewhere.academy.topics.first.id)).resolves.toMatchObject({
+      status: "invalid",
+    });
+
+    await expect(move(second.id)).resolves.toMatchObject({ status: "published" });
+    await expect(move(null)).resolves.toMatchObject({ status: "changed" });
+
+    await expect(show()).resolves.toMatchObject({
+      topics: [["Say no kindly"], ["Ask for a deposit", "Close the month"]],
+    });
+  });
+
+  it("never names two topics of a page the same", async () => {
+    const { academy, change } = await team();
+
+    await expect(
+      change({ create: { names: { en: "freelancers" } }, model: "BrandTopic" }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    await expect(
+      change({ id: academy.topics.second.id, model: "BrandTopic", set: { en: "Freelancers" } }),
+    ).resolves.toMatchObject({ status: "invalid" });
+  });
+
   it("takes a plan to change a lesson, alone or beside the page's own words", async () => {
     const { academy, change, lessonId, organizationId } = await team();
     const lesson = { id: lessonId, model: "Lesson", set: { title: "Send it today" } };
