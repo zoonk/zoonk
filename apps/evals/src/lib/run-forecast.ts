@@ -86,12 +86,14 @@ function describeHistory({
  * billed in units no output recorded (seconds of audio, say), so its price is unknown too.
  */
 function priceRun({
+  isOnSeat = false,
   model,
   outputs,
   planned,
   prices,
   tier,
 }: {
+  isOnSeat?: boolean;
   model: ModelConfig;
   outputs: Map<string, OutputEntry[]>;
   planned: string[];
@@ -99,7 +101,6 @@ function priceRun({
   tier: Projection;
 }): Price {
   const own = outputs.get(model.id) ?? [];
-  const isOnSeat = tier === priceAtEvalTier;
 
   if (own.length > 0 && (model.kind === "speech" || model.kind === "transcription")) {
     const usd = priceEach({
@@ -228,9 +229,21 @@ function priceJudgment({
 }
 
 /** A seat answers what it can for free, and the API the rest: a picture, a tool, a used-up limit. */
-function priceSeatRun(params: Omit<Parameters<typeof priceRun>[0], "tier">): Price {
-  const onSeat = priceRun({ ...params, tier: priceAtEvalTier });
+function priceEvalRun(params: Omit<Parameters<typeof priceRun>[0], "isOnSeat" | "tier">): Price {
+  const { model, outputs } = params;
   const onApi = priceRun({ ...params, tier: priceOnApi });
+
+  const run = {
+    modelId: model.gatewayModelId,
+    // Without a level of its own, a model runs at the task's, as its last run did.
+    reasoning: model.reasoning ?? outputs.get(model.id)?.at(-1)?.generation?.reasoning,
+  };
+
+  if (!runsOnSeat(run)) {
+    return onApi;
+  }
+
+  const onSeat = priceRun({ ...params, isOnSeat: true, tier: priceAtEvalTier(run) });
 
   return (
     onSeat && {
@@ -289,15 +302,8 @@ export async function forecastTask({
       const judged = [...new Set([...generated, ...toScore.map((output) => output.testCaseId)])];
       const next = { model, outputs, planned: generated, prices };
 
-      const priceNext = () => {
-        if (latency) {
-          return priceRun({ ...next, tier: priceAtProductionTier(task.id) });
-        }
-
-        return runsOnSeat(model.gatewayModelId)
-          ? priceSeatRun(next)
-          : priceRun({ ...next, tier: priceOnApi });
-      };
+      const priceNext = () =>
+        latency ? priceRun({ ...next, tier: priceAtProductionTier(task.id) }) : priceEvalRun(next);
 
       return {
         generate: generated.length,

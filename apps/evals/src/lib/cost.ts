@@ -101,8 +101,19 @@ export function priceAtProductionTier(taskId: TaskId): Projection {
 export const priceOnApi: Projection = ({ serviceTier }) =>
   serviceTier === "flex" ? "flex" : undefined;
 
-export const priceAtEvalTier: Projection = (call) =>
-  runsOnSeat(call.modelId) ? SEAT_TIER : priceOnApi(call);
+/** `reasoning` is the level the run's own model thinks at, which decides whether a seat takes it. */
+export function priceAtEvalTier({
+  modelId,
+  reasoning,
+}: Parameters<typeof runsOnSeat>[0]): Projection {
+  return (call) =>
+    runsOnSeat({
+      modelId: call.modelId,
+      reasoning: call.modelId === modelId ? reasoning : undefined,
+    })
+      ? SEAT_TIER
+      : priceOnApi(call);
+}
 
 /**
  * A charge the gateway's credits paid holds the tokens at the served tier and any fees beside them

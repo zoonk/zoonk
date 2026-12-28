@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { setTimeout } from "node:timers/promises";
 import { type LanguageModelMiddleware, simulateStreamingMiddleware } from "ai";
 import { recordCalls } from "../spend-meter";
-import { SEAT_TIER } from "../types";
+import { type OutputEntry, SEAT_TIER } from "../types";
 import { askClaudeSeat } from "./claude-seat";
 import { askCodexSeat } from "./codex-seat";
 import { type SeatAnswer, type SeatEffort, SeatLimitError, type SeatQuestion } from "./seat-client";
@@ -83,9 +83,19 @@ export function payForEveryCall(): void {
   paying.enterWith(true);
 }
 
-/** Whether the script's next call to the model goes to a subscription, unless a seat can't ask it. */
-export function runsOnSeat(modelId: string): boolean {
-  return !paying.getStore() && hasSeat(modelId);
+/**
+ * Whether the script's next call goes to a subscription, unless it holds what a seat can't take. The
+ * level is a call's own, or the one a saved run recorded.
+ */
+export function runsOnSeat({
+  modelId,
+  reasoning,
+}: {
+  modelId: string;
+  reasoning?: NonNullable<OutputEntry["generation"]>["reasoning"];
+}): boolean {
+  const level = reasoning === "mixed" || reasoning === "unknown" ? undefined : reasoning;
+  return !paying.getStore() && toEffort({ modelId, reasoning: level }) !== null;
 }
 
 function toText(parts: { text?: string; type: string }[]): string | null {

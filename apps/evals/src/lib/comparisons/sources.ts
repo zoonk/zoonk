@@ -170,7 +170,13 @@ function savedForecastCosts({
     }) + getCallsCost({ calls: run.extraCalls ?? [], prices: PRICES });
 
   return runs.map((run) => ({
-    eval: price(run, priceAtEvalTier),
+    eval: price(
+      run,
+      priceAtEvalTier({
+        modelId: run.generation?.model ?? model.gatewayModelId,
+        reasoning: run.generation?.reasoning,
+      }),
+    ),
     production: price(run, priceAtProductionTier(taskId)),
     testCaseId: run.testCaseId,
   }));

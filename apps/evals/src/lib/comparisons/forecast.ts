@@ -100,8 +100,11 @@ export async function forecastReads(
 
     const mean = inputTokens.reduce((a, b) => a + b, 0) / Math.max(inputTokens.length, 1);
 
+    const isOnSeat =
+      reader.channel === "seat" && !readsImages && runsOnSeat({ modelId: reader.model });
+
     const gatewayUsd =
-      reader.channel === "owner" || packets === 0 || (reader.channel === "seat" && !readsImages)
+      reader.channel === "owner" || packets === 0 || isOnSeat
         ? 0
         : packets *
           getCallCost({
@@ -143,7 +146,7 @@ export async function forecastKeySolves({
   slots: Manifest["runsCompared"];
   task: RegisteredTask | null;
 }) {
-  if (!manifest.requiresAnswerKeyCheck || runsOnSeat(SOLVER_MODEL)) {
+  if (!manifest.requiresAnswerKeyCheck || runsOnSeat({ modelId: SOLVER_MODEL })) {
     return 0;
   }
 
