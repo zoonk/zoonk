@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { drawnLessonFixture } from "../../library/drawings/_test-utils/drawn-lesson";
+import { fakeStage } from "../../library/drawings/_test-utils/fake-stage";
 import { answerScreen } from "../_test-utils/answer-screen";
 import { placeAt, playAs, writeCourse } from "../_test-utils/given-course";
 import { takeAlone } from "../_test-utils/take-alone";
@@ -9,6 +11,10 @@ import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/te
 import { runOwnCapability } from "../access/run-own-capability";
 import { loadToPlay } from "./_utils/given-content";
 import { countAlone } from "./count-alone";
+
+vi.mock("../../library/drawings/page/open-stage", () => ({
+  withStage: (_load: unknown, work: (stage: typeof fakeStage) => unknown) => work(fakeStage),
+}));
 
 const LAST = 2;
 const SUPPORT = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
@@ -139,6 +145,33 @@ describe("the end of a lesson", () => {
     });
 
     await expect(finish(placeAt(steps[1]?.id ?? ""))).resolves.toMatchObject({ passed: false });
+  });
+
+  it("counts each thing somebody places on a lesson's drawing, not the whole board", async () => {
+    const world = await makeTeamsWorld();
+    const { lesson, steps } = await drawnLessonFixture();
+    const board = steps.findLast(({ kind }) => kind === "activity")?.id ?? "";
+    await writeCourse(world, { lessons: [lesson], trainingId: world.refunds.trainingId });
+
+    const { answer, finish } = playAs(world, "nina", {
+      givenId: world.refunds.workOf("nina"),
+      lessonId: lesson.id,
+    });
+
+    // The second of three goes to the other place.
+    const pairs = Object.fromEntries([1, 2, 3].map((at) => [`situation-${at}`, "ending-2"]));
+
+    await answer({
+      answer: { answer: { kind: "assignment", pairs }, kind: "activity" },
+      attemptId: randomUUID(),
+      stepId: board,
+    });
+
+    await expect(finish(placeAt(steps.at(-1)?.id ?? ""))).resolves.toMatchObject({
+      passed: false,
+      right: 2,
+      wrong: 1,
+    });
   });
 
   it("starts at the version on the screen only while it's a new one", async () => {
