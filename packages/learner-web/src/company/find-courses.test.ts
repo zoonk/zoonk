@@ -94,6 +94,33 @@ describe(findCourses, () => {
     expect(titles("値段")).toStrictEqual(["値段の決め方"]);
     expect(titles("nao preciso")).toStrictEqual(["Cobre sem vergonha"]);
   });
+
+  it.each([
+    ["why does my lamp flicker", "Stop a lamp that flickers", "Hang a lamp from a hook"],
+    ["pulire il paralume", "Pulisci i paralumi di stoffa", "Appendi il lampadario"],
+    ["cartões para comprar", "Compre sem usar o cartão", "Guarde para viajar"],
+    ["복도가 어두워요", "밤에 복도를 밝히기", "전구를 갈기"],
+    ["wymiana żarówek", "Wymieniaj żarówki raz na lata", "Powieś żyrandol"],
+  ])("finds “%s” under other endings", (words, title, other) => {
+    const own = indexCourses({
+      courses: [other, title].map((name) => course({ title: name })),
+      topics: [],
+    });
+
+    expect(findCourses({ index: own, words })[0]).toMatchObject({ title });
+  });
+
+  it("still finds what most of a page is about", () => {
+    const own = indexCourses({
+      courses: ["Lift at the gym", "Rest at the gym", "Eat before the gym", "Join a gym"].map(
+        (title) => course({ title }),
+      ),
+      topics: [],
+    });
+
+    expect(findCourses({ index: own, words: "my gym" })).toHaveLength(4);
+    expect(findCourses({ index: own, words: "learn to play the guitar" })).toStrictEqual([]);
+  });
 });
 
 describe(listCourseTopics, () => {
