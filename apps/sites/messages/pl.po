@@ -1043,7 +1043,7 @@ msgstr "Oczekujące zmiany"
 #: src/components/dashboard/claimed-jobs.tsx
 msgctxt "oUWADl"
 msgid "No"
-msgstr ""
+msgstr "Nie"
 
 #. A company's answer about somebody who says they had a job there: they did, with that title and those years.
 #: src/components/dashboard/claimed-jobs.tsx
