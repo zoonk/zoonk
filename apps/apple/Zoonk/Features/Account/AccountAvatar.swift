@@ -22,16 +22,20 @@ struct AccountAvatar: View {
   let size: CGFloat
 
   init(user: AccountUser?, size: CGFloat) {
-    initials = user.map { String($0.preferredName.prefix(1)).uppercased() }
+    initials = user.map { Self.initials(of: $0.preferredName) }
     imageURL = user?.image.flatMap(URL.init(string:))
     self.size = size
   }
 
   init(name: String, image: String?, size: CGFloat) {
-    initials = name.split(whereSeparator: \.isWhitespace).prefix(2).map { String($0.prefix(1)) }
-      .joined().uppercased()
+    initials = Self.initials(of: name)
     imageURL = image.flatMap(URL.init(string:))
     self.size = size
+  }
+
+  private static func initials(of name: String) -> String {
+    name.split(whereSeparator: \.isWhitespace).prefix(2).map { String($0.prefix(1)) }
+      .joined().uppercased()
   }
 
   var body: some View {
