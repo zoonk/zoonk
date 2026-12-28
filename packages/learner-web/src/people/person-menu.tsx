@@ -52,7 +52,8 @@ export function PersonMenu({
         <DropdownMenuItem onClick={() => setOpened("report")}>
           <FlagIcon aria-hidden="true" />
           {t({
-            description: "Tells Zoonk that somebody's page breaks the rules.",
+            description:
+              "A button, as on a social network: denounces somebody's page for breaking the rules.",
             message: "Report",
           })}
         </DropdownMenuItem>

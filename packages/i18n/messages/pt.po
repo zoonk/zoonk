@@ -274,6 +274,11 @@ msgctxt "3WEN88"
 msgid "Start"
 msgstr "Início"
 
+#. Remove a row from your page.
+msgctxt "3X1NJt"
+msgid "Remove"
+msgstr "Remover"
+
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you take a mock exam."
@@ -459,6 +464,11 @@ msgstr "Com base nos seus últimos {arg1} simulados mais curtos"
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "Pergunte para {arg1} sobre este capítulo"
+
+#. Current job title and company or school.
+msgctxt "6iK2Ko"
+msgid "{arg1} at {arg2}"
+msgstr "{arg1} em {arg2}"
 
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
@@ -729,6 +739,11 @@ msgstr "pertence ao grupo {arg1}"
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "Isso me ajuda a escolher quais situações praticar primeiro."
+
+#. Name of an interest.
+msgctxt "AZ6-H_"
+msgid "Name"
+msgstr "Nome"
 
 msgctxt "A_3CZc"
 msgid "Start free"
@@ -1787,6 +1802,12 @@ msgstr "Você chegou ao limite de novos objetivos de hoje. Amanhã tem mais, ou 
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Confira sua conexão."
+
+#. All courses, before the topics.
+#. The first in a row of topics over a company's courses: shows every course.
+msgctxt "UtD7AG"
+msgid "All"
+msgstr "Todos"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.

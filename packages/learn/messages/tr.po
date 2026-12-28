@@ -2351,7 +2351,7 @@ msgstr "Tamamlanma tarihi"
 #: src/certificates/certificate-details.tsx
 msgctxt "gqZWKx"
 msgid "Test passed"
-msgstr "Sınavı geçti"
+msgstr "Testi geçtiği tarih"
 
 #: src/certificates/certificate-details.tsx
 #: src/journey/preparation/use-preparation-parts.ts
@@ -4843,7 +4843,7 @@ msgstr "CV’n okunuyor"
 #: src/generation/use-generation-copy.ts
 msgctxt "St3-lo"
 msgid "Filling your page"
-msgstr "Sayfan dolduruluyor"
+msgstr "Sayfanı dolduruyoruz"
 
 #. While somebody's CV is read to fill their page.
 #: src/generation/use-generation-copy.ts
@@ -12781,11 +12781,6 @@ msgctxt "nZaq1K"
 msgid "Allow the microphone. The test ends with a call."
 msgstr "Mikrofona izin ver. Test bir sohbetle tamamlanır."
 
-#: src/skill-test/skill-test-start.tsx
-msgctxt "UIUcbm"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# soru} other {# soru}}"
-
 #. Beside “24 questions”, before a test: how many right answers pass it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "j7BpRM"
@@ -12802,11 +12797,11 @@ msgctxt "zEYkgY"
 msgid "Talk"
 msgstr "Konuş"
 
-#. Under a test's name, before it starts: nobody and nothing helps, and its time doesn't pause.
+#. Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "qakqev"
 msgid "On your own. Once you start, the clock runs."
-msgstr "Tek başınasın. Başlayınca süre işlemeye başlar."
+msgstr "Yardım almadan. Başlayınca süre işlemeye başlar."
 
 #. A switch before a test: doubles its time, for who needs it.
 #: src/skill-test/skill-test-start.tsx

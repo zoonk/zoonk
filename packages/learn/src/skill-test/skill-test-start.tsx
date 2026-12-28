@@ -20,6 +20,7 @@ import {
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { TaskActions } from "../_components/task-layout";
 import { useAppLocale } from "../_utils/locale";
+import { useExamQuestionCount } from "../exam/use-exam-question-count";
 import { type GenerationRun } from "../generation/generation-run";
 import { GenerationWait } from "../generation/generation-wait";
 import { TaskFrame, TaskMainLink } from "../shell/task-frame";
@@ -64,6 +65,7 @@ function PartRow({
 /** A part for every question, and a notch where a pass is. Nothing is done yet, so nothing is blue. */
 function CourseSize({ questions, toPass }: { questions: number; toPass: number }) {
   const t = useExtracted();
+  const toQuestions = useExamQuestionCount();
 
   return (
     <div className="border-border flex flex-col gap-3 border-b pb-5">
@@ -77,7 +79,7 @@ function CourseSize({ questions, toPass }: { questions: number; toPass: number }
       </div>
       <div className="flex items-baseline justify-between gap-4 text-base">
         <span className="font-medium">
-          {t("{count, plural, one {# question} other {# questions}}", { count: questions })}
+          {toQuestions(questions)}
         </span>
         <span className="text-muted-foreground">
           {t({
@@ -93,15 +95,14 @@ function CourseSize({ questions, toPass }: { questions: number; toPass: number }
 
 function LanguageParts({ rules, words }: { rules: Rules; words: number }) {
   const t = useExtracted();
+  const toQuestions = useExamQuestionCount();
   const toMinutes = useMinutes();
 
   return (
     <>
       <PartRow icon={BookOpenIcon} title={t("Read and listen")}>
         <ListRowTrailing className="text-sm">
-          {t("{count, plural, one {# question} other {# questions}}", {
-            count: rules.questionsPerSkill * 2,
-          })}
+          {toQuestions(rules.questionsPerSkill * 2)}
         </ListRowTrailing>
       </PartRow>
       <PartRow icon={PenLineIcon} title={t("Write")}>
@@ -212,7 +213,7 @@ export function SkillTestStart({
           <StepDetail>
             {t({
               description:
-                "Under a test's name, before it starts: nobody and nothing helps, and its time doesn't pause.",
+                "Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause.",
               message: "On your own. Once you start, the clock runs.",
             })}
           </StepDetail>

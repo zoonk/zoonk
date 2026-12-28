@@ -445,7 +445,7 @@ msgstr "Produkty"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/people/page.tsx
 msgctxt "Brdcfj"
 msgid "People at {brand}"
-msgstr "Osoby w {brand}"
+msgstr "Osoby w {brand}"
 
 #. A search result's title for the list of what a company makes.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/products/page.tsx
@@ -474,7 +474,7 @@ msgstr "Oferty pracy przy {product}"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
 msgctxt "g5pX-a"
 msgid "About"
-msgstr "O produkcie"
+msgstr "O produkcie"
 
 #. A tab on a product's page: what's new in it.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
@@ -6887,7 +6887,7 @@ msgstr "Utwórz klucz dostępu"
 #: src/components/people/person-gate.tsx
 msgctxt "lpBD_A"
 msgid "Your work, your skills and what you like, to show whoever you choose."
-msgstr "Twoja praca, umiejętności i zainteresowania, które możesz pokazać wybranym osobom."
+msgstr "Twoja praca, umiejętności i zainteresowania, które możesz pokazać wybranym osobom."
 
 #: src/components/pricing/free-plan.tsx
 msgctxt "d82w2J"
@@ -7610,11 +7610,11 @@ msgctxt "ggjU2f"
 msgid "Learn it from <em>who makes it.</em>"
 msgstr "Naucz się obsługi <em>u producenta.</em>"
 
-#. Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
+#. [job-at-company] Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
 #: src/lib/people/person-metadata.ts
 msgctxt "AZbJey"
 msgid "{title} at {placeName}"
-msgstr "{title} w {placeName}"
+msgstr "{title} w {placeName}"
 
 #. A tab on somebody's page: where they worked and studied.
 #: src/lib/people/person-metadata.ts

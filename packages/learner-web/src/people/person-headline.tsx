@@ -15,7 +15,7 @@ export function PersonHeadline({
 
   return t.rich({
     description:
-      "Under somebody's name: their job and where. “Application engineer at Harbor Machines”.",
+      "[job-at-company] Under somebody's name: their job and where. “Application engineer at Harbor Machines”.",
     message: "{title} at <place>{placeName}</place>",
     values: {
       place: (chunks) =>

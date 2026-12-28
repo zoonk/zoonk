@@ -248,7 +248,7 @@ msgstr "Nazwa {username} jest już zajęta"
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "dJOFyo"
 msgid "3–30 characters. Letters a–z, numbers, and underscores only."
-msgstr "Od 3 do 30 znaków. Tylko litery a–z, cyfry i podkreślenia."
+msgstr "Od 3 do 30 znaków. Tylko litery a–z, cyfry i podkreślenia."
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "9N4_rz"
@@ -268,7 +268,7 @@ msgstr "Ta nazwa użytkownika nie może być adresem internetowym"
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr "Z subskrypcją"
+msgstr "Z subskrypcją"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"

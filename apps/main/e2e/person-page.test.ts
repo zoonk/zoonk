@@ -7,8 +7,8 @@ import { personFixture } from "@zoonk/testing/fixtures/people";
 import { expect, test } from "./fixtures";
 
 async function addJob(page: Page, { company, title }: { company: string; title: string }) {
-  await page.getByRole("button", { name: /^Add a job/u }).click();
-  const sheet = page.getByRole("dialog", { name: "Add a job" });
+  await page.getByRole("button", { name: /^Add (?:your work|a job or school)$/u }).click();
+  const sheet = page.getByRole("dialog", { name: "Add your work" });
   await sheet.getByLabel("Title").fill(title);
   await sheet.getByLabel("Company").fill(company);
   await sheet.getByRole("button", { name: "Save" }).click();
@@ -30,7 +30,7 @@ test("someone fills their page, keeps one job to themselves, and only the rest i
   const visitor = await (await browser.newContext()).newPage();
 
   await owner.goto("/page");
-  await expectHydrated(owner.getByRole("button", { exact: true, name: "Add a job" }));
+  await expectHydrated(owner.getByRole("button", { exact: true, name: "Add your work" }));
 
   await addJob(owner, { company: "Harbor Clinic", title: "Night nurse" });
   await addJob(owner, { company: "Corner Bakery", title: "Weekend baker" });

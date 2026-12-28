@@ -12781,11 +12781,6 @@ msgctxt "nZaq1K"
 msgid "Allow the microphone. The test ends with a call."
 msgstr "Allow the microphone. The test ends with a call."
 
-#: src/skill-test/skill-test-start.tsx
-msgctxt "UIUcbm"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# question} other {# questions}}"
-
 #. Beside “24 questions”, before a test: how many right answers pass it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "j7BpRM"
@@ -12802,7 +12797,7 @@ msgctxt "zEYkgY"
 msgid "Talk"
 msgstr "Talk"
 
-#. Under a test's name, before it starts: nobody and nothing helps, and its time doesn't pause.
+#. Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "qakqev"
 msgid "On your own. Once you start, the clock runs."

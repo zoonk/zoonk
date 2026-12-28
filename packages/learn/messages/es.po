@@ -2351,7 +2351,7 @@ msgstr "Fecha de finalización"
 #: src/certificates/certificate-details.tsx
 msgctxt "gqZWKx"
 msgid "Test passed"
-msgstr "Examen aprobado"
+msgstr "Prueba aprobada"
 
 #: src/certificates/certificate-details.tsx
 #: src/journey/preparation/use-preparation-parts.ts
@@ -12781,11 +12781,6 @@ msgctxt "nZaq1K"
 msgid "Allow the microphone. The test ends with a call."
 msgstr "Permite el uso del micrófono. El examen termina con una llamada."
 
-#: src/skill-test/skill-test-start.tsx
-msgctxt "UIUcbm"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# pregunta} other {# preguntas}}"
-
 #. Beside “24 questions”, before a test: how many right answers pass it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "j7BpRM"
@@ -12802,11 +12797,11 @@ msgctxt "zEYkgY"
 msgid "Talk"
 msgstr "Hablar"
 
-#. Under a test's name, before it starts: nobody and nothing helps, and its time doesn't pause.
+#. Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "qakqev"
 msgid "On your own. Once you start, the clock runs."
-msgstr "Por tu cuenta. Una vez que empieces, el reloj seguirá corriendo."
+msgstr "Por tu cuenta. Al empezar, el tiempo corre."
 
 #. A switch before a test: doubles its time, for who needs it.
 #: src/skill-test/skill-test-start.tsx

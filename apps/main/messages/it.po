@@ -7610,7 +7610,7 @@ msgctxt "ggjU2f"
 msgid "Learn it from <em>who makes it.</em>"
 msgstr "Impara a usarlo da <em>chi lo produce.</em>"
 
-#. Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
+#. [job-at-company] Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
 #: src/lib/people/person-metadata.ts
 msgctxt "AZbJey"
 msgid "{title} at {placeName}"

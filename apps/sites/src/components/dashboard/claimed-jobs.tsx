@@ -36,7 +36,7 @@ function ClaimedJobRow({ job, onAnswer }: { job: ClaimedJob; onAnswer: (didIt: b
         <Button onClick={() => onAnswer(false)} variant="ghost">
           {t({
             description:
-              "A company's answer about somebody who says they had a job there: they didn't.",
+              "[pass-option] A company's answer about somebody who says they had a job there: they didn't.",
             message: "No",
           })}
         </Button>

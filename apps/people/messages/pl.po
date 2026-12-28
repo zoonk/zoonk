@@ -87,7 +87,7 @@ msgstr "Ta strona jeszcze nie istnieje"
 #: src/components/missing-page.tsx
 msgctxt "Dq5asf"
 msgid "Zoonk turns what you want to learn into short lessons, and gives you a page to show what you can do."
-msgstr "Zoonk zamienia to, czego chcesz się nauczyć, w krótkie lekcje i daje ci stronę, na której możesz pokazać, co potrafisz."
+msgstr "Zoonk zamienia to, czego chcesz się nauczyć, w krótkie lekcje i daje ci stronę, na której możesz pokazać, co potrafisz."
 
 #: src/components/missing-page.tsx
 msgctxt "h2aRXf"

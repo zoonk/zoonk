@@ -1039,11 +1039,11 @@ msgctxt "k4m7GM"
 msgid "Changes waiting"
 msgstr "Cambios pendientes"
 
-#. A company's answer about somebody who says they had a job there: they didn't.
+#. [pass-option] A company's answer about somebody who says they had a job there: they didn't.
 #: src/components/dashboard/claimed-jobs.tsx
 msgctxt "oUWADl"
 msgid "No"
-msgstr "No"
+msgstr ""
 
 #. A company's answer about somebody who says they had a job there: they did, with that title and those years.
 #: src/components/dashboard/claimed-jobs.tsx
@@ -1537,10 +1537,17 @@ msgctxt "iXNbPf"
 msgid "Rename"
 msgstr "Cambiar nombre"
 
-#. Takes something off a company's page.
+#. [company-content] Takes something off a company's page.
+#. [company-content] Takes one line out of a job.
+#. [company-content] Takes a website or a file out of a company's sources.
+#. [company-content] Takes a company's logo off its page.
 #: src/components/dashboard/courses/topic-heading.tsx
+#: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/products/use-drawer.tsx
-msgctxt "G_yZLu"
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+#: src/components/setup/source-sheet.tsx
+msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "Quitar"
 
@@ -1927,17 +1934,6 @@ msgctxt "9Bc4py"
 msgid "Where people apply"
 msgstr "Dónde postularse"
 
-#. [company-content] Takes one line out of a job.
-#. [company-content] Takes a website or a file out of a company's sources.
-#. [company-content] Takes a company's logo off its page.
-#: src/components/dashboard/jobs/job-lines.tsx
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
-#: src/components/setup/source-sheet.tsx
-msgctxt "removeCompanyContent"
-msgid "Remove"
-msgstr "Quitar"
-
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/people-list.tsx
 msgctxt "n7xPkB"
@@ -2226,7 +2222,7 @@ msgctxt "Ky0en1"
 msgid "Add tickets"
 msgstr "Agregar tickets"
 
-#. The first in a row of topics over a company's courses: shows every course.
+#. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #: src/components/dashboard/page-preview.tsx
 msgctxt "zQvVDJ"
 msgid "All"

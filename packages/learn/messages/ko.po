@@ -2351,7 +2351,7 @@ msgstr "완료일"
 #: src/certificates/certificate-details.tsx
 msgctxt "gqZWKx"
 msgid "Test passed"
-msgstr "레벨 테스트 통과"
+msgstr "시험 통과"
 
 #: src/certificates/certificate-details.tsx
 #: src/journey/preparation/use-preparation-parts.ts
@@ -4843,7 +4843,7 @@ msgstr "이력서를 읽고 있어요"
 #: src/generation/use-generation-copy.ts
 msgctxt "St3-lo"
 msgid "Filling your page"
-msgstr "내 페이지를 채우고 있어요"
+msgstr "페이지를 채우고 있어요"
 
 #. While somebody's CV is read to fill their page.
 #: src/generation/use-generation-copy.ts
@@ -12781,11 +12781,6 @@ msgctxt "nZaq1K"
 msgid "Allow the microphone. The test ends with a call."
 msgstr "마이크 사용을 허용해 주세요. 시험은 대화로 마무리돼요."
 
-#: src/skill-test/skill-test-start.tsx
-msgctxt "UIUcbm"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, other {문제 #개}}"
-
 #. Beside “24 questions”, before a test: how many right answers pass it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "j7BpRM"
@@ -12802,11 +12797,11 @@ msgctxt "zEYkgY"
 msgid "Talk"
 msgstr "말하기"
 
-#. Under a test's name, before it starts: nobody and nothing helps, and its time doesn't pause.
+#. Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "qakqev"
 msgid "On your own. Once you start, the clock runs."
-msgstr "혼자 진행해요. 시작하면 시간이 계속 흘러요."
+msgstr "혼자 치러요. 시작하면 시간은 멈추지 않아요."
 
 #. A switch before a test: doubles its time, for who needs it.
 #: src/skill-test/skill-test-start.tsx

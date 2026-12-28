@@ -82,8 +82,8 @@ export function OwnExperience() {
   const [edited, setEdited] = useState<EditedRole | null>(null);
 
   const addJob = t({
-    description: "Over the fields of a job, on one's own page.",
-    message: "Add a job",
+    description: "Over the fields of a job somebody has or had, on their own page.",
+    message: "Add your work",
   });
 
   const addSchool = t({

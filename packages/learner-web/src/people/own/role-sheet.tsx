@@ -30,8 +30,8 @@ function useWords(kind: NewRole["kind"]) {
   return kind === "work"
     ? {
         add: t({
-          description: "Over the fields of a job, on one's own page.",
-          message: "Add a job",
+          description: "Over the fields of a job somebody has or had, on their own page.",
+          message: "Add your work",
         }),
         current: t({
           description: "A switch in a job's fields: the person still has it.",
@@ -200,7 +200,7 @@ function RoleFields({
         picked={draft.company.picked}
       />
       <DateField
-        label={t({ description: "When a job or a course started.", message: "Start" })}
+        label={t({ description: "When a job or a course started.", message: "Start date" })}
         onChange={(started) => change({ started })}
         value={draft.started}
       />
@@ -214,7 +214,7 @@ function RoleFields({
                 })
               : undefined
           }
-          label={t({ description: "When a job or a course ended.", message: "End" })}
+          label={t({ description: "When a job or a course ended.", message: "End date" })}
           onChange={(ended) => change({ ended })}
           value={draft.ended}
         />
