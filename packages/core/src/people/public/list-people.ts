@@ -23,6 +23,11 @@ function tagPeople(people: readonly ListedPerson[]): PersonSummary[] {
   return people.map(({ summary }) => summary);
 }
 
+/** PostgreSQL takes no null character. */
+function toSearchText(query: string): string {
+  return normalizeString(query.replaceAll("\0", ""));
+}
+
 async function findCompany(brandSlug: string) {
   return db.query.organizations.findFirst({
     columns: { id: true },
@@ -66,7 +71,7 @@ export async function searchCompanyPeople({
   brandSlug: string;
   query: string;
 }): Promise<PersonSummary[]> {
-  const [company, text] = [await findCompany(brandSlug), normalizeString(query)];
+  const [company, text] = [await findCompany(brandSlug), toSearchText(query)];
 
   if (!company || !text) {
     return [];
@@ -185,7 +190,7 @@ export async function searchPeople({
   limit: number;
   query: string;
 }): Promise<PersonSummary[]> {
-  const text = normalizeString(query).replace(/^@/u, "");
+  const text = toSearchText(query).replace(/^@/u, "");
 
   if (!text) {
     return [];

@@ -5,13 +5,18 @@ import { z } from "zod";
 import { profileDateSchema } from "../public/contract";
 import { PAGE_ROW_LIMITS, PAGE_TEXT_LIMITS } from "./page-limits";
 
-const words = (limit: number) => z.string().trim().min(1).max(limit);
+/** PostgreSQL stores no null character. */
+const text = () =>
+  z
+    .string()
+    .overwrite((value) => value.replaceAll("\0", ""))
+    .trim();
+
+const words = (limit: number) => text().min(1).max(limit);
 
 /** Apple's client leaves out a key whose value is null, so an absent one reads as null. */
 const optionalWords = (limit: number) =>
-  z
-    .string()
-    .trim()
+  text()
     .max(limit)
     .transform((value) => value || null)
     .nullable()
@@ -33,9 +38,7 @@ function isContact(value: string): boolean {
   return !value || z.email().safeParse(value).success || httpsUrlSchema.safeParse(value).success;
 }
 
-const contactSchema = z
-  .string()
-  .trim()
+const contactSchema = text()
   .max(PAGE_TEXT_LIMITS.contact)
   .refine((value) => isContact(value), {
     error: "must be an email address or a web address that starts with https://",
@@ -47,15 +50,8 @@ export const pageDetailsInputSchema = z
       .optional()
       .meta({ description: "An email address or an https address. Empty takes it off" }),
     isSearchable: z.boolean().optional(),
-    line: z
-      .string()
-      .trim()
-      .max(PAGE_TEXT_LIMITS.line)
-      .optional()
-      .meta({ description: "Empty takes it off" }),
-    place: z
-      .string()
-      .trim()
+    line: text().max(PAGE_TEXT_LIMITS.line).optional().meta({ description: "Empty takes it off" }),
+    place: text()
       .max(PAGE_TEXT_LIMITS.place)
       .optional()
       .meta({ description: "Empty takes it off" }),

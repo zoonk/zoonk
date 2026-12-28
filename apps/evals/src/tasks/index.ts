@@ -19,6 +19,8 @@ import { checkClipEndingTask } from "./check-clip-ending/task";
 import { checkClipReadingTask } from "./check-clip-reading/task";
 import { checkExamReadingTask } from "./check-exam-reading/task";
 import { checkLevelTestQuestionsTask } from "./check-level-test-questions/task";
+import { checkPagePictureTask } from "./check-page-picture/task";
+import { checkPageWordsTask } from "./check-page-words/task";
 import { checkRecallOverlapTask } from "./check-recall-overlap/task";
 import { checkScreenFigureTask } from "./check-screen-figure/task";
 import { checkSentenceOrdersTask } from "./check-sentence-orders/task";
@@ -126,6 +128,7 @@ import { planEditIntentTask } from "./plan-edit-intent/task";
 import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
+import { readCvTask } from "./read-cv/task";
 import { readDataTableTask } from "./read-data-table/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
@@ -218,6 +221,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     tasks: [
       researchPlanTask,
       sourceResearchPlanTask,
+      readCvTask,
       readDataTableTask,
       findOfficialSourcesTask,
       findProductPagesTask,
@@ -301,6 +305,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     tasks: [
       generateItemsTask,
       generateMockItemsTask,
+      checkPagePictureTask,
+      checkPageWordsTask,
       checkRecallOverlapTask,
       placementItemsTask,
       statuteDrillsTask,
