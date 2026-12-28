@@ -47,7 +47,7 @@ test("a principal opens a school no list has, brings its people, and takes them 
 
   await expect(page.getByText("We’re checking with your school")).toBeVisible();
 
-  await page.getByRole("link", { name: "People" }).click();
+  await page.getByRole("link", { exact: true, name: "People" }).click();
 
   // Nobody has confirmed the school, so it keeps first names, and no family at all.
   await expect(page.getByRole("link", { name: "Noah" })).toBeVisible();
