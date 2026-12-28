@@ -7,13 +7,13 @@ import { ResultsView } from "@/components/results/results-view";
 import { TownView } from "@/components/results/town-view";
 import { NewRound } from "@/components/rounds/new-round";
 import { RoundKeys } from "@/components/rounds/round-links";
-import { RunningRounds } from "@/components/rounds/running-rounds";
+import { TestRows } from "@/components/today/town-tests";
 import { TrainingHours } from "@/components/training/training-hours";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { getResults, getTownResults } from "@zoonk/core/schools/results/get-results";
-import { getRunningRounds } from "@zoonk/core/schools/rounds/get-round";
+import { getTownTests } from "@zoonk/core/schools/rounds/town-tests";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -27,11 +27,11 @@ const SKELETON_ROWS = 5;
 
 export { getResultsMetadata as generateMetadata } from "@/components/results/results-title";
 
-/** The tests many classes are taking now, for whoever gives them. */
+/** The tests many classes are taking now and how many gave them, for whoever gives them. */
 async function Running({ schoolId }: { schoolId: string }) {
   const current = await getCurrentSchool();
-  const answer = current?.areas.rounds ? await getRunningRounds(schoolId) : null;
-  return answer?.status === "ready" && <RunningRounds rounds={answer.data} />;
+  const tests = current?.areas.rounds ? (await getTownTests(schoolId)).tests : [];
+  return tests.length > 0 && <TestRows tests={tests} />;
 }
 
 /** Starts a test for many classes, for whoever may give one. */

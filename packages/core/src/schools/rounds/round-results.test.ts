@@ -153,9 +153,25 @@ describe("what a town's test shows, and to whom", () => {
 
   it("tells its office who started and finished, and nothing of how anyone did", async () => {
     await giveOnScreens();
+    await town.signIn();
+
+    const readNow = async () => ({
+      copies: (await ready(askSchool(listRoundCopies, { roundId }))).copies,
+      rooms: await ready(askSchool(listRoundRooms, { days: null, schoolId: town.townId })),
+      round: await ready(askSchool(seeRound, { roundId })),
+    });
+
+    // While nobody took it, the office knows whom to ask.
+    expect(readProgress(await readNow())).toMatchObject({
+      done: 0,
+      left: [
+        { assignmentIds: [], name: "6A", schoolId: school.schoolId, teachers: ["Marina Duarte"] },
+      ],
+    });
+
     await sit(ANA);
     await town.signIn();
-    const { copies } = await ready(askSchool(listRoundCopies, { roundId }));
+    const { copies, rooms, round } = await readNow();
 
     expect(copies).toStrictEqual([
       {
@@ -169,12 +185,11 @@ describe("what a town's test shows, and to whom", () => {
       },
     ]);
 
-    const round = await ready(askSchool(seeRound, { roundId }));
-    const rooms = await ready(askSchool(listRoundRooms, { days: null, schoolId: town.townId }));
-
     expect(readProgress({ copies, rooms, round })).toStrictEqual({
       done: 1,
       hasStarted: true,
+      left: [],
+      notIn: [],
       of: 1,
       rows: [
         { assignmentIds: [], done: 1, given: 1, id: school.schoolId, name: "Riverside", of: 1 },

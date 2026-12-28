@@ -3,6 +3,7 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { RoundTestScreen } from "@/components/rounds/round-test";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getRoundTestPath } from "@/lib/rounds/round-paths";
+import { getQuestionShares } from "@zoonk/core/schools/results/get-results";
 import { getRound, getRoundTest } from "@zoonk/core/schools/rounds/get-round";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -40,10 +41,18 @@ async function RoundTest({ params }: Props) {
   }
 
   // Only once classes have it can a teacher say a key is wrong.
-  const round = test.isGiven ? await getRound(roundId) : null;
-  const wrongKeys = round?.status === "ready" ? (round.data?.wrongKeys ?? []) : [];
+  const answered = test.isGiven ? await getRound(roundId) : null;
+  const round = answered?.status === "ready" ? answered.data : null;
+  const { isOver, schoolId } = test;
 
-  return <RoundTestScreen test={test} wrongKeys={wrongKeys} />;
+  const shares =
+    round && isOver
+      ? await getQuestionShares({ isTown: round.round.isTown, roundTestId, schoolId })
+      : {};
+
+  const wrongKeys = round?.wrongKeys ?? [];
+
+  return <RoundTestScreen shares={shares} test={test} wrongKeys={wrongKeys} />;
 }
 
 export default async function RoundTestPage(props: Props) {

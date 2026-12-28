@@ -9,7 +9,40 @@ import { useExtracted } from "next-intl";
 import { TermSelect } from "../marks/term-select";
 import { ResultsGrid } from "./results-grid";
 import { getResultsPath, getSquarePath } from "./results-path";
-import { getChange, useChangeText, useShareWords } from "./use-change-text";
+import { useComparedText, useShareWords } from "./use-change-text";
+
+/** What the numbers under it are, and what the gray ones beside them were. */
+function ResultsKey({ before, measure }: { before: string | null; measure: Results["measure"] }) {
+  const t = useExtracted();
+
+  const words = {
+    answers: before
+      ? t({
+          description:
+            "Over a school's results by grade and subject, each a share with an older one in gray beside it. {term} is an earlier term, such as “2nd quarter”.",
+          message: "Questions right. In gray, {term}.",
+          values: { term: before },
+        })
+      : t({
+          description:
+            "What a school's results are counted by: the questions its students got right.",
+          message: "Questions right",
+        }),
+    marks: before
+      ? t({
+          description:
+            "Over a school's average grades by grade and subject, each with an older one in gray beside it. {term} is an earlier term, such as “2nd quarter”.",
+          message: "Average grade. In gray, {term}.",
+          values: { term: before },
+        })
+      : t({
+          description: "Over a school's average grades by grade and subject.",
+          message: "Average grade",
+        }),
+  };
+
+  return <p className="text-muted-foreground text-sm">{words[measure]}</p>;
+}
 
 /** The whole school in one picture, and what it's looked at by. */
 export function ResultsView({
@@ -26,7 +59,7 @@ export function ResultsView({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const toChange = useChangeText();
+  const toText = useComparedText();
   const toWords = useShareWords();
 
   const { cells, grades, languages, measure, measures, subjects, termKey, terms } = results;
@@ -40,6 +73,14 @@ export function ResultsView({
 
   const say = (name: Results["terms"][number]["name"]) =>
     readName({ language: locale, languages, name });
+
+  const shown = cells.map((cell) => ({
+    ...cell,
+    said: toText(cell, results.scales[cell.gradeKey] ?? null),
+  }));
+
+  const last = terms[terms.findIndex(({ key }) => key === termKey) - 1];
+  const before = last && shown.some(({ said }) => said.was) ? say(last.name) : null;
 
   const names = {
     answers: t({
@@ -79,16 +120,18 @@ export function ResultsView({
           )}
         </div>
       )}
+      {shown.some(({ said }) => said.now) && <ResultsKey before={before} measure={measure} />}
       {cells.length > 0 ? (
         <ResultsGrid
-          cells={cells.map(({ gradeKey, subjectKey, ...cell }) => ({
-            change: toChange(getChange(cell)),
+          cells={shown.map(({ gradeKey, said, subjectKey, ...cell }) => ({
             gradeKey,
             href: getSquarePath({ gradeKey, measure, schoolId, subjectKey, termKey }),
             isWriting: cell.isWriting,
-            label: toWords(cell.isWriting ? null : cell),
+            label: toWords(cell.isWriting ? null : said),
             share: cell.share,
             subjectKey,
+            value: said.now,
+            was: said.was,
           }))}
           grades={grades}
           say={say}

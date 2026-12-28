@@ -53,7 +53,7 @@ export const giveRound = defineSchoolChange({
 
     return {
       after: { days: [toIsoDay(firstDay), toIsoDay(lastDay)], tests: tests.length, title },
-      before: null,
+      before: {},
       output: {},
     };
   },

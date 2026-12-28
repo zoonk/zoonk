@@ -119,6 +119,11 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: HAS_STUDENTS,
     input: ({ schoolId }) => ({ schoolId }),
   },
+  listQuestionShares: {
+    can: SEES_RESULTS,
+    canElsewhere: SEES_RESULTS,
+    input: ({ schoolId }) => ({ isTown: false, roundTestId: randomUUID(), schoolId }),
+  },
   listTownRows: {
     ...OF_THE_TOWN,
     input: (place, world) => ({ ...ofTown(place, world), square: null }),

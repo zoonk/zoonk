@@ -11,37 +11,38 @@ import {
 import { useFormatShare } from "@zoonk/learn/_utils/percent";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
-import { useChangeText } from "./use-change-text";
 
 /** A name, how far it is, and the number. */
 export function ShareBar({
-  change,
+  aside,
   name,
   share,
+  value,
 }: {
-  /** In points. Left out where nothing is compared, and null where this one can't be. */
-  change?: number | null;
+  /** What it was before, or by how much it moved. Left out where nothing is compared, and empty where this can't be. */
+  aside?: string;
   name: string;
   share: number;
+  /** The number as it's written, where it isn't a percent. */
+  value?: string;
 }) {
   const toShare = useFormatShare();
-  const toChange = useChangeText();
 
   return (
     <>
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
       </ListRowContent>
-      {change !== undefined && (
+      {aside !== undefined && (
         <span className="text-muted-foreground w-8 shrink-0 self-center text-end font-mono text-xs tabular-nums">
-          {toChange(change)}
+          {aside}
         </span>
       )}
       <Meter as="span" className="w-20 shrink-0 self-center sm:w-48">
         <MeterFill as="span" share={share} />
       </Meter>
       <ListRowTrailing className="w-14 justify-end font-mono tabular-nums">
-        {toShare(share)}
+        {value ?? toShare(share)}
       </ListRowTrailing>
     </>
   );
@@ -49,14 +50,15 @@ export function ShareBar({
 
 /** A class or a school beside itself before, by its name and never by its number. */
 export function GroupRow({
-  change,
+  aside,
   href,
   isBesideLinks = false,
   isWriting = false,
   name,
   share,
+  value,
 }: {
-  change: number | null;
+  aside: string;
   /** What it opens. A group too small to say opens nothing. */
   href?: string;
   /** Others in its list open something, so its end lines up with theirs. */
@@ -65,6 +67,7 @@ export function GroupRow({
   isWriting?: boolean;
   name: string;
   share: number | null;
+  value?: string;
 }) {
   const t = useExtracted();
 
@@ -84,12 +87,12 @@ export function GroupRow({
         <ListRowContent>
           <ListRowTitle>{name}</ListRowTitle>
         </ListRowContent>
-        <ListRowTrailing>{t("Too few students to say")}</ListRowTrailing>
+        <ListRowTrailing className="font-sans">{t("Too few students to say")}</ListRowTrailing>
         {isBesideLinks && <ListRowChevronSpace />}
       </ListRow>
     );
   }
 
-  const bar = <ShareBar change={change} name={name} share={share} />;
+  const bar = <ShareBar aside={aside} name={name} share={share} value={value} />;
   return href ? <ListRowLink href={href}>{bar}</ListRowLink> : <ListRow>{bar}</ListRow>;
 }

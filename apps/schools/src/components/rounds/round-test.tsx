@@ -15,6 +15,7 @@ import { type SeenRoundTest } from "@zoonk/core/schools/rounds/see-round";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useFormatShare } from "@zoonk/learn/_utils/percent";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
@@ -157,11 +158,27 @@ function KeyButton({ classes, onOpen }: { classes: number; onOpen: () => void })
   );
 }
 
+/** How many got a question right, once everyone took it. The list's own line says what it is. */
+function ShareRight({ share }: { share: number | undefined }) {
+  const toShare = useFormatShare();
+
+  return (
+    share !== undefined && (
+      <span className="text-muted-foreground w-12 text-end font-mono text-xs tabular-nums">
+        {toShare(share)}
+      </span>
+    )
+  );
+}
+
 /** What one grade is asked in one subject. Once classes have it, only a key that was wrong changes. */
 export function RoundTestScreen({
+  shares,
   test,
   wrongKeys,
 }: {
+  /** By question, how many got it right. Empty until it's over. */
+  shares: Record<string, number>;
   test: SeenRoundTest;
   wrongKeys: RoundPage["wrongKeys"];
 }) {
@@ -198,16 +215,26 @@ export function RoundTestScreen({
         .join(" · ")}
       title={readName({ language, languages, name: test.subjectName })}
     >
+      {Object.keys(shares).length > 0 && (
+        <p className="text-muted-foreground -mb-4 text-end text-sm">
+          {t({
+            description:
+              "What a school's results are counted by: the questions its students got right.",
+            message: "Questions right",
+          })}
+        </p>
+      )}
       <DraftQuestions
         making={making}
         questions={questions}
-        renderEnd={(question) =>
-          isGiven &&
-          mayChange &&
-          !question.fixedAt && (
-            <KeyButton classes={countWrong(question.id)} onOpen={() => setFixing(question)} />
-          )
-        }
+        renderEnd={(question) => (
+          <>
+            <ShareRight share={shares[question.id]} />
+            {isGiven && mayChange && !question.fixedAt && (
+              <KeyButton classes={countWrong(question.id)} onOpen={() => setFixing(question)} />
+            )}
+          </>
+        )}
         renderMark={({ isAgain }) => !isGiven && isAgain && <AgainMark />}
         skillNames={test.skillNames}
       />

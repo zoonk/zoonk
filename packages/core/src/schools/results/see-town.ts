@@ -5,7 +5,7 @@ import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
 import { addWriting } from "./read-points";
 import { askedTownSchema, readTown } from "./read-town";
-import { nameTown, partSchema, toPart, toParts } from "./town-parts";
+import { countWhoTook, nameTown, partSchema, toPart, toParts } from "./town-parts";
 import { EVERY_DAY } from "./town-source";
 
 const nameSchema = z.object({ key: z.string(), name: localizedSchema });
@@ -23,7 +23,11 @@ const townSchema = z.object({
   languages: z.array(z.string()),
   /** The tests it gave whose last day is over, the newest first. */
   rounds: z.array(z.object({ id: z.string(), title: z.string() })),
+  /** How many schools the numbers are from. */
+  schools: z.int(),
   source: z.string(),
+  /** How many students they're from. Null for a handful. */
+  students: z.int().nullable(),
   subjects: z.array(nameSchema),
 });
 
@@ -94,7 +98,9 @@ export const seeTownResults = defineSchoolList({
       ...nameTown(read),
       cells: [...squares, ...writing],
       rounds: read.rounds.map(({ id, title }) => ({ id, title })),
+      schools: new Set(read.counted.map(({ schoolId }) => schoolId)).size,
       source: read.round?.id ?? EVERY_DAY,
+      students: countWhoTook(read.counted),
     };
   },
 });

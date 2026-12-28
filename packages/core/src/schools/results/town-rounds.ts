@@ -28,7 +28,7 @@ export async function listRoundsOver({
   townId: string;
 }) {
   const rounds = await reach.testRounds.findMany({
-    columns: { beforeId: true, id: true, lastDay: true, title: true },
+    columns: { beforeId: true, forSchoolIds: true, id: true, lastDay: true, title: true },
     orderBy: { lastDay: "desc" },
     where: { givenAt: { isNotNull: true }, lastDay: { isNotNull: true }, schoolId: townId },
   });
