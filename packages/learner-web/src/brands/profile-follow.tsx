@@ -1,6 +1,7 @@
 "use client";
 
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
@@ -13,7 +14,7 @@ type Follow = Awaited<ReturnType<typeof readFollow>>;
 
 /**
  * Follow on the page of a company or a product, which is the same for everyone: a learner's own
- * state arrives after the page, in the same place, and a visitor logs in first.
+ * state arrives after the page, and a visitor logs in first.
  */
 export function ProfileFollow({
   brand,
@@ -24,7 +25,8 @@ export function ProfileFollow({
 }) {
   const t = useExtracted();
   const { status } = useLearnerSummary();
-  const [follow, setFollow] = useState<Follow>(null);
+  // Null until it's asked and answered; what couldn't be read is `{ read: null }`.
+  const [answer, setAnswer] = useState<{ read: Follow } | null>(null);
   const kind = product ? "product" : "brand";
   const id = product?.id ?? brand.id;
 
@@ -34,7 +36,7 @@ export function ProfileFollow({
     if (status === "ready") {
       void readFollow({ id, kind }).then((read) => {
         if (!left) {
-          setFollow(read);
+          setAnswer({ read });
         }
       });
     }
@@ -56,11 +58,14 @@ export function ProfileFollow({
   }
 
   return (
-    <FollowButton
-      brand={brand}
-      isFollowing={follow?.following}
-      needsAgreement={follow?.needsAgreement}
-      product={product}
-    />
+    // Whoever has a session may follow it already, so the button waits, in its place, to say which.
+    <span className={cn("contents", !answer && "signed-in:*:invisible")}>
+      <FollowButton
+        brand={brand}
+        isFollowing={answer?.read?.following}
+        needsAgreement={answer?.read?.needsAgreement}
+        product={product}
+      />
+    </span>
   );
 }
