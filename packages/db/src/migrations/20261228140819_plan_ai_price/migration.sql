@@ -1,0 +1,1 @@
+ALTER TABLE "subscriptions" ADD COLUMN "ai_price_micros" integer;

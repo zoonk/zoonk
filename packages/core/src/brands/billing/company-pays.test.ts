@@ -4,18 +4,17 @@ import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { TEST_AI_PRICE } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
-  TEST_AI_PRICE,
   companyLearner,
   companyLesson,
   getBillPeriod,
   listCharges,
   payingCompany,
-  setAiPrice,
 } from "../../_test-utils/company-learner";
 import { useIsolatedBudgetDay } from "../../_test-utils/isolated-budget-day";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -90,8 +89,6 @@ async function study({
 }
 
 describe("what a company pays for", () => {
-  beforeEach(() => setAiPrice());
-
   it("pays for its own lesson in its own plan, apart from the learner's allowance", async () => {
     const { organizationId } = await payingCompany();
     const lesson = await companyLesson({ organizationId });
@@ -161,7 +158,14 @@ describe("what a company pays for", () => {
   });
 
   it.each([
-    { change: "no price is set", prepare: async () => setAiPrice(null) },
+    {
+      change: "Stripe hasn't said yet what the plan pays for AI",
+      prepare: (id: string) =>
+        db
+          .update(tables.subscriptions)
+          .set({ aiPriceMicros: null })
+          .where(eq(tables.subscriptions.referenceId, id)),
+    },
     {
       change: "the plan ended",
       prepare: (id: string) =>

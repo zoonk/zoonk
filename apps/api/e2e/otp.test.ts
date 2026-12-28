@@ -2,10 +2,10 @@ import { type Page, type Route } from "@playwright/test";
 import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
+import { MAIN_URL } from "@zoonk/utils/url";
 import { cleanupVerifications } from "./helpers/db";
-import { E2E_MAIN_APP_URL } from "./main-app-url";
 
-const REDIRECT_URL = `${E2E_MAIN_APP_URL}/test`;
+const REDIRECT_URL = `${MAIN_URL}/test`;
 
 async function holdRequests(page: Page, url: string) {
   const held: Route[] = [];

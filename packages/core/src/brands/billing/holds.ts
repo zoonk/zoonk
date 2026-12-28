@@ -11,12 +11,21 @@ import {
   tables,
 } from "@zoonk/db";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
-import { HOLD_LIFE_MS, type HoldWork, PERSON_DAY_STARTS, toWorkKey } from "./_utils/bill-amounts";
+import {
+  HOLD_LIFE_MS,
+  type HoldWork,
+  MICROS_PER_DOLLAR,
+  PERSON_DAY_STARTS,
+  toWorkKey,
+} from "./_utils/bill-amounts";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
-import { getRoom, openPeriod, readLimit } from "./_utils/period";
+import { getRoom, openPeriod, readAiPrice, readLimit } from "./_utils/period";
 
-export type HoldAsk = { id: string; micros: number; work: HoldWork };
+/** What the work is expected to cost us, or an amount the company pays as it is. */
+export type HoldAmount = { costMicros: number } | { micros: number };
+
+export type HoldAsk = HoldAmount & { id: string; work: HoldWork };
 
 /** What the work may still take of what was set aside for it. */
 export function getHeldLeft(
@@ -94,7 +103,8 @@ type HoldInput = {
 
 /**
  * `full`: the company's limit has no room. `personFull`: this person started all they can today on
- * its bill. `unpaid`: it has no open bill to put the work on.
+ * its bill. `unpaid`: it has no open bill to put the work on, or no AI
+ * price yet.
  */
 export type PlacedHolds =
   | { ids: string[]; status: "held" }
@@ -173,12 +183,21 @@ export async function placeHolds(
 
   const opened = await openPeriod(tx, { now, organizationId });
   const limit = await readLimit(tx, organizationId);
+  const aiPriceMicros = opened && (await readAiPrice(tx, opened));
 
-  if (!opened) {
+  if (!opened || aiPriceMicros === null) {
     return { status: "unpaid" };
   }
 
-  const micros = fresh.reduce((sum, ask) => sum + ask.micros, 0);
+  const priced = fresh.map((ask) => ({
+    micros:
+      "micros" in ask
+        ? ask.micros
+        : Math.ceil((ask.costMicros * aiPriceMicros) / MICROS_PER_DOLLAR),
+    workKey: toWorkKey(ask.work, ask.id),
+  }));
+
+  const micros = priced.reduce((sum, ask) => sum + ask.micros, 0);
 
   const needed = Math.max(micros, roomMicros);
 
@@ -196,14 +215,14 @@ export async function placeHolds(
   const created = await tx
     .insert(tables.brandHolds)
     .values(
-      fresh.map((ask) => ({
+      priced.map((ask) => ({
         goalId,
         heldMicros: isFull ? 0 : ask.micros,
         lessonId,
         organizationId,
         periodId: period.id,
         userId,
-        workKey: toWorkKey(ask.work, ask.id),
+        workKey: ask.workKey,
       })),
     )
     .returning();

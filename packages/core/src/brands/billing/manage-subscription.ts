@@ -6,9 +6,8 @@ import { OWN_DOMAIN } from "../pages/address";
 import { CHECKOUT_PARAM, DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { changeTeam } from "../team/lock-team";
-import { readAiPrice } from "./_utils/ai-price";
 import { ensureCompanyCustomer } from "./_utils/company-customer";
-import { getCompanyPriceId } from "./_utils/company-price";
+import { getCompanyPriceIds } from "./_utils/company-price";
 import { type BillingPress, type BillingPressAnswer } from "./billing-ask";
 import { syncCompanySubscription } from "./handle-company-event";
 import { findLiveSubscription } from "./live-subscription";
@@ -37,12 +36,12 @@ async function openCheckout(
 ): Promise<BillingPressAnswer> {
   const { organizationId, slug, userId } = actor;
 
-  const [user, { domain }, price] = await Promise.all([
+  const [user, { domain }, prices] = await Promise.all([
     db.query.users.findFirst({ columns: { email: true }, where: { id: userId } }).then(foundRow),
     db.query.organizations
       .findFirst({ columns: { domain: true }, where: { id: organizationId } })
       .then(foundRow),
-    getCompanyPriceId(),
+    getCompanyPriceIds(),
   ]);
 
   const owned = await changeTeam(actor, async (tx) => ({
@@ -71,10 +70,13 @@ async function openCheckout(
       cancel_url: billing,
       customer,
       customer_update: { address: "auto", name: "auto" },
-      line_items: [{ price, quantity: 1 }],
+      line_items: [{ price: prices.month, quantity: 1 }],
       metadata,
       mode: "subscription",
-      subscription_data: { billing_mode: { type: "flexible" }, metadata },
+      subscription_data: {
+        billing_mode: { type: "flexible" },
+        metadata: { ...metadata, aiPriceId: prices.ai },
+      },
       success_url: siteUrl({ path: `${DASHBOARD_PATHS.billing}?${CHECKOUT_PARAM}=paid`, slug }),
       tax_id_collection: { enabled: true },
       ...(domain === OWN_DOMAIN && PAID_BY_CODE),
@@ -99,10 +101,6 @@ export async function startSubscription(person: BillingPress): Promise<BillingPr
 
   if (live) {
     return { problem: isEnding(live) ? "gone" : "alreadySubscribed", status: "refused" };
-  }
-
-  if (readAiPrice() === null) {
-    return { problem: "unavailable", status: "refused" };
   }
 
   return (await settleUnsavedCheckout(organizationId, latest))

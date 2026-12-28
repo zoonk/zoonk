@@ -31,7 +31,6 @@ import { start } from "workflow/api";
 import {
   acceptCompany,
   payingCompany,
-  setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { callContentWorkflow } from "../calls/call-content-workflow";
@@ -424,8 +423,6 @@ describe(sessionPreparationWorkflow, () => {
   });
 
   it("puts a claim's questions on the hold of the company that pays, and ends it", async () => {
-    setAiPrice();
-
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });

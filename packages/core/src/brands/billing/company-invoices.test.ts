@@ -2,10 +2,12 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { actorOf, getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
+import { actorOf, getBillPeriod } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-stripe";
+import { logAiCall } from "../../ai-calls/ai-call-log";
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
@@ -63,6 +65,12 @@ async function subscribedCompany(days = LIVE_DAYS) {
   const actor = actorOf(organization, owner);
 
   return { actor, customer, organizationId, subscriptionId: subscription.id };
+}
+
+/** An owner who presses Billing's buttons, and whose company has no plan yet. */
+async function ownerPress() {
+  const { organization, owner } = await brandSiteFixture();
+  return { organizationId: organization.id, slug: organization.slug, userId: owner.id };
 }
 
 /** In the dashboard, on the company's own address. */
@@ -151,7 +159,6 @@ function findPlan(stripeSubscriptionId: string) {
 
 describe("a company's invoices", () => {
   beforeEach(() => {
-    setAiPrice();
     fake = createFakeStripe();
     stripe.client = fake.client;
   });
@@ -582,9 +589,8 @@ describe("a company's invoices", () => {
   });
 
   it("never opens a second page to pay when a teammate pays as this owner subscribes", async () => {
-    const { organization, owner } = await brandSiteFixture();
-    const organizationId = organization.id;
-    const press = { organizationId, slug: organization.slug, userId: owner.id };
+    const press = await ownerPress();
+    const { organizationId } = press;
     await pressBilling({ ...press, ask: "subscribe" });
 
     const customer = fake.rows.customers[0]!.id;
@@ -621,6 +627,71 @@ describe("a company's invoices", () => {
 
     await expect(findPlan(subscriptionId)).resolves.toMatchObject({ cancelAtPeriodEnd: false });
   });
+
+  it("keeps the AI price a plan was sold at when Stripe's changes", async () => {
+    const press = await ownerPress();
+    const { organizationId } = press;
+    await pressBilling({ ...press, ask: "subscribe" });
+
+    const { metadata } = fake.rows.checkouts[0]!.subscription_data as {
+      metadata: { aiPriceId: string };
+    };
+
+    fake.prices.sellAiAt("300");
+
+    const customer = fake.rows.customers[0]!.id;
+    const startsAt = new Date(Date.now() - LIVE_DAYS * MS_PER_DAY);
+    const plan = fake.addSubscription({ ...metadata, customer, organizationId, startsAt });
+    await handleCompanyEvent(companyEvent("checkout.session", plan.id));
+
+    // Work admitted in one month and charged in the next, with yet another price by then.
+    const work = await holdCompanyWork({ costMicros: 50_000, id: organizationId, organizationId });
+    const holdId = work.status === "held" ? work.holdId : "";
+    fake.prices.sellAiAt("400");
+    fake.renew(plan.id);
+    await handleCompanyEvent(companyEvent("invoice", plan.id));
+
+    await logAiCall({
+      context: { holdId },
+      provenance: { ...taskResult(null).provenance, costUsd: 0.05 },
+      task: "lesson-content",
+    });
+
+    await expect(db.query.brandHolds.findFirst({ where: { id: holdId } })).resolves.toMatchObject({
+      heldMicros: 100_000,
+      settledMicros: 100_000,
+    });
+  });
+
+  it("gives a plan from before checkouts named an AI price the one Stripe has, once", async () => {
+    const { subscriptionId } = await subscribedCompany();
+
+    await db
+      .update(tables.subscriptions)
+      .set({ aiPriceMicros: null })
+      .where(eq(tables.subscriptions.stripeSubscriptionId, subscriptionId));
+
+    fake.prices.sellAiAt("0.07");
+    await handleCompanyEvent(companyEvent("subscription", subscriptionId));
+    fake.prices.sellAiAt(null);
+    await handleCompanyEvent(companyEvent("subscription", subscriptionId));
+
+    await expect(findPlan(subscriptionId)).resolves.toMatchObject({ aiPriceMicros: 700 });
+  });
+
+  it.each([null, "0", "1.00001"])(
+    "sells no plan while the AI price in Stripe can't be billed (%s)",
+    async (cents) => {
+      const press = await ownerPress();
+      fake.prices.sellAiAt(cents);
+
+      await expect(pressBilling({ ...press, ask: "subscribe" })).rejects.toThrow(
+        "no usable AI price",
+      );
+
+      expect(fake.rows.checkouts).toStrictEqual([]);
+    },
+  );
 
   it("never breaks Billing when Stripe doesn't answer, and goes on confirming until it does", async () => {
     const { organization, owner } = await brandSiteFixture();
