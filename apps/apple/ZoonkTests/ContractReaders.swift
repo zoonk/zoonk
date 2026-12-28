@@ -370,7 +370,9 @@ let contractReaders: [String: ContractReader] = [
   "getFollowedBrandNews": {
     try await BrandsAPI(clients: $0).news(token: "t", language: "en") as Any
   },
-  "importPageCv": { try await PeopleAPI(clients: $0).importCV(path: "file.pdf", token: "t").get() },
+  "importPageCv": {
+    [try await PeopleAPI(clients: $0).importCV(path: "file.pdf", token: "t").get()]
+  },
   "getOwnPage": { try await PeopleAPI(clients: $0).page(token: "t") },
   "getOwnDomain": { try await PeopleAPI(clients: $0).domain(token: "t") },
   "listInterestSuggestions": { try await PeopleAPI(clients: $0).interests(token: "t") },

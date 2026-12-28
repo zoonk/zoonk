@@ -246,7 +246,6 @@
   "SpeakingTask.mode",
   "SpeakingTask.role",
   "SpeakingTask.stimulus",
-  "StartedGeneration.status",
   "StudyBlock.screen",
   "StudyBlockCompletion.completedMissions",
   "StudyBlockSayIt.lesson.level",
