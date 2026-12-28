@@ -19,7 +19,6 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { type CardToPrint } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -41,27 +40,13 @@ import { type z } from "zod";
 import { CardsToPrint } from "../invite/invitation-cards";
 import { KeyPictureArt, usePictureNames } from "./key-picture";
 import { StudentKeysSheet } from "./student-keys-sheet";
+import { useLoginCard } from "./use-login-card";
 
 export type SeenClassKeys = z.output<typeof seeClassKeys.output>;
 type Student = SeenClassKeys["students"][number];
 type ClassPictures = { enrollmentId: string; pictures: KeyPicture[] }[];
 /** As somebody types it, or writes it on a board. */
 const EMAIL_ADDRESS = `${new URL(SCHOOLS_URL).host}/email`;
-
-type MadeCard = { code: string; link: string; name: string; number: number | null };
-
-function useToCard() {
-  const locale = useAppLocale();
-
-  return ({ code, link, name, number }: MadeCard): CardToPrint => ({
-    code: showCode(code),
-    detail: number === null ? undefined : String(number),
-    name,
-    // After the `#`, so no server ever writes down what opens a child's account. In the language it's printed in,
-    // whatever the phone that scans it speaks.
-    scans: `${location.origin}/${locale}/card#${link}`,
-  });
-}
 
 /** What goes on the board. The first time, one press makes it. */
 function ClassCode({
@@ -206,13 +191,13 @@ function StudentRow({
 export function ClassKeysScreen({ classId, keys }: { classId: string; keys: SeenClassKeys }) {
   const t = useExtracted();
   const router = useRouter();
-  const toCard = useToCard();
   const { change: makeCards, pending: isMakingCards } = useChange();
   const { change: findPictures, pending: isFindingPictures } = useChange();
   const [openedId, setOpenedId] = useState<string | null>(null);
   const [pictures, setPictures] = useState<ClassPictures>([]);
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
   const { className, code, school, students } = keys;
+  const toCard = useLoginCard(students);
   const opened = students.find(({ enrollmentId }) => enrollmentId === openedId);
   const lockedOut = students.filter(({ isLockedOut }) => isLockedOut);
   const others = students.filter(({ isLockedOut }) => !isLockedOut);
@@ -227,11 +212,11 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
 
   const printAll = () =>
     makeCards(() => makeClassCardsAction({ classId }), {
-      onDone: ({ cards }) =>
+      onDone: ({ cards, classCode }) =>
         setPrinting(
           cards
             .filter(({ enrollmentId }) => needCards.has(enrollmentId))
-            .map((card) => toCard(card)),
+            .map((card) => toCard({ card, classCode })),
         ),
     });
 
@@ -306,13 +291,16 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
             setPictures([]);
             router.refresh();
           }}
-          onPrint={(card) => setPrinting([toCard(card)])}
+          onPrint={(made) => setPrinting([toCard(made)])}
           student={opened}
         />
       )}
       <CardsToPrint
         cards={printing}
-        onDone={() => setPrinting(null)}
+        onDone={() => {
+          setPrinting(null);
+          router.refresh();
+        }}
         school={school}
         title={className}
       />

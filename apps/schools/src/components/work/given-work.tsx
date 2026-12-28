@@ -6,7 +6,13 @@ import { type ClassReading } from "@zoonk/core/schools/reading/see-class-reading
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { type ClassWriting } from "@zoonk/core/schools/writing/see-class-writing";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { ListGroup, ListRowTitle } from "@zoonk/learn/_components/list-group";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -15,9 +21,9 @@ import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MonitorIcon } from "lucide-react";
+import { MonitorIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { SharedRow } from "../class/shared-row";
+import { StudentNames } from "../class/student-names";
 import { BeingTested, HardWords, UsualPace } from "../reading/class-reading";
 import { RoomTally } from "../room/room-tally";
 import { ClassLevels } from "../writing/class-levels";
@@ -25,7 +31,28 @@ import { TextsFirst } from "../writing/text-first";
 import { GivenStudents } from "./given-students";
 import { TakeBackMenu } from "./take-back-menu";
 
-/** Where several got stuck: the question, and who missed it the first time. */
+/** One wrong answer several gave, or only who missed it when it was in their own words. */
+function Said({
+  said: { personIds, text },
+  students,
+}: Pick<NamedAssignment, "students"> & { said: NamedAssignment["stuck"][number]["said"][number] }) {
+  return (
+    <ListRowDescription className="flex items-baseline gap-2">
+      {text !== null && (
+        <>
+          <XIcon
+            aria-hidden="true"
+            className="text-destructive-text size-3.5 shrink-0 self-center"
+          />
+          <span className="text-foreground min-w-0 font-medium wrap-anywhere">{text}</span>
+        </>
+      )}
+      <StudentNames students={students.filter(({ personId }) => personIds.includes(personId))} />
+    </ListRowDescription>
+  );
+}
+
+/** Where several got stuck: the question, and what they answered instead. */
 function Stuck({ given: { students, stuck } }: { given: NamedAssignment }) {
   const t = useExtracted();
 
@@ -33,10 +60,15 @@ function Stuck({ given: { students, stuck } }: { given: NamedAssignment }) {
     <PageSection>
       <PageSectionTitle>{t("Where they got stuck")}</PageSectionTitle>
       <ListGroup>
-        {stuck.map(({ id, personIds, text }) => (
-          <SharedRow key={id} personIds={personIds} students={students}>
-            <ListRowTitle className="font-normal">{text}</ListRowTitle>
-          </SharedRow>
+        {stuck.map(({ id, said, text }) => (
+          <ListRow key={id}>
+            <ListRowContent className="gap-1.5 py-3">
+              <ListRowTitle className="font-normal">{text}</ListRowTitle>
+              {said.map((one) => (
+                <Said key={one.text} said={one} students={students} />
+              ))}
+            </ListRowContent>
+          </ListRow>
         ))}
       </ListGroup>
     </PageSection>

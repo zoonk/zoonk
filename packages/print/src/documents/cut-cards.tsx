@@ -6,15 +6,22 @@ import { type School } from "../school-header";
 const CARDS_A_PAGE = 10;
 
 type CutCard = {
-  /** Where the code is typed, for whoever has no camera at hand. */
+  /** Where the rest is typed, for whoever has no camera at hand. */
   address?: string;
-  code: string;
-  /** What tells them apart from someone of the same name, such as their number in the class. */
-  detail?: string;
   name: string;
   /** What a camera reads in the square, such as the sign-in link. */
   scans: string;
-};
+} & (
+  | {
+      code: string;
+      /** What tells them apart from someone of the same name, such as their class. */
+      detail?: string;
+    }
+  | {
+      /** Everything that address asks for, in the order it asks. */
+      steps: readonly { label: string; value: string }[];
+    }
+);
 
 type CutCardsProps = DocumentProps & {
   cards: readonly CutCard[];
@@ -34,13 +41,27 @@ function Crest({ color, crest, initials }: CutCardsProps["school"]) {
   );
 }
 
-function Card({
-  card: { address, code, detail, name, scans },
-  school,
-}: {
-  card: CutCard;
-  school: CutCardsProps["school"];
-}) {
+function Typed({ card }: { card: CutCard }) {
+  return "steps" in card ? (
+    <dl>
+      {card.steps.map(({ label, value }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  ) : (
+    <p>
+      {card.detail && <em>{card.detail}</em>}
+      <b>{card.code}</b>
+    </p>
+  );
+}
+
+function Card({ card, school }: { card: CutCard; school: CutCardsProps["school"] }) {
+  const { address, name, scans } = card;
+
   return (
     <li>
       <QrCode text={scans} />
@@ -52,10 +73,7 @@ function Card({
         <strong>{name}</strong>
         <div>
           {address && <small>{address}</small>}
-          <p>
-            {detail && <em>{detail}</em>}
-            <b>{code}</b>
-          </p>
+          <Typed card={card} />
         </div>
       </div>
     </li>
@@ -67,11 +85,11 @@ export function CutCards({ cards, school, title, ...document }: CutCardsProps) {
   return (
     <PrintDocument {...document} footer={null} kind="cut-cards">
       {chunk([...cards], CARDS_A_PAGE).map((page, index) => (
-        <section key={page[0]?.code}>
+        <section key={page[0]?.scans}>
           {index === 0 ? <h1>{title}</h1> : <h2>{title}</h2>}
           <ul>
             {page.map((card) => (
-              <Card card={card} key={card.code} school={school} />
+              <Card card={card} key={card.scans} school={school} />
             ))}
           </ul>
         </section>

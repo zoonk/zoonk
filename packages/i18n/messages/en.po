@@ -2941,6 +2941,10 @@ msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "Check your email and message, then try again."
 
+msgctxt "qntZlN"
+msgid "That code isn’t right. Look at the board again."
+msgstr "That code isn’t right. Look at the board again."
+
 msgctxt "r5Pjhu"
 msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
 msgstr "You’ve started as many new goals as your plan allows today. Try again tomorrow."

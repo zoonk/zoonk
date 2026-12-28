@@ -202,7 +202,7 @@
   {
     "code": "EF07MA02",
     "question": "Uma camiseta de R$ 80 está com 25% de desconto. Quanto ela custa agora?",
-    "reason": "25% de 80 é 20.",
+    "reason": "25% de 80 é 20. Tire esses 20 dos 80 e sobram 60.",
     "right": "R$ 60",
     "skill": "Calcular descontos",
     "wrong": ["R$ 20", "R$ 55", "R$ 100"]

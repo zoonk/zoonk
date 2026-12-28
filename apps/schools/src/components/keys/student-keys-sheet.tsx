@@ -26,10 +26,10 @@ import { KeyPictureArt, usePictureNames } from "./key-picture";
 
 type Student = SeenClassKeys["students"][number];
 
-type Card = Extract<
+type MadeCard = Extract<
   Awaited<ReturnType<typeof openStudentCardAction>>,
   { status: "ready" }
->["data"]["card"];
+>["data"];
 
 /** The four, in order, only once somebody asks: this page may be on the room's wall. */
 function Pictures({ onOpen, pictures }: { onOpen: () => void; pictures: KeyPicture[] | null }) {
@@ -86,7 +86,7 @@ export function StudentKeysSheet({
   student,
 }: {
   onClose: () => void;
-  onPrint: (card: Card) => void;
+  onPrint: (made: MadeCard) => void;
   student: Student;
 }) {
   const t = useExtracted();
@@ -100,9 +100,7 @@ export function StudentKeysSheet({
     });
 
   const openCard = (isLost: boolean) =>
-    change(() => openStudentCardAction({ enrollmentId, isLost }), {
-      onDone: ({ card }) => onPrint(card),
-    });
+    change(() => openStudentCardAction({ enrollmentId, isLost }), { onDone: onPrint });
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>

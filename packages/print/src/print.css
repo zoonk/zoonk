@@ -1026,6 +1026,36 @@
     font-weight: 400;
     letter-spacing: 0.4mm;
   }
+
+  small:has(+ dl) {
+    margin-bottom: 2mm;
+    text-align: start;
+  }
+
+  dl {
+    display: grid;
+    gap: 0.8mm;
+    margin: 0;
+  }
+
+  dl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2mm;
+  }
+
+  dt {
+    font-size: 7.5pt;
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--print-mono);
+    font-size: 10.5pt;
+    line-height: 1.1;
+    letter-spacing: 0.4mm;
+  }
 }
 
 [data-slot="card-crest"] {

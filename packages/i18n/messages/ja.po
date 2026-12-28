@@ -2941,6 +2941,10 @@ msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "メールアドレスとメッセージを確認して、もう一度お試しください。"
 
+msgctxt "qntZlN"
+msgid "That code isn’t right. Look at the board again."
+msgstr "コードがちがいます。もう一度、黒板を見てね。"
+
 msgctxt "r5Pjhu"
 msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
 msgstr "今日始めた新しい目標の数が、ご利用のプランの上限に達しました。明日もう一度試してください。"

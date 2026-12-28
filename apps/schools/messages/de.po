@@ -2062,6 +2062,7 @@ msgstr "Die Kamera wurde gestoppt"
 #: src/components/marks/own-test-review.tsx
 #: src/components/marks/use-mark-saver.ts
 #: src/components/own-test/own-test.tsx
+#: src/components/practice/practice.tsx
 #: src/components/safety/asks.tsx
 #: src/components/second-step/second-step-sheet.tsx
 #: src/components/student-app/student-day.tsx
@@ -4067,9 +4068,9 @@ msgid "Your class’s code"
 msgstr "Der Code deiner Klasse"
 
 #: src/components/enter/class-code-step.tsx
-msgctxt "4J3Doy"
-msgid "That code isn’t right. Look at the board again."
-msgstr "Der Code stimmt nicht. Schau noch einmal auf die Tafel."
+msgctxt "SWlEnd"
+msgid "That code isn’t right. Check the board or your card."
+msgstr "Der Code stimmt nicht. Schau an die Tafel oder auf deine Karte."
 
 #: src/components/enter/device-step.tsx
 msgctxt "JJ0sZP"
@@ -4206,6 +4207,7 @@ msgstr "Zum Öffnen bitte anmelden oder ein Konto erstellen"
 
 #. [open-action] Opens what waits for someone.
 #: src/components/enter/join-school.tsx
+#: src/components/keys/keys-missing.tsx
 #: src/components/people/person-health.tsx
 #: src/components/student-app/top-card.tsx
 #: src/components/today/first-day.tsx
@@ -6543,16 +6545,6 @@ msgid "Umbrella"
 msgstr "Regenschirm"
 
 #: src/components/keys/keys-missing.tsx
-msgctxt "-MlNxI"
-msgid "Who answers when a student asks for help?"
-msgstr "Wer antwortet, wenn ein Kind um Hilfe bittet?"
-
-#: src/components/keys/keys-missing.tsx
-msgctxt "pl9bCY"
-msgid "Students can log in once your school is confirmed"
-msgstr "Schülerinnen und Schüler können sich anmelden, sobald Ihre Schule bestätigt ist"
-
-#: src/components/keys/keys-missing.tsx
 #: src/components/people/use-person-reasons.ts
 #: src/components/setup/use-import-change.ts
 msgctxt "2nfy3z"
@@ -6560,15 +6552,37 @@ msgid "That school year is closed."
 msgstr "Dieses Schuljahr ist abgeschlossen."
 
 #: src/components/keys/keys-missing.tsx
-msgctxt "Xeri29"
-msgid "Your school picks two people first."
-msgstr "Erst wählt Ihre Schule zwei Personen aus."
+msgctxt "N5hbEJ"
+msgid "Your school’s leaders still have to pick two people students can ask for."
+msgstr "Die Schulleitung muss noch zwei Personen auswählen, an die sich Schüler wenden können."
+
+#: src/components/keys/keys-missing.tsx
+msgctxt "PsFsEj"
+msgid "Your school’s leaders still have to confirm the school."
+msgstr "Die Schulleitung muss die Schule noch bestätigen."
+
+#: src/components/keys/keys-missing.tsx
+msgctxt "S5nPmb"
+msgid "Your students can’t log in yet"
+msgstr "Ihre Schüler können sich noch nicht anmelden"
+
+#: src/components/keys/keys-missing.tsx
+#: src/components/today/first-day.tsx
+msgctxt "LzT7qN"
+msgid "Pick two people students can ask for. Students log in only after that."
+msgstr "Wählen Sie zwei Personen, an die sich Kinder wenden können. Erst danach können sie sich anmelden."
 
 #: src/components/keys/keys-missing.tsx
 #: src/components/today/first-day.tsx
 msgctxt "tIFXHG"
 msgid "Pick them"
 msgstr "Personen auswählen"
+
+#: src/components/keys/keys-missing.tsx
+#: src/components/today/first-day.tsx
+msgctxt "8mb6jo"
+msgid "Confirm your school. Students log in only after that."
+msgstr "Bestätigen Sie Ihre Schule. Erst danach können sich Kinder anmelden."
 
 #: src/components/keys/student-keys-sheet.tsx
 msgctxt "JaF7S9"
@@ -6584,6 +6598,21 @@ msgstr "Karte drucken"
 msgctxt "blVFRT"
 msgid "They lost it: cancel it and print another"
 msgstr "Verloren: sperren und eine neue drucken"
+
+#: src/components/keys/use-login-card.ts
+msgctxt "J2oHCG"
+msgid "Class code"
+msgstr "Code der Klasse"
+
+#: src/components/keys/use-login-card.ts
+msgctxt "8-sj30"
+msgid "Your number"
+msgstr "Deine Nummer"
+
+#: src/components/keys/use-login-card.ts
+msgctxt "nKHPx4"
+msgid "Card code"
+msgstr "Code der Karte"
 
 #: src/components/lesson/course-end.tsx
 msgctxt "3AFes8"
@@ -13173,11 +13202,6 @@ msgid "Say when your classes meet, and who teaches them"
 msgstr "Unterrichtszeiten und Lehrkräfte Ihrer Klassen eintragen"
 
 #: src/components/today/first-day.tsx
-msgctxt "LzT7qN"
-msgid "Pick two people students can ask for. Students log in only after that."
-msgstr "Wählen Sie zwei Personen, an die sich Kinder wenden können. Erst danach können sie sich anmelden."
-
-#: src/components/today/first-day.tsx
 msgctxt "93yYjx"
 msgid "Pick the curriculum your lessons follow"
 msgstr "Wählen Sie den Lehrplan für Ihren Unterricht aus"
@@ -13223,11 +13247,6 @@ msgstr "Liste mitbringen"
 msgctxt "UcqipR"
 msgid "Your school is confirmed. Bring your whole list."
 msgstr "Ihre Schule ist bestätigt. Bringen Sie jetzt die ganze Liste mit."
-
-#: src/components/today/first-day.tsx
-msgctxt "8mb6jo"
-msgid "Confirm your school. Students log in only after that."
-msgstr "Bestätigen Sie Ihre Schule. Erst danach können sich Kinder anmelden."
 
 #: src/components/today/first-day.tsx
 msgctxt "2SWzEs"

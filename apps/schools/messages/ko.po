@@ -2062,6 +2062,7 @@ msgstr "카메라가 멈췄어요"
 #: src/components/marks/own-test-review.tsx
 #: src/components/marks/use-mark-saver.ts
 #: src/components/own-test/own-test.tsx
+#: src/components/practice/practice.tsx
 #: src/components/safety/asks.tsx
 #: src/components/second-step/second-step-sheet.tsx
 #: src/components/student-app/student-day.tsx
@@ -4067,9 +4068,9 @@ msgid "Your class’s code"
 msgstr "우리 반 코드"
 
 #: src/components/enter/class-code-step.tsx
-msgctxt "4J3Doy"
-msgid "That code isn’t right. Look at the board again."
-msgstr "코드가 달라요. 칠판을 다시 보세요."
+msgctxt "SWlEnd"
+msgid "That code isn’t right. Check the board or your card."
+msgstr "코드가 달라요. 칠판이나 카드를 보세요."
 
 #: src/components/enter/device-step.tsx
 msgctxt "JJ0sZP"
@@ -4206,6 +4207,7 @@ msgstr "열려면 로그인하거나 계정을 만드세요"
 
 #. [open-action] Opens what waits for someone.
 #: src/components/enter/join-school.tsx
+#: src/components/keys/keys-missing.tsx
 #: src/components/people/person-health.tsx
 #: src/components/student-app/top-card.tsx
 #: src/components/today/first-day.tsx
@@ -6543,16 +6545,6 @@ msgid "Umbrella"
 msgstr "우산"
 
 #: src/components/keys/keys-missing.tsx
-msgctxt "-MlNxI"
-msgid "Who answers when a student asks for help?"
-msgstr "학생이 도움을 요청하면 누가 답하나요?"
-
-#: src/components/keys/keys-missing.tsx
-msgctxt "pl9bCY"
-msgid "Students can log in once your school is confirmed"
-msgstr "학교 확인이 끝나면 학생이 로그인할 수 있어요"
-
-#: src/components/keys/keys-missing.tsx
 #: src/components/people/use-person-reasons.ts
 #: src/components/setup/use-import-change.ts
 msgctxt "2nfy3z"
@@ -6560,15 +6552,37 @@ msgid "That school year is closed."
 msgstr "이미 마감한 학년도예요."
 
 #: src/components/keys/keys-missing.tsx
-msgctxt "Xeri29"
-msgid "Your school picks two people first."
-msgstr "먼저 학교에서 두 사람을 골라야 해요."
+msgctxt "N5hbEJ"
+msgid "Your school’s leaders still have to pick two people students can ask for."
+msgstr "학교 관리자가 학생이 찾을 수 있는 사람 두 명을 아직 골라야 합니다."
+
+#: src/components/keys/keys-missing.tsx
+msgctxt "PsFsEj"
+msgid "Your school’s leaders still have to confirm the school."
+msgstr "학교 관리자가 아직 학교를 확인해야 합니다."
+
+#: src/components/keys/keys-missing.tsx
+msgctxt "S5nPmb"
+msgid "Your students can’t log in yet"
+msgstr "학생들이 아직 로그인할 수 없습니다"
+
+#: src/components/keys/keys-missing.tsx
+#: src/components/today/first-day.tsx
+msgctxt "LzT7qN"
+msgid "Pick two people students can ask for. Students log in only after that."
+msgstr "학생이 찾을 수 있는 사람을 두 명 고르세요. 그다음부터 학생이 로그인할 수 있습니다."
 
 #: src/components/keys/keys-missing.tsx
 #: src/components/today/first-day.tsx
 msgctxt "tIFXHG"
 msgid "Pick them"
 msgstr "두 사람 고르기"
+
+#: src/components/keys/keys-missing.tsx
+#: src/components/today/first-day.tsx
+msgctxt "8mb6jo"
+msgid "Confirm your school. Students log in only after that."
+msgstr "학교를 확인해 주세요. 그다음부터 학생이 로그인할 수 있습니다."
 
 #: src/components/keys/student-keys-sheet.tsx
 msgctxt "JaF7S9"
@@ -6584,6 +6598,21 @@ msgstr "카드 인쇄"
 msgctxt "blVFRT"
 msgid "They lost it: cancel it and print another"
 msgstr "카드를 잃어버렸어요: 취소하고 새로 인쇄"
+
+#: src/components/keys/use-login-card.ts
+msgctxt "J2oHCG"
+msgid "Class code"
+msgstr "우리 반 코드"
+
+#: src/components/keys/use-login-card.ts
+msgctxt "8-sj30"
+msgid "Your number"
+msgstr "내 번호"
+
+#: src/components/keys/use-login-card.ts
+msgctxt "nKHPx4"
+msgid "Card code"
+msgstr "카드 코드"
 
 #: src/components/lesson/course-end.tsx
 msgctxt "3AFes8"
@@ -13173,11 +13202,6 @@ msgid "Say when your classes meet, and who teaches them"
 msgstr "수업 시간과 가르칠 선생님 정하기"
 
 #: src/components/today/first-day.tsx
-msgctxt "LzT7qN"
-msgid "Pick two people students can ask for. Students log in only after that."
-msgstr "학생이 찾을 수 있는 사람을 두 명 고르세요. 그다음부터 학생이 로그인할 수 있습니다."
-
-#: src/components/today/first-day.tsx
 msgctxt "93yYjx"
 msgid "Pick the curriculum your lessons follow"
 msgstr "수업에서 따를 교육과정 고르기"
@@ -13223,11 +13247,6 @@ msgstr "명단 가져오기"
 msgctxt "UcqipR"
 msgid "Your school is confirmed. Bring your whole list."
 msgstr "학교 확인이 끝났어요. 전체 명단을 가져오세요."
-
-#: src/components/today/first-day.tsx
-msgctxt "8mb6jo"
-msgid "Confirm your school. Students log in only after that."
-msgstr "학교를 확인해 주세요. 그다음부터 학생이 로그인할 수 있습니다."
 
 #: src/components/today/first-day.tsx
 msgctxt "2SWzEs"

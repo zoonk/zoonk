@@ -595,6 +595,7 @@ const IPE: SeededSchool = {
     },
     { name: ["Dora", "Viegas"], place: { inClass: "1º B" }, role: "teacher" },
     { name: ["Nelson", "Aguiar"], place: { inClass: "6º A" }, role: "teacher" },
+    { name: ["Iara", "Moutinho"], role: "counselor" },
   ],
   timeZone: "America/Sao_Paulo",
   year: SPRING_YEAR,

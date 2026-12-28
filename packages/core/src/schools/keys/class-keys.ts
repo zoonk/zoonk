@@ -29,6 +29,16 @@ function numberWhoGetsIn(asked: Parameters<typeof numberStudents>[0]) {
   return numberStudents(asked);
 }
 
+/** The class's code, made if it has none. It's asked before anything a card says, so every card has it too. */
+async function openCode({
+  classId,
+  db,
+  now,
+}: Pick<Parameters<typeof ensureKeys>[0], "db" | "now"> & { classId: string }): Promise<string> {
+  const [key] = await ensureKeys({ db, kind: "classCode", now, owners: [{ classId }] });
+  return key ? deriveCode({ ...key, kind: "classCode" }) : refuse("notFound");
+}
+
 /** What has to happen before this class's students can sign in, or `year` when theirs is over for good. */
 function findMissing({ isClosed, school }: { isClosed: boolean; school: SchoolFacts }) {
   if (isClosed) {
@@ -133,15 +143,11 @@ export const openClassCode = defineSchoolChange({
       await letBackIn({ db, enrollment: { classId } });
     }
 
-    const [key] = await ensureKeys({ db, kind: "classCode", now, owners: [owner] });
-
-    return key
-      ? {
-          after: { isNew },
-          before: null,
-          output: { code: deriveCode({ ...key, kind: "classCode" }) },
-        }
-      : refuse("notFound");
+    return {
+      after: { isNew },
+      before: null,
+      output: { code: await openCode({ classId, db, now }) },
+    };
   },
   target: ({ classId }) => ({ class: classId }),
 });
@@ -178,9 +184,10 @@ export const makeClassCards = defineSchoolChange({
   area: "keys",
   input: z.strictObject({ classId: uuidSchema() }),
   name: "makeClassCards",
-  output: z.object({ cards: z.array(cardSchema) }),
+  output: z.object({ cards: z.array(cardSchema), classCode: z.string() }),
   run: async ({ db, now, school }, { classId }) => {
     const students = await numberWhoGetsIn({ classId, db, now, school });
+    const classCode = await openCode({ classId, db, now });
     const owners = students.map(({ id }) => ({ enrollmentId: id }));
     const keys = await ensureKeys({ db, kind: "card", now, owners });
 
@@ -189,7 +196,7 @@ export const makeClassCards = defineSchoolChange({
       return key ? [toCard(student, key)] : [];
     });
 
-    return { after: { cards: cards.length }, before: null, output: { cards } };
+    return { after: { cards: cards.length }, before: null, output: { cards, classCode } };
   },
   target: ({ classId }) => ({ class: classId }),
 });
@@ -199,20 +206,22 @@ export const openStudentCard = defineSchoolChange({
   area: "keys",
   input: z.strictObject({ enrollmentId: uuidSchema(), isLost: z.boolean() }),
   name: "openStudentCard",
-  output: z.object({ card: cardSchema }),
+  output: z.object({ card: cardSchema, classCode: z.string() }),
   run: async ({ db, now, school, target }, { enrollmentId, isLost }) => {
     mustLetStudentsIn(school);
+    const classId = target.classId ?? refuse("notFound");
+    const classCode = await openCode({ classId, db, now });
 
     if (isLost) {
       await stopKeys({ db, kind: "card", now, owner: { enrollmentId } });
     }
 
-    const students = await numberStudents({ classId: target.classId ?? "", db, now, school });
+    const students = await numberStudents({ classId, db, now, school });
     const student = students.find(({ id }) => id === enrollmentId);
     const [key] = await ensureKeys({ db, kind: "card", now, owners: [{ enrollmentId }] });
 
     return student && key
-      ? { after: { isLost }, before: null, output: { card: toCard(student, key) } }
+      ? { after: { isLost }, before: null, output: { card: toCard(student, key), classCode } }
       : refuse("notFound");
   },
   target: ({ enrollmentId }) => ({ enrollment: enrollmentId }),

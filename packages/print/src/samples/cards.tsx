@@ -18,10 +18,14 @@ export const cards: Sample = {
       content: (
         <CutCards
           cards={Array.from({ length: 26 }, (_, index) => ({
-            code: `K${index % 10}M-${10 + index}P`,
-            detail: String(index + 1),
+            address: "schools.zoonk.com/student",
             name: NAMES_IN_KOREAN[index % NAMES_IN_KOREAN.length] ?? "",
             scans: `https://example.com/k/${index}`,
+            steps: [
+              { label: "우리 반 코드", value: "FPW-BNW" },
+              { label: "내 번호", value: String(index + 1) },
+              { label: "카드 코드", value: `K${index % 10}M-${10 + index}P` },
+            ],
           }))}
           id="cards"
           lang="ko"

@@ -56,7 +56,7 @@ export function ClassCodeStep({
           onComplete={look}
         />
         <p className="text-destructive-text min-h-5 text-sm" id={problemId} role="status">
-          {problem === "wrong" && t("That code isn’t right. Look at the board again.")}
+          {problem === "wrong" && t("That code isn’t right. Check the board or your card.")}
           {problem === "failed" && t("That didn’t work. Try again.")}
         </p>
       </div>

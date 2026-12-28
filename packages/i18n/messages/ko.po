@@ -2941,6 +2941,10 @@ msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "이메일 주소와 메시지를 확인하고 다시 시도해 보세요."
 
+msgctxt "qntZlN"
+msgid "That code isn’t right. Look at the board again."
+msgstr "코드가 달라요. 칠판을 다시 보세요."
+
 msgctxt "r5Pjhu"
 msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
 msgstr "현재 요금제에서는 오늘 새 목표를 더 시작할 수 없어요. 내일 다시 시도해 보세요."

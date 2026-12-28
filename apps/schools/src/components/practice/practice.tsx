@@ -19,9 +19,10 @@ import {
   type StudyAnswerOutcome,
 } from "@zoonk/learn/session/session-types";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { Button } from "@zoonk/ui/components/button";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { BuddyCheer } from "../buddy/school-buddy";
 import { TalkMenu } from "../safety/talk-menu";
 import { SignQuestion } from "../signing/sign-question";
@@ -31,8 +32,17 @@ import { toPracticeBlock } from "./practice-block";
 
 const FAILED = { status: "failed" } as const;
 
-function PracticeEnd({ finished, title }: { finished: FinishedLesson; title: string }) {
+function PracticeEnd({
+  finished,
+  onAgain,
+  title,
+}: {
+  finished: FinishedLesson;
+  onAgain: () => void;
+  title: string;
+}) {
   const t = useExtracted();
+  const [isOpening, startTransition] = useTransition();
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -55,6 +65,17 @@ function PracticeEnd({ finished, title }: { finished: FinishedLesson; title: str
       </main>
       <TaskActionBar>
         <TaskActions>
+          {finished.wrong > 0 && (
+            <Button
+              busy={isOpening}
+              onClick={() => startTransition(onAgain)}
+              size="lg"
+              type="button"
+              variant="outline"
+            >
+              {t("Try again")}
+            </Button>
+          )}
           <EnterLink href="/today" link={SchoolLink}>
             <TaskActionLabel>
               {t({
@@ -69,14 +90,31 @@ function PracticeEnd({ finished, title }: { finished: FinishedLesson; title: str
   );
 }
 
-/** A teacher's practice in the shared question player, with a school's own end and nothing to win. */
-export function Practice({
-  assignmentId,
-  practice,
-}: {
+type PracticeProps = {
   assignmentId: string;
   practice: Parameters<typeof toPracticeBlock>[0]["practice"];
-}) {
+};
+
+/** A teacher's practice, and once more for whoever missed something and wants to. */
+export function Practice(props: PracticeProps) {
+  const router = useRouter();
+  const [tries, setTries] = useState(0);
+
+  return (
+    <PracticeTry
+      {...props}
+      key={tries}
+      onAgain={() => {
+        // Together, so the next try starts from questions nobody has answered.
+        router.refresh();
+        setTries((count) => count + 1);
+      }}
+    />
+  );
+}
+
+/** One try in the shared question player, with a school's own end and nothing to win. */
+function PracticeTry({ assignmentId, onAgain, practice }: PracticeProps & { onAgain: () => void }) {
   const router = useRouter();
   const detail = useFirstValue(() => toPracticeBlock({ assignmentId, practice }));
   const [finished, setFinished] = useState<FinishedLesson | null>(null);
@@ -158,7 +196,9 @@ export function Practice({
           refresh: () => router.refresh(),
         }}
         detail={detail}
-        end={finished && <PracticeEnd finished={finished} title={practice.title} />}
+        end={
+          finished && <PracticeEnd finished={finished} onAgain={onAgain} title={practice.title} />
+        }
         exitHref="/today"
         hasNoHelp
         renderMenu={(questionId) => (

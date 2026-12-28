@@ -224,7 +224,10 @@ export const seeAssignment = defineSchoolRead({
             ...WORK_STATE_FIELDS,
             columns: { ...WORK_STATE_FIELDS.columns, id: true, personId: true },
             with: {
-              answers: { columns: { questionKey: true, verdict: true }, where: { round: 1 } },
+              answers: {
+                columns: { answer: true, questionKey: true, verdict: true },
+                where: { round: 1 },
+              },
             },
           },
         },

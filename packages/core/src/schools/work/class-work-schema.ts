@@ -40,6 +40,12 @@ export const classWorkSchema = z.object({
   ),
 });
 
+const saidSchema = z.object({
+  personIds: z.array(z.string()),
+  /** Null for their own words, which only their page opens. */
+  text: z.string().nullable(),
+});
+
 export const assignmentSchema = givenSchema.extend({
   /** What a whole room answered to each question at once, by cards or by hands. */
   asked: z.array(z.object({ id: z.string(), of: z.int(), right: z.int(), text: z.string() })),
@@ -54,8 +60,8 @@ export const assignmentSchema = givenSchema.extend({
   /** A lesson the whole class was given, which this person can go through with it on its board. */
   mayShow: z.boolean(),
   prompt: z.string().nullable(),
-  /** The questions most missed at first, each with who. */
-  stuck: z.array(z.object({ id: z.string(), personIds: z.array(z.string()), text: z.string() })),
+  /** The questions most missed at first, each with what was said instead and who said it. */
+  stuck: z.array(z.object({ id: z.string(), said: z.array(saidSchema), text: z.string() })),
   students: z.array(
     z.object({
       enrollmentId: z.string(),
