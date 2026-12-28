@@ -25,7 +25,7 @@ const profileBrandSchema = z
     slug: z.string(),
   })
   .meta({
-    description: "A company someone proved they worked at, by a work email or by its team",
+    description: "A linked company or school. Only the company's team can confirm a job",
     id: "ProfileBrand",
   });
 
@@ -33,7 +33,7 @@ export type ProfileBrand = z.infer<typeof profileBrandSchema>;
 
 const headlineSchema = z
   .object({
-    brand: profileBrandSchema.nullable().meta({ description: "Null until it's proved" }),
+    brand: profileBrandSchema.nullable().meta({ description: "Null without a linked public page" }),
     placeName: z.string(),
     title: z.string(),
   })
@@ -100,9 +100,7 @@ export const profileRoleShape = {
 };
 
 export const profilePlaceShape = {
-  brand: profileBrandSchema
-    .nullable()
-    .meta({ description: "Null for a school, and for a company nothing proved yet" }),
+  brand: profileBrandSchema.nullable().meta({ description: "Null without a linked public page" }),
   kind: z.enum(ProfileRoleKind),
   name: z.string(),
 };
@@ -166,7 +164,7 @@ export const skillShape = {
 export const skillWorkShape = {
   brands: z
     .array(profileBrandSchema)
-    .meta({ description: "The proved companies whose jobs it shows in" }),
+    .meta({ description: "The companies and schools linked to the work" }),
   pictures: z
     .array(projectPictureSchema)
     .meta({ description: "The projects it shows in that have a picture" }),

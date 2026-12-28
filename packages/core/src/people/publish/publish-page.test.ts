@@ -106,7 +106,12 @@ describe("publishing one's own page", () => {
     await addPageRole({ ...JOB, id, line: "Something hateful" });
     refuse("Something hateful");
 
-    await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({ ids: [id], status: "refused" });
+    await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({
+      ids: [id],
+      status: "refused",
+      texts: ["Something hateful"],
+    });
+
     await expect(getPublicPerson(person.username)).resolves.toBeNull();
     await expect(owesNotice(person.id)).resolves.toBe(false);
   });
@@ -253,6 +258,7 @@ describe("a page others read", () => {
     await expect(saveOwnPageDetails({ line: "Something hateful" })).resolves.toStrictEqual({
       ids: ["line"],
       status: "refused",
+      texts: ["Something hateful"],
     });
 
     await expect(getPublicPerson(person.username)).resolves.toMatchObject({ line: "I like boats" });

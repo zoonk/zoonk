@@ -153,7 +153,7 @@ export async function answerClaimedJob({
       .set(
         answer.didIt
           ? { confirmedAt: new Date(), confirmedById: actor.userId }
-          : { emailProvedAt: null, organizationId: null },
+          : { emailProvedAt: null, lookupKey: null, organizationId: null },
       )
       .where(eq(tables.profileRoles.id, id));
 

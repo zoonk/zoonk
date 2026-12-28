@@ -279,6 +279,7 @@ export const FollowUpKind = {
   settleSessionDay: "settleSessionDay",
   settleTestOutPlans: "settleTestOutPlans",
   expirePersonPage: "expirePersonPage",
+  findRoleBrands: "findRoleBrands",
   makeChapterMindMap: "makeChapterMindMap",
   makeMindMap: "makeMindMap",
   prepareContentFixMedia: "prepareContentFixMedia",

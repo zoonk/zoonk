@@ -22,20 +22,23 @@ import { WhatPeopleSee } from "./what-people-see";
 
 /** Everything people will see, each with its switch, then the year only once. */
 function PublishStep({
+  onFix,
   onPublished,
   onTooYoung,
 }: {
+  onFix: () => void;
   onPublished: () => void;
   onTooYoung: (adultOn: string) => void;
 }) {
   const t = useExtracted();
   const language = useAppLocale();
-  const { page } = useOwnPage();
+  const { page, refuse } = useOwnPage();
   const showOutcome = useShowOutcome();
   const [isPending, startTransition] = useTransition();
   const [year, setYear] = useState("");
   const [month, setMonth] = useState("");
   const [asksMonth, setAsksMonth] = useState(false);
+  const [refusedIds, setRefusedIds] = useState<readonly string[]>([]);
 
   const asksYear = page.adultOn === null;
   const isAnswered = !asksYear || (asksMonth ? Boolean(month) : year.length === YEAR_LENGTH);
@@ -45,6 +48,15 @@ function PublishStep({
       onTooYoung(outcome.adultOn);
     } else if (outcome.status === "incomplete") {
       setAsksMonth(outcome.needs === "birthMonth");
+    } else if (outcome.status === "refused") {
+      refuse(outcome.texts);
+      setRefusedIds(outcome.ids);
+
+      if (outcome.ids.some((id) => id === "line" || id === "contact")) {
+        onFix();
+      } else if (outcome.ids.some((id) => id === "name" || id === "username")) {
+        showOutcome(outcome);
+      }
     } else {
       showOutcome(outcome);
 
@@ -82,7 +94,7 @@ function PublishStep({
         </DrawerTitle>
       </SheetHeader>
       <DrawerContent className="flex flex-col gap-6 pt-2">
-        <WhatPeopleSee />
+        <WhatPeopleSee refusedIds={refusedIds} />
       </DrawerContent>
       <DrawerFooter
         note={
@@ -112,9 +124,12 @@ function isAhead(isoDate: string | null): boolean {
 /** What's between a page and its public: an address, a look at all of it, and an age. */
 export function PublishSheet({
   onClose,
+  onFix,
   onPublished,
 }: {
   onClose: () => void;
+  /** Their line or their contact can't be public: neither has a row here, so it opens their fields. */
+  onFix: () => void;
   onPublished: () => void;
 }) {
   const { page } = useOwnPage();
@@ -127,7 +142,7 @@ export function PublishSheet({
         {adultOn && <NotYet adultOn={adultOn} onClose={onClose} />}
         {!adultOn && !page.username && <UsernameStep />}
         {!adultOn && page.username && (
-          <PublishStep onPublished={onPublished} onTooYoung={setAdultOn} />
+          <PublishStep onFix={onFix} onPublished={onPublished} onTooYoung={setAdultOn} />
         )}
       </DrawerPopup>
     </Drawer>

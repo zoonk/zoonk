@@ -13,6 +13,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  varchar,
 } from "drizzle-orm/pg-core";
 import { appNow } from "./column-types";
 import { subscriptionProvider } from "./enums";
@@ -202,6 +203,7 @@ export const organizations = pgTable(
      */
     links: text().array(),
     logo: text(),
+    logoColor: varchar("logo_color", { length: 7 }),
     /** Since when its own website may still give it a logo. Null once it has one or someone took it off. */
     logoOwedAt: timestamp("logo_owed_at", { precision: 3 }).defaultNow().$defaultFn(appNow),
     metadata: text(),

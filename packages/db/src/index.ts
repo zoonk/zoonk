@@ -6,6 +6,7 @@ export type {
   Attempt,
   BrandDocument,
   BrandHold,
+  BrandLookup,
   BrandOpening,
   BrandPage,
   BrandPeriod,

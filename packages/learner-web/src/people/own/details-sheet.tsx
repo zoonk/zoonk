@@ -64,9 +64,9 @@ function LinkRow({ link }: { link: Link }) {
 function LinksField() {
   const t = useExtracted();
   const { page } = useOwnPage();
-  const { isPending, save } = usePageSave();
   const [typed, setTyped] = useState("");
   const url = toWebAddress(typed);
+  const { isPending, save } = usePageSave();
 
   const add = () => {
     if (!url || isPending) {
@@ -76,11 +76,13 @@ function LinksField() {
     save({
       action: () => savePageLinkAction({ isNew: true, row: { id: crypto.randomUUID(), url } }),
       onSaved: () => setTyped(""),
+      typed: [url],
     });
   };
 
   return (
     <LabeledField
+      value={url}
       label={t({ description: "Over somebody's other web addresses.", message: "Links" })}
     >
       {(field) => (
@@ -97,7 +99,7 @@ function LinksField() {
               <InputGroupInput
                 autoCapitalize="none"
                 autoComplete="off"
-                id={field}
+                {...field}
                 inputMode="url"
                 maxLength={PAGE_TEXT_LIMITS.url}
                 onChange={(event) => setTyped(event.target.value)}
@@ -135,11 +137,11 @@ function toContact(typed: string): string | null {
 export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhoto: () => void }) {
   const t = useExtracted();
   const { page } = useOwnPage();
-  const { isPending, save } = usePageSave();
   const [line, setLine] = useState(page.line ?? "");
   const [place, setPlace] = useState(page.place ?? "");
   const [contact, setContact] = useState(page.contact ?? "");
   const contactValue = toContact(contact);
+  const { isPending, save } = usePageSave();
 
   return (
     <EditSheet
@@ -156,6 +158,7 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
               place: place.trim(),
             }),
           onSaved: onClose,
+          typed: [line.trim(), place.trim(), contactValue],
         })
       }
       title={t({
@@ -176,6 +179,7 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
         </Button>
       </div>
       <LabeledField
+        value={line}
         label={t({
           description: "The field for what somebody says about themselves.",
           message: "A line about you",
@@ -184,7 +188,7 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
         {(field) => (
           <Textarea
             className="min-h-16"
-            id={field}
+            {...field}
             maxLength={PAGE_TEXT_LIMITS.line}
             onChange={(event) => setLine(event.target.value)}
             value={line}
@@ -192,12 +196,13 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
         )}
       </LabeledField>
       <LabeledField
+        value={place}
         label={t({ description: "The field for somebody's city.", message: "Where you live" })}
       >
         {(field) => (
           <Input
             autoComplete="off"
-            id={field}
+            {...field}
             maxLength={PAGE_TEXT_LIMITS.place}
             onChange={(event) => setPlace(event.target.value)}
             placeholder={t({
@@ -211,6 +216,8 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
       <LinksField />
       {page.addresses?.siteState === "ready" && (
         <LabeledField
+          isInvalid={contactValue === null}
+          value={contactValue}
           label={t({
             description:
               "The field for how people reach somebody, from the button on their own site.",
@@ -219,10 +226,9 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
         >
           {(field) => (
             <Input
-              aria-invalid={contactValue === null}
               autoCapitalize="none"
               autoComplete="email"
-              id={field}
+              {...field}
               inputMode="email"
               maxLength={PAGE_TEXT_LIMITS.contact}
               onChange={(event) => setContact(event.target.value)}

@@ -89,12 +89,13 @@ export function NoPeople({
           ? t({
               description:
                 "Under “Nobody here yet”, on a company's page. {name} is the company's name.",
-              message: "People at {name} show up once they add it to their page.",
+              message: "People at {name} show up once they prove they work here.",
               values: { name },
             })
           : t({
               description: "Under “Nobody here yet”, on the page of a company nobody runs yet.",
-              message: "If this is your company, your team can show up here.",
+              message: "People at {name} show up once they add it to their page.",
+              values: { name },
             }))}
     </ProfileEmpty>
   );

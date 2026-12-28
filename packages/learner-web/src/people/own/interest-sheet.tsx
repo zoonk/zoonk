@@ -27,13 +27,14 @@ export function InterestSheet({
 }) {
   const t = useExtracted();
   const { page } = useOwnPage();
-  const { isPending, save } = usePageSave();
-  // A switch saves by itself, so the sheet can close meanwhile.
-  const { save: saveSwitch } = usePageSave();
   const interest = page.interests.find(({ id }) => id === opened.id) ?? opened;
   const [title, setTitle] = useState(opened.title);
   const [line, setLine] = useState(opened.line ?? "");
   const [verb, setVerb] = useState(opened.verb);
+  const typed = [title.trim(), line.trim()];
+  const { isPending, save } = usePageSave();
+  // A switch saves by itself, so the sheet can close meanwhile.
+  const { save: saveSwitch } = usePageSave();
   const { id, product, productId } = interest;
 
   const show = (next: { isOnProductPage: boolean; isShown: boolean }) =>
@@ -43,6 +44,7 @@ export function InterestSheet({
         ...current,
         interests: current.interests.map((row) => (row.id === id ? { ...row, ...next } : row)),
       }),
+      typed,
     });
 
   return (
@@ -68,6 +70,7 @@ export function InterestSheet({
               },
             }),
           onSaved: onClose,
+          typed,
         })
       }
       title={t({
@@ -77,12 +80,13 @@ export function InterestSheet({
     >
       <VerbPicker onChange={setVerb} value={verb} />
       <LabeledField
+        value={title}
         label={t({ description: "The field for what somebody likes.", message: "Name" })}
       >
         {(field) => (
           <Input
             autoComplete="off"
-            id={field}
+            {...field}
             maxLength={PAGE_TEXT_LIMITS.interest}
             onChange={(event) => setTitle(event.target.value)}
             value={title}
@@ -90,6 +94,7 @@ export function InterestSheet({
         )}
       </LabeledField>
       <LabeledField
+        value={line}
         label={t({
           description: "The field for who wrote, made or sings something somebody likes.",
           message: "Who it’s by",
@@ -98,7 +103,7 @@ export function InterestSheet({
         {(field) => (
           <Input
             autoComplete="off"
-            id={field}
+            {...field}
             maxLength={PAGE_TEXT_LIMITS.interestLine}
             onChange={(event) => setLine(event.target.value)}
             value={line}

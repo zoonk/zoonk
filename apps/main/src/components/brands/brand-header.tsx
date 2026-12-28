@@ -7,19 +7,21 @@ import { BRANDS_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 
 /** Who wrote the courses of a company that has no part in them, and how it can take the page over. */
-async function UnclaimedFacts() {
+async function UnclaimedFacts({ hasCourses }: { hasCourses: boolean }) {
   const t = await getExtracted();
 
   return (
     <>
-      <span className="flex items-center gap-1.5">
-        <ZoonkLogo aria-hidden="true" className="size-3.5" />
-        {t({
-          description:
-            "On the page of a brand that has no part in it: Zoonk wrote the courses. “Zoonk” is our name.",
-          message: "Courses by Zoonk",
-        })}
-      </span>
+      {hasCourses && (
+        <span className="flex items-center gap-1.5">
+          <ZoonkLogo aria-hidden="true" className="size-3.5" />
+          {t({
+            description:
+              "On the page of a brand that has no part in it: Zoonk wrote the courses. “Zoonk” is our name.",
+            message: "Courses by Zoonk",
+          })}
+        </span>
+      )}
       <a className="soft-link hit-area relative" href={BRANDS_URL}>
         {t({
           description:
@@ -45,7 +47,7 @@ export function BrandHeader({ brand }: { brand: BrandProfile }) {
               </ProfileLink>
             )}
             <SocialLinks links={links} />
-            {!isClaimed && <UnclaimedFacts />}
+            {!isClaimed && <UnclaimedFacts hasCourses={brand.allCourses.length > 0} />}
           </>
         )
       }

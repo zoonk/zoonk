@@ -1,11 +1,8 @@
 "use client";
 
 import { type SharedCompany } from "@zoonk/core/brands/directory/contract";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SettingRow } from "@zoonk/learn/_components/setting-rows";
-import { useFocusOnRemovedControl } from "@zoonk/learn/_components/suggestion-focus";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,11 +17,10 @@ import {
 import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { useExtracted } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "../i18n/navigation";
+import { LeavingRowsSection } from "../settings/leaving-rows-section";
 import { sendStopSharing } from "./follow-request";
-
-const COMPANIES_ID = "companies";
 
 /** A company someone shares with. Its row leaves once they stop. */
 function SharedCompanyRow({ company }: { company: SharedCompany }) {
@@ -85,25 +81,18 @@ function SharedCompanyRow({ company }: { company: SharedCompany }) {
 /** The companies someone shares their details with, each with the way to stop. */
 export function SharedCompaniesSection({ companies }: { companies: readonly SharedCompany[] }) {
   const t = useExtracted();
-  const section = useRef<HTMLElement>(null);
-  useFocusOnRemovedControl(section, () => section.current?.querySelector("button") ?? null);
 
   return (
-    <PageSection aria-labelledby={COMPANIES_ID} ref={section}>
-      <PageSectionHeader>
-        <PageSectionTitle id={COMPANIES_ID}>
-          {t({
-            description:
-              "Over the companies the person shares their details with, in Settings, Privacy.",
-            message: "Companies",
-          })}
-        </PageSectionTitle>
-      </PageSectionHeader>
-      <ListGroup>
-        {companies.map((company) => (
-          <SharedCompanyRow company={company} key={company.id} />
-        ))}
-      </ListGroup>
-    </PageSection>
+    <LeavingRowsSection
+      title={t({
+        description:
+          "Over the companies the person shares their details with, in Settings, Privacy.",
+        message: "Companies",
+      })}
+    >
+      {companies.map((company) => (
+        <SharedCompanyRow company={company} key={company.id} />
+      ))}
+    </LeavingRowsSection>
   );
 }

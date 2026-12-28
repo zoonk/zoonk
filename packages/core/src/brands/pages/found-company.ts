@@ -12,7 +12,7 @@ import { type PageRun, type PageToPublish, sourceKey } from "./generation";
 import { type BrandSite } from "./read-brand-site";
 import { saveProducts } from "./save-products";
 
-type Reading = PageRun & { site: BrandSite };
+type Reading = Pick<PageRun, "language" | "runId"> & { site: BrandSite };
 
 /** The company's name and what it offers. A name its website never writes gives way to the site's own. */
 export async function describeCompany({

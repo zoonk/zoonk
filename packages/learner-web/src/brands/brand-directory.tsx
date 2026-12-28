@@ -25,7 +25,7 @@ import { BrandMark } from "./brand-mark";
 import { NewMark, getNewsHref, useNewsTitle } from "./brand-newness";
 import { type FollowTarget, sendNewsSeen } from "./follow-request";
 
-type ListedBrand = BrandSummary & { productNames: string[] };
+type ListedBrand = BrandSummary & { isListed: boolean; productNames: string[] };
 
 const GRID_CLASS = "grid items-center gap-x-10 gap-y-7 sm:grid-cols-2 xl:grid-cols-3";
 const MARK_CLASS = "size-12";
@@ -214,7 +214,10 @@ export function BrandDirectory({
   const [typed, setTyped] = useState("");
   const query = useDeferredValue(typed).trim();
   const words = normalizeString(query);
-  const shown = brands.filter((brand) => getBrandWords(brand).includes(words));
+
+  const shown = brands.filter((brand) =>
+    words ? getBrandWords(brand).includes(words) : brand.isListed,
+  );
 
   return (
     <SearchContext value={query}>

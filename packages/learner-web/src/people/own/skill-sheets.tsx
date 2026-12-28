@@ -59,11 +59,14 @@ function SkillNameField({ name, onChange }: { name: string; onChange: (name: str
   const t = useExtracted();
 
   return (
-    <LabeledField label={t({ description: "The field for a skill.", message: "What you can do" })}>
+    <LabeledField
+      value={name}
+      label={t({ description: "The field for a skill.", message: "What you can do" })}
+    >
       {(field) => (
         <Input
           autoComplete="off"
-          id={field}
+          {...field}
           maxLength={PAGE_TEXT_LIMITS.skill}
           onChange={(event) => onChange(event.target.value)}
           value={name}
@@ -75,9 +78,9 @@ function SkillNameField({ name, onChange }: { name: string; onChange: (name: str
 
 export function AddSkillSheet({ onClose }: { onClose: () => void }) {
   const t = useExtracted();
-  const { isPending, save } = usePageSave();
   const id = useRowId();
   const [name, setName] = useState("");
+  const { isPending, save } = usePageSave();
   const [work, setWork] = useState<Work>({ projectIds: [], roleIds: [] });
 
   return (
@@ -89,6 +92,7 @@ export function AddSkillSheet({ onClose }: { onClose: () => void }) {
         save({
           action: () => addPageSkillAction({ id, name: name.trim(), ...work }),
           onSaved: onClose,
+          typed: [name.trim()],
         })
       }
       title={t({ description: "Adds something somebody can do.", message: "Add a skill" })}
@@ -104,10 +108,11 @@ export function EditSkillSheet({ onClose, skill: opened }: { onClose: () => void
   const t = useExtracted();
   const getName = useSkillName();
   const { page } = useOwnPage();
-  const { isPending, save } = usePageSave();
   const skill = page.skills.find((row) => row.id === opened.id) ?? opened;
   const { id, isShown, isTyped } = skill;
   const [name, setName] = useState(getName(opened));
+  const typed = [name.trim()];
+  const { isPending, save } = usePageSave();
 
   const [work, setWork] = useState<Work>({
     projectIds: opened.projectIds,
@@ -134,6 +139,7 @@ export function EditSkillSheet({ onClose, skill: opened }: { onClose: () => void
           action: () =>
             savePageSkillAction({ id, name: isTyped ? name.trim() : undefined, ...work }),
           onSaved: onClose,
+          typed,
         })
       }
       title={
@@ -147,7 +153,7 @@ export function EditSkillSheet({ onClose, skill: opened }: { onClose: () => void
     >
       {isTyped && <SkillNameField name={name} onChange={setName} />}
       <WorkPicks onChange={setWork} work={work} />
-      <ShownRow id={id} isShown={isShown} section="skills" />
+      <ShownRow id={id} isShown={isShown} section="skills" typed={typed} />
     </EditSheet>
   );
 }

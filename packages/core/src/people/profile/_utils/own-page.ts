@@ -21,10 +21,13 @@ const DAY_LENGTH = 10;
 function toOwnRole({ page, role }: { page: PageRows; role: RoleRow }) {
   return {
     ...toRole({ projects: page.projects, role }),
-    companyDomain: isOpenCompany(role.organization) ? role.organization.domain : null,
+    companyDomain:
+      role.kind === "work" && isOpenCompany(role.organization) ? role.organization.domain : null,
     isEmailProved: isOpenCompany(role.organization) && role.emailProvedAt !== null,
+    isFindingBrand: role.lookupKey !== null,
     isShown: role.isShown,
     organizationId: role.organizationId,
+    placeName: role.placeName,
   };
 }
 

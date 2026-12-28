@@ -10,7 +10,7 @@ export function OpeningPeople({ people }: { people: readonly PersonSummary[] }) 
   return (
     people.length > 0 && (
       <PageSection className="gap-5">
-        <PageSectionTitle>
+        <PageSectionTitle className="text-section">
           {t({
             description: "On a company's job, over the people who have that job there now.",
             message: "People who do it",

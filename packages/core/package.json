@@ -1009,6 +1009,8 @@
     "./people/addresses/own-domain": "./src/people/addresses/own-domain.ts",
     "./people/addresses/own-domain-contract": "./src/people/addresses/own-domain-contract.ts",
     "./people/addresses/person-addresses": "./src/people/addresses/person-addresses.ts",
+    "./people/brands/matches": "./src/people/brands/matches.ts",
+    "./people/brands/website": "./src/people/brands/website.ts",
     "./people/following/contract": "./src/people/following/contract.ts",
     "./people/following/follow-person": "./src/people/following/follow-person.ts",
     "./people/following/list-followed-people": "./src/people/following/list-followed-people.ts",

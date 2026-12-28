@@ -44,7 +44,7 @@ const writeResponses = {
   "403": errorResponse(accountNeeded),
   "409": errorResponse(`\`${ownPageErrorCodes.pageFull}\`: the page holds no more of these`),
   "422": errorResponse(
-    `\`${ownPageErrorCodes.wordsRefused}\`: words others would see can't be on a public page. \`details.ids\` names the things they're in, or \`line\`, \`place\` or \`contact\`. Nothing is saved`,
+    `\`${ownPageErrorCodes.wordsRefused}\`: words others would see can't be on a public page. \`details.ids\` names the things they're in, or \`line\`, \`place\` or \`contact\`, and \`details.texts\` has the words as they were sent. Nothing is saved`,
   ),
 };
 

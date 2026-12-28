@@ -35,7 +35,7 @@ export function ownPageWriteResponse(result: OwnPageWriteResult) {
   if (result.status === "refused") {
     return createErrorResponse({
       code: ownPageErrorCodes.wordsRefused,
-      details: { ids: result.ids },
+      details: { ids: result.ids, texts: result.texts },
       message: "Some of these words can't be on a public page",
       status: httpStatus.unprocessableEntity,
     });

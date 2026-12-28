@@ -1,8 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
 import { type CvReading, readCv } from "@zoonk/ai/tasks/people/read-cv";
-import { db, eq, foundRow, tables } from "@zoonk/db";
-import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { db, foundRow, tables } from "@zoonk/db";
 import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { personFixture } from "@zoonk/testing/fixtures/people";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -132,24 +130,25 @@ describe(importCv, () => {
     ]);
   });
 
-  it("ties a job to the one company with that name, which nobody sees until it's proved", async () => {
-    const name = `Harbor ${randomUUID()}`;
-    const [person, company] = await Promise.all([personFixture(), brandSiteFixture({ name })]);
-    mockReading({ ...READING, roles: [{ ...JOB, placeName: name.toUpperCase() }] });
+  it("owes one search run for every new place, without publishing a guess from a name alone", async () => {
+    const person = await personFixture();
+    const names = ["Apple", "Mayo Clinic", "Embraer", "Netflix", "Unicamp", "Shopify"];
+    mockReading({ ...READING, roles: names.map((placeName) => ({ ...JOB, placeName })) });
     await importCv({ cv: cvOf(person.id), onStep });
 
-    await db
-      .update(tables.profileRoles)
-      .set({ isShown: true })
-      .where(eq(tables.profileRoles.userId, person.id));
-
-    const page = await ownPage(person.id);
-
-    expect(page.experience[0]?.roles[0]?.organizationId).toBe(company.organization.id);
-
-    await expect(getPublicPerson(person.username)).resolves.toMatchObject({
-      experience: [{ brand: null }],
+    const owed = await db.query.followUps.findMany({
+      where: { kind: "findRoleBrands", userId: person.id },
     });
+
+    const jobs = (await ownPage(person.id)).experience.flatMap(({ roles }) => roles);
+
+    expect(owed).toHaveLength(1);
+    expect(owed[0]?.input).toMatchObject({ keys: expect.any(Array) });
+    expect(jobs).toHaveLength(names.length);
+
+    expect(jobs.every((role) => role.isFindingBrand && !role.isShown && !role.organizationId)).toBe(
+      true,
+    );
   });
 
   it("adds nothing from a file with no words, or one that isn't a CV", async () => {

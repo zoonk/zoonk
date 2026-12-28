@@ -82,7 +82,10 @@ const roleShape = {
   isCurrent: z.boolean(),
   kind: z.enum(ProfileRoleKind),
   line: optionalWords(PAGE_TEXT_LIMITS.roleLine),
-  organizationId: optionalId.meta({ description: "The company, when it's one Zoonk knows" }),
+  organizationId: optionalId.meta({
+    description:
+      "The company or school they picked. Null with the same name takes the link off for good. A new name with no id starts a lookup",
+  }),
   placeName: words(PAGE_TEXT_LIMITS.placeName),
   started: roleDate,
   title: words(PAGE_TEXT_LIMITS.roleTitle),

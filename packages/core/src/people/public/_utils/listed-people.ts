@@ -6,22 +6,27 @@ import { type PersonSummary } from "../contract";
 
 export type ListedPerson = { summary: PersonSummary; userId: string };
 
-/** Someone who works there now, as an email or the company's team proved, and shows it. */
-export function worksAt(organizationId: string) {
+type Company = { id: string; brandSite: { claimedAt: Date | null } | null };
+
+export function worksAt(company: Company) {
   return {
-    OR: [{ confirmedAt: { isNotNull: true } }, { emailProvedAt: { isNotNull: true } }],
+    ...(company.brandSite?.claimedAt && {
+      OR: [{ confirmedAt: { isNotNull: true } }, { emailProvedAt: { isNotNull: true } }],
+    }),
     isCurrent: true,
     isShown: true,
     kind: "work",
-    organizationId,
+    organizationId: company.id,
   } satisfies Filter<"profileRoles">;
 }
 
-/** Their job at that company, or null until its team confirms the title. */
-function findConfirmedJob({ company, roles }: { company: string; roles: readonly RoleRow[] }) {
+function findJob({ company, roles }: { company: Company; roles: readonly RoleRow[] }) {
   const job = sortRoles(roles).find(
-    ({ confirmedAt, isCurrent, organizationId }) =>
-      organizationId === company && isCurrent && confirmedAt !== null,
+    ({ confirmedAt, isCurrent, kind, organizationId }) =>
+      kind === "work" &&
+      organizationId === company.id &&
+      isCurrent &&
+      (!company.brandSite?.claimedAt || confirmedAt !== null),
   );
 
   return job ? toHeadline(job) : null;
@@ -32,14 +37,14 @@ export function foldedMatch(column: AnyPgColumn, text: string): SQL {
   return sql`strpos(regexp_replace(normalize(lower(${column}), NFD), '[\u0300-\u036F]', '', 'g'), ${text}) > 0`;
 }
 
-/** `company`: the one whose list it is, which shows what they do there and nothing unconfirmed. */
+/** `company`: the one whose list it is, which shows what they do there with a title its team confirmed if it runs the page. */
 export async function readListedPeople({
   company,
   limit,
   offset = 0,
   where,
 }: {
-  company?: string;
+  company?: Company;
   limit: number;
   offset?: number;
   where: Filter<"users">;
@@ -66,7 +71,7 @@ export async function readListedPeople({
     return [
       {
         summary: company
-          ? { ...summary, now: findConfirmedJob({ company, roles: person.profileRoles }) }
+          ? { ...summary, now: findJob({ company, roles: person.profileRoles }) }
           : summary,
         userId: id,
       },

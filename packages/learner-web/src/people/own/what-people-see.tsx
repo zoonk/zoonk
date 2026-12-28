@@ -6,6 +6,7 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowDescription,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSectionTitle, PageSection as Section } from "@zoonk/learn/_components/page";
@@ -19,28 +20,34 @@ import { usePersonTabNames } from "../use-person-tab-names";
 import { useSkillDetail, useSkillName } from "../use-skill-words";
 import { savePageDetailsAction } from "./own-page-actions";
 import { useOwnPage, usePageSave } from "./own-page-context";
+import { RefusedNote } from "./refused-note";
 import { RowSwitch } from "./row-switch";
 import { useShowPhoto } from "./use-show-photo";
 
+/** Whole words, with where it was under them, however long either is. */
 function Row({
   children,
   detail,
   isOn,
+  isRefused = false,
   title,
 }: {
   children: React.ReactNode;
   detail?: string | null;
   isOn: boolean;
+  /** Its words can't be public, so it's changed or switched off. */
+  isRefused?: boolean;
   title: string;
 }) {
   return (
     <ListRow className="items-center">
-      <ListRowContent className="min-w-[45%]">
-        <ListRowTitle className={cn(!isOn && "text-muted-foreground")}>{title}</ListRowTitle>
+      <ListRowContent>
+        <ListRowTitle className={cn("wrap-anywhere", !isOn && "text-muted-foreground")}>
+          {title}
+        </ListRowTitle>
+        {detail && <ListRowDescription className="wrap-anywhere">{detail}</ListRowDescription>}
+        {isRefused && <RefusedNote className="pt-1" />}
       </ListRowContent>
-      {detail && (
-        <span className="text-muted-foreground min-w-0 truncate text-end text-xs">{detail}</span>
-      )}
       {children}
     </ListRow>
   );
@@ -58,10 +65,12 @@ function Group({ children, title }: { children: React.ReactNode; title: string }
 type Item = { detail?: string | null; id: string; isShown: boolean; title: string };
 
 function RowsGroup({
+  refusedIds,
   rows,
   section,
   title,
 }: {
+  refusedIds: readonly string[];
   rows: readonly Item[];
   section: PageSection;
   title: string;
@@ -70,7 +79,13 @@ function RowsGroup({
     rows.length > 0 && (
       <Group title={title}>
         {rows.map(({ detail, id, isShown, title: name }) => (
-          <Row detail={detail} isOn={isShown} key={id} title={name}>
+          <Row
+            detail={detail}
+            isOn={isShown}
+            isRefused={isShown && refusedIds.includes(id)}
+            key={id}
+            title={name}
+          >
             <RowSwitch id={id} isShown={isShown} label={name} section={section} />
           </Row>
         ))}
@@ -80,7 +95,7 @@ function RowsGroup({
 }
 
 /** What's at the top: their photo, belt and city, and whether a search engine may list it all. */
-function TopGroup({ page }: { page: OwnPage }) {
+function TopGroup({ page, refusedIds }: { page: OwnPage; refusedIds: readonly string[] }) {
   const t = useExtracted();
   const getBelt = useBeltName();
   const { save } = usePageSave();
@@ -128,7 +143,12 @@ function TopGroup({ page }: { page: OwnPage }) {
         </Row>
       )}
       {place && (
-        <Row detail={place} isOn={page.place !== null} title={city}>
+        <Row
+          detail={place}
+          isOn={page.place !== null}
+          isRefused={page.place !== null && refusedIds.includes("place")}
+          title={city}
+        >
           <Switch
             aria-label={city}
             checked={page.place !== null}
@@ -179,8 +199,8 @@ function SearchGroup({ page }: { page: OwnPage }) {
   );
 }
 
-/** Everything on the page, each thing with its switch. */
-export function WhatPeopleSee() {
+/** Everything on the page, each thing with its switch. `refusedIds`: what kept it from going public. */
+export function WhatPeopleSee({ refusedIds }: { refusedIds: readonly string[] }) {
   const t = useExtracted();
   const { page } = useOwnPage();
   const names = usePersonTabNames();
@@ -190,6 +210,7 @@ export function WhatPeopleSee() {
   return (
     <>
       <RowsGroup
+        refusedIds={refusedIds}
         rows={page.experience.flatMap(({ name, roles }) =>
           roles.map(({ id, isShown, title }) => ({ detail: name, id, isShown, title })),
         )}
@@ -197,11 +218,13 @@ export function WhatPeopleSee() {
         title={names.experience}
       />
       <RowsGroup
+        refusedIds={refusedIds}
         rows={page.projects.map(({ id, isShown, title }) => ({ id, isShown, title }))}
         section="projects"
         title={names.projects}
       />
       <RowsGroup
+        refusedIds={refusedIds}
         rows={page.skills.map((skill) => ({
           detail: getDetail(skill),
           id: skill.id,
@@ -212,6 +235,7 @@ export function WhatPeopleSee() {
         title={names.skills}
       />
       <RowsGroup
+        refusedIds={refusedIds}
         rows={page.interests.map(({ id, isShown, line, title }) => ({
           detail: line,
           id,
@@ -222,6 +246,7 @@ export function WhatPeopleSee() {
         title={names.interests}
       />
       <RowsGroup
+        refusedIds={refusedIds}
         rows={page.links.map((link) => ({
           id: link.id,
           isShown: link.isShown,
@@ -230,7 +255,7 @@ export function WhatPeopleSee() {
         section="links"
         title={t({ description: "Over somebody's other web addresses.", message: "Links" })}
       />
-      <TopGroup page={page} />
+      <TopGroup page={page} refusedIds={refusedIds} />
       <SearchGroup page={page} />
     </>
   );

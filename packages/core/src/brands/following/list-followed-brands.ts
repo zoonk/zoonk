@@ -52,7 +52,7 @@ function withNews<Row extends { id: string }>({
     );
 }
 
-const toRow = ({ products: _products, ...brand }: PublicBrand) => brand;
+const toRow = ({ isListed: _isListed, products: _products, ...brand }: PublicBrand) => brand;
 
 /**
  * The brands and products someone follows, the newest news first, then the other brands they could

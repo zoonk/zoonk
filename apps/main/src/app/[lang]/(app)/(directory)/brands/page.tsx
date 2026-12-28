@@ -1,7 +1,7 @@
 import { getLocalizedAlternates, getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { itemListJsonLd } from "@/lib/public/structured-data";
-import { listBrands } from "@zoonk/core/brands/directory/list-brands";
+import { listPublicBrands } from "@zoonk/core/brands/directory/list-brands";
 import { listFollowedBrands } from "@zoonk/core/brands/following/list-followed-brands";
 import { listFollowedPeople } from "@zoonk/core/people/following/list-followed-people";
 import { Page, PageTitle } from "@zoonk/learn/_components/page";
@@ -59,17 +59,19 @@ async function Followed() {
 /** Every brand with a page, the same for everyone, under the ones the reader follows. */
 export default async function BrandsPage() {
   const language = await getAppLocale();
-  const [t, listed] = await Promise.all([getExtracted(), listBrands({ language })]);
+  const [t, listed] = await Promise.all([getExtracted(), listPublicBrands({ language })]);
 
   return (
     <>
       <JsonLd
         items={[
           itemListJsonLd({
-            items: listed.map(({ name, slug }) => ({
-              name,
-              url: getLocalizedUrl({ href: `/b/${slug}`, language }),
-            })),
+            items: listed
+              .filter(({ isListed }) => isListed)
+              .map(({ name, slug }) => ({
+                name,
+                url: getLocalizedUrl({ href: `/b/${slug}`, language }),
+              })),
             name: t("Brands"),
             url: getLocalizedUrl({ href: "/brands", language }),
           }),

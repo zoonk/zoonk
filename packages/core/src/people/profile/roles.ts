@@ -1,6 +1,7 @@
 import "server-only";
-import { type ProfileRole, type TransactionClient, eq, tables } from "@zoonk/db";
+import { type ProfileRole, type TransactionClient, eq, matching, tables } from "@zoonk/db";
 import { getPublicBrandWhere } from "../../brands/directory/list-brands";
+import { askForBrands, placeKey } from "../brands/ask";
 import { changeOwnPage } from "./_utils/change-own-page";
 import { differs, hasRoom, ownedRow } from "./_utils/page-writes";
 import { editedWords, wordsOf } from "./_utils/shown-words";
@@ -8,7 +9,14 @@ import { type NewRole, type RoleInput } from "./inputs";
 
 type RoleWords = Omit<
   ProfileRole,
-  "confirmedAt" | "confirmedById" | "createdAt" | "emailProvedAt" | "id" | "isShown" | "userId"
+  | "confirmedAt"
+  | "confirmedById"
+  | "createdAt"
+  | "emailProvedAt"
+  | "id"
+  | "isShown"
+  | "lookupKey"
+  | "userId"
 >;
 
 function toWords({ ended, isCurrent, started, ...words }: RoleInput): RoleWords {
@@ -64,9 +72,13 @@ export async function addPageRole({ id, ...input }: NewRole) {
       return { status: "full" };
     }
 
+    const [lookupKey] = words.organizationId
+      ? []
+      : await askForBrands(tx, { places: [words], source: "edit", userId });
+
     const [added] = await tx
       .insert(tables.profileRoles)
-      .values({ ...words, id, isShown: true, userId })
+      .values({ ...words, id, isShown: true, lookupKey, userId })
       .onConflictDoNothing()
       .returning({ id: tables.profileRoles.id });
 
@@ -80,7 +92,12 @@ export async function savePageRole({ id, input }: { id: string; input: RoleInput
   return changeOwnPage(async ({ tx, userId }) => {
     const words = toWords(input);
     const { organizationId } = words;
-    const role = await tx.query.profileRoles.findFirst({ where: ownedRow({ id, userId }) });
+
+    const [role] = await tx
+      .select()
+      .from(tables.profileRoles)
+      .where(matching.profileRoles(ownedRow({ id, userId })))
+      .for("update");
 
     if (!role) {
       return { status: "notFound" };
@@ -96,9 +113,21 @@ export async function savePageRole({ id, input }: { id: string; input: RoleInput
       return { changed: false, id, status: "saved" };
     }
 
+    const renamed =
+      role.kind !== words.kind || placeKey(role.placeName) !== placeKey(words.placeName);
+
+    const [lookupKey] =
+      renamed && !organizationId
+        ? await askForBrands(tx, { places: [words], source: "edit", userId })
+        : [];
+
     await tx
       .update(tables.profileRoles)
-      .set({ ...words, ...dropStaleProof({ role, words }) })
+      .set({
+        ...words,
+        ...dropStaleProof({ role, words }),
+        lookupKey: organizationId ? null : (lookupKey ?? (renamed ? null : role.lookupKey)),
+      })
       .where(eq(tables.profileRoles.id, id));
 
     return {

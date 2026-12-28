@@ -27,8 +27,14 @@ const ownRoleSchema = z
           "The domain a work email must be on to prove it. Null when its company hasn't proved one",
       }),
     isEmailProved: z.boolean().meta({ description: "A work email proved they work there" }),
+    isFindingBrand: z
+      .boolean()
+      .meta({ description: "The company or school is still being looked up" }),
     isShown,
-    organizationId: uuidSchema().nullable().meta({ description: "The company they picked" }),
+    organizationId: uuidSchema().nullable().meta({ description: "The linked company or school" }),
+    placeName: z
+      .string()
+      .meta({ description: "The name they gave, even when the linked page uses a different one" }),
   })
   .meta({ id: "OwnRole" });
 

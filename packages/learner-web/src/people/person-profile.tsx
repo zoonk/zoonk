@@ -8,7 +8,7 @@ import { PersonMenu } from "./person-menu";
 import { listPersonTabs } from "./person-tab-list";
 import { PersonTabs } from "./person-tabs";
 
-/** The company they work at, once it's proved, or where the reader started. */
+/** The company they work at, or where the reader started. */
 function getPersonBack({ isVisitor, now }: Pick<PublicPerson, "now"> & { isVisitor: boolean }): {
   href: string;
   label?: string;

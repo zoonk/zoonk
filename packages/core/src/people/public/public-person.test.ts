@@ -315,10 +315,9 @@ describe("what's public", () => {
     await expect(getPublicPerson(username)).resolves.toMatchObject({ photoUrl: null });
   });
 
-  it("names a company as theirs only once it's proved, by a company that runs its page", async () => {
+  it("links a job without proof and keeps it off a claimed company's list until proved", async () => {
     const { organization, person, role } = await workerFixture({ isConfirmed: false });
     const { slug } = organization;
-    const own = { placeName: "Harbor Machines" };
     const proved = { brand: { slug } };
 
     // An email proves they work there, and only the team says as what.
@@ -335,25 +334,48 @@ describe("what's public", () => {
       .where(eq(tables.profileRoles.id, role.id));
 
     await expect(getPublicPerson(person.username)).resolves.toMatchObject({
-      experience: [{ brand: null, name: own.placeName }],
-      now: { brand: null, ...own },
+      experience: [proved],
+      now: proved,
     });
 
     await expect(listCompanyPeople({ brandSlug: slug })).resolves.toStrictEqual([]);
 
-    await Promise.all([
-      db
-        .update(tables.profileRoles)
-        .set({ confirmedAt: new Date(), emailProvedAt: new Date() })
-        .where(eq(tables.profileRoles.id, role.id)),
-      db
-        .update(tables.brandSites)
-        .set({ claimedAt: null })
-        .where(matching.brandSites({ organizationId: organization.id })),
+    await db
+      .insert(tables.brandLookups)
+      .values({
+        finishedAt: new Date(),
+        key: randomUUID(),
+        organizationId: organization.id,
+        runId: randomUUID(),
+      });
+
+    await db
+      .update(tables.brandSites)
+      .set({ claimedAt: null })
+      .where(matching.brandSites({ organizationId: organization.id }));
+
+    await expect(listCompanyPeople({ brandSlug: slug })).resolves.toMatchObject([
+      { now: { title: role.title }, username: person.username },
     ]);
 
+    await expect(
+      searchCompanyPeople({ brandSlug: slug, query: role.title }),
+    ).resolves.toMatchObject([{ username: person.username }]);
+
+    await db
+      .update(tables.brandSites)
+      .set({ claimedAt: new Date() })
+      .where(matching.brandSites({ organizationId: organization.id }));
+
+    await expect(listCompanyPeople({ brandSlug: slug })).resolves.toStrictEqual([]);
+
+    await db
+      .update(tables.brandSites)
+      .set({ removedAt: new Date() })
+      .where(matching.brandSites({ organizationId: organization.id }));
+
     await expect(getPublicPerson(person.username)).resolves.toMatchObject({
-      experience: [{ brand: null, roles: [{ isConfirmed: false }] }],
+      experience: [{ brand: null, name: role.placeName, roles: [{ isConfirmed: false }] }],
     });
   });
 });

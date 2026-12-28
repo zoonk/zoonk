@@ -32,7 +32,9 @@ function Experience({ person: { experience, username } }: Props) {
           brand={brand}
           key={roles[0]?.id ?? name}
           name={name}
-          nameLink={brand && <BrandNameLink brand={brand} name={name} />}
+          renderName={
+            brand ? (content) => <BrandNameLink brand={brand}>{content}</BrandNameLink> : undefined
+          }
         >
           {roles.map((role) => (
             <TimelineRole key={role.id} {...getWords({ company: name, role })}>

@@ -1,14 +1,18 @@
 import { type Filter, asc, db, sql } from "@zoonk/db";
 import { getPublicBrandWhere } from "../../brands/directory/list-brands";
 
-/** Only a company that runs its page says who works there, or gives a domain to prove it with. */
-export const RUNS_ITS_PAGE = {
-  brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true }, state: "ready" },
-} satisfies Filter<"organizations">;
-
 /** What a job says about its company. */
 export const ROLE_COMPANY = {
-  columns: { domain: true, id: true, kind: true, logo: true, name: true, slug: true },
+  columns: {
+    domain: true,
+    id: true,
+    kind: true,
+    logo: true,
+    logoColor: true,
+    name: true,
+    slug: true,
+  },
+  where: getPublicBrandWhere(),
   with: { brandSite: { columns: { claimedAt: true, color: true, removedAt: true, state: true } } },
 } as const;
 
