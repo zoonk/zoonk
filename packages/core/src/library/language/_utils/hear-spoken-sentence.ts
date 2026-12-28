@@ -118,8 +118,8 @@ function noSpeech({ expected, language }: HearInput): HeardSentence {
 }
 
 /**
- * The default transcriber wrote words for every real sentence we tried and heard nothing only in
- * some one-word answers, so a longer sentence it heard nothing of wasn't said in full.
+ * The default transcriber hears nothing only in some one-word answers, so a longer sentence it
+ * heard nothing of wasn't said in full.
  */
 function isOneWord(input: HearInput): boolean {
   return noSpeech(input).match.words.length <= 1;
@@ -315,8 +315,8 @@ async function hearWithModels({
 /**
  * The providers back each other up, including for languages the transcriber refuses. A thorough
  * check, like a surname's, lets the judge grade even a transcript that settles the answer, unless
- * Azure's recognizer heard the whole sentence: it answers in about a third of the transcribers'
- * time, so that verdict doesn't wait for them.
+ * Azure's recognizer heard the whole sentence: it answers well before the transcribers, so that
+ * verdict doesn't wait for them.
  */
 export async function hearSpokenSentence({
   check = "fast",

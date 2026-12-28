@@ -21,7 +21,7 @@ function cleanText(value: string | undefined): string | undefined {
   return text || undefined;
 }
 
-/** A copied "medicina" made a plan line read "medicina na UFMG…" (Oct 2026). */
+/** A copied "medicina" makes a plan line read "medicina na UFMG…". */
 function cleanCourseName(value: string): string | undefined {
   const text = cleanText(value);
   return text && `${text.charAt(0).toLocaleUpperCase()}${text.slice(1)}`;

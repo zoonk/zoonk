@@ -1,9 +1,8 @@
 /**
- * GPT-Live 1.2 (22 Dec 2026) costs the same and repeats recordings of real people better, 80 of 105
- * right to 1.1's 42 of 70, but it doesn't leave a learner in peace: it asked another question while
- * they were still writing a reply in 25 of 36 typed calls (1.1: 6 of 36), and `speech_eagerness:
- * "low"` didn't stop it (18 of 24). It talked over 23 of 70 pauses inside a spoken line, 1.1 over 18
- * of 70, both on "low".
+ * GPT-Live 1.2 costs the same and repeats recordings of real people better, but it doesn't leave a
+ * learner in peace: it often asks another question while they're still writing a reply, and
+ * `speech_eagerness: "low"` doesn't stop it. It also talks over more pauses inside a spoken line
+ * than 1.1.
  */
 export const GPT_LIVE_MODEL = "openai/gpt-live-1.1";
 

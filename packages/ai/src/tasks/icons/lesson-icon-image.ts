@@ -8,8 +8,8 @@ import { type IconNeed } from "./icon-need";
 import stylePrompt from "./lesson-icon-style.prompt.md";
 
 /**
- * The model lesson pictures use: it drew as well as GPT Image 2.6 on the feasibility study's eight
- * subjects, at about a quarter of the price ($0.0068 an icon at low quality, 5 Nov 2026).
+ * The model lesson pictures use: it drew as well as GPT Image 2.6 on the feasibility study's
+ * subjects for a fraction of the price.
  */
 const defaultModel = "openai/gpt-image-2.5-flare";
 const DEFAULT_QUALITY: ImageGenerationQuality = "low";

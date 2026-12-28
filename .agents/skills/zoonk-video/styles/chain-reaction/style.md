@@ -17,7 +17,7 @@ You press one button and one thing leads to another. A brass finger taps "Build 
 
 - One camera move with no cut, in 34 seconds. It tracks the ball, so the ball stays sharp under a 108-degree shutter.
 - Every hit lands on a beat at 120 BPM. The track's dry clicks slip in under the funnel, its strings come after the last hammer, and the band enters on the right answer.
-- Sounds are recordings, shaped by the ball's own speed: synthesized rolling, dominoes and notes were the first thing viewers called fake. "Shrill" can sit lower than it sounds: here it was glass ringing near 1.3 kHz, so look at the spectrum before cutting. Let the rolling step back under a voice.
+- Sounds are recordings, shaped by the ball's own speed: synthesized rolling, dominoes and notes sound fake. "Shrill" can sit lower than it sounds, so look at the spectrum before cutting. Let the rolling step back under a voice.
 
 ## Covers
 
@@ -25,7 +25,7 @@ Each machine is a subject and each phone shows the app doing the same thing at t
 
 ## Watch out
 
-- **The app comes first and stays in the machine.** Hold each screen until it's read, and change it only once the camera has settled: viewers missed a change made half a second early.
+- **The app comes first and stays in the machine.** Hold each screen until it's read, and change it only once the camera has settled, or viewers miss it.
 - Show every hand-off. The ball that lands stays in the pan and another is let go, so the frame has to hold both.
 - The funnel feels slow after three and a half seconds.
 - Nothing may suggest Zoonk teaches what it doesn't, such as playing an instrument: "Music" is strings and notes.
@@ -41,11 +41,11 @@ Blender comes with its own Python. `join.py`, `cues.py` and `sound.py` need one 
 film=$PWD/scripts/marketing/film work=<folder outside the repo>
 machine() { pnpm dev:render blender --background --factory-startup --python $film/chain-reaction/build.py -- --assets $work/assets "$@"; }
 
-# 1. The phones' screens, with the studio running, then the whole run in grey: two minutes. Settle time and framing here.
+# 1. The phones' screens, with the studio running, then the whole run in grey. Settle time and framing here.
 node $film/films/chain-reaction/screens.mts http://localhost:5199 $work/assets
 machine --cut wide --out $work/grey/wide
 
-# 2. A few stills, under a second each. Look at every machine, in both shapes.
+# 2. A few stills. Look at every machine, in both shapes.
 machine --look final --textures $work/textures --cut wide --frames 24,204,350 --samples 24 --out $work/stills/wide
 
 # 3. The frames, for each cut (tall is --size 1920): the machine once with its screens dark, then the screens per language.

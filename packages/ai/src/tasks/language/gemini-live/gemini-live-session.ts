@@ -13,9 +13,9 @@ const TOKEN_LIFETIME_MS = 60_000;
 const BAD_GATEWAY = 502;
 
 /**
- * How long a silence ends the learner's turn. Measured (22 Dec 2026): Google's default talked over a
- * learner pausing a second inside a sentence, and 1.2 s didn't; in an exam's long turn 1.2 s cut in
- * at every pause to think, and 3 s waited through pauses of 2.5 s.
+ * How long a silence ends the learner's turn. Google's default talks over a learner pausing a
+ * second inside a sentence, and 1.2 s doesn't; in an exam's long turn 1.2 s cuts in at every pause
+ * to think, and 3 s waits through pauses of 2.5 s.
  */
 const TURN_ENDS_AFTER_MS = { conversation: 1200, exam: 3000 };
 
@@ -96,8 +96,8 @@ export async function connectGeminiLiveSession({
   const exchange = () =>
     postGeminiLive({ body: { offer_sdp: sdp }, path: `${session}:webrtc`, signal, token });
 
-  // Measured: Google answered about 1 in 36 exchanges with a 502, and a second one worked. A session
-  // takes one connection, so both can't be live.
+  // Google now and then answers an exchange with a 502, and a second one works. A session takes one
+  // connection, so both can't be live.
   const answer = await exchange().catch((error: unknown) => {
     if (error instanceof GeminiLiveError && error.statusCode === BAD_GATEWAY) {
       return exchange();
@@ -147,9 +147,9 @@ function readClosing({
 
 /**
  * Google can't hang a connected app up, and refuses a second connection, which says how the call
- * stands: over, still held by the app, or, once we're let in, abandoned, and then this ends it.
- * Measured: an app that vanished holds its call for about 49 s. Rejects when the answer is anything
- * else, so a call never counts as over without proof.
+ * stands: over, still held by the app, or, once we're let in, abandoned, and then this ends it. An
+ * app that vanished holds its call for about 49 s. Rejects when the answer is anything else, so a
+ * call never counts as over without proof.
  */
 export async function closeGeminiLiveSession(sessionId: string): Promise<LiveCallClosing> {
   const { openGeminiLiveSocket, readGeminiLiveEvents } = await import("./gemini-live-api");

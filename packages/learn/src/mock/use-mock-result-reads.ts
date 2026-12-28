@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { usePoll } from "../_utils/use-poll";
 import { type MockActions, type MockEssayGradingStatus, type MockHandIn } from "./mock-context";
 
-/** Essays grade at once, about 9 to 17 s each and up to 24 s on the fallback model. */
+/** Essays grade at once, so this is well past how long they take, on the fallback model too. */
 const ESSAY_GRADING_TIMEOUT_MS = 120_000;
 
 /** What a hand-in earned is usually recorded within a second or two of it. */

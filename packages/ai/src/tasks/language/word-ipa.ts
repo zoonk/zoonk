@@ -9,8 +9,8 @@ import systemPrompt from "./word-ipa.prompt.md";
 
 /**
  * A wrong IPA makes the voice and its check agree on a wrong word. In the `word-ipa` eval, Sonnet
- * 5.5 got every look-alike's sounds right where cheaper models didn't (11 Oct 2026), and a blind
- * read preferred GPT-6.1 Sol to 6.2 (18 Nov 2026).
+ * 5.5 got every look-alike's sounds right where cheaper models didn't, and a blind read preferred
+ * GPT-6.1 Sol to 6.2.
  */
 const defaultModel = "anthropic/claude-sonnet-5.5";
 const fallbackModels = ["openai/gpt-6.1-sol", "google/gemini-3.8-flash"] as const;

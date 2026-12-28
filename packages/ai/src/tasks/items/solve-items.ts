@@ -10,8 +10,8 @@ import promptTemplate from "./solve-items.prompt.md";
 
 /**
  * A missed wrong key reaches every learner who gets the item, so catching them comes first. In the
- * `solve-items` eval (11 Nov 2026), Terra caught every planted wrong key at low; Sonnet missed 6 of 30 at
- * low and none at high, so it backs Terra up at high.
+ * `solve-items` eval, Terra caught every planted wrong key at low; Sonnet missed some at low and
+ * none at high, so it backs Terra up at high.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";

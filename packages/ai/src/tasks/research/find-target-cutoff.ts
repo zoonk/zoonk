@@ -13,10 +13,9 @@ import { toTargetCutoffFinding } from "./target-cutoff-finding";
 export type { TargetCutoffFinding } from "./target-cutoff-finding";
 
 /**
- * Chosen by reading the sources (8 Nov 2026, 6 cases, low reasoning): Haiku 5.5 scored 9.00 (EN
- * 10.00, PT 8.80) at $10.89/1k but returned UFMG's real cutoff and left uncertain ones unknown,
- * while Luna's and Flash Lite's 9.67 hid a maximum read as the cutoff and an old edition. Terra
- * answered as Haiku did on the current prompt.
+ * Chosen by reading the sources, at low reasoning: Haiku 5.5 returned UFMG's real cutoff and left
+ * uncertain ones unknown, while Luna's and Flash Lite's higher scores hid a maximum read as the
+ * cutoff and an old edition. Terra answered as Haiku did.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6.1-terra"] as const;

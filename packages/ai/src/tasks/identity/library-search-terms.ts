@@ -8,8 +8,8 @@ import { type LibraryIdentitySubject, formatIdentitySubject } from "./library-id
 import systemPrompt from "./library-search-terms.prompt.md";
 
 /**
- * Luna found as many items at minimal reasoning as at its default, in 2.2s p50 instead of 3.3s (7
- * Oct 2026); these calls sit on a new goal's path to its first question.
+ * Luna finds as many items at minimal reasoning as at its default, and sooner; these calls sit on a
+ * new goal's path to its first question.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "minimal";

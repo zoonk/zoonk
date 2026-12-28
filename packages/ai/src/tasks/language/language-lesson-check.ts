@@ -15,18 +15,16 @@ import { type LanguageLessonInputs, formatLanguageLessonInputs } from "./languag
 import promptTemplate from "./language-lesson-check.prompt.md";
 
 /**
- * At its default reasoning Opus 5.5 caught a planted "FRÉD-do" for "freddo" in 1 of 3 runs; at
- * medium it caught all 42 slips of the review eval, at the same cost, and flagged 3 of 27 clean runs
- * over arguable points (a final "m" a Brazilian reads as nasal). Low caught 7 of 12 Italian vowel
- * slips (5 Dec 2026, #3835).
+ * At its default reasoning Opus misses some planted respelling slips, and at low it misses many; at
+ * medium it caught them all in the review eval, at the same cost, flagging few clean lessons
+ * (#3835).
  */
 const defaultReasoning: Reasoning = "medium";
 
 /**
  * The reviewer transcribes and judges every card, and code turns each closer respelling into an
- * issue. Asked only for issues, Opus 5.5 passed respellings that look familiar ("シート", which says
- * "sheet", for "seat"), and asked to list them itself, it left out some it had just judged wrong
- * (7 Dec 2026).
+ * issue. Asked only for issues, Opus passes respellings that look familiar ("シート", which says
+ * "sheet", for "seat"), and asked to list them itself, it leaves out some it just judged wrong.
  */
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: each card's sounds come before the issues found in them. */
 const schema = z.object({

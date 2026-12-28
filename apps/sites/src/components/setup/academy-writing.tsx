@@ -13,7 +13,7 @@ import { SetupScreen } from "./setup-screen";
 import { WritingProgress } from "./writing-progress";
 import { WritingWait } from "./writing-wait";
 
-/** Between what four real companies took: 62, 87, 134 and 135 seconds (24 Dec 2026). */
+/** What a real company usually takes. */
 const USUAL_SECONDS = 110;
 
 /** Rows the list starts with, so the first courses land where they were awaited. */

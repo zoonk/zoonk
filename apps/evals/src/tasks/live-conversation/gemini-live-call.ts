@@ -21,7 +21,7 @@ const GEMINI_LIVE_URL =
 const SAMPLE_RATE = 16_000;
 const SILENCE = Buffer.alloc((SAMPLE_RATE * BYTES_PER_SAMPLE * CHUNK_MS) / MS_PER_SECOND);
 
-/** Google's paid-tier prices for gemini-4-live, dollars per million tokens (checked 2 Dec 2026). */
+/** Google's paid-tier prices for gemini-4-live, dollars per million tokens. */
 const PRICES = { audioIn: 3, audioOut: 12, textIn: 0.75, textOut: 4.5 };
 
 type TokenDetail = { modality?: string; tokenCount?: number };

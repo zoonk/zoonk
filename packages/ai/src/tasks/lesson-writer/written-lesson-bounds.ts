@@ -24,8 +24,8 @@ function fitScreen(screen: unknown): unknown {
 
 /**
  * Brings the flaws code can repair within the written lesson's bounds before it's validated, so a
- * lesson isn't written again over a fifth option on a guess (Terra wrote it in 40 lessons, 3 Nov
- * 2026). Anything else out of bounds still fails.
+ * lesson isn't written again over a fifth option on a guess, which Terra often adds. Anything else
+ * out of bounds still fails.
  */
 export function fitWrittenBounds(answer: unknown): unknown {
   if (!isJsonObject(answer) || !Array.isArray(answer.screens)) {

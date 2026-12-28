@@ -6,13 +6,13 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import instructions from "./grade-reply.prompt.md";
 
 /**
- * The only model that accepted no wrong reply in the `grade-reply` eval (18 Dec 2026). A fallback
- * that accepts wrong replies would teach mistakes, so there is none and a failed call leaves the
- * reply unchecked.
+ * The only model that accepted no wrong reply in the `grade-reply` eval. A fallback that accepts
+ * wrong replies would teach mistakes, so there is none and a failed call leaves the reply
+ * unchecked.
  */
 const EVALUATION_MODEL = "google/gemini-decision-2";
 
-/** The highest wrong reply scored 0.19 and 147 of 171 right ones scored above this. */
+/** Above every wrong reply in the eval, and below most right ones. */
 const RIGHT_AT = 0.3;
 
 type ReplyLine = { speaker: "learner" | "partner"; text: string };
