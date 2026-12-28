@@ -6,11 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. Number of questions on a test.
-msgctxt "-2GvQl"
-msgid "Questions"
-msgstr "問題数"
-
 #. VoiceOver: the meter while a mind map is read, written and drawn
 msgctxt "-SL0T2"
 msgid "Making your mind map"
@@ -38,11 +33,6 @@ msgstr "共通テストに備える"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "学習計画では、選んだ科目の基礎をスキップします。残りの科目は、短いテストでどこから学ぶかを決めます。"
-
-#. What you watch.
-msgctxt "-sdBzn"
-msgid "Watch"
-msgstr "見る"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -187,11 +177,6 @@ msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "会話練習（Plusより利用回数は少なめ）"
 
-#. What you listen to.
-msgctxt "2K56W2"
-msgid "Listen"
-msgstr "聴く"
-
 msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "今日の練習に進む"
@@ -268,16 +253,6 @@ msgstr "{count, plural, other {{arg1}件の回答}}"
 msgctxt "3P12tP"
 msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
 msgstr "{count, plural, other {{arg1}です。探索できる場所が#か所あります。}}"
-
-#. When you started.
-msgctxt "3WEN88"
-msgid "Start"
-msgstr "開始時期"
-
-#. Remove a row from your page.
-msgctxt "3X1NJt"
-msgid "Remove"
-msgstr "取り除く"
 
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
@@ -465,11 +440,6 @@ msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "この章について{arg1}に質問する"
 
-#. Current job title and company or school.
-msgctxt "6iK2Ko"
-msgid "{arg1} at {arg2}"
-msgstr "{arg2}の{arg1}"
-
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
 msgid "Upload the notice"
@@ -525,11 +495,6 @@ msgstr "章を読み込めません"
 msgctxt "7HhnE6"
 msgid "Your example: {arg1}"
 msgstr "自分の例：{arg1}"
-
-#. Some days at home.
-msgctxt "7UwaHv"
-msgid "Hybrid"
-msgstr "ハイブリッド勤務"
 
 #. Spoken value of the misses meter in a quiz duel: misses given of the misses that lose
 msgctxt "7WEHZt"
@@ -603,11 +568,6 @@ msgstr "{count, plural, other {#件未克服}}"
 msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
 msgstr "**{arg2}**問中**{arg1}**問正解"
-
-#. What you play.
-msgctxt "8lVYI0"
-msgid "Play"
-msgstr "プレイする"
 
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
@@ -740,11 +700,6 @@ msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "どんな場面を先に練習すればよいかがわかります。"
 
-#. Name of an interest.
-msgctxt "AZ6-H_"
-msgid "Name"
-msgstr "名前"
-
 msgctxt "A_3CZc"
 msgid "Start free"
 msgstr "無料で始める"
@@ -772,16 +727,6 @@ msgstr "{count, plural, other {アカウントなしで#レッスンを無料で
 msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "問い合わせる"
-
-#. Jobs that show a skill.
-msgctxt "BCQkf-"
-msgid "Jobs you used it in"
-msgstr "このスキルを使った職歴"
-
-#. A type of job.
-msgctxt "BIBiTH"
-msgid "Internship"
-msgstr "インターンシップ"
 
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
@@ -998,11 +943,6 @@ msgctxt "GxmihP"
 msgid "Your plan already works that way."
 msgstr "学習計画はすでにそのとおりになっています。"
 
-#. Job hours.
-msgctxt "H1Gd8F"
-msgid "Full time"
-msgstr "フルタイム"
-
 #. Tab of the mind maps the learner made or saved, with how many
 msgctxt "H2wL8h"
 msgid "Yours {arg1}"
@@ -1111,11 +1051,6 @@ msgstr "公式ガイドをアップロードする"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1}は基礎から学習します。"
-
-#. Work from home.
-msgctxt "J0fg6t"
-msgid "Remote"
-msgstr "リモート勤務"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1336,11 +1271,6 @@ msgctxt "MslKIM"
 msgid "Checking…"
 msgstr "確認しています…"
 
-#. Work at the company’s place.
-msgctxt "Mvclwi"
-msgid "On site"
-msgstr "出社"
-
 #. How many lessons a chapter has, and how long
 msgctxt "N0UoAg"
 msgid "{count, plural, one {# lesson} other {# lessons}} · {arg1}"
@@ -1518,11 +1448,6 @@ msgctxt "Q0aJ_u"
 msgid "{arg1} needs {arg2} of its points and isn’t in this mock exam."
 msgstr "{arg1}では満点の{arg2}以上の得点が必要ですが、この模試には含まれていません。"
 
-#. Things you use.
-msgctxt "QHu03i"
-msgid "Use"
-msgstr "使う"
-
 #. Says one subject starts from its basics
 #. %1$s is one subject.
 msgctxt "QJr9-x"
@@ -1666,7 +1591,6 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "通常の学習なら、はい。レッスン、目標、AI学習の相棒には、ボットなどの自動ツールを防ぐための制限しかありません。スピーキング練習の会話には1日と1か月ごとの上限がありますが、無料プランより高く設定されています。"
 
-#. A product’s help site.
 #. A link on a product's page to its maker's help.
 msgctxt "Sj6ID3"
 msgid "Help"
@@ -1704,11 +1628,6 @@ msgstr "1つ前に移動する"
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "未回答"
-
-#. A job that ends.
-msgctxt "Tk6TIA"
-msgid "Temporary"
-msgstr "期間限定"
 
 #. %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT).
 msgctxt "TqsqNN"
@@ -1808,7 +1727,6 @@ msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "インターネット接続を確認してください。"
 
-#. All courses, before the topics.
 #. The first in a row of topics over a company's courses: shows every course.
 msgctxt "UtD7AG"
 msgid "All"
@@ -2011,11 +1929,6 @@ msgctxt "YimScf"
 msgid "Counts toward a mission"
 msgstr "ミッションの達成にカウントされます"
 
-#. Job hours.
-msgctxt "Ykh2ce"
-msgid "Part time"
-msgstr "パートタイム"
-
 #. VoiceOver: how many more characters a text field takes, near its limit
 #. What TalkBack reads with a text field near its length limit: how many more characters the learner can type.
 msgctxt "Yt-2KP"
@@ -2100,11 +2013,6 @@ msgstr "今日の学習を読み込めませんでした"
 msgctxt "_-o6Pb"
 msgid "You picked {arg1} on “{arg2}”"
 msgstr "{arg1}を選んで「{arg2}」に答えました"
-
-#. Month of birth if the year alone cannot establish eligibility.
-msgctxt "_16toK"
-msgid "And which month?"
-msgstr "何月生まれですか？"
 
 #. A quick explanation failed to load
 msgctxt "_1_EUu"
@@ -2471,11 +2379,6 @@ msgstr "{arg1}拍/分"
 msgctxt "eABUAE"
 msgid "Loading more courses…"
 msgstr "さらにコースを読み込んでいます…"
-
-#. Activities you do.
-msgctxt "eDJVHv"
-msgid "Do"
-msgstr "する"
 
 #. [schedule-label] The day's next block
 msgctxt "eKPC8K"
@@ -3202,12 +3105,6 @@ msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
 msgstr "実際の試験に沿った学習計画にするため、公式ガイドをアップロードしてください。"
 
-#. Menu for a brand or product page.
-#. More page actions.
-msgctxt "uw8ZKR"
-msgid "More"
-msgstr "その他"
-
 #. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
 msgctxt "v1zYPT"
 msgid "{arg1}, to study again"
@@ -3508,11 +3405,6 @@ msgstr "最も近い試験日に変更しない限り、学習計画の日付は
 msgctxt "z15rKo"
 msgid "Couldn’t load your plan"
 msgstr "学習計画を読み込めませんでした"
-
-#. A job for a freelancer.
-msgctxt "z2UAzV"
-msgid "Contract"
-msgstr "業務委託"
 
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"

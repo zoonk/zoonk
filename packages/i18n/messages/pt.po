@@ -6,11 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. Number of questions on a test.
-msgctxt "-2GvQl"
-msgid "Questions"
-msgstr "Perguntas"
-
 #. VoiceOver: the meter while a mind map is read, written and drawn
 msgctxt "-SL0T2"
 msgid "Making your mind map"
@@ -38,11 +33,6 @@ msgstr "passar no concurso do INSS"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Seu plano começa depois do básico dessas matérias. Um teste rápido define por onde você começa nas outras."
-
-#. What you watch.
-msgctxt "-sdBzn"
-msgid "Watch"
-msgstr "Assistir"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -187,11 +177,6 @@ msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "Prática de conversação, com menos conversas que no Plus"
 
-#. What you listen to.
-msgctxt "2K56W2"
-msgid "Listen"
-msgstr "Ouvir"
-
 msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Ir para a prática de hoje"
@@ -268,16 +253,6 @@ msgstr "{count, plural, one {{arg1} resposta} many {{arg1} respostas} other {{ar
 msgctxt "3P12tP"
 msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
 msgstr "{count, plural, one {{arg1} com # lugar para explorar.} many {{arg1} com # lugares para explorar.} other {{arg1} com # lugares para explorar.}}"
-
-#. When you started.
-msgctxt "3WEN88"
-msgid "Start"
-msgstr "Início"
-
-#. Remove a row from your page.
-msgctxt "3X1NJt"
-msgid "Remove"
-msgstr "Remover"
 
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
@@ -465,11 +440,6 @@ msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "Pergunte para {arg1} sobre este capítulo"
 
-#. Current job title and company or school.
-msgctxt "6iK2Ko"
-msgid "{arg1} at {arg2}"
-msgstr "{arg1} em {arg2}"
-
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
 msgid "Upload the notice"
@@ -525,11 +495,6 @@ msgstr "Capítulo indisponível"
 msgctxt "7HhnE6"
 msgid "Your example: {arg1}"
 msgstr "Seu exemplo: {arg1}"
-
-#. Some days at home.
-msgctxt "7UwaHv"
-msgid "Hybrid"
-msgstr "Híbrido"
 
 #. Spoken value of the misses meter in a quiz duel: misses given of the misses that lose
 msgctxt "7WEHZt"
@@ -603,11 +568,6 @@ msgstr "{count, plural, one {# para corrigir} other {# para corrigir}}"
 msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
 msgstr "**{arg1}** de **{arg2}** certas"
-
-#. What you play.
-msgctxt "8lVYI0"
-msgid "Play"
-msgstr "Tocar"
 
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
@@ -740,11 +700,6 @@ msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "Isso me ajuda a escolher quais situações praticar primeiro."
 
-#. Name of an interest.
-msgctxt "AZ6-H_"
-msgid "Name"
-msgstr "Nome"
-
 msgctxt "A_3CZc"
 msgid "Start free"
 msgstr "Começar grátis"
@@ -772,16 +727,6 @@ msgstr "{count, plural, one {Comece grátis com # aula, sem precisar de conta. C
 msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Pedir ajuda"
-
-#. Jobs that show a skill.
-msgctxt "BCQkf-"
-msgid "Jobs you used it in"
-msgstr "Empregos em que você usou"
-
-#. A type of job.
-msgctxt "BIBiTH"
-msgid "Internship"
-msgstr "Estágio"
 
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
@@ -998,11 +943,6 @@ msgctxt "GxmihP"
 msgid "Your plan already works that way."
 msgstr "Seu plano já funciona assim."
 
-#. Job hours.
-msgctxt "H1Gd8F"
-msgid "Full time"
-msgstr "Tempo integral"
-
 #. Tab of the mind maps the learner made or saved, with how many
 msgctxt "H2wL8h"
 msgid "Yours {arg1}"
@@ -1111,11 +1051,6 @@ msgstr "Enviar o guia oficial"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1} começam do básico."
-
-#. Work from home.
-msgctxt "J0fg6t"
-msgid "Remote"
-msgstr "Remoto"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1336,11 +1271,6 @@ msgctxt "MslKIM"
 msgid "Checking…"
 msgstr "Verificando…"
 
-#. Work at the company’s place.
-msgctxt "Mvclwi"
-msgid "On site"
-msgstr "Presencial"
-
 #. How many lessons a chapter has, and how long
 msgctxt "N0UoAg"
 msgid "{count, plural, one {# lesson} other {# lessons}} · {arg1}"
@@ -1518,11 +1448,6 @@ msgctxt "Q0aJ_u"
 msgid "{arg1} needs {arg2} of its points and isn’t in this mock exam."
 msgstr "O mínimo em {arg1} é de {arg2} dos pontos, mas essa parte não está neste simulado."
 
-#. Things you use.
-msgctxt "QHu03i"
-msgid "Use"
-msgstr "Usar"
-
 #. Says one subject starts from its basics
 #. %1$s is one subject.
 msgctxt "QJr9-x"
@@ -1666,7 +1591,6 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "Para quem está estudando, sim. As aulas, os objetivos e o colega de estudos com IA só têm limites para impedir o uso por robôs e ferramentas automatizadas. As conversas de prática têm limites diários e mensais, maiores que no Grátis."
 
-#. A product’s help site.
 #. A link on a product's page to its maker's help.
 msgctxt "Sj6ID3"
 msgid "Help"
@@ -1704,11 +1628,6 @@ msgstr "Mover para antes"
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Sem resposta"
-
-#. A job that ends.
-msgctxt "Tk6TIA"
-msgid "Temporary"
-msgstr "Temporário"
 
 #. %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT).
 msgctxt "TqsqNN"
@@ -1808,7 +1727,6 @@ msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Confira sua conexão."
 
-#. All courses, before the topics.
 #. The first in a row of topics over a company's courses: shows every course.
 msgctxt "UtD7AG"
 msgid "All"
@@ -2011,11 +1929,6 @@ msgctxt "YimScf"
 msgid "Counts toward a mission"
 msgstr "Conta para uma missão"
 
-#. Job hours.
-msgctxt "Ykh2ce"
-msgid "Part time"
-msgstr "Meio período"
-
 #. VoiceOver: how many more characters a text field takes, near its limit
 #. What TalkBack reads with a text field near its length limit: how many more characters the learner can type.
 msgctxt "Yt-2KP"
@@ -2100,11 +2013,6 @@ msgstr "Não foi possível carregar o dia de hoje"
 msgctxt "_-o6Pb"
 msgid "You picked {arg1} on “{arg2}”"
 msgstr "Você escolheu {arg1} em “{arg2}”"
-
-#. Month of birth if the year alone cannot establish eligibility.
-msgctxt "_16toK"
-msgid "And which month?"
-msgstr "E o mês?"
 
 #. A quick explanation failed to load
 msgctxt "_1_EUu"
@@ -2471,11 +2379,6 @@ msgstr "{arg1} batidas/min"
 msgctxt "eABUAE"
 msgid "Loading more courses…"
 msgstr "Carregando mais cursos…"
-
-#. Activities you do.
-msgctxt "eDJVHv"
-msgid "Do"
-msgstr "Fazer"
 
 #. [schedule-label] The day's next block
 msgctxt "eKPC8K"
@@ -3202,12 +3105,6 @@ msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
 msgstr "Envie o guia oficial para que seu plano siga a prova real."
 
-#. Menu for a brand or product page.
-#. More page actions.
-msgctxt "uw8ZKR"
-msgid "More"
-msgstr "Mais"
-
 #. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
 msgctxt "v1zYPT"
 msgid "{arg1}, to study again"
@@ -3508,11 +3405,6 @@ msgstr "Seu plano mantém a data escolhida, a menos que você mude para a mais p
 msgctxt "z15rKo"
 msgid "Couldn’t load your plan"
 msgstr "Não foi possível carregar seu plano"
-
-#. A job for a freelancer.
-msgctxt "z2UAzV"
-msgid "Contract"
-msgstr "Contrato"
 
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"

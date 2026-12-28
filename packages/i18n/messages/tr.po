@@ -6,11 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. Number of questions on a test.
-msgctxt "-2GvQl"
-msgid "Questions"
-msgstr "Soru sayısı"
-
 #. VoiceOver: the meter while a mind map is read, written and drawn
 msgctxt "-SL0T2"
 msgid "Making your mind map"
@@ -38,11 +33,6 @@ msgstr "YKS'ye hazırlanmak"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Planın bu branşların temel konularını atlar. Kısa bir testle diğer branşlardaki seviyeni belirleriz."
-
-#. What you watch.
-msgctxt "-sdBzn"
-msgid "Watch"
-msgstr "İzlediklerin"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -187,11 +177,6 @@ msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "Konuşma pratiği için Plus’a göre daha az sohbet"
 
-#. What you listen to.
-msgctxt "2K56W2"
-msgid "Listen"
-msgstr "Dinlediklerin"
-
 msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Bugünkü pratiğe git"
@@ -268,16 +253,6 @@ msgstr "{count, plural, one {{arg1} cevap} other {{arg1} cevap}}"
 msgctxt "3P12tP"
 msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
 msgstr "{count, plural, one {{arg1}: keşfedilecek # yer var.} other {{arg1}: keşfedilecek # yer var.}}"
-
-#. When you started.
-msgctxt "3WEN88"
-msgid "Start"
-msgstr "Başlangıç"
-
-#. Remove a row from your page.
-msgctxt "3X1NJt"
-msgid "Remove"
-msgstr "Kaldır"
 
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
@@ -465,11 +440,6 @@ msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "{arg1} ile bu ünite hakkında konuş"
 
-#. Current job title and company or school.
-msgctxt "6iK2Ko"
-msgid "{arg1} at {arg2}"
-msgstr "{arg2} şirketinde {arg1}"
-
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
 msgid "Upload the notice"
@@ -525,11 +495,6 @@ msgstr "Ünite yüklenemiyor"
 msgctxt "7HhnE6"
 msgid "Your example: {arg1}"
 msgstr "Senin örneğin: {arg1}"
-
-#. Some days at home.
-msgctxt "7UwaHv"
-msgid "Hybrid"
-msgstr "Hibrit"
 
 #. Spoken value of the misses meter in a quiz duel: misses given of the misses that lose
 msgctxt "7WEHZt"
@@ -603,11 +568,6 @@ msgstr "{count, plural, one {Düzeltilecek # hata} other {Düzeltilecek # hata}}
 msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
 msgstr "**{arg1}** / **{arg2}** doğru"
-
-#. What you play.
-msgctxt "8lVYI0"
-msgid "Play"
-msgstr "Oynadıkların"
 
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
@@ -740,11 +700,6 @@ msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "Bu, önce hangi durumlarda pratik yapmam gerektiğini gösteriyor."
 
-#. Name of an interest.
-msgctxt "AZ6-H_"
-msgid "Name"
-msgstr "Ad"
-
 msgctxt "A_3CZc"
 msgid "Start free"
 msgstr "Ücretsiz başla"
@@ -772,16 +727,6 @@ msgstr "{count, plural, one {Hesap açmadan # dersle ücretsiz başla. Ücretsiz
 msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Yardım al"
-
-#. Jobs that show a skill.
-msgctxt "BCQkf-"
-msgid "Jobs you used it in"
-msgstr "Bu beceriyi kullandığın işler"
-
-#. A type of job.
-msgctxt "BIBiTH"
-msgid "Internship"
-msgstr "Staj"
 
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
@@ -998,11 +943,6 @@ msgctxt "GxmihP"
 msgid "Your plan already works that way."
 msgstr "Planın zaten böyle işliyor."
 
-#. Job hours.
-msgctxt "H1Gd8F"
-msgid "Full time"
-msgstr "Tam zamanlı"
-
 #. Tab of the mind maps the learner made or saved, with how many
 msgctxt "H2wL8h"
 msgid "Yours {arg1}"
@@ -1111,11 +1051,6 @@ msgstr "Resmî kılavuzu yükle"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1} için temel konulardan başlanıyor."
-
-#. Work from home.
-msgctxt "J0fg6t"
-msgid "Remote"
-msgstr "Uzaktan"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1336,11 +1271,6 @@ msgctxt "MslKIM"
 msgid "Checking…"
 msgstr "Kontrol ediyoruz…"
 
-#. Work at the company’s place.
-msgctxt "Mvclwi"
-msgid "On site"
-msgstr "İş yerinde"
-
 #. How many lessons a chapter has, and how long
 msgctxt "N0UoAg"
 msgid "{count, plural, one {# lesson} other {# lessons}} · {arg1}"
@@ -1518,11 +1448,6 @@ msgctxt "Q0aJ_u"
 msgid "{arg1} needs {arg2} of its points and isn’t in this mock exam."
 msgstr "{arg1} için alınabilecek toplam puanın en az {arg2} kadarı gerekiyor; bu test deneme sınavında yer almıyor."
 
-#. Things you use.
-msgctxt "QHu03i"
-msgid "Use"
-msgstr "Kullandıkların"
-
 #. Says one subject starts from its basics
 #. %1$s is one subject.
 msgctxt "QJr9-x"
@@ -1666,7 +1591,6 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "Normal çalışma için evet. Dersler, hedefler ve yapay zekâ ders arkadaşı yalnızca botları ve otomatik araçları engelleyen sınırlara sahip. Konuşma pratiği sohbetlerinin günlük ve aylık sınırları var; bu sınırlar Ücretsiz pakettekinden daha yüksek."
 
-#. A product’s help site.
 #. A link on a product's page to its maker's help.
 msgctxt "Sj6ID3"
 msgid "Help"
@@ -1704,11 +1628,6 @@ msgstr "Bir sıra öne taşı"
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Cevaplanmadı"
-
-#. A job that ends.
-msgctxt "Tk6TIA"
-msgid "Temporary"
-msgstr "Geçici"
 
 #. %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT).
 msgctxt "TqsqNN"
@@ -1808,7 +1727,6 @@ msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Bağlantını kontrol et."
 
-#. All courses, before the topics.
 #. The first in a row of topics over a company's courses: shows every course.
 msgctxt "UtD7AG"
 msgid "All"
@@ -2011,11 +1929,6 @@ msgctxt "YimScf"
 msgid "Counts toward a mission"
 msgstr "Bir görevde ilerleme sağlar"
 
-#. Job hours.
-msgctxt "Ykh2ce"
-msgid "Part time"
-msgstr "Yarı zamanlı"
-
 #. VoiceOver: how many more characters a text field takes, near its limit
 #. What TalkBack reads with a text field near its length limit: how many more characters the learner can type.
 msgctxt "Yt-2KP"
@@ -2100,11 +2013,6 @@ msgstr "Bugün yüklenemedi"
 msgctxt "_-o6Pb"
 msgid "You picked {arg1} on “{arg2}”"
 msgstr "{arg1} cevabını “{arg2}” sorusunda seçtin"
-
-#. Month of birth if the year alone cannot establish eligibility.
-msgctxt "_16toK"
-msgid "And which month?"
-msgstr "Peki ay?"
 
 #. A quick explanation failed to load
 msgctxt "_1_EUu"
@@ -2471,11 +2379,6 @@ msgstr "Dakikada {arg1} vuruş"
 msgctxt "eABUAE"
 msgid "Loading more courses…"
 msgstr "Daha fazla kurs yüklüyoruz…"
-
-#. Activities you do.
-msgctxt "eDJVHv"
-msgid "Do"
-msgstr "Yaptıkların"
 
 #. [schedule-label] The day's next block
 msgctxt "eKPC8K"
@@ -3202,12 +3105,6 @@ msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
 msgstr "Planının gerçek sınava uygun olması için resmî kılavuzu yükle."
 
-#. Menu for a brand or product page.
-#. More page actions.
-msgctxt "uw8ZKR"
-msgid "More"
-msgstr "Daha fazla"
-
 #. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
 msgctxt "v1zYPT"
 msgid "{arg1}, to study again"
@@ -3508,11 +3405,6 @@ msgstr "En yakın sınav tarihini seçmediğin sürece planındaki tarih değiş
 msgctxt "z15rKo"
 msgid "Couldn’t load your plan"
 msgstr "Planın yüklenemedi"
-
-#. A job for a freelancer.
-msgctxt "z2UAzV"
-msgid "Contract"
-msgstr "Sözleşmeli"
 
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"
