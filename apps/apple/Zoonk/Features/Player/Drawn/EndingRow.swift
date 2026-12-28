@@ -240,11 +240,7 @@ private struct BesidePicture: Layout {
   ) {
     let frames = frames(width: bounds.width, height: bounds.height, subviews)
 
-    for (subview, frame) in zip(subviews, [frames.name, frames.picture]) {
-      subview.place(
-        at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-        proposal: ProposedViewSize(frame.size))
-    }
+    subviews.place(at: [frames.name, frames.picture], in: bounds)
   }
 
   private func frames(width: CGFloat, height: CGFloat?, _ subviews: Subviews) -> Frames {

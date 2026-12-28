@@ -237,11 +237,7 @@ private struct LessonMindMapLayout: Layout {
   func placeSubviews(
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
-    for (subview, frame) in zip(subviews, frames(width: bounds.width, subviews)) {
-      subview.place(
-        at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-        proposal: ProposedViewSize(frame.size))
-    }
+    subviews.place(at: frames(width: bounds.width, subviews), in: bounds)
   }
 
   /// The title's frame, then each idea's.
