@@ -27,9 +27,9 @@ An exam in bubbles, a language in the flip, and any course as a word that can be
 ## Watch out
 
 - **Show only goals Zoonk teaches** ([story](../../references/story.md#write-it)). A fast list is where the wrong ones slip in.
-- **Say what the film is about on the first frame.** With only "I want to", viewers had no idea for twelve seconds. "What do you want to learn?" above it, small, is enough. The app itself arrives at about ten seconds.
+- **Say what the film is about on the first frame.** "I want to" alone doesn't: "What do you want to learn?" above it, small, is enough. The app itself arrives at about ten seconds.
 - **Never squeeze or stretch a letter to fill a frame** unless the stretching is the joke. On the vertical cut, set each line as wide as the frame takes it, so short words come out huge.
-- **The music never drops out to make a point.** Two viewers took slowed drums, and then hits over silence, for a broken file. Keep the groove going quietly and space clean hits over it.
+- **The music never drops out to make a point.** Slowed drums, or hits over silence, sound like a broken file. Keep the groove going quietly and space clean hits over it.
 - Words and app cards take turns: the words fill the frame, then leave, and the card gets it all.
 - The lesson tapped in the plan is the one the question comes from.
 - A text cursor hovering over a button looks like a glitch. Once it leaves the words it's a dot.

@@ -70,7 +70,7 @@ async function readOutline({
   return schemas?.skillOutlineSchema.safeParse(body).data ?? null;
 }
 
-/** From the browser: a topic's first chapter takes about half a minute, which would hold up the page's Server Actions. */
+/** From the browser: a topic's first chapter is slow, and would hold up the page's Server Actions. */
 export function useTopicOutlineActions(goalId: string): TopicOutlineActions {
   const router = useRouter();
 

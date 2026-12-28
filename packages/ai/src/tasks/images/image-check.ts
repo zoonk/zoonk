@@ -9,9 +9,8 @@ import { type ImageScene, describeImageScene } from "./image-scene-schema";
 
 /**
  * A missed wrong picture teaches something false, so catching them comes first: in the
- * `image-check` eval (16 Dec 2026), Terra caught 95% and rejected 4% of the good ones. Haiku 5.5
- * needs high reasoning to count, and Gemini 3.8 Flash caught fewer still and took 7.6 s, so it
- * stays last.
+ * `image-check` eval, Terra caught the most and rejected few good ones. Haiku 5.5 needs high
+ * reasoning to count, and Gemini 3.8 Flash caught fewer still and is slow, so it stays last.
  */
 export const defaultModel = "openai/gpt-6.1-terra";
 export const defaultReasoning: Reasoning = "none";

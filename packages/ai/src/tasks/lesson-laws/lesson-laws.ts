@@ -11,10 +11,8 @@ import { normalizeResearchPlan, toDomain } from "../research/research-plan";
 import promptTemplate from "./lesson-laws.prompt.md";
 
 /**
- * On 16 lessons from 7 countries and the EU (11 Nov 2026), Luna scored 10.00 at $0.23/1k (p50 5.1 s)
- * and hinted art. 4 of Lei 12.813/2013 on 3 of 4 runs; Terra also scored 10.00, at $1.97/1k. Haiku
- * 5.5 scored 9.98 at $0.44/1k, missing that article. Flash Lite (9.94, $0.57/1k) filed Lei
- * 9.784's impedimento articles under Lei 8.112 on both runs, which would fetch the wrong law.
+ * In its eval, Luna scored as well as Terra for far less. Haiku 5.5 missed an article, and Flash
+ * Lite filed Lei 9.784's impedimento articles under Lei 8.112, which would fetch the wrong law.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Lesson, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it, vi } from "vitest";
 import { drawnLessonFixture } from "../../library/drawings/_test-utils/drawn-lesson";
@@ -42,6 +42,13 @@ function play(world: TeamsWorld, index: number, round = 1) {
     },
     end: () => playing.finish(placeAt(lesson?.steps.at(-1)?.id ?? "")),
   };
+}
+
+/** Nina's course becomes this one lesson. */
+async function giveOnly(world: TeamsWorld, lesson: Lesson) {
+  const { trainingId, workOf } = world.refunds;
+  await writeCourse(world, { lessons: [lesson], trainingId });
+  return playAs(world, "nina", { givenId: workOf("nina"), lessonId: lesson.id });
 }
 
 const readWork = (world: TeamsWorld) =>
@@ -123,12 +130,7 @@ describe("the end of a lesson", () => {
   it("never passes a check on answers nobody marked", async () => {
     const world = await makeTeamsWorld();
     const { lesson, steps } = await playableLessonFixture({ steps: ["check", "typedAnswer"] });
-    await writeCourse(world, { lessons: [lesson], trainingId: world.refunds.trainingId });
-
-    const { answer, finish } = playAs(world, "nina", {
-      givenId: world.refunds.workOf("nina"),
-      lessonId: lesson.id,
-    });
+    const { answer, finish } = await giveOnly(world, lesson);
 
     const loaded = await loadToPlay({ lessonId: lesson.id, version: 1 });
     const [check] = loaded?.lesson.steps ?? [];
@@ -151,12 +153,7 @@ describe("the end of a lesson", () => {
     const world = await makeTeamsWorld();
     const { lesson, steps } = await drawnLessonFixture();
     const board = steps.findLast(({ kind }) => kind === "activity")?.id ?? "";
-    await writeCourse(world, { lessons: [lesson], trainingId: world.refunds.trainingId });
-
-    const { answer, finish } = playAs(world, "nina", {
-      givenId: world.refunds.workOf("nina"),
-      lessonId: lesson.id,
-    });
+    const { answer, finish } = await giveOnly(world, lesson);
 
     // The second of three goes to the other place.
     const pairs = Object.fromEntries([1, 2, 3].map((at) => [`situation-${at}`, "ending-2"]));

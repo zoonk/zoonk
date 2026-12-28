@@ -23,7 +23,7 @@ import {
 /**
  * A placement only sets where a learner starts, so the cheapest writer whose keys hold wins. The
  * comparisons (`fable-vs-terra`, `cost-2026-12-current-terra-vs-fable`) lacked the evidence to
- * switch; the owner chose Terra without a blind read, for the cost (5 Dec 2026).
+ * switch; the owner chose Terra without a blind read, for the cost.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["anthropic/claude-fable-5.2"] as const;

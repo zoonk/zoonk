@@ -68,7 +68,7 @@ type LessonRun = { input: LessonContentInput; workflowRunId: string };
 const LESSON_TASK = "lesson-content";
 
 const WAIT_INTERVAL = "5s";
-/** Seven and a half minutes: a drawn lesson takes about three, and one that starts over as many more. */
+/** Room for a drawn lesson, the slowest kind, to start over once. */
 const MAX_WAITS = 90;
 
 async function finish({ lessonId, status }: LessonContentResult): Promise<LessonContentResult> {

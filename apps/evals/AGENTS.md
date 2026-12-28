@@ -17,7 +17,7 @@ Testing a task can cost far more than running it for learners does. Take each st
 3. **The cases the change can reach,** one run each, named in the PR.
 4. **The whole suite,** one run a case, once: only in the PR that picks the task's model or changes a rule every case reads.
 
-Run a case several times only where answers change from run to run and a run costs a fraction of a cent, such as a small model's classifier, whose miss can show once in ten. When what's missing could still reverse the choice and costs more than the branch may spend ([local AI budget](../../.agents/guides/local-ai-budget.md)), learners keep what production runs, and the handoff opens with the smallest check that would settle it and its forecast.
+Run a case several times only where answers change from run to run and a run costs a fraction of a cent, such as a small model's classifier. When what's missing could still reverse the choice and costs more than the branch may spend ([local AI budget](../../.agents/guides/local-ai-budget.md)), learners keep what production runs, and the handoff opens with the smallest check that would settle it and its forecast.
 
 ### What decides
 
@@ -30,11 +30,11 @@ Run a case several times only where answers change from run to run and a run cos
 - Tasks whose output code can check fully (classifiers, extractors) are decided by their code checks. Tasks with subjective quality are decided by a comparison: the challenger against the incumbent on the same frozen cases, read blind in pairs by readers from several families, with the observations that would decide verified against both outputs.
 - Independently solve every answer key on both sides. A failed code check rules a variant out only when production rejects the output and saves nothing usable. First-draft failures that production sends to a fixer count as major problems, including the written lesson's code gate.
 - For anything a learner reads, being easy to follow counts as much as being right: everyday words, examples from everyday life, something a person with no background follows. An accurate output that reads academic or dull loses.
-- What decides: code checks, cases where readers from two families agree, problems a reader from a second family verified against both outputs, cost and wait measured at the production tier ([each measurement's tier](running-evals.md#quality-cost-and-latency-each-run-at-their-own-tier)), and for shared content the owner's blind read of the decisive cases. Nothing else decides alone: a judge score picked the opposite winner from blind readers as often as the same one, and one blind read is noise.
+- What decides: code checks, cases where readers from two families agree, problems a reader from a second family verified against both outputs, cost and wait measured at the production tier ([each measurement's tier](running-evals.md#quality-cost-and-latency-each-run-at-their-own-tier)), and for shared content the owner's blind read of the decisive cases. Nothing else decides alone, a judge's score or a single blind read included.
 - A reader counts only after it passes its planted-defect controls on packets as long as the task's. Check the saved comparisons (`eval-results/comparisons/`) and the control banks (`datasets/controls/`) before choosing one.
 - No model scores written outputs ([paid scoring](running-evals.md#paid-scoring)).
 - Before switching a model for shared content, the owner reads the decisive cases blind on a page from `eval:comparison page` ([the owner's blind read](running-evals.md#the-owners-blind-read)). Private content switches on shown practical equivalence.
-- The comment beside a model says why it was chosen and cites the comparison that chose it.
+- The comment beside a model says why it was chosen, in words, and cites the comparison that chose it, which holds the scores, prices and dates.
 
 ## Regression cases
 

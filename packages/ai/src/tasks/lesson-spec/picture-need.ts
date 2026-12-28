@@ -5,18 +5,16 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import instructions from "./picture-need.prompt.md";
 
 /**
- * On 63 cases × 3 runs at this cutoff (21 Dec 2026), Jev 1.16.0 got 178 of 189 right at $0.0325 per
- * 1k and Gemini Decision 2 168 at $0.1345. At their own 0.35 cutoff (17 Dec 2026), the older Jev got
- * 175 at $0.0651, and Elephant 165 at $0.0467.
+ * At this cutoff, Jev 1.16.0 was right more often in its eval than Gemini Decision 2, and than the
+ * older Jev and Elephant at theirs, for less than any of them.
  */
 const model = "typesafe-ai/jev-1.16.0";
 const fallbackModel = "google/gemini-decision-2";
 
 /**
- * Jev 1.16.0 gives lower odds than the older Jev, so its cutoff is lower. On those 189 runs, this
- * dropped 1 picture that teaches and kept 10 decorative ones; at 0.35 (17 Dec 2026) it dropped 12 and
- * kept 2, and losing one that teaches costs the learner more. The fallback drops none here and keeps
- * 21 decorative ones.
+ * Jev 1.16.0 gives lower odds than the older Jev, so its cutoff is lower. This one keeps some
+ * decorative pictures, where a higher one drops more that teach, and losing one that teaches costs
+ * the learner more. The fallback drops none here and keeps more decorative ones.
  */
 const TEACHES_AT = 0.12;
 

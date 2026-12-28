@@ -75,7 +75,7 @@ final class LiveCall {
     var wrapUp: LiveCallEnding.Reason?
   }
 
-  /// A call takes two to seven seconds to connect, and one that falls back to another model longer.
+  /// A call takes a few seconds to connect, and one that falls back to another model longer.
   static let connectTimeout = Duration.seconds(30)
   static let tick = Duration.milliseconds(200)
   /// A voice dips between words; below the speech level this long and the learner stopped.

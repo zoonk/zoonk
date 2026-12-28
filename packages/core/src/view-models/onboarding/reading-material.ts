@@ -5,9 +5,8 @@ import {
 } from "../../library/sources/material-pages";
 
 /**
- * How much of the learner's material the goal's reading sees, shared by every file. In the
- * understand-goal eval, 3,000 named pasted notes just past it by their first lines only, while
- * 6,000 read them whole at the same p50.
+ * How much of the learner's material the goal's reading sees, shared by every file. With half of
+ * it, the understand-goal eval named pasted notes by their first lines only.
  */
 const READING_MATERIAL_CHARACTERS = 6000;
 

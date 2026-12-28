@@ -10,8 +10,8 @@ export type WriteBrandCultureParams = BrandPathOptions & {
 };
 
 /**
- * On 6 cases from 4 invented companies in 4 languages (22 Dec 2026), read side by side: Haiku's
- * lessons were the most concrete, in 5 s for a tenth of Terra's price, and Luna left out a habit.
+ * Read side by side, Haiku's lessons were the most concrete, for a fraction of Terra's price, and
+ * Luna left out a habit.
  */
 const CHAIN = ["anthropic/claude-haiku-5.5", "openai/gpt-6.1-terra", "openai/gpt-6-luna"] as const;
 

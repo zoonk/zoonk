@@ -4,6 +4,7 @@ import { join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { committedSourceProblems } from "./verify/committed-source.mts";
 import { instructionFileProblems } from "./verify/instruction-files.mts";
+import { instructionMeasurementProblems } from "./verify/instruction-measurements.mts";
 import { instructionNameProblems } from "./verify/instruction-names.mts";
 import { thirdPartySkillProblems } from "./verify/third-party-skills.mts";
 
@@ -93,6 +94,7 @@ if (process.argv.includes("--check")) {
   const problems = [
     ...committedSourceProblems(ROOT),
     ...instructionFileProblems(ROOT),
+    ...instructionMeasurementProblems(ROOT),
     ...instructionNameProblems(ROOT),
     ...thirdPartySkillProblems(ROOT),
     ...withoutFeedback.map(

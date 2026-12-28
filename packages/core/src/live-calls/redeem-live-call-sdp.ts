@@ -209,8 +209,8 @@ async function abandonStart({ connectionId }: Pick<Attempt, "connectionId">) {
 }
 
 /**
- * The app gives a call 30 s to connect. Measured: Google takes up to 5 s of it to answer an offer,
- * OpenAI under one, so a provider with another behind it hands over well before the app gives up.
+ * The app gives a call 30 s to connect. Google can take several of them to answer an offer, OpenAI
+ * far fewer, so a provider with another behind it hands over well before the app gives up.
  */
 const HAND_OVER_MS = 10_000;
 const LAST_ATTEMPT_MS = 15_000;

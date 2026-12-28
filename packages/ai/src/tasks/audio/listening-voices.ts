@@ -1,7 +1,7 @@
 import { type TTSVoice } from "@zoonk/utils/languages";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 
-/** The clearest of Gemini's prebuilt voices of each gender (Google's voice list, 10 Oct 2026). */
+/** The clearest of Gemini's prebuilt voices of each gender, by Google's voice list. */
 const VOICES_BY_GENDER = {
   female: ["Kore", "Aoede", "Leda", "Despina", "Erinome", "Sulafat", "Autonoe", "Gacrux"],
   male: ["Puck", "Charon", "Orus", "Iapetus", "Achird", "Algieba", "Schedar", "Sadaltager"],

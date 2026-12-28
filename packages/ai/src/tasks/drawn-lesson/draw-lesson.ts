@@ -8,10 +8,10 @@ import pictures from "./pictures.prompt.md";
 import { type DrawnCallContext, runDrawnCall } from "./run-drawn-call";
 
 /**
- * Taught by five drawings Opus made, Sonnet draws well enough to be asked once: the owners played its
- * lessons beside the best of three drawings with an editor, which cost twice as much, and chose these
- * (27 Dec 2026). Gemini Flash and Helium, GPT-6.1 Terra and Luna and GPT-6.2 Sol drew far worse, so no other
- * maker backs it up: when it can't draw, the lesson is written without a drawing.
+ * Taught by five drawings Opus made, Sonnet draws well enough to be asked once: the owners chose
+ * its lessons over the best of three drawings with an editor, which cost more. The models
+ * of other makers draw far worse, so none backs it up: when it can't draw, the lesson is written
+ * without a drawing.
  */
 export const DRAWING_MODEL = "anthropic/claude-sonnet-5.6";
 

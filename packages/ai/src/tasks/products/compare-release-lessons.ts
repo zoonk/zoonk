@@ -10,8 +10,8 @@ import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./compare-release-lessons.prompt.md";
 
 /**
- * On 5 cases (8 Nov 2026), Luna, Haiku 5.5 and Flash Lite flagged exactly the lessons each release
- * changes (10.00), Luna at $0.49/1k and Haiku at $0.76/1k against Terra's $3.32/1k.
+ * In its eval, Luna, Haiku 5.5 and Flash Lite flagged exactly the lessons each release changes,
+ * Luna for the least and all for less than Terra.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;

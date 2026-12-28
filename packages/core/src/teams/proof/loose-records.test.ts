@@ -23,20 +23,33 @@ const ROWS = [
   ["Marcus Lee", "Ladders", `${YEAR - 1}-06-10`, ""],
 ];
 
-/** Pasted before the company had the law's course, so each kind is kept by its own name. */
-async function keepByName(world: TeamsWorld): Promise<string> {
-  await world.db.update(tables.teamsCompanies).set({ region: "DE" });
-
+/** Each kind on it for one training, or by its own name with none. */
+async function addList(world: TeamsWorld, trainingId: string | null, rows = ROWS): Promise<string> {
   const started = await get(world, {
     capability: innerTeams("startPastTraining"),
-    sent: { fileName: "2025.csv", sheets: [{ name: null, rows: ROWS }] },
+    sent: { fileName: "2025.csv", sheets: [{ name: null, rows }] },
   });
 
   const { id: listId } = z.object({ id: z.string() }).parse(started);
   const { kinds } = await get(world, { capability: readPastTraining, sent: { listId } });
-  const places = Object.fromEntries(kinds.map(({ key }) => [key, null]));
+  const places = Object.fromEntries(kinds.map(({ key }) => [key, trainingId]));
   await get(world, { capability: addPastTraining, sent: { listId, places } });
   return listId;
+}
+
+/** Pasted before the company had the law's course. */
+async function keepByName(world: TeamsWorld): Promise<string> {
+  await world.db.update(tables.teamsCompanies).set({ region: "DE" });
+  return addList(world, null);
+}
+
+async function addHarassment(world: TeamsWorld): Promise<string> {
+  const [training] = await world.db
+    .insert(tables.teamsTrainings)
+    .values({ cardId: CONNECTICUT, state: "ready", title: "Sexual harassment at work" })
+    .returning();
+
+  return foundRow(training).id;
 }
 
 async function listFile(world: TeamsWorld) {
@@ -101,17 +114,27 @@ describe("records kept by their own name", () => {
     expect(missing).not.toContain("Paula Reyes");
   });
 
+  it("stop asking once they count, also when the same list came again for the course", async () => {
+    const world = await makeTeamsWorld();
+    await keepByName(world);
+    const trainingId = await addHarassment(world);
+    await addList(world, trainingId, ROWS.slice(0, 2));
+
+    await get(world, {
+      capability: countLooseRecords,
+      sent: { title: TITLE, trainingId, why: "Counts for harassment" },
+    });
+
+    await expect(
+      get(world, { capability: readRequired, sent: { trainingId } }),
+    ).resolves.toMatchObject({ all: 2, loose: [] });
+  });
+
   it("count for the law's course added later once somebody says so, and go with their list", async () => {
     const world = await makeTeamsWorld();
     const listId = await keepByName(world);
 
-    const { id: trainingId } = foundRow(
-      await world.db
-        .insert(tables.teamsTrainings)
-        .values({ cardId: CONNECTICUT, state: "ready", title: "Sexual harassment at work" })
-        .returning(),
-    );
-
+    const trainingId = await addHarassment(world);
     const see = () => get(world, { capability: readRequired, sent: { trainingId } });
 
     await expect(see()).resolves.toMatchObject({ all: 0, loose: [{ people: 2, title: TITLE }] });

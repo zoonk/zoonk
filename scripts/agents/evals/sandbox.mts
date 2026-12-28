@@ -68,7 +68,7 @@ function treeOf(ref: string | null): string {
   return git(ROOT, ["write-tree"], env);
 }
 
-/** One APFS clone of the whole folder: a tenth of a second, where a copy per file takes a minute. */
+/** One APFS clone of the whole folder, far faster than a copy per file. */
 function cloneFolder(from: string, to: string) {
   const script =
     "import ctypes, sys; sys.exit(ctypes.CDLL(None).clonefile(sys.argv[1].encode(), sys.argv[2].encode(), 0))";

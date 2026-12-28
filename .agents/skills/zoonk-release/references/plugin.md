@@ -9,6 +9,6 @@ gh repo clone zoonk/plugin <new folder outside the repository>
 pnpm --filter brands plugin <that folder>
 ```
 
-- **`git status` in that folder shows nothing:** the plugin didn't change, as in most releases.
+- **`git status` in that folder shows nothing:** the plugin didn't change.
 - **It shows changes:** commit those files as `Zoonk <version in plugin.json>` and push to `main`. The request for the release covers it.
 - **The command asks for a higher `VERSION`:** raise it in a pull request. The plugin waits for the release that has it.

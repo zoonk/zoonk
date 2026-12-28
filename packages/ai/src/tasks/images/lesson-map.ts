@@ -8,10 +8,9 @@ import { type LessonMap, lessonMapSchema } from "./lesson-map-schema";
 import systemPrompt from "./lesson-map.prompt.md";
 
 /**
- * In the `lesson-map` eval (26 Dec 2026, 14 maps, 4 runs), Muse Ember 1.1 put 55 of 56 right for
- * $0.42/1k. Terra got 52 right for $2.02, Luna 47 for $0.37, Gemini 3.5 Flash Lite 37 for $1.76 and
- * Haiku 5.5 35 for $0.63, mostly by cropping a sea or guessing coordinates it was told to leave out.
- * With today's prompt and a 15th map, Ember put 59 of 60 right.
+ * In the `lesson-map` eval, Muse Ember 1.1 put nearly every map right, more than Terra, and for far
+ * less. Luna, Gemini 3.5 Flash Lite and Haiku 5.5 did worse, mostly by cropping a sea or guessing
+ * coordinates they were told to leave out.
  */
 const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "low";

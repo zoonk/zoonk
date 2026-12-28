@@ -11,8 +11,8 @@ import { toSubjectQuestionsFinding } from "./subject-questions-finding";
 export type { SubjectQuestionsFinding } from "./subject-questions-finding";
 
 /**
- * At low reasoning, since a plan waits on it: on 8 cases run twice (11 Nov 2026), Luna scored 9.75
- * (missing one run of the new-board case) and Flash 10.00, at $10.59/1k and $17.23/1k.
+ * At low reasoning, since a plan waits on it: in its eval, Luna missed only one run of the
+ * new-board case and Flash none, at a higher price.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

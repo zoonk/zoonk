@@ -59,7 +59,7 @@ export function getSetupWait({
   return { kind: "lesson", phase: plan.readingNotice ? "notice" : "preparing" };
 }
 
-/** How long each kind's first lesson takes after its goal is made: the measured medians. */
+/** How long each kind's first lesson usually takes after its goal is made. */
 const LESSON_ONE_SECONDS: Readonly<Record<GoalView["kind"], number>> = {
   exam: 240,
   explain: 120,

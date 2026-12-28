@@ -5,8 +5,8 @@ import {
 } from "./level-test-contract";
 import { estimatePooledScore, getBand, getLevelTestScores } from "./level-test-rules";
 
-// The thresholds come from simulating the test's own selection and scoring (#2684): they caught
-// wrong keys and labels two bands too high while removing about one good question per 50 banks.
+// The thresholds come from simulating the test's own selection and scoring (#2684): they catch
+// wrong keys and labels two bands too high while removing few good questions.
 export const MIN_GROUP = 20;
 const MIN_OTHER_ANSWERS = 3;
 const MIN_GAP_ANSWERS = 4;

@@ -1,7 +1,7 @@
 /**
- * Gemini 3.8 Flash TTS's languages in https://ai.google.dev/gemini-api/docs/speech-generation (28
- * Oct 2026), as our canonical tags. Irish, Malagasy, Ukrainian and Urdu aren't in its table, but
- * Flash still reads them right (checked 30 Oct 2026).
+ * Gemini 3.8 Flash TTS's languages in https://ai.google.dev/gemini-api/docs/speech-generation, as
+ * our canonical tags. Irish, Malagasy, Ukrainian and Urdu aren't in its table, but Flash still
+ * reads them right.
  */
 export const TTS_SUPPORTED_LANGUAGE_CODES = [
   "ace",

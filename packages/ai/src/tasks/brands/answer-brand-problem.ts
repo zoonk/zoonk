@@ -15,9 +15,8 @@ export type AnswerBrandProblemParams = BrandPathOptions & {
 };
 
 /**
- * On 10 needs in 5 languages (22 Dec 2026), Terra and Luna both passed every code check. Read side by
- * side, Terra's lessons were the more concrete, and it answered in less than half of Luna's time for
- * under a cent. No blind comparison has run yet.
+ * Terra and Luna both passed every code check in its eval. Read side by side, Terra's lessons were
+ * the more concrete, and it answers faster. No blind comparison has run yet.
  */
 const CHAIN = ["openai/gpt-6.1-terra", "openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
 

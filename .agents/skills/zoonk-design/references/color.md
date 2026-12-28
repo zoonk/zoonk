@@ -4,7 +4,7 @@ Zoonk is neutral by default and colored on purpose, softly. Neutral tone steps (
 
 ## One meaning per hue
 
-- **The text color** is the action and the learner's pick: the main action (inverted), focus, and a pick before it's judged (`selected-tint`, a fill as light as `muted`, with the piece's own mark in `selected`). Picks were blue; with progress blue a picked answer looked right before it was checked, so a pick takes the text color and checking always changes it.
+- **The text color** is the action and the learner's pick: the main action (inverted), focus, and a pick before it's judged (`selected-tint`, a fill as light as `muted`, with the piece's own mark in `selected`). A blue pick would look right before it's checked; in the text color, checking always changes it.
 - **Blue** (`success`, words in `success-text`) is progress made, up to where the learner is: done (a fill or a check), a right answer, studied, reached, a studied day's ring, a call's stars (progress, not a prize, so never gold), and the learner's place at the edge of their progress (a ring, or a dot with a halo).
 - **Pink-red** (`destructive`, `destructive-text`) is wrong or removed: a wrong answer, a destructive action, a one-line inline error.
 - **Amber** (`warning`, `warning-text`) is look here: a flag, a suggestion, the one thing to improve. Icons and chips only, never a dot: an amber dot is review and practice.
@@ -27,7 +27,7 @@ Everything else is neutral: titles, body and labels, panels and rows, tabs, navi
 - **Done reads the same in every list**: one blue check (`DoneMark`) in the row's mark, the name never struck through and muted in a list of work to get through. A list of one kind shows state (`StatusMark`), not kind.
 - **Missions** ([missions](missions.md)): one row (`MissionsRow`), its sheet, each mission with its kind's icon until it's done; the ring's arcs, the track and the mark on the queue row a mission opens are violet, and the buddy's ring closes in violet as they're done.
 - **Result marks carry the color of the fact**: right answers blue, Brain Power violet, Energy amber, and time neutral. Brain Power's number stays violet.
-- **One screen is a wash:** the native apps' update screen stands on the public site's blue field (its `poster-*` roles are generated from `posters.css`), because nothing else in the app is on screen for blue to mean, and the app's neutral page read as a splash screen that got stuck.
+- **One screen is a wash:** the native apps' update screen stands on the public site's blue field (its `poster-*` roles are generated from `posters.css`), because nothing else in the app is on screen for blue to mean, and a neutral page would read as a splash screen that got stuck.
 - **Special moments may be louder, never different**: a solid fill and a short motion when something is earned (a mission done, Brain Power earned, a level), each once, never on load, with a calm reduced-motion version (`/design/moments`; the motion itself: [zoonk-motion](../../zoonk-motion/SKILL.md)).
 - **Tint in sRGB**: `color-mix(in srgb, …)`, Tailwind's `/15` opacity or relative color. Mixing in oklch against a see-through black (`--border` is `oklch(0 0 0 / 7%)`) pulls the hue toward red.
 - **One source per meaning**: a kind's color and icon only from `KIND_MARKS`, a subject's only from the hue table, Brain Power's only from `brain`; a new meaning gets a token, its light, dark and more-contrast values, and its row in `apps/playground/src/design-system/color.ts`. No screen spells a palette class (`text-emerald-600`, `bg-blue-500`) or an arbitrary hex.
@@ -56,12 +56,3 @@ Apple and Android take the same values as the web, generated from `globals.css` 
 - **No platform colors in content.** Content never uses iOS's `.secondary`, `.tertiary`, system grays, fills or hues, or Android's wallpaper dynamic color: they'd lose the meanings, and light mode's `.secondary` is under AA on white. System colors stay inside the chrome the system draws (bars, alerts, menus, pickers, the keyboard).
 
 The [Apple](../../apple-human-interface-guidelines/references/design-system.md#color-roles) and [Android](../../android-material-guidelines/references/design-system.md#color-roles) mappings name each role in code.
-
-## Sources
-
-- Zoonk's palette: soft colors, no green, pink errors, strict contrast only under `prefers-contrast: more`, a neutral sidebar, a few louder moments.
-- Dieter Rams and Dietrich Lubs's Braun ET66: a quiet body where color marks only the keys with a different job ([Core77](https://www.core77.com/posts/24935/braun-re-issuing-classic-et66-calculator-24935)).
-- Linear, "Behind the latest design refresh" (2026): navigation "should recede"; "Don't compete for attention you haven't earned" ([article](https://linear.app/now/behind-the-latest-design-refresh)).
-- Vercel Geist: gray by default for text, icons, fills, borders and dividers; Background 2 used sparingly ([Geist colors](https://vercel.com/geist/colors)).
-- Apple Human Interface Guidelines: "Avoid using the same color to mean different things" ([Color](https://developer.apple.com/design/human-interface-guidelines/color)).
-- Material 3 color contrast levels ([Material](https://m3.material.io/foundations/designing/color-contrast)).

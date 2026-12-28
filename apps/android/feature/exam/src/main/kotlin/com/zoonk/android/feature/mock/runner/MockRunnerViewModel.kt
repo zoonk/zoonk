@@ -754,7 +754,9 @@ class MockRunnerViewModel(
         /** Core's `MOCK_ABANDONMENT_DELAY_MS`. */
         val ABANDONMENT_DELAY = 10.minutes
 
-        /** Essays grade at once, about 9 to 17 s each and up to 24 s on the fallback model. */
+        /**
+         * Essays grade at once, so this is well past how long they take, on the fallback model too.
+         */
         val ESSAY_GRADING_TIMEOUT = 120.seconds
 
         val REREAD = 3.seconds

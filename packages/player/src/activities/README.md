@@ -5,26 +5,12 @@ An `activity` step's content is `{ template, prompt, fields, check, data? }` fro
 ## Files
 
 - `activity-step.tsx`: `ActivityStep`, what the player renders for a step of kind `activity`.
-- `activity-renderer.ts`: the types below.
-- `activity-registry.ts`: `activityRenderers`, one renderer per template, each in its own chunk. The lesson player loads the chunks of every canvas a lesson draws when it opens (`usePreloadActivityCanvases`), so a step draws its canvas at once instead of a skeleton. Areas with several renderers can keep their entries in an `activity-registry-<area>.ts` file spread into it (`activity-registry-music.ts`), typed with `ActivityRendererMap<ids>` so each `load` is checked against its template, so the registry stays readable.
+- `activity-renderer.ts`: the renderers' props and types.
+- `activity-registry.ts`: `activityRenderers`, one renderer per template, each in its own chunk. The lesson player loads the chunks of every canvas a lesson draws when it opens (`usePreloadActivityCanvases`), so a step draws its canvas at once instead of a skeleton. Areas with several renderers can keep their entries in an `activity-registry-<area>.ts` file spread into it (`activity-registry-music.ts`), typed with `ActivityRendererMap<ids>` so each `load` is checked against its template.
 - `<template-in-kebab-case>/<template-in-kebab-case>-activity.tsx`: one folder per template (`formula-model/formula-model-activity.tsx` exports `FormulaModelActivity`), with its helpers and `*.test.ts` for non-trivial pure helpers.
 - `_components/`, `_utils/`: building blocks every renderer reuses (see below).
 
-## Which templates exist
-
-Every template in core's catalog has a renderer. `activityRenderers` (`activity-registry.ts`, with the area files `activity-registry-*.ts` spread into it) is typed over `ActivityTemplateId`, so a template added to core doesn't compile until it has a renderer, and the lesson writer can offer the whole catalog.
-
 ## ActivityStep
-
-```ts
-type ActivityStepProps = {
-  content: ActivityStepContent;
-  answer: ActivityAnswer | null;
-  onAnswerChange: (answer: ActivityAnswer | null) => void;
-  phase: "answering" | "checked";
-  isCorrect: boolean | null;
-};
-```
 
 It renders, top to bottom: a neutral chip naming what the learner does (its verb's icon and words, no color), the prompt (an `h2`, whose id labels the canvas), the canvas inside `Suspense` with a skeleton (seen only while its chunk is still loading, as when a lesson opens on an activity), the data note (the cited source, or "Example numbers, not real data", drawn whenever the content carries `data`: core decides which templates keep it), and the check area:
 
@@ -47,23 +33,7 @@ After the check (`phase: "checked"`) the options and input are read-only, and `A
 
 ## Renderer props
 
-```ts
-type ActivityRendererProps<TId extends ActivityTemplateId> = {
-  content: ActivityContentFor<TId>;
-  answer: ActivityAnswer | null;
-  onAnswerChange: (answer: ActivityAnswer | null) => void;
-  phase: "answering" | "checked";
-  expected: ActivityExpected | null;
-  labelId: string;
-};
-
-type ActivityExpected =
-  | { kind: "choice"; optionId: string }
-  | { kind: "numeric"; value: number }
-  | { kind: "interaction"; answer: ActivityExpectedAnswer };
-```
-
-`expected` comes from the same values `checkActivityAnswer` grades with (the correct option, the check's answer that the validator recomputed, or the end state core computes from the fields), never from model-written text. Once checked, the canvas is read-only and draws the expected end state next to the learner's.
+The types are in `activity-renderer.ts`. `expected` comes from the same values `checkActivityAnswer` grades with (the correct option, the check's answer that the validator recomputed, or the end state core computes from the fields), never from model-written text. Once checked, the canvas is read-only and draws the expected end state next to the learner's.
 
 A renderer draws the canvas only. It reads `content.check.kind` to know whether it produces the answer, uses `usePracticeState` for work outside the answer (a slider position, partial picks, editor text) so the player's lesson place can restore it, keeps transient effects such as playback local, and keeps the answer controlled through `answer`/`onAnswerChange`.
 

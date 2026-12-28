@@ -35,9 +35,8 @@ export function meetsLatencyBudget({
 }
 
 /**
- * On saved runs, a sample of 5 to 20 cases agreed with the full set's verdict nearly always for a
- * model well inside or outside the budget, and as rarely as half the time for one within a fifth of
- * it (understand-goal, 19 Dec 2026), so a verdict that close needs more cases.
+ * A small sample agrees with the full set's verdict for a model well inside or outside the budget,
+ * but often not for one this close to it, so a verdict that close needs more cases.
  */
 const NEAR_BUDGET_SHARE = 0.2;
 

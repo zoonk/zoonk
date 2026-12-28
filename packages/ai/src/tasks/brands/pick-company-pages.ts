@@ -6,7 +6,7 @@ import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./pick-company-pages.prompt.md";
 
-/** In its eval, the only one of three cheap models that took no page about something else, in about a second. */
+/** In its eval, the only one of the cheap models that took no page about something else. */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;

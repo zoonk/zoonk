@@ -33,8 +33,7 @@ import {
 /**
  * A placement only sets where a learner starts, so the cheapest writer whose keys hold wins. The
  * comparison (`cost-2026-12-sol`) said to keep Fable; the owner switched to Sol without a blind
- * read, for the cost (5 Dec 2026). Sonnet comes last because it leaves some sections empty (22 Dec
- * 2026).
+ * read, for the cost. Sonnet comes last because it leaves some sections empty.
  */
 const defaultModel = "openai/gpt-6.2-sol";
 const fallbackModels = ["anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.5"] as const;

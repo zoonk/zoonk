@@ -6,7 +6,7 @@ import { checkWordPronunciation } from "../language/check-word-pronunciation";
 import { type LookAlike } from "./clip-voicing-plan";
 import { type ClipReading } from "./judge-clip";
 
-/** Flash Lite checks a clip in 1.5 s p95; one MiMo check took 186 s in its eval (8 Nov 2026). */
+/** Flash Lite answers in a second or two; MiMo can take minutes. */
 const PRONUNCIATION_CHECK_TIMEOUT_MS = 15_000;
 
 /**

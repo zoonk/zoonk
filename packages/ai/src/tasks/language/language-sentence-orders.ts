@@ -10,9 +10,8 @@ import basePrompt from "./language-sentence-orders.prompt.md";
 
 /**
  * Finds candidates generously, since `checkSentenceOrders` reviews each one. In the
- * `language-sentence-orders` eval (24 Dec 2026), Terra at medium found more right orders than cheaper
- * Haiku 5.5, and refusing a right answer is what learners report. At low, Terra and Helium both miss
- * too many.
+ * `language-sentence-orders` eval, Terra at medium found more right orders than cheaper Haiku 5.5,
+ * and refusing a right answer is what learners report. At low, Terra and Helium both miss too many.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "medium";

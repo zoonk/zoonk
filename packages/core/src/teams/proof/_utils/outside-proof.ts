@@ -53,7 +53,10 @@ function toKey({
   return [personId, trainingId ?? normalizeString(title), Number(doneOn)].join(" ");
 }
 
-/** Somebody on two sheets of a list, or on one that comes twice, took a training once that day. */
+/**
+ * Somebody on two sheets of a list, or on one that comes twice, took a training once that day. A correction takes the
+ * place of a record that's there, so it always comes in.
+ */
 async function dropKnown(
   db: SystemDb,
   proofs: readonly OutsideProof[],
@@ -68,10 +71,13 @@ async function dropKnown(
   });
 
   const has = new Set(known.map((proof) => toKey(proof)));
+  const listed = proofs.filter(({ correctsId }) => !correctsId);
 
-  return [...new Map(proofs.map((proof) => [toKey(proof), proof])).entries()].flatMap(
+  const added = [...new Map(listed.map((proof) => [toKey(proof), proof])).entries()].flatMap(
     ([key, proof]) => (has.has(key) ? [] : [proof]),
   );
+
+  return [...proofs.filter(({ correctsId }) => correctsId), ...added];
 }
 
 /**
@@ -83,6 +89,11 @@ export async function addOutsideProofs(
   { confirmedBy, importId, now, organizationId, proofs: said, source }: Asked,
 ): Promise<number> {
   const db = systemDb(tx, organizationId);
+
+  // Before anything is read, or two lists added at once both miss what the other one adds.
+  const saidOf = [...new Set(said.map(({ personId }) => personId))];
+  await lockPeople(tx, { organizationId, personIds: saidOf });
+
   const proofs = source === "beforeZoonk" ? await dropKnown(db, said) : said;
 
   const personIds = proofs.map(({ personId }) => personId);
@@ -209,9 +220,6 @@ export async function addOutsideProofs(
 
   await inTurn(chunk(rows, ROWS_A_WRITE), (some) => db.insert(tables.teamsProofs).values(some));
 
-  const kept = rows.map(({ personId }) => personId);
-  await lockPeople(tx, { organizationId, personIds: kept });
-
   // What nobody opened yet leaves the list of whoever has it for longer than a month.
   const soon = addDays(today, ROUND_AHEAD_DAYS);
 
@@ -227,6 +235,6 @@ export async function addOutsideProofs(
     }),
   );
 
-  await giveMissing(tx, { now, organizationId, personIds: kept });
+  await giveMissing(tx, { now, organizationId, personIds: rows.map(({ personId }) => personId) });
   return rows.length;
 }

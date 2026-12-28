@@ -12,17 +12,17 @@ import { type ResearchDocument, toDocumentParts } from "./research-documents";
 import { type SubjectTopics, type TopicSubject, toReadableTopics } from "./subject-topics";
 
 /**
- * Each subject is read on its own, since a long notice's whole syllabus overran Gemini 3.8 Flash's
- * output limit (5 Dec 2026). A topic left out is lost to every learner of the exam, and only Flash
- * and Terra were right in every run of the `read-subject-topics` eval (12 Dec 2026).
+ * Each subject is read on its own, since a long notice's whole syllabus overruns Gemini 3.8 Flash's
+ * output limit. A topic left out is lost to every learner of the exam, and only Flash and Terra
+ * were right in every run of the `read-subject-topics` eval.
  */
 const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 const defaultReasoning: Reasoning = "low";
 /**
- * A notice's subjects are read at once, so one long syllabus waits on the provider's load: a TJPB
- * read passed 180 seconds (5 Dec 2026) where the topics alone take about a minute. It stays under
- * the five-minute wait for response headers an answer that doesn't stream has.
+ * A notice's subjects are read at once, so one long syllabus waits on the provider's load and can
+ * take several times as long as its topics alone. It stays under the five-minute wait for response
+ * headers an answer that doesn't stream has.
  */
 const TIMEOUT_MS = 290_000;
 
@@ -60,11 +60,9 @@ function describeSubject(subject: TopicSubject): string {
 
 /**
  * Gemini reads from its cache only up to the end of a turn an earlier, finished call sent, so the
- * documents end a turn of their own, before the subject: on the OAB's notice (19 Dec 2026), reads of
- * different subjects whose subject sat in the documents' turn read nothing from the cache, even
- * minutes after an earlier read finished. With the first subject read alone, all but the first read
- * sent after it read the documents from the cache (OAB and Matura, 19 Dec 2026: 179,628 of 181,677
- * tokens), and the cache lasts under two minutes.
+ * documents end a turn of their own, before the subject: with the subject in the documents' turn,
+ * reads of different subjects read nothing from the cache. The first subject is read alone, so the
+ * reads sent after it find the documents there. The cache lasts under two minutes.
  */
 function toDocumentTurns({
   documents,

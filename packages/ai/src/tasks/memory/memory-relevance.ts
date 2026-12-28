@@ -6,10 +6,9 @@ import { type MemoryFactText, formatMemoryFact } from "./memory-facts";
 import instructions from "./memory-relevance.prompt.md";
 
 /**
- * On 31 cases × 3 runs (21 Dec 2026), Decider V1.3 got 90 of 93 at $0.0088 per 1k and 0.31 s p50,
- * and V1.2 93 at $0.0091 and 0.33 s: V1.3 is newer, and its one missed case only passes on a fact
- * the task doesn't need. On 30 cases (8 Nov 2026), Mammoth got every one at $0.0463; Jev ($0.0282) and Haiku 5.5 each
- * missed one.
+ * In its eval, Decider V1.3 did as well as V1.2 except on one case, which only passes on a fact the
+ * task doesn't need. Mammoth got every case right for several times the price; Jev and Haiku 5.5
+ * each missed one.
  */
 const EVALUATION_MODEL = "perplexity/pplx-decider-v1.3";
 const FALLBACK_EVALUATION_MODEL = "baseten/mammoth-1";

@@ -21,7 +21,7 @@
 
 ## Covers
 
-A course (a variable to black holes), a language (a taxi) and an exam (a curve the learner drags). Between them the camera goes back to the sky, and the next star lights up with its name before the dive. Without that look at the sky, viewers took the change of subject for a mistake.
+A course (a variable to black holes), a language (a taxi) and an exam (a curve the learner drags). Between them the camera goes back to the sky, and the next star lights up with its name before the dive. Without that look at the sky, the change of subject looks like a mistake.
 
 ## Watch out
 
@@ -34,4 +34,4 @@ A course (a variable to black holes), a language (a taxi) and an exam (a curve t
 
 ## Making one
 
-`scripts/marketing/film/start-anywhere/` has the sky (`sky.mts`), the camera (`camera.mts`: places to be at on a beat, and the flight between them), the constellations (`figures.mts`) and the window (`lens.mts`). `films/start-anywhere/` has this film's map, path and lessons, with every moment in `beats.mts`. Everything on the map is one SVG a frame, so any frame can be drawn alone. Stars are seeded, as many at each distance as at the next, and each floats above or below the map, which gives the pull-back its depth.
+`scripts/marketing/film/start-anywhere/` has what any film in this style draws. `films/start-anywhere/` has this film's map, path and lessons, with every moment in `beats.mts`.
