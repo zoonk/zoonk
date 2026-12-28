@@ -14,6 +14,8 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useId } from "react";
+import { AFTER_REMOVAL, useRemoval } from "../use-removal";
 
 const MAX_LINE = 4000;
 const MAX_LINES = 60;
@@ -38,6 +40,8 @@ function OpenLine({
   onDone,
   onPasteList,
   onRemove,
+  removes,
+  titleId,
   value,
 }: {
   children?: React.ReactNode;
@@ -47,10 +51,15 @@ function OpenLine({
   onDone: () => void;
   /** None in a paragraph, which keeps its line breaks. */
   onPasteList?: (lines: string[]) => void;
-  onRemove: () => void;
+  onRemove: (event: React.MouseEvent) => void;
+  /** The line as a screen reader hears it on what removes it. A paragraph is too long to repeat. */
+  removes: string | null;
+  /** The section's own title, which tells its lines from another's. */
+  titleId: string;
   value: string;
 }) {
   const t = useExtracted();
+  const id = useId();
 
   return (
     <div className="bg-muted/50 -mx-bleed flex flex-col gap-3 rounded-xl p-3">
@@ -79,11 +88,17 @@ function OpenLine({
           value={value}
         />
         <Button
-          aria-label={t({
-            description: "[company-content] Takes one line out of a job.",
-            id: "removeCompanyContent",
-            message: "Remove",
-          })}
+          aria-label={
+            removes
+              ? t("Remove “{title}”", { title: removes })
+              : t({
+                  description: "[company-content] Takes one line out of a job.",
+                  id: "removeCompanyContent",
+                  message: "Remove",
+                })
+          }
+          aria-labelledby={`${id} ${titleId}`}
+          id={id}
           onClick={onRemove}
           size="icon"
           variant="ghost"
@@ -113,7 +128,12 @@ function ClosedLine({
 
   if (isParagraph) {
     return (
-      <button className={cn(LINE_BUTTON_CLASS, "py-1")} onClick={onOpen} type="button">
+      <button
+        {...AFTER_REMOVAL}
+        className={cn(LINE_BUTTON_CLASS, "py-1")}
+        onClick={onOpen}
+        type="button"
+      >
         <span className="text-sm leading-6 text-pretty wrap-anywhere">{text}</span>
       </button>
     );
@@ -126,7 +146,7 @@ function ClosedLine({
           <SortableGrip label={t("Move “{title}”", { title: text })} />
         </span>
       )}
-      <button className={LINE_BUTTON_CLASS} onClick={onOpen} type="button">
+      <button {...AFTER_REMOVAL} className={LINE_BUTTON_CLASS} onClick={onOpen} type="button">
         <ListRowContent>
           <ListRowTitle className="font-normal text-pretty wrap-anywhere">{text}</ListRowTitle>
         </ListRowContent>
@@ -167,6 +187,9 @@ export function JobLines({
 }) {
   const t = useExtracted();
   const canMove = !isParagraph && lines.length > 1;
+  const ownId = useId();
+  const titleId = `${ownId}-title`;
+  const { list, note: removal, remove } = useRemoval();
 
   const replace = (index: number, value: string) =>
     onChange(lines.map((line, at) => (at === index ? value : line)));
@@ -187,62 +210,77 @@ export function JobLines({
 
   return (
     <PageSection className="gap-1">
-      <PageSectionTitle>{title}</PageSectionTitle>
-      <ListGroup className={cn(isParagraph && "divide-y-0")}>
-        {lines.length > 0 && (
-          <SortableList
-            items={lines.map((label, index) => ({ id: String(index), label }))}
-            label={title}
-            onReorder={(ids) => {
-              onOpen(null);
-              onChange(ids.flatMap((id) => lines[Number(id)] ?? []));
-            }}
-            renderItem={(item) => {
-              const index = Number(item.id);
+      <PageSectionTitle id={titleId}>{title}</PageSectionTitle>
+      {removal}
+      <div ref={list}>
+        <ListGroup className={cn(isParagraph && "divide-y-0")}>
+          {lines.length > 0 && (
+            <SortableList
+              items={lines.map((label, index) => ({ id: String(index), label }))}
+              label={title}
+              onReorder={(ids) => {
+                onOpen(null);
+                onChange(ids.flatMap((id) => lines[Number(id)] ?? []));
+              }}
+              renderItem={(item) => {
+                const index = Number(item.id);
 
-              return index === open ? (
-                <OpenLine
-                  label={title}
-                  onChange={(value) => replace(index, value)}
-                  onDone={() => addAfter(index)}
-                  onPasteList={isParagraph ? undefined : (pasted) => pasteAfter(index, pasted)}
-                  onRemove={() => {
-                    onChange(lines.filter((_line, at) => at !== index));
-                    onOpen(null);
-                  }}
-                  value={item.label}
-                >
-                  {renderOpen?.(item.label)}
-                </OpenLine>
-              ) : (
-                <ClosedLine
-                  canMove={canMove}
-                  isParagraph={isParagraph}
-                  lessons={countLessons?.(item.label) ?? 0}
-                  onOpen={() => onOpen(index)}
-                  text={item.label}
-                />
-              );
-            }}
-            variant="rows"
-          />
-        )}
-        {lines.length < MAX_LINES && (!isParagraph || lines.length === 0) && (
-          <div>
-            <button
-              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-3 rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-[3px]"
-              onClick={() => addAfter(lines.length - 1)}
-              type="button"
-            >
-              <PlusIcon aria-hidden="true" className="size-4" />
-              {t({
-                description: "Adds a line to a part of a job, such as a benefit.",
-                message: "Add a line",
-              })}
-            </button>
-          </div>
-        )}
-      </ListGroup>
+                return index === open ? (
+                  <OpenLine
+                    label={title}
+                    onChange={(value) => replace(index, value)}
+                    onDone={() => addAfter(index)}
+                    onPasteList={isParagraph ? undefined : (pasted) => pasteAfter(index, pasted)}
+                    onRemove={(event) =>
+                      remove({
+                        event,
+                        index,
+                        name: isParagraph || !item.label.trim() ? title : item.label,
+                        onRemove: () => {
+                          onChange(lines.filter((_line, at) => at !== index));
+                          onOpen(null);
+                        },
+                      })
+                    }
+                    removes={isParagraph ? null : item.label.trim() || null}
+                    titleId={titleId}
+                    value={item.label}
+                  >
+                    {renderOpen?.(item.label)}
+                  </OpenLine>
+                ) : (
+                  <ClosedLine
+                    canMove={canMove}
+                    isParagraph={isParagraph}
+                    lessons={countLessons?.(item.label) ?? 0}
+                    onOpen={() => onOpen(index)}
+                    text={item.label}
+                  />
+                );
+              }}
+              variant="rows"
+            />
+          )}
+          {lines.length < MAX_LINES && (!isParagraph || lines.length === 0) && (
+            <div>
+              <button
+                {...AFTER_REMOVAL}
+                aria-labelledby={`${ownId}-add ${titleId}`}
+                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-3 rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-[3px]"
+                id={`${ownId}-add`}
+                onClick={() => addAfter(lines.length - 1)}
+                type="button"
+              >
+                <PlusIcon aria-hidden="true" className="size-4" />
+                {t({
+                  description: "Adds a line to a part of a job, such as a benefit.",
+                  message: "Add a line",
+                })}
+              </button>
+            </div>
+          )}
+        </ListGroup>
+      </div>
       {note}
     </PageSection>
   );
