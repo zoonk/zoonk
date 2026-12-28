@@ -38,7 +38,10 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandProfile
 
-/** Main's `listAcademyParts`: a company's courses for each kind of customer, each followed by how to use what they have, then the first courses. */
+/** Fewer than this and a product's how-to courses share one place with the others', as on main. */
+private const val OWN_LIST_COURSES = 3
+
+/** Main's `listAcademyParts`: a company's courses on each topic, then how to use each product, then the first courses. */
 @Composable
 internal fun BrandCourses(
     brand: BrandProfile,
@@ -46,21 +49,25 @@ internal fun BrandCourses(
 ) {
     val open = { course: BrandCourse -> navigate(AppRoute.BrandCourse(brand.slug, course.slug)) }
 
-    brand.shelves.forEach { shelf ->
-        if (shelf.courses.isNotEmpty()) {
-            // One kind of customer needs no name: the page is all for them.
-            CourseCards(shelf.title.takeIf { brand.shelves.size > 1 }) {
-                shelf.courses.forEachIndexed { index, course ->
-                    if (index == 0) LeadCourse(course, brand.color, open) else SmallCourse(course, brand.color, open)
-                }
+    val (howTo, ideas) = brand.ownCourses.partition { it.isHowTo }
+    val topics =
+        (brand.topics.map { topic -> topic.name to ideas.filter { it.topicId == topic.id } } + (null to ideas.filter { it.topicId == null }))
+            .filter { (_, courses) -> courses.isNotEmpty() }
+    val (guides, few) = howTo.groupBy { it.product }.toList().partition { (_, courses) -> courses.size >= OWN_LIST_COURSES }
+
+    topics.forEach { (name, courses) ->
+        // One topic needs no name: the page is all about it.
+        CourseCards(name.takeIf { topics.size > 1 }) {
+            courses.forEachIndexed { index, course ->
+                if (index == 0) LeadCourse(course, brand.color, open) else SmallCourse(course, brand.color, open)
             }
         }
-        shelf.guides.forEach { guide -> Guide(guide.product.name, guide.courses, open) }
     }
+    guides.forEach { (product, courses) -> Guide(product.name, courses, open) }
 
-    if (brand.firstCourses.isNotEmpty()) {
+    if (few.isNotEmpty()) {
         CourseCards(stringResource(R.string.brands_get_started)) {
-            brand.firstCourses.forEach { SmallCourse(it, brand.color, open, eyebrow = it.product.name) }
+            few.flatMap { it.second }.forEach { SmallCourse(it, brand.color, open, eyebrow = it.product.name) }
         }
     }
 }

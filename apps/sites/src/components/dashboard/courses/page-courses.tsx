@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  type BrandAcademy,
-  type CourseList,
-  type TeamCourse,
-} from "@zoonk/core/brands/academy/get-brand-academy";
+import { type BrandAcademy, type TeamCourse } from "@zoonk/core/brands/academy/get-brand-academy";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SortableList } from "@zoonk/learn/_components/sortable-list";
@@ -17,30 +13,29 @@ type Look = Pick<BrandAcademy, "color" | "language" | "waiting">;
 
 function CourseRows({
   color,
-  firstNumber,
+  courses,
   hasLead = false,
+  isNumbered = false,
   language,
-  list,
   name,
   onHide,
   onReorder,
   waiting,
 }: Look & {
-  /** Numbered from here on, as a how-to list is. */
-  firstNumber?: number;
+  courses: readonly TeamCourse[];
   /** Its first course leads the page. */
   hasLead?: boolean;
-  list: CourseList;
+  /** As a how-to list is. */
+  isNumbered?: boolean;
   name: string;
   onHide: (id: string) => void;
-  onReorder: (list: CourseList, ids: readonly string[]) => void;
+  onReorder: (courses: readonly TeamCourse[], ids: readonly string[]) => void;
 }) {
-  const { courses } = list;
   const ids = courses.map(({ id }) => id);
 
   const toMoves = (index: number, course: TeamCourse): CourseMoves => {
     const moveTo = (place: number) =>
-      onReorder(list, ids.toSpliced(index, 1).toSpliced(place, 0, course.id));
+      onReorder(courses, ids.toSpliced(index, 1).toSpliced(place, 0, course.id));
 
     return {
       onDown: index < courses.length - 1 ? () => moveTo(index + 1) : undefined,
@@ -53,7 +48,7 @@ function CourseRows({
     <SortableList
       items={courses.map(({ id, title }) => ({ id, label: title }))}
       label={name}
-      onReorder={(order) => onReorder(list, order)}
+      onReorder={(order) => onReorder(courses, order)}
       renderItem={({ id }, index) => {
         const course = courses.find((row) => row.id === id);
 
@@ -67,7 +62,7 @@ function CourseRows({
               isWaiting={waiting.includes(id)}
               language={language}
               moves={toMoves(index, course)}
-              number={firstNumber === undefined ? undefined : firstNumber + index}
+              number={isNumbered ? index + 1 : undefined}
             />
           )
         );
@@ -77,14 +72,9 @@ function CourseRows({
   );
 }
 
-/** How many courses come before each list, so a product's numbers go on from one to the next. */
-function countBefore(lists: readonly CourseList[], index: number): number {
-  return lists.slice(0, index).reduce((sum, { courses }) => sum + courses.length, 0);
-}
-
 /**
- * The page's own courses, in its order and with its pictures: each group of customers, how to use
- * each product, and what's hidden at the end.
+ * The page's own courses, in its order and with its pictures: each topic's, how to use each product,
+ * and what's hidden at the end.
  */
 export function PageCourses({
   children,
@@ -97,7 +87,7 @@ export function PageCourses({
 }) {
   const t = useExtracted();
   const { hide, reorder, show, state } = usePageCourses(saved);
-  const { firstCourses, hidden, shelves } = state;
+  const { hidden, howTo, loose, topics } = state;
   const edits = { ...look, onHide: hide, onReorder: reorder };
   const pageName = t("Courses");
 
@@ -109,64 +99,33 @@ export function PageCourses({
       values: { product },
     });
 
-  const startName = t({
-    description:
-      "Over the first courses for people who just got one of a company's products, one card for each.",
-    message: "Get started",
-  });
+  const ideas = [...topics, { courses: loose, id: "others", name: null }].filter(
+    ({ courses }) => courses.length > 0,
+  );
 
   return (
     <>
-      {shelves.flatMap(({ courses, guides, id, title }, index) => {
-        const name = shelves.length > 1 ? title : null;
-
-        return [
-          courses.length > 0 && (
-            <PageSection key={id}>
-              {name && <PageSectionTitle lang={look.language}>{name}</PageSectionTitle>}
-              {courses.map((list) => (
-                <ListGroup key={list.shelfId}>
-                  <CourseRows
-                    {...edits}
-                    hasLead={index === 0}
-                    list={list}
-                    name={name ?? pageName}
-                  />
-                </ListGroup>
-              ))}
-            </PageSection>
-          ),
-          ...guides
-            .filter(({ lists }) => lists.length > 0)
-            .map(({ lists, product }) => (
-              <PageSection key={`${id}:${product.id}`}>
-                <PageSectionTitle>{toGuideName(product.name)}</PageSectionTitle>
-                {lists.map((list, position) => (
-                  <ListGroup key={list.shelfId}>
-                    <CourseRows
-                      {...edits}
-                      firstNumber={countBefore(lists, position) + 1}
-                      list={list}
-                      name={toGuideName(product.name)}
-                    />
-                  </ListGroup>
-                ))}
-              </PageSection>
-            )),
-        ];
-      })}
-      {firstCourses.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{startName}</PageSectionTitle>
-          <div className="flex flex-col divide-y">
-            {firstCourses.map((list) => (
-              <ListGroup key={`${list.shelfId}:${list.product.id}`}>
-                <CourseRows {...edits} list={list} name={toGuideName(list.product.name)} />
-              </ListGroup>
-            ))}
-          </div>
+      {ideas.map(({ courses, id, name }, index) => (
+        <PageSection key={id}>
+          {name && <PageSectionTitle lang={look.language}>{name}</PageSectionTitle>}
+          <ListGroup>
+            <CourseRows
+              {...edits}
+              courses={courses}
+              hasLead={index === 0}
+              name={name ?? pageName}
+            />
+          </ListGroup>
         </PageSection>
-      )}
+      ))}
+      {howTo.map(({ courses, product }) => (
+        <PageSection key={product.id}>
+          <PageSectionTitle>{toGuideName(product.name)}</PageSectionTitle>
+          <ListGroup>
+            <CourseRows {...edits} courses={courses} isNumbered name={toGuideName(product.name)} />
+          </ListGroup>
+        </PageSection>
+      ))}
       {children}
       {hidden.length > 0 && (
         <HiddenCourses color={look.color} courses={hidden} language={look.language} onShow={show} />

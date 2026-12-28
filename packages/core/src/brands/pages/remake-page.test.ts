@@ -26,7 +26,14 @@ function mockSite(domain: string, kind = "business") {
   >);
 
   vi.mocked(readBrandSite).mockResolvedValue({
-    site: { domain, linked: [], pages: PAGES, siteName: "Papertrail", url: `https://${domain}/` },
+    site: {
+      domain,
+      linked: [],
+      links: null,
+      pages: PAGES,
+      siteName: "Papertrail",
+      url: `https://${domain}/`,
+    },
     status: "read",
   });
 
@@ -95,8 +102,8 @@ async function oldPage() {
     };
   };
 
-  const shelfId = academy.shelves.first.id;
-  return { domain: organization.domain ?? "", look, organizationId, own, owner, run, shelfId };
+  const topicId = academy.topics.first.id;
+  return { domain: organization.domain ?? "", look, organizationId, own, owner, run, topicId };
 }
 
 type Run = { organizationId: string; runId: string };
@@ -177,8 +184,8 @@ describe("making a page again", () => {
     await expect(look()).resolves.toMatchObject({ products: [own.name] });
   });
 
-  it("keeps a group the company named or put in order, with its courses", async () => {
-    const { domain, look, organizationId, owner, run, shelfId } = await oldPage();
+  it("keeps a topic the company named, with its courses", async () => {
+    const { domain, look, organizationId, owner, run, topicId } = await oldPage();
     mockSite(domain);
 
     await signInAs(owner);
@@ -186,7 +193,7 @@ describe("making a page again", () => {
     await expect(
       publishBrandChanges({
         input: {
-          fixes: [{ changes: [{ id: shelfId, model: "AcademyShelf", set: { en: "Our people" } }] }],
+          fixes: [{ changes: [{ id: topicId, model: "BrandTopic", set: { en: "Our people" } }] }],
         },
         organizationId,
       }),
@@ -212,9 +219,9 @@ describe("making a page again", () => {
     await expect(readSiteAgain(run)).resolves.toBeNull();
     await expect(look()).resolves.toStrictEqual(before);
 
-    const { shelves } = await getAcademy({ language: "en", organizationId });
+    const { courses } = await getAcademy({ language: "en", organizationId });
 
-    expect(shelves).not.toHaveLength(0);
+    expect(courses).not.toHaveLength(0);
   });
 
   it("makes nothing of a website that became one we don't make pages for", async () => {

@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { productWordsIn } from "../directory/_utils/offered-language";
 import { PRODUCT_ORDER } from "./product-order";
 
 /**
@@ -17,7 +18,7 @@ export async function listCompanyProducts({
     columns: { description: true, id: true, imageUrl: true, name: true, slug: true },
     orderBy: PRODUCT_ORDER,
     where: { archivedAt: { isNull: true }, organizationId },
-    with: { words: { columns: { line: true }, where: { language } } },
+    with: { words: productWordsIn(language) },
   });
 
   return products.map(({ words: [words], ...product }) => ({

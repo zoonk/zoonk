@@ -134,7 +134,7 @@ export async function BrandsPage() {
             {/* Its Markdown is written at release, and a company can leave before the next one. */}
             <div className="st-wrap st-room" data-markdown="skip">
               <BrandList
-                brands={brands}
+                brands={brands.map(({ products: _products, ...brand }) => brand)}
                 example={goals.first}
                 goalAction={getPathname({ href: "/start", locale: language })}
               />

@@ -122,6 +122,12 @@ msgctxt "BH_-Eb"
 msgid "Who can open it"
 msgstr "열 수 있는 사람"
 
+#. In a change to a company's page: what its courses are grouped by, such as “Exams”.
+#: src/brands/review-words.ts
+msgctxt "UdtpV7"
+msgid "Topic"
+msgstr "주제"
+
 #. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
 msgctxt "Qqur-e"
@@ -230,12 +236,6 @@ msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "페이지 질문"
 
-#. In a change to a company's page: the name of a group of courses.
-#: src/brands/review-words.ts
-msgctxt "TBCSFe"
-msgid "Group of courses"
-msgstr "코스 그룹"
-
 #. In a change to a lesson: where what a screen says comes from.
 #: src/brands/review-words.ts
 msgctxt "aH4De2"
@@ -266,11 +266,6 @@ msgstr "팀"
 msgctxt "9a9-ww"
 msgid "Title"
 msgstr "제목"
-
-#: src/brands/review-words.ts
-msgctxt "UdtpV7"
-msgid "Topic"
-msgstr "주제"
 
 #: src/brands/review-words.ts
 msgctxt "JkLHGw"
@@ -334,11 +329,29 @@ msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "레슨"
 
+#. In a change to a company's page: its pages on social networks.
+#: src/brands/review-words.ts
+msgctxt "lNx5yt"
+msgid "Social links"
+msgstr ""
+
 #: src/brands/review-words.ts
 #: src/frame/company-links.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "제품"
+
+#. In a change to a company's page: what its courses are grouped by.
+#: src/brands/review-words.ts
+msgctxt "kc79d3"
+msgid "Topics"
+msgstr ""
+
+#. In a change to a product's page: the things people do with it, such as “Get paid on time”.
+#: src/brands/review-words.ts
+msgctxt "85shNN"
+msgid "What people do with it"
+msgstr ""
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"

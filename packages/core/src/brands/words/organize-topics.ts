@@ -4,7 +4,7 @@ import {
   type OrganizeAcademyParams,
   organizeAcademy,
 } from "@zoonk/ai/tasks/brands/organize-academy";
-import { type TransactionClient, asc, db, foundRow, matching, max, tables } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, max, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -12,6 +12,7 @@ import { PRODUCT_ORDER } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
 import { PLACED_COURSE, UNFILED_COURSE, settleTopics, takeTopics } from "./owed-words";
 import { listPageLanguages } from "./page-languages";
+import { topicsWithCourses } from "./topic-courses";
 
 /** One call's worth. The rest stay owed for the next run. */
 const MAX_COURSES = 60;
@@ -40,17 +41,8 @@ async function loadPage({
       with: { words: { columns: { line: true }, where: { language } } },
     }),
     db.query.brandTopics.findMany({
-      orderBy: (row) => [asc(row.position), asc(row.id)],
+      ...topicsWithCourses(PLACED_COURSE),
       where: { organizationId },
-      with: {
-        courses: {
-          columns: { title: true },
-          limit: TITLES_PER_TOPIC,
-          orderBy: { id: "asc" },
-          where: PLACED_COURSE,
-        },
-        words: true,
-      },
     }),
     db.query.courses.findMany({
       columns: { description: true, id: true, title: true },
@@ -89,7 +81,7 @@ function toParams({
       name,
     })),
     topics: topics.map((topic) => ({
-      courses: topic.courses.map(({ title }) => title),
+      courses: topic.courses.slice(0, TITLES_PER_TOPIC).map(({ title }) => title),
       names: Object.fromEntries(topic.words.map(({ language, name }) => [language, name])),
     })),
   };

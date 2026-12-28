@@ -34,7 +34,7 @@ type Run = { holdId: string | null; organizationId: string; runId: string };
 type Draft = NonNullable<Awaited<ReturnType<typeof draftAcademyStep>>>;
 type Group = Parameters<typeof checkAcademyGroupStep>[0]["group"];
 
-/** A shelf, or one product's own list, shows as soon as its lines pass. Its pictures follow. */
+/** Some of the page's ideas, or one product's own list, show once their lines pass. Their pictures follow. */
 async function publishGroup({
   draft,
   group,

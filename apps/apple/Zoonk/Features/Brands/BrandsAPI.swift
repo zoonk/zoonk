@@ -177,7 +177,7 @@ private protocol BrandFields {
   var color: String? { get }
   var domain: String? { get }
   var id: String { get }
-  var kind: Components.Schemas.BrandKind { get }
+  var isClaimed: Bool { get }
   var line: String? { get }
   var logo: String? { get }
   var name: String { get }
@@ -193,20 +193,9 @@ extension Brand {
   fileprivate init(_ fields: some BrandFields) {
     self.init(
       id: fields.id, slug: fields.slug, name: fields.name,
-      kind: Kind(fields.kind), line: fields.line,
+      kind: fields.isClaimed ? .company : .zoonk, line: fields.line,
       logoURL: fields.logo.flatMap(URL.init(string:)),
       color: fields.color.flatMap(BrandColor.init(hex:)), domain: fields.domain)
-  }
-}
-
-extension Brand.Kind {
-  fileprivate init(_ kind: Components.Schemas.BrandKind) {
-    self =
-      switch kind {
-      case .company: .company
-      case .zoonk: .zoonk
-      case .unrecognized: .unrecognized
-      }
   }
 }
 
@@ -220,24 +209,45 @@ extension FollowedBrand {
 }
 
 extension BrandProfile {
+  /// Fewer than this and a product's how-to courses share one place with the others', as on main.
+  private static let ownListCourses = 3
+
   fileprivate init(_ profile: Components.Schemas.BrandProfile) {
+    let own = profile.allCourses.filter { !$0.byZoonk }
+    let ideas = own.filter { !$0.isHowTo }
+    let guides = BrandShelf.guides(own.filter(\.isHowTo))
+
+    let topics = profile.topics.map { topic in
+      BrandShelf(
+        id: topic.id, title: topic.name,
+        courses: ideas.filter { $0.topicId == topic.id }.map(BrandCourse.init), guides: [])
+    }
+
+    let others = BrandShelf(
+      id: "others", title: nil,
+      courses: ideas.filter { $0.topicId == nil }.map(BrandCourse.init),
+      guides: guides.filter { $0.courses.count >= Self.ownListCourses })
+
     self.init(
-      brand: Brand(profile), example: profile.example, productNames: profile.products.map(\.name),
-      shelves: profile.shelves.map(BrandShelf.init),
-      firstCourses: profile.firstCourses.map(BrandCourse.init),
-      courses: profile.courses.map { Course(id: $0.id, title: $0.title) })
+      brand: Brand(profile), productNames: profile.products.map(\.name),
+      shelves: (topics + [others]).filter { !$0.courses.isEmpty || !$0.guides.isEmpty },
+      firstCourses: guides.filter { $0.courses.count < Self.ownListCourses }.flatMap(\.courses),
+      courses: profile.allCourses.filter(\.byZoonk).map { Course(id: $0.id, title: $0.title) })
   }
 }
 
 extension BrandShelf {
-  fileprivate init(_ shelf: Components.Schemas.BrandShelf) {
-    self.init(
-      id: shelf.id, title: shelf.title, courses: shelf.courses.map(BrandCourse.init),
-      guides: shelf.guides.map {
-        Guide(
-          id: $0.product.id, productName: $0.product.name, courses: $0.courses.map(BrandCourse.init)
-        )
-      })
+  /// Each product's courses, which come one product after another.
+  fileprivate static func guides(_ courses: [Components.Schemas.BrandCourse]) -> [Guide] {
+    courses.map(\.product.id).reduce(into: [String]()) { ids, id in
+      if ids.last != id { ids.append(id) }
+    }
+    .compactMap { id in
+      let group = courses.filter { $0.product.id == id }
+      return group.first.map {
+        Guide(id: id, productName: $0.product.name, courses: group.map(BrandCourse.init))
+      }
+    }
   }
 }
 

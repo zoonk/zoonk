@@ -4,9 +4,10 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
 import { BRAND_LIST_CACHE_TAG, COURSE_LIST_CACHE_TAG } from "../../cache/tags";
-import { PRODUCT_ORDER } from "../products/product-order";
 import { NOT_PRIVATE } from "../sites/private-site";
 import { findSubscribedBrands } from "../sites/subscription";
+import { productsIn, toListedProduct } from "./_utils/listed-products";
+import { offersLanguage } from "./_utils/offered-language";
 import { getPageLine } from "./_utils/page-line";
 import { getZoonkCourseWhere } from "./_utils/zoonk-courses";
 import { getBrandWords } from "./brand-words";
@@ -61,14 +62,12 @@ export async function listBrands({ language }: { language: string }): Promise<Pu
     orderBy: (row) => [asc(row.name), asc(row.id)],
     where: getPublicBrandWhere(language),
     with: {
-      brandPages: { columns: { line: true }, where: { language } },
-      brandSite: true,
-      products: {
-        columns: { id: true, imageUrl: true, name: true, slug: true },
-        orderBy: PRODUCT_ORDER,
-        where: { archivedAt: { isNull: true } },
-        with: { words: { columns: { line: true }, where: { language } } },
+      brandPages: {
+        columns: { line: true },
+        where: { language, organization: offersLanguage(language) },
       },
+      brandSite: true,
+      products: productsIn(language),
     },
   });
 
@@ -81,10 +80,7 @@ export async function listBrands({ language }: { language: string }): Promise<Pu
 
   return brands
     .map(({ products: offered, ...brand }) => {
-      const products = offered.map(({ words: [words], ...product }) => ({
-        ...product,
-        line: words?.line ?? null,
-      }));
+      const products = offered.map((product) => toListedProduct(product));
 
       return {
         color: isClaimed(brand) ? (brand.brandSite?.color ?? null) : null,
@@ -109,7 +105,7 @@ export async function searchBrands({ language, query }: { language: string; quer
   return words ? brands.filter((brand) => getBrandWords(brand).includes(words)) : brands;
 }
 
-export type FoundProduct = BrandProductSummary & { brand: Pick<BrandSummary, "name" | "slug"> };
+type FoundProduct = BrandProductSummary & { brand: Pick<BrandSummary, "name" | "slug"> };
 
 /** What a search for a few words opens: the brands with that name, and the products with it. */
 export async function searchBrandsAndProducts({

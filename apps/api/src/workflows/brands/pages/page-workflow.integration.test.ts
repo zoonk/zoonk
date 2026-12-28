@@ -88,13 +88,10 @@ function course(title: string) {
 const ACADEMY = {
   customers: [],
   example: "glaze a bowl evenly",
-  howTo: [],
+  howTo: [{ courses: [course("Fire for a whole class")], product: "Ember" }],
+  ideas: [course("Why your pots crack")],
   operated: ["Ember"],
   promise: "A kiln for home, and how to fire in it.",
-  shelves: [
-    { courses: [course("Why your pots crack")], for: "Potters" },
-    { courses: [course("Fire for a whole class")], for: "Teachers" },
-  ],
 };
 
 const COMPANY = { line: "Kilns for potters who fire at home.", name: "Fernwood Kilns" };
@@ -350,11 +347,11 @@ describe("Reading a company's website", () => {
 
   it("puts a page made ahead of its company up, and its courses arrive group by group", async () => {
     const domain = `kiln${randomUUID()}.com`;
-    const teachers = Promise.withResolvers<null>();
+    const classes = Promise.withResolvers<null>();
 
     vi.mocked(checkAcademyLines).mockImplementation(async (input) => {
       if (input.courses[0]?.title === "Fire for a whole class") {
-        await teachers.promise;
+        await classes.promise;
       }
 
       return keepEvery(input);
@@ -370,20 +367,20 @@ describe("Reading a company's website", () => {
 
     const place = { language: "en", organizationId };
 
-    const showsShelves = (titles: string[]) =>
+    const showsCourses = (titles: string[]) =>
       vi.waitFor(
         async () => {
-          const { shelves } = await getAcademy(place);
+          const { courses } = await getAcademy(place);
 
-          expect(shelves.map((shelf) => shelf.title)).toStrictEqual(titles);
+          expect(courses.map(({ title }) => title)).toStrictEqual(titles);
         },
         { timeout: START_TIMEOUT_MS },
       );
 
     // One group is up while another is still being checked.
-    await showsShelves(["Potters"]);
-    teachers.resolve(null);
-    await showsShelves(["Potters", "Teachers"]);
+    await showsCourses(["Why your pots crack"]);
+    classes.resolve(null);
+    await showsCourses(["Why your pots crack", "Fire for a whole class"]);
 
     await expect(getSitePage(place)).resolves.toMatchObject({
       example: ACADEMY.example,

@@ -20,6 +20,7 @@ export function groupByTopic<Course extends { topicId: string | null }>({
   const named = topics.flatMap(({ id, words: [words] }) =>
     words ? [{ id, name: words.name }] : [],
   );
+
   const ids = new Set(named.map(({ id }) => id));
 
   const placed = courses.map((course) =>

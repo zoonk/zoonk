@@ -18,13 +18,8 @@ const ownIds = {
 
 /** Strict, so a field added to one of these fails here until the approver sees it. */
 const createdParts = {
-  BrandTopic: z.strictObject({ names: z.record(z.string(), z.string()) }),
-  ProductUse: z.strictObject({
-    productId: z.string(),
-    topicId: z.string().nullable(),
-    words: z.record(z.string(), z.strictObject({ line: z.string().nullable(), title: z.string() })),
-  }),
   AnswerExplanation: z.strictObject({ ...ownIds, answer: z.string(), explanation: z.string() }),
+  BrandTopic: z.strictObject({ names: z.record(z.string(), z.string()) }),
   Item: z.strictObject({
     content: z.json(),
     lessonId: z.string(),
@@ -32,6 +27,11 @@ const createdParts = {
     /** `content` as practice keeps it. */
     question: z.unknown(),
     skillId: z.string(),
+  }),
+  ProductUse: z.strictObject({
+    productId: z.string(),
+    topicId: z.string().nullable(),
+    words: z.record(z.string(), z.strictObject({ line: z.string().nullable(), title: z.string() })),
   }),
   TutorSharedAnswer: z.strictObject({ ...ownIds, answer: z.string(), suggestion: z.string() }),
 };

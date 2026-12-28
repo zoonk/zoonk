@@ -10,6 +10,7 @@ import { holdsPassage, isTrueLine } from "../pages/brand-page-claims";
 import { sitePageTags } from "../sites/get-site";
 import { listPageLanguages } from "./page-languages";
 import { saveFirstUses, saveProductWords } from "./save-product-words";
+import { topicsWithCourses } from "./topic-courses";
 
 /** What the model reads of the pages about the product itself, before what else the company says. */
 const OWN_PAGE_CHARACTERS = 15_000;
@@ -109,22 +110,14 @@ async function listTaughtTopics({
   product: Product;
 }) {
   const topics = await db.query.brandTopics.findMany({
-    orderBy: (row) => [asc(row.position), asc(row.id)],
+    ...topicsWithCourses({
+      OR: [
+        { academyCourse: { hiddenAt: { isNull: true }, kind: "idea", productId: id } },
+        { AND: [getZoonkCourseWhere(), { productId: id }] },
+      ],
+      archivedAt: { isNull: true },
+    }),
     where: { organizationId },
-    with: {
-      courses: {
-        columns: { title: true },
-        orderBy: { id: "asc" },
-        where: {
-          OR: [
-            { academyCourse: { hiddenAt: { isNull: true }, kind: "idea", productId: id } },
-            { AND: [getZoonkCourseWhere(), { productId: id }] },
-          ],
-          archivedAt: { isNull: true },
-        },
-      },
-      words: true,
-    },
   });
 
   return topics.flatMap(({ courses, id: topicId, words }) => {

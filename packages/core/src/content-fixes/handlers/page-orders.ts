@@ -5,6 +5,7 @@ import { orderHandler } from "./page-order";
 import { toPageUnit } from "./page-unit";
 
 const EVERY_LANGUAGE = "Any of the page's ids works, since every language follows one order.";
+
 const TRADE =
   "They trade places among themselves: one you leave out, hidden or added since, stays where it is.";
 
