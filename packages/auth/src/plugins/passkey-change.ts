@@ -7,11 +7,11 @@ import {
   sessionMiddleware,
 } from "better-auth/api";
 import {
-  allowFirstPasskey,
+  FRESH_LOGIN_MS,
   confirmPasskeyChange,
-  createPasskeyChangeOptions,
-  mayAddFirstPasskey,
+  rememberFreshLogin,
   spendPasskeyConfirmation,
+  startPasskeyChange,
 } from "../passkeys/passkey-change";
 import {
   PASSKEY_CHANGE_ERROR_CODES,
@@ -56,23 +56,36 @@ const requireConfirmation = createAuthMiddleware(async (context) => {
   ) {
     throw new APIError("FORBIDDEN", {
       code: PASSKEY_CHANGE_ERROR_CODES.confirmationRequired,
-      message:
-        "Confirm with a passkey you already have, or with a code we email for your first one.",
+      message: "Confirm with a passkey you already have, or with a code we email you.",
     });
   }
 });
 
-const allowFirstAfterCode = createAuthMiddleware(async (context) => {
+const EMAIL_CODE_PATH = "/sign-in/email-otp";
+
+/**
+ * Google and Apple may log a browser in with one press and nobody's face or code, so theirs counts
+ * only as the account is made, when it has nothing yet to protect.
+ */
+const rememberLogin = createAuthMiddleware(async (context) => {
   const { newSession } = context.context;
 
-  if (newSession) {
-    await allowFirstPasskey({ sessionId: newSession.session.id, userId: newSession.user.id });
+  if (!newSession) {
+    return;
+  }
+
+  const { session, user } = newSession;
+  const isNewAccount = Date.now() - new Date(user.createdAt).getTime() < FRESH_LOGIN_MS;
+
+  if (context.path === EMAIL_CODE_PATH || isNewAccount) {
+    await rememberFreshLogin({ sessionId: session.id, userId: user.id });
   }
 });
 
 /**
- * Adding or deleting a passkey takes a confirmation from an existing one, which only the person
- * holding it can give. An account's first passkey takes a code just sent to its email.
+ * Adding or deleting a passkey takes a confirmation that only the person can give: one of their
+ * passkeys, or a code just sent to their email. Someone who approves changes with theirs gives the
+ * code only for a first one.
  */
 export function passkeyChangePlugin() {
   return {
@@ -97,27 +110,28 @@ export function passkeyChangePlugin() {
           return context.json({ confirmed });
         },
       ),
-      createPasskeyChangeOptions: createAuthEndpoint(
+      startPasskeyChange: createAuthEndpoint(
         "/passkey-change/options",
         { body: passkeyChangeSchema, method: "POST", use: [sessionMiddleware] },
         async (context) => {
           const { session, user } = context.context.session;
-          const owner = { sessionId: session.id, userId: user.id };
-          const options = await createPasskeyChangeOptions({ ...owner, change: context.body });
 
-          return context.json({
-            /** Without a passkey to confirm with, only a code we email can, unless one just did. */
-            codeNeeded: !options && !(await mayAddFirstPasskey(owner)),
-            options,
-          });
+          return context.json(
+            await startPasskeyChange({
+              change: context.body,
+              sessionId: session.id,
+              userId: user.id,
+            }),
+          );
         },
       ),
     },
     hooks: {
       after: [
         {
-          handler: allowFirstAfterCode,
-          matcher: (context) => context.path === "/sign-in/email-otp",
+          handler: rememberLogin,
+          matcher: (context) =>
+            context.path === EMAIL_CODE_PATH || context.path === "/callback/:id",
         },
       ],
       before: [

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { holdScripts } from "@zoonk/e2e/hydration";
+import { skipPasskey } from "@zoonk/e2e/passkeys";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
@@ -58,6 +59,7 @@ test.describe("Login Page", () => {
     );
 
     await page.getByRole("button", { name: /^continue$/iu }).click();
+    await skipPasskey(page);
     const redirect = await mainLogin;
 
     expect(redirect.status()).toBe(307);

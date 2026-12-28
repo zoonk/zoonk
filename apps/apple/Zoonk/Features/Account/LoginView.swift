@@ -38,12 +38,15 @@ struct LoginView: View {
                 FailedRequests.shared.heard(.apple, error)
                 signingIn.outcome = .signIn
               }
-            })
+            }
+          )
+          .lastUsedMark(session.lastLoginMethod == .apple)
 
           if session.isGoogleSignInAvailable {
             GoogleAuthorizationButton(isDisabled: session.isWorking) { viewController in
               signingIn.run { [session] in await session.signInWithGoogle(from: viewController) }
             }
+            .lastUsedMark(session.lastLoginMethod == .google)
           }
 
           NavigationLink {
@@ -61,6 +64,7 @@ struct LoginView: View {
             }
           }
           .buttonStyle(AuthenticationButtonStyle())
+          .lastUsedMark(session.lastLoginMethod == .email)
         }
         .frame(maxWidth: authenticationButtonMaximumWidth)
         .disabled(session.isWorking)

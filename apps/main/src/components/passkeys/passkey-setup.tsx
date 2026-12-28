@@ -47,7 +47,8 @@ function useCodeWords() {
   return { checking, sending };
 }
 
-function EmailCode({
+/** Entering the code already on its way to `email`, which logs in again and proves it's them. */
+export function PasskeyEmailCode({
   email,
   onCancel,
   onSignedIn,
@@ -70,9 +71,7 @@ function EmailCode({
       <div className="flex flex-col gap-3">
         <MailIcon aria-hidden="true" className="size-5" />
         <StepTitle>{t("Check your email")}</StepTitle>
-        <p className="wrap-anywhere">
-          {t("To set up a passkey, enter the code we sent to {email}.", { email })}
-        </p>
+        <p className="wrap-anywhere">{t("Enter the code we sent to {email}.", { email })}</p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -140,12 +139,14 @@ function CreatePasskey({
   onCodeSent,
   person,
   title: StepTitle,
+  use,
 }: {
   onAdded: () => void;
   onCancel: () => void;
   onCodeSent: () => void;
   person: Person;
   title: Title;
+  use: React.ReactNode;
 }) {
   const t = useExtracted("passkeys");
   const [problem, setProblem] = useState<string | null>(null);
@@ -197,7 +198,7 @@ function CreatePasskey({
         </p>
       </div>
 
-      <p>{t("You’ll use it on zoonk.com to approve changes.")}</p>
+      <p>{use}</p>
 
       <div className="flex flex-col gap-2">
         <Button autoFocus busy={isPending} onClick={create} size="lg" type="button">
@@ -217,22 +218,25 @@ function CreatePasskey({
 }
 
 /**
- * An account's first passkey: the code already on its way to their email, then the passkey itself.
- * Whoever opens this sends the code first (`sendEmailCode`), from the person's own press, unless they
- * just signed in with one (`needsCodeForPasskey`).
+ * Adding a passkey a code confirms: the code already on its way to their email, then the passkey
+ * itself. Whoever opens this sends the code first (`sendEmailCode`), from the person's own press,
+ * unless they just logged in with one (`needsCodeForPasskey`).
  */
-export function FirstPasskey({
+export function PasskeySetup({
   needsCode = true,
   onAdded,
   onCancel,
   person,
   title,
+  use,
 }: {
   needsCode?: boolean;
   onAdded: () => void;
   onCancel: () => void;
   person: Person;
   title: Title;
+  /** What the passkey will do for them. */
+  use: React.ReactNode;
 }) {
   const [hasCode, setHasCode] = useState(!needsCode);
 
@@ -243,9 +247,10 @@ export function FirstPasskey({
       onCodeSent={() => setHasCode(false)}
       person={person}
       title={title}
+      use={use}
     />
   ) : (
-    <EmailCode
+    <PasskeyEmailCode
       email={person.email}
       onCancel={onCancel}
       onSignedIn={() => setHasCode(true)}

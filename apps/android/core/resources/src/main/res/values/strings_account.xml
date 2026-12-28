@@ -8,6 +8,8 @@
     <string name="account_continue_with_google">Continue with Google</string>
     <string name="account_continue_with_apple">Continue with Apple</string>
     <string name="account_or">Or</string>
+    <!-- A small mark on one of the login buttons: the one this person logged in with last time. -->
+    <string name="account_last_used">Last used</string>
     <string name="account_email">Email</string>
     <!-- An example email address in an empty email field. Localize "you" and keep example.com. -->
     <string name="account_email_placeholder">you@example.com</string>

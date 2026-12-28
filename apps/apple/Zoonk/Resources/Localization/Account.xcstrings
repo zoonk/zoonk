@@ -97,6 +97,9 @@
     "Help" : {
       "comment" : "[support] Settings row that opens the form to write to Zoonk"
     },
+    "Last used" : {
+      "comment" : "A small mark on one of the login buttons: the one this person logged in with last time."
+    },
     "Log in" : {
       "comment" : "Email login navigation title"
     },

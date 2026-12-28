@@ -10,6 +10,7 @@ import { getIP } from "better-auth/api";
 import {
   admin as adminPlugin,
   bearer,
+  lastLoginMethod,
   oneTimeToken,
   organization,
   username,
@@ -35,6 +36,7 @@ import {
 } from "./db-hooks";
 import { createEmailOTPPlugin, replaceEarlierEmailOTPs } from "./email-otp-plugin";
 import { assertSignUpEmailAllowed, validateEmailBeforeOTP } from "./email-signup-policy";
+import { LAST_LOGIN_COOKIE, LOGIN_HINT_SECONDS } from "./login-hints";
 import { PASSKEY_REGISTRATION_ORIGIN, PASSKEY_RP_ID } from "./passkeys/relying-party";
 import { accessGuardsPlugin } from "./plugins/access-guards";
 import { appChallengePlugin } from "./plugins/app-challenge";
@@ -43,6 +45,7 @@ import { guestPlugin } from "./plugins/guest";
 import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { oAuthPlugins } from "./plugins/oauth";
 import { passkeyChangePlugin } from "./plugins/passkey-change";
+import { passkeyHintPlugin } from "./plugins/passkey-hint";
 import { restoreKeyPlugin } from "./plugins/restore-key";
 import { sessionHintPlugin } from "./plugins/session-hint";
 import { trustedOriginPlugin } from "./plugins/trusted-origin";
@@ -117,9 +120,6 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
   disabledPaths: [
     // Device authorization's own token endpoint would turn a CLI login into a full session.
     "/device/token",
-    // Passkeys approve staff changes; signing in with one isn't something Zoonk offers yet.
-    "/passkey/generate-authenticate-options",
-    "/passkey/verify-authentication",
   ],
   hooks: { before: validateEmailBeforeOTP },
   onAPIError: { onError: reportAuthApiError },
@@ -181,12 +181,15 @@ export const fullPlugins = [
   oneTimeToken({ storeToken: "hashed" }),
   bearer(),
   passkey({
-    authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
+    // The login page asks for no email first, so the device has to know whose passkey it is.
+    authenticatorSelection: { residentKey: "required", userVerification: "required" },
     origin: PASSKEY_REGISTRATION_ORIGIN,
     rpID: PASSKEY_RP_ID,
     rpName: "Zoonk",
   }),
   passkeyChangePlugin(),
+  passkeyHintPlugin(),
+  lastLoginMethod({ cookieName: LAST_LOGIN_COOKIE, maxAge: LOGIN_HINT_SECONDS }),
   ...oAuthPlugins,
   stripePlugin(),
   trustedOriginPlugin(),

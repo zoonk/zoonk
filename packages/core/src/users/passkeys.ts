@@ -1,37 +1,20 @@
 import "server-only";
-import { asc, db } from "@zoonk/db";
+import { mayAddPasskey } from "@zoonk/auth/passkeys/passkey-change";
+import { asc, db, eq, tables } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getPasskeysCacheTag } from "../cache/tags";
-import { isStaffAccount } from "../staff/staff-account";
 import { getSession } from "./get-session";
 
 export type PasskeyView = { createdAt: Date | null; id: string; name: string | null };
 
-/** A passkey approves content changes, which staff make in Admin and a company's team on its site. */
-async function approvesChanges(user: { id: string; role?: string | null }): Promise<boolean> {
-  if (isStaffAccount(user)) {
-    return true;
-  }
-
-  const member = await db.query.members.findFirst({
-    columns: { id: true },
-    where: {
-      organization: { brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } } },
-      userId: user.id,
-    },
-  });
-
-  return Boolean(member);
-}
-
-/** The signed-in person's passkeys, oldest first. Null when they have nothing to approve with one. */
+/** The signed-in person's passkeys, oldest first. Null for a guest, who has no account to log in to. */
 export async function getPasskeys(): Promise<PasskeyView[] | null> {
   "use cache: private";
 
   const session = await getSession();
 
-  if (!session || !(await approvesChanges(session.user))) {
+  if (!session || session.user.isAnonymous) {
     return null;
   }
 
@@ -54,4 +37,25 @@ export async function expirePasskeys(): Promise<void> {
   if (session) {
     revalidateCacheTags([getPasskeysCacheTag(session.user.id)]);
   }
+}
+
+/**
+ * Whether to offer the signed-in person their first passkey as they sign up: only while their login
+ * is fresh enough to take one with nothing more to confirm.
+ */
+export async function mayOfferPasskey(): Promise<boolean> {
+  const session = await getSession();
+
+  if (!session || session.user.isAnonymous) {
+    return false;
+  }
+
+  const userId = session.user.id;
+
+  const [mayAdd, passkeys] = await Promise.all([
+    mayAddPasskey({ sessionId: session.session.id, userId }),
+    db.$count(tables.passkeys, eq(tables.passkeys.userId, userId)),
+  ]);
+
+  return mayAdd && passkeys === 0;
 }

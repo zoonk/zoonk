@@ -5,6 +5,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.LoginMethod
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.ShownFailure
@@ -42,9 +43,10 @@ class AccountStore(
     suspend fun signInWithEmailCode(
         email: String,
         code: String,
-    ): SignInResult = sessions.signIn { current -> api.emailSession(email, code, current) }
+    ): SignInResult = sessions.signIn(method = LoginMethod.Email) { current -> api.emailSession(email, code, current) }
 
-    suspend fun signInWithGoogle(idToken: String): SignInResult = sessions.signIn { current -> api.google(idToken, current) }
+    suspend fun signInWithGoogle(idToken: String): SignInResult = 
+        sessions.signIn(method = LoginMethod.Google) { current -> api.google(idToken, current) }
 
     suspend fun usernameSuggestion(): String? =
         try {

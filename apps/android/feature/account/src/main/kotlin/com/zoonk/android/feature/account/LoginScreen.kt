@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.DrawableRes
 import androidx.browser.auth.AuthTabIntent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -61,6 +63,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.BuildConfig
+import com.zoonk.android.data.LoginMethod
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
@@ -140,6 +143,7 @@ fun Methods(
             text = stringResource(R.string.account_continue_with_google),
             icon = R.drawable.ic_google_logo,
             tinted = false,
+            isLastUsed = signIn.lastLogin == LoginMethod.Google,
             isWorking = work == SignInWork.Google,
             enabled = work == null,
         ) {
@@ -164,6 +168,7 @@ fun Methods(
             text = stringResource(R.string.account_continue_with_apple),
             icon = R.drawable.ic_apple_logo,
             tinted = true,
+            isLastUsed = signIn.lastLogin == LoginMethod.Apple,
             isWorking = work == SignInWork.Apple,
             enabled = work == null,
         ) {
@@ -185,23 +190,25 @@ fun Methods(
     val failure = signIn.failure
     val message = failure?.let { failureMessage(it) }
     val invalidEmail = failure == AccountFailure.InvalidEmail || failure == AccountFailure.DisposableEmail
-    OutlinedTextField(
-        state = signIn.emailField,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .semantics {
-                    contentType = ContentType.EmailAddress
-                    if (invalidEmail && message != null) error(message)
-                },
-        label = stringResource(R.string.account_email),
-        placeholder = { Text(stringResource(R.string.account_email_placeholder)) },
-        isError = invalidEmail,
-        lineLimits = TextFieldLineLimits.SingleLine,
-        readOnly = work == SignInWork.SendCode,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = ImeAction.Go),
-        onKeyboardAction = { signIn.sendCode() },
-    )
+    LastUsed(signIn.lastLogin == LoginMethod.Email) {
+        OutlinedTextField(
+            state = signIn.emailField,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .semantics {
+                        contentType = ContentType.EmailAddress
+                        if (invalidEmail && message != null) error(message)
+                    },
+            label = stringResource(R.string.account_email),
+            placeholder = { Text(stringResource(R.string.account_email_placeholder)) },
+            isError = invalidEmail,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            readOnly = work == SignInWork.SendCode,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = ImeAction.Go),
+            onKeyboardAction = { signIn.sendCode() },
+        )
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         WorkingButton(stringResource(R.string.account_continue), isWorking = work == SignInWork.SendCode, onClick = signIn::sendCode)
@@ -367,24 +374,52 @@ private fun ProviderButton(
     text: String,
     @DrawableRes icon: Int,
     tinted: Boolean,
+    isLastUsed: Boolean,
     isWorking: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
-        busy = isWorking,
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        enabled = enabled,
-        leadingIcon = {
-            Icon(
-                painterResource(icon),
-                contentDescription = null,
-                tint = if (tinted) LocalContentColor.current else Color.Unspecified,
+    LastUsed(isLastUsed) {
+        OutlinedButton(
+            busy = isWorking,
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+            leadingIcon = {
+                Icon(
+                    painterResource(icon),
+                    contentDescription = null,
+                    tint = if (tinted) LocalContentColor.current else Color.Unspecified,
+                )
+            },
+        ) {
+            Text(text)
+        }
+    }
+}
+
+/** "Last used" on the outline of the way in this device used last, as on the web. */
+@Composable
+private fun LastUsed(
+    isLastUsed: Boolean,
+    content: @Composable () -> Unit,
+) {
+    Box {
+        content()
+        if (isLastUsed) {
+            Text(
+                text = stringResource(R.string.account_last_used),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 12.dp)
+                        .graphicsLayer { translationY = -size.height / 2 }
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(horizontal = 6.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
             )
-        },
-    ) {
-        Text(text)
+        }
     }
 }
 

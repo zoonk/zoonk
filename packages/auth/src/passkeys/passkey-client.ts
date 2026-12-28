@@ -11,14 +11,15 @@ const client = createAuthClient({
 });
 
 /**
- * `codeNeeded`: an account's first passkey needs a sign-in with an emailed code in the last few
- * minutes. `signInAgain`: adding one needs a session started in the last day. `notConfirmed`: an
- * existing passkey didn't confirm the change, which every change after the first passkey needs.
+ * `codeNeeded`: the change needs a login with an emailed code in the last few minutes.
+ * `codeWorks`: an existing passkey didn't confirm it, and such a login would. `notConfirmed`: it
+ * didn't, and nothing else can. `signInAgain`: adding one needs a session started in the last day.
  */
 export type PasskeyChangeFailure =
   | "alreadyAdded"
   | "cancelled"
   | "codeNeeded"
+  | "codeWorks"
   | "failed"
   | "notConfirmed"
   | "signInAgain";
@@ -47,24 +48,25 @@ async function confirmChange(change: PasskeyChange) {
     return { failure: "failed" } as const;
   }
 
-  if (!started.data.options) {
-    return { isFirst: true, prompts };
+  const { codeNeeded, codeWorks, options } = started.data;
+
+  if (codeNeeded) {
+    return { failure: "codeNeeded" } as const;
   }
 
-  const assertion = await prompts.sign(started.data.options);
-
-  if (!assertion) {
-    return { failure: "notConfirmed" } as const;
+  if (!options) {
+    return { prompts };
   }
 
-  const confirmed = await client.passkeyChange.approval({ assertion, change });
-  return confirmed.data ? { isFirst: false, prompts } : ({ failure: "notConfirmed" } as const);
+  const assertion = await prompts.sign(options);
+  const confirmed = assertion && (await client.passkeyChange.approval({ assertion, change }));
+
+  return confirmed?.data
+    ? { prompts }
+    : ({ failure: codeWorks ? "codeWorks" : "notConfirmed" } as const);
 }
 
-/**
- * Whether this account's first passkey waits for a code we email. It doesn't right after signing in
- * with one, which proved the same mailbox for this session.
- */
+/** Whether adding a passkey waits for a code we email, which a login with one just now spares. */
 export async function needsCodeForPasskey(): Promise<boolean> {
   const started = await client.passkeyChange.options({ action: "add" });
   return started.data?.codeNeeded ?? true;
@@ -73,18 +75,16 @@ export async function needsCodeForPasskey(): Promise<boolean> {
 export async function addPasskey(): Promise<
   { passkey: AddedPasskey; status: "added" } | { status: PasskeyChangeFailure }
 > {
-  const result = await confirmChange({ action: "add" });
+  const { failure, prompts } = await confirmChange({ action: "add" });
 
-  if (result.failure) {
-    return { status: result.failure };
+  if (failure) {
+    return { status: failure };
   }
 
-  const added = await result.prompts.register();
+  const added = await prompts.register();
 
   if (!added.data) {
-    const failure = toFailure(added.error);
-    const needsCode = result.isFirst && (failure === "notConfirmed" || failure === "signInAgain");
-    return { status: needsCode ? "codeNeeded" : failure };
+    return { status: toFailure(added.error) };
   }
 
   const { createdAt, id, name } = added.data;

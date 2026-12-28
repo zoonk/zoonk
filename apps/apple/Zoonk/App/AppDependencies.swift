@@ -44,7 +44,8 @@ struct AppDependencies {
       api: AccountAPI(clients: clients),
       credentialStore: SessionCredentialStore(),
       googleAuthentication: GoogleAuthenticationClient(),
-      buddyTabMemory: BuddyTabMemory(defaults: .standard))
+      buddyTabMemory: BuddyTabMemory(defaults: .standard),
+      lastLogin: LastLoginMemory(defaults: .standard))
     let codeLanguageAPI = CodeLanguageAPI(clients: clients)
     CodeLanguages.shared.connect { await codeLanguageAPI.fetch() }
 

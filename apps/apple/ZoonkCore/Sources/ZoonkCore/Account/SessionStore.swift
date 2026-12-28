@@ -44,6 +44,7 @@ public final class SessionStore {
   private let credentialStore: any SessionCredentialStoring
   public let googleAuthentication: any GoogleAuthenticating
   private let buddyTabMemory: BuddyTabMemory?
+  private let lastLogin: LastLoginMemory?
   private let launchToken: String?
   private let skipsCredentialReconciliation: Bool
   private var interactiveOperationRevision = UUID()
@@ -74,13 +75,15 @@ public final class SessionStore {
     credentialStore: any SessionCredentialStoring,
     googleAuthentication: any GoogleAuthenticating,
     skipsCredentialReconciliation: Bool = false,
-    buddyTabMemory: BuddyTabMemory? = nil
+    buddyTabMemory: BuddyTabMemory? = nil,
+    lastLogin: LastLoginMemory? = nil
   ) {
     self.api = api
     self.credentialStore = credentialStore
     self.googleAuthentication = googleAuthentication
     self.skipsCredentialReconciliation = skipsCredentialReconciliation
     self.buddyTabMemory = buddyTabMemory
+    self.lastLogin = lastLogin
     launchToken = buddyTabMemory == nil ? nil : try? credentialStore.read()
   }
 
@@ -144,6 +147,10 @@ public final class SessionStore {
 
     markInteractiveOperationStarted()
     _ = clearLocalSession(sessionEnded: true)
+  }
+
+  public var lastLoginMethod: LoginMethod? {
+    lastLogin?.method
   }
 
   public var isGoogleSignInAvailable: Bool {
@@ -271,7 +278,7 @@ public final class SessionStore {
   }
 
   public func signInWithEmailCode(email: String, code: String) async -> AccountFailure? {
-    await signIn { [api] guestToken in
+    await signIn(.email) { [api] guestToken in
       try await api.signInWithEmailCode(email: email, code: code, guestToken: guestToken)
     }
   }
@@ -310,7 +317,7 @@ public final class SessionStore {
   }
 
   public func signInWithApple(_ credentials: AppleSignInCredentials) async -> AccountFailure? {
-    await signIn { [api] guestToken in
+    await signIn(.apple) { [api] guestToken in
       try await api.signInWithApple(credentials, guestToken: guestToken)
     }
   }
@@ -318,7 +325,7 @@ public final class SessionStore {
   public func signInWithGoogle(
     acquireToken: @escaping @MainActor () async throws -> String
   ) async -> AccountFailure? {
-    await signIn { [api] guestToken in
+    await signIn(.google) { [api] guestToken in
       let identityToken = try await acquireToken()
       return try await api.signInWithGoogle(idToken: identityToken, guestToken: guestToken)
     }
@@ -327,6 +334,7 @@ public final class SessionStore {
   /// Nil once they're signed in, or after a cancel. It finishes even when the page that asked goes
   /// away: the server may have moved a guest's plan to the account already.
   private func signIn(
+    _ method: LoginMethod,
     _ requestToken: @escaping @MainActor (_ guestToken: String?) async throws -> String
   ) async -> AccountFailure? {
     markInteractiveOperationStarted()
@@ -338,6 +346,7 @@ public final class SessionStore {
 
       do {
         try await completeSignIn(token: requestToken(guestToken))
+        lastLogin?.remember(method)
         return nil
       } catch GoogleAuthenticationError.canceled {
         return nil

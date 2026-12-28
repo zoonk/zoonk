@@ -1,9 +1,10 @@
 import { type Page } from "@playwright/test";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { translatePage } from "@zoonk/e2e/page-translation";
+import { addAuthenticator, skipPasskey } from "@zoonk/e2e/passkeys";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
@@ -63,6 +64,7 @@ test.describe("Profile Setup Flow", () => {
 
     await submit.click();
     await loadScripts();
+    await skipPasskey(page);
     await handoff;
 
     const saved = foundRow(await db.query.users.findFirst({ where: { email } }));
@@ -112,6 +114,7 @@ test.describe("Profile Setup Flow", () => {
     });
 
     await submit.click();
+    await skipPasskey(page);
     await handoff;
 
     const saved = foundRow(await db.query.users.findFirst({ where: { email } }));
@@ -159,7 +162,43 @@ test.describe("Profile Setup Flow", () => {
     });
 
     await page.getByRole("button", { name: /^\[continue\]/iu }).click();
+    await skipPasskey(page);
     await handoff;
+
+    await cleanupVerifications(email);
+  });
+
+  test("a passkey made while signing up logs the learner in from the email field, until it's deleted", async ({
+    context,
+    page,
+  }) => {
+    const email = `e2epasskey${Date.now()}@zoonk.test`;
+    const login = `/auth/en/login?redirectTo=${encodeURIComponent(REDIRECT_URL)}`;
+    const opensApp = () => page.waitForURL((url) => url.searchParams.has("token"));
+    const lastUsed = page.getByText("Last used").filter({ visible: true });
+    const passkeyLogin = page.getByRole("button", { name: "Continue with passkey" });
+
+    await page.route(`${REDIRECT_URL}**`, (route) => route.fulfill({ body: "App" }));
+    await addAuthenticator(page);
+    await signInToSetup({ email, page });
+    await page.getByRole("textbox", { exact: true, name: "Name" }).fill("Passkey Learner");
+    await page.getByRole("button", { name: /^continue$/iu }).click();
+    await page.getByRole("button", { name: "Create passkey" }).click();
+    await opensApp();
+
+    // This device picks the suggested passkey as soon as the page offers it.
+    await context.clearCookies({ name: /session/u });
+    await page.goto(login);
+    await opensApp();
+
+    const user = foundRow(await db.query.users.findFirst({ where: { email } }));
+    await db.delete(tables.passkeys).where(eq(tables.passkeys.userId, user.id));
+    await context.clearCookies({ name: /session/u });
+    await page.goto(login);
+
+    await expect(page.getByText("That passkey was deleted. Log in another way.")).toBeVisible();
+    await expect(passkeyLogin).toBeVisible();
+    await expect(lastUsed).toHaveCount(1);
 
     await cleanupVerifications(email);
   });

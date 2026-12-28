@@ -77,6 +77,7 @@ class MemoryCredentials(
 ) : SessionCredentials {
     var pending: PendingAppleSignIn? = null
     var restoreChecked = false
+    var lastLogin: LoginMethod? = null
 
     override suspend fun pendingApple() = pending
 
@@ -94,5 +95,11 @@ class MemoryCredentials(
 
     override suspend fun markRestoreChecked() {
         restoreChecked = true
+    }
+
+    override suspend fun lastLogin() = lastLogin
+
+    override suspend fun writeLastLogin(method: LoginMethod) {
+        lastLogin = method
     }
 }

@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.AppleCallback
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.LoginMethod
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
@@ -63,6 +64,14 @@ class SignInViewModel(
     /** Apple's answer came back but no longer matched a sign-in this app started. */
     var appleExpired by mutableStateOf(false)
         private set
+
+    /** The way in this device used last, which its button marks. */
+    var lastLogin by mutableStateOf<LoginMethod?>(null)
+        private set
+
+    init {
+        viewModelScope.launch { lastLogin = sessions.lastLogin() }
+    }
 
     /** An expired or locked code can't be tried again; only a new one helps. */
     val needsNewCode get() = failure == AccountFailure.CodeExpired || failure == AccountFailure.CodeLocked

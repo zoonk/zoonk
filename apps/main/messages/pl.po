@@ -511,11 +511,10 @@ msgctxt "YhaU4B"
 msgid "Delete “{name}”?"
 msgstr "Usunąć klucz dostępu: „{name}”?"
 
-#. Under “Delete “MacBook”?”, for a passkey. Any of the person's passkeys, that one too, confirms the deletion.
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-msgctxt "tKG8Tu"
-msgid "You won’t be able to approve changes with it. To delete it, confirm with any of your passkeys."
-msgstr "Nie będzie można zatwierdzać zmian za pomocą tego klucza. Aby go usunąć, potwierdź to dowolnym ze swoich kluczy dostępu."
+msgctxt "Q4OsD5"
+msgid "You won’t be able to log in with it."
+msgstr "Nie będzie można się za jego pomocą logować."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
 msgctxt "-G_yv9"
@@ -526,6 +525,11 @@ msgstr "Usuń klucz dostępu"
 msgctxt "AadXSK"
 msgid "This device already has a passkey for your account."
 msgstr "Na tym urządzeniu jest już klucz dostępu do twojego konta."
+
+#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "H44ZaO"
+msgid "That wasn’t confirmed with one of your passkeys."
+msgstr "Nie potwierdzono tego za pomocą żadnego z Twoich kluczy dostępu."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
 #: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
@@ -559,14 +563,14 @@ msgid "Delete"
 msgstr "Usuń"
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "CIHumi"
+msgid "Email me a code"
+msgstr "Wyślij mi kod e-mailem"
+
+#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
 msgctxt "aLhUxH"
 msgid "You’ll confirm with one of your passkeys first"
 msgstr "Najpierw potwierdzisz tożsamość jednym ze swoich kluczy dostępu"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "guwku_"
-msgid "Your fingerprint, face or screen lock on this device"
-msgstr "Odcisk palca, rozpoznawanie twarzy lub blokada ekranu na tym urządzeniu"
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
 msgctxt "Ck5euH"
@@ -589,9 +593,9 @@ msgid "Passkeys"
 msgstr "Klucze dostępu"
 
 #: src/app/[lang]/(app)/(settings)/profile/passkeys-section.tsx
-msgctxt "eevwRT"
-msgid "You approve changes with a passkey."
-msgstr "Zmiany zatwierdzasz kluczem dostępu."
+msgctxt "QPneft"
+msgid "Log in with your face, fingerprint or screen lock."
+msgstr "Loguj się twarzą, odciskiem palca lub blokadą ekranu."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "1SvspN"
@@ -1636,6 +1640,11 @@ msgstr "Za dużo prób. Spróbuj ponownie za jakiś czas."
 msgctxt "approve.huTMd3"
 msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Wylogowano cię. Odśwież tę stronę, aby się zalogować."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.xUOU1v"
+msgid "You’ll use it on zoonk.com to approve changes."
+msgstr "Będziesz używać go na zoonk.com do zatwierdzania zmian."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
@@ -6777,100 +6786,100 @@ msgctxt "marketing.6ynLKW"
 msgid "School and college: a study plan from your class material | Zoonk"
 msgstr "Szkoła i studia: plan nauki oparty na materiałach z zajęć | Zoonk"
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.cKqq4z"
 msgid "We couldn’t send a code. Try again."
 msgstr "Nie udało się wysłać kodu. Spróbuj ponownie."
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
 msgstr "Poczekaj minutę, a potem poproś o nowy kod."
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
 msgstr "Ponownie wysłaliśmy ci e-mail."
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "Coś poszło nie tak. Spróbuj ponownie."
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.ldhOgu"
 msgid "This code expired."
 msgstr "Ten kod już wygasł."
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.b27sTL"
 msgid "Too many tries. Try again in a minute."
 msgstr "Zbyt wiele prób. Spróbuj ponownie za minutę."
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.Ginhup"
 msgid "Too many wrong tries."
 msgstr "Zbyt wiele nieudanych prób."
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.egXm40"
 msgid "That code isn’t right. Try again."
 msgstr "Ten kod jest nieprawidłowy. Spróbuj ponownie."
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.zx7CKB"
 msgid "Check your email"
 msgstr "Sprawdź pocztę"
 
-#: src/components/passkeys/first-passkey.tsx
-msgctxt "passkeys.kMLWBg"
-msgid "To set up a passkey, enter the code we sent to {email}."
-msgstr "Aby skonfigurować klucz dostępu, wpisz kod wysłany na adres {email}."
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.AmelVC"
+msgid "Enter the code we sent to {email}."
+msgstr "Wpisz kod, który wysłaliśmy na adres {email}."
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.5UeJRL"
 msgid "Code from the email"
 msgstr "Kod z wiadomości e-mail"
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.gdlGkp"
 msgid "Send a new code"
 msgstr "Wyślij nowy kod"
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.q5Xl0M"
 msgid "Verify"
 msgstr "Zweryfikuj"
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.qs4xBq"
 msgid "Send again"
 msgstr "Wyślij ponownie"
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.4TJvmu"
 msgid "Wait a minute, then try again."
 msgstr "Odczekaj minutę i spróbuj ponownie."
 
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.S3Jskc"
 msgid "Set up a passkey"
 msgstr "Skonfiguruj klucz dostępu"
 
-#: src/components/passkeys/first-passkey.tsx
-msgctxt "passkeys.xUOU1v"
-msgid "You’ll use it on zoonk.com to approve changes."
-msgstr "Będziesz go używać na zoonk.com, aby zatwierdzać zmiany."
-
-#: src/components/passkeys/first-passkey.tsx
+#: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.M1PHRw"
 msgid "Create passkey"
 msgstr "Utwórz klucz dostępu"
+
+#: src/components/passkeys/passkey-sheets.tsx
+msgctxt "passkeys.QPneft"
+msgid "Log in with your face, fingerprint or screen lock."
+msgstr "Loguj się twarzą, odciskiem palca lub blokadą ekranu."
 
 #: src/components/pricing/free-plan.tsx
 msgctxt "d82w2J"

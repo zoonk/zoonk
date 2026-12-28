@@ -10,6 +10,7 @@ import { useExtracted } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useState } from "react";
 import { type VerificationOTPState, sendVerificationOTPAction } from "./actions";
+import { LastUsed } from "./last-used";
 import { readPageRedirectTo } from "./page-url";
 
 const emailErrorId = "login-email-error";
@@ -54,17 +55,19 @@ export function EmailLoginForm({ locale }: { locale: SupportedLocale }) {
 
       <AuthField>
         <LoginEmailLabel>{t("Email")}</LoginEmailLabel>
-        <LoginEmailInput
-          aria-describedby={hasError ? emailErrorId : undefined}
-          aria-invalid={hasError}
-          onChange={(event) => setEmail(event.currentTarget.value)}
-          placeholder={t({
-            description:
-              'An example email address in an empty email field. Localize "you" and keep example.com.',
-            message: "you@example.com",
-          })}
-          value={email}
-        />
+        <LastUsed method="email-otp">
+          <LoginEmailInput
+            aria-describedby={hasError ? emailErrorId : undefined}
+            aria-invalid={hasError}
+            onChange={(event) => setEmail(event.currentTarget.value)}
+            placeholder={t({
+              description:
+                'An example email address in an empty email field. Localize "you" and keep example.com.',
+              message: "you@example.com",
+            })}
+            value={email}
+          />
+        </LastUsed>
       </AuthField>
 
       <AuthSubmit disabled={mounted && !email.trim()}>{t("Continue")}</AuthSubmit>

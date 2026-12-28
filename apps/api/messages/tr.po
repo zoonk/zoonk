@@ -133,6 +133,7 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "Geçici e-posta adresleri kullanılamaz. Başka bir adres kullan."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
+#: src/app/auth/[locale]/login/passkey-login.tsx
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "MRfZ5L"
 msgid "We couldn’t log you in. Try again."
@@ -184,6 +185,12 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tekrar dene"
 
+#. A small mark on one of the login buttons: the one this person logged in with last time.
+#: src/app/auth/[locale]/login/last-used.tsx
+msgctxt "iQhFxR"
+msgid "Last used"
+msgstr "Son kullanılan"
+
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
@@ -199,6 +206,16 @@ msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 msgstr "Devam ederek <terms>Hizmet Koşullarımızı</terms> ve <privacy>Gizlilik Politikamızı</privacy> kabul etmiş olursun."
 
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "c4g19v"
+msgid "That passkey was deleted. Log in another way."
+msgstr "Bu geçiş anahtarı silinmiş. Başka bir yöntemle giriş yap."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "vVjHoV"
+msgid "Continue with passkey"
+msgstr "Geçiş anahtarıyla devam et"
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -213,6 +230,33 @@ msgstr "Apple ile devam et"
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "<address>{email}</address> adresine gönderdiğimiz kodu gir."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "M1PHRw"
+msgid "Create passkey"
+msgstr "Geçiş anahtarı oluştur"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Atla"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
+msgstr "İşlem başarısız oldu. Tekrar dene."
+
+#. A title that invites the learner, right after signing up, to set up a passkey.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "gtIoJq"
+msgid "Log in faster next time"
+msgstr "Bir dahaki sefere daha hızlı giriş yap"
+
+#. Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "2HSbwD"
+msgid "Use your face, fingerprint or screen lock."
+msgstr "Yüzünü, parmak izini veya ekran kilidini kullan."
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"

@@ -26,7 +26,9 @@ export async function PasskeysSection() {
 
       <PasskeyList passkeys={passkeys} person={session.user} />
 
-      <PageSectionFooter>{t("You approve changes with a passkey.")}</PageSectionFooter>
+      <PageSectionFooter>
+        {t("Log in with your face, fingerprint or screen lock.")}
+      </PageSectionFooter>
     </PageSection>
   );
 }
