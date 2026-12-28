@@ -97,6 +97,18 @@ export function PersonFrame({
   );
 }
 
+/** A phone's bar has no room for them, so they sit over the page they change. */
+export function PhoneTabs({ current, person }: { current: TabName | null; person: PublicPerson }) {
+  return (
+    <TabLinks
+      className="-mx-2.5 scrollbar-none overflow-x-auto pb-6 lg:hidden"
+      current={current}
+      name={person.name}
+      tabs={listTabs(person)}
+    />
+  );
+}
+
 /** The same on every tab, so going between them moves nothing over the page they change. */
 export function PersonTop({
   children,
@@ -118,12 +130,7 @@ export function PersonTop({
           </div>
         )}
       </div>
-      <TabLinks
-        className="-mx-2.5 scrollbar-none overflow-x-auto pb-6 lg:hidden"
-        current={current}
-        name={person.name}
-        tabs={listTabs(person)}
-      />
+      <PhoneTabs current={current} person={person} />
       {children}
     </PersonFrame>
   );

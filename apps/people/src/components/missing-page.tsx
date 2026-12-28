@@ -3,8 +3,7 @@ import { NotFoundStatus } from "@zoonk/ui/components/not-found-status";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { SITE_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
-import { PageLink } from "./page-link";
-import { PersonFrame } from "./person-frame";
+import { PersonFrame, PhoneTabs } from "./person-frame";
 
 const LINK_CLASS =
   "decoration-foreground/25 self-start text-sm font-medium underline underline-offset-4";
@@ -37,12 +36,8 @@ export async function MissingPage() {
     <>
       {address?.person ? (
         <PersonFrame current={null} person={address.person}>
-          <div className="flex flex-col items-start gap-4 pt-5 lg:pt-14">
-            <h1 className="text-headline">{t("Page not found")}</h1>
-            <PageLink className={LINK_CLASS} href="/">
-              {address.person.name}
-            </PageLink>
-          </div>
+          <h1 className="text-headline pt-5 pb-6 lg:pt-14">{t("Page not found")}</h1>
+          <PhoneTabs current={null} person={address.person} />
         </PersonFrame>
       ) : (
         <NobodysPage />

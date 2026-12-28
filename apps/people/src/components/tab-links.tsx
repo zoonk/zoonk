@@ -16,6 +16,11 @@ export async function TabLinks({
 }) {
   const titles = await getTabTitles();
 
+  // One alone leads nowhere else.
+  if (tabs.length < 2) {
+    return null;
+  }
+
   return (
     <nav aria-label={name} className={className}>
       <ul className="flex gap-0.5">

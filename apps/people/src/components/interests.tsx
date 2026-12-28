@@ -77,7 +77,7 @@ export function Interests({ person }: { person: PublicPerson }) {
   return (
     <div className="interests flex flex-col gap-5">
       {kinds.length > 1 && (
-        <fieldset className="-mx-4 scrollbar-none overflow-x-auto px-4">
+        <fieldset className="min-w-0">
           <legend className="sr-only">
             {t({
               description:
@@ -85,7 +85,8 @@ export function Interests({ person }: { person: PublicPerson }) {
               message: "Interests",
             })}
           </legend>
-          <div className="flex gap-2 py-1">
+          {/* A fieldset grows with what it holds, so what scrolls is inside it. */}
+          <div className="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto px-4 py-1">
             <Kind value={ALL}>{t("All")}</Kind>
             {kinds.map((kind) => (
               <Kind key={kind} value={kind}>
