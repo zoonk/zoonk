@@ -110,15 +110,12 @@ export async function loadPlanDayContext({
   const next = facts && (await buildGoalNext({ client: db, facts, goal, now }));
   const end = plan.stages.find((stage) => stage.state === "current")?.end;
 
-  // A mock the learner dated comes first, beside the block or without one, then a stage's mistakes.
+  // A mock the learner dated comes first, then the day's mistakes, beside the block or without one.
   const stops = [
     ...(next?.datedMock ? [next.datedMock] : []),
+    ...(next?.mistakes ? [next.mistakes] : []),
     ...(next?.status === "study"
-      ? [
-          ...(next.mistakes ? [next.mistakes] : []),
-          ...next.block.stops,
-          ...(next.review ? [next.review] : []),
-        ]
+      ? [...next.block.stops, ...(next.review ? [next.review] : [])]
       : []),
   ];
 

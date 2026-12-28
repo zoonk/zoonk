@@ -126,20 +126,31 @@ export async function isLessonSpecSavedByRun({
 
 /** Internal workflow bridge: true once the run's lesson is ready, also when it already was. */
 export async function completeLessonContent({
+  holdId,
   lessonId,
   workflowRunId,
 }: {
+  /** What its calls are on, when a company pays for it. */
+  holdId?: string;
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
-  const { rowCount } = await db
-    .update(tables.lessons)
-    .set({ contentStatus: "completed" })
-    .where(
-      matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),
-    );
+  const isWritten = await db.transaction(async (tx) => {
+    const { rowCount } = await tx
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(
+        matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),
+      );
 
-  if (rowCount) {
+    if (rowCount) {
+      await giveBackAskedHolds(tx, { lessonId, ownId: holdId });
+    }
+
+    return Boolean(rowCount);
+  });
+
+  if (isWritten) {
     revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
     return true;
   }
@@ -152,9 +163,20 @@ export async function completeLessonContent({
   return lesson?.contentStatus === "completed" && lesson.contentRunId === workflowRunId;
 }
 
-/** Nothing was made, so the next request finds the money there again, and never a hold that isn't its own. */
-async function giveBackAskedHolds(tx: TransactionClient, lessonId: string): Promise<void> {
-  await inTurn(await listAskedLessonHolds(tx, lessonId), ({ id }) => settleHoldInWrite(tx, id));
+/**
+ * What was set aside for a lesson ends with its writing, or nobody could use that money until tomorrow. `ownId` is
+ * the hold a run that wrote it settles by itself, once whatever it started has ended too.
+ */
+async function giveBackAskedHolds(
+  tx: TransactionClient,
+  { lessonId, ownId }: { lessonId: string; ownId?: string },
+): Promise<void> {
+  const holds = await listAskedLessonHolds(tx, lessonId);
+
+  await inTurn(
+    holds.filter(({ id }) => id !== ownId),
+    ({ id }) => settleHoldInWrite(tx, id),
+  );
 }
 
 export async function releaseStaleLessonClaims({
@@ -191,7 +213,7 @@ export async function releaseStaleLessonClaims({
     const tags = content.rowCount ? await endLessonWriting(tx, lessonId) : [];
 
     if (content.rowCount) {
-      await giveBackAskedHolds(tx, lessonId);
+      await giveBackAskedHolds(tx, { lessonId });
     }
 
     return { released: Boolean(content.rowCount || spec.rowCount), tags };

@@ -57,7 +57,7 @@ export async function planTarget({
   day: ReturnType<typeof startDay>;
   target: Startable;
 }): Promise<StopBlockPlan | "resume"> {
-  // A stage's mistakes are picked under the lock, where their run under way is found too.
+  // The day's mistakes are picked under the lock, where their run under way is found too.
   if (target.kind === "mistakes") {
     return "resume";
   }

@@ -65,8 +65,8 @@ final class GoalNextTests: XCTestCase {
     }
   }
 
-  /// A stage's mistakes are over its block, or over the wait for its lessons, and come first.
-  func testTheStagesMistakesComeNextOverTheBlock() throws {
+  /// The day's mistakes are over its block, or over the wait for its lessons, and come first.
+  func testTheDaysMistakesComeNextOverTheBlock() throws {
     for name in ["mistakes-next", "mistakes-under-way"] {
       let next = try study(name)
       let mistakes = try XCTUnwrap(next.mistakes, name)
@@ -122,6 +122,15 @@ final class GoalNextTests: XCTestCase {
 
     XCTAssertFalse(finished.fights.isEmpty)
     XCTAssertTrue(finished.stops.allSatisfy { $0.kind == .trickster && $0.canStart })
+  }
+
+  /// They're among what's left, so the way on to the next level stays first.
+  func testAFinishedGoalListsTheDaysMistakesUnderItsWayOn() throws {
+    let next = try XCTUnwrap(try goalNexts()["mistakes-finished"])
+
+    XCTAssertNil(next.upNext)
+    XCTAssertEqual(next.stops.map(\.kind), [.mistakes])
+    XCTAssertTrue(next.stops.allSatisfy(\.canStart))
   }
 
   func testAFinishedGoalKeepsItsOffer() throws {

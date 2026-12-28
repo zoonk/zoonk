@@ -13,7 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "./accounts";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { studyBlockKind, studyBlockStatus } from "./enums";
 import { goals } from "./goals";
 import { lessons } from "./library";
@@ -28,6 +28,8 @@ export const studySessions = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     localDate: date("local_date", { mode: "date" }).notNull(),
+    /** The goal's one mistakes session of this local day, claimed when it's started or skipped. */
+    mistakesClaimedAt: timestamp("mistakes_claimed_at", { precision: 3 }),
     /** Empty until the day's missions are picked. */
     missions: jsonb().default({}).notNull(),
     /** The goal's one Review of this local day, claimed when it's started or skipped. */
@@ -85,9 +87,6 @@ export const studySessionBlocks = pgTable(
       .primaryKey(),
     kind: studyBlockKind().notNull(),
     lessonId: uuid("lesson_id"),
-    /** A stage's Mistakes stop: the plan and the stage it was started or skipped for, claimed once. */
-    mistakesPlanId: uuid("mistakes_plan_id"),
-    mistakesStage: smallint("mistakes_stage"),
     payload: jsonb().default({}).notNull(),
     position: smallint().notNull(),
     sessionId: uuid("session_id").notNull(),
@@ -98,6 +97,10 @@ export const studySessionBlocks = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({
+      mistakesPlanId: uuid("mistakes_plan_id"),
+      mistakesStage: smallint("mistakes_stage"),
+    }),
   },
   (t) => [
     foreignKey({
@@ -115,10 +118,6 @@ export const studySessionBlocks = pgTable(
       .onUpdate("cascade")
       .onDelete("cascade"),
     index("study_session_blocks_lesson_id_idx").on(t.lessonId),
-    uniqueIndex("study_session_blocks_mistakes_plan_id_mistakes_stage_key").on(
-      t.mistakesPlanId,
-      t.mistakesStage,
-    ),
     uniqueIndex("study_session_blocks_session_id_position_key").on(t.sessionId, t.position),
   ],
 );

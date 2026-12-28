@@ -15,6 +15,10 @@ function findMissionStop({
   next: GoalAgenda;
   pick: MissionPick;
 }): GoalStop | undefined {
+  if (pick.kind === "practiceMistakes") {
+    return (next.status !== "finished" && next.mistakes) || undefined;
+  }
+
   const matches = listStopsLeft(next).filter((stop) =>
     pick.kind === "finishChapter"
       ? stop.lessonId !== null && pick.anchor.lessonIds?.includes(stop.lessonId)
