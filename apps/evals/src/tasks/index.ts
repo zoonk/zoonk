@@ -19,6 +19,8 @@ import { checkClipEndingTask } from "./check-clip-ending/task";
 import { checkClipReadingTask } from "./check-clip-reading/task";
 import { checkExamReadingTask } from "./check-exam-reading/task";
 import { checkLevelTestQuestionsTask } from "./check-level-test-questions/task";
+import { checkPagePictureTask } from "./check-page-picture/task";
+import { checkPageWordsTask } from "./check-page-words/task";
 import { checkRecallOverlapTask } from "./check-recall-overlap/task";
 import { checkScreenFigureTask } from "./check-screen-figure/task";
 import { checkSentenceOrdersTask } from "./check-sentence-orders/task";
@@ -301,6 +303,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     tasks: [
       generateItemsTask,
       generateMockItemsTask,
+      checkPagePictureTask,
+      checkPageWordsTask,
       checkRecallOverlapTask,
       placementItemsTask,
       statuteDrillsTask,

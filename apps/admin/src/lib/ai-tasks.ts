@@ -27,6 +27,8 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "check-clip-reading": "Hears whether a clip says its text as a native speaker would",
   "check-exam-reading": "Finds what a reading of an exam's notice left out",
   "check-level-test-questions": "Answers placement questions to catch wrong keys",
+  "check-page-picture": "Checks a picture before it shows on a public page",
+  "check-page-words": "Checks a page's words before others can read them",
   "check-recall-overlap": "Finds new mock questions a learner could answer from memory",
   "check-screen-figure": "Finds contradictions in a redrawn explanation",
   "check-sentence-orders": "Keeps only the other word orders a native teacher accepts",
