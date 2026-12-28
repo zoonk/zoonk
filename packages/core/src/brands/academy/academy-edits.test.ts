@@ -223,6 +223,7 @@ describe("a company putting its page right", () => {
     });
 
     await change({ id: last.id, model: "AcademyCourse", set: { topicId: second.id } });
+
     await expect(undo(removed)).resolves.toMatchObject({ status: "published" });
 
     await expect(show()).resolves.toMatchObject({

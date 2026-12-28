@@ -122,6 +122,12 @@ msgctxt "BH_-Eb"
 msgid "Who can open it"
 msgstr "Kimler açabilir"
 
+#. In a change to a company's page: what its courses are grouped by, such as “Exams”.
+#: src/brands/review-words.ts
+msgctxt "UdtpV7"
+msgid "Topic"
+msgstr "Konu"
+
 #. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
 msgctxt "Qqur-e"
@@ -230,12 +236,6 @@ msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "Sayfanın sorusu"
 
-#. In a change to a company's page: the name of a group of courses.
-#: src/brands/review-words.ts
-msgctxt "TBCSFe"
-msgid "Group of courses"
-msgstr "Kurs grubu"
-
 #. In a change to a lesson: where what a screen says comes from.
 #: src/brands/review-words.ts
 msgctxt "aH4De2"
@@ -266,11 +266,6 @@ msgstr "Ekip"
 msgctxt "9a9-ww"
 msgid "Title"
 msgstr "Başlık"
-
-#: src/brands/review-words.ts
-msgctxt "UdtpV7"
-msgid "Topic"
-msgstr "Konu"
 
 #: src/brands/review-words.ts
 msgctxt "JkLHGw"
@@ -334,11 +329,29 @@ msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "Dersler"
 
+#. In a change to a company's page: its pages on social networks.
+#: src/brands/review-words.ts
+msgctxt "lNx5yt"
+msgid "Social links"
+msgstr ""
+
 #: src/brands/review-words.ts
 #: src/frame/company-links.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Ürünler"
+
+#. In a change to a company's page: what its courses are grouped by.
+#: src/brands/review-words.ts
+msgctxt "kc79d3"
+msgid "Topics"
+msgstr ""
+
+#. In a change to a product's page: the things people do with it, such as “Get paid on time”.
+#: src/brands/review-words.ts
+msgctxt "85shNN"
+msgid "What people do with it"
+msgstr ""
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
