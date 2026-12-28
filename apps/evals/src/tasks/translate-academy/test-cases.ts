@@ -52,6 +52,19 @@ const AUTOMATION: AcademyLine[] = [
   { kind: "useLine", text: "Most setups suit short runs, so you don't need mass production." },
 ];
 
+const ACCOUNT: AcademyLine[] = [
+  { kind: "product", text: "Uma conta digital para cuidar do seu dinheiro pelo celular." },
+  { kind: "use", text: "Pagar, receber e transferir na hora" },
+  { kind: "useLine", text: "Dá para fazer Pix por texto, áudio ou aproximação na maquininha." },
+  { kind: "use", text: "Juntar dinheiro para cada plano" },
+  {
+    kind: "useLine",
+    text: "Nas Caixinhas, o dinheiro fica separado por objetivo e rende todo dia.",
+  },
+  { kind: "use", text: "Ficar de olho nas contas a vencer" },
+  { kind: "useLine", text: "Alertas automáticos mostram os boletos no seu CPF." },
+];
+
 const EXPECTATIONS =
   "Reads as if it had been written in this language first, by someone who talks to customers there, and says exactly what the original says: every title still stops the same person.";
 
@@ -104,6 +117,13 @@ export const TEST_CASES = [
       lines: AUTOMATION,
     }),
   ),
+  toCase({
+    company: "Nubank",
+    id: "en-product-page-from-portuguese",
+    keeps: ["Pix", "Caixinhas"],
+    language: "en",
+    lines: ACCOUNT,
+  }),
   toCase({
     company: "Clínica Vale Claro",
     id: "en-clinic-from-portuguese",

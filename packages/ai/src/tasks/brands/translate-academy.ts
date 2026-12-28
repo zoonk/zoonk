@@ -12,7 +12,7 @@ import { countLinesInAnotherScript } from "./page-script";
 import promptTemplate from "./translate-academy.prompt.md";
 
 /**
- * On 8 pages in 6 languages (28 Dec 2026), Terra and Sonnet passed every check and read alike side by
+ * On 9 pages in 6 languages (28 Dec 2026), Terra and Sonnet passed every check and read alike side by
  * side, and Terra costs less than half as much.
  */
 const defaultModel = "openai/gpt-6.1-terra";

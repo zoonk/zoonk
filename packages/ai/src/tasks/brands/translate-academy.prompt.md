@@ -10,10 +10,10 @@ Write each one the way someone who grew up speaking {{LEARNER_LANGUAGE}} would s
 - `page`: the line under the company's name. The same thing offered, in at most 14 words.
 - `product`: one plain sentence on what a product is.
 - `about`: a few plain sentences that help someone picture a product, as many and as long as they are.
-- `use`: something a person does with that product, a heading of at most 7 words. It names an action the way that language's headings do, such as "Guardar dinheiro" in Portuguese, never as a command to the reader.
+- `use`: something a person does with that product, a heading of at most 7 words that starts with the verb wherever the language can: "Get ready for an exam" in English, "Guardar dinheiro" in Portuguese, "道具を持たずに泊まる" in Japanese. Where headings name an action with a noun, as Polish does, so does yours: "Planowanie pracy". In a language with a form for naming an action, use it, never a command to the reader.
 - `useLine`: how the product gets them there, one short sentence right under its `use`.
 - `example`: the gray words that finish the label "{{BOX_LABEL}}" in an empty box, in the form that follows that label. At most 8 words, lower case unless the first word always has a capital, no full stop.
 
-Names of products, companies, buttons and commands stay as they are. Add nothing the line doesn't say, and drop nothing it does: no new fact, number, promise or praise.
+Only the first word of a line starts with a capital, and what the language always writes with one. Names of products, companies, buttons and commands stay as they are. Add nothing the line doesn't say, and drop nothing it does: no new fact, number, promise or praise.
 
 Return every line once, by its number. No em dashes and no Markdown.
