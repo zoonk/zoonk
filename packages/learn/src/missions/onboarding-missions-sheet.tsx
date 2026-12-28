@@ -20,10 +20,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
-import { safeAsync } from "@zoonk/utils/error";
 import { BanIcon, CheckIcon, ChevronDownIcon, EllipsisIcon, SkipForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import {
   ListRowBody,
   ListRowButton,
@@ -34,6 +33,7 @@ import {
 import { ChangeSaveError, useChangeSaveFailed } from "../_components/save-error";
 import { useCountOf } from "../_utils/count-of";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { MissionBar } from "./mission-step-parts";
 import {
   type OnboardingMission as Mission,
   type OnboardingMissionLinks,
@@ -41,25 +41,8 @@ import {
   getCurrentMission,
 } from "./onboarding-mission-links";
 import { useMissionName } from "./onboarding-mission-name";
-import { MissionBar, StepRow } from "./onboarding-mission-steps";
-
-function useSkipSaver(onFailed: () => void) {
-  const [pending, startTransition] = useTransition();
-
-  return {
-    pending,
-    run: (save: () => Promise<boolean>, onSaved?: () => void) =>
-      startTransition(async () => {
-        const { data: saved } = await safeAsync(save);
-
-        if (saved) {
-          onSaved?.();
-        } else {
-          onFailed();
-        }
-      }),
-  };
-}
+import { StepRow } from "./onboarding-mission-steps";
+import { useSkipSaver } from "./use-skip-saver";
 
 function OpenMission({
   buddy,
@@ -97,7 +80,7 @@ function OpenMission({
           {countOf(mission.done, mission.total)}
         </span>
       </div>
-      <MissionBar mission={mission} />
+      <MissionBar done={mission.done} total={mission.steps.length} />
 
       <ul className="flex flex-col">
         {mission.steps.map((step) => (

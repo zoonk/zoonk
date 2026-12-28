@@ -3,7 +3,7 @@ import { getExtracted } from "next-intl/server";
 import { PlanIncludes } from "./plan-includes";
 import { getPlanSummaries } from "./pricing-words";
 
-const PLUS_BENEFITS = ["plan", "mocks", "buddy", "calls", "certificates"] as const;
+const PLUS_BENEFITS = ["plan", "mocks", "buddy", "calls", "certificates", "page"] as const;
 
 export const PLUS_BENEFIT_COUNT = PLUS_BENEFITS.length;
 
@@ -32,6 +32,11 @@ export async function getPlusBenefits() {
     mocks: t({
       description: "[benefit] A benefit of Plus.",
       message: "Mock exams, timed like the real one",
+    }),
+    page: t({
+      description:
+        "A benefit of Plus: a page about them at an address of their own. “name” stands for the person’s name in the address; “.zoonk.me” never changes.",
+      message: "Your own page at name.zoonk.me",
     }),
     plan: t("Your whole study plan, with no monthly limit on lessons"),
   };

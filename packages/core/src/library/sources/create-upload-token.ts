@@ -8,6 +8,7 @@ import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { releaseUpload, reserveUpload } from "../../entitlements/upload-usage";
 import { reserveSketchPhoto } from "../../lesson-player/_utils/sketch-upload";
+import { reservePageUpload } from "../../people/pictures/reserve-page-upload";
 import { getLearnerSession } from "../../users/get-session";
 import { type SketchUpload, sketchPhotoSchema } from "../activities/sketch-contract";
 import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
@@ -55,14 +56,42 @@ export function getUploadClaimId(key: string): string {
   return getHashedUuid(key);
 }
 
+type Upload = { expiresAt: Date; forPage: boolean; pathname: string; sketch?: SketchUpload };
+
+function reserve({ expiresAt, forPage, pathname, sketch, userId }: Upload & { userId: string }) {
+  if (sketch) {
+    return reserveSketchPhoto({ pathname, sketch, ttlMs: TOKEN_LIFETIME_MS, userId });
+  }
+
+  return forPage
+    ? reservePageUpload({ expiresAt, userId })
+    : reserveUpload({ expiresAt, targetId: getUploadClaimId(pathname) });
+}
+
+async function release({
+  forPage,
+  recordId,
+  sketch,
+  userId,
+}: Pick<Upload, "forPage" | "sketch"> & { recordId: string; userId: string }) {
+  if (sketch) {
+    await db.delete(tables.workClaims).where(matching.workClaims({ key: recordId, userId }));
+  } else if (!forPage) {
+    await releaseUpload(recordId, { signing: true });
+  }
+}
+
 /**
  * Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing holds a
- * material slot until registration or token expiry. Sketch photos expire without registration.
+ * material slot until registration or token expiry. Sketch photos, and what goes on someone's own
+ * page, expire without registration and take no material slot.
  */
 export async function createSourceUploadToken({
+  forPage = false,
   pathname,
   sketch,
 }: {
+  forPage?: boolean;
   sketch?: SketchUpload;
   pathname: string;
 }): Promise<SourceUploadToken> {
@@ -82,14 +111,13 @@ export async function createSourceUploadToken({
 
   const expiresAt = new Date(Date.now() + TOKEN_LIFETIME_MS);
 
-  const reservation = sketch
-    ? await reserveSketchPhoto({
-        pathname,
-        sketch,
-        ttlMs: TOKEN_LIFETIME_MS,
-        userId: session.user.id,
-      })
-    : await reserveUpload({ expiresAt, targetId: getUploadClaimId(pathname) });
+  if (forPage && session.user.isAnonymous) {
+    return { status: "unauthorized" };
+  }
+
+  const userId = session.user.id;
+  const upload = { expiresAt, forPage, pathname, sketch };
+  const reservation = await reserve({ ...upload, userId });
 
   if (reservation.status !== "allowed") {
     return reservation;
@@ -109,14 +137,7 @@ export async function createSourceUploadToken({
   );
 
   if (error) {
-    if (sketch) {
-      await db
-        .delete(tables.workClaims)
-        .where(matching.workClaims({ key: reservation.recordId, userId: session.user.id }));
-    } else {
-      await releaseUpload(reservation.recordId, { signing: true });
-    }
-
+    await release({ ...upload, recordId: reservation.recordId, userId });
     throw error;
   }
 

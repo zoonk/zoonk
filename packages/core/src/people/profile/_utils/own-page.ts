@@ -147,6 +147,7 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     adultOn: profile.adultOn?.toISOString().slice(0, DAY_LENGTH) ?? null,
     belt: toBelt(page.progress),
     contact: profile.contact,
+    cvGenerationId: profile.cvRunId,
     experience: groupByPlace(page.profileRoles).map((roles) => ({
       ...toPlace(roles),
       roles: roles.map((role) => toOwnRole({ page, role })),
@@ -157,7 +158,6 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
       isShown: interest.isShown,
       productId: interest.productId,
     })),
-    isReadingCv: profile.cvRunId !== null,
     isSearchable: profile.isSearchable,
     line: profile.line,
     links: page.profileLinks.map(({ id, isShown, url }) => ({ ...toLink(url), id, isShown })),

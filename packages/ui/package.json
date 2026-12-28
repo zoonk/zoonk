@@ -52,6 +52,7 @@
     "./patterns/company-page/reading-company": "./src/patterns/company-page/reading-company.tsx",
     "./patterns/company-page/step-screen": "./src/patterns/company-page/step-screen.tsx",
     "./patterns/links/pending-link": "./src/patterns/links/pending-link.tsx",
+    "./patterns/username/username-field": "./src/patterns/username/username-field.tsx",
     "./sheet-sources": "./src/sheet-sources.ts",
     "./styles/globals.css": "./src/styles/globals.css",
     "./styles/posters.css": "./src/styles/posters.css",

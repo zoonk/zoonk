@@ -1,0 +1,380 @@
+import { randomUUID } from "node:crypto";
+import { checkPageWordRows } from "@zoonk/ai/tasks/people/check-page-words";
+import { db, eq, tables } from "@zoonk/db";
+import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
+import { personFixture } from "@zoonk/testing/fixtures/people";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { listOwed } from "../../_test-utils/follow-ups";
+import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
+import { banUserForAdmin, unbanUserForAdmin } from "../../staff/user-account-writes";
+import { updateCurrentUser } from "../../users/current-user";
+import { addPageInterest } from "../profile/interests";
+import { addPageRole } from "../profile/roles";
+import { saveOwnPageDetails } from "../profile/save-details";
+import { setPageVisibility } from "../profile/visibility";
+import { getPublicPerson } from "../public/get-public-person";
+import { deliverPageNotice } from "./page-notice";
+import { publishOwnPage, unpublishOwnPage } from "./publish-page";
+
+const ADULT = { birthYear: 1990, language: "en" } as const;
+
+const JOB = {
+  ended: null,
+  isCurrent: true,
+  kind: "work",
+  line: null,
+  organizationId: null,
+  placeName: "Real Hospital Português",
+  started: null,
+  title: "Nursing technician",
+} as const;
+
+/** The check as it stands, with these words refused. */
+function refuse(...refused: string[]) {
+  vi.mocked(checkPageWordRows).mockImplementation(async ({ rows }) => ({
+    refused: rows.map((row) => refused.includes(row)),
+    runs: [],
+    systemPrompt: "",
+  }));
+}
+
+function checkedRows(): string[] {
+  return vi.mocked(checkPageWordRows).mock.calls.flatMap(([{ rows }]) => [...rows]);
+}
+
+async function privatePerson() {
+  const person = await personFixture({
+    name: "Ana Souza",
+    profile: { adultOn: null, language: null, publishedAt: null },
+  });
+
+  mockSession(person.id);
+  return person;
+}
+
+function readProfile(userId: string) {
+  return db.query.profiles.findFirst({ where: { userId } });
+}
+
+async function owesNotice(userId: string): Promise<boolean> {
+  const owed = await listOwed(userId);
+  return owed.some(({ kind }) => kind === "expirePersonPage");
+}
+
+async function forgetNotices(userId: string) {
+  await db.delete(tables.followUps).where(eq(tables.followUps.userId, userId));
+}
+
+describe("publishing one's own page", () => {
+  beforeEach(() => {
+    vi.mocked(checkPageWordRows).mockClear();
+    refuse();
+  });
+
+  it("shows only what's switched on, once every word of it passed the check", async () => {
+    const person = await privatePerson();
+    const [shown, hidden] = [randomUUID(), randomUUID()];
+    await addPageRole({ ...JOB, id: shown });
+    await addPageRole({ ...JOB, id: hidden, title: "Night porter" });
+    await setPageVisibility({ id: hidden, isShown: false, section: "roles" });
+
+    expect(checkedRows()).toStrictEqual([]);
+    await expect(getPublicPerson(person.username)).resolves.toBeNull();
+    await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ status: "saved" });
+
+    expect(checkedRows()).toStrictEqual(
+      expect.arrayContaining(["Ana Souza", person.username, JOB.title, JOB.placeName]),
+    );
+
+    expect(checkedRows()).not.toContain("Night porter");
+
+    const page = await getPublicPerson(person.username);
+
+    expect(page?.experience.flatMap(({ roles }) => roles.map(({ title }) => title))).toStrictEqual([
+      JOB.title,
+    ]);
+
+    await expect(owesNotice(person.id)).resolves.toBe(true);
+  });
+
+  it("names the things whose words can't be public, and publishes nothing", async () => {
+    const person = await privatePerson();
+    const id = randomUUID();
+    await addPageRole({ ...JOB, id, line: "Something hateful" });
+    refuse("Something hateful");
+
+    await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({ ids: [id], status: "refused" });
+    await expect(getPublicPerson(person.username)).resolves.toBeNull();
+    await expect(owesNotice(person.id)).resolves.toBe(false);
+  });
+
+  it("checks a word written while it was checking the others", async () => {
+    const person = await privatePerson();
+    refuse("Something hateful");
+
+    vi.mocked(checkPageWordRows).mockImplementationOnce(async ({ rows }) => {
+      await db
+        .insert(tables.interests)
+        .values({
+          isShown: true,
+          position: 0,
+          title: "Something hateful",
+          userId: person.id,
+          verb: "read",
+        });
+
+      return { refused: rows.map(() => false), runs: [], systemPrompt: "" };
+    });
+
+    await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ status: "refused" });
+    await expect(getPublicPerson(person.username)).resolves.toBeNull();
+  });
+
+  it("keeps the day someone is an adult, and neither the year nor the month", async () => {
+    vi.setSystemTime(new Date("2026-12-28T12:00:00Z"));
+    const person = await privatePerson();
+
+    await expect(publishOwnPage({ language: "en" })).resolves.toStrictEqual({
+      needs: "birthYear",
+      status: "incomplete",
+    });
+
+    await expect(publishOwnPage({ birthYear: 2008, language: "en" })).resolves.toStrictEqual({
+      needs: "birthMonth",
+      status: "incomplete",
+    });
+
+    const answer = { birthMonth: 5, birthYear: 2008, language: "en" } as const;
+
+    await expect(publishOwnPage(answer)).resolves.toMatchObject({ status: "saved" });
+
+    const profile = await readProfile(person.id);
+
+    expect(profile?.adultOn?.toISOString()).toBe("2026-12-28T00:00:00.000Z");
+    expect(JSON.stringify(profile)).not.toContain("2008");
+
+    vi.useRealTimers();
+  });
+
+  it("keeps a minor's page private, whatever they answer next", async () => {
+    vi.setSystemTime(new Date("2026-12-28T12:00:00Z"));
+    const person = await privatePerson();
+    const adultOn = new Date("2029-01-01T00:00:00Z");
+
+    await expect(publishOwnPage({ birthYear: 2010, language: "en" })).resolves.toStrictEqual({
+      adultOn,
+      status: "tooYoung",
+    });
+
+    await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({ adultOn, status: "tooYoung" });
+    await expect(getPublicPerson(person.username)).resolves.toBeNull();
+    expect(checkPageWordRows).not.toHaveBeenCalled();
+
+    vi.useRealTimers();
+  });
+
+  it("isn't there for a guest, someone signed out, a page with no username or one taken down", async () => {
+    const [guest, nameless, removed] = await Promise.all([
+      userFixture(),
+      userFixture(),
+      personFixture({ profile: { removedAt: new Date(), removedReason: "spam" } }),
+    ]);
+
+    mockSession(null);
+
+    await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({ status: "unauthorized" });
+
+    mockGuestSession(guest.id);
+
+    await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({ status: "accountNeeded" });
+
+    mockSession(nameless.id);
+
+    await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({
+      needs: "username",
+      status: "incomplete",
+    });
+
+    mockSession(removed.id);
+
+    await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({ status: "removed" });
+  });
+
+  it("shows a passed test with the skill it was published with", async () => {
+    const person = await privatePerson();
+    const certificate = await certificateFixture({ testedAt: new Date(), userId: person.id });
+    await setPageVisibility({ id: certificate.id, isShown: true, section: "skills" });
+
+    await db
+      .update(tables.profileSkills)
+      .set({ showsTest: false })
+      .where(eq(tables.profileSkills.id, certificate.id));
+
+    await publishOwnPage(ADULT);
+    const page = await getPublicPerson(person.username);
+
+    expect(page?.skills[0]?.test).not.toBeNull();
+  });
+
+  it("answers a second Publish the same way without checking again", async () => {
+    const person = await privatePerson();
+
+    const answers = await Promise.all([publishOwnPage(ADULT), publishOwnPage(ADULT)]);
+
+    expect(answers.map(({ status }) => status)).toStrictEqual(["saved", "saved"]);
+
+    vi.mocked(checkPageWordRows).mockClear();
+
+    await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ change: { changed: false } });
+    expect(checkPageWordRows).not.toHaveBeenCalled();
+    await expect(getPublicPerson(person.username)).resolves.not.toBeNull();
+  });
+});
+
+describe("a page others read", () => {
+  beforeEach(() => {
+    vi.mocked(checkPageWordRows).mockClear();
+    refuse();
+  });
+
+  it("refuses a later edit that can't be public, and keeps what was there", async () => {
+    const person = await personFixture({ profile: { line: "I like boats" } });
+    mockSession(person.id);
+    refuse("Something hateful");
+
+    await expect(saveOwnPageDetails({ line: "Something hateful" })).resolves.toStrictEqual({
+      ids: ["line"],
+      status: "refused",
+    });
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({ line: "I like boats" });
+    await expect(owesNotice(person.id)).resolves.toBe(false);
+  });
+
+  it("goes private at once, and stays so when an edit that was being checked comes back", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+
+    vi.mocked(checkPageWordRows).mockImplementationOnce(async ({ rows }) => {
+      await unpublishOwnPage();
+      return { refused: rows.map(() => false), runs: [], systemPrompt: "" };
+    });
+
+    await saveOwnPageDetails({ line: "Written before it was hidden" });
+
+    await expect(getPublicPerson(person.username)).resolves.toBeNull();
+    await expect(readProfile(person.id)).resolves.toMatchObject({ publishedAt: null });
+    await expect(owesNotice(person.id)).resolves.toBe(true);
+  });
+
+  it("owes the other apps a notice for each thing taken back, and none for a private page", async () => {
+    const [person, stranger] = await Promise.all([
+      personFixture(),
+      personFixture({ profile: { publishedAt: null } }),
+    ]);
+
+    const id = randomUUID();
+    const interest = { id, line: null, productId: null, title: "Swimming", verb: "do" } as const;
+    mockSession(person.id);
+    await addPageInterest(interest);
+    await forgetNotices(person.id);
+
+    await setPageVisibility({ id, isShown: false, section: "interests" });
+
+    await expect(owesNotice(person.id)).resolves.toBe(true);
+
+    mockSession(stranger.id);
+    await addPageInterest({ ...interest, id: randomUUID() });
+
+    await expect(owesNotice(stranger.id)).resolves.toBe(false);
+  });
+
+  it("closes when its owner is banned, and opens again after", async () => {
+    const person = await personFixture();
+    const { key } = await signInStaffWithPasskey();
+    const { id: userId } = person;
+
+    await withApproval(key, (approval) =>
+      banUserForAdmin({ approval, expiresAt: null, reason: null, userId }),
+    );
+
+    await expect(getPublicPerson(person.username)).resolves.toBeNull();
+    await expect(owesNotice(userId)).resolves.toBe(true);
+
+    await forgetNotices(userId);
+
+    await withApproval(key, (approval) => unbanUserForAdmin({ approval, userId }));
+
+    await expect(getPublicPerson(person.username)).resolves.not.toBeNull();
+    await expect(owesNotice(userId)).resolves.toBe(true);
+  });
+
+  it("loses its own address when the subscription ends, and nothing else", async () => {
+    const person = await personFixture();
+    const subscription = await subscriptionFixture({ referenceId: person.id, status: "active" });
+
+    const paid = await getPublicPerson(person.username);
+
+    expect(paid?.addresses.site).not.toBeNull();
+
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.id, subscription.id));
+
+    const lapsed = await getPublicPerson(person.username);
+
+    expect(lapsed).toMatchObject({ addresses: { site: null }, contact: null, name: person.name });
+  });
+
+  it("refuses a new name that can't be public", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    refuse("Something hateful");
+
+    await expect(updateCurrentUser({ input: { name: "Something hateful" } })).rejects.toThrow(
+      "This name can't be on a public page",
+    );
+  });
+
+  it("tells Main and people's own addresses, and fails until each answers", async () => {
+    const person = await personFixture();
+    vi.stubEnv("APP_CACHE_SECRET", "secret");
+    vi.stubEnv("PEOPLE_APP_URL", "https://people.example");
+
+    await db
+      .update(tables.users)
+      .set({ username: `${person.username}_new` })
+      .where(eq(tables.users.id, person.id));
+
+    const sent: { host: string; tags: string[] }[] = [];
+
+    const post = vi.fn(async (url: URL, init: { body: string }) => {
+      const { tags } = JSON.parse(init.body) as { tags: string[] };
+      sent.push({ host: url.host, tags });
+      return new Response(null, { status: url.host === "people.example" ? 503 : 200 });
+    });
+
+    vi.stubGlobal("fetch", post);
+
+    await expect(deliverPageNotice(person.id)).rejects.toThrow("People cache notification");
+
+    post.mockImplementation(async () => new Response(null, { status: 200 }));
+
+    await expect(deliverPageNotice(person.id)).resolves.toBeUndefined();
+
+    expect(sent.find(({ host }) => host === "people.example")?.tags.toSorted()).toStrictEqual(
+      [
+        `person:${person.id}`,
+        `person-name:${person.username}`,
+        `person-name:${person.username}_new`,
+      ].toSorted(),
+    );
+
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+});

@@ -1,0 +1,1 @@
+ALTER TYPE "FollowUpKind" ADD VALUE 'expire_person_page' BEFORE 'make_chapter_mind_map';

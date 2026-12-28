@@ -140,6 +140,7 @@ const ACCOUNT_ROW_STAYS = [
   { key: [tables.savedLessons.lessonId], table: tables.savedLessons },
   { key: [tables.learnerLanguages.language], table: tables.learnerLanguages },
   { key: [tables.mockItemUses.itemId], table: tables.mockItemUses },
+  { key: [tables.blocks.blockedId], table: tables.blocks },
 ];
 
 export async function moveKeyedRows(context: GuestLinkContext) {

@@ -173,6 +173,7 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   classifyMistakeCause: "classify_mistake_cause",
   drawTutorFigure: "draw_tutor_figure",
   endWebPlusBesideStore: "end_web_plus_beside_store",
+  expirePersonPage: "expire_person_page",
   findMistakePattern: "find_mistake_pattern",
   gradeMockEssays: "grade_mock_essays",
   judgeGoalAudience: "judge_goal_audience",

@@ -109,9 +109,12 @@ export const ownPageSchema = z
       }),
     belt: beltSchema.nullable().meta({ description: "Null until they've learned something" }),
     contact: z.string().nullable().meta({ description: "An email address or an https address" }),
+    cvGenerationId: z
+      .string()
+      .nullable()
+      .meta({ description: "The generation that's reading their CV. Null when none is" }),
     experience: z.array(ownPlaceSchema).meta({ description: "The latest first" }),
     interests: z.array(ownInterestSchema),
-    isReadingCv: z.boolean(),
     isSearchable: z.boolean(),
     line: z.string().nullable(),
     links: z.array(ownLinkSchema),

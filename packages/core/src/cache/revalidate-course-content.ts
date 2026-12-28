@@ -66,6 +66,18 @@ export async function notifyCourseContent(tags: readonly string[]): Promise<void
   ]);
 }
 
+/** Throws unless every app that shows people's pages dropped these. */
+export async function notifyPersonTags(tags: readonly string[]): Promise<void> {
+  const peopleUrl = process.env.PEOPLE_APP_URL;
+  const ownAccess = await getApiDeploymentHeaders();
+
+  await Promise.all([
+    notify({ access: mainAccess(), app: "Main", tags, url: MAIN_URL }),
+    // The People project trusts these apps' own deployments, as Sites does.
+    peopleUrl && notify({ access: ownAccess, app: "People", tags, url: peopleUrl }),
+  ]);
+}
+
 function mainAccess(): Record<string, string> {
   const bypass = process.env.MAIN_CACHE_BYPASS_SECRET;
   return bypass ? { "x-vercel-protection-bypass": bypass } : {};

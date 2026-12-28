@@ -6,6 +6,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { type SubscriptionPlanName } from "@zoonk/utils/subscription";
 import { isUuid } from "@zoonk/utils/uuid";
+import { expirePage, owePageNoticeIfPublic } from "../people/publish/page-notice";
 import { owePlusMocks } from "../subscriptions/owe-plus-mocks";
 import { approveStaffWrite } from "./staff-write-approval";
 import { type StaffWriteHold } from "./staff-write-hold";
@@ -65,10 +66,15 @@ export async function banUserForAdmin({
 
     if (count === 1) {
       await tx.delete(tables.sessions).where(eq(tables.sessions.userId, userId));
+      await owePageNoticeIfPublic(tx, { userId });
     }
 
     return count === 1;
   });
+
+  if (banned) {
+    await expirePage({ userId });
+  }
 
   return { status: banned ? "done" : "adminProtected" };
 }
@@ -88,20 +94,28 @@ export async function unbanUserForAdmin({
     return { status: "notFound" };
   }
 
-  const count =
-    (
-      await db
-        .update(tables.users)
-        .set({ banExpires: null, banReason: null, banned: false })
-        .where(
-          matching.users({
-            OR: [{ role: { ne: "admin" } }, { role: { isNull: true } }],
-            id: userId,
-          }),
-        )
-    ).rowCount ?? 0;
+  const unbanned = await db.transaction(async (tx) => {
+    const { rowCount } = await tx
+      .update(tables.users)
+      .set({ banExpires: null, banReason: null, banned: false })
+      .where(
+        matching.users({ OR: [{ role: { ne: "admin" } }, { role: { isNull: true } }], id: userId }),
+      );
 
-  return { status: count === 1 ? "done" : "adminProtected" };
+    if (rowCount !== 1) {
+      return false;
+    }
+
+    await owePageNoticeIfPublic(tx, { userId });
+    return true;
+  });
+
+  if (!unbanned) {
+    return { status: "adminProtected" };
+  }
+
+  await expirePage({ userId });
+  return { status: "done" };
 }
 
 /** Signs a person out everywhere. */

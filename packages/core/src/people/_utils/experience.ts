@@ -43,7 +43,7 @@ function toDate(year: number | null, month: number | null): ProfileDate | null {
   return year === null ? null : { month, year };
 }
 
-function getRoleDates(role: RoleRow) {
+export function getRoleDates(role: RoleRow) {
   return {
     ended: toDate(role.endedYear, role.endedMonth),
     started: toDate(role.startedYear, role.startedMonth),

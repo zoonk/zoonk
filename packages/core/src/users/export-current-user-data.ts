@@ -15,6 +15,7 @@ import {
   loadStudyExport,
   loadUsageExport,
 } from "./_utils/account-export-sections";
+import { loadPageExport } from "./_utils/page-export";
 import { getSession } from "./get-session";
 
 function loadGoals(userId: string) {
@@ -90,6 +91,7 @@ export async function exportCurrentUserData() {
     brands,
     follows,
     sayings,
+    page,
   ] = await Promise.all([
     db.query.users
       .findFirst({
@@ -142,6 +144,7 @@ export async function exportCurrentUserData() {
       },
     }),
     db.query.learnerSayings.findMany({ orderBy: byCreation, where: { userId } }),
+    loadPageExport(userId),
   ]);
 
   const { emailVerified, ...accountFields } = account;
@@ -175,6 +178,7 @@ export async function exportCurrentUserData() {
     learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skillTests, skills },
     memory,
     newsletter: newsletter ?? null,
+    page,
     profile,
     profileAnswers: profileAnswers.map(({ question, outcome, version, answeredAt }) => ({
       answeredAt,

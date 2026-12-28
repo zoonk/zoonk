@@ -45,6 +45,7 @@ import {
 } from "../plan/journey-actions";
 import { CompanyLessonsNotice } from "./company-lessons-notice";
 import { type TodayScreenData } from "./today-view";
+import { usePageMissionLinks } from "./use-page-mission-links";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
 import { writtenLessonHref } from "./written-lesson-href";
 
@@ -206,6 +207,7 @@ export function TodayClient({
     },
   });
 
+  const pageMission = usePageMissionLinks();
   const uploadAnswer = useUploadAnswer();
   const acceptNextLevel = useAcceptNextLevel();
 
@@ -258,6 +260,7 @@ export function TodayClient({
           missionLinks,
           mistakesHref: "/mistakes",
           open: (stop) => toStopOpen({ start: taps.start, stop, today }),
+          pageMission,
           prepare: taps.prepare,
           readLesson: readLessonReadiness,
           readWeeklyRecap: company
@@ -281,6 +284,7 @@ export function TodayClient({
         mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
         news={news}
         notices={toHostNotices({ ...uploadAnswer, data, goalId })}
+        person={learner.status === "ready" ? learner.summary.account : null}
         readAt={readAt}
         speakingEntry={places?.speaking && <SpeakingPracticeRow href="/speaking" />}
         today={today}

@@ -70,6 +70,7 @@ export type {
   ProfileSkill,
   Project,
   PronunciationReview,
+  Report,
   Session,
   SharedGrade,
   Skill,

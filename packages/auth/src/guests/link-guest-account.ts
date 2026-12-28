@@ -141,6 +141,10 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
       WHERE user_id = ${guestUserId}::uuid
     `),
     transaction.update(tables.feedback).set(toAccount).where(matching.feedback(fromGuest)),
+    transaction
+      .update(tables.reports)
+      .set({ reporterId: userId })
+      .where(matching.reports({ reporterId: guestUserId })),
     transaction.update(tables.aiCalls).set(toAccount).where(matching.aiCalls(fromGuest)),
     transaction
       .update(tables.evaluationRuns)

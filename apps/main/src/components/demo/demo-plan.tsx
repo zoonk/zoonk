@@ -37,6 +37,7 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   },
   mistakesHref: "#",
   open: () => ({ href: "#" }),
+  pageMission: { hrefOf: () => "#", skip: nothing },
   prepare: nothing,
   readLesson: () => Promise.resolve(null),
   readWeeklyRecap: () => Promise.resolve(null),
@@ -56,6 +57,7 @@ export function DemoPlan({ today }: { today: GoalTodayView }) {
         actions: DEMO_TODAY_ACTIONS,
         buddy: null,
         notices: NO_TODAY_HOST_NOTICES,
+        person: null,
         preparing: false,
         today,
       }}
