@@ -37,6 +37,7 @@ export function ListRead() {
         school={look}
         schoolId={toId(1)}
         seen={{
+          classes: [],
           counts: COUNTS,
           doubts: {
             classes: [],

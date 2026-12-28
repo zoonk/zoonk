@@ -12,7 +12,7 @@ import {
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
-import { SchoolIcon, SearchIcon } from "lucide-react";
+import { PlusIcon, SchoolIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type ChosenSchool } from "./chosen-school";
@@ -50,39 +50,42 @@ export function NameStep({
   const [typed, setTyped] = useState(name);
   const [picked, setPicked] = useState<string | null>(null);
   const schools = useOfficialSchools({ country, found, foundFor, typed });
+  const own = typed.trim();
 
   function pick(school: FoundSchool) {
     setPicked(school.id);
     onPick({ from: "list", id: school.id, name: school.name, town: school.town });
   }
 
+  function goOn() {
+    if (own && !opening) {
+      onNext(own);
+    }
+  }
+
   return (
     <StepPage
+      // With schools to pick from, theirs is one more of them.
       bar={
-        <BottomBar>
-          <BottomBarActions>
-            <EnterButton
-              disabled={!typed.trim() || opening}
-              enter="host"
-              form={formId}
-              type="submit"
-            >
-              {t("Continue")}
-            </EnterButton>
-          </BottomBarActions>
-        </BottomBar>
+        schools.length === 0 && (
+          <BottomBar>
+            <BottomBarActions>
+              <EnterButton disabled={!own || opening} enter="host" form={formId} type="submit">
+                {t("Continue")}
+              </EnterButton>
+            </BottomBarActions>
+          </BottomBar>
+        )
       }
-      title={t("What’s your school called?")}
+      // Whoever typed it on the page before this one has said what it's called.
+      title={foundFor ? t("Which one is yours?") : t("What’s your school called?")}
     >
       <form
         className="flex flex-col gap-4"
         id={formId}
         onSubmit={(event) => {
           event.preventDefault();
-
-          if (typed.trim() && !opening) {
-            onNext(typed.trim());
-          }
+          goOn();
         }}
       >
         <InputGroup className="keep-touch-size h-14 rounded-xl">
@@ -123,6 +126,20 @@ export function NameStep({
                 </ListRowContent>
               </ListRowButton>
             ))}
+            <ListRowButton chevron={false} disabled={opening} onClick={goOn}>
+              <ListRowIcon>
+                <PlusIcon aria-hidden="true" />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle>
+                  {t({
+                    description: "Under the schools a country lists, for one that isn't there.",
+                    message: "Add “{name}”",
+                    values: { name: own },
+                  })}
+                </ListRowTitle>
+              </ListRowContent>
+            </ListRowButton>
           </ListGroup>
         )}
         {schools.length === FULL && (
