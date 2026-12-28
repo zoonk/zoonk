@@ -134,6 +134,8 @@ export function ProfileForm({
       showSuccessToast(t("Saved."));
     } else if (result.status === "usernameTaken") {
       showErrorToast(t("{username} is already taken", { username: result.username }));
+    } else if (result.status === "nameRefused") {
+      showErrorToast(t("Your page is public. Choose another name for it."));
     } else if (result.status === "nameTooLong") {
       showErrorToast(t("Use 150 characters or fewer."));
     } else if (result.status === "error") {
