@@ -72,13 +72,12 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   giveCourseToClass: {
     can: TEACHING,
     canElsewhere: ["coordinator", "principal"],
-    input: ({ classId }) => ({ classId, courseId: null, grade: "6", subject: "math" }),
+    input: ({ classId }) => ({ classId, courseId: randomUUID(), grade: "6" }),
   },
   giveCourseToGrade: everywhere(["coordinator", "principal"], ({ schoolId }) => ({
-    courseId: null,
+    courseId: randomUUID(),
     grade: "6",
     schoolId,
-    subject: "math",
   })),
   listClassNames: everywhere([...SCHOOL_READERS, ...CLASS_TEACHERS, "helper"], ({ schoolId }) => ({
     schoolId,

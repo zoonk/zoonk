@@ -11,7 +11,7 @@ import { toJson } from "../work/to-json";
 import { seededClassId, seededId, seededPersonId, seededSubjectId } from "./seeded-ids";
 import { type SeededAdult, type SeededSchool } from "./write-school";
 
-/** A class follows a course, and its teacher gave this lesson of it, at the version it has now. */
+/** A class whose teacher gave it this lesson, at the version it has now. */
 export async function giveSeedLesson({
   className,
   courseId,
@@ -23,7 +23,8 @@ export async function giveSeedLesson({
   teacher,
 }: {
   className: string;
-  courseId: string;
+  /** Only where the class follows no curriculum, whose own course it would have. */
+  courseId?: string;
   grade: string;
   lessonId: string;
   /** Tells what was given apart from what else this class has. */
@@ -48,10 +49,12 @@ export async function giveSeedLesson({
   const classSubjectId = seededSubjectId(key, { name: className, subject });
 
   await workInSchool(seededId(key, "school"), async ({ db: client }) => {
-    await client
-      .update(tables.classSubjects)
-      .set({ grades: [{ course: courseId, grade }] })
-      .where(eq(tables.classSubjects.id, classSubjectId));
+    if (courseId) {
+      await client
+        .update(tables.classSubjects)
+        .set({ grades: [{ course: courseId, grade }] })
+        .where(eq(tables.classSubjects.id, classSubjectId));
+    }
 
     const { year } = await client.query.schoolClasses
       .findFirst({ where: { id: classId }, with: { year: true } })
@@ -75,7 +78,7 @@ export async function giveSeedLesson({
   });
 }
 
-/** A sixth grade's math class follows a course, and its teacher gave the first lesson. Returns what to practice it with. */
+/** A sixth grade's math class whose teacher gave the first lesson. Returns what to practice it with. */
 export async function seedClassLesson({
   className,
   school,
@@ -89,7 +92,6 @@ export async function seedClassLesson({
 
   await giveSeedLesson({
     className,
-    courseId,
     grade: "6",
     lessonId,
     name: "first lesson",

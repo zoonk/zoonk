@@ -13,6 +13,7 @@ import { getPlan } from "../teaching/get-plan";
 import { seeCardTest } from "../tests/see-card-test";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
+import { getYoungest } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
 import { pickStage } from "../work/practice-to-give";
 import { CARD_FORMATS, listRoomSkills } from "./list-room-skills";
@@ -29,15 +30,7 @@ const MOST_TOPICS = 3;
 type Seen = z.output<typeof roomViewSchema>;
 
 const roomToAskSchema = roomViewSchema
-  .omit({
-    age: true,
-    askedItemIds: true,
-    courses: true,
-    follows: true,
-    hasLessons: true,
-    lastItemIds: true,
-    lessonIds: true,
-  })
+  .omit({ askedItemIds: true, courses: true, hasLessons: true, lastItemIds: true, lessonIds: true })
   .extend({
     /** Lessons of the class to put on the board: its latest first, and then the next ones. */
     lessons: z.array(z.object({ id: z.string(), title: z.string() })),
@@ -63,10 +56,8 @@ export type RoomToAsk = z.output<typeof roomToAskSchema>;
 
 /** What a room is told of its class, without what its questions were picked by. */
 function tellRoom({
-  age: _age,
   askedItemIds: _asked,
   courses: _courses,
-  follows: _follows,
   hasLessons: _hasLessons,
   lastItemIds: _last,
   lessonIds: _lessons,
@@ -250,7 +241,7 @@ export async function getRoom({
         return { status: "notFound" };
       }
 
-      const { age } = room;
+      const age = getYoungest(room);
       const topics = await listTopicsNow(room);
 
       const lessonIds = [

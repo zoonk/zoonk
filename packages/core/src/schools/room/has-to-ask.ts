@@ -1,7 +1,6 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
-import { subjectGradesSchema } from "../classes/class-shape";
-import { findFollowed } from "../classes/find-followed";
+import { findFollowedCourse } from "../courses/followed-course";
 import { type YearRules } from "../places/year-schema";
 
 /**
@@ -21,10 +20,11 @@ export async function hasToAsk({
   rules: YearRules;
   subjects: readonly { grades: unknown; id: string; subjectKey: string }[];
 }): Promise<boolean> {
-  const isFollowing = subjects.some(
-    (subject) =>
-      gradeKeys.some((gradeKey) => findFollowed({ gradeKey, rules, subject }) !== null) ||
-      subjectGradesSchema.parse(subject.grades).some(({ course }) => course !== undefined),
+  const isFollowing = subjects.some((subject) =>
+    gradeKeys.some((gradeKey) => {
+      const { courseId, official } = findFollowedCourse({ gradeKey, rules, subject });
+      return courseId !== null || official !== null;
+    }),
   );
 
   if (isFollowing) {

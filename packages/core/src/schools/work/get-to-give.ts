@@ -47,7 +47,7 @@ export type GiveMenu = GiveRoom & {
   exams: ExamToGive[];
   /** Whether students may open the lessons after the next one. Null with none to open. */
   goAhead: boolean | null;
-  /** Lessons, practice and questions about earlier years all come from one. */
+  /** Lessons, practice and questions about earlier years all come from one. It may have none written yet. */
   hasCourse: boolean;
   lessons: { id: string; minutes: number; title: string }[];
   /** What they gave other classes in this subject, those of the same grades first. */

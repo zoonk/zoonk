@@ -21,7 +21,6 @@ import { listFamilyLanguages } from "./family-languages";
 import { type FoundUnit, findUnits } from "./find-units";
 import { type HomeTranslation, claimHomeTranslations, listHomeTranslations } from "./home-idea";
 import { wishForOwnLesson } from "./own-lesson-work";
-import { type PlacedCourse, findPlacedCourses, placeCourses } from "./place-courses";
 import { type AskedTrack, addGiven, readAskedCourse, readAskedItem } from "./read-asked";
 
 const LOOK_AGAIN_MS = 600_000;
@@ -35,7 +34,6 @@ type Wait = "money" | "nothing" | "turn";
 
 /** What became of one school's ask. */
 type Answer = {
-  courses: PlacedCourse[];
   /** What this class started, whose ideas for home its families read in their own languages. */
   home: HomeTranslation[];
   waitsFor: Wait;
@@ -152,7 +150,6 @@ async function answerItem({ now, work }: { now: Date; work: TakenWork }): Promis
   const isBeingWritten = answers.some((answer) => answer.isBeingWritten);
 
   return {
-    courses: [],
     home: [],
     waitsFor:
       missing.length > 0 && !payment ? "money" : getWait({ isBeingWritten, wishes: wishes.length }),
@@ -227,15 +224,14 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
   }));
 
   if (!found || found.school.plan.state === "closed") {
-    return { courses: [], home: [], waitsFor: "nothing", wishes: [], work };
+    return { home: [], waitsFor: "nothing", wishes: [], work };
   }
 
   const tracks = await addGiven(found.asked);
-  const courses = await findPlacedCourses(tracks);
   const payment = await findPayment({ now, school: found.school });
 
   if (!payment) {
-    return { courses, home: [], waitsFor: "money", wishes: [], work };
+    return { home: [], waitsFor: "money", wishes: [], work };
   }
 
   const answers = await Promise.all(tracks.map((track) => wishForTrack({ now, payment, track })));
@@ -250,7 +246,6 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
   );
 
   return {
-    courses,
     home: home.flat(),
     waitsFor: getWait({ isBeingWritten, wishes: wishes.length }),
     wishes,
@@ -260,7 +255,7 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
 
 /** One lesson from a teacher's own file. */
 async function answerOwnLesson({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
-  return { courses: [], home: [], work, ...(await wishForOwnLesson({ now, work })) };
+  return { home: [], work, ...(await wishForOwnLesson({ now, work })) };
 }
 
 function answerWork({ now, work }: { now: Date; work: TakenWork }): Promise<Answer> {
@@ -275,7 +270,7 @@ const WAIT_MS = { money: MS_PER_DAY, turn: LOOK_AGAIN_MS } as const;
 
 /** Finishes what a school no longer waits for, and says when to look at the rest again. */
 async function settle({
-  answer: { courses, waitsFor, work },
+  answer: { waitsFor, work },
   now,
 }: {
   answer: Answer;
@@ -284,13 +279,9 @@ async function settle({
   const { kind, rowId, schoolId } = work;
 
   await workInSchool(schoolId, async ({ db }) => {
-    const isPlaced = await placeCourses({ classSubjectId: rowId, courses, db });
-    // The course comes with its first lessons, which this school's plan may not have.
-    const wait = waitsFor === "nothing" && !isPlaced ? "money" : waitsFor;
-
-    await (wait === "nothing"
+    await (waitsFor === "nothing"
       ? finishSchoolWork(db, { kind, rowId })
-      : delaySchoolWork(db, { dueAt: new Date(now.getTime() + WAIT_MS[wait]), kind, rowId }));
+      : delaySchoolWork(db, { dueAt: new Date(now.getTime() + WAIT_MS[waitsFor]), kind, rowId }));
   });
 }
 

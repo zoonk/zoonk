@@ -1552,6 +1552,10 @@ msgctxt "Rc43vK"
 msgid "Alphabet: {arg1}"
 msgstr "Alphabet: {arg1}"
 
+msgctxt "Rk1lxz"
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr "{count, plural, one {# Kompetenz} other {# Kompetenzen}}"
+
 #. For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:".
 msgctxt "Rlze0X"
 msgid "Step {arg1}, you had it at {arg2}:"
