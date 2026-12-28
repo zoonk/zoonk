@@ -184,7 +184,7 @@ async function loadLegacyPlacement({
   today: Date;
   tx: TransactionClient;
 }): Promise<PlacementLoad> {
-  const { attempts, build, evidence, exam } = facts;
+  const { attempts, build, evidence, exam, testEvidence } = facts;
   const { skills } = plan;
 
   const { complete, found, full, knownSkillIds, openSubjects, settled, statuses, turn, undecided } =
@@ -205,7 +205,6 @@ async function loadLegacyPlacement({
 
   const focusTest = await loadFocusTest({
     answeredOnly: exam.answeredOnly,
-    evidence,
     found: {
       asked: next !== null,
       nextSkillId: found.skillId,
@@ -215,6 +214,7 @@ async function loadLegacyPlacement({
     },
     full,
     plan,
+    testEvidence,
     turn,
     tx,
   });

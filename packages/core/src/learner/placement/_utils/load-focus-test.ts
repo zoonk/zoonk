@@ -44,7 +44,6 @@ type FocusTestLoad = {
 
 type FocusTestRead = {
   answeredOnly: boolean;
-  evidence: readonly PlacementEvidence[];
   found: {
     /** The state carries the question to ask now. */
     asked: boolean;
@@ -58,6 +57,8 @@ type FocusTestRead = {
   };
   full: ReturnType<typeof readFullTest> | null;
   plan: GoalPlan;
+  /** Practice stays out, so the suggestion follows from the answers its page shows. */
+  testEvidence: readonly PlacementEvidence[];
   tx: TransactionClient;
 };
 
@@ -69,10 +70,10 @@ function countSkippedLessons({ items }: GoalPlan): number {
 
 async function loadTurnFocusTest({
   answeredOnly,
-  evidence,
   found,
   full,
   plan,
+  testEvidence,
   turn,
   tx,
 }: FocusTestRead & { turn: TestTurn }): Promise<FocusTestLoad> {
@@ -91,7 +92,7 @@ async function loadTurnFocusTest({
   });
 
   const rows = listFocusRows({
-    beliefs: getPlacementBeliefs({ answeredOnly, evidence, skills: plan.skills }),
+    beliefs: getPlacementBeliefs({ answeredOnly, evidence: testEvidence, skills: plan.skills }),
     incumbentAreas: ownership.handPicked ? [] : setup.plan.focusAreas,
     skillsOf: (subject) =>
       plan.skills.filter((skill) => subjectOf(skill.id) === subject.key).map((skill) => skill.id),
