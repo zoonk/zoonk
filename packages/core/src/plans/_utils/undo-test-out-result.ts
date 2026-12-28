@@ -74,6 +74,10 @@ function testContextFromReceipt({
     });
   }
 
+  if (kindOrId === "focusTest") {
+    return testEventContext(goal, { attemptId: value, questions: null, test: "focus" });
+  }
+
   const { attempt } = readPlacementAttempt({ details });
   const courseAttempt = attempt?.id === kindOrId ? attempt : null;
   const part = Number(value) || 1;

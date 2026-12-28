@@ -38,6 +38,7 @@ import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlacementCompletion
 import com.zoonk.api.models.PlacementCompletionInput
+import com.zoonk.api.models.PlacementLength
 import com.zoonk.api.models.PlacementSittingInput
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
@@ -213,11 +214,12 @@ interface OnboardingApi {
 
     /**
      * Opens an exam goal's next Focus test sitting, or a course's test taken from the plan; asked again, it answers with
-     * the one already open.
+     * the one already open. [length]: the Focus test the learner picked; the one offered first without it.
      */
     suspend fun startPlacementSitting(
         session: AuthenticatedSession,
         goalId: String,
+        length: PlacementLength?,
     ): Placement
 
     /**
@@ -454,10 +456,11 @@ class LiveOnboardingApi(
     override suspend fun startPlacementSitting(
         session: AuthenticatedSession,
         goalId: String,
+        length: PlacementLength?,
     ) = perform {
         api.clients(session).learner.createPlacementSitting(
             UUID.fromString(goalId),
-            PlacementSittingInput(timeZone = TimeZone.getDefault().id),
+            PlacementSittingInput(length = length, timeZone = TimeZone.getDefault().id),
         )
     }.let { maps.prepareFor(it) }
 

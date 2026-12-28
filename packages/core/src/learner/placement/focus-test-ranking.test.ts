@@ -1,6 +1,7 @@
 import { db, eq, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
+import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
@@ -59,6 +60,11 @@ const CASES = [
   },
 ] as const;
 
+async function readFocusRows(goalId: string) {
+  const result = await getGoalPlacement({ goalId });
+  return result.status === "ready" && result.placement.focusTest?.checkpoint?.focus?.rows;
+}
+
 describe("the Focus test ranking acceptance examples", () => {
   it.each([
     { expected: "Target", source: "focusTest" },
@@ -96,11 +102,7 @@ describe("the Focus test ranking acceptance examples", () => {
       userId: user.id,
     });
 
-    const result = await getGoalPlacement({ goalId: goal.id });
-
-    expect(
-      result.status === "ready" && result.placement.focusTest?.checkpoint?.focus?.rows,
-    ).toMatchObject([{ subject: { name: expected } }]);
+    await expect(readFocusRows(goal.id)).resolves.toMatchObject([{ subject: { name: expected } }]);
   });
 
   it.each(CASES)("ranks $name from saved answers and exam importance", async (sample) => {
@@ -162,5 +164,52 @@ describe("the Focus test ranking acceptance examples", () => {
     });
 
     expect(focus?.subjects[0]?.part).toBe(sample.target === "Essay" ? "written" : null);
+  });
+
+  it("keeps a subject answered right behind a missed one after practice misses", async () => {
+    const { goal, items, subjectOf, user } = await examTestGoalFixture({
+      goal: { details: { answered: ["target", "level", "targetDate", "buddy"], ...STARTED } },
+      subjects: [
+        { name: "Known", questions: 10 },
+        { name: "Missed", questions: 10 },
+        { name: "Light", questions: 1 },
+      ],
+    });
+
+    const known = items.find((item) => subjectOf(item.skillId) === "Known")!;
+    const missed = items.find((item) => subjectOf(item.skillId) === "Missed")!;
+
+    const practice = await studySessionFixture({ userId: user.id });
+
+    await attemptFixture({
+      isCorrect: true,
+      isPlacement: true,
+      itemId: known.id,
+      skillId: known.skillId,
+      userId: user.id,
+    });
+
+    await attemptFixture({
+      answer: { dontKnow: true },
+      isCorrect: false,
+      isPlacement: true,
+      itemId: missed.id,
+      skillId: missed.skillId,
+      userId: user.id,
+    });
+
+    await Promise.all(
+      [1, 2, 3, 4].map(() =>
+        attemptFixture({
+          isCorrect: false,
+          itemId: known.id,
+          skillId: known.skillId,
+          studySessionId: practice.id,
+          userId: user.id,
+        }),
+      ),
+    );
+
+    await expect(readFocusRows(goal.id)).resolves.toMatchObject([{ subject: { name: "Missed" } }]);
   });
 });

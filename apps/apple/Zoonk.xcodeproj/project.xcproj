@@ -530,7 +530,6 @@
     "ONLY_ACTIVE_ARCH[config=Debug]": "YES",
     "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG $(inherited)",
-    "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
     "SWIFT_TREAT_WARNINGS_AS_ERRORS": "$(ZOONK_WARNINGS_AS_ERRORS)",
   },

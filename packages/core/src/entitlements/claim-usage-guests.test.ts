@@ -10,7 +10,11 @@ import { signInLearner } from "../_test-utils/sign-in-learner";
 import { boundaries } from "../_test-utils/test-boundaries";
 import { claimUsageForViewer } from "./_utils/claim-usage-for-viewer";
 import { claimUsage } from "./claim-usage";
-import { GUEST_DAILY_SPEND_BUDGET_MICROS, getEstimatedCostMicros } from "./limits";
+import {
+  GUEST_DAILY_SPEND_BUDGET_MICROS,
+  QUESTION_COST_MICROS,
+  getEstimatedCostMicros,
+} from "./limits";
 
 function startLesson({ generated = false } = {}) {
   return claimUsage({ generated, kind: "lessonStart", targetId: randomUUID() });
@@ -82,6 +86,15 @@ describe("guest usage", () => {
     }));
 
     await Promise.all(used.map((records) => usageRecordsFixture(records)));
+
+    // A chapter's test-out and a fight, written for them.
+    await usageRecordsFixture({
+      costMicros: (32 + 7) * QUESTION_COST_MICROS,
+      count: 1,
+      createdAt: new Date(),
+      kind: "upload",
+      userId: guest.id,
+    });
 
     await expect(claimUsage({ kind: "goal", targetId: randomUUID() })).resolves.toStrictEqual({
       status: "allowed",
