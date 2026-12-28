@@ -106,6 +106,7 @@
     "./frame/switch-goal": "./src/frame/switch-goal.ts",
     "./frame/with-pathname": "./src/frame/with-pathname.tsx",
     "./i18n/locale": "./src/i18n/locale.ts",
+    "./i18n/locale-proxy": "./src/i18n/locale-proxy.ts",
     "./i18n/merge-messages": "./src/i18n/merge-messages.ts",
     "./i18n/messages-provider": "./src/i18n/messages-provider.tsx",
     "./i18n/navigation": "./src/i18n/navigation.tsx",
