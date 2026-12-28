@@ -335,11 +335,24 @@ async function promote(deployments: { id: string; project: Project }[]): Promise
   process.stdout.write("Every production app now serves this release\n");
 }
 
+type LabBuild = { app: Project["app"]; label: string; newCli?: boolean; old?: boolean };
+
+const LAB: LabBuild[] = [
+  { app: "main", label: "before", old: true },
+  { app: "main", label: "after" },
+  { app: "main", label: "after with new cli", newCli: true },
+];
+
+const LAB_OTHERS: LabBuild[] = [
+  { app: "sites", label: "before", old: true },
+  { app: "sites", label: "after with new cli", newCli: true },
+  { app: "api", label: "before", old: true },
+  { app: "api", label: "after with new cli", newCli: true },
+];
+
+/** Lab only: every version of an app, built like a release, on the same request. */
 export async function deploy(target: Target): Promise<void> {
-  const [teamSlug, access] = await Promise.all([
-    target === "preview" ? getTeamSlug() : "",
-    target === "preview" ? getPreviewAccess() : null,
-  ]);
+  const [teamSlug, access] = await Promise.all([getTeamSlug(), getPreviewAccess()]);
 
   const urls = {
     adminAppUrl: getAppUrl({ app: "admin", target, teamSlug }),
@@ -348,12 +361,41 @@ export async function deploy(target: Target): Promise<void> {
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
   };
 
-  const deployments = await finishAll({
-    failure: `${target} deployment(s) failed`,
-    tasks: PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
-  });
+  const builds = [...LAB, ...LAB, ...LAB, ...LAB_OTHERS, ...LAB_OTHERS];
 
-  if (target === "production") {
-    await promote(deployments);
-  }
+  await Promise.allSettled(
+    builds.map(async ({ app, label, newCli, old }) => {
+      const project = getProject(app);
+      const env = getAppEnv({ access, project, target, urls });
+
+      const response = await vercel({
+        body: {
+          build: {
+            env: {
+              ...env,
+              ...getBuildEnv({ saves: false }),
+              ...(newCli ? { VERCEL_CLI_VERSION: "vercel@69.10.0" } : {}),
+            },
+          },
+          env,
+          gitSource: {
+            ref: old ? "main" : requiredEnv("DEPLOY_REF"),
+            repoId: requiredEnv("GITHUB_REPOSITORY_ID"),
+            sha: old ? "90ebd0156f45c38b618e59aec1e17131d6f12921" : requiredEnv("DEPLOY_SHA"),
+            type: "github",
+          },
+          meta: { ciPreviewPr: requiredEnv("PR_NUMBER"), lab: label },
+          name: project.name,
+          project: project.id,
+        },
+        method: "POST",
+        path: "/v13/deployments",
+        query: { forceNew: "1" },
+      });
+
+      const { id } = z.object({ id: z.string() }).parse(response);
+      process.stdout.write(`LAB ${app} | ${label} | ${id}\n`);
+      await waitForDeployment({ app: `${app} ${label}`, id, onDomain: false, target });
+    }),
+  );
 }
