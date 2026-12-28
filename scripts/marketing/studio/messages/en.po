@@ -300,6 +300,11 @@ msgid "Your robots"
 msgstr "Your robots"
 
 #: src/demo/brand-frame.tsx
+msgctxt "brandDemo.odXlk8"
+msgid "Log in"
+msgstr "Log in"
+
+#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
 msgid "Home"
 msgstr "Home"
@@ -329,6 +334,11 @@ msgstr "Plan"
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "Search"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.uS3qEu"
+msgid "What do you want to do?"
+msgstr "What do you want to do?"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
@@ -401,24 +411,9 @@ msgid "Shift before the hill, not on it"
 msgstr "Shift before the hill, not on it"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.sw4MsJ"
-msgid "Fix a flat without a shop"
-msgstr "Fix a flat without a shop"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.W49SrD"
-msgid "Brakes that scream in the rain"
-msgstr "Brakes that scream in the rain"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.L-7uUM"
-msgid "Something else in mind?"
-msgstr "Something else in mind?"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.lnZvgd"
-msgid "I want to"
-msgstr "I want to"
+msgctxt "brandDemo.REIuQp"
+msgid "Bikes for getting around town, and how to keep them rolling."
+msgstr "Bikes for getting around town, and how to keep them rolling."
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx

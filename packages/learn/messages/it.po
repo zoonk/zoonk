@@ -1322,6 +1322,11 @@ msgctxt "fnihsY"
 msgid "Leave"
 msgstr "Esci"
 
+#: src/_components/task-header-menu.tsx
+msgctxt "y7b8vA"
+msgid "Screen options"
+msgstr "Opzioni della schermata"
+
 #: src/_components/task-header.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
@@ -1331,11 +1336,6 @@ msgstr "Comprimi la barra laterale"
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "Espandi la barra laterale"
-
-#: src/_components/task-header.tsx
-msgctxt "y7b8vA"
-msgid "Screen options"
-msgstr "Opzioni della schermata"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "1SAg7b"

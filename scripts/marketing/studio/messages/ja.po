@@ -300,6 +300,11 @@ msgid "Your robots"
 msgstr "ロボットメーカー"
 
 #: src/demo/brand-frame.tsx
+msgctxt "brandDemo.odXlk8"
+msgid "Log in"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
 msgid "Home"
 msgstr "ホーム"
@@ -329,6 +334,11 @@ msgstr "学習計画"
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "検索"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.uS3qEu"
+msgid "What do you want to do?"
+msgstr ""
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
@@ -401,24 +411,9 @@ msgid "Shift before the hill, not on it"
 msgstr "変速は坂の途中ではなく、坂の前で"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.sw4MsJ"
-msgid "Fix a flat without a shop"
-msgstr "お店に行かずにパンクを直す"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.W49SrD"
-msgid "Brakes that scream in the rain"
-msgstr "雨の日に鳴くブレーキ"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.L-7uUM"
-msgid "Something else in mind?"
-msgstr "ほかにしたいことはありますか？"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.lnZvgd"
-msgid "I want to"
-msgstr "やりたいこと"
+msgctxt "brandDemo.REIuQp"
+msgid "Bikes for getting around town, and how to keep them rolling."
+msgstr ""
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx

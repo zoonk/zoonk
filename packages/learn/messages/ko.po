@@ -1322,6 +1322,11 @@ msgctxt "fnihsY"
 msgid "Leave"
 msgstr "나가기"
 
+#: src/_components/task-header-menu.tsx
+msgctxt "y7b8vA"
+msgid "Screen options"
+msgstr "화면 옵션"
+
 #: src/_components/task-header.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
@@ -1331,11 +1336,6 @@ msgstr "사이드바 접기"
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "사이드바 펼치기"
-
-#: src/_components/task-header.tsx
-msgctxt "y7b8vA"
-msgid "Screen options"
-msgstr "화면 옵션"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "1SAg7b"

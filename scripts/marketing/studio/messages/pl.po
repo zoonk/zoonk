@@ -300,6 +300,11 @@ msgid "Your robots"
 msgstr "Twoje roboty"
 
 #: src/demo/brand-frame.tsx
+msgctxt "brandDemo.odXlk8"
+msgid "Log in"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
 msgid "Home"
 msgstr "Start"
@@ -329,6 +334,11 @@ msgstr "Plan"
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "Szukaj"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.uS3qEu"
+msgid "What do you want to do?"
+msgstr ""
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
@@ -401,24 +411,9 @@ msgid "Shift before the hill, not on it"
 msgstr "Zmień bieg przed górką, nie na niej"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.sw4MsJ"
-msgid "Fix a flat without a shop"
-msgstr "Napraw przebitą dętkę bez serwisu"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.W49SrD"
-msgid "Brakes that scream in the rain"
-msgstr "Hamulce, które piszczą w deszczu"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.L-7uUM"
-msgid "Something else in mind?"
-msgstr "A może coś innego?"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.lnZvgd"
-msgid "I want to"
-msgstr "Chcę"
+msgctxt "brandDemo.REIuQp"
+msgid "Bikes for getting around town, and how to keep them rolling."
+msgstr ""
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx

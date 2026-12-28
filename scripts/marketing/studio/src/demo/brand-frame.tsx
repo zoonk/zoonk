@@ -78,29 +78,19 @@ function BrandScreen({ children }: { children: ReactNode }) {
 
 /** A company's page before anyone signs in. */
 export function SiteFrame({ children, company }: { children: ReactNode; company: StandIn }) {
+  const t = useExtracted("brandDemo");
+
   return (
     <BrandScreen>
       <header className="flex h-16 shrink-0 items-center justify-between px-4">
         <CompanyName company={company} />
-        <span className={buttonVariants({ size: "icon-lg", variant: "ghost" })}>
-          <MenuIcon aria-hidden="true" className="size-5" />
+        <span className="flex items-center gap-1">
+          <span className={buttonVariants({ size: "sm", variant: "outline" })}>{t("Log in")}</span>
+          <span className={buttonVariants({ edge: "end", size: "icon-bar", variant: "ghost" })}>
+            <MenuIcon aria-hidden="true" className="size-5" />
+          </span>
         </span>
       </header>
-      {children}
-    </BrandScreen>
-  );
-}
-
-/** The first page of a company's academy, where its mark stands over the title. */
-export function AcademyFrame({ children, company }: { children: ReactNode; company: StandIn }) {
-  return (
-    <BrandScreen>
-      <header className="flex h-14 shrink-0 items-center justify-end px-4">
-        <span className={buttonVariants({ size: "icon-lg", variant: "ghost" })}>
-          <MenuIcon aria-hidden="true" className="size-5" />
-        </span>
-      </header>
-      <CompanyMark className="mx-auto mb-3 size-14 shrink-0" company={company} />
       {children}
     </BrandScreen>
   );
@@ -242,38 +232,66 @@ export function PlanFrame({ children }: { children: ReactNode }) {
   );
 }
 
-/** The box a visitor brings a problem to, with what they typed or an example of it. */
-export function ProblemBox({
-  example,
-  label,
-  photo,
-  submit,
-  typed,
-}: {
-  example?: string;
-  label: string;
-  photo?: string;
-  /** The button, where it isn't a visitor's "Build my plan". */
-  submit?: string;
-  typed?: string;
-}) {
+function PhotoChip({ name }: { name: string }) {
+  return (
+    <span className="bg-muted flex h-9 w-fit max-w-full items-center gap-1.5 rounded-md pr-1 pl-3 text-sm">
+      <span className="size-5 rounded-sm bg-[linear-gradient(135deg,#7d8794,#3b4350)]" />
+      <span className="truncate">{name}</span>
+      <span className={buttonVariants({ size: "icon-sm", variant: "ghost" })}>
+        <XIcon aria-hidden="true" />
+      </span>
+    </span>
+  );
+}
+
+/** The one field over a company's courses, which finds one or is sent, with a photo, to get a plan. */
+export function FinderField({ photo, typed }: { photo?: string; typed?: string }) {
   const t = useExtracted("brandDemo");
 
   return (
+    <div className="flex flex-col gap-3">
+      <div className="border-input rounded-lg border">
+        <p className="h-control flex items-center gap-2 pr-1 pl-3">
+          <SearchIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
+          <span className={cn("min-w-0 flex-1 truncate", !typed && "text-muted-foreground")}>
+            {typed ?? t("What do you want to do?")}
+          </span>
+          <span
+            className={buttonVariants({
+              className: "text-muted-foreground",
+              size: "icon-bar",
+              variant: "ghost",
+            })}
+          >
+            <PaperclipIcon aria-hidden="true" />
+          </span>
+        </p>
+        {photo && (
+          <div className="px-2 pb-2">
+            <PhotoChip name={photo} />
+          </div>
+        )}
+      </div>
+      {typed && <span className={buttonVariants({ size: "lg" })}>{t("Build my plan")}</span>}
+    </div>
+  );
+}
+
+/** The box a company asks for a course in, with an example of one. */
+export function CourseBox({
+  example,
+  label,
+  submit,
+}: {
+  example: string;
+  label: string;
+  submit: string;
+}) {
+  return (
     <div className="border-input bg-card flex w-full flex-col gap-4 rounded-2xl border p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)]">
       <p className="min-h-14 text-lg leading-7 font-medium tracking-[-0.01em]">
-        {label} {typed}
-        {example && <span className="text-muted-foreground font-normal">{example}</span>}
+        {label} <span className="text-muted-foreground font-normal">{example}</span>
       </p>
-      {photo && (
-        <span className="bg-muted flex h-9 w-fit max-w-full items-center gap-1.5 rounded-md pr-1 pl-3 text-sm">
-          <span className="size-5 rounded-sm bg-[linear-gradient(135deg,#7d8794,#3b4350)]" />
-          <span className="truncate">{photo}</span>
-          <span className={buttonVariants({ size: "icon-sm", variant: "ghost" })}>
-            <XIcon aria-hidden="true" />
-          </span>
-        </span>
-      )}
       <span className="flex items-center justify-between gap-2">
         <span
           className={buttonVariants({
@@ -284,7 +302,7 @@ export function ProblemBox({
         >
           <PaperclipIcon aria-hidden="true" />
         </span>
-        <span className={buttonVariants({ size: "bar" })}>{submit ?? t("Build my plan")}</span>
+        <span className={buttonVariants({ size: "bar" })}>{submit}</span>
       </span>
     </div>
   );

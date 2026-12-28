@@ -891,22 +891,6 @@ msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "Lektionen von {company} gibt es ab {date} wieder"
 
-#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
-#: src/company/problem-start.tsx
-msgctxt "L1B2he"
-msgid "This one isn’t here anymore. Pick another, or write your own."
-msgstr "Diese Option gibt es nicht mehr. Wähl eine andere oder schreib selbst eine."
-
-#: src/company/problem-start.tsx
-msgctxt "ojy0Aw"
-msgid "Your photo"
-msgstr "Dein Foto"
-
-#: src/company/problem-start.tsx
-msgctxt "_n9ikB"
-msgid "Your file"
-msgstr "Deine Datei"
-
 #. Over the last courses on a product's page, after the ones for each thing people do with it.
 #: src/company/product-uses.tsx
 msgctxt "iteS1w"
@@ -1023,6 +1007,22 @@ msgstr "Wir finden heraus, was dir hilft"
 msgctxt "Ub1lE8"
 msgid "What should we change?"
 msgstr "Was sollen wir ändern?"
+
+#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
+#: src/company/use-problem-box.ts
+msgctxt "L1B2he"
+msgid "This one isn’t here anymore. Pick another, or write your own."
+msgstr "Diese Option gibt es nicht mehr. Wähl eine andere oder schreib selbst eine."
+
+#: src/company/use-problem-box.ts
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr "Dein Foto"
+
+#: src/company/use-problem-box.ts
+msgctxt "_n9ikB"
+msgid "Your file"
+msgstr "Deine Datei"
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx

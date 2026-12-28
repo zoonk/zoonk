@@ -300,6 +300,11 @@ msgid "Your robots"
 msgstr "내 로봇 기업"
 
 #: src/demo/brand-frame.tsx
+msgctxt "brandDemo.odXlk8"
+msgid "Log in"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
 msgid "Home"
 msgstr "홈"
@@ -329,6 +334,11 @@ msgstr "계획"
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "검색"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.uS3qEu"
+msgid "What do you want to do?"
+msgstr ""
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
@@ -401,24 +411,9 @@ msgid "Shift before the hill, not on it"
 msgstr "언덕에서 말고 언덕 전에 변속하기"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.sw4MsJ"
-msgid "Fix a flat without a shop"
-msgstr "가게에 가지 않고 펑크 때우기"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.W49SrD"
-msgid "Brakes that scream in the rain"
-msgstr "비 오는 날 끼익거리는 브레이크"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.L-7uUM"
-msgid "Something else in mind?"
-msgstr "다른 생각이 있으신가요?"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.lnZvgd"
-msgid "I want to"
-msgstr "하고 싶은 것"
+msgctxt "brandDemo.REIuQp"
+msgid "Bikes for getting around town, and how to keep them rolling."
+msgstr ""
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx

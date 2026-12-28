@@ -891,22 +891,6 @@ msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "{company}에서 {date}부터 레슨을 다시 이용할 수 있어요"
 
-#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
-#: src/company/problem-start.tsx
-msgctxt "L1B2he"
-msgid "This one isn’t here anymore. Pick another, or write your own."
-msgstr "이 항목은 더 이상 없어요. 다른 항목을 선택하거나 직접 작성해 보세요."
-
-#: src/company/problem-start.tsx
-msgctxt "ojy0Aw"
-msgid "Your photo"
-msgstr "내 사진"
-
-#: src/company/problem-start.tsx
-msgctxt "_n9ikB"
-msgid "Your file"
-msgstr "내 파일"
-
 #. Over the last courses on a product's page, after the ones for each thing people do with it.
 #: src/company/product-uses.tsx
 msgctxt "iteS1w"
@@ -1023,6 +1007,22 @@ msgstr "도움이 될 내용을 찾는 중"
 msgctxt "Ub1lE8"
 msgid "What should we change?"
 msgstr "무엇을 바꾸면 좋을까요?"
+
+#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
+#: src/company/use-problem-box.ts
+msgctxt "L1B2he"
+msgid "This one isn’t here anymore. Pick another, or write your own."
+msgstr "이 항목은 더 이상 없어요. 다른 항목을 선택하거나 직접 작성해 보세요."
+
+#: src/company/use-problem-box.ts
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr "내 사진"
+
+#: src/company/use-problem-box.ts
+msgctxt "_n9ikB"
+msgid "Your file"
+msgstr "내 파일"
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx

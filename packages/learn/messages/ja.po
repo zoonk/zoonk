@@ -1322,6 +1322,11 @@ msgctxt "fnihsY"
 msgid "Leave"
 msgstr "中断する"
 
+#: src/_components/task-header-menu.tsx
+msgctxt "y7b8vA"
+msgid "Screen options"
+msgstr "画面のオプション"
+
 #: src/_components/task-header.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
@@ -1331,11 +1336,6 @@ msgstr "サイドバーを折りたたむ"
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "サイドバーを展開する"
-
-#: src/_components/task-header.tsx
-msgctxt "y7b8vA"
-msgid "Screen options"
-msgstr "画面のオプション"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "1SAg7b"

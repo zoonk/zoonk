@@ -300,6 +300,11 @@ msgid "Your robots"
 msgstr "Robotların"
 
 #: src/demo/brand-frame.tsx
+msgctxt "brandDemo.odXlk8"
+msgid "Log in"
+msgstr ""
+
+#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
 msgid "Home"
 msgstr "Ana sayfa"
@@ -329,6 +334,11 @@ msgstr "Plan"
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "Ara"
+
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.uS3qEu"
+msgid "What do you want to do?"
+msgstr ""
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
@@ -401,24 +411,9 @@ msgid "Shift before the hill, not on it"
 msgstr "Vitesi yokuşta değil, yokuştan önce değiştir"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.sw4MsJ"
-msgid "Fix a flat without a shop"
-msgstr "Patlak lastiği tamircisiz onar"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.W49SrD"
-msgid "Brakes that scream in the rain"
-msgstr "Yağmurda gıcırdayan frenler"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.L-7uUM"
-msgid "Something else in mind?"
-msgstr "Aklında başka bir şey mi var?"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.lnZvgd"
-msgid "I want to"
-msgstr "Hedefim"
+msgctxt "brandDemo.REIuQp"
+msgid "Bikes for getting around town, and how to keep them rolling."
+msgstr ""
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx
