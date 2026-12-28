@@ -37,7 +37,10 @@ function useSectionTitles(): Record<JobSection, string> {
       description: "Over what a company says of itself, at the end of its job.",
       message: "About the company",
     }),
-    does: t("What you’ll do"),
+    does: t({
+      description: "Over the work of a company's job, read by the company.",
+      message: "What they’ll do",
+    }),
     offers: t({
       description: "Over what a company gives whoever takes its job, read by the company.",
       message: "What they get",

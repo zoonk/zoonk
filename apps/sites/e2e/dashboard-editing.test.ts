@@ -160,7 +160,7 @@ test("adds a job from another posting's list, a line each, with the place typed 
   await page.keyboard.type("Porto, Portugal");
 
   await page
-    .locator("section", { has: page.getByRole("heading", { name: "What you’ll do" }) })
+    .locator("section", { has: page.getByRole("heading", { name: "What they’ll do" }) })
     .getByRole("button", { name: "Add a line" })
     .click();
 
