@@ -74,7 +74,7 @@ function readFull({
   return { found, full };
 }
 
-/** The question to ask now, and whether the test open, or the one a start opens unasked, has any left. */
+/** The question to ask now, and whether the open test, or the quick one with none open, has any left. */
 export function findPlacementQuestion({ facts, plan, today }: QuestionInput) {
   const { build, confirmationAnswers, evidence, exam, items, ownLevel, testSkills } = facts;
   const { answeredOnly, areaShares, focusAreas, knownAreas, quickFormat } = exam;
@@ -135,12 +135,5 @@ export function findPlacementQuestion({ facts, plan, today }: QuestionInput) {
     return { ...read, found, full, settled: found.skillId === null };
   }
 
-  const startsFull = !sitting && turn.progress.answers > 0;
-
-  return {
-    ...read,
-    found: quick,
-    full,
-    settled: startsFull ? full.questions === 0 : openSubjects === 0,
-  };
+  return { ...read, found: quick, full, settled: openSubjects === 0 };
 }

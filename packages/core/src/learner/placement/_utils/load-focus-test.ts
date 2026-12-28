@@ -52,7 +52,7 @@ type FocusTestRead = {
     nextSkillId: string | null;
     /** Subjects quick questions can check that still have something to ask. */
     openSubjects: number;
-    /** The test open now, or the one a start opens unasked, has nothing left to ask. */
+    /** The open test, or the quick one with none open, has nothing left to ask. */
     settled: boolean;
     waiting: boolean;
   };

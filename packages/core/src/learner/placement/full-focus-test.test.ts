@@ -133,6 +133,25 @@ describe("an exam goal's full Focus test", () => {
     });
   });
 
+  it("is offered beside the quick test on a goal placed before the test kept its own state", async () => {
+    const { goal, items, user } = await fullTestGoal();
+    const [item] = items;
+
+    await attemptFixture({
+      isCorrect: true,
+      isPlacement: true,
+      itemId: item!.id,
+      skillId: item!.skillId,
+      userId: user.id,
+    });
+
+    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
+      placement: {
+        focusTest: { checkpoint: null, offers: [{ length: "quick" }, { length: "wholeCourse" }] },
+      },
+    });
+  });
+
   it("skips what the learner knows with the basics under it, once, and Undo brings it back", async () => {
     const { answerAll, goal, skippedAreas } = await fullTestGoal();
     const last = await answerAll((subject) => subject === "Direito");

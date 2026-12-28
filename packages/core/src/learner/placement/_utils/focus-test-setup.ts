@@ -16,7 +16,7 @@ import {
 import { type PlanGraph, type PlanSettings } from "../../../plans/path/plan-state";
 import { type GoalSkillNode } from "../../_utils/goal-skill-graph";
 import { type TestProgress, getAreaOrder, getTestProgress } from "../focus-test-progress";
-import { type FocusTestRecord, isFocusTestStarted, readFocusTestRecord } from "../focus-test-state";
+import { type FocusTestRecord, readFocusTestRecord } from "../focus-test-state";
 import { type TestSubject, listTestSubjects, mapSkillAreas } from "../focus-test-subjects";
 import { getKnownSubjects, getOwnLevel } from "../placement-contract";
 import { isOwnMaterialTest } from "../placement-material";
@@ -132,11 +132,6 @@ export function toTestSetup({
 
 /** When the test started, which is when a learner who passed placement by had its questions owed. */
 function getTestStart(setup: TestSetup | null): Date | null {
-  if (setup && !setup.record) {
-    // As its first saved record will say (`startRecord`).
-    return isFocusTestStarted(setup.goal) ? setup.goal.createdAt : null;
-  }
-
   const startedAt = setup?.record?.startedAt;
   return startedAt ? new Date(startedAt) : null;
 }

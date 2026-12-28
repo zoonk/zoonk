@@ -383,13 +383,13 @@ describe("the saved Focus test summary", () => {
   it("keeps a numeric answer settled when the focused part changes", async () => {
     const { focusPart, goal } = await focusedPartGoal();
 
-    const before = await readSummary(goal.id);
+    await expect(readSummary(goal.id)).resolves.toMatchObject({ complete: true });
 
     await expect(focusPart(2)).resolves.toMatchObject({ status: "applied" });
 
     const summary = await readSummary(goal.id);
 
-    expect(summary).toMatchObject({ asked: before?.asked, offerQuestions: before?.offerQuestions });
+    expect(summary).toMatchObject({ complete: true });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
 });
