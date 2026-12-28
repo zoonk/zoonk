@@ -50,7 +50,7 @@ struct DrawnBoardView: View {
       // The last one stays with its question once everything is in place.
       shownId: (placing.inHand ?? placing.situations.last)?.id,
       arrives: landing != nil && placing.inHand != nil,
-      isLow: isLow, icons: stage.book.icons, iconFrame: $iconFrame)
+      isLow: isLow && !isPaneSplit, icons: stage.book.icons, iconFrame: $iconFrame)
   }
 
   private var endings: some View {
