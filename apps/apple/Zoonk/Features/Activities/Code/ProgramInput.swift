@@ -82,7 +82,9 @@ struct ProgramInputLines: View {
   private func value(_ mark: ProgramInputMark) -> Text {
     switch mark {
     case .read:
-      Text("Read", tableName: "ActivitiesCode", comment: "[line-was-read] VoiceOver: the program read this line")
+      Text(
+        "Read", tableName: "ActivitiesCode",
+        comment: "[line-was-read] VoiceOver: the program read this line")
     case .readNow:
       Text(
         "Read on this step", tableName: "ActivitiesCode",
