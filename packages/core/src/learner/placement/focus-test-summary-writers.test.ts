@@ -389,7 +389,7 @@ describe("the saved Focus test summary", () => {
 
     const summary = await readSummary(goal.id);
 
-    expect(summary).toMatchObject({ complete: true, offerQuestions: null });
+    expect(summary).toMatchObject({ complete: true });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
 });

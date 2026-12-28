@@ -24,6 +24,7 @@ import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.api.models.FocusTestFocus
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
+import com.zoonk.api.models.PlacementLength
 import com.zoonk.api.models.PlanChange
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -103,6 +104,7 @@ class FocusTestViewModelTest {
                     override suspend fun startPlacementSitting(
                         session: AuthenticatedSession,
                         goalId: String,
+                        length: PlacementLength?,
                     ): Placement {
                         starts++
                         return answer.await()

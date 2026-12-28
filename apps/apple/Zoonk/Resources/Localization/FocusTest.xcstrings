@@ -1,6 +1,29 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld lessons" : {
+      "comment" : "Under “Your plan skips”: how many lessons the test's answers took out",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lesson"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lessons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld" : {
       "comment" : "A subject's right answers of those chosen, as in “1 of 4”.",
       "localizations" : {
@@ -51,8 +74,8 @@
     "Already know some of this?" : {
 
     },
-    "Answer more questions" : {
-      "comment" : "Opens another Focus test sitting from its result on the plan"
+    "Also finds lessons you can skip" : {
+      "comment" : "What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name."
     },
     "Change focus" : {
       "comment" : "Opens the choice of the subjects the plan gives more time"
@@ -95,6 +118,9 @@
     "Focus test" : {
       "comment" : "Title of an exam goal's Focus test"
     },
+    "Full test" : {
+      "comment" : "The longer of the Focus test's two lengths, on the card or row that offers it."
+    },
     "Give these subjects more time?" : {
       "comment" : "Title of the focus the Focus test proposes for a plan already there"
     },
@@ -106,9 +132,6 @@
     },
     "Listening: not in this test" : {
       "comment" : "A listening part of the exam that the Focus test can't ask about"
-    },
-    "More questions" : {
-      "comment" : "A row on the Focus test's result: more of the test's questions"
     },
     "None" : {
       "comment" : "Beside “Your plan's focus”: the plan gives no subject more time."
@@ -130,6 +153,9 @@
     },
     "Practical part: not in this test" : {
       "comment" : "A practical part of the exam that the Focus test can't ask about"
+    },
+    "Quick test" : {
+      "comment" : "The shorter of the Focus test's two lengths, on the card that offers it."
     },
     "See my result" : {
       "comment" : "Button that ends the Focus test with the answers given so far and shows its result."
@@ -216,29 +242,6 @@
     "Your choice" : {
       "comment" : "Beside “Your plan's focus”: the focus is one the learner picked."
     },
-    "Your plan also skips %lld lessons you already know." : {
-      "comment" : "Under the Focus test's suggested subjects, when its answers skip lessons",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "Your plan also skips %lld lesson you already know."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "Your plan also skips %lld lessons you already know."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Your plan gives these subjects more time." : {
       "comment" : "Under the Focus test's result when the plan already follows it"
     },
@@ -247,6 +250,9 @@
     },
     "Your plan now gives these subjects more time." : {
       "comment" : "After applying the focus the Focus test proposed"
+    },
+    "Your plan skips" : {
+      "comment" : "On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”."
     },
     "Your plan skips %lld lessons you already know" : {
       "comment" : "Title of the Focus test's result with no subjects to focus on",

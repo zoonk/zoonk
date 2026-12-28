@@ -32,6 +32,7 @@ import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlacementCompletion
+import com.zoonk.api.models.PlacementLength
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.ReleaseConfirmedSetupInput
@@ -525,6 +526,7 @@ class FakeOnboardingApi : OnboardingApi {
     override suspend fun startPlacementSitting(
         session: AuthenticatedSession,
         goalId: String,
+        length: PlacementLength?,
     ): Placement {
         sittingsStarted++
         writeFailure?.let { throw it }

@@ -315,9 +315,16 @@ describe(finishGoalPlacement, () => {
     }
 
     expect(sortIds([...asked])).toStrictEqual(sortIds(skills.map((skill) => skill.id)));
-    expect(placement).toMatchObject({ complete: true, status: "done" });
+    expect(placement).toMatchObject({ status: "done" });
 
-    expect(sortIds(placement?.knownSkillIds ?? [])).toStrictEqual(
+    await finishGoalPlacement({ goalId: goal.id, input: {} });
+
+    const skipped = await db.query.planItems.findMany({
+      columns: { skillId: true },
+      where: { plan: { goalId: goal.id }, status: "testedOut" },
+    });
+
+    expect(sortIds(skipped.flatMap((item) => item.skillId ?? []))).toStrictEqual(
       sortIds(skills.slice(1).map((skill) => skill.id)),
     );
   });
@@ -361,7 +368,7 @@ describe(finishGoalPlacement, () => {
 
     expect(placement).toMatchObject({
       complete: false,
-      needsItems: [skills[missing]?.id],
+      needsItems: expect.arrayContaining([skills[missing]?.id]),
       status: "waitingForQuestions",
     });
   });

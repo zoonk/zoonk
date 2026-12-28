@@ -1,6 +1,9 @@
 "use client";
 
-import { type FocusTestSitting } from "@zoonk/core/learner/placement/focus-test-contract";
+import {
+  type FocusTestLengthOffer,
+  type FocusTestSitting,
+} from "@zoonk/core/learner/placement/focus-test-contract";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { startTransition, useState } from "react";
 import { type GenerationRun } from "../generation/generation-run";
@@ -182,9 +185,9 @@ export function useFocusTest({
     return closed;
   };
 
-  const start = async (): Promise<SaveResult> => {
+  const start = async (length?: FocusTestLengthOffer["length"]): Promise<SaveResult> => {
     analytics.markStarted();
-    const outcome = await untilNavigation(actions.start().catch(() => FAILED));
+    const outcome = await untilNavigation(actions.start(length).catch(() => FAILED));
 
     if (outcome === LEFT) {
       return LEFT;
@@ -278,7 +281,7 @@ export function useFocusTest({
     },
     failed,
     isPending,
-    onContinueTest: () => save("other", start),
+    onContinueTest: () => save("other", () => start("wholeCourse")),
     onDone: () => save("main", leave),
     onFinish: () => phase.kind === "ended" && save("main", () => close(phase.sitting)),
     /** A learner who never started has nothing to close on a plan that's already theirs. */
@@ -286,10 +289,10 @@ export function useFocusTest({
       save(button, () => (closes ? close(waiting?.sitting) : leave())),
     onRetryWait: () => {
       if (!isPending) {
-        save("main", start);
+        save("main", () => start());
       }
     },
-    onStart: () => save("main", start),
+    onStart: (length: FocusTestLengthOffer["length"]) => save("main", () => start(length)),
     phase,
     poll,
     pressed,

@@ -1,4 +1,7 @@
-import { type FocusTestView } from "@zoonk/core/learner/placement/focus-test-contract";
+import {
+  type FocusTestLengthOffer,
+  type FocusTestView,
+} from "@zoonk/core/learner/placement/focus-test-contract";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PlacementOutcome } from "../onboarding/onboarding-actions";
 import { type PlacementTestActions } from "../placement-test/placement-test-actions";
@@ -16,6 +19,6 @@ export type FocusTestActions = {
     onboardingMissions?: OnboardingMissionsView | null;
   } | null>;
   get: () => Promise<PlacementOutcome>;
-  /** Opens the next sitting; asked again, it returns the one already open. */
-  start: () => Promise<PlacementOutcome>;
+  /** Opens a sitting of the picked length, or the one offered first; asked again, it returns the one already open. */
+  start: (length?: FocusTestLengthOffer["length"]) => Promise<PlacementOutcome>;
 };

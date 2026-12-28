@@ -41,7 +41,7 @@ export type UpcomingChallengeQuestionsRequest =
       status: "start";
     };
 
-/** Learner POSTs only; claims AI help once per fight and refuses a call gated by Plus. */
+/** Learner POSTs only; refuses writing the learner's plan has no room for and a call gated by Plus. */
 export async function requestChallengeQuestions({
   planItemId,
 }: {
@@ -70,6 +70,5 @@ export async function requestChallengeQuestions({
     platform: await getRequestPlatform(),
     skillIds: preview.skillIds,
     target: FIGHT_QUESTIONS,
-    targetId: planItemId,
   });
 }

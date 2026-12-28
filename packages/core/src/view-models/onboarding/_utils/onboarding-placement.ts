@@ -79,7 +79,8 @@ async function readFocus({
     userId: goal.userId,
   });
 
-  const offer = state.focusTest?.offer ?? null;
+  const quick = state.focusTest?.offers.find((offered) => offered.length === "quick");
+  const offer = quick ? { minutes: quick.minutes, questions: quick.questions } : null;
   const test = { kind: "focus" as const, offer };
 
   if (record?.sitting || state.focusTest?.checkpoint) {

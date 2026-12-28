@@ -172,7 +172,9 @@ export async function loadEvidence({
     ...new Map([...attempts, ...testAnswers].map((row) => [row.id, row])).values(),
   ].toSorted((a, b) => a.answeredAt.getTime() - b.answeredAt.getTime() || a.id.localeCompare(b.id));
 
+  const testIds = new Set(testAnswers.map((attempt) => attempt.id));
   const evidence: PlacementEvidence[] = [];
+  const testEvidence: PlacementEvidence[] = [];
   const confirmationAnswers: PlacementEvidence[] = [];
 
   for (const attempt of chronological) {
@@ -180,6 +182,10 @@ export async function loadEvidence({
 
     if (answer) {
       evidence.push(answer);
+
+      if (testIds.has(attempt.id)) {
+        testEvidence.push(answer);
+      }
 
       const answerData = isJsonObject(attempt.answer) ? attempt.answer : {};
 
@@ -200,6 +206,8 @@ export async function loadEvidence({
     confirmationAnswers,
     evidence,
     sittingOutcomes: sittingAnswers.map((attempt) => getOutcome(attempt)),
+    /** The answers `testSkills` counts. */
+    testEvidence,
     testSkills,
   };
 }
