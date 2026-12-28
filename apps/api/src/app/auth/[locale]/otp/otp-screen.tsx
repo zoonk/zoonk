@@ -17,9 +17,7 @@ type OTPPageProps = PageProps<"/auth/[locale]/otp">;
 
 async function readCodeRequest(searchParams: OTPPageProps["searchParams"]) {
   const params = await searchParams;
-  // A code page the release before this one opened still names the email in its address.
-  const earlierEmail = typeof params.email === "string" ? params.email : null;
-  const email = (await readCodeEmail(params.code)) ?? earlierEmail;
+  const email = await readCodeEmail(params.code);
 
   return { email, redirectTo: readRedirectTo(params.redirectTo) };
 }

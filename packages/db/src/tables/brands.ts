@@ -17,7 +17,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, subscriptions, users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { courses } from "./courses";
 import {
   academyCourseKind,
@@ -120,7 +120,7 @@ export const brandPages = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     language: varchar({ length: 10 }).notNull(),
-    /** Says what the company offers, under its academy's name. Required once released. */
+    /** Says what the company offers, under its academy's name. Null until the academy's run writes it. */
     line: text(),
     model: text(),
     organizationId: uuid("organization_id").notNull(),
@@ -132,7 +132,6 @@ export const brandPages = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({ explorer: jsonb(), question: text() }),
   },
   (t) => [
     foreignKey({
@@ -357,10 +356,6 @@ export const brandProblems = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({
-      publishedAt: timestamp("published_at", { precision: 3 }),
-      starterPosition: smallint("starter_position"),
-    }),
   },
   (t) => [
     foreignKey({
