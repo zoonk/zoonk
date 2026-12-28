@@ -1,15 +1,17 @@
 "use client";
 
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { received } from "@zoonk/learn/_components/live-limit";
+import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { GateWords } from "@zoonk/learn/_components/subscribe-gate";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
-import { type GoalError, useGoalLimitError } from "@zoonk/learn/onboarding/goal-errors";
+import { type GoalLimit, needsAccountFor } from "@zoonk/learn/onboarding/onboarding-actions";
 import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
+import dynamic from "next/dynamic";
 import { useState, useTransition } from "react";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
 import { Link, useRouter } from "../i18n/navigation";
@@ -17,17 +19,19 @@ import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { getConsentPath } from "./consent-path";
 import { prepareForJobAction } from "./job-actions";
 
+/** Only after the API refuses a plan, so nobody who just reads a job downloads it. */
+const JobLimitNote = dynamic(() => import("./job-limit-note"));
+
 /** What stopped the plan. A job the company closed meanwhile shows as closed. */
 export type Stop =
-  | { error: GoalError; kind: "error" }
+  | { kind: "failed" }
+  | { kind: "limit"; limit: GoalLimit }
   | { hasOpenJobs: boolean; kind: "closed" }
   | { kind: "subscribe" };
 
 export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jobSlug: string }) {
-  const t = useExtracted();
   const router = useRouter();
   const locale = useAppLocale();
-  const limitError = useGoalLimitError();
   const [stop, setStop] = useState<Stop | null>(null);
   const [asking, startTransition] = useTransition();
   const { leave, leaving } = useLeavePage();
@@ -68,13 +72,11 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
         case "subscriptionNeeded":
           setStop({ kind: "subscribe" });
           return;
-        case "failed": {
-          const message = t("We couldn’t start your plan. Try again.");
-          setStop({ error: { message, needsAccount: false }, kind: "error" });
+        case "failed":
+          setStop({ kind: "failed" });
           return;
-        }
         case "limitReached":
-          setStop({ error: limitError(outcome), kind: "error" });
+          setStop({ kind: "limit", limit: received(outcome) });
           return;
         default:
           outcome satisfies never;
@@ -110,7 +112,7 @@ export function PrepareAction({
     );
   }
 
-  if (stop?.kind === "error" && stop.error.needsAccount) {
+  if (stop?.kind === "limit" && needsAccountFor(stop.limit.reason)) {
     return (
       <EnterLink className={className} href={signUpHref} link={DocumentLink} size="lg">
         {t("Create a free account")}
@@ -129,8 +131,12 @@ export function PrepareAction({
 export function JobNote({ stop }: { stop: Exclude<Stop, { kind: "closed" }> }) {
   const t = useExtracted();
 
-  return stop.kind === "error" ? (
-    <GoalErrorMessage error={stop.error} />
+  if (stop.kind === "limit") {
+    return <JobLimitNote limit={stop.limit} />;
+  }
+
+  return stop.kind === "failed" ? (
+    <ChangeSaveError>{t("We couldn’t start your plan. Try again.")}</ChangeSaveError>
   ) : (
     <div role="alert">
       <GateWords
