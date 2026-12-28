@@ -2,7 +2,7 @@ import { isPlainObject } from "@zoonk/utils/json";
 import { maskPrivateText } from "@zoonk/utils/mask-private-text";
 import { type CaptureResult, type PostHogConfig, type Properties } from "posthog-js";
 
-/** Where the recorder puts a stylesheet's whole text, about 500 KB of ours, which names nobody. */
+/** Where the recorder puts a stylesheet's whole text, which is large, ours, and names nobody. */
 const STYLESHEET_ATTRIBUTE = "_cssText";
 
 /** A heatmap keys its clicks by the page's address. */

@@ -17,7 +17,7 @@ Count source lines, test lines and test cases per workspace first and last, so t
 
 Over about 8,000 lines, split the files among readers by directory, so copies and twins land in one batch ([orchestration](../../guides/orchestration.md)). Readers only report: file, lines, what to do instead, and why nothing needs it. They look for:
 
-- **Copies:** the same logic, query, piece or test setup written again, in the same words or others; a helper re-spelled beside the one that exists. In the last audit this was almost half of all the lines that could go.
+- **Copies:** the same logic, query, piece or test setup written again, in the same words or others; a helper re-spelled beside the one that exists.
 - **Unused reach:** an option or parameter no caller passes, or all pass alike; a field, prop, column or return value nobody reads; an export nothing imports.
 - **Cases that can't happen:** a guard, fallback, retry or `catch` for a value the types, the schema or the caller already rule out; support for data or clients that never reached production.
 - **Indirection:** a wrapper that only forwards, a type that renames another, a file that holds one line for one caller.

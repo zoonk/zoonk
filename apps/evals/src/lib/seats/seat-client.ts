@@ -18,7 +18,7 @@ export type SeatQuestion = {
 
 export type SeatAnswer = {
   text: string;
-  /** With the client's own tokens: about 900 beside a schema for Claude, 300 for GPT. */
+  /** Includes the client's own tokens. */
   usage: { input: number; output: number; reasoning?: number };
 };
 

@@ -8,14 +8,14 @@ const MIN_MAX_SECONDS = 18;
 
 /**
  * A whole syllable in one character: a Han character, a kana, a Hangul block, a syllabary's sign or
- * a digit. Learner-paced Mandarin and Japanese passages read at 3.1 to 5 a second (Nov 2026).
+ * a digit. Learner-paced Mandarin and Japanese passages read at 3.1 to 5 a second.
  */
 const SYLLABLE =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Bopomofo}\p{Script=Yi}\p{Script=Ethiopic}\p{Script=Cherokee}\p{Script=Canadian_Aboriginal}\p{Script=Vai}\p{Nd}]/gu;
 
 /**
  * A letter that carries a vowel the text doesn't write, as in Hebrew, Arabic, Hindi or Thai. Long
- * Hebrew passages read at 9.3 letters a second and up, against 9 and up in Latin (Nov 2026).
+ * Hebrew passages read at about as many letters a second as Latin ones.
  */
 const VOWEL_CARRYING_LETTER =
   /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Thai}\p{Script=Lao}\p{Script=Tibetan}\p{Script=Myanmar}\p{Script=Khmer}\p{Script=Meetei_Mayek}\p{Script=Javanese}\p{Script=Balinese}\p{Script=Buginese}]/gu;

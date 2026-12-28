@@ -4,7 +4,7 @@ const SECONDS_PER_MINUTE = 60;
 
 /**
  * Gemini Live bills the whole call again with every reply, so a call costs more a minute the longer
- * it runs. Fitted to calls of 2 and 6 minutes (22 Dec 2026), rounded up.
+ * it runs. Fitted to real calls, rounded up.
  */
 const GEMINI_SECOND_COST_MICROS = 400;
 const GEMINI_SECOND_SQUARED_COST_MICROS = 0.7;

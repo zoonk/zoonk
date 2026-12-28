@@ -14,10 +14,8 @@ import { readStaffInput } from "./input";
 import { staffRead } from "./read";
 
 /**
- * Lessons the platform drafts per rolling 24 hours, across staff. A language lesson's activities
- * cost about $0.03, its grammar tip about $0.05 (the writer about $0.006, the lesson check about
- * $0.04), and another lesson's activities about $0.25; at worst (every call retried 4 times on the
- * dearest route) one costs about $2.
+ * Lessons the platform drafts per rolling 24 hours, across staff. A lesson's activities cost cents,
+ * and a couple of dollars at worst, with every call retried on the dearest route.
  */
 export const LESSONS_PER_DAY = 1000;
 

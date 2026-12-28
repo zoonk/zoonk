@@ -18,10 +18,9 @@ import {
 } from "./typed-answer-match";
 
 /**
- * On 48 cases × 3 runs (9 Dec 2026), Luna got 139 of 144 verdicts right at $0.15 per 1k, 1.9 s p50
- * and 4.5 s p95, failing 3 right answers; Haiku 5.5 got 137 at $0.25 per 1k, 2.0 s p50 and 5.5 s
- * p95. They claimed 9 and 11 of 366 key points the answer never stated. Read side by side, Luna's
- * feedback was as clear and shorter, and Haiku's invented corrections for standard English.
+ * In its eval, Luna and Haiku 5.5 got nearly every verdict right, Luna for less. Both now and then
+ * claim a key point the answer never stated. Read side by side, Luna's feedback was as clear and
+ * shorter, and Haiku's invented corrections for standard English.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5", "google/gemini-3.5-flash-lite"] as const;

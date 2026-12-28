@@ -7,9 +7,8 @@ import systemPrompt from "./icon-match.prompt.md";
 import { type IconNeed } from "./icon-need";
 
 /**
- * On the icon-match eval (26 Dec 2026), Luna at minimal reasoning scored 9.9 of 10 at $0.26 per
- * 1,000 lessons and 2.3s p50. Haiku 5.5 scored 9.2 ($0.20) and Gemini 3.5 Flash-Lite 9.4 ($0.61),
- * both at minimal too.
+ * In the icon-match eval, Luna at minimal reasoning scored highest. Haiku 5.5, a little cheaper,
+ * and Gemini 3.5 Flash-Lite, dearer, scored lower, both at minimal too.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "minimal";

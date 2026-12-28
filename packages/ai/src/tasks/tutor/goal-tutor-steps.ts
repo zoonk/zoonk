@@ -32,10 +32,10 @@ function calledAny({ names, steps }: { names: readonly string[]; steps: Prepared
 }
 
 /**
- * Once a search found sources, the answer is in them: at its own level the model took 7.1 s p50 to
- * start writing and asked for lookups it didn't need, at `low` 0.9 s (26 Dec 2026). `low` reads what
- * a source states but often misses what one only implies, so it needs the search's ten sources.
- * Without sources it answers from memory, so it keeps its own level.
+ * Once a search found sources, the answer is in them: at its own level the model takes several
+ * seconds to start writing and asks for lookups it doesn't need. `low` reads what a source states
+ * but often misses what one only implies, so it needs the search's ten sources. Without sources it
+ * answers from memory, so it keeps its own level.
  */
 const SOURCES_REASONING = "low" satisfies Reasoning;
 

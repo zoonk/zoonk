@@ -43,8 +43,8 @@ function sharesObject(first: ReadonlySet<string>, second: ReadonlySet<string>): 
 }
 
 /**
- * Only names that act on the same thing go to the reuse decision, so an ENEM graph of 135 skills
- * asks about 46 of them.
+ * Only names that act on the same thing go to the reuse decision, so a big graph asks about few of
+ * its skills.
  */
 export function findTwinCandidates<TSkill extends NamedSkill>(
   skills: readonly TSkill[],

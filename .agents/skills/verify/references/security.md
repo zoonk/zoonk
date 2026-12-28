@@ -7,7 +7,7 @@ The builder sends the bad requests first ([attack it](attack.md)); this review a
 - Every Server Action export and route handler is a public endpoint anyone can POST to. Each one authenticates, authorizes through a core capability (the [core contract](../../../../packages/core/AGENTS.md): the acting learner comes from the session, never from the request), validates and bounds its input at the boundary, and returns only what that caller may see.
 - Ownership: an id in a URL, form or body (a goal, session, lesson, essay, upload) is checked against the signed-in learner on every read and write (`packages/core/src/learner/_utils/owned-goal.ts` is the pattern). Core's real-database tests cover each capability as its owner, another learner and signed out; HTTP tests only cover the transport. `--intruder` loads the pages as another learner after the learner warmed them, and fails if they carry the learner's email, account id or full name.
 - For each decision that spends, publishes, grants, cancels or limits, find what it reads and who can write that. A reported length or count, an edited `details`, a file's own metadata, an email typed into a form and text a model or a web page wrote are claims (root `AGENTS.md`), and a check covers only what it saw: share the bytes you compared, not the file whose title or first pages matched.
-- Better Auth's endpoints and defaults stay as they are (root `AGENTS.md`).
+- Better Auth's endpoints and defaults stay as they are.
 
 ## Data exposure
 
@@ -32,7 +32,7 @@ The builder sends the bad requests first ([attack it](attack.md)); this review a
 
 - `verify:diff` blocks credentials and env files in the diff; a new env var goes in the PR's migration guide.
 - When `pnpm-lock.yaml` or `pnpm-workspace.yaml` changes, `verify:diff` runs `pnpm audit --prod` and blocks an advisory the change adds, and `pnpm audit --audit-level high` covers dev and build tools too; a registry error means unverified, not clean. PRs that don't change dependencies skip `pnpm audit`, and pre-existing `pnpm audit` advisories wait for the weekly dependency update instead of getting GitHub issues. A new dependency must earn its place: needed, maintained, latest stable, no install scripts; `allowBuilds` and `overrides` in `pnpm-workspace.yaml` and GitHub Actions pinned to commit SHAs are part of the same review.
-- The shared response headers live in `packages/core/src/security/headers.ts` (no CSP yet), and the API's origin checks for cookie-authenticated writes in `apps/api/src/proxy.ts`, covered by `apps/api/e2e/me.test.ts`. Header values and cookie flags (Secure, HttpOnly, SameSite) are checked on a deployed preview (`pnpm preview`, then `curl -sI <url>`), not on local http servers, whose defaults differ. Better Auth owns its own CSRF and cookie behavior.
+- The shared response headers live in `packages/core/src/security/headers.ts` (no CSP yet), and the API's origin checks for cookie-authenticated writes in `apps/api/src/proxy.ts`. Header values and cookie flags (Secure, HttpOnly, SameSite) are checked on a deployed preview (`pnpm preview`, then `curl -sI <url>`), not on local http servers, whose defaults differ. Better Auth owns its own CSRF and cookie behavior.
 - Verification output is an artifact too: `verify:pages` keeps no request headers or query strings in its report, and screenshots of a persona carry only seeded data.
 
 ## Where to run it

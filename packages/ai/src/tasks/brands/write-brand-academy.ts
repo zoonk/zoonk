@@ -13,10 +13,7 @@ import { fillPageWords } from "./company-box-label";
 import { countLinesInAnotherScript } from "./page-script";
 import promptTemplate from "./write-brand-academy.prompt.md";
 
-/**
- * Two blind readers compared its pages with Sonnet 5.6's and with the page they replace, for 16
- * companies (23 Dec 2026): Opus won 23 of the 32 reads, Sonnet 8, the old page 1.
- */
+/** Blind readers preferred Opus's pages to Sonnet 5.6's for most companies. */
 const defaultModel = "anthropic/claude-opus-5.6";
 const defaultReasoning: Reasoning = "low";
 const fallbackModels = ["openai/gpt-6.1-terra"] as const;

@@ -16,7 +16,7 @@ A shorter film keeps the opening, one goal, the press, two of the four and the c
 
 ## Write it
 
-- **Setup, then turn.** Two short lines per scene, and the second one changes the first: "Practice speaking Spanish. Then call the landlord." "Ada Lovelace coded without a computer. You have Wi-Fi." The first line also says what the app does: "Call the landlord" alone never told anyone it was speaking practice.
+- **Setup, then turn.** Two short lines per scene, and the second one changes the first: "Practice speaking Spanish. Then call the landlord." "Ada Lovelace coded without a computer. You have Wi-Fi." The first line also says what the app does: "Call the landlord" alone doesn't say it's speaking practice.
 - **The app is the punchline or the proof,** never an interruption. "Is light a wave or a particle? Yes." lands because the real question on screen agrees.
 - **Pick subjects adults brag about:** rent in another language, SQL, black holes. Fractions and labeled diagrams make the same film look like school.
 - **Only what the app teaches well.** Every goal, object and label on screen is something you learn by reading, answering, speaking or solving on a phone: subjects, languages, exams, careers, code, reading music. Playing an instrument and singing go to a waitlist (`instrument` in `packages/ai/src/tasks/goals/understand-goal.prompt.md`), and skills of the hand or body, such as cooking, drawing, dancing or repairs, stay out of films too, even in a fast list or a pile of pictures.
@@ -33,4 +33,4 @@ A shorter film keeps the opening, one goal, the press, two of the four and the c
 - What a voice says and what its bubble shows match word for word.
 - Hold the plan long enough to read a few lessons: it's what people get.
 - A question the viewer should answer stays uncovered for two seconds before anything lands on it.
-- The close holds the address for three to four seconds, with something moving. Longer, and it's the part viewers say drags.
+- The close holds the address for three to four seconds, with something moving. Longer drags.

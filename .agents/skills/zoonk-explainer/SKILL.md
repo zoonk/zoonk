@@ -34,7 +34,7 @@ Follow [making an explainer](references/making.md), from the script to the finis
 - **Every fact is checked at its source,** and a number that a viewer could doubt shows its source on screen, with `credit`.
 - **A subject that only one language has gets an equal one,** never a translation: a Portuguese grammar rule becomes an English one that trips up as many people.
 - **Fast, and never still.** The narrator talks quickly, pauses are short, and something moves in every second. A slow stretch is cut, not filled.
-- **The voice and the music come from the models in [making an explainer](references/making.md#record),** never from a free or system one. Those were tried, and they sound foreign, flat or cheap from the first second.
+- **The voice and the music come from the models in [making an explainer](references/making.md#record),** never from a free or system one. Those sound foreign, flat or cheap.
 - **A playlist has one track.** Every new video in it, in every language, [reuses that recording](references/making.md#the-playlists-track): the track is nearly all of what a video costs.
 - **Every frame carries zoonk.com.** The renderer draws it, so keep the bottom right corner clear.
 - **This repository is public.** It holds the styles, the tools and small examples. A video's own folder (its script, scenes and recordings) goes beside the finished video, where the user asked, and never in a commit here.

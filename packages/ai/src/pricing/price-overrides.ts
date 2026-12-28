@@ -3,8 +3,8 @@ import { type ModelPricing } from "./gateway-prices";
 const TOKENS_PER_MILLION = 1_000_000;
 
 /**
- * Google bills speech by audio tokens (pricing page, checked 6 Oct 2026), but the AI SDK reports
- * speech in seconds of audio.
+ * Google bills speech by audio tokens (its pricing page), but the AI SDK reports speech in seconds
+ * of audio.
  */
 const GEMINI_AUDIO_TOKENS_PER_SECOND = 25;
 
@@ -19,11 +19,11 @@ function geminiSpeech({ audio, text }: GeminiSpeechPrice): ModelPricing {
   };
 }
 
-/** Azure's retail price list for fast transcription (4 Dec 2026), billed by the second. */
+/** From Azure's retail price list for fast transcription, billed by the second. */
 const AZURE_FAST_TRANSCRIPTION_USD_PER_HOUR = 0.36;
 const SECONDS_PER_HOUR = 3600;
 
-/** Models the gateway's list doesn't price, from the providers' pricing pages (6 Oct 2026). */
+/** Models the gateway's list doesn't price, from the providers' pricing pages. */
 export const PRICE_OVERRIDES: Readonly<Record<string, ModelPricing>> = {
   "azure/fast-transcription": {
     input: 0,
@@ -54,7 +54,7 @@ function perToken({ cached, input, output }: GeminiTextPrice) {
 /** From `from` (UTC), it replaces the current price. */
 type PriceChange = { from: string; model: string; pricing: ModelPricing };
 
-/** Announced on the providers' pricing pages (checked 28 Dec 2026). */
+/** Announced on the providers' pricing pages. */
 export const PRICE_CHANGES: readonly PriceChange[] = [
   // Google doubles its prices for Gemini 3.8 Flash and for speech on 1 January 2027.
   {

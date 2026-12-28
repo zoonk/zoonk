@@ -1,6 +1,6 @@
 /**
- * Whether the learner is speaking, from their own microphone: their words come back as text only
- * 1.3 to 1.8 s later, too late to tell them they're heard or to keep the character's goodbye from
+ * Whether the learner is speaking, from their own microphone: their words come back as text up to
+ * two seconds later, too late to tell them they're heard or to keep the character's goodbye from
  * talking over them. It hears sound, not words, so a noisy room counts as speaking.
  */
 

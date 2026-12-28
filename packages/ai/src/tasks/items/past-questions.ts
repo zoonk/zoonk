@@ -9,11 +9,10 @@ import { type GeneratedItem, UNDRAWN_ITEM_SCHEMAS } from "./item-schemas";
 import systemPrompt from "./past-questions.prompt.md";
 
 /**
- * The answer must copy papers exactly. On 5 cases (8 Nov 2026), two of them whole real papers as
- * the parser reads them, Luna scored 9.08 at $1.93/1k and Gemini 3.8 Flash 8.98 at $41.98/1k. Read
- * blind, Luna won 2 and tied 3: on Enem 2023 it restored the spaces the parser drops between words,
- * which Flash copied into every question. On the first 3 cases Haiku 5.5 also copied every question
- * with the right key (9.58).
+ * The answer must copy papers exactly. In its eval, Luna scored as well as Gemini 3.8 Flash for a
+ * fraction of its price, and a blind read preferred it: it restored the spaces the parser drops
+ * between words, which Flash copied into every question. Haiku 5.5 also copied every question with
+ * the right key.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5", "google/gemini-3.8-flash"] as const;

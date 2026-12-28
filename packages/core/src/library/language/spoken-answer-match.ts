@@ -22,7 +22,7 @@ export type SpokenAnswerMatch = {
 };
 
 const MAX_WORDS_TO_EXPLAIN = 2;
-// Keep the threshold below the 450 ms startup observed when Safari with AirPods clipped the opening.
+// Below the startup at which Safari with AirPods clips the opening.
 const MISSED_START_MIN_MIC_STARTUP_MS = 400;
 // A quick word like "a" takes about this long to say, which bounds how many words a late start can hide.
 const SHORTEST_WORD_MS = 200;

@@ -16,7 +16,7 @@ const CACHE_CONTROL = "public, max-age=3600, s-maxage=86400";
 
 /**
  * Vercel bundles routes with the same limits into one function; a limit of its own keeps the
- * certificate fonts (about 24 MB) out of the function every page runs in.
+ * certificate fonts out of the function every page runs in.
  */
 export const maxDuration = 30;
 

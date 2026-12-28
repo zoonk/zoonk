@@ -12,4 +12,4 @@ Show someone new to Zoonk how a goal becomes a study plan they can start right a
 - **App Store pictures.** They live beside the words, and [a workflow uploads them](references/consoles.md#app-store-pictures). Never upload one on Apple's website: a file that stops halfway makes Apple refuse the whole release.
 - **Store drafts.** [Save and reopen the drafts](references/consoles.md) of the App Store words and of Play's listing in the same task. Never submit for review or publish. The App Store's saved listing goes out with the next [app release](../zoonk-app-release/SKILL.md), so save only what is true of that build; Play's waits for the owner to send it. What's new in each version belongs to the app release, not here.
 
-The references cover store limits, search behavior and upload requirements as of December 2026. Recheck in the console and the linked store guidance before relying on them.
+The references cover store limits, search behavior and upload requirements. Recheck in the console and the linked store guidance before relying on them.

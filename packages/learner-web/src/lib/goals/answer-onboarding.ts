@@ -9,7 +9,10 @@ import { httpStatus } from "@zoonk/utils/http-status";
 import { getPageLanguage } from "../../i18n/page-language";
 import { sendFromBrowser } from "../api/browser-api";
 
-/** Past this, a stalled connection says it didn't save instead of spinning: the API answers in about 3 s at worst. */
+/**
+ * Past this, a stalled connection says it didn't save instead of spinning: the API answers far
+ * sooner.
+ */
 const ANSWER_DEADLINE_MS = 15_000;
 
 /** Sending these again can't change the answer: they're refusals, not lost requests. */

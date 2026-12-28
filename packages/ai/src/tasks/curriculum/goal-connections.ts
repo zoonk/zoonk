@@ -11,8 +11,8 @@ import systemPrompt from "./goal-connections.prompt.md";
 
 /**
  * Written in the background for one learner's plan, so the cheapest model that says each lesson's
- * role truly wins: Luna at low (comparison `luna-low-sentence-per-skill-v3`, 5 Dec 2026). Haiku 5.5
- * overclaimed more, so it only backs Luna up.
+ * role truly wins: Luna at low (comparison `luna-low-sentence-per-skill-v3`). Haiku 5.5 overclaimed
+ * more, so it only backs Luna up.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "low";

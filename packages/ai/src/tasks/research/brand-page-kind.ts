@@ -15,9 +15,8 @@ const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
 /**
- * On 28 cases × 3 runs in English, Portuguese and Japanese (19 Dec 2026), Decider V1.3 got all 84
- * labels right at $0.0191 per 1k and 0.31 s at the median; Jev 1.16.0 got 81, missing three of the
- * brand's own pages but never calling a user's, partner's, customer's or mixed page the brand's own.
+ * In its eval, Decider V1.3 got every label right; Jev 1.16.0 missed some of the brand's own pages
+ * but never called a user's, partner's, customer's or mixed page the brand's own.
  */
 const DECISION_MODEL = "perplexity/pplx-decider-v1.3";
 const FALLBACK_DECISION_MODEL = "typesafe-ai/jev-1.16.0";

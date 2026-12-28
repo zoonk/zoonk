@@ -30,8 +30,8 @@ permissions:
   actions: read
 
 env:
-  # Some connections to GitHub crawl for over 15 minutes. Git gives up on one that stays under 1 MB/s
-  # for 30 seconds, so actions/checkout tries again on a new one.
+  # Some connections to GitHub crawl. Git gives up on one that stays under 1 MB/s for 30 seconds, so
+  # actions/checkout tries again on a new one.
   GIT_HTTP_LOW_SPEED_LIMIT: 1000000
   GIT_HTTP_LOW_SPEED_TIME: 30
   # setup-node gives the jobs their Node, so pnpm skips downloading devEngines' runtime.
@@ -80,8 +80,7 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.changed != 'false' }}
     runs-on: ubuntu-latest
-    # A shard takes 7 to 10 minutes when it has no build to start from, which downloads every
-    # dependency too.
+    # Room for a shard with no build to start from, which downloads every dependency too.
     timeout-minutes: 15
     concurrency:
       group: ${{ github.workflow }}-tests-${{ matrix.shard }}-${{ github.event.pull_request.number || github.run_id }}
@@ -141,8 +140,7 @@ jobs:
   lint:
     name: ${{ matrix.job }}
     runs-on: ubuntu-latest
-    # Either job takes 10 to 12 minutes when it has no build to start from, which downloads every
-    # dependency too.
+    # Room for a job with no build to start from, which downloads every dependency too.
     timeout-minutes: 20
     concurrency: &gradle-concurrency
       group: ${{ github.workflow }}-${{ matrix.job }}-${{ github.event.pull_request.number || github.run_id }}

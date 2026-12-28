@@ -24,9 +24,9 @@ import { formatUsedSituations, getSituationSeed } from "./used-situations";
 import taskPrompt from "./write-item-set.prompt.md";
 
 /**
- * In the `write-item-set` eval, Terra scored close to Opus at a tenth of the cost (8 Nov 2026), and
- * Gemini Helium's keys were all right (`helium-keys`, 22 Dec 2026). Sonnet 5.5 costs half as much as
- * Helium, but stays a candidate until the owner reads the two blind.
+ * In the `write-item-set` eval, Terra scored close to Opus at a fraction of the cost, and Gemini
+ * Helium's keys were all right (`helium-keys`). Sonnet 5.5 costs less than Helium, but stays
+ * a candidate until the owner reads the two blind.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-helium"] as const;

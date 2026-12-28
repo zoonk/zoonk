@@ -8,8 +8,8 @@ export const IMAGE_STYLE_VERSION = 6;
 
 /**
  * A hook or step picture is landscape, leaving room on a phone for the words and options under it,
- * and costs less than 1024x1280 portrait (158 output tokens against 173 on gpt-image-2.5-flare, 2
- * Nov 2026). A picture that is an answer option is square, since options sit in a grid (196 tokens).
+ * and costs less than 1024x1280 portrait. A picture that is an answer option is square, since
+ * options sit in a grid.
  */
 export const IMAGE_SIZES = { landscape: "1536x1024", square: "1024x1024" } as const;
 

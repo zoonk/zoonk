@@ -8,9 +8,8 @@ import systemPrompt from "./work-field.prompt.md";
 import { WORK_FIELDS } from "./work-fields";
 
 /**
- * It runs in the background, so the cheapest model that sorts every case right wins. On 12 cases ×
- * 2 runs (9 Dec 2026), Haiku 5.5, Luna and Flash Lite each sorted all 24, at $0.07, $0.10 and
- * $0.25 per 1k.
+ * It runs in the background, so the cheapest model that sorts every case right wins: Haiku 5.5,
+ * Luna and Flash Lite all did in its eval, Haiku for the least.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.5-flash-lite"] as const;

@@ -72,7 +72,7 @@ test-mac build-mac-tests: api-client
 		$(MAC_TEST_LIMITS) $(MAC_TEST_ACTION)
 
 # Runs what `build-mac-tests` compiled from the list Xcode wrote of it. Given the project instead,
-# xcodebuild resolves every package again before the first test, half a minute on a CI runner.
+# xcodebuild resolves every package again before the first test.
 run-mac-tests:
 	xcodebuild -quiet test-without-building -xctestrun $(wildcard DerivedData/Make/Build/Products/$(UNIT_TEST_SCHEME)*.xctestrun) \
 		$(MAC_DESTINATION) $(MAC_TEST_LIMITS) $(XCODEBUILD_ARGUMENTS)

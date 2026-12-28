@@ -24,8 +24,8 @@ const FORMULA_GAP = String.raw`[^\p{Script=Latin}\p{N}]*`;
 
 /**
  * A page's own notes are phrases ("Use this space for computations.", a running header) repeated
- * page after page (8 to 16 times in real papers); an instruction a few questions share repeats
- * less, and a figure's lone labels and symbols ("α", "Tempo") aren't phrases.
+ * page after page; an instruction a few questions share repeats less, and a figure's lone labels
+ * and symbols ("α", "Tempo") aren't phrases.
  */
 const PAGE_NOTE_REPEATS = 5;
 const PAGE_NOTE_WORDS = 3;

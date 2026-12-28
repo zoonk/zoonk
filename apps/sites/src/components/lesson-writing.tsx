@@ -7,7 +7,7 @@ import { LessonWait } from "./lesson-wait";
 import { SetupBack } from "./setup/setup-back";
 import { WritingProgress } from "./setup/writing-progress";
 
-/** From its name to its last screen, three first lessons took 125 to 155 seconds (24 Dec 2026). */
+/** What a first lesson usually takes, from its name to its last screen. */
 const USUAL_SECONDS = 140;
 
 /** A course's first lesson while it's written, for whoever pressed Start before it was. */

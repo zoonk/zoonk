@@ -31,7 +31,7 @@ export function ShapedImage({ above, text }: { above: number; text: ShapedText }
 
 /*
  * Each picture inside Satori's drawing (an <img> or an inline <svg>) costs librsvg one compositing
- * pass over the whole canvas, about 0.1 s each on the print sheet, so marks are drawn with boxes.
+ * pass over the whole canvas, slow on the print sheet, so marks are drawn with boxes.
  */
 
 /** The check's legs, stroke and place as shares of its box, matched to the design's 16-unit glyph. */

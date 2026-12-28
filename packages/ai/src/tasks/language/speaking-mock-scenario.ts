@@ -11,16 +11,15 @@ import toeflPrompt from "./speaking-mock-scenario-toefl.prompt.md";
 import mockPrompt from "./speaking-mock-scenario.prompt.md";
 
 /**
- * Usually written ahead, so the next try starts at once. Luna scored 9.3 on the IELTS and 8.7 on
- * the TOEFL mock (27 Sep 2026). Haiku 5.5 scored 8.40 at $1.57 per 1k on 3 mocks × 2 runs (9 Dec
- * 2026), against Luna's 9.53 at $0.97.
+ * Usually written ahead, so the next try starts at once. In its eval, Luna scored higher than Haiku
+ * 5.5 for less.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
 /**
  * TOEFL iBT Speaking takes about 8 minutes: 7 sentences to repeat, then 4 interview questions of 45
- * seconds (ETS, checked Sep 2026:
+ * seconds (ETS:
  * https://www.in.ets.org/content/dam/ets-india/pdfs/toefl/toefl-ibt-test-overview.pdf). IELTS
  * Speaking takes 11 to 14 minutes in three parts.
  */

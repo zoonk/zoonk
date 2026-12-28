@@ -9,8 +9,8 @@ import { type WordReading } from "./language-audio-prompt";
 import systemPrompt from "./match-clip-reading.prompt.md";
 
 /**
- * In the `match-clip-reading` eval (26 Dec 2026), Luna and Haiku 5.5 never passed a wrong reading,
- * and Luna costs less. Gemini 3.5 Flash Lite passed two wrong Mandarin tones and syllables.
+ * In the `match-clip-reading` eval, Luna and Haiku 5.5 never passed a wrong reading, and Luna costs
+ * less. Gemini 3.5 Flash Lite passed wrong Mandarin tones and syllables.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;

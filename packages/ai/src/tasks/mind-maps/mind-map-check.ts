@@ -15,10 +15,10 @@ import { type MindMapStructure, listMindMapTexts } from "./mind-map-schema";
 import { compareMindMapText } from "./mind-map-text";
 
 /**
- * In the `mind-map-check` eval (17 Dec 2026), Gemini 3.8 Flash made the right call on 28 of 30 English,
- * Portuguese and Spanish reads and flagged no right word, at an eighth of Hydrogen's price. It misreads
- * letters that carry marks or aren't Latin, so `MARK_READER_LOCALES` go to Helium, which matched
- * Hydrogen there (21 Dec 2026).
+ * In the `mind-map-check` eval, Gemini 3.8 Flash made the right call on nearly every English,
+ * Portuguese and Spanish read and flagged no right word, for a fraction of Hydrogen's price. It
+ * misreads letters that carry marks or aren't Latin, so `MARK_READER_LOCALES` go to Helium, which
+ * matched Hydrogen there.
  */
 const defaultModel = "google/gemini-3.8-flash";
 const defaultReasoning: Reasoning = "none";
@@ -40,8 +40,8 @@ function chooseReader({ language, model }: { language: string; model?: string })
 
 /**
  * Gemini 3.8 Flash now and then writes a control character for an accented letter ("Id\u0000e" for
- * "Idée"; 2 of about 40 reads of French, Spanish, Portuguese, German and Italian maps, 17 Dec 2026),
- * which would fail a right picture, so such a reading throws and its step reads the picture again.
+ * "Idée"), which would fail a right picture, so such a reading throws and its step reads the
+ * picture again.
  */
 const CONTROL_CHARACTER = /[^\P{Cc}\t\n\r]/u;
 

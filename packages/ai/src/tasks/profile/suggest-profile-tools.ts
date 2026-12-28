@@ -12,11 +12,11 @@ import { toBullets } from "../_utils/to-bullets";
 import systemPrompt from "./suggest-profile-tools.prompt.md";
 
 /**
- * On 19 cases (20 Nov 2026), GPT-6 Luna scored 9.29 over 3 runs at $0.26/1k and Gemini 3.8 Flash
- * 9.32 at $2.83/1k; a blind read found them even, Luna better when little is known (Gemini leans to
- * office apps for a teenager) and Gemini better at country apps. GPT-6.1 Terra (9.36, 1 run) costs
- * 6x Luna for no visible gain. Haiku 5.5 (8.65) and Flash Lite (8.64) listed categories ("PDF"),
- * generic office apps for a Brazilian nurse or law intern, and duplicates.
+ * In its eval, GPT-6 Luna scored as well as Gemini 3.8 Flash for a fraction of the price; a blind
+ * read found them even, Luna better when little is known (Gemini leans to office apps for a
+ * teenager) and Gemini better at country apps. GPT-6.1 Terra costs more for no visible gain. Haiku
+ * 5.5 and Flash Lite listed categories ("PDF"), generic office apps for a Brazilian nurse or law
+ * intern, and duplicates.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

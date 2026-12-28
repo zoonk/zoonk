@@ -5,7 +5,7 @@ import { type OnboardingStep, type OnboardingView } from "../onboarding-contract
 import { type OnboardingGuide, toOnboardingGuide } from "../onboarding-guide-contract";
 import { isPlanRevealOwed } from "../onboarding-steps";
 
-/** Production medians from confirming a goal to starting its first lesson (December 2026). */
+/** Production medians from confirming a goal to starting its first lesson. */
 const PREPARATION_MINUTES = { language: 1, learn: 2 } as const;
 const EXAM_PREPARATION_MINUTES = { noticeRead: 3, noticeUnread: 4 } as const;
 

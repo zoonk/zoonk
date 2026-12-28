@@ -9,9 +9,9 @@ import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./check-level-test-questions.prompt.md";
 
 /**
- * A missed flaw reaches every learner of the pair, and the writer is Anthropic's, so the check isn't. In
- * the `check-level-test-questions` eval (2 Dec 2026), Terra and Gemini 4 Carbon caught all 18 planted
- * flaws, Terra at about a fifth of the price.
+ * A missed flaw reaches every learner of the pair, and the writer is Anthropic's, so the check
+ * isn't. In the `check-level-test-questions` eval, Terra and Gemini 4 Carbon caught every planted
+ * flaw, Terra for far less.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";

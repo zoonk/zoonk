@@ -38,10 +38,10 @@ const systemPrompt = rulesTemplate
   .replace("{{FORMATTING}}", () => formattingRules.trimEnd());
 
 /**
- * `getLessonWriterModel` picks the first writer; each model falls back to the others, all from other
- * families, so an outage at one provider doesn't stop lessons. These models also fix drafts and write
- * activities. Neon is Google's: Carbon failed a quarter of its calls (`screen-carbon`, 2 Dec 2026), and
- * Helium explained 3 of 12 answer keys falsely (`helium-keys`, 22 Dec 2026).
+ * `getLessonWriterModel` picks the first writer; each model falls back to the others, all from
+ * other families, so an outage at one provider doesn't stop lessons. These models also fix drafts
+ * and write activities. Neon is Google's: Carbon often failed its calls (`screen-carbon`), and
+ * Helium explained some answer keys falsely (`helium-keys`).
  */
 export const WRITER_MODELS = [
   "openai/gpt-6.1-terra",
@@ -52,10 +52,10 @@ export const WRITER_MODELS = [
 const [defaultModel, sharedLessonModel] = WRITER_MODELS;
 
 /**
- * A shared lesson spreads Opus's price across its readers: the owner's blind reads picked it over Gemini 4
- * Neon (`neon-low-vs-opus`) and GPT-6.2 Sol (`cost-sol-current-5-dec`), and readers preferred 5.6 to 5.5
- * (`opus-5-6`). A personal lesson takes Terra, which scored close to Opus at an eighth of its cost
- * (8 Nov 2026).
+ * A shared lesson spreads Opus's price across its readers: the owner's blind reads picked it over
+ * Gemini 4 Neon (`neon-low-vs-opus`) and GPT-6.2 Sol (`cost-sol-current-5-dec`), and readers
+ * preferred 5.6 to 5.5 (`opus-5-6`). A personal lesson takes Terra, which scored close to Opus at a
+ * fraction of its cost.
  */
 export function getLessonWriterModel({ reuse }: { reuse: CallReuse }): string {
   return reuse === "personal" ? defaultModel : sharedLessonModel;

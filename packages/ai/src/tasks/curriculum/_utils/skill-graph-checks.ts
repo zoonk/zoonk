@@ -187,8 +187,8 @@ function findTextbookChains(graph: Graph): SkillGraphProblem[] {
 }
 
 /**
- * The plan would teach what the exam doesn't ask before what it does (the Câmara's IT opened on 26
- * lessons of records formats, Oct 2026).
+ * The plan would teach what the exam doesn't ask before what it does, such as opening the Câmara's
+ * IT on dozens of lessons of records formats.
  */
 function findOffNoticeFirst(skills: readonly CheckedGraphSkill[]): SkillGraphProblem[] {
   return [...Map.groupBy(skills, (skill) => skill.area).entries()].flatMap(([area, inArea]) => {

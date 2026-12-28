@@ -14,10 +14,10 @@ import {
 import { type MindMapStructure } from "./mind-map-schema";
 
 /**
- * Flare and Muse Image 2.0 tie: blind readers split 7 to 10 with 9 ties and the owner found them
- * about the same (comparisons `mind-map-image/muse-image-2-0` and `muse-image-2-0-second-read`, 22
- * Dec 2026). Both cost $0.01 a map. Muse drew in 5.4 s to Flare's 12 s and misspelled a word on 0 of
- * 24 maps to Flare's 3 of 27. The owner kept Flare to use our OpenAI credits, with Muse behind it.
+ * Flare and Muse Image 2.0 tie: blind readers split and the owner found them about the same
+ * (comparisons `mind-map-image/muse-image-2-0` and `muse-image-2-0-second-read`). They cost the
+ * same; Muse draws faster and misspells fewer words. The owner kept Flare to use our OpenAI
+ * credits, with Muse behind it.
  */
 const defaultModel = "openai/gpt-image-2.5-flare";
 

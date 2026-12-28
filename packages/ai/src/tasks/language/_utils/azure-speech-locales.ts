@@ -1,6 +1,6 @@
 import { getFormattingLocale } from "@zoonk/utils/locale";
 
-/** Fast transcription's locales in Microsoft Learn's "Language and voice support" (4 Dec 2026). */
+/** Fast transcription's locales in Microsoft Learn's "Language and voice support". */
 const AZURE_SPEECH_LOCALES = [
   "af-ZA",
   "am-ET",

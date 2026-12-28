@@ -8,9 +8,9 @@ import { IMAGE_SIZES, type ImageCanvas, type ImagePalette } from "./image-style"
 import promptTemplate from "./lesson-diagram.prompt.md";
 
 /**
- * In the `lesson-diagram` eval (16 Dec 2026), Terra drew the most usable pictures, and medium
- * reasoning drew no better. No Claude model backs it up, since Opus broke off its SVG's JSON in 26
- * of 48 runs.
+ * In the `lesson-diagram` eval, Terra drew the most usable pictures, and medium reasoning drew no
+ * better. No Claude model backs it up, since Opus broke off its SVG's JSON in about half of its
+ * runs.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";

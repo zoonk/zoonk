@@ -177,8 +177,8 @@ function createStage(browser: Browser, loadPicture: LoadPicture): Stage {
 }
 
 /**
- * A browser takes about 350 MB on Vercel, where one server makes many lessons at once and has 4 GB
- * (measured 27 Dec 2026), so each waits its turn for a few seconds instead of running out of memory.
+ * A browser takes hundreds of megabytes, and one server on Vercel makes many lessons at once, so
+ * each waits its turn for a few seconds instead of running out of memory.
  */
 const MOST_BROWSERS = 4;
 const lanes: Promise<unknown>[] = Array.from({ length: MOST_BROWSERS }, () => Promise.resolve());
