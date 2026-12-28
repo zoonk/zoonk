@@ -53,7 +53,14 @@ function TestedCard({
   const facts = [
     level,
     t({ description: "On somebody's skill: they passed its test on Zoonk.", message: "Tested" }),
-    formatIsoDate({ isoDate: day, locale, role: "rowMonth", today: day, year: "always" }),
+    // Kept on one line: a short month and its year can meet the card's edge.
+    formatIsoDate({
+      isoDate: day,
+      locale,
+      role: "rowMonth",
+      today: day,
+      year: "always",
+    }).replaceAll(" ", "\u00A0"),
   ];
 
   return (
