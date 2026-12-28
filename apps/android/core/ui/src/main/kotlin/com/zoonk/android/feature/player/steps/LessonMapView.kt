@@ -3,11 +3,13 @@ package com.zoonk.android.feature.player.steps
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.player.drawing.Drawing
 import com.zoonk.android.feature.player.drawing.DrawingPart
+import com.zoonk.android.feature.player.drawing.areLong
+import com.zoonk.android.feature.player.drawing.sizedTo
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.theme.zoonk
@@ -246,32 +250,48 @@ private fun MindMapIdea(
     }
 }
 
-/** The lesson's cases side by side: what each looks like, the word they know, then its name. */
+/** The lesson's cases: what each looks like, the word they know, then its name. */
 @Composable
 private fun MapCases(
     cases: List<LessonMapIdeasInnerCasesInner>,
     drawing: Drawing,
 ) {
+    val isLong = cases.map { it.part }.areLong()
+
     Column {
         cases.forEachIndexed { index, case ->
             if (index > 0) HorizontalDivider()
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = CASE_HEIGHT).padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                DrawingPart(drawing, case.place.toInt(), case.part, CASE_BOX)
-                Column(Modifier.weight(1f)) {
-                    Text(case.word, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                    case.realName?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)) }
-                    case.line?.let {
-                        RichInlineText(
-                            it,
-                            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-                        )
+            if (isLong) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    DrawingPart(drawing, case.place.toInt(), case.part, LONG_CASE_BOX, Modifier.sizedTo(case.part, LONG_CASE_BOX))
+                    CaseWords(case)
+                }
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = CASE_HEIGHT).padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.width(CASE_BOX.width), contentAlignment = Alignment.Center) {
+                        DrawingPart(drawing, case.place.toInt(), case.part, CASE_BOX, Modifier.sizedTo(case.part, CASE_BOX))
                     }
+                    CaseWords(case, Modifier.weight(1f))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CaseWords(
+    case: LessonMapIdeasInnerCasesInner,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Text(case.word, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+        case.realName?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)) }
+        case.line?.let {
+            RichInlineText(it, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         }
     }
 }
@@ -279,6 +299,8 @@ private fun MapCases(
 private val CENTER_WIDTH = 288.dp
 
 private val CASE_BOX = DpSize(148.dp, 84.dp)
+
+private val LONG_CASE_BOX = DpSize(288.dp, 84.dp)
 
 private val CASE_HEIGHT = 56.dp
 

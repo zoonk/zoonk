@@ -2,10 +2,12 @@ package com.zoonk.android.feature.player.engine
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.player.drawing.BoardProgress
 import com.zoonk.android.feature.player.drawing.DrawnScreen
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.ui.components.TaskSegment
 import kotlinx.serialization.Serializable
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 
@@ -22,13 +24,30 @@ val LessonStep.drawnPlay: DrawnScreen.Played? get() = (content as? StepContent.E
 /** The lesson's own endings, where each item is answered with a tap and put right at once. */
 val LessonStep.isDrawnBoard: Boolean get() = (content as? StepContent.Activity)?.drawn != null
 
-/** Whether each situation of a drawn board went to its place on the first tap; null on any other step. */
-internal fun LessonPlayerState.firstTaps(stepId: String): List<Boolean>? {
-    val step = steps[stepId]?.takeIf { it.isDrawnBoard } ?: return null
-    val pairs = (answers[stepId] as? LessonAnswer.Activity)?.answer?.assignmentPairs ?: return null
-    val board = (step.content as StepContent.Activity).content as CategorizeContent
-    return board.value.fields.items
-        .map { pairs[it.id] == it.groupId }
+/** Each situation of a drawn board is a question of its own, so it has a segment of its own, judged by its first tap; null on any other step. */
+internal fun LessonPlayerState.boardSegments(
+    stepId: String,
+    status: TaskSegment,
+): List<TaskSegment>? {
+    val step = steps[stepId]?.content as? StepContent.Activity
+    val asks = step?.drawn?.content?.asks ?: return null
+    val homes =
+        (step.content as CategorizeContent)
+            .value.fields.items
+            .associate { it.id to it.groupId }
+    val isCurrent = status == TaskSegment.Current
+    val made = BoardProgress.read(practiceWork[BoardProgress.KEY])
+    val landed = if (isCurrent) made.landed else asks.size
+    val taps = if (isCurrent) made.firstTaps else (answers[stepId] as? LessonAnswer.Activity)?.answer?.assignmentPairs
+
+    return asks.mapIndexed { index, ask ->
+        when {
+            isCurrent && index > landed -> TaskSegment.Ahead
+            status == TaskSegment.Ahead || taps == null || index >= landed -> status
+            taps[ask.itemId] == homes[ask.itemId] -> TaskSegment.Right
+            else -> TaskSegment.Wrong
+        }
+    }
 }
 
 /** Whether the lesson draws or runs what it teaches. */
