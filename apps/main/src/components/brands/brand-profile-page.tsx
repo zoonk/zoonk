@@ -7,9 +7,11 @@ import { breadcrumbJsonLd } from "@/lib/public/structured-data";
 import { type BrandProfile } from "@zoonk/core/brands/directory/contract";
 import { type BrandOpeningSummary } from "@zoonk/core/brands/openings/contract";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
+import { getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { BrandMark } from "@zoonk/learner-web/brands/brand-mark";
 import { ProfileFollow } from "@zoonk/learner-web/brands/profile-follow";
 import { AcademyPartLinks, listAcademyParts } from "@zoonk/learner-web/company/academy-parts";
+import { groupAcademy } from "@zoonk/learner-web/company/group-academy";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
@@ -40,14 +42,16 @@ async function BrandCourses({ brand }: { brand: BrandProfile }) {
       <div className="st-wrap st-room">
         <Headline>{t("Courses")}</Headline>
         <ul className="st-brand-courses">
-          {brand.courses.map((course) => (
-            <li key={course.id}>
-              <Link href={`/b/${brand.slug}/c/${course.slug}`}>
-                {course.title}
-                <ChevronRightIcon aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
+          {brand.allCourses
+            .filter(({ byZoonk }) => byZoonk)
+            .map((course) => (
+              <li key={course.id}>
+                <Link href={`/b/${brand.slug}/c/${course.slug}`}>
+                  {course.title}
+                  <ChevronRightIcon aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
         </ul>
       </div>
     </Field>
@@ -168,13 +172,14 @@ async function ZoonkBrandHero({ brand }: { brand: BrandProfile }) {
 }
 
 async function CompanyGoal({ brand }: { brand: BrandProfile }) {
-  const t = await getExtracted();
+  const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
+  const page = await getSitePage({ language, organizationId: brand.id });
 
   return (
     <CompanyBox
       companySlug={brand.slug}
       example={
-        brand.example ??
+        page?.example ||
         t({
           description:
             "The gray example after “I want to” in the box on a brand's page. {product} is something it makes, like “Lumen One”.",
@@ -195,8 +200,10 @@ async function CompanyGoal({ brand }: { brand: BrandProfile }) {
 async function CompanyPage({ brand }: { brand: BrandProfile }) {
   const t = await getExtracted();
 
+  const academy = groupAcademy(brand);
+
   const parts = listAcademyParts({
-    academy: brand,
+    academy,
     color: brand.color,
     coursesPath: `/b/${brand.slug}/courses`,
   });
@@ -219,7 +226,7 @@ async function CompanyPage({ brand }: { brand: BrandProfile }) {
       >
         <div className="st-brand-ways">
           <ProfileFollow brand={brand} className="st-brand-follow" />
-          {hasCourses && <AcademyPartLinks shelves={brand.shelves} />}
+          {hasCourses && <AcademyPartLinks shelves={academy.shelves} />}
         </div>
         {!hasCourses && <CompanyGoal brand={brand} />}
       </CenterHero>
@@ -253,7 +260,7 @@ async function CompanyPage({ brand }: { brand: BrandProfile }) {
 export async function BrandProfilePage({ brand }: { brand: BrandProfile }) {
   const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
   const pathname = `/b/${brand.slug}`;
-  const isCompany = brand.kind === "company";
+  const isCompany = brand.isClaimed;
 
   return (
     <PublicPage ownStart pathname={pathname} tone={isCompany ? "violet" : "sky"}>
@@ -266,7 +273,7 @@ export async function BrandProfilePage({ brand }: { brand: BrandProfile }) {
         ]}
       />
       {isCompany ? <CompanyPage brand={brand} /> : <ZoonkBrandHero brand={brand} />}
-      {brand.courses.length > 0 && <BrandCourses brand={brand} />}
+      {brand.allCourses.some(({ byZoonk }) => byZoonk) && <BrandCourses brand={brand} />}
       {isCompany && <BrandJobs brandSlug={brand.slug} />}
       {brand.url && (
         <Field tone="paper">

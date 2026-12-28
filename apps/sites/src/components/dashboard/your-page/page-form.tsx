@@ -17,7 +17,7 @@ import { PageLanguages } from "./page-languages";
 
 type PageWords = { color: string | null; example: string; line: string | null; name: string };
 
-/** The page's own words, and the name of each group of courses by the group's id. */
+/** The page's own words, and the name of each topic by the topic's id. */
 type Words = PageWords & Record<string, string | null>;
 
 function clean(words: Words): Record<string, string | null> {
@@ -30,11 +30,12 @@ function clean(words: Words): Record<string, string | null> {
 export function PageForm({
   canManage,
   company,
+  courses,
   languages,
   page,
-  shelves,
   title,
-}: Pick<EditableBrandPage, "company" | "languages" | "shelves"> & {
+  topics,
+}: Pick<EditableBrandPage, "company" | "courses" | "languages" | "topics"> & {
   /** Its name, logo and color are an admin's. */
   canManage: boolean;
   page: NonNullable<EditableBrandPage["page"]>;
@@ -44,9 +45,6 @@ export function PageForm({
   const t = useExtracted();
   const { publish, publishing } = usePublish();
 
-  // The page names its groups once it has two.
-  const named = shelves.filter((shelf) => shelf.title !== null && shelves.length > 1);
-
   const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({
     clean,
     saved: {
@@ -54,10 +52,11 @@ export function PageForm({
       example: page.example,
       line: page.line,
       name: company.name,
-      ...Object.fromEntries(named.map((shelf) => [shelf.id, shelf.title])),
+      ...Object.fromEntries(topics.map((topic) => [topic.id, topic.name])),
     },
   });
 
+  const ideas = courses.filter(({ kind }) => kind === "idea");
   const isChanged = Object.keys(set).length > 0;
   // One the page never had stays empty until it's written; nothing with words can lose them.
   const isComplete = Object.keys(set).every((field) => field === "color" || set[field]);
@@ -128,23 +127,27 @@ export function PageForm({
             theirs={toTheirs("example", page.example)}
             value={words.example}
           />
-          {named.length > 0 && (
+          {topics.length > 0 && (
             <div className="flex flex-col gap-4">
               <PageSectionTitle>
                 {t({
-                  description:
-                    "Over the names of the groups of courses on a company's page, one for each kind of customer.",
-                  message: "Groups of courses",
+                  description: "In a change to a company's page: what its courses are grouped by.",
+                  message: "Topics",
                 })}
               </PageSectionTitle>
-              {named.map((shelf, index) => (
+              {topics.map((topic, index) => (
                 <TextField
-                  key={shelf.id}
-                  label={t("Group {number}", { number: String(index + 1) })}
+                  key={topic.id}
+                  label={t({
+                    description:
+                      "Names the field with one topic's name on a company's page. {number} is its place, such as 1.",
+                    message: "Topic {number}",
+                    values: { number: String(index + 1) },
+                  })}
                   maxLength={PAGE_LIMITS.label}
-                  onChange={(name) => edit({ [shelf.id]: name })}
-                  theirs={toTheirs(shelf.id, shelf.title)}
-                  value={words[shelf.id] ?? ""}
+                  onChange={(name) => edit({ [topic.id]: name })}
+                  theirs={toTheirs(topic.id, topic.name)}
+                  value={words[topic.id] ?? ""}
                 />
               ))}
             </div>
@@ -167,7 +170,14 @@ export function PageForm({
           line={words.line}
           logo={company.logo}
           name={words.name}
-          shelves={shelves.map((shelf) => ({ ...shelf, title: words[shelf.id] ?? shelf.title }))}
+          shelves={[
+            ...topics.map(({ id, name }) => ({
+              courses: ideas.filter(({ topicId }) => topicId === id),
+              id,
+              title: words[id] ?? name,
+            })),
+            { courses: ideas.filter(({ topicId }) => topicId === null), id: "others", title: null },
+          ]}
           title={title.replace(company.name, words.name)}
         />
       </div>

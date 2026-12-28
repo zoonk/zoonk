@@ -27,7 +27,7 @@ const MORE_TITLE_ID = "brands-more";
 
 function MoreBrandRow({ brand }: { brand: FollowableBrand }) {
   const t = useExtracted();
-  const line = brand.kind === "zoonk" ? t("Made by Zoonk") : brand.line;
+  const line = brand.line ?? (brand.isClaimed ? null : t("Made by Zoonk"));
 
   return (
     <ListRowLinkWithAction

@@ -3,8 +3,8 @@ import { formatReleaseDay } from "@/components/news-list";
 import { ProductCourses } from "@/components/product-courses";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite, readSitePage } from "@/lib/site";
-import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
-import { type SiteProductPage, getSiteProduct } from "@zoonk/core/brands/sites/site-content";
+import { type BrandProduct } from "@zoonk/core/brands/directory/contract";
+import { getSiteProduct } from "@zoonk/core/brands/sites/site-content";
 import {
   ListGroup,
   ListRow,
@@ -31,13 +31,12 @@ async function readProduct(params: Props["params"]) {
     getAppLocale(),
   ]);
 
-  const [product, { page, products }] = await Promise.all([
-    getSiteProduct({ organizationId: site.organizationId, productSlug }),
+  const [product, { page }] = await Promise.all([
+    getSiteProduct({ language, organizationId: site.organizationId, productSlug }),
     readSitePage(site),
   ]);
 
-  const line = products.find(({ id }) => id === product?.id)?.line ?? undefined;
-  return { example: page?.example ?? "", language, line, product, site };
+  return { example: page?.example ?? "", line: product?.line ?? undefined, product, site };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -53,21 +52,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : { robots: { index: false } };
 }
 
-async function Releases({ releases }: Pick<SiteProductPage, "releases">) {
+async function Releases({ updates }: Pick<BrandProduct, "updates">) {
   const t = await getExtracted();
-  const days = await Promise.all(releases.map((release) => formatReleaseDay(release)));
+
+  const days = await Promise.all(
+    updates.map(({ isMonthOnly, publishedAt }) =>
+      formatReleaseDay({
+        isThisYear: new Date(publishedAt).getUTCFullYear() === new Date().getUTCFullYear(),
+        releasedMonthOnly: isMonthOnly,
+        releasedOn: publishedAt,
+      }),
+    ),
+  );
 
   return (
     <section className="flex flex-col gap-5">
       <h2 className="text-section lg:text-2xl">{t("What’s new")}</h2>
       <ListGroup>
-        {releases.map((release, index) => (
-          <ListRow key={release.id}>
+        {updates.map((update, index) => (
+          <ListRow key={update.id}>
             <ListRowIcon>
               <SparklesIcon />
             </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>{release.name}</ListRowTitle>
+              <ListRowTitle>{update.title}</ListRowTitle>
             </ListRowContent>
             <ListRowTrailing>{days[index]}</ListRowTrailing>
           </ListRow>
@@ -78,15 +86,13 @@ async function Releases({ releases }: Pick<SiteProductPage, "releases">) {
 }
 
 async function Product({ params }: Pick<Props, "params">) {
-  const { example, language, line, product, site } = await readProduct(params);
+  const { example, line, product, site } = await readProduct(params);
 
   if (!product) {
     notFound();
   }
 
-  const academy = await getAcademy({ language, organizationId: site.organizationId });
-  const { id, imageUrl, name, releases } = product;
-  const courses = academy.courses.filter((course) => course.product.id === id);
+  const { courses, imageUrl, name, updates } = product;
 
   return (
     <CompanyPage
@@ -100,7 +106,7 @@ async function Product({ params }: Pick<Props, "params">) {
       ) : (
         <ProblemStart companySlug={site.slug} example={example} />
       )}
-      {releases.length > 0 && <Releases releases={releases} />}
+      {updates.length > 0 && <Releases updates={updates} />}
     </CompanyPage>
   );
 }
