@@ -166,6 +166,13 @@ struct AccountFailureMessage: View {
         comment: "Error shown when an account deletion code belongs to a different account")
     case .expiredCode:
       LocalizedStringResource("This code expired.", table: "Account")
+    case .guidedAccess:
+      LocalizedStringResource(
+        "Turn off Guided Access to continue with Google.",
+        table: "Account",
+        comment:
+          "Tells the learner what to do when Google’s page can’t open because Guided Access, the iOS setting that keeps one app open, is on. Use Apple’s own name for it (Turkish: Denetimli Erişim)"
+      )
     case .lockedCode:
       LocalizedStringResource("Too many wrong tries.", table: "Account")
     case .invalidCode:
