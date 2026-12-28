@@ -184,6 +184,22 @@ export async function owePreparation(
   });
 }
 
+/**
+ * Asks for the goal's preparation, which writes what its next Review is short of. An ask already
+ * waiting does the same work and may be one the learner's next lessons wait for, so it stays.
+ */
+export async function oweReviewQuestions(
+  tx: TransactionClient,
+  goal: Pick<Goal, "id" | "userId">,
+): Promise<void> {
+  await oweFollowUps({
+    db: tx,
+    followUps: [{ input: { goalId: goal.id, lessonsAskedAt: null }, kind: "prepareGoalLessons" }],
+    keepExisting: true,
+    userId: goal.userId,
+  });
+}
+
 async function oweBlockEnd({ facts, goal, now, tx }: Ended & { now: Date }): Promise<void> {
   await owePreparation(tx, { facts, goal, now });
 
@@ -315,7 +331,7 @@ export async function settleFinishedStop(
     return NOTHING_FINISHED;
   }
 
-  const { facts, item, place } = ended;
+  const { facts, goal, item, place } = ended;
   const { block, stage } = place;
 
   if (facts.passedCallIds.length > 0) {
@@ -332,6 +348,9 @@ export async function settleFinishedStop(
 
   if (blockOver) {
     await oweBlockEnd({ ...ended, now });
+  } else if (goal.status === "active") {
+    // A learner may stop for the day after any lesson, and their next Review asks about it.
+    await oweReviewQuestions(tx, goal);
   }
 
   const view = toPathStage(stage);

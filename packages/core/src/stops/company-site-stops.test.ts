@@ -20,7 +20,11 @@ import { getMock } from "../exams/mocks/get-mock";
 import { getCallPage } from "../language/conversations/get-call-page";
 import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-lesson";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
-import { daysAgo, dueSkillFixture } from "../sessions/_test-utils/session-goal";
+import {
+  daysAgo,
+  dueSkillFixture,
+  skillQuestionsFixture,
+} from "../sessions/_test-utils/session-goal";
 import { type StudyBlockOpening } from "../sessions/block-opening-contract";
 import { getStudyBlock } from "../sessions/get-study-block";
 import { mockBlueprintFixture } from "./_test-utils/mock-blueprint";
@@ -227,7 +231,13 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
     const fixture = await pathGoalFixture();
     const { lesson, steps } = pick(pick(fixture.chapters, 0).rows, 0);
 
-    await dueSkillFixture({ skillId: pick(fixture.skills, 8).id, userId: fixture.user.id });
+    const skillId = pick(fixture.skills, 8).id;
+
+    await Promise.all([
+      dueSkillFixture({ skillId, userId: fixture.user.id }),
+      skillQuestionsFixture(skillId),
+    ]);
+
     await startedStop({ goalId: fixture.goal.id, stopKey: `lesson:${lesson.id}` });
     await playLesson({ lessonId: lesson.id, steps });
     return { fixture, stopKey: `review:${PATH_TODAY.toISOString().slice(0, 10)}` };

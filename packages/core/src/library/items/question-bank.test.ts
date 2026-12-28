@@ -102,6 +102,7 @@ async function listPicks({
       horizon,
       netScoring: false,
       planLessons: [],
+      reviewed: skillIds,
       skillIds,
       userId,
     }),

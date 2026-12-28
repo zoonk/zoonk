@@ -81,10 +81,6 @@ async function startBlock(
     userId: goal.userId,
   });
 
-  if (started.status === "blockFinished") {
-    return { status: "changed" };
-  }
-
   if (started.status === "preparing") {
     throw new StudyBlockStartUnchangedError(started);
   }

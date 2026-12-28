@@ -17,6 +17,7 @@ import {
   dueSkillFixture,
   practiceGoalFixture,
   reachedFightFixture,
+  skillQuestionsFixture,
 } from "./_test-utils/session-goal";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
@@ -61,6 +62,7 @@ async function mathReviewDay() {
       .returning()
       .then(foundRow),
     dueSkillFixture({ skillId, userId: user.id }),
+    skillQuestionsFixture(skillId, 9),
   ]);
 
   mockSession(user.id);
@@ -112,7 +114,8 @@ describe("math problems in sessions", () => {
     expect(readBlockPayload(review).capsules).toMatchObject([{ format: "rapidFire" }]);
 
     await startStudyBlock({ blockId: review.id, input: {}, sessionId: session.id });
-    const [question] = await loadQuestions({ blockId: review.id, sessionId: session.id });
+    const questions = await loadQuestions({ blockId: review.id, sessionId: session.id });
+    const question = questions.find(({ itemId }) => itemId === item.id);
 
     expect(question).toMatchObject({
       format: "numeric",

@@ -1,5 +1,4 @@
 import "server-only";
-import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { isNetScored } from "../../exams/scoring/mock-scoring";
 import { type GoalPlan, loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
@@ -8,11 +7,21 @@ import { getGoalField } from "../../library/items/item-field";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { type BuiltPlaySet } from "../../playing/build-play-set";
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
-import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
+import {
+  getReviewHorizon,
+  loadReviewCapsules,
+  loadReviewSkills,
+} from "../../sessions/_utils/load-review-capsules";
 import { OWN_WORDS_KEY } from "../../sessions/_utils/word-board";
 import { toMinutes } from "../../sessions/block-minutes";
-import { type BlockCapsule, type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
+import {
+  type BlockCapsule,
+  type BlockPayload,
+  type LessonQuestion,
+  toBlockPayload,
+} from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
+import { loadLanguageReview } from "./language-review";
 import { loadWordBoard } from "./load-word-board";
 import { type PathFacts } from "./path-facts";
 import { getPlanInstrument } from "./plan-instrument";
@@ -22,6 +31,8 @@ import { loadQuestionFacts } from "./topic-test";
 /** A day's Review, as its block holds it once started. */
 export type DailyReview = {
   capsules: BlockCapsule[];
+  /** A language Review's questions from the learner's own lessons. */
+  lessonQuestions?: LessonQuestion[];
   /** An instrument's Review is a set to play, which asks no questions. */
   play?: BuiltPlaySet;
   questions: number | null;
@@ -76,62 +87,94 @@ async function loadReviewInputs(day: ReviewSources) {
 }
 
 async function chooseReview(
-  day: ReviewDay,
+  { facts, goal }: ReviewDay,
   { audience, claimSkillIds, plan }: Awaited<ReturnType<typeof loadReviewInputs>>,
 ): Promise<DailyReview | null> {
   const kept = plan.skills.filter((skill) => !skill.removed).map((skill) => skill.id);
+  const horizon = getReviewHorizon({ localDate: facts.today, timeZone: facts.timeZone });
 
-  const [wordBoard, claims] = await Promise.all([
-    loadWordBoard({ ...day.facts, goal: day.goal }),
+  const [wordBoard, found] = await Promise.all([
+    loadWordBoard({ ...facts, goal }),
     loadClaimCapsules({
       ...audience,
       claimSkillIds,
       recordingReview: {
         skillIds: kept.filter((id) => audience.listeningSkillIds.has(id)),
-        todayStart: getStartOfLocalDay({
-          localDate: day.facts.today,
-          timeZone: day.facts.timeZone,
-        }),
+        todayStart: horizon.todayStart,
       },
     }),
   ]);
 
-  const claimed = new Set(claims.flatMap((capsule) => capsule.skillIds));
-
-  const due = await loadReviewCapsules({
-    ...audience,
-    cap: QUESTION_CAP,
-    horizon: getReviewHorizon({ localDate: day.facts.today, timeZone: day.facts.timeZone }),
-    reserved: new Set(claims.flatMap((capsule) => capsule.itemIds)),
-    skillIds: kept.filter((id) => !claimed.has(id)),
-  });
-
-  const capsules = takeWholeGroups({
+  const claims = takeWholeGroups({
     cap: QUESTION_CAP - Number(Boolean(wordBoard)),
-    groups: [...claims, ...due].map((capsule) => capsule.itemIds.map(() => capsule)),
+    groups: found.map((capsule) => capsule.itemIds.map(() => capsule)),
   }).flatMap(([capsule]) => (capsule ? [capsule] : []));
 
-  if (wordBoard) {
-    capsules.unshift({
-      format: "matchPairs",
-      itemIds: [wordBoard.id],
-      key: OWN_WORDS_KEY,
-      lessonId: null,
-      skillIds: [],
-      title: wordBoard.question,
-    });
+  const claimed = new Set(found.flatMap((capsule) => capsule.skillIds));
+  const skillIds = kept.filter((id) => !claimed.has(id));
+  const skills = await loadReviewSkills({ horizon, skillIds, userId: goal.userId });
+
+  if (!wordBoard && claims.length === 0 && !skills.some((skill) => skill.due)) {
+    return null;
   }
 
-  const questions = capsules.reduce((sum, capsule) => sum + capsule.itemIds.length, 0);
+  const reviewed = skills.map((skill) => skill.skillId);
+  const claimItemIds = claims.flatMap((capsule) => capsule.itemIds);
+  const room = QUESTION_CAP - Number(Boolean(wordBoard)) - claimItemIds.length;
 
-  return questions > 0 ? { capsules, questions, ...(wordBoard && { wordBoard }) } : null;
+  const lessonQuestions = await loadLanguageReview({
+    count: room,
+    exceptWordIds: new Set(wordBoard?.pairs.map((pair) => pair.wordId)),
+    facts,
+    goal,
+    reviewed,
+  });
+
+  const asked = await loadReviewCapsules({
+    ...audience,
+    cap: room - lessonQuestions.length,
+    horizon,
+    reserved: new Set(claimItemIds),
+    reviewed,
+    skillIds,
+  });
+
+  const board: BlockCapsule[] = wordBoard
+    ? [
+        {
+          format: "matchPairs",
+          itemIds: [wordBoard.id],
+          key: OWN_WORDS_KEY,
+          lessonId: null,
+          skillIds: [],
+          title: wordBoard.question,
+        },
+      ]
+    : [];
+
+  const capsules = [...board, ...claims, ...asked];
+
+  const questions =
+    capsules.reduce((sum, capsule) => sum + capsule.itemIds.length, 0) + lessonQuestions.length;
+
+  return {
+    capsules,
+    questions,
+    ...(lessonQuestions.length > 0 && { lessonQuestions }),
+    ...(wordBoard && { wordBoard }),
+  };
+}
+
+/** Recordings are asked whole, so a plan that only listens can't always make ten. */
+function onlyListens({ audience, plan }: Awaited<ReturnType<typeof loadReviewInputs>>): boolean {
+  return plan.skills.every((skill) => skill.removed || audience.listeningSkillIds.has(skill.id));
 }
 
 /**
- * The goal's Review for its local day: a word board, then a question on each claim the plan rests
- * on that no answer has confirmed yet, then the skills due, ten questions at most with every capsule
- * whole. Null when there's nothing to ask. What doesn't fit is
- * left where it was, for the notebook or a later day.
+ * The goal's Review for its local day, always ten questions: a word board, then a question on each
+ * claim the plan rests on that no answer has confirmed yet, then the skills due and the ones nearest
+ * to it. Null when nothing is due, or while its questions aren't all written: it comes once they
+ * are, so a learner never waits for one or gets a short one.
  */
 export async function buildDailyReview(day: ReviewSources): Promise<DailyReview | null> {
   const instrument = getPlanInstrument(day.facts);
@@ -141,7 +184,11 @@ export async function buildDailyReview(day: ReviewSources): Promise<DailyReview 
     return play && { capsules: [], play, questions: null };
   }
 
-  return chooseReview(day, await loadReviewInputs(day));
+  const inputs = await loadReviewInputs(day);
+  const review = await chooseReview(day, inputs);
+  const full = review?.questions === QUESTION_CAP || (review?.questions && onlyListens(inputs));
+
+  return full ? review : null;
 }
 
 export function getReviewMinutes({ play, questions }: DailyReview): number {
@@ -153,10 +200,19 @@ export function toReviewPayload(review: DailyReview): BlockPayload {
     return { ...toPlayPayload(review.play), daily: true };
   }
 
+  const lessonQuestions = review.lessonQuestions ?? [];
+
   return toBlockPayload({
     capsules: review.capsules,
     daily: true,
+    itemIds: lessonQuestions.map(({ id }) => id),
+    ...(lessonQuestions.length > 0 && { lessonQuestions }),
     ...(review.wordBoard && { wordBoard: review.wordBoard }),
-    skillIds: [...new Set(review.capsules.flatMap((capsule) => capsule.skillIds))],
+    skillIds: [
+      ...new Set([
+        ...review.capsules.flatMap((capsule) => capsule.skillIds),
+        ...lessonQuestions.map(({ skillId }) => skillId),
+      ]),
+    ],
   });
 }

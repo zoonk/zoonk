@@ -5,6 +5,7 @@ import { interleave } from "@zoonk/utils/interleave";
 import { isJsonObject } from "@zoonk/utils/json";
 import { segmentWords } from "@zoonk/utils/string";
 import { isLightQuestion } from "../library/items/item-reading";
+import { takeWholeGroups } from "./question-cap";
 
 /** Swipe capsules use net scoring for exams where wrong answers cancel right ones. */
 export const CAPSULE_FORMATS = ["rapidFire", "matchPairs", "swipe"] as const;
@@ -30,6 +31,8 @@ export type CapsuleItemCandidate = {
   content: unknown;
   format: ItemFormat;
   id: string;
+  /** Answered in the last week: asked again only when nothing else is left. */
+  answeredLately?: boolean;
   /** Set in the learner's field (work and career goals): asked before general questions. */
   inField?: boolean;
   lastAnsweredAt: Date | null;
@@ -101,17 +104,33 @@ function isLight(item: CapsuleItemCandidate): boolean {
   return RAPID_FIRE_FORMATS.has(item.format) && isLightQuestion(item.content);
 }
 
-/** The learner's field first, then questions read at a glance, then the least recently answered. */
+/** Questions not asked this week first, then the learner's field, then the ones read at a glance. */
+const REVIEW_RANKS = [false, true].flatMap((answeredLately) =>
+  [true, false].flatMap((inField) =>
+    [true, false].map((light) => ({ answeredLately, inField, light })),
+  ),
+);
+
+function getReviewRank(item: CapsuleItemCandidate): number {
+  const light = isLight(item);
+
+  return REVIEW_RANKS.findIndex(
+    (rank) =>
+      rank.answeredLately === Boolean(item.answeredLately) &&
+      rank.inField === Boolean(item.inField) &&
+      rank.light === light,
+  );
+}
+
 function byReviewOrder(a: CapsuleItemCandidate, b: CapsuleItemCandidate): number {
   return (
-    Number(!a.inField) - Number(!b.inField) ||
-    Number(!isLight(a)) - Number(!isLight(b)) ||
+    getReviewRank(a) - getReviewRank(b) ||
     (a.lastAnsweredAt?.getTime() ?? 0) - (b.lastAnsweredAt?.getTime() ?? 0)
   );
 }
 
-/** Start with the first eligible question in review order, then take one per skill in turn. */
-export function pickCapsuleItems({
+/** Every question a capsule could ask, in the order it asks them: the first in review order, then one per skill in turn. */
+export function orderCapsuleItems({
   candidates,
   netScoring,
   skillIds,
@@ -137,30 +156,69 @@ export function pickCapsuleItems({
     return { format: "rapidFire", itemIds: [] };
   }
 
-  if (first.format === "matchPairs") {
-    return { format: "matchPairs", itemIds: [first.id] };
-  }
-
   const usable = ordered.filter((item) =>
     firstStatement ? item.format === "trueFalse" : RAPID_FIRE_FORMATS.has(item.format),
   );
 
   const orderedSkills = [first.skillId, ...skillIds.filter((skillId) => skillId !== first.skillId)];
 
-  const takeInTurn = (items: readonly CapsuleItemCandidate[]) =>
-    interleave(orderedSkills.map((skillId) => items.filter((item) => item.skillId === skillId)));
-
-  // Review order holds across the round: field questions first, and a long question only when too few short ones are left.
-  const inTurn = [true, false].flatMap((inField) =>
-    [true, false].flatMap((light) =>
-      takeInTurn(
-        usable.filter((item) => Boolean(item.inField) === inField && isLight(item) === light),
+  // Review order holds across the skills: one skill's second question never waits for another's lesser one.
+  const inTurn = REVIEW_RANKS.flatMap((_, rank) =>
+    interleave(
+      orderedSkills.map((skillId) =>
+        usable.filter((item) => item.skillId === skillId && getReviewRank(item) === rank),
       ),
     ),
   );
 
-  return {
-    format: firstStatement ? "swipe" : "rapidFire",
-    itemIds: inTurn.slice(0, CAPSULE_QUESTIONS).map((item) => item.id),
-  };
+  const board = first.format === "matchPairs" ? [first] : [];
+  const itemIds = [...board, ...inTurn].map((item) => item.id);
+
+  if (firstStatement) {
+    return { format: "swipe", itemIds };
+  }
+
+  return { format: board.length === itemIds.length ? "matchPairs" : "rapidFire", itemIds };
+}
+
+type FillableCapsule = { itemIds: readonly string[]; recordingIds: readonly string[] };
+
+/**
+ * Which questions of each capsule fill `cap`: a few from each in turn, then one more at a time while
+ * there's room, so a learner with few topics still gets a full Review. A recording is asked whole.
+ */
+export function fillCapsules<Capsule extends FillableCapsule>({
+  cap,
+  capsules,
+}: {
+  cap: number;
+  capsules: readonly Capsule[];
+}): { asked: string[]; capsule: Capsule }[] {
+  const toEntries = (capsule: Capsule, ids: readonly string[]) =>
+    ids.map((id) => ({ capsule, id }));
+
+  const opening = takeWholeGroups({
+    cap,
+    groups: capsules.map((capsule) =>
+      toEntries(capsule, [...capsule.recordingIds, ...capsule.itemIds.slice(0, CAPSULE_QUESTIONS)]),
+    ),
+  }).flat();
+
+  const taken = new Set(opening.map(({ id }) => id));
+
+  const more = interleave(
+    capsules.map((capsule) =>
+      toEntries(
+        capsule,
+        capsule.itemIds.filter((id) => !taken.has(id)),
+      ),
+    ),
+  ).slice(0, cap - opening.length);
+
+  const asked = Map.groupBy([...opening, ...more], ({ capsule }) => capsule);
+
+  return capsules.flatMap((capsule) => {
+    const entries = asked.get(capsule) ?? [];
+    return entries.length > 0 ? [{ asked: entries.map(({ id }) => id), capsule }] : [];
+  });
 }

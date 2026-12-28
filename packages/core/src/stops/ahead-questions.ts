@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import {
   type ChallengeQuestionsRequest,
   type UpcomingChallengeQuestionsRequest,
@@ -10,9 +11,13 @@ import { findGoalFor } from "../learner/_utils/owned-goal";
 import { loadQuestionBank } from "../library/items/load-question-bank";
 import { getLearnerTier } from "../lookahead/learner-lookahead";
 import { isReviewOff } from "../plans/path/study-choices";
+import {
+  getLatelySince,
+  getReviewHorizon,
+  loadReviewSkills,
+} from "../sessions/_utils/load-review-capsules";
 import { getPlanSkillIds } from "../sessions/_utils/review-skills";
 import { findCurrentBlock } from "./_utils/current-block";
-import { loadLessonSkillIds } from "./_utils/lesson-skills";
 import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
 import { planStopBlock } from "./_utils/stop-blocks";
 import { findStopTarget } from "./_utils/stop-target";
@@ -63,45 +68,58 @@ async function askForFight({
   };
 }
 
-/** The latest lessons a preparation looks at: more than anyone finishes between two of them. */
-const STUDIED_LESSONS = 8;
-
-/** The questions the coming days' Review needs on the lessons the learner studied last. */
+/** The questions the learner's next Review is short of, so its ten are there before they reach it. */
 async function askForReview({
-  asked,
+  coming,
   facts,
   goal,
 }: {
-  /** The skills the fight's writing already covers. */
-  asked: ReadonlySet<string>;
+  /** How many questions the fight's writing adds on each skill. */
+  coming: ReadonlyMap<string, number>;
   facts: PathFacts;
   goal: Goal;
 }): Promise<Asked | null> {
-  const studied = facts.items
-    .filter((item) => item.kind === "lesson" && item.status === "done" && item.lessonId)
-    .toSorted((a, b) => (a.completedAt?.getTime() ?? 0) - (b.completedAt?.getTime() ?? 0))
-    .slice(-STUDIED_LESSONS);
-
-  const targetId = studied.at(-1)?.id;
-
-  if (!targetId || isReviewOff(facts)) {
+  if (isReviewOff(facts)) {
     return null;
   }
 
-  const reviewed = new Set(getPlanSkillIds(facts));
+  // The next local day's, when today's lessons can be asked about too.
+  const horizon = getReviewHorizon({
+    localDate: new Date(facts.today.getTime() + MS_PER_DAY),
+    timeZone: facts.timeZone,
+  });
 
-  const [taught, { picks }, bank] = await Promise.all([
-    loadLessonSkillIds(studied.flatMap(({ lessonId }) => lessonId ?? [])),
+  const [skills, { picks }, bank] = await Promise.all([
+    loadReviewSkills({ horizon, skillIds: getPlanSkillIds(facts), userId: goal.userId }),
     loadQuestionFacts({ facts, goal }),
     loadQuestionBank({ goal, graph: facts.graph }),
   ]);
 
-  const skillIds = taught.filter((skillId) => reviewed.has(skillId) && !asked.has(skillId));
+  const last = facts.items
+    .filter((item) => item.kind === "lesson" && item.status === "done")
+    .toSorted((a, b) => (a.completedAt?.getTime() ?? 0) - (b.completedAt?.getTime() ?? 0))
+    .at(-1);
+
+  const targetId = last?.id ?? goal.id;
 
   return {
-    request: await planReviewQuestions({ bank, goal, picks, skillIds, targetId }),
+    request: await planReviewQuestions({
+      bank,
+      coming,
+      goal,
+      picks,
+      since: getLatelySince(horizon.todayStart),
+      skillIds: skills.map(({ skillId }) => skillId),
+      targetId,
+    }),
     targetId,
   };
+}
+
+function toChallenges(asked: Asked | null, later: boolean) {
+  return asked?.request.status === "start"
+    ? [{ ...asked.request, later, planItemId: asked.targetId }]
+    : [];
 }
 
 /**
@@ -132,18 +150,18 @@ export async function requestAheadQuestionsFor({
 
   const fight = await askForFight({ facts, goal, now });
 
-  const fightSkillIds =
-    fight?.request.status === "start"
-      ? fight.request.writes.flatMap((write) => write.skillIds)
-      : [];
+  const fightWrites = fight?.request.status === "start" ? fight.request.writes : [];
 
-  const review = await askForReview({ asked: new Set(fightSkillIds), facts, goal });
-
-  const challenges = [fight, review].flatMap((one) =>
-    one?.request.status === "start"
-      ? [{ ...one.request, later: false, planItemId: one.targetId }]
-      : [],
+  const coming = new Map(
+    fightWrites.flatMap((write) =>
+      write.skillIds.map((skillId) => [skillId, write.questionsPerSkill] as const),
+    ),
   );
+
+  const review = await askForReview({ coming, facts, goal });
+
+  // The fight may be minutes away, and the Review these are for comes tomorrow.
+  const challenges = [...toChallenges(fight, false), ...toChallenges(review, true)];
 
   return challenges.length > 0 ? { challenges, status: "start" } : { status: "ready" };
 }

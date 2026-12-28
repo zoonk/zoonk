@@ -1,12 +1,5 @@
 import "server-only";
-import {
-  type StudySessionBlock,
-  type TransactionClient,
-  eq,
-  foundRow,
-  sql,
-  tables,
-} from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, sql } from "@zoonk/db";
 import { fillCheckpointQuestions } from "../../checkpoints/_utils/fill-checkpoint-questions";
 import { FIGHT_QUESTIONS, MIN_FIGHT_QUESTIONS } from "../../checkpoints/checkpoint-rules";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
@@ -24,10 +17,9 @@ import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { readBlockPayload } from "../block-payload";
 import { type StudyBlockStartInput } from "../contract";
 import { type StartStudyBlockResult } from "../start-study-block";
-import { lockStudyBlockClocks, pausedBlockTiming } from "./block-timing";
+import { lockStudyBlockClocks } from "./block-timing";
 import { startBlockClock } from "./start-block-clock";
 import { STUDY_SESSION_INCLUDE, type StudySessionRow } from "./study-session-access";
-import { withoutReviewedSkills } from "./without-reviewed-skills";
 
 /** Replays and refusals must roll back the marks taken before the domain locks. */
 export class StudyBlockStartUnchangedError extends Error {
@@ -91,15 +83,11 @@ async function admitLessonBlock({
 
 async function loadStartableBlock({
   blockId,
-  now,
   session,
-  timeZone,
   tx,
 }: {
   blockId: string;
-  now: Date;
   session: StudySessionRow;
-  timeZone: string;
   tx: TransactionClient;
 }) {
   const saved = await tx.query.studySessionBlocks.findFirst({ where: { id: blockId } });
@@ -112,27 +100,7 @@ async function loadStartableBlock({
     throw new StudyBlockStartUnchangedError({ status: "blockFinished" });
   }
 
-  const current = await withoutReviewedSkills({ block: saved, now, session, timeZone, tx });
-
-  if (current !== saved) {
-    foundRow(
-      await tx
-        .update(tables.studySessionBlocks)
-        .set({
-          payload: {
-            ...readBlockPayload(current),
-            ...(current.status === "skipped" && {
-              timing: pausedBlockTiming({ block: saved, now }),
-            }),
-          },
-          status: current.status,
-        })
-        .where(eq(tables.studySessionBlocks.id, blockId))
-        .returning({ id: tables.studySessionBlocks.id }),
-    );
-  }
-
-  return { block: current, changed: current !== saved };
+  return saved;
 }
 
 async function lockStartableSession({
@@ -193,19 +161,7 @@ export async function startBlockInTransaction({
 
   const lockedIds = await lockStudyBlockClocks({ blockId, tx, userId });
 
-  const { block: current, changed } = await loadStartableBlock({
-    blockId,
-    now,
-    session,
-    timeZone,
-    tx,
-  });
-
-  // Everything it asked was reviewed elsewhere: it ends here, and its stop moves on.
-  if (current.status === "skipped") {
-    return { status: "blockFinished" as const };
-  }
-
+  const current = await loadStartableBlock({ blockId, session, tx });
   const locked = await lockStartableSession({ sessionId: session.id, tx, userId });
 
   const lessonClaimed = await admitLessonBlock({
@@ -234,7 +190,7 @@ export async function startBlockInTransaction({
     throw new StudyBlockStartUnchangedError(mock);
   }
 
-  if (!changed && mock?.status !== "started" && isRunningBlock(current)) {
+  if (mock?.status !== "started" && isRunningBlock(current)) {
     const { id, kind, lessonId, startedAt, status } = current;
     const block = { id, kind, lessonId, startedAt, status };
 

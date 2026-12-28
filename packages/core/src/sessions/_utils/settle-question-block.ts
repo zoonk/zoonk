@@ -6,7 +6,7 @@ import { trackAwardedMilestones } from "../../milestones/award-milestones";
 import { getAnswerTimeMs } from "../../stats/_utils/settle-answered-activity";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { type ProgressChange } from "../../stats/credit-activity";
-import { settleFinishedStop } from "../../stops/_utils/finish-facts";
+import { oweReviewQuestions, settleFinishedStop } from "../../stops/_utils/finish-facts";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 import { type BlockOutcome, getOutcomeBonus, isTricksterDuel } from "../brain-power";
 import { type MissionCompletionSource } from "../missions/settle-missions";
@@ -177,6 +177,11 @@ async function settleLockedQuestionBlock(
   });
 
   await oweBlockCompletion(tx, { block, source, timeZone, userId });
+
+  // The next Review asks other questions than the ones this one just did.
+  if (payload.daily && session.goalId) {
+    await oweReviewQuestions(tx, { id: session.goalId, userId });
+  }
 
   const duel = checkpoint !== null && isTricksterDuel(checkpoint);
   const won = duel && checkpoint.passed;

@@ -1,9 +1,11 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getCheckpoint } from "../checkpoints/get-checkpoint";
 import { changeGoalPath } from "../plans/change-goal-plan";
+import { skillQuestionsFixture } from "../sessions/_test-utils/session-goal";
 import { readBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import {
@@ -14,7 +16,7 @@ import {
   pick,
   settleItems,
 } from "./_test-utils/path-goal";
-import { playBlock, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
+import { playBlock, playLesson, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
 import { requestAheadQuestionsFor } from "./ahead-questions";
 import { startStop } from "./start-stop";
 
@@ -262,34 +264,59 @@ describe(requestAheadQuestionsFor, () => {
     ).resolves.toBe(1);
   });
 
-  it("asks for the Review's questions on a lesson just studied, which would have none", async () => {
+  it("asks for the ten questions tomorrow's Review is short of, and for others once those were asked", async () => {
     freezeClock(PATH_NOW);
-    const { goal, items, skills } = await pathGoalFixture();
+    const { chapters, goal, lessons, skills } = await pathGoalFixture();
     const ask = () => requestAheadQuestionsFor({ goalId: goal.id, userId: goal.userId });
-    const studied = pick(items, 0);
+    const studied = pick(skills, 0);
 
-    await settleItems({ ids: [studied.id] });
+    await emptyBank(skills);
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(lessons, 0).id}` });
+
+    await playLesson({
+      lessonId: pick(lessons, 0).id,
+      steps: pick(chapters, 0).rows[0]?.steps ?? [],
+    });
+
+    // The learner may leave after one lesson, so its finish asks for the writing.
+    await expect(
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "prepareGoalLessons", userId: goal.userId }),
+      ),
+    ).resolves.toBe(1);
+
+    const [first, second] = await skillQuestionsFixture(studied.id, 2);
+
+    // A Review on a course never asks a select-all, so it doesn't count.
+    await itemFixture({ content: { ...choiceItemContent(), select: "all" }, skillId: studied.id });
+
+    await expect(ask()).resolves.toMatchObject({
+      challenges: [
+        { later: true, writes: [{ questionsPerSkill: 10, skillIds: [studied.id], target: 12 }] },
+      ],
+      status: "start",
+    });
+
+    await skillQuestionsFixture(studied.id, 8);
 
     await expect(ask()).resolves.toStrictEqual({ status: "ready" });
 
-    await emptyBank(skills);
-
-    // A Review on a course never asks a select-all, so these leave it with nothing to ask.
+    // Today's Review asked two of them.
     await Promise.all(
-      Array.from({ length: 2 }, () =>
-        itemFixture({
-          content: { ...choiceItemContent(), select: "all" },
-          skillId: studied.skillId ?? "",
+      [first, second].map((item) =>
+        attemptFixture({
+          answeredAt: PATH_NOW,
+          itemId: item?.id,
+          skillId: studied.id,
+          userId: goal.userId,
         }),
       ),
     );
 
     await expect(ask()).resolves.toMatchObject({
       challenges: [
-        {
-          planItemId: studied.id,
-          writes: [{ questionsPerSkill: 2, skillIds: [studied.skillId], target: 2 }],
-        },
+        { later: true, writes: [{ questionsPerSkill: 4, skillIds: [studied.id], target: 14 }] },
       ],
       status: "start",
     });
