@@ -60,7 +60,7 @@ describe("POST /v1/uploads/tokens", () => {
       type: "blob.generate-presigned-url",
     });
 
-    expect(createSourceUploadToken).toHaveBeenCalledWith({ pathname: PATHNAME });
+    expect(createSourceUploadToken).toHaveBeenCalledWith({ forPage: false, pathname: PATHNAME });
   });
 
   it("rejects the upload-completed callback, since uploads are registered through POST /v1/uploads", async () => {
