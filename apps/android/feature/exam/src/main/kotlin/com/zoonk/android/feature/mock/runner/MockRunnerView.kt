@@ -200,22 +200,20 @@ internal fun MockRunnerView(
             // The whole pane scrolls, margins included, with the question held to a readable column.
             val noteRoom = LocalBarNoteRoom.current
             val passage = passageBeside()
-            val turn = if (passage || fold != null) StepPart.Turn else StepPart.Whole
+            val splits = passage || fold != null
             // The one column and the screen's page across a fold share their scroll, so the reading place keeps as the book
             // opens or closes; the turn's page has its own. A new question starts at its top.
             val readScroll = key(question.itemId) { rememberScrollState() }
             val turnScroll = key(question.itemId) { rememberScrollState() }
-            val answerScroll = if (passage || fold != null) turnScroll else readScroll
+            val answerScroll = if (splits) turnScroll else readScroll
             TrackBarEdge(column = readScroll, turn = turnScroll)
             Row(Modifier.padding(padding).fillMaxSize()) {
-                if (passage || fold != null) {
+                if (splits) {
                     Column(
                         (if (fold != null) Modifier.width(fold.start) else Modifier.weight(1f)).leadingPage(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        if (fold != null) {
-                            RunnerProgress(run, pace, itemStartedAt, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
-                        }
+                        RunnerProgress(run, pace, itemStartedAt, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
                         Column(
                             Modifier
                                 .weight(1f)
@@ -238,7 +236,7 @@ internal fun MockRunnerView(
                     Modifier.weight(1f).fillMaxSize().semantics { isTraversalGroup = true },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    if (fold == null) {
+                    if (!splits) {
                         RunnerProgress(run, pace, itemStartedAt, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
                     }
                     Box(
@@ -250,13 +248,13 @@ internal fun MockRunnerView(
                         contentAlignment = Alignment.TopCenter,
                     ) {
                         Column(
-                            Modifier.taskColumn().padding(vertical = if (passage || fold != null) 8.dp else 24.dp),
+                            Modifier.taskColumn().padding(vertical = if (splits) 8.dp else 24.dp),
                             verticalArrangement = Arrangement.spacedBy(24.dp),
                         ) {
                             key(question.question.set?.id) { MockRecording(viewModel, run, question, speech) }
                             key(question.itemId) {
                                 CompositionLocalProvider(LocalPickKeys provides picks) {
-                                    MockQuestionCard(viewModel, run, question, turn)
+                                    MockQuestionCard(viewModel, run, question, if (splits) StepPart.Turn else StepPart.Whole)
                                 }
                             }
                             MovesNote(run.moves)

@@ -63,7 +63,6 @@ class LessonSpreadTest {
         bounds: DpRect,
     ) = assertTrue("$what starts after the fold: $bounds", bounds.left >= FOLD)
 
-    /** With only a title, the page before the fold would hold nothing but the progress. */
     @Test
     @Config(qualifiers = BOOK)
     fun aQuestionWithNothingToFaceLeadsAndItsAnswersFaceIt() {
