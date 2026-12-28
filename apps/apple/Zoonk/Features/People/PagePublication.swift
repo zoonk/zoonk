@@ -308,7 +308,7 @@ struct RemovedPage: View {
           "Something on it breaks our rules.", tableName: "People", comment: "Reason for a review.")
       default: EmptyView()
       }
-      if request.outcome == true {
+      if page.isReviewAsked || request.outcome == true {
         Text("Asked for a review", tableName: "People", comment: "A review is pending.")
       } else {
         BusyButton(isBusy: request.isRunning) {
