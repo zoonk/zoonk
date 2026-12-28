@@ -16,7 +16,7 @@ import com.zoonk.android.ui.theme.zoonkType
 
 /** A company or a product where a page lists them: its own picture, its name with what [beside] it says, and one line. */
 @Composable
-internal fun PictureRow(
+fun PictureRow(
     name: String,
     line: String?,
     modifier: Modifier = Modifier,

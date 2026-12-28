@@ -9,14 +9,12 @@ import com.zoonk.api.models.NamedOpeningCompany
 import com.zoonk.api.models.SharedCompany
 
 /**
- * Who a brand is on a screen: its name beside its own icon, or its initials on its [color] (`#rrggbb`). One Zoonk wrote about on its
- * own ([ownPage] false) keeps quiet letters, so it never looks like the company's own mark.
+ * Who a brand is on a screen: its name beside its own icon, or its initials on its [color] (`#rrggbb`) when it has none.
  */
 data class BrandMark(
     val name: String,
     val logo: String? = null,
     val color: String? = null,
-    val ownPage: Boolean = true,
     /** Its website, which a company proved is its own. It writes its own name, so this shows wherever someone decides to trust it. */
     val website: String? = null,
 ) {
@@ -36,11 +34,11 @@ data class BrandMark(
     }
 }
 
-val BrandSummary.mark get() = BrandMark(name, logo, color, isClaimed, domain)
+val BrandSummary.mark get() = BrandMark(name, logo, color, domain)
 
-val BrandProfile.mark get() = BrandMark(name, logo, color, isClaimed, domain)
+val BrandProfile.mark get() = BrandMark(name, logo, color, domain)
 
-val FollowedBrand.mark get() = BrandMark(name, logo, color, isClaimed, domain)
+val FollowedBrand.mark get() = BrandMark(name, logo, color, domain)
 
 val LearnerSummaryCompany.mark get() = BrandMark(name, logo, color)
 

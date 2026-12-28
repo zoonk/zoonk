@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuItem
@@ -50,20 +51,16 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
 import com.zoonk.android.feature.social.SocialNetwork
-import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
-import com.zoonk.android.ui.components.DropdownMenu
-import com.zoonk.android.ui.components.EmptyState
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LinkLabel
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.MoreButton
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.companyMarkSize
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
@@ -72,7 +69,6 @@ import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.scaffold.spreadFold
-import com.zoonk.android.ui.shareLink
 import com.zoonk.android.ui.theme.ZoonkRadius
 
 /**
@@ -80,7 +76,7 @@ import com.zoonk.android.ui.theme.ZoonkRadius
  * open one's [body], which gets how wide its page is. Across an unfolded book's fold, the body faces who it is.
  */
 @Composable
-internal fun ProfilePage(
+fun ProfilePage(
     name: String,
     tabs: List<String>,
     tab: Int,
@@ -111,7 +107,7 @@ internal fun ProfilePage(
 
 /** One list: what a page starts with ([top]) over what it holds ([body]), which faces it across an unfolded book's fold. */
 @Composable
-internal fun FacingLists(
+fun FacingLists(
     modifier: Modifier,
     columns: (width: Dp) -> Int,
     top: LazyGridScope.(width: Dp) -> Unit,
@@ -160,7 +156,7 @@ private fun ProfileGrid(
 }
 
 /** Main's grid: two courses side by side from a small tablet's page, four on a wide window's. */
-internal fun courseColumns(width: Dp): Int =
+fun courseColumns(width: Dp): Int =
     when {
         width < CARDS_FROM -> 1
         width < 840.dp -> 2
@@ -169,27 +165,27 @@ internal fun courseColumns(width: Dp): Int =
     }
 
 /** Across the whole grid, where what's inside can still be narrower. */
-internal fun LazyGridScope.wide(
+fun LazyGridScope.wide(
     key: Any,
     content: @Composable () -> Unit,
 ) = item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = key) { Box { content() } }
 
 /** What a tap opens that isn't a list row: its press shows a little past what it draws, so no corner cuts into it. */
-internal fun Modifier.opens(onClick: () -> Unit): Modifier =
+fun Modifier.opens(onClick: () -> Unit): Modifier =
     fillMaxWidth()
         .bleed(PRESS_ROOM)
         .clip(RoundedCornerShape(ZoonkRadius.xl))
         .clickable(role = Role.Button, onClick = onClick)
         .padding(PRESS_ROOM)
 
-internal val PRESS_ROOM = 8.dp
+val PRESS_ROOM = 8.dp
 
 /**
  * Main's `ProfileHeader`: what a page is about, by its mark, its name, one line and a quiet row of [facts]. On a phone the
  * words go under the mark, so they keep the page's width.
  */
 @Composable
-internal fun ProfileHeader(
+fun ProfileHeader(
     name: String,
     mark: @Composable (Dp) -> Unit,
     line: String? = null,
@@ -258,7 +254,7 @@ private fun FactLink(
 }
 
 @Composable
-internal fun WebsiteFact(
+fun WebsiteFact(
     url: String,
     host: String,
 ) = FactLink(url) {
@@ -267,79 +263,29 @@ internal fun WebsiteFact(
 }
 
 @Composable
-internal fun PageFact(
+fun PageFact(
     url: String,
     words: String,
 ) = FactLink(url) { Text(words) }
 
 /** A page that says where it goes with a line under its words, since nothing else on the row shows it opens. */
 @Composable
-internal fun LinkFact(
+fun LinkFact(
     url: String,
     words: String,
 ) = FactLink(url) { LinkLabel(words) }
 
 /** Each network by its own mark, in the order they were given. A page we can't name isn't shown. */
 @Composable
-internal fun SocialFacts(links: List<String>) {
+fun SocialFacts(links: List<String>) {
     links.forEach { url ->
         val network = SocialNetwork.of(url) ?: return@forEach
         FactLink(url, network.label) { MarkIcon(network.icon, size = FACT_ICON) }
     }
 }
 
-/** Who wrote the courses of a company that has no part in them. */
 @Composable
-internal fun ZoonkFact() =
-    Row(
-        Modifier.padding(vertical = FACT_ROOM),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MarkIcon(R.drawable.ic_stat_zoonk, size = FACT_ICON)
-        Text(stringResource(R.string.brands_courses_by_zoonk))
-    }
-
-/** The blue check after a company's name: it proved its website and subscribes, so the page is its own. */
-@Composable
-internal fun VerifiedMark(size: Dp = 18.dp) {
-    Icon(
-        painterResource(R.drawable.ic_verified_filled),
-        contentDescription = stringResource(R.string.brands_verified),
-        modifier = Modifier.size(companyMarkSize(size)),
-        tint = MaterialTheme.colorScheme.tertiary,
-    )
-}
-
-/** What else there is to do with a page: send it to someone, or open it on the company's own site. */
-@Composable
-internal fun ProfileMenu(
-    name: String,
-    path: String,
-    site: String?,
-) {
-    val context = LocalContext.current
-    val language = currentLocale().language
-    var open by remember { mutableStateOf(false) }
-    Box {
-        MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.brands_more_options))
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            MenuItem(R.string.brands_share, R.drawable.ic_share) {
-                open = false
-                context.shareLink(AppLink.webUrl(path, language), name)
-            }
-            site?.let {
-                MenuItem(R.string.brands_own_site, R.drawable.ic_school) {
-                    open = false
-                    openWebPage(context, it)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MenuItem(
+fun MenuItem(
     label: Int,
     @DrawableRes icon: Int,
     onClick: () -> Unit,
@@ -349,44 +295,33 @@ private fun MenuItem(
     leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
 )
 
-internal fun LazyGridScope.empty(content: @Composable () -> Unit) =
+fun LazyGridScope.empty(content: @Composable () -> Unit) =
     wide(key = "empty") { Box(Modifier.fillMaxWidth().padding(top = 36.dp, bottom = 24.dp)) { content() } }
 
-@Composable
-internal fun NoJobs(name: String) =
-    EmptyState(stringResource(R.string.brands_jobs_empty), stringResource(R.string.brands_jobs_empty_follow, name), R.drawable.ic_work)
+/** Main's `sm`: from here a page's header stands beside its mark and its courses are cards. */
+val CARDS_FROM = 600.dp
 
-@Composable
-internal fun NoPeople(
-    company: String,
-    isClaimed: Boolean,
-) {
-    val context = LocalContext.current
-    EmptyState(
-        title = stringResource(R.string.brands_people_empty),
-        description =
-            if (isClaimed) {
-                stringResource(R.string.brands_people_empty_claimed, company)
-            } else {
-                stringResource(R.string.brands_people_empty_unclaimed)
-            },
-        icon = R.drawable.ic_group,
-        action =
-            if (isClaimed) {
-                null
-            } else {
-                {
-                    OutlinedButton(onClick = { openWebPage(context, BRANDS_URL) }) { Text(stringResource(R.string.brands_claim)) }
-                }
-            },
-    )
+val FACT_ICON = 20.dp
+val FACT_ROOM = 4.dp
+
+/** A list across a page's grid, no wider than its words read well. */
+fun <T> LazyGridScope.rows(
+    items: List<T>,
+    key: (T) -> Any,
+    row: @Composable (T) -> Unit,
+) = itemsIndexed(
+    items,
+    key = { _, item -> key(item).toString() },
+    span = { _, _ -> GridItemSpan(maxLineSpan) },
+    contentType = { _, _ -> "row" },
+) { index, item ->
+    Box {
+        Column(Modifier.padding(top = if (index == 0) 8.dp else 0.dp).widthIn(max = BRAND_COLUMN_WIDTH).bleed(LIST_ITEM_INSET)) {
+            if (index > 0) ListDivider()
+            row(item)
+        }
+    }
 }
 
-/** Where a company takes its page over, which is a site of its own. */
-internal const val BRANDS_URL = "https://brands.zoonk.com"
-
-/** Main's `sm`: from here a page's header stands beside its mark and its courses are cards. */
-internal val CARDS_FROM = 600.dp
-
-private val FACT_ICON = 20.dp
-internal val FACT_ROOM = 4.dp
+/** Main's `max-w-2xl` column. */
+val BRAND_COLUMN_WIDTH = 672.dp

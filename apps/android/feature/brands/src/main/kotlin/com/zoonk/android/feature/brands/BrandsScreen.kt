@@ -416,6 +416,3 @@ private val SEARCH_WIDTH = 384.dp
 
 /** The room the bar's title needs beside a visitor's links. */
 private val BAR_BESIDE = 160.dp
-
-/** Main's `max-w-2xl` column. */
-internal val BRAND_COLUMN_WIDTH = 672.dp

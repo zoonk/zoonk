@@ -1,11 +1,8 @@
 package com.zoonk.android.feature.brands
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,12 +32,9 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.BrandTab
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.EmptyState
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.ProductMark
-import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
@@ -255,25 +249,6 @@ internal fun LazyGridScope.jobs(
                     meta = job.team?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
                 )
             }
-        }
-    }
-}
-
-/** A list across a page's grid, no wider than its words read well. */
-internal fun <T> LazyGridScope.rows(
-    items: List<T>,
-    key: (T) -> Any,
-    row: @Composable (T) -> Unit,
-) = itemsIndexed(
-    items,
-    key = { _, item -> key(item).toString() },
-    span = { _, _ -> GridItemSpan(maxLineSpan) },
-    contentType = { _, _ -> "row" },
-) { index, item ->
-    Box {
-        Column(Modifier.padding(top = if (index == 0) 8.dp else 0.dp).widthIn(max = BRAND_COLUMN_WIDTH).bleed(LIST_ITEM_INSET)) {
-            if (index > 0) ListDivider()
-            row(item)
         }
     }
 }
