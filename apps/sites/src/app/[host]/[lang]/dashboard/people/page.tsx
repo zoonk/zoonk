@@ -59,9 +59,9 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
   const { counts, page, pages, people, unnamed, view } = list;
 
   // Somebody who proved a job with their work email is in both lists until the company answers.
-  const tellers =
-    workHere &&
-    new Set([...workHere.jobs, ...workHere.onPage].map(({ username }) => username)).size;
+  const tellers = workHere
+    ? new Set([...workHere.jobs, ...workHere.onPage].map(({ username }) => username)).size
+    : null;
 
   if (counts.everyone === 0 && !tellers) {
     return <NoPeople unnamed={unnamed} />;
