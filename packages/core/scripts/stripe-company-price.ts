@@ -1,5 +1,4 @@
 import { join } from "node:path";
-import { text } from "node:stream/consumers";
 import Stripe from "stripe";
 import {
   AI_PRICE_LOOKUP_KEY,
@@ -7,10 +6,8 @@ import {
   SUBSCRIPTION_CENTS,
 } from "../src/brands/billing/_utils/company-plan";
 
-/** Invented. The live one is private, so it's never here, in an argument or in what this prints. */
-const TEST_AI_DOLLARS = "2";
-
-const CENTS_PER_DOLLAR = Stripe.Decimal.from(100);
+/** Invented. The live one is private, so it's never here or in what this prints. */
+const TEST_AI_CENTS = 200;
 
 const isLive = process.argv.includes("--live");
 
@@ -62,28 +59,24 @@ if (plan.unit_amount !== SUBSCRIPTION_CENTS || plan.currency !== "usd") {
 
 report(plan, Boolean(foundPlan));
 
-/** In dollars, so what the environment variable held can be piped in as it is. */
-async function readLiveAiDollars(): Promise<string> {
-  const dollars = (await text(process.stdin)).trim();
-
-  if (!/^\d+(?:\.\d{1,6})?$/u.test(dollars) || Number(dollars) <= 0) {
-    throw new Error("Pipe in what a company pays for a dollar of our AI, in dollars.");
-  }
-
-  return dollars;
-}
-
 const foundAi = await findPrice(AI_PRICE_LOOKUP_KEY);
+
+if (isLive && !foundAi) {
+  throw new Error(
+    `The live AI price is private, so make it in Stripe's dashboard: a one-off price in dollars, with the lookup key ${AI_PRICE_LOOKUP_KEY}, of what a company pays for one dollar of our AI.`,
+  );
+}
 
 const ai =
   foundAi ??
-  (await stripe.prices.create({
-    currency: "usd",
-    lookup_key: AI_PRICE_LOOKUP_KEY,
-    product_data: { name: "Zoonk for Brands: one dollar of AI usage" },
-    unit_amount_decimal: Stripe.Decimal.from(
-      isLive ? await readLiveAiDollars() : TEST_AI_DOLLARS,
-    ).mul(CENTS_PER_DOLLAR),
-  }));
+  (await stripe.prices.create(
+    {
+      currency: "usd",
+      lookup_key: AI_PRICE_LOOKUP_KEY,
+      product_data: { name: "Zoonk for Brands: one dollar of AI usage" },
+      unit_amount: TEST_AI_CENTS,
+    },
+    { idempotencyKey: `price-${AI_PRICE_LOOKUP_KEY}` },
+  ));
 
 report(ai, Boolean(foundAi));
