@@ -7,6 +7,7 @@ import { owePageAcademy } from "../academy/owe-academy";
 import { type ProductLine, writeProductLines } from "../products/product-lines";
 import { PRODUCT_ORDER } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
+import { oweProductWords, oweTopics } from "../words/owe-words";
 import { type PageRun } from "./generation";
 
 /** The page as its main language says it. Null unless this language was turned on and isn't written. */
@@ -112,6 +113,8 @@ export async function publishTranslatedPage({
     await writeProductLines(tx, { language, lines: products });
 
     await owePageAcademy(tx, { organizationId });
+    await oweTopics(tx, organizationId);
+    await oweProductWords(tx, { archivedAt: { isNull: true }, organizationId });
   });
 
   revalidateCourseContent(sitePageTags(organizationId));

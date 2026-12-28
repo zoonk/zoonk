@@ -34,6 +34,15 @@ vi.mock("@zoonk/ai/tasks/brands/describe-brand", async (original) => ({
   describeBrand: vi.fn(),
 }));
 
+// The page's words come after, in a run of their own.
+vi.mock("@zoonk/ai/tasks/brands/describe-product", () => ({
+  describeProduct: vi.fn(async () => taskResult({ uses: [], words: {} })),
+}));
+
+vi.mock("@zoonk/ai/tasks/brands/organize-academy", () => ({
+  organizeAcademy: vi.fn(async () => taskResult({ topics: [] })),
+}));
+
 vi.mock("@zoonk/ai/tasks/brands/find-on-brand-site", () => ({ findOnBrandSite: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/brands/write-brand-academy", () => ({ writeBrandAcademy: vi.fn() }));
 

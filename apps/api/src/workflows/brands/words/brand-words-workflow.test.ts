@@ -1,0 +1,124 @@
+import { randomUUID } from "node:crypto";
+import { describeProduct } from "@zoonk/ai/tasks/brands/describe-product";
+import { organizeAcademy } from "@zoonk/ai/tasks/brands/organize-academy";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
+import { Response as PageResponse, fetch } from "undici";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { brandWordsWorkflow } from "./brand-words-workflow";
+
+vi.mock("undici", async (original) => ({ ...(await original<object>()), fetch: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/brands/describe-product", () => ({ describeProduct: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/brands/organize-academy", () => ({ organizeAcademy: vi.fn() }));
+
+/** A page from before topics: one course, one product, and nothing written about either. */
+async function oldPage() {
+  const { organization, product } = await brandSiteFixture();
+  const organizationId = organization.id;
+  const source = await sourceFixture({ extractedText: "Sends an invoice.", visibility: "public" });
+  const owedAt = new Date();
+
+  await db
+    .update(tables.organizations)
+    .set({ domain: `papertrail-${randomUUID()}.com`, topicsOwedAt: owedAt, website: null })
+    .where(eq(tables.organizations.id, organizationId));
+
+  await db
+    .update(tables.products)
+    .set({ websiteSourceId: source.id, wordsOwedAt: owedAt })
+    .where(eq(tables.products.id, product.id));
+
+  const course = await courseFixture({ isPublished: false, organizationId });
+
+  await db
+    .insert(tables.academyCourses)
+    .values({
+      courseId: course.id,
+      kind: "idea",
+      language: "en",
+      line: "Ask before you start.",
+      plan: [],
+      position: 0,
+      productId: product.id,
+    });
+
+  return organizationId;
+}
+
+const readPage = (id: string) =>
+  db.query.organizations
+    .findFirst({
+      where: { id },
+      with: {
+        brandTopics: { with: { words: true } },
+        products: { with: { uses: { with: { words: true } }, words: true } },
+      },
+    })
+    .then(foundRow);
+
+describe(brandWordsWorkflow, () => {
+  beforeEach(() => {
+    vi.mocked(fetch).mockImplementation(async () => new PageResponse("", { status: 404 }));
+
+    vi.mocked(organizeAcademy).mockResolvedValue(
+      taskResult({ topics: [{ courses: [0], existing: null, names: { en: "Getting paid" } }] }),
+    );
+
+    vi.mocked(describeProduct).mockImplementation(async ({ topics }) =>
+      taskResult({
+        uses: [
+          {
+            quote: "Sends an invoice",
+            topic: topics.length > 0 ? 0 : null,
+            words: { en: { line: "It writes it for you.", title: "Send an invoice" } },
+          },
+        ],
+        words: { en: { about: "It works on a phone.", line: "An app for invoices." } },
+      }),
+    );
+  });
+
+  it("writes an old page once: its topics, then its products on them", async () => {
+    const organizationId = await oldPage();
+    await brandWordsWorkflow(organizationId);
+    await brandWordsWorkflow(organizationId);
+
+    const { brandTopics, links, products, topicsOwedAt } = await readPage(organizationId);
+
+    expect(brandTopics).toMatchObject([{ words: [{ name: "Getting paid" }] }]);
+
+    expect(products).toMatchObject([
+      {
+        uses: [{ topicId: brandTopics[0]?.id, words: [{ title: "Send an invoice" }] }],
+        words: [{ about: "It works on a phone." }],
+        wordsOwedAt: null,
+      },
+    ]);
+
+    expect(topicsOwedAt).toBeNull();
+    // Its website doesn't answer, so nobody asks it again each day.
+    expect(links).toStrictEqual([]);
+    expect(organizeAcademy).toHaveBeenCalledOnce();
+    expect(describeProduct).toHaveBeenCalledOnce();
+  });
+
+  it("still writes the products when the topics fail, and owes only the topics", async () => {
+    const reports = recordFailureReports();
+    const organizationId = await oldPage();
+    vi.mocked(organizeAcademy).mockRejectedValue(new Error("busy"));
+    await brandWordsWorkflow(organizationId);
+
+    await expect(readPage(organizationId)).resolves.toMatchObject({
+      brandTopics: [],
+      products: [{ words: [{ line: "An app for invoices." }], wordsOwedAt: null }],
+      topicAttempts: 1,
+      topicsOwedAt: expect.any(Date),
+    });
+
+    expect(JSON.stringify(reports)).toContain("brandTopics");
+  });
+});

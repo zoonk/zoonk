@@ -1,6 +1,7 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
+import { askForAcademy } from "../../brands/academy/owe-academy";
 import { placeCourse, placeProblem } from "../../brands/academy/place-course";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { type Resolution, refuse } from "../_utils/resolved-change";
@@ -144,7 +145,7 @@ async function resolveShown<Operation extends Op>(
 
 function shownHandler<Operation extends Op>(op: Operation, rules: string) {
   return defineFixHandler<typeof MODEL, { id: string }, Shown<Operation>>({
-    apply: async (tx, { id }, { now }) => {
+    apply: async (tx, { id }, { deciderId, now }) => {
       const course = foundRow(
         await tx.query.courses.findFirst({ where: { id }, with: { academyCourse: true } }),
       );
@@ -160,7 +161,12 @@ function shownHandler<Operation extends Op>(op: Operation, rules: string) {
             .returning({ courseId: tables.academyCourses.courseId }),
         );
       } else if (course.organizationId) {
-        await placeCourse(tx, { ...course, organizationId: course.organizationId });
+        const { organizationId } = course;
+        await placeCourse(tx, { ...course, organizationId });
+
+        if (deciderId) {
+          await askForAcademy(tx, { organizationId, userId: deciderId });
+        }
       }
     },
     audience: "company",

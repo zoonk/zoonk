@@ -19,12 +19,22 @@ const fallbackModels = ["anthropic/claude-sonnet-5.6"] as const;
 const CLOSING_MARK = /[\s.。…!！]+$/u;
 
 export type AcademyLine = {
-  kind: "example" | "lesson" | "line" | "page" | "product" | "shelf" | "title";
+  kind:
+    | "about"
+    | "example"
+    | "lesson"
+    | "line"
+    | "page"
+    | "product"
+    | "shelf"
+    | "title"
+    | "use"
+    | "useLine";
   text: string;
 };
 
 /** The ones that end a poster, a row or a box, where a full stop looks like a mistake. */
-const WITHOUT_STOP = new Set<AcademyLine["kind"]>(["example", "lesson", "shelf", "title"]);
+const WITHOUT_STOP = new Set<AcademyLine["kind"]>(["example", "lesson", "shelf", "title", "use"]);
 
 const schema = z.object({ lines: z.array(z.object({ number: z.int(), text: z.string() })) });
 

@@ -79,6 +79,10 @@ export const products = pgTable(
      * pages its research read.
      */
     websiteSourceId: uuid("website_source_id"),
+    /** Runs that tried to write its page's words since `wordsOwedAt` was set. */
+    wordAttempts: smallint("word_attempts").default(0).notNull(),
+    /** Since when its page may lack its words in a language. Null once they're written. */
+    wordsOwedAt: timestamp("words_owed_at", { precision: 3 }).defaultNow().$defaultFn(appNow),
   },
   (t) => [
     foreignKey({

@@ -80,6 +80,10 @@ function toName(name: string): string {
   return toPlainLine(name).replace(CLOSING_MARK, "");
 }
 
+function lacksNames({ languages, topics }: Pick<OrganizeAcademyParams, "languages" | "topics">) {
+  return topics.filter(({ names }) => languages.some((language) => !names[language]));
+}
+
 /** Numbers are from 1 in the prompt. A course filed twice stays where it was filed first. */
 function toTopics({
   draft,
@@ -105,7 +109,7 @@ function toTopics({
       Object.entries(names).map(([language, name]) => [language, toName(name)]),
     );
 
-    return own.length === 0
+    return own.length === 0 && !known
       ? []
       : [
           {
@@ -127,6 +131,10 @@ function countProblems({
   const filed = written.flatMap((topic) => topic.courses).length;
   const added = written.filter(({ existing }) => existing === null).length;
 
+  const unnamed = lacksNames({ languages, topics }).filter(
+    (topic) => !written.some(({ existing }) => existing !== null && topics[existing] === topic),
+  ).length;
+
   const names = languages.map((language) => ({
     language,
     lines: written.map((topic) => topic.names[language] ?? ""),
@@ -135,6 +143,7 @@ function countProblems({
   return (
     courses.length -
     filed +
+    unnamed +
     Math.max(0, topics.length + added - MAX_ACADEMY_TOPICS) +
     names.reduce(
       (sum, { language, lines }) =>
@@ -164,14 +173,18 @@ async function draftTopics(params: OrganizeAcademyParams) {
 
   const systemPrompt = selectPromptVariants({
     template: promptTemplate,
-    variants: { manyProducts: products.length > 1 },
+    variants: {
+      manyProducts: products.length > 1,
+      unnamed: lacksNames({ languages, topics }).length > 0,
+    },
   }).replaceAll("{{LANGUAGES}}", () => names.join(", "));
 
   const userPrompt = formatUntrustedInput({
     COMPANY: company,
-    COURSES: courses
-      .map(({ line, product, title }, index) => `${index + 1}. ${title} (${product})\n   ${line}`)
-      .join("\n"),
+    COURSES:
+      courses
+        .map(({ line, product, title }, index) => `${index + 1}. ${title} (${product})\n   ${line}`)
+        .join("\n") || "There are none.",
     PRODUCTS: products.map(({ line, name }) => `- ${name}: ${line}`).join("\n"),
     TOPICS: describeTopics(topics) || "There are none yet.",
   });
@@ -199,7 +212,10 @@ async function draftTopics(params: OrganizeAcademyParams) {
   };
 }
 
-/** What each course is for, in the customer's words, most wanted first. A course it leaves out is in no topic. */
+/**
+ * What each course is for, in the customer's words, most wanted first, and the name of each topic in a
+ * language it lacks. A course it leaves out is in no topic.
+ */
 export function organizeAcademy(params: OrganizeAcademyParams) {
   return draftAgainWhenFlawed({
     countProblems: ({ data }: Awaited<ReturnType<typeof draftTopics>>) =>
