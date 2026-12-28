@@ -61,6 +61,8 @@ export const profiles = pgTable(
     removedReason: reportReason("removed_reason"),
     showsBelt: boolean("shows_belt").default(true).notNull(),
     showsPhoto: boolean("shows_photo").default(false).notNull(),
+    /** Off keeps `place` for its owner alone. */
+    showsPlace: boolean("shows_place").default(true).notNull(),
     userId: uuid("user_id").primaryKey(),
   },
   (t) => [

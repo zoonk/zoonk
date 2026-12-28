@@ -41623,6 +41623,10 @@
           },
           "showsPhoto": {
             "type": "boolean"
+          },
+          "showsPlace": {
+            "description": "Whether others see `place`, which stays its owner's either way",
+            "type": "boolean"
           }
         },
         "additionalProperties": false,
@@ -98082,6 +98086,10 @@
           "showsBelt": {
             "type": "boolean"
           },
+          "showsPlace": {
+            "type": "boolean",
+            "description": "Whether others see `place`. It's here for its owner either way"
+          },
           "skills": {
             "type": "array",
             "items": {
@@ -98123,6 +98131,7 @@
           "projects",
           "removedReason",
           "showsBelt",
+          "showsPlace",
           "skills",
           "state",
           "username"

@@ -153,6 +153,9 @@ export const ownPageSchema = z
       .nullable()
       .meta({ description: "Why Zoonk took it down, when `state` is `removed`" }),
     showsBelt: z.boolean(),
+    showsPlace: z
+      .boolean()
+      .meta({ description: "Whether others see `place`. It's here for its owner either way" }),
     skills: z
       .array(ownSkillSchema)
       .meta({ description: "In their order, then what they learned here and never chose to show" }),

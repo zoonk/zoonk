@@ -142,6 +142,7 @@ const EMPTY = {
   removedReason: null,
   showsBelt: true,
   showsPhoto: false,
+  showsPlace: true,
 } satisfies Partial<Profile>;
 
 /** Everything on one's own page. `userId` is the session's. */
@@ -199,6 +200,7 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     projects: page.projects.map((project) => toOwnProject({ page, project })),
     removedReason: profile.removedReason,
     showsBelt: profile.showsBelt,
+    showsPlace: profile.showsPlace,
     skills: [
       ...page.profileSkills.map((skill) => toOwnSkill({ page, skill })),
       ...certificates

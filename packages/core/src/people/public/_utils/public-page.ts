@@ -110,7 +110,7 @@ async function toPublicPage(page: PageRows): Promise<PublicPage | null> {
       isSearchable: profile.isSearchable,
       language: profile.language ?? DEFAULT_LOCALE,
       links: page.profileLinks.map(({ url }) => toLink(url)),
-      place: profile.place,
+      place: profile.showsPlace ? profile.place : null,
       projects: page.projects.map((project) => toProject(project)),
       skills: page.profileSkills.map((skill) => ({
         ...toPublicSkill({ page, skill }),

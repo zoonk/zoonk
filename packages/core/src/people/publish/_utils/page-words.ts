@@ -38,7 +38,7 @@ export async function readPageWords({
     { id: "name", text: user.name },
     { id: "username", text: user.username },
     { id: "line", text: profile?.line },
-    { id: "place", text: profile?.place },
+    { id: "place", text: profile?.showsPlace ? profile.place : null },
     { id: "contact", text: profile?.contact },
   ];
 
