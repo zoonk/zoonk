@@ -12,9 +12,13 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { UserRoundIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { DrawingBoard } from "../../drawings/drawing-board";
 import { DrawingLook } from "../../drawings/drawing-look";
+import { useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
 import { DrawnPicture } from "./drawn-figure";
 import { getPlace, movePicture } from "./drawn-frames";
@@ -49,8 +53,33 @@ function DrawnStill({ drawn, step }: Props<DrawnExplanationOf<"still">>) {
   );
 }
 
+/** Last, so a line that's ready after the screen shows moves nothing. */
+function OwnUse({ line }: { line: string }) {
+  const t = useExtracted();
+
+  return (
+    <ListRow className="min-h-16" role="listitem">
+      <ListRowLeading>
+        <span
+          aria-label={t("Your example")}
+          className="bg-muted text-muted-foreground flex size-11 items-center justify-center rounded-full"
+          role="img"
+        >
+          <UserRoundIcon aria-hidden="true" className="size-5" />
+        </span>
+      </ListRowLeading>
+      <ListRowContent>
+        <p className="text-base leading-snug">
+          <LessonRichText text={line} />
+        </p>
+      </ListRowContent>
+    </ListRow>
+  );
+}
+
 function DrawnUses({ drawn, step }: Props<DrawnExplanationOf<"uses">>) {
   const labelId = useId();
+  const own = useLessonPlayerConfig().exampleLines.get(step.id);
 
   return (
     <DrawnTelling
@@ -72,6 +101,7 @@ function DrawnUses({ drawn, step }: Props<DrawnExplanationOf<"uses">>) {
             </ListRowContent>
           </ListRow>
         ))}
+        {own && <OwnUse line={own} />}
       </ListGroup>
     </DrawnTelling>
   );
