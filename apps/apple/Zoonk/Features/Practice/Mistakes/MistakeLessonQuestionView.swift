@@ -256,7 +256,7 @@ struct MistakeLessonQuestionView: View {
       prompt.enter(prompt: url, audio: sounds)
     }
     .onDisappear { sounds.stop() }
-    .sheet(isPresented: $isExplaining) {
+    .presentsSheet(isPresented: $isExplaining) {
       if let shown = ShownVerdict(state) {
         PracticeExplainSheet(close: { isExplaining = false }) {
           LessonExplainView(

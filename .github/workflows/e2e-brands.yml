@@ -17,6 +17,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
+  # Git waits forever on a connection that goes silent. This fails it after 30 seconds, so
+  # actions/checkout tries again.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 30
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
 

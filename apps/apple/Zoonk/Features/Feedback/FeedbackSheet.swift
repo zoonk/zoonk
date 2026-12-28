@@ -52,7 +52,7 @@ private struct FeedbackSheetPresenter: ViewModifier {
             asksTopic: isHelp)
           : nil
       }
-      .sheet(item: $store, onDismiss: dismissed, content: form)
+      .presentsSheet(item: $store, onDismiss: dismissed, content: form)
   }
 
   private func dismissed() {

@@ -262,7 +262,7 @@ private struct EssayContent: View {
           }
         }
       }
-      .sheet(item: $sheet) { sheet in
+      .presentsSheet(item: $sheet) { sheet in
         DetailsSheet(
           title: sheet == .question
             ? Text(verbatim: essay.writing.title)
@@ -281,7 +281,7 @@ private struct EssayContent: View {
         isPresented: $showsSaveReport,
         context: FeedbackContext(screen: "essay", reportType: .saveFailure), isReport: true
       )
-      .sheet(isPresented: Binding(get: { writer.conflict != nil }, set: { _ in })) {
+      .presentsSheet(isPresented: Binding(get: { writer.conflict != nil }, set: { _ in })) {
         if let other = writer.conflict {
           DraftComparison(writer: writer, other: other.text)
             .interactiveDismissDisabled()

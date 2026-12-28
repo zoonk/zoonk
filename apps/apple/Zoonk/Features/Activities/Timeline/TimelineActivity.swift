@@ -388,6 +388,7 @@ extension TimelineFields {
 private struct TimelineGaps: View {
   let fields: TimelineFields
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
   @Environment(\.locale) private var locale
 
@@ -421,7 +422,8 @@ private struct TimelineGaps: View {
   private func gap(from earlier: (String, Int), to later: (String, Int)) -> RichInline {
     let years = TimelineScale.yearsBetween(earlier.1, later.1)
     var distance = AttributedString(gapText(years))
-    distance.font = TypeStyle.body.weight(.semibold).runFont(legibility: legibilityWeight)
+    distance.font = TypeStyle.body.weight(.semibold).runFont(
+      dynamicTypeSize, legibility: legibilityWeight)
     return RichInline(
       localized: LocalizedStringResource(
         "\(placeholder: .object) from \(placeholder: .object) (\(placeholder: .object)) to \(placeholder: .object) (\(placeholder: .object))",

@@ -26,7 +26,7 @@
 
     func body(content: Content) -> some View {
       if let steps {
-        content.fullScreenCover(isPresented: .constant(true)) {
+        content.presentsCover(isPresented: .constant(true)) {
           ActivityGallery(
             steps: steps,
             path: steps.filter { $0.id == debugLaunchValue("ZOONK_ACTIVITY_GALLERY_OPEN") },

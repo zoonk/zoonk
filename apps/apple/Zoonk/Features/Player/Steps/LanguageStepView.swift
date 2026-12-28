@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LanguageStepView: View {
+  let step: LessonStep
   let exercise: LanguageExercise
   let wordHints: WordHints?
   let context: LessonStepContext
@@ -14,7 +15,7 @@ struct LanguageStepView: View {
     case (.alphabet, .screen):
       AlphabetView(exercise: exercise)
     case (.multipleChoice, _):
-      MultipleChoiceView(exercise: exercise, context: context, part: part)
+      MultipleChoiceView(step: step, exercise: exercise, context: context, part: part)
     case (.translation, _):
       TranslationView(exercise: exercise, context: context, part: part, cantListen: cantListen)
     case (.fillBlank, .screen):
@@ -401,7 +402,7 @@ private struct AlphabetView: View {
 }
 
 private struct MultipleChoiceView: View {
-  @Environment(\.passageBeside) private var passageBeside
+  let step: LessonStep
   let exercise: LanguageExercise
   let context: LessonStepContext
   let part: LessonStepPart
@@ -413,12 +414,12 @@ private struct MultipleChoiceView: View {
         LessonRichText(text).foregroundStyle(.mutedForeground)
       }
 
-      if !passageBeside, let question = exercise.content.question {
-        LessonQuestionText(text: question)
+      if let question = exercise.content.question {
+        LessonAskedQuestion(step: step, text: question, part: part)
       }
     case .turn:
-      if passageBeside, let question = exercise.content.question {
-        LessonQuestionText(text: question)
+      if let question = exercise.content.question {
+        LessonAskedQuestion(step: step, text: question, part: part)
       }
       options
     }
@@ -547,14 +548,22 @@ private struct FillBlankView: View {
     VStack(alignment: .leading, spacing: 8) {
       FlowLayout(spacing: 8, alignment: .firstTextBaseline) {
         ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
-          if !segment.isEmpty {
-            Text(segment.trimmingCharacters(in: .whitespaces))
-              .typeStyle(.section.weight(.regular))
-              .dimsOnceChecked()
+          let words = index > 0 ? Self.splitMark(segment).rest : segment
+          if !words.isEmpty {
+            sentencePart(words)
           }
 
           if index < blanks.count {
-            blank(index)
+            let mark =
+              segments.indices.contains(index + 1) ? Self.splitMark(segments[index + 1]).mark : ""
+            if mark.isEmpty {
+              blank(index)
+            } else {
+              HStack(alignment: .firstTextBaseline, spacing: 8) {
+                blank(index)
+                sentencePart(mark)
+              }
+            }
           }
         }
       }
@@ -579,6 +588,19 @@ private struct FillBlankView: View {
         }
       }
     }
+  }
+
+  private func sentencePart(_ words: String) -> some View {
+    Text(words.trimmingCharacters(in: .whitespaces))
+      .typeStyle(.section.weight(.regular))
+      .dimsOnceChecked()
+  }
+
+  /// The closing punctuation right after a blank, which never starts a line without it.
+  private static func splitMark(_ segment: String) -> (mark: String, rest: String) {
+    let match = segment.prefixMatch(of: /\s*[\p{Pe}\p{Pf}.,:;?!…]+(?=\s|$)/)
+    let mark = match.map { String($0.output) } ?? ""
+    return (mark, String(segment.dropFirst(mark.count)))
   }
 
   @ViewBuilder
@@ -1134,7 +1156,7 @@ extension View {
   func meaningPopover(
     _ translation: String, isPresented: Binding<Bool>, arrowEdge: Edge = .top
   ) -> some View {
-    popover(isPresented: isPresented, arrowEdge: arrowEdge) {
+    presentsPopover(isPresented: isPresented, arrowEdge: arrowEdge) {
       Text(translation)
         .typeStyle(.body.weight(.semibold))
         .foregroundStyle(.primary)

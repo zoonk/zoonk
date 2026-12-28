@@ -34,7 +34,7 @@ struct FocusTestCheckpoint: View {
         result
       }
     }
-    .sheet(item: $sheet, onDismiss: leaveSheet, content: sheetContent)
+    .presentsSheet(item: $sheet, onDismiss: leaveSheet, content: sheetContent)
     // The answer's buttons leave with it, so VoiceOver says what it did.
     .announcesStatus(decision.map(Self.answerLine))
     .testTop(.open)

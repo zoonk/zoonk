@@ -7,6 +7,7 @@ struct EmailLoginView: View {
   @State private var email = LoginEmail()
   @State private var hasSentCode = false
   @State private var isResending = false
+  @State private var request = VisitRequest<AccountFailure>()
   @State private var didResend = false
   @FocusState private var focusedField: Field?
 
@@ -135,6 +136,7 @@ struct EmailLoginView: View {
         email.leave()
       }
     }
+    .onVisitEnd { request.leave() }
     .onChange(of: session.state) { _, state in
       dismissAfterSignIn(state)
     }
@@ -147,7 +149,7 @@ struct EmailLoginView: View {
   }
 
   private var failure: AccountFailure? {
-    hasSentCode ? code.displayedFailure(session.failure) : email.failure ?? session.failure
+    hasSentCode ? code.displayedFailure(request.outcome) : email.failure ?? request.outcome
   }
 
   private var failureHint: Text {
@@ -179,7 +181,7 @@ struct EmailLoginView: View {
       hasSentCode = false
       focusedField = .email
       didResend = false
-      session.clearFailure()
+      request.outcome = nil
     } label: {
       Text(
         "Change email", tableName: "Account", comment: "Button that returns to the email entry step"
@@ -201,9 +203,11 @@ struct EmailLoginView: View {
     didResend = false
     isResending = hasSentCode
     let address = normalizedEmail
-    Task {
+    request.run {
       defer { isResending = false }
-      if await session.sendEmailCode(email: address) {
+      return await session.sendEmailCode(email: address)
+    } then: { failure in
+      if failure == nil {
         didResend = hasSentCode
         code = EmailVerificationCode()
         hasSentCode = true
@@ -213,15 +217,16 @@ struct EmailLoginView: View {
   }
 
   private func signIn() {
-    Task {
-      guard hasSentCode, code.canSubmit, !isResending, !session.isWorking else {
-        return
-      }
+    guard hasSentCode, code.canSubmit, !isResending, !session.isWorking else {
+      return
+    }
 
-      didResend = false
-      let submittedCode = code.normalized
+    didResend = false
+    let submittedCode = code.normalized
+    request.run {
       await session.signInWithEmailCode(email: normalizedEmail, code: submittedCode)
-      code.recordFailure(session.failure, for: submittedCode)
+    } then: { failure in
+      code.recordFailure(failure, for: submittedCode)
     }
   }
 

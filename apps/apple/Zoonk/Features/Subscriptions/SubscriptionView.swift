@@ -142,7 +142,7 @@ struct SubscriptionView: View {
       }
     }
     // Over the offer, so signing in leads back to it with the plan still picked.
-    .sheet(isPresented: $isSigningIn) {
+    .presentsSheet(isPresented: $isSigningIn) {
       AccountSheet(signsIn: true)
         .zoonkSheet()
     }
@@ -811,7 +811,7 @@ struct PlusStatusView: View {
         .foregroundStyle(.primary)
       }
     }
-    .sheet(isPresented: $isShowingIncluded) {
+    .presentsSheet(isPresented: $isShowingIncluded) {
       DetailsSheet(title: Text("What’s included", tableName: "Subscriptions")) {
         Section {
           PlusBenefits()

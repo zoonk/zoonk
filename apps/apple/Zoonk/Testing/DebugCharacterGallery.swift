@@ -14,7 +14,7 @@
 
     func body(content: Content) -> some View {
       if let mode {
-        content.fullScreenCover(isPresented: .constant(true)) {
+        content.presentsCover(isPresented: .constant(true)) {
           Group {
             if let start = StoryPreview.Start(rawValue: mode) {
               StoryPreview(start: start)

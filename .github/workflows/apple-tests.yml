@@ -10,6 +10,10 @@ permissions:
   contents: read
 
 env:
+  # Git waits forever on a connection that goes silent. This fails it after 30 seconds, so
+  # actions/checkout tries again.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 30
   DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
 
 jobs:

@@ -33,7 +33,7 @@ struct SetupStrip<Extra: View>: View {
       }
     case .lessonReady(let lesson):
       ReadyStrip(
-        title: Text(verbatim: lesson.title), facts: lesson.minutes, arrives: arrives,
+        title: Text(withSigns: lesson.title), facts: lesson.minutes, arrives: arrives,
         open: startLesson.map { start in { start(lesson) } })
     case .plan(let phase):
       let seconds = GenerationWait.usualSeconds(.curriculum)

@@ -8,6 +8,7 @@ import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
 import { cn } from "@zoonk/ui/lib/utils";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useMemo, useRef } from "react";
@@ -106,7 +107,10 @@ function TheirLine({
           <span dir={getTextDirection(language)} lang={language}>
             <PromptWord
               above={bubbleRef}
-              promptWord={{ translation: line.translation ?? null, word: line.text }}
+              promptWord={{
+                translation: line.translation ?? null,
+                word: keepSpacedMarks(line.text),
+              }}
               standalone={false}
             />
           </span>

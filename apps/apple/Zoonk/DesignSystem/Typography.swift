@@ -205,17 +205,25 @@ extension TypeStyle {
     return style
   }
 
-  /// For a font inside an `AttributedString`, which can't read the environment: it grows with
-  /// Dynamic Type, but Bold Text doesn't add to it.
+  /// For a font inside an `AttributedString` made where no view passes the text size, such as a
+  /// formula's: it grows with Dynamic Type, but Bold Text doesn't add to it, nor does it hold the
+  /// signs `UIFont.geist(_:weight:)` adds. Everywhere else, `runFont(_:legibility:)`.
   var attributeFont: Font {
-    runFont(legibility: nil)
+    styled(
+      .custom(face == .mono ? "Geist Mono" : "Geist", size: size, relativeTo: relativeTo),
+      weight: weight)
   }
 
-  /// For a run inside a text in another role, such as a level in mono among a row's words: a run
-  /// can't read Bold Text, so its view passes `legibilityWeight`.
-  func runFont(legibility: LegibilityWeight?) -> Font {
-    styled(
-      .custom(family, size: size, relativeTo: relativeTo),
+  /// For a run inside a text in another role: a run can't read the environment, so its view passes
+  /// the text size and `legibilityWeight`.
+  func runFont(_ dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?) -> Font {
+    font(pointSize: pointSize(dynamicTypeSize), legibility: legibility)
+  }
+
+  /// For a run in Geist Mono at this role's size, such as a level among a row's words.
+  func monoRunFont(legibility: LegibilityWeight?) -> Font {
+    monospaced().styled(
+      .custom("Geist Mono", size: size, relativeTo: relativeTo),
       weight: legibility == .bold ? weight.withBoldText : weight)
   }
 
@@ -274,17 +282,19 @@ extension TypeStyle {
   /// SwiftUI doesn't add weight to a custom font for Bold Text, so this adds what iOS adds to the
   /// system font: two steps, regular reading as semibold.
   fileprivate func font(pointSize: Double, legibility: LegibilityWeight?) -> Font {
-    styled(
-      .custom(family, fixedSize: pointSize),
-      weight: legibility == .bold ? weight.withBoldText : weight)
-  }
+    let weight = legibility == .bold ? weight.withBoldText : weight
 
-  private var family: String {
-    face == .mono ? "Geist Mono" : "Geist"
+    return switch face {
+    case .sans: styled(Font(UIFont.geist(pointSize, weight: weight.uiFontWeight)))
+    case .mono: styled(.custom("Geist Mono", fixedSize: pointSize), weight: weight)
+    }
   }
 
   private func styled(_ font: Font, weight: Font.Weight) -> Font {
-    let font = font.weight(weight)
+    styled(font.weight(weight))
+  }
+
+  private func styled(_ font: Font) -> Font {
     let italic = isItalic ? font.italic() : font
     return isTabular && face == .sans ? italic.monospacedDigit() : italic
   }
@@ -328,7 +338,7 @@ extension Text {
   /// each strong run takes `typeWeight(strong, legibility:)` instead, bold unless a label asks for
   /// main's `font-medium`.
   init(_ text: AttributedString, strong: Font.Weight = .bold, legibility: LegibilityWeight?) {
-    var text = text
+    var text = text.signsApart()
     for (url, range) in text.runs[\.link] where url != nil {
       text[range].underlineStyle = .softLink
     }
@@ -486,10 +496,90 @@ extension TypeStyle {
   /// The font this role draws in at this text size.
   func uiFont(_ dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?) -> UIFont {
     let weight = legibility == .bold ? weight.withBoldText : weight
-    let descriptor = UIFontDescriptor(fontAttributes: [
-      .family: family, .traits: [UIFontDescriptor.TraitKey.weight: weight.uiFontWeight],
-    ])
-    return UIFont(descriptor: descriptor, size: pointSize(dynamicTypeSize))
+    let size = pointSize(dynamicTypeSize)
+
+    return switch face {
+    case .sans: .geist(size, weight: weight.uiFontWeight)
+    case .mono:
+      UIFont(
+        descriptor: UIFontDescriptor(fontAttributes: [
+          .family: "Geist Mono",
+          .traits: [UIFontDescriptor.TraitKey.weight: weight.uiFontWeight],
+        ]), size: size)
+    }
+  }
+}
+
+/// The signs Geist lacks that iOS would take from a Japanese font, each as wide as a kanji
+/// ("E ♭ .").
+private let borrowedSigns = CharacterSet(charactersIn: "♭♮♯◦⅐⅑⅒⅖⅗⅘⅙⅚↉")
+
+extension UIFont {
+  nonisolated(unsafe) private static let fontsWithSigns = NSCache<NSString, UIFont>()
+
+  static func geist(_ size: CGFloat, weight: UIFont.Weight) -> UIFont {
+    withSigns("Geist", size: size, weight: weight)
+  }
+
+  /// A font with the signs it lacks from the system font, as the web's `font-sans` has them.
+  static func withSigns(_ family: String, size: CGFloat, weight: UIFont.Weight) -> UIFont {
+    let key = "\(family) \(size) \(weight.rawValue)" as NSString
+
+    if let kept = fontsWithSigns.object(forKey: key) {
+      return kept
+    }
+
+    let font = UIFont(
+      descriptor: UIFontDescriptor(fontAttributes: [
+        .family: family, .traits: [UIFontDescriptor.TraitKey.weight: weight],
+        .cascadeList: [signs(size.rounded(), weight: weight)],
+      ]), size: size)
+
+    fontsWithSigns.setObject(font, forKey: key)
+    return font
+  }
+
+  /// The system font for `borrowedSigns` only. Whole, it would take Greek too and draw it upright
+  /// and regular in italic and bold runs, which a fallback list doesn't follow. CoreText draws a
+  /// limited system font as empty boxes unless it's made from its graphics font, and takes Greek
+  /// from it anyway at a size that isn't whole.
+  private static func signs(_ size: CGFloat, weight: UIFont.Weight) -> UIFontDescriptor {
+    let system = CTFontCopyGraphicsFont(systemFont(ofSize: size, weight: weight), nil)
+
+    return CTFontDescriptorCreateCopyWithAttributes(
+      CTFontCopyFontDescriptor(CTFontCreateWithGraphicsFont(system, size, nil, nil)),
+      [kCTFontCharacterSetAttribute: borrowedSigns as CFCharacterSet] as CFDictionary)
+  }
+}
+
+extension AttributedString {
+  /// After a Japanese or Korean letter ("ミ♭"), iOS keeps that letter's font for the sign too, so
+  /// each sign gets an attribute of its own: a tracking too small to see. It splits a run, so it
+  /// comes last, once highlights and code chips are measured.
+  func signsApart() -> AttributedString {
+    guard unicodeScalars.contains(where: borrowedSigns.contains) else {
+      return self
+    }
+
+    var text = self
+
+    for index in characters.indices
+    where characters[index].unicodeScalars.contains(where: borrowedSigns.contains) {
+      let sign = index..<characters.index(after: index)
+
+      if text[sign].tracking == nil {
+        text[sign].tracking = 0.001
+      }
+    }
+
+    return text
+  }
+}
+
+extension Text {
+  /// Words that can hold a sign after a Japanese or Korean letter, such as a note's name.
+  init(withSigns words: String) {
+    self.init(AttributedString(words).signsApart())
   }
 }
 

@@ -92,7 +92,8 @@ struct InstrumentPen {
     _ text: String, at point: CGPoint, size: Double, weight: Font.Weight = .medium,
     color: Color = ink, anchor: UnitPoint = .center
   ) {
-    let words = Text(note: text, points: size, weight: weight, legibility: legibility)
+    let words = Text(withSigns: text)
+      .font(TypeStyle.drawn(size, weight, legibility: legibility))
       .foregroundStyle(color)
     context.draw(words, at: point, anchor: anchor)
   }

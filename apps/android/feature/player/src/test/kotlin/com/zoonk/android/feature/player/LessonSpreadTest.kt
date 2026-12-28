@@ -65,14 +65,14 @@ class LessonSpreadTest {
 
     @Test
     @Config(qualifiers = BOOK)
-    fun aCheckWithoutAStimulusKeepsTheQuestionAndAnswerOnOnePage() {
+    fun aQuestionWithNothingToFaceLeadsAndItsAnswersFaceIt() {
         harness.play(listOf(checkStep("quiz"), summaryStep("end")))
         rule.onNodeWithText(RIGHT_OPTION).performClick()
         rule.unfoldBook(folds)
 
         val question = rule.onNodeWithText("What is a cloud made of?").getUnclippedBoundsInRoot()
-        val choice = rule.onNodeWithText(RIGHT_OPTION).getUnclippedBoundsInRoot()
-        assertTrue("the whole question stays before the hinge", question.right <= FOLD && choice.right <= FOLD)
+        assertTrue("the question stays before the fold: $question", question.right <= FOLD)
+        assertAfterFold("the answer", rule.onNodeWithText(RIGHT_OPTION).getUnclippedBoundsInRoot())
         rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled()
     }
 

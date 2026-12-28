@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -174,7 +173,6 @@ import com.zoonk.android.feature.player.steps.offersDontKnow
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.player.steps.rememberScreenWork
-import com.zoonk.android.feature.player.steps.standaloneCheck
 import com.zoonk.android.feature.practice.rememberOffline
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
@@ -224,6 +222,9 @@ import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
+import com.zoonk.android.ui.scaffold.behindLeadingPage
+import com.zoonk.android.ui.scaffold.leadingPage
+import com.zoonk.android.ui.scaffold.leadingPageScroll
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
@@ -497,7 +498,6 @@ fun LessonPlayer(
     }
 
     // A screen with nothing for the learner's page, and no buddy's help beside its text, stays one centered column.
-    val standalone = shownStep?.standaloneCheck == true && !hasRecap && !beside
     val turnShows = screen?.step?.let { it.drawsTurn || beside } != false
     val fillsPage =
         screen?.step?.let { step -> step.fillsPage || lesson.appliedFigures.any { it.stepId.toString() == step.id } } == true
@@ -508,7 +508,6 @@ fun LessonPlayer(
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
         spreads = state?.run !is LessonRun.Refused && (turnShows || keepsWhole) && playing == null,
-        singlePage = standalone && !keepsWhole,
         hasPassage = screen?.step?.hasPassage == true,
         fillsPage = fillsPage || keepsWhole,
     ) {
@@ -923,8 +922,7 @@ private fun Content(
             // opens or closes; the turn's page has its own.
             val scroll = rememberScrollState()
             val turnScroll = rememberScrollState()
-            TrackBarEdge(scroll)
-            TrackBarEdge(turnScroll)
+            TrackBarEdge(column = scroll, turn = turnScroll)
             var span by remember { mutableStateOf<PageSpan?>(null) }
 
             // A new screen starts at its top; the same one recreated (the book folding, a rotation) stays where it was.
@@ -992,10 +990,10 @@ private fun Content(
                 BoxWithConstraints(
                     Modifier
                         .fillMaxSize()
-                        .then(if (onPaper) Modifier.dottedPaper() else Modifier)
                         .onPageSpan { span = it }
                         .then(if (help == null) paging else Modifier),
                 ) {
+                    if (onPaper) Box(Modifier.behindLeadingPage().fillMaxSize().dottedPaper())
                     val fold = spreadFold(maxWidth, span)
                     // The turn's page is the whole column without a fold, so the work in it keeps when the book opens or closes.
                     val reading = fold != null && (help != null || keepsWhole)
@@ -1025,13 +1023,18 @@ private fun Content(
                             .then(
                                 when {
                                     fold == null -> Modifier.fillMaxSize()
-                                    reading -> Modifier.width(fold.start).fillMaxHeight().semantics { isTraversalGroup = true }
+                                    reading -> Modifier.width(fold.start).leadingPage()
                                     else -> Modifier.fillMaxSize().padding(start = fold.end).semantics { isTraversalGroup = true }
                                 },
                             ).then(if (help != null) paging else Modifier)
                             .revealPage(revealPage)
-                            .verticalScroll(turnPageScroll)
-                            .focusOnShow(screenKey)
+                            .then(
+                                if (reading) {
+                                    Modifier.leadingPageScroll(turnPageScroll)
+                                } else {
+                                    Modifier.verticalScroll(turnPageScroll)
+                                },
+                            ).focusOnShow(screenKey)
                             .padding(vertical = STEP_PADDING),
                         spacing =
                             if (step.practice != null && !state.bridge &&
@@ -1069,9 +1072,8 @@ private fun Content(
                         StepColumn(
                             Modifier
                                 .width(fold.start)
-                                .fillMaxHeight()
-                                .semantics { isTraversalGroup = true }
-                                .verticalScroll(scroll)
+                                .leadingPage()
+                                .leadingPageScroll(scroll)
                                 .padding(vertical = STEP_PADDING),
                             align = Alignment.End,
                         ) {

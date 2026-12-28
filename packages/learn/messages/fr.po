@@ -886,7 +886,7 @@ msgstr "À ces éléments"
 #: src/_components/match-misses.tsx
 msgctxt "8PETCo"
 msgid "You first matched:"
-msgstr "Tu as d’abord associé :"
+msgstr "Tu as d’abord associé :"
 
 #: src/_components/moment-readouts.tsx
 msgctxt "XjzZDx"
@@ -2141,7 +2141,7 @@ msgstr "Pour avoir posé ta première question."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "fmdwRm"
 msgid "Diamond glasses!"
-msgstr "Lunettes diamant !"
+msgstr "Lunettes diamant !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "MUXjun"
@@ -2151,7 +2151,7 @@ msgstr "Pour avoir terminé ton premier appel."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "FFnegM"
 msgid "Heart glasses!"
-msgstr "Lunettes cœur !"
+msgstr "Lunettes cœur !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "rFn-35"
@@ -2161,7 +2161,7 @@ msgstr "Pour avoir terminé ta première séance de prononciation."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "q_VJCl"
 msgid "Shutter glasses!"
-msgstr "Lunettes à persiennes !"
+msgstr "Lunettes à persiennes !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "Jki65z"
@@ -2171,7 +2171,7 @@ msgstr "Pour avoir terminé ta première tâche d’écriture."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "a3hByt"
 msgid "Half-moon glasses!"
-msgstr "Lunettes demi-lune !"
+msgstr "Lunettes demi-lune !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "DECo21"
@@ -2181,7 +2181,7 @@ msgstr "Pour avoir terminé ton premier examen blanc."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "SgRefO"
 msgid "Goggles!"
-msgstr "Lunettes de protection !"
+msgstr "Lunettes de protection !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "oOrDei"
@@ -2191,7 +2191,7 @@ msgstr "Pour avoir enregistré ta première carte mentale."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "Oj8J9e"
 msgid "Hexagon glasses!"
-msgstr "Lunettes hexagone !"
+msgstr "Lunettes hexagone !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "-haRjU"
@@ -2201,7 +2201,7 @@ msgstr "Pour avoir corrigé une ancienne erreur un autre jour."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "r8cITF"
 msgid "Flip-up glasses!"
-msgstr "Lunettes relevables !"
+msgstr "Lunettes relevables !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "vwv1rM"
@@ -5268,7 +5268,7 @@ msgstr "Plus de conversation : des exercices à dire à voix haute. Un abonneme
 #: src/language-aim/language-focus-words.ts
 msgctxt "YOFVSx"
 msgid "More speaking: practice you say out loud"
-msgstr "Plus d’expression orale : des phrases à dire à voix haute"
+msgstr "Plus d’expression orale : des phrases à dire à voix haute"
 
 #. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
 #: src/language-aim/language-focus-words.ts
@@ -9692,12 +9692,12 @@ msgstr "Jamais"
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "6uH5qr"
 msgid "Have you sung before?"
-msgstr "As-tu déjà chanté ?"
+msgstr "As-tu déjà chanté ?"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "SVjfhe"
 msgid "Have you played before?"
-msgstr "As-tu déjà joué ?"
+msgstr "As-tu déjà joué ?"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "BY-vT3"
@@ -10708,7 +10708,7 @@ msgstr "Commencer par les bases pour {subjects} ?"
 #: src/plan/use-operation-question.ts
 msgctxt "PQcUeo"
 msgid "Set your exam date to {date}?"
-msgstr "Définir la date de ton examen : {date} ?"
+msgstr "Définir la date de ton examen : {date} ?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "oACP53"
@@ -11307,7 +11307,7 @@ msgstr "Retirer {tool}"
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "xdvb-E"
 msgid "Do you work or study?"
-msgstr "Tu travailles ou tu étudies ?"
+msgstr "Tu travailles ou tu étudies ?"
 
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "lxu-IX"
@@ -12327,7 +12327,7 @@ msgstr "Commencer {title}"
 #: src/session/use-block-copy.ts
 msgctxt "kjsfD5"
 msgid "Practice: {subject}"
-msgstr "Entraînement : {subject}"
+msgstr "Entraînement : {subject}"
 
 #. [noun] A block of the day's practice questions, when it's the day's only one
 #: src/session/use-block-copy.ts

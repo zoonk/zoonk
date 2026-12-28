@@ -120,7 +120,7 @@ private struct SubjectContent: View {
       .lonePage(!beside)
     }
     .farTopicSheet($farTopic, goal: goal) { router.open($0) }
-    .sheet(isPresented: $showsTopics) {
+    .presentsSheet(isPresented: $showsTopics) {
       SubjectTopicsSheet(goal: goal, syllabus: syllabus, subject: subject, open: $openTopics)
     }
     .bottomBar(
@@ -477,7 +477,7 @@ private struct SubjectChapterRow: View {
 
   private var content: some View {
     ListRow(
-      Text(chapter.title)
+      Text(withSigns: chapter.title)
         .foregroundStyle(isQuiet ? .mutedForeground : Color(.foreground))
     ) {
       mark
@@ -593,7 +593,7 @@ private struct FarTopicSheets: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .sheet(item: $topic, onDismiss: doThen) { topic in
+      .presentsSheet(item: $topic, onDismiss: doThen) { topic in
         FarTopicSheet(
           goal: goal, skillId: topic.skillId, title: topic.title,
           line: farTopicLine(lessons: topic.lessons)
@@ -988,14 +988,14 @@ private func numberedTopic(_ number: String?, _ text: String, legibility: Legibi
   -> Text
 {
   guard let number else {
-    return Text(verbatim: text)
+    return Text(withSigns: text)
   }
 
   var label = AttributedString(number)
-  label.font = TypeStyle.note.monospaced().runFont(legibility: legibility)
+  label.font = TypeStyle.note.monoRunFont(legibility: legibility)
   label.foregroundColor = .mutedForeground
 
-  return Text(label + AttributedString(" " + text))
+  return Text(label + AttributedString(" " + text).signsApart())
 }
 
 private func topicNote(_ topic: SyllabusSubject.Topic) -> Text? {
@@ -1093,7 +1093,7 @@ private struct TopicGroupRow: View {
 
   private func chapterLine(_ chapter: SyllabusSubject.Chapter) -> some View {
     ListRow(
-      Text(chapter.title)
+      Text(withSigns: chapter.title)
         .typeWeight(.regular, legibility: legibility)
         .foregroundStyle(.mutedForeground),
       description: chapter.chapterId == nil

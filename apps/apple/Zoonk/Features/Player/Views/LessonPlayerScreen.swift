@@ -222,7 +222,7 @@ private struct LessonPlayerContent: View {
         }
         .lessonSaveVisit()
     }
-    .sheet(isPresented: isShowingExplainSheet, onDismiss: store.explainSheetClosed) {
+    .presentsSheet(isPresented: isShowingExplainSheet, onDismiss: store.explainSheetClosed) {
       if let state = store.state, let step = state.currentStep, let shown = ShownVerdict(state) {
         VerdictExplainSheet(close: store.closeExplain) {
           LessonExplainView(shown: shown, store: store, recap: state.recap)
@@ -235,11 +235,11 @@ private struct LessonPlayerContent: View {
         .environment(store.promptAudio)
       }
     }
-    .sheet(isPresented: isShowingAskSheet) {
+    .presentsSheet(isPresented: isShowingAskSheet) {
       LessonAskPanel(store: store, isBeside: false, practice: deferredStep)
         .zoonkSheet()
     }
-    .sheet(isPresented: $isShowingMap) {
+    .presentsSheet(isPresented: $isShowingMap) {
       if let lesson = store.lesson, let summary = lesson.summary {
         LessonMapSheet(title: lesson.title, summary: summary)
           .zoonkSheet()
@@ -720,9 +720,9 @@ private struct LessonPlayerContent: View {
     if let tune = playing?.set.tune {
       Text(verbatim: tune)
     } else if let lesson = store.lesson {
-      Text(lesson.title)
+      Text(withSigns: lesson.title)
     } else if case .waiting(let outline, _) = store.screen {
-      Text(outline.title)
+      Text(withSigns: outline.title)
     } else {
       Text("Lesson", tableName: "Player", comment: "Names a lesson's screen until its title loads")
     }
@@ -788,7 +788,7 @@ private struct UnsavedAnswersButton: View {
       }
     }
     .tint(.mutedForeground)
-    .popover(isPresented: $explains) {
+    .presentsPopover(isPresented: $explains) {
       Text(
         "Some answers aren’t saved yet. We’ll keep trying while this lesson is open.",
         tableName: "Player"

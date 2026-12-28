@@ -1,12 +1,13 @@
 package com.zoonk.android.feature.placementtest
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -34,12 +35,14 @@ import com.zoonk.android.data.TestRow
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.setup.LocalSetupLayout
 import com.zoonk.android.feature.onboarding.setup.PlacementDone
 import com.zoonk.android.feature.onboarding.setup.PlacementQuestion
 import com.zoonk.android.feature.onboarding.setup.PlacementUnavailable
 import com.zoonk.android.feature.onboarding.setup.PlacementWaiting
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.setup.SetupContent
+import com.zoonk.android.feature.onboarding.setup.SetupLayout
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
 import com.zoonk.android.feature.onboarding.setup.labelCase
@@ -54,7 +57,10 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.onPageSpan
+import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlacementAttempt
@@ -105,6 +111,7 @@ internal fun TestTask(
     content: @Composable ColumnScope.(UUID, (Sitting?) -> Unit) -> Unit,
 ) {
     var sitting by remember { mutableStateOf<Sitting?>(null) }
+    var span by remember { mutableStateOf<PageSpan?>(null) }
     val waysOut = rememberWaysOut()
     val scope = rememberCoroutineScope()
     val tracker = LocalEventTracker.current
@@ -119,14 +126,19 @@ internal fun TestTask(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             TestSegments(sitting)
-            Box(Modifier.weight(1f)) {
+            BoxWithConstraints(Modifier.weight(1f).onPageSpan { span = it }) {
+                // On an open book a question takes both pages; what comes before and after it keeps to the first, as one decision does.
+                val fold = spreadFold(maxWidth, span)
+                val layout = SetupLayout(fold = fold, supportingPane = false, foldAside = sitting?.asking == null, aside = {})
                 when {
                     elsewhere != null -> {
                         TestRedirect(elsewhere, navigator)
                     }
 
                     goal != null -> {
-                        SetupColumn { content(goal.id) { sitting = it } }
+                        CompositionLocalProvider(LocalSetupLayout provides layout) {
+                            SetupColumn { content(goal.id) { sitting = it } }
+                        }
                     }
 
                     summary is LoadState.Failed -> {

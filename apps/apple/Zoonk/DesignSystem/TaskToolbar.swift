@@ -51,7 +51,8 @@ extension View {
   }
 
   /// A screen's own options in the toolbar's "…" menu: the system's overflow menu on iOS 27, which
-  /// also takes what a short bar can't fit, and a menu of its own before it.
+  /// also takes what a short bar can't fit, and a menu of its own before it. A Mac gets the menu of
+  /// its own too, since there the system's never gets past "Loading…" (macOS 27.3).
   func taskOptions<Actions: View>(
     isShown: Bool = true, label: Text, @ViewBuilder _ actions: () -> Actions
   ) -> some View {
@@ -228,7 +229,7 @@ private struct TaskOptionsToolbar<Actions: View>: ViewModifier {
   func body(content: Content) -> some View {
     let content = content.preference(key: ScreenOptionsKey.self, value: isShown)
 
-    if #available(iOS 27, *) {
+    if #available(iOS 27, *), !ProcessInfo.processInfo.isiOSAppOnMac {
       content.toolbar {
         if isShown {
           ToolbarOverflowMenu { actions }

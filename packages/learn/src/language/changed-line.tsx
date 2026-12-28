@@ -1,5 +1,6 @@
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { CheckIcon, XIcon } from "lucide-react";
 import { type ChangedPart } from "../_utils/changed-words";
 
@@ -51,10 +52,10 @@ export function ChangedLine({
                 // oxlint-disable-next-line react/no-array-index-key -- A sentence's parts are fixed, so their order is their identity.
                 key={index}
               >
-                {part.text}
+                {keepSpacedMarks(part.text)}
               </span>
             ) : (
-              part.text
+              keepSpacedMarks(part.text)
             ),
           )}
         </span>

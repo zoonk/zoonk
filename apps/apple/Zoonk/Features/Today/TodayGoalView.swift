@@ -72,7 +72,7 @@ struct TodayGoalView: View {
         if !isBeside { actions }
       }
     }
-    .sheet(item: $sheet, onDismiss: finishSheet, content: sheetContent)
+    .presentsSheet(item: $sheet, onDismiss: finishSheet, content: sheetContent)
     .onChange(of: sheet.map(canShow) == false) { _, isGone in
       if isGone { sheet = nil }
     }

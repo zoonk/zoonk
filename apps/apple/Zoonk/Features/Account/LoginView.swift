@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LoginView: View {
   @Environment(SessionStore.self) private var session
+  @State private var signingIn = VisitRequest<AccountFailure>()
 
   var body: some View {
     ScrollView {
@@ -26,32 +27,27 @@ struct LoginView: View {
             isDisabled: session.isWorking,
             requestsProfile: true,
             onCredentials: { credentials in
-              Task {
-                await session.signInWithApple(credentials)
-              }
+              signingIn.run { [session] in await session.signInWithApple(credentials) }
             },
-            onStart: session.clearFailure,
-            onFailure: { failure in
-              switch failure {
+            onStart: { signingIn.outcome = nil },
+            onFailure: {
+              switch $0 {
               case .noAppleAccount:
-                session.reportSignInFailure(.appleAccountRequired)
+                signingIn.outcome = .appleAccountRequired
               case .failed(let error):
                 FailedRequests.shared.heard(.apple, error)
-                session.reportSignInFailure()
+                signingIn.outcome = .signIn
               }
             })
 
           if session.isGoogleSignInAvailable {
             GoogleAuthorizationButton(isDisabled: session.isWorking) { viewController in
-              Task {
-                await session.signInWithGoogle(from: viewController)
-              }
+              signingIn.run { [session] in await session.signInWithGoogle(from: viewController) }
             }
           }
 
           NavigationLink {
             EmailLoginView()
-              .onAppear(perform: session.clearFailure)
           } label: {
             HStack(spacing: 12) {
               Image(systemName: "envelope")
@@ -74,7 +70,7 @@ struct LoginView: View {
             .controlSize(.small)
         }
 
-        AccountFailureMessage(failure: session.failure)
+        AccountFailureMessage(failure: signingIn.outcome)
 
         Text(
           "By continuing, you agree to our \(termsLink) and \(privacyLink).",
@@ -92,6 +88,7 @@ struct LoginView: View {
       .frame(maxWidth: .infinity)
     }
     .barTitleAfterHero(title)
+    .onVisitEnd { signingIn.leave() }
   }
 
   private var title: String {
@@ -210,6 +207,11 @@ struct AccountFailureMessage: View {
         "We couldn’t log you in. Try again or email hello@zoonk.com.",
         table: "Account",
         comment: "Generic sign-in failure message")
+    case .signOut:
+      LocalizedStringResource(
+        "We couldn’t log you out. Check your connection and try again.",
+        table: "Account",
+        comment: "Under the settings after logging out failed")
     }
   }
 }

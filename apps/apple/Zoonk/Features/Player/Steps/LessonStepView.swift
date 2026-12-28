@@ -15,8 +15,23 @@ extension LessonStep {
     SpreadReading(hasPassage: hasPassage, fillsPage: fillsPage)
   }
 
+  /// Whether the screen's question comes with something to read or look at, what a lost picture
+  /// showed included.
+  var hasSupport: Bool {
+    if image != nil || picture != nil || hasPassage { return true }
+
+    return switch content {
+    case .hook(let hook): hook.visual != nil
+    case .check(let check): check.visual != nil
+    case .typedAnswer(let typed): typed.visual != nil
+    default: false
+    }
+  }
+
+  private var hasPicture: Bool { image != nil || (imagePending && picture != nil) }
+
   private var fillsPage: Bool {
-    if image != nil || (imagePending && picture != nil) { return true }
+    if hasPicture { return true }
 
     return switch content {
     case .hook(let hook):
@@ -177,7 +192,7 @@ struct LessonQuestionStepView: View {
     case .check(let content):
       CheckStepView(step: step, content: content, context: context, part: part)
     case .typedAnswer(let content):
-      TypedAnswerStepView(content: content, context: context, part: part)
+      TypedAnswerStepView(step: step, content: content, context: context, part: part)
     case .spokenAnswer(let content, let listening):
       SpokenAnswerStepView(
         step: step, content: content, listening: listening, context: context,
@@ -188,7 +203,7 @@ struct LessonQuestionStepView: View {
       ActivityStepView(step: step, content: content, context: context, part: part)
     case .language(let exercise, let hints):
       LanguageStepView(
-        exercise: exercise, wordHints: hints, context: context, part: part,
+        step: step, exercise: exercise, wordHints: hints, context: context, part: part,
         cantListen: $cantListen)
     default: EmptyView()
     }
@@ -262,7 +277,7 @@ private struct HookStepView: View {
         ),
         systemImage: "dice")
       StepMedia(step: step, visual: content.visual, asks: true, opens: true)
-      LessonQuestionText(text: question)
+      LessonAskedQuestion(step: step, text: question, part: part)
     } else {
       if !isPaneSplit {
         StepMedia(step: step, visual: nil, hero: true)
@@ -303,6 +318,9 @@ private struct HookStepView: View {
   @ViewBuilder
   private var turn: some View {
     if content.asksGuess, let options = content.options {
+      if let question = content.question {
+        LessonAskedQuestion(step: step, text: question, part: part)
+      }
       LessonOptionList(
         options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
         selectedId: context.answer.flatMap { if case .hookGuess(let id) = $0 { id } else { nil } },
@@ -443,7 +461,6 @@ private struct CheckStepView: View {
   let step: LessonStep
   let content: CheckContent
   let context: LessonStepContext
-  @Environment(\.passageBeside) private var passageBeside
   let part: LessonStepPart
 
   var body: some View {
@@ -459,9 +476,9 @@ private struct CheckStepView: View {
         LessonVisualView(visual: visual, isQuestion: true)
       }
 
-      if !passageBeside { LessonQuestionText(text: content.question) }
+      LessonAskedQuestion(step: step, text: content.question, part: part)
     case .turn:
-      if passageBeside { LessonQuestionText(text: content.question) }
+      LessonAskedQuestion(step: step, text: content.question, part: part)
       LessonOptionList(
         options: content.options.map {
           LessonOption(
@@ -479,19 +496,15 @@ private struct CheckStepView: View {
 }
 
 private struct TypedAnswerStepView: View {
+  let step: LessonStep
   let content: TypedAnswerContent
   let context: LessonStepContext
-  @Environment(\.passageBeside) private var passageBeside
   let part: LessonStepPart
   @FocusState private var isFocused: Bool
 
   var body: some View {
     switch part {
     case .screen:
-      if let context = content.context {
-        LessonContextText(context)
-      }
-
       if content.isOwnWords {
         Chip(
           Text(
@@ -499,13 +512,17 @@ private struct TypedAnswerStepView: View {
           systemImage: "pencil.line")
       }
 
-      if !passageBeside { LessonQuestionText(text: content.question) }
+      if let context = content.context {
+        LessonContextText(context)
+      }
 
       if let visual = content.visual {
         LessonVisualView(visual: visual, isQuestion: true)
       }
+
+      LessonAskedQuestion(step: step, text: content.question, part: part)
     case .turn:
-      if passageBeside { LessonQuestionText(text: content.question) }
+      LessonAskedQuestion(step: step, text: content.question, part: part)
       if let result = context.result, result.isSampleAnswer, let sample = result.correctAnswer {
         if sample.count > ShownVerdict.answerLength {
           LessonRichText(sample)

@@ -893,17 +893,17 @@ msgstr "Reprends ton plan pour {goal} quand tu veux."
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "eqgodj"
 msgid "Pick up where you left off: {next}"
-msgstr "Reprends là où tu en étais : {next}"
+msgstr "Reprends là où tu en étais : {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "yqRIOX"
 msgid "Back to it: {next}"
-msgstr "On reprend : {next}"
+msgstr "On reprend : {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "kHGBEX"
 msgid "Ready to continue: {next}"
-msgstr "Prêt·e à continuer : {next}"
+msgstr "Prêt·e à continuer : {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "wdqkFx"
@@ -933,12 +933,12 @@ msgstr "À venir : {next}"
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "yYVLVP"
 msgid "Ready when you are: {next}"
-msgstr "Quand tu veux : {next}"
+msgstr "Quand tu veux : {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "16k5_n"
 msgid "Your next step: {next}"
-msgstr "Ta prochaine étape : {next}"
+msgstr "Ta prochaine étape : {next}"
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "Sd1Qq1"

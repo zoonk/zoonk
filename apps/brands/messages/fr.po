@@ -22,13 +22,13 @@ msgstr "Zoonk pour les entreprises"
 #: src/app/[lang]/page.tsx
 msgctxt "r2-YQ5"
 msgid "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
-msgstr "Saisis le site web de ton entreprise pour créer une académie : des cours sur les problèmes de tes clients et sur l’utilisation de tes produits. Découvre-la avant de payer."
+msgstr "Saisis le site web de ton entreprise pour créer une académie : des cours sur les problèmes de tes clients et sur l’utilisation de tes produits. Découvre-la avant de payer."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
 msgctxt "0Hw6ww"
 msgid "Zoonk for Brands: turn your website into an academy"
-msgstr "Zoonk pour les entreprises : transforme ton site en académie"
+msgstr "Zoonk pour les entreprises : transforme ton site en académie"
 
 #. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
 #: src/app/[lang]/page.tsx
@@ -52,7 +52,7 @@ msgstr "Tarifs"
 #: src/app/[lang]/terms/page.tsx
 msgctxt "LAkajr"
 msgid "What your company agrees to when it has a page on Zoonk: people’s data, email, prices, and canceling."
-msgstr "Ce à quoi ton entreprise s’engage en créant une page sur Zoonk : données personnelles, e-mails, tarifs et résiliation."
+msgstr "Ce à quoi ton entreprise s’engage en créant une page sur Zoonk : données personnelles, e-mails, tarifs et résiliation."
 
 #: src/app/[lang]/terms/page.tsx
 msgctxt "7k9Z3B"
@@ -393,7 +393,7 @@ msgstr "Pas si tu fixes une limite mensuelle. Quand tu l’atteins, personne n�
 #: src/components/price-questions.tsx
 msgctxt "Zstk7m"
 msgid "Can the bill surprise me?"
-msgstr "Est-ce que je risque une mauvaise surprise sur la facture ?"
+msgstr "Est-ce que je risque une mauvaise surprise sur la facture ?"
 
 #. Answers “What if someone repeats a lesson?” on the companies' prices page.
 #: src/components/price-questions.tsx
@@ -405,7 +405,7 @@ msgstr "Tu ne paies pas une deuxième fois. Chaque leçon est comptée une fois 
 #: src/components/price-questions.tsx
 msgctxt "rqXL5P"
 msgid "What if someone repeats a lesson?"
-msgstr "Que se passe-t-il si quelqu’un refait une leçon ?"
+msgstr "Que se passe-t-il si quelqu’un refait une leçon ?"
 
 #. Answers “Can I use my own domain?” on the companies' prices page. Keep the addresses as they are, as made-up examples.
 #: src/components/price-questions.tsx
@@ -417,7 +417,7 @@ msgstr "Oui, tu peux utiliser une adresse comme learn.yourcompany.com après ton
 #: src/components/price-questions.tsx
 msgctxt "TlSf60"
 msgid "Can I use my own domain?"
-msgstr "Puis-je utiliser mon propre nom de domaine ?"
+msgstr "Puis-je utiliser mon propre nom de domaine ?"
 
 #. Answers “What happens if I cancel?” on the companies' prices page.
 #: src/components/price-questions.tsx
@@ -495,7 +495,7 @@ msgstr "Lecture de ton site web"
 #: src/components/site-closing.tsx
 msgctxt "AaOY8U"
 msgid "So, what’s <em>your website?</em>"
-msgstr "Alors, quel est <em>ton site web ?</em>"
+msgstr "Alors, quel est <em>ton site web ?</em>"
 
 #: src/components/site-footer.tsx
 msgctxt "k7JNE3"

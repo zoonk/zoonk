@@ -255,10 +255,10 @@ struct PresentedTask: View {
       .accessibilityHidden(isHidden)
       .presentationBackground(isHidden ? AnyShapeStyle(.clear) : AnyShapeStyle(.background))
       .environment(\.isCoveredByTask, router.tasks.count > depth + 1)
-      .fullScreenCover(item: router.task(at: depth + 1)) { next in
+      .presentsCover(item: router.task(at: depth + 1)) { next in
         PresentedTask(route: next, depth: depth + 1)
       }
-      .sheet(item: router.sheet(presentedBy: depth + 1)) { sheet in
+      .presentsSheet(item: router.sheet(presentedBy: depth + 1)) { sheet in
         AppSheetView(sheet: sheet)
       }
   }

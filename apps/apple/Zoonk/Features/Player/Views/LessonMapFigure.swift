@@ -60,7 +60,7 @@ struct LessonMapFigure: View {
       selection = nil
       isEnlarged = false
     }
-    .fullScreenCover(isPresented: $isEnlarged) {
+    .presentsCover(isPresented: $isEnlarged) {
       if let geometry {
         LessonMapEnlarged(model: model, geometry: geometry, selection: $selection)
           .zoonkStyles()

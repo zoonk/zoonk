@@ -14,7 +14,8 @@ struct PlayStepName: View {
     let fits = size.width / (Double(max(2, name.count)) * Self.letter)
     let points = max(min(size.height, 176, fits), 1)
 
-    Text(note: name, points: points, weight: .semibold, legibility: legibility)
+    Text(withSigns: name)
+      .font(TypeStyle.drawn(points, .semibold, legibility: legibility))
       .lineLimit(1)
       .fixedSize()
       .frame(height: points)
@@ -439,7 +440,7 @@ private struct TunerStage: View {
           if isTuned {
             Image(systemName: "checkmark").imageScale(.small)
           } else {
-            NoteName(name: MusicLabels.stringName(string.written))
+            Text(withSigns: MusicLabels.stringName(string.written))
               .lineLimit(1)
               .minimumScaleFactor(0.5)
           }

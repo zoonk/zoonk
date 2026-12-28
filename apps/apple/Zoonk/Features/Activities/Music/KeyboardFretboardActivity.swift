@@ -601,7 +601,7 @@ private struct NoteSlots: View {
           Button {
             remove(index)
           } label: {
-            Text(verbatim: MusicLabels.display(nameOf(note)))
+            Text(withSigns: MusicLabels.display(nameOf(note)))
           }
           .buttonStyle(ActivityTileStyle(mark: markOf(note, index), isCompact: true))
           .frame(minWidth: width)
