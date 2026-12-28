@@ -148,7 +148,7 @@ struct ReadyLessonRow: View {
   var body: some View {
     Button(action: play) {
       ListRow(
-        Text(verbatim: item.course.title), description: Text(verbatim: item.lesson.title)
+        Text(withSigns: item.course.title), description: Text(withSigns: item.lesson.title)
       ) {
         RowSymbol(Self.symbol(item.kind))
       } trailing: {

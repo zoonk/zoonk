@@ -34,7 +34,7 @@ private struct PlayExplore: View {
     MusicCanvas(audio: sound.audio) {
       if steps.indices.contains(picked), let position = steps[picked].position {
         HStack(spacing: 12) {
-          NoteName(name: steps[picked].name)
+          Text(withSigns: steps[picked].name)
             .typeStyle(.momentReadout)
             .accessibilityLabel(steps[picked].spokenName)
             .accessibilityValue(steps[picked].spokenPosition(on: score.instrument.drawing))

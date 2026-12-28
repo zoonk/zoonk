@@ -151,7 +151,7 @@ struct LessonRow: View {
 
   var body: some View {
     ListRow(
-      Text(lesson.title)
+      Text(withSigns: lesson.title)
         .foregroundStyle(lesson.state == .done ? .mutedForeground : Color(.foreground)),
       description: lesson.goalConnection.map { Text($0) }
     ) {

@@ -720,9 +720,9 @@ private struct LessonPlayerContent: View {
     if let tune = playing?.set.tune {
       Text(verbatim: tune)
     } else if let lesson = store.lesson {
-      Text(lesson.title)
+      Text(withSigns: lesson.title)
     } else if case .waiting(let outline, _) = store.screen {
-      Text(outline.title)
+      Text(withSigns: outline.title)
     } else {
       Text("Lesson", tableName: "Player", comment: "Names a lesson's screen until its title loads")
     }

@@ -94,7 +94,7 @@ extension Text {
   /// "B1 · Everyday conversations", the level in Geist Mono at `style`'s size, as main's
   /// `font-mono`.
   init(aimName aim: String, style: TypeStyle, legibility: LegibilityWeight?) {
-    let level = Text(verbatim: aim).font(style.monospaced().runFont(legibility: legibility))
+    let level = Text(verbatim: aim).font(style.monoRunFont(legibility: legibility))
 
     if let label = aimLabel(aim) {
       self = Text("\(level)\u{00A0}· \(label)")

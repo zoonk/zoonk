@@ -69,7 +69,7 @@ struct DrawnUsesRows: View {
           DrawnIcon(icon: icons[row.icon] ?? nil, size: 44)
 
           VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: row.name)
+            Text(withSigns: row.name)
               .typeStyle(.snugReading.weight(.semibold))
               .foregroundStyle(Color(.foreground))
             Text(verbatim: row.does)
