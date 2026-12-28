@@ -6,9 +6,12 @@ import { checkToolWords } from "@zoonk/core/library/tool-lessons/make-tool-lesso
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import lessons from "./tool-lessons.json";
 
-type ToolLessonCase = { brief: LessonBrief; id: string };
+type ToolLessonCase = { brief: LessonBrief; expectations?: string; id: string };
 
-/** What the app's own brief said of nine lessons (27 Dec 2026), the last one after its drawing failed. */
+/**
+ * What the app's own brief said of nine lessons (27 Dec 2026), the last one after its drawing failed,
+ * then two whose words name a thing that shares its name with another.
+ */
 const TOOL_LESSONS = lessons as ToolLessonCase[];
 
 const CHECKS = 10;
@@ -82,7 +85,8 @@ export const writeToolLessonTask: Task<{ brief: LessonBrief }, unknown> = {
     waits: "A learner may be waiting for the lesson",
   },
   requiresAnswerKeyCheck: true,
-  testCases: TOOL_LESSONS.map(({ brief, id }) => ({
+  testCases: TOOL_LESSONS.map(({ brief, expectations, id }) => ({
+    expectations,
     id,
     language: brief.language,
     userInput: { brief },

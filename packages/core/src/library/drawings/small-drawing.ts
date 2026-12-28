@@ -1,9 +1,11 @@
 import "server-only";
 import { type DrawingArea, type DrawingBook, type DrawingShape } from "./drawing-contract";
 import { edgesOf, endingShapes } from "./drawing-shapes";
+import { areLong } from "./long-part";
 
-/** The box a small drawing gets in the last question, where the endings sit one above the other. */
-const SMALL_BOX = { height: 96, width: 172 } as const;
+/** The room a small drawing gets in the last question: beside its name, or the whole row when it's long. */
+const SMALL_BOX = { height: 104, width: 190 } as const;
+const LONG_BOX = { height: 84, width: 294 } as const;
 
 /** An ending's row in the last question, on a phone. */
 export const SMALL_CARD_WIDTH = 320;
@@ -147,11 +149,15 @@ export function smallCard({
   place: number;
   words: string;
 }): string {
-  const scale = Math.min(SMALL_BOX.width / part.width, SMALL_BOX.height / part.height);
+  const isLong = areLong([part]);
+  const box = isLong ? LONG_BOX : SMALL_BOX;
+  const scale = Math.min(box.width / part.width, box.height / part.height);
 
   const shapes = endingShapes(book, place)
     .filter((shape) => showsSmall(shape, part, scale))
     .map((shape) => shapeMarkup(shape, book));
 
-  return `<div class="bg-background" style="box-sizing:border-box;width:${String(SMALL_CARD_WIDTH)}px;border:1px solid #ddd;border-radius:10px;padding:8px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;line-height:1.2"><div style="flex-shrink:0;width:${String(SMALL_BOX.width)}px;height:${String(SMALL_BOX.height)}px;display:flex;align-items:center;justify-content:center"><svg width="${String(part.width * scale)}" height="${String(part.height * scale)}" viewBox="${[part.x, part.y, part.width, part.height].join(" ")}">${shapes.join("")}</svg></div>${escaped(words)}</div>`;
+  const layout = isLong ? "flex-direction:column" : "justify-content:space-between";
+
+  return `<div class="bg-background" style="box-sizing:border-box;width:${String(SMALL_CARD_WIDTH)}px;border:1px solid #ddd;border-radius:12px;padding:12px;display:flex;${layout};gap:12px;font-weight:600;font-size:16px;line-height:1.2"><span>${escaped(words)}</span><svg style="flex-shrink:0" width="${String(part.width * scale)}" height="${String(part.height * scale)}" viewBox="${[part.x, part.y, part.width, part.height].join(" ")}">${shapes.join("")}</svg></div>`;
 }

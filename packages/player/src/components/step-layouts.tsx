@@ -10,6 +10,9 @@ export function PlayerContentFrame({ className, ...props }: React.ComponentProps
 /** Below `lg` the word bank waits above the action bar, so it holds still under the thumb while the answer grows. */
 export const FILL_FOR_WORD_BANK_CLASS = "max-lg:flex-1";
 
+/** On a phone a lesson's endings share the height that's left, so their pictures are as large as fits. */
+export const FILL_FOR_ENDINGS_CLASS = "max-sm:flex-1";
+
 /** The bank sits against the bar, and the answer grows into the room above it, so the bank never moves. */
 export const WORD_BANK_AT_BOTTOM_CLASS = "max-lg:mt-auto";
 

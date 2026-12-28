@@ -7,7 +7,11 @@ import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useMemo } from "react";
 import { SCREEN_TURN_CLASS, type ScreenTurn } from "../components/screen-turn";
-import { FILL_FOR_WORD_BANK_CLASS, PlayerContentFrame } from "../components/step-layouts";
+import {
+  FILL_FOR_ENDINGS_CLASS,
+  FILL_FOR_WORD_BANK_CLASS,
+  PlayerContentFrame,
+} from "../components/step-layouts";
 import { LessonCitation } from "./_components/lesson-citation";
 import { UpcomingPictures } from "./_components/lesson-pictures";
 import { OrientationStrip } from "./_components/orientation-strip";
@@ -28,6 +32,10 @@ import { LessonStepView } from "./steps/lesson-step-view";
 const PICTURES_AHEAD = 2;
 
 function screenLayout(step?: PlayableLibraryStep) {
+  if (isDrawnBoard(step)) {
+    return FILL_FOR_ENDINGS_CLASS;
+  }
+
   return step && hasWordBank(step) ? FILL_FOR_WORD_BANK_CLASS : undefined;
 }
 

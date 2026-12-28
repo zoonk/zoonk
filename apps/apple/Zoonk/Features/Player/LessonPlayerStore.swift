@@ -903,7 +903,7 @@ final class LessonPlayerStore {
       announcePolitely(
         placing.inHand.map {
           isRight
-            ? "\(LessonRichText.spoken($0.ask)) \(LessonRichText.spoken($0.text))"
+            ? [LessonRichText.spoken($0.text), LessonRichText.spoken($0.ask)].joinedSentences()
             : String(localized: "Not quite: \(LessonRichText.spoken($0.why))", table: "Activities")
         } ?? "")
     }

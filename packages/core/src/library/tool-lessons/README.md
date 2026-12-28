@@ -16,7 +16,7 @@ A try or an example that still doesn't work is left out when the rest teaches wi
 
 They're ordinary steps, with no row of their own beside them, so staff fix them [as any lesson](../../../../../.agents/skills/zoonk-staff-data/references/fix-a-lesson.md).
 
-- The opening and the uses are the drawn lesson's `pictures` and `uses`. With no drawing to keep their icons, the lesson carries them in `icons`, looked up by name on each read (`loadScreenIcons`).
+- The opening and the uses are the drawn lesson's `pictures` and `uses`. With no drawing to keep their icons, the lesson carries them in `icons`, looked up by name on each read (`loadScreenIcons`), so a library icon never changes its name.
 - **An example on a tool that does something by itself** (`isShownTool`: a program, a query, a chord, a tune, a rhythm) is an `explanation` with the tool in `explore` and `drawn.kind` `tool`: the learner presses, it happens, and only then does the bar say why. A rhythm sits in `drawn.rhythm`, since the store's older apps fail on one in `explore`.
 - **A try** is an `activity` with `practice`. The lesson showed the tool already, so it opens on the work. A tune or a rhythm is new each time, so it's heard first.
 - `categorize` isn't offered: its board is checked whole and its misses count, and nothing in a try does.
