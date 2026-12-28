@@ -2,10 +2,11 @@
   "brandSlug": "-",
   "chapterSlug": "-",
   "courseSlug": "-",
-  "id": "-",
   "lessonSlug": "-",
   "openingSlug": "-",
   "productSlug": "-",
+  "projectId": "-",
+  "skillId": "-",
   "topic": "-",
   "username": "-"
 }
