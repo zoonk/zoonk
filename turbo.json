@@ -46,7 +46,9 @@
       "BRAND_PAGES_SECRET",
       "MAIN_CACHE_BYPASS_SECRET",
       "NEWSLETTER_SIGNUP_SECRET",
+      "NEXT_ADAPTER_PATH",
       "NODE_EXTRA_CA_CERTS",
+      "NODE_OPTIONS",
       "PEOPLE_DOMAINS_TOKEN",
       "npm_lifecycle_event",
       "PNPM_CONFIG_RUNTIME",
@@ -138,6 +140,7 @@
     "i18n:lint": { "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/i18n/src/**"] },
     "@zoonk/i18n#i18n:lint": { "cache": false },
     "i18n": { "cache": false },
+    "site-pictures": { "cache": false },
     "start": { "cache": false, "dependsOn": ["build", "^start"], "persistent": true },
     "test": {
       "dependsOn": ["^db:setup:test", "transit"],

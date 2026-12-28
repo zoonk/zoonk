@@ -3,6 +3,7 @@ import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getNextIntlOptions } from "@zoonk/i18n/next-intl-options";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { BUILD_ADAPTER_PATH, SENTRY_BUILD_OPTIONS } from "@zoonk/utils/build-options";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { type NextConfig } from "next";
@@ -18,6 +19,7 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  adapterPath: BUILD_ADAPTER_PATH,
   // Every person's page is its own origin, and local ones are `<name>.localhost`.
   allowedDevOrigins: ["*.localhost"],
   cacheComponents: true,
@@ -39,6 +41,8 @@ const nextConfig: NextConfig = {
     remotePatterns: PUBLIC_IMAGE_HOSTS.map((host) => new URL(`https://${host}/**`)),
   },
   partialPrefetching: true,
+  // Sentry runs only on the server here, so nothing would read the browser's source maps.
+  productionBrowserSourceMaps: false,
   redirects: async () => getHostRedirects(),
   rewrites: async () => ({ afterFiles: [], beforeFiles: getHostRewrites(), fallback: [] }),
   turbopack: { resolveAlias: databaseUrlAlias(), rules: { ...tailwindRules } },
@@ -47,9 +51,6 @@ const nextConfig: NextConfig = {
 const withNextIntl = createNextIntlPlugin(getNextIntlOptions(["./messages"]));
 
 export default withSentryConfig(withNextIntl(nextConfig), {
-  bundleSizeOptimizations: { excludeDebugStatements: true },
-  deterministicPrerenders: true,
-  org: "zoonk",
+  ...SENTRY_BUILD_OPTIONS,
   project: "zoonk-people",
-  silent: true,
 });

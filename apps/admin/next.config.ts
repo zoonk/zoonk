@@ -1,10 +1,12 @@
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { BUILD_ADAPTER_PATH } from "@zoonk/utils/build-options";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { type NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  adapterPath: BUILD_ADAPTER_PATH,
   cacheComponents: true,
   cacheLife: appCatalogCacheLife,
   env: { ZOONK_APP: "admin" },
@@ -29,7 +31,7 @@ const nextConfig: NextConfig = {
   ],
   turbopack: {
     resolveAlias: databaseUrlAlias(),
-    rules: { ...tailwindRules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
+    rules: { ...tailwindRules, "*.md": { type: "text" } },
   },
   typescript: { ignoreBuildErrors: true },
 };
