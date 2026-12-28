@@ -163,11 +163,6 @@ msgctxt "1_c0VN"
 msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
 msgstr "Nous n’avons pas pu envoyer le code. Réessaie ou écris à hello@zoonk.com."
 
-#. A row on the Focus test's result: more of the test's questions
-msgctxt "1s5eYL"
-msgid "More questions"
-msgstr "Plus de questions"
-
 msgctxt "1tKzie"
 msgid "Plus can’t be bought on this device right now. Make sure Google Play is installed and signed in."
 msgstr "Impossible d’acheter Plus sur cet appareil pour le moment. Vérifie que Google Play est installé et que tu y es connecté."
@@ -434,11 +429,6 @@ msgstr "D’après tes {arg1} derniers examens blancs plus courts"
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "Poser une question à {arg1} sur ce chapitre"
-
-#. Opens another Focus test sitting from its result on the plan
-msgctxt "6p5kNS"
-msgid "Answer more questions"
-msgstr "Répondre à d’autres questions"
 
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
