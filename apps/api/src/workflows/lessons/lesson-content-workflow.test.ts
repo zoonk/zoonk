@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { briefLesson } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
 import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { readToolLesson } from "@zoonk/ai/tasks/tool-lesson/read-tool-lesson";
+import { writeToolLesson } from "@zoonk/ai/tasks/tool-lesson/write-tool-lesson";
 import { trackSystemEvent } from "@zoonk/core/analytics/server";
 import { getLessonGenerationState } from "@zoonk/core/library/generation/lesson-generation-state";
 import { ensureQuickLessons } from "@zoonk/core/library/quick-lessons/quick-lessons";
@@ -13,10 +16,7 @@ import {
 } from "@zoonk/core/lookahead/speculative-lessons";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import {
-  chapterSkillFixture,
-  libraryChapterFixture,
-} from "@zoonk/testing/fixtures/library-chapters";
+import { chapterSkillFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
   libraryLessonFixture,
@@ -34,10 +34,12 @@ import {
   payingCompany,
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
+import { toolLesson } from "../../../../../packages/core/src/library/tool-lessons/_test-utils/tool-lesson";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput } from "../_test-utils/recorded-outputs";
+import { screensChapterFixture } from "../_test-utils/screens-chapter";
 import { getStartMock } from "../_test-utils/start-mock";
 import * as holds from "../brands/steps/hold-steps";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
@@ -56,7 +58,7 @@ const recordedSpec = recordedOutput<RecordedSpec>("lesson-spec");
 const recordedDraft = recordedOutput<RecordedDraft>("lesson-draft");
 
 async function outlinedLesson(attrs: Parameters<typeof libraryLessonFixture>[0] = {}) {
-  const chapter = await libraryChapterFixture({ title: "How vaccines train the immune system" });
+  const chapter = await screensChapterFixture({ title: "How vaccines train the immune system" });
 
   const lesson = await recordedLessonFixture({
     homeChapterId: chapter.id,
@@ -127,6 +129,73 @@ describe(lessonContentWorkflow, () => {
     },
   );
 
+  it.each([
+    { made: "drawing", which: "whose drawing can't be made" },
+    { made: "tool", which: "practiced on a tool" },
+  ] as const)("writes a lesson $which from its one brief", async ({ made }) => {
+    const lesson = await recordedLessonFixture();
+
+    const idea = {
+      canDo: "Keep a value",
+      description: "A name that keeps a value",
+      facts: ["A name keeps one value."],
+      goal: "Keep a value",
+      learner: "Anyone",
+      practice: { does: "Changes a value and runs it", tool: "codeRunner" },
+      skills: [
+        {
+          description: "A name keeps a value",
+          example: "A price",
+          hard: false,
+          name: "Variables",
+          topic: "Variables",
+          useCase: "A shop's prices",
+        },
+      ],
+      title: lesson.title,
+    };
+
+    vi.mocked(briefLesson).mockResolvedValueOnce({
+      ...taskResult({ lessons: [idea], made }),
+      systemPrompt: "",
+      userPrompt: "",
+    });
+
+    const answered = { systemPrompt: "", text: "", usage: taskResult(null).usage, userPrompt: "" };
+    const { provenance } = taskResult(null);
+
+    // No other model answers in a test, so no drawing comes out.
+    vi.mocked(writeToolLesson).mockResolvedValueOnce({
+      ...answered,
+      provenance,
+      written: toolLesson(),
+    });
+
+    vi.mocked(readToolLesson).mockResolvedValueOnce({ provenance, words: [] });
+
+    await expect(lessonContentWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    const saved = await db.query.lessons
+      .findFirst({ where: { id: lesson.id }, with: { steps: { orderBy: { position: "asc" } } } })
+      .then(foundRow);
+
+    expect(saved.contentStatus).toBe("completed");
+
+    expect(saved.steps.map(({ kind }) => kind)).toStrictEqual([
+      "hook",
+      "explanation",
+      "explanation",
+      "activity",
+      "activity",
+      "check",
+    ]);
+
+    expect(briefLesson).toHaveBeenCalledOnce();
+    expect(generateLessonSpec).not.toHaveBeenCalled();
+  });
+
   it("puts a company's lesson on its hold, and a rewrite nobody asked for on nobody's", async () => {
     setAiPrice();
 
@@ -144,6 +213,8 @@ describe(lessonContentWorkflow, () => {
     await expect(lessonContentWorkflow({ analytics, lessonId: lesson.id })).resolves.toMatchObject({
       status: "ready",
     });
+
+    expect(briefLesson).not.toHaveBeenCalled();
 
     const hold = foundRow(await db.query.brandHolds.findFirst({ where: { organizationId } }));
     const held = expect.objectContaining({ holdId: hold.id });
@@ -480,7 +551,7 @@ describe(lessonContentWorkflow, () => {
 
   it("plans a skill's quick lesson as a quick one, on its own, and writes it like any lesson", async () => {
     const [chapter, skill] = await Promise.all([
-      libraryChapterFixture({ title: "Biomoléculas" }),
+      screensChapterFixture({ title: "Biomoléculas" }),
       skillFixture({ name: "Relacionar estrutura proteica e função" }),
     ]);
 

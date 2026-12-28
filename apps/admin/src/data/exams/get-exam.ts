@@ -13,6 +13,9 @@ export async function getExam(examBlueprintId: string) {
     db.query.examBlueprints.findFirst({
       where: { id: examBlueprintId },
       with: {
+        pages: {
+          columns: { id: true, isPublished: true, language: true, slug: true, title: true },
+        },
         skillGraphs: {
           columns: {
             generatedAt: true,

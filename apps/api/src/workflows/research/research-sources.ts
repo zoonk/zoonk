@@ -151,12 +151,35 @@ async function storeCopies({
   return copies.stored;
 }
 
+function withNotice({
+  documents,
+  noticeUrl,
+  plan,
+}: {
+  documents: FoundSourceDocument[];
+  noticeUrl: string;
+  plan: Pick<ExamResearchPlan, "name">;
+}): FoundSourceDocument[] {
+  return [
+    {
+      documentType: "notice",
+      kind: "official",
+      publisher: null,
+      reason: "",
+      title: plan.name,
+      url: noticeUrl,
+    },
+    ...documents.filter((document) => !isNotice(document) && document.url !== noticeUrl),
+  ];
+}
+
 /**
  * `board` runs the edition the found documents are for; null outside exams or when they don't say.
  * `notDownloaded` holds the addresses of the notice's required parts that couldn't be read or copied.
  */
 export async function findAndStoreSources({
   analytics,
+  noticeUrl = null,
   personalPlan = false,
   plan,
   requireOfficial,
@@ -164,6 +187,8 @@ export async function findAndStoreSources({
   topic,
 }: {
   analytics: ResearchAnalytics;
+  /** The exam's notice as staff gave it, read in place of any the search finds. */
+  noticeUrl?: string | null;
   personalPlan?: boolean;
   plan: ExamResearchPlan | SourceResearchPlan;
   requireOfficial: boolean;
@@ -171,7 +196,11 @@ export async function findAndStoreSources({
   topic: SourceTopic;
 }): Promise<{ board: string | null; notDownloaded: string[]; sourceIds: string[] }> {
   const searchAnalytics = toPlanAnalytics({ analytics, personal: personalPlan });
-  const found = await findSourcesStep({ analytics: searchAnalytics, plan, serviceTier, topic });
+  const searched = await findSourcesStep({ analytics: searchAnalytics, plan, serviceTier, topic });
+
+  const found = noticeUrl
+    ? { ...searched, documents: withNotice({ documents: searched.documents, noticeUrl, plan }) }
+    : searched;
 
   const { stored, unreadable } = await storeDocuments({
     analytics,

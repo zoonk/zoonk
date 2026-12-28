@@ -49,7 +49,7 @@ describe(nameOwnIds, () => {
       .filter(({ path }) => !path.startsWith("fields.target.") && !path.endsWith(".id"))
       .filter(({ isId, path }) => isId !== readsAsId(path));
 
-    expect(new Set(wrong.map(({ path }) => path))).toStrictEqual(new Set(["fields.derived.*.row"]));
+    expect(new Set(wrong.map(({ path }) => path))).toStrictEqual(new Set());
   });
 
   it.each([...Object.entries(activityContentFixtures), ["region", regionPractice] as const])(

@@ -163,6 +163,12 @@ export function describeFigureTemplate(form: DrawnForm): DrawFigureTemplate {
   return { description: template.description, id, schema: JSON.stringify(schema) };
 }
 
+type FigureCheck = { ok: true; content: FigureContent } | { ok: false; issues: ActivityIssue[] };
+
+function toFigure(checked: ReturnType<typeof validateExploreActivity>): FigureCheck {
+  return checked.ok ? { content: figureContentSchema.parse(checked.content), ok: true } : checked;
+}
+
 export function validateFigure({
   fields,
   form,
@@ -171,7 +177,7 @@ export function validateFigure({
   language: string;
   fields: unknown;
   form: DrawnForm;
-}): { ok: true; content: FigureContent } | { ok: false; issues: ActivityIssue[] } {
+}): FigureCheck {
   const template = FORM_TEMPLATES[form];
 
   if (template === "table" || template === "workedSteps") {
@@ -214,8 +220,8 @@ export function validateFigure({
     }
 
     const issues = form === "chart" ? chartIssues(checked.content.fields) : [];
-    return issues.length > 0 ? { issues, ok: false } : checked;
+    return issues.length > 0 ? { issues, ok: false } : toFigure(checked);
   }
 
-  return validateExploreActivity({ fields, template });
+  return toFigure(validateExploreActivity({ fields, template }));
 }

@@ -1,16 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 
-export type OutputRange = { from: number; to: number };
-
-export function ProgramOutput({
-  className,
-  difference,
-  text,
-}: {
-  className?: string;
-  difference?: OutputRange | null;
-  text: string;
-}) {
+export function ProgramOutput({ className, text }: { className?: string; text: string }) {
   return (
     <pre
       className={cn(
@@ -20,17 +10,7 @@ export function ProgramOutput({
       dir="ltr"
       translate="no"
     >
-      {difference ? (
-        <>
-          {text.slice(0, difference.from)}
-          <mark className="bg-transparent text-inherit underline decoration-2 underline-offset-4">
-            {text.slice(difference.from, difference.to)}
-          </mark>
-          {text.slice(difference.to)}
-        </>
-      ) : (
-        text
-      )}
+      {text}
     </pre>
   );
 }

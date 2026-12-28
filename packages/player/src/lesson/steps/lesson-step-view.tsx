@@ -1,6 +1,8 @@
 "use client";
 
+import { isDrawnBoard } from "../_utils/drawn-steps";
 import { isLanguageStep } from "../_utils/lesson-steps";
+import { DrawnBoardView } from "../drawn/drawn-board";
 import { ActivityStepView } from "./activity-step-view";
 import { CheckStepView } from "./check-step";
 import { ExerciseStepView } from "./exercise-step";
@@ -21,7 +23,11 @@ export function LessonStepView(props: LessonStepViewProps) {
 
   switch (step.kind) {
     case "activity":
-      return <ActivityStepView {...props} step={step} />;
+      return isDrawnBoard(step) ? (
+        <DrawnBoardView {...props} step={step} />
+      ) : (
+        <ActivityStepView {...props} step={step} />
+      );
     case "check":
       return <CheckStepView {...props} step={step} />;
     case "explanation":

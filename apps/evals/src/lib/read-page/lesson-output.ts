@@ -6,7 +6,6 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
-import { evaluateFormula } from "@zoonk/core/library/activities/expression/evaluate-expression";
 import { withRecordedNumbers } from "@zoonk/core/library/items/item-math";
 import { drawScreen } from "@zoonk/core/library/quality/drawn-screens";
 import { repairWrittenLesson } from "@zoonk/core/library/quality/lesson-repairs";
@@ -80,39 +79,6 @@ function extra(label: string, value: unknown): Html {
     : html``;
 }
 
-function evaluated(expression: string): string {
-  const result = evaluateFormula(expression, {});
-  return result.ok ? formatNumber(result.value) : "can't be computed";
-}
-
-function guessReveal(content: Extract<ActivityStepContent, { template: "guessReveal" }>): Html {
-  const { fields } = content;
-
-  const truth =
-    fields.truth.kind === "computed"
-      ? evaluated(fields.truth.expression)
-      : formatNumber(fields.truth.value);
-
-  return html`<p class="meta">
-      The learner drags a slider from ${formatNumber(fields.min)} to ${formatNumber(fields.max)}
-      ${fields.unit}, then sees the real value: <b>${truth} ${fields.unit}</b>
-    </p>
-    ${
-      fields.truth.kind === "computed" &&
-      html`<ol class="steps">
-        ${fields.truth.workings.map(
-          (step) =>
-            html`<li>
-              ${richLine(step.label)}
-              <div class="math">${step.expression} = ${evaluated(step.expression)}</div>
-            </li>`,
-        )}
-      </ol>`
-    }
-    <p class="label">After the reveal</p>
-    ${richText(fields.comparison)}${richText(fields.takeaway)}`;
-}
-
 function codeRunner(content: Extract<ActivityStepContent, { template: "codeRunner" }>): Html {
   const { fields } = content;
 
@@ -165,10 +131,6 @@ function findError(content: Extract<ActivityStepContent, { template: "findError"
 
 /** Templates a saved lesson uses get their own drawing; the rest show their fields. */
 function activityFields(content: ActivityStepContent): Html {
-  if (content.template === "guessReveal") {
-    return guessReveal(content);
-  }
-
   if (content.template === "codeRunner") {
     return codeRunner(content);
   }

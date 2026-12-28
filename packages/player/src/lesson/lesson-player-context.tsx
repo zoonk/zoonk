@@ -33,6 +33,7 @@ export type LessonPlayerActions = {
   }) => Promise<string | null>;
   deferPractice?: (stepId: string) => void;
   dontKnow: (stepId: string) => void;
+  finishDrawnPlay: (stepId: string) => void;
   /** Any press or key in the player: a canvas can hold work it hasn't reported yet. */
   engage: () => void;
   explainFirst: () => void;
@@ -107,7 +108,10 @@ type LessonPlayerConfig = {
   buddy?: LearnBuddy | null;
   exampleLines: ExampleLines;
   deferred?: { step: PlayableLibraryStep; stepIndex: number; runId: string; dismiss: () => void };
-  lesson: Pick<PlayableLibraryLesson, "id" | "language" | "summary" | "targetLanguage" | "title"> &
+  lesson: Pick<
+    PlayableLibraryLesson,
+    "drawing" | "icons" | "id" | "language" | "summary" | "targetLanguage" | "title"
+  > &
     ReaderScriptView;
   linkComponent: PlayerLinkComponent;
   outline: boolean;

@@ -26,6 +26,7 @@ import {
 } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../../player-audio-context";
+import { isDrawnBoard } from "../_utils/drawn-steps";
 import { isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
@@ -66,6 +67,11 @@ export function useShownVerdict(): ShownVerdict | null {
   const answer = state.answers[step.id];
 
   if (state.missedTry) {
+    // A tool says what came out of a try itself, beside where it happened.
+    if (step.kind === "activity") {
+      return null;
+    }
+
     return { answer, fixing: true, result: state.missedTry, step };
   }
 
@@ -85,6 +91,10 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
 
   if (step.kind === "hook") {
     return result.isCorrect ? "guessRight" : "guess";
+  }
+
+  if (isDrawnBoard(step)) {
+    return "inPlace";
   }
 
   if (!result.checked) {
@@ -163,7 +173,7 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
   const save = shown.fixing ? null : getSave({ result: shown.result, state });
   const template = shown.step.kind === "activity" ? shown.step.content.template : null;
 
-  const firstTry = template === "matchPairs" || template === "stepSolver";
+  const firstTry = template === "matchPairs";
 
   const count =
     shown.fixing || !shown.result.checked ? null : getVerdictCount({ ...shown, firstTry });
@@ -177,7 +187,7 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
               <span className="sr-only">
                 {t({
                   description:
-                    "Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.",
+                    "Label beside a fraction like 2 of 3 showing how many pairs were correct on the first attempt, before any corrections.",
                   message: "First try",
                 })}{" "}
               </span>

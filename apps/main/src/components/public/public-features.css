@@ -353,18 +353,18 @@
   }
 }
 
-/* The Hands-on practice page's tools, three to a row. */
-.st-tools {
+/* The Hands-on practice page's subjects, three to a row. */
+.st-subjects {
   margin-top: calc(56 * var(--u));
 
   & > .st-poster {
-    --poster-h: 460;
+    --poster-h: 410;
     --poster-span: 4;
     --room: 150;
     --room-phone: 130;
 
     @media (width < 64rem) {
-      height: calc(340 * var(--u));
+      height: calc(352 * var(--u));
     }
   }
 

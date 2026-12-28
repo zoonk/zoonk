@@ -126,6 +126,11 @@ struct CodeLine<Content: View>: View {
         .accessibilityHidden(true)
 
       content
+        .alignmentGuide(.firstTextBaseline) { [field, dynamicTypeSize, legibilityWeight] line in
+          field
+            ? CodeLineField.firstBaseline(dynamicTypeSize, legibility: legibilityWeight)
+            : line[.firstTextBaseline]
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, rowPadding)
         .padding(.horizontal, 6)

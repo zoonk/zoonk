@@ -20,6 +20,9 @@ sealed interface NoteTarget {
     fun pitchesOf(notes: List<String>): List<Int>? =
         if (this is Notes) notes.map { MusicNotes.pitchClass(it) ?: return null } else MusicNotes.pitchClasses(notes)
 
+    /** The first note as written, which keeps its string; a chord names none. */
+    val writtenNote: String? get() = (this as? Notes)?.notes?.firstOrNull()
+
     /** Its notes as written, without octaves: a chord spelled from its root (Eb in C minor). */
     val spelling: List<String>
 
@@ -60,11 +63,10 @@ sealed interface NoteTarget {
     }
 }
 
-enum class NoteMarkKind { Correct, Heard, Kept, Missed, New, Removed, Wrong }
+enum class NoteMarkKind { Correct, Heard, Kept, Missed, New, Wrong }
 
 /** Mirrors main's `keyboard-fretboard-notes.ts`. The keyboard shows one octave from middle C: every note has one key. */
 object KeyboardFretboard {
-    const val MAXIMUM_NOTES = 200
     const val KEYBOARD_FROM = 60
     const val KEYBOARD_TO = 71
     const val CHORD_GAP = 0.03
@@ -83,27 +85,71 @@ object KeyboardFretboard {
         return { pitch -> spelled[Math.floorMod(pitch, MusicNotes.OCTAVE)] ?: MusicNotes.pitchClassName(pitch) }
     }
 
-    fun toggle(
+    /** The pressed key closest to this one, going around the octave. */
+    private fun closestPitch(
         pitches: List<Int>,
         pitch: Int,
-    ): List<Int> = if (pitch in pitches) pitches - pitch else (pitches + pitch).sorted()
+    ): Int? =
+        pitches.minByOrNull { other ->
+            val apart = kotlin.math.abs(other - pitch)
+            minOf(apart, MusicNotes.OCTAVE - apart)
+        }
 
-    fun changesOneHalfStep(
+    /**
+     * Pressing a pressed key lets it go. Once as many are down as the sound has, a new one takes the place of the closest, so
+     * changing a note is one press and never leaves one too many. Where the whole change is one note, each press changes only that
+     * one: the others go back to the start.
+     */
+    fun pressPitch(
+        pitch: Int,
+        pitches: List<Int>,
         start: List<Int>,
         target: List<Int>,
-    ): Boolean {
-        val from = (start - target).singleOrNull() ?: return false
-        val to = (target - start).singleOrNull() ?: return false
-        val distance = kotlin.math.abs(from - to)
-        return distance == 1 || distance == MusicNotes.OCTAVE - 1
+    ): List<Int> {
+        if (pitch in pitches) return pitches - pitch
+        val isOneChange = start.size == target.size && target.count { it !in start } == 1
+        val isFull = pitches.size >= target.size
+        val from = if (isOneChange && isFull) start else pitches
+        if (pitch in from) return from
+        val moved = if (isFull) closestPitch(from, pitch) else null
+        return (from.filter { it != moved } + pitch).sorted()
     }
 
+    /** As many places as the tune has notes, holding what the learner played so far. */
+    fun tuneSlots(
+        count: Int,
+        notes: List<Int>,
+    ): List<Int?> = List(maxOf(count, notes.size)) { notes.getOrNull(it) }
+
+    /** A tune's places, with a note put in the first free one, or taken out. */
+    fun fillSlot(
+        slots: List<Int?>,
+        note: Int,
+    ): List<Int?> {
+        val free = slots.indexOf(null)
+        return slots.mapIndexed { index, slot -> if (index == free) note else slot }
+    }
+
+    fun emptySlot(
+        slots: List<Int?>,
+        at: Int,
+    ): List<Int?> = slots.mapIndexed { index, slot -> slot.takeUnless { index == at } }
+
+    /** [missed] marks the notes of the try that don't belong, never the ones that do. */
     fun answeringMarks(
         pressed: List<Int>,
         start: List<Int>,
+        target: List<Int>,
+        missed: Boolean,
     ): Map<Int, NoteMarkKind> =
-        start.filterNot { it in pressed }.associate { KEYBOARD_FROM + it to NoteMarkKind.Removed } +
-            pressed.associate { KEYBOARD_FROM + it to if (it in start) NoteMarkKind.Kept else NoteMarkKind.New }
+        pressed.associate {
+            KEYBOARD_FROM + it to
+                when {
+                    missed && it !in target -> NoteMarkKind.Wrong
+                    it in start -> NoteMarkKind.Kept
+                    else -> NoteMarkKind.New
+                }
+        }
 
     fun checkedMarks(
         expected: List<Int>,
@@ -154,24 +200,19 @@ object KeyboardFretboard {
         (expected.interaction as? ActivityExpectedAnswer.ActivityExpectedPitchClassesValue)?.value?.pitchClasses?.map { it.toInt() }
             ?: fallback
 
-    /**
-     * Where the notes start: the learner's answer when there is one; in an explanation, the solved target, since without the
-     * prompt a change's start would read as its end; else the start, else (for a question about the target) the target itself.
-     * A target found by ear stays hidden until it's answered.
-     */
+    /** Where the learner's notes begin: what they answered, or the sound they start from. */
     fun initialPitches(
         answer: ActivityAnswer?,
-        isInteraction: Boolean,
-        byEar: Boolean,
         start: NoteTarget?,
         target: NoteTarget,
-        isExploring: Boolean = false,
     ): List<Int> {
-        val showsTarget = !byEar && !isInteraction
-        val initial = if (isExploring) target else start ?: target.takeIf { showsTarget }
-        val pitches = answer.notes?.let { target.pitchesOf(it) } ?: initial?.pitches.orEmpty()
+        val pitches = answer.notes?.let { target.pitchesOf(it) } ?: start?.pitches.orEmpty()
         return if (target.isMelody(start)) pitches else pitches.distinct().sorted()
     }
+
+    /** The neck with one finger on it, where a single note is played. */
+    fun fretOf(midi: Int?): GuitarVoicing =
+        midi?.let { voicing(listOf(it % MusicNotes.OCTAVE), MusicNotes.midiToNote(it)) } ?: Guitar.unplayed
 
     fun melody(midis: List<Int>): List<MusicSound> =
         midis.mapIndexed { index, midi -> MusicSound(index * MELODY_GAP, midi, duration = MELODY_GAP) }

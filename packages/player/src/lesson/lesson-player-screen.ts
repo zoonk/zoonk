@@ -1,8 +1,10 @@
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
+import { answersOnTouch, isHandsOn, isShownFirst } from "../activities/_utils/hands-on-tools";
 import { practiceReady } from "../activities/_utils/practice-controls";
 import { partSegments, readPlayWork } from "../activities/play/play-progress";
+import { awaitsDrawnPlay, getFirstTaps, isDrawnBoard } from "./_utils/drawn-steps";
 import { showAttemptAt } from "./_utils/lesson-attempts";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
@@ -18,8 +20,9 @@ import {
   isSolution,
 } from "./_utils/lesson-steps";
 import { getStruggleOffer } from "./_utils/lesson-struggle";
+import { hasText, isAnswerReady } from "./_utils/ready-answer";
 import { type LessonPlayerState, getCurrentStep } from "./lesson-player-state";
-import { type LessonPlayerAnswer, type PlayableLibraryStep } from "./lesson-player-types";
+import { type PlayableLibraryStep } from "./lesson-player-types";
 
 /**
  * `reveal`: an opening guess with nothing picked shows its answer, counting for nothing.
@@ -52,25 +55,6 @@ export type LessonScreen = {
   unsentAnswer: boolean;
 };
 
-const WORD_OR_NUMBER = /[\p{L}\p{N}]/u;
-
-/** A sign or a stray mark alone, such as "-" from the sign key, isn't an answer yet. */
-function hasText(text: string): boolean {
-  return WORD_OR_NUMBER.test(text);
-}
-
-function isAnswerReady(answer: LessonPlayerAnswer | undefined): boolean {
-  if (!answer) {
-    return false;
-  }
-
-  if (answer.kind === "typedAnswer" || answer.kind === "spokenAnswer") {
-    return hasText(answer.text);
-  }
-
-  return true;
-}
-
 function hasUnsentAnswer(state: LessonPlayerState, step: PlayableLibraryStep | null): boolean {
   const awaitingCheck = state.phase === "playing" || state.phase === "checking";
   const answer = step && awaitingCheck ? state.answers[step.id] : undefined;
@@ -88,6 +72,9 @@ function getReadLabel(state: LessonPlayerState, step: PlayableLibraryStep): Ques
   return "continue";
 }
 
+/** Tools whose last move is the answer. */
+const SELF_CHECKING: ReadonlySet<string> = new Set(["codeRunner", "codeTracer", "processOrder"]);
+
 /** A reply is sent; a board checked pair by pair or code the learner runs checks itself, so its action waits as Continue. */
 function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
   if (step.kind === "activity" && step.content.check.kind === "explore") {
@@ -99,7 +86,10 @@ function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
   }
 
   const selfChecks =
-    checksEachPair(step) || (step.kind === "activity" && step.content.template === "codeRunner");
+    checksEachPair(step) ||
+    isDrawnBoard(step) ||
+    (step.kind === "activity" &&
+      (SELF_CHECKING.has(step.content.template) || answersOnTouch(step.content)));
 
   return selfChecks ? "continue" : "check";
 }
@@ -113,13 +103,19 @@ const CONTINUE: LessonPrimaryAction = {
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {
   if (practicePlace(state, step)?.view === "bridge") {
-    return { action: "startPractice", busy: false, disabled: false, label: "start" };
+    const label = step.kind === "activity" && isHandsOn(step.content) ? "continue" : "start";
+    return { action: "startPractice", busy: false, disabled: false, label };
   }
 
   const answer = state.answers[step.id];
 
   if (isReadStep(step)) {
-    return { action: "continue", busy: false, disabled: false, label: getReadLabel(state, step) };
+    return {
+      action: "continue",
+      busy: false,
+      disabled: awaitsDrawnPlay(state, step),
+      label: getReadLabel(state, step),
+    };
   }
 
   if (step.kind === "hook") {
@@ -156,6 +152,11 @@ function getPrimaryAction(
     return CONTINUE;
   }
 
+  // Where touching is the answer, touching again is the next try: there's nothing to press first.
+  if (state.missedTry && step.kind === "activity" && answersOnTouch(step.content)) {
+    return { ...CONTINUE, action: "check", disabled: true };
+  }
+
   if (state.missedTry) {
     return { action: "tryAgain", busy: false, disabled: false, label: "tryAgain" };
   }
@@ -169,7 +170,10 @@ function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | nu
     return false;
   }
 
-  return state.phase === "feedback" || (state.phase === "playing" && isReadStep(step));
+  return (
+    state.phase === "feedback" ||
+    (state.phase === "playing" && isReadStep(step) && !awaitsDrawnPlay(state, step))
+  );
 }
 
 /** A retry or a quick check starts its screen over, so only a first copy keeps the run's answer. */
@@ -223,7 +227,10 @@ function getDoneSegment(state: LessonPlayerState, index: number): TaskSegment {
     return "right";
   }
 
-  return shown && shown.score !== null && shown.score > 0 ? "almost" : "wrong";
+  const isPartRight =
+    (shown?.score ?? 0) > 0 || (getFirstTaps(state, stepId)?.correctCount ?? 0) > 0;
+
+  return isPartRight ? "almost" : "wrong";
 }
 
 function endsOnMap(state: LessonPlayerState): boolean {
@@ -238,7 +245,7 @@ function getMapSegment(state: LessonPlayerState): TaskSegment {
   return state.phase === "completed" ? "done" : "ahead";
 }
 
-function getSegments(state: LessonPlayerState): TaskSegment[] {
+export function getSegments(state: LessonPlayerState): TaskSegment[] {
   const screens = state.queue.map((_, index): TaskSegment => {
     if (isDone(state, index)) {
       return getDoneSegment(state, index);
@@ -254,7 +261,7 @@ function getSegments(state: LessonPlayerState): TaskSegment[] {
   return endsOnMap(state) ? [...screens, getMapSegment(state)] : screens;
 }
 
-/** A practice's exercise is one segment, and a set played on an instrument one for each of its parts. */
+/** The work is one segment and its result lands on it, and a set played on an instrument one for each of its parts. */
 function exerciseSegments(
   state: LessonPlayerState,
   step: Extract<PlayableLibraryStep, { kind: "activity" }>,
@@ -294,17 +301,17 @@ export function getHeaderSegments(
 
     const exercise = exerciseSegments(state, step, segment);
 
+    if (!isShownFirst(step.content, state.steps)) {
+      return exercise;
+    }
+
     if (segment === "ahead") {
-      return ["ahead", ...exercise, "ahead"];
+      return ["ahead", ...exercise];
     }
 
-    if (segment === "current") {
-      return practicePlace(state, step)?.view === "bridge"
-        ? ["current", ...exercise.map(() => "ahead" as const), "ahead"]
-        : ["done", ...exercise, "ahead"];
-    }
-
-    return ["done", ...exercise, index === state.position && !isAtEnd(state) ? "current" : "done"];
+    return segment === "current" && practicePlace(state, step)?.view === "bridge"
+      ? ["current", ...exercise.map(() => "ahead" as const)]
+      : ["done", ...exercise];
   });
 }
 
@@ -328,15 +335,6 @@ function getScreenActions(
     canGoBack: step ? canGoBack(state) : false,
     canGoForward: canTurnForward(state, step),
     primary: step && getPrimaryAction(state, step),
-  };
-}
-
-const MISSED = new Set<TaskSegment>(["almost", "wrong"]);
-
-export function countLessonAnswers(segments: readonly TaskSegment[]) {
-  return {
-    correctCount: segments.filter((segment) => segment === "right").length,
-    incorrectCount: segments.filter((segment) => MISSED.has(segment)).length,
   };
 }
 

@@ -23,6 +23,11 @@ sealed interface LessonAction {
         val waits: Boolean = false,
     ) : LessonAction
 
+    data class DrawnWorked(
+        val stepId: String,
+        val work: DrawnWork,
+    ) : LessonAction
+
     data class PracticeHint(
         val stepId: String,
     ) : LessonAction
@@ -73,6 +78,12 @@ sealed interface LessonAction {
         val stepId: String,
         val result: StepResult,
         val counts: Boolean,
+    ) : LessonAction
+
+    /** A try on a tool that didn't work: it stays there, and nothing is sent or scored. */
+    data class TryMissed(
+        val stepId: String,
+        val result: StepResult,
     ) : LessonAction
 
     data class CheckFailed(
@@ -146,6 +157,10 @@ fun reduce(
 
         is LessonAction.PracticeEdit -> {
             if (action.stepId == state.currentStep?.id) state.editPractice(action.key, action.value) else state
+        }
+
+        is LessonAction.DrawnWorked -> {
+            state.keepDrawnWork(action.stepId, action.work)
         }
 
         is LessonAction.PracticeHint -> {
@@ -234,6 +249,14 @@ fun reduce(
             }
         }
 
+        is LessonAction.TryMissed -> {
+            if (state.phase == LessonPhase.Playing && state.currentStep?.id == action.stepId) {
+                state.copy(checkFailed = false, missedTry = action.result)
+            } else {
+                state
+            }
+        }
+
         is LessonAction.CheckFailed -> {
             state.failCheck(action)
         }
@@ -279,7 +302,9 @@ fun reduce(
 private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): LessonPlayerState {
     if (phase != LessonPhase.Playing) return this
     if (currentStep?.practice != null) {
-        if (action.stepId != currentStep?.id || bridge || answers[action.stepId] == action.answer) return this
+        if (action.stepId != currentStep?.id || bridge) return this
+        // Touching the same thing again is another try.
+        if (answers[action.stepId] == action.answer) return if (missedTry == null) this else copy(missedTry = null)
     }
     val changed = if (answers[action.stepId] == action.answer) this else copy(missedTry = null)
     val answer = action.answer ?: return changed.copy(answers = answers - action.stepId, checkFailed = false, checkIssue = null)
@@ -293,6 +318,7 @@ private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
 
     if (phase != LessonPhase.Playing) return this
     if (bridge) return copy(startedPractices = startedPractices + step.id, stepStartedAt = now)
+    if (waitsForDrawing(step)) return this
     if (step.isReadStep) return continueReading(now)
 
     return this
@@ -348,6 +374,7 @@ private fun LessonPlayerState.resumeFrom(
             results = results.filterKeys(isGuess),
             rounds = rounds,
             skippedWritingStepIds = skipped,
+            drawnWork = drawnWork,
         )
 
     if (available.queue.isEmpty()) return this

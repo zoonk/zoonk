@@ -9,21 +9,21 @@ import com.zoonk.api.models.PlayableLibraryStep
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LessonLoadTest {
     @Test
     fun anExplorationOrANewerCheckLeavesTheRestOfTheLessonPlayable() {
-        val sheet =
+        val speak =
             """
             {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity","offersSolution":false,
-             "content":{"template":"sheet","prompt":"Split","check":{"kind":"explore","explanation":"Total"},
-             "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[{"text":"A"},{"text":"B"}]},
-             "fields":{"rows":[{"id":"rent","label":"Rent","initial":20},
-             {"id":"food","label":"Food","initial":0,"edit":{"min":0,"max":20,"step":1}}],"total":30,"unit":"BRL"}}}
+             "content":{"template":"speak","prompt":"Suggest it","check":{"kind":"explore","explanation":"Clear"},
+             "practice":{"bridge":{"title":"Try","text":"Volunteers"},"hints":[{"text":"A"},{"text":"B"}]},
+             "fields":{"situation":"The pens go missing.","sample":"Shall we try a box?"}}}
             """.trimIndent()
-        assertEquals(StepKind.Activity, ApiJson.decodeFromString<PlayableLibraryStep>(sheet).toLessonStep().kind)
-        assertOpensWithPlaceholder(sheet.replace("explore", "future"))
+        assertEquals(StepKind.Activity, ApiJson.decodeFromString<PlayableLibraryStep>(speak).toLessonStep().kind)
+        assertOpensWithPlaceholder(speak.replace("explore", "future"))
     }
 
     @Test
@@ -145,6 +145,41 @@ class LessonLoadTest {
         }
 
         assertEquals(listOf(CONNECTION, null), listOf(opened(CONNECTION), opened(null)))
+    }
+
+    @Test
+    fun aTryOnAToolTheLessonAlreadyShowedOpensOnTheWork() {
+        val chord =
+            """
+            "template":"keyboardFretboard",
+            "fields":{"instruments":["piano"],"target":{"kind":"chord","root":"C","quality":"major"}}
+            """.trimIndent()
+
+        fun opened(drawn: String): StepContent.Activity {
+            val shown =
+                """
+                {"id":"00000000-0000-4000-8000-000000000003","position":0,"imagePending":false,"kind":"explanation",
+                 "content":{"title":"First, C major","text":"Listen.","explore":{$chord}$drawn}}
+                """.trimIndent()
+            val work =
+                """
+                {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity","offersSolution":true,
+                 "content":{$chord,"prompt":"Play it","check":{"kind":"interaction","explanation":"Play the chord"}}}
+                """.trimIndent()
+            val lesson =
+                """
+                {"id":"00000000-0000-4000-8000-000000000001","description":"",
+                 "language":"en","title":"Test","level":"beginner","skills":[],"readingScript":null,"scriptChoices":[],
+                 "steps":[$shown,$work]}
+                """.trimIndent()
+            val response =
+                ApiJson.decodeFromString<PlayableLibraryLessonResponse>("""{"status":"ready","lesson":$lesson,"tutorSuggestions":[]}""")
+            val steps = (response.toLessonLoad() as LessonLoad.Ready).lesson.steps
+            return steps.last().content as StepContent.Activity
+        }
+
+        assertTrue(opened(""","drawn":{"kind":"tool","text":"Listen.","word":"C major","after":"Bright."}""").isShownByLesson)
+        assertFalse(opened("").isShownByLesson)
     }
 
     /** A lesson and a quick explanation with [unsupported] after a check both open, its screen as the placeholder. */

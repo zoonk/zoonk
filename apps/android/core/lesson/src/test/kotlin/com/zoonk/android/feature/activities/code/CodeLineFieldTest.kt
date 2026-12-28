@@ -25,7 +25,7 @@ class CodeLineFieldTest {
 
         rule.onNode(hasSetTextAction()).performTextReplacement("        for (int n = 1;\nn <= 100; n++)\r\ntotal += n;")
         rule.onNode(hasSetTextAction()).performImeAction()
-        rule.waitForIdle()
+        rule.waitForPrint()
 
         val (_, program) = runs.requests.last()
         assertEquals(2, runs.requests.size)

@@ -49,15 +49,17 @@ struct ChartReaderFields: Decodable, Hashable, Sendable {
   }
 }
 
-/// A trend is read from the data instead of stated. Measuring a span marks it and its two readings;
-/// the learner works out the change, so the measure itself waits for the check, typed or chosen.
-/// Checked, only the asked span is measured; exploring, every span the learner picks is.
+/// A line chart. Before the question the learner watches one of its spans measured (`preview`). Then
+/// the span asked about is marked with what the line reads at each end, and working out the change
+/// is theirs, so the measure waits for the check.
 struct ChartReaderCanvas: View {
   let context: ActivityCanvasContext
   let fields: ChartReaderFields
 
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @ActivityState("selected") private var selected: [String] = []
+  /// The learner pressed to see a span measured, before their own.
+  @State private var isMeasured = false
 
   /// Core's target: the span the check names, or the first when a number is asked of none.
   private var targetId: String? {
@@ -69,65 +71,77 @@ struct ChartReaderCanvas: View {
     }
   }
 
+  /// The spans marked on the line.
   private var shownSpans: [ChartReaderFields.Span] {
-    fields.spans.filter {
-      selected.contains($0.id) || (context.phase.isChecked && $0.id == targetId)
+    if context.preview {
+      return isMeasured ? fields.spans.first { $0.id != targetId }.map { [$0] } ?? [] : []
     }
+    // With one span asked about, it's already marked: finding it was never the work.
+    if context.phase != .explore, let targetId {
+      return fields.spans.filter { $0.id == targetId }
+    }
+    return fields.spans.filter { selected.contains($0.id) }
   }
 
+  /// The ones whose change it also says.
   private var measuredSpans: [ChartReaderFields.Span] {
-    switch context.phase {
-    case .answering: []
-    case .checked: shownSpans.filter { targetId == nil || $0.id == targetId }
-    case .explore: shownSpans
-    }
+    let hides = context.phase == .answering && !context.preview && context.check?.asksNumber == true
+    return hides || (context.phase == .answering && !context.preview && targetId != nil)
+      ? [] : shownSpans
+  }
+
+  private var picksSpans: Bool {
+    !context.preview && (context.phase == .explore || targetId == nil)
   }
 
   var body: some View {
     ChartsCanvas {
       chart
 
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {
-        ForEach(fields.spans) { span in
-          Button {
-            toggle(span.id)
-          } label: {
-            VStack(spacing: 2) {
-              Text(verbatim: span.label)
-              let measured = measuredSpans.contains(span)
-              let endpoints = "\(amount(at: span.from)) → \(amount(at: span.to))"
-              if dynamicTypeSize.isAccessibilitySize, let text = measureText(span) {
-                ZStack {
-                  Text(verbatim: endpoints)
-                    .typeStyle(.meta)
-                    .foregroundStyle(.mutedForeground)
-                    .opacity(measured ? 0 : 1)
-                    .accessibilityHidden(measured)
-                  Text(verbatim: text)
-                    .typeWeight(.semibold)
-                    .foregroundStyle(.vizSecondary)
-                    .opacity(measured ? 1 : 0)
-                    .accessibilityHidden(!measured)
-                }
-              } else {
-                Text(verbatim: endpoints)
-                  .typeStyle(.meta)
-                  .foregroundStyle(.mutedForeground)
-              }
-            }
-          }
-          .buttonStyle(ChartsChoiceStyle(state: state(of: span)))
-          .disabled(context.phase.isChecked)
-          .accessibilityAddTraits(selected.contains(span.id) ? .isSelected : [])
-          .accessibilityValue(
-            Text(verbatim: measuredSpans.contains(span) ? measureText(span) ?? "" : ""))
-        }
-      }
-      .accessibilityElement(children: .contain)
-      .accessibilityLabel(
-        Text("Parts of the chart to measure", tableName: "ActivitiesCharts")
-      )
+      if picksSpans { spanButtons }
     }
+    .toolAction(
+      context.preview && !isMeasured
+        ? .init(
+          title: LocalizedStringResource(
+            "Show me", table: "ActivitiesCharts",
+            comment:
+              "Shows how something is measured on a chart, before the learner does the next one."),
+          plays: true) : nil
+    ) { withAnimation(reduceMotion ? nil : .snappy) { isMeasured = true } }
+    .toolSaid(context.preview ? shownSpans.first.map(said) : nil)
+  }
+
+  private func said(_ span: ChartReaderFields.Span) -> ToolInBar.Said {
+    .init(
+      tone: .neutral,
+      word: measureText(span).map { "\(span.label): \($0)" } ?? span.label,
+      text: "\(amount(at: span.from)) → \(amount(at: span.to))")
+  }
+
+  private var spanButtons: some View {
+    LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {
+      ForEach(fields.spans) { span in
+        Button {
+          toggle(span.id)
+        } label: {
+          VStack(spacing: 2) {
+            Text(verbatim: span.label)
+            Text(verbatim: "\(amount(at: span.from)) → \(amount(at: span.to))")
+              .typeStyle(.meta)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
+        .buttonStyle(ChartsChoiceStyle(state: state(of: span)))
+        .disabled(context.phase.isChecked)
+        .accessibilityAddTraits(selected.contains(span.id) ? .isSelected : [])
+        .accessibilityValue(
+          Text(verbatim: measuredSpans.contains(span) ? measureText(span) ?? "" : ""))
+      }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text("Parts of the chart to measure", tableName: "ActivitiesCharts"))
   }
 
   /// With the decimals the reading was written with, so 10.01 → 10.04 doesn't read 10 → 10.
@@ -165,6 +179,18 @@ struct ChartReaderCanvas: View {
           PointMark(x: .value(verbatim: "x", x), y: .value(verbatim: "y", fields.y(at: x) ?? 0))
             .foregroundStyle(.vizSecondary)
             .symbolSize(60)
+            .annotation(
+              position: readingSide(of: x, in: span),
+              alignment: x == span.from ? .leading : .trailing,
+              spacing: 4
+            ) {
+              // Measured, the change says it.
+              if !measuredSpans.contains(span) {
+                Text(verbatim: amount(at: x))
+                  .typeStyle(.meta.weight(.semibold).monospacedDigit())
+                  .foregroundStyle(Color(.foreground))
+              }
+            }
         }
       }
 
@@ -193,6 +219,12 @@ struct ChartReaderCanvas: View {
     .accessibilityRepresentation { Text(verbatim: summary) }
     .chartsAxisTitles(x: fields.xLabel, y: fields.yLabel, values: yTicks.map(formatY))
     .chartsPlotText()
+  }
+
+  /// Off the line between them: over the higher end and under the lower one.
+  private func readingSide(of x: Double, in span: ChartReaderFields.Span) -> AnnotationPosition {
+    let other = x == span.from ? span.to : span.from
+    return (fields.y(at: x) ?? 0) >= (fields.y(at: other) ?? 0) ? .top : .bottom
   }
 
   private var yTicks: [Double] {
@@ -263,6 +295,10 @@ struct ChartReaderCanvas: View {
         "A line chart of \(fields.yLabel) by \(fields.xLabel), from \(ActivityNumberFormat.format(first?.y ?? 0, unit: fields.yUnit)) at \(formatX(first?.x ?? 0)) to \(ActivityNumberFormat.format(last?.y ?? 0, unit: fields.yUnit)) at \(formatX(last?.x ?? 0)).",
       table: "ActivitiesCharts")
 
+    let ends = shownSpans.flatMap { span in
+      [span.from, span.to].map { "\(formatX($0)): \(amount(at: $0))." }
+    }
+
     let spans = measuredSpans.compactMap { span in
       measureText(span).map { change in
         String(
@@ -271,6 +307,17 @@ struct ChartReaderCanvas: View {
       }
     }
 
-    return ([line] + spans).joinedSentences()
+    return ([line] + ends + spans).joinedSentences()
+  }
+}
+
+extension ActivityCheck {
+  /// Whether its answer is a number the drawing could give away.
+  fileprivate var asksNumber: Bool {
+    switch self {
+    case .numeric: true
+    case .choice(_, let options, _, _): options.contains { $0.value != nil }
+    case .interaction, .explore: false
+    }
   }
 }

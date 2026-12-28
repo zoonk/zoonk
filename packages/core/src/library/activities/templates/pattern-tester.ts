@@ -86,7 +86,8 @@ export const patternTesterTemplate = defineActivityTemplate({
   id: "patternTester",
   needsData: false,
   presentation: {
-    exercise: "Task and examples. Empty expression editor with live tests and available hints.",
+    exercise:
+      "The task over an empty field, the symbols this answer takes and the examples. Test it shows what each example did, and says the first one that came out wrong.",
     result: "Solution and explanation.",
   },
   verify: (fields) => {

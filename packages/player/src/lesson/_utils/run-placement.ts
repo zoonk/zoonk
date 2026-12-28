@@ -65,6 +65,7 @@ function resumeFrom(
   const resumed = {
     ...resumedLesson,
     actedOn: state.actedOn,
+    drawnDone: [...new Set([...state.drawnDone, ...resumedLesson.drawnDone])],
     engaged: state.engaged,
     localPlace: state.localPlace,
     rounds: state.rounds,

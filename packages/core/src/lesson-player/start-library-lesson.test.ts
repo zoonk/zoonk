@@ -371,7 +371,7 @@ describe(startLibraryLesson, () => {
     const checkId = stepOfKind(steps, "check").id;
     const missedCheck = await answer(checkId, { kind: "check", optionId: "path" });
     const rightCheck = await answer(checkId, { kind: "check", optionId: "likely" });
-    const numeric = { answer: { kind: "numeric", value: 5 }, kind: "activity" } as const;
+    const numeric = { answer: { kind: "numeric", value: 3869.68 }, kind: "activity" } as const;
     const activity = await answer(stepOfKind(steps, "activity").id, numeric);
     const missedText = "It's where the electron is";
     const missedTyped = { kind: "typedAnswer", text: missedText } as const;
@@ -434,7 +434,7 @@ describe(startLibraryLesson, () => {
       {
         answer: numeric,
         isCorrect: true,
-        result: { ...activity, ...restored, answerText: "5\u00A0°C" },
+        result: { ...activity, ...restored, answerText: "$3,870" },
         stepId: stepOfKind(steps, "activity").id,
       },
       {

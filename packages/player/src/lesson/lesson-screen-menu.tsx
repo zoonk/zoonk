@@ -221,6 +221,7 @@ export function LessonScreenMenu() {
 
       {lesson.summary && (
         <LessonMapSheet
+          drawing={lesson.drawing}
           map={lesson.summary}
           onOpenChange={mapSheet.change}
           open={mapSheet.open}

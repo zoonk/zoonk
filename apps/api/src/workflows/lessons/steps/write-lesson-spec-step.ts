@@ -20,6 +20,7 @@ import {
   type PlannedLessonSpecs,
   type SpecAnalytics,
   type SpecInput,
+  planBriefedLesson,
   planLesson,
 } from "@zoonk/core/library/curriculum/plan-lesson";
 import {
@@ -53,7 +54,10 @@ async function claimSpec({ lessonId, workflowRunId }: SpecInput) {
   return claimLibraryGeneration({ id: lessonId, target: "lessonSpec", workflowRunId });
 }
 
-async function writeLessonPlan(input: SpecInput): Promise<PlanResult> {
+/** The screens are still to be planned one by one. */
+type PlanStart = PlanResult | { status: "needsScreens" };
+
+async function startLessonPlan(input: SpecInput): Promise<PlanStart> {
   const claim = await claimSpec(input);
 
   if (claim === "completed") {
@@ -78,22 +82,23 @@ async function writeLessonPlan(input: SpecInput): Promise<PlanResult> {
   await using stream = createStepStream<LessonStreamStep>();
   await stream.status({ entityId: input.lessonId, status: "started", step: "planLesson" });
 
-  const planned = await planLesson(input);
-
-  if (planned.status !== "planned") {
-    await stream.status({ entityId: input.lessonId, status: "completed", step: "planLesson" });
-  }
-
-  return planned;
+  return (await planBriefedLesson(input)) ?? { status: "needsScreens" };
 }
 
-/** Plans the lesson without saving it, so each planned picture can be judged in its own step. */
-export async function planLessonSpecStep(
+/** Claims the lesson's plan and decides its one idea, unless its screens are planned one by one. */
+export async function planLessonSpecStep(input: SpecInput): Promise<CourseContentWrite<PlanStart>> {
+  "use step";
+
+  return collectCourseContentTags(() => startLessonPlan(input));
+}
+
+/** Plans the lesson's screens without saving them, so each planned picture can be judged in its own step. */
+export async function planLessonScreensStep(
   input: SpecInput,
 ): Promise<CourseContentWrite<PlanResult>> {
   "use step";
 
-  return collectCourseContentTags(() => writeLessonPlan(input));
+  return collectCourseContentTags(() => planLesson(input));
 }
 
 export async function judgeLessonPictureStep({

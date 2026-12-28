@@ -1,4 +1,5 @@
 import { type StepKind } from "@zoonk/db";
+import { sumOf } from "@zoonk/utils/number";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
 const READ_ONLY_KINDS = new Set<StepKind>([
@@ -19,11 +20,11 @@ export function isRetryStep(step: { kind: StepKind }): boolean {
   return step.kind === "activity" || step.kind === "check";
 }
 
-export type RunAttempt = { isCorrect: boolean; stepId: string | null };
+export type RunAttempt = { isCorrect: boolean; score?: number | null; stepId: string | null };
 
-type RunStep = Pick<PlayableLibraryStep, "id" | "kind">;
+type RunStep = Pick<PlayableLibraryStep, "id" | "kind"> & { asked?: number };
 
-type StepAttempt = { isCorrect: boolean; stepId: string };
+type StepAttempt = Omit<RunAttempt, "stepId"> & { stepId: string };
 
 export type LessonRunTally = {
   correctCount: number;
@@ -54,6 +55,15 @@ function passedEveryCheck({
   return checks.length > 0 && checks.every((step) => rightStepIds.has(step.id));
 }
 
+/** A screen that asks several questions counts each, by the share its first answer got right. */
+function countRight({ attempt, asked }: { asked: number; attempt: StepAttempt }): number {
+  if (attempt.isCorrect) {
+    return asked;
+  }
+
+  return asked === 1 ? 0 : Math.round((attempt.score ?? 0) * asked);
+}
+
 /** Attempts must be oldest first; count each screen's first answer once. Optional screens count when answered but never block completion. */
 export function tallyLessonRun({
   attempts,
@@ -74,26 +84,34 @@ export function tallyLessonRun({
     .filter((attempt) => isStepAttempt(attempt))
     .filter((attempt) => answerableIds.has(attempt.stepId));
 
-  const firstVerdicts = new Map<string, boolean>();
+  const firstAnswers = new Map<string, StepAttempt>();
   const fixed = new Set<string>();
 
-  for (const { isCorrect, stepId } of counted) {
-    if (!firstVerdicts.has(stepId)) {
-      firstVerdicts.set(stepId, isCorrect);
-    } else if (isCorrect && !firstVerdicts.get(stepId)) {
+  for (const attempt of counted) {
+    const { isCorrect, stepId } = attempt;
+
+    if (!firstAnswers.has(stepId)) {
+      firstAnswers.set(stepId, attempt);
+    } else if (isCorrect && !firstAnswers.get(stepId)?.isCorrect) {
       fixed.add(stepId);
     }
   }
 
-  const verdicts = [...firstVerdicts.values()];
+  const askedBy = new Map(steps.map(({ asked = 1, id }) => [id, asked]));
+
+  const results = [...firstAnswers.values()].map((attempt) => {
+    const asked = askedBy.get(attempt.stepId) ?? 1;
+    const right = countRight({ asked, attempt });
+    return { right, wrong: asked - right };
+  });
 
   return {
-    correctCount: verdicts.filter(Boolean).length,
-    incorrectCount: verdicts.filter((isCorrect) => !isCorrect).length,
+    correctCount: sumOf(results.map(({ right }) => right)),
+    incorrectCount: sumOf(results.map(({ wrong }) => wrong)),
     isComplete:
       answerable.every(
         (stepId) =>
-          optionalStepIds.has(stepId) || completedStepIds.has(stepId) || firstVerdicts.has(stepId),
+          optionalStepIds.has(stepId) || completedStepIds.has(stepId) || firstAnswers.has(stepId),
       ) || passedEveryCheck({ attempts: counted, steps: required }),
     mistakesFixed: fixed.size,
   };

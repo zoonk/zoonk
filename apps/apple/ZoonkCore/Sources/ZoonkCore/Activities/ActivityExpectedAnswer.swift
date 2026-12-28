@@ -15,16 +15,12 @@ public enum ActivityExpectedAnswer: Hashable, Sendable {
   case assignment([String: String])
   case order([String])
   case selection([String])
-  case links([Link])
-  case grid([String])
 
   public var answer: ActivityAnswer {
     switch self {
     case .assignment(let pairs): .assignment(pairs)
     case .order(let ids): .order(ids)
     case .selection(let ids): .selection(ids)
-    case .links(let links): .links(links)
-    case .grid(let cells): .grid(cells)
     }
   }
 
@@ -36,24 +32,7 @@ public enum ActivityExpectedAnswer: Hashable, Sendable {
       return answer.kind == "order" && answer.ids == ids
     case .selection(let ids):
       return answer.kind == "selection" && answer.ids.map { $0.sorted() } == ids.sorted()
-    case .links(let links):
-      guard answer.kind == "links", let answered = answer.links else {
-        return false
-      }
-
-      return answered.count == links.count && Set(answered) == Set(links)
-    case .grid(let cells):
-      return answer.kind == "grid"
-        && answer.cells.map { $0.map(Self.cellKey) } == cells.map(Self.cellKey)
     }
-  }
-
-  /// Genotypes compare with the dominant allele first, however the learner ordered the pair;
-  /// numbers compare as written.
-  public static func cellKey(_ cell: String) -> String {
-    let trimmed = cell.trimmingCharacters(in: .whitespacesAndNewlines)
-    let isLetters = !trimmed.isEmpty && trimmed.allSatisfy { $0.isASCII && $0.isLetter }
-    return isLetters ? String(trimmed.sorted()) : trimmed
   }
 
   /// Content whose fields don't decode is never right.
@@ -98,9 +77,22 @@ extension ActivityAnswer {
       ]))
   }
 
-  public static func grid(_ cells: [String]) -> ActivityAnswer {
-    ActivityAnswer(
-      value: .object(["kind": .string("grid"), "cells": .array(cells.map(JSONValue.string))]))
+  public static func controls(_ inputs: [String: Double]) -> Self {
+    Self(
+      value: .object([
+        "kind": .string("inputs"),
+        "inputs": .array(
+          inputs.keys.sorted().map {
+            .object(["name": .string($0), "value": .number(inputs[$0] ?? 0)])
+          }),
+      ]))
+  }
+
+  public var positions: [String: Double]? {
+    guard kind == "inputs", let items = try? value["inputs"]?.decode(as: [ActivityCheck.Input].self)
+    else { return nil }
+    let values = Dictionary(items.map { ($0.name, $0.value) }, uniquingKeysWith: { a, _ in a })
+    return values.count == items.count ? values : nil
   }
 
   public var pairs: [String: String]? {
@@ -113,10 +105,6 @@ extension ActivityAnswer {
 
   public var ids: [String]? {
     strings(at: "ids")
-  }
-
-  public var cells: [String]? {
-    strings(at: "cells")
   }
 
   public var links: [ActivityExpectedAnswer.Link]? {

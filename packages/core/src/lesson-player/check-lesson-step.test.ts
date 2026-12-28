@@ -38,7 +38,6 @@ import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { lessonPlace } from "./_test-utils/lesson-place";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
-import { readRodAnswer } from "./_test-utils/rod-answer";
 import { typedGrade } from "./_test-utils/typed-grade";
 import { savePracticeAnswer } from "./_utils/answer-recording";
 import { checkLessonStep } from "./check-lesson-step";
@@ -539,9 +538,9 @@ describe(checkLessonStep, () => {
     expect(visit).not.toHaveProperty("place");
   });
 
-  it("keeps a table private until a complete submission, then restores the same marked rows", async () => {
+  it("keeps a sort's groups private until a complete submission, then restores the same marked cards", async () => {
     const { lesson, run, steps } = await setupRun({
-      steps: [{ content: activityContentFixtures.fillTable, kind: "activity" }],
+      steps: [{ content: activityContentFixtures.categorize, kind: "activity" }],
     });
 
     const send = {
@@ -555,18 +554,17 @@ describe(checkLessonStep, () => {
     const shown =
       loaded?.status === "ready" && loaded.lesson.steps.find((step) => step.id === send.stepId);
 
-    expect(shown).toMatchObject({ content: { fields: { grid: expect.any(Array) } } });
-    expect(JSON.stringify(shown)).not.toMatch(/rowOrder|chip|Cada linha/u);
+    expect(JSON.stringify(shown)).toContain("Burning wood");
+    expect(JSON.stringify(shown)).not.toMatch(/Something new forms|Ash and gas/u);
 
-    const pairs = { r1c0: "p5", r1c1: "p2", r2c0: "p1", r2c1: "p0" };
+    const pairs = { i1: "chemical", i2: "chemical", i3: "chemical" };
     const answer = { answer: { kind: "assignment", pairs }, kind: "activity" } as const;
 
     const result = {
       expected: {
-        answer: { kind: "assignment", pairs: { ...pairs, r1c1: "p4" } },
+        answer: { kind: "assignment", pairs: { ...pairs, i2: "physical" } },
         kind: "interaction",
       },
-      feedback: expect.stringContaining("11 → R$ 23"),
       isCorrect: false,
     };
 
@@ -578,31 +576,6 @@ describe(checkLessonStep, () => {
 
     await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
       resume: [{ answer, result }],
-    });
-  });
-
-  it("grades the rod that moved in this sitting and restores it without exposing the key", async () => {
-    const { lesson, run, steps } = await setupRun({
-      steps: [{ content: engineModeFixtures.scene.rods, kind: "activity" }],
-    });
-
-    const stepId = stepOfKind(steps, "activity").id;
-    const { answer, content, moved } = await readRodAnswer({ lessonId: lesson.id, stepId });
-
-    expect(JSON.stringify(content)).not.toMatch(/causes|fair|states|O vento também move o papel/u);
-
-    const expected = {
-      isCorrect: true,
-      readings: { kind: "scene", outcomes: [{ correct: [moved], fair: true }] },
-    };
-
-    await expect(check({ answer, runId: run.id, stepId })).resolves.toMatchObject({
-      result: expected,
-      status: "checked",
-    });
-
-    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
-      resume: [{ answer, result: expected }],
     });
   });
 
@@ -652,61 +625,6 @@ describe(checkLessonStep, () => {
 
     await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
       resume: [{ answer, result: expected }],
-    });
-  });
-
-  it("seals both predictions before revealing light and restores that submission on resume", async () => {
-    const { lesson, run, steps } = await setupRun({
-      steps: [{ content: activityContentFixtures.scene, kind: "activity" }],
-    });
-
-    const send = {
-      attemptId: randomUUID(),
-      runId: run.id,
-      stepId: stepOfKind(steps, "activity").id,
-    };
-
-    const frames = ["0", "1"].map((positions, round) => ({
-      marked: round ? [0, 1] : [0],
-      none: false,
-      positions,
-      rejected: [],
-      round,
-    }));
-
-    const answer = { answer: { frames, kind: "scene" }, kind: "activity" } as const;
-
-    await expect(
-      check({
-        ...send,
-        answer: { answer: { frames: frames.slice(1), kind: "scene" }, kind: "activity" },
-      }),
-    ).resolves.toMatchObject({ status: "invalid" });
-
-    const result = await check({ ...send, answer });
-
-    expect(result).toMatchObject({
-      result: {
-        isCorrect: true,
-        readings: { kind: "scene", outcomes: [{ correct: [0] }, { correct: [0, 1] }] },
-      },
-      status: "checked",
-    });
-
-    await expect(check({ ...send, answer })).resolves.toStrictEqual(result);
-
-    await expect(
-      check({
-        ...send,
-        answer: {
-          answer: { frames: frames.map((frame) => ({ ...frame, marked: [1] })), kind: "scene" },
-          kind: "activity",
-        },
-      }),
-    ).resolves.toMatchObject({ status: "invalid" });
-
-    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
-      resume: [{ answer, result: { isCorrect: true, readings: { kind: "scene" } } }],
     });
   });
 

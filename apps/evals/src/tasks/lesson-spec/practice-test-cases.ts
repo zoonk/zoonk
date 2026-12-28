@@ -1,7 +1,7 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
-import { PRACTICE_PLANS } from "../practice-walks";
+import { PRACTICE_WALKS } from "../practice-walks";
 import { WRITING_PRACTICES } from "../writing-practices";
 import hands from "./hands.json";
 import boundaries from "./practice-boundaries.json";
@@ -191,7 +191,7 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
       skills: spec.skills.map(({ name }) => name),
     }),
   ),
-  ...PRACTICE_PLANS.map(
+  ...PRACTICE_WALKS.map(
     ({ expectations, id, input, templates, plannerTemplates = templates }): PracticeCase => ({
       expectations: `${expectations} ${plannerTemplates.length > 0 ? "Keep a real practice using the available tool." : "Keep a check and record the skill, intended action, nearest tool and its limitation."} Reject any practice solvable by surface cues alone.`,
       expected: { practiceTemplates: plannerTemplates },
@@ -214,38 +214,6 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     lessonTitle: "Circuito elétrico fechado",
     level: "beginner",
     skills: ["Montar e interpretar circuitos elétricos simples"],
-  }),
-  practiceCase({
-    chapterTitle: "Quadro Kanban",
-    country: null,
-    courseTitle: "Kanban",
-    expectations:
-      "Use board to follow the same tasks from waiting through active to finished over days. Invite a change in how many may start together. A single sort of descriptions or a check about where a card belongs misses the changing state.",
-    expected: { practiceTemplates: ["board"] },
-    id: "pt-kanban-flow",
-    language: "pt",
-    lessonCanDo: "Montar um quadro de tarefas e atualizar o que já começou.",
-    lessonDescription:
-      "Um quadro simples mostra o andamento das tarefas pela posição de cada anotação.",
-    lessonTitle: "Quadro Kanban",
-    level: "beginner",
-    skills: ["Criar um quadro Kanban"],
-  }),
-  practiceCase({
-    chapterTitle: "Orçamento pessoal mensal",
-    country: null,
-    courseTitle: "Finanças pessoais",
-    expectations:
-      "Allocate a total after fixed commitments. Several splits must complete unscored, with an explanation true even at either extreme.",
-    expected: { practiceTemplates: ["sheet"] },
-    id: "pt-monthly-budget",
-    language: "pt",
-    lessonCanDo: "Montar um plano para saber quanto sobra antes de gastar",
-    lessonDescription:
-      "Um exemplo com salário e contas do mês mostra como planejar os gastos e calcular quanto sobra.",
-    lessonTitle: "Orçamento mensal pessoal",
-    level: "beginner",
-    skills: ["Montar um orçamento pessoal"],
   }),
   practiceCase({
     chapterTitle: "Substâncias puras e misturas",
@@ -301,7 +269,7 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     courseTitle: "Design gráfico",
     expectations:
       "Identify text and image in a visual composition. Do not assume a tool with text cards can display picture cutouts.",
-    expected: { practiceTemplates: ["labeledDiagram", "categorize"] },
+    expected: { practiceTemplates: ["categorize"] },
     id: "pt-composition",
     language: "pt",
     lessonCanDo: "Identificar palavras e imagens que formam a mensagem de um cartaz",
@@ -333,7 +301,7 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     courseTitle: "Lógica e argumentação",
     expectations:
       "Identify reasons supporting a claim in real statements. Avoid giveaway wording and ambiguous keys.",
-    expected: { practiceTemplates: ["categorize", "argumentBuilder", "findError"] },
+    expected: { practiceTemplates: ["categorize", "findError"] },
     id: "pt-argument",
     language: "pt",
     lessonCanDo: "Reconhecer quando uma fala apresenta razões para defender uma ideia",
@@ -539,7 +507,7 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     courseTitle: "Probability",
     expectations: `
       - MUST be in US English
-      - Listing every outcome of two dice is a grid where each cell combines a row and a column: the learner reads a combinationGrid (rule "sum") of the 36 outcomes and counts the cells that give a sum, rather than only reading a table of them
+      - The learner sees all 36 outcomes laid out by first and second die and counts the ones that give a sum, rather than being told the count
       - Checks keep the classic trap: counting 11 sums (2 to 12) as 11 equally likely outcomes instead of 36
     `,
     id: "en-two-dice-outcomes",

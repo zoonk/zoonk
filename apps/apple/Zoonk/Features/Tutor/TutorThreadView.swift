@@ -78,7 +78,6 @@ private struct TutorConversationView<Header: View>: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var position = ScrollPosition(idType: String.self)
   @State private var decisions = TutorPlanDecisions()
-  @State private var pendingAsk: Task<Void, Never>?
 
   var body: some View {
     GeometryReader { proxy in
@@ -161,22 +160,9 @@ private struct TutorConversationView<Header: View>: View {
     .task(id: canTalk ? conversation.drawingIDs : []) {
       if canTalk { await conversation.followDrawings() }
     }
-    // An offer is its step's: once the learner moves on, the draft goes or changes, and an offer
-    // still waiting for the thread is dropped, never sent for the step they're on now.
     .onChange(of: draft, initial: true) { _, draft in
-      pendingAsk?.cancel()
-
-      guard let draft else {
-        return
-      }
-
-      if draft.sendsAtOnce {
-        pendingAsk = Task { await conversation.ask(draft) }
-      } else {
-        conversation.prepare(draft)
-      }
+      if let draft { conversation.prepare(draft) }
     }
-    .onDisappear { pendingAsk?.cancel() }
     .onVisitEnd { decisions.leave() }
     .onChange(of: conversation.turns.last?.id) { previous, latest in
       if previous != nil || conversation.turns.count == 1 {

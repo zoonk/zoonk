@@ -1,9 +1,20 @@
 import { isDeepStrictEqual } from "node:util";
+import { type ContentFixDetail } from "@/data/content-fixes/get-content-fix";
 import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import { listContentValueChanges } from "@zoonk/core/content-fixes/screen-content-rules";
+import { type DrawingBook } from "@zoonk/core/library/drawings/drawing-contract";
+import { drawingOfScreens } from "@zoonk/core/library/drawings/drawing-of-screens";
+import { isSameScreen } from "@zoonk/core/library/drawings/same-screen";
 import { isJsonObject } from "@zoonk/utils/json";
 
 export type StoredScreens = Extract<StoredChange, { op: "setScreens" }>;
+export type ReviewDrawings = ContentFixDetail["drawings"];
+
+/** With the drawings its screens are on, for a lesson that has one. */
+type ReviewedScreens = StoredScreens & {
+  books: { after: DrawingBook | undefined; before: DrawingBook | undefined };
+};
+
 export type ScreenSnapshot = StoredScreens["before"];
 export type SnapshotScreen = ScreenSnapshot["screens"][number];
 
@@ -81,6 +92,25 @@ function showsMap(screen: SnapshotScreen, snapshot: ScreenSnapshot): boolean {
   );
 }
 
+/** A new drawing gives every screen on it another id to name, though most still show what they did. */
+function looksTheSame({
+  after,
+  before,
+  change: { books },
+}: {
+  after: SnapshotScreen;
+  before: SnapshotScreen;
+  change: ReviewedScreens;
+}): boolean {
+  const [was, is] = [books.before, books.after];
+
+  return Boolean(
+    was &&
+    is &&
+    isSameScreen({ book: was, content: before.content }, { book: is, content: after.content }),
+  );
+}
+
 function sameScreen({
   after,
   before,
@@ -88,7 +118,7 @@ function sameScreen({
 }: {
   after: SnapshotScreen;
   before: SnapshotScreen;
-  change: StoredScreens;
+  change: ReviewedScreens;
 }): boolean {
   return (
     before.kind === after.kind &&
@@ -96,6 +126,7 @@ function sameScreen({
     before.sentenceId === after.sentenceId &&
     before.mediaAssetId === after.mediaAssetId &&
     (isDeepStrictEqual(before.content, after.content) ||
+      looksTheSame({ after, before, change }) ||
       (showsMap(before, change.before) && showsMap(after, change.after)))
   );
 }
@@ -104,8 +135,14 @@ function sameScreen({
  * Which old screen each final screen keeps. A proposal names it by id, and an undo by the screens
  * it puts back; one stored before undos kept those is matched to the identical screens.
  */
-function pairScreens(change: StoredScreens): (number | null)[] {
-  const { after, before, proposal, restores } = change;
+function pairScreens(change: ReviewedScreens): (number | null)[] {
+  const { after, before, from, proposal, restores } = change;
+
+  if (from) {
+    return from.map((id) =>
+      id === null ? null : before.screens.findIndex((screen) => screen.id === id),
+    );
+  }
 
   if (proposal) {
     return proposal.screens.map((entry) =>
@@ -176,7 +213,7 @@ function baseScreenChanged({
 }: {
   after: SnapshotScreen;
   before: SnapshotScreen;
-  change: StoredScreens;
+  change: ReviewedScreens;
   sources: readonly (number | null)[];
 }): boolean {
   const afterIdea = ideaIndexOf(after);
@@ -208,7 +245,7 @@ function keptRow({
   marked: boolean;
   /** Whether the fix draws the screen's picture anew, even from the request it has. */
   redrawn: boolean;
-  change: StoredScreens;
+  change: ReviewedScreens;
   position: number;
   screen: SnapshotScreen;
   sources: readonly (number | null)[];
@@ -241,7 +278,11 @@ function keptRow({
  * The lesson's screens in their final order, each with what the fix does to it. A removed screen
  * sits where it was among the screens that kept their order.
  */
-export function readScreenRows(change: StoredScreens): ScreenRow[] {
+export function readScreenRows(stored: StoredScreens, drawings: ReviewDrawings): ScreenRow[] {
+  const bookOf = ({ screens }: ScreenSnapshot) => drawings.get(drawingOfScreens(screens) ?? "");
+  const books = { after: bookOf(stored.after), before: bookOf(stored.before) };
+  const change: ReviewedScreens = { ...stored, books };
+
   const pairs = pairScreens(change);
   const sources = ideaSources(change);
   const keptIndexes = pairs.filter((index): index is number => index !== null && index >= 0);

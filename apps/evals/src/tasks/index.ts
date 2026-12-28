@@ -33,6 +33,7 @@ import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
 import { describeBrandTask } from "./describe-brand/task";
 import { drawFigureTask } from "./draw-figure/task";
+import { drawLessonTask } from "./draw-lesson/task";
 import { examIdentityDecisionTask } from "./exam-identity-decision/task";
 import { examSpeakingCardTask } from "./exam-speaking-card/task";
 import { exampleLinesTask } from "./example-lines/task";
@@ -80,8 +81,7 @@ import { languageLessonFixTask } from "./language-lesson-fix/task";
 import { languageLessonTipTask } from "./language-lesson-tip/task";
 import { languageLessonTask } from "./language-lesson/task";
 import { languageSentenceOrdersTask } from "./language-sentence-orders/task";
-import { lessonActivitiesTask } from "./lesson-activities/task";
-import { lessonActivityPlanTask } from "./lesson-activity-plan/task";
+import { lessonBriefTask } from "./lesson-brief/task";
 import { lessonDiagramTask } from "./lesson-diagram/task";
 import { lessonFixTask } from "./lesson-fix/task";
 import { lessonIconTask } from "./lesson-icon/task";
@@ -157,11 +157,13 @@ import { workFieldTask } from "./work-field/task";
 import { writeAcademyLessonsTask } from "./write-academy-lessons/task";
 import { writeBrandAcademyTask } from "./write-brand-academy/task";
 import { writeBrandCultureTask } from "./write-brand-culture/task";
+import { writeDrawnLessonTask } from "./write-drawn-lesson/task";
 import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeOpeningPathTask } from "./write-opening-path/task";
 import { writeTeamPathTask } from "./write-team-path/task";
+import { writeToolLessonTask } from "./write-tool-lesson/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
 import { writingFeedbackTask } from "./writing-feedback/task";
 
@@ -250,6 +252,10 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       courseOutlineTask,
       courseDetailsTask,
       teachingChaptersTask,
+      lessonBriefTask,
+      drawLessonTask,
+      writeDrawnLessonTask,
+      writeToolLessonTask,
       skillLessonOrderTask,
       lessonSpecTask,
       pictureNeedTask,
@@ -259,8 +265,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonMarksTask,
       lessonQualityCheckTask,
       lessonFixTask,
-      lessonActivityPlanTask,
-      lessonActivitiesTask,
       exampleLinesTask,
       librarySearchTermsTask,
       libraryIdentityDecisionTask,

@@ -6,11 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. For TalkBack, after the learner puts a line of reasoning in the argument, like "Reasoning: Juliet herself sees the rush."
-msgctxt "-8iIYU"
-msgid "Reasoning: {arg1}"
-msgstr "설명: {arg1}"
-
 #. Reports a save that keeps failing
 msgctxt "-MRAvz"
 msgid "Report"
@@ -58,12 +53,6 @@ msgctxt "01vSyL"
 msgid "more **later today**"
 msgstr "더 이용 가능: **오늘 늦게**"
 
-#. VoiceOver action that marks a passage of a source
-#. A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us".
-msgctxt "047lOm"
-msgid "Mark: {arg1}"
-msgstr "표시하기: {arg1}"
-
 #. Under a course's title: what starting the course gives
 msgctxt "0NWcn1"
 msgid "A plan of short lessons, starting at your level"
@@ -108,11 +97,6 @@ msgstr "계정을 불러올 수 없어요"
 msgctxt "0hVy1i"
 msgid "Loading more courses"
 msgstr "코스를 더 불러오고 있어요"
-
-#. A rhythm's tempo in beats per minute
-msgctxt "0lDYRB"
-msgid "{arg1} bpm"
-msgstr "분당 {arg1}박"
 
 msgctxt "0m9ObL"
 msgid "Stated: {arg1}"
@@ -189,6 +173,11 @@ msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "틀린 단계"
 
+#. Shows the melody as music notes on five lines, rather than numbered guitar frets.
+msgctxt "24okiA"
+msgid "Notes"
+msgstr "오선보"
+
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "말하기 연습 대화(Plus보다 적은 횟수)"
@@ -218,6 +207,11 @@ msgstr "{count, plural, other {서술형 문제 #개가 비어 있어요.}}"
 msgctxt "2mygEi"
 msgid "Taking your time? Your buddy can explain it another way."
 msgstr "생각할 시간이 더 필요한가요? 짝꿍이 다른 방식으로 설명해 줄 수 있어요."
+
+#. Picks which maps the page lists
+msgctxt "2tgdTC"
+msgid "Maps"
+msgstr "지도"
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
@@ -280,20 +274,10 @@ msgctxt "47qLFz"
 msgid "Practical part: not in this test"
 msgstr "실기: 이 진단에 포함되지 않음"
 
-#. Two atoms not bonded
-msgctxt "48uEOo"
-msgid "no bond"
-msgstr "결합 없음"
-
 #. Under a chapter page's last call
 msgctxt "4DrGY9"
 msgid "You get a plan from this chapter to the end of the course, a few lessons at a time."
 msgstr "이 챕터부터 코스 끝까지 이어지는 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요."
-
-#. A double bond
-msgctxt "4NU5xz"
-msgid "double bond"
-msgstr "이중 결합"
 
 #. A net-scored block with no wrong answers yet.
 msgctxt "4Sabpu"
@@ -334,25 +318,15 @@ msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1}일 학습 (최근 {arg2}개월)"
 
-#. VoiceOver: a numbered spot and its name
-#. A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle".
-msgctxt "4qo95E"
-msgid "Spot {arg1}: {arg2}"
-msgstr "{arg1}번 자리: {arg2}"
-
 #. VoiceOver: a checked step of a process the learner put in its right place
 msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
 msgstr "{arg1}단계, 놓은 자리 그대로: {arg2}"
 
-msgctxt "55T1tE"
-msgid "Speakers and headphones can play a little late. Tap along with {arg1} clicks so your taps are timed right."
-msgstr "스피커나 헤드폰에서 소리가 조금 늦게 나올 수 있어요. 타이밍을 정확히 맞출 수 있도록 클릭 소리에 맞춰 {arg1}번 두드려 보세요."
-
-#. VoiceOver after the check: a spot the learner named right
-msgctxt "5BIGjW"
-msgid "Spot {arg1}: {arg2}, right"
-msgstr "{arg1}번 자리: {arg2}, 정답"
+#. The goal box's paperclip menu: the three ways to add material.
+msgctxt "58QROS"
+msgid "Take photo"
+msgstr "사진 찍기"
 
 msgctxt "5JlTql"
 msgid "Ask your buddy"
@@ -433,11 +407,6 @@ msgctxt "67793g"
 msgid "Purchase not completed"
 msgstr "구매를 완료하지 못했어요"
 
-#. VoiceOver: the program printed what it should
-msgctxt "6GuMBB"
-msgid "Matches the expected output"
-msgstr "예상 출력과 일치해요"
-
 #. VoiceOver: a level's chapters are hidden
 #. VoiceOver: a fold that is closed
 msgctxt "6L_Man"
@@ -457,18 +426,9 @@ msgctxt "6TCbaS"
 msgid "From your last {arg1} shorter mock exams"
 msgstr "최근에 본 짧은 모의고사 {arg1}회에서"
 
-msgctxt "6Y2Jze"
-msgid "{arg1} selected."
-msgstr "{arg1}을(를) 선택했어요."
-
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "{arg1}에게 이 챕터에 대해 질문하기"
-
-#. VoiceOver: the program printed something else
-msgctxt "6hGMij"
-msgid "Doesn’t match the expected output"
-msgstr "예상 출력과 일치하지 않아요"
 
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
@@ -484,11 +444,6 @@ msgstr "확신: {arg1}. 헷갈려요: {arg2}."
 msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "설정에서 마이크를 허용한 다음 녹음 버튼을 누르세요."
-
-#. VoiceOver hint of the "I didn't get this" button under an explanation
-msgctxt "6y2Uap"
-msgid "Your buddy explains this screen more simply"
-msgstr "짝꿍이 이 화면의 내용을 더 쉽게 설명해 줘요"
 
 msgctxt "72POJ7"
 msgid "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
@@ -530,11 +485,6 @@ msgstr "챕터를 불러올 수 없어요"
 msgctxt "7HhnE6"
 msgid "Your example: {arg1}"
 msgstr "내 예시: {arg1}"
-
-#. For TalkBack once checked, after a source's text: the passages the learner should have marked, separated by semicolons.
-msgctxt "7KGuQX"
-msgid "Missed: {arg1}."
-msgstr "놓친 구절: {arg1}."
 
 #. Spoken value of the misses meter in a quiz duel: misses given of the misses that lose
 msgctxt "7WEHZt"
@@ -682,10 +632,6 @@ msgstr "{count, plural, other {쉬운 문제 #개를 틀렸어요. 먼저 복습
 msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "계속 이용하려면 무료 계정을 만드세요."
-
-msgctxt "9nV_AT"
-msgid "Something went wrong. Please try again."
-msgstr "문제가 생겼어요. 다시 시도해 보세요."
 
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
@@ -859,10 +805,6 @@ msgctxt "CwoEpH"
 msgid "{count, plural, one {{arg1}, {arg2} map} other {{arg1}, {arg2} maps}}"
 msgstr "{count, plural, other {{arg1}, 마인드맵 {arg2}개}}"
 
-msgctxt "D1L_Jp"
-msgid "{arg1} and {arg2}: triple bond."
-msgstr "{arg1}와(과) {arg2}: 삼중 결합이에요."
-
 #. Beside “Your plan's focus”: the plan gives its one subject more time
 msgctxt "D5tqMw"
 msgid "This subject"
@@ -905,12 +847,6 @@ msgctxt "EBiR0Y"
 msgid "{arg1} at {arg2} BP"
 msgstr "두뇌력 {arg2}부터 {arg1}"
 
-#. Moves a corner left
-#. TalkBack actions that move a shape's corner one grid step.
-msgctxt "ECoGWK"
-msgid "Move left"
-msgstr "왼쪽으로 이동"
-
 #. A mock exam of both tests
 #. The option that takes both tests of an exam of two tests.
 msgctxt "EYTPjh"
@@ -951,11 +887,6 @@ msgctxt "FSWGE6"
 msgid "Start from a course, or tell Zoonk what you’re getting ready for."
 msgstr "코스를 골라 시작하거나, 무엇을 준비하고 있는지 Zoonk에게 알려 주세요."
 
-#. VoiceOver: where a code trace is after a step
-msgctxt "FYbc9Y"
-msgid "Step {arg1} of {arg2}. Line {arg3} ran."
-msgstr "{arg1}단계, 총 {arg2}단계. {arg3}번 줄을 실행했어요."
-
 #. VoiceOver: a word missing from a spoken answer
 #. Read by screen readers after a word of a spoken answer the learner skipped.
 msgctxt "Fg3nhH"
@@ -966,12 +897,6 @@ msgstr "{arg1} (들리지 않음)"
 msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
 msgstr "{count, plural, other {{arg1}회 승리}}"
-
-#. VoiceOver: a filled square of a grid, its row and column values, then its value
-#. A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple".
-msgctxt "GMeyNC"
-msgid "Square {arg1}, {arg2} and {arg3}: {arg4}"
-msgstr "{arg1}번 칸, {arg2} 및 {arg3}: {arg4}"
 
 #. A SQL query ran out of time
 msgctxt "GVz9UJ"
@@ -1026,11 +951,6 @@ msgstr "이 Google Play 구독은 다른 Zoonk 계정에 연결되어 있어요.
 msgctxt "HW0G5P"
 msgid "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
 msgstr "{count, plural, other {#칸}}으로 된 리듬이며 {arg1}칸마다 박자가 있어요. 박자마다 들리는 클릭 소리에 맞춰 {arg2}번 칸을 누르세요."
-
-#. A triple bond
-msgctxt "HZjlOw"
-msgid "triple bond"
-msgstr "삼중 결합"
 
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
@@ -1252,11 +1172,6 @@ msgctxt "LNMIlb"
 msgid "An AI study buddy whenever you’re stuck"
 msgstr "막힐 때마다 도와주는 AI 공부 짝꿍"
 
-#. What tapping a quote does, read by TalkBack as "Double-tap to use as evidence".
-msgctxt "LRIm8Q"
-msgid "Use as evidence"
-msgstr "근거로 사용하기"
-
 #. The week's questions as a large number with its word, such as “106 questions”.
 msgctxt "LcGVaq"
 msgid "{count, plural, one {{arg1} question} other {{arg1} questions}}"
@@ -1271,12 +1186,6 @@ msgctxt "Lh42u7"
 msgid "The objective tests together need {arg1}, and this mock exam doesn’t have them all."
 msgstr "객관식 시험을 모두 합쳐 {arg1} 이상을 받아야 하지만, 이번 모의고사에는 일부 시험이 빠져 있어요."
 
-#. A sampling simulation, for VoiceOver
-#. What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%."
-msgctxt "Lky9_7"
-msgid "{arg1} samples of {arg2} from {arg3}. The true value is {arg4}; 95%% of samples landed between {arg5} and {arg6}."
-msgstr "표본 {arg1}개는 크기가 각각 {arg2}이고, {arg3}에서 뽑았어요. 실제 값은 {arg4}이고, 표본의 95%%가 {arg5}~{arg6} 범위에 들어왔어요."
-
 msgctxt "Llm6sf"
 msgid "You’ll get feedback on what you said so far."
 msgstr "지금까지 말한 내용에 대한 피드백을 받을 수 있어요."
@@ -1290,11 +1199,6 @@ msgstr "계속하면 {arg1} 및 {arg2}에 동의하게 돼요."
 msgctxt "MCjMuK"
 msgid "{count, plural, one {about {arg1} year} other {about {arg1} years}}"
 msgstr "{count, plural, other {약 {arg1}년}}"
-
-#. An atom and how many of its bonds are made, for TalkBack, like "Oxygen 1: 1 of 2 bonds".
-msgctxt "MCxqps"
-msgid "{count, plural, one {{arg1}: {arg2} of {arg3} bond} other {{arg1}: {arg2} of {arg3} bonds}}"
-msgstr "{count, plural, other {{arg1}: 결합 {arg2}개, 최대 {arg3}개}}"
 
 #. A few of a unit's words, then how many more it teaches
 #. A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
@@ -1376,12 +1280,6 @@ msgctxt "NFSJJ7"
 msgid "Building your plan stopped"
 msgstr "계획 만들기가 중단됐어요"
 
-#. VoiceOver action that unmarks a passage of a source
-#. A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us".
-msgctxt "NLlF98"
-msgid "Unmark: {arg1}"
-msgstr "표시 해제: {arg1}"
-
 #. Under the goals a card can't start yet; pausing a goal keeps its progress
 #. More than one goal is locked.
 msgctxt "NPLhCP"
@@ -1407,11 +1305,6 @@ msgstr "챕터를 찾을 수 없어요"
 msgctxt "NpLiiW"
 msgid "{arg1} needs {arg2} points and isn’t in this mock exam."
 msgstr "{arg1}에서 {arg2}점 이상을 받아야 하는데, 이번 모의고사에는 포함되지 않았어요."
-
-#. For TalkBack, after the learner puts a quote in the argument, like "Evidence: “It is too rash.”". The quote comes with its quotation marks.
-msgctxt "NpVV2k"
-msgid "Evidence: {arg1}"
-msgstr "근거: {arg1}"
 
 #. Title when a practice screen can't load.
 msgctxt "NtC6jU"
@@ -1456,11 +1349,6 @@ msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "지금까지 한 내용은 모두 남아 있어요."
 
-#. For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons.
-msgctxt "ObW7Wg"
-msgid "Marked by mistake: {arg1}."
-msgstr "잘못 표시한 구절: {arg1}."
-
 #. Asks the learner to confirm the days of an exam held over several days
 msgctxt "Oewufd"
 msgid "Are these your exam dates?"
@@ -1496,6 +1384,10 @@ msgctxt "P1xUeR"
 msgid "One reminder a day, if you haven’t studied yet."
 msgstr "아직 학습하지 않았다면 하루 한 번 알림을 보내요."
 
+msgctxt "P53QDD"
+msgid "Photo library"
+msgstr "사진 보관함"
+
 #. Score chart axis: a week
 msgctxt "P6a1jp"
 msgid "Week"
@@ -1510,13 +1402,11 @@ msgctxt "PcXU2d"
 msgid "Valves {arg1}"
 msgstr "밸브 {arg1}"
 
-#. VoiceOver: a SQL table's name, then how many rows it has
 #. Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”
 #. The chapters done, then the ones the learner already knew, on the line they fold under
 #. Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)".
 #. Read by TalkBack for a goal started with a company, whose mark is beside it: %1$s is the goal's title, %2$s the company's name.
 #. TalkBack reads a row's state, then whether it's open: "Studied, Expanded".
-#. A genotype and the trait it shows, for TalkBack, like "Pp, Purple".
 #. TalkBack reads the certificate's picture: what it certifies, then the day it was earned, such as "Ana Souza completed Python, November 3, 2026".
 #. Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose".
 #. Joins "3 chapters done" and "2 skipped because you already know them".
@@ -1524,6 +1414,10 @@ msgstr "밸브 {arg1}"
 msgctxt "PhKe5F"
 msgid "{arg1}, {arg2}"
 msgstr "{arg1}, {arg2}"
+
+msgctxt "Psjpz0"
+msgid "Guitar frets"
+msgstr "기타 프렛"
 
 #. Finishing the round failed
 msgctxt "Q06Jyk"
@@ -1565,11 +1459,6 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "건너뜀"
 
-#. VoiceOver action that links this cause to an effect
-msgctxt "QecA4G"
-msgid "Led to {arg1}"
-msgstr "{arg1}에 연결하기"
-
 #. An answer with no language errors
 msgctxt "QhYiRa"
 msgid "0 errors"
@@ -1598,11 +1487,6 @@ msgstr "전체"
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "모의고사 선택하기"
-
-#. Above the margin of error of many random polls, like "95% of samples land within ±9.8 points"; %1$s is the share, "95%".
-msgctxt "RF2mzz"
-msgid "{arg1} of samples land within"
-msgstr "표본의 {arg1}가 들어오는 범위"
 
 msgctxt "RVfP8P"
 msgid "Keep talking"
@@ -1650,11 +1534,6 @@ msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, other {레슨 {arg1}개를 먼저 만들어야 해서 몇 분 걸려요.}}"
 
-#. Removes the selected atom
-msgctxt "S5rysV"
-msgid "Remove the selected atom"
-msgstr "선택한 원자 제거"
-
 msgctxt "SAvbTe"
 msgid "Account deleted"
 msgstr "계정 삭제 완료"
@@ -1663,11 +1542,6 @@ msgstr "계정 삭제 완료"
 msgctxt "SEwWIj"
 msgid "The trap: {arg1}"
 msgstr "함정: {arg1}"
-
-#. VoiceOver hint on an event while a cause is picked
-msgctxt "SGkUS8"
-msgid "Links it as what the picked cause led to."
-msgstr "선택한 원인의 결과로 연결해요."
 
 #. Written practice cadence, the one that improves writing the most
 msgctxt "SHZZJj"
@@ -1709,10 +1583,6 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "일반적인 학습은 제한 없이 할 수 있어요. 레슨, 목표, AI 공부 짝꿍에는 봇과 자동화 도구를 막기 위한 제한만 있어요. 말하기 연습 대화에는 일일 및 월간 제한이 있지만, 무료보다 한도가 높아요."
 
-msgctxt "SdKxmD"
-msgid "{arg1} and {arg2}: double bond."
-msgstr "{arg1}와(과) {arg2}: 이중 결합이에요."
-
 msgctxt "SrttGO"
 msgid "{count, plural, one {# right in a row} other {# right in a row}}"
 msgstr "{count, plural, other {#문제 연속 정답}}"
@@ -1731,25 +1601,11 @@ msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "전체 {arg2}개 중 **{arg1}**개 남음"
 
-#. A margin of error in percentage points, like ±3 points
-msgctxt "TFseHg"
-msgid "{count, plural, one {±# point} other {±# points}}"
-msgstr "{count, plural, other {±#퍼센트포인트}}"
-
-#. VoiceOver: a timeline's range, then each date on it
-msgctxt "TIfRr6"
-msgid "A timeline from {arg1} to {arg2}. {arg3}."
-msgstr "{arg1}부터 {arg2}까지의 연대표예요. {arg3}."
-
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
 msgid "Move earlier"
 msgstr "앞으로 옮기기"
-
-msgctxt "TggiR6"
-msgid "{count, plural, one {# corner moves.} other {# corners move.}}"
-msgstr "{count, plural, other {꼭짓점 #개가 움직여요.}}"
 
 msgctxt "TjmD-4"
 msgid "Not answered"
@@ -1760,11 +1616,6 @@ msgctxt "TqsqNN"
 msgid "Scores go from {arg1} to {arg2} in steps of {arg3}."
 msgstr "점수는 {arg1}부터 {arg2}까지 {arg3} 간격으로 입력할 수 있어요."
 
-#. After the check, like "3 of 4 squares right".
-msgctxt "TrmQAl"
-msgid "{count, plural, one {{arg1} of {arg2} square right} other {{arg1} of {arg2} squares right}}"
-msgstr "{count, plural, other {{arg1}/{arg2}칸 정답}}"
-
 #. Explains that restored App Store purchases do not grant an active subscription
 msgctxt "Tx-eWx"
 msgid "None of your App Store purchases include Plus right now."
@@ -1774,11 +1625,6 @@ msgstr "현재 App Store 구매 내역에 이용 중인 Plus 구독이 없어요
 msgctxt "TybCQ2"
 msgid "{count, plural, one {# question is blank} other {# questions are blank}}"
 msgstr "{count, plural, other {빈 문제 #개}}"
-
-#. For TalkBack: the tempo menu with its choice, like "Tempo: 80 bpm".
-msgctxt "U9YY1Y"
-msgid "Tempo: {arg1}"
-msgstr "템포: {arg1}"
 
 msgctxt "UDVKIY"
 msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
@@ -1821,11 +1667,6 @@ msgstr "{arg1}단원 · {arg2}"
 msgctxt "UeQrCj"
 msgid "{arg1}, belongs in {arg2}"
 msgstr "{arg1}, {arg2}에 들어가요"
-
-#. The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds".
-msgctxt "UgTp99"
-msgid "{count, plural, one {{arg1} beats a minute · {arg2} round} other {{arg1} beats a minute · {arg2} rounds}}"
-msgstr "{count, plural, other {분당 {arg1}박 · {arg2}회 반복}}"
 
 #. How many lessons a test-out skipped.
 #. The learner's test-out took these lessons off the plan.
@@ -1947,11 +1788,6 @@ msgstr "날짜"
 msgctxt "Wg-MWl"
 msgid "Go to the chapter’s next lesson"
 msgstr "챕터의 다음 레슨으로 이동"
-
-#. The tally of each trait under a Punnett square
-msgctxt "Wi_4-G"
-msgid "{arg1}: {arg2} of {arg3} · {arg4}: {arg5} of {arg6}"
-msgstr "{arg1}: {arg2}/{arg3} · {arg4}: {arg5}/{arg6}"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -2123,10 +1959,6 @@ msgctxt "Zw3GLd"
 msgid "Today didn’t load"
 msgstr "오늘 화면을 불러오지 못했어요"
 
-msgctxt "Zy0Y6x"
-msgid "Your answer: {arg1}"
-msgstr "내 답: {arg1}"
-
 #. The learner’s displayed choice followed by the lesson question or prompt.
 #. %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt.
 msgctxt "_-o6Pb"
@@ -2186,11 +2018,6 @@ msgctxt "_Rsg3E"
 msgid "Unanswered"
 msgstr "안 푼 문제"
 
-#. Which round of the rhythm is playing
-msgctxt "_v99QC"
-msgid "Round {arg1} of {arg2}"
-msgstr "라운드 {arg1}/{arg2}"
-
 #. Points language errors take off an answer, from none to some, like '0.0 to −0.6'
 #. Points language errors may take away, from none, such as "0.0 to −0.4".
 msgctxt "_x2Xcl"
@@ -2246,11 +2073,6 @@ msgctxt "a_ylNW"
 msgid "Writing: not in this test"
 msgstr "서술형: 이 진단에 포함되지 않음"
 
-#. What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning".
-msgctxt "abm-oO"
-msgid "Use as reasoning"
-msgstr "설명으로 사용하기"
-
 #. Whom the AI plays in an exam task, in place of a real candidate
 msgctxt "adGVzf"
 msgid "Other candidate (AI)"
@@ -2293,6 +2115,10 @@ msgstr "아직"
 msgctxt "b48W-W"
 msgid "{arg1}, not expected"
 msgstr "{arg1}, 결과에 없어야 하는 행"
+
+msgctxt "b8AxK3"
+msgid "Adding photo…"
+msgstr "사진을 추가하고 있어요…"
 
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
@@ -2348,6 +2174,11 @@ msgstr "철자: {arg1}"
 msgctxt "bsPTIf"
 msgid "Couldn’t load this module"
 msgstr "이 모듈을 불러오지 못했어요"
+
+#. VoiceOver: a line the program still has to print
+msgctxt "bsR6Q3"
+msgid "Expected: {arg1}"
+msgstr "예상: {arg1}"
 
 #. Screen reader action that shows a word's translation.
 msgctxt "bt1C3N"
@@ -2423,6 +2254,11 @@ msgctxt "cuKjEw"
 msgid "Choose a step, then its new place."
 msgstr "단계를 선택한 다음 새 위치를 선택하세요."
 
+#. [activity-remove] Screen reader action that takes a placed word back to the word bank.
+msgctxt "cuN7gb"
+msgid "Remove"
+msgstr "빼기"
+
 #. %1$s is a date.
 msgctxt "cvMtSo"
 msgid "Paid until {arg1}."
@@ -2445,10 +2281,6 @@ msgstr "레슨 마인드맵 {arg1}개"
 msgctxt "dB5RcF"
 msgid "{arg1} Here’s what it says:"
 msgstr "{arg1} 음성 내용은 다음과 같아요:"
-
-msgctxt "dCr_9l"
-msgid "Edit line {arg1}"
-msgstr "{arg1}번 줄을 수정하세요"
 
 #. VoiceOver action moving a calendar's picked day a week later
 msgctxt "dHH8cn"
@@ -2482,11 +2314,6 @@ msgctxt "ddvaFg"
 msgid "{count, plural, one {# idea} other {# ideas}}"
 msgstr "{count, plural, other {개념 #개}}"
 
-#. VoiceOver action that puts a name on a numbered spot
-msgctxt "dj01FB"
-msgid "Put on spot {arg1}"
-msgstr "{arg1}번 자리에 놓기"
-
 #. What screen readers say for a row's Open, naming its chapter.
 msgctxt "dqUF6i"
 msgid "Open the mind map of {arg1}"
@@ -2495,6 +2322,10 @@ msgstr "{arg1}의 마인드맵 열기"
 msgctxt "dwtLfl"
 msgid "Your Zoonk data was deleted, but Apple couldn’t confirm that Zoonk was removed from your Apple ID. Remove Zoonk from Sign in with Apple to finish."
 msgstr "Zoonk 데이터는 삭제됐지만, Apple에서 Apple ID와 Zoonk의 연결 해제를 확인하지 못했어요. 마무리하려면 ‘Apple로 로그인’에서 Zoonk를 삭제하세요."
+
+msgctxt "e-FBg9"
+msgid "{arg1} beats/min"
+msgstr "분당 {arg1}박"
 
 msgctxt "eABUAE"
 msgid "Loading more courses…"
@@ -2525,12 +2356,6 @@ msgctxt "eaTIC0"
 msgid "Course outline"
 msgstr "코스 목차"
 
-#. A margin of error in percentage points with a decimal, like ±3.5 points
-#. A margin of error in percentage points with decimals, like "±9.8 points", in the form a language gives decimal numbers (Polish "±9,8 punktu").
-msgctxt "ehVEd3"
-msgid "±{arg1} points"
-msgstr "±{arg1}퍼센트포인트"
-
 #. Accessibility status while a course loads.
 msgctxt "elIHOM"
 msgid "Loading course"
@@ -2547,11 +2372,6 @@ msgctxt "f3cOYP"
 msgid "The objective tests together need {arg1} of their points, and this mock exam doesn’t have them all."
 msgstr "객관식 시험은 합쳐서 만점의 {arg1} 이상을 받아야 하는데, 이번 모의고사에는 일부 시험이 빠져 있어요."
 
-#. VoiceOver after the check: a square the learner filled wrong, its row and column values, the right value, then the learner's
-msgctxt "f7Kh2-"
-msgid "Square {arg1}, {arg2} and {arg3}: {arg4}. Your answer: {arg5}"
-msgstr "정사각형 {arg1}, {arg2}, {arg3}: {arg4}. 내 답: {arg5}"
-
 #. Explains that a temporary account load failure did not remove the session
 msgctxt "f86UUO"
 msgid "You’re still logged in. Check your connection and try again."
@@ -2561,11 +2381,6 @@ msgstr "로그인 상태는 그대로예요. 인터넷 연결을 확인하고 �
 msgctxt "fJC6-j"
 msgid "Phrases you can use"
 msgstr "쓸 수 있는 표현들"
-
-#. How many times the rhythm repeats
-msgctxt "fO9EyM"
-msgid "{count, plural, one {# round} other {# rounds}}"
-msgstr "{count, plural, other {#회 반복}}"
 
 #. Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons.
 msgctxt "fOa1WF"
@@ -2636,11 +2451,6 @@ msgctxt "gUxogt"
 msgid "{count, plural, one {{arg1} of {arg2} key point} other {{arg1} of {arg2} key points}}"
 msgstr "{count, plural, other {핵심 내용 {arg1}/{arg2}개}}"
 
-#. Two atoms and the bond between them, like Carbon 1 and Oxygen 1: double bond.
-msgctxt "gUyQwO"
-msgid "{arg1} and {arg2}: {arg3}."
-msgstr "{arg1}와(과) {arg2}: {arg3}."
-
 #. For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G."
 msgctxt "gXK4zI"
 msgid "A piano keyboard from {arg1} to {arg2}. Pressed: {arg3}."
@@ -2681,11 +2491,6 @@ msgctxt "hE2TY4"
 msgid "{count, plural, one {Take a short break. You can try again in {arg1} minute.} other {Take a short break. You can try again in {arg1} minutes.}}"
 msgstr "{count, plural, other {잠깐 쉬어 보세요. {arg1}분 후에 다시 시도해 보세요.}}"
 
-#. How many examples of a list pass, like "1 of 3 pass".
-msgctxt "hITae9"
-msgid "{count, plural, one {{arg1} of {arg2} pass} other {{arg1} of {arg2} pass}}"
-msgstr "{count, plural, other {{arg1}개 통과(전체 {arg2}개)}}"
-
 #. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
 msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
@@ -2709,10 +2514,6 @@ msgstr "이 레슨 시작하기"
 msgctxt "hhQZrN"
 msgid "Yellow"
 msgstr "노란띠"
-
-msgctxt "hly6uN"
-msgid "Edit lines {arg1}"
-msgstr "{arg1}번 줄을 수정하세요"
 
 #. Title shown when StoreKit cannot verify a purchase
 msgctxt "i040n-"
@@ -2775,10 +2576,6 @@ msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "목표에 PDF, 노트 사진 또는 텍스트를 추가하려면 {arg1}(으)로 이동하세요."
 
-msgctxt "jW9EWg"
-msgid "Right: {arg1}"
-msgstr "정답: {arg1}"
-
 #. On one exam's plan. The name is the learner's other exam that tests some of the same topics
 msgctxt "jf0uvm"
 msgid "Topics shared with {arg1} count for both exams, so you study them once."
@@ -2793,11 +2590,6 @@ msgstr "학습 진도 **{arg1}**"
 msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
 msgstr "{arg1}에서 {arg2} 이상을 받아야 하지만, 이번 모의고사에는 이 시험이 없어요."
-
-#. VoiceOver: one cause-effect link
-msgctxt "k48Ibc"
-msgid "{arg1} led to {arg2}"
-msgstr "{arg1}에서 {arg2}(으)로 이어졌어요"
 
 #. Accessibility status while the course catalog loads.
 msgctxt "kC7jRA"
@@ -2887,11 +2679,6 @@ msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
 msgstr "마인드맵을 저장하지 못했어요. 다시 시도해 보세요."
 
-#. Divides both pans of a balance by the number of bags
-msgctxt "mTdZPs"
-msgid "{count, plural, one {Split both sides into # equal group} other {Split both sides into # equal groups}}"
-msgstr "{count, plural, other {양쪽을 각각 같은 크기의 묶음 #개로 나누기}}"
-
 #. A test-out with no lessons left to skip.
 #. Title of a test's screen when the learner's plan already skips everything it covers.
 msgctxt "mfc_vv"
@@ -2912,11 +2699,6 @@ msgstr "사진 촬영"
 msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
-
-#. For TalkBack as the learner steps through a program: %1$s is the step, like "Step 2 of 3"; then how many of the input lines it has read.
-msgctxt "n5mhsY"
-msgid "{count, plural, one {{arg1}. {arg2} of {arg3} input line read.} other {{arg1}. {arg2} of {arg3} input lines read.}}"
-msgstr "{count, plural, other {{arg1}. 입력 줄 {arg3}개 중 {arg2}개 읽음.}}"
 
 #. Under a course page's last call
 msgctxt "nMbkXV"
@@ -2941,10 +2723,6 @@ msgstr "짝꿍을 저장하지 못했어요. 다시 시도해 보세요."
 msgctxt "ng8-aS"
 msgid "Based on your last mock exam"
 msgstr "최근 모의고사 기준"
-
-msgctxt "ngz1pL"
-msgid "{arg1} and {arg2}: single bond."
-msgstr "{arg1}와(과) {arg2}: 단일 결합이에요."
 
 #. A course outline before its chapters are written
 msgctxt "nmoygU"
@@ -3026,11 +2804,6 @@ msgstr "인증서에 이 이름이 표시돼요. 짝꿍도 이 이름으로 불�
 msgctxt "qCrLet"
 msgid "{count, plural, one {{arg1} of {arg2} missions today} other {{arg1} of {arg2} missions today}}"
 msgstr "{count, plural, other {오늘 미션 {arg1}개 완료, 총 {arg2}개}}"
-
-#. While filling, like "5 of 9 squares filled".
-msgctxt "qOgpwd"
-msgid "{count, plural, one {{arg1} of {arg2} square filled} other {{arg1} of {arg2} squares filled}}"
-msgstr "{count, plural, other {{arg1}/{arg2}칸 채움}}"
 
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
@@ -3133,12 +2906,6 @@ msgctxt "tH9twC"
 msgid "Update Zoonk, <em>keep learning.</em>"
 msgstr "Zoonk를 업데이트하고, <em>계속 배워요.</em>"
 
-#. Under a solved step: the move the learner first picked on it, which was wrong
-#. The learner's first, wrong pick at a step, like "Your first pick: Add 8% first".
-msgctxt "tI2foK"
-msgid "Your first pick: {arg1}"
-msgstr "첫 선택: {arg1}"
-
 #. [belt-status] Label identifying the learner’s current belt.
 msgctxt "tQRtf8"
 msgid "Current"
@@ -3201,11 +2968,6 @@ msgctxt "uHpakq"
 msgid "Review done"
 msgstr "복습 완료"
 
-#. VoiceOver after the check: a spot the learner named wrong
-msgctxt "uLPKgT"
-msgid "Spot {arg1}: your answer {arg2}, correct answer {arg3}"
-msgstr "{arg1}번 자리: 내 답 {arg2}, 정답 {arg3}"
-
 #. [statement-option] Judging an exam statement as right (Cebraspe style).
 #. [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer.
 msgctxt "uM5oaC"
@@ -3226,11 +2988,6 @@ msgstr "제가 말해요: {arg1}"
 msgctxt "uYthMf"
 msgid "By continuing, you agree to the Zoonk {arg1} and {arg2}."
 msgstr "계속하면 Zoonk의 {arg1} 및 {arg2}에 동의하게 돼요."
-
-#. How many of a timeline's events the learner placed, of all of them, like "2 of 5 events placed".
-msgctxt "uYxX8Y"
-msgid "{count, plural, one {{arg1} of {arg2} event placed} other {{arg1} of {arg2} events placed}}"
-msgstr "{count, plural, other {{arg2}개 이벤트 중 {arg1}개 배치 완료}}"
 
 #. Title shown when a settings page couldn't load
 msgctxt "ufQbEL"
@@ -3327,11 +3084,6 @@ msgctxt "w6NTX0"
 msgid "{arg1} and {arg2}."
 msgstr "{arg1}, {arg2}."
 
-#. A single bond
-msgctxt "w9ntx2"
-msgid "single bond"
-msgstr "단일 결합"
-
 #. A topic the learner hasn't started
 msgctxt "wDI0zP"
 msgid "To study"
@@ -3364,11 +3116,6 @@ msgstr "이 페이지를 열 수 있는 앱이 없어요."
 msgctxt "wVLM-D"
 msgid "Loading statistics"
 msgstr "통계를 불러오고 있어요"
-
-#. Moves a corner right
-msgctxt "wXR1DW"
-msgid "Move right"
-msgstr "오른쪽으로 이동"
 
 #. As challenge_win_line, when the questions are recordings to listen to.
 msgctxt "wXWmiy"
@@ -3424,11 +3171,6 @@ msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "{arg1}에게 물어보기. {arg2}에게 다른 방식의 설명을 들을 수 있어요."
 
-#. Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond."
-msgctxt "wwye0M"
-msgid "{arg1} and {arg2}: no bond."
-msgstr "{arg1}와(과) {arg2}: 결합이 없어요."
-
 #. The time study reminders go out
 #. The title of the clock that changes the reminder's time.
 msgctxt "x1pRW4"
@@ -3448,6 +3190,11 @@ msgstr "**요약:** {arg1}"
 msgctxt "xCtZxO"
 msgid "Enter a number."
 msgstr "숫자를 입력하세요."
+
+#. How many times a rhythm is tapped, once the learner has heard it.
+msgctxt "xDxLpT"
+msgid "{arg1} taps"
+msgstr "{arg1}번 두드리기"
 
 #. Title of a block opened again with every answer in.
 msgctxt "xSLFLb"
@@ -3498,10 +3245,6 @@ msgctxt "y12lGQ"
 msgid "End the call?"
 msgstr "대화를 끝낼까요?"
 
-msgctxt "y4s2GS"
-msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
-msgstr "{count, plural, other {스피커나 헤드폰에서는 소리가 조금 늦게 들릴 수 있어요. 터치 타이밍을 맞추려면 클릭 소리에 맞춰 #번 탭하세요.}}"
-
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"
 msgstr "주간 점수 추이: {arg1}. {arg2}"
@@ -3542,11 +3285,6 @@ msgstr "계정을 만들면 프로필을 사용할 수 있어요. 계획과 진�
 msgctxt "yjdjVz"
 msgid "This plan isn’t available"
 msgstr "이 계획을 이용할 수 없어요"
-
-#. A geometry board, for TalkBack.
-msgctxt "yltWTG"
-msgid "{count, plural, one {A shape with # corner on a grid.} other {A shape with # corners on a grid.}}"
-msgstr "{count, plural, other {격자 위에 꼭짓점이 #개인 도형이 있어요.}}"
 
 msgctxt "ymhaHx"
 msgid "{count, plural, one {{arg1}: {arg2} across {arg3} answer} other {{arg1}: {arg2} across {arg3} answers}}"
@@ -3594,12 +3332,6 @@ msgstr "{count, plural, other {**#**개 레슨 완료}}"
 msgctxt "zQ_2mw"
 msgid "We couldn’t load this plan"
 msgstr "이 계획을 불러오지 못했어요"
-
-#. A sample size slider's spoken value
-#. What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points."
-msgctxt "zSdujn"
-msgid "{arg1}. 95%% of samples within {arg2}."
-msgstr "{arg1}. 표본의 95%%가 {arg2} 범위 안에 있어요."
 
 msgctxt "zXUL0s"
 msgid "Correct answer: {arg1}"

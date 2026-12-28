@@ -94,8 +94,8 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
   public var supportsEditions: Bool? = nil
   /// The course's published editions in every language, itself included.
   public let editions: [CourseEdition]
-  /// The page's example plan; nil for a learner's private course.
-  public let examplePlan: CoursePlanExample?
+  /// What an exam's page shows of the exam; nil for every other course.
+  public var exam: ExamPage? = nil
   /// An exam's course: its page gets the learner ready for that exam.
   public var isExam = false
   /// Set when it teaches to play an instrument, or to sing.
@@ -129,7 +129,7 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     description: String?,
     supportsEditions: Bool? = nil,
     editions: [CourseEdition],
-    examplePlan: CoursePlanExample?,
+    exam: ExamPage? = nil,
     isExam: Bool = false,
     instrument: CourseInstrument? = nil,
     id: String,
@@ -153,7 +153,7 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     self.description = description
     self.supportsEditions = supportsEditions
     self.editions = editions
-    self.examplePlan = examplePlan
+    self.exam = exam
     self.isExam = isExam
     self.instrument = instrument
     self.id = id

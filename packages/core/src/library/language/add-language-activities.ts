@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { generateLanguageLessonActivities } from "@zoonk/ai/tasks/language/language-lesson";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
-import { type ActivityFinding } from "../lessons/_utils/review-activities";
+import { type ActivityFinding } from "../lessons/_utils/activities-draft";
 import {
   type FinishedLessonActivitiesDraft,
   type LessonActivitiesDraft,

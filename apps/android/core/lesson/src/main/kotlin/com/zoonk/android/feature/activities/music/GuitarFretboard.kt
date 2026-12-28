@@ -18,8 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -57,9 +56,10 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 
 /**
- * Main's `GuitarFretboard`, high E on top and the nut on the left in every language. With [onChange] each string is a radio
- * group (not played, open, or one of the frets shown) and one Tab stop whose arrows pick along it, and frets stay wide enough
- * to press, so a narrow window scrolls them sideways; without it the board shows a shape and says it in words.
+ * Main's `GuitarFretboard`, high E on top and the nut on the left in every language. With [onChange] pressing a fret puts a
+ * finger there and pressing the finger lifts it, which leaves the string loose; at the nut, a press says whether the loose string is
+ * played. Each string is one Tab stop, and frets stay wide enough to press, so a narrow window scrolls them sideways. Without it the
+ * board shows a shape and says it in words.
  */
 @Composable
 internal fun GuitarFretboard(
@@ -87,13 +87,7 @@ internal fun GuitarFretboard(
             BoxWithConstraints(Modifier.fillMaxWidth().then(shown)) {
                 val lead =
                     nameWidth +
-                        if (onChange == null) {
-                            INDICATOR_WIDTH
-                        } else if (isMelody) {
-                            PICK_WIDTH
-                        } else {
-                            PICK_WIDTH * 2
-                        }
+                        if (onChange == null) INDICATOR_WIDTH else PICK_WIDTH
                 val fretWidth = max(if (onChange == null) 0.dp else PICK_WIDTH, (maxWidth - lead) / Guitar.FRETBOARD_SPAN)
 
                 Column(Modifier.fadingHorizontalScroll(rememberScrollState())) {
@@ -143,8 +137,8 @@ internal fun GuitarFretboard(
 @Composable
 private fun FretboardLegend(isMelody: Boolean) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ActivityLegendItem(stringResource(R.string.activities_music_legend_open)) { OpenMark(isPicked = true) }
-        if (!isMelody) ActivityLegendItem(stringResource(R.string.activities_music_legend_muted)) { MutedMark(isPicked = true) }
+        ActivityLegendItem(stringResource(R.string.activities_music_legend_open)) { OpenMark() }
+        if (!isMelody) ActivityLegendItem(stringResource(R.string.activities_music_legend_muted)) { MutedMark() }
     }
 }
 
@@ -173,8 +167,8 @@ private fun StringRow(
 ) {
     Box(Modifier.width(INDICATOR_WIDTH).fillMaxHeight(), contentAlignment = Alignment.Center) {
         when (fret) {
-            null -> MutedMark(isPicked = true)
-            0 -> OpenMark(isPicked = true)
+            null -> MutedMark()
+            0 -> OpenMark()
         }
     }
     // A note's mark grows with the text, so every string's row holds one, whether it shows a note or not.
@@ -200,55 +194,52 @@ private fun StringPicker(
     isMelody: Boolean,
     onPick: (Int?) -> Unit,
 ) {
-    val options = (if (isMelody) listOf(0) else listOf(null, 0)) + frets
-    val roving = rememberRovingFocus(options.size, initial = options.indexOf(current).coerceAtLeast(0))
+    val columns = listOf(0) + frets
+    val roving = rememberRovingFocus(columns.size, initial = columns.indexOf(current).coerceAtLeast(0))
+
+    fun pick(fret: Int) =
+        when {
+            isMelody -> onPick(fret)
+            fret == 0 -> onPick(if (current == 0) null else 0)
+            else -> onPick(if (current == fret) 0 else fret)
+        }
 
     Row(
-        Modifier
-            .fillMaxHeight()
-            .then(if (isMelody) Modifier else Modifier.selectableGroup())
-            .semantics {
-                contentDescription = labels.string(string)
-                isTraversalGroup = true
-            },
+        Modifier.fillMaxHeight().semantics {
+            contentDescription = labels.string(string)
+            isTraversalGroup = true
+        },
     ) {
-        options.forEachIndexed { column, fret ->
+        columns.forEachIndexed { column, fret ->
             val isPicked = current == fret
             val input =
                 Modifier
                     .keyboardRing(RoundedCornerShape(ZoonkRadius.md), insetBy = 3.dp)
                     .semantics { contentDescription = labels.position(string, fret, spell) }
-            val pick =
-                if (isMelody) {
-                    input.rovingFocus(roving, column).clickable(enabled = enabled, role = Role.Button) { onPick(fret) }
-                } else {
-                    input
-                        .rovingFocus(roving, column) { if (enabled) onPick(options[it]) }
-                        .selectable(isPicked, enabled = enabled, role = Role.RadioButton) {
-                            roving.active = column
-                            onPick(fret)
-                        }
-                }
-
-            when (fret) {
-                null -> {
-                    Box(Modifier.pickBox().then(pick), contentAlignment = Alignment.Center) { MutedMark(isPicked) }
-                }
-
-                0 -> {
-                    Box(Modifier.pickBox().then(pick), contentAlignment = Alignment.Center) { OpenMark(isPicked) }
-                }
-
-                else -> {
-                    FretCell(
-                        isFirst = fret == firstFret,
-                        firstFret = firstFret,
-                        width = fretWidth,
-                        minHeight = PICK_HEIGHT,
-                        modifier = pick,
-                    ) {
-                        if (isPicked) NoteMark(markOf(string), labels.display(spell(Guitar.noteMidi(string, fret))))
+                    .rovingFocus(roving, column)
+                    .then(
+                        if (isMelody) {
+                            Modifier.clickable(enabled = enabled, role = Role.Button) { pick(fret) }
+                        } else {
+                            Modifier.toggleable(isPicked, enabled = enabled, role = Role.Checkbox) { pick(fret) }
+                        },
+                    )
+            if (fret == 0) {
+                Box(Modifier.pickBox().then(input), contentAlignment = Alignment.Center) {
+                    when {
+                        isMelody || current == 0 -> OpenMark(isWrong = isPicked && markOf(string) == NoteMarkKind.Wrong)
+                        current == null -> MutedMark()
                     }
+                }
+            } else {
+                FretCell(
+                    isFirst = fret == firstFret,
+                    firstFret = firstFret,
+                    width = fretWidth,
+                    minHeight = PICK_HEIGHT,
+                    modifier = input,
+                ) {
+                    if (isPicked) NoteMark(markOf(string), labels.display(spell(Guitar.noteMidi(string, fret))))
                 }
             }
         }
@@ -298,32 +289,26 @@ private fun DrawScope.drawWire(
 
 /** Main's muted string: an X as large as the open string's ring, so a string's row is as tall whichever it shows. */
 @Composable
-private fun MutedMark(isPicked: Boolean) {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+private fun MutedMark() {
     Icon(
         painterResource(R.drawable.ic_close),
         contentDescription = null,
         modifier = Modifier.size(with(LocalDensity.current) { OPEN_SIZE.toDp() }),
-        tint = if (isPicked) MaterialTheme.colorScheme.onSurface else color.copy(alpha = FAINT_ALPHA),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
 @Composable
-private fun OpenMark(isPicked: Boolean) {
+private fun OpenMark(isWrong: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val size = with(LocalDensity.current) { OPEN_SIZE.toDp() }
-    Box(
-        Modifier
-            .size(size)
-            .background(if (isPicked) colors.onSurface.copy(alpha = OPEN_FILL_ALPHA) else Color.Transparent, CircleShape)
-            .border(2.dp, if (isPicked) colors.onSurface else colors.onSurfaceVariant.copy(alpha = OPEN_FAINT_ALPHA), CircleShape),
-    )
+    val ring = if (isWrong) colors.error else colors.onSurface
+    val fill = if (isWrong) MaterialTheme.zoonk.destructive.copy(alpha = OPEN_FILL_ALPHA) else Color.Transparent
+    Box(Modifier.size(size).background(fill, CircleShape).border(2.dp, ring, CircleShape))
 }
 
 private const val STRING_ALPHA = 0.5f
-private const val FAINT_ALPHA = 0.4f
-private const val OPEN_FILL_ALPHA = 0.1f
-private const val OPEN_FAINT_ALPHA = 0.3f
+private const val OPEN_FILL_ALPHA = 0.15f
 private val NAME_WIDTH = 20.sp
 private val OPEN_SIZE = 14.sp
 private val INDICATOR_WIDTH = 32.dp

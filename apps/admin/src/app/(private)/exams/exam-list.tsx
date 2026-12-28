@@ -2,6 +2,7 @@ import {
   type AdminTableColumn,
   AdminTableColumns,
   AdminTableColumnsSkeleton,
+  emptyListLabel,
 } from "@/components/admin-table-columns";
 import { AdminPagination } from "@/components/pagination";
 import { listExams } from "@/data/exams/list-exams";
@@ -15,26 +16,41 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "Exam date", phone: "fact" },
   { align: "right", label: "Goals", phone: "fact" },
   { align: "right", label: "Next check", phone: "hide", size: "text" },
+  { align: "right", label: "", phone: "hide", size: "wide" },
 ];
 
 export async function ExamList({ searchParams }: Pick<PageProps<"/exams">, "searchParams">) {
-  const { limit, page } = parseSearchParams(await searchParams);
+  const { limit, page, search } = parseSearchParams(await searchParams);
 
   const {
     exams,
     page: shownPage,
     totalPages,
-  } = await loadAdminPage({ limit, load: ({ offset }) => listExams({ limit, offset }), page });
+  } = await loadAdminPage({
+    limit,
+    load: ({ offset }) => listExams({ limit, offset, search }),
+    page,
+  });
 
   return (
     <>
-      <AdminTableColumns columns={columns} emptyLabel="No exams yet." isEmpty={exams.length === 0}>
+      <AdminTableColumns
+        columns={columns}
+        emptyLabel={emptyListLabel({ noun: "exams", search })}
+        isEmpty={exams.length === 0}
+      >
         {exams.map((exam) => (
           <ExamRow exam={exam} key={exam.id} />
         ))}
       </AdminTableColumns>
 
-      <AdminPagination basePath="/exams" limit={limit} page={shownPage} totalPages={totalPages} />
+      <AdminPagination
+        basePath="/exams"
+        limit={limit}
+        page={shownPage}
+        search={search}
+        totalPages={totalPages}
+      />
     </>
   );
 }

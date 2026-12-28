@@ -1,6 +1,7 @@
 "use client";
 
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { PlayerContentFrame } from "../../components/step-layouts";
 import { isLanguageStep } from "../_utils/lesson-steps";
@@ -21,12 +22,14 @@ export function OrientationStrip({ step }: { step: PlayableLibraryStep }) {
   }
 
   return (
-    <PlayerContentFrame className="pt-4">
+    <PlayerContentFrame // In a phone's browser what a lesson draws or runs and its words come first.
+      className={cn("pt-4", (lesson.drawing ?? lesson.icons) && "[@media(height<50rem)]:hidden")}
+    >
       <div
         className="border-border @container/strip flex items-center gap-3 border-b pb-3"
         data-slot="orientation-strip"
       >
-        <IdeaMiniMap count={ideas.length} current={index} />
+        <IdeaMiniMap current={index} ideas={ideas} />
 
         <div className="flex min-h-11 min-w-0 flex-col items-start justify-center gap-1.5">
           <Eyebrow>

@@ -91,6 +91,26 @@ export async function markAndDraw({
   await reportSettled({ lessonId, previous: last, settled: { drawn: true, marked: true } });
 }
 
+/** A lesson saved with its ideas and icons has only its screens' pictures to wait for. */
+export async function drawMarkedLesson({
+  analytics,
+  imageScope,
+  lessonId,
+}: Omit<Parameters<typeof markAndDraw>[0], "savedAt">): Promise<void> {
+  const deadline = sleep(new Date(Date.now() + PICTURE_WAIT_MS));
+
+  const pictures = await start(lessonImagesWorkflow, [
+    { analytics: { ...analytics, contentScope: imageScope }, lessonId },
+  ]);
+
+  await lessonProgressStep({ entityId: lessonId, status: "started", step: "drawPictures" });
+
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Reported as a failed run.
+  await Promise.race([pictures.returnValue.catch(() => null), deadline]);
+
+  await lessonProgressStep({ entityId: lessonId, status: "completed", step: "drawPictures" });
+}
+
 async function readSettled({
   lessonId,
   previous,

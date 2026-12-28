@@ -33,6 +33,29 @@ export type PlanContext = {
   today: Date;
 };
 
+/** What working a path out reads, so a page can ask where a stranger's would begin. */
+export type PathContext = Pick<PlanContext, "items" | "state" | "timeZone"> & {
+  goal: Pick<
+    Goal,
+    | "audience"
+    | "contentCountry"
+    | "details"
+    | "examBlueprintId"
+    | "id"
+    | "kind"
+    | "language"
+    | "openingLessonId"
+    | "organizationId"
+    | "planRevealedAt"
+    | "primaryCourseId"
+    | "productId"
+    | "targetLanguage"
+    | "title"
+    | "userId"
+  >;
+  plan: Pick<Plan, "id" | "lastStage">;
+};
+
 function toContextItem(item: SavedPlan["items"][number]): ContextPlanItem {
   return {
     chapterId: item.chapterId,

@@ -1,12 +1,15 @@
 package com.zoonk.android.feature.activities
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,16 +20,13 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.ActivityReadingsShortWritingFeedback
 import com.zoonk.api.models.ActivityReadingsShortWritingFeedback.Kind
 import java.text.Normalizer
 import com.zoonk.api.models.ActivityReadings.ActivityReadingsShortWritingValue as WritingResult
@@ -58,149 +58,82 @@ private fun Fields.progress(pairs: Map<String, String>): PracticeReading {
     return PracticeReading(valid && remaining == 0, remaining.toDouble())
 }
 
-private val ActivityProps.feedback get() = (readings as? WritingResult)?.value?.feedback
-
 val shortWritingRenderer =
     ActivityRenderer(
-        badge = { null },
         canvas = { ShortWriting(it) },
         practice =
             PracticeTool(
                 read = { task, answer -> (task.content as Writing).value.fields.progress(answer.assignmentPairs.orEmpty()) },
                 retry = { _, answer -> answer },
-                title = { stringResource(R.string.player_worked_example_result) },
-                feedback = { props, explanation ->
-                    val feedback = props.feedback
-                    if (feedback != null) {
-                        Text(feedback.explanation, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            MutedText(stringResource(R.string.player_example))
-                            (props.content as Writing)
-                                .value.fields.parts
-                                .forEach { Text(it.sample, style = MaterialTheme.typography.bodyLarge) }
-                        }
-                        explanation()
-                    }
-                },
             ),
     )
 
+/** Main's `ShortWritingActivity`: a text to write for somebody. Once sent it stays where it was written, its words marked. */
 @Composable
 private fun ShortWriting(props: ActivityProps) {
     val fields = (props.content as Writing).value.fields
     val pairs = props.answer.assignmentPairs.orEmpty()
-    if (props.isChecked) {
-        Comparison(fields, pairs, props.feedback)
-        return
-    }
+    val feedback = (props.readings as? WritingResult)?.value?.feedback
+    val isStrength = feedback?.kind == Kind.STRENGTH
+    val edits = mutableMapOf<String, String>()
+
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(fields.situation, style = MaterialTheme.typography.bodyLarge)
-        val shown = fields.parts.filter { !props.preview || it.original != null }
-        if (shown.isEmpty()) return@Column
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            val edits = mutableMapOf<String, String>()
-            shown.forEach { part ->
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MutedText(part.label)
-                    part.original?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-                    if (!props.preview) {
-                        val state = rememberTextFieldState(pairs[part.id].orEmpty())
-                        val text = state.text.toString()
-                        if (text != pairs[part.id].orEmpty()) edits[part.id] = text
-                        OutlinedTextField(
-                            state,
-                            Modifier.fillMaxWidth().semantics { contentDescription = part.label },
-                            enabled = !props.isLocked,
-                            maxLength = WRITING_LIMIT,
-                        )
-                    }
+        fields.parts.forEach { part ->
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                part.original?.let { Original(it) }
+                Text(part.label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                if (props.isChecked) {
+                    SentText(markedWords(pairs[part.id].orEmpty(), feedback?.quote, isStrength))
+                } else {
+                    val state = rememberTextFieldState(pairs[part.id].orEmpty())
+                    val text = state.text.toString()
+                    if (text != pairs[part.id].orEmpty()) edits[part.id] = text
+                    OutlinedTextField(
+                        state,
+                        Modifier.fillMaxWidth().semantics { contentDescription = part.label },
+                        enabled = !props.isLocked,
+                        maxLength = WRITING_LIMIT,
+                        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = WRITING_LINES),
+                    )
                 }
             }
-            if (edits.isNotEmpty() && !props.isLocked) SideEffect { props.onAnswerChange(assignmentAnswer(pairs + edits)) }
         }
-        if (!props.preview && fields.parts.all { !pairs[it.id].isNullOrBlank() } && !fields.progress(pairs).ready) {
-            MutedText(stringResource(R.string.player_in_your_own_words), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        if (fields.parts.all { !pairs[it.id].isNullOrBlank() } && !props.isChecked && !fields.progress(pairs).ready) {
+            Text(
+                stringResource(R.string.player_in_your_own_words),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
+    if (edits.isNotEmpty() && !props.isLocked) SideEffect { props.onAnswerChange(assignmentAnswer(pairs + edits)) }
+    if (props.isChecked) BarResult(writingResult(feedback?.explanation, isStrength, fields.parts.joinToString("\n\n") { it.sample }))
 }
 
+/** The message to fix, struck through in the bubble it was sent in. */
 @Composable
-private fun Comparison(
-    fields: Fields,
-    pairs: Map<String, String>,
-    feedback: ActivityReadingsShortWritingFeedback?,
-) {
-    val rewrite = fields.parts.any { it.original != null }
-    Column {
-        if (rewrite) {
-            Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                MutedText(stringResource(R.string.activities_geometry_line_before), Modifier.weight(1f))
-                MutedText(stringResource(R.string.player_your_answer), Modifier.weight(1f))
-            }
-        }
-        fields.parts.forEachIndexed { index, part ->
-            if (rewrite || index > 0) HorizontalDivider()
-            val text = pairs[part.id].orEmpty()
-            val quote = feedback?.quote
-            val start = quote?.let { text.indexOf(it) } ?: -1
-            val kind = feedback?.kind.takeIf { start >= 0 }
-            val tone =
-                when (kind) {
-                    Kind.STRENGTH -> MaterialTheme.colorScheme.tertiary
-                    Kind.CONFLICT -> MaterialTheme.zoonk.destructive
-                    else -> MaterialTheme.zoonk.warning
-                }
-            val mark =
-                when (kind) {
-                    Kind.STRENGTH -> "✓ "
-                    Kind.CONFLICT -> "✕ "
-                    else -> ""
-                }
-            val label =
-                when (kind) {
-                    Kind.STRENGTH -> stringResource(R.string.player_correction_right)
-                    Kind.CONFLICT -> stringResource(R.string.player_language_incorrect)
-                    else -> null
-                }
-            val description =
-                if (label == null) {
-                    Modifier
-                } else {
-                    Modifier.semantics {
-                        contentDescription = text.replaceRange(start, start, "$label. ")
-                    }
-                }
-            val answer =
-                buildAnnotatedString {
-                    if (start >= 0 && quote != null) {
-                        append(text.substring(0, start))
-                        append(mark)
-                        append(text.substring(start))
-                        val end = start + mark.length + quote.length
-                        addStyle(SpanStyle(background = tone.copy(alpha = 0.15f), textDecoration = TextDecoration.Underline), start, end)
-                        if (mark.isNotEmpty()) addStyle(SpanStyle(color = tone), start, start + mark.length)
-                    } else {
-                        append(text)
-                    }
-                }
-            val style = MaterialTheme.typography.bodyLarge
-            if (!rewrite && fields.parts.size == 1) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MutedText(part.label)
-                    Text(answer, description, fontWeight = FontWeight.Medium, style = style)
-                }
-            } else {
-                Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(
-                        part.original ?: part.label,
-                        Modifier.weight(1f),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = style,
-                    )
-                    Text(answer, description.weight(1f), fontWeight = FontWeight.Medium, style = style)
-                }
-            }
-        }
-    }
+private fun Original(text: String) {
+    Text(
+        text,
+        Modifier
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(ZoonkRadius.xl))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textDecoration = TextDecoration.LineThrough,
+        style = MaterialTheme.typography.bodyLarge,
+    )
 }
+
+/** What they sent, in the room the field had, so a check moves nothing. */
+@Composable
+private fun SentText(text: AnnotatedString) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(ZoonkRadius.xl))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) { Text(text, style = MaterialTheme.typography.bodyLarge, minLines = WRITING_LINES) }
+}
+
+private const val WRITING_LINES = 3

@@ -226,11 +226,8 @@ export function checkScreenContentChange({
   keyedElsewhere?: boolean;
   kind: StepKind;
 }): ScreenContentVerdict {
-  const diff = diffValues(
-    withoutTip({ content: before, kind }),
-    withoutTip({ content: after, kind }),
-    [],
-  );
+  const read = (content: unknown) => withoutTip({ content, kind });
+  const diff = diffValues(read(before), read(after), []);
 
   if ("problem" in diff) {
     return { ok: false, problem: diff.problem };

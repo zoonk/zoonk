@@ -1,7 +1,9 @@
 import { findCodeFenceLines } from "@zoonk/utils/code-fence";
 import { findMarkdownTableLines } from "@zoonk/utils/markdown-table";
+import { isHandsOn } from "../../activities/_utils/hands-on-tools";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type PlayableLibraryStep } from "../lesson-player-types";
+import { isDrawnBoard } from "./drawn-steps";
 import {
   type ExplainingStep,
   isExplaining,
@@ -53,7 +55,15 @@ export function getLessonRecap(
     return null;
   }
 
-  if (!RECAP_QUESTION_KINDS.has(current.kind)) {
+  // A drawn board shows the lesson's own endings, which is what a recap would.
+  if (!RECAP_QUESTION_KINDS.has(current.kind) || isDrawnBoard(current)) {
+    return null;
+  }
+
+  const isChecked = state.phase === "feedback" && current.id in state.results;
+
+  // Nothing offers help with a try before it's made.
+  if (current.kind === "activity" && isHandsOn(current.content) && !isChecked) {
     return null;
   }
 
@@ -62,8 +72,6 @@ export function getLessonRecap(
     .map((id) => state.steps[id])
     .filter((step) => isExplaining(step))
     .toSorted((a, b) => a.position - b.position);
-
-  const isChecked = state.phase === "feedback" && current.id in state.results;
 
   // A screen written after the question was written knowing it and may answer it.
   const step =

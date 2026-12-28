@@ -4,12 +4,14 @@ import {
   practiceDraftSchema,
 } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
+import { answersOnTouch, isShownFirst } from "../../activities/_utils/hands-on-tools";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,
   getCurrentStep,
 } from "../lesson-player-state";
 import { type PlayableLibraryStep } from "../lesson-player-types";
+import { getDrawnPlay, isDrawnBoard } from "./drawn-steps";
 import { revealGuess } from "./lesson-results";
 import { isWritingStep } from "./lesson-steps";
 import { fromSampleAnswer } from "./sample-answer";
@@ -69,9 +71,14 @@ export function restorePlace(
   }
 
   const revealed = { ...state.revealed };
+  const drawnDone = new Set(state.drawnDone);
 
   for (const { stepId, shown } of place.examples) {
     const step = state.steps[stepId];
+
+    if (getDrawnPlay(step)) {
+      drawnDone.add(stepId);
+    }
 
     if (step?.kind === "workedExample" && untouched(stepId)) {
       revealed[stepId] = Math.max(
@@ -84,6 +91,7 @@ export function restorePlace(
   return {
     ...state,
     answers,
+    drawnDone: [...drawnDone],
     missing: restoreMissing(state, place, results),
     results,
     resumedPlace: place,
@@ -111,7 +119,22 @@ export function practicePlace(
 
   const entered = prior?.stepId === step.id && prior.view !== "bridge" && prior.view !== undefined;
 
-  return { round, view: started || entered || round > 0 ? "exercise" : "bridge" };
+  const opensOnWork = started || entered || round > 0 || !isShownFirst(step.content, state.steps);
+  return { round, view: opensOnWork ? "exercise" : "bridge" };
+}
+
+/** Every activity whose half-made work is kept: a practice, and the lesson's endings. */
+function keepsWork(step: PlayableLibraryStep): boolean {
+  return isDrawnBoard(step) || (step.kind === "activity" && Boolean(step.content.practice));
+}
+
+/** What the learner has been through on this screen before it lets them go on. */
+function seenHere(state: LessonPlayerState, step: PlayableLibraryStep): LessonPlace["examples"] {
+  if (step.kind === "workedExample") {
+    return [{ shown: state.revealed[step.id] ?? 1, stepId: step.id }];
+  }
+
+  return state.drawnDone.includes(step.id) ? [{ shown: 1, stepId: step.id }] : [];
 }
 
 export function getScreenPlace(
@@ -121,9 +144,13 @@ export function getScreenPlace(
 ): LessonPlace {
   const stepId = step.id;
   const answer = state.answers[stepId];
-  const shown = state.revealed[stepId];
   const atMap = state.phase === "map";
-  const practice = practicePlace(state, step, started);
+
+  const practice =
+    isDrawnBoard(step) && !atMap
+      ? { round: 0, view: "exercise" as const }
+      : practicePlace(state, step, started);
+
   const guess = step.kind === "hook" && state.results[stepId];
   const sample = state.skippedWritingStepIds.includes(stepId) && state.results[stepId];
 
@@ -131,7 +158,7 @@ export function getScreenPlace(
     ...(state.queue.indexOf(stepId) !== state.position && { round: 1 }),
     ...practice,
     atMap,
-    examples: step.kind === "workedExample" ? [{ shown: shown ?? 1, stepId }] : [],
+    examples: seenHere(state, step),
     guesses: guess ? [{ optionId: answer?.kind === "hook" ? answer.optionId : null, stepId }] : [],
     missing: Object.entries(state.missing).map(([id, reason]) => ({
       pictureReady: reason === "pictureReady",
@@ -167,6 +194,7 @@ function changedPlace(
     guess ||
     sample ||
     recovered ||
+    before.drawnDone !== state.drawnDone ||
     state.revealed[stepId] !== before.revealed[stepId]
   );
 }
@@ -276,7 +304,8 @@ export function restorePractice(state: LessonPlayerState) {
 
   const restored = draft.shown ? markHelped(state, step.id, draft.shown) : state;
 
-  return draft.answer
+  // One touch is the whole answer there and was checked at once, so what's left of it is a miss.
+  return draft.answer && !answersOnTouch(step.content)
     ? {
         ...restored,
         answers: {
@@ -299,10 +328,7 @@ export function rememberPlace(
     return state;
   }
 
-  const edited =
-    step.kind === "activity" &&
-    step.content.practice &&
-    (edit || before.answers[step.id] !== state.answers[step.id]);
+  const edited = keepsWork(step) && (edit || before.answers[step.id] !== state.answers[step.id]);
 
   if (!edited && !changedPlace(before, state, step, started)) {
     return state;

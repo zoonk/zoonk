@@ -10,12 +10,7 @@ import { findOpenedVersion, findPlayableLessonRow } from "../../lesson-player/_u
 import { findLastLessonFinish } from "../../lesson-player/_utils/lesson-runs";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
-import {
-  assignScene,
-  lessonSeed,
-  showLessonSteps,
-  showStepOptions,
-} from "../../lesson-player/_utils/shown-step-options";
+import { showLessonSteps, showStepOptions } from "../../lesson-player/_utils/shown-step-options";
 import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
@@ -170,7 +165,7 @@ async function buildMistakeContext({
     needsPrivateCheck(full) &&
     practiced &&
     (context.kind === "answer" || seed === getMistakeShowing(mistake))
-      ? assignScene({ language: replay.lesson.language, seed: `${seed}:${full.id}`, step: full })
+      ? full
       : showStepOptions({
           lesson: replay.lesson,
           seed: context.kind === "answer" ? seed : getMistakeShowing(mistake),
@@ -260,14 +255,7 @@ export async function buildLibraryQuestionContextSnapshot({
     ? await findPrivateCheck({ finishedAt, learner, lessonId: lesson.id, stepId: full.id })
     : null;
 
-  const activeStep =
-    full && recorded
-      ? assignScene({
-          language: row.language,
-          seed: `${lessonSeed(userId, lesson.id, finishedAt)}:${full.id}`,
-          step: full,
-        })
-      : shown;
+  const activeStep = full && recorded ? full : shown;
 
   const answer =
     context.kind === "answer" && activeStep

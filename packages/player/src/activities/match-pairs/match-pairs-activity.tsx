@@ -1,18 +1,18 @@
 "use client";
 import { MatchBoard } from "@zoonk/learn/_components/match-board";
 import { MatchEntry } from "@zoonk/learn/_components/match-entry";
-import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { type MatchTry, useMatchBoard } from "@zoonk/learn/_components/use-match-board";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
-import { CircleX } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { z } from "zod";
-import { NotQuite } from "../../components/not-quite";
+import { TryResult } from "../../lesson/feedback/try-result";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import { ToolHand } from "../_components/tool-hand";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
+import { isHandsOn } from "../_utils/hands-on-tools";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { arrangeMatchColumns } from "./match-pairs-columns";
@@ -25,23 +25,13 @@ const boardSchema = z
   })
   .optional();
 
-type MatchPairsProps = ActivityRendererProps<"matchPairs">;
+/** One card on the left, then one on the right. */
+const HAND_WAY = [
+  { x: 0, y: 0 },
+  { x: 170, y: 60 },
+] as const;
 
-/**
- * Why a wrong try was wrong, when its card says; the try's own cue already says it was wrong. It
- * scrolls into sight when it appears under a tall board.
- */
-function MissNote({ explanation }: { explanation: string }) {
-  return (
-    <div className="bg-destructive/10 flex gap-2.5 rounded-xl px-3.5 py-3 text-sm leading-snug">
-      <RevealWhenShown />
-      <CircleX aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />
-      <p>
-        <NotQuite reason={explanation} />
-      </p>
-    </div>
-  );
-}
+type MatchPairsProps = ActivityRendererProps<"matchPairs">;
 
 export function MatchPairsActivity({
   answer,
@@ -56,7 +46,7 @@ export function MatchPairsActivity({
   const isChecked = phase === "checked";
   const spoken = useSpokenText();
   const interactionState = usePlayerInteractionState();
-  const checkWhenAnswered = useCheckWhenAnswered(answer !== null);
+  const checkWhenAnswered = useCheckWhenAnswered(answer);
   const cardsOf = (side: "left" | "right") => (side === "left" ? left : right);
 
   const whyOf = ({ left: leftIndex, right: rightIndex }: MatchTry) =>
@@ -78,7 +68,8 @@ export function MatchPairsActivity({
     leftCount: left.length,
     onComplete: ({ misses }) => {
       checkWhenAnswered();
-      onAnswerChange(matchAnswer(columns, misses));
+      // A pair tried on the way to the right one is no mistake.
+      onAnswerChange(matchAnswer(columns, isHandsOn(content) ? [] : misses));
     },
     onProgress,
     reveal:
@@ -90,23 +81,30 @@ export function MatchPairsActivity({
   });
 
   usePracticeProgress(board.paired, Boolean(board.missed));
-  const missedWhy = !isChecked && board.missed && whyOf(board.missed);
+  const missedWhy = board.missed && whyOf(board.missed);
 
   return (
     <ActivityCanvas className="gap-4" labelId={labelId}>
-      <MatchBoard
-        label={t("Cards to match")}
-        leftCount={left.length}
-        renderCard={(side, index) => (
-          <MatchEntry {...board.entry(side, index)}>
-            <LessonRichText text={cardsOf(side)[index]?.text ?? ""} />
-          </MatchEntry>
+      <div className="relative">
+        <MatchBoard
+          label={t("Cards to match")}
+          leftCount={left.length}
+          renderCard={(side, index) => (
+            <MatchEntry {...board.entry(side, index)}>
+              <LessonRichText text={cardsOf(side)[index]?.text ?? ""} />
+            </MatchEntry>
+          )}
+          rightCount={right.length}
+          solved={board.solved}
+        />
+        {phase === "answering" && finished === undefined && !board.selected && (
+          <ToolHand isChoice className="top-8 left-1/4" through={HAND_WAY} />
         )}
-        rightCount={right.length}
-        solved={board.solved}
-      />
+      </div>
 
-      {missedWhy && <MissNote explanation={missedWhy} />}
+      {phase === "answering" && board.missed && (
+        <TryResult line={missedWhy ?? content.practice?.hints.at(-1)?.text} />
+      )}
 
       <p aria-live="polite" className="sr-only">
         {board.announcement}

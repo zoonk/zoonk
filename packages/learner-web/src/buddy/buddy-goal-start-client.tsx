@@ -2,6 +2,7 @@
 
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { BuddyGoalStart, type BuddyStatusView } from "@zoonk/learn/buddies/buddy-screen";
+import { BUDDY_QUESTION_PARAM } from "@zoonk/utils/typed-words-params";
 import { useSearchParams } from "next/navigation";
 import { ReadyLessons } from "../components/learn/ready-lessons";
 import { useRouter } from "../i18n/navigation";
@@ -17,7 +18,7 @@ export function BuddyGoalStartClient({
 }) {
   const sendGoal = useSendGoal();
   const router = useRouter();
-  const draft = useSearchParams().get("ask") ?? "";
+  const draft = useSearchParams().get(BUDDY_QUESTION_PARAM) ?? "";
 
   return (
     <ReadyLessons firstPage={readyLessons} origin="/buddy">

@@ -13,6 +13,7 @@ export const details = {
   landingPage: {
     audience: ["Parents deciding on vaccines"],
     outcomes: ["Explain how a vaccine trains memory cells"],
+    search: { description: "Follow vaccine news.", title: "Immunology Course Online" },
     valueProposition: "Make sense of vaccine news.",
   },
 };

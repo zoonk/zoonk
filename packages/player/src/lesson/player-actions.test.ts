@@ -19,7 +19,7 @@ const players = [
     ],
   },
   {
-    bar: /\b(?:(?:TaskActions|LessonStepActions|pager\.Actions|StepPager|VoiceAnswerButton|TakeTaskBarKey|MainAction)\s*[({]|lastActions\s*=)/u,
+    bar: /\b(?:(?:TaskActions|LessonStepActions|pager\.Actions|StepPager|VoiceAnswerButton|TakeTaskBarKey|MainAction|BarSide)\s*[({]|lastActions\s*=)/u,
     customRow: /\bTaskActionBar\s*\{\s*(?:Row|Column|Button|OutlinedButton)\b/u,
     fix: "Use TaskActions in TaskActionBar and pass its main modifier to the primary button.",
     inline:

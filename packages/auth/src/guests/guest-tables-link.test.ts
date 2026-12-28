@@ -19,6 +19,7 @@ const NOT_MOVED = new Set([
   "oauth_clients",
   "oauth_consents",
   "oauth_refresh_tokens",
+  "page_requests",
   "passkeys",
   "sessions",
   "subscriptions",

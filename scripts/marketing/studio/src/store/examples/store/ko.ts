@@ -17,7 +17,7 @@ export const ko: StoreSample = {
   },
   earth: {
     goal: "지구 내부 알아보기",
-    labels: ["지각", "맨틀", "핵", "대기"],
+    labels: ["지각", "맨틀", "핵"],
     prompt: "지구의 각 층에 이름을 붙여 보세요.",
     title: "지구 내부",
   },

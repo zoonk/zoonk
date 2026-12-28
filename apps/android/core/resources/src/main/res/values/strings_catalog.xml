@@ -108,6 +108,25 @@
         <item quantity="other">Show %1$d more chapters</item>
     </plurals>
     <string name="catalog_show_fewer_chapters">Show fewer chapters</string>
+    <!-- Read aloud before an exam's date. -->
+    <string name="catalog_exam_date">Exam date</string>
+    <!-- An exam's probable date, which its organizer can still move. -->
+    <string name="catalog_exam_date_expected">Expected %1$s</string>
+    <!-- Before the name of the organization that runs an exam. -->
+    <string name="catalog_exam_board">Run by</string>
+    <!-- Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it. -->
+    <string name="catalog_exam_guide">Official guide</string>
+    <!-- Beside the name of a choice in an exam: how many options a candidate takes. -->
+    <string name="catalog_exam_pick">Pick %1$d</string>
+    <!-- Beside the name of a choice in an exam: the most options a candidate takes. -->
+    <string name="catalog_exam_pick_up_to">Pick up to %1$d</string>
+    <!-- Under an exam subject that only the candidates for some jobs or specialties sit. %1$s lists them. -->
+    <string name="catalog_exam_only_for">Only for %1$s</string>
+    <!-- Unfolds the rest of a long list of an exam's options. -->
+    <plurals name="catalog_exam_show_more">
+        <item quantity="one">Show %1$d more</item>
+        <item quantity="other">Show %1$d more</item>
+    </plurals>
     <string name="catalog_expand">Expand</string>
     <string name="catalog_collapse">Collapse</string>
 

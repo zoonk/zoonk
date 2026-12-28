@@ -7,8 +7,10 @@ import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { getWorkflowMetadata } from "workflow";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { closeStepStream } from "../_shared/stream-status";
+import { settle } from "../_shared/workflow-report";
 import { waitForGoalAnswer } from "../brands/problems/start-answer";
 import { findHoldStep } from "../brands/steps/hold-steps";
+import { startExamPages } from "../pages/start-exam-pages";
 import { updateCoursesBehind } from "../products/product-releases";
 import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
@@ -242,6 +244,11 @@ async function buildGoal({
       }),
       rebuild ? null : reconcileResearch({ context, curriculum, inputs, researchId, scope }),
     ]);
+
+    // Last, so a page for everyone never holds this learner's plan or lessons back.
+    if (inputs.goal.kind === "exam") {
+      await settle("examPageStart", [startExamPages({ goalId })]);
+    }
 
     return { goalId, speculativeLessonIds, status: "built" };
   } finally {

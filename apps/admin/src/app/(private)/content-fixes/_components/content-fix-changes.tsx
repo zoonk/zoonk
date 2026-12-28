@@ -266,7 +266,7 @@ export async function ContentFixChanges({
   compact?: boolean;
   fix: Pick<
     ContentFixDetail,
-    "changes" | "location" | "media" | "names" | "pictures" | "rowLabels"
+    "changes" | "drawings" | "location" | "media" | "names" | "pictures" | "rowLabels"
   >;
 }) {
   "use cache: private";
@@ -283,6 +283,7 @@ export async function ContentFixChanges({
           return (
             <ScreenListChange
               change={change}
+              drawings={fix.drawings}
               key={key}
               lang={lang}
               media={media}

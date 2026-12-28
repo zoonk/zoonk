@@ -3,28 +3,27 @@ import { type CodeSnippet } from "../_utils/insert-at-cursor";
 type Table = { columns: readonly { name: string }[]; name: string };
 type NamedSnippet = CodeSnippet & { label: string; name: string };
 
-const SQL_KEYWORDS = [
-  "SELECT",
-  "FROM",
-  "WHERE",
-  "AND",
-  "OR",
-  "ORDER BY",
-  "DESC",
-  "GROUP BY",
-  "COUNT(*)",
-];
+/** Every query needs these, so they're always there. */
+const FIRST_WORDS = ["SELECT", "FROM"];
 
-export function sqlSnippets(tables: readonly Table[]): NamedSnippet[] {
+const OTHER_WORDS = ["WHERE", "AND", "OR", "ORDER BY", "DESC", "GROUP BY", "COUNT(*)"];
+
+/** The words this query takes, then the tables' and columns' names: a phone types them in one press. */
+export function sqlSnippets({
+  solution,
+  tables,
+}: {
+  solution: string;
+  tables: readonly Table[];
+}): NamedSnippet[] {
+  const query = ` ${solution.toUpperCase().replaceAll(/\s+/gu, " ")} `;
+  const words = [...FIRST_WORDS, ...OTHER_WORDS.filter((word) => query.includes(` ${word}`))];
+
   const all = [
-    ...SQL_KEYWORDS.map((keyword) => ({ before: `${keyword} `, label: keyword, name: keyword })),
+    ...words.map((word) => ({ before: `${word} `, label: word, name: word })),
     ...tables.flatMap((table) => [
       { before: `${table.name} `, label: table.name, name: table.name },
-      ...table.columns.map((column) => ({
-        before: column.name,
-        label: column.name,
-        name: column.name,
-      })),
+      ...table.columns.map(({ name }) => ({ before: `${name} `, label: name, name })),
     ]),
   ];
 

@@ -339,7 +339,7 @@ fun TutorConversation(
     navigator: AppNavigator,
     identity: TutorIdentity,
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
-    offer: TutorOffer? = null,
+    offer: TutorSuggestion? = null,
     onOfferTaken: () -> Unit = {},
     quote: TutorQuote? = null,
     asksWhy: Boolean = false,
@@ -350,7 +350,7 @@ fun TutorConversation(
     // Taken once, so a sheet made again by a fold keeps what the learner made of it.
     LaunchedEffect(vm, offer) {
         if (offer != null && access == TutorAccess.Ask) {
-            if (offer.asked) vm.ask(offer.suggestion) else vm.offer(offer.suggestion)
+            vm.offer(offer)
             onOfferTaken()
         }
     }

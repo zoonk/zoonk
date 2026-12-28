@@ -2,8 +2,10 @@ package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.PracticeFixtures
+import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.activities.code.revealedAnswer
 import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.sketchAnswer
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -25,16 +27,16 @@ import kotlin.time.Instant
 
 class PracticeTest {
     private val id = "00000000-0000-4000-8000-000000000001"
-    private val budget = ActivityFixtures.step(PracticeFixtures.juneBudget, id)
+    private val email = ActivityFixtures.step(PracticeFixtures.email, id)
     private val target = ActivityFixtures.step(PracticeFixtures.ohmsLaw, id)
     private val neutral = StepResult(false, checked = false)
 
     private fun LessonPlayerState.act(action: LessonAction) = reduce(this, action, 1).recordPlace(this, action)
 
-    private fun LessonPlayerState.allocate(
-        leisure: Double,
-        savings: Double,
-    ) = act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("leisure" to leisure, "savings" to savings)))))
+    private fun LessonPlayerState.write(
+        subject: String,
+        opening: String,
+    ) = act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(assignmentAnswer(mapOf("subject" to subject, "opening" to opening)))))
 
     @Test fun workKeptBeforeAStartIsNewerThanTheServersOnTheSamePracticeScreen() {
         fun place(
@@ -84,10 +86,8 @@ class PracticeTest {
     fun leavingTheRecordingForLaterAdvancesWithoutScoringTheTake() {
         val step = ActivityFixtures.step(PracticeFixtures.libraryVolunteers, id)
         val initial = LessonPlayerState.initial("lesson", listOf(step, checkStep("after")), 0)
-        assertTrue(initial.bridge)
-        val recording = initial.act(LessonAction.Continue)
-        assertFalse(recording.bridge)
-        val next = recording.act(LessonAction.SkipSteps(listOf(id)))
+        assertFalse(initial.bridge)
+        val next = initial.act(LessonAction.SkipSteps(listOf(id)))
         assertEquals("after", next.currentStep?.id)
         assertTrue(next.firstVerdicts.isEmpty())
         assertTrue(next.answers.isEmpty())
@@ -97,7 +97,7 @@ class PracticeTest {
     fun newerPartialWorkReopensTheCanvasEvenWhenBothAnswersAreStillBlank() {
         val step = ActivityFixtures.step("categorize", id)
         val task = step.content as StepContent.Activity
-        val sorting = step.copy(content = task.copy(frame = task.frame.copy(practice = budget.practice)))
+        val sorting = step.copy(content = task.copy(frame = task.frame.copy(practice = email.practice)))
         val initial = LessonPlayerState.initial("lesson", listOf(sorting), 0)
         val start = initial.act(LessonAction.Continue)
         val placed = """{"placements":{"i1":"chemical"},"history":["i1"]}"""
@@ -118,9 +118,24 @@ class PracticeTest {
     }
 
     @Test
+    fun aWrongTouchIsNeverAnAnswerToComeBackTo() {
+        val step = ActivityFixtures.step("findError", id)
+        val task = step.content as StepContent.Activity
+        val hunt = step.copy(content = task.copy(frame = task.frame.copy(practice = email.practice)))
+        val initial = LessonPlayerState.initial("lesson", listOf(hunt), 0)
+        val touched =
+            initial
+                .copy(startedPractices = setOf(id))
+                .act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(selectionAnswer(listOf("s1")))))
+
+        assertTrue(id in touched.answers)
+        assertFalse(id in initial.resume(emptyList(), 1, requireNotNull(touched.localPlace)).answers)
+    }
+
+    @Test
     fun newestUnsentFieldsSurviveReopeningButNeverReplaceFeedback() {
-        val initial = LessonPlayerState.initial("lesson", listOf(budget), 0)
-        val start = initial.act(LessonAction.Continue)
+        val initial = LessonPlayerState.initial("lesson", listOf(email), 0)
+        val start = initial.write("June", "")
         val old = requireNotNull(start.localPlace)
         val edit = start.act(LessonAction.PracticeEdit(id, "state", "partial"))
         val fresh = requireNotNull(edit.localPlace)
@@ -130,17 +145,15 @@ class PracticeTest {
         assertEquals(fresh, fresh.withPendingPractice(old, steps))
         val tooLarge = edit.act(LessonAction.PracticeEdit(id, "state", "€".repeat(17000)))
         assertEquals(fresh, tooLarge.localPlace)
-        val checked = edit.allocate(100.0, 200.0).act(LessonAction.CheckResolved(id, neutral, false)).localPlace
+        val checked = edit.write("June sales", "Can you send it?").act(LessonAction.CheckResolved(id, neutral, false)).localPlace
         assertEquals(checked, checked.withPendingPractice(fresh, steps))
     }
 
     @Test
-    fun restoresAnUnfinishedSplitAndHelpThenKeepsTheLastResult() {
-        val initial = LessonPlayerState.initial("lesson", listOf(budget, checkStep("after")), 0)
-        val start = initial.act(LessonAction.Continue)
-        assertTrue(initial.bridge)
-        assertFalse(start.bridge)
-        val mid = start.allocate(100.0, 0.0).act(LessonAction.PracticeHint(id))
+    fun restoresUnfinishedWritingAndHelpThenKeepsTheLastResult() {
+        val initial = LessonPlayerState.initial("lesson", listOf(email, checkStep("after")), 0)
+        val start = initial.write("June", "")
+        val mid = start.write("June sales", "").act(LessonAction.PracticeHint(id))
         val draft = requireNotNull(mid.localPlace?.draft)
         assertTrue(draft.revision > requireNotNull(start.localPlace?.draft).revision)
         val restored = initial.resume(emptyList(), 1, mid.localPlace)
@@ -148,24 +161,24 @@ class PracticeTest {
         assertTrue(id in restored.helped)
         assertFalse(
             restored
-                .allocate(600.0, 0.0)
+                .write("Numbers", "Can you send it?")
                 .screen()
                 .primary!!
                 .enabled,
         )
         assertFalse(
             restored
-                .allocate(101.0, 199.0)
+                .write("June sales", "June sales")
                 .screen()
                 .primary!!
                 .enabled,
         )
-        val ready = restored.allocate(100.0, 200.0)
+        val ready = restored.write("June sales", "Can you send it?")
         assertTrue(ready.screen().primary!!.enabled)
         val result = ready.act(LessonAction.CheckResolved(id, neutral, false))
         assertNull(result.localPlace?.draft)
         assertNull(result.shownVerdict(false, false))
-        val revision = result.act(LessonAction.TryAgain).allocate(0.0, 300.0)
+        val revision = result.act(LessonAction.TryAgain).write("Report for June", "Could you send it?")
         val saved = RunAnswer(id, false, Instant.fromEpochMilliseconds(1), result.answers[id], neutral)
         val reopened = initial.resume(listOf(saved), 1, revision.localPlace)
         assertEquals(result.answers, reopened.answers)
@@ -200,6 +213,23 @@ class PracticeTest {
         assertEquals(hit, resumed.answers[id])
         assertEquals(miss.answer, resumed.act(LessonAction.GoBack).showAttemptInView().answers[id])
     }
+
+    /** Nothing a learner tries on a tool counts against them. */
+    @Test
+    fun aMissedTryStaysOnTheToolAndTheNextTouchTakesItsVerdictAway() {
+        val tried = LessonPlayerState.initial("lesson", listOf(target), 0).tune(20.0).act(LessonAction.TryMissed(id, StepResult(false)))
+        assertEquals(LessonPhase.Playing, tried.phase)
+        assertNull(tried.shownVerdict(false, false))
+        assertTrue(tried.results.isEmpty() && tried.firstVerdicts.isEmpty() && tried.misses.isEmpty())
+        assertEquals(listOf(id), tried.queue)
+
+        val next = tried.tune(12.0)
+        assertNull(next.missedTry)
+        assertTrue(next.screen().primary!!.enabled)
+    }
+
+    private fun LessonPlayerState.tune(ohms: Double) =
+        act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("R" to ohms)))))
 
     private companion object {
         const val STEP = "00000000-0000-4000-8000-000000000301"

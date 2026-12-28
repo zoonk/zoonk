@@ -2,6 +2,7 @@ package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.api.models.LessonPlace
@@ -49,7 +50,7 @@ internal fun LessonPlayerState.recordPlace(
         )
     }
     val entered = step.id != before.currentStep?.id
-    val practice = step.practice != null
+    val practice = step.keepsWork
     val prior = localPlace ?: resumedPlace
     val retry = practice && practiceRound == 1L
     val changed =
@@ -59,6 +60,7 @@ internal fun LessonPlayerState.recordPlace(
             is LessonAction.SelectAnswer, is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> practice
             LessonAction.Continue -> entered || before.bridge || revealed != before.revealed
             LessonAction.ExplainFirst -> entered
+            is LessonAction.DrawnWorked -> before.waitsForDrawing(step) && !waitsForDrawing(step)
             is LessonAction.SkipSkill -> entered && !action.opening
             else -> false
         }
@@ -89,8 +91,14 @@ internal fun LessonPlayerState.recordPlace(
     val view =
         when {
             !practice -> ahead?.view
+
+            // The lesson's endings have no practice around them, so nothing to look back on.
+            (step.content as? StepContent.Activity)?.drawn != null -> LessonPlace.View.EXERCISE
+
             phase == LessonPhase.Feedback -> LessonPlace.View.DEBRIEF
+
             bridge -> LessonPlace.View.BRIDGE
+
             else -> LessonPlace.View.EXERCISE
         }
     val previous = prior?.takeIf { it.stepId == id && it.round == practiceRound }?.draft
@@ -109,12 +117,9 @@ internal fun LessonPlayerState.recordPlace(
                     guesses
                 },
             examples =
-                if (step.content is StepContent.WorkedExample && stepId != null) {
-                    val shown = (revealed[step.id] ?: 1).toLong()
-                    examples.filterNot { it.stepId == stepId } + LessonPlaceExample(stepId = stepId, shown = shown)
-                } else {
-                    examples
-                },
+                seenHere(step)?.takeIf { stepId != null }?.let { shown ->
+                    examples.filterNot { it.stepId == stepId } + LessonPlaceExample(stepId = requireNotNull(stepId), shown = shown)
+                } ?: examples,
             samples = if (sample && stepId != null) samples + stepId else samples,
             missing =
                 recovery.mapNotNull { (key, reason) ->
@@ -125,6 +130,14 @@ internal fun LessonPlayerState.recordPlace(
         )
     return copy(localPlace = next)
 }
+
+/** What the learner has been through on [step] before it lets them go on; null on a screen that holds nobody. */
+private fun LessonPlayerState.seenHere(step: LessonStep): Long? =
+    when {
+        step.content is StepContent.WorkedExample -> (revealed[step.id] ?: 1).toLong()
+        (step.drawnPlay != null || step.shownTool != null) && step.id in drawnWork && !waitsForDrawing(step) -> 1
+        else -> null
+    }
 
 internal fun StepContent.TypedAnswer.sample() = StepResult(isCorrect = false, checked = false, correctAnswer = content.sampleAnswer)
 
@@ -138,6 +151,7 @@ internal fun LessonPlayerState.restorePlace(
     val shown = revealed.toMutableMap()
     val skipped = skippedWritingStepIds.toMutableSet()
     val missing = recovery.toMutableMap()
+    val played = drawnWork.toMutableMap()
 
     for (guess in saved.guesses) {
         val id = guess.stepId.toString()
@@ -148,8 +162,9 @@ internal fun LessonPlayerState.restorePlace(
     }
     for (example in saved.examples) {
         val id = example.stepId.toString()
-        val content = steps[id]?.content as? StepContent.WorkedExample ?: continue
         if (id in protected) continue
+        steps[id]?.playedThrough?.let { played.putIfAbsent(id, it) }
+        val content = steps[id]?.content as? StepContent.WorkedExample ?: continue
         val count =
             example.shown
                 .coerceAtMost(
@@ -174,6 +189,7 @@ internal fun LessonPlayerState.restorePlace(
 
     return copy(
         answers = picks,
+        drawnWork = played,
         results = feedback,
         revealed = shown,
         recovery = missing,

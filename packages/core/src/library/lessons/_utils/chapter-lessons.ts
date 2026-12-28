@@ -20,6 +20,8 @@ const EXAMPLE_FIELDS: Partial<Record<StepKind, readonly string[]>> = {
   workedExample: ["problem"],
 };
 
+const SHOWN_CASE_FIELDS = ["title", "text"] as const;
+
 const EXAMPLE_SCREENS: ReadonlySet<LessonSpec["screens"][number]["kind"]> = new Set([
   "application",
   "check",
@@ -28,14 +30,25 @@ const EXAMPLE_SCREENS: ReadonlySet<LessonSpec["screens"][number]["kind"]> = new 
   "workedExample",
 ]);
 
+const WRITTEN_SCREENS = {
+  columns: { content: true, kind: true },
+  orderBy: { position: "asc" },
+  where: CURRENT_STEPS,
+} as const;
+
 type StoredStep = { content: unknown; kind: StepKind };
 
-function describeStep({ content, kind }: StoredStep): string | null {
-  const fields = EXAMPLE_FIELDS[kind] ?? [];
+/** A lesson's cases on its drawing or its tool are screens that explain, and what each shows is in its text. */
+function isShownCase({ drawn }: Record<string, unknown>): boolean {
+  return isJsonObject(drawn) && (drawn.kind === "watch" || drawn.kind === "tool");
+}
 
+function describeStep({ content, kind }: StoredStep): string | null {
   if (!isJsonObject(content)) {
     return null;
   }
+
+  const fields = isShownCase(content) ? SHOWN_CASE_FIELDS : (EXAMPLE_FIELDS[kind] ?? []);
 
   const text = fields
     .map((field) => content[field])
@@ -82,6 +95,17 @@ function describeLesson({
   };
 }
 
+/** The cases, numbers and questions one lesson uses, planned or written. */
+export async function loadLessonExamples(lessonId: string): Promise<string[]> {
+  const lesson = await db.query.lessons.findFirst({
+    columns: { spec: true, summary: true },
+    where: { id: lessonId },
+    with: { steps: WRITTEN_SCREENS },
+  });
+
+  return lesson ? (describeLesson(lesson).examples ?? []) : [];
+}
+
 export async function loadChapterLessons({
   chapterId,
   lessonId,
@@ -101,13 +125,7 @@ export async function loadChapterLessons({
     with: {
       lesson: {
         columns: { canDo: true, spec: true, summary: true, title: true },
-        with: {
-          steps: {
-            columns: { content: true, kind: true },
-            orderBy: { position: "asc" },
-            where: CURRENT_STEPS,
-          },
-        },
+        with: { steps: WRITTEN_SCREENS },
       },
     },
   });

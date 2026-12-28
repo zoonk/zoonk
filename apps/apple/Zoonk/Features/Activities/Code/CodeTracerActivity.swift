@@ -2,191 +2,140 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let codeTracer = ActivityRenderer(
-    template: "codeTracer", badge: .always(.stepThrough),
+    template: "codeTracer", continuesAfterCheck: true,
     expected: { .assignment($0.expectedPairs) },
-    explain: { (checked: ActivityChecked, fields: CodeTracerFields) in
-      checked.isCorrect
-        ? nil
-        : AnyView(
-          CodeTracerPredictions(
-            fields: fields, predictions: checked.answer?.pairs ?? [:],
-            indices: Array(fields.pauses.indices)))
-    },
     canvas: { context, fields in
       CodeTracerCanvas(context: context, fields: fields)
     }
   )
 }
 
-/// The learner's predictions at each pause are the answer.
+/// A program run one line at a time. Each press runs the next line and shows what it changed; where
+/// the lesson asks what a line will do, the learner says it and then sees it happen.
 private struct CodeTracerCanvas: View {
   let context: ActivityCanvasContext
   let fields: CodeTracerFields
 
   @ActivityState private var step: Int
-  @ActivityState private var furthest: Int
   @ActivityState private var predictions: [String: String]
+  @State private var missed: String?
+  @State private var misses = 0
 
   init(context: ActivityCanvasContext, fields: CodeTracerFields) {
     self.context = context
     self.fields = fields
     // A checked trace opened again shows how it ended.
-    let opening = context.phase.isChecked ? fields.trace.count - 1 : fields.firstStep
-    _step = ActivityState(wrappedValue: opening, "step")
-    _furthest = ActivityState(wrappedValue: opening, "furthest")
+    _step = ActivityState(
+      wrappedValue: context.phase.isChecked ? fields.trace.count - 1 : fields.firstStep, "step")
     _predictions = ActivityState(wrappedValue: context.answer?.pairs ?? [:], "predictions")
   }
 
-  private var lastStep: Int {
-    fields.trace.count - 1
+  private var isAtEnd: Bool { step >= fields.trace.count - 1 }
+
+  /// The pause the next line waits at.
+  private var asked: Int? {
+    context.phase == .answering ? fields.blockingPause(after: step, predictions: predictions) : nil
   }
 
-  /// The prediction the learner is on. A check marks it in place, so it stays.
-  private var upcoming: Int? {
-    guard context.phase != .explore,
-      let index = fields.upcomingPause(after: step, predictions: predictions),
-      furthest < fields.pauses[index].step
-    else {
-      return nil
-    }
-
-    return index
-  }
-
-  private var isBlocked: Bool {
-    context.phase == .answering
-      && fields.pauses.indices.contains {
-        fields.pauses[$0].step == step + 1 && predictions[String($0)] == nil
-      }
-  }
-
-  private var position: Text {
-    step < 0
-      ? Text(
-        "Before the first line", tableName: "ActivitiesCode")
-      : Text(
-        "Step \(step + 1) of \(lastStep + 1)", tableName: "ActivitiesCode")
+  /// A question is about the line that comes next, so that's the one lit.
+  private var line: Int? {
+    let shown = asked.map { fields.pauses[$0].step } ?? step
+    return fields.trace.indices.contains(shown) ? fields.trace[shown].line : nil
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      variables
+    let asked = asked
 
-      GroupBox {
-        CodeListing(
-          code: fields.code, language: fields.language,
-          current: step >= 0 && fields.trace.indices.contains(step) ? fields.trace[step].line : nil)
-      } label: {
-        controls
+    VStack(alignment: .leading, spacing: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        CodeListing(code: fields.code, language: fields.language, current: line)
+          .padding(.horizontal, 14)
+          .padding(.vertical, 12)
+        Divider()
+        variables
+          .padding(12)
       }
+      .activityBox()
 
       if !fields.inputLines.isEmpty {
         ProgramInputLines(lines: fields.inputLines, readNow: fields.inputRead(at: step))
       }
 
-      if let upcoming {
-        prediction(index: upcoming)
+      if let asked {
+        prediction(index: asked)
       }
 
-      predictionLog
-    }
-  }
-
-  private var variables: some View {
-    FlowLayout(spacing: 4, alignment: .top) {
-      variableCells
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, -8)
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(
-      Text(
-        "Variables", tableName: "ActivitiesCode"))
-  }
-
-  private var variableCells: some View {
-    ForEach(fields.watch, id: \.self) { name in
-      let value = fields.value(of: name, at: step)
-      let previous = step < 1 ? nil : fields.value(of: name, at: step - 1)
-      let changed = previous != nil && value != previous
-
-      VStack(alignment: .leading, spacing: 2) {
-        Text(verbatim: name)
-          .typeStyle(.data)
-          .foregroundStyle(
-            changed ? AnyShapeStyle(.vizHighlightText) : AnyShapeStyle(.mutedForeground))
-
-        FlowLayout(spacing: 4, alignment: .firstTextBaseline) {
-          if changed, let previous {
-            Text(
-              "\(previous) →", tableName: "ActivitiesCode",
-              comment: "A variable's value before it changed"
-            )
-            .typeStyle(.data)
-            .foregroundStyle(.vizHighlightText)
-          }
-
-          if let value {
-            Text(verbatim: value)
-              .typeStyle(.body.weight(.semibold).monospaced())
+      if context.phase == .explore {
+        Button {
+          goTo(isAtEnd ? fields.firstStep : step + 1)
+        } label: {
+          if isAtEnd {
+            Text("Start over", tableName: "ActivitiesCode")
           } else {
-            Text(
-              "not set", tableName: "ActivitiesCode"
-            )
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
+            Text(Self.nextLine)
           }
         }
+        .buttonStyle(.outline)
+        .buttonSizing(.flexible)
+        .controlSize(.large)
       }
-      .padding(.horizontal, 8)
-      .padding(.vertical, 6)
-      .background(
-        changed ? Color.vizHighlightSoft : .clear,
-        in: .rect(cornerRadius: Radius.xl)
-      )
-      .accessibilityElement(children: .combine)
     }
+    .practiceProgress(predictions.count, failed: misses > 0)
+    .toolAction(
+      context.phase == .answering && asked == nil && !isAtEnd
+        ? .init(title: Self.nextLine, plays: true) : nil
+    ) { runNext(predictions) }
+    .toolSaid(said)
   }
 
-  private var controls: some View {
-    HStack {
-      position
-        .typeStyle(.meta.weight(.medium))
-        .foregroundStyle(.mutedForeground)
-
-      Spacer()
-
-      Button {
-        goTo(step - 1)
-      } label: {
-        Label {
-          Text(
-            "Step back", tableName: "ActivitiesCode")
-        } icon: {
-          Image(systemName: "backward.frame")
-        }
-      }
-      .disabled(step <= fields.firstStep)
-
-      Button {
-        goTo(step + 1)
-      } label: {
-        Label {
-          Text(
-            "Step forward", tableName: "ActivitiesCode")
-        } icon: {
-          Image(systemName: "forward.frame")
-        }
-      }
-      .disabled(step >= lastStep || isBlocked)
-    }
-    .labelStyle(.iconOnly)
-    .buttonStyle(.outline)
+  private var said: ToolInBar.Said? {
+    guard asked != nil, missed != nil else { return nil }
+    var said = ToolInBar.Said(text: context.lastHint)
+    said.attempt = misses
+    return said
   }
 
+  private static let nextLine = LocalizedStringResource(
+    "Next line", table: "ActivitiesCode",
+    comment: "Runs the next line of a program the learner follows one line at a time.")
+
+  /// What the program holds in memory, under its lines: a value the last line changed is lit.
+  private var variables: some View {
+    FlowLayout(spacing: 6, alignment: .top) {
+      ForEach(fields.watch, id: \.self) { name in
+        let value = fields.value(of: name, at: step)
+        let previous = step < 1 ? nil : fields.value(of: name, at: step - 1)
+        let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+        let changed = previous != nil && value != previous
+
+        VStack(alignment: .leading, spacing: 0) {
+          Text(verbatim: name)
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
+          Text(verbatim: value ?? "\u{200B}")
+            .typeStyle(.section.monospaced())
+            .accessibilityLabel(
+              value.map { Text(verbatim: $0) } ?? Text("not set", tableName: "ActivitiesCode"))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .frame(minWidth: 80, alignment: .leading)
+        .background(changed ? Color.vizHighlightSoft : .clear, in: shape)
+        .overlay {
+          shape.strokeBorder(
+            changed ? Color.vizHighlight : Color(.border),
+            style: StrokeStyle(lineWidth: 1, dash: value == nil ? [4, 3] : []))
+        }
+        .accessibilityElement(children: .combine)
+      }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(Text("Variables", tableName: "ActivitiesCode"))
+  }
+
+  /// What a line will do, asked before it runs: the right value runs it, and another says so.
   private func prediction(index: Int) -> some View {
     let pause = fields.pauses[index]
-    let key = String(index)
     let columns =
       pause.options.contains { $0.text.count > 8 } ? 1 : pause.options.count == 3 ? 3 : 2
 
@@ -198,112 +147,63 @@ private struct CodeTracerCanvas: View {
         columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8
       ) {
         ForEach(Array(pause.options.enumerated()), id: \.element.id) { position, option in
-          let isSelected = predictions[key] == option.id
-          let mark: ActivityTileMark =
-            if context.phase.isChecked {
-              option.id == fields.rightOption(pause)?.id
-                ? .right : isSelected ? .wrong : .plain
-            } else {
-              isSelected ? .selected : .plain
-            }
+          let mark: ActivityTileMark = missed == option.id ? .wrong : .plain
 
           Button {
-            predictions[key] = option.id
-            let pairs = fields.pauses.indices.map(String.init)
-            context.setAnswer(
-              pairs.allSatisfy { predictions[$0] != nil } ? .assignment(predictions) : nil)
+            predict(option.id, at: index)
           } label: {
             Text(verbatim: option.text)
               .typeStyle(.code)
           }
           .buttonStyle(ActivityTileStyle(mark: mark, isCompact: columns > 1, isGridChoice: true))
-          .disabled(context.phase.isChecked)
           .modifier(PickKey(index: position))
-          .accessibilityAddTraits(isSelected ? .isSelected : [])
           .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
         }
       }
     }
   }
 
-  /// The predictions the run has stepped past; the rest show as the learner steps on. Checked, it
-  /// lists every prediction but the one asked on screen, which wears its marks there.
-  private var predictionLog: some View {
-    CodeTracerPredictions(
-      fields: fields, predictions: predictions,
-      indices: fields.pauses.indices.filter { index in
-        predictions[String(index)] != nil
-          && (context.phase.isChecked ? index != upcoming : furthest >= fields.pauses[index].step)
-      })
+  private func predict(_ optionId: String, at index: Int) {
+    guard optionId == fields.rightOption(fields.pauses[index])?.id else {
+      missed = optionId
+      misses += 1
+      return
+    }
+
+    missed = nil
+    var next = predictions
+    next[String(index)] = optionId
+    predictions = next
+
+    if fields.blockingPause(after: step, predictions: next) == nil { runNext(next) }
+  }
+
+  /// Runs the next line. The program goes to its end, so its last values are seen before
+  /// anything’s judged.
+  private func runNext(_ made: [String: String]) {
+    let next = step + 1
+    goTo(next)
+    if next >= fields.trace.count - 1, fields.pauses.indices.allSatisfy({ made[String($0)] != nil })
+    {
+      context.complete(.assignment(made))
+    }
   }
 
   private func goTo(_ next: Int) {
     step = next
-    furthest = max(furthest, next)
-    let line = fields.trace.indices.contains(next) ? fields.trace[next].line : nil
-    let position =
-      line.map {
+    let ran =
+      fields.trace.indices.contains(next)
+      ? String(
+        localized: "Line \(fields.trace[next].line) ran.", table: "ActivitiesCode",
+        locale: .appLanguage, comment: "VoiceOver: the line of a program that just ran")
+      : String(localized: "Before the first line", table: "ActivitiesCode")
+    let values = fields.watch.compactMap { name in
+      fields.value(of: name, at: next).map {
         String(
-          localized: "Step \(next + 1) of \(lastStep + 1). Line \($0) ran.",
-          table: "ActivitiesCode",
-          locale: .appLanguage, comment: "VoiceOver: where a code trace is after a step")
-      }
-      ?? String(
-        localized: "Before the first line", table: "ActivitiesCode")
-    let input = fields.inputLines.count
-    let read =
-      input == 0
-      ? nil
-      : String(
-        localized: "\(fields.inputRead(at: next).upperBound) of \(input) input lines read.",
-        table: "ActivitiesCode", locale: .appLanguage,
-        comment: "VoiceOver: how many of its input lines a traced program has read so far")
-    announcePolitely([position, read].compactMap { $0 }.joined(separator: " "))
-  }
-}
-
-/// Each prediction with what the run gave: under a trace as it's stepped through, and every one in
-/// Explain after a miss.
-private struct CodeTracerPredictions: View {
-  let fields: CodeTracerFields
-  let predictions: [String: String]
-  let indices: [Int]
-
-  var body: some View {
-    if !indices.isEmpty {
-      VStack(alignment: .leading, spacing: 8) {
-        ForEach(indices, id: \.self) { index in
-          let pause = fields.pauses[index]
-          let guessId = predictions[String(index)]
-          let guess = pause.options.first { $0.id == guessId }?.text ?? ""
-          let isRight = guessId == fields.rightOption(pause)?.id
-
-          Label {
-            VStack(alignment: .leading, spacing: 2) {
-              LessonRichText(pause.question)
-                .foregroundStyle(.mutedForeground)
-
-              Group {
-                if isRight {
-                  Text(
-                    "You said \(guess), and it was.", tableName: "ActivitiesCode")
-                } else {
-                  Text(
-                    "You said \(guess); it was \(fields.tracedText(pause) ?? "").",
-                    tableName: "ActivitiesCode")
-                }
-              }
-              .typeWeight(.medium)
-            }
-          } icon: {
-            Image(systemName: isRight ? "checkmark" : "xmark")
-              .fontWeight(.semibold)
-              .foregroundStyle(isRight ? Color.success : .destructive)
-          }
-          .typeStyle(.body)
-          .accessibilityElement(children: .combine)
-        }
+          localized: "\(name) is \($0)", table: "ActivitiesCode",
+          comment: "VoiceOver: a variable of a program and its value now")
       }
     }
+    announcePolitely([ran, values.joined(separator: ", ")].joined(separator: " "))
   }
 }

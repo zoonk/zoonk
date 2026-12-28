@@ -19,16 +19,3 @@ extension ActivityStepContent {
     renderer?.reading?(self, answer)
   }
 }
-
-extension LessonPlayerState {
-  var practiceAdvance: (title: LocalizedStringResource, answer: ActivityAnswer)? {
-    guard practiceView == .exercise, phase == .playing,
-      case .activity(let content) = currentStep?.content,
-      let title = content.renderer?.advanceTitle
-    else { return nil }
-    let answer: ActivityAnswer? =
-      if case .activity(let current) = currentAnswer { current } else { nil }
-    guard let next = content.tool?.advance(answer) else { return nil }
-    return (title, next)
-  }
-}

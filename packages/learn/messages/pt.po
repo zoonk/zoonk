@@ -1470,6 +1470,12 @@ msgctxt "WbwDD5"
 msgid "Good guess!"
 msgstr "Bom palpite!"
 
+#. Once the learner has put every situation on the drawing it goes with, whatever they missed along the way.
+#: src/_components/verdict-bar.tsx
+msgctxt "xZQpJt"
+msgid "Everything’s in place"
+msgstr "Tudo no lugar"
+
 #. Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 #. Marks the learner's answer as wrong.
 #: src/_components/verdict-bar.tsx

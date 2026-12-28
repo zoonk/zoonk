@@ -92,7 +92,6 @@ private typealias Item = PlayableLibraryStepActivityContentCategorizeFieldsItems
 
 val categorizeRenderer =
     ActivityRenderer(
-        badge = { null },
         canvas = { CategorizeActivity(it) },
         explain = ActivityExplain({ !it.isCorrect }) { CategorizeExplain(it) },
     )

@@ -2,72 +2,78 @@
 
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
-import { Play, Square } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { z } from "zod";
+import { useState } from "react";
+import { ActivityBarAction } from "../_components/activity-bar-action";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
-import { ActivitySoundNote } from "../_components/activity-sound-button";
-import { keepArrowKeys } from "../_utils/keep-arrow-keys";
+import { ActivitySoundButton, ActivitySoundNote } from "../_components/activity-sound-button";
+import { ListenAgain } from "../_components/listen-action";
+import { ShownResult } from "../_components/shown-result";
 import { useNoteNames } from "../_utils/use-music-labels";
-import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { TempoSelect, ViewToggle } from "./notation-options";
-import { notationHeader, practiceTempos } from "./notation-text";
-import { type NotationView, useAbcNotation } from "./use-abc-notation";
+import { notationEngine } from "./notation-engine";
+import { notationHeader } from "./notation-text";
+import { useAbcNotation } from "./use-abc-notation";
 import { useNotationPlayback } from "./use-notation-playback";
 
-const viewSchema = z.enum(["staff", "tab"]);
-const tempoSchema = z.number();
+function reload() {
+  void notationEngine.load();
+}
 
-type NotationPlayerProps = ActivityRendererProps<"notationPlayer">;
-
-const PERCENT = 100;
-
-export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps) {
+/**
+ * A tune written down, its notes lit as they sound. The learner hears it through once (`preview`)
+ * and then answers with it in front of them, hearing it again from the bar.
+ */
+export function NotationPlayerActivity({
+  content,
+  labelId,
+  phase,
+  preview = false,
+  shown,
+}: ActivityRendererProps<"notationPlayer">) {
   const t = useExtracted();
   const { spoken } = useNoteNames();
   const space = useSentenceSpace();
   const { fields } = content;
-  const header = notationHeader(fields.notation);
-  const [view, setView] = usePracticeState<NotationView>("view", viewSchema, fields.view);
-  const [tempo, setTempo] = usePracticeState("tempo", tempoSchema, fields.tempo);
-  const title = header.title ?? t("Melody");
+  const { composer, title: written } = notationHeader(fields.notation);
+  const title = written ?? t("Melody");
+  const [hasPlayed, setHasPlayed] = useState(false);
 
   const { abcjs, canvasRef, containerRef, failed, outline, tune } = useAbcNotation({
     label: title,
     notation: fields.notation,
-    view,
+    view: fields.view,
   });
 
-  const playback = useNotationPlayback({ abcjs, bpm: tempo, tune });
-  const bars = outline.length;
-  const progress = playback.bar && bars > 0 ? (playback.bar / bars) * PERCENT : 0;
+  const playback = useNotationPlayback({ abcjs, bpm: fields.tempo, tune });
+  const isHeard = (hasPlayed || Boolean(shown?.isDone)) && !playback.isPlaying;
 
-  function changeView(next: NotationView) {
-    playback.stop();
-    setView(next);
-  }
-
-  function changeTempo(next: number) {
-    playback.stop();
-    setTempo(next);
+  function listen() {
+    setHasPlayed(true);
+    playback.play();
   }
 
   return (
-    <ActivityCanvas className="gap-4" labelId={labelId} ref={canvasRef}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col">
-          <p className="text-base leading-tight font-semibold">{title}</p>
-          {header.composer && <p className="text-muted-foreground text-sm">{header.composer}</p>}
-        </div>
-
-        <ViewToggle onChange={changeView} view={view} />
-      </div>
+    <ActivityCanvas className="gap-3" labelId={labelId} ref={canvasRef}>
+      {!preview && (
+        <p className="text-muted-foreground text-sm">
+          {[title, composer].filter(Boolean).join(" · ")}
+        </p>
+      )}
 
       {failed && (
-        <p className="text-muted-foreground text-sm">
-          {t("The music couldn’t load. Check your connection and try again.")}
-        </p>
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-muted-foreground text-sm">
+            {t("The music couldn’t load. Check your connection and try again.")}
+          </p>
+          {preview ? (
+            <ActivityBarAction onPress={reload}>{t("Try again")}</ActivityBarAction>
+          ) : (
+            <Button onClick={reload} variant="outline">
+              {t("Try again")}
+            </Button>
+          )}
+        </div>
       )}
 
       <div hidden={!tune}>
@@ -77,43 +83,31 @@ export function NotationPlayerActivity({ content, labelId }: NotationPlayerProps
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          aria-label={playback.isPlaying ? t("Stop") : t("Play the melody")}
-          className="keep-touch-size"
+      {phase === "explore" && (
+        <ActivitySoundButton
           disabled={!tune}
-          onClick={playback.isPlaying ? playback.stop : playback.play}
-          onKeyDown={keepArrowKeys}
-          size="icon-lg"
-          type="button"
-          variant="outline"
+          onPlay={playback.isPlaying ? playback.stop : playback.play}
         >
-          {playback.isPlaying ? (
-            <Square aria-hidden="true" className="size-4 fill-current" />
-          ) : (
-            <Play aria-hidden="true" className="size-5 translate-x-px fill-current" />
-          )}
-        </Button>
+          {playback.isPlaying ? t("Stop") : t("Play the melody")}
+        </ActivitySoundButton>
+      )}
 
-        <div className="flex min-w-16 flex-1 flex-col gap-1.5">
-          <div
-            aria-hidden="true"
-            className="bg-surface-3 h-1.5 overflow-hidden rounded-full forced-color-adjust-none"
-          >
-            <div
-              className="bg-viz-secondary h-full rounded-full motion-safe:transition-[width]"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <p aria-live="polite" className="text-muted-foreground text-xs tabular-nums">
-            {playback.bar
-              ? t("Bar {bar} of {bars}", { bar: String(playback.bar), bars: String(bars) })
-              : t("{bars, plural, one {# bar} other {# bars}}", { bars })}
-          </p>
-        </div>
+      {preview && !isHeard && !failed && (
+        <ActivityBarAction
+          busy={playback.isPlaying}
+          disabled={tune === null}
+          onPress={listen}
+          plays
+        >
+          {t("Listen")}
+        </ActivityBarAction>
+      )}
 
-        <TempoSelect onChange={changeTempo} tempo={tempo} tempos={practiceTempos(fields.tempo)} />
-      </div>
+      {preview && isHeard && (
+        <ShownResult line={composer} onReplay={playback.play} shown={shown} word={title} />
+      )}
+
+      {!preview && phase === "answering" && <ListenAgain onPress={playback.play} />}
 
       <ActivitySoundNote status={playback.sound} />
 

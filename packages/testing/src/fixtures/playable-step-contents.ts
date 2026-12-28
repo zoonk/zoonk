@@ -3,7 +3,7 @@ import { numbersAlgebraActivities } from "./activity-contents/numbers-algebra";
 
 /** Typed and spoken answers list accepted answers, so code grades them without a model. */
 export const playableStepContent = {
-  activity: numbersAlgebraActivities.numberLine,
+  activity: numbersAlgebraActivities.formulaModel,
   check: {
     basis: null,
     options: [

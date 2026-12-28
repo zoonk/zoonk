@@ -91,12 +91,7 @@ export function readProductionGraphs({
 
   const skillIds = skills.map(({ id }) => id);
 
-  const courseIds = [
-    ...new Set([
-      ...all.flatMap((skill) => skill.courseIds ?? []),
-      ...graphs.flatMap(({ primaryCourseId }) => primaryCourseId ?? []),
-    ]),
-  ];
+  const courseIds = [...new Set(all.flatMap((skill) => skill.courseIds ?? []))];
 
   return {
     courses: listByIds<Course>({ field: "id", ids: courseIds, model: "Course", staff }),
@@ -162,7 +157,7 @@ export async function copyGraphs({ courses, graphs, prerequisites, skills }: Pro
   if (graphs.length > 0) {
     await db
       .insert(tables.examSkillGraphs)
-      .values(graphs.map((row) => ({ ...row, graph: row.graph ?? {}, primaryCourseId: null })));
+      .values(graphs.map((row) => ({ ...row, graph: row.graph ?? {} })));
   }
 }
 

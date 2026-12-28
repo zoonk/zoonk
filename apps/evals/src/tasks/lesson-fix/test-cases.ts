@@ -183,13 +183,10 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
               unit: "°C",
             },
             fields: {
-              label: "Temperature",
-              max: 7,
-              min: -5,
-              moves: [{ by: 3 }, { by: 5 }],
-              start: -3,
-              step: 1,
-              unit: "°C",
+              outputs: [{ formula: "-3 + rise", id: "noon", label: "At noon", unit: "°C" }],
+              variables: [
+                { initial: 0, label: "Rise", max: 10, min: 0, name: "rise", step: 1, unit: "°C" },
+              ],
             },
             practice: {
               bridge: {
@@ -197,14 +194,14 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
                 title: "Coat or no coat?",
               },
               hints: [
-                { text: "A rise moves the dot up, toward the warmer side." },
+                { text: "A rise moves toward the warmer side." },
                 { text: "Climb to zero first, then count the degrees that are left." },
               ],
             },
-            prompt: "Move the dot to the noon temperature.",
+            prompt: "Move the rise to the noon temperature.",
           }),
           kind: "activity",
-          template: "numberLine",
+          template: "formulaModel",
         },
       }),
       [

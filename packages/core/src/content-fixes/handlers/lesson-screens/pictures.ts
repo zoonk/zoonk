@@ -3,7 +3,6 @@ import {
   getOptionPictureRequests,
   getPictureKey,
   getStepImageRequest,
-  withPictureRequest,
 } from "../../../library/media/_utils/step-image-request";
 import { type ContentFixMediaNeed } from "../../media-schema";
 import { type Screen, type ScreenList, type ScreenMediaLink } from "./schema";
@@ -30,19 +29,7 @@ export function setPictureRequest({
     problems.push(`${path}.picture: request a new picture or link an existing mediaAssetId.`);
   }
 
-  const { content, diagram } = withPictureRequest({
-    content: screen.content,
-    kind: screen.kind,
-    picture: entry.picture,
-  });
-
-  if (diagram && entry.picture.parts) {
-    problems.push(
-      `${path}.picture.parts: a labeled diagram numbers the parts in its fields.parts; change them in content.`,
-    );
-  }
-
-  screen.content = content;
+  screen.content = { ...screen.content, image: entry.picture };
   screen.mediaAssetId = null;
   screen.pictureAvailableAt = null;
   screen.pictureRedraws = 0;

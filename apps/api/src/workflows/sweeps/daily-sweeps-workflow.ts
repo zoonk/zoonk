@@ -10,6 +10,7 @@ import { startDueOpenings } from "../brands/openings/start-openings";
 import { checkBrandDomains } from "../brands/pages/domain-sweep";
 import { findOwedLogos } from "../brands/pages/logo-sweep";
 import { startOwedBrandPages } from "../brands/pages/page-sweep";
+import { writeOwedSearchTexts } from "../courses/course-details-workflow";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-steps";
 import { startMockSupply } from "../goals/mock-questions-workflow";
@@ -36,6 +37,8 @@ import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clip
 import { listLessonsOwingClipsStep } from "../lessons/steps/lesson-clips-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
 import { releaseEndedMapsStep } from "../mind-maps/steps/chapter-mind-map-steps";
+import { startExamPages } from "../pages/start-exam-pages";
+import { startOwedPageRequests } from "../pages/start-page-request";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
 import {
@@ -241,7 +244,9 @@ function sweep() {
     brandPages: startOwedBrandPages(),
     checks: checkFreshness(),
     courseReleases: updateCoursesBehind(),
+    courseSearchTexts: writeOwedSearchTexts(),
     examNoticeRepairs: startExamNoticeRepairs(),
+    examPages: startExamPages(),
     examWords: startOwedExamWords(),
     facts: purgeMemoryFactsStep(),
     flagged: rewriteFlaggedContent(),
@@ -259,6 +264,7 @@ function sweep() {
     mockSupply: listDueMockGoalsStep().then((goals) =>
       Promise.all(goals.map((goal) => startMockSupply(goal))),
     ),
+    pageRequests: startOwedPageRequests(),
     pictureRedraws: redrawRemovedPictures(),
     pictures: checkOwedPictures(),
     retired: deleteRetiredStepsStep(),

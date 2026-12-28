@@ -6,14 +6,13 @@ import { isBlackKey } from "../_utils/music-notes";
 import { useRovingFocus } from "../_utils/use-roving-focus";
 import { NoteMark, type NoteMarkKind } from "./note-mark";
 
-const OCTAVE = 12;
 const PERCENT = 100;
 const BLACK_KEY_SHARE = 0.62;
 // A white key is one and a half marks wide, so a black key's mark stays readable as the text grows.
 const NARROWEST_WHITE_KEY_REM = 2.625;
 // Seven keys fit the card on a 360 px phone.
 const TAP_WIDTH = 42;
-// A note's mark, ring included, fits inside its key, and an unmarked key's letter sits where its mark would.
+// A note's mark, ring included, fits inside its key, and an unmarked white key's name sits where its mark would.
 const MARK_BOX_CLASS = "size-[min(--spacing(7),calc(100cqw-4px))]";
 
 type PianoKey = { isBlack: boolean; midi: number; whiteIndex: number };
@@ -129,7 +128,7 @@ export function PianoKeyboard({
                   label={nameOf(key.midi)}
                 />
               )}
-              {!mark && key.midi % OCTAVE === 0 && (
+              {!mark && !key.isBlack && (
                 <span
                   aria-hidden="true"
                   className={cn(

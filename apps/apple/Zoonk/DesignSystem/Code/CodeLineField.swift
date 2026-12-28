@@ -21,6 +21,12 @@ struct CodeLineField: UIViewRepresentable {
     return max(0, (44 - font.lineHeight) / 2)
   }
 
+  /// Where the first row's words sit, which an empty field doesn't say.
+  static func firstBaseline(_ size: DynamicTypeSize, legibility: LegibilityWeight?) -> CGFloat {
+    verticalInset(size, legibility: legibility)
+      + TypeStyle.code.uiFont(size, legibility: legibility).ascender
+  }
+
   func makeCoordinator() -> Coordinator {
     Coordinator(self)
   }
@@ -100,6 +106,9 @@ struct CodeLineField: UIViewRepresentable {
 
   @MainActor
   final class Coordinator: NSObject, UITextViewDelegate {
+    /// Stands in for an empty line, which is as tall and typed in the same font.
+    private static let sample = "0"
+
     var parent: CodeLineField
     var style: Style?
     var isEditing = false
@@ -116,7 +125,8 @@ struct CodeLineField: UIViewRepresentable {
       }
 
       measure.textContainerInset = style.textInset
-      measure.attributedText = attributed(text, style: style, width: width)
+      measure.attributedText = attributed(
+        text.isEmpty ? Self.sample : text, style: style, width: width)
       return measure.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
     }
 
@@ -140,12 +150,12 @@ struct CodeLineField: UIViewRepresentable {
       }
 
       let colored = attributed(text, style: style, width: width)
+      let words = text.isEmpty ? attributed(Self.sample, style: style, width: width) : colored
       let storage = field.textStorage
       storage.beginEditing()
       storage.setAttributedString(colored)
       storage.endEditing()
-      field.typingAttributes =
-        colored.length > 0 ? colored.attributes(at: 0, effectiveRange: nil) : [:]
+      field.typingAttributes = words.attributes(at: 0, effectiveRange: nil)
     }
 
     private func attributed(_ text: String, style: Style, width: CGFloat) -> NSAttributedString {

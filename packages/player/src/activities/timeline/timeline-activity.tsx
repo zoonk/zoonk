@@ -1,60 +1,60 @@
 "use client";
 
 import {
-  timelineHits,
-  timelineOrder,
+  timelineTargets,
+  yearIndex,
   yearStep,
 } from "@zoonk/core/library/activities/templates/_utils/timeline";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
-import { Button } from "@zoonk/ui/components/button";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
-import { cn } from "@zoonk/ui/lib/utils";
+import { playSound } from "@zoonk/ui/lib/sounds";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
+import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
+import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
+import { ActivityBarAction } from "../_components/activity-bar-action";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import { ToolHand } from "../_components/tool-hand";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
+import { useCanvasQuestion } from "../_utils/canvas-question";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { type TrackEvent, hasShownGuess } from "./timeline-event-card";
 import { TimelineGaps } from "./timeline-gaps";
 import { snapYear } from "./timeline-scale";
 import { TimelineTrack } from "./timeline-track";
-import { TimelineTray } from "./timeline-tray";
 import { useFormatYear } from "./use-format-year";
-import { useTimelineAxis } from "./use-timeline-axis";
+import { useTimelineAxis, yearToY } from "./use-timeline-axis";
 
-const draftSchema = z.array(z.object({ id: z.string(), year: z.int() }));
-const isRevealedSchema = z.boolean();
+const placedSchema = z.int().nonnegative();
+const guessSchema = z.int().nullable();
+
+/** How far from its date an event may be put, as a part of the whole line. */
+const CLOSE_SHARE = 0.05;
 
 type TimelineProps = ActivityRendererProps<"timeline">;
-type Placement = { id: string; year: number };
+type Fields = TimelineProps["content"]["fields"];
 
 const MIN_HEIGHT = 320;
+const REM = 16;
 const CHARACTER_WIDTH = 7.2;
 const CARD_CHROME = 150;
 const LINE_HEIGHT = 20;
 const CARD_BASE = 74;
 
+/** The room each card needs, which grows with the learner's text size. */
 function cardGap(labels: readonly string[], width: number): number {
+  const scale =
+    typeof document === "undefined"
+      ? 1
+      : Number(getComputedStyle(document.documentElement).fontSize.replace("px", "")) / REM;
+
   const longest = Math.max(...labels.map((label) => label.length), 1);
-  const lines = Math.ceil((longest * CHARACTER_WIDTH) / Math.max(width - CARD_CHROME, 1));
-  return CARD_BASE + LINE_HEIGHT * Math.max(lines, 1);
-}
-
-function markedEvents({ answer, expected }: Pick<TimelineProps, "answer" | "expected">) {
-  if (expected?.kind !== "interaction" || expected.answer.kind !== "timeline") {
-    return null;
-  }
-
-  const { targets } = expected.answer;
-
-  if (answer?.kind === "order") {
-    return new Set(timelineOrder(targets).filter((id, index) => answer.ids[index] === id));
-  }
-
-  return answer?.kind === "timeline"
-    ? timelineHits({ placements: answer.placements, targets })
-    : null;
+  const room = Math.max(width / scale - CARD_CHROME, CHARACTER_WIDTH);
+  const lines = Math.ceil((longest * CHARACTER_WIDTH) / room);
+  return (CARD_BASE + LINE_HEIGHT * Math.max(lines, 1)) * scale;
 }
 
 function TimelineDescription({
@@ -149,25 +149,51 @@ function ExploredTimeline({ content, labelId }: Pick<TimelineProps, "content" | 
   );
 }
 
-function TimelineQuestion({
-  answer,
-  content,
-  expected,
-  labelId,
-  onAnswerChange,
-  phase,
-}: TimelineProps) {
+/** Which way to go from a guess that isn't close enough: null when it is. */
+function compareGuess({
+  fields,
+  guess,
+  id,
+}: {
+  fields: Fields;
+  guess: number;
+  id: string;
+}): "earlier" | "later" | null {
+  const target = timelineTargets(fields).find((item) => item.id === id);
+
+  if (!target) {
+    return null;
+  }
+
+  // On a phone a finger can't hit a year, so close is right as long as nothing else comes between.
+  const room = (yearIndex(fields.end) - yearIndex(fields.start)) * CLOSE_SHARE;
+  const [from, to] = [Math.min(guess, target.year), Math.max(guess, target.year)];
+  const others = [...fields.anchors, ...fields.events.filter((event) => event.id !== id)];
+  const isBetween = others.some(({ year }) => year > from && year < to);
+  const isClose = yearIndex(to) - yearIndex(from) <= room;
+
+  if ((isClose && !isBetween) || (guess >= target.min && guess <= target.max)) {
+    return null;
+  }
+
+  return guess < target.year ? "later" : "earlier";
+}
+
+/** The event to place waits in the middle of the line, and the hand moves it both ways. */
+const HAND_WAY = [
+  { x: 0, y: -36 },
+  { x: 0, y: 36 },
+] as const;
+
+/**
+ * Events to place on a line, one at a time. One close enough goes to its real date and stays there;
+ * another says which way to move.
+ */
+function TimelineQuestion({ answer, content, labelId, onAnswerChange, phase }: TimelineProps) {
   const t = useExtracted();
   const { check, fields } = content;
+  const { soundsEnabled } = useLessonPlayerConfig();
   const { ref, width } = useMeasuredWidth<HTMLDivElement>();
-  const [draft, setDraft] = usePracticeState<Placement[]>("draft", draftSchema, []);
-  const placements = answer?.kind === "timeline" ? answer.placements : draft;
-  const marks = markedEvents({ answer, expected });
-  const [dragId, setDragId] = useState<string | null>(null);
-  const [isRevealed, setIsRevealed] = usePracticeState("isRevealed", isRevealedSchema, false);
-  const [focusId, setFocusId] = useState<string | null>(null);
-  const cards = useRef(new Map<string, HTMLDivElement>());
-  const isChecked = phase === "checked";
   const formatYear = useFormatYear(fields.start);
   const labels = [...fields.anchors, ...fields.events].map((item) => item.label);
   const gap = cardGap(labels, width);
@@ -180,129 +206,110 @@ function TimelineQuestion({
   };
 
   const { trackRef, yearAt } = useTimelineAxis(axis);
-  const showTruth = isRevealed || isChecked;
+  const middle = snapYear({ axis, share: 0.5 });
+  const [placed, setPlaced] = usePracticeState("placed", placedSchema, 0);
+  const [guess, setGuess] = usePracticeState<number | null>("guess", guessSchema, null);
+  const [way, setWay] = useState<"earlier" | "later" | null>(null);
+  const checkWhenAnswered = useCheckWhenAnswered(answer);
+  const done = phase === "answering" ? placed : fields.events.length;
+  const active = fields.events[done];
+  usePracticeProgress(done, way !== null);
+  useCanvasQuestion(active !== undefined);
 
-  const unplaced = fields.events.filter(
-    (event) => !placements.some((placement) => placement.id === event.id),
-  );
-
-  const trayEvent = fields.events.find((event) => event.id === dragId) ?? unplaced[0];
-
-  useEffect(() => {
-    if (focusId) {
-      cards.current.get(focusId)?.focus();
-    }
-  }, [focusId]);
-
-  function update(next: Placement[]) {
-    setDraft(next);
-
-    if (check.kind === "interaction") {
-      const isComplete = next.length === fields.events.length;
-      onAnswerChange(isComplete ? { kind: "timeline", placements: next } : null);
-    }
+  function move(year: number) {
+    setGuess(year);
+    setWay(null);
   }
 
-  function place(id: string, year: number | null) {
-    const others = placements.filter((placement) => placement.id !== id);
-    const existing = placements.find((placement) => placement.id === id);
-
-    if (year === null) {
-      update(others);
+  function place() {
+    if (!active) {
       return;
     }
 
-    update(
-      existing
-        ? placements.map((item) => (item.id === id ? { id, year } : item))
-        : [...others, { id, year }],
-    );
-  }
+    const next = compareGuess({ fields, guess: guess ?? middle, id: active.id });
 
-  const missed = marks ? "incorrect" : null;
-
-  const trackEvents: TrackEvent[] = fields.events.flatMap((event) => {
-    const guess = placements.find((placement) => placement.id === event.id)?.year;
-
-    if (guess === undefined && !isChecked) {
-      return [];
+    if (next) {
+      setWay(next);
+      playSound("miss", { silent: !soundsEnabled });
+      return;
     }
 
-    return [
-      {
-        guess: guess ?? event.year,
-        id: event.id,
-        isRevealed: showTruth,
-        label: event.label,
-        result: marks && marks.has(event.id) ? "correct" : missed,
-        year: event.year,
-      },
-    ];
-  });
+    playSound("select", { silent: !soundsEnabled });
+    setPlaced(done + 1);
+    setGuess(null);
+    setWay(null);
+
+    if (done + 1 === fields.events.length && check.kind === "interaction") {
+      onAnswerChange({
+        kind: "timeline",
+        placements: fields.events.map(({ id, year }) => ({ id, year })),
+      });
+
+      checkWhenAnswered();
+    }
+  }
+
+  const trackEvents: TrackEvent[] = fields.events
+    .slice(0, done + 1)
+    .map((event, index) => ({
+      guess: index < done ? event.year : (guess ?? middle),
+      id: event.id,
+      isRevealed: index < done,
+      label: event.label,
+      result: index < done ? "correct" : way && "incorrect",
+      year: event.year,
+    }));
 
   return (
     <ActivityCanvas labelId={labelId}>
-      <div ref={ref}>
+      <div className="relative" ref={ref}>
         <TimelineTrack
+          activeId={active?.id}
           anchors={fields.anchors}
           axis={axis}
           cardGap={gap}
-          cardRefs={(id) => (element) => {
-            if (element) {
-              cards.current.set(id, element);
-            } else {
-              cards.current.delete(id);
-            }
-          }}
-          disabled={isChecked || showTruth}
+          cardRefs={() => null}
+          disabled={!active}
           events={trackEvents}
           formatYear={formatYear}
-          onMove={place}
-          onPick={setFocusId}
-          activeId={focusId ?? placements.at(-1)?.id}
+          onMove={(_, year) => move(year)}
           step={yearStep(fields)}
           trackRef={trackRef}
           yearAt={yearAt}
         />
-      </div>
-
-      {/* Checked, what was under the line keeps its room, so the line and the page hold still. */}
-      {trayEvent && (
-        <div className={cn(isChecked && "invisible")} inert={isChecked}>
-          <TimelineTray
-            count={placements.length}
-            total={fields.events.length}
-            label={trayEvent.label}
-            onDragEnd={() => setDragId(null)}
-            onDragMove={(point) => {
-              const target = yearAt(point);
-              place(trayEvent.id, target?.inside ? target.year : null);
-            }}
-            onDragStart={() => setDragId(trayEvent.id)}
-            onPlace={() => {
-              place(trayEvent.id, snapYear({ axis, share: 0.5 }));
-              setFocusId(trayEvent.id);
-            }}
+        {active && placed === 0 && guess === null && !way && (
+          <ToolHand
+            className="right-10"
+            style={{ top: yearToY(middle, axis) }}
+            through={HAND_WAY}
           />
-        </div>
-      )}
-
-      {check.kind === "choice" && !isRevealed && unplaced.length === 0 && (
-        <Button
-          className={cn("self-start", isChecked && "invisible")}
-          disabled={isChecked}
-          onClick={() => setIsRevealed(true)}
-          variant="outline"
-        >
-          {t("Show the real dates")}
-        </Button>
-      )}
-
-      <div aria-live="polite">
-        {isRevealed && (
-          <TimelineGaps anchors={fields.anchors} events={fields.events} formatYear={formatYear} />
         )}
       </div>
+
+      {active && (
+        <ActivityBarAction onPress={place}>
+          {t({
+            description: "Drops an event where the learner moved it on a timeline.",
+            message: "Put it here",
+          })}
+        </ActivityBarAction>
+      )}
+
+      {active && way && (
+        <TryResult
+          word={
+            way === "later"
+              ? t({
+                  description: "The learner placed an event too early on a timeline.",
+                  message: "It happened later",
+                })
+              : t({
+                  description: "The learner placed an event too late on a timeline.",
+                  message: "It happened earlier",
+                })
+          }
+        />
+      )}
 
       <TimelineDescription
         dated={fields.anchors}

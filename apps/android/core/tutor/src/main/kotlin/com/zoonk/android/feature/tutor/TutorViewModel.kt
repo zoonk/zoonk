@@ -16,7 +16,6 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.Visit
@@ -35,12 +34,10 @@ import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.TeachingChange
 import com.zoonk.api.models.TeachingChangeDecisionInput
 import com.zoonk.api.models.TutorFigure
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -254,12 +251,8 @@ class TutorViewModel internal constructor(
         }
     }
 
-    /**
-     * The learner left the conversation, so a step link's open still on its way leads and says
-     * nothing when it lands, and a screen's ask still waiting for the conversation isn't sent.
-     */
+    /** The learner left the conversation, so a step link's open still on its way leads and says nothing when it lands. */
     fun leave() {
-        screenAsk?.cancel()
         visit.end()
     }
 
@@ -285,28 +278,6 @@ class TutorViewModel internal constructor(
 
     /** A lesson's own suggestion goes by its id, so its shared answer is reused. */
     fun send(suggestion: TutorSuggestion) = ask(suggestion.label, suggestion.id)
-
-    /**
-     * A suggestion the learner asked for from the screen ("I didn't get this"): sent once the
-     * conversation has loaded, or put in the composer while an earlier question is unanswered,
-     * which goes first, as on main, or when the conversation couldn't be read.
-     */
-    fun ask(suggestion: TutorSuggestion) {
-        val written = draft.text.toString()
-        screenAsk?.cancel()
-        screenAsk =
-            viewModelScope.launch {
-                val turns =
-                    thread.state
-                        .first { it.value != null || it is LoadState.Failed }
-                        .value
-                        ?.turns
-                if (draft.text.toString() != written) return@launch
-                if (turns != null && unresolved == null && state.value.canAsk(turns)) send(suggestion) else offer(suggestion)
-            }
-    }
-
-    private var screenAsk: Job? = null
 
     /** A lesson's suggestion put in the composer, ready to send; sent as it is, it still goes by its id. */
     fun offer(suggestion: TutorSuggestion) {
@@ -837,13 +808,6 @@ data class SendingQuestion(
 data class TutorSuggestion(
     val label: String,
     val id: String? = null,
-)
-
-/** A suggestion a screen hands the buddy as it opens: put in its composer, or [asked] at once. */
-@Immutable
-data class TutorOffer(
-    val suggestion: TutorSuggestion,
-    val asked: Boolean = false,
 )
 
 /** Main's backoff: 1 s doubling up to 5 s, each within 20% either way. */

@@ -66,6 +66,7 @@ export function PlayerChoiceSceneOptions({
   isGuess = false,
   isLocked = false,
   layout = "list",
+  missedKey = null,
   onSelect,
   options,
   pickedCorrect,
@@ -78,6 +79,8 @@ export function PlayerChoiceSceneOptions({
   isGuess?: boolean;
   isLocked?: boolean;
   layout?: "grid" | "list";
+  /** The one just tried that isn't right, while the others are still open. */
+  missedKey?: string | null;
   onSelect: (key: string) => void;
   options: readonly PlayerChoiceSceneOption[];
   pickedCorrect?: boolean;
@@ -120,7 +123,7 @@ export function PlayerChoiceSceneOptions({
       {options.map((option, index) => {
         const isPicked = selectedKey === option.key;
 
-        const result = getOptionResult({
+        const checkedResult = getOptionResult({
           isChecked,
           isCorrect: isPicked
             ? (pickedCorrect ?? option.isCorrect)
@@ -128,6 +131,8 @@ export function PlayerChoiceSceneOptions({
           isGuess,
           isPicked,
         });
+
+        const result = missedKey === option.key ? "wrong" : checkedResult;
 
         return (
           <AnswerOption

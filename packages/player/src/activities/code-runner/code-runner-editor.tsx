@@ -1,6 +1,4 @@
 import { type ActivityHint } from "@zoonk/core/library/activities/hints/activity-hint-contract";
-import { PROGRAM_LANGUAGES } from "@zoonk/core/library/activities/programs/program-languages";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
   CodeFrame,
   CodeLine,
@@ -15,6 +13,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { ActivityCodeLineInput } from "../_components/activity-code";
+import { ToolHand } from "../_components/tool-hand";
 import { type ActivityRendererProps } from "../activity-renderer";
 
 function runnerLineTone({ canEdit, hasError }: { canEdit: boolean; hasError: boolean }) {
@@ -25,41 +24,41 @@ function runnerLineTone({ canEdit, hasError }: { canEdit: boolean; hasError: boo
   return canEdit ? "editable" : "plain";
 }
 
+/** Over the end of the first line to change, which is where the caret goes. */
+const HAND_CLASS = "end-10 top-6";
+
+/** The program, with the lines the learner changes as fields. */
 export function CodeRunnerEditor({
+  code,
   errorLine,
-  focus,
-  ownProgram,
   fields,
-  isChecked,
-  isExploring,
+  focus,
+  hasFields,
+  isEditable,
   onEdit,
   onRun,
-  program,
+  showsHand,
   showsSolution,
 }: {
-  focus: ActivityHint["focus"];
-  ownProgram: string;
+  code: string;
   errorLine: number | null | undefined;
   fields: ActivityRendererProps<"codeRunner">["content"]["fields"];
-  isChecked: boolean;
-  isExploring: boolean;
+  focus: ActivityHint["focus"];
+  /** False while the program is only watched, so no line keeps a field's room. */
+  hasFields: boolean;
+  isEditable: boolean;
   onEdit: (line: number, value: string) => void;
   onRun: () => void;
-  program: string;
+  showsHand: boolean;
   showsSolution: boolean;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const spoken = useSpokenCode();
   const { language } = fields;
-  const original = ownProgram.split("\n");
-  const lines = program.split("\n");
-  const highlighted = highlightCode(program, language);
+  const lines = code.split("\n");
+  const highlighted = highlightCode(code, language);
   const editable = new Set(fields.editableLines);
-
-  const yours = new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(
-    fields.editableLines.map(String),
-  );
+  const [firstEditable] = fields.editableLines;
 
   function runOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key !== "Enter" || event.nativeEvent.isComposing) {
@@ -76,21 +75,7 @@ export function CodeRunnerEditor({
   }
 
   return (
-    <div className={cn(ACTIVITY_BOX_CLASS, "flex flex-col gap-2 p-3")}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="text-muted-foreground font-mono text-xs wrap-anywhere">
-          {fields.fileName ?? PROGRAM_LANGUAGES[language].fileName}
-        </p>
-        {!isExploring && (
-          <p className="text-muted-foreground flex items-center gap-1 text-xs in-data-[phase=feedback]:invisible">
-            {t("{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}", {
-              count: fields.editableLines.length,
-              lines: yours,
-            })}
-          </p>
-        )}
-      </div>
-
+    <div className={cn(ACTIVITY_BOX_CLASS, "p-3")}>
       <CodeFrame
         className="**:data-[slot=code-lines]:gap-y-0.5 **:data-[slot=code-lines]:pb-0"
         field
@@ -99,23 +84,21 @@ export function CodeRunnerEditor({
       >
         {lines.map((line, index) => {
           const number = index + 1;
-
-          const canEdit = editable.has(number) && !isChecked;
-          const hasError = !showsSolution && errorLine === number;
+          const isYours = hasFields && editable.has(number);
+          const canEdit = isYours && isEditable;
 
           return (
             <CodeLine
+              className={cn(number === firstEditable && "relative")}
               highlighted={
-                showsSolution
-                  ? editable.has(number) && original[index] !== line
-                  : focus?.kind === "line" && focus.index === number
+                showsSolution ? isYours : focus?.kind === "line" && focus.index === number
               }
-              field={editable.has(number)}
+              field={isYours}
               indent={canEdit ? undefined : codeIndent(line)}
               key={number}
               number={number}
               spoken={canEdit ? undefined : spoken.line(line, number)}
-              tone={runnerLineTone({ canEdit, hasError })}
+              tone={runnerLineTone({ canEdit, hasError: errorLine === number })}
             >
               {canEdit ? (
                 <ActivityCodeLineInput
@@ -130,13 +113,14 @@ export function CodeRunnerEditor({
               ) : (
                 // A line that was a field keeps the field's rows once checked, so nothing under it moves.
                 <CodeTokens
-                  field={editable.has(number)}
+                  field={isYours}
                   tokens={
-                    editable.has(number)
-                      ? gluedTokens(highlighted[index] ?? [])
-                      : (highlighted[index] ?? [])
+                    isYours ? gluedTokens(highlighted[index] ?? []) : (highlighted[index] ?? [])
                   }
                 />
+              )}
+              {canEdit && showsHand && number === firstEditable && (
+                <ToolHand className={HAND_CLASS} />
               )}
             </CodeLine>
           );

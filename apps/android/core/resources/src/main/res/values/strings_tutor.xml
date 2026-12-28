@@ -39,7 +39,6 @@
     <!-- %1$s is the displayed answer the learner typed or spoke. %2$s is the lesson question or prompt. -->
     <string name="tutor_quote_wrote">You wrote %1$s on “%2$s”</string>
 
-
     <string name="tutor_about_answer">About your answer</string>
     <string name="tutor_about_chapter">About this chapter</string>
     <string name="tutor_about_lesson">About this lesson</string>

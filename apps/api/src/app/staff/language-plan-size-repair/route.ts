@@ -4,7 +4,7 @@ import { repairLanguagePlanSizes } from "@zoonk/core/staff/repair-language-plan-
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { loginRefusal } from "../content-fixes/_utils/response";
+import { loginRefusal } from "../_utils/login-refusal";
 
 const inputSchema = z.strictObject({
   after: uuidSchema().optional(),

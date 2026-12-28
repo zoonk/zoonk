@@ -13,7 +13,7 @@ export async function writeEnemCourseGraph(db: TransactionClient) {
       const skills = await findSkillIds({ course: enemCourse, db, language });
 
       const graph = {
-        phases: [{ milestone: null, name: enemCourse.title.in(language) }],
+        phases: [{ milestone: null, name: "ENEM" }],
         skills: anaGraph.map((entry) => ({
           area: entry.area.in(language),
           courseIds: [libraryIds.course("enem", language)],
@@ -36,11 +36,9 @@ export async function writeEnemCourseGraph(db: TransactionClient) {
           generatedAt: new Date(),
           graph,
           language,
-          primaryCourseId: libraryIds.course("enem", language),
           ...SEED_PROVENANCE,
         })
-        .onConflictDoUpdate({
-          set: { primaryCourseId: libraryIds.course("enem", language) },
+        .onConflictDoNothing({
           target: [tables.examSkillGraphs.examBlueprintId, tables.examSkillGraphs.language],
         });
     }),

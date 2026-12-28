@@ -128,7 +128,6 @@ describe(checkLanguageDraft, () => {
     );
 
     await expect(readLessonActivitiesSource(lesson.id)).resolves.toBe(saved.base);
-    expect(result.setPlan).toBeUndefined();
 
     const newLesson = buildLanguageLessonSteps({
       content: { ...draft, ...activities },

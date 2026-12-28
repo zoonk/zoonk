@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// What the learner unfolded in a course's outline, by level or area. Kept by the screen above its
-/// panes, so folding or unfolding keeps it.
+/// What the learner unfolded in a course's outline, by level, or in an exam's syllabus, by subject.
+/// Kept by the screen above its panes, so folding or unfolding keeps it.
 struct CourseOutlineDisclosures {
   var expanded: [String: Bool] = [:]
   var showsAll: [String: Bool] = [:]
 }
 
 extension Binding<CourseOutlineDisclosures> {
-  fileprivate func isExpanded(_ key: String, otherwise: Bool) -> Binding<Bool> {
+  func isExpanded(_ key: String, otherwise: Bool) -> Binding<Bool> {
     Binding<Bool> {
       wrappedValue.expanded[key] ?? otherwise
     } set: {
@@ -16,7 +16,7 @@ extension Binding<CourseOutlineDisclosures> {
     }
   }
 
-  fileprivate func isShowingAll(_ key: String, otherwise: Bool) -> Binding<Bool> {
+  func isShowingAll(_ key: String, otherwise: Bool) -> Binding<Bool> {
     Binding<Bool> {
       wrappedValue.showsAll[key] ?? otherwise
     } set: {
@@ -84,8 +84,6 @@ enum OutlineLearner: Equatable {
 
 struct CourseOutlineSections: View {
   let detail: CourseDetail
-  /// Places an exam course's chapters in its subjects.
-  let example: CoursePlanExample?
   let lead: String?
   let learner: OutlineLearner
   @Binding var disclosures: CourseOutlineDisclosures
@@ -124,11 +122,7 @@ struct CourseOutlineSections: View {
     }
     .sectionSpacing(headsOutline ? 0 : listSectionGap)
 
-    if let example, let areaOf = example.areaByChapter, !chapters.isEmpty {
-      CourseAreaOutline(
-        areaOf: areaOf, areas: example.areaNames, chapters: chapters, course: detail.course,
-        learner: learner, disclosures: $disclosures)
-    } else if !chapters.isEmpty {
+    if !chapters.isEmpty {
       let bands = courseLevelBands(chapters)
 
       if detail.course.levels.count == 1, let band = bands.first, bands.count == 1 {
@@ -189,7 +183,7 @@ private struct OutlineZoneLabel<Title: View>: View {
   private var count: some View {
     Text(
       "\(chapters.count) chapters", tableName: "Courses",
-      comment: "How many chapters a course or an exam area has"
+      comment: "How many chapters a level of a course has"
     )
     .typeStyle(.data)
     .foregroundStyle(.mutedForeground)
@@ -322,54 +316,6 @@ private struct HereMark: View {
 
     StatusMark(status: .next)
       .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
-  }
-}
-
-/// A chapter the estimate can't place in an area yet isn't listed. Chapters keep the course's order.
-private struct CourseAreaOutline: View {
-  let areaOf: [String: String]
-  let areas: [String]
-  let chapters: [CourseChapter]
-  let course: Course
-  let learner: OutlineLearner
-  @Binding var disclosures: CourseOutlineDisclosures
-
-  var body: some View {
-    let names = areas.reduce(into: [String]()) { names, name in
-      if !names.contains(name), chapters.contains(where: { areaOf[$0.id] == name }) {
-        names.append(name)
-      }
-    }
-
-    if names.count <= 1 {
-      Section {
-        OutlineChapterRows(
-          chapters: chapters, course: course, learner: learner, disclosures: $disclosures,
-          key: "areas")
-      }
-    } else {
-      ForEach(names, id: \.self) { name in
-        let areaChapters = chapters.filter { areaOf[$0.id] == name }
-        let key = "area:\(name)"
-        let isExpanded = $disclosures.isExpanded(
-          key,
-          otherwise: name == names.first || learner.unfolds(areaChapters.map(\.id)))
-
-        Section {
-          OutlineDisclosure(isExpanded: isExpanded) {
-            OutlineChapterRows(
-              chapters: areaChapters, course: course, learner: learner,
-              disclosures: $disclosures, key: key)
-          } label: {
-            OutlineZoneLabel(chapters: areaChapters, expanded: isExpanded.wrappedValue) {
-              Text(name)
-                .typeStyle(.body.weight(.semibold))
-                .layoutPart(.label, text: Text(name))
-            }
-          }
-        }
-      }
-    }
   }
 }
 

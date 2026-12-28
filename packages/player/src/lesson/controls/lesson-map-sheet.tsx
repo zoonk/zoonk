@@ -1,5 +1,6 @@
 "use client";
 
+import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
 import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/lesson-map";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
@@ -16,11 +17,13 @@ import { LessonMap } from "../_components/lesson-map";
 import { getLessonFocusTarget } from "../_utils/lesson-focus";
 
 export function LessonMapSheet({
+  drawing,
   map,
   onOpenChange,
   open,
   title,
 }: {
+  drawing?: LessonDrawing;
   map: LessonMapData;
   onOpenChange: (open: boolean) => void;
   open: boolean;
@@ -39,7 +42,7 @@ export function LessonMapSheet({
         </SheetHeader>
 
         <DrawerContent>
-          <LessonMap map={map} title={title} />
+          <LessonMap drawing={drawing} map={map} title={title} />
         </DrawerContent>
 
         <DrawerFooter>

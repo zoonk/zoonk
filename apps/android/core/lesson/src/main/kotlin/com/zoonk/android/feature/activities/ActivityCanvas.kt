@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -50,11 +51,16 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 
 internal val LocalActivityNote = compositionLocalOf<@Composable () -> Unit> { {} }
+
+/** A tool that's only watched is part of the page: the panel says hands go there. */
+internal val LocalIsWatched = compositionLocalOf { false }
+
+/** Whether a tool still shows the hand that says what's touched and how, which the first touch takes away. */
+internal val LocalShowsHand = compositionLocalOf { false }
 
 /**
  * Main's `ActivityCanvas`: the panel a template draws in. [description] says what a drawing shows,
@@ -65,16 +71,21 @@ fun ActivityCanvas(
     modifier: Modifier = Modifier,
     description: String? = null,
     gap: Dp = 12.dp,
+    padding: PaddingValues = PaddingValues(CANVAS_PADDING),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val panel =
+        if (LocalIsWatched.current) {
+            Modifier
+        } else {
+            Modifier.clip(RoundedCornerShape(ZoonkRadius.xl + CANVAS_PADDING)).background(activityCanvasColor()).padding(padding)
+        }
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(ZoonkRadius.xl + CANVAS_PADDING))
-                .background(activityCanvasColor())
                 .then(if (description == null) Modifier else Modifier.semantics { contentDescription = description })
-                .padding(CANVAS_PADDING),
+                .then(panel),
         verticalArrangement = Arrangement.spacedBy(gap),
     ) {
         content()
@@ -84,6 +95,26 @@ fun ActivityCanvas(
 
 /** Main's `p-4`; the canvas's corner is its boxes' (`ZoonkRadius.xl`) plus this, so the two curves run side by side. */
 private val CANVAS_PADDING = 16.dp
+
+/** Main's `ACTIVITY_BOX_CLASS`: a white box in the panel for something that's read or worked in. */
+@Composable
+internal fun ActivityBox(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surface,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(color)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
+}
 
 /** The canvas's color on the screen, for what has to blend into it, like a label's halo. */
 @Composable
@@ -142,22 +173,6 @@ fun activityReadoutStyle(): TextStyle =
     MaterialTheme.typography.headlineSmall
         .withTabularFigures()
         .copy(fontWeight = FontWeight.Medium)
-
-/**
- * A total the question asks for: [unknown] until the check, then [total], in the room the wider of the two takes all along,
- * so the number lands without moving the line it ends or the board under it. What isn't showing is never drawn.
- */
-@Composable
-fun AskedTotal(
-    hidden: Boolean,
-    total: @Composable () -> Unit,
-    unknown: @Composable () -> Unit,
-) {
-    Box(contentAlignment = Alignment.CenterStart) {
-        Box(if (hidden) Modifier.reservesRoom() else Modifier) { total() }
-        Box(if (hidden) Modifier else Modifier.reservesRoom()) { unknown() }
-    }
-}
 
 @Composable
 fun ActivityCanvasLabel(

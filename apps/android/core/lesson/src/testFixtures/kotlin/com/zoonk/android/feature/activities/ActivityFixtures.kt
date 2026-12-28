@@ -1,16 +1,11 @@
 package com.zoonk.android.feature.activities
 
 import com.zoonk.android.feature.activities.code.patternAnswer
-import com.zoonk.android.feature.activities.geometry.Molecule
-import com.zoonk.android.feature.activities.geometry.moleculeAnswer
-import com.zoonk.android.feature.activities.geometry.moleculeElements
 import com.zoonk.android.feature.activities.music.KeyboardFretboard
 import com.zoonk.android.feature.activities.music.notesAnswer
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.model.toLessonStep
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityExpected
@@ -27,7 +22,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.util.UUID
-import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLabeledDiagramValue as LabeledDiagramContent
 
 /** Main's activity fixtures with core's expected end state and value, from `pnpm --filter android fixtures:activities`. */
 object ActivityFixtures {
@@ -52,7 +46,7 @@ object ActivityFixtures {
 
     private fun fields(name: String): JsonObject = contentJson(name).getValue("fields").jsonObject
 
-    /** The learner's answer that reaches the expected end state: where both are written alike, a pattern template's solution, a pitch-class answer's notes, or a complete molecule with the expected atoms. */
+    /** The learner's answer that reaches the expected end state: where both are written alike, a pattern template's solution, or a pitch-class answer's notes. */
     fun rightAnswer(name: String): ActivityAnswer? =
         when (val expected = expected(name)) {
             is ActivityExpected.ActivityExpectedUnknownValue -> {
@@ -79,10 +73,6 @@ object ActivityFixtures {
 
                     is ActivityExpectedAnswer.ActivityExpectedTimelineValue -> {
                         timelineAnswer(answer.value.targets.map { it.id to it.year })
-                    }
-
-                    is ActivityExpectedAnswer.ActivityExpectedMoleculeValue -> {
-                        expected.moleculeElements?.let(Molecule::findStructure)?.let(::moleculeAnswer)
                     }
 
                     else -> {
@@ -168,7 +158,7 @@ object ActivityFixtures {
         }
     }
 
-    /** A step as the API sends it, read by the player's loader; it keeps [id] so tests can name it, and a labeled diagram's picture is drawn, as in main's `activityStep`. */
+    /** A step as the API sends it, read by the player's loader; it keeps [id] so tests can name it. */
     private fun sentStep(
         id: String,
         kind: String,
@@ -191,20 +181,6 @@ object ActivityFixtures {
                 put("content", content)
                 fields()
             }
-        val step = ApiJson.decodeFromJsonElement(PlayableLibraryStep.serializer(), sent).toLessonStep()
-        val drawn =
-            when (val read = step.content) {
-                is StepContent.Activity -> read.content
-                is StepContent.Explanation -> read.explore?.content
-                else -> null
-            }
-        return step.copy(id = id, image = drawn?.let { drawnPicture(it, id) })
-    }
-
-    private fun drawnPicture(
-        content: ActivityStepContent,
-        id: String,
-    ) = (content as? LabeledDiagramContent)?.let {
-        StepImage("$id-picture", "https://api.zoonk.test/v1/files/$id-picture", it.value.fields.picture.alt, 1024, 1280)
+        return ApiJson.decodeFromJsonElement(PlayableLibraryStep.serializer(), sent).toLessonStep().copy(id = id)
     }
 }

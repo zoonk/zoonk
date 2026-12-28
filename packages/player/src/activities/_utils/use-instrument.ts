@@ -1,7 +1,9 @@
 "use client";
 
+import { wait } from "@zoonk/utils/wait";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePlayerInteractionState } from "../../player-context";
+import { SOUND_WAIT_MS } from "./activity-audio";
 import { type InstrumentName, type Voice, getVoice } from "./instrument-voice";
 import { type SoundEvent } from "./sound-events";
 import { useActivityAudio } from "./use-activity-audio";
@@ -48,9 +50,10 @@ export function useInstrument(name: InstrumentName) {
     async (events: readonly SoundEvent[], duration = DEFAULT_DURATION) => {
       const played = plays.current;
 
-      const [context, voice] = await Promise.all([startAudio(), getVoice(name)]).catch(
-        () => [null, null] as const,
-      );
+      const [context, voice] = await Promise.race([
+        Promise.all([startAudio(), getVoice(name)]),
+        wait(SOUND_WAIT_MS).then(() => [null, null] as const),
+      ]).catch(() => [null, null] as const);
 
       if (played !== plays.current) {
         return;

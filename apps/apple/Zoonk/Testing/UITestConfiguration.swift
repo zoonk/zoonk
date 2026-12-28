@@ -12,7 +12,7 @@
 
     static var current: UITestConfiguration? {
       guard isEnabled else {
-        return nil
+        return DebugLesson.configuration
       }
 
       let environment = ProcessInfo.processInfo.environment

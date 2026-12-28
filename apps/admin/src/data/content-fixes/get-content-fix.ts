@@ -7,6 +7,8 @@ import {
   readContentFixEffects,
 } from "@zoonk/core/content-fixes/contract";
 import { readContentFixMedia } from "@zoonk/core/content-fixes/media-schema";
+import { drawingOfScreens } from "@zoonk/core/library/drawings/drawing-of-screens";
+import { loadDrawing } from "@zoonk/core/library/drawings/load-lesson-drawing";
 import { type Filter, db, eq, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -218,6 +220,22 @@ async function loadPictures(changes: readonly StoredChange[]) {
   ]);
 }
 
+/** The drawings a lesson's screens are taught on, before a fix and after it. */
+async function loadDrawings(changes: readonly StoredChange[]) {
+  const ids = new Set(
+    changes.flatMap((change) =>
+      change.op === "setScreens"
+        ? [change.before.screens, change.after.screens].flatMap(
+            (screens) => drawingOfScreens(screens) ?? [],
+          )
+        : [],
+    ),
+  );
+
+  const drawings = await Promise.all([...ids].map((id) => loadDrawing(id)));
+  return new Map(drawings.flatMap((drawing) => (drawing ? [[drawing.id, drawing] as const] : [])));
+}
+
 const fixInclude = {
   with: {
     decider: person,
@@ -241,11 +259,12 @@ type FixRow = Awaited<ReturnType<typeof findFixes>>[number];
 async function toDetails(fixes: readonly FixRow[]) {
   const changes = fixes.map((fix) => contentFixChangesSchema.parse(fix.changes));
 
-  const [locate, rowLabels, names, pictures] = await Promise.all([
+  const [locate, rowLabels, names, pictures, drawings] = await Promise.all([
     loadContentFixLocations(fixes),
     loadRowLabels(changes.flat()),
     loadStructureNames(changes.flat()),
     loadPictures(changes.flat()),
+    loadDrawings(changes.flat()),
   ]);
 
   const labels = new Map([...names, ...rowLabels]);
@@ -253,6 +272,7 @@ async function toDetails(fixes: readonly FixRow[]) {
   return fixes.map((fix, index) => ({
     ...fix,
     changes: changes[index] ?? [],
+    drawings,
     effects: readContentFixEffects(fix),
     location: locate(fix),
     media: readContentFixMedia(fix.media),

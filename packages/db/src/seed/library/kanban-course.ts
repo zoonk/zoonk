@@ -41,64 +41,75 @@ const firstBoard: SeedLesson = {
           kind: "interaction",
         },
         fields: {
-          cards: [
+          groups: [
             {
-              accepts: ["active"],
-              label: t("Posters", "Cartazes"),
-              reason: t(
+              id: "waiting",
+              label: t("To do", "A fazer"),
+              rule: t("Printing hasn’t started.", "A impressão não começou."),
+            },
+            {
+              id: "active",
+              label: t("Doing", "Fazendo"),
+              rule: t("Some copies are still missing.", "Ainda faltam cópias."),
+            },
+            {
+              id: "done",
+              label: t("Done", "Feito"),
+              rule: t("Every copy is ready.", "Todas as cópias estão prontas."),
+            },
+          ],
+          items: [
+            {
+              groupId: "active",
+              id: "posters",
+              text: t(
+                "Posters: the last copy is coming out of the printer.",
+                "Cartazes: a última cópia está saindo da impressora.",
+              ),
+              why: t(
                 "The printer is still working on the last poster.",
                 "A impressora ainda está imprimindo o último cartaz.",
               ),
-              state: t(
-                "The last copy is coming out of the printer.",
-                "A última cópia está saindo da impressora.",
-              ),
             },
             {
-              accepts: ["done"],
-              label: t("Badges", "Crachás"),
-              reason: t(
+              groupId: "done",
+              id: "badges",
+              text: t(
+                "Badges: the customer picked up the whole order.",
+                "Crachás: o cliente já retirou o pedido inteiro.",
+              ),
+              why: t(
                 "Every badge was ready for pickup.",
                 "Todos os crachás ficaram prontos para a retirada.",
               ),
-              state: t(
-                "The customer picked up the whole order.",
-                "O cliente já retirou o pedido inteiro.",
-              ),
             },
             {
-              accepts: ["waiting"],
-              label: t("Invitations", "Convites"),
-              reason: t(
+              groupId: "waiting",
+              id: "invitations",
+              text: t(
+                "Invitations: the design is approved, and printing starts tomorrow.",
+                "Convites: o cliente aprovou a arte, e a impressão começa amanhã.",
+              ),
+              why: t(
                 "The shop hasn’t printed the first invitation yet.",
                 "A gráfica ainda não imprimiu o primeiro convite.",
               ),
-              state: t(
-                "The design is approved. Printing starts tomorrow.",
-                "O cliente aprovou a arte. A impressão começa amanhã.",
-              ),
             },
           ],
-          columns: {
-            active: t("Doing", "Fazendo"),
-            done: t("Done", "Feito"),
-            waiting: t("To do", "A fazer"),
-          },
-          mode: "place",
         },
         practice: {
           bridge: {
             text: t(
-              "Show the next shift where each of three print jobs stands. Pick a card, then its column. Pick it again to move it.",
-              "O próximo turno precisa saber como está a impressão de três pedidos. Toque em um cartão e depois na coluna. Para mudar de lugar, toque no cartão de novo.",
+              "Show the next shift where each of three print jobs stands.",
+              "O próximo turno precisa saber como está a impressão de três pedidos.",
             ),
             title: t("Your turn at the print shop", "Sua vez na gráfica"),
           },
           hints: [
             {
               text: t(
-                "Pick an order, then tap a column heading.",
-                "Escolha um pedido e toque no nome de uma coluna.",
+                "Read what happened to each order last.",
+                "Leia o que aconteceu por último com cada pedido.",
               ),
             },
             {
@@ -110,7 +121,7 @@ const firstBoard: SeedLesson = {
           ],
         },
         prompt: t("Put each order in its column.", "Coloque cada pedido na sua coluna."),
-        template: "board",
+        template: "categorize",
       },
       kind: "activity",
       screen: "application",
@@ -150,8 +161,8 @@ const firstBoard: SeedLesson = {
 
 const printShop: SeedLesson = {
   description: t(
-    "Follow six print jobs across a Kanban board.",
-    "Acompanhe seis pedidos no quadro Kanban.",
+    "See how a limit changes each order’s share of the day.",
+    "Veja como um limite muda a parte do dia de cada pedido.",
   ),
   key: "print-shop",
   minutes: 3,
@@ -170,55 +181,58 @@ const printShop: SeedLesson = {
     {
       content: {
         check: {
+          answer: 3,
           explanation: t(
-            "With six orders at once, each gets just a sixth of the day. With two, each gets half a day. That lets the shop finish the first orders sooner and pick up new ones the next morning.",
-            "Com seis pedidos ao mesmo tempo, cada um recebe só um sexto do dia. Com dois, cada um recebe metade do dia. Assim a gráfica termina os primeiros pedidos mais cedo e começa outros na manhã seguinte.",
+            "With two orders at once, each gets half of the six-hour day. With all six, each would get just one hour, so none would be ready soon.",
+            "Com dois pedidos ao mesmo tempo, cada um recebe metade do dia de seis horas. Com os seis, cada um receberia só uma hora, e nenhum ficaria pronto logo.",
           ),
-          kind: "explore",
+          inputs: [{ name: "limit", value: 2 }],
+          kind: "numeric",
+          output: "hours",
+          question: t("How many hours does each order get?", "Quantas horas cada pedido recebe?"),
+          tolerance: { kind: "absolute", value: 0 },
+          unit: "h",
         },
         fields: {
-          capacity: 6,
-          cards: [
-            { label: t("Invitations", "Convites"), work: 4 },
-            { label: t("Posters", "Cartazes"), work: 6 },
-            { label: t("Badges", "Crachás"), work: 6 },
-            { label: t("Flyers", "Folhetos"), work: 9 },
-            { label: t("Signs", "Placas"), work: 8 },
-            { label: t("Tickets", "Ingressos"), work: 8 },
+          outputs: [
+            {
+              formula: "6 / limit",
+              id: "hours",
+              label: t("Hours for each order", "Horas por pedido"),
+              unit: "h",
+            },
           ],
-          columns: {
-            active: t("Doing", "Fazendo"),
-            done: t("Done", "Feito"),
-            waiting: t("To do", "A fazer"),
-          },
-          days: 5,
-          limits: { high: 6, low: 2 },
+          variables: [
+            {
+              initial: 6,
+              label: t("Orders at once", "Pedidos de uma vez"),
+              max: 6,
+              min: 1,
+              name: "limit",
+              step: 1,
+            },
+          ],
         },
         practice: {
           bridge: {
             text: t(
-              "Six orders are waiting. The team splits each day evenly among jobs in progress. Run five days, then change the limit to compare deliveries. There’s no single right limit.",
-              "Há seis pedidos na fila. A equipe divide o dia por igual entre os pedidos em andamento. Simule cinco dias e mude o limite para comparar as entregas. Não existe um limite ideal para toda gráfica.",
+              "Six orders are waiting. The team works six hours a day and splits them evenly among the orders in progress.",
+              "Há seis pedidos na fila. A equipe trabalha seis horas por dia e divide esse tempo por igual entre os pedidos em andamento.",
             ),
             title: t("Let’s run the print shop.", "Vamos organizar a gráfica."),
           },
           hints: [
+            { text: t("Move the limit and watch the hours.", "Mude o limite e observe as horas.") },
             {
               text: t(
-                "Advance one day. The bar on each card shows how much of the order is ready.",
-                "Avance um dia. A barra em cada cartão mostra quanto do pedido já ficou pronto.",
-              ),
-            },
-            {
-              text: t(
-                "After day five, switch limits. How soon is the first order ready this time?",
-                "Depois do quinto dia, troque o limite. Em que dia o primeiro pedido fica pronto desta vez?",
+                "Fewer orders at once means a bigger share for each.",
+                "Menos pedidos de uma vez, uma parte maior para cada um.",
               ),
             },
           ],
         },
-        prompt: t("Run the shop for five days.", "Simule cinco dias na gráfica."),
-        template: "board",
+        prompt: t("Give each order 3 hours a day.", "Dê 3 horas por dia a cada pedido."),
+        template: "formulaModel",
       },
       kind: "activity",
       screen: "application",
@@ -279,52 +293,89 @@ const repairShop: SeedLesson = {
       content: {
         check: {
           explanation: t(
-            "Working on the wheel alone gets it ready by Wednesday. Sharing the day lets the brakes and chain finish sooner, but the wheel takes longer. The best limit depends on which repairs need to leave first.",
-            "Com um serviço por vez, a roda fica pronta na quarta. Dividir o dia permite terminar o freio e a corrente mais cedo, mas a roda demora mais. O melhor limite depende de quais serviços precisam sair primeiro.",
+            "Working on the wheel alone gets it ready sooner. Sharing the day lets the quick repairs out first. The best limit depends on which repairs need to leave first.",
+            "Com um serviço por vez, a roda fica pronta antes. Dividir o dia libera primeiro os consertos rápidos. O melhor limite depende de quais serviços precisam sair primeiro.",
           ),
-          kind: "explore",
+          kind: "interaction",
         },
         fields: {
-          capacity: 6,
-          cards: [
-            { label: t("Wheel", "Roda"), work: 14 },
-            { label: t("Brakes", "Freio"), work: 4 },
-            { label: t("Chain", "Corrente"), work: 6 },
-            { label: t("Saddle", "Selim"), work: 3 },
+          groups: [
+            {
+              id: "one",
+              label: t("Limit of one", "Limite de um"),
+              rule: t(
+                "The first repair gets the whole day.",
+                "O primeiro conserto recebe o dia inteiro.",
+              ),
+            },
+            {
+              id: "three",
+              label: t("Limit of three", "Limite de três"),
+              rule: t("The day is split between bikes.", "O dia é dividido entre as bicicletas."),
+            },
           ],
-          columns: {
-            active: t("Repairs", "Na bancada"),
-            done: t("Ready", "Pronto"),
-            waiting: t("Queue", "Fila"),
-          },
-          days: 3,
-          limits: { high: 3, low: 1 },
+          items: [
+            {
+              groupId: "one",
+              id: "wheel",
+              text: t(
+                "The wheel is ready as soon as it can be.",
+                "A roda fica pronta o mais cedo possível.",
+              ),
+              why: t("Nothing else takes time from it.", "Nada mais tira tempo dela."),
+            },
+            {
+              groupId: "one",
+              id: "brakes",
+              text: t("The brakes wait for the wheel.", "O freio espera a roda."),
+              why: t(
+                "The next job starts only when a spot opens.",
+                "O próximo serviço só começa quando abre uma vaga.",
+              ),
+            },
+            {
+              groupId: "three",
+              id: "chain",
+              text: t(
+                "The chain starts on the first morning.",
+                "A corrente começa já na primeira manhã.",
+              ),
+              why: t(
+                "It’s third in line, and there’s room for it.",
+                "Ela é a terceira da fila, e há vaga para ela.",
+              ),
+            },
+            {
+              groupId: "three",
+              id: "slow",
+              text: t("The wheel takes extra days.", "A roda leva dias a mais."),
+              why: t(
+                "It shares the mechanic with other jobs.",
+                "Ela divide a mecânica com outros serviços.",
+              ),
+            },
+          ],
         },
         practice: {
           bridge: {
             text: t(
-              "The wheel comes first. Each morning the mechanic takes the next jobs in line and divides her time equally. Try one or three repairs at once to see which bikes leave by Wednesday. Either choice is fine.",
-              "A roda vem primeiro. Toda manhã a mecânica pega os próximos serviços da fila e divide o tempo por igual. Teste um ou três por vez para ver o que fica pronto até quarta. As duas escolhas valem.",
+              "The line is wheel, brakes, chain. Each morning the mechanic takes the next jobs and divides her time equally.",
+              "A fila é roda, freio e corrente. Toda manhã a mecânica pega os próximos serviços e divide o tempo por igual.",
             ),
             title: t("Let’s try both limits.", "Vamos testar os dois limites."),
           },
           hints: [
             {
               text: t(
-                "Advance a day to see which repairs start. Watch the bar under Wheel.",
-                "Avance um dia para ver quais serviços começam. Observe a barra em Roda.",
+                "Count how many bikes are on the stand.",
+                "Conte quantas bicicletas estão na bancada.",
               ),
             },
-            {
-              text: t(
-                "After Wednesday, switch limits. Follow the brakes this time.",
-                "Depois de quarta, troque o limite. Acompanhe o freio desta vez.",
-              ),
-            },
+            { text: t("Ask who is still in line.", "Pergunte quem ainda está na fila.") },
           ],
         },
-        prompt: t("Simulate three days of repairs.", "Simule três dias na oficina."),
-        template: "board",
+        prompt: t("Which limit makes this happen?", "Com qual limite isso acontece?"),
+        template: "categorize",
       },
       kind: "activity",
       screen: "application",

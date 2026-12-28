@@ -43,6 +43,7 @@ import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.tutor.FakeTutorApi
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.feature.tutor.TutorSuggestion
@@ -118,8 +119,27 @@ internal class LessonPlayerHarness(
         heldAnswer: LessonAnswer? = null,
         place: LessonPlace? = null,
         configure: FakeLessonPlayerApi.() -> Unit = {},
+    ) = play(
+        playable(steps).copy(targetLanguage = targetLanguage, readingScript = readingScript, place = place),
+        restoration,
+        pictures,
+        layoutDirection,
+        withTutor,
+        speech,
+        heldAnswer,
+        configure,
+    )
+
+    fun play(
+        lesson: PlayableLesson,
+        restoration: StateRestorationTester? = null,
+        pictures: PrivatePictures? = null,
+        layoutDirection: LayoutDirection? = null,
+        withTutor: Boolean = false,
+        speech: SpeechPlayer? = null,
+        heldAnswer: LessonAnswer? = null,
+        configure: FakeLessonPlayerApi.() -> Unit = {},
     ) {
-        val lesson = playable(steps).copy(targetLanguage = targetLanguage, readingScript = readingScript, place = place)
         api = FakeLessonPlayerApi(LessonLoad.Ready(lesson)).apply(configure)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         cache = AppCache(session, scope)

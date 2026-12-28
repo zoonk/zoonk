@@ -17,8 +17,6 @@ const OWNERS: Record<string, string> = {
     "An animation cue the character plays, not a request.",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
-  "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
-    "Audio calibration on the device, not a request.",
   "Features/Activities/Play/PlayBlock.swift: finishing, set":
     "A block's set holds its split inside the stage; closing it ends the microphone, the sound and the finish still out.",
   "Features/Activities/Play/PlayPractice.swift: set":
@@ -164,8 +162,6 @@ const OWNERS: Record<string, string> = {
   "Features/Today/TodayScreen.swift: goalSwitch, resuming": "A paused goal's Today has no split.",
   "Features/Tutor/TutorThreadView.swift: decisions":
     "The conversation holds what its cards' answers are waiting for above its lazy turns.",
-  "Features/Tutor/TutorThreadView.swift: pendingAsk":
-    "An offer is its panel's: dropped when the panel leaves; a panel drawn in its place takes it over once the thread is read (TutorConversation.ask).",
   "Features/Tutor/TutorTurnView.swift: blockOpen":
     "The answer owns its link. Its disappearance cancels it, including on resize; another tap is the accepted cost.",
   "Features/Voice/Audio/VoiceAnswerRecorder.swift: grading, recorder":

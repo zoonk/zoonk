@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.activities.isHandsOn
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
@@ -14,13 +15,17 @@ fun LessonPlayerState.recap(): LessonStep? {
 
     if (current.isReadStep || current.kind !in RECAP_QUESTION_KINDS) return null
 
+    val isChecked = phase == LessonPhase.Feedback && current.id in results
+
+    // Nothing offers help with a try before it's made.
+    if ((current.content as? StepContent.Activity)?.frame?.isHandsOn == true && !isChecked) return null
+
     val read =
         queue
             .take(position)
             .mapNotNull(steps::get)
             .filter { it.isRecapStep }
             .sortedBy { it.position }
-    val isChecked = phase == LessonPhase.Feedback && current.id in results
 
     // A screen written after the question was written knowing it and may answer it.
     return read.lastOrNull { it.position < current.position }

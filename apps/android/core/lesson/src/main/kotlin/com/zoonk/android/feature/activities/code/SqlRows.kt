@@ -1,11 +1,13 @@
 package com.zoonk.android.feature.activities.code
 
+import com.zoonk.android.ui.code.SPACE_CHARS
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
+import java.util.Locale
 import com.zoonk.api.models.ActivityExpectedRowsRowsInnerInner as ExpectedCell
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerRowsRowsInnerInner as AnswerCell
-import com.zoonk.api.models.TutorActivitySqlPlaygroundFieldsExpectedRowsInnerInner as TableCell
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFieldsExpectedRowsInnerInner as TableCell
 
 typealias SqlRows = List<List<JsonPrimitive>>
 
@@ -110,13 +112,18 @@ internal fun matchRows(
     return if (actual.columns == target.columns) compareRows(actual.rows, target.rows, orderMatters = false) else null
 }
 
-private val SQL_KEYWORDS = listOf("SELECT", "FROM", "WHERE", "AND", "OR", "ORDER BY", "DESC", "GROUP BY", "COUNT(*)")
+/** Every query needs these, so they're always there. */
+private val FIRST_WORDS = listOf("SELECT", "FROM")
 
-/** Main's `sqlSnippets`: SQL words, then each table and its columns, each label once. */
-internal fun sqlSnippets(tables: List<SqlTable>): List<CodeSnippet> =
-    (
-        SQL_KEYWORDS.map { CodeSnippet(it, it, "$it ") } +
-            tables.flatMap { table ->
-                listOf(CodeSnippet(table.name, table.name, "${table.name} ")) + table.columns.map { CodeSnippet(it.name, it.name, it.name) }
-            }
-    ).distinctBy(CodeSnippet::label)
+private val OTHER_WORDS = listOf("WHERE", "AND", "OR", "ORDER BY", "DESC", "GROUP BY", "COUNT(*)")
+
+/** Main's `sqlSnippets`: the words this query takes, then each table and its columns, each label once. */
+internal fun sqlSnippets(
+    solution: String,
+    tables: List<SqlTable>,
+): List<CodeSnippet> {
+    val query = " ${solution.uppercase(Locale.ROOT).split(Regex("[$SPACE_CHARS]+")).joinToString(" ")} "
+    val words = FIRST_WORDS + OTHER_WORDS.filter { " $it" in query }
+    val names = tables.flatMap { table -> listOf(table.name) + table.columns.map { it.name } }
+    return (words + names).distinct().map { CodeSnippet(it, it, "$it ") }
+}

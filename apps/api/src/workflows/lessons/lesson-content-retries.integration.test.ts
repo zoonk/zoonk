@@ -15,6 +15,7 @@ import { startOnce } from "../_shared/run-token";
 import { heldBackDraft } from "../_test-utils/held-back-draft";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput } from "../_test-utils/recorded-outputs";
+import { screensChapterFixture } from "../_test-utils/screens-chapter";
 import { getLessonContentHookToken } from "./lesson-content-result";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 
@@ -162,7 +163,7 @@ describe("lesson draft durability", () => {
         return true;
       });
 
-    const chapter = await libraryChapterFixture();
+    const chapter = await screensChapterFixture();
     const lesson = await recordedLessonFixture({ homeChapterId: chapter.id, level: "beginner" });
     await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
 

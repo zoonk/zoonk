@@ -2,6 +2,10 @@ package com.zoonk.android.feature.player.model
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
+import com.zoonk.android.feature.player.drawing.Drawing
+import com.zoonk.android.feature.player.drawing.DrawnEndings
+import com.zoonk.android.feature.player.drawing.DrawnScreen
+import com.zoonk.android.feature.player.drawing.DrawnTitle
 import com.zoonk.api.models.ActivityBaseMap
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityCheckNumeric
@@ -101,6 +105,9 @@ sealed interface StepContent {
         val minTolerance: ActivityTolerance? = null,
         val codeLanguage: CodeLanguageDescriptor? = null,
         val score: PlayScore? = null,
+        val drawn: DrawnEndings? = null,
+        /** A screen of the lesson's own already has this tool do its thing for the learner to watch. */
+        val isShownByLesson: Boolean = false,
     ) : StepContent {
         override val kind get() = StepKind.Activity
     }
@@ -114,6 +121,7 @@ sealed interface StepContent {
     data class Explanation(
         val content: ExplanationStepContent,
         val explore: ExploredActivity? = null,
+        val drawn: DrawnScreen? = null,
     ) : StepContent {
         override val kind get() = StepKind.Explanation
     }
@@ -126,6 +134,7 @@ sealed interface StepContent {
 
     data class Fact(
         val content: TextHook,
+        val drawn: DrawnTitle? = null,
     ) : StepContent {
         override val kind get() = StepKind.Hook
     }
@@ -148,6 +157,8 @@ sealed interface StepContent {
     data class Map(
         val map: LessonMap,
         val title: String,
+        /** What the map's cases are drawn from. */
+        val drawing: Drawing? = null,
     ) : StepContent {
         override val kind get() = StepKind.Map
     }
@@ -228,5 +239,3 @@ data class ActivityFrame(
     val practice: com.zoonk.api.models.ActivityPractice? = null,
     @kotlinx.serialization.Transient val hasSupportedCanvas: Boolean = true,
 )
-
-fun canvasOwnsAnswer(template: String): Boolean = template == "guessReveal"

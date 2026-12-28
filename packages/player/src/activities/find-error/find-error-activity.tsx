@@ -1,8 +1,8 @@
 "use client";
 
+import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { AnswerOptionGroup } from "@zoonk/learn/_components/answer-option";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
-import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
@@ -15,14 +15,21 @@ import {
   ACTIVITY_CARD_CLASS,
   ACTIVITY_CONTROL_CLASS,
   ActivityCanvas,
-  ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
+import { ToolHand } from "../_components/tool-hand";
 import { ACTIVITY_COLOR } from "../_utils/activity-colors";
 import { expectedInteraction } from "../_utils/activity-expected";
+import { useAnswerOnTouch } from "../_utils/use-answer-on-touch";
 import { type ActivityRendererProps } from "../activity-renderer";
 
 type FindErrorProps = ActivityRendererProps<"findError">;
+/** Down the steps, so none stands out. */
+const HAND_WAY = [
+  { x: 0, y: 56 },
+  { x: 0, y: 108 },
+] as const;
+
 type StepVerdict = "error" | "picked" | "plain";
 
 function StepNumber({ index, verdict }: { index: number; verdict: StepVerdict }) {
@@ -83,6 +90,7 @@ function FindErrorStep({
         ACTIVITY_CONTROL_CLASS,
         "focus-visible:border-ring flex w-full items-start gap-3 text-sm leading-snug sm:text-base",
         !isChecked &&
+          verdict === "plain" &&
           "not-aria-checked:hover:bg-accent aria-checked:bg-selected-tint picked:forced-fill contrast-more:aria-checked:border-input aria-checked:border-transparent",
         verdict === "error" && cn(ACTIVITY_COLOR.right.box, ACTIVITY_COLOR.right.soft),
         verdict === "picked" && cn(ACTIVITY_COLOR.wrong.box, ACTIVITY_COLOR.wrong.soft),
@@ -94,7 +102,7 @@ function FindErrorStep({
       type="button"
     >
       <LineMarker>
-        <StepNumber index={index} verdict={isChecked ? verdict : "plain"} />
+        <StepNumber index={index} verdict={verdict} />
       </LineMarker>
 
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -115,6 +123,7 @@ export function FindErrorActivity({
   content,
   expected,
   labelId,
+  missed = false,
   onAnswerChange,
   phase,
 }: FindErrorProps) {
@@ -125,17 +134,20 @@ export function FindErrorActivity({
   const errorId = expectedInteraction(expected, "selection")?.ids[0] ?? null;
   const isAiAnswer = fields.author === "ai";
   const interactionState = usePlayerInteractionState();
+  const { onPick } = useAnswerFeel();
+  const answerOnTouch = useAnswerOnTouch({ answer, content, onAnswerChange });
 
   function verdictOf(stepId: string): StepVerdict {
     if (stepId === errorId) {
       return "error";
     }
 
-    return isChecked && stepId === pickedId ? "picked" : "plain";
+    return (isChecked || missed) && stepId === pickedId ? "picked" : "plain";
   }
 
-  function toggle(stepId: string) {
-    onAnswerChange(stepId === pickedId ? null : { ids: [stepId], kind: "selection" });
+  function pick(stepId: string) {
+    onPick();
+    answerOnTouch({ ids: [stepId], kind: "selection" });
   }
 
   useNumberKeys({
@@ -148,56 +160,43 @@ export function FindErrorActivity({
         return false;
       }
 
-      toggle(step.id);
+      pick(step.id);
     },
   });
 
   return (
     <ActivityCanvas className="gap-4" labelId={labelId}>
-      <div className="flex flex-col gap-1">
-        <ActivityCanvasLabel className="font-medium">
-          {isAiAnswer
-            ? t("Someone asked an AI assistant")
-            : t({
-                description:
-                  "[exercise-heading] Heading for the exercise whose worked answer the learner checks for errors.",
-                message: "Problem",
-              })}
-        </ActivityCanvasLabel>
-        <RichTextBlocks
-          className="text-base leading-snug [&>p]:font-medium"
-          text={fields.problem}
-        />
-      </div>
-
       {isAiAnswer && (
         <p
-          className="text-muted-foreground flex items-start gap-2 text-sm"
+          className="text-muted-foreground flex items-center gap-2 text-sm"
           data-slot="find-error-ai-label"
         >
-          <LineMarker>
-            <BotIcon aria-hidden="true" className="size-4" />
-          </LineMarker>
-          {t("The AI’s answer. One step is wrong: spot the AI’s mistake.")}
+          <BotIcon aria-hidden="true" className="size-4" />
+          {t("The AI assistant’s answer")}
         </p>
       )}
 
-      <AnswerOptionGroup
-        aria-label={isAiAnswer ? t("The AI assistant’s answer") : t("Worked answer")}
-      >
-        {fields.steps.map((step, index) => (
-          <FindErrorStep
-            correction={fields.correction}
-            index={index}
-            isChecked={isChecked}
-            isPicked={step.id === pickedId}
-            key={step.id}
-            onToggle={() => toggle(step.id)}
-            text={step.text}
-            verdict={verdictOf(step.id)}
-          />
-        ))}
-      </AnswerOptionGroup>
+      <div className="relative">
+        <AnswerOptionGroup
+          aria-label={isAiAnswer ? t("The AI assistant’s answer") : t("Worked answer")}
+        >
+          {fields.steps.map((step, index) => (
+            <FindErrorStep
+              correction={fields.correction}
+              index={index}
+              isChecked={isChecked}
+              isPicked={step.id === pickedId}
+              key={step.id}
+              onToggle={() => pick(step.id)}
+              text={step.text}
+              verdict={verdictOf(step.id)}
+            />
+          ))}
+        </AnswerOptionGroup>
+        {phase === "answering" && !pickedId && (
+          <ToolHand isChoice className="top-7 left-1/2" through={HAND_WAY} />
+        )}
+      </div>
 
       <ActivityTextAlternative>
         {isAiAnswer

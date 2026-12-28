@@ -1,14 +1,12 @@
 package com.zoonk.android.feature.activities.reasoning
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -22,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,14 +41,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,8 +56,13 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.BarAction
+import com.zoonk.android.feature.activities.BarResult
+import com.zoonk.android.feature.activities.CanvasAsks
+import com.zoonk.android.feature.activities.ToolResult
 import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.maps.BaseMap
 import com.zoonk.android.feature.maps.BaseMapDrawing
@@ -74,27 +75,35 @@ import com.zoonk.android.feature.maps.MapPoint
 import com.zoonk.android.feature.maps.RegionTone
 import com.zoonk.android.feature.maps.drawBaseMap
 import com.zoonk.android.feature.maps.fitViewport
+import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityBaseMapPlacesInner
-import com.zoonk.api.models.TutorActivityMapExplorerFieldsPlacesInner
+import com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
 import kotlinx.coroutines.launch
 import kotlin.math.floor
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapExplorerContent
 
 val mapExplorerRenderer =
     ActivityRenderer(
-        badge = { null },
         canvas = { MapExplorerActivity(it) },
+        asksFirst = { asksAfterClues((it as MapExplorerContent).value) },
         explain = regionExplain,
         practice = regionPractice,
     )
 
-private typealias Place = TutorActivityMapExplorerFieldsPlacesInner
+/** A question about clues waits until every one was read. */
+private fun asksAfterClues(content: com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorer): Boolean =
+    content.fields.target == null &&
+        (
+            content.check is com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue ||
+                content.check is com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue
+        )
+
+private typealias Place = PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
 internal typealias ProjectedPlace = ActivityBaseMapPlacesInner
 
 @Composable
@@ -154,30 +163,16 @@ private fun MapExplorerActivity(props: ActivityProps) {
     val note = baseMapNote(fields.baseMapId)?.let { stringResource(it) }
     val selected = places.indexOfFirst { it.id == selectedId }
 
+    var isAsked by rememberWork("isAsked") { mutableStateOf(props.answer != null || props.phase != ActivityPhase.Answering) }
+    val isSearching = props.phase == ActivityPhase.Answering && !isAsked && asksAfterClues(content)
+    CanvasAsks(isSearching)
+
     fun select(id: String) {
         selectedId = id
         if (id !in visited) visited = visited + id
     }
 
     ActivityCanvas {
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            itemVerticalAlignment = Alignment.Bottom,
-        ) {
-            Text(
-                name,
-                Modifier.padding(end = 12.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                stringResource(R.string.activities_reasoning_map_clues, visited.size, places.size),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-            )
-        }
         MapView(
             map,
             baseMap.places,
@@ -188,7 +183,7 @@ private fun MapExplorerActivity(props: ActivityProps) {
             references,
             question,
             enabled = !props.isLocked,
-            onSelect = ::select,
+            onSelect = { select(it) },
         )
         if (map.drawing.legend.isNotEmpty() || note != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -196,7 +191,19 @@ private fun MapExplorerActivity(props: ActivityProps) {
                 note?.let { ActivityCanvasLabel(it) }
             }
         }
-        PlaceDetails(selected + 1, places.getOrNull(selected))
+    }
+    places.getOrNull(selected)?.takeUnless { props.missed || props.isChecked }?.let { place ->
+        BarResult(ToolResult("${selected + 1}. ${place.label}", AnnotatedString(place.reveals), FeedbackTone.Neutral))
+    }
+    if (isSearching) {
+        BarAction(
+            stringResource(R.string.player_action_continue),
+            onPress = {
+                selectedId = null
+                isAsked = true
+            },
+            enabled = visited.size >= places.size && !props.isLocked,
+        )
     }
 }
 
@@ -462,35 +469,6 @@ private fun LegendItem(item: BaseMapLegendItem) {
                 .border(1.dp, MaterialTheme.zoonk.vizGrid, RoundedCornerShape(2.dp)),
         )
         ActivityCanvasLabel(baseMapLabel(item.key)?.let { stringResource(it) } ?: item.key)
-    }
-}
-
-/** Main's `PlaceDetails`: what the shown place reveals. */
-@Composable
-private fun PlaceDetails(
-    number: Int,
-    place: Place?,
-) {
-    Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        if (place != null) {
-            Surface(
-                shape = RoundedCornerShape(ZoonkRadius.xl),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PlaceNumber(number, isVisited = true, isSelected = true)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(place.label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
-                        RichText(
-                            place.reveals,
-                            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 

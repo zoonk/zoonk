@@ -2,24 +2,7 @@ import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { type proposeContentFix } from "@zoonk/core/content-fixes/propose-content-fix";
 import { type withdrawContentFixes } from "@zoonk/core/content-fixes/withdraw-content-fix";
 import { NextResponse } from "next/server";
-
-export function loginRefusal(status: "forbidden" | "missingScope" | "unauthorized") {
-  switch (status) {
-    case "unauthorized":
-      return errors.unauthorized("Run `pnpm zoonk login` to sign in.");
-    case "forbidden":
-      return errors.forbidden("This login does not have staff access.");
-    case "missingScope":
-      return createErrorResponse({
-        code: "SCOPE_REQUIRED",
-        message:
-          "This login can only read. Run `pnpm zoonk login` again to propose fixes, draft lessons or apply repairs.",
-        status: httpStatus.forbidden,
-      });
-    default:
-      return status satisfies never;
-  }
-}
+import { loginRefusal } from "../../_utils/login-refusal";
 
 export function proposalResponse(result: Awaited<ReturnType<typeof proposeContentFix>>) {
   switch (result.status) {

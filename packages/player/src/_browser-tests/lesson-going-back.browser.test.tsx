@@ -55,7 +55,6 @@ vi.mock("../activities/_utils/activity-audio", async (importOriginal) => {
   };
 });
 
-const DEVICE_DELAY_KEY = "zoonk:rhythm-device-delay";
 const LETTER_SOUND = "https://audio.zoonk.test/ja-a.mp3";
 
 function immediateStops(stop: { mock: { calls: unknown[][] } }): number {
@@ -118,7 +117,6 @@ describe("going back to reread", () => {
     piano.silenced.mockClear();
     audioStart.hold = Promise.resolve();
     audioStart.started = 0;
-    localStorage.removeItem(DEVICE_DELAY_KEY);
   });
 
   it("keeps an activity as the learner left it until they come back and check it", async () => {
@@ -201,34 +199,19 @@ describe("going back to reread", () => {
     await expect.element(page.getByRole("button", { name: /^Check/u })).toBeVisible();
   });
 
-  it("starts a rhythm run or a sound check over when the learner leaves it halfway", async () => {
-    localStorage.removeItem(DEVICE_DELAY_KEY);
+  it("starts a rhythm run over when the learner leaves it halfway", async () => {
     const stop = vi.spyOn(AudioScheduledSourceNode.prototype, "stop");
     playLesson([reading, activity(activityContentFixtures.rhythmTapper)]);
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await page.getByRole("button", { exact: true, name: "Start the beat" }).click();
+    const startTapping = page.getByRole("button", { name: "Start tapping" });
+    await startTapping.click();
 
-    await expect
-      .element(page.getByRole("button", { name: "Skip for now" }))
-      .not.toBeInTheDocument();
-
-    await goBackAndReturn();
-
-    const soundCheckStops = immediateStops(stop);
-
-    expect(soundCheckStops).toBeGreaterThan(0);
-
-    await expect.element(page.getByRole("button", { name: "Skip for now" })).toBeVisible();
-
-    await page.getByRole("button", { name: "Skip for now" }).click();
-    await page.getByRole("button", { name: "Start tapping" }).click();
-
-    await expect.element(page.getByRole("button", { name: "Start tapping" })).toBeDisabled();
+    await expect.element(startTapping).toBeDisabled();
 
     await goBackAndReturn();
 
-    expect(immediateStops(stop)).toBeGreaterThan(soundCheckStops);
-    await expect.element(page.getByRole("button", { name: "Start tapping" })).toBeEnabled();
+    expect(immediateStops(stop)).toBeGreaterThan(0);
+    await expect.element(startTapping).toBeEnabled();
   });
 
   it("plays a screen's sound again when the learner comes back to it", async () => {
@@ -264,13 +247,12 @@ describe("going back to reread", () => {
     expect(new Set(played)).toStrictEqual(new Set([LETTER_SOUND]));
   });
 
-  it("never starts a sound check its screen was left before its sound came on", async () => {
-    localStorage.removeItem(DEVICE_DELAY_KEY);
+  it("never starts a rhythm its screen was left before its sound came on", async () => {
     const sound = Promise.withResolvers<null>();
     audioStart.hold = sound.promise;
     playLesson([reading, activity(activityContentFixtures.rhythmTapper)]);
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await page.getByRole("button", { exact: true, name: "Start the beat" }).click();
+    await page.getByRole("button", { name: "Start tapping" }).click();
     await page.getByRole("button", { name: "Previous screen" }).click();
 
     await expect.element(page.getByRole("heading", { name: "Two kinds of change" })).toBeVisible();
@@ -283,25 +265,21 @@ describe("going back to reread", () => {
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect
-      .element(page.getByRole("button", { exact: true, name: "Start the beat" }))
-      .toBeVisible();
-
-    await expect.element(page.getByRole("button", { name: "Skip for now" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Start tapping" })).toBeEnabled();
   });
 
   it("stops every note of a melody when the learner leaves it", async () => {
     playLesson([reading, activity(activityContentFixtures.notationPlayer)]);
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await page.getByRole("button", { name: "Play the melody" }).click();
+    await page.getByRole("button", { exact: true, name: "Listen" }).click();
 
-    await expect.element(page.getByText(/^Bar \d of 4$/u)).toBeVisible();
+    await expect.poll(() => document.querySelector(".notation-playing")).not.toBeNull();
     expect(piano.silenced).not.toHaveBeenCalled();
 
     await goBackAndReturn();
 
     expect(piano.silenced).toHaveBeenCalledTimes(piano.start.mock.calls.length);
-    await expect.element(page.getByRole("button", { name: "Play the melody" })).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Listen" })).toBeVisible();
   });
 
   it("never plays a melody its screen was left before its sound came on", async () => {
@@ -310,7 +288,7 @@ describe("going back to reread", () => {
 
     playLesson([reading, activity(activityContentFixtures.notationPlayer)]);
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await page.getByRole("button", { name: "Play the melody" }).click();
+    await page.getByRole("button", { exact: true, name: "Listen" }).click();
     await page.getByRole("button", { name: "Previous screen" }).click();
 
     await expect.element(page.getByRole("heading", { name: "Two kinds of change" })).toBeVisible();

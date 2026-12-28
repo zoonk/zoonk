@@ -297,7 +297,12 @@ export function LessonPlayerProvider({
 
   const runtime = { actions, played: state, screen, state: shown };
 
-  const presented = usePracticeReplay({ dispatch, runtime, submitRetry });
+  const presented = usePracticeReplay({
+    dispatch,
+    language: lesson.language,
+    runtime,
+    submitRetry,
+  });
 
   return (
     <LessonPlayerConfigContext value={config}>
@@ -328,6 +333,8 @@ async function startAfter(recovering: Promise<void> | undefined, start: () => vo
 
 function lessonDetails(lesson: LessonPlayerProviderProps["lesson"]) {
   return {
+    drawing: lesson.drawing,
+    icons: lesson.icons,
     id: lesson.id,
     language: lesson.language,
     readingScript: lesson.readingScript ?? null,

@@ -3,10 +3,6 @@ import Foundation
 /// The lines a code runner's or tracer's program reads, one per typed line, as core's
 /// `program-input.ts` defines them.
 public enum ProgramInput {
-  /// What a learner's run may send, as core's `programInputSchema` takes it.
-  public static let maxLines = 100
-  public static let maxLineLength = 1000
-
   /// Core's `READ_CALLS`, with JavaScript's ASCII `\w`.
   private static let readCalls: [String: NSRegularExpression] = [
     "javascript": try! NSRegularExpression(pattern: #"(?<![A-Za-z0-9_$.])prompt\s*\("#),
@@ -52,34 +48,6 @@ public enum ProgramInput {
     }
   }
 
-  /// A field's text as the lines a run sends: each line as typed, cut to what a run may send.
-  /// The server counts a line's length in UTF-16 units, as JavaScript does.
-  public static func lines(_ text: String) -> [String] {
-    text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
-      .prefix(maxLines)
-      .map { String(decoding: $0.utf16.prefix(maxLineLength), as: UTF16.self) }
-  }
-
-  /// The lines a run sends for what the field holds: blank lines at the end, such as a Return
-  /// pressed after the last line, leave the activity's own lines.
-  public static func runLines(_ lines: [String], activity: [String]) -> [String] {
-    EditorSource.sameInput(withoutTrailingBlanks(lines), withoutTrailingBlanks(activity))
-      ? activity : lines
-  }
-
-  private static func withoutTrailingBlanks(_ lines: [String]) -> [String] {
-    var lines = lines
-
-    while lines.last?.isEmpty == true {
-      lines.removeLast()
-    }
-
-    return lines
-  }
-
-  public static func text(_ lines: [String]) -> String {
-    lines.joined(separator: "\n")
-  }
 }
 
 /// Where a tracer's input line is at the step shown.

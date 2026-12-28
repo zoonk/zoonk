@@ -9,6 +9,10 @@ struct PlayableLesson: Hashable, Sendable {
   let chapterTitle: String?
   var chapterID: String?
   let steps: [LessonStep]
+  var drawing: LessonDrawing? = nil
+  /// By the name its screens give them, where there's no drawing to keep them. Nil while one isn't
+  /// drawn.
+  var icons: [String: LessonIcon?]? = nil
   let summary: LessonSummary?
   let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
   var guestRuns: [String: String] = [:]
@@ -26,6 +30,12 @@ struct PlayableLesson: Hashable, Sendable {
   var pendingChangeId: String? = nil
   var deferredPractice:
     Components.Schemas.PlayableLibraryLessonResponseReady.LessonPayload.DeferredPracticePayload?
+}
+
+extension [String: Components.Schemas.LessonIcon?] {
+  var lessonIcons: [String: LessonIcon?] {
+    mapValues { $0.map { LessonIcon(url: $0.url, smallUrl: $0.smallUrl) } }
+  }
 }
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
@@ -167,6 +177,8 @@ struct LessonPlayerAPI: Sendable {
             id: lesson.id, title: lesson.title, language: lesson.language,
             targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
             chapterID: lesson.chapter?.id, steps: lesson.steps,
+            drawing: lesson.drawing?.value1.wrappedValue,
+            icons: lesson.icons?.additionalProperties.lessonIcons,
             summary: lesson.summary?.value1,
             tutorSuggestions: ready.tutorSuggestions,
             guestRuns: Dictionary(
@@ -694,9 +706,6 @@ extension LessonStepResult {
     }
     if case .SetupReadings(let result) = payload.activityReadings {
       setupReadings = try? JSONValue(encoding: result)
-    }
-    if case .SceneReadings(let result) = payload.activityReadings {
-      sceneOutcomes = try? JSONValue(encoding: result.outcomes)
     }
     if case .SketchReadings(let drawing) = payload.activityReadings,
       let value = try? JSONValue(encoding: drawing)

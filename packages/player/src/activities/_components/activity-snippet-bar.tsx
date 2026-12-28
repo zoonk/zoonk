@@ -1,8 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
-import { useExtracted } from "next-intl";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useRef } from "react";
 import { type CodeSnippet, insertAtCursor } from "../_utils/insert-at-cursor";
 
@@ -53,48 +52,43 @@ export function useInsertSnippet({
   return { fieldRef, insert };
 }
 
+/** Words and symbols that are hard to type on a phone, each one press away and all in sight. */
 export function ActivitySnippetBar({
-  disabled,
+  isDone,
   label,
   onInsert,
   snippets,
 }: {
-  disabled?: boolean;
+  /** Nothing is left to type: they leave, and their room stays so nothing under them moves. */
+  isDone: boolean;
   label: string;
   onInsert: (snippet: CodeSnippet) => void;
   snippets: readonly (CodeSnippet & { label: string; name: string })[];
 }) {
-  const t = useExtracted();
-
   return (
-    <HorizontalScroll
-      controls="beside"
-      labels={{ left: t("Scroll left"), right: t("Scroll right") }}
+    <div
+      aria-label={label}
+      className={cn("flex flex-wrap gap-2", isDone && "invisible")}
+      data-slot="activity-snippet-bar"
+      inert={isDone}
+      role="group"
     >
-      <div
-        aria-label={label}
-        className="flex w-max min-w-full gap-2"
-        data-slot="activity-snippet-bar"
-        role="group"
-      >
-        {snippets.map((snippet) => (
-          <Button
-            aria-label={
-              snippet.name === snippet.label ? undefined : `${snippet.label}, ${snippet.name}`
-            }
-            className="min-w-(--control-height) px-3 font-mono text-sm font-normal focus-visible:ring-inset"
-            size="lg"
-            variant="secondary"
-            disabled={disabled}
-            key={snippet.label}
-            onClick={() => onInsert(snippet)}
-            onMouseDown={(event) => event.preventDefault()}
-            type="button"
-          >
-            {snippet.label}
-          </Button>
-        ))}
-      </div>
-    </HorizontalScroll>
+      {snippets.map((snippet) => (
+        <Button
+          aria-label={
+            snippet.name === snippet.label ? undefined : `${snippet.label}, ${snippet.name}`
+          }
+          className="min-w-(--control-height) px-3 font-mono text-sm font-normal"
+          key={snippet.label}
+          onClick={() => onInsert(snippet)}
+          onMouseDown={(event) => event.preventDefault()}
+          size="lg"
+          type="button"
+          variant="outline"
+        >
+          {snippet.label}
+        </Button>
+      ))}
+    </div>
   );
 }
