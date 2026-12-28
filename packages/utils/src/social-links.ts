@@ -1,5 +1,5 @@
+import { isWebUrl } from "./is-web-url";
 import { normalizeString } from "./string";
-import { isWebUrl } from "./web-url";
 
 /**
  * How each network writes the address of an account, without its protocol or a phone's or a

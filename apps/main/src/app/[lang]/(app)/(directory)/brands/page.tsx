@@ -5,11 +5,8 @@ import { listPublicBrands } from "@zoonk/core/brands/directory/list-brands";
 import { listFollowedBrands } from "@zoonk/core/brands/following/list-followed-brands";
 import { listFollowedPeople } from "@zoonk/core/people/following/list-followed-people";
 import { Page, PageTitle } from "@zoonk/learn/_components/page";
-import {
-  BrandDirectory,
-  FollowedBrands,
-  FollowedBrandsPending,
-} from "@zoonk/learner-web/brands/brand-directory";
+import { BrandDirectory } from "@zoonk/learner-web/brands/brand-directory";
+import { FollowedBrands, FollowedBrandsPending } from "@zoonk/learner-web/brands/followed-brands";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { type Metadata } from "next";

@@ -1,11 +1,11 @@
 "use client";
 
 import { SortableGrip, SortableList } from "@zoonk/learn/_components/sortable-list";
-import { SOCIAL_ICONS } from "@zoonk/ui/components/brand-icons";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
+import { SOCIAL_ICONS } from "@zoonk/ui/components/social-icons";
 import { type readSocialLink } from "@zoonk/utils/social-link";
 import { getSocialNetwork } from "@zoonk/utils/social-networks";
 import { LinkIcon, XIcon } from "lucide-react";

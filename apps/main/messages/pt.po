@@ -2537,11 +2537,6 @@ msgctxt "SRKiHC"
 msgid "Go to its own site"
 msgstr "Acessar o site da empresa"
 
-#: src/components/brands/profile-menu.tsx
-msgctxt "iy5gGp"
-msgid "We couldn’t open this menu. Try again."
-msgstr "Não foi possível abrir este menu. Tente de novo."
-
 #: src/components/brands/profile-page.tsx
 msgctxt "9AcATF"
 msgid "Jobs"

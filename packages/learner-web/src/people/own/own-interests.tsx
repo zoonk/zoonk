@@ -9,10 +9,9 @@ import { HeartIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ProfileEmpty } from "../../profile/profile-empty";
-import { AddInterestSheet } from "./add-interest-sheet";
-import { InterestSheet } from "./interest-sheet";
 import { AddRow, OnYourPage, ROW_BUTTON_CLASS } from "./own-list";
 import { useOwnPage } from "./own-page-context";
+import { addInterestSheet, interestSheet } from "./own-sheets";
 import { RowSwitch } from "./row-switch";
 
 type Interest = OwnPage["interests"][number];
@@ -23,7 +22,7 @@ function OwnInterest({ interest, onOpen }: { interest: Interest; onOpen: () => v
 
   return (
     <div className="flex items-center gap-3">
-      <button className={ROW_BUTTON_CLASS} onClick={onOpen} type="button">
+      <button {...interestSheet.opener} className={ROW_BUTTON_CLASS} onClick={onOpen} type="button">
         <span className="text-muted-foreground flex w-5 shrink-0 justify-center">
           <Icon aria-hidden="true" className="size-4" />
         </span>
@@ -44,6 +43,8 @@ export function OwnInterests() {
   const { page } = useOwnPage();
   const [isAdding, setIsAdding] = useState(false);
   const [edited, setEdited] = useState<Interest | null>(null);
+  addInterestSheet.useLoadAfterPage();
+  interestSheet.useLoadAfterPage({ enabled: page.interests.length > 0 });
 
   const addInterest = t({
     description: "Adds something somebody likes to their page.",
@@ -63,13 +64,16 @@ export function OwnInterests() {
                 onOpen={() => setEdited(interest)}
               />
             ))}
-            <AddRow onClick={() => setIsAdding(true)}>{addInterest}</AddRow>
+            <AddRow {...addInterestSheet.opener} onClick={() => setIsAdding(true)}>
+              {addInterest}
+            </AddRow>
           </ListGroup>
         </div>
       ) : (
         <ProfileEmpty
           action={
             <Button
+              {...addInterestSheet.opener}
               icon={<PlusIcon aria-hidden="true" />}
               onClick={() => setIsAdding(true)}
               variant="outline"
@@ -84,9 +88,9 @@ export function OwnInterests() {
           })}
         />
       )}
-      {isAdding && <AddInterestSheet onClose={() => setIsAdding(false)} />}
+      {isAdding && <addInterestSheet.Sheet onClose={() => setIsAdding(false)} />}
       {edited && (
-        <InterestSheet interest={edited} key={edited.id} onClose={() => setEdited(null)} />
+        <interestSheet.Sheet interest={edited} key={edited.id} onClose={() => setEdited(null)} />
       )}
     </>
   );

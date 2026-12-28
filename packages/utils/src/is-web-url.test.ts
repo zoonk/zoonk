@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isWebUrl } from "./web-url";
+import { isWebUrl } from "./is-web-url";
 
 describe(isWebUrl, () => {
   it.each(["https://example.com/a?b=c#d", "http://example.com", "https://müller.example/x"])(

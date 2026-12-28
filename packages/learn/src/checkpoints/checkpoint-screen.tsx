@@ -1,8 +1,6 @@
 "use client";
 
 import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
-import { afterPageLoad } from "@zoonk/utils/after-page-load";
-import { useEffect } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { usePreloadBaseMaps } from "../maps/base-map-store";
 import { createOnDemandTaskScreen } from "../shell/on-demand-task-screen";
@@ -29,11 +27,8 @@ export function CheckpointScreen({
   soundsEnabled: boolean;
 }) {
   usePreloadBaseMaps(checkpoint);
+  checkpointResult.useLoadAfterPage();
   const duel = useCheckpointDuel({ actions, checkpoint });
-
-  useEffect(() => {
-    void afterPageLoad().then(() => checkpointResult.load());
-  }, []);
 
   return (
     <CheckpointContext value={{ buddy, checkpoint, duel, hrefs, soundsEnabled }}>
