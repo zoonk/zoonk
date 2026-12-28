@@ -121,7 +121,8 @@ struct ProfileEditorView: View {
                     .textContentType(.username)
                     .focused($focusedField, equals: .username)
                     .accessibilityHint(
-                      usernameStatus == .taken ? takenUsername : usernameRules,
+                      usernameStatus == .taken
+                        ? usernameHint.takenUsername : usernameHint.usernameRules,
                       isEnabled: isRequiredSetup
                         && (usernameStatus == .taken || usernameStatus == .invalid))
                   }
@@ -204,7 +205,9 @@ struct ProfileEditorView: View {
       }
     }
     .task(id: normalizedUsername) {
-      await checkUsername()
+      if usernameStatus == .checking, let check = await session.checkAddress(normalizedUsername) {
+        usernameCheck = check
+      }
     }
     .task(id: saving.outcome) {
       // Taken since it was suggested: the next Continue saves another.
@@ -253,62 +256,8 @@ struct ProfileEditorView: View {
       normalizedUsername, current: (account.user.username ?? "").lowercased(), check: usernameCheck)
   }
 
-  @ViewBuilder
-  private var usernameHint: some View {
-    switch usernameStatus {
-    case .checking:
-      HStack(spacing: 6) {
-        ProgressView()
-          .controlSize(.mini)
-        Text("Checking…", tableName: "Account", comment: "While a typed username is being checked")
-      }
-    case .available:
-      Text(
-        "\(normalizedUsername) is available", tableName: "Account",
-        comment: "The typed username is free; the argument is the username"
-      )
-      .foregroundStyle(.successText)
-    case .taken:
-      takenUsername.foregroundStyle(.destructiveText)
-    case .idle:
-      usernameRules
-    case .invalid:
-      usernameRules
-        .foregroundStyle(.destructiveText)
-    }
-  }
-
-  private var takenUsername: Text {
-    Text("\(normalizedUsername) is already taken", tableName: "Account")
-  }
-
-  private var usernameRules: Text {
-    Text(
-      "3–30 characters. Letters a–z, numbers, and underscores only.",
-      tableName: "Account")
-  }
-
-  private func checkUsername() async {
-    let candidate = normalizedUsername
-
-    guard usernameStatus == .checking else {
-      return
-    }
-
-    do {
-      try await Task.sleep(for: .milliseconds(300))
-    } catch {
-      return
-    }
-
-    let isAvailable = await session.isUsernameAvailable(candidate)
-
-    guard !Task.isCancelled else {
-      return
-    }
-
-    let status: UsernameStatus = isAvailable.map { $0 ? .available : .taken } ?? .idle
-    usernameCheck = UsernameCheck(username: candidate, status: status)
+  private var usernameHint: UsernameHint {
+    UsernameHint(normalizedUsername: normalizedUsername, usernameStatus: usernameStatus)
   }
 
   private func save() {
@@ -366,4 +315,63 @@ struct ProfileEditorView: View {
       isRequiredSetup: false)
   }
   .environment(SessionStore.preview())
+}
+
+struct UsernameHint: View {
+  let normalizedUsername: String
+  let usernameStatus: UsernameStatus
+  var body: some View {
+    switch usernameStatus {
+    case .checking:
+      HStack(spacing: 6) {
+        ProgressView()
+          .controlSize(.mini)
+        Text("Checking…", tableName: "Account", comment: "While a typed username is being checked")
+      }
+    case .available:
+      Text(
+        "\(normalizedUsername) is available", tableName: "Account",
+        comment: "The typed username is free; the argument is the username"
+      )
+      .foregroundStyle(.successText)
+    case .taken:
+      takenUsername.foregroundStyle(.destructiveText)
+    case .idle:
+      usernameRules
+    case .invalid:
+      usernameRules
+        .foregroundStyle(.destructiveText)
+    }
+  }
+
+  var takenUsername: Text {
+    Text("\(normalizedUsername) is already taken", tableName: "Account")
+  }
+
+  var usernameRules: Text {
+    Text(
+      "3–30 characters. Letters a–z, numbers, and underscores only.",
+      tableName: "Account")
+  }
+
+}
+
+extension SessionStore {
+  func checkAddress(_ candidate: String) async -> UsernameCheck? {
+
+    do {
+      try await Task.sleep(for: .milliseconds(300))
+    } catch {
+      return nil
+    }
+
+    let isAvailable = await isUsernameAvailable(candidate)
+
+    guard !Task.isCancelled else {
+      return nil
+    }
+
+    let status: UsernameStatus = isAvailable.map { $0 ? .available : .taken } ?? .idle
+    return UsernameCheck(username: candidate, status: status)
+  }
 }

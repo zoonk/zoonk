@@ -29,6 +29,7 @@ struct PagePublication: View {
   @State private var year = ""
   @State private var asksMonth = false
   @State private var username = ""
+  @State private var check: UsernameCheck?
   @State private var adultOn: String?
   @State private var feedback = false
   @State private var fixDetails = false
@@ -65,12 +66,15 @@ struct PagePublication: View {
   }
 
   private var address: some View {
-    Form {
+    let candidate = username.pageWords.lowercased()
+    let status = UsernameStatus.of(candidate, current: "", check: check)
+    return Form {
       Section {
         TextField(text: $username) { Text("Username", tableName: "Account") }
           .textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.username)
       } footer: {
-        UsernameAddresses(name: username)
+        UsernameHint(normalizedUsername: candidate, usernameStatus: status)
+        if UsernameStatus.isWellFormed(candidate) { UsernameAddresses(name: candidate) }
       }
       if let issue = request.issue { PageIssueNote(issue: issue) }
     }
@@ -81,21 +85,29 @@ struct PagePublication: View {
     .task {
       if let suggested = await session.usernameSuggestion(), !Task.isCancelled, username.isEmpty {
         username = suggested
+        check = UsernameCheck(username: suggested, status: .available)
       }
+    }
+    .task(id: candidate) {
+      if status == .checking, let answer = await session.checkAddress(candidate) { check = answer }
     }
     .bottomBar {
       BusyButton(isBusy: request.busy) {
         request.run {
-          guard
-            case .saved = await session.updateProfile(
-              name: page.name, username: username.lowercased()), !Task.isCancelled
-          else { return .failed }
+          let result = await session.updateProfile(name: page.name, username: candidate)
+          guard !Task.isCancelled else { return .failed }
+          if result == .failed(.usernameTaken) {
+            check = UsernameCheck(username: candidate, status: .taken)
+            return nil
+          }
+          guard result == .saved else { return .failed }
           await store.own.refresh()
           return store.own.value?.username == nil ? .failed : nil
         }
       } label: {
         Text("Continue", tableName: "People", comment: "Save your username and review the page.")
-      }.buttonStyle(.mainAction).disabled(!UsernameStatus.isWellFormed(username.lowercased()))
+      }.buttonStyle(.mainAction).disabled(
+        !UsernameStatus.isWellFormed(candidate) || !status.canSave)
     }
   }
 

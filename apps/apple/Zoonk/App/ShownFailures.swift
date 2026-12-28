@@ -21,7 +21,7 @@ extension AccountFailure {
     case .emailCodeDelivery, .profileSave, .accountDeletion, .signOut:
       .change
     case .accountMismatch, .appleAccountRequired, .disposableEmail, .expiredCode, .invalidCode,
-      .lockedCode, .invalidEmail, .network, .rateLimited, .usernameTaken, .validation:
+      .lockedCode, .invalidEmail, .network, .rateLimited, .nameRefused, .usernameTaken, .validation:
       nil
     }
   }
