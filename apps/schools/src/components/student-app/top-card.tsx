@@ -1,5 +1,6 @@
 "use client";
 
+import { showNearDay } from "@/lib/school-clock";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type DayItem } from "@zoonk/core/schools/student/day-contract";
@@ -53,12 +54,22 @@ export function TopCard({
   const showDays = useTestDays();
   const language = useAppLocale();
 
-  const { dueOn, minutes, opensOn } = item;
+  const { dueOn, kind, minutes, opensOn } = item;
+
+  // A test is on its days, and anything else is done by its own.
+  const showDue = (day: string) =>
+    kind === "test"
+      ? showDays({ day, opensOn, today })
+      : t({
+          description: "How long a test stays open. {day} is a weekday or a date.",
+          message: "Until {day}",
+          values: { day: showNearDay({ day, locale: language, today }) },
+        });
 
   // How long it takes, and how long there still is. Something late is simply next, so its day is left out.
   const detail = [
     minutes && t("{minutes, number} min", { minutes }),
-    dueOn && dueOn >= today && showDays({ day: dueOn, opensOn, today }),
+    dueOn && dueOn >= today && showDue(dueOn),
   ]
     .filter(Boolean)
     .join(" · ");

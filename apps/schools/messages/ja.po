@@ -9379,6 +9379,7 @@ msgstr "この役割の人"
 #. The last day someone has a role at a school.
 #. How long a test stays open. {day} is a weekday or a date.
 #: src/components/roles/role-people.tsx
+#: src/components/student-app/top-card.tsx
 #: src/components/tests/use-test-days.ts
 msgctxt "AoZ6rD"
 msgid "Until {day}"
