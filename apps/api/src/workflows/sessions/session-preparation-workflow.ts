@@ -32,7 +32,7 @@ import {
 import { countLessonsBeingWrittenStep } from "./steps/session-preparation-steps";
 
 export type SessionPreparationResult =
-  | { laterLessonIds: string[]; lessonIds: string[]; status: "prepared" }
+  | { lessonIds: string[]; status: "prepared" }
   | { status: "alreadyRunning" | "guest" | "skipped" };
 
 const WRITING_POLL = "15s";
@@ -213,11 +213,7 @@ async function prepareLessons({
     });
   }
 
-  return {
-    laterLessonIds: preparation.laterLessonIds,
-    lessonIds: preparation.lessonIds,
-    status: "prepared",
-  };
+  return { lessonIds: preparation.lessonIds, status: "prepared" };
 }
 
 export async function sessionPreparationWorkflow(

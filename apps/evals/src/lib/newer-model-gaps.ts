@@ -3,7 +3,7 @@ import path from "node:path";
 import { AI_TASK_IMPORT } from "@/lib/model-chains";
 import { EVAL_MODELS } from "@/lib/models";
 import { isAtMostSlight, isNewerModel } from "@/lib/newer-model";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
+import { PRICES } from "./prices";
 
 const ROOT = path.resolve("../..");
 const PRODUCTION_DIRS = ["packages/ai/src", "packages/core/src", "apps/api/src", "apps/main/src"];
@@ -16,8 +16,8 @@ const RELATIVE_IMPORT = /from "(?<specifier>\.{1,2}\/[^"]+)"/gu;
 export type NamedModel = { file: string; model: string; newer: string[] };
 
 function costsAtMostSlightlyMore({ model, rival }: { model: string; rival: string }): boolean {
-  const price = GATEWAY_PRICES.models[model];
-  const rivalPrice = GATEWAY_PRICES.models[rival];
+  const price = PRICES.models[model];
+  const rivalPrice = PRICES.models[rival];
 
   return (["input", "output"] as const).every((side) => {
     const cost = price?.[side] ?? Infinity;

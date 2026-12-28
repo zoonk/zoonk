@@ -5,6 +5,7 @@ import { readOptionalText } from "@/lib/comparisons/storage";
 import { settleWithConcurrency } from "@/lib/concurrency";
 import { getCallsCost } from "@/lib/cost";
 import { routeEvalCalls } from "@/lib/eval-tier";
+import { PRICES } from "@/lib/prices";
 import { pullSavedResults } from "@/lib/saved-results";
 import { getMeteredCalls, meterModelCalls } from "@/lib/spend-meter";
 import {
@@ -15,7 +16,6 @@ import {
 import { CALIBRATION_KEYS_PATH } from "@/tasks/grade-essay/calibration-cases";
 import { SAF_KEY_SOURCES } from "@/tasks/grade-essay/cases/saf";
 import { SOURCE_QUESTIONS, type SourceQuestion } from "@/tasks/grade-essay/cases/source-questions";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import {
   type WritingPromptInput,
   getWritingKeyWriter,
@@ -105,7 +105,7 @@ async function main() {
     return [];
   });
 
-  const spent = getCallsCost({ calls: getMeteredCalls(), prices: GATEWAY_PRICES });
+  const spent = getCallsCost({ calls: getMeteredCalls(), prices: PRICES });
   const written = new Set(keys.map(({ questionId }) => questionId));
 
   const kept = (saved?.keys ?? []).filter(

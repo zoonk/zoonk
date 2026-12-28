@@ -397,9 +397,9 @@ async function ownerPacketToRead({
 
 export async function saveResponse(
   args: ImportArgs,
-  receipt: { channel: Reader["channel"] } & Pick<Attempt, "costUsd" | "seatContext">,
+  receipt: { channel: Reader["channel"] } & Pick<Attempt, "costUsd">,
 ) {
-  const { channel, costUsd, seatContext } = receipt;
+  const { channel, costUsd } = receipt;
   const dir = directory(args.taskId, args.id);
   const manifest = await readOptional(path.join(dir, "manifest.json"), manifestSchema);
   const sealed = manifest?.packets.find((item) => item.id === args.packetId);
@@ -422,11 +422,8 @@ export async function saveResponse(
   if (
     parsed.success &&
     previous?.reader.channel === channel &&
-    hashJson({
-      costUsd: previous.costUsd,
-      response: previous.response,
-      seatContext: previous.seatContext,
-    }) === hashJson({ costUsd, response, seatContext })
+    hashJson({ costUsd: previous.costUsd, response: previous.response }) ===
+      hashJson({ costUsd, response })
   ) {
     return previous;
   }
@@ -452,7 +449,6 @@ export async function saveResponse(
     reader: { ...sealed.reader, channel },
     recordedAt: ownerTimestamp(channel),
     response,
-    seatContext,
   });
 }
 export function importVerdicts(args: ImportArgs) {

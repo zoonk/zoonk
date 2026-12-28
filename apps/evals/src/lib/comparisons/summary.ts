@@ -1,5 +1,6 @@
 import { summarizeRunLatency } from "../eval-tier";
 import { meetsLatencyBudget } from "../latency";
+import { SEAT_TIER } from "../types";
 import { hasBlockingCheck, hasCheckFailure } from "./check-policy";
 import {
   type CaseVotes,
@@ -104,7 +105,7 @@ function summarizeFlaws(flaws: Flaw[]): { rows: FlawRow[]; total: FlawRow[] } {
 /**
  * Waits measured at another tier than production's never stand in for the learner's, so p50 and
  * p95 stay unknown and only the budget check reads them. A slot sealed before slots recorded their
- * wait ran at production's tier.
+ * wait ran at production's tier. The API's runs price a side when it has any, as in `eval:run`.
  */
 function measureDelivery(comparison: Comparison, side: Side) {
   const runs = comparison.manifest.runsCompared;
@@ -117,7 +118,9 @@ function measureDelivery(comparison: Comparison, side: Side) {
     .flatMap((run) => run.failures.filter((failure) => failure.side === side))
     .reduce((sum, failure) => sum + failure.costUsd, 0);
 
-  const cost = matched.reduce((sum, slot) => sum + slot.costUsd, failedCost);
+  const apiRuns = matched.filter((slot) => slot.wait?.tier !== SEAT_TIER);
+  const priced = apiRuns.length > 0 ? apiRuns : matched;
+  const cost = priced.reduce((sum, slot) => sum + slot.costUsd, failedCost);
 
   const latency = summarizeRunLatency(
     matched.map((slot) => ({
@@ -126,7 +129,11 @@ function measureDelivery(comparison: Comparison, side: Side) {
     })),
   );
 
-  return { costPer1000: matched.length > 0 ? (cost * 1000) / matched.length : null, latency };
+  return {
+    costPer1000: priced.length > 0 ? (cost * 1000) / priced.length : null,
+    latency,
+    pricedOnSeat: matched.length > 0 && apiRuns.length === 0,
+  };
 }
 
 /** What production couldn't use at all, whatever the readers preferred. */
@@ -163,7 +170,7 @@ function summarizeSide({
   side: Side;
 }) {
   const { runsCompared } = comparison.manifest;
-  const { costPer1000, latency } = measureDelivery(comparison, side);
+  const { costPer1000, latency, pricedOnSeat } = measureDelivery(comparison, side);
   const outputs = runsCompared.filter((run) => run[side]).length;
   const failures = runsCompared.flatMap((run) => run.failures).filter((run) => run.side === side);
 
@@ -178,6 +185,7 @@ function summarizeSide({
     latency,
     outputs,
     preferred: cases.filter((item) => item.result === side),
+    pricedOnSeat,
     unverified: claims.filter((claim) => claim.side === side && claim.finding === "unsure").length,
   };
 }

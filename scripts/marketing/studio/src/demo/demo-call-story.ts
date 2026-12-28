@@ -10,14 +10,14 @@ const SPOKEN = {
     better: "Could you tell me how much the rent is, please?",
     hints: ["How much is the rent?", "Is the electricity included?", "When could I move in?"],
     openingLine: "Hi, it’s Emma. Are you calling about the flat?",
-    said: "How much is rent?",
+    said: "How much is the rent?",
     strength: "Is the electricity included?",
   },
   es: {
     better: "¿Me podría decir cuánto es la renta, por favor?",
     hints: ["¿Cuánto es la renta?", "¿Incluye la luz?", "¿Cuándo me podría mudar?"],
     openingLine: "¡Hola! Soy Lucía. ¿Llamas por el departamento?",
-    said: "¿Cuánto renta?",
+    said: "¿Cuánto es de renta?",
     strength: "¿Incluye la luz?",
   },
 } as const;
@@ -52,7 +52,7 @@ export async function getCallStory({
             }),
       role: t({
         description:
-          "The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat.",
+          "The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat. Use the feminine form where the language has one.",
         message: "Landlord",
       }),
     },
@@ -81,8 +81,7 @@ export async function getCallStory({
                 why: t({
                   description:
                     "Why a phrasing is better, after an example practice call on a public page.",
-                  message:
-                    "A full question sounds more natural, and “please” is polite with a stranger.",
+                  message: "Asking this way sounds softer, and “please” is polite with a stranger.",
                 }),
               },
             ],
@@ -95,7 +94,8 @@ export async function getCallStory({
       : null,
     runningMockId: null,
     situation: t({
-      description: "The situation of an example practice call on a public page.",
+      description:
+        "The situation of an example practice call on a public page. The landlord is a woman (Emma or Lucía): use the feminine form where the language has one.",
       message: "You’re calling the landlord about a flat for rent.",
     }),
     status: completed ? "completed" : "ready",

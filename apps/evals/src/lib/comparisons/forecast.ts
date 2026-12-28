@@ -1,9 +1,14 @@
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { checkLocalBudget } from "@zoonk/ai/local-spend/local-budget";
+import {
+  describeLocalSpend,
+  localBranch,
+  refuseLocalSpend,
+} from "@zoonk/ai/local-spend/local-budget";
 import { getCallCost } from "../cost";
-import { keySolveFile } from "../key-check";
+import { SOLVER_MODEL, keySolveFile } from "../key-check";
+import { runsOnSeat } from "../seats/seat-route";
 import { type RegisteredTask } from "../types";
 import { checkFile, keySolveFor } from "./checks";
 import { matchingControls } from "./controls";
@@ -42,7 +47,7 @@ export async function forecastReads(
         slot.challenger.userPromptHash === slot.incumbent.userPromptHash),
   );
 
-  // A seat reads only text, so an image packet goes through the gateway and is priced there.
+  // A seat reads only text, so an image packet is priced on the gateway.
   const readsImages = [...blobs.values()].some((blob) => typeof blob !== "string");
 
   const inputTokens = matched.map((slot) => {
@@ -95,8 +100,11 @@ export async function forecastReads(
 
     const mean = inputTokens.reduce((a, b) => a + b, 0) / Math.max(inputTokens.length, 1);
 
+    const isOnSeat =
+      reader.channel === "seat" && !readsImages && runsOnSeat({ modelId: reader.model });
+
     const gatewayUsd =
-      reader.channel === "owner" || packets === 0 || (reader.channel === "seat" && !readsImages)
+      reader.channel === "owner" || packets === 0 || isOnSeat
         ? 0
         : packets *
           getCallCost({
@@ -138,7 +146,7 @@ export async function forecastKeySolves({
   slots: Manifest["runsCompared"];
   task: RegisteredTask | null;
 }) {
-  if (!manifest.requiresAnswerKeyCheck) {
+  if (!manifest.requiresAnswerKeyCheck || runsOnSeat({ modelId: SOLVER_MODEL })) {
     return 0;
   }
 
@@ -181,19 +189,27 @@ export async function forecastKeySolves({
     : (pending * history.reduce((sum, cost) => sum + cost, 0)) / history.length;
 }
 
-export async function confirmForecast({
+/** A run is paid for whole or not at all, so its forecast has to fit what the branch has left. */
+export function assertForecastFits(usd: number): void {
+  const branch = localBranch();
+  const refusal = usd > 0 ? refuseLocalSpend({ branch, needUsd: usd }) : null;
+
+  if (refusal) {
+    throw new Error(refusal);
+  }
+
+  process.stdout.write(`${describeLocalSpend({ branch })}\n`);
+}
+
+export function checkForecast({
   answerKeys,
   byReader,
-  confirm,
   generation,
-  limit,
 }: {
   answerKeys: number | null;
   byReader: Awaited<ReturnType<typeof forecastReads>>;
-  confirm: boolean;
   generation: number | null;
-  limit: number;
-}) {
+}): void {
   const usd =
     (generation ?? 0) +
     (answerKeys ?? 0) +
@@ -205,47 +221,12 @@ export async function confirmForecast({
         answerKeys,
         byReader,
         conditional:
-          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0; a failed one stops the run instead of falling back to the gateway. Image packets go through the gateway. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. Verification is additional.",
+          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Claude and Astra answer text on the subscriptions for $0; the gateway answers what they can't (an image, a used-up limit) at list price. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. A null has no measured cost to go on. Verification is additional.",
         generation,
         initialGatewayUsd: usd,
       },
     })}\n`,
   );
 
-  await assertWithinForecast({
-    confirm,
-    limit,
-    unknown: generation === null || answerKeys === null,
-    usd,
-  });
-}
-
-/** Shared by `eval:compare` and `eval:run`, so both stop before spending past the same limits. */
-export async function assertWithinForecast({
-  confirm,
-  limit,
-  unknown,
-  usd,
-}: {
-  confirm: boolean;
-  limit: number;
-  unknown: boolean;
-  usd: number;
-}): Promise<void> {
-  // The month's total prints before any approval is asked for, and `--confirm` never passes it. A
-  // price nobody measured yet counts as the whole limit once whoever runs it confirms it fits.
-  const overBudget = await checkLocalBudget({
-    needUsd: unknown && confirm ? Math.max(usd, limit) : usd,
-    unknown: unknown && !confirm,
-  });
-
-  if (overBudget) {
-    throw new Error(overBudget);
-  }
-
-  if ((unknown || usd > limit) && !confirm) {
-    throw new Error(
-      "Forecast exceeds --limit-usd or has no measured cost to go on. Confirm with --confirm.",
-    );
-  }
+  assertForecastFits(usd);
 }

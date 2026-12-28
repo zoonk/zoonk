@@ -1,7 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import { RUNS_PER_TEST_CASE } from "@/tasks";
 import { GatewayError } from "@ai-sdk/gateway";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type BilledCall } from "@zoonk/ai/provenance/billed-calls";
 import { logInfo, logWarning, reportFailure } from "@zoonk/utils/logger";
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
@@ -18,6 +17,7 @@ import {
   getModelById,
 } from "./models";
 import { loadModelOutputs, saveModelOutputs, withImageGeneration } from "./output-loader";
+import { PRICES } from "./prices";
 import { meterAttempt } from "./spend-meter";
 import { getTestCaseRunId } from "./test-case-runs";
 import {
@@ -457,7 +457,7 @@ export async function generateComparisonRun(args: {
     return {
       costUsd: getFailedRunsCost({
         failedRuns: [{ testCaseId: attempt.testCaseId, ...toRunCalls(attempt) }],
-        prices: GATEWAY_PRICES,
+        prices: PRICES,
         projection:
           args.model.kind === "generation" ? priceAtProductionTier(args.task.id) : undefined,
       }),
