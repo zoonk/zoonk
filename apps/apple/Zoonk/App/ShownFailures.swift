@@ -20,8 +20,8 @@ extension AccountFailure {
       .signIn
     case .emailCodeDelivery, .profileSave, .accountDeletion, .signOut:
       .change
-    case .accountMismatch, .appleAccountRequired, .disposableEmail, .expiredCode, .invalidCode,
-      .lockedCode, .invalidEmail, .network, .rateLimited, .usernameTaken, .validation:
+    case .accountMismatch, .appleAccountRequired, .disposableEmail, .expiredCode, .guidedAccess,
+      .invalidCode, .lockedCode, .invalidEmail, .network, .rateLimited, .usernameTaken, .validation:
       nil
     }
   }
