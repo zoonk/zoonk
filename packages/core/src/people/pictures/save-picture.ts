@@ -206,10 +206,16 @@ async function putPicture({
   isAgain = false,
   ...picture
 }: Checked & { isAgain?: boolean }): Promise<PutPicture> {
-  const { change, name, userId } = picture;
+  const { change, name, target, userId } = picture;
 
   const asked = await db.transaction(async (tx) => {
     await lockLearner(tx, { userId });
+    const current = await readCurrent({ target, userId }, tx);
+
+    // The first may be there already, before this one asks.
+    if (current && isMadeFrom({ name, url: current.url })) {
+      return null;
+    }
 
     if (isAgain && !(await findWaitingChange(change, tx))) {
       return null;
