@@ -40,12 +40,18 @@ filter:
     - acknowledgeMistakeIdeas
     - adaptPlanFromMock
     - addBackToPlan
+    - addPageInterest
+    - addPageLink
+    - addPageProject
+    - addPageRole
+    - addPageSkill
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
     - answerOnboardingQuestion
     - answerPronunciationReview
     - answerTestOut
     - askMaterialQuestion
+    - blockPerson
     - changeChapterLessons
     - checkLanguageConversationObjectives
     - claimCourseCertificate
@@ -93,6 +99,7 @@ filter:
     - createMistakePracticeAnswer
     - createMistakePracticeCompletion
     - createMockQuestion
+    - createPersonNewsView
     - createPlacementAnswer
     - createPlacementSitting
     - createPlanBasesAdvice
@@ -112,6 +119,7 @@ filter:
     - createSubjectQuestion
     - createUpload
     - createUploadToken
+    - createWorkEmailCode
     - createWritingBlock
     - decidePlanChange
     - decideTeachingChange
@@ -130,6 +138,7 @@ filter:
     - finishMock
     - finishTestOut
     - followBrand
+    - followPerson
     - followProduct
     - getBaseMap
     - getBrand
@@ -204,7 +213,14 @@ filter:
     - getMockWriting
     - getOnboarding
     - getOnboardingResume
+    - getOwnDomain
     - getOwnMindMap
+    - getOwnPage
+    - getOwnShare
+    - getPerson
+    - getPersonFollow
+    - getPersonProject
+    - getPersonSkill
     - getPlanChangedSince
     - getPlanLink
     - getProductFollow
@@ -223,6 +239,8 @@ filter:
     - getUsernameAvailability
     - getWritingAttempt
     - gradeMockEssays
+    - importPageCv
+    - listBlockedPeople
     - listBrandOpenings
     - listBrands
     - listCalls
@@ -231,6 +249,7 @@ filter:
     - listChapterLessonMaps
     - listChapterLessons
     - listCodeLanguages
+    - listCompanyPeople
     - listCountries
     - listCourseCategoryCounts
     - listCourseChapters
@@ -240,9 +259,13 @@ filter:
     - listCurrentUserMilestones
     - listCurrentUserMistakes
     - listFollowedBrands
+    - listFollowedPeople
     - listGoalMindMaps
+    - listInterestSuggestions
     - listMocks
+    - listOpeningPeople
     - listOwnMindMaps
+    - listProductPeople
     - listPronunciationReviews
     - listReadyLessons
     - listSavedLessons
@@ -251,8 +274,29 @@ filter:
     - markCertificateShown
     - markPlanRevealed
     - openMistakeLesson
+    - orderPageRows
+    - provePageRole
+    - publishOwnPage
+    - removePageInterest
+    - removePageLink
+    - removePagePhoto
+    - removePageProject
+    - removePageProjectPicture
+    - removePageRole
+    - removePageSkill
+    - reportPerson
+    - reportPersonProject
+    - requestPageReview
     - restoreOnboardingMissionSkip
     - saveLibraryMindMap
+    - savePageInterest
+    - savePagePhoto
+    - savePageProject
+    - savePageProjectPicture
+    - savePageRole
+    - savePageSkill
+    - searchPeople
+    - setPageVisibility
     - shareMindMap
     - shareSpokenTakeRecording
     - prepareCall
@@ -277,6 +321,7 @@ filter:
     - skipAlphabetIntro
     - skipGoalStop
     - skipOnboardingMissions
+    - skipPageMission
     - startAnytimeMock
     - startChallenge
     - startCourseGoal
@@ -291,8 +336,11 @@ filter:
     - streamGenerationEvents
     - submitEssay
     - submitMockSection
+    - unblockPerson
     - unfollowBrand
+    - unfollowPerson
     - unfollowProduct
+    - unpublishOwnPage
     - updateCurrentUser
     - updateCurrentUserLearningProfile
     - updateCurrentUserMemorySettings
@@ -307,4 +355,5 @@ filter:
     - updateMistakePracticePlace
     - updateMemoryFact
     - updateOwnLevel
+    - updateOwnPage
     - updateSaying

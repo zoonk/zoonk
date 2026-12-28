@@ -2,6 +2,7 @@ import SwiftUI
 
 struct BrandsScreen: View {
   @Environment(BrandsStore.self) private var store
+  @Environment(PeopleStore.self) private var people
   @Environment(SessionStore.self) private var session
 
   var body: some View {
@@ -30,6 +31,7 @@ struct BrandsScreen: View {
         PageLoading()
       }
     }
+    .loads(people.following, refreshable: false)
     .loads(store.followed)
   }
 
@@ -78,6 +80,7 @@ private struct BrandList: View {
         }
       }
 
+      if follows { FollowedPeopleSection(query: words) }
       if !shownFollowing.isEmpty {
         Section {
           ForEach(shownFollowing) { brand in
@@ -175,7 +178,7 @@ private struct BrandList: View {
   }
 }
 
-private struct MoreLoading: View {
+struct MoreLoading: View {
   var body: some View {
     Section {
       ProgressView()
@@ -186,7 +189,7 @@ private struct MoreLoading: View {
 }
 
 /// Under the rows that did load, which stay.
-private struct MoreFailure: View {
+struct MoreFailure: View {
   let retry: () async -> Void
 
   var body: some View {

@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// Main's `BrandMark`: a company's own icon in the app's tile shape, or its initials on its color
-/// when it has none. A brand nobody claimed keeps quiet letters, so it never looks like the
-/// company's own mark. Its name sits beside it, so the mark says nothing to VoiceOver.
+/// The name beside the mark is its VoiceOver label.
 struct CompanyMark: View {
   private let brand: Brand?
   private let product: ProductSummary?
@@ -11,6 +9,7 @@ struct CompanyMark: View {
 
   @Environment(\.imageLoader) private var images
   @Environment(\.displayScale) private var displayScale
+  @Environment(\.colorScheme) private var colorScheme
   @ScaledMetric private var size: Double
 
   init(_ brand: Brand, size: Double = 40) {
@@ -29,7 +28,7 @@ struct CompanyMark: View {
 
   private var initials: String {
     guard let brand else { return String(product?.name.prefix(1) ?? "").uppercased() }
-    return isTiny || brand.kind == .zoonk ? String(brand.initials.prefix(1)) : brand.initials
+    return isTiny ? String(brand.initials.prefix(1)) : brand.initials
   }
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
@@ -73,22 +72,22 @@ struct CompanyMark: View {
       .foregroundStyle(ink)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .background(fill)
+      .overlay {
+        if brand?.color != nil && colorScheme == .dark {
+          RoundedRectangle(cornerRadius: size * 0.22, style: .continuous).strokeBorder(
+            .white.opacity(0.12), lineWidth: 1 / displayScale)
+        }
+      }
   }
 
   private var fill: Color {
-    switch brand?.kind {
-    case nil, .zoonk: .muted
-    case .company:
-      brand?.color.map { Color(.sRGB, red: $0.red, green: $0.green, blue: $0.blue) }
-        ?? Color(.foreground)
-    }
+    guard let brand else { return .muted }
+    return brand.color.map { Color(.sRGB, red: $0.red, green: $0.green, blue: $0.blue) }
+      ?? Color(.foreground)
   }
 
   private var ink: Color {
-    switch brand?.kind {
-    case nil: Color(.foreground)
-    case .zoonk: .mutedForeground
-    case .company: brand?.color.map { $0.takesBlackInk ? .black : .white } ?? Color(.background)
-    }
+    guard let brand else { return Color(.foreground) }
+    return brand.color.map { $0.takesBlackInk ? .black : .white } ?? Color(.background)
   }
 }

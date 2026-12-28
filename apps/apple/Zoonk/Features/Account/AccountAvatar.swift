@@ -17,8 +17,22 @@ struct AccountToolbarButton: View {
 }
 
 struct AccountAvatar: View {
-  let user: AccountUser?
+  private let initials: String?
+  private let imageURL: URL?
   let size: CGFloat
+
+  init(user: AccountUser?, size: CGFloat) {
+    initials = user.map { String($0.preferredName.prefix(1)).uppercased() }
+    imageURL = user?.image.flatMap(URL.init(string:))
+    self.size = size
+  }
+
+  init(name: String, image: String?, size: CGFloat) {
+    initials = name.split(whereSeparator: \.isWhitespace).prefix(2).map { String($0.prefix(1)) }
+      .joined().uppercased()
+    imageURL = image.flatMap(URL.init(string:))
+    self.size = size
+  }
 
   var body: some View {
     Group {
@@ -44,14 +58,10 @@ struct AccountAvatar: View {
     .contentShape(Circle())
   }
 
-  private var imageURL: URL? {
-    user?.image.flatMap(URL.init(string:))
-  }
-
   @ViewBuilder
   private var fallback: some View {
-    if let user {
-      Text(getInitial(user: user))
+    if let initials {
+      Text(verbatim: initials)
         .typeStyle(TypeStyle(size: size * 0.42, relativeTo: .body, weight: .semibold))
         // The circle already grows with Dynamic Type, so its letter only follows the circle.
         .dynamicTypeSize(.large)
@@ -62,10 +72,6 @@ struct AccountAvatar: View {
         .symbolRenderingMode(.hierarchical)
         .foregroundStyle(.mutedForeground)
     }
-  }
-
-  private func getInitial(user: AccountUser) -> String {
-    String(user.preferredName.prefix(1)).uppercased()
   }
 }
 

@@ -800,6 +800,8 @@ public final class SessionStore {
       return .network
     case .rateLimited:
       return .rateLimited
+    case .nameRefused:
+      return .nameRefused
     case .usernameTaken:
       return .usernameTaken
     case .validation:

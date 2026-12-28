@@ -137,6 +137,10 @@ struct SocialLinks: View {
           .frame(minWidth: minimumRowHeight, minHeight: minimumRowHeight).contentShape(.rect)
           .accessibilityLabel(Text(verbatim: name))
         }
+      } else if let host = url.host() {
+        Link(destination: url) {
+          Image(systemName: "globe").frame(minWidth: minimumRowHeight, minHeight: minimumRowHeight)
+        }.accessibilityLabel(Text(verbatim: host))
       }
     }
   }

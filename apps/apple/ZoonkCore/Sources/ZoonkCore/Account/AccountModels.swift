@@ -205,6 +205,7 @@ public enum AccountFailure: Equatable, Sendable {
   case rateLimited
   case signIn
   case signOut
+  case nameRefused
   case usernameTaken
   case validation
 }

@@ -497,5 +497,15 @@
   ],
   "What a call has to speak, which can't be guessed: the call says it didn't connect.": [
     "LiveCallSdpResponse.protocol"
+  ],
+  "Once a CV is accepted, its run ID lets the app follow it whatever the status. Dropping the run could lead to a second upload.": [
+    "StartedGeneration.status"
+  ],
+  "The owner needs to see every choice before making a page public or changing its address.": [
+    "OwnDomain.state",
+    "OwnInterest.verb",
+    "OwnPage.photoState",
+    "OwnPage.state",
+    "OwnPlace.kind"
   ]
 }

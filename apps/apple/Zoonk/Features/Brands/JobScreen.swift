@@ -61,6 +61,7 @@ private struct JobPage: View {
       lines(Array(intro), known: known, first: first)
     } details: {
       lines(Array(rest), known: known, first: first)
+      OpeningPeople(brand: company.slug, job: job.slug)
       if !isOpen { ClosedJobNote() }
     }
     .loads(learned, refreshable: false)

@@ -88,7 +88,7 @@ struct VerifiedMark: View {
 }
 
 /// Something from a brand the person hasn't opened yet.
-private struct NewMark: View {
+struct NewMark: View {
   @ScaledMetric(relativeTo: .body) private var size = 8.0
 
   var body: some View {

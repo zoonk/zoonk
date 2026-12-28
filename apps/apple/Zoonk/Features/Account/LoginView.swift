@@ -199,6 +199,10 @@ struct AccountFailureMessage: View {
         "Too many tries. Try again in a minute.",
         table: "Account",
         comment: "Error shown when sign-in attempts are temporarily rate limited")
+    case .nameRefused:
+      LocalizedStringResource(
+        "Your page is public. Choose another name for it.", table: "Account",
+        comment: "This name can’t appear on a public page.")
     case .usernameTaken:
       LocalizedStringResource(
         "That username is already taken.",
