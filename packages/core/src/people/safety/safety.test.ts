@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { describe, expect, it, vi } from "vitest";
+import { listOwed } from "../../_test-utils/follow-ups";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { followPerson, getPersonTie } from "../following/follow-person";
@@ -140,7 +141,13 @@ async function expectOldPicturesDeleted({ personId, photo }: { personId: string;
     hasMore: false,
   });
 
-  await deliverPageNotice(personId);
+  const owed = await listOwed(personId);
+
+  await Promise.all(
+    owed.map(({ input }) =>
+      deliverPageNotice({ ...(input as { picturesBefore?: string }), userId: personId }),
+    ),
+  );
 
   expect(del).toHaveBeenCalledExactlyOnceWith([photo]);
 
@@ -173,8 +180,6 @@ describe("what staff do about a page", () => {
 
     await expect(getPublicPerson(person.username)).resolves.toBeNull();
 
-    await expectOldPicturesDeleted({ personId, photo });
-
     await expect(
       db.query.reports.findFirst({ where: { projectId: project.id } }),
     ).resolves.toMatchObject({ outcome: "removed", resolvedById: staff.id });
@@ -198,6 +203,8 @@ describe("what staff do about a page", () => {
     expect(mine).toMatchObject({ reports: [{ byOwner: true, words: "It's really me" }] });
 
     await withApproval(key, (approval) => restorePersonPage({ approval, personId }));
+
+    await expectOldPicturesDeleted({ personId, photo });
 
     await expect(getPublicPerson(person.username)).resolves.not.toBeNull();
   });

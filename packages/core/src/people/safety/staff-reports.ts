@@ -22,7 +22,7 @@ import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
 import { readPageWords } from "../publish/_utils/page-words";
-import { expirePage, owePageNotice } from "../publish/page-notice";
+import { expirePage, owePageNotice, owePageRemoval } from "../publish/page-notice";
 
 const OPEN = { resolvedAt: { isNull: true } } satisfies Filter<"reports">;
 
@@ -230,12 +230,14 @@ export async function takeDownPersonPage({
     return { status: "notFound" };
   }
 
+  const removedAt = new Date();
+
   await db.transaction(async (tx) => {
     await lockLearner(tx, { userId: personId });
 
     await tx
       .update(tables.profiles)
-      .set({ removedAt: new Date(), removedReason: reason })
+      .set({ removedAt, removedReason: reason })
       .where(eq(tables.profiles.userId, personId));
 
     await dropPictureAddresses(tx, personId);
@@ -246,7 +248,7 @@ export async function takeDownPersonPage({
       where: aboutPerson(personId),
     });
 
-    await owePageNotice(tx, { userId: personId });
+    await owePageRemoval(tx, { removedAt, userId: personId });
   });
 
   revalidateCacheTags([getUserSessionCacheTag(personId)]);

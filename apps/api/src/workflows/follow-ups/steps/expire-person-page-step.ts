@@ -1,8 +1,10 @@
 import { deliverPageNotice } from "@zoonk/core/people/publish/page-notice";
 
 /** Throws until every app heard it, so its row stays owed. */
-export async function expirePersonPageStep(userId: string): Promise<void> {
+export async function expirePersonPageStep(
+  input: Parameters<typeof deliverPageNotice>[0],
+): Promise<void> {
   "use step";
 
-  await deliverPageNotice(userId);
+  await deliverPageNotice(input);
 }
