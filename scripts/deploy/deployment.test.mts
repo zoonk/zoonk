@@ -99,7 +99,7 @@ describe(deploy, () => {
         target: "production",
       });
 
-      expect(call.url.searchParams.get("withCache")).toBe("1");
+      expect(call.url.searchParams.has("withCache")).toBe(false);
 
       expect(call.body).toHaveProperty("autoAssignCustomDomains", false);
       expect(call.body).not.toHaveProperty("buildMachine");
@@ -217,10 +217,16 @@ describe(deploy, () => {
       expect(call.body.build).toMatchObject({ env: call.body.env });
       expect(call.body.build).toMatchObject({ env: { PNPM_CONFIG_RUNTIME: "false" } });
 
-      expect(call.url.searchParams.get("withCache")).toBe("1");
-
       expect(call.body).not.toHaveProperty("buildMachine");
     }
+
+    const continuing = submissions.filter((call) => call.url.searchParams.get("withCache") === "1");
+
+    expect(continuing.map((call) => call.body.project)).toStrictEqual([
+      "api-project",
+      "main-project",
+      "admin-project",
+    ]);
 
     const [api, main, admin] = submissions;
 

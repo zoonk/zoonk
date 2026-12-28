@@ -10,7 +10,7 @@ import {
   getPreviewAccess,
   getProject,
 } from "./app-env.mts";
-import { BUILD_ENV, PROJECTS, requiredEnv } from "./config.mts";
+import { PROJECTS, getBuildEnv, requiredEnv } from "./config.mts";
 import { sandboxManifest } from "./sandbox-manifest.mts";
 
 /**
@@ -167,9 +167,12 @@ async function deployApp({
 
   const env = getAppEnv({ access, project, target, urls });
 
+  // The last build a release or staging could continue from is days older, which takes longer than starting over.
+  const continues = target === "preview" && !project.fromNothing;
+
   const response = await vercel({
     body: {
-      build: { env: { ...env, ...BUILD_ENV } },
+      build: { env: { ...env, ...getBuildEnv(project) } },
       env,
       gitSource: {
         ref: requiredEnv("DEPLOY_REF"),
@@ -193,7 +196,7 @@ async function deployApp({
     },
     method: "POST",
     path: "/v13/deployments",
-    query: { forceNew: "1", withCache: "1" },
+    query: { forceNew: "1", ...(continues ? { withCache: "1" } : {}) },
   });
 
   const deployment = z.object({ id: z.string(), target: z.string().nullish() }).parse(response);
