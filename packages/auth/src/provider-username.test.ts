@@ -132,11 +132,17 @@ describe("browser Google sign-up", () => {
     vi.restoreAllMocks();
   });
 
-  it("never gives a new learner a name another learner renamed away from", async () => {
+  it("never gives a new learner a name another learner's public page had", async () => {
     const prefix = uniquePrefix();
     const first = await signUpWithGoogleInBrowser(`${prefix}@example.test`);
 
     expect(first.location).toBe("/");
+
+    const { id: userId } = foundRow(
+      await db.query.users.findFirst({ where: { email: `${prefix}@example.test` } }),
+    );
+
+    await db.insert(tables.profiles).values({ publishedAt: new Date(), userId });
 
     await providerAuth.api.updateUser({
       body: { username: `${prefix}_renamed` },

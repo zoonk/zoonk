@@ -33,6 +33,7 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "library/sources/public-file-copy.ts": "always private",
   "library/sources/upload-blob.ts": "always private",
   "mind-maps/_utils/save-mind-map-image.ts": "private when the chapter has a reader",
+  "people/pictures/save-picture.ts": "a picture someone put on their own public page",
   "spoken-takes/share-disputed-take.ts": "always private",
   "staff/missing-audio.ts": "words of the shared language library, recorded by staff",
 };
