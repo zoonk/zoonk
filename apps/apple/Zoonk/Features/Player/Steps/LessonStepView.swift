@@ -89,6 +89,7 @@ struct LessonStepView: View {
         DrawnExplanationView(
           drawn: drawn, title: content.title, player: store.drawnPlayer(for: step), part: part,
           soundsEnabled: store.soundsEnabled, explore: content.explore,
+          ownExample: store.exampleLines[step.id],
           isWatched: state.hasPlayed(step.id)
         ) { store.played(step) }
       } else if let applied = store.appliedFigure(for: step.id) {

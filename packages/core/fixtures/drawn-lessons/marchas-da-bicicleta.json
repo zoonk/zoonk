@@ -3362,6 +3362,9 @@
           ],
           "text": "Com uma marcha só, a mesma pedalada que vai bem no plano pode ficar pesada demais na subida. Poder trocar ajuda em momentos como estes:"
         },
+        "exampleLineSlot": {
+          "idea": "Com uma marcha só, a mesma pedalada que vai bem no plano pode ficar pesada demais na subida. Poder trocar ajuda em momentos como estes:"
+        },
         "text": "Com uma marcha só, a mesma pedalada que vai bem no plano pode ficar pesada demais na subida. Poder trocar ajuda em momentos como estes:\n- **Subida**: deixa o pedal mais leve pra você subir\n- **Rua plana**: faz a bicicleta ir mais longe a cada pedalada\n- **Saída do semáforo**: ajuda a sair do lugar com menos força",
         "title": "Pra que servem as marchas"
       },

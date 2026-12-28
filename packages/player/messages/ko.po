@@ -2307,6 +2307,12 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "확인"
 
+#: src/lesson/drawn/drawn-explanation.tsx
+#: src/lesson/steps/example-line.tsx
+msgctxt "ziwOEf"
+msgid "Your example"
+msgstr "내 생활 속 예시"
+
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
 msgid "Why that answer misses"
@@ -2569,11 +2575,6 @@ msgstr "이미 알고 있어요"
 msgctxt "m3JTpF"
 msgid "In practice"
 msgstr "직접 해 보기"
-
-#: src/lesson/steps/example-line.tsx
-msgctxt "ziwOEf"
-msgid "Your example"
-msgstr "내 생활 속 예시"
 
 #: src/lesson/steps/example-line.tsx
 msgctxt "gybrDm"

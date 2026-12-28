@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
@@ -25,6 +28,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -35,6 +39,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.data.Resource
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
@@ -50,6 +57,7 @@ import com.zoonk.android.feature.player.drawing.DrawnScreen
 import com.zoonk.android.feature.player.drawing.DrawnTitle
 import com.zoonk.android.feature.player.drawing.LocalDrawnPlay
 import com.zoonk.android.feature.player.drawing.NamedIcon
+import com.zoonk.android.feature.player.engine.hasExampleLineSlot
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.save
@@ -66,6 +74,7 @@ import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictSaveMark
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.windowHeight
+import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -202,7 +211,11 @@ internal fun DrawnExplanationView(
                     IdeaStrip(marking, step.marks)
                     TeachingText(title, screen.text, marks = null, marksTerms = true)
                 }
-                if (part.showsTurn) UseRows(screen.rows)
+                if (part.showsTurn) {
+                    key(
+                        step.id,
+                    ) { UseRows(screen.rows, own = actions.exampleLine(step.id).takeIf { step.hasExampleLineSlot }) }
+                }
             }
         }
 
@@ -311,7 +324,27 @@ internal fun DrawnTask(
 }
 
 @Composable
-private fun UseRows(rows: List<NamedIcon>) {
+private fun OwnUseMark() {
+    Box(
+        Modifier.size(ROW_ICON).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_person),
+            contentDescription = stringResource(R.string.player_your_example),
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun UseRows(
+    rows: List<NamedIcon>,
+    own: Resource<String>?,
+) {
+    val line = own?.collectShown()?.value?.value
+
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         rows.forEachIndexed { index, row ->
             if (index > 0) ListDivider()
@@ -320,6 +353,20 @@ private fun UseRows(rows: List<NamedIcon>) {
                 leading = { DrawnIcon(row, ROW_ICON) },
                 leadingIsGlyph = false,
                 supporting = row.does?.let { does -> { Text(does, style = MaterialTheme.typography.bodyMedium) } },
+            )
+        }
+        // Last, so a line that's ready after the screen shows moves nothing.
+        line?.let {
+            ListDivider()
+            ListRow(
+                headline = {
+                    RichInlineText(
+                        it,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal, lineBreak = LineBreak.Paragraph),
+                    )
+                },
+                leading = { OwnUseMark() },
+                leadingIsGlyph = false,
             )
         }
     }
