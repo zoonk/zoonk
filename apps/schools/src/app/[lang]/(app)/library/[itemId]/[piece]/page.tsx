@@ -3,8 +3,8 @@ import { ItemQuestionsView } from "@/components/library/item-questions";
 import { ReadPage } from "@/components/library/page-skeleton";
 import { WritingView } from "@/components/library/writing-view";
 import { WrittenWith } from "@/components/library/written-with";
-import { ActivityWords } from "@/components/plan/activity-words";
 import { CheckQuestions } from "@/components/plan/check-questions";
+import { MaterialActivity } from "@/components/plan/material-activity";
 import { PrintPage, SheetView } from "@/components/plan/sheet-view";
 import { canUseLibrary } from "@/lib/can-open";
 import { type CurrentSchool } from "@/lib/current-school";
@@ -44,17 +44,15 @@ type School = CurrentSchool["school"];
 
 /** What the paper says it's for: the class's grade, and the code or the topic. */
 function listDetails({
-  language,
   page: { item, track },
   written,
 }: {
-  language: string;
   page: LibraryPage;
   /** The language what's printed is in. */
   written: string;
 }): string[] {
   return [
-    track ? readName({ language, languages: [written], name: track.gradeName }) : "",
+    track ? readName({ language: written, languages: [written], name: track.gradeName }) : "",
     item.code ?? item.title,
   ].filter(Boolean);
 }
@@ -62,12 +60,10 @@ function listDetails({
 /** Something to write, and the way to give it to the class it's opened for. */
 async function Writing({
   back,
-  language,
   page,
   school,
 }: {
   back: { href: string; label: string };
-  language: string;
   page: LibraryPage;
   school: School;
 }) {
@@ -107,7 +103,7 @@ async function Writing({
     >
       <div className="flex flex-col gap-10">
         <WritingView
-          details={listDetails({ language, page, written: task.language })}
+          details={listDetails({ page, written: task.language })}
           place={school.place}
           school={{ crestUrl: school.crestUrl, name: school.name }}
           task={task}
@@ -210,7 +206,7 @@ async function Piece({
   const back = { href: getItemPath({ itemId, subjectId }), label: page.item.title };
 
   if (piece === "writing") {
-    return <Writing back={back} language={language} page={page} school={school} />;
+    return <Writing back={back} page={page} school={school} />;
   }
 
   if (piece === "questions") {
@@ -232,12 +228,14 @@ async function Piece({
     >
       <div className="flex flex-col gap-10">
         <div lang={plan.language}>
-          {piece === "activity" && <ActivityWords activity={content.plan.activity} />}
+          {piece === "activity" && (
+            <MaterialActivity activity={content.plan.activity} language={plan.language} />
+          )}
           {piece === "check" && <CheckQuestions check={content.check} icons={content.icons} />}
           {piece === "sheet" && (
             <SheetView
               content={content}
-              details={listDetails({ language, page, written: plan.language })}
+              details={listDetails({ page, written: plan.language })}
               language={plan.language}
               place={school.place}
               school={{ crestUrl: school.crestUrl, name: school.name }}

@@ -13,10 +13,13 @@ import { drawSheet } from "@zoonk/paper-scan/draw-sheet";
 import { AnswerSheet } from "@zoonk/print/documents/answer-sheet";
 import { TestKey } from "@zoonk/print/documents/test-key";
 import { TestPaper } from "@zoonk/print/documents/test-paper";
+import { PrintArea } from "@zoonk/print/print-area";
 import { PrintNow } from "@zoonk/print/print-now";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { InLanguage } from "../app/in-language";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 /** A picture beside a question, small enough to leave room for the next one. */
@@ -44,7 +47,6 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
 
   const {
     className,
-    languages,
     layouts,
     minutes,
     number,
@@ -55,7 +57,6 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
     title,
   } = paper;
 
-  const [lang = language] = languages;
   const crest = school.crestUrl ? { crest: school.crestUrl } : {};
   const look = { ...crest, name: school.name };
   const names = new Map(paper.students.map((one) => [one.enrollmentId, one.name.full]));
@@ -87,7 +88,7 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
               id={id}
               isInSet
               isLarge={isLarge}
-              lang={lang}
+              lang={language}
               paper={size}
               questions={(printed[variant] ?? []).map((question) => toPrinted(question))}
               school={look}
@@ -142,6 +143,71 @@ function TestSet({ paper }: { paper: TestOnPaper }) {
   );
 }
 
+/** The questions of a test nobody was given yet, on the page its students will get. */
+function PreviewPages({ paper }: { paper: TestOnPaper }) {
+  const t = useExtracted();
+  const language = useAppLocale();
+  const words = useMathWords();
+  const toPrinted = useToPrinted();
+  const { className, minutes, paper: size, printed, school, title } = paper;
+  const [questions = []] = Object.values(printed);
+
+  return (
+    <TestPaper
+      details={[className, ...(minutes ? [t("{minutes, number} min", { minutes })] : [])]}
+      howTo={t("Mark your answers on the last page, the one with the circles.")}
+      id="preview"
+      lang={language}
+      paper={size}
+      questions={questions.map((question) => toPrinted(question))}
+      school={{ name: school.name, ...(school.crestUrl && { crest: school.crestUrl }) }}
+      speakMath={(latex) => speakMath({ latex, words })}
+      student={null}
+      title={title}
+      writeName={t({
+        description: "[profile-or-buddy-name] Where a student writes their name.",
+        message: "Name",
+      })}
+    />
+  );
+}
+
+/** A draft as paper, read once. Give it a new `key` when its questions change. */
+export function PaperPreview({ assignmentId }: { assignmentId: string }) {
+  const [paper, setPaper] = useState<TestOnPaper | null>(null);
+  const onFailed = useEffectEvent(useChangeSaveFailed());
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    void safeAsync(() => readTestPaperAction(assignmentId)).then(({ data }) => {
+      if (isCurrent && data) {
+        setPaper(data);
+      } else if (isCurrent) {
+        onFailed();
+      }
+    });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [assignmentId]);
+
+  return (
+    <div className="bg-muted/60 rounded-2xl p-3 sm:p-8">
+      {paper ? (
+        <InLanguage language={paper.languages[0] ?? ""}>
+          <PrintArea onScreen="paper">
+            <PreviewPages paper={paper} />
+          </PrintArea>
+        </InLanguage>
+      ) : (
+        <Skeleton className="aspect-[1/1.414] w-full rounded-none" />
+      )}
+    </div>
+  );
+}
+
 /** `print` reads the test as it was given and opens the print window. Keep `printing` on the page. */
 export function usePrintTest(assignmentId: string): {
   isPreparing: boolean;
@@ -167,9 +233,11 @@ export function usePrintTest(assignmentId: string): {
     isPreparing: isPreparing || paper !== null,
     print,
     printing: paper && (
-      <PrintNow onDone={() => setPaper(null)}>
-        <TestSet paper={paper} />
-      </PrintNow>
+      <InLanguage language={paper.languages[0] ?? ""}>
+        <PrintNow onDone={() => setPaper(null)}>
+          <TestSet paper={paper} />
+        </PrintNow>
+      </InLanguage>
     ),
   };
 }

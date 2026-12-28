@@ -236,6 +236,28 @@ describe("a teacher's plans", () => {
     });
   });
 
+  it("shows what comes next with no day while nobody said when the class meets, and nothing once its year is over", async () => {
+    const { classSubjectId, items, school } = await makeMathTeacher();
+    const readList = () => getPlanList({ classId: school.classId("6A") });
+
+    await school.within((db) =>
+      db
+        .update(tables.classSubjects)
+        .set({ meets: [] })
+        .where(eq(tables.classSubjects.id, classSubjectId))
+        .returning()
+        .then(foundRow),
+    );
+
+    await expect(readList()).resolves.toMatchObject({
+      data: { free: [], suggested: [{ item: { id: items.first }, time: null }, {}, {}] },
+    });
+
+    vi.setSystemTime(new Date("2027-08-01T15:00:00Z"));
+
+    await expect(readList()).resolves.toMatchObject({ data: { suggested: [], uncharted: [] } });
+  });
+
   it("opens a topic for the class a principal came from, whom they don't teach", async () => {
     const { classSubjectId, items, school } = await makeMathTeacher();
     await school.signIn();

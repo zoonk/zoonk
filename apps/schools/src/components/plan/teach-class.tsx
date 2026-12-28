@@ -12,7 +12,7 @@ import { HandIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ClassSteps } from "../room/class-steps";
-import { ActivityWords } from "./activity-words";
+import { MaterialActivity } from "./material-activity";
 import { StepOwnLinks } from "./own-links";
 import { listStarts } from "./print-class";
 import { findRoomChange } from "./step-list";
@@ -71,7 +71,11 @@ function TeachStep({ at, content, language, seen }: Props & { at: number }) {
         {change && <p className="text-base leading-7">{change}</p>}
         <p className="text-muted-foreground text-base leading-7">{step.watch}</p>
         {step.kind === "activity" && (
-          <ActivityWords activity={plan.activity} students={seen.class.students} />
+          <MaterialActivity
+            activity={plan.activity}
+            language={language}
+            students={seen.class.students}
+          />
         )}
       </div>
       <StepOwnLinks links={content.links} step={at} />

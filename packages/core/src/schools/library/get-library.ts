@@ -14,10 +14,10 @@ import {
   listTeaching,
 } from "../teaching/list-teaching";
 import {
-  type Suggestion,
+  type NextItem,
   findFreeTime,
   getTeachingLanguage,
-  listSuggestions,
+  listNextItems,
 } from "../teaching/teaching-days";
 import { listAskableSkills } from "../tests/question-bank";
 import { canWriteFor } from "../work/old-enough";
@@ -46,7 +46,7 @@ const DAYS_AHEAD = 21;
 
 const AHEAD = { days: DAYS_AHEAD, kind: "ahead" } as const;
 
-export type NextForClass = Suggestion & { track: TeachingTrack };
+export type NextForClass = NextItem & { track: TeachingTrack };
 
 /** What a teacher asked for from their file, with a class of theirs that could have it. */
 export type OwnLibraryLesson = {
@@ -135,7 +135,7 @@ export async function getLibraryHome({ schoolId }: { schoolId: string }) {
     readOwnLessons({ lessons: made.data.lessons, schoolId, tracks }),
     Promise.all(
       tracks.map(async (track): Promise<NextForClass[]> => {
-        const [first] = listSuggestions({ items: await listTrackItems(track), track });
+        const [first] = listNextItems({ items: await listTrackItems(track), track });
         return first ? [{ ...first, track }] : [];
       }),
     ),

@@ -7,16 +7,23 @@ type Guard = React.ComponentProps<typeof SchoolOnly>;
 
 /** A list the library opens, with its frame there until what's on it is read. */
 export function LibraryListPage({
+  action,
   can,
   children,
   fallback,
   next,
   title,
-}: Pick<Guard, "can" | "children" | "next"> & { fallback: React.ReactNode; title: string }) {
+}: Pick<Guard, "can" | "children" | "next"> & {
+  /** What ends the title's row. */
+  action?: React.ReactNode;
+  fallback: React.ReactNode;
+  title: string;
+}) {
   const t = useExtracted();
 
   return (
     <PlaceChildPage
+      action={action}
       back={{
         href: "/library",
         label: t({ description: "A school's official topics.", message: "Library" }),

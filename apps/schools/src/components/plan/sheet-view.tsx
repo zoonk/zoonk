@@ -5,6 +5,7 @@ import { PrintArea } from "@zoonk/print/print-area";
 import { Button } from "@zoonk/ui/components/button";
 import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { InLanguage } from "../app/in-language";
 import { SheetPages } from "./sheet-pages";
 
 /** The students' page and its answers, shown as the paper they are. */
@@ -15,7 +16,9 @@ export function SheetView({
   return (
     <div className="bg-muted/60 rounded-2xl p-3 sm:p-8">
       <PrintArea onScreen="paper">
-        <SheetPages content={content} {...pages} />
+        <InLanguage language={pages.language}>
+          <SheetPages content={content} {...pages} />
+        </InLanguage>
       </PrintArea>
     </div>
   );

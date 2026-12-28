@@ -1,3 +1,4 @@
+import { listClassTests } from "./class-tests";
 import { countLateTest } from "./count-late";
 import { changeTest, draftTest, dropTest } from "./draft-test";
 import { endTest } from "./end-test";
@@ -36,6 +37,7 @@ export const TEST_CAPABILITIES = [
   giveTest,
   handInTest,
   keepTestOpen,
+  listClassTests,
   listOwnTests,
   listTestsByNumber,
   rereadSheet,

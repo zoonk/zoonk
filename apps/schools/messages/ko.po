@@ -219,6 +219,7 @@ msgstr "소리 내어 읽기"
 #: src/components/rounds/new-round.tsx
 #: src/components/search/use-class-tasks.ts
 #: src/components/tests/give-test.tsx
+#: src/components/tests/new-test.tsx
 #: src/components/tests/test-draft.tsx
 msgctxt "hvqCl4"
 msgid "New test"
@@ -305,6 +306,13 @@ msgctxt "700XB0"
 msgid "Lesson plans"
 msgstr "수업 계획안"
 
+#. [heading] The lessons a teacher asked for, on a topic or from a file.
+#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
+#: src/components/library/library-home.tsx
+msgctxt "b7CrPG"
+msgid "Written for you"
+msgstr "나를 위해 만든 수업"
+
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 #: src/app/[lang]/(app)/plans/page.tsx
 msgctxt "130sMe"
@@ -312,9 +320,11 @@ msgid "Taught"
 msgstr "진행한 수업"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
-msgctxt "64qmvT"
-msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
-msgstr "이 반의 과목에 교육과정을 지정하면 다음 내용이 여기에 표시돼요."
+#: src/app/[lang]/(app)/plans/page.tsx
+#: src/components/plan/start-own.tsx
+msgctxt "sM_Mtx"
+msgid "Nothing planned yet"
+msgstr "아직 계획된 내용이 없어요"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -466,7 +476,7 @@ msgid "Add courses"
 msgstr "코스 추가"
 
 #: src/app/[lang]/(app)/library/from-file/page.tsx
-#: src/components/library/library-home.tsx
+#: src/components/library/own-lesson-rows.tsx
 #: src/components/library/teacher-file.tsx
 #: src/components/search/use-page-tasks.ts
 msgctxt "NHhqXK"
@@ -500,10 +510,9 @@ msgid "Tests"
 msgstr "시험"
 
 #: src/app/[lang]/(app)/library/tests/page.tsx
-#: src/components/work/class-work-list.tsx
-msgctxt "WyFVT8"
-msgid "Nothing given yet"
-msgstr "아직 낸 과제가 없어요"
+msgctxt "Delbps"
+msgid "No tests yet"
+msgstr "아직 시험이 없어요"
 
 #. Courses teachers take for themselves.
 #: src/app/[lang]/(app)/library/training/page.tsx
@@ -729,11 +738,6 @@ msgctxt "4f_ooP"
 msgid "Plans to read"
 msgstr "읽을 수업 계획안"
 
-#: src/app/[lang]/(app)/plans/page.tsx
-msgctxt "sM_Mtx"
-msgid "Nothing planned yet"
-msgstr "아직 계획된 내용이 없어요"
-
 #: src/app/[lang]/(app)/results/page.tsx
 #: src/components/results/results-view.tsx
 #: src/components/results/town-view.tsx
@@ -859,6 +863,7 @@ msgid "Students’ data"
 msgstr "학생 데이터"
 
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
+#: src/components/plan/start-own.tsx
 msgctxt "SFAIXZ"
 msgid "Bring your own curriculum"
 msgstr "우리 학교 교육과정 가져오기"
@@ -2493,6 +2498,7 @@ msgstr "이번 주"
 
 #. Since the school year began.
 #: src/components/ask/ask-screen.tsx
+#: src/components/plan/year-progress.tsx
 #: src/components/week/week-screen.tsx
 msgctxt "lPShsT"
 msgid "This year"
@@ -4937,12 +4943,6 @@ msgctxt "mSv8MB"
 msgid "Doesn’t decide who passes"
 msgstr "진급을 정하지 않음"
 
-#. Opens the page where a school picks the curriculum of its subjects.
-#: src/components/grading/no-curriculum.tsx
-msgctxt "-zKSU0"
-msgid "Pick a curriculum"
-msgstr "교육과정 고르기"
-
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
 msgctxt "hDlB8r"
@@ -6509,15 +6509,17 @@ msgctxt "ysUGRF"
 msgid "Only at your school"
 msgstr "우리 학교에만"
 
+#. Throws away a school year that was being prepared, to make it again.
 #: src/components/library/found-topics.tsx
-msgctxt "uKQy1M"
-msgid "Take this file out"
-msgstr "이 파일 빼기"
+#: src/components/year/year-steps.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "처음부터 다시 시작하기"
 
 #: src/components/library/found-topics.tsx
-msgctxt "SDIFOv"
-msgid "We didn’t find anything to teach in this file."
-msgstr "이 파일에서 가르칠 내용을 찾지 못했어요."
+msgctxt "Z9tpnN"
+msgid "We didn’t find anything to teach here."
+msgstr "여기서 가르칠 내용을 찾지 못했어요."
 
 #: src/components/library/found-topics.tsx
 #: src/components/library/ready-list.tsx
@@ -6551,6 +6553,7 @@ msgstr "이 문제 추가하기"
 #. A new test's name. {subject} is a school subject, such as Math.
 #: src/components/library/item-questions.tsx
 #: src/components/tests/give-test.tsx
+#: src/components/tests/new-test.tsx
 msgctxt "r8u-F4"
 msgid "{subject} test"
 msgstr "{subject} 시험"
@@ -6585,12 +6588,6 @@ msgctxt "OI47Qf"
 msgid "Made by you"
 msgstr "내가 만든 것"
 
-#. [heading] The lessons a teacher asked for by bringing a file.
-#: src/components/library/library-home.tsx
-msgctxt "umEeIA"
-msgid "From your files"
-msgstr "내 파일에서"
-
 #. A lesson from a teacher's own file waits until the school picks a plan.
 #: src/components/library/own-lesson-list.tsx
 msgctxt "7NAJV5"
@@ -6610,6 +6607,12 @@ msgstr "만들지 못했어요"
 msgctxt "4essyn"
 msgid "Being written"
 msgstr "작성 중"
+
+#: src/components/library/own-lesson-rows.tsx
+#: src/components/library/teacher-file.tsx
+msgctxt "OWpbTs"
+msgid "A lesson on a topic you type"
+msgstr "직접 입력한 주제의 수업"
 
 #: src/components/library/question-shelf.tsx
 msgctxt "z4ShuL"
@@ -6707,6 +6710,17 @@ msgstr "파일을 읽고 있어요…"
 msgctxt "FmCBLE"
 msgid "Your notes, a handout or a photo of a page"
 msgstr "내 메모, 나눠 준 학습지, 종이를 찍은 사진"
+
+#: src/components/library/teacher-file.tsx
+msgctxt "0MaXxG"
+msgid "What’s the lesson about?"
+msgstr "무엇에 관한 수업인가요?"
+
+#. [button] Looks for lessons on a topic.
+#: src/components/library/teacher-file.tsx
+msgctxt "tc366P"
+msgid "Find lessons"
+msgstr "수업 찾기"
 
 #. [button] Asks for the lessons a teacher picked from their file.
 #: src/components/library/teacher-file.tsx
@@ -8555,6 +8569,12 @@ msgctxt "rCpmYD"
 msgid "Create this lesson"
 msgstr "이 수업 만들기"
 
+#: src/components/plan/plan-bar.tsx
+#: src/components/plan/plan-screen.tsx
+msgctxt "EaiPPM"
+msgid "Pick a day"
+msgstr "날짜 선택"
+
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
 msgctxt "6pUTgf"
@@ -8581,13 +8601,12 @@ msgctxt "kp0NPF"
 msgid "Planned"
 msgstr "계획됨"
 
-#. What a class would do next, that nobody planned yet.
 #: src/components/plan/plan-rows.tsx
-#: src/components/week/print-week.tsx
-#: src/components/week/week-class.tsx
-msgctxt "a0lFbM"
-msgid "Suggested"
-msgstr "추천"
+#: src/components/student-app/student-day.tsx
+#: src/components/work/give-menu.tsx
+msgctxt "cD9Yz0"
+msgid "Next lessons"
+msgstr "다음 레슨"
 
 #: src/components/plan/plan-rows.tsx
 msgctxt "Jn4CuW"
@@ -8660,6 +8679,12 @@ msgstr "날짜"
 msgctxt "ZvXBcc"
 msgid "Answers: {title}"
 msgstr "정답: {title}"
+
+#. Opens the page where a school picks the curriculum of its subjects.
+#: src/components/plan/start-own.tsx
+msgctxt "-zKSU0"
+msgid "Pick a curriculum"
+msgstr "교육과정 고르기"
 
 #. How long it was before a change.
 #: src/components/plan/step-list.tsx
@@ -8806,6 +8831,12 @@ msgstr "이미 진행한 수업이에요."
 msgctxt "vMCfnB"
 msgid "That’s all for today. You can change plans again tomorrow."
 msgstr "오늘은 여기까지예요. 내일 다시 계획안을 바꿀 수 있어요."
+
+#. How much of a year's topics a class was taught, such as “21 of 34 topics taught”.
+#: src/components/plan/year-progress.tsx
+msgctxt "TD04Qh"
+msgid "{taught, number} of {of, number} topics taught"
+msgstr "주제 {of, number}개 중 {taught, number}개 완료"
 
 #. Words several students misread.
 #: src/components/reading/class-reading.tsx
@@ -12092,12 +12123,6 @@ msgctxt "vwqEeH"
 msgid "To do"
 msgstr "할 일"
 
-#: src/components/student-app/student-day.tsx
-#: src/components/work/give-menu.tsx
-msgctxt "cD9Yz0"
-msgid "Next lessons"
-msgstr "다음 레슨"
-
 #: src/components/student-app/subject-units.tsx
 msgctxt "bOMlw8"
 msgid "Your class isn’t there yet"
@@ -12225,6 +12250,46 @@ msgstr "성적을 마감한 뒤에 들어왔어요"
 msgctxt "3091EZ"
 msgid "Count it"
 msgstr "성적에 반영하기"
+
+#. Over the tests a class still has to take.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "DlsWmI"
+msgid "To come"
+msgstr "예정"
+
+#. Over the tests a class took.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "UC3HjI"
+msgid "Already taken"
+msgstr "이미 본 시험"
+
+#. Over the tests nobody gave the class yet.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "2PhBbA"
+msgid "To finish"
+msgstr "마무리할 시험"
+
+#. Over the tests a teacher still has to grade.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "7-ASZK"
+msgid "To grade"
+msgstr "채점할 시험"
+
+#: src/components/tests/class-test-rows.tsx
+#: src/components/work/class-work-list.tsx
+msgctxt "syznXi"
+msgid "{done, number} of {all, number} did it"
+msgstr "{all, number}명 중 {done, number}명이 했어요"
+
+#: src/components/tests/draft-body.tsx
+msgctxt "LvaB_y"
+msgid "See the questions"
+msgstr "문제 보기"
+
+#: src/components/tests/draft-body.tsx
+msgctxt "PjWWAn"
+msgid "See it on paper"
+msgstr "종이로 보기"
 
 #: src/components/tests/draft-questions.tsx
 msgctxt "o9zWRO"
@@ -13611,6 +13676,13 @@ msgctxt "iteS1w"
 msgid "More courses"
 msgstr "다른 코스"
 
+#. What a class would do next, that nobody planned yet.
+#: src/components/week/print-week.tsx
+#: src/components/week/week-class.tsx
+msgctxt "a0lFbM"
+msgid "Suggested"
+msgstr "추천"
+
 #. [button] Moves a class to another time. {title} is its topic.
 #: src/components/week/week-class.tsx
 msgctxt "VoDM1p"
@@ -13729,14 +13801,14 @@ msgid "By {day}"
 msgstr "{day}까지"
 
 #: src/components/work/class-work-list.tsx
+msgctxt "WyFVT8"
+msgid "Nothing given yet"
+msgstr "아직 낸 과제가 없어요"
+
+#: src/components/work/class-work-list.tsx
 msgctxt "X7ESCB"
 msgid "{count, plural, one {# to check} other {# to check}}"
 msgstr "{count, plural, other {확인할 것 #개}}"
-
-#: src/components/work/class-work-list.tsx
-msgctxt "syznXi"
-msgid "{done, number} of {all, number} did it"
-msgstr "{all, number}명 중 {done, number}명이 했어요"
 
 #. The day work is due by.
 #: src/components/work/give-choices.tsx
@@ -14486,12 +14558,6 @@ msgstr "학년도 열기"
 msgctxt "HazYaU"
 msgid "Someone already planned a class in it, so it stays."
 msgstr "이미 계획한 수업이 있어서 지울 수 없어요."
-
-#. Throws away a school year that was being prepared, to make it again.
-#: src/components/year/year-steps.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "처음부터 다시 시작하기"
 
 #: src/components/year/year-steps.tsx
 msgctxt "iaud7v"

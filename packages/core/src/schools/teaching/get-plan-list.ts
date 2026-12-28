@@ -10,10 +10,12 @@ import {
   type TeachingTrack,
 } from "./list-teaching";
 import { getTeachingAhead } from "./teaching-ahead";
-import { type Suggestion, findFreeTime, listSuggestions } from "./teaching-days";
+import { type NextItem, findFreeTime, listNextItems, listSuggestions } from "./teaching-days";
 
+/** Of its one subject, about two weeks. */
+const MOST_NEXT = 6;
 /** Of each subject, in a class with a few. With more, only its next one, so all of them fit a screen. */
-const MOST_NEXT = 3;
+const SOME_NEXT = 3;
 const FEW_SUBJECTS = 3;
 
 type PlanTrack = Pick<
@@ -39,14 +41,18 @@ export type DiaryLine = {
 export type PlanList = {
   /** What's planned from today on, the soonest first. */
   coming: ListedPlan[];
+  /** What each subject taught so far of what its curriculum asks for the year, once it taught something. */
+  progress: { of: number; taught: number; track: PlanTrack }[];
   /** The next time each has with nothing planned. Only for one class. */
   free: { time: ClassTime; track: PlanTrack }[];
   /** The class diary: what was taught, or wasn't, the latest first. */
   past: ListedPlan[];
   schools: Teaching["schools"];
-  /** What would come next where nothing is planned. Only for one class. */
-  suggested: (Suggestion & { track: PlanTrack })[];
+  /** What would come next where nothing is planned: some of one class, or only the next of each. */
+  suggested: (NextItem & { track: PlanTrack })[];
   today: string;
+  /** Subjects that follow no curriculum, so nothing of ours comes next: what they get starts from their teacher. */
+  uncharted: PlanTrack[];
 };
 
 function byDay(a: ListedPlan, b: ListedPlan): number {
@@ -82,6 +88,19 @@ export function addBoards({
   return [...past, ...others].toSorted((a, b) => b.plan.day.localeCompare(a.plan.day));
 }
 
+function getMostNext({ classId, tracks }: { classId: string | undefined; tracks: number }): number {
+  if (!classId || tracks > FEW_SUBJECTS) {
+    return 1;
+  }
+
+  return tracks === 1 ? MOST_NEXT : SOME_NEXT;
+}
+
+/** By day, and those with none after, in the order they came. */
+export function byTime(a: Pick<NextItem, "time">, b: Pick<NextItem, "time">): number {
+  return (a.time?.day ?? "9999").localeCompare(b.time?.day ?? "9999");
+}
+
 /** A class's plans and its diary, or those of every class somebody teaches. */
 export async function getPlanList({
   classId,
@@ -99,7 +118,7 @@ export async function getPlanList({
   const { range, schools, tracks } = answer.data;
 
   const [items, names] = await Promise.all([
-    classId ? Promise.all(tracks.map((track) => listTrackItems(track))) : [],
+    Promise.all(tracks.map((track) => listTrackItems(track))),
     nameItems(
       tracks.flatMap(({ planned }) =>
         planned.flatMap(({ itemIds, taughtItemIds }) => [...itemIds, ...taughtItemIds]),
@@ -107,7 +126,8 @@ export async function getPlanList({
     ),
   ]);
 
-  const mostNext = tracks.length > FEW_SUBJECTS ? 1 : MOST_NEXT;
+  const mostNext = getMostNext({ classId, tracks: tracks.length });
+  const withItems = tracks.map((track, index) => ({ items: items[index] ?? [], track }));
 
   const all = tracks.flatMap((track) =>
     track.planned.map((plan) => ({
@@ -121,29 +141,35 @@ export async function getPlanList({
 
   const isComing = ({ plan }: ListedPlan) => plan.state === "planned" && plan.day >= range.from;
 
+  const uncharted = withItems.flatMap(({ items: own, track }) =>
+    own.length === 0 && !track.isOver ? [track] : [],
+  );
+
   return {
     data: {
       coming: all.filter((one) => isComing(one)).toSorted((a, b) => byDay(a, b)),
       free: (classId ? tracks : [])
         .flatMap((track) => {
-          const time = findFreeTime(track);
+          const time = track.isTimed ? findFreeTime(track) : null;
           return time ? [{ time, track }] : [];
         })
         .toSorted((a, b) => a.time.day.localeCompare(b.time.day)),
       past: all.filter((one) => !isComing(one)).toSorted((a, b) => byDay(b, a)),
+      progress: withItems.flatMap(({ items: own, track }) => {
+        const ids = new Set(own.map(({ id }) => id));
+        const taught = track.taughtItemIds.filter((id) => ids.has(id)).length;
+        return taught > 0 ? [{ of: ids.size, taught, track }] : [];
+      }),
       schools,
-      suggested: items
-        .flatMap((own, index) => {
-          const track = tracks[index];
-
-          return track
-            ? listSuggestions({ items: own, track })
-                .slice(0, mostNext)
-                .map((one) => ({ ...one, track }))
-            : [];
-        })
-        .toSorted((a, b) => a.time.day.localeCompare(b.time.day)),
+      suggested: withItems
+        .flatMap(({ items: own, track }) =>
+          listNextItems({ items: own, track })
+            .slice(0, mostNext)
+            .map((one) => ({ ...one, track })),
+        )
+        .toSorted(byTime),
       today: range.from,
+      uncharted,
     },
     status: "ready",
   };

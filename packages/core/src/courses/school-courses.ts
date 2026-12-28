@@ -1,5 +1,6 @@
 import "server-only";
 import { db, getListedCourseWhere } from "@zoonk/db";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
 
@@ -32,7 +33,7 @@ export type OtherCourse = {
   title: string;
 };
 
-/** Zoonk's own courses in a school's language, the longest first. */
+/** Zoonk's own courses in a school's language, the longest first. No company's, and none made for teachers. */
 export async function listOtherCourses(language: string): Promise<OtherCourse[]> {
   "use cache";
   cacheLife("catalog");
@@ -41,8 +42,10 @@ export async function listOtherCourses(language: string): Promise<OtherCourse[]>
   const courses = await db.query.courses.findMany({
     columns: { id: true, imageUrl: true, title: true },
     where: getListedCourseWhere({
+      AND: [{ organization: { slug: AI_ORG_SLUG } }],
       curriculumId: { isNull: true },
       format: "core",
+      isTraining: false,
       language,
       stage: { isNull: true },
       targetLanguage: { isNull: true },

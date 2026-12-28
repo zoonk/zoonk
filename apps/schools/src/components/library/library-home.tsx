@@ -15,10 +15,11 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { ClipboardCheckIcon, FileTextIcon, FileUpIcon } from "lucide-react";
+import { ClipboardCheckIcon, FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "./item-code";
 import { OwnLessonList } from "./own-lesson-list";
+import { OwnLessonRows } from "./own-lesson-rows";
 
 function NextRow({ item, track }: NextForClass) {
   return (
@@ -100,16 +101,7 @@ export function LibraryHome({
                 </ListRowContent>
               </ListRowLink>
             )}
-            {canBringFile && (
-              <ListRowLink href="/library/from-file">
-                <ListRowIcon>
-                  <FileUpIcon />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle>{t("A lesson from your own file")}</ListRowTitle>
-                </ListRowContent>
-              </ListRowLink>
-            )}
+            {canBringFile && <OwnLessonRows />}
           </ListGroup>
         </PageSection>
       )}
@@ -117,8 +109,8 @@ export function LibraryHome({
         <PageSection>
           <PageSectionTitle>
             {t({
-              description: "[heading] The lessons a teacher asked for by bringing a file.",
-              message: "From your files",
+              description: "[heading] The lessons a teacher asked for, on a topic or from a file.",
+              message: "Written for you",
             })}
           </PageSectionTitle>
           <OwnLessonList lessons={own} />

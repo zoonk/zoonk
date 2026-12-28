@@ -2,9 +2,10 @@ import "server-only";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { byClassName } from "../classes/class-order";
-import { listTeaching } from "../teaching/list-teaching";
+import { type TeachingTrack, listTeaching } from "../teaching/list-teaching";
+import { type ClassTest, listClassTests } from "./class-tests";
 import { type TestToTake, seeTestToTake } from "./own-test";
-import { type OwnTest, listOwnTests } from "./own-tests";
+import { listOwnTests } from "./own-tests";
 import { type TestPile, seePile } from "./see-pile";
 import { type SeenTest, seeTest } from "./see-test";
 
@@ -23,11 +24,45 @@ export async function getTestPile(assignmentId: string): Promise<SchoolAnswer<Te
   return askSchool(seePile, { assignmentId });
 }
 
-/** What this person gave their classes, in any of their schools. */
-export async function getOwnTests(): Promise<SchoolAnswer<{ tests: OwnTest[] }>> {
+/** A class somebody may start a test for. */
+export type ClassToTest = Pick<
+  TeachingTrack,
+  "className" | "classSubjectId" | "subjectKey" | "subjectName"
+>;
+
+/** Every test of the classes this person teaches, in any of their schools, and the classes a new one could be for. */
+export async function getClassTests(): Promise<
+  SchoolAnswer<{ classes: ClassToTest[]; tests: ClassTest[] }>
+> {
   "use cache: private";
 
-  return askSchool(listOwnTests, {});
+  const [seen, teaching] = await Promise.all([
+    askSchool(listClassTests, {}),
+    askSchool(listTeaching, { range: { days: 0, kind: "ahead" } }),
+  ]);
+
+  if (seen.status !== "ready") {
+    return seen;
+  }
+
+  const tracks = teaching.status === "ready" ? teaching.data.tracks : [];
+  // A class of several grades comes once for each.
+  const once = new Map(tracks.map((track) => [track.classSubjectId, track]));
+
+  return {
+    data: {
+      classes: [...once.values()]
+        .toSorted((a, b) => byClassName(a.className, b.className))
+        .map(({ className, classSubjectId, subjectKey, subjectName }) => ({
+          className,
+          classSubjectId,
+          subjectKey,
+          subjectName,
+        })),
+      tests: seen.data.tests,
+    },
+    status: "ready",
+  };
 }
 
 /** A class that could have a test next. */

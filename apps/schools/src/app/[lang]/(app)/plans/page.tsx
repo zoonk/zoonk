@@ -3,6 +3,7 @@ import { LibraryRowsSkeleton } from "@/components/library/library-home";
 import { ListCredits } from "@/components/library/official-text";
 import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
 import { PlansToRead } from "@/components/plan/plans-to-read";
+import { StartOwn } from "@/components/plan/start-own";
 import { canKeepClasses, canUseLibrary } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
@@ -20,17 +21,23 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Lesson plans") };
 }
 
-async function Plans({ readsFor }: { readsFor: string | null }) {
+async function Plans({ readsFor, schoolId }: { readsFor: string | null; schoolId: string }) {
   const [t, answer, toRead] = await Promise.all([
     getExtracted(),
     getPlanList({}),
     readsFor ? getPlansToRead({ schoolId: readsFor }) : null,
   ]);
 
-  const { coming, past, suggested, today } = readyOrMissing(answer);
+  const { coming, past, suggested, today, uncharted } = readyOrMissing(answer);
   const waiting = toRead?.status === "ready" ? toRead.data : [];
 
-  if (coming.length + past.length + waiting.length === 0) {
+  const isEmpty = coming.length + past.length + suggested.length + waiting.length === 0;
+
+  if (isEmpty && uncharted.length > 0) {
+    return <StartOwn schoolId={schoolId} />;
+  }
+
+  if (isEmpty) {
     return <p className="text-muted-foreground text-sm">{t("Nothing planned yet")}</p>;
   }
 
@@ -62,7 +69,9 @@ export default async function PlansPage() {
     >
       <Suspense fallback={<LibraryRowsSkeleton />}>
         <SchoolOnly can={canUseLibrary} next="/plans">
-          {({ areas, school }) => <Plans readsFor={canKeepClasses(areas) ? school.id : null} />}
+          {({ areas, school }) => (
+            <Plans readsFor={canKeepClasses(areas) ? school.id : null} schoolId={school.id} />
+          )}
         </SchoolOnly>
       </Suspense>
     </PlaceChildPage>

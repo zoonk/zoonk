@@ -65,6 +65,32 @@ function toFollowed(tracks: readonly TeachingTrack[]) {
   return tracks.flatMap(({ curriculum }) => curriculum ?? []);
 }
 
+/**
+ * The grades somebody teaches, and then the ones before, to ask what a class should remember. Never one ahead of
+ * their students, nor a school's grades at a university. Whoever teaches none sees them all.
+ */
+function listGradesToShow({
+  grades,
+  own,
+}: {
+  /** The place's, from the youngest. */
+  grades: readonly { age: number; key: string }[];
+  own: readonly string[];
+}): string[] {
+  if (own.length === 0) {
+    return grades.map(({ key }) => key);
+  }
+
+  const oldest = Math.max(...grades.filter(({ key }) => own.includes(key)).map(({ age }) => age));
+
+  const before = grades
+    .filter(({ age, key }) => age < oldest && !own.includes(key))
+    .toReversed()
+    .map(({ key }) => key);
+
+  return [...own, ...before];
+}
+
 /** The official codes of one grade and subject that have questions, starting from what this teacher teaches. */
 export async function getQuestionShelf({
   grade,
@@ -104,9 +130,12 @@ export async function getQuestionShelf({
     ),
   });
 
-  const inOrder = [...grades.map(({ key }) => key), ...ages.keys()];
   const has = new Set(taught.map(({ gradeKey }) => gradeKey));
-  const gradeKeys = [...new Set(inOrder)].filter((key) => has.has(key));
+
+  const gradeKeys = listGradesToShow({
+    grades,
+    own: [...new Set(tracks.map((track) => track.gradeKey))],
+  }).filter((key) => has.has(key));
 
   const gradeKey = pickKey({
     asked: grade,

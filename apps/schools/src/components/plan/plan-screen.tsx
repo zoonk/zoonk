@@ -1,12 +1,9 @@
 "use client";
 
-import { readName } from "@zoonk/core/schools/places/read-name";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ReportProblemItem } from "@zoonk/learn/feedback/report-problem-item";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { PrintNow } from "@zoonk/print/print-now";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -23,7 +20,7 @@ import { OwnVersion } from "./own-version";
 import { PickTime, useTimeName } from "./pick-time";
 import { PlanBar } from "./plan-bar";
 import { type PlanView, getLength } from "./plan-parts";
-import { ClassPages } from "./print-class";
+import { PrintPlan } from "./print-plan";
 import { ReviewWords } from "./review-words";
 import { useStepLinks } from "./step-links";
 import { StepList } from "./step-list";
@@ -217,7 +214,6 @@ export function PlanScreen({
   ready?: React.ReactNode;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const { back, draft, page, schoolClass, seen } = view;
   const { content, item, names, newer, shared } = page;
   const actions = usePlanActions(view);
@@ -230,14 +226,19 @@ export function PlanScreen({
   const when = at ? `${schoolClass.className}, ${nameTime(at)}` : schoolClass.className;
   const isUnwritten = schoolClass.hasLessons && !content;
 
-  const name = (localized: Record<string, string>) =>
-    readName({ language: locale, languages: schoolClass.languages, name: localized });
-
   return (
     <PlaceChildPage
       actions={<PlanMenu onPick={() => setIsPicking(true)} onRemove={actions.remove} view={view} />}
       back={back}
-      bar={<PlanBar {...view} actions={actions} onDone={() => setWords("")} words={words} />}
+      bar={
+        <PlanBar
+          {...view}
+          actions={actions}
+          onDone={() => setWords("")}
+          onPick={() => setIsPicking(true)}
+          words={words}
+        />
+      }
       action={
         content && (
           <Button
@@ -264,7 +265,7 @@ export function PlanScreen({
         />
       )}
       <OwnVersion view={view} />
-      {draft && !at && (
+      {draft && schoolClass.times.length === 0 && (
         <p className="text-muted-foreground text-sm" role="status">
           {t("This class has no free time in the next weeks.")}
         </p>
@@ -285,27 +286,26 @@ export function PlanScreen({
           onClose={() => setIsPicking(false)}
           onPick={(time) => {
             setIsPicking(false);
-            actions.move(time);
+
+            if (at) {
+              actions.move(time);
+            } else {
+              actions.save(time);
+            }
           }}
           times={schoolClass.times}
-          title={t("Another time")}
+          title={at ? t("Another time") : t("Pick a day")}
           today={schoolClass.today}
         />
       )}
       {actions.isPrinting && content && (
-        <PrintNow onDone={actions.donePrinting}>
-          <ClassPages
-            content={content}
-            details={[
-              `${name(schoolClass.subjectName)}, ${name(schoolClass.gradeName)}`,
-              item.code ?? item.title,
-            ]}
-            language={language}
-            schoolClass={schoolClass}
-            starts={at?.starts ?? null}
-            title={when}
-          />
-        </PrintNow>
+        <PrintPlan
+          content={content}
+          language={language}
+          onDone={actions.donePrinting}
+          view={view}
+          at={at}
+        />
       )}
     </PlaceChildPage>
   );

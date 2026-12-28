@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, foundRow, tables } from "@zoonk/db";
+import { db as database, eq, foundRow, tables } from "@zoonk/db";
 import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { workInSchool } from "../access/work-in-school";
@@ -19,6 +19,7 @@ import { type SeededSchool } from "./write-school";
 const DAYS_SINCE = 7;
 const DAYS_LEFT = 6;
 const NOON = 12;
+const MOST_ASKED = 12;
 
 type RoundSchool = {
   /** Classes that sat it, by name. */
@@ -96,10 +97,21 @@ async function giveCopies(
   });
 }
 
+/** What the library asks this age in Portuguese, a question to each skill. */
+async function listInPortuguese(): Promise<string[]> {
+  const items = await database.query.items.findMany({
+    columns: { id: true, skillId: true },
+    orderBy: { id: "asc" },
+    where: { format: "multipleChoice", language: "pt", stage: "youngTeens" },
+  });
+
+  return [...new Map(items.map(({ id, skillId }) => [skillId, id])).values()].slice(0, MOST_ASKED);
+}
+
 /** One test many classes take, some of which sat it, and one that waits for its teacher to say how. */
 export async function seedRound(
   { gradeKeys, name, office, schools, title }: SeededRound,
-  { itemIds }: { itemIds: readonly string[] },
+  { itemIds: inEnglish }: { itemIds: readonly string[] },
 ): Promise<void> {
   const day = toIsoDay(new Date());
   const isOn = await Promise.all(schools.map((school) => isYearOn(school, day)));
@@ -108,6 +120,7 @@ export async function seedRound(
     return;
   }
 
+  const itemIds = office.place === "BR" ? await listInPortuguese() : inEnglish;
   const copied = await copyBankQuestions(itemIds);
   const now = new Date(parseIsoDay(day).getTime() + NOON * MS_PER_HOUR);
   const roundId = seededId(office.key, "round", name);

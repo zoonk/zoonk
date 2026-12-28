@@ -2,7 +2,9 @@ import { SchoolOnly } from "@/components/app/school-only";
 import { ReadPage } from "@/components/library/page-skeleton";
 import { TeacherFile } from "@/components/library/teacher-file";
 import { canUseLibrary } from "@/lib/can-open";
+import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getClassPlanPath } from "@/lib/school-paths";
 import { getFileClasses } from "@zoonk/core/schools/library/get-library";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -15,9 +17,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("A lesson from your own file") };
 }
 
-async function FromFile({ schoolId }: { schoolId: string }) {
-  const [answer, language] = await Promise.all([getFileClasses({ schoolId }), getAppLocale()]);
-  const { classes, languages } = readyOrMissing(answer);
+type Search = Pick<PageProps<"/[lang]/library/from-file">, "searchParams">;
+
+async function FromFile({ schoolId, searchParams }: Search & { schoolId: string }) {
+  const [answer, language, query] = await Promise.all([
+    getFileClasses({ schoolId }),
+    getAppLocale(),
+    searchParams,
+  ]);
+
+  const { classes: all, languages } = readyOrMissing(answer);
+  const openedFrom = readId(query.class);
+  const classes = openedFrom ? all.filter(({ classId }) => classId === openedFrom) : all;
 
   const read = (name: Record<string, string>) => readName({ language, languages, name });
 
@@ -34,14 +45,26 @@ async function FromFile({ schoolId }: { schoolId: string }) {
     },
   );
 
-  return first ? <TeacherFile classes={[first, ...others]} /> : notFound();
+  return first ? (
+    <TeacherFile
+      back={
+        openedFrom === undefined
+          ? undefined
+          : { href: getClassPlanPath(openedFrom), label: classes[0]?.className ?? "" }
+      }
+      classes={[first, ...others]}
+      startsWith={query.from === "topic" ? "topic" : "file"}
+    />
+  ) : (
+    notFound()
+  );
 }
 
-export default function FromFilePage() {
+export default function FromFilePage({ searchParams }: Search) {
   return (
     <ReadPage from="library">
       <SchoolOnly can={canUseLibrary} next="/library/from-file">
-        {({ school }) => <FromFile schoolId={school.id} />}
+        {({ school }) => <FromFile schoolId={school.id} searchParams={searchParams} />}
       </SchoolOnly>
     </ReadPage>
   );

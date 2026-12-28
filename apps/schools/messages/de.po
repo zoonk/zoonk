@@ -219,6 +219,7 @@ msgstr "Vorlesen"
 #: src/components/rounds/new-round.tsx
 #: src/components/search/use-class-tasks.ts
 #: src/components/tests/give-test.tsx
+#: src/components/tests/new-test.tsx
 #: src/components/tests/test-draft.tsx
 msgctxt "hvqCl4"
 msgid "New test"
@@ -305,6 +306,13 @@ msgctxt "700XB0"
 msgid "Lesson plans"
 msgstr "Unterrichtsentwürfe"
 
+#. [heading] The lessons a teacher asked for, on a topic or from a file.
+#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
+#: src/components/library/library-home.tsx
+msgctxt "b7CrPG"
+msgid "Written for you"
+msgstr "Für dich geschrieben"
+
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 #: src/app/[lang]/(app)/plans/page.tsx
 msgctxt "130sMe"
@@ -312,9 +320,11 @@ msgid "Taught"
 msgstr "Unterrichtet"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
-msgctxt "64qmvT"
-msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
-msgstr "Legen Sie für die Fächer dieser Klasse einen Lehrplan fest. Dann steht hier, was als Nächstes drankommt."
+#: src/app/[lang]/(app)/plans/page.tsx
+#: src/components/plan/start-own.tsx
+msgctxt "sM_Mtx"
+msgid "Nothing planned yet"
+msgstr "Noch nichts geplant"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -466,7 +476,7 @@ msgid "Add courses"
 msgstr "Kurse hinzufügen"
 
 #: src/app/[lang]/(app)/library/from-file/page.tsx
-#: src/components/library/library-home.tsx
+#: src/components/library/own-lesson-rows.tsx
 #: src/components/library/teacher-file.tsx
 #: src/components/search/use-page-tasks.ts
 msgctxt "NHhqXK"
@@ -500,10 +510,9 @@ msgid "Tests"
 msgstr "Tests"
 
 #: src/app/[lang]/(app)/library/tests/page.tsx
-#: src/components/work/class-work-list.tsx
-msgctxt "WyFVT8"
-msgid "Nothing given yet"
-msgstr "Noch nichts gestellt"
+msgctxt "Delbps"
+msgid "No tests yet"
+msgstr "Noch keine Tests"
 
 #. Courses teachers take for themselves.
 #: src/app/[lang]/(app)/library/training/page.tsx
@@ -729,11 +738,6 @@ msgctxt "4f_ooP"
 msgid "Plans to read"
 msgstr "Pläne zum Lesen"
 
-#: src/app/[lang]/(app)/plans/page.tsx
-msgctxt "sM_Mtx"
-msgid "Nothing planned yet"
-msgstr "Noch nichts geplant"
-
 #: src/app/[lang]/(app)/results/page.tsx
 #: src/components/results/results-view.tsx
 #: src/components/results/town-view.tsx
@@ -859,6 +863,7 @@ msgid "Students’ data"
 msgstr "Schülerdaten"
 
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
+#: src/components/plan/start-own.tsx
 msgctxt "SFAIXZ"
 msgid "Bring your own curriculum"
 msgstr "Eigenen Lehrplan verwenden"
@@ -2493,6 +2498,7 @@ msgstr "Diese Woche"
 
 #. Since the school year began.
 #: src/components/ask/ask-screen.tsx
+#: src/components/plan/year-progress.tsx
 #: src/components/week/week-screen.tsx
 msgctxt "lPShsT"
 msgid "This year"
@@ -4937,12 +4943,6 @@ msgctxt "mSv8MB"
 msgid "Doesn’t decide who passes"
 msgstr "Zählt nicht fürs Bestehen"
 
-#. Opens the page where a school picks the curriculum of its subjects.
-#: src/components/grading/no-curriculum.tsx
-msgctxt "-zKSU0"
-msgid "Pick a curriculum"
-msgstr "Lehrplan auswählen"
-
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
 msgctxt "hDlB8r"
@@ -6509,15 +6509,17 @@ msgctxt "ysUGRF"
 msgid "Only at your school"
 msgstr "Nur an Ihrer Schule"
 
+#. Throws away a school year that was being prepared, to make it again.
 #: src/components/library/found-topics.tsx
-msgctxt "uKQy1M"
-msgid "Take this file out"
-msgstr "Datei entfernen"
+#: src/components/year/year-steps.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Von vorn beginnen"
 
 #: src/components/library/found-topics.tsx
-msgctxt "SDIFOv"
-msgid "We didn’t find anything to teach in this file."
-msgstr "In dieser Datei haben wir nichts zum Unterrichten gefunden."
+msgctxt "Z9tpnN"
+msgid "We didn’t find anything to teach here."
+msgstr "Wir haben hier nichts gefunden, was sich unterrichten lässt."
 
 #: src/components/library/found-topics.tsx
 #: src/components/library/ready-list.tsx
@@ -6551,6 +6553,7 @@ msgstr "Diese Frage hinzufügen"
 #. A new test's name. {subject} is a school subject, such as Math.
 #: src/components/library/item-questions.tsx
 #: src/components/tests/give-test.tsx
+#: src/components/tests/new-test.tsx
 msgctxt "r8u-F4"
 msgid "{subject} test"
 msgstr "{subject}-Test"
@@ -6585,12 +6588,6 @@ msgctxt "OI47Qf"
 msgid "Made by you"
 msgstr "Von Ihnen erstellt"
 
-#. [heading] The lessons a teacher asked for by bringing a file.
-#: src/components/library/library-home.tsx
-msgctxt "umEeIA"
-msgid "From your files"
-msgstr "Aus Ihren Dateien"
-
 #. A lesson from a teacher's own file waits until the school picks a plan.
 #: src/components/library/own-lesson-list.tsx
 msgctxt "7NAJV5"
@@ -6610,6 +6607,12 @@ msgstr "Das Erstellen hat nicht geklappt"
 msgctxt "4essyn"
 msgid "Being written"
 msgstr "Wird erstellt"
+
+#: src/components/library/own-lesson-rows.tsx
+#: src/components/library/teacher-file.tsx
+msgctxt "OWpbTs"
+msgid "A lesson on a topic you type"
+msgstr "Eine Stunde zu deinem Thema"
 
 #: src/components/library/question-shelf.tsx
 msgctxt "z4ShuL"
@@ -6707,6 +6710,17 @@ msgstr "Ihre Datei wird gelesen…"
 msgctxt "FmCBLE"
 msgid "Your notes, a handout or a photo of a page"
 msgstr "Ihre Notizen, ein Handout oder ein Foto von einer Seite"
+
+#: src/components/library/teacher-file.tsx
+msgctxt "0MaXxG"
+msgid "What’s the lesson about?"
+msgstr "Worum geht es in der Stunde?"
+
+#. [button] Looks for lessons on a topic.
+#: src/components/library/teacher-file.tsx
+msgctxt "tc366P"
+msgid "Find lessons"
+msgstr "Lektionen finden"
 
 #. [button] Asks for the lessons a teacher picked from their file.
 #: src/components/library/teacher-file.tsx
@@ -8555,6 +8569,12 @@ msgctxt "rCpmYD"
 msgid "Create this lesson"
 msgstr "Diese Stunde erstellen"
 
+#: src/components/plan/plan-bar.tsx
+#: src/components/plan/plan-screen.tsx
+msgctxt "EaiPPM"
+msgid "Pick a day"
+msgstr "Tag wählen"
+
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
 msgctxt "6pUTgf"
@@ -8581,13 +8601,12 @@ msgctxt "kp0NPF"
 msgid "Planned"
 msgstr "Geplant"
 
-#. What a class would do next, that nobody planned yet.
 #: src/components/plan/plan-rows.tsx
-#: src/components/week/print-week.tsx
-#: src/components/week/week-class.tsx
-msgctxt "a0lFbM"
-msgid "Suggested"
-msgstr "Vorschläge"
+#: src/components/student-app/student-day.tsx
+#: src/components/work/give-menu.tsx
+msgctxt "cD9Yz0"
+msgid "Next lessons"
+msgstr "Nächste Lektionen"
 
 #: src/components/plan/plan-rows.tsx
 msgctxt "Jn4CuW"
@@ -8660,6 +8679,12 @@ msgstr "Datum"
 msgctxt "ZvXBcc"
 msgid "Answers: {title}"
 msgstr "Lösungen: {title}"
+
+#. Opens the page where a school picks the curriculum of its subjects.
+#: src/components/plan/start-own.tsx
+msgctxt "-zKSU0"
+msgid "Pick a curriculum"
+msgstr "Lehrplan auswählen"
 
 #. How long it was before a change.
 #: src/components/plan/step-list.tsx
@@ -8806,6 +8831,12 @@ msgstr "Diese Stunde wurde schon gehalten."
 msgctxt "vMCfnB"
 msgid "That’s all for today. You can change plans again tomorrow."
 msgstr "Das war alles für heute. Morgen können Sie wieder Pläne ändern."
+
+#. How much of a year's topics a class was taught, such as “21 of 34 topics taught”.
+#: src/components/plan/year-progress.tsx
+msgctxt "TD04Qh"
+msgid "{taught, number} of {of, number} topics taught"
+msgstr "{taught, number} von {of, number} Themen unterrichtet"
 
 #. Words several students misread.
 #: src/components/reading/class-reading.tsx
@@ -12092,12 +12123,6 @@ msgctxt "vwqEeH"
 msgid "To do"
 msgstr "Zu tun"
 
-#: src/components/student-app/student-day.tsx
-#: src/components/work/give-menu.tsx
-msgctxt "cD9Yz0"
-msgid "Next lessons"
-msgstr "Nächste Lektionen"
-
 #: src/components/student-app/subject-units.tsx
 msgctxt "bOMlw8"
 msgid "Your class isn’t there yet"
@@ -12225,6 +12250,46 @@ msgstr "Kam nach dem Abschluss der Noten"
 msgctxt "3091EZ"
 msgid "Count it"
 msgstr "Werten"
+
+#. Over the tests a class still has to take.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "DlsWmI"
+msgid "To come"
+msgstr "Demnächst"
+
+#. Over the tests a class took.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "UC3HjI"
+msgid "Already taken"
+msgstr "Schon geschrieben"
+
+#. Over the tests nobody gave the class yet.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "2PhBbA"
+msgid "To finish"
+msgstr "Noch fertigzustellen"
+
+#. Over the tests a teacher still has to grade.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "7-ASZK"
+msgid "To grade"
+msgstr "Noch zu korrigieren"
+
+#: src/components/tests/class-test-rows.tsx
+#: src/components/work/class-work-list.tsx
+msgctxt "syznXi"
+msgid "{done, number} of {all, number} did it"
+msgstr "{done, number} von {all, number} fertig"
+
+#: src/components/tests/draft-body.tsx
+msgctxt "LvaB_y"
+msgid "See the questions"
+msgstr "Fragen ansehen"
+
+#: src/components/tests/draft-body.tsx
+msgctxt "PjWWAn"
+msgid "See it on paper"
+msgstr "Auf Papier ansehen"
 
 #: src/components/tests/draft-questions.tsx
 msgctxt "o9zWRO"
@@ -13611,6 +13676,13 @@ msgctxt "iteS1w"
 msgid "More courses"
 msgstr "Weitere Kurse"
 
+#. What a class would do next, that nobody planned yet.
+#: src/components/week/print-week.tsx
+#: src/components/week/week-class.tsx
+msgctxt "a0lFbM"
+msgid "Suggested"
+msgstr "Vorschläge"
+
 #. [button] Moves a class to another time. {title} is its topic.
 #: src/components/week/week-class.tsx
 msgctxt "VoDM1p"
@@ -13729,14 +13801,14 @@ msgid "By {day}"
 msgstr "Bis {day}"
 
 #: src/components/work/class-work-list.tsx
+msgctxt "WyFVT8"
+msgid "Nothing given yet"
+msgstr "Noch nichts gestellt"
+
+#: src/components/work/class-work-list.tsx
 msgctxt "X7ESCB"
 msgid "{count, plural, one {# to check} other {# to check}}"
 msgstr "{count, plural, one {# zu korrigieren} other {# zu korrigieren}}"
-
-#: src/components/work/class-work-list.tsx
-msgctxt "syznXi"
-msgid "{done, number} of {all, number} did it"
-msgstr "{done, number} von {all, number} fertig"
 
 #. The day work is due by.
 #: src/components/work/give-choices.tsx
@@ -14486,12 +14558,6 @@ msgstr "Schuljahr öffnen"
 msgctxt "HazYaU"
 msgid "Someone already planned a class in it, so it stays."
 msgstr "Hier wurde schon eine Stunde geplant, deshalb bleibt es."
-
-#. Throws away a school year that was being prepared, to make it again.
-#: src/components/year/year-steps.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "Von vorn beginnen"
 
 #: src/components/year/year-steps.tsx
 msgctxt "iaud7v"

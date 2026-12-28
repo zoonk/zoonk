@@ -1,20 +1,14 @@
 "use client";
 
-import { getTestPath } from "@/lib/school-paths";
-import { getSchoolSubject } from "@/lib/school-subject";
 import { type OwnTest } from "@zoonk/core/schools/tests/own-tests";
 import {
-  ListGroup,
   ListRowBody,
   ListRowButton,
   ListRowContent,
   ListRowIcon,
-  ListRowLeading,
-  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -45,24 +39,6 @@ function OwnTestBody({ test: { classes, day, title, today } }: { test: OwnTest }
         <span>{formatIsoDate({ isoDate: day, locale, today })}</span>
       </ListRowTrailing>
     </ListRowBody>
-  );
-}
-
-/** Every test somebody gave, each opening the last class's. */
-export function OwnTestLinks({ tests }: { tests: readonly OwnTest[] }) {
-  return (
-    <ListGroup as="ul">
-      {tests.map((test) => (
-        <li key={test.assignmentIds[0]}>
-          <ListRowLink href={getTestPath(test.assignmentIds[0] ?? "")}>
-            <ListRowLeading>
-              <SubjectGlyph subject={getSchoolSubject(test.subjectKey)} />
-            </ListRowLeading>
-            <OwnTestBody test={test} />
-          </ListRowLink>
-        </li>
-      ))}
-    </ListGroup>
   );
 }
 
