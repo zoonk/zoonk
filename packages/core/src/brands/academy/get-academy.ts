@@ -10,7 +10,7 @@ import { LISTED_COURSE } from "./listed-course";
 import { groupByTopic, topicsIn } from "./page-topics";
 
 const PLACE = {
-  columns: { askedId: true, kind: true, position: true },
+  columns: { askedId: true, courseId: true, kind: true, position: true },
   with: {
     course: { columns: { brandTopicId: true, imageUrl: true } },
     product: {
@@ -56,7 +56,7 @@ async function readCourses({
   });
 
   const placed = rows.flatMap(({ course, language, line, original, plan: stored, ...own }) => {
-    const { askedId, kind, position, product, ...place } = original ?? { ...own, course };
+    const { askedId, courseId, kind, position, product, ...place } = original ?? { ...own, course };
     const plan = academyPlanSchema.parse(stored);
 
     return kind && position !== null && product
@@ -68,6 +68,7 @@ async function readCourses({
             kind,
             language,
             line,
+            placeId: courseId,
             plan,
             position,
             product,
@@ -77,10 +78,15 @@ async function readCourses({
       : [];
   });
 
-  const sources = await listCourseSources({ courses: placed, organizationId });
+  // Two can share a position until someone moves one, so they stand as `setCourses` reads them.
+  const ordered = placed.toSorted(
+    (one, other) => one.position - other.position || (one.placeId < other.placeId ? -1 : 1),
+  );
 
-  return placed
-    .map(({ course, image, kind, language, line, plan, position, product, topicId }, index) => ({
+  const sources = await listCourseSources({ courses: ordered, organizationId });
+
+  return ordered.map(
+    ({ course, image, kind, language, line, plan, position, product, topicId }, index) => ({
       id: course.id,
       imageUrl: image,
       kind,
@@ -94,8 +100,8 @@ async function readCourses({
       source: sources[index] ?? null,
       title: course.title,
       topicId,
-    }))
-    .toSorted((first, second) => first.position - second.position);
+    }),
+  );
 }
 
 export type AcademyCourse = Awaited<ReturnType<typeof readCourses>>[number];
