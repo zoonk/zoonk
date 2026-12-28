@@ -278,7 +278,7 @@ private struct LandedMark: View {
   let from: CGRect?
   let size: CGFloat
 
-  /// The one it was asked about with, already loaded, so it never leaves blank.
+  /// The size it was asked about at, whose picture is already in the cache.
   private static let iconSize: CGFloat = 56
 
   var body: some View {
