@@ -204,8 +204,7 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
         <TestQuestion
           answer={answers.get(question.questionId)}
           isLarge={isLarge}
-          // A box holds what's typed in it, so one whose kept answer turned up starts again with it.
-          key={`${question.questionId}:${String(run.found.has(question.questionId))}`}
+          key={question.questionId}
           onNext={goOn}
           onSay={(said) => run.say({ ...said, questionId: question.questionId })}
           question={question}

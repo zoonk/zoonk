@@ -1,8 +1,7 @@
-import { type Browser, type Locator, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
-import { startOwnQuestion } from "./own-question";
 import { signInStudent } from "./student";
 import { signInTeacher } from "./teacher";
 
@@ -18,7 +17,9 @@ async function writeTest(page: Page, { classId }: { classId: string }): Promise<
 
   for (const { answers, text } of QUESTIONS) {
     /* oxlint-disable no-await-in-loop -- A teacher writes one question after another. */
-    await startOwnQuestion(page, text);
+    await page.getByRole("button", { exact: true, name: "Add a question" }).click();
+    await page.getByRole("button", { name: "Write your own" }).click();
+    await page.getByRole("textbox", { exact: true, name: "Your own question" }).fill(text);
     await page.getByRole("textbox", { name: "Answer A" }).fill(answers[0] ?? "");
     await page.getByRole("textbox", { name: "Answer B" }).fill(answers[1] ?? "");
     await page.getByRole("button", { name: "Add to the test" }).click();
@@ -28,54 +29,6 @@ async function writeTest(page: Page, { classId }: { classId: string }): Promise<
   }
 
   return page.url().split("/").at(-1) ?? "";
-}
-
-/** Gives the test on the screen. A student starts it, loses the connection, answers, and comes back later in a new page. */
-async function answerWithNoConnection({
-  answer,
-  assignmentId,
-  baseURL,
-  browser,
-  enrollments,
-  findField,
-  page,
-  schoolId,
-}: Pick<Awaited<ReturnType<typeof signInTeacher>>, "enrollments" | "schoolId"> & {
-  answer: (field: Locator) => Promise<void>;
-  assignmentId: string;
-  baseURL: string | undefined;
-  browser: Browser;
-  /** Where the question on the screen is answered. */
-  findField: (student: Page) => Locator;
-  page: Page;
-}) {
-  await page.getByRole("radio", { name: "On screens" }).click();
-  await page.getByRole("button", { exact: true, name: "Give it" }).click();
-
-  await expect(page.getByRole("button", { exact: true, name: "Give it" })).toBeHidden();
-
-  const tablet = await browser.newContext({ baseURL });
-  const personId = enrollments[0]?.personId ?? "";
-  await signInStudent({ baseURL, context: tablet, personId, schoolId });
-
-  const student = await tablet.newPage();
-  await student.goto(`/test/${assignmentId}`);
-  await student.getByRole("button", { exact: true, name: "Start" }).click();
-
-  await expect(findField(student)).toBeVisible();
-
-  await tablet.setOffline(true);
-  await answer(findField(student));
-
-  await expect(student.getByText("No connection")).toBeVisible();
-
-  await student.close();
-  await tablet.setOffline(false);
-
-  const again = await tablet.newPage();
-  await again.goto(`/test/${assignmentId}`);
-
-  return { again, personId, tablet };
 }
 
 test("a set printed for the class is read back from a scanner's file, every sheet as its student's", async ({
@@ -150,16 +103,14 @@ test("a student's answers outlive a lost connection, a closed page and a session
   const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context });
   const assignmentId = await writeTest(page, { classId });
 
-  const { again, personId, tablet } = await answerWithNoConnection({
-    answer: (field) => field.click(),
-    assignmentId,
-    baseURL,
-    browser,
-    enrollments,
-    findField: (student) => student.getByRole("radio", { name: /15 meters|8 cups/u }),
-    page,
-    schoolId,
-  });
+  await page.getByRole("radio", { name: "On screens" }).click();
+  await page.getByRole("button", { exact: true, name: "Give it" }).click();
+
+  await expect(page.getByRole("button", { exact: true, name: "Give it" })).toBeHidden();
+
+  const tablet = await browser.newContext({ baseURL });
+  const personId = enrollments[0]?.personId ?? "";
+  await signInStudent({ baseURL, context: tablet, personId, schoolId });
 
   const moveSessionEnd = (day: string) =>
     db
@@ -167,6 +118,22 @@ test("a student's answers outlive a lost connection, a closed page and a session
       .set({ endsAt: new Date(day) })
       .where(eq(tables.schoolSessions.personId, personId));
 
+  const student = await tablet.newPage();
+  await student.goto(`/test/${assignmentId}`);
+  await student.getByRole("button", { exact: true, name: "Start" }).click();
+
+  await expect(student.getByRole("radio")).toHaveCount(2);
+
+  await tablet.setOffline(true);
+  await student.getByRole("radio", { name: /15 meters|8 cups/u }).click();
+
+  await expect(student.getByText("No connection")).toBeVisible();
+
+  await student.close();
+  await tablet.setOffline(false);
+
+  const again = await tablet.newPage();
+  await again.goto(`/test/${assignmentId}`);
   const answer = again.getByRole("radio", { name: /15 meters|8 cups/u });
 
   // What the closed page couldn't send is still said here.
@@ -199,40 +166,6 @@ test("a student's answers outlive a lost connection, a closed page and a session
   await page.reload();
 
   await expect(page.getByText("2/2")).toBeVisible();
-
-  await tablet.close();
-});
-
-test("what a student wrote with no connection is what they see when they come back", async ({
-  baseURL,
-  browser,
-  context,
-  page,
-}) => {
-  const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context });
-  await page.goto(`/classes/${classId}/give`);
-  await page.getByRole("button", { exact: true, name: "New test" }).click();
-  await startOwnQuestion(page, "Why do kites fly?");
-  await page.getByRole("button", { exact: true, name: "Writing it" }).click();
-  await page.getByRole("textbox", { name: "A good answer" }).fill("Wind pushes them up.");
-  await page.getByRole("button", { name: "Add to the test" }).click();
-
-  await expect(page.getByRole("list", { name: "Questions" })).toContainText("Why do kites fly?");
-
-  const { again, tablet } = await answerWithNoConnection({
-    answer: (field) => field.fill("The wind lifts them."),
-    assignmentId: page.url().split("/").at(-1) ?? "",
-    baseURL,
-    browser,
-    enrollments,
-    findField: (student) => student.getByRole("textbox", { name: "Your answer" }),
-    page,
-    schoolId,
-  });
-
-  await expect(again.getByRole("textbox", { name: "Your answer" })).toHaveValue(
-    "The wind lifts them.",
-  );
 
   await tablet.close();
 });

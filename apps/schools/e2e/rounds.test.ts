@@ -3,7 +3,6 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { signInNewPerson } from "./account";
-import { startOwnQuestion } from "./own-question";
 import { runInCore } from "./run-in-core";
 import { signInTeacher } from "./teacher";
 
@@ -34,7 +33,9 @@ test("a school gives one test to every class, and each teacher picks how without
   await expect(page.getByRole("button", { name: "Give to 1 class" })).toBeDisabled();
 
   await page.getByRole("link", { name: /0 questions/u }).click();
-  await startOwnQuestion(page, QUESTION);
+  await page.getByRole("button", { exact: true, name: "Add a question" }).click();
+  await page.getByRole("button", { name: "Write your own" }).click();
+  await page.getByRole("textbox", { exact: true, name: "Your own question" }).fill(QUESTION);
   await page.getByRole("textbox", { name: "Answer A" }).fill("15 meters");
   await page.getByRole("textbox", { name: "Answer B" }).fill("9 meters");
   await page.getByRole("button", { name: "Add to the test" }).click();
