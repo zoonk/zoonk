@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { describeCoursePictures } from "@zoonk/ai/tasks/brands/describe-course-pictures";
 import { describeProduct } from "@zoonk/ai/tasks/brands/describe-product";
 import { organizeAcademy } from "@zoonk/ai/tasks/brands/organize-academy";
 import { translateAcademy } from "@zoonk/ai/tasks/brands/translate-academy";
@@ -15,10 +16,11 @@ import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
+import { describePictures } from "./describe-pictures";
 import { findBrandLinks, giveUpOnLinks } from "./find-links";
 import { organizeTopics, takeTopicWork } from "./organize-topics";
 import { oweProductWords, oweTopics } from "./owe-words";
-import { listBrandsOwedWords, settleProduct, takeProducts } from "./owed-words";
+import { listBrandsOwedWords, settleProduct, takePictures, takeProducts } from "./owed-words";
 import {
   describeProductWords,
   findProductWork,
@@ -353,6 +355,36 @@ describe("Writing what a product's page says", () => {
     await settleProduct(foundRow(taken));
 
     await expect(takeProducts(organizationId)).resolves.toStrictEqual([]);
+  });
+});
+
+describe("Giving a page's courses the pictures they lack", () => {
+  it("asks only for cards without one, and stops after three tries", async () => {
+    const { organizationId, place } = await company();
+    const [bare, chosen, hidden] = [await place("One"), await place("Two"), await place("Three")];
+
+    await db
+      .update(tables.courses)
+      .set({ imageUrl: "https://example.com/chosen.webp" })
+      .where(eq(tables.courses.id, chosen));
+
+    await db
+      .update(tables.academyCourses)
+      .set({ hiddenAt: new Date() })
+      .where(eq(tables.academyCourses.courseId, hidden));
+
+    vi.mocked(describeCoursePictures).mockResolvedValue(toRun({ pictures: ["a dented bell"] }));
+
+    await expect(takePictures(organizationId)).resolves.toStrictEqual([bare]);
+
+    // Someone chose one for the second course after the run took them.
+    await expect(
+      describePictures({ courseIds: [bare, chosen], organizationId, runId: randomUUID() }),
+    ).resolves.toStrictEqual([{ courseId: bare, picture: "a dented bell" }]);
+
+    await expect(takePictures(organizationId)).resolves.toStrictEqual([bare]);
+    await expect(takePictures(organizationId)).resolves.toStrictEqual([bare]);
+    await expect(takePictures(organizationId)).resolves.toStrictEqual([]);
   });
 });
 

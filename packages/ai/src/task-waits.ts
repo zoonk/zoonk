@@ -37,6 +37,7 @@ export const TASK_WAITS = {
   "coverage-check": "learner",
   "crop-endings": "learner",
   "describe-brand": "learner",
+  "describe-course-pictures": "soon",
   "describe-product": "soon",
   "draw-figure": "learner",
   "draw-lesson": "learner",

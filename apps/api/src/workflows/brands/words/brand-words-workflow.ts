@@ -3,13 +3,16 @@ import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { waitForRunToken } from "../../_shared/run-token";
 import { settle, settleEach } from "../../_shared/workflow-report";
+import { drawCoursePictureStep } from "../academy/steps";
 import {
+  describePicturesStep,
   describeProductWordsStep,
   findBrandLinksStep,
   findProductWorkStep,
   giveUpOnLinksStep,
   organizeTopicsStep,
   settleProductStep,
+  takePicturesStep,
   takeProductsStep,
   takeTopicWorkStep,
   translateProductWordsStep,
@@ -65,9 +68,29 @@ async function writeWords({ organizationId, runId }: Run): Promise<void> {
   );
 }
 
+/** Zoonk pays, as for the page's words, so no picture carries a company's hold. */
+async function drawPictures({ organizationId, runId }: Run): Promise<void> {
+  const courseIds = await takePicturesStep(organizationId);
+
+  if (courseIds.length === 0) {
+    return;
+  }
+
+  const courses = await describePicturesStep({ courseIds, organizationId, runId });
+
+  await settleEach(
+    Object.fromEntries(
+      courses.map((course) => [
+        `picture ${course.courseId}`,
+        deliverCourseContent(drawCoursePictureStep({ course, holdId: null, runId })),
+      ]),
+    ),
+  );
+}
+
 /**
- * Writes what a brand's page says for its customers: the topics its courses are on, what each product
- * is and what people do with it, and its links. Zoonk pays for it, as for making the page. Runs for
+ * Gives a brand's page what it lacks: the topics its courses are on, a picture on each course's card,
+ * what each product is and what people do with it, and its links. Zoonk pays for it, as for making the page. Runs for
  * one brand take turns, so a later one finds what the first already wrote.
  */
 export async function brandWordsWorkflow(organizationId: string): Promise<void> {
@@ -78,6 +101,7 @@ export async function brandWordsWorkflow(organizationId: string): Promise<void> 
 
   await settleEach({
     links: findLinks(organizationId),
+    pictures: drawPictures({ organizationId, runId }),
     words: writeWords({ organizationId, runId }),
   });
 }
