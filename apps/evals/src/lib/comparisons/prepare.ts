@@ -489,13 +489,14 @@ async function checkPendingGeneration({
   const saved = await source(options.task.id, `${frozen.challengerModel}@current`);
 
   const history = [
-    ...slotForecastCosts(
-      sealed.flatMap((run, index) =>
+    ...slotForecastCosts({
+      modelId: saved.model.gatewayModelId,
+      sealed: sealed.flatMap((run, index) =>
         run?.challenger && !frozen.slots[index]?.challenger
           ? [{ runId: runIdOf(run), slot: run.challenger }]
           : [],
       ),
-    ),
+    }),
     ...saved.forecastCosts,
   ];
 

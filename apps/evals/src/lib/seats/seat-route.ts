@@ -1,8 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { setTimeout } from "node:timers/promises";
 import { type LanguageModelMiddleware, simulateStreamingMiddleware } from "ai";
+import { parseReasoning } from "../models";
 import { recordCalls } from "../spend-meter";
-import { type OutputEntry, SEAT_TIER } from "../types";
+import { SEAT_TIER } from "../types";
 import { askClaudeSeat } from "./claude-seat";
 import { askCodexSeat } from "./codex-seat";
 import { type SeatAnswer, type SeatEffort, SeatLimitError, type SeatQuestion } from "./seat-client";
@@ -85,16 +86,16 @@ export function payForEveryCall(): void {
 
 /**
  * Whether the script's next call goes to a subscription, unless it holds what a seat can't take. The
- * level is a call's own, or the one a saved run recorded.
+ * level is a call's own or the one a saved run recorded, which can be "mixed".
  */
 export function runsOnSeat({
   modelId,
   reasoning,
 }: {
   modelId: string;
-  reasoning?: NonNullable<OutputEntry["generation"]>["reasoning"];
+  reasoning?: string;
 }): boolean {
-  const level = reasoning === "mixed" || reasoning === "unknown" ? undefined : reasoning;
+  const level = parseReasoning(reasoning ?? null) ?? undefined;
   return !paying.getStore() && toEffort({ modelId, reasoning: level }) !== null;
 }
 
