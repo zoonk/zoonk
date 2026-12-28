@@ -7,7 +7,7 @@ import { getExtracted } from "next-intl/server";
 const EARNED_ON = "2026-11-20";
 
 /** The example learner's name, as a person in the page's country could be called. */
-async function getExampleLearnerName(): Promise<string> {
+export async function getExampleLearnerName(): Promise<string> {
   const t = await getExtracted("marketing");
 
   return t({

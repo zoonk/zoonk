@@ -37,7 +37,7 @@ function useCompanyName(company: StandIn): string {
   return names[company];
 }
 
-function CompanyMark({ className, company }: { className: string; company: StandIn }) {
+export function CompanyMark({ className, company }: { className: string; company: StandIn }) {
   const { color, icon: Icon } = STAND_INS[company];
 
   return (
@@ -63,7 +63,7 @@ function CompanyName({ company }: { company: StandIn }) {
 }
 
 /** A screen a phone tall, whose capture is all of it. */
-function BrandScreen({ children }: { children: ReactNode }) {
+export function BrandScreen({ children }: { children: ReactNode }) {
   return (
     <DemoLearnProvider>
       <div

@@ -5,21 +5,12 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle, PageTitle } from "@zoonk/learn/_components/page";
 import { CourseCard } from "@zoonk/learner-web/company/course-card";
-import {
-  BugIcon,
-  FileTextIcon,
-  GaugeIcon,
-  LinkIcon,
-  type LucideIcon,
-  MessageSquareReplyIcon,
-  WrenchIcon,
-} from "lucide-react";
+import { GaugeIcon, LinkIcon, type LucideIcon, WrenchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { STAND_INS, type StandIn } from "../../../../../apps/brands/src/lib/stand-ins";
@@ -190,42 +181,6 @@ export function BikeUnderstood() {
           why={t("Pick one that fits your gears")}
         />
         <ProductRow icon={WrenchIcon} name={t("Chain tool")} why={t("Swap it at home")} />
-      </StepSection>
-    </StepFrame>
-  );
-}
-
-function DutyRow({ children, icon: Icon }: { children: ReactNode; icon: LucideIcon }) {
-  return (
-    <ListRow>
-      <ListRowIcon>
-        <Icon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{children}</ListRowTitle>
-      </ListRowContent>
-    </ListRow>
-  );
-}
-
-export function JobOpening() {
-  const t = useExtracted("brandDemo");
-
-  return (
-    <StepFrame company="company">
-      <PageTitle variant="headline">{t("Developer Support Engineer")}</PageTitle>
-      <div className="mt-8">
-        <Fact label={t({ description: "Where a job is done.", message: "Where" })}>
-          {t({ description: "A job done from home.", message: "Remote" })}
-        </Fact>
-        <Fact label={t({ description: "The team a job is in.", message: "Team" })}>
-          {t({ description: "A company's customer support team.", message: "Support" })}
-        </Fact>
-      </div>
-      <StepSection title={t("What you’d do")}>
-        <DutyRow icon={MessageSquareReplyIcon}>{t("Answer app developers")}</DutyRow>
-        <DutyRow icon={BugIcon}>{t("Find out why a purchase failed")}</DutyRow>
-        <DutyRow icon={FileTextIcon}>{t("Turn answers into docs")}</DutyRow>
       </StepSection>
     </StepFrame>
   );
