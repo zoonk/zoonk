@@ -370,9 +370,7 @@ describe("who pays for what somebody learns alone", () => {
 
   it("each run of a lesson of ours, so one that failed never stops the next company", async () => {
     const lesson = await companyLesson({ organizationId: null, written: false });
-
-    const company = await payingTeam({ limit: 1 });
-    const [first, second] = await Promise.all([coveredLearner({ company }), coveredLearner()]);
+    const [first, second] = await Promise.all([coveredLearner(), coveredLearner()]);
 
     const write = async ({ user }: { user: { id: string } }) => {
       await askForLesson({ lessonId: lesson.id, userId: user.id });
@@ -387,18 +385,6 @@ describe("who pays for what somebody learns alone", () => {
 
     const failed = await write(first);
     await settleHold(failed);
-    const again = await holdLessonWriting({ lessonId: lesson.id, userId: first.user.id });
-
-    expect(again).not.toBe(failed);
-
-    // Written once more after the month filled, it's on nobody's bill.
-    await settleHold(again ?? "");
-    await fillMonth(first.organizationId);
-
-    await expect(
-      holdLessonWriting({ lessonId: lesson.id, userId: first.user.id }),
-    ).resolves.toBeNull();
-
     const written = await write(second);
 
     await db.transaction((tx) =>
@@ -442,13 +428,31 @@ describe("who pays for what somebody learns alone", () => {
     await expect(holdLessonWriting({ lessonId, userId: joined.user.id })).resolves.toBe(placed?.id);
     await expect(findOwnHolds(joined.user.id)).resolves.toStrictEqual([]);
 
-    // Written and paid. Pulled to be written again, it's on the bill of whoever asks for it then.
+    // Written, paid and pulled: nobody set anything aside to have it written again.
     await settleHold(placed?.id ?? "", { isMade: true });
-    await holdLessonWriting({ lessonId, userId: joined.user.id });
 
-    await expect(findOwnHolds(joined.user.id)).resolves.toMatchObject([
-      { organizationId: joined.organizationId },
+    await expect(holdLessonWriting({ lessonId, userId: joined.user.id })).resolves.toBeNull();
+  });
+
+  it("nobody, when somebody on the free plan asked first, and their company when nobody asked", async () => {
+    const [asked, ahead] = await Promise.all([
+      companyLesson({ organizationId: null, written: false }),
+      companyLesson({ organizationId: null, written: false }),
     ]);
+
+    const [free, { organizationId, user }] = await Promise.all([userFixture(), coveredLearner()]);
+    const { excel } = await ownGoals(user.id);
+    const forPlan = { goalId: excel.id, isAhead: true, userId: user.id };
+
+    await requestLessonGenerationFor({ lessonId: asked.id, userId: free.id });
+    await requestLessonGenerationFor({ lessonId: asked.id, userId: user.id });
+
+    await expect(holdLessonWriting({ lessonId: asked.id, userId: user.id })).resolves.toBeNull();
+    await expect(holdLessonWriting({ ...forPlan, lessonId: asked.id })).resolves.toBeNull();
+
+    const holdId = await holdLessonWriting({ ...forPlan, lessonId: ahead.id });
+
+    await expect(findOwnHolds(user.id)).resolves.toMatchObject([{ id: holdId, organizationId }]);
   });
 
   it("nobody, for a lesson that failed at one job and is asked for again after it", async () => {

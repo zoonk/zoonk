@@ -1,10 +1,6 @@
 import "server-only";
 import { type TransactionClient, db, matching, tables } from "@zoonk/db";
-import {
-  isPaidStart,
-  listAskedLessonHolds,
-  listOwnAsks,
-} from "../../entitlements/_utils/admit-cover";
+import { listAskedLessonHolds, listOwnAsks } from "../../entitlements/_utils/admit-cover";
 import { findLessonSponsor } from "../../entitlements/_utils/find-sponsor";
 import { findPlus } from "../../plus/find-plus";
 import { holdOwnLearning } from "../../teams/cover/hold-own-learning";
@@ -12,14 +8,23 @@ import { LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
 import { findHold, placeHolds } from "./holds";
 
 /**
- * What the company somebody works for sets aside for a lesson of ours they picked alone, when no request did: this run
- * was started again, or writes ahead for a goal. One on their own free plan, as when the company's month was full,
- * never comes to its bill.
+ * What the company somebody works for sets aside for a lesson of ours written ahead for their plan, before anybody
+ * asked for it. Whoever asks decides who pays with that request, for whoever joins them too, so a start of anybody's
+ * means it's decided: on a free plan, on a company whose month was full, or on Zoonk when a lesson is written again.
  */
-async function holdOwnLesson(
+async function holdLessonAhead(
   tx: TransactionClient,
-  { goalId, lessonId, userId }: { goalId?: string; lessonId: string; userId: string },
+  { goalId, lessonId, userId }: { goalId: string; lessonId: string; userId: string },
 ): Promise<string | null> {
+  const asked = await tx.$count(
+    tables.usageRecords,
+    matching.usageRecords({ kind: "lessonStart", targetId: lessonId }),
+  );
+
+  if (asked > 0) {
+    return null;
+  }
+
   const now = new Date();
   const plus = await findPlus({ db: tx, now, subject: { goalId, lessonId }, userId });
 
@@ -27,18 +32,6 @@ async function holdOwnLesson(
     return null;
   }
 
-  const { organizationId } = plus;
-
-  const asked = await tx.$count(
-    tables.usageRecords,
-    matching.usageRecords({ kind: "lessonStart", targetId: lessonId, userId }),
-  );
-
-  if (asked > 0 && !(await isPaidStart(tx, { lessonId, organizationId, userId }))) {
-    return null;
-  }
-
-  // A full month has no room for it, whoever admitted it before: it's written all the same, on Zoonk's.
   const held = await holdOwnLearning(tx, {
     asks: listOwnAsks({
       costMicros: LESSON_HOLD_MICROS,
@@ -50,7 +43,7 @@ async function holdOwnLesson(
     kind: "lessonStart",
     lessonId,
     now,
-    organizationId,
+    organizationId: plus.organizationId,
     userId,
   });
 
@@ -64,10 +57,13 @@ async function holdOwnLesson(
  */
 export async function holdLessonWriting({
   goalId,
+  isAhead = false,
   lessonId,
   userId,
 }: {
   goalId?: string;
+  /** Nobody asked for it: it's written for `goalId`'s plan, before its learner gets there. */
+  isAhead?: boolean;
   lessonId: string;
   userId?: string;
 }): Promise<string | null> {
@@ -101,7 +97,9 @@ export async function holdLessonWriting({
     : null;
 
   if (!sponsor) {
-    return db.transaction((tx) => holdOwnLesson(tx, { goalId, lessonId, userId }));
+    return goalId && isAhead
+      ? db.transaction((tx) => holdLessonAhead(tx, { goalId, lessonId, userId }))
+      : null;
   }
 
   const held = await db.transaction((tx) =>
