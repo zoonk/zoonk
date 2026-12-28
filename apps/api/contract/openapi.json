@@ -83552,11 +83552,15 @@
             "items": {
               "$ref": "#/components/schemas/SkillTestOption"
             }
+          },
+          "passRules": {
+            "$ref": "#/components/schemas/SkillTestPassRules"
           }
         },
         "required": [
           "moreTime",
-          "options"
+          "options",
+          "passRules"
         ],
         "additionalProperties": false
       },
@@ -83597,6 +83601,63 @@
           "title"
         ],
         "additionalProperties": false
+      },
+      "SkillTestPassRules": {
+        "type": "object",
+        "properties": {
+          "callSeconds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "course": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "courseQuestions": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "extendedMinutes": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "listening": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "questionsPerSkill": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "reading": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "callSeconds",
+          "course",
+          "courseQuestions",
+          "extendedMinutes",
+          "listening",
+          "minutes",
+          "questionsPerSkill",
+          "reading"
+        ],
+        "additionalProperties": false,
+        "description": "Minimum right answers in each part. Writing and speaking must each meet the requested language level."
       },
       "SkillTest": {
         "type": "object",
