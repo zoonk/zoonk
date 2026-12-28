@@ -35,10 +35,7 @@ describe("what a company's site shows", () => {
 
     await expect(
       getSiteProduct({ language: "en", organizationId, productSlug: product.slug }),
-    ).resolves.toMatchObject({
-      name: product.name,
-      updates: [{ title: "Spring" }],
-    });
+    ).resolves.toMatchObject({ name: product.name, updates: [{ title: "Spring" }] });
   });
 
   it("drops a product and its news once the company takes it out", async () => {
