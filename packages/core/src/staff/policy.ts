@@ -46,6 +46,8 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   ],
   BrandCharge: ["sourceKey"],
   BrandHold: ["workKey"],
+  // A digest of a company's name and place, as people typed them.
+  BrandLookup: ["key"],
   // Hashes of a posting's text.
   BrandOpening: ["linesSourceHash", "sourceHash"],
   BrandProblem: ["identityKey"],
@@ -69,6 +71,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   MindMap: ["identityKey"],
   Plan: ["inputsKey"],
   Product: ["releasesHash", "unreadableReleasesHash"],
+  ProfileRole: ["lookupKey"],
   RateLimit: ["key"],
   SharedGrade: ["questionHash"],
   Skill: ["identityKey", "lessonOrderKey"],
