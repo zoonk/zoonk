@@ -69,9 +69,7 @@ export function isVisiblePathChange(change: PlanChangeRow, context: PlanContext)
   }
 
   return operations.length > 0
-    ? operations.some(
-        (operation) => operation.kind !== "setPractice" && isPathOperation(operation, goalKind),
-      )
+    ? operations.some((operation) => isPathOperation(operation, goalKind))
     : ["testedOut", "relearn", "coverageChanged", "noticeChanged"].includes(change.kind);
 }
 
