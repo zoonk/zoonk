@@ -65,6 +65,11 @@ async function FreePlanAnswer({ viewerState }: { viewerState?: PlusViewerState }
       message: "{feature}, with fewer calls than Plus",
       values: { feature: features["conversation-practice"].name },
     }),
+    t({
+      description:
+        "What a learner without Plus gets: a page other people can open to read about their work. “zoonk.com/@” never changes; their username comes after it.",
+      message: "A page about you, at zoonk.com/@ and your username",
+    }),
   ];
 
   return (
@@ -115,9 +120,9 @@ export async function PlusQuestionItems({
         <p className={DISCLOSURE_ANSWER_CLASS}>
           {t({
             description:
-              "“Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.",
+              "“Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan. “Your page” is the page other people open to read about the learner.",
             message:
-              "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you.",
+              "You keep Plus until the end of the period you already paid for. Then you’re back to free. Your goals and progress stay with you, and your page stays at zoonk.com.",
           })}
         </p>
       </Disclosure>

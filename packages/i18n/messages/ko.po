@@ -1489,6 +1489,11 @@ msgctxt "P6a1jp"
 msgid "Week"
 msgstr "주"
 
+#. “Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.
+msgctxt "PN5whc"
+msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you."
+msgstr "이미 결제한 기간이 끝날 때까지 Plus를 계속 이용할 수 있어요. 그 후에는 다시 무료로 이용하게 되고, 목표와 진도는 그대로 유지돼요."
+
 msgctxt "PT6F1r"
 msgid "The certificate didn’t load. Try again."
 msgstr "인증서를 불러오지 못했어요. 다시 시도해 보세요."

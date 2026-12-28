@@ -7263,6 +7263,12 @@ msgctxt "E9_1-q"
 msgid "{feature}, with fewer calls than Plus"
 msgstr "{feature}, con menos llamadas que Plus"
 
+#. What a learner without Plus gets: a page other people can open to read about their work. “zoonk.com/@” never changes; their username comes after it.
+#: src/components/pricing/plus-questions.tsx
+msgctxt "-sFUco"
+msgid "A page about you, at zoonk.com/@ and your username"
+msgstr ""
+
 #: src/components/pricing/plus-questions.tsx
 msgctxt "oR4oM-"
 msgid "What’s free?"
@@ -7283,11 +7289,11 @@ msgctxt "jNjtlE"
 msgid "What happens if I cancel?"
 msgstr "¿Qué pasa si cancelo?"
 
-#. “Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.
+#. “Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan. “Your page” is the page other people open to read about the learner.
 #: src/components/pricing/plus-questions.tsx
-msgctxt "nGjhBf"
-msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you."
-msgstr "Conservas Plus hasta el final del periodo que ya pagaste. Después vuelves a usar Zoonk gratis y conservas tus objetivos y tu progreso."
+msgctxt "R4iqvv"
+msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free. Your goals and progress stay with you, and your page stays at zoonk.com."
+msgstr ""
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "94whIk"
