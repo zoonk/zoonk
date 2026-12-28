@@ -14,6 +14,9 @@ type Turn = Pick<Speech, "speaker" | "text">;
 
 const SAVE_EVERY_MS = 3000;
 
+/** A longer silence is a pause between turns or to think, not speaking. */
+const LONGEST_STOP_MS = 1000;
+
 /** The provider says a call is over a moment after its deadline hangs it up. */
 const LAST_WORDS_MS = 30_000;
 
@@ -107,6 +110,17 @@ function addPiece(turns: Turn[], { speaker, text }: Speech): Turn[] {
     : [...turns, { speaker, text }];
 }
 
+/** Pieces have sound in them, so the short stops between somebody's words fall outside them. */
+function speakingMs(pieces: readonly Speech[]): number {
+  return sumOf(
+    pieces.map(({ endMs, startMs }, index) => {
+      const before = pieces[index - 1]?.endMs ?? startMs;
+      const stop = startMs - before;
+      return endMs - (stop > 0 && stop <= LONGEST_STOP_MS ? before : startMs);
+    }),
+  );
+}
+
 /** False for a call our line lost or never reached: it can't count, so it costs them nothing. */
 export function wasHeard(heard: SkillTest["heard"], { id }: { id: string }): boolean {
   const call = heard[id];
@@ -134,10 +148,7 @@ export function readHeard(heard: SkillTest["heard"]) {
     .slice(-MAX_CONVERSATION_TURNS);
 
   const spokenMs = sumOf(
-    speech
-      .flat()
-      .filter(({ speaker }) => speaker === "learner")
-      .map(({ endMs, startMs }) => endMs - startMs),
+    speech.map((pieces) => speakingMs(pieces.filter(({ speaker }) => speaker === "learner"))),
   );
 
   return { spokenSeconds: Math.round(spokenMs / MS_PER_SECOND), turns };

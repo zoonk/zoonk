@@ -185,6 +185,14 @@ const LEARNER = {
   text: "Could I visit tomorrow?",
 } as const;
 
+/** After a breath, which is still speaking. */
+const GOES_ON = {
+  endMs: 26_000,
+  speaker: "learner",
+  startMs: 24_500,
+  text: " Or on Friday?",
+} as const;
+
 const CHARACTER = {
   endMs: 3000,
   speaker: "character",
@@ -312,7 +320,7 @@ describe("a language sitting", () => {
     await expect(talk()).resolves.toMatchObject({ status: "invalidItem" });
 
     await talked(connectionId, 25);
-    await hears(connectionId, [CHARACTER, LEARNER]);
+    await hears(connectionId, [CHARACTER, LEARNER, GOES_ON]);
     const resumedId = await connectionOf(conversationId);
 
     const next = foundRow(
@@ -338,10 +346,10 @@ describe("a language sitting", () => {
     await talk();
 
     await expect(callOf(id)).resolves.toMatchObject({
-      spokenSeconds: 20,
+      spokenSeconds: 22,
       turns: [
         { speaker: "character", text: CHARACTER.text },
-        { speaker: "learner", text: LEARNER.text },
+        { speaker: "learner", text: LEARNER.text + GOES_ON.text },
       ],
     });
 
