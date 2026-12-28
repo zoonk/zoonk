@@ -114,6 +114,7 @@ async function prepareCreation({
     const getBuilder = ({ delegates }: Pick<LiveCallProvider, "delegates">) =>
       getLiveCallBuilder({
         delegates,
+        isSkillTest: Boolean(test),
         learnerNote: test ? undefined : learnerNote,
         readingScript,
         row: conversation,
