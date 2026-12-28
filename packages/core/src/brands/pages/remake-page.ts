@@ -11,7 +11,8 @@ import { toNameKey } from "../../library/products/product-keys";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { oweAcademy } from "../academy/owe-academy";
 import { clearUntouchedCourses, listChanged } from "../academy/team-courses";
-import { getProductLines } from "../directory/_utils/page-line";
+import { type ProductLine } from "../products/product-lines";
+import { placeProducts, putFirst } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
 import { keepProductClaims } from "./brand-page-claims";
@@ -146,41 +147,51 @@ async function offerWhatWasFound(
     );
 }
 
-/** Each language's own words about the products, the ones it had already kept. */
+/** Each language's own words about the products, the ones it had already kept. New ones lead. */
 async function writeLines(
   tx: TransactionClient,
-  { organizationId, products }: { organizationId: string; products: FoundAgain["products"] },
+  {
+    organizationId,
+    products,
+    saved,
+  }: { organizationId: string; products: FoundAgain["products"]; saved: readonly ProductLine[] },
 ): Promise<void> {
-  const [pages, offered] = [
-    await tx.query.brandPages.findMany({ where: { organizationId } }),
-    await tx.query.products.findMany({
-      columns: { id: true, normalizedName: true },
-      where: { archivedAt: { isNull: true }, organizationId },
+  const [pages, written] = [
+    await tx.query.brandPages.findMany({ columns: { language: true }, where: { organizationId } }),
+    await tx.query.productWords.findMany({
+      columns: { language: true, productId: true },
+      where: { product: { organizationId } },
     }),
   ];
 
-  const offeredIds = new Set(offered.map(({ id }) => id));
+  const offered = await tx.query.products.findMany({
+    columns: { id: true, normalizedName: true },
+    where: { archivedAt: { isNull: true }, organizationId },
+  });
+
   const idOf = new Map(offered.map(({ id, normalizedName }) => [normalizedName, id]));
 
-  for (const page of pages) {
-    const had = getProductLines(page).filter(({ productId }) => offeredIds.has(productId));
-
-    const added = products.flatMap(({ lines, name }) => {
+  const lines = pages.flatMap(({ language }) =>
+    products.flatMap(({ lines: found, name }) => {
       const productId = idOf.get(toNameKey(name));
-      const line = lines[page.language];
-      const isNew = !had.some((row) => row.productId === productId);
-      return productId && line && isNew ? [{ line, productId }] : [];
-    });
+      const line = found[language];
+      return productId && line ? [{ language, line, productId }] : [];
+    }),
+  );
 
-    foundRow(
-      // oxlint-disable-next-line no-await-in-loop -- One connection runs a transaction's writes in turn.
-      await tx
-        .update(tables.brandPages)
-        .set({ productLines: [...added, ...had], ...(!page.editedAt && { line: null }) })
-        .where(eq(tables.brandPages.id, page.id))
-        .returning({ id: tables.brandPages.id }),
-    );
+  if (lines.length > 0) {
+    await tx.insert(tables.productWords).values(lines).onConflictDoNothing();
   }
+
+  const had = new Set(written.map(({ productId }) => productId));
+  const added = saved.map(({ productId }) => productId).filter((id) => !had.has(id));
+
+  await placeProducts(tx, { arrange: (all) => putFirst(added, all), organizationId });
+
+  await tx
+    .update(tables.brandPages)
+    .set({ line: null })
+    .where(matching.brandPages({ editedAt: { isNull: true }, organizationId }));
 }
 
 /**
@@ -255,7 +266,7 @@ export async function swapProducts({
 
     await offerWhatWasFound(tx, { found: saved.map(({ productId }) => productId), organizationId });
 
-    await writeLines(tx, { organizationId, products });
+    await writeLines(tx, { organizationId, products, saved });
     await clearUntouchedCourses(tx, organizationId);
 
     const offered = await tx.query.products.findMany({

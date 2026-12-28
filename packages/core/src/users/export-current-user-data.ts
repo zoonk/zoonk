@@ -83,6 +83,7 @@ export async function exportCurrentUserData() {
     conditions,
     learningProfile,
     brands,
+    follows,
     sayings,
   ] = await Promise.all([
     db.query.users
@@ -126,6 +127,15 @@ export async function exportCurrentUserData() {
       where: { userId },
       with: { organization: { columns: { name: true, slug: true } } },
     }),
+    db.query.follows.findMany({
+      columns: { followedAt: true, seenAt: true },
+      orderBy: { followedAt: "asc" },
+      where: { handoverId: { isNull: true }, userId },
+      with: {
+        organization: { columns: { name: true, slug: true } },
+        product: { columns: { name: true, slug: true } },
+      },
+    }),
     db.query.learnerSayings.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
 
@@ -150,6 +160,7 @@ export async function exportCurrentUserData() {
     })),
     exportedAt: await getRequestInstant(),
     feedback: { messages: feedbackMessages },
+    follows,
     goals,
     language,
     learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skills },

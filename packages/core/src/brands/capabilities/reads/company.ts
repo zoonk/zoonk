@@ -37,7 +37,7 @@ export const getCompany = defineCapability({
     color: z.string().nullable(),
     description: z.string().nullable(),
     id: uuidSchema().meta({
-      description: "The Organization id, to change name, website, description",
+      description: "The Organization id, to change name, website, description, links",
     }),
     isLive: z
       .boolean()
@@ -61,6 +61,13 @@ export const getCompany = defineCapability({
           "false: what only the company's team sees is left out of every answer, until an owner allows it at links.tools",
       }),
     slug: z.string(),
+    socialLinks: z
+      .array(z.string())
+      .nullable()
+      .meta({
+        description:
+          "Its pages on social networks in the order shown, Organization's links. null until Zoonk looks for them",
+      }),
     subscribed: z.boolean(),
     url: z.url().meta({ description: "The public page" }),
     waitingChanges: z.int(),
@@ -109,6 +116,7 @@ export const getCompany = defineCapability({
         paysForApplicants: company.brandSite?.paysJobPrep ?? false,
         seesTeamOnly: seesTeam,
         slug,
+        socialLinks: company.links,
         subscribed: subscription !== null,
         url: link("/"),
         waitingChanges: seen.length,
@@ -122,12 +130,10 @@ export const getCompany = defineCapability({
   title: "Company",
 });
 
-const productLine = z.object({ line: z.string(), productId: uuidSchema() });
-
 export const getPage = defineCapability({
   command: "page",
   description:
-    "The words on the company's page, one entry per language: the line under its name, an example answer and each product's line. Its courses are in get_academy.",
+    "The words on the company's page, one entry per language: the line under its name and an example answer. Its courses and topics are in get_academy, and what it says of each product in list_products.",
   effect: "read",
   input: z.strictObject({}),
   name: "get_page",
@@ -135,13 +141,15 @@ export const getPage = defineCapability({
     pages: z.array(
       z.object({
         example: z.string(),
-        id: uuidSchema().meta({ description: "The BrandPage id" }),
+        id: uuidSchema().meta({
+          description:
+            "The BrandPage id, which also puts its courses, topics and products in order",
+        }),
         language: z.string(),
         line: z
           .string()
           .nullable()
           .meta({ description: "What the company offers; null until it's written" }),
-        productLines: z.array(productLine),
       }),
     ),
   }),
@@ -160,7 +168,6 @@ export const getPage = defineCapability({
           id: page.id,
           language: page.language,
           line: page.line,
-          productLines: z.array(productLine).parse(page.productLines),
         })),
       },
       status: "ok",

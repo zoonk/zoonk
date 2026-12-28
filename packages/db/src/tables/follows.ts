@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { check, foreignKey, index, pgTable, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
+import { brandHandovers } from "./brands";
 import { appNow } from "./column-types";
 import { products } from "./products";
 
@@ -15,6 +16,8 @@ export const follows = pgTable(
       .defaultNow()
       .$defaultFn(appNow)
       .notNull(),
+    /** Set while the page it's about is another team's: nobody follows it by this row until it's undone. */
+    handoverId: uuid("handover_id"),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
@@ -26,6 +29,13 @@ export const follows = pgTable(
     userId: uuid("user_id").notNull(),
   },
   (t) => [
+    foreignKey({
+      columns: [t.handoverId],
+      foreignColumns: [brandHandovers.id],
+      name: "follows_handover_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
     foreignKey({
       columns: [t.organizationId],
       foreignColumns: [organizations.id],
@@ -52,8 +62,9 @@ export const follows = pgTable(
       .onDelete("cascade"),
     check("follows_one_target", sql`(num_nonnulls(organization_id, product_id, person_id) = 1)`),
     unique("follows_user_id_target_key")
-      .on(t.userId, t.organizationId, t.productId, t.personId)
+      .on(t.userId, t.organizationId, t.productId, t.personId, t.handoverId)
       .nullsNotDistinct(),
+    index("follows_handover_id_idx").on(t.handoverId),
     index("follows_organization_id_idx").on(t.organizationId),
     index("follows_person_id_idx").on(t.personId),
     index("follows_product_id_idx").on(t.productId),

@@ -227,7 +227,29 @@ export const productReleaseSet = sharedRowHandler({
   },
 });
 
-const brandFields = { description: text, name: text, website: webUrlSchema };
+const MAX_LINKS = 12;
+
+function networkOf(link: string): string {
+  return new URL(link).hostname.replace(/^www\./u, "");
+}
+
+const linksSchema = z
+  .array(
+    webUrlSchema.refine((link) => link.startsWith("https://"), {
+      error: "must start with https://",
+    }),
+  )
+  .max(MAX_LINKS)
+  .refine((links) => new Set(links.map((link) => networkOf(link))).size === links.length, {
+    error: "Each network appears once",
+  })
+  .nullable()
+  .meta({
+    description:
+      "Its own pages on social networks, one per network, in the order shown. [] shows none; null lets Zoonk look for them",
+  });
+
+const brandFields = { description: text, links: linksSchema, name: text, website: webUrlSchema };
 
 /**
  * Staff change a brand research wrote, claimed or not; other organizations belong to an account. A
@@ -251,7 +273,14 @@ export const organizationSet = sharedRowHandler({
   load: async (db, id, scope) => {
     const [row, members, courses] = await Promise.all([
       db.query.organizations.findFirst({
-        columns: { description: true, domain: true, kind: true, name: true, website: true },
+        columns: {
+          description: true,
+          domain: true,
+          kind: true,
+          links: true,
+          name: true,
+          website: true,
+        },
         where: { id },
         with: { brandSite: { columns: { id: true } } },
       }),
@@ -263,7 +292,12 @@ export const organizationSet = sharedRowHandler({
       row && {
         problem: brandProblem(scope, row, members),
         roots: { courseIds: courses.map((course) => course.id) },
-        row: { description: row.description, name: row.name, website: row.website },
+        row: {
+          description: row.description,
+          links: row.links,
+          name: row.name,
+          website: row.website,
+        },
         unit: { id, kind: "organization" },
       }
     );

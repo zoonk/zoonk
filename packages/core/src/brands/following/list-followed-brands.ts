@@ -5,21 +5,58 @@ import { cacheTag } from "next/cache";
 import { getFollowedBrandsCacheTag } from "../../cache/tags";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { getSession } from "../../users/get-session";
-import { type FollowableBrand, type FollowedBrand } from "../directory/contract";
-import { type PublicBrand, listPublicBrands } from "../directory/list-brands";
+import {
+  type BrandNews,
+  type FollowableBrand,
+  type FollowedBrand,
+  type FollowedProduct,
+} from "../directory/contract";
+import { type PublicBrand, listBrands, toSummary } from "../directory/list-brands";
+import { LIVE_FOLLOW } from "./_utils/follows-of";
 import { findNewestNews } from "./_utils/newest-news";
 
 export type FollowedBrands =
-  | { following: FollowedBrand[]; more: FollowableBrand[]; status: "ready" }
+  | {
+      following: FollowedBrand[];
+      more: FollowableBrand[];
+      products: FollowedProduct[];
+      status: "ready";
+    }
   | { status: "unauthorized" };
 
-function toRow({ isListed: _isListed, ...brand }: PublicBrand) {
-  return brand;
+type Tie = { followedAt: Date; seenAt: Date | null };
+
+function withNews<Row extends { id: string }>({
+  news,
+  rows,
+  ties,
+}: {
+  news: ReadonlyMap<string, BrandNews>;
+  rows: readonly Row[];
+  ties: ReadonlyMap<string, Tie>;
+}): (Row & { isNew: boolean; news: BrandNews | null })[] {
+  return rows
+    .map((row) => {
+      const tie = ties.get(row.id);
+      const newest = news.get(row.id) ?? null;
+      const since = Math.max(tie?.followedAt.getTime() ?? 0, tie?.seenAt?.getTime() ?? 0);
+
+      return {
+        ...row,
+        isNew: newest !== null && Date.parse(newest.publishedAt) > since,
+        news: newest,
+      };
+    })
+    .toSorted((one, other) =>
+      (other.news?.publishedAt ?? "").localeCompare(one.news?.publishedAt ?? ""),
+    );
 }
 
+const toRow = ({ products: _products, ...brand }: PublicBrand) => brand;
+
 /**
- * The brands someone follows, the newest news first, then the others they could follow. A follow
- * stays here for as long as the brand has a page, whether or not the company subscribes.
+ * The brands and products someone follows, the newest news first, then the other brands they could
+ * follow. A follow stays here for as long as the brand has a page.
  */
 export async function listFollowedBrands({
   language,
@@ -37,44 +74,53 @@ export async function listFollowedBrands({
   const { id: userId, isAnonymous } = session.user;
   cacheTag(getFollowedBrandsCacheTag(userId));
 
-  const [people, brands, now] = await Promise.all([
-    db.query.brandPeople.findMany({ where: { userId } }),
-    listPublicBrands({ language }),
+  const [follows, people, brands, now] = await Promise.all([
+    db.query.follows.findMany({ where: { ...LIVE_FOLLOW, userId } }),
+    db.query.brandPeople.findMany({
+      columns: { consentedAt: true, followAgreedAt: true, organizationId: true },
+      where: { userId },
+    }),
+    listBrands({ language }),
     getRequestInstant(),
   ]);
 
-  const ties = new Map(people.map((person) => [person.organizationId, person]));
-  const followed = brands.filter(({ id }) => ties.get(id)?.followedAt);
+  const agreed = new Set(
+    people.flatMap(({ consentedAt, followAgreedAt, organizationId }) =>
+      consentedAt || followAgreedAt ? [organizationId] : [],
+    ),
+  );
 
-  const news = await findNewestNews({
-    language,
-    now,
-    organizationIds: followed.map(({ id }) => id),
-  });
+  const ties = new Map(
+    follows.flatMap(({ organizationId, productId, ...tie }): [string, Tie][] => {
+      const id = organizationId ?? productId;
+      return id ? [[id, tie]] : [];
+    }),
+  );
 
-  const following = followed.map((brand) => {
-    const tie = ties.get(brand.id);
-    const newest = news.get(brand.id) ?? null;
-    const since = Math.max(tie?.followedAt?.getTime() ?? 0, tie?.newsSeenAt?.getTime() ?? 0);
+  const followed = brands.filter(({ id }) => ties.has(id));
 
-    return {
-      ...toRow(brand),
-      isNew: newest !== null && Date.parse(newest.publishedAt) > since,
-      news: newest,
-    };
-  });
+  const products = brands.flatMap((brand) =>
+    brand.products
+      .filter(({ id }) => ties.has(id))
+      .map((product) => ({ ...product, brand: toSummary(brand) })),
+  );
+
+  const asked = { language, now };
+
+  const [news, productNews] = await Promise.all([
+    findNewestNews({ ...asked, ids: followed.map(({ id }) => id), of: "organizationId" }),
+    findNewestNews({ ...asked, ids: products.map(({ id }) => id), of: "productId" }),
+  ]);
 
   return {
-    following: following.toSorted((one, other) =>
-      (other.news?.publishedAt ?? "").localeCompare(one.news?.publishedAt ?? ""),
-    ),
+    following: withNews({ news, rows: followed.map((brand) => toRow(brand)), ties }),
     more: brands
-      .filter(({ id, isListed }) => isListed && !ties.get(id)?.followedAt)
+      .filter(({ id }) => !ties.has(id))
       .map((brand) => ({
         ...toRow(brand),
-        needsAgreement:
-          brand.kind === "company" && !isAnonymous && !ties.get(brand.id)?.consentedAt,
+        needsAgreement: brand.isVerified && !isAnonymous && !agreed.has(brand.id),
       })),
+    products: withNews({ news: productNews, rows: products, ties }),
     status: "ready",
   };
 }

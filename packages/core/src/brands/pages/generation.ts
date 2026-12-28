@@ -7,6 +7,8 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { oweAcademy } from "../academy/owe-academy";
+import { writeProductLines } from "../products/product-lines";
+import { placeProducts, putFirst } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
 import { isTrueLine, keepProductClaims } from "./brand-page-claims";
@@ -232,12 +234,22 @@ export async function publishPage(input: PageToPublish): Promise<boolean> {
 
     const website = await saveMainWebsite(tx, { domain: site.domain, organizationId });
 
-    const productLines = await saveProducts(tx, input, {
+    const lines = await saveProducts(tx, input, {
       sourceId: source.id,
       websiteDocumentId: website.id,
     });
 
-    await tx.insert(tables.brandPages).values({ ...key, ...provenance, example: "", productLines });
+    await tx.insert(tables.brandPages).values({ ...key, ...provenance, example: "" });
+    await writeProductLines(tx, { language, lines });
+
+    await placeProducts(tx, {
+      arrange: (all) =>
+        putFirst(
+          lines.map(({ productId }) => productId),
+          all,
+        ),
+      organizationId,
+    });
 
     foundRow(
       await tx
@@ -255,10 +267,7 @@ export async function publishPage(input: PageToPublish): Promise<boolean> {
         .returning({ id: tables.brandSites.id }),
     );
 
-    await oweAcademy(tx, {
-      organizationId,
-      productIds: productLines.map((product) => product.productId),
-    });
+    await oweAcademy(tx, { organizationId, productIds: lines.map((product) => product.productId) });
 
     return true;
   });

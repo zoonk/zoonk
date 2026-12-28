@@ -6,7 +6,7 @@ import { getBrandActor } from "../_utils/brand-actor";
 import { type PublishAnswer } from "../changes/publish-answer";
 import { publishSeenEdits } from "../changes/publish-edits";
 
-/** The page's own fields, and the name of each group of courses by the group's id. */
+/** The page's own fields, and the name of each topic by the topic's id. */
 const fieldsSchema = z.partialRecord(
   z.union([z.enum(["color", "example", "line", "name"]), uuidSchema()]),
   z.string().nullable(),
@@ -71,7 +71,7 @@ export async function publishBrandPage({
       case "line":
         return { id: page?.id ?? id, key: name, model: "BrandPage", name };
       default:
-        return { id: name, key: language, model: "AcademyShelf", name };
+        return { id: name, key: language, model: "BrandTopic", name };
     }
   };
 
