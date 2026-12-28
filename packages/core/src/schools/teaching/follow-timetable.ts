@@ -13,7 +13,7 @@ const toKey = ({ day, slot }: PlanPlace) => `${day} ${slot}`;
  * Where each plan goes, in the order they were: to its own time while the class still meets then, or the first one
  * from its day on. One that comes later waits for the one before it, so what a class learns first stays first.
  */
-export function findNewPlaces({
+function findNewPlaces({
   sessions,
   times,
 }: {
