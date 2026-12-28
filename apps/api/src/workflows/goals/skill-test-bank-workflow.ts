@@ -3,6 +3,7 @@ import { writeTestItems } from "@zoonk/core/library/items/write-skill-items";
 import { type BankRequest, type CourseBatch } from "@zoonk/core/skill-tests/question-bank";
 import { checkTestTasks, saveTestTasks, writeTestTasks } from "@zoonk/core/skill-tests/test-tasks";
 import { getWorkflowMetadata } from "workflow";
+import { settle } from "../_shared/workflow-report";
 import { writeItemsWithDrawings } from "./item-drawings";
 import { fillLanguageBatch } from "./language-test-questions";
 import { runQuestionWriting } from "./question-writing-run";
@@ -150,14 +151,16 @@ export async function skillTestBankWorkflow({ batches, languageBatches, scope, u
   return runQuestionWriting({
     steps: { ready: "testOutQuestionsReady", write: "writeTestOutQuestions" },
     write: async () => {
-      const counts = await Promise.all([
+      const counts = await settle("fillSkillTestBatch", [
         ...batches.map((batch) => fillBatch({ batch, scope, userId, workflowRunId })),
         ...languageBatches.map((batch) =>
           fillLanguageBatch({ batch, scope, userId, workflowRunId }),
         ),
       ]);
 
-      return counts.some(Boolean) ? "written" : "failed";
+      return counts.some((count) => count.status === "fulfilled" && count.value > 0)
+        ? "written"
+        : "failed";
     },
   });
 }
