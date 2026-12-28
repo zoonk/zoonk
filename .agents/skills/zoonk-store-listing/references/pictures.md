@@ -19,7 +19,7 @@ Fill the frame with an action and response, such as a pressed key and the change
 
 The [capture script](../../../../scripts/marketing/capture-store-screenshots.mts) writes opaque PNGs. [Store](../../../../scripts/marketing/store/) owns framing and sizes.
 
-Capture open questions [natively](../../../../scripts/marketing/store/native.mts) with the [fixtures](#record-and-compose-previews) and studio running. Use Duo landscape or Pixel Fold portrait, flat. Save full screens in `<native>/<language>/` as `{duo,foldable}.{lesson,earth,mock,duel}.png` (`balance` gives `lesson`) and `{duo,foldable}.{exam,retry,work}.<market>.png`. Capture `chart` before and after checking the first wrong answer for exam and retry. Match 1 and 2 on `earth` first: untouched, it plays a hint hand. Trim Duo's 2853 × 2007 to 2852 × 2006. Hold missing slots.
+Capture open questions [natively](../../../../scripts/marketing/store/native.mts) with the [fixtures](#record-and-compose-previews) and studio running. Use Duo landscape or Pixel Fold portrait, flat. Save full screens in `<native>/<language>/` as `{duo,foldable}.{lesson,earth,mock,duel}.png` (`balance` gives `lesson`) and `{duo,foldable}.{exam,retry,work}.<market>.png`. Capture `chart` before and after checking the first wrong answer for exam and retry. Match all three on `earth` first: a half-done board reads as a wrong answer. Trim Duo's 2853 × 2007 to 2852 × 2006. Hold missing slots.
 
 Use web controls for phones, covers (including calls), portrait tablets, plans, tutor, results and artwork. Chromebook shows the Android app in the same touch landscape layout as the 10-inch tablet. Use the same web captures for both and check against Android. Never inject layout CSS.
 
