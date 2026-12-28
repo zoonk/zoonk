@@ -1,5 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { db as database, eq, foundRow, sql, tables } from "@zoonk/db";
+import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -8,15 +9,11 @@ import { ready } from "../_test-utils/test-school";
 import { readSchoolReader } from "../access/reader";
 import { runChange } from "../access/run-change";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import {
-  giveCourseToClass,
-  giveCourseToGrade,
-  takeCourseFromClass,
-  takeCourseFromGrade,
-} from "../courses/give-course";
+import { giveCourseToClass, giveCourseToGrade, takeCourseFromGrade } from "../courses/give-course";
 import { getMyAreas } from "../schools/my-schools";
 import { switchSchoolTool } from "../settings/change-tools";
 import { changeClass, removeClassSubject, setSubjectHours } from "./change-class";
+import { toCourseSubject } from "./class-shape";
 import { listClasses } from "./list-classes";
 import { makeClass } from "./make-class";
 import { seeClassSetup } from "./see-class-setup";
@@ -275,11 +272,12 @@ describe("classes", () => {
   });
 
   it("gives a course to the classes without it, and takes back that press alone", async () => {
-    const [first, second, third] = ["6A", "6C", "6D"];
+    const [first, second, third] = ["12A", "12B", "12C"];
+    const { course } = await catalogCourseFixture({ lessonCounts: [1] });
 
     const school = await makeOneSchool({
       classes: [first, second, third].map((name) => ({
-        grade: "6",
+        grade: "12",
         name,
         students: [],
         subjects: ["math"],
@@ -287,105 +285,49 @@ describe("classes", () => {
     });
 
     const { schoolId } = school;
-    const course = { courseId: null, grade: "6", subject: "science" };
+    const given = { courseId: course.id, grade: "12" };
 
-    /** Which classes wait for the course, and what's owed for them. */
-    const read = () =>
+    const listWithCourse = () =>
       school.within(async (db) => {
         const subjects = await db.query.classSubjects.findMany({
-          columns: { classId: true, grades: true },
-          where: { subjectKey: "science" },
+          columns: { classId: true },
+          where: { subjectKey: toCourseSubject(course.id) },
         });
 
-        return {
-          dues: await db.$count(tables.schoolDues, eq(tables.schoolDues.kind, "writeCourse")),
-          waiting: subjects
-            .filter(({ grades }) => JSON.stringify(grades).includes("wantsCourse"))
-            .map(({ classId }) => classId)
-            .toSorted(),
-        };
+        return subjects.map(({ classId }) => classId);
       });
 
     // One already has it, which the grade's press leaves as it is.
-    await ready(changeSchool(giveCourseToClass, { ...course, classId: school.classId(first) }));
-    const given = await ready(changeSchool(giveCourseToGrade, { ...course, schoolId }));
+    await ready(changeSchool(giveCourseToClass, { ...given, classId: school.classId(first) }));
 
-    expect(given.classes).toBe(2);
-    await expect(read()).resolves.toMatchObject({ dues: 3 });
+    const { classes, giftId } = await ready(
+      changeSchool(giveCourseToGrade, { ...given, schoolId }),
+    );
 
-    const { giftId } = given;
+    expect(classes).toBe(2);
+    await expect(listWithCourse()).resolves.toHaveLength(3);
+
     await changeSchool(takeCourseFromGrade, { giftId, schoolId });
 
-    await expect(read()).resolves.toStrictEqual({ dues: 1, waiting: [school.classId(first)] });
+    await expect(listWithCourse()).resolves.toStrictEqual([school.classId(first)]);
 
     // Pressed again, it has nothing left to take.
     await expect(changeSchool(takeCourseFromGrade, { giftId, schoolId })).resolves.toMatchObject({
       data: { classes: 0 },
     });
+  });
 
-    // A course written for grown readers isn't for a class of eleven-year-olds, whoever asks.
+  it("never gives a class of eleven-year-olds a course written for grown readers", async () => {
+    const { course } = await catalogCourseFixture({ lessonCounts: [1] });
+    const school = await makeOneSchool({ classes: CLASSES });
+
     await expect(
       changeSchool(giveCourseToClass, {
-        classId: school.classId(first),
-        courseId: null,
+        classId: school.classId("6A"),
+        courseId: course.id,
         grade: "6",
-        subject: null,
       }),
     ).resolves.toStrictEqual({ reason: "notFound", status: "refused" });
-  });
-
-  it("still owes a mixed class the course its other grade waits for", async () => {
-    const school = await makeOneSchool({ classes: CLASSES });
-    const classId = school.classId("6A");
-    await changeSchool(changeClass, { classId, gradeKeys: ["6", "7"] });
-
-    const give = (grade: string) =>
-      ready(changeSchool(giveCourseToClass, { classId, courseId: null, grade, subject: "math" }));
-
-    const sixth = await give("6");
-    const seventh = await give("7");
-
-    const owed = () =>
-      school.within((db) =>
-        db.$count(tables.schoolDues, eq(tables.schoolDues.kind, "writeCourse")),
-      );
-
-    await changeSchool(takeCourseFromClass, { classId, giftId: sixth.giftId });
-
-    await expect(owed()).resolves.toBe(1);
-
-    await changeSchool(takeCourseFromClass, { classId, giftId: seventh.giftId });
-
-    await expect(owed()).resolves.toBe(0);
-  });
-
-  it("lets a subject's teacher change that subject's course and no other's", async () => {
-    const theo = await userFixture();
-
-    const school = await makeOneSchool({
-      classes: CLASSES,
-      staff: [
-        {
-          email: theo.email,
-          name: THEO,
-          place: { inClass: "6A", subject: "math" },
-          role: "teacher",
-        },
-      ],
-    });
-
-    await signInToSchool(theo);
-
-    const give = (subject: string) =>
-      changeSchool(giveCourseToClass, {
-        classId: school.classId("6A"),
-        courseId: null,
-        grade: "6",
-        subject,
-      });
-
-    await expect(give("math")).resolves.toMatchObject({ status: "ready" });
-    await expect(give("art")).resolves.toStrictEqual({ reason: "notFound", status: "refused" });
   });
 
   it("doesn't let the office take a whole class with one subject of it, nor a stand-in take one for good", async () => {

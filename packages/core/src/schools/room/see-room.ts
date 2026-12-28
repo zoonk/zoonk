@@ -1,12 +1,15 @@
 import "server-only";
+import { desc } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { inClassOn, listClassmates } from "../attendance/expected-students";
-import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
+import { roomSchema } from "../classes/class-shape";
 import { nameCourses } from "../classes/name-courses";
+import { findCourseIds } from "../courses/find-course";
+import { findFollowedCourse, followedCourseSchema } from "../courses/followed-course";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { findPlace } from "../places/find-place";
@@ -25,14 +28,16 @@ export const roomViewSchema = z.object({
   classId: z.string(),
   className: z.string(),
   classSubjectId: z.string(),
-  /** The course each grade follows here, with how old its students are. */
-  courses: z.array(z.object({ age: z.int(), courseId: z.string(), gradeKey: z.string() })),
+  /** The course each grade follows here, with how old its students are. It has no id before it's written. */
+  courses: z.array(followedCourseSchema.extend({ age: z.int(), gradeKey: z.string() })),
   day: z.iso.date(),
   /** Without our lessons, the only questions there are to ask are a test's own. */
   hasLessons: z.boolean(),
   /** Whether a question with a picture can be shown to everyone. */
   hasProjector: z.boolean(),
   languages: z.array(z.string()),
+  /** The official topics of its last class in this subject, or of today's. */
+  lastItemIds: z.array(z.string()),
   lessonIds: z.array(z.string()),
   /** False where paper cards aren't offered, and a teacher counts hands. */
   offersCards: z.boolean(),
@@ -67,10 +72,49 @@ async function readLastTeams({ classId, db }: { classId: string; db: SchoolsDb }
   return checks.map(({ rules }) => readRoomRules(rules).teams).find((teams) => teams.length > 0);
 }
 
+/** What the class had last, by what was taught or, before anybody said so, by what was planned. */
+async function readLastItems({
+  classSubjectId,
+  day,
+  db,
+}: {
+  classSubjectId: string;
+  day: Date;
+  db: SchoolsDb;
+}): Promise<string[]> {
+  const last = await db.query.classSessions.findFirst({
+    columns: { itemIds: true, taughtItemIds: true },
+    orderBy: (row) => [desc(row.day), desc(row.slot)],
+    where: {
+      OR: [{ itemIds: { ne: [] } }, { taughtItemIds: { ne: [] } }],
+      classSubjectId,
+      day: { lte: day },
+      state: { ne: "skipped" },
+    },
+  });
+
+  if (!last) {
+    return [];
+  }
+
+  return last.taughtItemIds.length > 0 ? last.taughtItemIds : last.itemIds;
+}
+
 /** Everything a teacher needs to ask the whole room something: who's here, and where the class is. */
 export const seeRoom = defineSchoolRead({
   area: "teaching",
-  complete: async (seen) => seen && { ...seen, subjects: await nameCourses(seen.subjects) },
+  complete: async (seen) => {
+    if (!seen) {
+      return null;
+    }
+
+    const [courses, subjects] = await Promise.all([
+      findCourseIds(seen.courses),
+      nameCourses(seen.subjects),
+    ]);
+
+    return { ...seen, courses, subjects };
+  },
   forChangers: true,
   input: z.strictObject({ classId: uuidSchema(), classSubjectId: uuidSchema().optional() }),
   name: "seeRoom",
@@ -94,19 +138,33 @@ export const seeRoom = defineSchoolRead({
     const subjects = await db.query.classSubjects.findMany({
       orderBy: { id: "asc" },
       where: { classId },
-      with: { assignments: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
+      with: {
+        assignments: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } },
+        sessions: {
+          columns: { id: true },
+          limit: 1,
+          orderBy: { id: "asc" },
+          where: { state: "taught" },
+        },
+      },
     });
 
     const own = orderSubjects(subjects, given.rules).filter(({ id }) => isTheirs(id));
 
+    const { rules, schoolClass, today } = given;
+
     // Its questions come from a course, so a subject that follows one goes first.
-    const following = own.filter(({ grades }) =>
-      subjectGradesSchema.parse(grades).some(({ course }) => course),
+    const following = own.filter((subject) =>
+      schoolClass.gradeKeys.some((gradeKey) => {
+        const followed = findFollowedCourse({ gradeKey, rules, subject });
+        return followed.courseId !== null || followed.official !== null;
+      }),
     );
 
     const subject =
       own.find(({ id }) => id === asked) ??
-      following.find(({ assignments }) => assignments.length > 0) ??
+      // Then one the class has begun.
+      following.find(({ assignments, sessions }) => assignments.length + sessions.length > 0) ??
       following[0] ??
       own[0];
 
@@ -114,7 +172,6 @@ export const seeRoom = defineSchoolRead({
       return null;
     }
 
-    const { rules, schoolClass, today } = given;
     const day = parseIsoDay(today);
     const classSubjectId = subject.id;
     const students = await listClassmates({ db, school, where: inClassOn({ classId, day }) });
@@ -135,6 +192,7 @@ export const seeRoom = defineSchoolRead({
       hasProjector:
         roomSchema.safeParse(schoolClass.room).data?.has?.includes("projector") ?? false,
       languages: rules.languages,
+      lastItemIds: await readLastItems({ classSubjectId, day, db }),
       lessonIds: await listClassLessons({ classSubjectId, db }),
       offersCards:
         findPlace({ changes: school.settings.place, code: school.place }).answerCards !== false,

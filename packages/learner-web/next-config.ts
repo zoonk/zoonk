@@ -105,9 +105,14 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
+      // Next writes the pages for any other address last, and at 25 a worker most workers would sit idle.
+      staticGenerationMinPagesPerWorker: 1,
       turbopackFileSystemCacheForBuild:
         !isThrowawayBuild && !process.env.VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD,
       turbopackRustReactCompiler: true,
+      // Off, each part of a screen that loads on demand brings its own copy of the code it shares.
+      // Turbopack crashes on work it saved before this was on, so people's machines leave it off.
+      turbopackServerSideNestedAsyncChunking: Boolean(process.env.CI || process.env.VERCEL),
       typedEnv: true,
       // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as
       // others, so one worker more than there are cores finishes sooner than Next's one fewer.
@@ -134,11 +139,7 @@ export function createLearnerNextConfig({
     turbopack: {
       resolveAlias: { ...databaseUrlAlias(), ...e2eAliases },
       // Core's Server Actions reach prompts, which are Markdown files read as text.
-      rules: {
-        ...tailwindRules,
-        ...catalogs.rules,
-        "*.md": { as: "*.js", loaders: ["raw-loader"] },
-      },
+      rules: { ...tailwindRules, ...catalogs.rules, "*.md": { type: "text" } },
     },
     typedRoutes: true,
     typescript: { ignoreBuildErrors: true },

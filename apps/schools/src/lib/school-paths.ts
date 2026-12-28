@@ -2,17 +2,6 @@ export function getClassPath(classId: string) {
   return `/classes/${classId}` as const;
 }
 
-/** The class page for one of the subjects someone teaches there. */
-export function getClassSubjectPath({
-  classId,
-  subjectId,
-}: {
-  classId: string;
-  subjectId: string;
-}) {
-  return `/classes/${classId}?subject=${subjectId}` as const;
-}
-
 type SkillNeed = { classSubjectId: string; personIds: readonly string[]; skillId: string };
 
 function toSkillQuery({ classSubjectId, personIds, skillId }: SkillNeed): string {
@@ -105,18 +94,22 @@ export function getAskPath({
 
 /** Going through a lesson with the class, on its board. */
 export function getShowLessonPath({
-  asking = false,
   classId,
+  from,
   lessonId,
   subjectId,
 }: {
-  /** Picked while asking the class, which its end goes back to. */
-  asking?: boolean;
   classId: string;
+  /** Where it was picked, which its end goes back to: asking the class, or what it was given. Planning otherwise. */
+  from?: "asking" | { givenId: string };
   lessonId: string;
   subjectId: string;
 }) {
-  return `/classes/${classId}/show/${lessonId}${toQuery({ asking: asking ? 1 : null, subject: subjectId })}` as const;
+  return `/classes/${classId}/show/${lessonId}${toQuery({
+    asking: from === "asking" ? 1 : null,
+    given: typeof from === "object" ? from.givenId : null,
+    subject: subjectId,
+  })}` as const;
 }
 
 /** A test given to be answered with cards, asked now. */

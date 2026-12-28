@@ -115,7 +115,10 @@ export function ItemView({
           <OfficialText item={item} />
           <ReadyList {...page} />
           {asksAbout.length > 0 && <FoundItems gradeNames={gradeNames} items={asksAbout} />}
-          {saysWait && <NotWritten isWriting={item.isWriting && !task} wait={wait} />}
+          {/* The next page says it too, beside the button that has it written. */}
+          {saysWait && !(track && !page.planned && wait.kind === "notWritten") && (
+            <NotWritten isWriting={item.isWriting && !task} wait={wait} />
+          )}
           <div className="flex flex-col gap-3 empty:hidden">
             {(plan ?? task) && <WrittenWith sources={plan?.content.sources ?? []} />}
             <OfficialCredit item={item} />

@@ -15,7 +15,7 @@ import { seeGivenLesson, seeGivenWork, seeNextLesson } from "./see-lesson";
 type GivenWork = z.output<typeof seeGivenWork.output>;
 type SeenLesson = z.output<typeof seeGivenLesson.output>;
 
-export type StudentLesson = Omit<GivenWork, "lesson"> &
+export type StudentLesson = Omit<GivenWork, "lesson" | "official"> &
   NonNullable<SeenLesson["given"]> & { assignmentId: string; learnerId: string; version: number };
 
 /** A given lesson as its student sees it, before they press anything. */
@@ -32,7 +32,7 @@ export async function getStudentLesson({
     return work;
   }
 
-  const { lesson: given, ...place } = work.data;
+  const { classSubjectId, courseId, lesson: given } = work.data;
   const seen = given && (await askSchool(seeGivenLesson, { assignmentId, ...given }));
 
   if (seen && seen.status !== "ready") {
@@ -42,9 +42,10 @@ export async function getStudentLesson({
   return given && seen?.data.given
     ? {
         data: {
-          ...place,
           ...seen.data.given,
           assignmentId,
+          classSubjectId,
+          courseId,
           learnerId: seen.data.learnerId,
           version: given.version,
         },

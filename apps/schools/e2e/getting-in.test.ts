@@ -1,9 +1,7 @@
 import { type Browser, type Page } from "@playwright/test";
-import { eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
-import { seededClassId, seededId } from "../../../packages/core/src/schools/seed/seeded-ids";
+import { seededClassId } from "../../../packages/core/src/schools/seed/seeded-ids";
 import { signInNewPerson } from "./account";
 import { makeSchool } from "./school";
 
@@ -153,11 +151,13 @@ test("five wrong tries send a child to their teacher, whose Today says who canâ€
   await tablet.context.close();
 });
 
-test("someone whose last role ended hears it with their next tap, and their other school works", async ({
+test("somebody taken out of a school hears it with their next tap, and their other school works", async ({
   baseURL,
   browser,
+  context,
+  page: principal,
 }) => {
-  const key = uniqueTag();
+  const { email: dana } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
   const theirs = await openTablet(browser, baseURL);
 
   const { email: marina } = await signInNewPerson({
@@ -171,9 +171,11 @@ test("someone whose last role ended hears it with their next tap, and their othe
   await Promise.all([
     makeSchool({
       classes: CLASSES,
-      key,
       name: "Riverbend School",
-      staff: [{ ...teaches, role: "teacher" }],
+      staff: [
+        { email: dana, name: ["Dana", "Cole"], role: "principal" },
+        { ...teaches, role: "teacher" },
+      ],
     }),
     makeSchool({
       classes: CLASSES,
@@ -191,12 +193,17 @@ test("someone whose last role ended hears it with their next tap, and their othe
 
   await expect(menu).toBeVisible();
 
-  await asSchool(seededId(key, "school"), (client) =>
-    client
-      .update(tables.schoolRoles)
-      .set({ endsAt: new Date() })
-      .where(eq(tables.schoolRoles.role, "teacher")),
-  );
+  await principal.goto("/people?show=staff");
+  await principal.getByRole("link", { name: /Marina Alves/u }).click();
+  await principal.getByRole("button", { name: "Remove from the school" }).click();
+
+  await principal
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Remove from the school" })
+    .click();
+
+  await expect(principal).toHaveURL(/show=staff/u);
+  await expect(principal.getByRole("link", { name: /Marina Alves/u })).toBeHidden();
 
   await page.reload();
 

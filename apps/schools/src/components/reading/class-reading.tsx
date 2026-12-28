@@ -24,7 +24,7 @@ export function HardWords({
       </PageSectionTitle>
       <ListGroup>
         {hard.map(({ personIds, word }) => (
-          <SharedRow className="py-1.5" key={word} personIds={personIds} students={students}>
+          <SharedRow key={word} personIds={personIds} students={students}>
             <ListRowTitle>{word}</ListRowTitle>
           </SharedRow>
         ))}

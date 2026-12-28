@@ -30,7 +30,6 @@ export async function dropRoleAction(sent: Unchecked<z.input<typeof dropRole.inp
   return runChange(dropRole, sent);
 }
 
-/** @lintignore Nobody takes a job away in settings anymore: each person's own page does, in the change beside this one. */
 export async function endRoleAction(sent: Unchecked<z.input<typeof endRole.input>>) {
   return runChange(endRole, sent);
 }

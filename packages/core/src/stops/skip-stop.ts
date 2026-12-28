@@ -21,28 +21,21 @@ import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
 import { type CompletionStory } from "../sessions/completion-story-contract";
 import { type MissionDocument } from "../sessions/missions/catalog";
+import { findActiveMistakes } from "./_utils/daily-mistakes";
 import { withTurn } from "./_utils/dated-mocks";
-import { ensureDayRecord, loadNewDayMissions } from "./_utils/day-record";
+import { claimForDay, ensureDayRecord, loadNewDayMissions } from "./_utils/day-record";
 import { type FinishFacts, settleFinishedStop } from "./_utils/finish-facts";
 import { loadGoalNext } from "./_utils/goal-agenda";
 import { owePreparation } from "./_utils/owe-preparation";
 import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
 import { loadSavedFacts } from "./_utils/save-path";
-import { type SkipOffer, toMistakesSkipOffer, toSkipOffer } from "./_utils/skip-offer";
-import { type MistakesInputs, loadStartMistakesInputs } from "./_utils/stage-mistakes";
+import { type SkipOffer, toSkipOffer } from "./_utils/skip-offer";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
 import { changedStop, writeStop } from "./_utils/write-stop";
 import { type GoalNext } from "./goal-next-contract";
 import { type SkipStopInput, type SkipStopResult } from "./stop-action-contract";
 
-type Skip = {
-  goal: Goal;
-  input: SkipStopInput;
-  missions: MissionDocument | null;
-  /** What picks a stage's mistakes, read before the lock when the skip names them. */
-  mistakes?: MistakesInputs;
-  now: Date;
-};
+type Skip = { goal: Goal; input: SkipStopInput; missions: MissionDocument | null; now: Date };
 
 type PathTarget = Extract<StopTarget, { kind: "path" }>;
 
@@ -82,7 +75,7 @@ async function recordSkip(
   tx: TransactionClient,
   {
     facts,
-    offer: { claim, kind, payload },
+    offer: { kind, payload },
     skip: { goal, missions, now },
   }: { facts: PathFacts; offer: SkipOffer; skip: Skip },
 ) {
@@ -92,7 +85,6 @@ async function recordSkip(
   await tx
     .insert(tables.studySessionBlocks)
     .values({
-      ...claim,
       kind,
       payload: toBlockPayload({ ...payload, skippedAt: now.toISOString() }),
       position,
@@ -133,25 +125,34 @@ async function skipTurn(
   return { status: "skipped" };
 }
 
-/** Skipping the day's Review claims it, so it's gone for the day and leaves nothing behind. */
-async function skipReview(
+/**
+ * Skipping the day's Review or mistakes claims it, so it's gone for the day and leaves nothing
+ * behind. A mistakes run left from another day goes with today's.
+ */
+async function skipDaily(
   tx: TransactionClient,
-  { facts, skip: { goal, missions, now } }: { facts: PathFacts; skip: Skip },
+  {
+    facts,
+    kind,
+    skip: { goal, missions, now },
+  }: { facts: PathFacts; kind: "mistakes" | "review"; skip: Skip },
 ): Promise<SkipOutcome> {
   const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
-  const block = day.blocks.find((row) => readBlockPayload(row).daily);
+
+  const block =
+    kind === "review"
+      ? day.blocks.find((row) => readBlockPayload(row).daily)
+      : findActiveMistakes(facts);
 
   if (block?.status === "completed") {
     return { status: "changed" };
   }
 
-  foundRow(
-    await tx
-      .update(tables.studySessions)
-      .set({ reviewClaimedAt: day.reviewClaimedAt ?? now })
-      .where(eq(tables.studySessions.id, day.id))
-      .returning({ id: tables.studySessions.id }),
-  );
+  await claimForDay(tx, {
+    claim: kind === "review" ? "reviewClaimedAt" : "mistakesClaimedAt",
+    day,
+    now,
+  });
 
   if (block) {
     await skipBlock(tx, { blockId: block.id, now });
@@ -247,8 +248,8 @@ async function skipTarget(tx: TransactionClient, skip: Skip): Promise<SkipOutcom
     return { status: "changed" };
   }
 
-  if (target.kind === "review") {
-    return skipReview(tx, { facts, skip });
+  if (target.kind === "mistakes" || target.kind === "review") {
+    return skipDaily(tx, { facts, kind: target.kind, skip });
   }
 
   if (target.kind === "path") {
@@ -259,14 +260,7 @@ async function skipTarget(tx: TransactionClient, skip: Skip): Promise<SkipOutcom
     return skipTurn(tx, { facts, skip, target });
   }
 
-  const offer =
-    target.kind === "mistakes"
-      ? await toMistakesSkipOffer(tx, { facts, goal, inputs: skip.mistakes, stage: target.stage })
-      : toSkipOffer(target);
-
-  if (!offer) {
-    return { status: "changed" };
-  }
+  const offer = toSkipOffer(target);
 
   await (offer.active
     ? skipBlock(tx, { blockId: offer.active.id, now })
@@ -313,7 +307,6 @@ async function skipOwnedStop({
       target.kind === "path" || target.kind === "changed"
         ? null
         : await loadNewDayMissions({ facts, goal, now }),
-    mistakes: target.kind === "mistakes" ? await loadStartMistakesInputs(goal) : undefined,
     now,
   };
 
@@ -348,7 +341,7 @@ async function skipOwnedStop({
 /**
  * Skips a stop of the signed-in learner's goal. Nothing brings it back by itself: a lesson waits
  * among what the plan shows as skipped, a closing stop stays free to play from the plan, and a long
- * task, a lesson that came back, a stage's mistakes or the day's Review is gone.
+ * task or a lesson that came back is gone, and the day's Review or mistakes are gone for the day.
  */
 export async function skipStop(input: SkipStopInput): Promise<SkipStopResult> {
   const owned = await findOwnedGoal(input.goalId);

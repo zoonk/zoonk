@@ -1,43 +1,20 @@
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PageTab, PageTabs, PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
 import { CourseCard, type CourseView } from "./course-card";
 
-function Cards({
-  courses,
-  ...given
-}: Omit<React.ComponentProps<typeof CourseCard>, "course"> & { courses: readonly CourseView[] }) {
-  return (
-    <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
-      {courses.map((course) => (
-        <CourseCard course={course} key={course.key} {...given} />
-      ))}
-    </ul>
-  );
-}
-
-/** The courses one grade can have, its official ones first. */
+/** The courses one grade can have beside what it's taught. */
 export function CourseShelf({
   canGiveGrade,
-  empty,
+  courses,
   grade,
   grades,
-  official,
-  others,
   schoolId,
-}: {
-  canGiveGrade: boolean;
-  /** In place of the courses, for a grade that has none. */
-  empty: React.ReactNode;
-  grade: string;
+}: Omit<React.ComponentProps<typeof CourseCard>, "course"> & {
+  courses: readonly CourseView[];
   grades: { key: string; name: string }[];
-  official: CourseView[];
-  others: CourseView[];
-  schoolId: string;
 }) {
   const t = useExtracted();
-  const given = { canGiveGrade, grade, schoolId };
 
   return (
     <PageTabsGroup>
@@ -54,16 +31,17 @@ export function CourseShelf({
           ))}
         </PageTabs>
       )}
-      <div className="flex flex-col gap-9">
-        {official.length > 0 && <Cards courses={official} {...given} />}
-        {others.length > 0 && (
-          <PageSection>
-            <PageSectionTitle>{t("More from Zoonk")}</PageSectionTitle>
-            <Cards courses={others} {...given} />
-          </PageSection>
-        )}
-        {official.length + others.length === 0 && empty}
-      </div>
+      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+        {courses.map((course) => (
+          <CourseCard
+            canGiveGrade={canGiveGrade}
+            course={course}
+            grade={grade}
+            key={course.id}
+            schoolId={schoolId}
+          />
+        ))}
+      </ul>
     </PageTabsGroup>
   );
 }

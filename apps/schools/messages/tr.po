@@ -86,8 +86,9 @@ msgstr "Sertifika"
 #: src/app/[lang]/(app)/subjects/[subjectId]/page.tsx
 #: src/app/[lang]/(app)/subjects/page.tsx
 #: src/components/app/school-navigation.tsx
+#: src/components/class/class-subjects.tsx
 #: src/components/class/subject-tabs.tsx
-#: src/components/classes/class-setup.tsx
+#: src/components/classes/subjects-setup.tsx
 #: src/components/library/question-shelf.tsx
 #: src/components/room/room-start.tsx
 #: src/components/search/search-dialog.tsx
@@ -174,25 +175,6 @@ msgstr "Henüz yazdırılacak bir şey yok"
 msgctxt "9IrLfB"
 msgid "Class setup"
 msgstr "Sınıf ayarları"
-
-#. The groups of students a school teaches.
-#: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/page.tsx
-#: src/app/[lang]/(app)/classes/new/page.tsx
-#: src/app/[lang]/(app)/classes/page.tsx
-#: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
-#: src/components/app/school-navigation.tsx
-#: src/components/app/waiting-page.tsx
-#: src/components/class/class-page.tsx
-#: src/components/library/item-view.tsx
-#: src/components/library/page-skeleton.tsx
-#: src/components/results/square-view.tsx
-#: src/components/roles/use-area-names.ts
-#: src/components/search/search-dialog.tsx
-#: src/components/teaching/teaching-field.tsx
-msgctxt "bl-aGA"
-msgid "Classes"
-msgstr "Sınıflar"
 
 #. [button] A teacher gives a class something to do.
 #: src/app/[lang]/(app)/classes/[classId]/give/page.tsx
@@ -293,6 +275,24 @@ msgctxt "nraEHM"
 msgid "Class"
 msgstr "Sınıf"
 
+#. The groups of students a school teaches.
+#: src/app/[lang]/(app)/classes/[classId]/page.tsx
+#: src/app/[lang]/(app)/classes/new/page.tsx
+#: src/app/[lang]/(app)/classes/page.tsx
+#: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
+#: src/components/app/school-navigation.tsx
+#: src/components/app/waiting-page.tsx
+#: src/components/class/class-page.tsx
+#: src/components/library/item-view.tsx
+#: src/components/library/page-skeleton.tsx
+#: src/components/results/square-view.tsx
+#: src/components/roles/use-area-names.ts
+#: src/components/search/search-dialog.tsx
+#: src/components/teaching/teaching-field.tsx
+msgctxt "bl-aGA"
+msgid "Classes"
+msgstr "Sınıflar"
+
 #: src/app/[lang]/(app)/classes/[classId]/papers/page.tsx
 msgctxt "13uLrs"
 msgid "Report cards"
@@ -305,7 +305,9 @@ msgstr "Karneler"
 #: src/components/ask/use-answer-words.ts
 #: src/components/library/library-home.tsx
 #: src/components/roles/use-area-names.ts
+#: src/components/room/room-start.tsx
 #: src/components/search/use-page-tasks.ts
+#: src/components/work/give-menu.tsx
 msgctxt "700XB0"
 msgid "Lesson plans"
 msgstr "Ders planları"
@@ -377,6 +379,22 @@ msgctxt "tDHouT"
 msgid "New class"
 msgstr "Yeni sınıf"
 
+#. [date-and-time] A day and the time a class starts, such as Thursday at 9:00.
+#: src/app/[lang]/(app)/classes/page.tsx
+#: src/components/plan/pick-time.tsx
+msgctxt "glROtB"
+msgid "{day} at {time}"
+msgstr "{day} saat {time}"
+
+#. A subject that has no teacher.
+#: src/app/[lang]/(app)/classes/page.tsx
+#: src/components/class/class-subjects.tsx
+#: src/components/classes/subject-sheet.tsx
+#: src/components/classes/subjects-setup.tsx
+msgctxt "u3HDMR"
+msgid "Nobody yet"
+msgstr "Henüz kimse yok"
+
 #. Over the classes someone teaches, when they also see their school's others.
 #: src/app/[lang]/(app)/classes/page.tsx
 msgctxt "4ZMgSk"
@@ -416,7 +434,6 @@ msgstr "Ailesini karşıla"
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 #: src/app/[lang]/(app)/settings/students/page.tsx
 #: src/components/class/class-menu.tsx
-#: src/components/classes/class-facts.tsx
 #: src/components/history/use-history-words.ts
 #: src/components/search/use-class-tasks.ts
 #: src/components/settings/use-settings-pages.ts
@@ -470,22 +487,6 @@ msgctxt "xjC_4f"
 msgid "Add courses"
 msgstr "Kurs ekle"
 
-#: src/app/[lang]/(app)/library/courses/page.tsx
-msgctxt "eLphsq"
-msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
-msgstr "Bu sınıf düzeyinin dersleri için müfredat seçin, kursları burada görünsün."
-
-#: src/app/[lang]/(app)/library/courses/page.tsx
-msgctxt "wivscR"
-msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr "{count, plural, one {# beceri} other {# beceri}}"
-
-#: src/app/[lang]/(app)/library/courses/page.tsx
-#: src/components/training/training-view.tsx
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {# ders}}"
-
 #: src/app/[lang]/(app)/library/from-file/page.tsx
 #: src/components/library/library-home.tsx
 #: src/components/library/teacher-file.tsx
@@ -495,8 +496,6 @@ msgid "A lesson from your own file"
 msgstr "Kendi dosyanızdan bir ders"
 
 #: src/app/[lang]/(app)/library/page.tsx
-#: src/components/room/room-start.tsx
-#: src/components/search/use-page-tasks.ts
 msgctxt "7O4sLm"
 msgid "Add a course"
 msgstr "Kurs ekle"
@@ -2901,19 +2900,17 @@ msgctxt "vGBfVh"
 msgid "No class this day"
 msgstr "O gün ders yok"
 
-#. How many students are here, of how many in the class.
-#. How many students answered, of how many in the class.
-#. How many students are at school today, of how many were expected.
-#: src/components/attendance/here-readout.tsx
-#: src/components/room/room-cards-screen.tsx
-#: src/components/today/class-card.tsx
-#: src/components/today/school-picture.tsx
-#: src/components/town/came-today.tsx
-#: src/components/town/school-classes.tsx
-#: src/components/town/town-schools.tsx
-msgctxt "4R2Lii"
-msgid "{here, number} of {of, number}"
-msgstr "{here, number} / {of, number}"
+#. Opens what everyone with these students must know, such as an allergy.
+#: src/components/attendance/class-alerts.tsx
+msgctxt "zHvNwK"
+msgid "Health alerts"
+msgstr "Sağlık uyarıları"
+
+#. How many students are missing, of how many in the class.
+#: src/components/attendance/missing-readout.tsx
+msgctxt "3npfQ_"
+msgid "{missing, number} of {of, number}"
+msgstr "{missing, number} / {of, number}"
 
 #: src/components/attendance/picked-student.tsx
 msgctxt "D1cXis"
@@ -2979,7 +2976,7 @@ msgstr "Geldiler mi?"
 #. Puts what was typed on a list.
 #. Saves a day someone is adding to the school year.
 #: src/components/attention/add-sheet.tsx
-#: src/components/classes/class-setup.tsx
+#: src/components/classes/add-students.tsx
 #: src/components/courses/course-card.tsx
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/skill-sheet.tsx
@@ -3224,6 +3221,13 @@ msgctxt "qZ6NE7"
 msgid "Write to the families"
 msgstr "Ailelere yaz"
 
+#: src/components/class/class-page.tsx
+#: src/components/classes/class-list.tsx
+#: src/components/town/use-student-count.ts
+msgctxt "LdbbXy"
+msgid "{count, plural, =0 {# students} one {# student} other {# students}}"
+msgstr "{count, plural, =0 {# öğrenci} one {# öğrenci} other {# öğrenci}}"
+
 #. What a class is going to be taught.
 #: src/components/class/class-page.tsx
 #: src/components/search/use-class-tasks.ts
@@ -3238,6 +3242,7 @@ msgid "Download the list"
 msgstr "Listeyi indir"
 
 #: src/components/class/stuck-group.tsx
+#: src/components/class/student-list.tsx
 msgctxt "p-u32v"
 msgid "Needs a hand"
 msgstr "Desteğe ihtiyacı var"
@@ -3258,32 +3263,22 @@ msgctxt "U_dC4_"
 msgid "Give practice"
 msgstr "Alıştırma ver"
 
-#: src/components/class/student-list.tsx
-msgctxt "3pHM53"
-msgid "Write a note about {name}"
-msgstr "{name} hakkında gözlem yaz"
+#. [button] Asks the whole class questions on a skill some students are missing.
+#: src/components/class/stuck-group.tsx
+msgctxt "CSquQo"
+msgid "Practice with the class"
+msgstr "Sınıfla alıştırma yap"
 
-#: src/components/class/student-list.tsx
-msgctxt "Bo11MB"
-msgid "{all, plural, one {Knows {known, number} of # skill, learning {learning, number}} other {Knows {known, number} of # skills, learning {learning, number}}}"
-msgstr "{all, plural, one {# becerinin {known, number} tanesini biliyor, {learning, number} tanesini öğreniyor} other {# becerinin {known, number} tanesini biliyor, {learning, number} tanesini öğreniyor}}"
+#: src/components/class/student-names.tsx
+msgctxt "GYQ3G4"
+msgid "{count, plural, one {# more} other {# more}}"
+msgstr "{count, plural, one {# daha} other {# daha}}"
 
-#: src/components/classes/class-facts.tsx
-msgctxt "KA_0MA"
-msgid "Someone else has to make you this class’s teacher."
-msgstr "Bu sınıfın öğretmeni olmanız için sizi başka birinin eklemesi gerekir."
-
-#. The teacher who has a class for everything.
-#: src/components/classes/class-facts.tsx
-msgctxt "P7HmfN"
-msgid "Class teacher"
-msgstr "Sınıf öğretmeni"
-
-#. A class that has no teacher for everything.
-#: src/components/classes/class-facts.tsx
-msgctxt "ZPunf4"
-msgid "Nobody"
-msgstr "Kimse"
+#: src/components/classes/add-students.tsx
+#: src/components/people/add-people.tsx
+msgctxt "DnJbWK"
+msgid "Add students"
+msgstr "Öğrenci ekle"
 
 #. A setting nobody filled in yet.
 #: src/components/classes/class-facts.tsx
@@ -3301,9 +3296,9 @@ msgstr "Yalnızca tahta"
 #. [profile-or-buddy-name] What a person, a class or a role is called.
 #. [profile-or-buddy-name] Where a student writes their name.
 #: src/components/classes/class-facts.tsx
-#: src/components/classes/class-setup.tsx
 #: src/components/classes/class-sheets.tsx
 #: src/components/classes/new-class.tsx
+#: src/components/classes/subjects-setup.tsx
 #: src/components/grading/bring-curriculum.tsx
 #: src/components/history/history-search.tsx
 #: src/components/marks/column-sheets.tsx
@@ -3342,42 +3337,6 @@ msgstr "Okulda oldukları saatler"
 msgctxt "p5Uo0N"
 msgid "What the room has"
 msgstr "Sınıfta neler var"
-
-#: src/components/classes/class-list.tsx
-#: src/components/classes/class-setup.tsx
-#: src/components/town/use-student-count.ts
-msgctxt "LdbbXy"
-msgid "{count, plural, =0 {# students} one {# student} other {# students}}"
-msgstr "{count, plural, =0 {# öğrenci} one {# öğrenci} other {# öğrenci}}"
-
-#. For screen readers, on a class: how much of the year's curriculum was taught.
-#: src/components/classes/class-list.tsx
-msgctxt "ajUnbQ"
-msgid "{share} taught"
-msgstr "{share} işlendi"
-
-#: src/components/classes/class-setup.tsx
-msgctxt "0vPBRg"
-msgid "{teacher} has {name} at that time too"
-msgstr "{teacher}: bu saatte {name} sınıfı da var"
-
-#. A subject that has no teacher.
-#: src/components/classes/class-setup.tsx
-#: src/components/classes/subject-sheet.tsx
-msgctxt "u3HDMR"
-msgid "Nobody yet"
-msgstr "Henüz kimse yok"
-
-#: src/components/classes/class-setup.tsx
-msgctxt "KPsV_g"
-msgid "Add a subject"
-msgstr "Ders ekle"
-
-#: src/components/classes/class-setup.tsx
-#: src/components/people/add-people.tsx
-msgctxt "DnJbWK"
-msgid "Add students"
-msgstr "Öğrenci ekle"
 
 #: src/components/classes/class-setup.tsx
 msgctxt "wjem3L"
@@ -3530,6 +3489,33 @@ msgctxt "h2OFRv"
 msgid "Remove from this class"
 msgstr "Bu sınıftan kaldır"
 
+#. The teacher who has a class for everything.
+#: src/components/classes/subjects-setup.tsx
+msgctxt "P7HmfN"
+msgid "Class teacher"
+msgstr "Sınıf öğretmeni"
+
+#. A class that has no teacher for everything.
+#: src/components/classes/subjects-setup.tsx
+msgctxt "ZPunf4"
+msgid "Nobody"
+msgstr "Kimse"
+
+#: src/components/classes/subjects-setup.tsx
+msgctxt "0vPBRg"
+msgid "{teacher} has {name} at that time too"
+msgstr "{teacher}: bu saatte {name} sınıfı da var"
+
+#: src/components/classes/subjects-setup.tsx
+msgctxt "KPsV_g"
+msgid "Add a subject"
+msgstr "Ders ekle"
+
+#: src/components/classes/use-teacher-why.ts
+msgctxt "KA_0MA"
+msgid "Someone else has to make you this class’s teacher."
+msgstr "Bu sınıfın öğretmeni olmanız için sizi başka birinin eklemesi gerekir."
+
 #: src/components/codes/answers-row.tsx
 msgctxt "2mUitd"
 msgid "Answers"
@@ -3558,18 +3544,10 @@ msgid "{course} added"
 msgstr "{course} eklendi"
 
 #: src/components/courses/course-card.tsx
-msgctxt "UlEps8"
-msgid "{course} added. We’re writing its first lessons."
-msgstr "{course} eklendi. İlk derslerini hazırlıyoruz."
-
-#. A course whose lessons nobody has written.
-#. Nobody has written the class for this official code yet.
-#: src/components/courses/course-card.tsx
-#: src/components/library/found-items.tsx
-#: src/components/plan/not-written.tsx
-msgctxt "wnrcyP"
-msgid "Not written yet"
-msgstr "Henüz hazırlanmadı"
+#: src/components/training/training-view.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, other {# ders}}"
 
 #. For screen readers: the classes already have this course.
 #. The school is in this town already.
@@ -3583,11 +3561,6 @@ msgstr "Eklendi"
 msgctxt "ndf4g-"
 msgid "Add {course}"
 msgstr "{course} ekle"
-
-#: src/components/courses/course-shelf.tsx
-msgctxt "MiEnAy"
-msgid "More from Zoonk"
-msgstr "Zoonk’tan başka kurslar"
 
 #: src/components/data/data-view.tsx
 msgctxt "_g7YwY"
@@ -4449,6 +4422,7 @@ msgid "By video"
 msgstr "Görüntülü"
 
 #: src/components/family/meeting-times.tsx
+#: src/components/plan/plan-menu.tsx
 #: src/components/plan/plan-screen.tsx
 msgctxt "Y8VhkI"
 msgid "Another time"
@@ -5649,9 +5623,9 @@ msgctxt "aRfhBx"
 msgid "Left the school"
 msgstr "Okuldan ayrıldı"
 
-#. Over switches: students may open lessons their class hasn't reached.
+#. A switch under a course's next lessons: students may open them before their class.
 #: src/components/history/use-history-words.ts
-#: src/components/work/go-ahead-switches.tsx
+#: src/components/work/go-ahead-switch.tsx
 msgctxt "HKePf_"
 msgid "Students can go ahead"
 msgstr "Öğrenciler ilerleyebilir"
@@ -6512,6 +6486,13 @@ msgstr "{name} sınıfı, şimdiye kadar"
 msgctxt "LemV3-"
 msgid "{knows, number} of {tried, number}"
 msgstr "{knows, number} / {tried, number}"
+
+#. Nobody has written the class for this official code yet.
+#: src/components/library/found-items.tsx
+#: src/components/plan/not-written.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "Henüz hazırlanmadı"
 
 #. [button] Gives the work to the students.
 #: src/components/library/found-topics.tsx
@@ -8417,10 +8398,11 @@ msgctxt "gAnLDP"
 msgid "Right"
 msgstr "Doğru"
 
-#: src/components/plan/made-to-fit.tsx
-msgctxt "GYQ3G4"
-msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, one {# daha} other {# daha}}"
+#. [button] Has a lesson about a topic written, and puts it on the class's calendar.
+#: src/components/plan/create-lesson.tsx
+msgctxt "rCpmYD"
+msgid "Create this lesson"
+msgstr "Bu dersi hazırla"
 
 #: src/components/plan/made-to-fit.tsx
 #: src/components/tests/fit-students.tsx
@@ -8552,12 +8534,6 @@ msgctxt "OCiMuU"
 msgid "Use the original"
 msgstr "Orijinali kullan"
 
-#. [date-and-time] A day and the time a class starts, such as Thursday at 9:00.
-#: src/components/plan/pick-time.tsx
-msgctxt "glROtB"
-msgid "{day} at {time}"
-msgstr "{day} saat {time}"
-
 #: src/components/plan/pick-time.tsx
 msgctxt "MIjiyV"
 msgid "Another plan"
@@ -8575,12 +8551,6 @@ msgstr "Değişiklik iste"
 msgctxt "uHmZ4B"
 msgid "Looks good"
 msgstr "Uygun"
-
-#. [button] Has a lesson about a topic written, and puts it on the class's calendar.
-#: src/components/plan/plan-bar.tsx
-msgctxt "rCpmYD"
-msgid "Create this lesson"
-msgstr "Bu dersi hazırla"
 
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
@@ -8601,6 +8571,11 @@ msgstr "Okunması için gönder"
 msgctxt "UGhvAJ"
 msgid "Start the class"
 msgstr "Dersi başlat"
+
+#: src/components/plan/plan-menu.tsx
+msgctxt "Dnncnd"
+msgid "Take it off the calendar"
+msgstr "Takvimden çıkar"
 
 #. Over the classes a teacher has planned.
 #: src/components/plan/plan-rows.tsx
@@ -8636,11 +8611,6 @@ msgstr "Başka bir etkinlik"
 msgctxt "ZU7ZBf"
 msgid "I only have {minutes, number} minutes"
 msgstr "Yalnızca {minutes, number} dakikam var"
-
-#: src/components/plan/plan-screen.tsx
-msgctxt "Dnncnd"
-msgid "Take it off the calendar"
-msgstr "Takvimden çıkar"
 
 #: src/components/plan/plan-screen.tsx
 msgctxt "yHmL6S"
@@ -9358,6 +9328,7 @@ msgid "The big screen needs the internet. Your questions don’t."
 msgstr "Büyük ekran internet ister. Sorularınız istemez."
 
 #: src/components/room/open-board.tsx
+#: src/components/work/given-work.tsx
 msgctxt "mMp7hg"
 msgid "Show on a big screen"
 msgstr "Büyük ekranda göster"
@@ -9428,6 +9399,19 @@ msgctxt "_lLCta"
 msgid "See the question"
 msgstr "Soruyu gör"
 
+#. How many students answered, of how many in the class.
+#. How many students are here, of how many in the class.
+#. How many students are at school today, of how many were expected.
+#: src/components/room/room-cards-screen.tsx
+#: src/components/today/class-card.tsx
+#: src/components/today/school-picture.tsx
+#: src/components/town/came-today.tsx
+#: src/components/town/school-classes.tsx
+#: src/components/town/town-schools.tsx
+msgctxt "4R2Lii"
+msgid "{here, number} of {of, number}"
+msgstr "{here, number} / {of, number}"
+
 #. [button] A teacher taps the answer of a student who has no card.
 #: src/components/room/room-cards-screen.tsx
 msgctxt "4etghu"
@@ -9478,9 +9462,14 @@ msgid "Read the cards"
 msgstr "Kartları oku"
 
 #: src/components/room/room-start.tsx
-msgctxt "vETeHr"
-msgid "Pick a course for this class first. Its questions show up here."
-msgstr "Önce bu sınıf için bir kurs seçin. Soruları burada görünür."
+msgctxt "KlzRcW"
+msgid "Create a lesson with questions"
+msgstr "Sorulu bir ders hazırla"
+
+#: src/components/room/room-start.tsx
+msgctxt "Lf39UJ"
+msgid "Plan this class’s first lesson, and its questions show up here."
+msgstr "Bu sınıfın ilk dersini planlayın, soruları burada görünsün."
 
 #: src/components/room/room-start.tsx
 msgctxt "eyYrQ7"
@@ -10050,12 +10039,6 @@ msgstr "sınavlar, sınavlarım, denemeler, kısa sınavlar, eski sınavlar"
 msgctxt "EBKCLP"
 msgid "question bank, questions, test bank, item bank, exam questions"
 msgstr "soru bankası, sorular, sınav bankası, madde bankası, sınav soruları"
-
-#. [search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
-#: src/components/search/use-page-tasks.ts
-msgctxt "3sWwX7"
-msgid "add course, courses, programming, English course, elective"
-msgstr "kurs ekle, kurs, kurslar, kodlama, yazılım, programlama, İngilizce kursu, seçmeli ders"
 
 #. [search-words] What teachers type to turn their own file into a lesson. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -13875,11 +13858,6 @@ msgstr "Daha büyük öğrenciler"
 msgctxt "jWNkHR"
 msgid "Pick…"
 msgstr "Seç…"
-
-#: src/components/work/give-menu.tsx
-msgctxt "PYf-8C"
-msgid "Add a course, with its lessons"
-msgstr "Dersleriyle birlikte bir kurs ekle"
 
 #: src/components/work/give-menu.tsx
 msgctxt "SJxfD9"

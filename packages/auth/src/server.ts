@@ -17,7 +17,6 @@ import { type BetterAuthOptions } from "better-auth/types";
 import { deleteUserDependenciesBeforeAuthDelete } from "./account-deletion";
 import { authDatabase } from "./auth-database";
 import { getAuthSecret } from "./auth-secret";
-import { markAutomatedTestAccount } from "./automated-test-account";
 import {
   AUTH_ADVANCED_OPTIONS,
   AUTH_MEMBERSHIP_LIMIT,
@@ -51,7 +50,8 @@ import { appleProvider } from "./providers/apple";
 import { googleProvider } from "./providers/google";
 import { microsoftProvider } from "./providers/microsoft";
 import { getRequestIp } from "./request-ip";
-import { grantStoreReviewPlus, reviewIdentifierStorage } from "./store-review";
+import { reviewIdentifierStorage, setUpStoreReviewLogin } from "./store-review";
+import { markStoreRobotAfterAuthCreate } from "./store-robot";
 import { stripePlugin } from "./stripe/plugin";
 import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, normalizeUsername } from "./username-rules";
 import { isUsernameAllowed } from "./username-validator";
@@ -83,6 +83,7 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
       create: {
         after: async (user, context) => {
           await ensureUserProgressAfterAuthCreate(user, context);
+          await markStoreRobotAfterAuthCreate(user, context);
           await reportSignUpAfterAuthCreate(user, context);
         },
         before: async (user, context) => {
@@ -136,8 +137,7 @@ export const signInDatabaseHooks = {
     create: {
       after: async (session, context) => {
         await baseAuthConfig.databaseHooks?.session?.create?.after?.(session, context);
-        await markAutomatedTestAccount({ context, userId: session.userId });
-        await grantStoreReviewPlus({ context, userId: session.userId });
+        await setUpStoreReviewLogin({ context, userId: session.userId });
         await reportSignInAfterSessionCreate(session, context);
       },
     },

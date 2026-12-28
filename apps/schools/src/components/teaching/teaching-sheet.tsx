@@ -1,7 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
-import { useTeacherWhy } from "@/components/classes/class-facts";
+import { useTeacherWhy } from "@/components/classes/use-teacher-why";
 import { setTeachingAction } from "@/lib/class-actions";
 import { useChange } from "@/lib/use-change";
 import { type TeachingChoice } from "@zoonk/core/schools/classes/teaching-choices";

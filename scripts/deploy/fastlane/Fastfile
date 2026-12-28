@@ -1,6 +1,7 @@
 # The store calls apps-build.yml and apps-submit.yml make. VERSION and BUILD come from the release's tag.
 require "json"
 require "tmpdir"
+require_relative "store_pictures"
 
 opt_out_usage
 skip_docs
@@ -88,6 +89,44 @@ platform :ios do
   desc "Say whether this build still has to be made"
   lane :needed do
     report(uploaded: !find_build.call(find_app.call).nil?)
+  end
+
+  desc "Wait until Apple has processed the build, so nobody is asked to approve one it can't review yet"
+  lane :processed do
+    app = find_app.call
+
+    loop do
+      state = find_build.call(app)&.processing_state
+      break if state == "VALID"
+      UI.user_error!("Apple refused build #{version} (#{build}): #{state}.") if ["FAILED", "INVALID"].include?(state)
+
+      UI.message("Apple is still processing #{version} (#{build}).")
+      sleep(30)
+    end
+  end
+
+  desc "Upload this release's new App Store pictures and put them on the next version's page"
+  lane :pictures do
+    app = find_app.call
+    pictures = StorePictures.new(app)
+    pictures.upload
+
+    versions = app.get_app_store_versions(filter: { platform: ios })
+    under_review = versions.find { |item| [store_versions::WAITING_FOR_REVIEW, store_versions::IN_REVIEW].include?(item.app_version_state) }
+
+    if under_review
+      UI.user_error!("Apple has the pictures, but #{under_review.version_string} is in review and can't change. Run this again once it's live.")
+    end
+
+    # The app release that comes next renames this version to its own number.
+    unless app.get_edit_app_store_version(platform: ios)
+      major, minor, patch = versions.map { |item| Gem::Version.new(item.version_string) }.max.segments
+      app.ensure_version!([major, minor, patch.to_i + 1].join("."), platform: ios)
+    end
+
+    # Apple can take a moment to list a version it just made.
+    sleep(10) until (draft = app.get_edit_app_store_version(platform: ios))
+    pictures.place(draft)
   end
 
   desc "Upload the build at IPA to TestFlight"

@@ -10,9 +10,9 @@ import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { useTeacherWhy } from "./class-facts";
 import { type ClassView, type Person, type SubjectView } from "./class-setup-view";
 import { HoursField } from "./hours-field";
+import { useTeacherWhy } from "./use-teacher-why";
 
 const NOBODY = "";
 const THE_YEARS = "";

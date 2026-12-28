@@ -1,14 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import {
-  courseChapterFixture,
-  libraryChapterFixture,
-} from "@zoonk/testing/fixtures/library-chapters";
-import {
-  chapterLessonFixture,
-  libraryLessonFixture,
-} from "@zoonk/testing/fixtures/library-lessons";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, describe, expect, it } from "vitest";
@@ -126,7 +118,7 @@ describe("content schools need", () => {
     await finishAll(made);
   });
 
-  it("writes a unit once for two schools that ask in the same second, and gives both the course", async () => {
+  it("writes a unit once for two schools that ask in the same second, and owes neither of them more once it is written", async () => {
     const { curriculum, itemIds } = await curriculumOf();
 
     const schools = [
@@ -136,10 +128,7 @@ describe("content schools need", () => {
 
     const owed = await Promise.all(
       schools.map(async (school) =>
-        owe(school, {
-          kind: "writeCourse",
-          rowId: await followCurriculum(school, { curriculum, wantsCourse: true }),
-        }),
+        owe(school, { kind: "writeCourse", rowId: await followCurriculum(school, { curriculum }) }),
       ),
     );
 
@@ -167,49 +156,10 @@ describe("content schools need", () => {
     // Both wait for the one run.
     await expect(listWaiting()).resolves.toStrictEqual([["writeCourse"], ["writeCourse"]]);
 
-    const framework = foundRow(
-      await db.query.contentWritings.findFirst({ where: { itemId: unit[0] ?? "" } }),
-    );
-
-    const begun = await beginWriting(framework);
-    const place = begun?.kind === "item" ? begun.place : null;
-
-    const course = await courseFixture({ ...place, stage: "youngTeens" });
-
-    const [{ id: chapterId }, lesson] = await Promise.all([
-      libraryChapterFixture(),
-      libraryLessonFixture({ contentStatus: "running" }),
-    ]);
-
-    await Promise.all([
-      courseChapterFixture({ chapterId, courseId: course.id }),
-      chapterLessonFixture({ chapterId, lessonId: lesson.id }),
-    ]);
-
-    // A course whose first lesson is still being written has nothing to open.
     await finishAll(unit);
     await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
 
-    await expect(listWaiting()).resolves.toStrictEqual([["writeCourse"], ["writeCourse"]]);
-
-    await db
-      .update(tables.lessons)
-      .set({ contentStatus: "completed" })
-      .where(eq(tables.lessons.id, lesson.id));
-
-    await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
-
-    for (const school of schools) {
-      // oxlint-disable-next-line no-await-in-loop -- Each opens a school of its own.
-      await expect(readDue(school)).resolves.toStrictEqual([]);
-
-      // oxlint-disable-next-line no-await-in-loop -- See above.
-      await expect(
-        school.within((client) =>
-          client.query.classSubjects.findFirst({ columns: { grades: true } }).then(foundRow),
-        ),
-      ).resolves.toStrictEqual({ grades: [{ course: course.id, curriculum, grade: "6" }] });
-    }
+    await expect(listWaiting()).resolves.toStrictEqual([[], []]);
   });
 
   it("writes a whole year of one class a unit at a time, each before it's needed", async () => {

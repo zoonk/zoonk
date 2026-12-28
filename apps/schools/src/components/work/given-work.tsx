@@ -1,7 +1,7 @@
 "use client";
 
-import { showComingDay } from "@/lib/school-clock";
-import { getCheckPath, getClassWorkPath } from "@/lib/school-paths";
+import { showNearDay } from "@/lib/school-clock";
+import { getCheckPath, getClassWorkPath, getShowLessonPath } from "@/lib/school-paths";
 import { type ClassReading } from "@zoonk/core/schools/reading/see-class-reading";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { type ClassWriting } from "@zoonk/core/schools/writing/see-class-writing";
@@ -10,8 +10,12 @@ import { ListGroup, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
+import { MonitorIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SharedRow } from "../class/shared-row";
 import { BeingTested, HardWords, UsualPace } from "../reading/class-reading";
@@ -30,17 +34,40 @@ function Stuck({ given: { students, stuck } }: { given: NamedAssignment }) {
       <PageSectionTitle>{t("Where they got stuck")}</PageSectionTitle>
       <ListGroup>
         {stuck.map(({ id, personIds, text }) => (
-          <SharedRow
-            className="flex-col items-start gap-1 pb-4 sm:flex-row sm:items-center sm:gap-3 sm:py-2"
-            key={id}
-            personIds={personIds}
-            students={students}
-          >
+          <SharedRow key={id} personIds={personIds} students={students}>
             <ListRowTitle className="font-normal">{text}</ListRowTitle>
           </SharedRow>
         ))}
       </ListGroup>
     </PageSection>
+  );
+}
+
+/** Goes through the lesson with the class, on its board. */
+function ShowIt({
+  className,
+  given: { classId, classSubjectId, id, lessonId },
+}: {
+  className: string;
+  given: NamedAssignment;
+}) {
+  const t = useExtracted();
+
+  return (
+    lessonId && (
+      <LearnLink
+        className={cn(buttonVariants({ size: "lg", variant: "outline" }), className)}
+        href={getShowLessonPath({
+          classId,
+          from: { givenId: id },
+          lessonId,
+          subjectId: classSubjectId,
+        })}
+      >
+        <MonitorIcon aria-hidden="true" data-icon="inline-start" />
+        {t("Show on a big screen")}
+      </LearnLink>
+    )
   );
 }
 
@@ -66,6 +93,7 @@ export function GivenWork({
 
   return (
     <PlaceChildPage
+      action={given.mayShow && <ShowIt className="max-sm:hidden" given={given} />}
       actions={canTakeBack && <TakeBackMenu assignmentId={id} classId={classId} />}
       back={{ href: getClassWorkPath(classId), label: className }}
       bar={
@@ -85,11 +113,12 @@ export function GivenWork({
         t({
           description: "When work is due. {day} is a weekday or a date.",
           message: "By {day}",
-          values: { day: showComingDay({ day: dueOn, locale, today }) },
+          values: { day: showNearDay({ day: dueOn, locale, today }) },
         })
       }
       title={title}
     >
+      {given.mayShow && <ShowIt className="sm:hidden" given={given} />}
       {writing && writing.points.length > 0 && <ClassLevels given={given} writing={writing} />}
       {prompt && (
         <p className="max-w-column text-base leading-7 wrap-anywhere whitespace-pre-line">

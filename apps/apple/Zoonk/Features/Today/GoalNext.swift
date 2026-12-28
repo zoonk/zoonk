@@ -55,7 +55,7 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
     }
   }
 
-  /// The stage's mistakes, over the block or the wait for its lessons.
+  /// The day's mistakes, over the block or the wait for its lessons.
   var mistakes: GoalStop? {
     switch self {
     case .study(let next): next.mistakes
@@ -73,7 +73,7 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
     self = try PracticeJSON.recode(next)
   }
 
-  /// The block, or a dated mock and the stage's mistakes on their own while the goal has no block
+  /// The block, or a dated mock and the day's mistakes on their own while the goal has no block
   /// to study.
   var shown: StudyNext? {
     switch self {
@@ -90,10 +90,11 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
     shown.flatMap { $0.next == nil ? nil : $0 }
   }
 
-  /// The stop that comes next: without a block to study, a dated mock, then the stage's mistakes.
+  /// The stop that comes next: without a block to study, a dated mock, then the day's mistakes.
   var upNext: GoalStop? { shown?.next }
 
-  /// Every stop the learner can take now: a finished goal keeps a lesson to redo and fights to win.
+  /// Every stop the learner can take now: a finished goal keeps its mistakes, a lesson to redo and
+  /// fights to win.
   var stops: [GoalStop] {
     switch self {
     case .study(let next): next.stops
@@ -108,11 +109,13 @@ struct FinishedNext: Decodable, Hashable, Sendable {
   var datedMock: GoalStop?
   /// The Trickster's fights the learner lost or put off, still to win.
   var fights: [GoalStop] = []
+  /// The goal's mistakes from earlier days, among what's left and never before the way on.
+  var mistakes: GoalStop?
   var offer: NextLevelOffer?
   /// A studied lesson the learner asked to go over again.
   var returning: GoalStop?
 
-  var stops: [GoalStop] { [returning].compactMap(\.self) + fights }
+  var stops: [GoalStop] { [mistakes, returning].compactMap(\.self) + fights }
 }
 
 struct StudyNext: Decodable, Hashable, Sendable {
@@ -144,8 +147,7 @@ struct StudyNext: Decodable, Hashable, Sendable {
   let block: StudyBlock
   /// A mock the learner asked for on a day they named: over the block and never part of it.
   let datedMock: GoalStop?
-  /// The goal's mistakes from earlier days, offered as the stage starts: over the block and never
-  /// part of it.
+  /// Ten of the goal's mistakes from earlier days: over the block and never part of it.
   var mistakes: GoalStop?
   /// In its last 30 days; nil outside them.
   let exam: Exam?
@@ -158,19 +160,19 @@ struct StudyNext: Decodable, Hashable, Sendable {
   /// explanation.
   var stage: PathStage?
 
-  /// A dated mock, the stage's mistakes, the block's stops with the day's review where it comes,
+  /// A dated mock, the day's mistakes, the block's stops with the day's review where it comes,
   /// then the lesson that came back, as Today's list and Up next show them.
   var stops: [GoalStop] {
     ownStops + blockStops + [returning].compactMap(\.self)
   }
 
-  /// What the goal offers outside the block: a mock the learner dated, then the stage's mistakes.
+  /// What the goal offers outside the block: a mock the learner dated, then the day's mistakes.
   var ownStops: [GoalStop] { [datedMock, mistakes].compactMap(\.self) }
 
   /// Whether the stop is the mock the learner dated, which isn't part of the block.
   func isDated(_ stop: GoalStop) -> Bool { datedMock?.key == stop.key }
 
-  /// Whether the stop is outside the block: a dated mock or the stage's mistakes.
+  /// Whether the stop is outside the block: a dated mock or the day's mistakes.
   func isOwn(_ stop: GoalStop) -> Bool { ownStops.contains { $0.key == stop.key } }
 
   /// The block's stops with the day's review where it comes, as Today lists them under the block.
@@ -196,7 +198,7 @@ struct StudyNext: Decodable, Hashable, Sendable {
 }
 
 extension StudyNext {
-  /// A dated mock and the stage's mistakes alone, while the goal's next lessons are on their way or
+  /// A dated mock and the day's mistakes alone, while the goal's next lessons are on their way or
   /// its plan is finished; nil when neither is offered.
   fileprivate init?(
     only mock: GoalStop?, mistakes: GoalStop? = nil, exam: Exam?, stage: PathStage? = nil

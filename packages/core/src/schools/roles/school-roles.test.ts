@@ -109,7 +109,7 @@ describe("who sees what in a school", () => {
 
     await expect(readRole(role)).resolves.toMatchObject({
       name: "Speech therapist",
-      people: [{ name: "Lucia Reis", studentName: "Ava Moss" }],
+      people: [{ name: "Lucia Reis", students: ["Ava Moss"] }],
       reach: "students",
     });
 

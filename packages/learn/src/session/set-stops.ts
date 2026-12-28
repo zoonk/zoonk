@@ -55,8 +55,8 @@ export function getSetRows({ block, review }: Pick<SetRows, "block" | "review">)
   return review ? block.stops.toSpliced(after + 1, 0, review) : block.stops;
 }
 
-/** A stop the goal offers beside its block: a mock the learner dated, then the stage's mistakes. */
-function listOwnStops(next: Pick<GoalNextStudy, "datedMock" | "mistakes">): GoalStop[] {
+/** A stop the goal offers beside its block: a mock the learner dated, then the day's mistakes. */
+function listOwnStops(next: Pick<GoalNext, "datedMock" | "mistakes">): GoalStop[] {
   return [next.datedMock, next.mistakes].filter((stop) => stop !== null);
 }
 
@@ -65,15 +65,13 @@ function listSetStops(next: SetRows & Pick<GoalNextStudy, "datedMock" | "mistake
   return [...listOwnStops(next), ...(next.returning ? [next.returning] : []), ...getSetRows(next)];
 }
 
-/** Every stop the learner can take now: a finished goal keeps a lesson to redo and fights to win. */
+/** Every stop the learner can take now: a finished goal keeps its mistakes, a lesson to redo and fights to win. */
 export function getNextStops(next: GoalNext): GoalStop[] {
-  const dated = next.datedMock ? [next.datedMock] : [];
-
   switch (next.status) {
     case "study":
       return listSetStops(next);
     case "finished":
-      return [...dated, ...(next.returning ? [next.returning] : []), ...next.fights];
+      return [...listOwnStops(next), ...(next.returning ? [next.returning] : []), ...next.fights];
     case "preparing":
       return listOwnStops(next);
     default:
@@ -82,14 +80,17 @@ export function getNextStops(next: GoalNext): GoalStop[] {
 }
 
 /**
- * One of the stops the goal shows now: a dated mock, the stage's mistakes, the block's, the day's
+ * One of the stops the goal shows now: a dated mock, the day's mistakes, the block's, the day's
  * review or a lesson that came back.
  */
 export function findSetStop(next: GoalNext, matches: (stop: GoalStop) => boolean): GoalStop | null {
   return getNextStops(next).find((stop) => matches(stop)) ?? null;
 }
 
-/** The stop that comes next: without a block to study, a dated mock, then the stage's mistakes. */
+/**
+ * The stop that comes next: while lessons are prepared, a dated mock, then the day's mistakes. A
+ * finished plan's own way on comes before its mistakes, which wait among what's left.
+ */
 export function getUpNext(next: GoalNext): GoalStop | null {
   switch (next.status) {
     case "study":
@@ -120,7 +121,7 @@ function getLineState(stop: GoalStop): Exclude<LineStop["state"], "next"> {
 
 /**
  * The block as a line, the stop at `stopKey` large. One from outside the block (the day's review, a
- * dated mock, the stage's mistakes, a lesson that came back) joins only as that stop.
+ * dated mock, the day's mistakes, a lesson that came back) joins only as that stop.
  */
 export function getSetLine({
   next,

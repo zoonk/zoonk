@@ -1,28 +1,27 @@
 "use client";
 
 import { readName } from "@zoonk/core/schools/places/read-name";
-import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { ReportProblemItem } from "@zoonk/learn/feedback/report-problem-item";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { PrintNow } from "@zoonk/print/print-now";
 import { Button } from "@zoonk/ui/components/button";
-import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CalendarDaysIcon, PrinterIcon, Trash2Icon } from "lucide-react";
+import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { ContentReports } from "../library/content-reports";
+import { OfficialCredit, OfficialText } from "../library/official-text";
 import { BringList } from "./bring-list";
 import { ChangeIt } from "./change-it";
+import { CreateLesson } from "./create-lesson";
 import { NewerNotice } from "./newer-notice";
 import { NotWritten } from "./not-written";
 import { EditOwnLinks, StepOwnLinks } from "./own-links";
 import { OwnVersion } from "./own-version";
 import { PickTime, useTimeName } from "./pick-time";
 import { PlanBar } from "./plan-bar";
-import { type PlanView, getLength } from "./plan-parts";
+import { PlanMenu } from "./plan-menu";
+import { type PlanView, getLength, isToCreate } from "./plan-parts";
 import { ClassPages } from "./print-class";
 import { ReviewWords } from "./review-words";
 import { useStepLinks } from "./step-links";
@@ -60,45 +59,6 @@ function Change({ actions, view }: { actions: PlanActions; view: PlanView }) {
   );
 }
 
-function PlanMenu({
-  onPick,
-  onRemove,
-  view: { draft, page, schoolClass, seen },
-}: {
-  onPick: () => void;
-  onRemove: () => void;
-  view: PlanView;
-}) {
-  const t = useExtracted();
-  const mayRemove = Boolean(seen?.may.change);
-  const canMove = (draft !== null || mayRemove) && schoolClass.times.length > 1;
-  const mayReport = page.item.isShared && page.content !== null;
-
-  if (!canMove && !mayRemove && !mayReport) {
-    return null;
-  }
-
-  return (
-    <ContentReports classSubjectId={schoolClass.classSubjectId} itemId={page.item.id}>
-      <TaskHeaderMenu>
-        {canMove && (
-          <DropdownMenuItem onClick={onPick}>
-            <CalendarDaysIcon aria-hidden="true" />
-            {t("Another time")}
-          </DropdownMenuItem>
-        )}
-        {mayRemove && (
-          <DropdownMenuItem onClick={onRemove}>
-            <Trash2Icon aria-hidden="true" />
-            {t("Take it off the calendar")}
-          </DropdownMenuItem>
-        )}
-        {mayReport && <ReportProblemItem screen="plan" />}
-      </TaskHeaderMenu>
-    </ContentReports>
-  );
-}
-
 /** With none of our plans, a class is its topic, as the curriculum says it. */
 function PlannedTopic({ item: { code, language, title } }: Pick<PlanView["page"], "item">) {
   return (
@@ -115,6 +75,7 @@ function PlannedTopic({ item: { code, language, title } }: Pick<PlanView["page"]
 function PlanBody({
   actions,
   fit,
+  onPick,
   onWrite,
   ready,
   view,
@@ -122,6 +83,7 @@ function PlanBody({
 }: {
   actions: PlanActions;
   fit: React.ReactNode;
+  onPick: () => void;
   onWrite: (words: string) => void;
   ready: React.ReactNode;
   view: PlanView;
@@ -140,8 +102,16 @@ function PlanBody({
   if (!content) {
     return (
       <div className="flex flex-col gap-9">
-        {wait && <NotWritten isWriting={item.isWriting} wait={wait} />}
+        {view.draft && <OfficialText item={item} />}
+        {wait && (
+          <NotWritten isWriting={item.isWriting} wait={wait}>
+            {isToCreate(view) && (
+              <CreateLesson actions={actions} onPick={onPick} schoolClass={schoolClass} />
+            )}
+          </NotWritten>
+        )}
         {ready}
+        {view.draft && <OfficialCredit item={item} />}
       </div>
     );
   }
@@ -203,6 +173,14 @@ function PlanBody({
   );
 }
 
+/** The class with its day. About to be created, its day is beside the button. */
+function useClassName({ draft, page, schoolClass: { className, today } }: PlanView) {
+  const nameTime = useTimeName(today);
+
+  return (at: { day: string; starts: string | null } | null) =>
+    at && !isToCreate({ draft, page }) ? `${className}, ${nameTime(at)}` : className;
+}
+
 /**
  * One class on one page, whether it's about to be planned, planned, taught or read by whoever looks after the
  * school's classes.
@@ -221,13 +199,13 @@ export function PlanScreen({
   const { back, draft, page, schoolClass, seen } = view;
   const { content, item, names, newer, shared } = page;
   const actions = usePlanActions(view);
-  const nameTime = useTimeName(schoolClass.today);
   const [isPicking, setIsPicking] = useState(false);
   const [words, setWords] = useState("");
 
   const at = seen ?? actions.time;
   const language = shared?.language ?? item.language;
-  const when = at ? `${schoolClass.className}, ${nameTime(at)}` : schoolClass.className;
+  const nameClass = useClassName(view);
+  const when = nameClass(at);
   const isUnwritten = schoolClass.hasLessons && !content;
 
   const name = (localized: Record<string, string>) =>
@@ -272,6 +250,7 @@ export function PlanScreen({
       <PlanBody
         actions={actions}
         fit={fit}
+        onPick={() => setIsPicking(true)}
         onWrite={setWords}
         ready={ready}
         view={view}

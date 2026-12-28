@@ -26,6 +26,16 @@ async function loadGoalMistakes(goal: Goal): Promise<PracticeMistake[]> {
   return loadPracticeMistakes({ goal, skillIds });
 }
 
+/** How many of the goal's mistakes the learner practiced on a local day, on whichever screen. */
+export async function countPracticedMistakes({
+  client,
+  goal,
+  localDate,
+}: Pick<Parameters<typeof loadDayActivity>[0], "client" | "goal" | "localDate">): Promise<number> {
+  const { mistakes } = await loadDayActivity({ client, goal, localDate, picks: [PICK] });
+  return mistakes;
+}
+
 /**
  * One practice round of the goal's mistakes, while more than twenty wait in its notebook. Those it
  * practiced today still count, so practicing them doesn't take the mission away before the day saves
@@ -43,9 +53,9 @@ export async function practiceMistakesCandidate({
 }): Promise<MissionPick | null> {
   const localDate = getActivityDay({ finishedAt: now, goal });
 
-  const [mistakes, { mistakes: practiced }] = await Promise.all([
+  const [mistakes, practiced] = await Promise.all([
     readMistakes(),
-    loadDayActivity({ goal, localDate, picks: [PICK] }),
+    countPracticedMistakes({ goal, localDate }),
   ]);
 
   return practiced + mistakes.length > MANY_MISTAKES ? PICK : null;
