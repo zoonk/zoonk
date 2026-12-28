@@ -31,6 +31,7 @@ export * from "./onboarding-missions";
 export * from "./page-requests";
 export * from "./products";
 export * from "./profile-answers";
+export * from "./profiles";
 export * from "./progress";
 export * from "./saved-lessons";
 export * from "./saved-mind-maps";
