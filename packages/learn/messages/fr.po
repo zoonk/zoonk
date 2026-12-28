@@ -12726,17 +12726,17 @@ msgctxt "8Orgfi"
 msgid "Start learning"
 msgstr "Commencer à apprendre"
 
-#. Under a large number: how many topics somebody still has to learn to pass a test.
+#. [under-its-number] The number is drawn above and never repeated here: how many topics somebody still has to learn to pass a test.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "y_mpv5"
 msgid "{count, plural, one {topic to go} other {topics to go}}"
-msgstr "{count, plural, =1 {sujet à apprendre} one {# sujet à apprendre} other {# sujets à apprendre}}"
+msgstr ""
 
-#. Under a large number: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
+#. [under-its-number] The number is drawn above and never repeated here: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
-msgstr "{count, plural, =1 {compétence à atteindre} one {# compétence à atteindre} other {# compétences à atteindre}}"
+msgstr ""
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx

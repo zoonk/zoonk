@@ -1601,11 +1601,6 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "일반적인 학습은 제한 없이 할 수 있어요. 레슨, 목표, AI 공부 짝꿍에는 봇과 자동화 도구를 막기 위한 제한만 있어요. 말하기 연습 대화에는 일일 및 월간 제한이 있지만, 무료보다 한도가 높아요."
 
-#. A link on a product's page to its maker's help.
-msgctxt "Sj6ID3"
-msgid "Help"
-msgstr "도움말"
-
 msgctxt "SrttGO"
 msgid "{count, plural, one {# right in a row} other {# right in a row}}"
 msgstr "{count, plural, other {#문제 연속 정답}}"
@@ -1737,11 +1732,6 @@ msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "인터넷 연결을 확인해 보세요."
 
-#. The first in a row of topics over a company's courses: shows every course.
-msgctxt "UtD7AG"
-msgid "All"
-msgstr "전체"
-
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
 msgctxt "UwkIrn"
@@ -1805,7 +1795,6 @@ msgid "You know this"
 msgstr "이미 아는 내용"
 
 #. The value is the company name.
-#. Under “Nobody here yet”, on a company's page or one of its products'. %1$s is the company's name.
 msgctxt "Vg_n8x"
 msgid "People at {arg1} show up once they add it to their profile."
 msgstr "{arg1}에서 일하는 이용자는 프로필에 추가하면 여기에 표시돼요."
@@ -2661,7 +2650,6 @@ msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "목표에 PDF, 노트 사진 또는 텍스트를 추가하려면 {arg1}(으)로 이동하세요."
 
 #. People tab of a brand nobody claimed.
-#. Under “Nobody here yet”, on the page of a company nobody runs yet.
 msgctxt "jZGA7n"
 msgid "If this is your company, your team can show up here."
 msgstr "여기가 본인 기업이라면 팀이 여기에 표시될 수 있어요."

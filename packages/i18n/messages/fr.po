@@ -1601,11 +1601,6 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "Pour étudier normalement, oui. Les leçons, les objectifs et le binôme d’étude IA ont seulement des limites qui empêchent les bots et les outils automatisés. Les appels d’entraînement à l’oral sont soumis à des limites quotidiennes et mensuelles, plus élevées que dans la formule gratuite."
 
-#. A link on a product's page to its maker's help.
-msgctxt "Sj6ID3"
-msgid "Help"
-msgstr "Aide"
-
 msgctxt "SrttGO"
 msgid "{count, plural, one {# right in a row} other {# right in a row}}"
 msgstr "{count, plural, one {# bonne réponse d’affilée} other {# bonnes réponses d’affilée}}"
@@ -1737,11 +1732,6 @@ msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Vérifie ta connexion."
 
-#. The first in a row of topics over a company's courses: shows every course.
-msgctxt "UtD7AG"
-msgid "All"
-msgstr "Tout"
-
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
 msgctxt "UwkIrn"
@@ -1805,7 +1795,6 @@ msgid "You know this"
 msgstr "Tu le sais déjà"
 
 #. The value is the company name.
-#. Under “Nobody here yet”, on a company's page or one of its products'. %1$s is the company's name.
 msgctxt "Vg_n8x"
 msgid "People at {arg1} show up once they add it to their profile."
 msgstr "Les personnes qui travaillent chez {arg1} apparaîtront ici quand elles l’auront ajouté à leur profil."
@@ -2661,7 +2650,6 @@ msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "{arg1} pour ajouter un PDF, une photo de tes notes ou n’importe quel texte à ton objectif."
 
 #. People tab of a brand nobody claimed.
-#. Under “Nobody here yet”, on the page of a company nobody runs yet.
 msgctxt "jZGA7n"
 msgid "If this is your company, your team can show up here."
 msgstr "Si cette entreprise est à toi, ton équipe peut apparaître ici."
