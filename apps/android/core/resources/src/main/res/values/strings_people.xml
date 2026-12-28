@@ -4,7 +4,7 @@
     <string name="people_your_page">Your page</string>
     <!-- Under “Your page”, to somebody who has no account to keep one yet. -->
     <string name="people_gate">Your work, your skills and what you like, to show whoever you choose.</string>
-    <!-- Under somebody's name: their job and where. “Application engineer at Harbor Machines”. -->
+    <!-- [job-at-company] Under somebody's name: their job and where. “Application engineer at Harbor Machines”. -->
     <string name="people_headline">%1$s at %2$s</string>
     <!-- A tab on somebody's page: where they worked and studied. -->
     <string name="people_tab_experience">Experience</string>
@@ -35,7 +35,7 @@
     <!-- A belt's color and the level reached on it, beside the belt itself. -->
     <string name="people_belt_black">Black %1$s</string>
     <string name="people_share">Share</string>
-    <!-- Tells Zoonk that somebody's page breaks the rules. -->
+    <!-- A button, as on a social network: denounces somebody's page for breaking the rules. -->
     <string name="people_report">Report</string>
     <!-- Keeps the reader and somebody else from seeing each other. -->
     <string name="people_block">Block</string>
@@ -135,8 +135,8 @@
     <string name="people_your_photo">Your photo</string>
     <!-- A switch: whether others see this on somebody's page. -->
     <string name="people_on_your_page">On your page</string>
-    <!-- Over the fields of a job, on one's own page. -->
-    <string name="people_add_job">Add a job</string>
+    <!-- Over the fields of a job somebody has or had, on their own page. -->
+    <string name="people_add_job">Add your work</string>
     <!-- Over the fields of a school or course, on one's own page. -->
     <string name="people_add_school">Add a school</string>
     <!-- On one's own page, under the jobs and schools that are there. -->
@@ -153,6 +153,7 @@
     <string name="people_add_interest">Add an interest</string>
     <!-- On one's own page with no interests yet. -->
     <string name="people_interests_empty">What you like to read, watch and do</string>
+    <!-- [page-content] Takes something off somebody's own page. -->
     <string name="people_remove">Remove</string>
     <string name="people_save">Save</string>
     <!-- Under words somebody wrote for their public page, such as an insult, that break the rules. -->
@@ -193,9 +194,9 @@
     <!-- The field for one line about what somebody studied, or for the whole story of a project. -->
     <string name="people_more_about">More about it</string>
     <!-- When a job or a course started. -->
-    <string name="people_start">Start</string>
+    <string name="people_start">Start date</string>
     <!-- When a job or a course ended. -->
-    <string name="people_end">End</string>
+    <string name="people_end">End date</string>
     <!-- In the place of a job's end, while somebody still has it. -->
     <string name="people_now">Now</string>
     <!-- Under the dates of a job, when its end is earlier than its start. -->
@@ -251,7 +252,7 @@
     <string name="people_skill_jobs">Jobs you used it in</string>
     <!-- Over the fields of something somebody likes, on their own page. -->
     <string name="people_edit_interest">Edit interest</string>
-    <!-- The field for what somebody likes. -->
+    <!-- [item-name] What somebody likes. -->
     <string name="people_interest_name">Name</string>
     <!-- The field for who wrote, made or sings something somebody likes. -->
     <string name="people_interest_by">Who it’s by</string>

@@ -30,6 +30,7 @@ import com.zoonk.android.feature.onboarding.course.onboardingCourseEntries
 import com.zoonk.android.feature.onboarding.setup.onboardingSetupEntries
 import com.zoonk.android.feature.onboarding.start.DeclinedGoalPage
 import com.zoonk.android.feature.onboarding.start.onboardingStartEntries
+import com.zoonk.android.feature.people.peopleEntries
 import com.zoonk.android.feature.placementtest.placementTestEntries
 import com.zoonk.android.feature.plan.planEntries
 import com.zoonk.android.feature.planlink.planLinkEntries
@@ -96,5 +97,6 @@ fun appEntries(
         collectionEntries(app, navigator)
         catalogEntries(app, navigator)
         brandsEntries(app, navigator)
+        peopleEntries(app, navigator)
         statsEntries(app, navigator)
     }

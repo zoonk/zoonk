@@ -2,13 +2,13 @@ package com.zoonk.android.feature.people
 
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
+import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.api.models.InterestSuggestion
-import com.zoonk.api.models.OwnDomainState
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.OwnShare
 import com.zoonk.api.models.PageMission
@@ -56,9 +56,6 @@ class OwnPageStore(
     val share: Resource<OwnShare> =
         cache.resource(Audience.SignedIn, setOf(DataDomain.OwnPage, DataDomain.UserSession)) { session -> session?.let { api.share(it) } }
 
-    val domain: Resource<OwnDomainState> =
-        cache.resource(Audience.SignedIn, setOf(DataDomain.OwnPage)) { session -> session?.let { api.domain(it) } }
-
     val interestSuggestions: Resource<List<InterestSuggestion>> =
         cache.resource(Audience.SignedIn, setOf(DataDomain.OwnPage, DataDomain.LearningProfile), isEmpty = { it.isEmpty() }) { session ->
             session?.let { api.interestSuggestions(it) }
@@ -67,9 +64,10 @@ class OwnPageStore(
     val mission: Resource<PageMission> =
         cache.resource(Audience.SignedIn, setOf(DataDomain.OwnPage, DataDomain.UserProgress)) { session -> session?.let { api.mission(it) } }
 
-    /** One change on its way, told from another that does the same. */
+    /** One change on its way, told from another that does the same, and whose page it's for. */
     class Pending internal constructor(
         val edit: PageEdit,
+        internal val session: AuthenticatedSession,
     )
 
     private val pending = MutableStateFlow<List<Pending>>(emptyList())
@@ -79,19 +77,24 @@ class OwnPageStore(
 
     private val turn = Mutex()
 
-    /** With [edit] it shows at once, and goes back if it doesn't save. */
+    /**
+     * With [edit] it shows at once, and goes back if it doesn't save. It's for the page of whoever made it: one still waiting
+     * its turn when another account takes over is dropped.
+     */
     suspend fun change(
         change: PageChange,
         edit: PageEdit? = null,
     ): PageOutcome =
         cache.save {
-            val held = edit?.let(::Pending)
-            held?.let { added -> pending.update { it + added } }
-            turn.withLock {
-                val result = write(change)
+            val session = cache.session.current ?: return@save PageOutcome.Failed
+            val held = edit?.let { Pending(it, session) }
+            // What another account left behind never shows over this one's page.
+            pending.update { edits -> edits.filter { it.session == session } + listOfNotNull(held) }
+            try {
+                turn.withLock { if (cache.session.current == session) write(change).pageOutcome() else PageOutcome.Failed }
+            } finally {
                 // The page saved with it already shows it, so nothing blinks between the two.
-                held?.let { done -> pending.update { edits -> edits.filter { it !== done } } }
-                result.pageOutcome()
+                pending.update { edits -> edits.filter { it !== held } }
             }
         }
 

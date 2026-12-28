@@ -14,7 +14,6 @@ import com.zoonk.api.models.NewPageLink
 import com.zoonk.api.models.NewPageProject
 import com.zoonk.api.models.NewPageRole
 import com.zoonk.api.models.NewPageSkill
-import com.zoonk.api.models.OwnDomainState
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.OwnPageChange
 import com.zoonk.api.models.OwnShare
@@ -130,8 +129,6 @@ interface OwnPageApi {
     /** What someone holds up or sends for others to open their page. */
     suspend fun share(session: AuthenticatedSession): OwnShare
 
-    suspend fun domain(session: AuthenticatedSession): OwnDomainState
-
     suspend fun interestSuggestions(session: AuthenticatedSession): List<InterestSuggestion>
 
     /** What's left to fill, for someone without a study goal. */
@@ -191,8 +188,6 @@ class LiveOwnPageApi(
     }
 
     override suspend fun share(session: AuthenticatedSession) = perform { people(session).getOwnShare() }
-
-    override suspend fun domain(session: AuthenticatedSession) = perform { people(session).getOwnDomain() }
 
     override suspend fun interestSuggestions(session: AuthenticatedSession) =
         perform { people(session).listInterestSuggestions() }.suggestions

@@ -33,4 +33,6 @@
     <string name="feedback_topic_idea">Idea</string>
     <string name="feedback_placeholder_problem">What went wrong, and what were you doing?</string>
     <string name="feedback_placeholder_idea">What would make Zoonk better for you?</string>
+    <!-- Already written in the message to Zoonk's team when someone gave a wrong year of birth and can't publish their page. -->
+    <string name="feedback_birth_year_message">I gave the wrong birth year. Can you clear it?</string>
 </resources>

@@ -20,9 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -72,7 +70,6 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -451,10 +448,3 @@ private fun failureMessage(failure: AccountFailure): String =
             else -> R.string.account_failure_sign_in
         },
     )
-
-internal val VerificationCodeInput =
-    InputTransformation {
-        for (index in length - 1 downTo 0) {
-            if (charAt(index) !in '0'..'9') delete(index, index + 1)
-        }
-    }.then(InputTransformation.fitTo(SignInViewModel.CODE_LENGTH))
