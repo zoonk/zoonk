@@ -105,6 +105,28 @@ describe("session hint", () => {
     expect(getHint(brief)?.attributes.has("max-age")).toBe(false);
   });
 
+  it("signs in a browser that still holds a session another app ended", async () => {
+    const [old, person] = await Promise.all([signUp(), signUp()]);
+    const held = `${SESSION_COOKIE}=${readSetCookies(old.response).get(SESSION_COOKIE)?.value}`;
+    await db.delete(tables.sessions).where(eq(tables.sessions.userId, old.userId));
+
+    const response = await browserRequest(auth, {
+      body: { email: person.email, password: PASSWORD },
+      cookie: held,
+      path: "/sign-in/email",
+    });
+
+    expectHintBesideSession(response);
+
+    const read = await browserRequest(auth, {
+      cookie: toCookieHeader(response),
+      method: "GET",
+      path: "/get-session",
+    });
+
+    await expect(read.json()).resolves.toMatchObject({ user: { id: person.userId } });
+  });
+
   it("says nobody when signing out deletes the session cookie", async () => {
     const { cookie } = await signUp();
 

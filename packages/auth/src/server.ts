@@ -39,7 +39,7 @@ import { PASSKEY_REGISTRATION_ORIGIN, PASSKEY_RP_ID } from "./passkeys/relying-p
 import { accessGuardsPlugin } from "./plugins/access-guards";
 import { appChallengePlugin } from "./plugins/app-challenge";
 import { failureReportsPlugin, reportAuthApiError } from "./plugins/failure-reports";
-import { guestPlugin } from "./plugins/guest";
+import { guestPlugin, keepNewSessionPlugin } from "./plugins/guest";
 import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { oAuthPlugins } from "./plugins/oauth";
 import { passkeyChangePlugin } from "./plugins/passkey-change";
@@ -183,6 +183,7 @@ export const fullPlugins = [
   stripePlugin(),
   trustedOriginPlugin(),
   guestPlugin(),
+  keepNewSessionPlugin(),
   accessGuardsPlugin(),
   // The session hint pairs with the session cookie every earlier hook may have written, and
   // the Next.js cookies (always last) hand both to Next.js.
