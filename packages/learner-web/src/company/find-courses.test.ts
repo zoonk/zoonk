@@ -1,0 +1,113 @@
+import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
+import { describe, expect, it } from "vitest";
+import { findCourses, indexCourses, listCourseTopics } from "./find-courses";
+
+const TOPICS = [
+  { id: "business", name: "Business" },
+  { id: "exams", name: "Exams" },
+  { id: "languages", name: "Languages" },
+];
+
+function course(values: Partial<BrandCourse> & Pick<BrandCourse, "title">): BrandCourse {
+  return {
+    byZoonk: false,
+    id: values.title,
+    imageUrl: null,
+    isHowTo: false,
+    lessonCount: values.lessons?.length ?? 0,
+    lessons: [],
+    line: "",
+    product: { id: "app", name: "Lumen", slug: "lumen" },
+    slug: values.title,
+    topicId: null,
+    ...values,
+  };
+}
+
+const COURSES = [
+  course({
+    line: "Rereading makes notes feel familiar to you.",
+    title: "Why you blank on what you studied",
+    topicId: "exams",
+  }),
+  course({
+    lessons: ["Hear the fare", "Ask for a receipt"],
+    line: "Words you know on paper can sound new to you.",
+    title: "Catch what the taxi driver just said",
+    topicId: "languages",
+  }),
+  course({
+    line: "Your competitor’s price covers their rent, not yours.",
+    title: "Set your price without copying a competitor",
+    topicId: "business",
+  }),
+  course({ line: "Leave out what you know.", title: "Turn your goal into a plan", isHowTo: true }),
+  course({ line: "Learn it inside a sentence.", title: "Words you’ll never say", topicId: "languages" }),
+  course({ line: "Read for one decision.", title: "Put that book to work", topicId: "business" }),
+  course({ line: "Turn on the clock.", title: "A practice exam under real time", topicId: "exams" }),
+  course({ line: "Say it out loud.", title: "Practice a real conversation", topicId: "languages" }),
+  course({ line: "Keep it to one page.", title: "Fit your slides on one page", topicId: "exams" }),
+];
+
+const index = indexCourses({ courses: COURSES, topics: TOPICS });
+const find = (words: string) => findCourses({ index, words }).map(({ title }) => title);
+
+describe(findCourses, () => {
+  it("answers a whole sentence with the course about it, not with every course that says “your”", () => {
+    expect(find("set a price for your cakes")).toStrictEqual([
+      "Set your price without copying a competitor",
+    ]);
+  });
+
+  it("finds a course by a lesson, its topic, its product and half a word", () => {
+    expect(find("receipt")).toStrictEqual(["Catch what the taxi driver just said"]);
+    expect(find("business")).toHaveLength(2);
+    expect(find("lumen")).toHaveLength(COURSES.length);
+    expect(find("compet")).toStrictEqual(["Set your price without copying a competitor"]);
+  });
+
+  it("finds nothing for what no course is about", () => {
+    expect(find("fix my bicycle")).toStrictEqual([]);
+  });
+
+  it("reads words in a script without spaces and past accents", () => {
+    const own = indexCourses({
+      courses: [
+        course({ title: "値段の決め方" }),
+        course({ title: "タクシーで話す" }),
+        course({ title: "Cobre sem vergonha", line: "Você não precisa brigar." }),
+      ],
+      topics: [],
+    });
+
+    const titles = (words: string) => findCourses({ index: own, words }).map(({ title }) => title);
+    expect(titles("値段")).toStrictEqual(["値段の決め方"]);
+    expect(titles("nao preciso")).toStrictEqual(["Cobre sem vergonha"]);
+  });
+});
+
+describe(listCourseTopics, () => {
+  it("starts with how to use the products and leaves out a topic with no course", () => {
+    expect(
+      listCourseTopics({
+        courses: COURSES,
+        startName: "Start here",
+        topics: [...TOPICS, { id: "empty", name: "Empty" }],
+      }).map(({ slug }) => slug),
+    ).toStrictEqual(["start", "business", "exams", "languages"]);
+  });
+
+  it("gives two topics that read alike addresses of their own", () => {
+    const slugs = listCourseTopics({
+      courses: COURSES,
+      startName: "Start here",
+      topics: [
+        { id: "business", name: "Start" },
+        { id: "exams", name: "Exams!" },
+        { id: "languages", name: "Exams" },
+      ],
+    }).map(({ slug }) => slug);
+
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+});
