@@ -69,7 +69,7 @@ struct ProductScreen: View {
       case .about: about(product)
       case .updates: updates(product)
       case .jobs: CompanyJobs(brand: brand, product: summary)
-      case .people: ProfileEmpty.people(brand)
+      case .people: CompanyPeople(brand: brand, product: summary.slug)
       }
     }
     .toolbar { ProfileActions(brand: brand, product: summary, site: site) }

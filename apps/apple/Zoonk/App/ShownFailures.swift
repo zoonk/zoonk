@@ -51,6 +51,7 @@ enum FailureScreen: String, Sendable {
   case
     plan
   case planLink = "plan-link"
+  case page
   case pronunciation
   case score, search,
     session, settings, speaking, start, stats, subscription, support
@@ -151,6 +152,7 @@ extension AppRoute {
     case .speaking: .speaking
     case .statistics(let section): section?.failureScreen ?? .stats
     case .ask: .ask
+    case .person, .personProject, .personSkill, .ownPage, .ownProject, .ownDomain: .page
     case .brands: .following
     case .brand, .brandCourse, .product, .job: .brand
     case .catalog, .course: .catalog

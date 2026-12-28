@@ -117,7 +117,7 @@ private struct BrandPage: View {
           }
         }
       case .jobs: CompanyJobs(brand: brand)
-      case .people: ProfileEmpty.people(brand)
+      case .people: CompanyPeople(brand: brand)
       }
     }
     .toolbar { ProfileActions(brand: brand, site: profile.site) }

@@ -466,8 +466,16 @@ private struct SettingsHubView: View {
                 .accessibilityHidden(true)
             }
           }
-          // Main's profile link is a block over the settings, its avatar the only room it takes.
           .listBlock()
+          Button {
+            router.sheet = nil
+            router.open(.ownPage())
+          } label: {
+            ListRow(
+              Text(
+                "Your page", tableName: "People", comment: "Opens your own public or private page.")
+            ) { RowSymbol("person.text.rectangle") }.disclosureChevron()
+          }
         } else {
           if account != nil {
             AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {

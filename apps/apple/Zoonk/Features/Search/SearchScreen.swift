@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// Everything but the catalog comes from cached reads, so typing requests only the debounced
-/// catalog search.
 struct SearchScreen: View {
   static let prompt = Text(
     "Search or ask…", tableName: "Search",
     comment: "Placeholder of the search field that also asks the buddy or starts a goal")
 
   @Environment(AppRouter.self) private var router
+  @Environment(PeopleStore.self) private var people
   @Environment(CourseCatalogStore.self) private var catalog
   @Environment(ExamStore.self) private var exams
   @Environment(LearnerSummaryStore.self) private var learner
@@ -155,6 +154,14 @@ struct SearchScreen: View {
 
   @ViewBuilder
   private var catalogSection: some View {
+    if let text, let found = people.list(.search(text)).value, !found.people.isEmpty {
+      Section {
+        PersonRows(rows: found.people)
+      } header: {
+        SearchGroupLabel(
+          title: Text("People", tableName: "People", comment: "People found by name."))
+      }
+    }
     if let results = catalogResults {
       if !results.companies.isEmpty {
         Section {
@@ -266,7 +273,10 @@ struct SearchScreen: View {
       return
     }
 
+    let matchingPeople = text.map { people.list(.search($0)) }
+    async let names: Void = { await matchingPeople?.load() }()
     await results.load()
+    await names
     await planLoaded
     await examLoaded
   }

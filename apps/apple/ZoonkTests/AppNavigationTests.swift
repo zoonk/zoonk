@@ -47,6 +47,14 @@ final class AppNavigationTests: XCTestCase {
         "https://www.zoonk.com/pt/buddy/0b9a6f3e-5d1c-4f7a-9a51-2f6c3d8e7b10",
         .buddy(.conversation(id: "0b9a6f3e-5d1c-4f7a-9a51-2f6c3d8e7b10"))
       ),
+      ("https://zoonk.com/@Lia", .route(.person("lia"))),
+      ("https://www.zoonk.com/pt/@ana_s/skills", .route(.person("ana_s", tab: .skills))),
+      ("https://zoonk.com/@ana/projects/p", .route(.personProject(.init(name: "ana", id: "p")))),
+      ("https://zoonk.com/@ana/skills/s", .route(.personSkill(.init(name: "ana", id: "s")))),
+      ("https://zoonk.com/page/projects/p", .route(.ownProject("p"))),
+      ("https://zoonk.com/page/skills/s", .route(.ownPage(tab: .skills, skill: "s"))),
+      ("https://zoonk.com/page?do=work", .route(.ownPage(step: .work))),
+      ("https://zoonk.com/b/zoonk", .route(.brand(slug: "zoonk"))),
       ("https://www.zoonk.com/stats", .route(.statistics())),
       ("https://www.zoonk.com/plan?focus=choose", .sheet(.chooseFocus(goalId: nil))),
       ("https://www.zoonk.com/plan?focus=choose&goal=g", .sheet(.chooseFocus(goalId: "g"))),
@@ -103,6 +111,8 @@ final class AppNavigationTests: XCTestCase {
   func testLinksWithoutAPlaceInTheAppAreLeftAlone() throws {
     for url in [
       "https://www.zoonk.com/call?kind=personal&goalId=\(CallFixtures.goalID)&scenarioId=bad",
+      "https://zoonk.com/@",
+      "https://zoonk.com/@ana/skills/s/extra",
       "https://www.zoonk.com/pricing",
       "https://www.zoonk.com/learn",
       "https://www.zoonk.com/content/chapters/c1/extra",

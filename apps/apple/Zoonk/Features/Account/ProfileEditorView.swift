@@ -128,6 +128,9 @@ struct ProfileEditorView: View {
                 }
               } hint: {
                 if !isRequiredSetup { usernameHint }
+                if !normalizedUsername.isEmpty, usernameStatus != .invalid {
+                  UsernameAddresses(name: normalizedUsername)
+                }
               }
             }
           }
