@@ -1,5 +1,8 @@
 import { type BrowserContext } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { wheelQuestion } from "../../../packages/core/src/schools/_test-utils/wheel-question";
+import { FIRST_VERSION } from "../../../packages/core/src/schools/work/assignment-content";
+import { toJson } from "../../../packages/core/src/schools/work/to-json";
 import { openTablet, startWork } from "./student";
 import { giveForAnyDay, giveWork, signInTeacher } from "./teacher";
 
@@ -65,6 +68,44 @@ test("what a student hands in reaches the teacher, whose words come back", async
   await expect(student.getByRole("textbox", { name: "Your answer" })).toHaveValue(
     "It went pale and fell over.",
   );
+
+  await tablet.close();
+});
+
+test("a student who missed a question tries the exercise again, from the start", async ({
+  baseURL,
+  browser,
+  context,
+}) => {
+  const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
+  const wheel = wheelQuestion({ skillId: null });
+
+  const assignmentId = await giveWork(schoolClass, {
+    content: toJson({
+      questions: [wheel],
+      versions: { [FIRST_VERSION]: [{ choices: [0, 1, 2], questionId: wheel.id }] },
+    }),
+    kind: "practice",
+    title: "What rolls",
+  });
+
+  const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
+  await student.goto(`/practice/${assignmentId}`);
+
+  const say = async (answer: string) => {
+    await student.getByRole("radio", { name: answer }).click();
+    await student.getByRole("button", { exact: true, name: "Check" }).click();
+    await student.getByRole("button", { exact: true, name: "Continue" }).click();
+  };
+
+  await say("a kite");
+
+  await expect(student.getByText("1 to see again")).toBeVisible();
+
+  await student.getByRole("button", { name: "Try again" }).click();
+  await say("a cart");
+
+  await expect(student.getByText("1 right answer")).toBeVisible();
 
   await tablet.close();
 });
