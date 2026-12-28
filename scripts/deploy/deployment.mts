@@ -349,7 +349,7 @@ export async function deploy(target: Target): Promise<void> {
   };
 
   const builds: LabBuild[] = Array.from({ length: 3 }, () => [
-    { app: "main" as const, label: "s2 before", ref: "ci/build-lab-1228-main", sha: "02d8ef029da9ca9387999ee7d640db9ca719ac9a" },
+    { app: "main" as const, label: "s2 before", ref: "ci/build-lab-1228-base", sha: "02d8ef029da9ca9387999ee7d640db9ca719ac9a" },
     { app: "main" as const, label: "s2 after", ref: "ci/build-lab-1228-final", sha: "5530f96560077ee0764de2f6da983f30daf10193" },
   ]).flat();
 
