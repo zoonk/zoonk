@@ -22,6 +22,15 @@ private fun MarkScaleLevels.closest(value: Double) = levels.minByOrNull { abs(it
 /** False on a scale that only takes a comment. */
 val MarkScale?.isMarked get() = this is MarkScale.MarkScaleNumberValue || this is MarkScale.MarkScaleLevelsValue
 
+/** What the place asks to pass, on a scale that says. */
+val MarkScale.passMark: Double?
+    get() =
+        when (this) {
+            is MarkScale.MarkScaleNumberValue -> value.pass
+            is MarkScale.MarkScaleLevelsValue -> value.levels.firstOrNull { it.key == value.pass }?.value
+            is MarkScale.MarkScaleCommentValue, is MarkScale.MarkScaleUnknownValue -> null
+        }
+
 /** Null on a scale that only takes a comment, or one newer than this build. */
 fun MarkScale.show(
     value: Double,

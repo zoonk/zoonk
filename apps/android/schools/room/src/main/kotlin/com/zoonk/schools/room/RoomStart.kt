@@ -20,8 +20,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
@@ -36,7 +38,12 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.RoomQuestion
 import com.zoonk.schools.api.models.RoomToAsk
 import com.zoonk.schools.data.lastTeams
+import com.zoonk.schools.ui.DayRow
+import com.zoonk.schools.ui.DaySection
+import com.zoonk.schools.ui.OutsideMark
 import com.zoonk.schools.ui.readName
+import com.zoonk.schools.ui.rememberOpenSchoolPage
+import com.zoonk.android.R as ZoonkR
 
 private val COLUMN = 640.dp
 private const val SHOWN = 5
@@ -101,11 +108,7 @@ internal fun RoomStart(
                 FilterChips(tabs, stringResource(R.string.school_room_skills), onSelect = onSkill, wrap = true)
             }
             if (set == null) {
-                Text(
-                    stringResource(R.string.school_room_nothing),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+                NothingToAsk(room)
                 return@Column
             }
             PageTitleRow(set.title)
@@ -124,7 +127,46 @@ internal fun RoomStart(
                 }
             }
             if (usesCards) HoldCard()
+            if (!isTest) LessonsToShow(room)
         }
+    }
+}
+
+/** A class with no question yet: a lesson to show whole, or what it's at, each a tap from having a lesson and its questions written. */
+@Composable
+private fun NothingToAsk(room: RoomToAsk) {
+    val openSchoolPage = rememberOpenSchoolPage()
+    if (room.lessons.isEmpty() && room.topics.isEmpty()) {
+        Text(
+            stringResource(R.string.school_room_nothing),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Button({ openSchoolPage("classes/${room.classId}/plan") }, trailingIcon = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) }) {
+            Text(stringResource(R.string.school_room_plans))
+        }
+    }
+    LessonsToShow(room)
+    DaySection(stringResource(R.string.school_room_create), room.topics) { topic ->
+        ListRow(
+            headline = { Text(topic.title) },
+            onClick = { openSchoolPage("library/${topic.id}/plan?class=${room.classSubjectId}") },
+            trailing = { OutsideMark() },
+        )
+    }
+}
+
+/** Any lesson the class is at can go on its board, one screen at a time, which is the web's own page. */
+@Composable
+private fun LessonsToShow(room: RoomToAsk) {
+    val openSchoolPage = rememberOpenSchoolPage()
+    DaySection(stringResource(R.string.school_room_show_lesson), room.lessons) { lesson ->
+        DayRow(
+            lesson.title,
+            ZoonkR.drawable.ic_tv,
+            inBrowser = true,
+            onOpen = { openSchoolPage("classes/${room.classId}/show/${lesson.id}?asking=1&subject=${room.classSubjectId}") },
+        )
     }
 }
 

@@ -1,62 +1,51 @@
 package com.zoonk.schools.classes
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.FilterChips
-import com.zoonk.android.ui.components.FilterTab
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
-import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.PageHeader
+import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeClassLearningOutput
 import com.zoonk.schools.api.models.SeeClassOutput
 import com.zoonk.schools.api.models.SeeClassOutputStudentsInner
-import com.zoonk.schools.api.models.SkillState
+import com.zoonk.schools.api.models.SeeClassOutputTaughtInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.AttendancePage
 import com.zoonk.schools.navigation.ClassPage
@@ -65,33 +54,29 @@ import com.zoonk.schools.navigation.RoomPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.ColumnList
+import com.zoonk.schools.ui.DaySection
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.ResourcePage
+import com.zoonk.schools.ui.StudentName
 import com.zoonk.schools.ui.readName
+import com.zoonk.schools.ui.rememberOpenSchoolPage
+import com.zoonk.schools.ui.schoolSubject
 import java.time.LocalDate
 import java.time.ZoneId
 import com.zoonk.android.R as ZoonkR
 
-/** Whom the note being written is about. */
-private data class About(
-    val personId: String,
-    val name: String,
-)
-
-/** A class and its students, with what everyone must know about each and how they're doing. */
+/** A class and its students in the school's own order, with only what a teacher acts on under a name. */
 @Composable
 internal fun ClassScreen(
     page: ClassPage,
     app: SchoolsContainer,
-    notes: NoteViewModel,
     navigator: SchoolNavigator,
 ) {
     val resource = remember(page.classId) { app.classes.seen(page.classId) }
     val state by resource.collectShown()
     val seen = state.value
-    var aboutId by rememberSaveable { mutableStateOf<String?>(null) }
     val timeZone =
         LocalPeopleHere.current.current
             ?.who
@@ -119,28 +104,7 @@ internal fun ClassScreen(
                 ) { Text(stringResource(R.string.school_today_attendance)) }
             }
         },
-    ) { shown ->
-        Seen(
-            shown,
-            page,
-            app,
-            tests = { if (shown.may.giveWork) TestsToRead(page, app, navigator) },
-            onAsk = { subjectId -> navigator.open(RoomPage(page.classId, page.name, subjectId)) },
-            onNote = { aboutId = it },
-            onOpen = { navigator.open(StudentPage(it.personId, it.name.full)) },
-        )
-    }
-
-    SaysNotes(notes, app.snackbars, onSaved = { aboutId = null })
-    val about = seen?.students?.firstOrNull { it.personId == aboutId }?.let { About(it.personId, it.name.full) }
-    if (about != null) {
-        key(about.personId) {
-            QuickNote(about.personId, about.name, seen.noteKinds, seen.hasFamilies, notes, onClose = {
-                aboutId = null
-                notes.open()
-            })
-        }
-    }
+    ) { shown -> Seen(shown, page, app, navigator) }
 }
 
 @Composable
@@ -148,43 +112,39 @@ private fun Seen(
     seen: SeeClassOutput,
     page: ClassPage,
     app: SchoolsContainer,
-    tests: @Composable () -> Unit,
-    onAsk: (classSubjectId: String?) -> Unit,
-    onNote: (personId: String) -> Unit,
-    onOpen: (SeeClassOutputStudentsInner) -> Unit,
+    navigator: SchoolNavigator,
 ) {
-    val worked = seen.subjects.filter { it.hasWork }
-    var pickedId by rememberSaveable { mutableStateOf(page.subjectId) }
-    val subject = (worked.firstOrNull { it.id == pickedId } ?: worked.firstOrNull())?.takeIf { seen.may.seeLearning }
-    val learning =
-        subject?.let {
-            key(it.id) {
-                val read = remember { app.classes.learning(it.id) }
-                val state by read.collectShown()
-                state.value
-            }
+    val language = currentLocale().language
+    val learned = rememberLearned(seen, app)
+    val needs = remember(learned) { nameNeeds(learned.values) }
+    // One at a time, whichever of their subjects it's in.
+    val stuck =
+        learned.entries.filter { it.value.group != null }.maxByOrNull {
+            it.value.group!!
+                .personIds.size
         }
-    val stuck = learning?.group?.personIds.orEmpty()
-    val students = remember(seen, stuck) { seen.students.sortedBy { it.personId !in stuck } }
+    val students = pluralStringResource(R.plurals.school_classes_students, seen.students.size, seen.students.size)
+    val mine = seen.taught.filter { it.isMine }.map { it.name.readName(language, seen.languages) }
+    // Whoever keeps the class came for who teaches it, and anybody else for a colleague, once there is one.
+    val named =
+        seen.taught
+            .filter { it.teachers != null }
+            .takeIf { all -> all.any { !it.isMine } }
+            .orEmpty()
 
     ColumnList(PAGE_WIDTH) {
         item("title", contentType = "title") {
             Column(Modifier.padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) {
-                PageTitleRow(seen.name, verticalAlignment = Alignment.CenterVertically) {
-                    if (seen.may.askRoom) {
-                        OutlinedButton(onClick = { onAsk(pickedId) }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) }) {
-                            Text(stringResource(R.string.school_room_ask))
-                        }
-                    }
+                PageHeader(seen.name, factsLine(nameTaught(mine), students.takeIf { seen.students.isNotEmpty() }).ifEmpty { null })
+                ClassActions(seen, onAsk = { navigator.open(RoomPage(page.classId, page.name, page.subjectId)) })
+                if (seen.may.giveWork) TestsToRead(page, app, navigator)
+                stuck?.let { (subjectId, learning) ->
+                    Stuck(learning, subjectId, seen, onAsk = { skillId ->
+                        navigator.open(RoomPage(page.classId, page.name, subjectId, skillId = skillId))
+                    })
                 }
-                tests()
-                if (worked.size > 1 && subject != null) {
-                    val language = currentLocale().language
-                    val tabs = worked.map { FilterTab(it.id, it.name.readName(language, seen.languages), 0, it.id == subject.id) }
-                    FilterChips(tabs, stringResource(R.string.school_class_subjects), onSelect = { pickedId = it })
-                }
-                learning?.group?.let { Stuck(learning, seen.students.filter { one -> one.personId in it.personIds }) }
-                if (students.isEmpty()) {
+                if (seen.may.changeClass) Taught(named, seen.languages)
+                if (seen.students.isEmpty()) {
                     Text(
                         stringResource(R.string.school_class_no_students),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -193,25 +153,101 @@ private fun Seen(
                 }
             }
         }
-        itemsIndexed(students, key = { _, student -> student.personId }, contentType = { _, _ -> "student" }) { index, student ->
+        itemsIndexed(seen.students, key = { _, student -> student.personId }, contentType = { _, _ -> "student" }) { index, student ->
             Column(Modifier.bleed(16.dp)) {
                 if (index > 0) ListDivider()
                 Student(
                     student,
-                    learning?.students?.get(student.personId).orEmpty(),
-                    onNote = if (seen.noteKinds.isEmpty()) null else ({ onNote(student.personId) }),
-                    onOpen = { onOpen(student) },
+                    needs[student.personId].orEmpty(),
+                    onOpen = { navigator.open(StudentPage(student.personId, student.name.full)) },
                 )
             }
+        }
+        if (!seen.may.changeClass && named.isNotEmpty()) {
+            item("taught", contentType = "taught") { Box(Modifier.padding(top = 32.dp)) { Taught(named, seen.languages) } }
         }
     }
 }
 
-/** Who needs a hand with the same thing, and what they answered. */
+/** How the class is doing in each subject this person sees, by the subject, once each is read. */
+@Composable
+private fun rememberLearned(
+    seen: SeeClassOutput,
+    app: SchoolsContainer,
+): Map<String, SeeClassLearningOutput> =
+    seen.subjects
+        .filter { it.hasWork && seen.may.seeLearning }
+        .mapNotNull { subject ->
+            key(subject.id) {
+                val read = remember { app.classes.learning(subject.id) }
+                val state by read.collectShown()
+                state.value?.let { subject.id to it }
+            }
+        }.toMap()
+
+/** The skills each student needs a hand with, in every subject on this page. */
+private fun nameNeeds(learned: Collection<SeeClassLearningOutput>): Map<String, List<String>> =
+    learned
+        .flatMap { learning ->
+            val names = learning.skills.associate { it.id to it.name }
+            learning.needs.map { (personId, skillIds) -> personId to skillIds.mapNotNull { names[it] } }
+        }.groupBy({ it.first }, { it.second })
+        .mapValues { (_, own) -> own.flatten() }
+
+/** What a teacher does with the class most. An empty one has nobody to give anything to. */
+@Composable
+private fun ClassActions(
+    seen: SeeClassOutput,
+    onAsk: () -> Unit,
+) {
+    val openSchoolPage = rememberOpenSchoolPage()
+    val gives = seen.may.giveWork && seen.students.isNotEmpty()
+    if (!seen.may.askRoom && !gives) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (seen.may.askRoom) {
+            OutlinedButton(
+                onAsk,
+                Modifier.weight(1f),
+                leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) },
+                size = ButtonSize.Large,
+            ) {
+                Text(stringResource(R.string.school_room_ask))
+            }
+        }
+        if (gives) {
+            OutlinedButton(
+                { openSchoolPage("classes/${seen.id}/give") },
+                Modifier.weight(1f),
+                trailingIcon = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) },
+                size = ButtonSize.Large,
+            ) { Text(stringResource(if (seen.hasLessons) R.string.school_class_give else R.string.school_class_new_test)) }
+        }
+    }
+}
+
+/** Who teaches what: the subjects that name somebody. */
+@Composable
+private fun Taught(
+    subjects: List<SeeClassOutputTaughtInner>,
+    languages: List<String>,
+) {
+    val language = currentLocale().language
+    DaySection(stringResource(R.string.school_class_subjects), subjects) { subject ->
+        ListRow(
+            headline = { Text(subject.name.readName(language, languages)) },
+            leading = { SubjectGlyph(schoolSubject(subject.key)) },
+            supporting = { Text(subject.teachers.orEmpty()) },
+        )
+    }
+}
+
+/** Who made the same mistake, what they answered, and what to do about it. */
 @Composable
 private fun Stuck(
     learning: SeeClassLearningOutput,
-    people: List<SeeClassOutputStudentsInner>,
+    classSubjectId: String,
+    seen: SeeClassOutput,
+    onAsk: (skillId: String) -> Unit,
 ) {
     val group = learning.group ?: return
     val choice = group.choice
@@ -220,14 +256,15 @@ private fun Stuck(
             .firstOrNull { it.id == group.skillId }
             ?.name
             .orEmpty()
-    val names = people.joinToString { it.name.short }
-    OutlinedCard {
-        Column(Modifier.padding(20.dp), Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.clearAndSetSemantics { contentDescription = names }, Arrangement.spacedBy((-8).dp)) {
-                people.take(MOST_FACES).forEach { Face(it.name.initials) }
-            }
+    val openSchoolPage = rememberOpenSchoolPage()
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), Arrangement.spacedBy(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(choice?.misconception ?: skill, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    nameStudents(seen.students.filter { it.personId in group.personIds }.map { it.name.short }),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(choice?.misconception ?: skill, style = MaterialTheme.typography.bodyMedium)
                 Text(
                     choice?.let { stringResource(R.string.school_class_they_said, it.question, "“${it.picked}”") }
                         ?: stringResource(R.string.school_class_two_wrong),
@@ -235,105 +272,66 @@ private fun Stuck(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-        }
-    }
-}
-
-private const val MOST_FACES = 6
-
-@Composable
-private fun Student(
-    student: SeeClassOutputStudentsInner,
-    states: List<SkillState>,
-    onNote: (() -> Unit)?,
-    onOpen: () -> Unit,
-) {
-    ListRow(
-        headline = { Text(student.name.full) },
-        onClick = onOpen,
-        leading = { if (onNote == null) Face(student.name.initials) else NoteFace(student, onNote) },
-        leadingIsGlyph = false,
-        supporting =
-            if (student.alerts.isEmpty()) {
-                null
-            } else {
-                { Column { student.alerts.forEach { Alert(it) } } }
-            },
-        meta = if (states.isEmpty()) null else ({ SkillCells(states) }),
-    )
-}
-
-/** A student's face, which writes a note about them. */
-@Composable
-private fun NoteFace(
-    student: SeeClassOutputStudentsInner,
-    onNote: () -> Unit,
-) {
-    val label = stringResource(R.string.school_note_about, student.name.full)
-    Box(
-        Modifier
-            // The room around it to tap goes past the page's edge, so the face itself starts on it.
-            .offset(x = (FACE - TAP) / 2)
-            .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onNote)
-            .size(TAP)
-            .semantics { contentDescription = label },
-        Alignment.Center,
-    ) {
-        Face(student.name.initials, size = FACE)
-        Surface(Modifier.align(Alignment.BottomEnd).offset((-4).dp, (-4).dp), CircleShape, MaterialTheme.colorScheme.surface) {
-            Icon(
-                painterResource(ZoonkR.drawable.ic_edit),
-                contentDescription = null,
-                Modifier.padding(2.dp).size(12.dp),
-                MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-private val FACE = 36.dp
-private val TAP = 48.dp
-
-/** What everyone with them must know. */
-@Composable
-internal fun Alert(words: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        MarkIcon(ZoonkR.drawable.ic_error, size = 14.dp, tint = MaterialTheme.zoonk.warning)
-        Text(words)
-    }
-}
-
-/** A unit's skills for one student: full, half or empty, so nothing depends on color. */
-@Composable
-private fun SkillCells(states: List<SkillState>) {
-    val said =
-        pluralStringResource(
-            R.plurals.school_class_knows,
-            states.size,
-            states.count { it == SkillState.FULL },
-            states.size,
-            states.count { it == SkillState.HALF },
-        )
-    val width: Dp = if (states.size > MOST_WIDE) 7.dp else 12.dp
-    val height = 16.dp * glyphScale()
-    val shape = RoundedCornerShape(2.dp)
-    Row(Modifier.clearAndSetSemantics { contentDescription = said }, Arrangement.spacedBy(2.dp)) {
-        states.forEach { state ->
-            Surface(Modifier.size(width, height), shape, MaterialTheme.colorScheme.surfaceContainerHighest) {
-                val share =
-                    when (state) {
-                        SkillState.FULL -> 1f
-                        SkillState.HALF -> 0.5f
-                        else -> 0f
-                    }
-                Box(contentAlignment = Alignment.BottomCenter) {
-                    Surface(Modifier.size(width, height * share), color = MaterialTheme.colorScheme.tertiary) {}
+            if (seen.may.giveWork) {
+                val practice = "classes/${seen.id}/give?for=${group.personIds.joinToString(
+                    ",",
+                )}&skill=${group.skillId}&subject=$classSubjectId"
+                Button(
+                    { openSchoolPage(practice) },
+                    Modifier.fillMaxWidth(),
+                    trailingIcon = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) },
+                    size = ButtonSize.Large,
+                ) { Text(stringResource(R.string.school_class_give_practice)) }
+            } else if (seen.may.askRoom) {
+                // Whoever stands in for their teacher gives nothing to take home, and can ask it again in class.
+                Button({ onAsk(group.skillId) }, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+                    Text(stringResource(R.string.school_class_practice_together))
                 }
             }
         }
     }
 }
 
-/** More than this take narrower cells, so a name keeps its room on a phone. */
-private const val MOST_WIDE = 8
+/** A class can share a mistake. Past these, the rest are a number. */
+private const val MOST_NAMED = 6
+
+@Composable
+private fun nameStudents(names: List<String>): String {
+    val more = names.size - MOST_NAMED
+    val rest = if (more > 0) listOf(pluralStringResource(R.plurals.school_class_more_students, more, more)) else emptyList()
+    return formatList(names.take(MOST_NAMED) + rest, currentLocale())
+}
+
+@Composable
+private fun Student(
+    student: SeeClassOutputStudentsInner,
+    needs: List<String>,
+    onOpen: () -> Unit,
+) {
+    ListRow(
+        headline = { StudentName(student.name.full, student.number) },
+        onClick = onOpen,
+        leading = { Face(student.name.initials) },
+        leadingIsGlyph = false,
+        supporting =
+            if (student.alerts.isEmpty() && needs.isEmpty()) {
+                null
+            } else {
+                {
+                    Column {
+                        student.alerts.forEach { Alert(it) }
+                        if (needs.isNotEmpty()) Text((listOf(stringResource(R.string.school_class_needs_hand)) + needs).factsLine())
+                    }
+                }
+            },
+    )
+}
+
+/** What everyone with them must know. */
+@Composable
+private fun Alert(words: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        MarkIcon(ZoonkR.drawable.ic_error, size = 14.dp, tint = MaterialTheme.zoonk.warning)
+        Text(words)
+    }
+}

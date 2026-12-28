@@ -43,11 +43,11 @@ import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
@@ -60,12 +60,14 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeRollOutput
 import com.zoonk.schools.api.models.SeeRollOutputCodesInner
 import com.zoonk.schools.api.models.SeeRollOutputCodesInner.Meaning
 import com.zoonk.schools.api.models.SeeRollOutputSlotsInner
 import com.zoonk.schools.api.models.SeeRollOutputStudentsInner
+import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.FaceCells
 import com.zoonk.schools.ui.FaceTile
@@ -115,7 +117,7 @@ private fun Roll(
     val seen = model.seen
     if (seen != null) return RollCards(roll, seen, onSeen = model::see, onCancel = model::closeCards) { model.keepCards(roll, base) }
     val marks = model.marksOver(base)
-    val here = roll.countHere(marks)
+    val missing = roll.students.size - roll.countHere(marks)
     val mayTake = roll.isOpen && roll.canChange
     val picked = roll.students.firstOrNull { it.enrollmentId == model.pickedId }
     val padding = pagePadding()
@@ -159,10 +161,11 @@ private fun Roll(
         ) {
             wide("title") {
                 Column(Modifier.padding(bottom = 14.dp), Arrangement.spacedBy(16.dp)) {
-                    Title(roll, title, here)
+                    Title(roll, title, missing)
                     if (roll.slots.size > 1) Slots(roll, onPick = { model.open(roll.day, it) })
                     if (base.waiting?.wasTried == true) SavedOnPhone()
                     Found(roll.students.filter { it.found?.words != null && !roll.codes.of(marks[it.enrollmentId]).isHere })
+                    if (roll.isOpen) ClassAlerts(roll.students.filter { it.alerts.isNotEmpty() })
                 }
             }
             if (roll.isOpen) {
@@ -194,25 +197,26 @@ private fun LazyGridScope.wide(
 private fun Title(
     roll: SeeRollOutput,
     title: String,
-    here: Int,
+    missing: Int,
 ) {
     val slot =
         roll.slots
             .singleOrNull()
             ?.takeIf { roll.every == SeeRollOutput.Every.LESSON }
             ?.let { nameOf(it, roll) }
+    val day = formatDate(roll.day.toJavaLocalDate(), currentLocale(), DateStyle.WeekdayDayShort, roll.today.toJavaLocalDate())
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PageTitleRow(title) {
             if (roll.isOpen) {
                 Readout(
-                    stringResource(R.string.school_attendance_here, here, roll.students.size),
+                    stringResource(R.string.school_attendance_missing, missing, roll.students.size),
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     MaterialTheme.typography.displaySmall,
                 )
             }
         }
         Text(
-            factsLine(roll.className, slot),
+            factsLine(roll.className, day, slot),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -295,6 +299,36 @@ private fun Student(
             },
         warning = ZoonkR.drawable.ic_error.takeIf { student.alerts.isNotEmpty() },
     )
+}
+
+/**
+ * What everyone with these students must know, over their faces so somebody new to the class meets it first. Whose it is opens in a
+ * sheet, since the class may be looking at the same screen.
+ */
+@Composable
+private fun ClassAlerts(students: List<SeeRollOutputStudentsInner>) {
+    if (students.isEmpty()) return
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.school_attendance_alerts)
+    ListRow(
+        headline = { Text(title) },
+        modifier = Modifier.bleed(16.dp),
+        onClick = { isOpen = true },
+        leading = { MarkIcon(ZoonkR.drawable.ic_error, tint = MaterialTheme.zoonk.warning) },
+        meta = { DayDetail(students.size.toString()) },
+        chevron = true,
+    )
+    if (!isOpen) return
+    TitledSheet(title, onDismiss = { isOpen = false }) {
+        DayRows(students) { student ->
+            ListRow(
+                headline = { Text(student.name.full) },
+                supporting = {
+                    Column { student.alerts.forEach { Text(it, color = MaterialTheme.colorScheme.onSurface) } }
+                },
+            )
+        }
+    }
 }
 
 /** Whoever isn't in the room and was looked for, and where they are. */
@@ -427,15 +461,8 @@ private fun AnotherDay(
     onPick: (kotlinx.datetime.LocalDate) -> Unit,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
-    val icon = @Composable { label: String? -> Icon(painterResource(ZoonkR.drawable.ic_calendar_month), contentDescription = label) }
-    if (roll.day == roll.today) {
-        IconButton(onClick = { isOpen = true }) { icon(stringResource(R.string.school_attendance_another_day)) }
-    } else {
-        TextButton(onClick = { isOpen = true }) {
-            val today: LocalDate = roll.today.toJavaLocalDate()
-            icon(null)
-            Text(formatDate(roll.day.toJavaLocalDate(), currentLocale(), DateStyle.WeekdayDayShort, today), Modifier.padding(start = 8.dp))
-        }
+    IconButton(onClick = { isOpen = true }) {
+        Icon(painterResource(ZoonkR.drawable.ic_calendar_month), stringResource(R.string.school_attendance_another_day))
     }
     if (isOpen) {
         PickDay(

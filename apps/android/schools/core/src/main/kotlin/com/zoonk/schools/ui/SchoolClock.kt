@@ -1,5 +1,8 @@
 package com.zoonk.schools.ui
 
+import android.icu.text.RelativeDateTimeFormatter
+import android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit
+import android.icu.text.RelativeDateTimeFormatter.Direction
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -13,6 +16,7 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatTimeOfDay
+import com.zoonk.android.ui.format.labelCased
 import com.zoonk.schools.R
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -37,12 +41,38 @@ fun showComingDay(
     return formatDate(day, locale, if (isSoon) DateStyle.Weekday else DateStyle.WeekdayDayNoYear, today)
 }
 
-/** The same, and "Today" for today. */
+/** The same, with "today" and "tomorrow" said as people say them. Written for the middle of a line. */
+fun showNearDay(
+    day: LocalDate,
+    today: LocalDate,
+    locale: Locale,
+): String =
+    when (day) {
+        today -> showRelativeDay(Direction.THIS, locale)
+        today.plusDays(1) -> showRelativeDay(Direction.NEXT, locale)
+        else -> showComingDay(day, today, locale)
+    }
+
 @Composable
 fun showNearDay(
     day: LocalDate,
     today: LocalDate,
-): String = if (day == today) stringResource(R.string.school_place_today) else showComingDay(day, today, currentLocale())
+): String = showNearDay(day, today, currentLocale())
+
+private fun showRelativeDay(
+    direction: Direction,
+    locale: Locale,
+) = RelativeDateTimeFormatter.getInstance(locale).format(direction, AbsoluteUnit.DAY)
+
+/** "Tuesday" for the last few days, and with its date before that. */
+fun showPastDay(
+    day: LocalDate,
+    today: LocalDate,
+    locale: Locale,
+): String {
+    val isRecent = day >= today.minusDays(DAYS_A_NAME_IS_ENOUGH)
+    return formatDate(day, locale, if (isRecent) DateStyle.Weekday else DateStyle.WeekdayDayNoYear, today)
+}
 
 /**
  * When a test is. [last] is its day as its page says one: the only one, or the one it stays open until. Before it
@@ -56,7 +86,7 @@ fun showTestDays(
     today: LocalDate,
 ): String =
     when {
-        opensOn == null || day <= today -> last
+        opensOn == null || day <= today -> last.labelCased(currentLocale())
         opensOn > today -> "${showComingDay(opensOn, today, currentLocale())} – $last"
         else -> stringResource(R.string.school_until, last)
     }

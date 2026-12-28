@@ -2,6 +2,7 @@ package com.zoonk.schools.app
 
 import androidx.compose.runtime.Composable
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
+import com.zoonk.schools.family.AboutChild
 import com.zoonk.schools.family.AskedQuestion
 import com.zoonk.schools.family.ChildPage
 import com.zoonk.schools.family.MeetingsTogether
@@ -33,6 +34,7 @@ internal fun familyOnToday(
     question = { QuestionCard(app, it, navigator::openTalk) },
     meetings = { MeetingsTogether(app, it) },
     onOpenChild = { navigator.open(ChildPage(it)) },
+    child = { child, asked -> AboutChild(app, child, asked, navigator, navigator::openTalk) },
 )
 
 /** A question of the school's, answered in full inside its talk. */

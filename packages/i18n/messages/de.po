@@ -777,7 +777,6 @@ msgid "No more new mind maps for now."
 msgstr "Im Moment können keine weiteren Mindmaps erstellt werden."
 
 #. On a student's face. The variable is the student.
-#. Read by a screen reader on a student's face. %1$s is the student.
 msgctxt "CMfrjP"
 msgid "Write a note about {arg1}"
 msgstr "Notiz zu {arg1} schreiben"
@@ -1336,7 +1335,6 @@ msgid "Pause another goal to start one of these."
 msgstr "Pausiere ein anderes Ziel, um eines davon zu starten."
 
 #. On a class: how much of the year's curriculum was taught, such as 40%.
-#. For screen readers, on a class: how much of the year's curriculum was taught. %1$s is a share, such as 40%.
 msgctxt "NWXnui"
 msgid "{arg1} taught"
 msgstr "{arg1} unterrichtet"
@@ -1654,12 +1652,10 @@ msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** von {arg2} übrig"
 
-#. A class whose attendance nobody took yet. %1$s is the class.
 msgctxt "TLQP9p"
 msgid "Attendance not taken, {arg1}"
 msgstr "Anwesenheit nicht erfasst, {arg1}"
 
-#. A family's page, when no school asks them anything.
 msgctxt "TZ5-_r"
 msgid "Nothing to do today"
 msgstr "Heute gibt es nichts zu tun"
@@ -2212,7 +2208,6 @@ msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plus ist noch nicht aktiv. Wir versuchen es noch einmal, wenn du zurückkommst."
 
 #. A student's days this term.
-#. A student's days this term, read by a screen reader.
 msgctxt "bcREKg"
 msgid "{count, plural, one {# here} other {# here}}"
 msgstr "{count, plural, one {# Tag anwesend} other {# Tage anwesend}}"
@@ -3051,11 +3046,6 @@ msgstr "Noch keine Mindmaps zu Lektionen"
 msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "Drücke auf „Aufnehmen“ und erlaube den Zugriff auf das Mikrofon."
-
-#. Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning.
-msgctxt "ttV3ZS"
-msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
-msgstr "{count, plural, one {Kann {arg1} von {arg2} Kompetenz, lernt gerade {arg3}} other {Kann {arg1} von {arg2} Kompetenzen, lernt gerade {arg3}}}"
 
 #. To a student who asked for a person: the one adult at school who knows now.
 msgctxt "tvhGvE"

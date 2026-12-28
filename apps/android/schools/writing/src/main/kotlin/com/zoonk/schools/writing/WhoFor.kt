@@ -97,9 +97,10 @@ private fun PickStudents(
         },
     ) {
         SelectionChips {
-            students.forEach { (_, name, id) ->
+            students.forEach { student ->
+                val id = student.personId
                 val isPicked = id in draft
-                SelectionChip(name, isPicked, { draft = if (isPicked) draft - id else draft + id }, role = Role.Checkbox)
+                SelectionChip(student.name, isPicked, { draft = if (isPicked) draft - id else draft + id }, role = Role.Checkbox)
             }
         }
     }

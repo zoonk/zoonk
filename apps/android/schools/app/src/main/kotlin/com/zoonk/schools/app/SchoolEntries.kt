@@ -62,7 +62,7 @@ internal fun schoolEntries(
         }
         townEntries(app, navigator)
         attendanceEntries(app, navigator)
-        classesEntries(app, navigator)
+        classesEntries(app, navigator, navigator::openTalk)
         roomEntries(app, navigator)
         testsEntries(app, navigator)
         writingEntries(app, navigator, navigator::openTalk)

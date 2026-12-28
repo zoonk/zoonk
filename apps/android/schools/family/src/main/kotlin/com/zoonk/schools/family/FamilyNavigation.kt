@@ -13,9 +13,11 @@ import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnnounceAbsenceOutput
 import com.zoonk.schools.api.models.ListChildrenOutputInner
+import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.SchoolPage
+import com.zoonk.schools.ui.LocalPeopleHere
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.util.UUID
@@ -54,22 +56,7 @@ fun EntryProviderScope<NavKey>.familyEntries(
     val back: () -> Unit = { navigator.back() }
     entry<ChildPage> { page ->
         WithChild(app, page.childId, back) { child ->
-            val id = UUID.fromString(child.id)
-            ChildScreen(
-                app.family,
-                child,
-                viewModel { ChildViewModel(app.family, id, createSavedStateHandle()) },
-                app.sound,
-                photoUrl = { workId, name -> app.workFileUrl(workId.toString(), name) },
-                onBack = back,
-                onOpenReport = { navigator.open(ReportPage(child.id)) },
-                onOpenFamily = { navigator.open(DetailsPage(child.id)) },
-                onOpenTalk = { onOpenTalk(it.toString()) },
-                onSaidAway = {
-                    val isKnown = it == AnnounceAbsenceOutput.Next.KNOWN
-                    app.snackbars.show(if (isKnown) R.string.school_family_away_known else R.string.school_messages_sent)
-                },
-            )
+            ChildScreen(child, schoolOf(child), back) { AboutChild(app, child, asked = emptySet(), navigator, onOpenTalk) }
         }
     }
     entry<ReportPage> { page ->
@@ -77,7 +64,8 @@ fun EntryProviderScope<NavKey>.familyEntries(
             ReportScreen(
                 app.family,
                 UUID.fromString(child.id),
-                child.name,
+                child,
+                schoolOf(child),
                 app.sound,
                 onOpenPaper = { navigator.open(ReportCardPage(child.id, it)) },
                 onBack = back,
@@ -92,10 +80,52 @@ fun EntryProviderScope<NavKey>.familyEntries(
     entry<DetailsPage> { page ->
         WithChild(app, page.childId, back) { child ->
             val id = UUID.fromString(child.id)
-            DetailsScreen(app.family, id, child.name, viewModel { DetailsViewModel(app.family, id, createSavedStateHandle()) }, back)
+            DetailsScreen(
+                app.family,
+                child,
+                schoolOf(child),
+                viewModel { DetailsViewModel(app.family, id, createSavedStateHandle()) },
+                back,
+            )
         }
     }
 }
+
+/** All there is about one child but their name, on their own page and on the Today of a parent with no other. */
+@Composable
+fun AboutChild(
+    app: SchoolsContainer,
+    child: ListChildrenOutputInner,
+    /** The questions the page asks already, over all this. */
+    asked: Set<String>,
+    navigator: SchoolNavigator,
+    onOpenTalk: (deliveryId: String) -> Unit,
+) {
+    val id = UUID.fromString(child.id)
+    ChildParts(
+        app,
+        child,
+        timeZone = schoolOf(child)?.timeZone ?: "UTC",
+        asked,
+        viewModel(key = child.id) { ChildViewModel(app.family, id, createSavedStateHandle()) },
+        FromChild(
+            onOpenReport = { navigator.open(ReportPage(child.id)) },
+            onOpenFamily = { navigator.open(DetailsPage(child.id)) },
+            onOpenTalk = onOpenTalk,
+            onSaidAway = {
+                val isKnown = it == AnnounceAbsenceOutput.Next.KNOWN
+                app.snackbars.show(if (isKnown) R.string.school_family_away_known else R.string.school_messages_sent)
+            },
+        ),
+    )
+}
+
+@Composable
+private fun schoolOf(child: ListChildrenOutputInner): WhoAmIOutputSchoolsInner? =
+    LocalPeopleHere.current.current
+        ?.who
+        ?.schools
+        ?.firstOrNull { it.id == child.schoolId }
 
 /** The child as Today knows them, so a page a tap leads to is drawn at once. One who isn't theirs anymore isn't there. */
 @Composable

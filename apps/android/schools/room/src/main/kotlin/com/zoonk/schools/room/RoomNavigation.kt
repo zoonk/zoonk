@@ -26,7 +26,7 @@ fun EntryProviderScope<NavKey>.roomEntries(
     entry<RoomPage> { page ->
         val store = app.room
         val close: () -> Unit = { navigator.back() }
-        var skillId by rememberSaveable { mutableStateOf<String?>(null) }
+        var skillId by rememberSaveable { mutableStateOf(page.skillId) }
         var subjectId by rememberSaveable { mutableStateOf(page.classSubjectId) }
         val place = remember(page, subjectId, skillId) { RoomPlace(page.classId, subjectId, skillId, page.testId) }
         // What this phone kept is on the screen before the school answers.

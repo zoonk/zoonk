@@ -2,11 +2,17 @@
 <resources>
     <string name="school_today_later">Later today</string>
     <string name="school_today_waiting">Waiting for you</string>
-    <string name="school_today_tomorrow">Tomorrow</string>
+    <string name="school_today_also_waiting">Also waiting</string>
     <string name="school_today_clash">Same time as another class</string>
     <string name="school_today_take_attendance">Take attendance</string>
     <!-- Opens the class's own page. -->
     <string name="school_today_open_class">Open the class</string>
+    <!-- [button] Opens the plan of a class. -->
+    <string name="school_today_open_plan">Open the plan</string>
+    <!-- [button] A teacher starts giving a class. -->
+    <string name="school_today_start_class">Start the class</string>
+    <!-- Before what a teacher wrote at the end of the last class, for whoever gives this one. -->
+    <string name="school_today_from_last">From last class:</string>
     <!-- [button] Opens a test somebody else made, for a teacher to pick paper or screens and a day. -->
     <string name="school_today_test_choose">Choose how</string>
     <!-- How many classes finished a test, of all that have it. -->
@@ -20,8 +26,8 @@
     <string name="school_today_attendance">Attendance</string>
     <!-- How many students are here, of how many in the class. -->
     <string name="school_today_attendance_taken">%1$d of %2$d</string>
-    <!-- A class whose attendance nobody took yet. %1$s is the class. -->
-    <string name="school_today_attendance_missing">Attendance not taken, %1$s</string>
+    <!-- Attendance nobody took yet. %1$s is written for the middle of a line, such as “today” or “Friday 25”. -->
+    <string name="school_today_attendance_for">Attendance for %1$s</string>
     <!-- On a teacher's day: what students handed in and nobody read yet. -->
     <string name="school_today_work_to_read">Students’ work to read</string>
     <!-- A question of a test in a closed term has a wrong answer key, and somebody has to decide. %1$s is the test and %2$s the class. -->
@@ -49,8 +55,6 @@
     <string name="school_today_with_teacher">With your teacher</string>
     <!-- How long a lesson takes. -->
     <string name="school_today_minutes">%1$d min</string>
-    <!-- A family's page, when no school asks them anything. -->
-    <string name="school_today_family_nothing">Nothing to do today</string>
     <string name="school_child_away">Not at school</string>
     <string name="school_child_here">At school</string>
     <string name="school_child_late">Came in late</string>

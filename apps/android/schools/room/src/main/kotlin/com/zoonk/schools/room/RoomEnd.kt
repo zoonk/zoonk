@@ -78,12 +78,14 @@ internal fun RoomEnd(
                     val right = asked.bars(question)[question.right.toInt()]
                     Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(8.dp)) {
                         ItemLine(question.question, style = MaterialTheme.typography.bodyLarge)
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Meter(right.toFloat() / asked.answered.coerceAtLeast(1), Modifier.weight(1f))
-                            Text(
-                                stringResource(R.string.school_attendance_here, right, asked.answered),
-                                style = MaterialTheme.zoonkType.data,
-                            )
+                        if (asked.answered > 0) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Meter(right.toFloat() / asked.answered, Modifier.weight(1f))
+                                Text(
+                                    stringResource(R.string.school_attendance_here, right, asked.answered),
+                                    style = MaterialTheme.zoonkType.data,
+                                )
+                            }
                         }
                     }
                 }
