@@ -123,6 +123,8 @@ struct DrawnBoardView: View {
 /// What's asked about is part of the page, since only an answer can be pressed. Every situation
 /// keeps its room, so the answers hold still from one to the next.
 private struct AskedSituations: View {
+  @Environment(\.stacksContent) private var isStacked
+
   /// What's true of every situation, left out when each one asks it.
   let shared: String?
   let situations: [DrawnPlacing.Situation]
@@ -133,6 +135,11 @@ private struct AskedSituations: View {
   @Binding var iconFrame: CGRect?
 
   var body: some View {
+    let besideIcon =
+      isStacked
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+      : AnyLayout(HStackLayout(spacing: 12))
+
     VStack(alignment: .leading, spacing: isLow ? 6 : 12) {
       if let shared { LessonContextText(shared) }
 
@@ -141,7 +148,7 @@ private struct AskedSituations: View {
           let isShown = situation.id == shownId
 
           VStack(alignment: .leading, spacing: isLow ? 4 : 10) {
-            HStack(spacing: 12) {
+            besideIcon {
               icon(of: situation, isShown: isShown)
               LessonRichText(situation.text)
                 .typeStyle(isLow ? .snugReading : .stepHeading.weight(.regular))

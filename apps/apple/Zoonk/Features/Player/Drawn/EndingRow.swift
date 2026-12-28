@@ -105,11 +105,12 @@ struct EndingRow: View {
       .padding(.vertical, size.isLow ? 8 : 12)
       .padding(.horizontal, size.kind == .words ? 16 : 12)
       .frame(
-        maxWidth: .infinity, minHeight: 52, maxHeight: size.kind == .words ? nil : .infinity,
+        maxWidth: .infinity, minHeight: size.kind == .words ? 52 : nil,
+        maxHeight: size.kind == .words ? nil : .infinity,
         alignment: size.kind == .words ? .leading : .topLeading
       )
       .answerSurface(tone)
-      .background(.boxBackground, in: .rect(cornerRadius: Radius.xl, style: .continuous))
+      .background(Color(.background), in: .rect(cornerRadius: Radius.xl, style: .continuous))
       .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: tone)
   }
 
@@ -160,14 +161,16 @@ struct EndingRow: View {
   private func long(_ picture: SmallDrawing) -> some View {
     let layout =
       size.isWide
-      ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+      ? AnyLayout(HStackLayout(spacing: 16))
+      : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
 
     return layout {
       nameLine { marks }
         .frame(maxWidth: .infinity, alignment: .leading)
       shown(picture)
         .frame(
-          minHeight: size.leastPicture, idealHeight: isStacked ? size.room.height : size.leastPicture
+          minHeight: size.leastPicture,
+          idealHeight: isStacked ? size.room.height : size.leastPicture
         )
         .frame(maxWidth: size.isWide ? 320 : .infinity)
     }
@@ -198,7 +201,9 @@ struct EndingRow: View {
         ForEach(landed) { one in
           LandedMark(
             icon: icons[one.icon], from: one.id == landed.last?.id ? travelsFrom : nil,
-            size: size.isLow ? 28 : 32)
+            size: size.isLow ? 28 : 32
+          )
+          .transition(.identity)
         }
       }
     }
@@ -278,7 +283,7 @@ private struct LandedMark: View {
     DrawnIcon(icon: icon, size: Self.iconSize)
       .scaleEffect(size * 0.69 / Self.iconSize)
       .frame(width: size, height: size)
-      .background(.boxBackground, in: .circle)
+      .background(Color(.background), in: .circle)
       .overlay(Circle().strokeBorder(.success, lineWidth: 1.5))
       .visualEffect { content, proxy in
         let own = proxy.frame(in: .global)

@@ -351,6 +351,7 @@ private struct LessonMapCases: View {
     let isLong = cases.map(\.part).areLong
     let isOver = isLong || isStacked
     let room = CGSize(width: isLong ? 288 : 148, height: 84)
+    let padding: CGFloat = isLong ? 12 : 6
     let sizes = cases.map { shown in
       let scale = min(room.width / shown.part.width, room.height / shown.part.height)
       return CGSize(width: shown.part.width * scale, height: shown.part.height * scale)
@@ -391,7 +392,8 @@ private struct LessonMapCases: View {
           .fixedSize(horizontal: false, vertical: true)
           .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, isLong ? 12 : 6)
+        .padding(.top, index == 0 ? 2 : padding)
+        .padding(.bottom, index == cases.count - 1 ? 0 : padding)
         .frame(minHeight: 56)
       }
     }
