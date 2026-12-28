@@ -1,4 +1,4 @@
-import { SOCIAL_ICONS } from "@zoonk/ui/components/brand-icons";
+import { SOCIAL_ICONS } from "@zoonk/ui/components/social-icons";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSocialNetwork } from "@zoonk/utils/social-networks";
 import { GlobeIcon } from "lucide-react";

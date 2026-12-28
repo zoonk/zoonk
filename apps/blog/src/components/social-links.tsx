@@ -1,5 +1,5 @@
 import { type AuthorSocial } from "@/lib/authors";
-import { SOCIAL_ICONS } from "@zoonk/ui/components/brand-icons";
+import { SOCIAL_ICONS } from "@zoonk/ui/components/social-icons";
 import { getSocialProfiles } from "@zoonk/utils/social-profiles";
 
 const SOCIAL_LINKS = getSocialProfiles("en");

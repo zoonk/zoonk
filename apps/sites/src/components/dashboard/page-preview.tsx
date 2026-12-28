@@ -3,8 +3,8 @@
 import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { COURSES_WITH_TOPICS } from "@zoonk/learner-web/company/find-courses";
-import { SOCIAL_ICONS } from "@zoonk/ui/components/brand-icons";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { SOCIAL_ICONS } from "@zoonk/ui/components/social-icons";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSocialNetwork } from "@zoonk/utils/social-networks";
 import { PaperclipIcon, SearchIcon } from "lucide-react";
