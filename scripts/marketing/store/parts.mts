@@ -31,7 +31,7 @@ type Hero = { name: string; height: number; cut?: readonly [number, number] };
 
 export function hero({ market, scene }: Request): Hero {
   const layouts: Partial<Record<Request["scene"], Hero>> = {
-    earth: { height: 740, name: scene },
+    earth: { height: 810, name: scene },
     exam: { height: 961, name: `${scene}.${market}` },
     feedback: { cut: [49, 352], height: 352, name: scene },
     intro: { height: 492, name: scene },

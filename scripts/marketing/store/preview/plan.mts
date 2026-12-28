@@ -7,6 +7,7 @@ function learner({ t, lang }: Sample) {
 
   const baseGoal = {
     audience: null,
+    company: null,
     contentCountry: null,
     countryDependent: false,
     displayName: t.goal,
@@ -68,6 +69,7 @@ function learner({ t, lang }: Sample) {
       exam: true,
       lessons: false,
       mindMaps: true,
+      mistakes: true,
       readyMistakes: 2,
       speaking: true,
     },
@@ -141,11 +143,13 @@ export function planData(data: Sample) {
     datedMock: null,
     exam: null,
     following: null,
+    mistakes: null,
     nextKey: stops[0]?.key,
     returning: null,
     review: null,
     stage,
     status: "study",
+    writing: false,
   };
 
   const goal = {
@@ -172,6 +176,7 @@ export function planData(data: Sample) {
     generationId: null,
     goal,
     goalIds: [goalId],
+    instrument: null,
     guide: {
       aboutYouQuestions: 0,
       firstGoal: true,

@@ -16,7 +16,7 @@ const samples = [
   ["lesson", 526],
   ["tutor", 692],
   ["call", 620],
-  ["earth", 740],
+  ["earth", 810],
   ["goal.earth", 692],
   ["goal.languagePlan", 692],
   ["ready.languagePlan", 692],
