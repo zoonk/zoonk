@@ -434,4 +434,43 @@ describe("Postings a model still has to read", () => {
 
     expect(vi.mocked(readJobPosting)).not.toHaveBeenCalled();
   });
+
+  it("shows the posting's own words in a language the company turned off", async () => {
+    const { brandSlug, organizationId, url } = await hiringCompany();
+
+    const offer = (languages: string[]) =>
+      db
+        .update(tables.brandSites)
+        .set({ languages })
+        .where(eq(tables.brandSites.organizationId, organizationId));
+
+    await offer(["en", "pt"]);
+    servePage(declared("Repair brakes"), "text/html");
+    answer(does("Repair brakes"));
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+    const opening = foundRow((await listOpenings(organizationId))[0]);
+
+    vi.mocked(translateJobPosting).mockResolvedValueOnce(
+      taskResult({ lines: ["Reparar freios"] }) as unknown as Awaited<
+        ReturnType<typeof translateJobPosting>
+      >,
+    );
+
+    await translateOwedPosting({ language: "pt", openingId: opening.id });
+
+    const read = () => getBrandOpening({ brandSlug, language: "pt", openingSlug: opening.slug });
+
+    await expect(read()).resolves.toMatchObject({
+      language: "pt",
+      sections: [{ lines: [{ text: "Reparar freios" }] }],
+    });
+
+    await offer(["en"]);
+
+    await expect(read()).resolves.toMatchObject({
+      language: "en",
+      sections: [{ lines: [{ text: "Repair brakes" }] }],
+    });
+  });
 });

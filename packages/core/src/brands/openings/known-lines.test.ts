@@ -29,7 +29,7 @@ const LEARNED = { recallDays: 3, reps: 5, stability: 30 };
 
 /** A job whose two lessons are written: reading a drawing, then programming a machine. */
 async function preparedJob() {
-  const { organization, owner } = await brandSiteFixture();
+  const { organization, owner } = await brandSiteFixture({ site: { languages: ["en", "pt"] } });
   const organizationId = organization.id;
 
   const opening = foundRow(
