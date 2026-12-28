@@ -143,7 +143,7 @@ private fun Seen(
             Column(Modifier.padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) {
                 PageHeader(seen.name, factsLine(nameTaught(mine), students.takeIf { seen.students.isNotEmpty() }).ifEmpty { null })
                 ClassActions(seen, onAsk = { navigator.open(RoomPage(page.classId, page.name, page.subjectId)) })
-                if (seen.may.giveWork) TestsToRead(page, app, navigator)
+                if (seen.may.giveWork) TestsToRead(seen, page, app, navigator)
                 stuck?.let { (subjectId, learning) ->
                     Stuck(learning, subjectId, seen, onAsk = { skillId ->
                         navigator.open(RoomPage(page.classId, page.name, subjectId, skillId = skillId))
@@ -287,7 +287,7 @@ private fun Stuck(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            if (seen.may.giveWork) {
+            if (seen.subjects.any { it.id == classSubjectId && it.mayGiveWork }) {
                 val practice = "classes/${seen.id}/give?for=${group.personIds.joinToString(
                     ",",
                 )}&skill=${group.skillId}&subject=$classSubjectId"
