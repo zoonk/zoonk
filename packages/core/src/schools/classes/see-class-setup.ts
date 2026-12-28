@@ -51,12 +51,29 @@ function toTeachers(roles: readonly { person: z.output<typeof teacherSchema> }[]
   return { others, teacher };
 }
 
+/** A school rings one bell for all of a shift, so the class with the most hours says when it does. */
+function listBells(
+  rows: readonly { meets: unknown; schoolClass: { id: string } }[],
+): Pick<Meets[number], "ends" | "starts">[] {
+  const classes = [...Map.groupBy(rows, ({ schoolClass }) => schoolClass.id).values()].map((own) =>
+    own.flatMap(({ meets }) => classMeetsSchema.parse(meets)),
+  );
+
+  const [fullest = []] = classes.toSorted((a, b) => b.length - a.length);
+
+  return [
+    ...new Map(fullest.map(({ ends, starts }) => [`${starts} ${ends}`, { ends, starts }])).values(),
+  ].toSorted((a, b) => a.starts.localeCompare(b.starts));
+}
+
 /** Everything one class is set up with, and what it could have. */
 export const seeClassSetup = defineSchoolRead({
   area: "classes",
   input: z.strictObject({ classId: uuidSchema() }),
   name: "seeClassSetup",
   output: z.object({
+    /** The times the fullest class of its shift has lessons, for one with no hours yet. */
+    bells: z.array(z.object({ ends: z.string(), starts: z.string() })),
     /** Subjects of its grades that it doesn't have. */
     canAdd: z.array(named),
     cycle: cycleSchema,
@@ -89,6 +106,8 @@ export const seeClassSetup = defineSchoolRead({
     /** Whether its students can come from a box of names. */
     takesNames: z.boolean(),
     teacher: teacherSchema.nullable(),
+    /** The days of a week it has classes on, from 1 for Monday. */
+    week: z.array(z.int()),
     year: z.object({
       id: z.string(),
       name: z.string(),
@@ -131,7 +150,7 @@ export const seeClassSetup = defineSchoolRead({
       with: {
         roles: { columns: { personId: true }, where: teacher.where },
         schoolClass: {
-          columns: { name: true },
+          columns: { id: true, name: true, shift: true },
           with: { roles: { columns: { personId: true }, where: teacher.where } },
         },
       },
@@ -159,6 +178,7 @@ export const seeClassSetup = defineSchoolRead({
     const could = new Set(listSubjectKeys({ gradeKeys: row.gradeKeys, rules }));
 
     return {
+      bells: listBells(elsewhere.filter(({ schoolClass }) => schoolClass.shift === row.shift)),
       canAdd: rules.subjects.filter(({ key }) => could.has(key) && !has.has(key)),
       cycle: rules.cycle,
       gradeKeys: row.gradeKeys,
@@ -201,6 +221,7 @@ export const seeClassSetup = defineSchoolRead({
         }),
       takesNames: takesTypedNames(school),
       ...toTeachers(row.roles),
+      week: rules.week,
       year: { ...year, subjects: rules.subjects },
     };
   },

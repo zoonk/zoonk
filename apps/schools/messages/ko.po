@@ -349,6 +349,13 @@ msgctxt "wCgTu5"
 msgid "Comments"
 msgstr "의견"
 
+#: src/app/[lang]/(app)/classes/[classId]/timetable/page.tsx
+#: src/components/classes/subjects-setup.tsx
+#: src/components/year/year-choices.tsx
+msgctxt "F3Q089"
+msgid "Timetable"
+msgstr "시간표"
+
 #. What a class was given to do.
 #. Work a teacher gave.
 #. Over what a student handed in.
@@ -2381,6 +2388,7 @@ msgstr "계정 삭제"
 
 #: src/components/app/form-sheet.tsx
 #: src/components/attendance/which-is-right.tsx
+#: src/components/classes/timetable.tsx
 #: src/components/marks/reports-screen.tsx
 #: src/components/notes/quick-note.tsx
 #: src/components/people/person-ai.tsx
@@ -3458,6 +3466,7 @@ msgid "Mon and Wed at 9:00"
 msgstr "월, 수 9:00"
 
 #: src/components/classes/hours-field.tsx
+#: src/components/classes/timetable.tsx
 msgctxt "vBGRG1"
 msgid "We didn’t get “{words}”"
 msgstr "“{words}” 부분을 이해하지 못했어요"
@@ -3491,6 +3500,16 @@ msgstr "첫 반 만들기"
 msgctxt "ecdjtw"
 msgid "You don’t have a class yet"
 msgstr "아직 반이 없어요"
+
+#: src/components/classes/paste-timetable.tsx
+msgctxt "ZNA8mK"
+msgid "Paste it from your spreadsheet"
+msgstr "스프레드시트에서 붙여넣기"
+
+#: src/components/classes/paste-timetable.tsx
+msgctxt "pYgBHG"
+msgid "We found no table with the days of the week in it."
+msgstr "요일이 들어 있는 표를 찾지 못했습니다."
 
 #. A class that follows the curriculum its whole school does.
 #: src/components/classes/subject-sheet.tsx
@@ -3555,6 +3574,66 @@ msgstr "{teacher} 선생님은 그 시간에 {name} 수업도 있어요"
 msgctxt "KPsV_g"
 msgid "Add a subject"
 msgstr "과목 추가"
+
+#. The hour a lesson starts.
+#. The day a child's absence starts.
+#. The hour the meetings start.
+#. The hour a school's messages stop for the day.
+#. The first of the days being added.
+#. The date a school term starts.
+#: src/components/classes/timetable-table.tsx
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/meetings.tsx
+#: src/components/people/add-people.tsx
+#: src/components/people/person-classes.tsx
+#: src/components/rounds/round-days.tsx
+#: src/components/settings/quiet-hours.tsx
+#: src/components/setup/start-forms.tsx
+#: src/components/year/add-days.tsx
+#: src/components/year/year-sheets.tsx
+msgctxt "9anxhq"
+msgid "Starts"
+msgstr "시작"
+
+#. The hour a lesson ends.
+#. The day a child's absence ends.
+#. The hour the meetings end.
+#. The hour a school's messages go out again.
+#. The last of the days being added.
+#. The date a school term ends.
+#: src/components/classes/timetable-table.tsx
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/meetings.tsx
+#: src/components/rounds/round-days.tsx
+#: src/components/settings/quiet-hours.tsx
+#: src/components/setup/start-forms.tsx
+#: src/components/year/add-days.tsx
+#: src/components/year/year-sheets.tsx
+msgctxt "04xGLE"
+msgid "Ends"
+msgstr "끝"
+
+#. The hours of a class's lessons.
+#. An hour of the day.
+#. Over the hours of a timetable's rows.
+#: src/components/classes/timetable-table.tsx
+#: src/components/tests/test-when.tsx
+#: src/components/week/print-week.tsx
+msgctxt "ug01Mk"
+msgid "Time"
+msgstr "시간"
+
+#. One of the weeks a school's timetable takes turns in.
+#: src/components/classes/timetable.tsx
+msgctxt "RdGReZ"
+msgid "Week {number, number}"
+msgstr "{number, number}주 차"
+
+#. [button] One more line in a class's timetable.
+#: src/components/classes/timetable.tsx
+msgctxt "9e9lYC"
+msgid "Add a time"
+msgstr "시간 추가"
 
 #: src/components/classes/use-teacher-why.ts
 msgctxt "KA_0MA"
@@ -4601,40 +4680,6 @@ msgstr "파일을 보내지 못했습니다. 다시 시도해 주세요."
 msgctxt "GoReDj"
 msgid "Writing"
 msgstr "쓰기"
-
-#. The day a child's absence starts.
-#. The hour the meetings start.
-#. The hour a school's messages stop for the day.
-#. The first of the days being added.
-#. The date a school term starts.
-#: src/components/family/tell-absence.tsx
-#: src/components/messages/meetings.tsx
-#: src/components/people/add-people.tsx
-#: src/components/people/person-classes.tsx
-#: src/components/rounds/round-days.tsx
-#: src/components/settings/quiet-hours.tsx
-#: src/components/setup/start-forms.tsx
-#: src/components/year/add-days.tsx
-#: src/components/year/year-sheets.tsx
-msgctxt "9anxhq"
-msgid "Starts"
-msgstr "시작"
-
-#. The day a child's absence ends.
-#. The hour the meetings end.
-#. The hour a school's messages go out again.
-#. The last of the days being added.
-#. The date a school term ends.
-#: src/components/family/tell-absence.tsx
-#: src/components/messages/meetings.tsx
-#: src/components/rounds/round-days.tsx
-#: src/components/settings/quiet-hours.tsx
-#: src/components/setup/start-forms.tsx
-#: src/components/year/add-days.tsx
-#: src/components/year/year-sheets.tsx
-msgctxt "04xGLE"
-msgid "Ends"
-msgstr "끝"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "9Pc6TP"
@@ -12859,14 +12904,6 @@ msgctxt "KfdZ48"
 msgid "Tries"
 msgstr "응시 횟수"
 
-#. An hour of the day.
-#. Over the hours of a timetable's rows.
-#: src/components/tests/test-when.tsx
-#: src/components/week/print-week.tsx
-msgctxt "ug01Mk"
-msgid "Time"
-msgstr "시간"
-
 #. The time a test opens.
 #: src/components/tests/test-when.tsx
 msgctxt "mBXwAK"
@@ -14682,11 +14719,6 @@ msgstr "2주마다 번갈아"
 msgctxt "UoyZQo"
 msgid "The same every week"
 msgstr "매주 같음"
-
-#: src/components/year/year-choices.tsx
-msgctxt "F3Q089"
-msgid "Timetable"
-msgstr "시간표"
 
 #: src/components/year/year-choices.tsx
 msgctxt "7Msr_I"

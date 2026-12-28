@@ -12,8 +12,8 @@ import { refuseClosedYear } from "../access/closed-year";
 import { defineSchoolList } from "../access/define-school-capability";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { openOn } from "../access/school-day";
-import { setSubjectHours } from "../classes/change-class";
 import { makeClass } from "../classes/make-class";
+import { setClassHours } from "../classes/set-class-hours";
 import { listMeetings } from "../day/class-meets";
 import { leaveSchool, moveStudent } from "../people/enrollments";
 import { buildCalendar } from "../places/calendar";
@@ -161,9 +161,9 @@ describe("a school's year", () => {
     // The runner refuses for every area, whoever wrote the change.
 
     await expect(
-      changeSchool(setSubjectHours, {
-        classSubjectId: school.subjectId("Ring 7", "sea"),
-        meets: [],
+      changeSchool(setClassHours, {
+        classId: school.classId("Ring 7"),
+        hours: [{ classSubjectId: school.subjectId("Ring 7", "sea"), meets: [] }],
       }),
     ).resolves.toStrictEqual({ reason: "yearClosed", status: "refused" });
 
@@ -680,7 +680,13 @@ describe("a school's year", () => {
     const classSubjectId = school.subjectId("6A", "math");
     const nine = { ends: "09:50", starts: "09:00" };
 
-    await ready(changeSchool(setSubjectHours, { classSubjectId, meets: [{ day: 1, ...nine }] }));
+    const setHours = (day: number) =>
+      changeSchool(setClassHours, {
+        classId: school.classId("6A"),
+        hours: [{ classSubjectId, meets: [{ day, ...nine }] }],
+      });
+
+    await ready(setHours(1));
     await ready(changeSchool(setSchoolCycle, { cycle: { by: "week", weeks: 2 }, yearId }));
     await ready(changeSchool(splitYear, { into: "quarter", yearId }));
 
@@ -707,9 +713,7 @@ describe("a school's year", () => {
     expect([on("2026-10-05"), on("2026-10-19")]).toStrictEqual([[nine], [nine]]);
     expect(on("2026-10-06")).toStrictEqual([]);
 
-    await expect(
-      changeSchool(setSubjectHours, { classSubjectId, meets: [{ day: 15, ...nine }] }),
-    ).resolves.toStrictEqual({ reason: "notInCycle", status: "refused" });
+    await expect(setHours(15)).resolves.toStrictEqual({ reason: "notInCycle", status: "refused" });
   });
 
   it("opens a new school's first year with its first class, and gives the box's names a number", async () => {

@@ -1,5 +1,5 @@
 import { hasCurriculumToPick } from "@/components/grading/read-grading";
-import { getClassSetupPath } from "@/lib/school-paths";
+import { getClassPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type FirstDay as FirstDayFacts } from "@zoonk/core/schools/schools/first-day";
 import {
@@ -98,7 +98,7 @@ async function listTeamJobs({
     },
     needsHours && {
       action: open,
-      href: onlyClassId ? getClassSetupPath(onlyClassId) : "/classes",
+      href: onlyClassId ? getClassPath(onlyClassId) : "/classes",
       icon: CalendarClockIcon,
       label: isSolo
         ? t("Say when your classes meet")

@@ -141,6 +141,10 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
     curriculum: null,
     grade: "6",
   })),
+  setClassHours: everywhere(CLASS_KEEPERS, ({ classId, classSubjectId }) => ({
+    classId,
+    hours: [{ classSubjectId, meets: [{ day: 1, ends: "09:50", starts: "09:00" }] }],
+  })),
   setClassTeacher: everywhere(CLASS_KEEPERS, ({ classId }, { home, staffId }) => ({
     classId,
     personId: classId === home.classId ? staffId("homeroom") : null,
@@ -154,10 +158,6 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   setSchoolCycle: everywhere(CLASS_KEEPERS, ({ yearId }) => ({
     cycle: { by: "week", weeks: 2 },
     yearId,
-  })),
-  setSubjectHours: everywhere(CLASS_KEEPERS, ({ classSubjectId }) => ({
-    classSubjectId,
-    meets: [{ day: 1, ends: "09:50", starts: "09:00" }],
   })),
   setSubjectTeacher: everywhere(CLASS_KEEPERS, ({ classSubjectId }, { home, staffId }) => ({
     classSubjectId,

@@ -7,6 +7,7 @@ import {
   addSubjectAction,
   setClassTeacherAction,
 } from "@/lib/class-actions";
+import { getTimetablePath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { useChange } from "@/lib/use-change";
 import { writeHours } from "@zoonk/core/schools/classes/class-hours";
@@ -19,11 +20,13 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SelectRow } from "@zoonk/learn/_components/select-row";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { CircleAlertIcon, PlusIcon, UserIcon } from "lucide-react";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { CalendarClockIcon, CircleAlertIcon, PlusIcon, UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type ClassView, type Person, type SubjectView } from "./class-setup-view";
@@ -105,7 +108,7 @@ type Props = { schoolClass: ClassView; teachers: readonly Person[] };
 
 function SubjectRow({
   onOpen,
-  schoolClass: { cycle, isAlone, taughtBy: classTaughtBy, teacher: classTeacher },
+  schoolClass: { cycle, isAlone, subjects, taughtBy: classTaughtBy, teacher: classTeacher },
   subject: { clash, key, meets, name, taughtBy, teacher },
 }: Pick<Props, "schoolClass"> & { onOpen: () => void; subject: SubjectView }) {
   const t = useExtracted();
@@ -136,7 +139,8 @@ function SubjectRow({
             </ListRowDescription>
           )
         )}
-        {meets.length > 0 && (
+        {/* With several, the timetable has them all, in the week they make. */}
+        {meets.length > 0 && subjects.length === 1 && (
           <ListRowDescription className="font-mono">
             {keepTimesWhole(writeHours({ cycle, language: locale, meets }))}
           </ListRowDescription>
@@ -236,7 +240,18 @@ export function SubjectsSetup({ schoolClass, teachers }: Props) {
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Subjects")}</PageSectionTitle>
+      <PageSectionHeader>
+        <PageSectionTitle>{t("Subjects")}</PageSectionTitle>
+        {schoolClass.subjects.length > 1 && (
+          <LearnLink
+            className={buttonVariants({ size: "sm", variant: "outline" })}
+            href={getTimetablePath(schoolClass.id)}
+          >
+            <CalendarClockIcon aria-hidden="true" data-icon="inline-start" />
+            {t("Timetable")}
+          </LearnLink>
+        )}
+      </PageSectionHeader>
       <ListGroup>
         {!schoolClass.isAlone && <ClassTeacher schoolClass={schoolClass} teachers={teachers} />}
         {schoolClass.subjects.map((one) => (

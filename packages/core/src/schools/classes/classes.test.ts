@@ -12,11 +12,12 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { giveCourseToClass, giveCourseToGrade, takeCourseFromGrade } from "../courses/give-course";
 import { getMyAreas } from "../schools/my-schools";
 import { switchSchoolTool } from "../settings/change-tools";
-import { changeClass, removeClassSubject, setSubjectHours } from "./change-class";
+import { changeClass, removeClassSubject } from "./change-class";
 import { toCourseSubject } from "./class-shape";
 import { listClasses } from "./list-classes";
 import { makeClass } from "./make-class";
 import { seeClassSetup } from "./see-class-setup";
+import { setClassHours } from "./set-class-hours";
 import { setClassTeacher, setSubjectTeacher } from "./teachers";
 
 const GRACE = ["Grace", "Lin"] as const;
@@ -188,16 +189,16 @@ describe("classes", () => {
 
     const first = await makeOneSchool({ classes: CLASSES, staff });
 
-    await changeSchool(setSubjectHours, {
-      classSubjectId: first.subjectId("6A", "math"),
-      meets: nine,
+    await changeSchool(setClassHours, {
+      classId: first.classId("6A"),
+      hours: [{ classSubjectId: first.subjectId("6A", "math"), meets: nine }],
     });
 
     const second = await makeOneSchool({ classes: CLASSES, staff });
 
-    await changeSchool(setSubjectHours, {
-      classSubjectId: second.subjectId("6A", "math"),
-      meets: nine,
+    await changeSchool(setClassHours, {
+      classId: second.classId("6A"),
+      hours: [{ classSubjectId: second.subjectId("6A", "math"), meets: nine }],
     });
 
     const setup = await askSchool(seeClassSetup, { classId: second.classId("6A") });

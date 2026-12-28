@@ -1,12 +1,10 @@
 import "server-only";
 import { eq, foundRow, tables } from "@zoonk/db";
-import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
-import { classMeetsSchema } from "../day/class-meets";
 import { goingPast, inClassFrom } from "../people/enroll";
 import { liveRole } from "../roles/role-rules";
 import { followRoundsAgain } from "../rounds/follow-round";
@@ -251,45 +249,6 @@ export const removeClassSubject = defineSchoolChange({
     );
 
     return { after: { subjectKey: null }, before: { subjectKey }, output: {} };
-  },
-  target: subjectOf,
-});
-
-/** When a subject meets, by the day of the school's cycle. */
-export const setSubjectHours = defineSchoolChange({
-  alsoChanges: ["attendance", "teaching"],
-  area: "classes",
-  input: z.strictObject({ classSubjectId: uuidSchema(), meets: classMeetsSchema }),
-  name: "setSubjectHours",
-  output: z.object({}),
-  run: async ({ db }, { classSubjectId, meets }) => {
-    const { meets: before, schoolClass } = foundRow(
-      await db.query.classSubjects.findFirst({
-        columns: { meets: true },
-        where: { id: classSubjectId },
-        with: { schoolClass: { columns: { yearId: true } } },
-      }),
-    );
-
-    const {
-      rules: { cycle },
-    } = await readYear(db, schoolClass.yearId);
-
-    const lastDay = cycle.by === "classDay" ? cycle.days : cycle.weeks * DAYS_PER_WEEK;
-
-    if (meets.some(({ day }) => day > lastDay)) {
-      return refuse("notInCycle");
-    }
-
-    foundRow(
-      await db
-        .update(tables.classSubjects)
-        .set({ meets })
-        .where(eq(tables.classSubjects.id, classSubjectId))
-        .returning({ id: tables.classSubjects.id }),
-    );
-
-    return { after: { meets }, before: { meets: classMeetsSchema.parse(before) }, output: {} };
   },
   target: subjectOf,
 });

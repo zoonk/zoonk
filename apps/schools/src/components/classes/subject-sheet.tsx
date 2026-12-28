@@ -64,7 +64,7 @@ function CurriculumField({
 /** One subject of the class: who teaches it, when, and what it follows. */
 export function SubjectSheet({
   onClose,
-  schoolClass: { curricula, cycle, grades, isAlone, teacher: classTeacher },
+  schoolClass: { curricula, cycle, grades, id: classId, isAlone, teacher: classTeacher },
   subject,
   teachers,
 }: {
@@ -121,7 +121,7 @@ export function SubjectSheet({
 
     return saveSubjectAction({
       curricula: followed,
-      hours: hasNewHours ? { classSubjectId, meets: read.meets } : undefined,
+      hours: hasNewHours ? { classId, hours: [{ classSubjectId, meets: read.meets }] } : undefined,
       teacher: hasNewTeacher ? { classSubjectId, personId: teacher || null } : undefined,
     });
   }

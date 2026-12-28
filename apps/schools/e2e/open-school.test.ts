@@ -42,8 +42,7 @@ test("a principal opens a school no list has, brings its people, and takes them 
 
   await add.click();
 
-  await page.getByRole("link", { name: "Say who answers for your students’ records" }).click();
-  await page.getByRole("textbox", { name: "Your job at the school" }).fill("Principal");
+  await page.getByRole("link", { name: /^Confirm your school/u }).click();
   await page.getByRole("button", { name: "I agree" }).click();
 
   await expect(page.getByText("We’re checking with your school")).toBeVisible();

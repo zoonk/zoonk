@@ -27,11 +27,16 @@ export type ClassView = Pick<
   | "shift"
   | "students"
   | "takesNames"
-> & {
-  canAdd: Named[];
-  curricula: { counts: { grade: string; subject: string }[]; name: string; publisherId: string }[];
-  grades: Named[];
-  subjects: SubjectView[];
-  taughtBy: string;
-  teacher: Person | null;
-};
+> &
+  Pick<SavedSetup, "bells" | "week"> & {
+    canAdd: Named[];
+    curricula: {
+      counts: { grade: string; subject: string }[];
+      name: string;
+      publisherId: string;
+    }[];
+    grades: Named[];
+    subjects: SubjectView[];
+    taughtBy: string;
+    teacher: Person | null;
+  };

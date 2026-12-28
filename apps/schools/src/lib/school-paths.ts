@@ -79,6 +79,11 @@ export function getClassSetupPath(classId: string) {
   return `/classes/${classId}/edit` as const;
 }
 
+/** When a class has each of its subjects, all of the week at once. */
+export function getTimetablePath(classId: string) {
+  return `/classes/${classId}/timetable` as const;
+}
+
 /** Asking the whole class at once, in one of its subjects and on one skill. */
 export function getAskPath({
   classId,

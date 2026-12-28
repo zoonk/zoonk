@@ -8,10 +8,10 @@ import {
   removeClass,
   removeClassSubject,
   setClassCurriculum,
-  setSubjectHours,
 } from "@zoonk/core/schools/classes/change-class";
 import { makeClass } from "@zoonk/core/schools/classes/make-class";
 import { addNamedSubject } from "@zoonk/core/schools/classes/own-subjects";
+import { setClassHours } from "@zoonk/core/schools/classes/set-class-hours";
 import {
   setClassTeacher,
   setSubjectTeacher,
@@ -50,6 +50,10 @@ export async function removeSubjectAction(classSubjectId: Unchecked<string>) {
   return runChange(removeClassSubject, { classSubjectId });
 }
 
+export async function setClassHoursAction(sent: Unchecked<z.input<typeof setClassHours.input>>) {
+  return runChange(setClassHours, sent);
+}
+
 export async function setClassTeacherAction(
   sent: Unchecked<z.input<typeof setClassTeacher.input>>,
 ) {
@@ -64,7 +68,7 @@ const MOST_GRADES = 30;
 
 const subjectSchema = z.strictObject({
   curricula: z.array(setClassCurriculum.input).max(MOST_GRADES),
-  hours: setSubjectHours.input.optional(),
+  hours: setClassHours.input.optional(),
   teacher: setSubjectTeacher.input.optional(),
 });
 
@@ -82,7 +86,7 @@ export async function saveSubjectAction(
 
   const changes: (() => Promise<ChangeAnswer<object>>)[] = [
     ...(teacher ? [() => runChange(setSubjectTeacher, teacher)] : []),
-    ...(hours ? [() => runChange(setSubjectHours, hours)] : []),
+    ...(hours ? [() => runChange(setClassHours, hours)] : []),
     ...curricula.map((curriculum) => () => runChange(setClassCurriculum, curriculum)),
   ];
 

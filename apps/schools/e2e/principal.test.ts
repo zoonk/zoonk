@@ -58,7 +58,7 @@ test("a principal finds the class that didn't take attendance, and then how many
   await expect(main.getByRole("heading", { name: "2 of 3" })).toBeVisible();
   await expect(main.getByText("Attendance not taken")).toBeHidden();
 
-  await main.getByRole("link", { name: "Student 2" }).click();
+  await main.getByRole("link", { exact: true, name: "Student 2" }).click();
 
   await expect(page).toHaveURL(/\/people\//u);
 });

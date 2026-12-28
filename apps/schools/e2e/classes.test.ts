@@ -98,7 +98,19 @@ test("the office gives a class its teacher and hours, typed the way a school say
     .getByRole("link", { name: /^6B.*Grace Lin/u })
     .click();
 
-  await expect(
-    page.getByRole("button", { name: /^Mathematics.*Grace Lin.*Mon, Wed 9:00/u }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Mathematics.*Grace Lin/u })).toBeVisible();
+
+  // The rest of the week goes in around it, and is there the next time it opens.
+  await page.getByRole("link", { name: "Timetable" }).click();
+
+  const on = (day: string) => page.getByRole("combobox", { name: `${day} 09:00` });
+
+  await expect(on("Wed").locator("option:checked")).toHaveText("Mathematics");
+
+  await on("Tue").selectOption({ label: "Science" });
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("link", { name: "Timetable" }).click();
+
+  await expect(on("Tue").locator("option:checked")).toHaveText("Science");
+  await expect(on("Mon").locator("option:checked")).toHaveText("Mathematics");
 });

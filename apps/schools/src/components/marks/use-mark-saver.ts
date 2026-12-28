@@ -1,11 +1,12 @@
 "use client";
 
 import { sendMarks } from "@/lib/send-marks";
+import { useAskBeforeLeaving } from "@/lib/use-ask-before-leaving";
 import { type TypedMark } from "@zoonk/core/schools/marks/typed-mark";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 export type MarkPlace = { columnId: string; enrollmentId: string };
 export type TypedPlace = MarkPlace & {
@@ -50,17 +51,9 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
     setMine(new Map([...mine].filter(([, { isOnPage }]) => !isOnPage)));
   }
 
-  // A tab closed right after the last grade would lose it, and the screen already shows it as given.
-  useEffect(() => {
-    const ask = (event: BeforeUnloadEvent) => {
-      if (isSending.current || waiting.current.size + unanswered.current.length > 0) {
-        event.preventDefault();
-      }
-    };
-
-    globalThis.addEventListener("beforeunload", ask);
-    return () => globalThis.removeEventListener("beforeunload", ask);
-  }, []);
+  useAskBeforeLeaving(
+    () => isSending.current || waiting.current.size + unanswered.current.length > 0,
+  );
 
   /** Shows what the page has again, but for what was typed since these were sent. */
   const forget = (keys: readonly string[]) =>

@@ -349,6 +349,13 @@ msgctxt "wCgTu5"
 msgid "Comments"
 msgstr "Giudizi"
 
+#: src/app/[lang]/(app)/classes/[classId]/timetable/page.tsx
+#: src/components/classes/subjects-setup.tsx
+#: src/components/year/year-choices.tsx
+msgctxt "F3Q089"
+msgid "Timetable"
+msgstr "Orario"
+
 #. What a class was given to do.
 #. Work a teacher gave.
 #. Over what a student handed in.
@@ -2381,6 +2388,7 @@ msgstr "Elimina l’account"
 
 #: src/components/app/form-sheet.tsx
 #: src/components/attendance/which-is-right.tsx
+#: src/components/classes/timetable.tsx
 #: src/components/marks/reports-screen.tsx
 #: src/components/notes/quick-note.tsx
 #: src/components/people/person-ai.tsx
@@ -3458,6 +3466,7 @@ msgid "Mon and Wed at 9:00"
 msgstr "Lun e mer alle 9:00"
 
 #: src/components/classes/hours-field.tsx
+#: src/components/classes/timetable.tsx
 msgctxt "vBGRG1"
 msgid "We didn’t get “{words}”"
 msgstr "Non abbiamo capito “{words}”"
@@ -3491,6 +3500,16 @@ msgstr "Crea la tua prima classe"
 msgctxt "ecdjtw"
 msgid "You don’t have a class yet"
 msgstr "Non hai ancora una classe"
+
+#: src/components/classes/paste-timetable.tsx
+msgctxt "ZNA8mK"
+msgid "Paste it from your spreadsheet"
+msgstr "Incollalo dal tuo foglio di calcolo"
+
+#: src/components/classes/paste-timetable.tsx
+msgctxt "pYgBHG"
+msgid "We found no table with the days of the week in it."
+msgstr "Non abbiamo trovato nessuna tabella con i giorni della settimana."
 
 #. A class that follows the curriculum its whole school does.
 #: src/components/classes/subject-sheet.tsx
@@ -3555,6 +3574,66 @@ msgstr "A quell’ora {teacher} ha anche {name}"
 msgctxt "KPsV_g"
 msgid "Add a subject"
 msgstr "Aggiungi una materia"
+
+#. The hour a lesson starts.
+#. The day a child's absence starts.
+#. The hour the meetings start.
+#. The hour a school's messages stop for the day.
+#. The first of the days being added.
+#. The date a school term starts.
+#: src/components/classes/timetable-table.tsx
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/meetings.tsx
+#: src/components/people/add-people.tsx
+#: src/components/people/person-classes.tsx
+#: src/components/rounds/round-days.tsx
+#: src/components/settings/quiet-hours.tsx
+#: src/components/setup/start-forms.tsx
+#: src/components/year/add-days.tsx
+#: src/components/year/year-sheets.tsx
+msgctxt "9anxhq"
+msgid "Starts"
+msgstr "Inizio"
+
+#. The hour a lesson ends.
+#. The day a child's absence ends.
+#. The hour the meetings end.
+#. The hour a school's messages go out again.
+#. The last of the days being added.
+#. The date a school term ends.
+#: src/components/classes/timetable-table.tsx
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/meetings.tsx
+#: src/components/rounds/round-days.tsx
+#: src/components/settings/quiet-hours.tsx
+#: src/components/setup/start-forms.tsx
+#: src/components/year/add-days.tsx
+#: src/components/year/year-sheets.tsx
+msgctxt "04xGLE"
+msgid "Ends"
+msgstr "Fine"
+
+#. The hours of a class's lessons.
+#. An hour of the day.
+#. Over the hours of a timetable's rows.
+#: src/components/classes/timetable-table.tsx
+#: src/components/tests/test-when.tsx
+#: src/components/week/print-week.tsx
+msgctxt "ug01Mk"
+msgid "Time"
+msgstr "Orario"
+
+#. One of the weeks a school's timetable takes turns in.
+#: src/components/classes/timetable.tsx
+msgctxt "RdGReZ"
+msgid "Week {number, number}"
+msgstr "Settimana {number, number}"
+
+#. [button] One more line in a class's timetable.
+#: src/components/classes/timetable.tsx
+msgctxt "9e9lYC"
+msgid "Add a time"
+msgstr "Aggiungi un orario"
 
 #: src/components/classes/use-teacher-why.ts
 msgctxt "KA_0MA"
@@ -4601,40 +4680,6 @@ msgstr "Il file non è arrivato. Riprovi."
 msgctxt "GoReDj"
 msgid "Writing"
 msgstr "Scrittura"
-
-#. The day a child's absence starts.
-#. The hour the meetings start.
-#. The hour a school's messages stop for the day.
-#. The first of the days being added.
-#. The date a school term starts.
-#: src/components/family/tell-absence.tsx
-#: src/components/messages/meetings.tsx
-#: src/components/people/add-people.tsx
-#: src/components/people/person-classes.tsx
-#: src/components/rounds/round-days.tsx
-#: src/components/settings/quiet-hours.tsx
-#: src/components/setup/start-forms.tsx
-#: src/components/year/add-days.tsx
-#: src/components/year/year-sheets.tsx
-msgctxt "9anxhq"
-msgid "Starts"
-msgstr "Inizio"
-
-#. The day a child's absence ends.
-#. The hour the meetings end.
-#. The hour a school's messages go out again.
-#. The last of the days being added.
-#. The date a school term ends.
-#: src/components/family/tell-absence.tsx
-#: src/components/messages/meetings.tsx
-#: src/components/rounds/round-days.tsx
-#: src/components/settings/quiet-hours.tsx
-#: src/components/setup/start-forms.tsx
-#: src/components/year/add-days.tsx
-#: src/components/year/year-sheets.tsx
-msgctxt "04xGLE"
-msgid "Ends"
-msgstr "Fine"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "9Pc6TP"
@@ -12859,14 +12904,6 @@ msgctxt "KfdZ48"
 msgid "Tries"
 msgstr "Tentativi"
 
-#. An hour of the day.
-#. Over the hours of a timetable's rows.
-#: src/components/tests/test-when.tsx
-#: src/components/week/print-week.tsx
-msgctxt "ug01Mk"
-msgid "Time"
-msgstr "Orario"
-
 #. The time a test opens.
 #: src/components/tests/test-when.tsx
 msgctxt "mBXwAK"
@@ -14682,11 +14719,6 @@ msgstr "Due settimane alternate"
 msgctxt "UoyZQo"
 msgid "The same every week"
 msgstr "Uguale ogni settimana"
-
-#: src/components/year/year-choices.tsx
-msgctxt "F3Q089"
-msgid "Timetable"
-msgstr "Orario"
 
 #: src/components/year/year-choices.tsx
 msgctxt "7Msr_I"

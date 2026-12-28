@@ -13,13 +13,13 @@ import {
   removeClass,
   removeClassSubject,
   setClassCurriculum,
-  setSubjectHours,
 } from "./classes/change-class";
 import { listClasses } from "./classes/list-classes";
 import { makeClass } from "./classes/make-class";
 import { addNamedSubject } from "./classes/own-subjects";
 import { seeClassSetup } from "./classes/see-class-setup";
 import { seeNewClass } from "./classes/see-new-class";
+import { setClassHours } from "./classes/set-class-hours";
 import { listTeachers, setClassTeacher, setSubjectTeacher, setTeaching } from "./classes/teachers";
 import { seeTeachingChoices } from "./classes/teaching-choices";
 import { listCourseGrades } from "./courses/course-shelf";
@@ -192,7 +192,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   removeClass,
   removeClassSubject,
   setClassCurriculum,
-  setSubjectHours,
+  setClassHours,
   listClasses,
   makeClass,
   seeClassSetup,
