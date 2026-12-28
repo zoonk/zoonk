@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -76,14 +77,12 @@ internal fun PublishSheet(
     onWrongYear: () -> Unit,
 ) {
     // Whoever heard their day already hears it first.
-    var adultOn by rememberSaveable(stateSaver = DAY_SAVER) {
-        mutableStateOf(page.adultOn?.takeIf { it.toJavaLocalDate() > LocalDate.now() })
-    }
-    val day = adultOn
+    val heard = remember { page.adultOn?.toJavaLocalDate()?.takeIf { it > LocalDate.now() } }
+    val day = pages.adultOn?.let(LocalDate::parse) ?: heard
     when {
-        day != null -> NotYet(day.toJavaLocalDate(), onDismiss = pages::close, onWrongYear)
+        day != null -> NotYet(day, onDismiss = pages::close, onWrongYear)
         page.username == null -> UsernameStep(app, pages)
-        else -> PublishStep(page, pages) { adultOn = it }
+        else -> PublishStep(page, pages)
     }
 }
 
@@ -164,12 +163,11 @@ internal class UsernameStepViewModel(
 private fun PublishStep(
     page: OwnPage,
     pages: OwnPageViewModel,
-    onTooYoung: (kotlinx.datetime.LocalDate) -> Unit,
 ) {
     val language = currentLocale().language
     val year = rememberTextFieldState()
     var month by rememberSaveable { mutableStateOf<Int?>(null) }
-    var asksMonth by rememberSaveable { mutableStateOf(false) }
+    val asksMonth = pages.asksMonth
     val asksYear = page.adultOn == null
     val isAnswered = !asksYear || (if (asksMonth) month != null else year.words.length == TypedDate.YEAR_LENGTH)
 
@@ -185,8 +183,6 @@ private fun PublishStep(
                             birthYear = year.words.toIntOrNull(),
                             birthMonth = month,
                             language = language,
-                            onNeedsMonth = { asksMonth = true },
-                            onTooYoung = onTooYoung,
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -407,9 +403,6 @@ private fun SeenRow(
         },
     trailing = { Switch(checked = isOn, onCheckedChange = null) },
 )
-
-private val DAY_SAVER =
-    Saver<kotlinx.datetime.LocalDate?, String>(save = { it?.toString().orEmpty() }, restore = { it.ifEmpty { null }?.let(kotlinx.datetime.LocalDate::parse) })
 
 private val YEAR_WIDTH = 104.dp
 private val MONTH_WIDTH = 152.dp

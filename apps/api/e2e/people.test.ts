@@ -153,3 +153,17 @@ test("a public page is found, followed and gone for whoever it blocked", async (
 
   await Promise.all([api.dispose(), visitor.dispose()]);
 });
+
+test("a name somebody left still leads to their page, which says the one they go by now", async () => {
+  const visitor = await request.newContext({ baseURL });
+  const person = await personFixture({ name: "Lia Torres" });
+  const username = `lia_${randomUUID().slice(0, 8)}`;
+  await db.update(tables.users).set({ username }).where(eq(tables.users.id, person.id));
+
+  const page = await readBody({
+    response: await visitor.get(`/v1/people/${person.username}`),
+    schema: publicPersonSchema,
+  });
+
+  expect(page).toMatchObject({ name: "Lia Torres", username });
+});

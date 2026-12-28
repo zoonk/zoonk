@@ -42,6 +42,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.catalog.CatalogQuery
+import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.InlineFailure
@@ -193,10 +194,10 @@ internal fun AddInterestSheet(
                 if (current.interests.any { it.id == id }) current else current.copy(interests = current.interests + kind.added(id, title, line, productId))
             },
             typed = listOf(title),
-            // What was refused comes back to be changed, unless they're typing the next one.
-            onRefused = { if (typed.words.isEmpty()) typed.setTextAndPlaceCursorAtEnd(title) },
         )
     }
+    // What was refused comes back to be changed, unless they're typing the next one.
+    ActOn(pages.refusedInterest) { if (typed.words.isEmpty()) typed.setTextAndPlaceCursorAtEnd(it) }
 
     val addTyped = {
         val title = typed.words

@@ -2,6 +2,7 @@ package com.zoonk.android.feature.people
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.brands.BRAND_COLUMN_WIDTH
+import com.zoonk.android.feature.brands.PRESS_ROOM
 import com.zoonk.android.feature.brands.empty
 import com.zoonk.android.feature.brands.opens
 import com.zoonk.android.feature.brands.rows
@@ -51,6 +54,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.listRowDescription
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.models.OwnPage
 import kotlinx.serialization.json.add
 
@@ -59,7 +63,7 @@ internal fun LazyGridScope.ownExperience(
     pages: OwnPageViewModel,
     navigate: (AppRoute) -> Unit,
 ) {
-    places(page.experience.map { it.shown() }, navigate) { place, role ->
+    places(page.experience.map { it.shown() }, navigate, roleGap = 0.dp) { place, role ->
         OwnRole(role, place.name) { pages.open(PageSheet.Role(role.id.toString(), isNew = false)) }
         RolePictures(role.projects) { navigate(AppRoute.PersonProject(page.username, it.id.toString())) }
     }
@@ -84,7 +88,13 @@ private fun OwnRole(
     company: String,
     onOpen: () -> Unit,
 ) = Row(
-    Modifier.opens(onOpen).alpha(if (role.isShown) 1f else HIDDEN_ALPHA),
+    Modifier
+        .fillMaxWidth()
+        .bleed(PRESS_ROOM)
+        .clip(RoundedCornerShape(ZoonkRadius.lg))
+        .clickable(role = Role.Button, onClick = onOpen)
+        .padding(horizontal = PRESS_ROOM, vertical = 4.dp)
+        .alpha(if (role.isShown) 1f else HIDDEN_ALPHA),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     RoleWords(role, company, Modifier.weight(1f))
@@ -183,7 +193,7 @@ internal fun LazyGridScope.ownInterests(
             interest.title,
             interest.isShown,
             onSwitch = { pages.show(PageSection.Interests, interest.id, it) },
-            supporting = interest.line,
+            by = interest.line,
             leading = { InterestKind.of(interest.verb.value)?.let { MarkIcon(it.icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
         ) { pages.open(PageSheet.Interest(interest.id.toString())) }
     }
@@ -207,7 +217,9 @@ private fun SwitchedRow(
     title: String,
     isShown: Boolean,
     onSwitch: (Boolean) -> Unit,
-    supporting: String?,
+    supporting: String? = null,
+    /** Who made it, at the words' end. */
+    by: String? = null,
     leading: @Composable () -> Unit,
     onOpen: () -> Unit,
 ) = Row(verticalAlignment = Alignment.CenterVertically) {
@@ -217,6 +229,7 @@ private fun SwitchedRow(
         onClick = onOpen,
         leading = leading,
         supporting = listRowDescription(supporting),
+        meta = by?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
         chevron = false,
     )
     Box(Modifier.padding(end = LIST_ITEM_INSET)) { RowSwitch(title, isShown, onSwitch) }

@@ -82,8 +82,10 @@ class PeopleStore(
             } catch (e: Exception) {
                 if (!e.isNotFound) throw e
                 // Their page is gone for whoever blocked them too.
-                val blocked = api.blocked(session).firstOrNull { it.username == username } ?: throw e
-                return PersonAtAddress.Blocked(blocked.username, blocked.name)
+                api.blocked(session).firstOrNull { it.username == username }?.let { return PersonAtAddress.Blocked(it.username, it.name) }
+                // A name they left, as on a printed code, answers with the one they go by now.
+                val moved = api.person(session, username).username
+                return if (moved == username) throw e else read(session, moved)
             }
         return if (tie.isOwn) PersonAtAddress.Own else PersonAtAddress.Somebody(api.person(session, username), tie.following)
     }

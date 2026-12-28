@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.people
 
-import androidx.compose.foundation.text.input.then
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +24,6 @@ import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.PageDetailsInput
 import com.zoonk.api.models.PagePublicationInput
 import com.zoonk.api.models.PageVisibilityInput
-import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -50,6 +48,12 @@ internal class OwnPageViewModel(
     /** What didn't save where no sheet can say it: a switch in a list. */
     val refusal = visit.outcome<PageOutcome>()
 
+    /** What was typed as an interest and refused, which comes back to its field to be changed. */
+    val refusedInterest = visit.outcome<String>()
+
+    /** Zoonk has their request to look again at the page. */
+    val reviewAsked = visit.outcome<Unit>()
+
     /** Said once the CV's reading ends or can't start. */
     val cvProblem = visit.outcome<CvProblem>()
 
@@ -63,6 +67,14 @@ internal class OwnPageViewModel(
 
     /** The rows whose words kept the page from going public. */
     var refusedIds by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    /** The year they gave is the one that alone doesn't say whether they're 18. */
+    var asksMonth by handle.saveable(key = "asksMonth") { mutableStateOf(false) }
+        private set
+
+    /** The day they may publish from, once a year kept the page private. */
+    var adultOn by handle.saveable(key = "adultOn") { mutableStateOf<String?>(null) }
         private set
 
     /** The save the open sheet waits for. */
@@ -106,15 +118,15 @@ internal class OwnPageViewModel(
         work: PageWork = PageWork.Save,
         next: PageSheet? = null,
         closes: Boolean = true,
-        /** Runs once it saved, before the sheet closes; false keeps the sheet open on what it says. */
-        then: (suspend () -> PageOutcome)? = null,
+        /** Goes once the first saved, and keeps the sheet open on what it says: a picture for something just added. */
+        andThen: PageChange? = null,
     ) {
         if (saving != null) return
         saving = work
         problem = null
         viewModelScope.launch {
             val saved = store.change(change)
-            val outcome = if (saved == PageOutcome.Saved && then != null) then() else saved
+            val outcome = if (saved == PageOutcome.Saved && andThen != null) store.change(andThen) else saved
             saving = null
             if (outcome == PageOutcome.Saved) {
                 refusedWords = emptySet()
@@ -143,14 +155,13 @@ internal class OwnPageViewModel(
         change: PageChange,
         edit: PageEdit,
         typed: List<String?> = emptyList(),
-        onRefused: () -> Unit = {},
     ) {
         val started = visit.number
         problem = null
         viewModelScope.launch {
             val outcome = store.change(change, edit)
             if (outcome == PageOutcome.Saved) return@launch
-            if (outcome is PageOutcome.Refused) onRefused()
+            if (outcome is PageOutcome.Refused && change is PageChange.Interest && change.isNew) refusedInterest.send(started, change.input.title)
             if (opened != null) tell(outcome, typed) else refusal.send(started, outcome)
             if (outcome is PageOutcome.Refused) refusedWords = outcome.texts
         }
@@ -178,8 +189,6 @@ internal class OwnPageViewModel(
         birthYear: Int?,
         birthMonth: Int?,
         language: String,
-        onNeedsMonth: () -> Unit,
-        onTooYoung: (kotlinx.datetime.LocalDate) -> Unit,
     ) {
         if (saving != null) return
         saving = PageWork.Save
@@ -201,11 +210,11 @@ internal class OwnPageViewModel(
                 }
 
                 PageOutcome.NeedsMonth -> {
-                    onNeedsMonth()
+                    asksMonth = true
                 }
 
                 is PageOutcome.TooYoung -> {
-                    onTooYoung(outcome.adultOn)
+                    adultOn = outcome.adultOn.toString()
                 }
 
                 is PageOutcome.Refused -> {
@@ -268,14 +277,14 @@ internal class OwnPageViewModel(
         if (foundNothing) cvProblem.send(visit.number, CvProblem.Nothing)
     }
 
-    fun askForReview(onAsked: () -> Unit) {
+    fun askForReview() {
         if (saving != null) return
         saving = PageWork.Save
         val started = visit.number
         viewModelScope.launch {
             val isAsked = store.askForReview()
             saving = null
-            if (isAsked) onAsked() else refusal.send(started, PageOutcome.Failed)
+            if (isAsked) reviewAsked.send(started, Unit) else refusal.send(started, PageOutcome.Failed)
         }
     }
 

@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.zoonk.android.R
-import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.activities.ActivitySortableList
 import com.zoonk.android.feature.activities.SortableItem
 import com.zoonk.android.feature.onboarding.start.picked
@@ -51,7 +50,6 @@ internal fun ProjectSheet(
     sheet: PageSheet.Project,
     page: OwnPage,
     pages: OwnPageViewModel,
-    app: AppContainer,
 ) {
     val id = UUID.fromString(sheet.id)
     // One keeps its first save when its picture then fails, so the next press changes it.
@@ -65,6 +63,10 @@ internal fun ProjectSheet(
     var roleId by rememberSaveable(stateSaver = UUID_SAVER) { mutableStateOf(project?.roleId) }
     var skillIds by rememberSaveable(stateSaver = UUIDS_SAVER) { mutableStateOf(project?.skillIds.orEmpty()) }
 
+    // One that can't be used is let go of, so the next press saves without it.
+    LaunchedEffect(pages.problem) {
+        if (pages.problem == PageOutcome.PictureRefused || pages.problem == PageOutcome.PictureUnreadable) picture = null
+    }
     val url = webAddress(link.words)
     val isWrongLink = link.words.isNotEmpty() && url == null
     val typed = listOf(title.words, line.words, about.words, url)
@@ -87,14 +89,7 @@ internal fun ProjectSheet(
             pages.save(
                 PageChange.Project(id, isNew = project == null, input),
                 typed,
-                then =
-                    file?.let {
-                        {
-                            app.ownPage.change(PageChange.Picture(it, id)).also { outcome ->
-                                if (outcome != PageOutcome.Saved) picture = null
-                            }
-                        }
-                    },
+                andThen = file?.let { PageChange.Picture(it, id) },
             )
         },
         onRemove = project?.let { { pages.save(PageChange.Remove(id, PageSection.Projects), work = PageWork.Remove) } },

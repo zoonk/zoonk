@@ -128,6 +128,7 @@ internal fun rememberOwnPage(app: AppContainer): OwnPageViewModel {
     val pages = viewModel(key = "own-page") { OwnPageViewModel(app.ownPage, app.onboarding.generations, createSavedStateHandle()) }
     VisitOf(pages.visit)
     ActOn(pages.refusal) { app.snackbars.show(it.words) }
+    ActOn(pages.reviewAsked) { app.snackbars.show(R.string.people_review_thanks) }
     ActOn(pages.cvProblem) {
         app.snackbars.show(
             when (it) {
@@ -203,7 +204,7 @@ private fun OwnPageContent(
             if (isPublic || isReadingCv) {
                 null
             } else {
-                { TaskActions { main -> OwnBarAction(page, isUnbegun, pages, app, main) } }
+                { TaskActions { main -> OwnBarAction(page, isUnbegun, pages, main) } }
             },
     ) { width ->
         when (tab) {
@@ -282,13 +283,12 @@ private fun OwnBarAction(
     page: OwnPage,
     isUnbegun: Boolean,
     pages: OwnPageViewModel,
-    app: AppContainer,
     main: Modifier,
 ) {
     when {
         page.state == OwnPage.State.REMOVED -> {
             Button(
-                onClick = { pages.askForReview { app.snackbars.show(R.string.people_review_thanks) } },
+                onClick = pages::askForReview,
                 modifier = main,
                 enabled = !page.isReviewAsked,
                 busy = pages.saving != null && pages.sheet == null,

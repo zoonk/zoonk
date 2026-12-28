@@ -60,7 +60,7 @@ internal fun OwnPageSheets(
             PageSheet.Share -> ShareSheet(page, pages, app)
             PageSheet.MakePrivate -> MakePrivateDialog(pages)
             is PageSheet.Role -> RoleSheet(sheet, page, pages, app, navigator::open)
-            is PageSheet.Project -> ProjectSheet(sheet, page, pages, app)
+            is PageSheet.Project -> ProjectSheet(sheet, page, pages)
             is PageSheet.Skill -> OwnSkillSheet(sheet, page, pages)
             PageSheet.AddInterest -> AddInterestSheet(page, pages, app)
             is PageSheet.Interest -> InterestSheet(sheet, page, pages)

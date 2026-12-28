@@ -16,8 +16,10 @@ import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.ProfileInterest
 
 /** What someone does with a thing they like, in the order they're listed. */
@@ -63,7 +65,7 @@ internal fun LazyGridScope.interests(
                     },
                 stringResource(R.string.people_tab_interests),
                 onSelect = { onKind(it?.let(InterestKind::of)) },
-                Modifier.padding(top = 12.dp),
+                Modifier.padding(top = 12.dp).bleed(LIST_ITEM_INSET),
             )
         }
     }

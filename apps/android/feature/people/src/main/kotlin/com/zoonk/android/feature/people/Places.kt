@@ -38,6 +38,7 @@ import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.core.graphics.get
@@ -100,6 +101,8 @@ internal fun OwnPlace.shown() =
 internal fun LazyGridScope.places(
     places: List<ShownPlace>,
     navigate: (AppRoute) -> Unit,
+    /** Between a place and what they did there; less where each role has room of its own to press. */
+    roleGap: Dp = 4.dp,
     role: @Composable ColumnScope.(ShownPlace, ShownRole) -> Unit,
 ) = itemsIndexed(
     places,
@@ -112,9 +115,9 @@ internal fun LazyGridScope.places(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         PlaceMark(place)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(roleGap)) {
             PlaceName(place) { navigate(AppRoute.Brand(it)) }
-            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp + roleGap)) {
                 place.roles.forEach { each -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { role(place, each) } }
             }
         }
