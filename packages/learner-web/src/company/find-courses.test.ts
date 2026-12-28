@@ -134,17 +134,16 @@ describe(listCourseTopics, () => {
     ).toStrictEqual(["start", "business", "exams", "languages"]);
   });
 
-  it("gives two topics that read alike addresses of their own", () => {
-    const slugs = listCourseTopics({
-      courses: COURSES,
-      startName: "Start here",
-      topics: [
-        { id: "business", name: "Start" },
-        { id: "exams", name: "Exams!" },
-        { id: "languages", name: "Exams" },
-      ],
-    }).map(({ slug }) => slug);
+  it.each([[["Start", "Exams!", "Exams"]], [["Start 2", "Start 3", "Start"]]])(
+    "gives topics that read alike addresses of their own: %j",
+    (names) => {
+      const slugs = listCourseTopics({
+        courses: COURSES,
+        startName: "Start here",
+        topics: TOPICS.map(({ id }, place) => ({ id, name: names[place] ?? "" })),
+      }).map(({ slug }) => slug);
 
-    expect(new Set(slugs).size).toBe(slugs.length);
-  });
+      expect(new Set(slugs).size).toBe(slugs.length);
+    },
+  );
 });

@@ -1,5 +1,5 @@
 import { type BrandCourse, type BrandTopic } from "@zoonk/core/brands/directory/contract";
-import { normalizeString, toSlug } from "@zoonk/utils/string";
+import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { FILLER_WORDS } from "./filler-words";
 
 /** The topic every company has without naming it: how to use what it sells, in order. */
@@ -25,14 +25,13 @@ export function listCourseTopics({
   }
 
   const hasStart = courses.some(({ isHowTo }) => isHowTo);
-  const taken = new Set(hasStart ? [START_TOPIC] : []);
+  const taken: string[] = hasStart ? [START_TOPIC] : [];
 
   const named = topics
     .filter(({ id }) => courses.some(({ topicId }) => topicId === id))
     .map(({ id, name }) => {
-      const base = toSlug(name) || id;
-      const slug = taken.has(base) ? `${base}-${taken.size + 1}` : base;
-      taken.add(slug);
+      const slug = pickAvailableSlug({ base: toSlug(name) || id, taken });
+      taken.push(slug);
       return { id, name, slug };
     });
 
