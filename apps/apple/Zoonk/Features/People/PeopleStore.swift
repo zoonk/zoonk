@@ -175,14 +175,7 @@ final class PeopleStore {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let path = try await api.upload(url, userID: userID, token: token)
         guard identity == cache.session.authenticatedSession else { throw CancellationError() }
-        return try await api.clients.perform(token: token) { client in
-          switch try await client.importPageCv(body: .json(.init(pathname: path))) {
-          case .accepted(let response): return .success(try response.body.json.generationId)
-          case .unauthorized: throw APIError.unauthorized
-          case .tooManyRequests, .code402: return .failure(.limited)
-          default: throw APIError.unavailable
-          }
-        }
+        return try await api.importCV(path: path, token: token)
       }
       return answer.map { result in
         switch result {

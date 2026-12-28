@@ -29,6 +29,17 @@ struct PeopleBatch: Equatable {
 struct PeopleAPI {
   let clients: APIClientFactory
 
+  func importCV(path: String, token: String) async throws -> Result<String, PageIssue> {
+    return try await clients.perform(token: token) { client in
+      switch try await client.importPageCv(body: .json(.init(pathname: path))) {
+      case .accepted(let response): return .success(try response.body.json.generationId)
+      case .unauthorized: throw APIError.unauthorized
+      case .tooManyRequests, .code402: return .failure(.limited)
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func page(token: String) async throws -> OwnPage {
     try await clients.perform(token: token) { client in
       switch try await client.getOwnPage() {
