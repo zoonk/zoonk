@@ -214,7 +214,6 @@ function parseEvents(stdout: string): SeatEvent[] {
   );
 }
 
-/** Nothing but the model and the answer's schema: no tool, server, skill, plugin or hook. */
 function assertPlainSession({
   cliModel,
   cwd,

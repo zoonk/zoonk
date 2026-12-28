@@ -28,7 +28,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export type SpendCall = {
   at: string;
   branch: string;
-  /** The command that made the call, such as `eval:run`. */
   job: string;
   kind: "call";
   model: string;
@@ -78,7 +77,6 @@ function readBranch(directory: string): string | null {
 /** AI Gateway takes reporting tags of 1 to 64 characters. */
 const MAX_TAG = 64;
 
-/** What a call is counted under, here and in AI Gateway's report. */
 export function localBranch(directory = process.cwd()): string {
   return (readBranch(directory) || basename(directory)).slice(0, MAX_TAG);
 }
@@ -95,7 +93,6 @@ function toDates(now: Date) {
   return { month: `${year}-${month}`, today: now.toISOString().slice(0, "2026-12-28".length) };
 }
 
-/** Every checkout on the machine shares it. */
 function ledgerFile(now: Date): string {
   return join(homedir(), ".local/share/zoonk/ai-spend", `${toDates(now).month}.jsonl`);
 }

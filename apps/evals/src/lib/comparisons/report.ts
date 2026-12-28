@@ -50,7 +50,12 @@ function formatChange(from: number | null | undefined, to: number | null | undef
 }
 
 function formatCost(side: SideSummary | null): string {
-  return side ? (side.costPer1000?.toFixed(2) ?? "unknown") : "—";
+  if (!side) {
+    return "—";
+  }
+
+  const cost = side.costPer1000?.toFixed(2) ?? "unknown";
+  return side.pricedOnSeat ? `${cost} at seat, which runs high` : cost;
 }
 
 function formatWait(side: SideSummary | null): string {

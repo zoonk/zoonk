@@ -25,7 +25,6 @@ const NOTICE = `  {
   },
 `;
 
-/** The commands that pay for a run: `--saved` reads what's kept, and `--help` prints the options. */
 function listPaidRuns(calls: readonly Call[]): string[] {
   return calls
     .filter(({ failed, tool }) => tool === "Bash" && !failed)

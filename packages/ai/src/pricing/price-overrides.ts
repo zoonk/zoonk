@@ -40,7 +40,7 @@ export const RELEASE_OVERRIDES: Readonly<Record<string, string>> = {
   "google/gemini-4-live": "2026-12-02",
 };
 
-/** Dollars per million tokens, and per million read from the cache. */
+/** Dollars per million tokens. */
 type GeminiTextPrice = { cached: number; input: number; output: number };
 
 function perToken({ cached, input, output }: GeminiTextPrice) {

@@ -78,10 +78,7 @@ const seatMiddleware: LanguageModelMiddleware = {
     latencySample.getStore() ? options.doGenerate() : askSeat(options),
 };
 
-/**
- * Every eval script resolves models by name through this provider. Claude answers on the
- * subscription unless the run pays for its API.
- */
+/** Every eval script resolves models by name through this provider. */
 export function routeEvalCalls({ paid = false }: { paid?: boolean } = {}): void {
   if (paid) {
     payForClaude();

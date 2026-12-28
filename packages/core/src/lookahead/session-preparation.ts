@@ -18,7 +18,6 @@ export type GoalPreparationAccess =
 export type SessionPreparation = {
   standInSkillIds: string[];
   forExam: boolean;
-  /** Those of `plannedLessonIds` still to write. */
   lessonIds: string[];
   /** The learner's next lessons, written ones included. */
   plannedLessonIds: string[];
