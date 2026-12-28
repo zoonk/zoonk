@@ -35,6 +35,17 @@ async function findCompany(brandSlug: string) {
   });
 }
 
+/** For a cached list only: a change to the company takes the list back. */
+async function findListedCompany(brandSlug: string) {
+  const company = await findCompany(brandSlug);
+
+  if (company) {
+    cacheTag(siteTag(company.id), getCompanyPeopleTag(company.id));
+  }
+
+  return company;
+}
+
 /** The people who work at a company now and show it, by name. On a claimed page their title waits for its team's yes. */
 export async function listCompanyPeople({
   brandSlug,
@@ -45,13 +56,11 @@ export async function listCompanyPeople({
 }): Promise<PersonSummary[]> {
   "use cache: remote";
 
-  const company = await findCompany(brandSlug);
+  const company = await findListedCompany(brandSlug);
 
   if (!company) {
     return [];
   }
-
-  cacheTag(siteTag(company.id), getCompanyPeopleTag(company.id));
 
   const people = await readListedPeople({
     company,
@@ -119,13 +128,11 @@ export async function listOpeningPeople({
 }): Promise<PersonSummary[]> {
   "use cache: remote";
 
-  const company = await findCompany(brandSlug);
+  const company = await findListedCompany(brandSlug);
 
   if (!company) {
     return [];
   }
-
-  cacheTag(siteTag(company.id), getCompanyPeopleTag(company.id));
 
   const opening =
     company.brandSite?.claimedAt &&

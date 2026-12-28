@@ -8,6 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
+import { hiddenRoleFixture } from "../../_test-utils/hidden-role";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { courseContentTagsSchema } from "../../cache/course-content-tags";
@@ -304,12 +305,7 @@ describe("the owner's last choice", () => {
   });
 
   it("keeps hidden what's switched off again before the words it would show are checked", async () => {
-    const person = await personFixture();
-    mockSession(person.id);
-    const id = randomUUID();
-    await addPageRole({ ...JOB, id });
-    await setPageVisibility({ id, isShown: false, section: "roles" });
-
+    const { id, person } = await hiddenRoleFixture(JOB);
     const { release, started } = holdNextCheck();
     const late = setPageVisibility({ id, isShown: true, section: "roles" });
     await started;
