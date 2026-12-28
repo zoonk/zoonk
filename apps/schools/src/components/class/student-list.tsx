@@ -17,9 +17,12 @@ import { Face } from "./face";
  * know about them, and the skills they need a hand with.
  */
 export function StudentList({
+  isNumbered,
   needs,
   students,
 }: {
+  /** Where the school calls a class by its numbers, so a list that isn't by name says why. */
+  isNumbered: boolean;
   /** The names of the skills, by person. Nobody else is here. */
   needs: ReadonlyMap<string, readonly string[]>;
   students: SeenClass["students"];
@@ -28,13 +31,20 @@ export function StudentList({
 
   return (
     <ListGroup>
-      {students.map(({ alerts, name, personId }) => (
+      {students.map(({ alerts, name, number, personId }) => (
         <ListRowLink href={getStudentPath(personId)} key={personId}>
           <ListRowLeading>
             <Face initials={name.initials} />
           </ListRowLeading>
           <ListRowContent className="min-h-13">
-            <ListRowTitle>{name.full}</ListRowTitle>
+            <ListRowTitle>
+              {isNumbered && number !== null && (
+                <span className="text-muted-foreground me-2 inline-block min-w-4 text-end font-mono text-xs font-normal tabular-nums">
+                  {number}
+                </span>
+              )}
+              {name.full}
+            </ListRowTitle>
             {alerts.map((alert) => (
               <ListRowDescription className="flex items-start gap-1.5" key={alert}>
                 <CircleAlertIcon

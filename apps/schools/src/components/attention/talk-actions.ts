@@ -6,6 +6,7 @@ import { seeAbsenceNotice } from "@zoonk/core/schools/attention/absence-notice";
 import {
   addToTalk,
   bringTalkBack,
+  comeBackTo,
   endTalk,
   planTalk,
   sayItHelped,
@@ -56,6 +57,10 @@ export async function findStudentsAction(
 
 export async function addToTalkAction(sent: Unchecked<z.input<typeof addToTalk.input>>) {
   return runChange(addToTalk, sent);
+}
+
+export async function comeBackToAction(sent: Unchecked<z.input<typeof comeBackTo.input>>) {
+  return runChange(comeBackTo, sent);
 }
 
 export async function planTalkAction(sent: Unchecked<z.input<typeof planTalk.input>>) {

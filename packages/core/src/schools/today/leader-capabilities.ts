@@ -3,12 +3,13 @@ import { seeAbsenceNotice } from "../attention/absence-notice";
 import {
   addToTalk,
   bringTalkBack,
+  comeBackTo,
   endTalk,
   planTalk,
   sayItHelped,
   tickTalk,
 } from "../attention/change-talks";
-import { listMySteps } from "../attention/my-steps";
+import { listMySteps, seeComeBacks } from "../attention/my-steps";
 import { countToTalk, seeToTalk } from "../attention/see-to-talk";
 import { seeHistory } from "../history/see-history";
 import { remindReader } from "../messages/remind-reader";
@@ -27,6 +28,7 @@ export const LEADER_CAPABILITIES = [
   addToTalk,
   bringTalkBack,
   changeNoteKinds,
+  comeBackTo,
   countToTalk,
   endTalk,
   exportResults,
@@ -37,6 +39,7 @@ export const LEADER_CAPABILITIES = [
   remindReader,
   sayItHelped,
   seeAbsenceNotice,
+  seeComeBacks,
   seeFamiliesWaiting,
   seeHistory,
   seeNoteSettings,

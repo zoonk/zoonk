@@ -1,16 +1,22 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { ComeBackButton } from "@/components/attention/come-back";
+import { SchoolLine } from "@/components/family/school-line";
 import { OwnMessage, Talk } from "@/components/messages/talk";
 import { TalkList } from "@/components/messages/talk-list";
-import { getTalkPath } from "@/lib/family-paths";
+import { getChildPath, getTalkPath } from "@/lib/family-paths";
+import { mustBeId } from "@/lib/must-be-id";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getStudentPath } from "@/lib/school-paths";
+import { getComeBacks } from "@zoonk/core/schools/attention/get-talks";
 import { getOwnMessage, getTalks, getThread } from "@zoonk/core/schools/messages/get-messages";
-import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { type MySchool, getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { isUuid } from "@zoonk/utils/uuid";
+import { ContactRoundIcon } from "lucide-react";
 import { type Metadata } from "next";
-import { getExtracted, getFormatter } from "next-intl/server";
-import { notFound } from "next/navigation";
+import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/messages/[deliveryId]">;
@@ -46,12 +52,79 @@ const ASKS = new Set([
 /** Shown the same way, with nothing to write back under it. */
 const ONLY_READ = new Set(["meeting", "report", "year"]);
 
-async function OpenTalk({ params }: Pick<Props, "params">) {
-  const [t, format, { deliveryId }] = await Promise.all([getExtracted(), getFormatter(), params]);
+/** From a family's words to what they change: how to reach whoever wrote, and a day to come back to the child. */
+async function StaffActions({
+  schoolId,
+  talk: { children, isFamily, other },
+}: {
+  schoolId: string;
+  talk: {
+    children: { id: string; name: string }[];
+    isFamily: boolean;
+    other: { id: string } | null;
+  };
+}) {
+  const [child] = children;
 
-  if (!isUuid(deliveryId)) {
-    notFound();
+  if (isFamily || !other) {
+    return null;
   }
+
+  const [t, areas, days] = await Promise.all([
+    getExtracted(),
+    getMyAreas({ schoolId }),
+    child ? getComeBacks({ personId: child.id }) : null,
+  ]);
+
+  return (
+    <>
+      {child && days?.status === "ready" && days.data.canChange && (
+        <ComeBackButton isInBar student={child} today={days.data.today} />
+      )}
+      {areas.contacts === "change" && (
+        <LearnLink
+          className={buttonVariants({ size: "bar", variant: "outline" })}
+          href={getStudentPath(other.id)}
+        >
+          <ContactRoundIcon aria-hidden="true" data-icon="inline-start" />
+          {t({
+            description: "[button] Opens a parent's phones and emails, to read or change them.",
+            message: "Contacts",
+          })}
+        </LearnLink>
+      )}
+    </>
+  );
+}
+
+/** Which child it's about, a press from their page, and which school for somebody who's in several. */
+function About({
+  school,
+  talk: { children, className, isFamily },
+}: {
+  school: MySchool | undefined;
+  talk: { children: { id: string; name: string }[]; className: string | null; isFamily: boolean };
+}) {
+  return (
+    <>
+      {children.map(({ id, name }) => (
+        <LearnLink
+          className="hover:text-foreground underline-offset-4 hover:underline"
+          href={isFamily ? getChildPath(id) : getStudentPath(id)}
+          key={id}
+        >
+          {className ? `${name} · ${className}` : name}
+        </LearnLink>
+      ))}
+      {school && <SchoolLine school={school} />}
+    </>
+  );
+}
+
+async function OpenTalk({ params }: Pick<Props, "params">) {
+  const [t, { deliveryId }] = await Promise.all([getExtracted(), params]);
+
+  mustBeId(deliveryId);
 
   const [answer, mine] = await Promise.all([getThread({ deliveryId }), getMySchools()]);
 
@@ -59,7 +132,7 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
     return <SignInGate next={getTalkPath(deliveryId)} />;
   }
 
-  const { canWrite, children, className, messages, other, schoolId, timeZone } =
+  const { canWrite, children, className, isFamily, messages, other, schoolId, timeZone } =
     readyOrMissing(answer);
 
   const school = mine?.schools.find(({ id }) => id === schoolId);
@@ -70,11 +143,15 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
+      actions={<StaffActions schoolId={schoolId} talk={{ children, isFamily, other }} />}
       back={{ href: "/messages", label: t("Messages") }}
       className="flex-1 gap-8"
-      subtitle={[format.list(children.map(({ name }) => name)), className]
-        .filter(Boolean)
-        .join(", ")}
+      subtitle={
+        <About
+          school={mine && mine.schools.length > 1 ? school : undefined}
+          talk={{ children, className, isFamily }}
+        />
+      }
       title={other?.name ?? school?.name ?? ""}
     >
       <div className="flex min-h-0 flex-1 gap-8">

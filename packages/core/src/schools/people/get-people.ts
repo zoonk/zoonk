@@ -1,5 +1,7 @@
 import "server-only";
+import { cacheTag } from "next/cache";
 import { askSchool } from "../access/run-school-capability";
+import { getSchoolTag } from "../access/school-tags";
 import { seeClassChoices } from "./class-choices";
 import { seeContacts } from "./family";
 import { listPeople } from "./list-people";
@@ -19,7 +21,14 @@ export async function getPeople(input: {
 export async function getPerson({ personId }: { personId: string }) {
   "use cache: private";
 
-  return askSchool(seePerson, { personId });
+  const answer = await askSchool(seePerson, { personId });
+
+  if (answer.status === "ready") {
+    // It says who a message about them gets to.
+    cacheTag(getSchoolTag({ area: "contacts", schoolId: answer.data.schoolId }));
+  }
+
+  return answer;
 }
 
 export async function getContacts({ personId }: { personId: string }) {

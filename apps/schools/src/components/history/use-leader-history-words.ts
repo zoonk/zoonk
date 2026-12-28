@@ -29,6 +29,7 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
       description: "Somebody who asked to join a school was answered.",
       message: "Request to join answered",
     }),
+    comeBackTo: talk,
     endTalk: talk,
     endTownSchool: t("School taken off the list"),
     exportAnswer: t("Answer downloaded"),

@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, foundRow, jsonAt } from "@zoonk/db";
+import { foundRow, jsonAt } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -8,13 +8,13 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { AWAY_MEANINGS } from "../attendance/away";
-import { readInClassNow } from "../attendance/expected-students";
-import { nameClassmates } from "../day/shown-name";
+import { listClassmates, readInClassNow } from "../attendance/expected-students";
+import { getFullName } from "../day/shown-name";
 import { type TestWay } from "../tests/test-rules";
 import { WORK_STATE_FIELDS, findWorkState } from "../work/given-rows";
+import { listReached } from "./list-reached";
 import { readAnswer, readAsks } from "./message-asks";
 import { pickLanguage } from "./read-message";
-import { listFamilies } from "./write-message";
 
 /** What was asked or given longer ago isn't what a message is about today. */
 const RECENT_DAYS = 14;
@@ -33,18 +33,16 @@ export async function readClassmates({
   now: Date;
   school: SchoolFacts;
 }) {
-  const enrollments = await db.query.enrollments.findMany({
-    orderBy: (row) => [asc(row.number), asc(row.createdAt)],
+  const classmates = await listClassmates({
+    db,
+    school,
     where: await readInClassNow({ classId, db, now, school }),
-    with: { person: true },
   });
 
-  const nameOf = nameClassmates(enrollments.map(({ number, person }) => ({ ...person, number })));
-
-  return enrollments.map(({ id, number, person }) => ({
-    enrollmentId: id,
-    name: nameOf({ ...person, number }).short,
-    personId: person.id,
+  return classmates.map(({ enrollmentId, name, personId }) => ({
+    enrollmentId,
+    name: name.short,
+    personId,
   }));
 }
 
@@ -168,7 +166,9 @@ async function listNotHandedIn({
 }
 
 const studentSchema = z.object({
-  /** The languages their adults read. Empty when nobody hears about them. */
+  /** Whom it gets to, by name. Empty when a message about them would reach nobody. */
+  adults: z.array(z.string()),
+  /** The languages those adults read. */
   languages: z.array(z.string()),
   name: z.string(),
   personId: z.string(),
@@ -215,21 +215,9 @@ export const seeRecipients = defineSchoolRead({
       },
     ];
 
-    const { recipients: families } = await listFamilies(
+    const reached = await listReached(
       db,
       classmates.map(({ personId }) => personId),
-    );
-
-    const adults = await db.query.schoolPeople.findMany({
-      where: { id: { in: families.map(({ personId }) => personId) } },
-      with: { contacts: { columns: { language: true } } },
-    });
-
-    const languageOf = new Map(
-      adults.map((person) => [
-        person.id,
-        pickLanguage({ contacts: person.contacts, person, school }),
-      ]),
     );
 
     return {
@@ -239,17 +227,20 @@ export const seeRecipients = defineSchoolRead({
         .toSorted((a, b) => a.personIds.length - b.personIds.length)
         .slice(0, MOST_GROUPS),
       schoolId: school.id,
-      students: classmates.map(({ name: called, personId }) => ({
-        languages: [
-          ...new Set(
-            families
-              .filter(({ childIds }) => childIds.includes(personId))
-              .flatMap((family) => languageOf.get(family.personId) ?? []),
-          ),
-        ],
-        name: called,
-        personId,
-      })),
+      students: classmates.map(({ name: called, personId }) => {
+        const adults = reached.get(personId) ?? [];
+
+        return {
+          adults: adults.map((adult) => getFullName(adult)),
+          languages: [
+            ...new Set(
+              adults.map((person) => pickLanguage({ contacts: person.contacts, person, school })),
+            ),
+          ],
+          name: called,
+          personId,
+        };
+      }),
     };
   },
   target: ({ classId }) => ({ class: classId }),

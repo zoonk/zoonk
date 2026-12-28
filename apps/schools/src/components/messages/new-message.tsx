@@ -89,7 +89,7 @@ function DeliveryDetails({ people, picked }: { people: Recipients["students"]; p
   const format = useFormatter();
   const nameLanguage = useLanguageName();
   const languages = [...new Set(people.flatMap((student) => student.languages))];
-  const silent = people.filter((student) => student.languages.length === 0);
+  const silent = people.filter((student) => student.adults.length === 0);
 
   if (!picked && languages.length <= 1 && silent.length === 0) {
     return null;
@@ -118,7 +118,10 @@ function DeliveryDetails({ people, picked }: { people: Recipients["students"]; p
   );
 }
 
-/** Writes to families. It starts with the fewest it could be for, and the whole class is one tap away. */
+/**
+ * Writes to families. From a student's page it's for that family alone, and from a class it starts with the fewest it could
+ * be for, with the whole class one tap away.
+ */
 export function NewMessage({
   classId,
   forPersonId,
@@ -144,7 +147,17 @@ export function NewMessage({
     nobodyToTell: t("None of these families gets messages yet."),
   });
 
-  const [who, setWho] = useState(forPersonId ? SOME : (recipients?.groups[0]?.id ?? SOME));
+  const isReached = new Set(
+    students.flatMap(({ adults, personId }) => (adults.length > 0 ? [personId] : [])),
+  );
+
+  const [who, setWho] = useState(() => {
+    const first = recipients?.groups.find(({ personIds }) =>
+      personIds.some((id) => isReached.has(id)),
+    );
+
+    return forPersonId ? SOME : (first?.id ?? SOME);
+  });
 
   const [picked, setPicked] = useState<ReadonlySet<string>>(
     () => new Set(forPersonId ? [forPersonId] : []),
@@ -160,7 +173,7 @@ export function NewMessage({
 
   const canSend =
     words.trim() !== "" &&
-    (classId === null || chosen.size > 0) &&
+    (classId === null || people.some(({ adults }) => adults.length > 0)) &&
     (asks !== "choice" || given.length >= FEWEST_OPTIONS);
 
   const toAsks = () => {
@@ -206,7 +219,7 @@ export function NewMessage({
 
   return (
     <>
-      {recipients && (
+      {recipients && !forPersonId && (
         <WhoFor
           onPick={setPicked}
           onWho={setWho}
@@ -240,7 +253,7 @@ export function NewMessage({
         ))}
       </Choices>
       {asks === "choice" && <OptionFields onChange={setOptions} options={options} />}
-      <DeliveryDetails people={people} picked={who === SOME && people.length > 0} />
+      <DeliveryDetails people={people} picked={!forPersonId && who === SOME && people.length > 0} />
       <BottomBar>
         <BottomBarActions>
           <EnterButton busy={pending} disabled={!canSend} enter="off" onClick={send} size="lg">

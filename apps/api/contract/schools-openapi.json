@@ -20748,6 +20748,12 @@
                 }
               ]
             },
+            "childIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
             "children": {
               "type": "array",
               "items": {
@@ -20760,6 +20766,9 @@
             "initials": {
               "nullable": true,
               "type": "string"
+            },
+            "isMine": {
+              "type": "boolean"
             },
             "isNew": {
               "type": "boolean"
@@ -20774,6 +20783,10 @@
             "schoolId": {
               "type": "string"
             },
+            "withId": {
+              "nullable": true,
+              "type": "string"
+            },
             "words": {
               "type": "string"
             }
@@ -20781,13 +20794,16 @@
           "required": [
             "at",
             "audience",
+            "childIds",
             "children",
             "id",
             "initials",
+            "isMine",
             "isNew",
             "language",
             "name",
             "schoolId",
+            "withId",
             "words"
           ],
           "additionalProperties": false
@@ -39600,6 +39616,13 @@
                   "additionalProperties": false
                 }
               },
+              "hears": {
+                "nullable": true,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "may": {
                 "type": "object",
                 "properties": {
@@ -39635,6 +39658,7 @@
             "required": [
               "alerts",
               "classes",
+              "hears",
               "may",
               "name"
             ],
@@ -40010,6 +40034,12 @@
             "items": {
               "type": "object",
               "properties": {
+                "adults": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
                 "languages": {
                   "type": "array",
                   "items": {
@@ -40024,6 +40054,7 @@
                 }
               },
               "required": [
+                "adults",
                 "languages",
                 "name",
                 "personId"
@@ -40720,13 +40751,33 @@
                     "type": "string",
                     "minLength": 1
                   }
+                },
+                "toLearn": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
                 "key",
                 "known",
                 "met",
-                "name"
+                "name",
+                "toLearn"
               ],
               "additionalProperties": false
             }
@@ -41033,6 +41084,9 @@
           "id": {
             "type": "string"
           },
+          "isFamily": {
+            "type": "boolean"
+          },
           "messages": {
             "type": "array",
             "items": {
@@ -41135,6 +41189,9 @@
             "nullable": true,
             "type": "object",
             "properties": {
+              "id": {
+                "type": "string"
+              },
               "initials": {
                 "type": "string"
               },
@@ -41143,6 +41200,7 @@
               }
             },
             "required": [
+              "id",
               "initials",
               "name"
             ],
@@ -41160,6 +41218,7 @@
           "children",
           "className",
           "id",
+          "isFamily",
           "messages",
           "other",
           "schoolId",

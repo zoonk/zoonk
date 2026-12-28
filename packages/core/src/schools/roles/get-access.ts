@@ -1,7 +1,8 @@
 import "server-only";
 import { askSchool } from "../access/run-school-capability";
 import { type HistoryKind, seeHistory } from "../history/see-history";
-import { seeFamiliesToInvite, seeStaffToInvite } from "../invitations/invite";
+import { countFamiliesLeft, seeClassFamilies } from "../invitations/class-families";
+import { seeStaffToInvite } from "../invitations/invite";
 import { seeSignInSettings } from "../keys/sign-in-settings";
 import { seeRoles } from "./school-roles";
 
@@ -28,10 +29,16 @@ export async function getStaffToInvite({ schoolId }: { schoolId: string }) {
   return askSchool(seeStaffToInvite, { schoolId });
 }
 
-export async function getFamiliesToInvite({ classId }: { classId: string }) {
+export async function getClassFamilies({ classId }: { classId: string }) {
   "use cache: private";
 
-  return askSchool(seeFamiliesToInvite, { classId });
+  return askSchool(seeClassFamilies, { classId });
+}
+
+export async function getFamiliesLeft({ schoolId }: { schoolId: string }) {
+  "use cache: private";
+
+  return askSchool(countFamiliesLeft, { schoolId });
 }
 
 export async function getSignInSettings({ schoolId }: { schoolId: string }) {

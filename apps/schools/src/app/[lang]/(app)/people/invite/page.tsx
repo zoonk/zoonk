@@ -8,9 +8,9 @@ import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getTeachingChoices } from "@zoonk/core/schools/classes/get-classes";
 import { getJoinAsks } from "@zoonk/core/schools/invitations/get-join-asks";
-import { getClassChoices } from "@zoonk/core/schools/people/get-people";
 import {
-  getFamiliesToInvite,
+  getClassFamilies,
+  getFamiliesLeft,
   getRoles,
   getStaffToInvite,
 } from "@zoonk/core/schools/roles/get-access";
@@ -71,21 +71,20 @@ async function Families({
   className: string;
   school: MySchool;
 }) {
-  const families = readyOrMissing(await getFamiliesToInvite({ classId }));
+  const students = readyOrMissing(await getClassFamilies({ classId }));
 
-  return families.length > 0 ? (
+  return (
     <InviteFamilies
       classId={classId}
       className={className}
-      families={families}
       key={classId}
       school={school}
+      students={students}
     />
-  ) : (
-    <EveryoneIsIn />
   );
 }
 
+/** Each class with how many of its families aren't in, opened on the first that has any. */
 async function FamiliesByClass({
   classId,
   school,
@@ -93,16 +92,25 @@ async function FamiliesByClass({
   classId: string | undefined;
   school: MySchool;
 }) {
-  const [t, found] = await Promise.all([getExtracted(), getClassChoices({ schoolId: school.id })]);
+  const [t, found] = await Promise.all([getExtracted(), getFamiliesLeft({ schoolId: school.id })]);
   const classes = found.status === "ready" ? found.data : [];
-  const current = classes.find(({ id }) => id === classId) ?? classes[0];
+
+  const current =
+    classes.find(({ id }) => id === classId) ??
+    classes.find(({ notIn }) => notIn > 0) ??
+    classes[0];
 
   return current ? (
     <>
       {classes.length > 1 && (
         <PageTabs label={t("Who to invite")}>
-          {classes.map(({ id, name }) => (
-            <PageTab current={id === current.id} href={`/people/invite?class=${id}`} key={id}>
+          {classes.map(({ id, name, notIn }) => (
+            <PageTab
+              count={notIn > 0 ? notIn : undefined}
+              current={id === current.id}
+              href={`/people/invite?class=${id}`}
+              key={id}
+            >
               {name}
             </PageTab>
           ))}
@@ -111,7 +119,9 @@ async function FamiliesByClass({
       <Families classId={current.id} className={current.name} school={school} />
     </>
   ) : (
-    <EveryoneIsIn />
+    <p className="text-muted-foreground text-sm" role="status">
+      {t("No students yet")}
+    </p>
   );
 }
 
@@ -155,7 +165,7 @@ export default async function InvitePage({ searchParams }: Props) {
 
   return (
     <PlaceChildPage
-      back={{ href: "/people?show=staff", label: t({ id: "schoolPeople", message: "People" }) }}
+      back={{ href: "/people", label: t({ id: "schoolPeople", message: "People" }) }}
       measure="column"
       title={
         <Suspense fallback={<PendingTitle />}>

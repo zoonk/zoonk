@@ -1,3 +1,4 @@
+import { getComeBacks } from "@zoonk/core/schools/attention/get-talks";
 import { getNotes } from "@zoonk/core/schools/notes/get-notes";
 import { type SeenStudent } from "@zoonk/core/schools/people/see-person";
 import {
@@ -11,10 +12,12 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CircleAlertIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { ComeBacks } from "../attention/come-backs";
 import { StudentDays } from "./student-days";
 import { StudentFamily } from "./student-family";
 import { StudentLearning } from "./student-learning";
 import { StudentNotes } from "./student-notes";
+import { StudentTalks } from "./student-talks";
 import { StudentWriting } from "./student-writing";
 
 async function GoodToKnow({ alerts }: { alerts: string[] }) {
@@ -67,6 +70,19 @@ async function Notes({
   );
 }
 
+/** Only whoever follows students leaves themselves a day to come back to one. */
+async function Reminders({ name, personId }: { name: string; personId: string }) {
+  const answer = await getComeBacks({ personId });
+
+  return answer.status === "ready" && answer.data.canChange ? (
+    <ComeBacks
+      steps={answer.data.steps}
+      student={{ id: personId, name }}
+      today={answer.data.today}
+    />
+  ) : null;
+}
+
 export function hasSideColumn({
   hasFamily,
   student: { alerts, may },
@@ -85,7 +101,7 @@ export function TeacherParts({
   personId,
   student,
 }: {
-  /** Where the days they won't come are written, over the ones that were. */
+  /** Where the days they won't come are written, over the ones they missed. */
   away: React.ReactNode;
   /** What the office keeps, under it. */
   children: React.ReactNode;
@@ -94,7 +110,7 @@ export function TeacherParts({
   personId: string;
   student: SeenStudent;
 }) {
-  const { alerts, may, name } = student;
+  const { alerts, hears, may, name } = student;
 
   // On a phone what everyone must know comes first, and the family last.
   return (
@@ -113,14 +129,15 @@ export function TeacherParts({
       <div className="flex min-w-0 flex-col gap-10 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         {may.seeLearning && <StudentLearning personId={personId} />}
         <StudentWriting personId={personId} />
-        {away}
-        {may.seeAttendance && <StudentDays personId={personId} />}
+        {may.seeAttendance ? <StudentDays personId={personId}>{away}</StudentDays> : away}
+        {may.writeNotes && <Reminders name={name.full} personId={personId} />}
+        {hears !== null && <StudentTalks personId={personId} />}
         {may.seeNotes && <Notes canWrite={may.writeNotes} name={name.full} personId={personId} />}
         {children}
       </div>
       {hasFamily && may.seeFamily && (
         <div className="lg:col-start-2">
-          <StudentFamily personId={personId} />
+          <StudentFamily isReached={hears === null || hears.length > 0} personId={personId} />
         </div>
       )}
     </div>

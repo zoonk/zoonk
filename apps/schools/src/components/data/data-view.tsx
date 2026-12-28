@@ -6,22 +6,28 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
-  ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { RowOutside } from "@zoonk/ui/components/row-chevron";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { BuildingIcon, MapPinIcon, UserIcon } from "lucide-react";
+import { BuildingIcon, MapPinIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Holds } from "./holds";
 import { HowLong } from "./how-long";
+import { OneStudentRow } from "./one-student-row";
 import { TakeRecordsRow } from "./take-records-row";
 
 /** Where the records are, how long each kind stays, and how to take them any day. */
-export async function DataView({ schoolId }: { schoolId: string }) {
+export async function DataView({
+  keepsRecords,
+  schoolId,
+}: {
+  /** False in a practice space, whose students have no records to give a family. */
+  keepsRecords: boolean;
+  schoolId: string;
+}) {
   const [t, answer, privacy] = await Promise.all([
     getExtracted(),
     getSchoolData({ schoolId }),
@@ -38,17 +44,7 @@ export async function DataView({ schoolId }: { schoolId: string }) {
           <TakeRecordsRow title={t("Download everything")} whose={{ schoolId }}>
             {t("A page for each student, their files, and spreadsheets.")}
           </TakeRecordsRow>
-          <ListRowLink href="/people">
-            <ListRowIcon>
-              <UserIcon aria-hidden="true" />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{t("One student’s records")}</ListRowTitle>
-              <ListRowDescription>
-                {t("When a family asks. It’s at the end of the student’s page.")}
-              </ListRowDescription>
-            </ListRowContent>
-          </ListRowLink>
+          {keepsRecords && <OneStudentRow schoolId={schoolId} />}
         </ListGroup>
       </PageSection>
       <PageSection>

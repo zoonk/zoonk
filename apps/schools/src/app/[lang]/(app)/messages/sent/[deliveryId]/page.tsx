@@ -2,14 +2,13 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { AudienceName } from "@/components/messages/audience-name";
 import { SentMessage } from "@/components/messages/sent-message";
 import { getSentMessagePath } from "@/lib/family-paths";
+import { mustBeId } from "@/lib/must-be-id";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSentMessage } from "@zoonk/core/schools/messages/get-messages";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/messages/sent/[deliveryId]">;
@@ -22,9 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Sent({ params }: Pick<Props, "params">) {
   const [t, { deliveryId }] = await Promise.all([getExtracted(), params]);
 
-  if (!isUuid(deliveryId)) {
-    notFound();
-  }
+  mustBeId(deliveryId);
 
   const answer = await getSentMessage({ deliveryId });
 

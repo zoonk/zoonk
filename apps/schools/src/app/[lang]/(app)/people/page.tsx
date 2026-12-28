@@ -2,9 +2,11 @@ import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { InviteSomeone } from "@/components/invite/invite-someone";
 import { AddPeople } from "@/components/people/add-people";
+import { OtherPages } from "@/components/people/other-pages";
 import { type PeopleKind, PeopleList } from "@/components/people/people-list";
 import { getPeoplePath } from "@/components/people/people-path";
 import { PeopleSearch } from "@/components/people/people-search";
+import { WithoutAdult } from "@/components/people/without-adult";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSetupPath } from "@/lib/setup-paths";
@@ -35,7 +37,6 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/people">;
 
-const PAGE = 60;
 const SKELETON_ROWS = 8;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -270,37 +271,13 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
         </div>
       </div>
       {waiting && !query && <StaffWaiting schoolId={schoolId} uninvited={waiting.uninvited} />}
+      {kind !== "staff" && !query && skip === 0 && <WithoutAdult {...current} />}
       {people.length > 0 ? (
         <PeopleList invited={waiting?.invited} kind={kind} people={people} />
       ) : (
         <NobodyHere query={query} />
       )}
-      {(skip > 0 || hasMore) && (
-        <nav className="flex justify-between gap-2">
-          {skip > 0 ? (
-            <LearnLink
-              className={buttonVariants({ variant: "outline" })}
-              href={getPeoplePath({ kind, query, skip: Math.max(0, skip - PAGE) })}
-            >
-              {t("Previous")}
-            </LearnLink>
-          ) : (
-            <span />
-          )}
-          {hasMore && (
-            <LearnLink
-              className={buttonVariants({ variant: "outline" })}
-              href={getPeoplePath({ kind, query, skip: skip + PAGE })}
-            >
-              {t({
-                description:
-                  "[navigation-action] Goes to the next one of a list, a class or a lesson.",
-                message: "Next",
-              })}
-            </LearnLink>
-          )}
-        </nav>
-      )}
+      <OtherPages hasMore={hasMore} kind={kind} query={query} skip={skip} />
     </div>
   );
 }

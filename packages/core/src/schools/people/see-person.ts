@@ -9,7 +9,8 @@ import { unseal } from "../access/seal";
 import { whyNotForget } from "../data/may-forget";
 import { readAlerts } from "../day/read-alerts";
 import { shownNameSchema } from "../day/see-class";
-import { NAME_PARTS, nameClassmates } from "../day/shown-name";
+import { NAME_PARTS, getFullName, nameClassmates } from "../day/shown-name";
+import { listReached } from "../messages/list-reached";
 import { isForGrownUps } from "../places/grown-ups";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
@@ -67,6 +68,8 @@ const personSchema = z.object({
 const studentSchema = z.object({
   alerts: z.array(z.string()),
   classes: z.array(z.object({ id: z.string(), name: z.string() })),
+  /** The adults a message about them gets to, for whoever may write one. Null for anybody else. */
+  hears: z.array(z.string()).nullable(),
   may: z.object({
     seeAttendance: z.boolean(),
     seeFamily: z.boolean(),
@@ -105,8 +108,10 @@ export const seePerson = defineSchoolRead({
     const ids = await listPersonIds(db, personId);
     const hasFamilies = !isForGrownUps(school.settings.place);
 
+    const mayWrite = hasFamilies && school.keepsRecords && may("change", "messages");
+
     // None needs another, so they share a trip.
-    const [person, enrollments, alerts, why] = await Promise.all([
+    const [person, enrollments, alerts, why, reached] = await Promise.all([
       db.query.schoolPeople
         .findFirst({
           where: { id: personId },
@@ -131,6 +136,7 @@ export const seePerson = defineSchoolRead({
       }),
       readAlerts({ db, personIds: [personId] }),
       whyNotForget(db, { now, personId, school }),
+      mayWrite ? listReached(db, [personId]) : null,
     ]);
 
     const gradesOf = await readGradeNames(
@@ -182,6 +188,7 @@ export const seePerson = defineSchoolRead({
           person.enrollments,
           getSchoolDay({ now, timeZone: school.timeZone }),
         ).map(({ schoolClass }) => schoolClass),
+        hears: reached && (reached.get(personId) ?? []).map((adult) => getFullName(adult)),
         may: {
           seeAttendance: may("see", "attendance"),
           seeFamily: hasFamilies && may("see", "contacts"),

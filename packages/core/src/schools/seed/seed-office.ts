@@ -46,6 +46,7 @@ export async function seedTalks(
       const asked = {
         copy: {
           ...copy,
+          createdAt: askedAt,
           messageId: id,
           openedAt: answer ? askedAt : null,
           personId: person(staff),
@@ -60,7 +61,13 @@ export async function seedTalks(
         ? [
             asked,
             {
-              copy: { ...copy, messageId: replyId, openedAt: createdAt, personId: person(adult) },
+              copy: {
+                ...copy,
+                createdAt,
+                messageId: replyId,
+                openedAt: createdAt,
+                personId: person(adult),
+              },
               message: {
                 ...base,
                 createdAt,

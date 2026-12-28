@@ -209,6 +209,7 @@ export async function seedFamilies({
         copies.map(({ child: about, message, person, ...copy }) => ({
           ...copy,
           childIds: [personId(about)],
+          createdAt: messages.find(({ id }) => id === messageId(message))?.createdAt,
           id: seededId(key, "delivery", message, ...person),
           messageId: messageId(message),
           personId: personId(person),

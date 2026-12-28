@@ -91,7 +91,8 @@ test("the office moves a child to another class, and takes it back", async ({
   await sheet.getByRole("button", { name: "Save" }).click();
 
   await expect(page.getByText("Ava is in class 6B")).toBeVisible();
-  await expect(page.getByRole("main").getByText("6B", { exact: true })).toBeVisible();
+  // Under her name, and where the office changes it.
+  await expect(page.getByRole("main").getByText("6B", { exact: true })).toHaveCount(2);
 
   await page.getByRole("button", { name: "Undo" }).click();
 

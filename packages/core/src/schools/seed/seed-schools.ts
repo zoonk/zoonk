@@ -169,6 +169,7 @@ const RIVERBEND: SeededSchool = {
     },
     {
       children: [{ maySee: true, name: ["Tara", "Bloom"] }],
+      email: at("nell"),
       name: ["Nell", "Bloom"],
       phone: "+15035550144",
       relation: "mother",
@@ -322,6 +323,7 @@ const JARDIM: SeededSchool = {
     },
     {
       children: [{ maySee: true, name: ["Clara", "Duarte"] }],
+      email: at("rui"),
       name: ["Rui", "Duarte"],
       phone: "+5511955550141",
       relation: "father",
@@ -550,6 +552,7 @@ const IPE: SeededSchool = {
   families: [
     {
       children: [{ maySee: true, name: ["Miguel", "Arantes"] }],
+      email: at("edna"),
       name: ["Edna", "Arantes"],
       phone: "+5548955550142",
       relation: "mother",
@@ -641,6 +644,7 @@ const RIO_MANSO: SeededSchool = {
     },
     {
       children: [{ maySee: true, name: ["Dandara", "Reis"] }],
+      email: at("jussara"),
       name: ["Jussara", "Reis"],
       phone: "+5548955550143",
       relation: "mother",
@@ -990,10 +994,10 @@ const TALKS: readonly { school: SeededSchool; talks: readonly SeededTalk[] }[] =
       {
         about: AVA,
         adult: JILL,
-        answer: "Thank you. I changed it in her record.",
+        answer: "Thank you, Jill. I’ll change it today.",
         language: "en",
         staff: ["Rita", "Alvarez"],
-        words: "We have a new phone number from Monday.",
+        words: "I have a new phone number from Monday: +1 503 555 0149.",
       },
       {
         about: AVA,

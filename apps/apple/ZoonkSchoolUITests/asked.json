@@ -97,7 +97,8 @@
           ],
           "other": null,
           "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
-          "timeZone": "America/Los_Angeles"
+          "timeZone": "America/Los_Angeles",
+          "isFamily": true
         }
       }
     },
@@ -311,7 +312,10 @@
             "language": "en",
             "name": "Theo Park",
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
-            "words": "متى يمكنكم التحدث مع Theo Park عن Leo؟"
+            "words": "متى يمكنكم التحدث مع Theo Park عن Leo؟",
+            "childIds": ["8ed32b82-136b-7005-8fb2-d77b4c7c8f3c"],
+            "isMine": false,
+            "withId": "01a2a9c4-0000-7000-8000-000000000001"
           },
           {
             "at": "2026-12-24T20:21:31.147Z",
@@ -323,7 +327,10 @@
             "language": "en",
             "name": "Grace Lin",
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
-            "words": "متى يمكنكم التحدث مع Grace Lin عن Ava؟"
+            "words": "متى يمكنكم التحدث مع Grace Lin عن Ava؟",
+            "childIds": ["7cbde6bc-7fec-7d5c-823b-7233c1c9f9a8"],
+            "isMine": false,
+            "withId": "01a2a9c4-0000-7000-8000-000000000002"
           },
           {
             "at": "2026-12-24T20:21:28.294Z",
@@ -335,7 +342,10 @@
             "language": "ar",
             "name": "Grace Lin",
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
-            "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة."
+            "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة.",
+            "childIds": ["7cbde6bc-7fec-7d5c-823b-7233c1c9f9a8"],
+            "isMine": false,
+            "withId": "01a2a9c4-0000-7000-8000-000000000002"
           },
           {
             "at": "2026-12-24T20:21:25.484Z",
@@ -347,7 +357,10 @@
             "language": "ar",
             "name": null,
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
-            "words": "سجّلنا غياب Leo عن المدرسة اليوم."
+            "words": "سجّلنا غياب Leo عن المدرسة اليوم.",
+            "childIds": ["8ed32b82-136b-7005-8fb2-d77b4c7c8f3c"],
+            "isMine": false,
+            "withId": null
           }
         ]
       }
@@ -380,9 +393,14 @@
               "words": ""
             }
           ],
-          "other": { "initials": "TP", "name": "Theo Park" },
+          "other": {
+            "initials": "TP",
+            "name": "Theo Park",
+            "id": "01a2a9c4-0000-7000-8000-000000000001"
+          },
           "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
-          "timeZone": "America/Los_Angeles"
+          "timeZone": "America/Los_Angeles",
+          "isFamily": true
         }
       }
     },
@@ -512,9 +530,14 @@
               "words": ""
             }
           ],
-          "other": { "initials": "GL", "name": "Grace Lin" },
+          "other": {
+            "initials": "GL",
+            "name": "Grace Lin",
+            "id": "01a2a9c4-0000-7000-8000-000000000002"
+          },
           "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
-          "timeZone": "America/Los_Angeles"
+          "timeZone": "America/Los_Angeles",
+          "isFamily": true
         }
       }
     },
@@ -647,9 +670,14 @@
               "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة."
             }
           ],
-          "other": { "initials": "GL", "name": "Grace Lin" },
+          "other": {
+            "initials": "GL",
+            "name": "Grace Lin",
+            "id": "01a2a9c4-0000-7000-8000-000000000002"
+          },
           "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
-          "timeZone": "America/Los_Angeles"
+          "timeZone": "America/Los_Angeles",
+          "isFamily": true
         }
       }
     },
@@ -729,7 +757,8 @@
           ],
           "other": null,
           "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
-          "timeZone": "America/Los_Angeles"
+          "timeZone": "America/Los_Angeles",
+          "isFamily": true
         }
       }
     },

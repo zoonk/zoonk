@@ -16,7 +16,7 @@ import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
 import { yearRulesSchema } from "../places/year-schema";
 import { liveRole } from "../roles/role-rules";
-import { listOpenTalks, readSaid, readSeen, readTalked } from "./hold-talk";
+import { isForDay, listOpenTalks, readSaid, readSeen, readTalked } from "./hold-talk";
 import { type Seen } from "./notice-rules";
 import { readNoticed } from "./read-noticed";
 import { RULES, toRule } from "./talk-reasons";
@@ -84,7 +84,7 @@ function getState([first]: Opened, today: string): TalkRow["state"] {
     return "new";
   }
 
-  if (!first.lookAgainOn) {
+  if (!first.lookAgainOn || isForDay(first)) {
     return "planned";
   }
 
@@ -97,7 +97,13 @@ function getState([first]: Opened, today: string): TalkRow["state"] {
  */
 async function readTalks({ db, now, school }: { db: SchoolsDb; now: Date; school: SchoolFacts }) {
   const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
-  const [talked, waiting] = await Promise.all([readTalked(db), listOpenTalks(db)]);
+  const [talked, open] = await Promise.all([readTalked(db), listOpenTalks(db)]);
+
+  // What somebody left for a day of their own comes up on that day.
+  const waiting = open.filter(
+    (one) => !isForDay(one) || !one.lookAgainOn || toIsoDay(one.lookAgainOn) <= today,
+  );
+
   const noticed = await readNoticed({ db, now, school, talked });
   const openOf = Map.groupBy(waiting, ({ personId }) => personId);
 
@@ -115,9 +121,9 @@ async function readTalks({ db, now, school }: { db: SchoolsDb; now: Date; school
       steps.set(null, []);
     }
 
-    return [...steps.values()].flatMap((open) => {
-      const state = getState(open, today);
-      const ticked = open[0]?.lookAgainOn;
+    return [...steps.values()].flatMap((own) => {
+      const state = getState(own, today);
+      const ticked = own[0]?.lookAgainOn;
 
       const isOver =
         state === "done" &&
@@ -125,16 +131,16 @@ async function readTalks({ db, now, school }: { db: SchoolsDb; now: Date; school
         ticked !== null &&
         toIsoDay(ticked) < addIsoDays({ day: today, days: DAYS_TO_HELP - DAYS_TICKED });
 
-      const about = new Set(open.map(({ why }) => why));
+      const about = new Set(own.map(({ why }) => why));
 
       // The numbers of today, and what was seen then for a thing that isn't so anymore.
       const seen = [
         ...(state === "new" ? news : []),
         ...live.filter(({ is }) => about.has(is)),
-        ...open.flatMap((one) => readSeen(one)),
+        ...own.flatMap((one) => readSeen(one)),
       ].filter((one, index, every) => every.findIndex(({ is }) => is === one.is) === index);
 
-      return isOver ? [] : [{ open, personId, seen, state }];
+      return isOver ? [] : [{ open: own, personId, seen, state }];
     });
   });
 }
