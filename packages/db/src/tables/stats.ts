@@ -13,7 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { learningEventKind } from "./enums";
 
 /**
@@ -46,7 +46,6 @@ export const learningEvents = pgTable(
     startedAt: timestamp("started_at", { precision: 3 }).notNull(),
     titleSnapshot: text("title_snapshot"),
     userId: uuid("user_id").notNull(),
-    ...unused({ weekday: smallint() }),
   },
   (t) => [
     foreignKey({
