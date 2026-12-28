@@ -1,6 +1,6 @@
 "use client";
 
-import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
+import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header-menu";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";

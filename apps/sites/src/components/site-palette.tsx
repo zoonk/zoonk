@@ -7,7 +7,7 @@ import { type SiteSearchResults } from "@zoonk/core/brands/sites/site-content";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useWantLabel } from "@zoonk/learn/company/want-label";
 import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
-import { useSendProblem } from "@zoonk/learner-web/company/problem-start";
+import { useSendProblem } from "@zoonk/learner-web/company/use-problem-box";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
 import { useCompanyPages } from "@zoonk/learner-web/frame/company-links";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
