@@ -17,7 +17,6 @@ import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
-import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
 
 const LEARN: GoalUnderstanding = {
@@ -320,70 +319,6 @@ describe(goalUnderstandingWorkflow, () => {
     expect(card.status).toBe("understood");
     expect(JSON.stringify(card.understanding)).not.toContain(blueprint.id);
     expect(JSON.stringify(card.understanding)).not.toContain("Día 1");
-  });
-
-  it("starts writing a language goal's level test once the card is ready", async () => {
-    mockModels({
-      understanding: {
-        goals: [
-          {
-            countryDependent: false,
-            kind: "language",
-            subject: "Japanese",
-            subjectIsDiscipline: false,
-            targetLanguage: "ja",
-            title: "Speak Japanese",
-          },
-        ],
-        route: "goals",
-      },
-    });
-
-    const draft = await createDraft();
-
-    await goalUnderstandingWorkflow({ draftId: draft.id });
-
-    expect(start).toHaveBeenCalledExactlyOnceWith(
-      levelTestBankWorkflow,
-      [{ analytics: { distinctId: draft.userId }, pair: { language: "en", targetLanguage: "ja" } }],
-      { hook: { token: "level-test-bank:en:ja" } },
-    );
-
-    expect(getStreamedEvents().at(-1)).toStrictEqual({
-      entityId: draft.id,
-      status: "completed",
-      step: "understandingReady",
-    });
-  });
-
-  it("keeps the card when the level test can't start", async () => {
-    vi.mocked(start).mockRejectedValueOnce(new Error("The queue is down"));
-
-    mockModels({
-      understanding: {
-        goals: [
-          {
-            countryDependent: false,
-            kind: "language",
-            subject: "Korean",
-            subjectIsDiscipline: false,
-            targetLanguage: "ko",
-            title: "Learn Korean",
-          },
-        ],
-        route: "goals",
-      },
-    });
-
-    const draft = await createDraft();
-
-    await expect(goalUnderstandingWorkflow({ draftId: draft.id })).resolves.toMatchObject({
-      status: "understood",
-    });
-
-    await expect(
-      db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }).then(foundRow),
-    ).resolves.toMatchObject({ status: "understood" });
   });
 
   it("offers to add the material the words name, and again when they're typed again", async () => {

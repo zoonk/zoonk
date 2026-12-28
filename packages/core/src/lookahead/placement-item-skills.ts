@@ -1,6 +1,6 @@
 import "server-only";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Filter, type Goal, type ItemFormat, db } from "@zoonk/db";
+import { type Filter, type Goal, type ItemFormat, type TransactionClient, db } from "@zoonk/db";
 import { toListeningExam } from "../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../exams/listening/listening-skills";
 import {
@@ -183,8 +183,8 @@ function getNonObjectiveSkillIds(
   ]);
 }
 
-async function loadPickingGoal(goalId: string) {
-  const stored = await db.query.goals.findFirst({
+async function loadPickingGoal(goalId: string, client: TransactionClient = db) {
+  const stored = await client.query.goals.findFirst({
     columns: {
       details: true,
       examBlueprintId: true,
@@ -199,12 +199,12 @@ async function loadPickingGoal(goalId: string) {
     with: { examBlueprint: true, plan: { columns: { graph: true, settings: true } } },
   });
 
-  return stored ? toLearnerExamGoal(stored, db, "store") : null;
+  return stored ? toLearnerExamGoal(stored, client, "store") : null;
 }
 
 /** The goal's listening and written-exam skills, which no question written on demand can ask. */
-export async function loadNonObjectiveSkillIds(goalId: string): Promise<Set<string>> {
-  return getNonObjectiveSkillIds(await loadPickingGoal(goalId));
+export async function loadNonObjectiveSkillIds(goalId: string, client?: TransactionClient) {
+  return getNonObjectiveSkillIds(await loadPickingGoal(goalId, client));
 }
 
 function getUnansweredFilter({

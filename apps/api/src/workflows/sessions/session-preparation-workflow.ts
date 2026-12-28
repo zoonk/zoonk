@@ -5,7 +5,7 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
-import { settleHoldStep } from "../brands/steps/hold-steps";
+import { writeClaimedQuestions } from "../goals/claimed-question-writing";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { prepareFocusTestItems, preparePlacementItems } from "../goals/placement-items";
@@ -101,10 +101,6 @@ async function personalizeLessons({
   });
 }
 
-/**
- * Asked for only by the run about to write them, so a run that writes none sets no company's money
- * aside, and the run that ends the hold is the only one using it.
- */
 async function writeClaimQuestions({
   analytics,
   input: { goalId, userId },
@@ -118,23 +114,28 @@ async function writeClaimQuestions({
     return;
   }
 
-  const { holdId, skillIds } = request;
+  const { questions, skillIds } = request;
+  const { workflowRunId } = getWorkflowMetadata();
 
-  try {
-    await preparePlacementItems({
-      analytics: { ...analytics, holdId },
-      exceptAnswered: true,
-      formats: ["tap"],
-      goalId,
-      later: true,
-      skillIds,
-      workflowRunId: getWorkflowMetadata().workflowRunId,
-    });
-  } finally {
-    if (holdId) {
-      await settleHoldStep(holdId);
-    }
-  }
+  await writeClaimedQuestions({
+    analytics,
+    goalId,
+    questions,
+    runId: workflowRunId,
+    write: async (paid) => {
+      const { written } = await preparePlacementItems({
+        analytics: paid,
+        exceptAnswered: true,
+        formats: ["tap"],
+        goalId,
+        later: true,
+        skillIds,
+        workflowRunId,
+      });
+
+      return written > 0;
+    },
+  });
 }
 
 /**
