@@ -14,10 +14,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
@@ -120,9 +122,9 @@ private fun Missing(
     onOpenStudent: (id: String, name: String) -> Unit,
 ) {
     val notHere = stringResource(R.string.school_today_not_here)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.tuckedIn(NAME_REACH), Arrangement.spacedBy(8.dp)) {
         Box(Modifier.heightIn(min = NAME_HEIGHT), Alignment.Center) {
-            MarkIcon(R.drawable.ic_person_off, Modifier.semantics { contentDescription = notHere }, size = 14.dp)
+            MarkIcon(R.drawable.ic_person_cancel, Modifier.semantics { contentDescription = notHere }, size = 18.dp)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             one.missing.forEach { student ->
@@ -140,5 +142,13 @@ private fun Missing(
     }
 }
 
-/** A finger's reach goes past it, and to whichever name is nearest. */
+/** Takes [reach] less room above and below than it has, so what's only there to be tapped goes over the row's own space. */
+private fun Modifier.tuckedIn(reach: Dp) =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height - 2 * reach.roundToPx()) { placeable.place(0, -reach.roundToPx()) }
+    }
+
+/** A finger reaches past it, to whichever name is nearest. */
 private val NAME_HEIGHT = 36.dp
+private val NAME_REACH = 8.dp

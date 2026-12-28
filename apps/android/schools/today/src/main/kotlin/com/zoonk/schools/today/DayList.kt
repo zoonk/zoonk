@@ -1,6 +1,7 @@
 package com.zoonk.schools.today
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -9,11 +10,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.schools.R
 import com.zoonk.schools.ui.DayRows
 import java.text.Normalizer
@@ -55,6 +59,7 @@ internal fun <T> ColumnScope.DayList(
     if (items.size > EASY_TO_SEE) {
         OutlinedTextField(
             typed,
+            Modifier.fillMaxWidth(),
             placeholder = { Text(words.find) },
             leadingIcon = { MarkIcon(ZoonkR.drawable.ic_search) },
         )
@@ -66,6 +71,7 @@ internal fun <T> ColumnScope.DayList(
                 ),
                 label = words.all,
                 onSelect = { onlyNeeds = it == NEEDS },
+                modifier = Modifier.bleed(16.dp),
                 counts = true,
             )
         }
