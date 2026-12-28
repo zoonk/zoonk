@@ -34,6 +34,11 @@ env:
   # for 30 seconds, so actions/checkout tries again on a new one.
   GIT_HTTP_LOW_SPEED_LIMIT: 1000000
   GIT_HTTP_LOW_SPEED_TIME: 30
+  # The crawls all come from two of github.com's addresses, 140.82.112.3 and 140.82.112.4, and a new
+  # connection often gets the same one. Git tries these others in order instead of looking one up.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: http.curloptResolve
+  GIT_CONFIG_VALUE_0: github.com:443:140.82.114.3,140.82.113.3,140.82.114.4,140.82.113.4
   # setup-node gives the jobs their Node, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
   # Every job builds on top of the build main saved last for it (android-last-build): Gradle skips
