@@ -49,8 +49,6 @@ export async function getSiteProfile({ language, organizationId }: Place) {
   return { ...parts, writing };
 }
 
-export type SiteProfile = Awaited<ReturnType<typeof getSiteProfile>>;
-
 /** One product of the company's own page, on the same rule. */
 export async function getSiteProduct({
   productSlug,

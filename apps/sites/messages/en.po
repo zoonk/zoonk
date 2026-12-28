@@ -1436,12 +1436,6 @@ msgctxt "TJ_eKs"
 msgid "How to use {product}"
 msgstr "How to use {product}"
 
-#. Over the first courses for people who just got one of a company's products, one card for each.
-#: src/components/dashboard/courses/page-courses.tsx
-msgctxt "_aBLH2"
-msgid "Get started"
-msgstr "Get started"
-
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
@@ -2931,16 +2925,17 @@ msgctxt "j0Wbhq"
 msgid "Example answer"
 msgstr "Example answer"
 
-#. Over the names of the groups of courses on a company's page, one for each kind of customer.
+#. In a change to a company's page: what its courses are grouped by.
 #: src/components/dashboard/your-page/page-form.tsx
-msgctxt "QX-gfi"
-msgid "Groups of courses"
-msgstr "Groups of courses"
+msgctxt "kc79d3"
+msgid "Topics"
+msgstr "Topics"
 
+#. Names the field with one topic's name on a company's page. {number} is its place, such as 1.
 #: src/components/dashboard/your-page/page-form.tsx
-msgctxt "lM1Dyj"
-msgid "Group {number}"
-msgstr "Group {number}"
+msgctxt "sloaFo"
+msgid "Topic {number}"
+msgstr "Topic {number}"
 
 #. [language-label] Label for choosing which language of a company's page to edit.
 #. [language-label] Label for choosing the app language.

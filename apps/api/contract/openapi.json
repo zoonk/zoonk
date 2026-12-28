@@ -25486,96 +25486,6 @@
         }
       }
     },
-    "/brands/{brandSlug}/products/{productSlug}": {
-      "get": {
-        "description": "One of a brand's products, with what people do with it and the courses about it. Found while the brand is.",
-        "operationId": "getBrandProduct",
-        "security": [],
-        "summary": "Get a brand's product",
-        "tags": [
-          "Brands"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "brandSlug",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The company's name in its address"
-            },
-            "required": true,
-            "description": "The company's name in its address"
-          },
-          {
-            "in": "path",
-            "name": "productSlug",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The product's name in its address"
-            },
-            "required": true,
-            "description": "The product's name in its address"
-          },
-          {
-            "in": "query",
-            "name": "language",
-            "schema": {
-              "type": "string",
-              "minLength": 2,
-              "maxLength": 10,
-              "description": "The person's app language",
-              "example": "en"
-            },
-            "required": true,
-            "description": "The person's app language"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The product",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandProduct"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/me/brands": {
       "get": {
         "description": "The brands and products the person follows, newest news first, and the other brands they could.",
@@ -26177,6 +26087,96 @@
           },
           "401": {
             "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/products/{productSlug}": {
+      "get": {
+        "description": "One of a brand's products, with what people do with it and the courses about it. Found while the brand is.",
+        "operationId": "getBrandProduct",
+        "security": [],
+        "summary": "Get a brand's product",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "productSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The product's name in its address"
+            },
+            "required": true,
+            "description": "The product's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandProduct"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -96615,163 +96615,6 @@
         ],
         "additionalProperties": false
       },
-      "BrandProduct": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "imageUrl": {
-            "nullable": true,
-            "type": "string"
-          },
-          "line": {
-            "nullable": true,
-            "description": "What it is, in the language asked for, or null until it's written",
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "about": {
-            "nullable": true,
-            "description": "A short text on what it is, or null until it's written",
-            "type": "string"
-          },
-          "brand": {
-            "$ref": "#/components/schemas/BrandSummary"
-          },
-          "courses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandCourse"
-            },
-            "description": "The brand's courses about this product, in its page's order"
-          },
-          "helpUrl": {
-            "nullable": true,
-            "description": "Its official documentation or help",
-            "type": "string"
-          },
-          "howTo": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "description": "Which of `courses` teach how to use it, in the order to take them"
-          },
-          "updates": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandProductUpdate"
-            },
-            "description": "Its releases, newest first"
-          },
-          "uses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandProductUse"
-            },
-            "description": "What people do with it"
-          },
-          "website": {
-            "type": "string",
-            "description": "Its own page on the web"
-          }
-        },
-        "required": [
-          "id",
-          "imageUrl",
-          "line",
-          "name",
-          "slug",
-          "about",
-          "brand",
-          "courses",
-          "helpUrl",
-          "howTo",
-          "updates",
-          "uses",
-          "website"
-        ],
-        "additionalProperties": false
-      },
-      "BrandProductUpdate": {
-        "type": "object",
-        "properties": {
-          "courseSlug": {
-            "nullable": true,
-            "description": "Zoonk's own course that teaches it, at `/c/{courseSlug}` under the brand, or null for none",
-            "type": "string"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "isMonthOnly": {
-            "type": "boolean",
-            "description": "Its pages say only which month, and `publishedAt` is its first day"
-          },
-          "publishedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "courseSlug",
-          "id",
-          "isMonthOnly",
-          "publishedAt",
-          "title"
-        ],
-        "additionalProperties": false
-      },
-      "BrandProductUse": {
-        "type": "object",
-        "properties": {
-          "courseIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "description": "Which of `courses` teach it, in the page's order. Empty for none"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "line": {
-            "nullable": true,
-            "type": "string"
-          },
-          "title": {
-            "type": "string",
-            "description": "Something people do with the product, such as “Get ready for an exam”"
-          }
-        },
-        "required": [
-          "courseIds",
-          "id",
-          "line",
-          "title"
-        ],
-        "additionalProperties": false
-      },
       "FollowedBrandList": {
         "type": "object",
         "properties": {
@@ -97145,6 +96988,163 @@
         "required": [
           "following",
           "needsAgreement"
+        ],
+        "additionalProperties": false
+      },
+      "BrandProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What it is, in the language asked for, or null until it's written",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "about": {
+            "nullable": true,
+            "description": "A short text on what it is, or null until it's written",
+            "type": "string"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/BrandSummary"
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandCourse"
+            },
+            "description": "The brand's courses about this product, in its page's order"
+          },
+          "helpUrl": {
+            "nullable": true,
+            "description": "Its official documentation or help",
+            "type": "string"
+          },
+          "howTo": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Which of `courses` teach how to use it, in the order to take them"
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandProductUpdate"
+            },
+            "description": "Its releases, newest first"
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandProductUse"
+            },
+            "description": "What people do with it"
+          },
+          "website": {
+            "type": "string",
+            "description": "Its own page on the web"
+          }
+        },
+        "required": [
+          "id",
+          "imageUrl",
+          "line",
+          "name",
+          "slug",
+          "about",
+          "brand",
+          "courses",
+          "helpUrl",
+          "howTo",
+          "updates",
+          "uses",
+          "website"
+        ],
+        "additionalProperties": false
+      },
+      "BrandProductUpdate": {
+        "type": "object",
+        "properties": {
+          "courseSlug": {
+            "nullable": true,
+            "description": "Zoonk's own course that teaches it, at `/c/{courseSlug}` under the brand, or null for none",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isMonthOnly": {
+            "type": "boolean",
+            "description": "Its pages say only which month, and `publishedAt` is its first day"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "courseSlug",
+          "id",
+          "isMonthOnly",
+          "publishedAt",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "BrandProductUse": {
+        "type": "object",
+        "properties": {
+          "courseIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Which of `courses` teach it, in the page's order. Empty for none"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "line": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Something people do with the product, such as “Get ready for an exam”"
+          }
+        },
+        "required": [
+          "courseIds",
+          "id",
+          "line",
+          "title"
         ],
         "additionalProperties": false
       },

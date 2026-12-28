@@ -1,25 +1,17 @@
 package com.zoonk.android.feature.brands
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.GenerationRun
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.unknownValue
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.ui.testing.ShownWords
 import com.zoonk.android.ui.testing.appString
-import com.zoonk.api.models.BrandKind
-import com.zoonk.api.models.BrandProfile
 import com.zoonk.api.models.BrandRequest
-import com.zoonk.api.models.BrandSummary
-import com.zoonk.api.models.FollowableBrand
-import com.zoonk.api.models.FollowedBrand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -55,37 +47,6 @@ class BrandsUnknownValuesTest {
         assertTrue(words.containsAll(listOf(appString(R.string.cannot_show_yet), LINE, appString(R.string.brands_change))))
         assertFalse(appString(R.string.load_failed_try_again) in words)
     }
-
-    private fun shownList(rows: BrandRows) =
-        shown.of {
-            BrandsPage(
-                state = LoadState.Loaded(rows),
-                query = rememberTextFieldState(),
-                found = FoundBrands(),
-                rest = null,
-                saving = emptySet(),
-                isRefreshing = false,
-                onRefresh = {},
-                onFollow = {},
-                onOpen = {},
-                onOpenFollowed = {},
-                onStartGoal = {},
-                onBack = {},
-            )
-        }
-
-    private fun shownPage(brand: BrandProfile) =
-        shown.of {
-            BrandPage(
-                brand = brand,
-                jobs = emptyList(),
-                following = false,
-                saving = false,
-                onFollow = {},
-                navigate = {},
-                onBack = {},
-            ) { madeByNote(brand)?.let { Text(it) } }
-        }
 
     private fun shownRequest(request: BrandRequest): List<String> {
         val plan = CompanyPlanViewModel(SavedStateHandle()) { WriteOutcome.Obsolete }

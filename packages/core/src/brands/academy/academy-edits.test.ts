@@ -223,6 +223,7 @@ describe("a company putting its page right", () => {
     });
 
     await change({ id: last.id, model: "AcademyCourse", set: { topicId: second.id } });
+
     await expect(undo(removed)).resolves.toMatchObject({ status: "published" });
 
     await expect(show()).resolves.toMatchObject({
@@ -233,6 +234,18 @@ describe("a company putting its page right", () => {
     await expect(
       change({ id: lead.id, model: "AcademyCourse", set: { topicId: null } }),
     ).resolves.toMatchObject({ status: "published" });
+  });
+
+  it("saves courses whose topic was taken off while they were written", async () => {
+    const { academy, change, organizationId, product, show } = await team();
+    const { save } = await write({ organizationId, product, titles: ["New"] });
+
+    await change({ id: academy.topics.first.id, model: "BrandTopic", remove: true });
+    await save();
+
+    await expect(show()).resolves.toMatchObject({
+      loose: ["Ask for a deposit", "Say no kindly", "New"],
+    });
   });
 
   it("keeps the topic a colleague moved a course to, and never takes another company's", async () => {
