@@ -13,8 +13,13 @@ extension View {
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
         .padding(.horizontal, 6)
-        .background(Color(.background))
-        .alignmentGuide(.top) { $0[VerticalAlignment.center] }
+        .background {
+          // Only the outline behind it: in dark mode the button's fill isn't the page's color.
+          Color(.background).frame(height: 2)
+        }
+        .fixedSize()
+        // No height, so the text centers on the button's edge.
+        .frame(height: 0)
         .padding(.trailing, 12)
         .allowsHitTesting(false)
       }

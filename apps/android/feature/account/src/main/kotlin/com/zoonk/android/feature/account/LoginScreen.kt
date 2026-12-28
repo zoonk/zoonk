@@ -190,7 +190,7 @@ fun Methods(
     val failure = signIn.failure
     val message = failure?.let { failureMessage(it) }
     val invalidEmail = failure == AccountFailure.InvalidEmail || failure == AccountFailure.DisposableEmail
-    LastUsed(signIn.lastLogin == LoginMethod.Email) {
+    LastUsed(signIn.lastLogin == LoginMethod.Email, onOutline = false) {
         OutlinedTextField(
             state = signIn.emailField,
             modifier =
@@ -398,10 +398,11 @@ private fun ProviderButton(
     }
 }
 
-/** "Last used" on the outline of the way in this device used last, as on the web. */
+/** "Last used" on the outline of the way in this device used last, or on the line of a field's label. */
 @Composable
 private fun LastUsed(
     isLastUsed: Boolean,
+    onOutline: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     Box {
@@ -410,12 +411,17 @@ private fun LastUsed(
             Text(
                 text = stringResource(R.string.account_last_used),
                 modifier =
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(end = 12.dp)
-                        .graphicsLayer { translationY = -size.height / 2 }
-                        .background(MaterialTheme.colorScheme.background)
-                        .padding(horizontal = 6.dp),
+                    if (onOutline) {
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(end = 12.dp)
+                            .graphicsLayer { translationY = -size.height / 2 }
+                            .background(MaterialTheme.colorScheme.background)
+                            .padding(horizontal = 6.dp)
+                    } else {
+                        // Its line is 4dp shorter than the label's.
+                        Modifier.align(Alignment.TopEnd).padding(top = 2.dp)
+                    },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall,
             )
