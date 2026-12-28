@@ -85,7 +85,7 @@ struct SkillTestRun: View {
       .reportProblemSheet($report)
       .safeAreaInset(edge: .top, spacing: 0) {
         if !talking && !stopped && (asking || over) {
-          test.progress.listMarginsPadding().padding(.vertical, 8)
+          test.progress.listMarginsPadding().frame(maxWidth: 640).padding(.vertical, 8)
         }
       }
       .alert(Text("Leave the test?", tableName: "SkillTest"), isPresented: $leaving) {

@@ -33,10 +33,11 @@ struct SkillTestTalk: View {
           }
         }
       } else {
-        ScrollView {
+        FillingScrollView(fillsHeight: true) {
           VStack(alignment: .leading, spacing: 24) {
             Text(verbatim: conversation.situation).typeStyle(.question).lineLimit(nil).fixedSize(
               horizontal: false, vertical: true)
+            Spacer(minLength: 0)
             VStack(spacing: 8) {
               Text(character.name.prefix(1).uppercased()).typeStyle(.momentReadout).frame(
                 width: 112, height: 112
@@ -50,7 +51,8 @@ struct SkillTestTalk: View {
               .accessibilityHidden(true)
               Text(verbatim: character.name).typeStyle(.section)
               Text(verbatim: character.role).typeStyle(.meta).foregroundStyle(.mutedForeground)
-            }.frame(maxWidth: .infinity).padding(.vertical, 36)
+            }.frame(maxWidth: .infinity).multilineTextAlignment(.center)
+            Spacer(minLength: 0)
           }.frame(maxWidth: 600).scenePadding()
         }
       }
