@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "oxc", "react", "nextjs", "import", "unicorn", "jsx-a11y", "vitest"],
-  "jsPlugins": ["./packages/oxlint-plugin/index.js"],
+  "jsPlugins": ["./packages/oxlint-plugin/index.js", "eslint-plugin-turbo"],
   "env": { "browser": true, "es2024": true, "node": true },
   "categories": {
     "correctness": "error",
@@ -222,6 +222,38 @@
     "zoonk/unique-sibling-keys": "error"
   },
   "overrides": [
+    // Code Vercel builds or runs. A variable it reads goes in `turbo.json`: `env` when it changes what
+    // a build writes, `passThroughEnv` otherwise. `allowList` is only for what no one sets in Vercel:
+    // our own code, Next.js, Vercel or the system does. Turborepo finds NEXT_PUBLIC_ by itself.
+    {
+      "files": [
+        "apps/*/{next,sentry.*}.config.ts",
+        "apps/*/src/**",
+        "packages/*/next-config.ts",
+        "packages/*/src/**",
+        "scripts/deploy/trim-build-cache.mts"
+      ],
+      "excludeFiles": [
+        "**/*.test.{ts,tsx,mts}",
+        "**/_test-utils/**",
+        "apps/{cli,evals,mailbox,playground}/**",
+        "packages/{e2e,testing}/**"
+      ],
+      "rules": {
+        "turbo/no-undeclared-env-vars": [
+          "error",
+          {
+            "allowList": [
+              "^(API_ON_OWN_ORIGIN|ZOONK_APP|ZOONK_I18N_LOCK_HELD|ZOONK_WRITING_MIGRATION)$",
+              "^(CODEX_PATH|ELOQNT_MESSAGES_PATH|WORKFLOW_DISCOVER_NODE_MODULES)$",
+              "^(FONTCONFIG_FILE|LD_LIBRARY_PATH|PANGOCAIRO_BACKEND)$",
+              "^(INIT_CWD|NODE_ENV|PORT|VERCEL|VITEST)$",
+              "^NEXT_(DEPLOYMENT_ID|PHASE|PUBLIC_.+|RUNTIME)$"
+            ]
+          }
+        ]
+      }
+    },
     {
       "files": [
         "apps/admin/src/**",

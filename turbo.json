@@ -41,6 +41,7 @@
       "APP_FOLLOW_UP_SECRET",
       "CODEX_SANDBOX",
       "DATABASE_*",
+      "BRAND_DOMAINS_TOKEN",
       "BRAND_PAGES_SECRET",
       "MAIN_CACHE_BYPASS_SECRET",
       "NEWSLETTER_SIGNUP_SECRET",
@@ -51,6 +52,7 @@
       "ZOONK_DEV_LAUNCHER_PID",
       "ZOONK_QUEUE_*",
       "ZOONK_QUERY_LOG",
+      "ZOONK_TRIM_BUILD_CACHE",
       "ZOONK_TURBOPACK_SEED"
     ],
     "cacheMaxAge": "7d",
