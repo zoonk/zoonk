@@ -3,7 +3,9 @@ import { type SchoolKind, db, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { type ReadyRole } from "../access/roles";
 import { workInSchool } from "../access/work-in-school";
+import { getRollComparison } from "../classes/roll-order";
 import { toSchoolSearch } from "../official-schools/official-school";
+import { findPlace } from "../places/find-place";
 import { openYear } from "../places/open-year";
 import { type AiHelp, type SchoolChanges } from "../places/place-schema";
 import { type AiTool } from "../schools/school-settings";
@@ -113,6 +115,24 @@ function toRole(key: string, { endedAt, name, place, role }: SeededAdult) {
         reach: "classSubject" as const,
       }
     : { ...row, classId: seededClassId(key, inClass), reach: "schoolClass" as const };
+}
+
+const toNamed = ([givenName, familyName]: SeededName) => ({
+  familyName: familyName || null,
+  givenName,
+});
+
+/** A class's numbers follow its names where the place keeps its lists by number, as an import gives them. */
+function sortByNumber(
+  students: readonly SeededName[],
+  { place, rules }: Pick<SeededSchool, "place" | "rules">,
+): SeededName[] {
+  const { languages, rollOrder } = findPlace({ changes: rules, code: place });
+  const compare = getRollComparison({ language: languages[0], rollOrder });
+
+  return rollOrder === "number"
+    ? students.toSorted((a, b) => compare(toNamed(a), toNamed(b)))
+    : [...students];
 }
 
 const EVERYTHING: SeededContract = {
@@ -276,7 +296,7 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
       }
 
       const enrolled = classes.flatMap(({ grade, name, students: inClass }) =>
-        inClass.map((student, index) => ({
+        sortByNumber(inClass, seeded).map((student, index) => ({
           classId: seededClassId(key, name),
           gradeKey: grade,
           id: seededEnrollmentId(key, student),
