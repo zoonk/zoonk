@@ -31,7 +31,7 @@ private struct SubjectScreen: View {
         Section {
           ForEach(unit.lessons, id: \.key) { row($0) }
         } header: {
-          SectionTitle(Text(verbatim: unit.title))
+          SectionTitle(Text(withSigns: unit.title))
         }
       }
 
@@ -73,7 +73,7 @@ private struct SubjectScreen: View {
         }
       }
     } else {
-      ListRow(Text(verbatim: lesson.title).foregroundStyle(.mutedForeground)) {
+      ListRow(Text(withSigns: lesson.title).foregroundStyle(.mutedForeground)) {
         StatusMark(status: .todo)
           .named(Text("Your class isn’t there yet", tableName: "Study"))
       }

@@ -98,7 +98,7 @@ private struct SharedTests: View {
         AccessibilityStack(alignment: .bottom, spacing: 16) {
           VStack(alignment: .leading, spacing: 4) {
             BigQuantity(pointsText(test.points, of: test.outOf))
-            Text(verbatim: test.title)
+            Text(withSigns: test.title)
               .typeStyle(.rowTitle)
           }
           .frame(maxWidth: .infinity, alignment: .leading)

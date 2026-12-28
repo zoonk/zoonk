@@ -100,7 +100,7 @@ private struct PlayedPractice: View {
     }
     .signed(signing, words: words)
     .onChange(of: scenePhase, initial: true) { _, phase in run.time.setActive(phase == .active) }
-    .sheet(isPresented: $isExplaining) {
+    .presentsSheet(isPresented: $isExplaining) {
       if let checked {
         VerdictExplainSheet {
           isExplaining = false

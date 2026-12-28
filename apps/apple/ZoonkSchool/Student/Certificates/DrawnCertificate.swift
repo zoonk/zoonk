@@ -25,7 +25,7 @@ struct DrawnCertificate: View {
         .foregroundStyle(.mutedForeground)
       Text(verbatim: certificate.name)
         .typeStyle(.section)
-      Text(verbatim: certificate.title)
+      Text(withSigns: certificate.title)
         .typeStyle(.rowTitle)
       Text(verbatim: PlanDate.longText(certificate.completedOn))
         .typeStyle(.data)

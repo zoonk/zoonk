@@ -119,7 +119,7 @@ private struct AskedView: View {
         .buttonStyle(.mainAction)
       }
     }
-    .sheet(item: $counting) { one in
+    .presentsSheet(item: $counting) { one in
       CountSheet(title: title(of: one), count: run.current.hands[one.id], most: one.most) { count in
         store.change { $0.countHands(one.id, count) }
       }

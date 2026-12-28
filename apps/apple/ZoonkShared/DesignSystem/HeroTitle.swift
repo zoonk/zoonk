@@ -10,7 +10,7 @@ struct HeroTitle: View {
   }
 
   var body: some View {
-    let text = Text(title)
+    let text = Text(withSigns: title)
 
     text
       .typeStyle(.heroTitle)

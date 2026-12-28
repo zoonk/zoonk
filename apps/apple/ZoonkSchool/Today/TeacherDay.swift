@@ -245,7 +245,7 @@ private struct ClassCard: View {
       Text(verbatim: className)
         .typeStyle(.heroTitle)
 
-      ForEach(plans, id: \.self) { Text(verbatim: $0).typeStyle(.rowTitle) }
+      ForEach(plans, id: \.self) { Text(withSigns: $0).typeStyle(.rowTitle) }
 
       if let taken {
         let count = String(
@@ -363,7 +363,7 @@ private struct ToCheck: View {
     Section {
       ForEach(roundTests, id: \.assignmentId) { test in
         WebPageRow(
-          words: Text(verbatim: test.title), symbol: "list.clipboard",
+          words: Text(withSigns: test.title), symbol: "list.clipboard",
           detail: [test.className, test.days].joinedFacts(),
           page: WebAddress.school("tests/\(test.assignmentId)"))
       }
