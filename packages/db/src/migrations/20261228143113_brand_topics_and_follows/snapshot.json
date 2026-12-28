@@ -3,17 +3,11 @@
   "version": "10",
   "dialect": "postgres",
   "id": "495010aa-5c3a-48ed-8015-195aa7791d2a",
-  "prevIds": [
-    "b14e9a7e-66a0-4460-a1ab-49e7c771e1b1"
-  ],
+  "prevIds": ["b14e9a7e-66a0-4460-a1ab-49e7c771e1b1"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_topic_words"
-      ],
+      "statementTarget": ["table", "public", "brand_topic_words"],
       "writes": [
         "s|tbl|public.brand_topic_words",
         "n|tbl|public.brand_topic_words",
@@ -22,17 +16,11 @@
         "n|type|public.brand_topic_words",
         "n|rel|public.brand_topic_words_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_topics"
-      ],
+      "statementTarget": ["table", "public", "brand_topics"],
       "writes": [
         "s|tbl|public.brand_topics",
         "n|tbl|public.brand_topics",
@@ -41,17 +29,11 @@
         "n|type|public.brand_topics",
         "n|rel|public.brand_topics_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "follows"
-      ],
+      "statementTarget": ["table", "public", "follows"],
       "writes": [
         "s|tbl|public.follows",
         "n|tbl|public.follows",
@@ -61,17 +43,11 @@
         "n|rel|public.follows_pkey",
         "n|rel|public.follows_user_id_target_key"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "product_use_words"
-      ],
+      "statementTarget": ["table", "public", "product_use_words"],
       "writes": [
         "s|tbl|public.product_use_words",
         "n|tbl|public.product_use_words",
@@ -80,17 +56,11 @@
         "n|type|public.product_use_words",
         "n|rel|public.product_use_words_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "product_uses"
-      ],
+      "statementTarget": ["table", "public", "product_uses"],
       "writes": [
         "s|tbl|public.product_uses",
         "n|tbl|public.product_uses",
@@ -99,17 +69,11 @@
         "n|type|public.product_uses",
         "n|rel|public.product_uses_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "product_words"
-      ],
+      "statementTarget": ["table", "public", "product_words"],
       "writes": [
         "s|tbl|public.product_words",
         "n|tbl|public.product_words",
@@ -118,17 +82,11 @@
         "n|type|public.product_words",
         "n|rel|public.product_words_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "academy_courses"
-      ],
+      "statementTarget": ["table", "public", "academy_courses"],
       "writes": [
         "s|fk|public.academy_courses.academy_courses_shelf_id_fkey",
         "n|fk|public.academy_courses.academy_courses_shelf_id_fkey",
@@ -165,57 +123,33 @@
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "organizations",
-        "links"
-      ],
+      "statementTarget": ["column", "public", "organizations", "links"],
       "writes": [
         "s|col|public.organizations.links",
         "n|col|public.organizations.links",
         "e|col|public.organizations.links"
       ],
-      "reads": [
-        "n|tbl|public.organizations",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.organizations", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "courses",
-        "brand_topic_id"
-      ],
+      "statementTarget": ["column", "public", "courses", "brand_topic_id"],
       "writes": [
         "s|col|public.courses.brand_topic_id",
         "n|col|public.courses.brand_topic_id",
         "e|col|public.courses.brand_topic_id"
       ],
-      "reads": [
-        "n|tbl|public.courses",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.courses", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "products",
-        "position"
-      ],
+      "statementTarget": ["column", "public", "products", "position"],
       "writes": [
         "s|col|public.products.position",
         "n|col|public.products.position",
         "e|col|public.products.position"
       ],
-      "reads": [
-        "n|tbl|public.products",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.products", "n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -240,83 +174,47 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "courses",
-        "courses_brand_topic_id_idx"
-      ],
+      "statementTarget": ["index", "public", "courses", "courses_brand_topic_id_idx"],
       "writes": [
         "s|idx|public.courses_brand_topic_id_idx",
         "n|idx|public.courses_brand_topic_id_idx",
         "e|idx|public.courses_brand_topic_id_idx",
         "n|rel|public.courses_brand_topic_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.courses",
-        "n|sch|public",
-        "n|col|public.courses.brand_topic_id"
-      ]
+      "reads": ["n|tbl|public.courses", "n|sch|public", "n|col|public.courses.brand_topic_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "follows",
-        "follows_organization_id_idx"
-      ],
+      "statementTarget": ["index", "public", "follows", "follows_organization_id_idx"],
       "writes": [
         "s|idx|public.follows_organization_id_idx",
         "n|idx|public.follows_organization_id_idx",
         "e|idx|public.follows_organization_id_idx",
         "n|rel|public.follows_organization_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.follows",
-        "n|sch|public",
-        "n|col|public.follows.organization_id"
-      ]
+      "reads": ["n|tbl|public.follows", "n|sch|public", "n|col|public.follows.organization_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "follows",
-        "follows_person_id_idx"
-      ],
+      "statementTarget": ["index", "public", "follows", "follows_person_id_idx"],
       "writes": [
         "s|idx|public.follows_person_id_idx",
         "n|idx|public.follows_person_id_idx",
         "e|idx|public.follows_person_id_idx",
         "n|rel|public.follows_person_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.follows",
-        "n|sch|public",
-        "n|col|public.follows.person_id"
-      ]
+      "reads": ["n|tbl|public.follows", "n|sch|public", "n|col|public.follows.person_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "follows",
-        "follows_product_id_idx"
-      ],
+      "statementTarget": ["index", "public", "follows", "follows_product_id_idx"],
       "writes": [
         "s|idx|public.follows_product_id_idx",
         "n|idx|public.follows_product_id_idx",
         "e|idx|public.follows_product_id_idx",
         "n|rel|public.follows_product_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.follows",
-        "n|sch|public",
-        "n|col|public.follows.product_id"
-      ]
+      "reads": ["n|tbl|public.follows", "n|sch|public", "n|col|public.follows.product_id"]
     },
     {
       "statementType": "create_index",
@@ -341,31 +239,18 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "product_uses",
-        "product_uses_topic_id_idx"
-      ],
+      "statementTarget": ["index", "public", "product_uses", "product_uses_topic_id_idx"],
       "writes": [
         "s|idx|public.product_uses_topic_id_idx",
         "n|idx|public.product_uses_topic_id_idx",
         "e|idx|public.product_uses_topic_id_idx",
         "n|rel|public.product_uses_topic_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.product_uses",
-        "n|sch|public",
-        "n|col|public.product_uses.topic_id"
-      ]
+      "reads": ["n|tbl|public.product_uses", "n|sch|public", "n|col|public.product_uses.topic_id"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_topic_words"
-      ],
+      "statementTarget": ["table", "public", "brand_topic_words"],
       "writes": [
         "s|fk|public.brand_topic_words.brand_topic_words_topic_id_fkey",
         "n|fk|public.brand_topic_words.brand_topic_words_topic_id_fkey",
@@ -384,11 +269,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_topics"
-      ],
+      "statementTarget": ["table", "public", "brand_topics"],
       "writes": [
         "s|fk|public.brand_topics.brand_topics_organization_id_fkey",
         "n|fk|public.brand_topics.brand_topics_organization_id_fkey",
@@ -407,11 +288,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "courses"
-      ],
+      "statementTarget": ["table", "public", "courses"],
       "writes": [
         "s|fk|public.courses.courses_brand_topic_id_fkey",
         "n|fk|public.courses.courses_brand_topic_id_fkey",
@@ -430,11 +307,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "follows"
-      ],
+      "statementTarget": ["table", "public", "follows"],
       "writes": [
         "s|fk|public.follows.follows_organization_id_fkey",
         "n|fk|public.follows.follows_organization_id_fkey",
@@ -453,11 +326,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "follows"
-      ],
+      "statementTarget": ["table", "public", "follows"],
       "writes": [
         "s|fk|public.follows.follows_person_id_fkey",
         "n|fk|public.follows.follows_person_id_fkey",
@@ -476,11 +345,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "follows"
-      ],
+      "statementTarget": ["table", "public", "follows"],
       "writes": [
         "s|fk|public.follows.follows_product_id_fkey",
         "n|fk|public.follows.follows_product_id_fkey",
@@ -499,11 +364,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "follows"
-      ],
+      "statementTarget": ["table", "public", "follows"],
       "writes": [
         "s|fk|public.follows.follows_user_id_fkey",
         "n|fk|public.follows.follows_user_id_fkey",
@@ -522,11 +383,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "product_use_words"
-      ],
+      "statementTarget": ["table", "public", "product_use_words"],
       "writes": [
         "s|fk|public.product_use_words.product_use_words_use_id_fkey",
         "n|fk|public.product_use_words.product_use_words_use_id_fkey",
@@ -545,11 +402,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "product_uses"
-      ],
+      "statementTarget": ["table", "public", "product_uses"],
       "writes": [
         "s|fk|public.product_uses.product_uses_product_id_fkey",
         "n|fk|public.product_uses.product_uses_product_id_fkey",
@@ -568,11 +421,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "product_uses"
-      ],
+      "statementTarget": ["table", "public", "product_uses"],
       "writes": [
         "s|fk|public.product_uses.product_uses_topic_id_fkey",
         "n|fk|public.product_uses.product_uses_topic_id_fkey",
@@ -591,11 +440,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "product_words"
-      ],
+      "statementTarget": ["table", "public", "product_words"],
       "writes": [
         "s|fk|public.product_words.product_words_product_id_fkey",
         "n|fk|public.product_words.product_words_product_id_fkey",
@@ -1346,14 +1191,10 @@
         "table": "brand_topic_words",
         "name": "brand_topic_words_topic_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "topic_id"
-        ],
+        "columns": ["topic_id"],
         "schemaTo": "public",
         "tableTo": "brand_topics",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1366,14 +1207,10 @@
         "table": "brand_topics",
         "name": "brand_topics_organization_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1386,14 +1223,10 @@
         "table": "courses",
         "name": "courses_brand_topic_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "brand_topic_id"
-        ],
+        "columns": ["brand_topic_id"],
         "schemaTo": "public",
         "tableTo": "brand_topics",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -1406,14 +1239,10 @@
         "table": "follows",
         "name": "follows_organization_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1426,14 +1255,10 @@
         "table": "follows",
         "name": "follows_person_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "person_id"
-        ],
+        "columns": ["person_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1446,14 +1271,10 @@
         "table": "follows",
         "name": "follows_product_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "product_id"
-        ],
+        "columns": ["product_id"],
         "schemaTo": "public",
         "tableTo": "products",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1466,14 +1287,10 @@
         "table": "follows",
         "name": "follows_user_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "user_id"
-        ],
+        "columns": ["user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1486,14 +1303,10 @@
         "table": "product_use_words",
         "name": "product_use_words_use_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "use_id"
-        ],
+        "columns": ["use_id"],
         "schemaTo": "public",
         "tableTo": "product_uses",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1506,14 +1319,10 @@
         "table": "product_uses",
         "name": "product_uses_product_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "product_id"
-        ],
+        "columns": ["product_id"],
         "schemaTo": "public",
         "tableTo": "products",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1526,14 +1335,10 @@
         "table": "product_uses",
         "name": "product_uses_topic_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "topic_id"
-        ],
+        "columns": ["topic_id"],
         "schemaTo": "public",
         "tableTo": "brand_topics",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -1546,14 +1351,10 @@
         "table": "product_words",
         "name": "product_words_product_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "product_id"
-        ],
+        "columns": ["product_id"],
         "schemaTo": "public",
         "tableTo": "products",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1565,10 +1366,7 @@
         "schema": "public",
         "table": "brand_topic_words",
         "name": "brand_topic_words_pkey",
-        "columns": [
-          "topic_id",
-          "language"
-        ],
+        "columns": ["topic_id", "language"],
         "nameExplicit": true,
         "entityType": "pks"
       }
@@ -1579,10 +1377,7 @@
         "schema": "public",
         "table": "product_use_words",
         "name": "product_use_words_pkey",
-        "columns": [
-          "use_id",
-          "language"
-        ],
+        "columns": ["use_id", "language"],
         "nameExplicit": true,
         "entityType": "pks"
       }
@@ -1593,10 +1388,7 @@
         "schema": "public",
         "table": "product_words",
         "name": "product_words_pkey",
-        "columns": [
-          "product_id",
-          "language"
-        ],
+        "columns": ["product_id", "language"],
         "nameExplicit": true,
         "entityType": "pks"
       }
@@ -1607,9 +1399,7 @@
         "schema": "public",
         "table": "brand_topics",
         "name": "brand_topics_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1620,9 +1410,7 @@
         "schema": "public",
         "table": "follows",
         "name": "follows_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1633,9 +1421,7 @@
         "schema": "public",
         "table": "product_uses",
         "name": "product_uses_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1647,12 +1433,7 @@
         "table": "follows",
         "name": "follows_user_id_target_key",
         "nameExplicit": true,
-        "columns": [
-          "user_id",
-          "organization_id",
-          "product_id",
-          "person_id"
-        ],
+        "columns": ["user_id", "organization_id", "product_id", "person_id"],
         "nullsNotDistinct": true,
         "entityType": "uniques"
       }
@@ -1667,10 +1448,7 @@
         "entityType": "checks"
       }
     },
-    {
-      "op": "drop",
-      "key": "indexes\u0000[\"public\",\"academy_courses_shelf_id_position_idx\"]"
-    },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"academy_courses_shelf_id_position_idx\"]" },
     {
       "op": "drop",
       "key": "fks\u0000[\"public\",\"academy_courses\",\"academy_courses_shelf_id_fkey\"]"

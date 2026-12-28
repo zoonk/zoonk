@@ -141,6 +141,7 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.brandHandovers.id,
       to: r.brandHandoverAgreements.handoverId,
     }),
+    follows: r.many.follows({ from: r.brandHandovers.id, to: r.follows.handoverId }),
     hidden: r.one.organizations({
       from: r.brandHandovers.hiddenId,
       optional: false,
@@ -488,6 +489,7 @@ export const relations = defineRelations(tables, (r) => ({
   },
   followUps: { user: r.one.users({ from: r.followUps.userId, optional: false, to: r.users.id }) },
   follows: {
+    handover: r.one.brandHandovers({ from: r.follows.handoverId, to: r.brandHandovers.id }),
     organization: r.one.organizations({ from: r.follows.organizationId, to: r.organizations.id }),
     person: r.one.users({ alias: "followedPerson", from: r.follows.personId, to: r.users.id }),
     product: r.one.products({ from: r.follows.productId, to: r.products.id }),
