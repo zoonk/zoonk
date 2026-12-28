@@ -69,7 +69,7 @@ Read every screen as this reader, in order, knowing only what the screens before
 
 Then answer for each part, in `parts`: its number, `evidence`, the screens that teach it and the ones where the learner does it, with what they do there, and last `isTaught`, true only when a learner who finishes this lesson can do what that part asks. It's kept as the proof that the curriculum is taught, so a doubt is a no, and every no is also one of your issues.
 
-A part the text says is done with the body, with instruments or with other people is done in class. The lesson answers it with the choices that make it go well, so don't ask for more.
+A part done with pencil and paper (writing a number or a word, drawing), with the body, with instruments or with other people is done in class, and a lesson has no field to write in. The lesson answers it with the choices that make it go well, such as telling the right numeral from the ones students really write by mistake. That counts as doing it: the part is taught, so don't ask for more.
 
 {{/curriculum}}
 Don't report style, tone, {{^stage}}length, difficulty, jargon, {{/stage}}missing detail, or choices a careful teacher could reasonably make{{#stage}}, and never report a screen for being a little long{{/stage}}. Report something only when you can say exactly what is wrong and what the correct version is. If nothing is wrong, return an empty list; that is a normal result.

@@ -1,6 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type PlannedCurriculum } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { BIG_NUMBERS_LESSON, BIG_NUMBERS_PLACE } from "../_fixtures/big-numbers-lesson";
 import { SHARING_LESSON, SHARING_LESSON_PLACE } from "../_fixtures/sharing-lesson";
 import { type RealReviewInput } from "./real-cases";
 import { type LessonQualityCheckExpected } from "./test-cases";
@@ -103,4 +104,15 @@ export const SCHOOL_REVIEW_CASES: SchoolCase[] = [
         }),
       ]
     : []),
+  {
+    expected: { verdict: "pass" },
+    id: "pt-children-writing-is-done-on-paper",
+    language: "pt",
+    userInput: {
+      recorded: {
+        context: { ...BIG_NUMBERS_PLACE, activityTemplates: [], spec: BIG_NUMBERS_LESSON.spec },
+        lesson: BIG_NUMBERS_LESSON.lesson,
+      },
+    },
+  },
 ];

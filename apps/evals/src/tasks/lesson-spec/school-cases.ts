@@ -1,6 +1,7 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
+import { BIG_NUMBERS_LESSON, BIG_NUMBERS_PLACE } from "../_fixtures/big-numbers-lesson";
 import { SCHOOL_ITEMS } from "../_fixtures/school-items";
 import { SHARING_LESSON_PLACE } from "../_fixtures/sharing-lesson";
 import { type LessonSpecExpected } from "./visual-test-cases";
@@ -97,6 +98,24 @@ export const SCHOOL_SPEC_CASES: TestCase<LessonSpecExpected, OptionalCountry<Les
         level: "beginner",
         skills: ["Find the whole from a part and its percent"],
         stage: "youngTeens",
+      },
+    },
+    {
+      expectations: `
+        - For children of 8 to 10: writing a number is practiced by choosing the right numeral among the ones children really write by mistake
+        - No screen asks the reader to type, write or fill in a number: a check is always a choice
+        - Every number said in words matches its numeral
+        ${SCHOOL_EXPECTATIONS}
+      `,
+      id: "school-pt-children-write-numbers",
+      userInput: {
+        ...BIG_NUMBERS_PLACE,
+        activityTemplates: listPlannerTemplates(),
+        curriculum: BIG_NUMBERS_LESSON.spec.curriculum,
+        lessonCanDo: BIG_NUMBERS_LESSON.spec.canDo,
+        lessonDescription: BIG_NUMBERS_LESSON.spec.description,
+        lessonTitle: BIG_NUMBERS_LESSON.spec.title,
+        skills: BIG_NUMBERS_LESSON.spec.skills.map(({ name }) => name),
       },
     },
   ];
