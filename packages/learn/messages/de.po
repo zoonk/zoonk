@@ -1330,6 +1330,7 @@ msgid "Time left"
 msgstr "Verbleibende Zeit"
 
 #: src/_components/task-clock.tsx
+#: src/skill-test/skill-test-paused.tsx
 msgctxt "_Romna"
 msgid "time left"
 msgstr "verbleibende Zeit"
@@ -12630,12 +12631,12 @@ msgid "We couldn’t switch goals. Try again."
 msgstr "Wir konnten das Ziel nicht wechseln. Versuch es noch einmal."
 
 #. Under “Calls are paused”, in a speaking test: a problem on our side, and the test waits for its call.
-#. Under “Leave the test?”, in a test with no time limit left.
+#. Under “Leave the test?”, in a test whose clock is stopped.
 #: src/skill-test/skill-test-call-stopped.tsx
 #: src/skill-test/skill-test-frame.tsx
-msgctxt "cPPJL5"
-msgid "What you did is saved. Come back any time to finish it."
-msgstr "Deine bisherigen Antworten sind gespeichert. Komm jederzeit zurück, um den Test zu beenden."
+msgctxt "kMfSoV"
+msgid "Your time is stopped. Come back any time to finish it."
+msgstr "Deine Zeit wurde angehalten. Komm jederzeit zurück, um den Test zu beenden."
 
 #. Under “Your call time is up”, in a speaking test whose call can't go on.
 #: src/skill-test/skill-test-call-stopped.tsx
@@ -12761,6 +12762,18 @@ msgstr "Du kannst nicht noch einmal anrufen, und es bleibt noch Zeit zum Spreche
 msgctxt "mbFNuX"
 msgid "Keep talking"
 msgstr "Weiterreden"
+
+#. Starts a stopped test's clock again, where it was. A button.
+#: src/skill-test/skill-test-paused.tsx
+msgctxt "RTVXrA"
+msgid "Go on"
+msgstr "Weiter"
+
+#. Over the minutes left in a test that a problem on our side interrupted. Nothing they did is lost.
+#: src/skill-test/skill-test-paused.tsx
+msgctxt "zgD616"
+msgid "We had a problem, so your time stopped."
+msgstr "Wir hatten ein Problem, deshalb wurde deine Zeit angehalten."
 
 #. While the browser asks for the microphone, before a language test.
 #: src/skill-test/skill-test-start-actions.tsx

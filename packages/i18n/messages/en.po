@@ -6,6 +6,11 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Number of questions on a test.
+msgctxt "-2GvQl"
+msgid "Questions"
+msgstr "Questions"
+
 #. VoiceOver: the meter while a mind map is read, written and drawn
 msgctxt "-SL0T2"
 msgid "Making your mind map"
@@ -33,6 +38,11 @@ msgstr "get ready for the SAT"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Your plan starts past their basics. A quick test places you in the rest."
+
+#. What you watch.
+msgctxt "-sdBzn"
+msgid "Watch"
+msgstr "Watch"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -177,6 +187,11 @@ msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "Speaking practice calls, fewer than with Plus"
 
+#. What you listen to.
+msgctxt "2K56W2"
+msgid "Listen"
+msgstr "Listen"
+
 msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Go to today’s practice"
@@ -240,6 +255,11 @@ msgctxt "3D9u8j"
 msgid "The mind map couldn’t be made this time."
 msgstr "The mind map couldn’t be made this time."
 
+#. What you do with it.
+msgctxt "3HzlTr"
+msgid "Interest"
+msgstr "Interest"
+
 msgctxt "3NVBlM"
 msgid "{count, plural, one {{arg1} answer} other {{arg1} answers}}"
 msgstr "{count, plural, one {{arg1} answer} other {{arg1} answers}}"
@@ -248,6 +268,11 @@ msgstr "{count, plural, one {{arg1} answer} other {{arg1} answers}}"
 msgctxt "3P12tP"
 msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
 msgstr "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
+
+#. When you started.
+msgctxt "3WEN88"
+msgid "Start"
+msgstr "Start"
 
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
@@ -263,6 +288,11 @@ msgstr "Mock exam · {arg1}"
 msgctxt "4-mpNS"
 msgid "to add them."
 msgstr "to add them."
+
+#. This email must belong to your workplace.
+msgctxt "41Nf5t"
+msgid "Use your work email."
+msgstr "Use your work email."
 
 #. A practical part of the exam that the Focus test can't ask about
 msgctxt "47qLFz"
@@ -377,6 +407,11 @@ msgstr "Still unsure? {arg1}."
 msgctxt "5coPPK"
 msgid "This certificate didn’t load."
 msgstr "This certificate didn’t load."
+
+#. The web address of your own page.
+msgctxt "5fWxiA"
+msgid "Your own address"
+msgstr "Your own address"
 
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
@@ -559,6 +594,11 @@ msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
 msgstr "**{arg1}** of **{arg2}** right"
 
+#. What you play.
+msgctxt "8lVYI0"
+msgid "Play"
+msgstr "Play"
+
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
 msgid "Loading more brands…"
@@ -623,6 +663,11 @@ msgstr "Check the information and try again."
 msgctxt "9aNmfK"
 msgid "Lesson not found"
 msgstr "Lesson not found"
+
+#. A picture of the project.
+msgctxt "9d50va"
+msgid "Choose a picture"
+msgstr "Choose a picture"
 
 #. IRT coherence: easy questions answered wrong
 msgctxt "9gyYPs"
@@ -768,6 +813,11 @@ msgctxt "C-vNRA"
 msgid "Not in the official guide"
 msgstr "Not in the official guide"
 
+#. The DNS records stopped working.
+msgctxt "C3HnYU"
+msgid "Check your records"
+msgstr "Check your records"
+
 #. Under the mind map maker box when the learner can't make another map yet
 #. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
 msgctxt "C82MRk"
@@ -892,6 +942,11 @@ msgstr "Start from a course, or tell Zoonk what you’re getting ready for."
 msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (not heard)"
+
+#. Your address at the company.
+msgctxt "FmX4kl"
+msgid "Work email"
+msgstr "Work email"
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
@@ -1276,6 +1331,11 @@ msgctxt "N37KRv"
 msgid "Continue with email"
 msgstr "Continue with email"
 
+#. Manage your site address on the web.
+msgctxt "N4cks1"
+msgid "Manage domain"
+msgstr "Manage domain"
+
 #. Text the learner can post with their certificate. %1$s is the course's title, %2$s the lessons they studied, such as "12 lessons", and %3$d about how many minutes they studied, under an hour.
 msgctxt "N6RGzd"
 msgid "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # minute of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # minutes of study.}}"
@@ -1365,6 +1425,11 @@ msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "Nothing you did was lost."
 
+#. Connect your own address on the web.
+msgctxt "OelFEl"
+msgid "Connect a domain"
+msgstr "Connect a domain"
+
 #. Asks the learner to confirm the days of an exam held over several days
 msgctxt "Oewufd"
 msgid "Are these your exam dates?"
@@ -1432,6 +1497,11 @@ msgstr "We couldn’t save your answers."
 msgctxt "Q0aJ_u"
 msgid "{arg1} needs {arg2} of its points and isn’t in this mock exam."
 msgstr "{arg1} needs {arg2} of its points and isn’t in this mock exam."
+
+#. Things you use.
+msgctxt "QHu03i"
+msgid "Use"
+msgstr "Use"
 
 #. Says one subject starts from its basics
 #. %1$s is one subject.
@@ -1596,6 +1666,11 @@ msgctxt "SyM6_t"
 msgid "I just finished {arg1} on Zoonk: {arg2}."
 msgstr "I just finished {arg1} on Zoonk: {arg2}."
 
+#. The address needs DNS records.
+msgctxt "T2wAD3"
+msgid "Waiting for your records"
+msgstr "Waiting for your records"
+
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** of {arg2} left"
@@ -1634,6 +1709,11 @@ msgstr "{count, plural, one {# question is blank} other {# questions are blank}}
 msgctxt "U3GViK"
 msgid "Turn off Guided Access to continue with Google."
 msgstr "Turn off Guided Access to continue with Google."
+
+#. Your domain is being disconnected.
+msgctxt "UAZNya"
+msgid "Removing…"
+msgstr "Removing…"
 
 msgctxt "UDVKIY"
 msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
@@ -1947,6 +2027,11 @@ msgstr "This tells me which situations to practice with you."
 msgctxt "ZEw8Gj"
 msgid "{arg1} belongs in {arg2}."
 msgstr "{arg1} belongs in {arg2}."
+
+#. This image couldn’t be used.
+msgctxt "ZIwyqP"
+msgid "Try a different picture."
+msgstr "Try a different picture."
 
 #. Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it.
 msgctxt "ZL2gZJ"
@@ -2356,6 +2441,11 @@ msgctxt "eABUAE"
 msgid "Loading more courses…"
 msgstr "Loading more courses…"
 
+#. Activities you do.
+msgctxt "eDJVHv"
+msgid "Do"
+msgstr "Do"
+
 #. [schedule-label] The day's next block
 msgctxt "eKPC8K"
 msgid "Next"
@@ -2365,6 +2455,11 @@ msgstr "Next"
 msgctxt "eR_yOv"
 msgid "{count, plural, one {{arg1} of {arg2} lesson} other {{arg1} of {arg2} lessons}}"
 msgstr "{count, plural, one {{arg1} of {arg2} lesson} other {{arg1} of {arg2} lessons}}"
+
+#. Too many requests for now.
+msgctxt "eVqMFo"
+msgid "Try again later."
+msgstr "Try again later."
 
 #. A query returned no rows
 msgctxt "eW1muz"
@@ -2436,6 +2531,16 @@ msgstr "About “{arg1}”"
 msgctxt "flt2fw"
 msgid "An extra mock exam"
 msgstr "An extra mock exam"
+
+#. No hints on the test.
+msgctxt "fmRTHk"
+msgid "Hints"
+msgstr "Hints"
+
+#. This list is full.
+msgctxt "fzmL8j"
+msgid "There’s no room for another one."
+msgstr "There’s no room for another one."
 
 #. Shown for a chapter that isn't in the learner's plan
 msgctxt "g0nkQx"
@@ -2779,6 +2884,11 @@ msgctxt "ocNYJ2"
 msgid "Managed on Google Play"
 msgstr "Managed on Google Play"
 
+#. Your document is being read.
+msgctxt "ogiwLk"
+msgid "Reading your CV…"
+msgstr "Reading your CV…"
+
 #. On one exam's plan. %1$s names the learner's other exams that test some of the same topics.
 msgctxt "orBXpL"
 msgid "{count, plural, one {Topics shared with {arg1} count for both exams, so you study them once.} other {Topics shared with {arg1} count for every exam that has them, so you study them once.}}"
@@ -2891,6 +3001,11 @@ msgctxt "rhcVj4"
 msgid "Move later"
 msgstr "Move later"
 
+#. Remove the picture from a project.
+msgctxt "s9qSyk"
+msgid "Remove picture"
+msgstr "Remove picture"
+
 #. Said after the title of a lesson that is being made ready
 msgctxt "sFG3YC"
 msgid ", getting ready"
@@ -2915,6 +3030,11 @@ msgstr "Start from this chapter"
 msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "Practiced every {arg1} lessons in your plan, each draft graded."
+
+#. An edit didn’t save.
+msgctxt "smoTXn"
+msgid "Couldn’t save. Try again."
+msgstr "Couldn’t save. Try again."
 
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
@@ -3052,6 +3172,7 @@ msgid "Upload the official guide so your plan follows the real exam."
 msgstr "Upload the official guide so your plan follows the real exam."
 
 #. Menu for a brand or product page.
+#. More page actions.
 msgctxt "uw8ZKR"
 msgid "More"
 msgstr "More"

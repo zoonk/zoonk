@@ -302,7 +302,7 @@ msgstr "내 로봇 기업"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.odXlk8"
 msgid "Log in"
-msgstr ""
+msgstr "로그인"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
@@ -338,7 +338,7 @@ msgstr "검색"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.uS3qEu"
 msgid "What do you want to do?"
-msgstr ""
+msgstr "무엇을 하고 싶으세요?"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
@@ -413,7 +413,7 @@ msgstr "언덕에서 말고 언덕 전에 변속하기"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.REIuQp"
 msgid "Bikes for getting around town, and how to keep them rolling."
-msgstr ""
+msgstr "동네 이동에 좋은 자전거와 오래 타는 관리법."
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx

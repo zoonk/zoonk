@@ -2784,13 +2784,13 @@ msgstr "Zainteresowania"
 #: src/people/report-sheet.tsx
 msgctxt "2W6yEg"
 msgid "Pretending to be someone"
-msgstr ""
+msgstr "Podszywanie się pod kogoś"
 
 #. A reason to report somebody's page.
 #: src/people/report-sheet.tsx
 msgctxt "gkFYji"
 msgid "Offensive"
-msgstr ""
+msgstr "Obraźliwe treści"
 
 #. A reason to report somebody's page.
 #: src/people/report-sheet.tsx
@@ -2802,19 +2802,19 @@ msgstr "Coś innego"
 #: src/people/report-sheet.tsx
 msgctxt "LseLoM"
 msgid "Spam"
-msgstr ""
+msgstr "Spam"
 
 #. After somebody reports a page.
 #: src/people/report-sheet.tsx
 msgctxt "iTtrFj"
 msgid "Thanks. We’ll take a look."
-msgstr ""
+msgstr "Dzięki. Przyjrzymy się temu."
 
 #. The title over the reasons to report a page. {name} is the person or their work.
 #: src/people/report-sheet.tsx
 msgctxt "I1FGLA"
 msgid "Report {name}"
-msgstr ""
+msgstr "Zgłoś {name}"
 
 #. Read by screen readers over the reasons to report a page.
 #: src/people/report-sheet.tsx
@@ -2826,7 +2826,7 @@ msgstr "Powód"
 #: src/people/report-sheet.tsx
 msgctxt "gOFd68"
 msgid "What’s wrong"
-msgstr ""
+msgstr "Co jest nie tak"
 
 #. Under a skill somebody passed the test of. {date} is a whole date.
 #: src/people/skill-sheet.tsx
@@ -2924,13 +2924,13 @@ msgstr "Umiejętności"
 #: src/people/use-project-goal.ts
 msgctxt "xnO5Lc"
 msgid "Learn to do something like “{title}”: {line}"
-msgstr ""
+msgstr "Nauczyć się robić coś podobnego do „{title}”: {line}"
 
 #. The goal somebody's plan starts from, in the learner's own voice: to do work like somebody else's. {title} is that work's title.
 #: src/people/use-project-goal.ts
 msgctxt "L-7-th"
 msgid "Learn to do something like “{title}”"
-msgstr ""
+msgstr "Nauczyć się robić coś podobnego do „{title}”"
 
 #. The years of a job someone still has. {year} is when it started.
 #: src/people/use-role-years.ts
@@ -2984,7 +2984,7 @@ msgstr "Twój plan w skrócie"
 #: src/profile/verified-mark.tsx
 msgctxt "Z8971h"
 msgid "Verified"
-msgstr ""
+msgstr "Zweryfikowano"
 
 #: src/pronunciation/pronunciation-page.tsx
 msgctxt "mSmk6Q"

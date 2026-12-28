@@ -2623,37 +2623,37 @@ msgstr "Beceriyi düzenle"
 #: src/people/own/typed-interest.tsx
 msgctxt "ujwUYm"
 msgid "A sport or a hobby"
-msgstr ""
+msgstr "Bir spor veya hobi"
 
 #. In the empty field for something somebody listens to.
 #: src/people/own/typed-interest.tsx
 msgctxt "kOU9Ee"
 msgid "An artist or a podcast"
-msgstr ""
+msgstr "Bir sanatçı veya podcast"
 
 #. In the empty field for something somebody plays.
 #: src/people/own/typed-interest.tsx
 msgctxt "dtiG6N"
 msgid "A game or an instrument"
-msgstr ""
+msgstr "Bir oyun veya enstrüman"
 
 #. In the empty field for something somebody reads.
 #: src/people/own/typed-interest.tsx
 msgctxt "GWPG04"
 msgid "A book or a writer"
-msgstr ""
+msgstr "Bir kitap veya yazar"
 
 #. In the empty field for something somebody uses.
 #: src/people/own/typed-interest.tsx
 msgctxt "KKjD9f"
 msgid "An app or a tool"
-msgstr ""
+msgstr "Bir uygulama veya araç"
 
 #. In the empty field for something somebody watches.
 #: src/people/own/typed-interest.tsx
 msgctxt "7IKSTq"
 msgid "A show or a film"
-msgstr ""
+msgstr "Bir dizi veya film"
 
 #. Asked before somebody takes their own page back from others.
 #: src/people/own/unpublish-dialog.tsx
@@ -2671,25 +2671,25 @@ msgstr "Başka kimse göremez. Sayfadaki her şey senin için burada kalır."
 #: src/people/own/use-cv-import.ts
 msgctxt "auYlZI"
 msgid "We couldn’t find your jobs in that file. Try another one, or add them here."
-msgstr ""
+msgstr "Bu dosyada iş deneyimlerini bulamadık. Başka bir dosya dene ya da buraya ekle."
 
 #. When somebody gave too many CVs to read today.
 #: src/people/own/use-cv-import.ts
 msgctxt "GpjBkm"
 msgid "That’s a lot of files for one day. Try again tomorrow."
-msgstr ""
+msgstr "Bugün okumamız için çok fazla dosya var. Yarın tekrar dene."
 
 #. When a picture somebody chose for their public page breaks the rules.
 #: src/people/own/use-picture-outcome.ts
 msgctxt "AtLBJ6"
 msgid "That picture can’t go on a public page. Try another one."
-msgstr ""
+msgstr "Bu fotoğraf herkese açık sayfanda kullanılamaz. Başka bir fotoğraf dene."
 
 #. When a file somebody chose as a picture isn't one we can open.
 #: src/people/own/use-picture-outcome.ts
 msgctxt "E-828k"
 msgid "We couldn’t open that file. Use a JPEG, PNG or WebP picture."
-msgstr ""
+msgstr "Bu dosyayı açamadık. JPEG, PNG veya WebP formatında bir fotoğraf kullan."
 
 #: src/people/own/username-step.tsx
 msgctxt "R76cpj"
@@ -2700,37 +2700,37 @@ msgstr "{username} zaten kullanılıyor"
 #: src/people/own/username-step.tsx
 msgctxt "Erqvf0"
 msgid "Choose your address"
-msgstr ""
+msgstr "Sayfa adresini seç"
 
 #. A switch over what others see.
 #: src/people/own/what-people-see.tsx
 msgctxt "Oz3WOE"
 msgid "Your belt"
-msgstr ""
+msgstr "Kuşağın"
 
 #. Over the switches for what shows at the top of somebody's page.
 #: src/people/own/what-people-see.tsx
 msgctxt "hthlBR"
 msgid "Beside your name"
-msgstr ""
+msgstr "Adının yanında"
 
 #. A switch: whether Google and other search engines may list somebody's page.
 #: src/people/own/what-people-see.tsx
 msgctxt "a1xT35"
 msgid "On Google and other searches"
-msgstr ""
+msgstr "Google ve diğer arama motorlarında"
 
 #. Over the switch for whether search engines may list somebody's page.
 #: src/people/own/what-people-see.tsx
 msgctxt "9z0wY1"
 msgid "Who can find it"
-msgstr ""
+msgstr "Kimler bulabilir"
 
 #. In the empty field that searches the people who work at a company.
 #: src/people/people-list.tsx
 msgctxt "KVAf3a"
 msgid "Name or job"
-msgstr ""
+msgstr "Ad veya unvan"
 
 #: src/people/people-list.tsx
 msgctxt "hjea_j"
@@ -2741,7 +2741,7 @@ msgstr "Yüklenemedi. Tekrar dene."
 #: src/people/people-list.tsx
 msgctxt "9qlqHq"
 msgid "Nobody by that name or job."
-msgstr ""
+msgstr "Bu ada veya unvana sahip kimse yok."
 
 #: src/people/people-list.tsx
 msgctxt "aWpBzj"
@@ -2752,13 +2752,13 @@ msgstr "Daha fazla göster"
 #: src/people/person-belt.tsx
 msgctxt "64x-Qy"
 msgid "{color, select, white {White {level}} yellow {Yellow {level}} orange {Orange {level}} green {Green {level}} blue {Blue {level}} purple {Purple {level}} brown {Brown {level}} red {Red {level}} gray {Gray {level}} black {Black {level}} other {{level}}}"
-msgstr ""
+msgstr "{color, select, white {Beyaz {level}. seviye} yellow {Sarı {level}. seviye} orange {Turuncu {level}. seviye} green {Yeşil {level}. seviye} blue {Mavi {level}. seviye} purple {Mor {level}. seviye} brown {Kahverengi {level}. seviye} red {Kırmızı {level}. seviye} gray {Gri {level}. seviye} black {Siyah {level}. seviye} other {{level}. seviye}}"
 
 #. In the place of the page of somebody the reader blocked.
 #: src/people/person-blocked.tsx
 msgctxt "oohpkh"
 msgid "You blocked {name}"
-msgstr ""
+msgstr "{name} adlı kişiyi engelledin"
 
 #. Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
 #: src/people/person-headline.tsx
@@ -2784,13 +2784,13 @@ msgstr "İlgi alanları"
 #: src/people/report-sheet.tsx
 msgctxt "2W6yEg"
 msgid "Pretending to be someone"
-msgstr ""
+msgstr "Başkasının kimliğine bürünme"
 
 #. A reason to report somebody's page.
 #: src/people/report-sheet.tsx
 msgctxt "gkFYji"
 msgid "Offensive"
-msgstr ""
+msgstr "Uygunsuz içerik"
 
 #. A reason to report somebody's page.
 #: src/people/report-sheet.tsx
@@ -2802,19 +2802,19 @@ msgstr "Başka bir şey"
 #: src/people/report-sheet.tsx
 msgctxt "LseLoM"
 msgid "Spam"
-msgstr ""
+msgstr "Spam"
 
 #. After somebody reports a page.
 #: src/people/report-sheet.tsx
 msgctxt "iTtrFj"
 msgid "Thanks. We’ll take a look."
-msgstr ""
+msgstr "Teşekkürler. İnceleyeceğiz."
 
 #. The title over the reasons to report a page. {name} is the person or their work.
 #: src/people/report-sheet.tsx
 msgctxt "I1FGLA"
 msgid "Report {name}"
-msgstr ""
+msgstr "Şikâyet: {name}"
 
 #. Read by screen readers over the reasons to report a page.
 #: src/people/report-sheet.tsx
@@ -2826,7 +2826,7 @@ msgstr "Neden"
 #: src/people/report-sheet.tsx
 msgctxt "gOFd68"
 msgid "What’s wrong"
-msgstr ""
+msgstr "Sorun ne"
 
 #. Under a skill somebody passed the test of. {date} is a whole date.
 #: src/people/skill-sheet.tsx
@@ -2924,13 +2924,13 @@ msgstr "Beceriler"
 #: src/people/use-project-goal.ts
 msgctxt "xnO5Lc"
 msgid "Learn to do something like “{title}”: {line}"
-msgstr ""
+msgstr "“{title}” gibi bir şey yapmayı öğreniyorum: {line}"
 
 #. The goal somebody's plan starts from, in the learner's own voice: to do work like somebody else's. {title} is that work's title.
 #: src/people/use-project-goal.ts
 msgctxt "L-7-th"
 msgid "Learn to do something like “{title}”"
-msgstr ""
+msgstr "“{title}” gibi bir şey yapmayı öğreniyorum"
 
 #. The years of a job someone still has. {year} is when it started.
 #: src/people/use-role-years.ts
@@ -2984,7 +2984,7 @@ msgstr "Bir bakışta planın"
 #: src/profile/verified-mark.tsx
 msgctxt "Z8971h"
 msgid "Verified"
-msgstr ""
+msgstr "Doğrulandı"
 
 #: src/pronunciation/pronunciation-page.tsx
 msgctxt "mSmk6Q"
