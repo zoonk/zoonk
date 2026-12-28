@@ -1,4 +1,4 @@
-import { SITE_URL } from "@zoonk/utils/url";
+import { MAIN_URL, SITE_URL } from "@zoonk/utils/url";
 import { type NextConfig } from "next";
 
 type Rule<Key extends "headers" | "redirects"> = Awaited<
@@ -28,8 +28,8 @@ const OWN_DOMAIN = String.raw`(?<domain>(?!(?:.*\.)?(?:zoonk\.me|zoonk\.dev|verc
 /** Next.js names its own files by these, so a route per person has another name. */
 const CRAWLER_FILES = { "/robots.txt": "/crawler-rules", "/sitemap.xml": "/site-map" };
 
-/** Next.js and Vercel serve the rest themselves, and `catalog/` is the pictures the local seed uses. */
-const PAGES = String.raw`/:path((?!_next/|_vercel/|catalog/|robots\.txt$|sitemap\.xml$).+)`;
+/** Next.js and Vercel serve the rest themselves. */
+const PAGES = String.raw`/:path((?!_next/|_vercel/|robots\.txt$|sitemap\.xml$).+)`;
 
 type Match = Pick<NonNullable<Rewrite>[number], "has" | "missing">;
 
@@ -64,9 +64,17 @@ function getPreviewRewrites() {
     : [];
 }
 
+const isLocal = !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "development";
+
+/** The seeded people's projects show pictures only Main has. Uploaded ones are in the file store. */
+function getSeedPictureRewrites() {
+  return isLocal ? [{ destination: `${MAIN_URL}/catalog/:path*`, source: "/catalog/:path*" }] : [];
+}
+
 /** @public */
 export function getHostRewrites(): NonNullable<Rewrite> {
   return [
+    ...getSeedPictureRewrites(),
     ...toPage({ host: ":name.zoonk.me", match: { has: [{ type: "host", value: PEOPLE }] } }),
     ...toPage({ host: ":domain", match: { has: [{ type: "host", value: OWN_DOMAIN }] } }),
     ...getPreviewRewrites(),

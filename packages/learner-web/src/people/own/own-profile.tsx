@@ -4,23 +4,12 @@ import { type OwnPage } from "@zoonk/core/people/profile/contract";
 import { type OwnShare } from "@zoonk/core/people/share/contract";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Page } from "@zoonk/learn/_components/page";
-import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import {
-  ArrowUpDownIcon,
-  FileTextIcon,
-  IdCardLanyardIcon,
-  LockIcon,
-  PencilIcon,
-  ShareIcon,
-} from "lucide-react";
+import { FileTextIcon, PencilIcon, ShareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useSelectedLayoutSegments } from "next/navigation";
 import { useState } from "react";
-import { Link } from "../../i18n/navigation";
 import { PERSON_TABS } from "../person-tab-list";
 import { PersonTabs } from "../person-tabs";
 import { CvReading } from "./cv-reading";
@@ -28,10 +17,11 @@ import { CvSheet } from "./cv-sheet";
 import { DetailsSheet } from "./details-sheet";
 import { OrderSheet } from "./order-sheet";
 import { OwnHeader } from "./own-header";
+import { type Opened, OwnMenu, useOpenSection } from "./own-menu";
 import { OwnPageProvider, useOwnPage } from "./own-page-context";
 import { type SortedSection } from "./page-edits";
 import { PhotoSheet } from "./photo-sheet";
-import { PublishSheet } from "./publish-sheet";
+import { PublishSheet, SeenSheet } from "./publish-sheet";
 import { RemovedNotice, ReviewButton } from "./removed-page";
 import { RoleSheet } from "./role-sheet";
 import { ShareSheet } from "./share-sheet";
@@ -40,58 +30,6 @@ import { useAskedStep } from "./use-asked-step";
 import { useCvImport } from "./use-cv-import";
 import { useFileDrop } from "./use-file-drop";
 import { useOwnAddress } from "./use-own-address";
-
-type Opened = "cv" | "details" | "order" | "photo" | "publish" | "share" | "unpublish" | "work";
-
-const SORTED: readonly SortedSection[] = ["interests", "projects", "skills"];
-
-function useOpenSection(): SortedSection | null {
-  const segments = useSelectedLayoutSegments();
-  return SORTED.find((section) => segments.includes(section)) ?? null;
-}
-
-function OwnMenu({ onOpen }: { onOpen: (opened: Opened) => void }) {
-  const t = useExtracted();
-  const { page } = useOwnPage();
-  const section = useOpenSection();
-
-  return (
-    <TaskHeaderMenu>
-      <DropdownMenuItem onClick={() => onOpen("cv")}>
-        <FileTextIcon aria-hidden="true" />
-        {t({
-          description: "Fills somebody's page from their CV. A button.",
-          message: "Add your CV",
-        })}
-      </DropdownMenuItem>
-      {section && page[section].length > 1 && (
-        <DropdownMenuItem onClick={() => onOpen("order")}>
-          <ArrowUpDownIcon aria-hidden="true" />
-          {t({
-            description: "Over a list somebody puts in the order they want.",
-            message: "Change the order",
-          })}
-        </DropdownMenuItem>
-      )}
-      <DropdownMenuItem render={<Link href="/profile" />}>
-        <IdCardLanyardIcon aria-hidden="true" />
-        {t({
-          description: "Opens the settings where somebody changes both.",
-          message: "Name and username",
-        })}
-      </DropdownMenuItem>
-      {page.state === "public" && (
-        <DropdownMenuItem onClick={() => onOpen("unpublish")}>
-          <LockIcon aria-hidden="true" />
-          {t({
-            description: "Takes somebody's own page back from others.",
-            message: "Make it private",
-          })}
-        </DropdownMenuItem>
-      )}
-    </TaskHeaderMenu>
-  );
-}
 
 function OwnBar({
   isEmpty,
@@ -164,6 +102,8 @@ function OpenedSheet({
           onPublished={() => onOpen("share")}
         />
       );
+    case "seen":
+      return <SeenSheet onClose={close} />;
     case "share":
       return share && <ShareSheet onClose={close} share={share} />;
     case "unpublish":

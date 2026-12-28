@@ -21,6 +21,7 @@ import { savePageDetailsAction } from "./own-page-actions";
 import { useOwnPage, usePageSave } from "./own-page-context";
 import { RefusedNote } from "./refused-note";
 import { RowSwitch } from "./row-switch";
+import { type RefusedRows } from "./use-refused-rows";
 import { useShowPhoto } from "./use-show-photo";
 import { useShowPlace } from "./use-show-place";
 
@@ -65,12 +66,12 @@ function Group({ children, title }: { children: React.ReactNode; title: string }
 type Item = { detail?: string | null; id: string; isShown: boolean; title: string };
 
 function RowsGroup({
-  refusedIds,
+  refused,
   rows,
   section,
   title,
 }: {
-  refusedIds: readonly string[];
+  refused: RefusedRows;
   rows: readonly Item[];
   section: PageSection;
   title: string;
@@ -82,11 +83,17 @@ function RowsGroup({
           <Row
             detail={detail}
             isOn={isShown}
-            isRefused={isShown && refusedIds.includes(id)}
+            isRefused={refused.ids.includes(id)}
             key={id}
             title={name}
           >
-            <RowSwitch id={id} isShown={isShown} label={name} section={section} />
+            <RowSwitch
+              id={id}
+              isShown={isShown}
+              label={name}
+              marked={refused.forRow(id)}
+              section={section}
+            />
           </Row>
         ))}
       </Group>
@@ -95,12 +102,12 @@ function RowsGroup({
 }
 
 /** What's at the top: their photo, belt and city, and whether a search engine may list it all. */
-function TopGroup({ page, refusedIds }: { page: OwnPage; refusedIds: readonly string[] }) {
+function TopGroup({ page, refused }: { page: OwnPage; refused: RefusedRows }) {
   const t = useExtracted();
   const getBelt = useBeltName();
   const { save } = usePageSave();
   const showPhoto = useShowPhoto();
-  const showPlace = useShowPlace();
+  const showPlace = useShowPlace({ marked: refused.forRow("place") });
   const photo = t({ description: "A switch over what others see.", message: "Your photo" });
   const belt = t({ description: "A switch over what others see.", message: "Your belt" });
   const city = t({ description: "A switch over what others see.", message: "Where you live" });
@@ -143,7 +150,7 @@ function TopGroup({ page, refusedIds }: { page: OwnPage; refusedIds: readonly st
         <Row
           detail={page.place}
           isOn={page.showsPlace}
-          isRefused={page.showsPlace && refusedIds.includes("place")}
+          isRefused={refused.ids.includes("place")}
           title={city}
         >
           <Switch aria-label={city} checked={page.showsPlace} onCheckedChange={showPlace} />
@@ -185,8 +192,8 @@ function SearchGroup({ page }: { page: OwnPage }) {
   );
 }
 
-/** Everything on the page, each thing with its switch. `refusedIds`: what kept it from going public. */
-export function WhatPeopleSee({ refusedIds }: { refusedIds: readonly string[] }) {
+/** Everything on the page, each thing with its switch. `refused`: what can't be public. */
+export function WhatPeopleSee({ refused }: { refused: RefusedRows }) {
   const t = useExtracted();
   const { page } = useOwnPage();
   const names = usePersonTabNames();
@@ -196,7 +203,7 @@ export function WhatPeopleSee({ refusedIds }: { refusedIds: readonly string[] })
   return (
     <>
       <RowsGroup
-        refusedIds={refusedIds}
+        refused={refused}
         rows={page.experience.flatMap(({ name, roles }) =>
           roles.map(({ id, isShown, title }) => ({ detail: name, id, isShown, title })),
         )}
@@ -204,13 +211,13 @@ export function WhatPeopleSee({ refusedIds }: { refusedIds: readonly string[] })
         title={names.experience}
       />
       <RowsGroup
-        refusedIds={refusedIds}
+        refused={refused}
         rows={page.projects.map(({ id, isShown, title }) => ({ id, isShown, title }))}
         section="projects"
         title={names.projects}
       />
       <RowsGroup
-        refusedIds={refusedIds}
+        refused={refused}
         rows={page.skills.map((skill) => ({
           detail: getDetail(skill),
           id: skill.id,
@@ -221,7 +228,7 @@ export function WhatPeopleSee({ refusedIds }: { refusedIds: readonly string[] })
         title={names.skills}
       />
       <RowsGroup
-        refusedIds={refusedIds}
+        refused={refused}
         rows={page.interests.map(({ id, isShown, line, title }) => ({
           detail: line,
           id,
@@ -232,7 +239,7 @@ export function WhatPeopleSee({ refusedIds }: { refusedIds: readonly string[] })
         title={names.interests}
       />
       <RowsGroup
-        refusedIds={refusedIds}
+        refused={refused}
         rows={page.links.map((link) => ({
           id: link.id,
           isShown: link.isShown,
@@ -241,7 +248,7 @@ export function WhatPeopleSee({ refusedIds }: { refusedIds: readonly string[] })
         section="links"
         title={t({ description: "Over somebody's other web addresses.", message: "Links" })}
       />
-      <TopGroup page={page} refusedIds={refusedIds} />
+      <TopGroup page={page} refused={refused} />
       <SearchGroup page={page} />
     </>
   );

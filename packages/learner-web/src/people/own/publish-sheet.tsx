@@ -17,8 +17,42 @@ import { useState, useTransition } from "react";
 import { useOwnPage, useShowOutcome } from "./own-page-context";
 import { type PublishOutcome, publishPageAction } from "./publish-actions";
 import { BirthFields, NotYet, YEAR_LENGTH } from "./publish-age";
+import { type RefusedRows, useRefusedRows } from "./use-refused-rows";
 import { UsernameStep } from "./username-step";
 import { WhatPeopleSee } from "./what-people-see";
+
+function Everything({ refused, title }: { refused: RefusedRows; title: string }) {
+  return (
+    <>
+      <SheetHeader>
+        <DrawerTitle>{title}</DrawerTitle>
+      </SheetHeader>
+      <DrawerContent className="flex flex-col gap-6 pt-2">
+        <WhatPeopleSee refused={refused} />
+      </DrawerContent>
+    </>
+  );
+}
+
+/** The same over a page that's public already, where each switch counts as it moves. */
+export function SeenSheet({ onClose }: { onClose: () => void }) {
+  const t = useExtracted();
+  const refused = useRefusedRows();
+
+  return (
+    <Drawer onOpenChange={(open) => !open && onClose()} open>
+      <DrawerPopup initialFocus={false}>
+        <Everything
+          refused={refused}
+          title={t({
+            description: "Opens, and is over, everything on somebody's own public page.",
+            message: "What people see",
+          })}
+        />
+      </DrawerPopup>
+    </Drawer>
+  );
+}
 
 /** Everything people will see, each with its switch, then the year only once. */
 function PublishStep({
@@ -39,7 +73,7 @@ function PublishStep({
   const [month, setMonth] = useState("");
   // A year they gave on another visit is asked about no more, only its month.
   const [ageNeeded, setAgeNeeded] = useState(page.ageNeeded);
-  const [refusedIds, setRefusedIds] = useState<readonly string[]>([]);
+  const refused = useRefusedRows();
 
   const asksMonth = ageNeeded === "birthMonth";
   const isAnswered = !ageNeeded || (asksMonth ? Boolean(month) : year.length === YEAR_LENGTH);
@@ -53,7 +87,7 @@ function PublishStep({
       }
     } else if (outcome.status === "refused") {
       refuse(outcome.texts);
-      setRefusedIds(outcome.ids);
+      refused.mark(outcome.ids);
 
       if (outcome.ids.some((id) => id === "line" || id === "contact")) {
         onFix();
@@ -88,17 +122,13 @@ function PublishStep({
 
   return (
     <>
-      <SheetHeader>
-        <DrawerTitle>
-          {t({
-            description: "Over everything on somebody's page, before it's public.",
-            message: "What people will see",
-          })}
-        </DrawerTitle>
-      </SheetHeader>
-      <DrawerContent className="flex flex-col gap-6 pt-2">
-        <WhatPeopleSee refusedIds={refusedIds} />
-      </DrawerContent>
+      <Everything
+        refused={refused}
+        title={t({
+          description: "Over everything on somebody's page, before it's public.",
+          message: "What people will see",
+        })}
+      />
       <DrawerFooter
         note={
           ageNeeded && (

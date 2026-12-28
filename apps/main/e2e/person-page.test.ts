@@ -16,6 +16,11 @@ async function addJob(page: Page, { company, title }: { company: string; title: 
   await expect(sheet).toBeHidden();
 }
 
+async function isInSitemap(page: Page, address: string) {
+  const response = await page.request.get("/sitemaps/people/sitemap/0.xml");
+  return (await response.text()).includes(`${address}<`);
+}
+
 test("someone fills their page, keeps one job to themselves, and only the rest is ever public", async ({
   browser,
 }) => {
@@ -60,6 +65,21 @@ test("someone fills their page, keeps one job to themselves, and only the rest i
   // Closing it goes on to the page's own address, which draws the screen again.
   await owner.getByRole("button", { name: "Close" }).click();
   await owner.waitForURL(`**${address}`);
+
+  await owner.getByRole("button", { name: "Screen options" }).click();
+  await owner.getByRole("menuitem", { name: "What people see" }).click();
+
+  await expect.poll(() => isInSitemap(visitor, address)).toBe(true);
+
+  await owner.getByRole("switch", { name: "On Google and other searches" }).click();
+
+  await expect.poll(() => isInSitemap(visitor, address)).toBe(false);
+
+  await visitor.goto(address);
+
+  await expect(visitor.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/u);
+
+  await owner.getByRole("button", { name: "Close" }).click();
 
   await owner.getByRole("button", { name: "Screen options" }).click();
   await owner.getByRole("menuitem", { name: "Make it private" }).click();
