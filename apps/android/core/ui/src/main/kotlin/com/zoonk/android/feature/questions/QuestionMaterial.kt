@@ -47,6 +47,10 @@ import java.time.Instant
 val Question.hasPassage: Boolean
     get() = !context.isNullOrBlank() || (set?.listening == null && !set?.text.isNullOrBlank())
 
+/** Whether a question comes with something to read or look at. A recording is heard, not read. */
+val Question.hasSupport: Boolean
+    get() = hasPassage || set?.let { it.listening == null } == true || image != null || visual != null
+
 /**
  * Whether a question gives the learner enough to look at for a side of a tablet
  * ([com.zoonk.android.ui.scaffold.SpreadScreen]): what its set shares, a picture, a chart, a long text or a tall table.

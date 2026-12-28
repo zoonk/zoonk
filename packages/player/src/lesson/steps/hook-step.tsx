@@ -39,6 +39,17 @@ function HookGuess({
 
   const selectedId = answer?.kind === "hook" ? answer.optionId : null;
   const { data, question } = splitQuestionData(step.content.question);
+  const hasSupport = [hasPicture, step.content.visual, data].some(Boolean);
+
+  const chip = (
+    <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
+      {t({
+        description:
+          "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.",
+        message: "Just a guess, it doesn’t count",
+      })}
+    </Eyebrow>
+  );
 
   return (
     <PlayerChoiceScene>
@@ -46,25 +57,26 @@ function HookGuess({
         fillsPage={
           hasPicture || Boolean(step.content.visual) || isLongReading(step.content.question)
         }
-        support={
-          <>
+        question={
+          question && (
             <PlayerChoiceScenePrompt>
-              <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
-                {t({
-                  description:
-                    "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.",
-                  message: "Just a guess, it doesn’t count",
-                })}
-              </Eyebrow>
+              {!hasSupport && chip}
+              <LessonQuestion>{question}</LessonQuestion>
+            </PlayerChoiceScenePrompt>
+          )
+        }
+        recap={recap}
+        support={
+          hasSupport && (
+            <PlayerChoiceScenePrompt>
+              {chip}
               <ScreenSupport>
                 <LessonStepPicture asks priority step={step} />
                 <LessonVisual compact visual={step.content.visual} />
                 <LessonContext>{data ?? undefined}</LessonContext>
               </ScreenSupport>
-              <LessonQuestion>{question}</LessonQuestion>
             </PlayerChoiceScenePrompt>
-            {recap}
-          </>
+          )
         }
       >
         <LessonChoiceOptions

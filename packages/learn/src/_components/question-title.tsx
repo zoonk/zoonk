@@ -1,5 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { questionFillsPage } from "../_utils/fills-page";
+import { questionFillsPage, questionHasSupport } from "../_utils/fills-page";
 import { QUESTION_FOCUS_CLASS } from "../questions/focus-question";
 import { ItemStem, ItemSupport } from "../questions/item-text";
 import { QuestionPages } from "./question-pages";
@@ -78,41 +78,40 @@ export function QuestionLead({
 }) {
   const locale = question.entry?.locale;
 
-  const support = (
-    <>
-      {media}
-      <ItemSupport
-        context={question.context}
-        image={question.image}
-        locale={locale}
-        visual={question.visual}
-      />
-      {withTitle && (
-        <QuestionTitle
-          locale={locale}
-          muted={graded}
-          tabIndex={tabIndex}
-          text={question.question}
-        />
-      )}
-    </>
-  );
-
-  const hasReading = [
-    withTitle,
-    question.context,
-    question.image,
-    question.visual,
-    question.set?.text,
-  ].some(Boolean);
+  const hasSupport = questionHasSupport(question);
 
   return (
     <QuestionPages
       fillsPage={questionFillsPage(question)}
-      support={hasReading && support}
+      question={
+        withTitle && (
+          <>
+            {!hasSupport && media}
+            <QuestionTitle
+              locale={locale}
+              muted={graded}
+              tabIndex={tabIndex}
+              text={question.question}
+            />
+          </>
+        )
+      }
       readingKey={question.itemId}
+      support={
+        hasSupport && (
+          <>
+            {media}
+            <ItemSupport
+              context={question.context}
+              image={question.image}
+              locale={locale}
+              visual={question.visual}
+            />
+          </>
+        )
+      }
     >
-      {!hasReading && support}
+      {!hasSupport && !withTitle && media}
       {children}
     </QuestionPages>
   );

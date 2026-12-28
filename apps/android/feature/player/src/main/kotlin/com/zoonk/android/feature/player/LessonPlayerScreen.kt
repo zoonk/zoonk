@@ -174,7 +174,6 @@ import com.zoonk.android.feature.player.steps.offersDontKnow
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
 import com.zoonk.android.feature.player.steps.rememberScreenWork
-import com.zoonk.android.feature.player.steps.standaloneCheck
 import com.zoonk.android.feature.practice.rememberOffline
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
@@ -497,7 +496,6 @@ fun LessonPlayer(
     }
 
     // A screen with nothing for the learner's page, and no buddy's help beside its text, stays one centered column.
-    val standalone = shownStep?.standaloneCheck == true && !hasRecap && !beside
     val turnShows = screen?.step?.let { it.drawsTurn || beside } != false
     val fillsPage =
         screen?.step?.let { step -> step.fillsPage || lesson.appliedFigures.any { it.stepId.toString() == step.id } } == true
@@ -508,7 +506,6 @@ fun LessonPlayer(
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
         spreads = state?.run !is LessonRun.Refused && (turnShows || keepsWhole) && playing == null,
-        singlePage = standalone && !keepsWhole,
         hasPassage = screen?.step?.hasPassage == true,
         fillsPage = fillsPage || keepsWhole,
     ) {

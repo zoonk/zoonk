@@ -8,7 +8,6 @@ import {
   PlayerChoiceScene,
   PlayerChoiceSceneOptionText,
   PlayerChoiceSceneOptions,
-  PlayerChoiceScenePrompt,
 } from "./player-choice-scene";
 import { ContextText, QuestionText } from "./question-text";
 import { StepImageView } from "./step-image";
@@ -52,18 +51,8 @@ export function ChoiceStepLayout({
     <PlayerChoiceScene>
       <QuestionPages
         fillsPage={Boolean(image) || isLongReading(context, question)}
-        support={
-          (support || question) && (
-            <>
-              {support}
-              {question && (
-                <PlayerChoiceScenePrompt>
-                  <QuestionText>{question}</QuestionText>
-                </PlayerChoiceScenePrompt>
-              )}
-            </>
-          )
-        }
+        question={question && <QuestionText>{question}</QuestionText>}
+        support={support}
       >
         <PlayerChoiceSceneOptions
           isChecked={result !== undefined && result.checked !== false}

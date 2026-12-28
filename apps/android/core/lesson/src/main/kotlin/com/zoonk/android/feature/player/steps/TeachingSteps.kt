@@ -130,7 +130,6 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.richtext.typesetMath
-import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -356,11 +355,10 @@ internal fun GuessHookView(
             }
         },
         picture = { if (part.showsScreen) StepPicture(step, PictureFrame.Question) },
-        // On a spread the question heads the learner's page, right over the answers it asks for.
         question = {
             Column(verticalArrangement = Arrangement.spacedBy(QUESTION_PART_SPACING)) {
                 if (part.showsScreen) LessonStepVisual(guess.visual, compact = true)
-                if (part.showsTurn) QuestionText(guess.question)
+                AskedQuestion(guess.question, step.hasSupport, part)
             }
         },
         options = {
@@ -621,9 +619,9 @@ internal fun CheckView(
             }
         }
 
+        AskedQuestion(check.question, screen.step?.hasSupport == true, part)
+
         if (part.showsTurn) {
-            // On a spread the question heads the learner's page, right over the answers it asks for.
-            QuestionText(check.question)
             val pictured = screen.step?.takeIf { check.options.any { it.picture != null } }
             // A picture's name lands on it at the check and wraps there, as main's does, in main's two columns. Only a
             // learner's larger text makes one column, when a name wouldn't fit, measured from the start so the check keeps it.
@@ -710,11 +708,11 @@ internal fun TypedAnswerView(
                 if (inOwnWords) Eyebrow(stringResource(R.string.player_in_your_own_words), icon = R.drawable.ic_edit)
                 ContextText(typed.context)
                 LessonStepVisual(typed.visual, compact = true)
-                if (!passageBeside()) QuestionText(typed.question)
             }
         }
 
-        if (part.showsTurn && passageBeside()) QuestionText(typed.question)
+        AskedQuestion(typed.question, step.hasSupport, part)
+
         val sample = state.results[step.id]?.takeIf { !it.checked && it.answerText == null }?.correctAnswer
         if (part.showsTurn && sample != null) {
             if (sample.length > StepResult.BAR_ANSWER_LENGTH) RichText(text = sample, style = MaterialTheme.zoonkType.lessonText)

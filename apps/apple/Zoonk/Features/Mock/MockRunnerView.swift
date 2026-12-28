@@ -314,18 +314,25 @@ private struct MockQuestionCard: View {
     } else {
       switch (part, isPaneSplit) {
       case (.stimulus, true):
-        MockEssayPrompt(question: question)
+        MockEssayPrompt(question: question, showsQuestion: !isOverAnswer)
       case (.stimulus, false):
         VStack(alignment: .leading, spacing: 12) {
           MockEssayPrompt(question: question)
           MockEssayBox(run: run, view: view, question: question, isLocked: isLocked)
         }
       case (.response, true):
+        if isOverAnswer { QuestionTitle(text: question.question) }
         MockEssayBox(run: run, view: view, question: question, isLocked: isLocked)
       case (.response, false):
         EmptyView()
       }
     }
+  }
+
+  /// A short written question about a text goes right over its box, as every question about something
+  /// on the leading page does. A writing task's brief is itself what the learner reads.
+  private var isOverAnswer: Bool {
+    question.writing == nil && (question.context != nil || question.set != nil)
   }
 
   /// Handing in empties the run's questions while this card still draws its last one.
@@ -348,6 +355,7 @@ private struct MockQuestionCard: View {
 /// A written question reads as it does in practice: its topic, the support text, what to write.
 private struct MockEssayPrompt: View {
   let question: MockQuestion
+  var showsQuestion = true
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -364,7 +372,7 @@ private struct MockEssayPrompt: View {
           question: WritingQuestion(context: question.context, text: question.question))
       } else {
         ItemSupportView(context: question.context, image: nil, visual: nil)
-        QuestionTitle(text: question.question)
+        if showsQuestion { QuestionTitle(text: question.question) }
       }
     }
   }

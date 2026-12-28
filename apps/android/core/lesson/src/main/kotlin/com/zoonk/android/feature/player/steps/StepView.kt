@@ -28,6 +28,7 @@ import com.zoonk.android.feature.player.engine.waitsForDrawing
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
+import com.zoonk.android.feature.player.language.MultipleChoiceContent
 import com.zoonk.android.feature.player.language.languageOptionAnswer
 import com.zoonk.android.feature.player.language.replyLines
 import com.zoonk.android.feature.player.language.toExercise
@@ -252,8 +253,7 @@ val LessonStep.hasPassage: Boolean
             }
 
             is StepContent.Language -> {
-                part.kind == StepKind.MultipleChoice &&
-                    !(part.exercise.toExercise()?.content as? ExerciseContent.MultipleChoice)?.content?.context.isNullOrBlank()
+                part.kind == StepKind.MultipleChoice && !part.choice?.context.isNullOrBlank()
             }
 
             is StepContent.TypedAnswer -> {
@@ -264,6 +264,20 @@ val LessonStep.hasPassage: Boolean
                 false
             }
         }
+
+/** Whether a screen's question comes with something to read or look at. */
+internal val LessonStep.hasSupport: Boolean
+    get() =
+        image != null || isOwnPictureDrawing || hasPassage ||
+            when (val part = content) {
+                is StepContent.Guess -> part.content.visual != null
+                is StepContent.Check -> part.content.visual != null
+                is StepContent.TypedAnswer -> part.content.visual != null
+                else -> false
+            }
+
+private val StepContent.Language.choice: MultipleChoiceContent?
+    get() = (exercise.toExercise()?.content as? ExerciseContent.MultipleChoice)?.content
 
 /**
  * Whether a screen gives the learner enough to look at for a side of a tablet
@@ -302,22 +316,13 @@ val LessonStep.fillsPage: Boolean
                 }
 
                 is StepContent.Language -> {
-                    isLongReading(
-                        (part.exercise.toExercise()?.content as? ExerciseContent.MultipleChoice)?.content?.context,
-                    )
+                    part.choice?.image != null || isLongReading(part.choice?.context, part.choice?.question)
                 }
 
                 else -> {
                     false
                 }
             }
-
-/** A check without a stimulus reads as one question, with its choices just below it. */
-val LessonStep.standaloneCheck: Boolean
-    get() {
-        val check = (content as? StepContent.Check)?.content ?: return false
-        return image == null && picture == null && check.context.isNullOrBlank() && check.visual == null
-    }
 
 val LessonStep.drawsTurn: Boolean
     get() =

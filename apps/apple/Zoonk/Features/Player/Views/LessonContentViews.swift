@@ -191,6 +191,30 @@ struct LessonQuestionText: View {
   }
 }
 
+/// A question in its place. On a spread, one about something to read or look at goes on the
+/// learner's page, right over its answers, so a tall text or chart never pushes it out of sight;
+/// one with nothing to face leads.
+struct LessonAskedQuestion: View {
+  @Environment(\.isPaneSplit) private var isPaneSplit
+
+  let step: LessonStep
+  let text: String
+  let part: LessonStepPart
+
+  var body: some View {
+    let parts = LessonQuestionParts(text)
+    let isOverAnswers = isPaneSplit && (step.hasSupport || parts.data != nil)
+
+    if part == .screen, let data = parts.data {
+      LessonContextText(data)
+    }
+
+    if isOverAnswers == (part == .turn), !parts.question.isEmpty {
+      LessonQuestionText(text: parts.question)
+    }
+  }
+}
+
 extension EnvironmentValues {
   @Entry var highlightsLessonTerms = false
   /// The language a language lesson teaches; nil in any other lesson.

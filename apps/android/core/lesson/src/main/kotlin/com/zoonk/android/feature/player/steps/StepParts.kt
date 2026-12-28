@@ -150,6 +150,24 @@ fun QuestionText(text: String) {
     }
 }
 
+/**
+ * A lesson's question, between what it's about and its answers. On a spread it goes with its answers, right over them,
+ * when the screen [hasSupport] to read or look at on the page before the fold, so a tall text or chart never pushes it out
+ * of sight; with nothing to face, it leads.
+ */
+@Composable
+internal fun AskedQuestion(
+    text: String,
+    hasSupport: Boolean,
+    part: StepPart,
+) {
+    val (data, question) = remember(text) { splitQuestionData(text) }
+    val overAnswers = hasSupport || data != null
+
+    if (part.showsScreen) ContextText(data)
+    if (if (overAnswers) part.showsTurn else part.showsScreen) QuestionText(question)
+}
+
 @Composable
 fun ContextText(text: String?) {
     if (text.isNullOrBlank()) return

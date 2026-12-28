@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { languageStep, numberedCheckStep, teachingStep } from "../preview/preview-steps";
 
 describe("lesson pages on a touch screen", () => {
-  it("keeps a picture opposite its answers and the action bar in landscape", async () => {
+  it("keeps a picture opposite its question, answers and action bar in landscape", async () => {
     await atViewport({ height: 820, width: 1180 }, async () => {
       renderLessonPlayer({ lesson: buildLesson([numberedCheckStep()]) });
 
       const picture = page.getByRole("img").first();
+      const question = page.getByRole("heading", { name: numberedCheckContent.question });
       const option = page.getByRole("radio").first();
 
       await expect.element(option).toBeVisible();
@@ -20,6 +22,11 @@ describe("lesson pages on a touch screen", () => {
 
       expect(picture.element().getBoundingClientRect().right).toBeLessThanOrEqual(middle);
       expect(option.element().getBoundingClientRect().left).toBeGreaterThanOrEqual(middle);
+      expect(question.element().getBoundingClientRect().left).toBeGreaterThanOrEqual(middle);
+
+      expect(question.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        option.element().getBoundingClientRect().top,
+      );
 
       const bar = page
         .getByRole("button", { name: /^Check/u })

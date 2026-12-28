@@ -196,7 +196,10 @@ internal data class SetupPage(
     val scroll: ScrollState,
     val bar: MutableState<PageBar?>,
     val passageWidth: Dp?,
-)
+) {
+    /** Whether a question's reading and its answers have a page each. */
+    val splits get() = fold != null || passageWidth != null
+}
 
 internal val LocalSetupPage = compositionLocalOf<SetupPage?> { null }
 

@@ -227,11 +227,7 @@ internal fun MockRunnerView(
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             key(question.itemId) {
-                                if (fold != null) {
-                                    MockQuestionCard(viewModel, run, question, passageBeside = false, StepPart.Screen)
-                                } else {
-                                    MockSupport(run, question)
-                                }
+                                MockQuestionCard(viewModel, run, question, StepPart.Screen)
                             }
                         }
                     }
@@ -261,7 +257,7 @@ internal fun MockRunnerView(
                             key(question.question.set?.id) { MockRecording(viewModel, run, question, speech) }
                             key(question.itemId) {
                                 CompositionLocalProvider(LocalPickKeys provides picks) {
-                                    MockQuestionCard(viewModel, run, question, passage, if (fold != null) StepPart.Turn else StepPart.Whole)
+                                    MockQuestionCard(viewModel, run, question, if (passage || fold != null) StepPart.Turn else StepPart.Whole)
                                 }
                             }
                             MovesNote(run.moves)

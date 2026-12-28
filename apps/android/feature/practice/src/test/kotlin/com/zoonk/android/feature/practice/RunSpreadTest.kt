@@ -94,6 +94,9 @@ class RunSpreadTest {
 
         rule.unfoldBook(folds)
         assertAfterFold("the pick", text("Mars"))
+        // Under a long passage the question would be off the screen while its answers show.
+        assertAfterFold("the question", text("Which is a planet?"))
+        assertTrue("the question sits over its answers", text("Which is a planet?").bottom <= text("Mars").top)
         rule.onNodeWithText("Mars", substring = true).assertIsSelected()
 
         // Android recreates the screen as the book folds; window-testing tells the new one of no fold.
