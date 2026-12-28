@@ -5,7 +5,7 @@
       "comment" : "A current job’s start year."
     },
     "%@ at %@" : {
-      "comment" : "Current job title and company or school.",
+      "comment" : "[job-at-company] Current job title and company or school.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -20,9 +20,6 @@
     },
     "Add" : {
       "comment" : "Add a link."
-    },
-    "Add a job" : {
-      "comment" : "Add work experience."
     },
     "Add a line about you" : {
       "comment" : "Write a short introduction."
@@ -124,7 +121,7 @@
       "comment" : "An edit didn’t save."
     },
     "Do" : {
-      "comment" : "Activities you do."
+      "comment" : "[do-interest] Activities you do."
     },
     "Edit" : {
       "comment" : "Edit your page."
@@ -146,9 +143,6 @@
     },
     "Edit your page" : {
       "comment" : "Edit your details and links."
-    },
-    "End" : {
-      "comment" : "When you finished."
     },
     "Enter the code we sent to %@" : {
       "comment" : "Verify your work email."
@@ -228,7 +222,7 @@
       "comment" : "Web addresses on a page."
     },
     "Listen" : {
-      "comment" : "What you listen to."
+      "comment" : "[listen-interest] What you listen to."
     },
     "Made at" : {
       "comment" : "Job or school where the project was made."
@@ -246,13 +240,13 @@
       "comment" : "A month not yet chosen."
     },
     "More" : {
-      "comment" : "More page actions."
+      "comment" : "[other-options] More page actions."
     },
     "More about it" : {
       "comment" : "Additional details."
     },
     "Name" : {
-      "comment" : "Name of an interest."
+      "comment" : "[item-name] Name of an interest."
     },
     "Name and username" : {
       "comment" : "Edit your account name and username."
@@ -303,7 +297,7 @@
       "comment" : "People already doing this job."
     },
     "Play" : {
-      "comment" : "What you play."
+      "comment" : "[play-interest] What you play."
     },
     "Pretending to be someone" : {
       "comment" : "Report impersonation."
@@ -324,7 +318,7 @@
       "comment" : "Review what will be public."
     },
     "Questions" : {
-      "comment" : "Number of questions on a test."
+      "comment" : "[count-label] Number of questions on a test."
     },
     "Read" : {
       "comment" : "[read-interest] A kind of interest: books."
@@ -336,7 +330,7 @@
       "comment" : "Why you are reporting this."
     },
     "Remove" : {
-      "comment" : "Remove a row from your page."
+      "comment" : "[page-content] Remove a row from your page."
     },
     "Remove %@" : {
       "comment" : "Remove this web address."
@@ -395,9 +389,6 @@
     "Spam" : {
       "comment" : "Report spam."
     },
-    "Start" : {
-      "comment" : "When you started."
-    },
     "Tested" : {
       "comment" : "A skill backed by a passed test."
     },
@@ -438,7 +429,7 @@
       "comment" : "Unblock this person."
     },
     "Use" : {
-      "comment" : "Things you use."
+      "comment" : "[use-interest] Things you use."
     },
     "Use another address" : {
       "comment" : "Change the work email."
@@ -450,7 +441,7 @@
       "comment" : "The address needs DNS records."
     },
     "Watch" : {
-      "comment" : "What you watch."
+      "comment" : "[watch-interest] What you watch."
     },
     "We couldn’t find your jobs in that file. Try another one, or add them here." : {
       "comment" : "No jobs were found in the file."
@@ -535,6 +526,18 @@
     },
     "What you like to read, watch and do" : {
       "comment" : "An empty list of interests."
+    },
+    "Add a job or school" : {
+      "comment" : "Add another place to your experience."
+    },
+    "End date" : {
+      "comment" : "When you finished."
+    },
+    "Job" : {
+      "comment" : "Work experience on your page."
+    },
+    "Start date" : {
+      "comment" : "When you started."
     }
   },
   "version" : "1.0"

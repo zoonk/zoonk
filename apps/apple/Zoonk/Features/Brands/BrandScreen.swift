@@ -151,7 +151,10 @@ private struct BrandPage: View {
           HorizontalScroll {
             HStack(spacing: 8) {
               topic(
-                .all, Text("All", tableName: "Brands", comment: "All courses, before the topics."))
+                .all,
+                Text(
+                  "All", tableName: "Brands",
+                  comment: "[catalog-filter] All courses, before the topics."))
               if finder.hasStart {
                 topic(
                   .start,

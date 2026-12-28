@@ -59,12 +59,12 @@ struct RoleEditor: View {
   @State private var organization: String?
   @State private var rowID = UUID().uuidString.lowercased()
   let page: OwnPage
-  let school: Bool
+  @State private var school: Bool
   let id: String?
   private var role: PeopleSchema.OwnRole? { page.roles.first { $0.id == id } }
   init(page: OwnPage, school: Bool, id: String?) {
     self.page = page
-    self.school = school
+    _school = State(initialValue: school)
     self.id = id
     let role = page.roles.first { $0.id == id }
     let company = id.flatMap(page.rolePlace)
@@ -94,7 +94,7 @@ struct RoleEditor: View {
         : Text("Edit school", tableName: "People", comment: "Change your education.")
     }
     return id == nil
-      ? Text("Add a job", tableName: "People")
+      ? Text("Add your work", tableName: "People")
       : Text("Edit job", tableName: "People", comment: "Change a job on your page.")
   }
 
@@ -103,6 +103,14 @@ struct RoleEditor: View {
       title: heading, request: request, ready: ready, removal: id.map(PageEdit.removeRole),
       save: save
     ) {
+      if id == nil {
+        Picker(selection: $school) {
+          Text("Job", tableName: "People", comment: "Work experience on your page.").tag(false)
+          Text("School", tableName: "People").tag(true)
+        } label: {
+          Text("Experience", tableName: "People")
+        }.pickerStyle(.segmented)
+      }
       PageField(
         title: school
           ? Text("What you studied", tableName: "People", comment: "A course or degree.")
@@ -110,10 +118,10 @@ struct RoleEditor: View {
         limit: 100, issue: request.issue)
       company
       RoleDateField(
-        title: Text("Start", tableName: "People", comment: "When you started."), date: $start)
+        title: Text("Start date", tableName: "People", comment: "When you started."), date: $start)
       if !current {
         RoleDateField(
-          title: Text("End", tableName: "People", comment: "When you finished."), date: $end)
+          title: Text("End date", tableName: "People", comment: "When you finished."), date: $end)
       }
       if reversed {
         Text(

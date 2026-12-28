@@ -241,7 +241,7 @@ private struct OwnPageView: View {
         }
       } label: {
         Label {
-          Text("More", tableName: "People", comment: "More page actions.")
+          Text("More", tableName: "People", comment: "[other-options] More page actions.")
         } icon: {
           Image(systemName: "ellipsis")
         }
@@ -270,12 +270,20 @@ private struct OwnPageView: View {
             }
           }
         }
-        add(
-          .job(nil), "briefcase",
-          Text("Add a job", tableName: "People", comment: "Add work experience."))
-        add(
-          .school(nil), "graduationcap",
-          Text("Add a school", tableName: "People", comment: "Add education."))
+        if page.experience.isEmpty {
+          add(
+            .job(nil), "briefcase",
+            Text("Add your work", tableName: "People"))
+          add(
+            .school(nil), "graduationcap",
+            Text("Add a school", tableName: "People", comment: "Add education."))
+        } else {
+          add(
+            .job(nil), "plus",
+            Text(
+              "Add a job or school", tableName: "People",
+              comment: "Add another place to your experience."))
+        }
       case .projects:
         ForEach(page.projects, id: \.id) { project in
           VStack(alignment: .leading, spacing: 12) {

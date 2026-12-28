@@ -132,7 +132,7 @@ struct PersonHeadline: View {
   var body: some View {
     Text(
       "\(value.title) at \(place)", tableName: "People",
-      comment: "Current job title and company or school."
+      comment: "[job-at-company] Current job title and company or school."
     )
     .tint(Color(.foreground))
     .environment(
@@ -360,11 +360,12 @@ enum InterestKind: String, CaseIterable {
     switch self {
     case .read:
       Text("Read", tableName: "People", comment: "[read-interest] A kind of interest: books.")
-    case .watch: Text("Watch", tableName: "People", comment: "What you watch.")
-    case .listen: Text("Listen", tableName: "People", comment: "What you listen to.")
-    case .play: Text("Play", tableName: "People", comment: "What you play.")
-    case .activity: Text("Do", tableName: "People", comment: "Activities you do.")
-    case .use: Text("Use", tableName: "People", comment: "Things you use.")
+    case .watch: Text("Watch", tableName: "People", comment: "[watch-interest] What you watch.")
+    case .listen:
+      Text("Listen", tableName: "People", comment: "[listen-interest] What you listen to.")
+    case .play: Text("Play", tableName: "People", comment: "[play-interest] What you play.")
+    case .activity: Text("Do", tableName: "People", comment: "[do-interest] Activities you do.")
+    case .use: Text("Use", tableName: "People", comment: "[use-interest] Things you use.")
     }
   }
 }

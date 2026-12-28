@@ -102,7 +102,9 @@ struct ProfileActions: ToolbarContent {
         }
       } label: {
         Label {
-          Text("More", tableName: "Brands", comment: "Menu for a brand or product page.")
+          Text(
+            "More", tableName: "Brands",
+            comment: "[other-options] Menu for a brand or product page.")
         } icon: {
           Image(systemName: "ellipsis")
         }

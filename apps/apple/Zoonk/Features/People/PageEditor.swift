@@ -97,7 +97,9 @@ struct PageFields<Content: View>: View {
                 Button(role: .destructive) {
                   asksRemoval = true
                 } label: {
-                  Text("Remove", tableName: "People", comment: "Remove a row from your page.")
+                  Text(
+                    "Remove", tableName: "People",
+                    comment: "[page-content] Remove a row from your page.")
                 }
               } label: {
                 Label {

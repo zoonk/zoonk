@@ -253,7 +253,7 @@ struct InterestEditor: View {
         Text("Interest", tableName: "People", comment: "What you do with it.")
       }
       PageField(
-        title: Text("Name", tableName: "People", comment: "Name of an interest."),
+        title: Text("Name", tableName: "People", comment: "[item-name] Name of an interest."),
         value: Binding(
           get: { title },
           set: {

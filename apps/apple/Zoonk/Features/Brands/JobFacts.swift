@@ -26,10 +26,13 @@ struct JobFacts: View {
 extension BrandJob.WorkMode {
   fileprivate var name: String {
     switch self {
-    case .hybrid: String(localized: "Hybrid", table: "Brands", comment: "Some days at home.")
+    case .hybrid:
+      String(localized: "Hybrid", table: "Brands", comment: "[work-mode] Some days at home.")
     case .onSite:
-      String(localized: "On site", table: "Brands", comment: "Work at the company’s place.")
-    case .remote: String(localized: "Remote", table: "Brands", comment: "Work from home.")
+      String(
+        localized: "On site", table: "Brands", comment: "[work-mode] Work at the company’s place.")
+    case .remote:
+      String(localized: "Remote", table: "Brands", comment: "[work-mode] Work from home.")
     }
   }
 }
@@ -38,11 +41,16 @@ extension BrandJob.Employment {
   fileprivate var name: String {
     switch self {
     case .contract:
-      String(localized: "Contract", table: "Brands", comment: "A job for a freelancer.")
-    case .fullTime: String(localized: "Full time", table: "Brands", comment: "Job hours.")
-    case .internship: String(localized: "Internship", table: "Brands", comment: "A type of job.")
-    case .partTime: String(localized: "Part time", table: "Brands", comment: "Job hours.")
-    case .temporary: String(localized: "Temporary", table: "Brands", comment: "A job that ends.")
+      String(
+        localized: "Contract", table: "Brands", comment: "[employment] A job for a freelancer.")
+    case .fullTime:
+      String(localized: "Full time", table: "Brands", comment: "[employment] Job hours.")
+    case .internship:
+      String(localized: "Internship", table: "Brands", comment: "[employment] A type of job.")
+    case .partTime:
+      String(localized: "Part time", table: "Brands", comment: "[employment] Job hours.")
+    case .temporary:
+      String(localized: "Temporary", table: "Brands", comment: "[employment] A job that ends.")
     }
   }
 }

@@ -150,7 +150,9 @@ struct PersonSkillScreen: View {
               LabeledContent {
                 Text(questions, format: .number)
               } label: {
-                Text("Questions", tableName: "People", comment: "Number of questions on a test.")
+                Text(
+                  "Questions", tableName: "People",
+                  comment: "[count-label] Number of questions on a test.")
               }
               LabeledContent {
                 Text(verbatim: "0")

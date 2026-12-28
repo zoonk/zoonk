@@ -146,7 +146,7 @@
       "comment" : "Introduction to the job."
     },
     "All" : {
-      "comment" : "All courses, before the topics."
+      "comment" : "[catalog-filter] All courses, before the topics."
     },
     "All brands" : {
       "comment" : "Over every brand, under the ones the person follows."
@@ -158,7 +158,7 @@
       "comment" : "Opens the site where a company can claim its page."
     },
     "Contract" : {
-      "comment" : "A job for a freelancer."
+      "comment" : "[employment] A job for a freelancer."
     },
     "Courses by Zoonk" : {
       "comment" : "The company has no part in these courses."
@@ -170,7 +170,7 @@
       "comment" : "Under the empty list of updates. The value is the product name."
     },
     "Full time" : {
-      "comment" : "Job hours."
+      "comment" : "[employment] Job hours."
     },
     "Get ready" : {
       "comment" : "Starts a plan to prepare for this job."
@@ -179,19 +179,19 @@
       "comment" : "Opens the company’s learning site."
     },
     "Help" : {
-      "comment" : "A product’s help site."
+      "comment" : "[support] A product’s help site."
     },
     "How hiring works" : {
       "comment" : "Over the steps in a hiring process."
     },
     "Hybrid" : {
-      "comment" : "Some days at home."
+      "comment" : "[work-mode] Some days at home."
     },
     "If this is your company, your team can show up here." : {
       "comment" : "People tab of a brand nobody claimed."
     },
     "Internship" : {
-      "comment" : "A type of job."
+      "comment" : "[employment] A type of job."
     },
     "Is this your company?" : {
       "comment" : "Opens how to claim the page."
@@ -200,7 +200,7 @@
       "comment" : "Beside a check marking what the person learned on Zoonk."
     },
     "More" : {
-      "comment" : "Menu for a brand or product page."
+      "comment" : "[other-options] Menu for a brand or product page."
     },
     "More courses" : {
       "comment" : "Other courses about the product."
@@ -230,10 +230,10 @@
       "comment" : "The product has no updates."
     },
     "On site" : {
-      "comment" : "Work at the company’s place."
+      "comment" : "[work-mode] Work at the company’s place."
     },
     "Part time" : {
-      "comment" : "Job hours."
+      "comment" : "[employment] Job hours."
     },
     "People" : {
       "comment" : "People at a company."
@@ -248,7 +248,7 @@
       "comment" : "What a company makes."
     },
     "Remote" : {
-      "comment" : "Work from home."
+      "comment" : "[work-mode] Work from home."
     },
     "Search" : {
       "comment" : "Open course search."
@@ -257,7 +257,7 @@
       "comment" : "How to use the products, in order."
     },
     "Temporary" : {
-      "comment" : "A job that ends."
+      "comment" : "[employment] A job that ends."
     },
     "Updates" : {
       "comment" : "What’s new in the product."
