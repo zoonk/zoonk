@@ -102,7 +102,9 @@ export function OwnExperience() {
               brand={place.brand}
               key={place.roles[0]?.id ?? place.name}
               name={place.name}
-              nameLink={place.brand && <BrandNameLink brand={place.brand} name={place.name} />}
+              renderName={(content) =>
+                place.brand ? <BrandNameLink brand={place.brand}>{content}</BrandNameLink> : content
+              }
             >
               {place.roles.map((role) => (
                 <OwnRole

@@ -58,7 +58,7 @@ export const peoplePaths = {
   "/brands/{brandSlug}/people": {
     get: {
       description:
-        "People who work at a company now, with a proved job on their public page. `now` is what they do there, once the company's team confirmed it.",
+        "People who show a current job there on their public page. Once the company runs its page, only jobs proved by a work email or its team count, and only its team confirms a title.",
       operationId: "listCompanyPeople",
       requestParams: { path: brandPathParamsSchema, query: companyPeopleQuerySchema },
       responses: {

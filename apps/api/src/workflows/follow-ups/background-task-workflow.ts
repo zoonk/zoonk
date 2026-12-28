@@ -52,6 +52,7 @@ export type BackgroundTask = Exclude<
       | "settleSessionDay"
       | "settleTestOutPlans"
       | "expirePersonPage"
+      | "findRoleBrands"
       | "reviewAlphabetLesson"
       | "rewriteLessons"
       | "writeAcademy"

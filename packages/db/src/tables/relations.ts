@@ -75,6 +75,12 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.brandPeriods.id,
     }),
   },
+  brandLookups: {
+    organization: r.one.organizations({
+      from: r.brandLookups.organizationId,
+      to: r.organizations.id,
+    }),
+  },
   brandCharges: {
     period: r.one.brandPeriods({
       from: r.brandCharges.periodId,
@@ -1019,6 +1025,10 @@ export const relations = defineRelations(tables, (r) => ({
     }),
   },
   organizations: {
+    brandLookups: r.many.brandLookups({
+      from: r.organizations.id,
+      to: r.brandLookups.organizationId,
+    }),
     brandClaims: r.many.brandClaimDisputes({
       from: r.organizations.id,
       to: r.brandClaimDisputes.organizationId,

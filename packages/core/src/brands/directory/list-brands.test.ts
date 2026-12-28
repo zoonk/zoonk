@@ -63,7 +63,13 @@ describe(listBrands, () => {
       },
       { id: other.organization.id, isClaimed: true, isVerified: false },
       { id: claimed.organization.id, isClaimed: true, isVerified: false },
-      { color: null, id: zoonk.brand.id, isClaimed: false, isVerified: false, logo: null },
+      {
+        color: null,
+        id: zoonk.brand.id,
+        isClaimed: false,
+        isVerified: false,
+        logo: zoonk.brand.logo,
+      },
     ]);
   });
 
@@ -91,6 +97,27 @@ describe(listBrands, () => {
     const ids = [removed, preview, draft].map(({ organization }) => organization.id);
 
     await expect(listed([...ids, empty.id])).resolves.toStrictEqual([]);
+  });
+
+  it("keeps a company with only a website out of the list but finds it by name", async () => {
+    const name = `North School ${randomUUID()}`;
+    const { id, logo } = await brandFixture({ logo: "https://brand.test/school.png", name });
+
+    await db
+      .insert(tables.brandLookups)
+      .values({
+        finishedAt: new Date(),
+        key: randomUUID(),
+        organizationId: id,
+        runId: randomUUID(),
+      });
+
+    await expect(listed([id])).resolves.toStrictEqual([]);
+    await expect(searchBrands({ language, query: name })).resolves.toMatchObject([{ id, logo }]);
+
+    await expect(
+      searchBrandsAndProducts({ language, limit: 5, query: name }),
+    ).resolves.toMatchObject({ brands: [{ id, logo }] });
   });
 
   it("says nothing in a language the company turned off", async () => {

@@ -69,7 +69,7 @@ describe("a job proved with a work email", () => {
     vi.mocked(sendWorkEmailCode).mockReset();
   });
 
-  it("shows the company to others only once the code comes back, on every job there", async () => {
+  it("proves the link on every job there without confirming a title", async () => {
     const { company, person, role } = await worker();
     const { id: organizationId, slug } = company.organization;
 
@@ -81,7 +81,7 @@ describe("a job proved with a work email", () => {
     });
 
     await expect(getPublicPerson(person.username)).resolves.toMatchObject({
-      experience: [{ brand: null }],
+      experience: [{ brand: { slug } }],
     });
 
     const sent = await sendCode({ email: addressAt(company).toUpperCase(), roleId: role.id });

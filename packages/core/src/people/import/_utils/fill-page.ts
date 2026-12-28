@@ -1,15 +1,13 @@
 import "server-only";
 import { type CvReading } from "@zoonk/ai/tasks/people/read-cv";
-import { type TransactionClient, db, sql, tables } from "@zoonk/db";
+import { type TransactionClient, db, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { readSocialLink } from "@zoonk/utils/social-links";
 import { normalizeString } from "@zoonk/utils/string";
-import { getPublicBrandWhere } from "../../../brands/directory/list-brands";
+import { askForBrands } from "../../brands/ask";
 import { settlePageMission } from "../../mission/settle-page-mission";
 import { type OrderedSection, findNextPosition } from "../../profile/_utils/page-writes";
 import { PAGE_ROW_LIMITS, PAGE_TEXT_LIMITS } from "../../profile/page-limits";
-
-type CvRole = CvReading["roles"][number];
 
 export type FilledPage = { links: number; projects: number; roles: number; skills: number };
 
@@ -75,35 +73,6 @@ function onlyNew<Item>({
   return [...fresh.values()].slice(0, Math.max(0, PAGE_ROW_LIMITS[section] - known.length));
 }
 
-/** The company a job names, when one page and no other has that name. It shows nothing by itself. */
-async function findCompanies(tx: TransactionClient, roles: readonly CvRole[]) {
-  const names = [
-    ...new Set(
-      roles.filter(({ kind }) => kind === "work").map(({ placeName }) => placeName.toLowerCase()),
-    ),
-  ];
-
-  if (names.length === 0) {
-    return new Map<string, string>();
-  }
-
-  const companies = await tx.query.organizations.findMany({
-    columns: { id: true, name: true },
-    where: {
-      AND: [getPublicBrandWhere()],
-      RAW: (row) => sql`lower(${row.name}) = ANY(${sql.param(names)}::text[])`,
-    },
-  });
-
-  const byName = Map.groupBy(companies, ({ name }) => name.toLowerCase());
-
-  return new Map(
-    [...byName].flatMap(([name, [company, other]]) =>
-      company && !other ? [[name, company.id] as const] : [],
-    ),
-  );
-}
-
 type Writer = { isShown: boolean; page: Page; tx: TransactionClient; userId: string };
 
 async function addRoles({ isShown, page, reading, tx, userId }: Writer & { reading: CvReading }) {
@@ -118,17 +87,21 @@ async function addRoles({ isShown, page, reading, tx, userId }: Writer & { readi
     return [];
   }
 
-  const companies = await findCompanies(tx, roles);
+  const places = roles.map(({ kind, placeName }) => ({
+    kind,
+    placeName: fitTo(PAGE_TEXT_LIMITS.placeName, placeName),
+  }));
+
+  const keys = await askForBrands(tx, { places, source: "cv", userId });
 
   return tx
     .insert(tables.profileRoles)
     .values(
-      roles.map((role) => ({
+      roles.map((role, index) => ({
         ...role,
         isShown,
         line: role.line && fitTo(PAGE_TEXT_LIMITS.roleLine, role.line),
-        organizationId:
-          role.kind === "work" ? (companies.get(role.placeName.toLowerCase()) ?? null) : null,
+        lookupKey: keys[index],
         placeName: fitTo(PAGE_TEXT_LIMITS.placeName, role.placeName),
         title: fitTo(PAGE_TEXT_LIMITS.roleTitle, role.title),
         userId,

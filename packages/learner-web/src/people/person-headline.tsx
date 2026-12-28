@@ -2,7 +2,7 @@ import { type ProfileHeadline } from "@zoonk/core/people/public/contract";
 import { useExtracted } from "next-intl";
 import { PersonLink } from "./person-link";
 
-/** What someone does now, and where: a link once an email or the company proved it. */
+/** What someone does now, and where. */
 export function PersonHeadline({
   hasLink = true,
   now: { brand, placeName, title },

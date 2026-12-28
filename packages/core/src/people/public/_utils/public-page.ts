@@ -4,7 +4,7 @@ import { isUsernameSyntaxValid, normalizeUsername } from "@zoonk/auth/username-r
 import { type Filter, db } from "@zoonk/db";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { cacheTag, io } from "next/cache";
-import { getPersonCacheTag, getPersonNameCacheTag } from "../../../cache/tags";
+import { getPersonCacheTag, getPersonNameCacheTag, siteTag } from "../../../cache/tags";
 import { groupByPlace, toHeadline, toPlace, toRole } from "../../_utils/experience";
 import {
   IS_PUBLIC_PERSON,
@@ -128,7 +128,14 @@ export async function findPublicPage(where: Filter<"users">): Promise<PublicPage
   const page = await readPageRows({ rows: "shown", where: { AND: [IS_PUBLIC_PERSON, where] } });
 
   if (page) {
-    cacheTag(getPersonCacheTag(page.id));
+    cacheTag(
+      getPersonCacheTag(page.id),
+      ...new Set(
+        page.profileRoles.flatMap(({ organizationId }) =>
+          organizationId ? [siteTag(organizationId)] : [],
+        ),
+      ),
+    );
   }
 
   return page && toPublicPage(page);

@@ -38,7 +38,7 @@ export const brandPaths = {
   "/brands": {
     get: {
       description:
-        "Every brand with a public page: companies that subscribe, then the others that run theirs, then brands with a public course Zoonk wrote about their products, each group by name.",
+        "Brands with courses, products or jobs. A search also finds public pages without them. Subscribers come first, then other companies that run their pages, then the rest, each group by name.",
       operationId: "listBrands",
       requestParams: { query: brandListQuerySchema },
       responses: {
@@ -52,7 +52,7 @@ export const brandPaths = {
   "/brands/{brandSlug}": {
     get: {
       description:
-        "A brand's public profile. One whose page nobody has claimed is found only when Zoonk has a public course about its products in this language, and a page taken down never is.",
+        "A brand's public profile, including a company or school found from experience. Private pages and those taken down are never included.",
       operationId: "getBrand",
       requestParams: { path: brandPathParamsSchema, query: brandLanguageQuerySchema },
       responses: {

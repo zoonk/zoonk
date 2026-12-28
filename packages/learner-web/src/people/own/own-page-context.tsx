@@ -2,13 +2,16 @@
 
 import { type OwnPage } from "@zoonk/core/people/profile/contract";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { usePoll } from "@zoonk/learn/_utils/use-poll";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { createContext, use, useOptimistic, useState, useTransition } from "react";
 import { type OwnPageOutcome } from "./own-page-outcome";
+import { showPageAgainAction } from "./show-page-again-action";
 
+const CHECK_BRANDS_MS = 4000;
 const FAILED = { status: "failed" } as const;
 
 export type PageEdit = (page: OwnPage) => OwnPage;
@@ -41,6 +44,15 @@ export function OwnPageProvider({
 }) {
   const [refused, setRefused] = useState<readonly string[]>([]);
   const [held, setHeld] = useState<readonly HeldEdit[]>([]);
+
+  usePoll({
+    active:
+      saved.experience.some(({ roles }) => roles.some((role) => role.isFindingBrand)) &&
+      held.length === 0,
+    intervalMs: CHECK_BRANDS_MS,
+    onPoll: () => showPageAgainAction(),
+    startNow: false,
+  });
 
   // A page read since has them saved already.
   const known = held

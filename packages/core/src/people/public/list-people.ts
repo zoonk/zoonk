@@ -4,8 +4,7 @@ import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
 import { getPublicBrandWhere } from "../../brands/directory/list-brands";
-import { getPersonCacheTag, siteTag } from "../../cache/tags";
-import { RUNS_ITS_PAGE } from "../_utils/page-rows";
+import { getCompanyPeopleTag, getPersonCacheTag, siteTag } from "../../cache/tags";
 import { type ListedPerson, foldedMatch, readListedPeople, worksAt } from "./_utils/listed-people";
 import { type PersonSummary } from "./contract";
 
@@ -31,11 +30,12 @@ function toSearchText(query: string): string {
 async function findCompany(brandSlug: string) {
   return db.query.organizations.findFirst({
     columns: { id: true },
-    where: { AND: [getAddressWhere(brandSlug), RUNS_ITS_PAGE] },
+    where: { AND: [getAddressWhere(brandSlug), getPublicBrandWhere()] },
+    with: { brandSite: { columns: { claimedAt: true } } },
   });
 }
 
-/** The people who work at a company now and show it, by name. Their title waits for its team's yes. */
+/** The people who work at a company now and show it, by name. On a claimed page their title waits for its team's yes. */
 export async function listCompanyPeople({
   brandSlug,
   page = 1,
@@ -51,19 +51,19 @@ export async function listCompanyPeople({
     return [];
   }
 
-  cacheTag(siteTag(company.id));
+  cacheTag(siteTag(company.id), getCompanyPeopleTag(company.id));
 
   const people = await readListedPeople({
-    company: company.id,
+    company,
     limit: PEOPLE_PAGE_SIZE,
     offset: (page - 1) * PEOPLE_PAGE_SIZE,
-    where: { profileRoles: worksAt(company.id) },
+    where: { profileRoles: worksAt(company) },
   });
 
   return tagPeople(people);
 }
 
-/** Those of a company's people with these words in their name, or in a title its team confirmed. */
+/** Those of a company's people with these words in their name, or in a title on the list. */
 export async function searchCompanyPeople({
   brandSlug,
   query,
@@ -78,7 +78,11 @@ export async function searchCompanyPeople({
   }
 
   const { profileRoles, users } = tables;
-  const hasTitle = and(isNotNull(profileRoles.confirmedAt), foldedMatch(profileRoles.title, text));
+
+  const hasTitle = and(
+    company.brandSite?.claimedAt ? isNotNull(profileRoles.confirmedAt) : undefined,
+    foldedMatch(profileRoles.title, text),
+  );
 
   // From the company's own jobs outward, so it never reads through everyone with a page.
   const found = await db
@@ -87,7 +91,7 @@ export async function searchCompanyPeople({
     .innerJoin(users, eq(users.id, profileRoles.userId))
     .where(
       and(
-        matching.profileRoles(worksAt(company.id)),
+        matching.profileRoles(worksAt(company)),
         sql`(${foldedMatch(users.name, text)} OR ${hasTitle})`,
       ),
     );
@@ -97,9 +101,9 @@ export async function searchCompanyPeople({
   }
 
   const people = await readListedPeople({
-    company: company.id,
+    company,
     limit: PEOPLE_PAGE_SIZE,
-    where: { id: { in: found.map(({ id }) => id) } },
+    where: { id: { in: found.map(({ id }) => id) }, profileRoles: worksAt(company) },
   });
 
   return people.map(({ summary }) => summary);
@@ -118,7 +122,7 @@ export async function listOpeningPeople({
   const company = await findCompany(brandSlug);
 
   const opening =
-    company &&
+    company?.brandSite?.claimedAt &&
     (await db.query.brandOpenings.findFirst({
       columns: { title: true },
       where: { organizationId: company.id, slug: openingSlug },
@@ -128,14 +132,14 @@ export async function listOpeningPeople({
     return [];
   }
 
-  cacheTag(siteTag(company.id));
+  cacheTag(siteTag(company.id), getCompanyPeopleTag(company.id));
 
   const people = await readListedPeople({
-    company: company.id,
+    company,
     limit: JOB_PEOPLE,
     where: {
       profileRoles: {
-        AND: [worksAt(company.id), { confirmedAt: { isNotNull: true } }],
+        AND: [worksAt(company), { confirmedAt: { isNotNull: true } }],
         title: { ilike: escapeLike(opening.title.trim()) },
       },
     },

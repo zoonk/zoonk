@@ -61,6 +61,7 @@ export const TASK_WAITS = {
   "find-on-brand-site": "learner",
   "find-part-numbers": "learner",
   "find-product-pages": "learner",
+  "find-role-brand": "soon",
   "find-subject-questions": "soon",
   "find-target-cutoff": "soon",
   // Research joins every subject, and Gemini Flash on flex holds nearly every call (#3914).

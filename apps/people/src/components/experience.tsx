@@ -1,6 +1,8 @@
 import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { ProjectPicture } from "@zoonk/ui/patterns/person-page/project-picture";
 import { Timeline, TimelinePlace, TimelineRole } from "@zoonk/ui/patterns/person-page/timeline";
+import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
+import { SITE_URL } from "@zoonk/utils/url";
 import { useExtracted } from "next-intl";
 import { PageLink } from "./page-link";
 
@@ -73,10 +75,25 @@ function PersonRole({ company, role }: { company: string; role: Role }) {
 }
 
 export function Experience({ person }: { person: PublicPerson }) {
+  const home = person.language === DEFAULT_LOCALE ? SITE_URL : `${SITE_URL}/${person.language}`;
+
   return (
     <Timeline className="max-w-form">
       {person.experience.map(({ brand, name, roles }) => (
-        <TimelinePlace brand={brand} key={roles[0]?.id ?? name} name={name}>
+        <TimelinePlace
+          brand={brand}
+          key={roles[0]?.id ?? name}
+          name={name}
+          renderName={
+            brand
+              ? (content) => (
+                  <a className="soft-link" href={`${home}/b/${brand.slug}`}>
+                    {content}
+                  </a>
+                )
+              : undefined
+          }
+        >
           {roles.map((role) => (
             <PersonRole company={name} key={role.id} role={role} />
           ))}

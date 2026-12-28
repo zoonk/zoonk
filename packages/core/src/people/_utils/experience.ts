@@ -19,24 +19,21 @@ type Company = Pick<
 const MONTHS = 12;
 const ONGOING = Number.POSITIVE_INFINITY;
 
-/** `RUNS_ITS_PAGE`, on a row that's been read. */
+/** Only a company that runs its page confirms a job or proves a domain. */
 export function isOpenCompany(company: Company | null): company is Company {
   const site = company?.brandSite;
   return Boolean(site?.claimedAt && !site.removedAt && site.state === "ready");
 }
 
-/** Others see a company's name and logo as its own only once an email or its team proved the job. */
-export function toProvedBrand({
-  confirmedAt,
-  emailProvedAt,
+export function toLinkedBrand({
   organization,
-}: Pick<RoleRow, "confirmedAt" | "emailProvedAt" | "organization">): ProfileBrand | null {
-  if (!isOpenCompany(organization) || (!confirmedAt && !emailProvedAt)) {
+}: Pick<RoleRow, "organization">): ProfileBrand | null {
+  if (!organization) {
     return null;
   }
 
-  const { brandSite, logo, name, slug } = organization;
-  return { color: brandSite?.color ?? null, logo, name, slug };
+  const { brandSite, logo, logoColor, name, slug } = organization;
+  return { color: brandSite?.color ?? logoColor, logo, name, slug };
 }
 
 function toDate(year: number | null, month: number | null): ProfileDate | null {
@@ -89,7 +86,7 @@ export function groupByPlace(roles: readonly RoleRow[]): RoleRow[][] {
 
 export function toPlace(roles: readonly RoleRow[]) {
   const [first] = roles;
-  const brand = roles.map((role) => toProvedBrand(role)).find((found) => found !== null) ?? null;
+  const brand = roles.map((role) => toLinkedBrand(role)).find((found) => found !== null) ?? null;
 
   return { brand, kind: first?.kind ?? "work", name: brand?.name ?? first?.placeName ?? "" };
 }
@@ -118,7 +115,7 @@ export function toRole({ projects, role }: { projects: readonly ProjectRow[]; ro
 }
 
 export function toHeadline(role: RoleRow): ProfileHeadline {
-  const brand = toProvedBrand(role);
+  const brand = toLinkedBrand(role);
   return { brand, placeName: brand?.name ?? role.placeName, title: role.title };
 }
 

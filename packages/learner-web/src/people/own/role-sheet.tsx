@@ -191,27 +191,14 @@ function RoleFields({
           />
         )}
       </LabeledField>
-      {kind === "work" ? (
-        <CompanyField
-          label={words.place}
-          limit={PAGE_TEXT_LIMITS.placeName}
-          name={draft.company.name}
-          onChange={(company) => change({ company })}
-          picked={draft.company.picked}
-        />
-      ) : (
-        <LabeledField value={draft.company.name} label={words.place}>
-          {(field) => (
-            <Input
-              autoComplete="off"
-              {...field}
-              maxLength={PAGE_TEXT_LIMITS.placeName}
-              onChange={(event) => change({ company: { name: event.target.value, picked: null } })}
-              value={draft.company.name}
-            />
-          )}
-        </LabeledField>
-      )}
+      <CompanyField
+        isSchool={kind === "school"}
+        label={words.place}
+        limit={PAGE_TEXT_LIMITS.placeName}
+        name={draft.company.name}
+        onChange={(company) => change({ company })}
+        picked={draft.company.picked}
+      />
       <DateField
         label={t({ description: "When a job or a course started.", message: "Start" })}
         onChange={(started) => change({ started })}
@@ -262,7 +249,7 @@ function RoleFields({
 
 function toDraft({ kind, place, role }: EditedRole): Draft {
   return {
-    company: { name: place?.name ?? "", picked: getPicked(place, role) },
+    company: { name: role?.placeName ?? "", picked: getPicked(place, role) },
     ended: toTypedDate(role?.ended ?? null),
     isCurrent: role?.isCurrent ?? kind === "work",
     line: role?.line ?? "",
@@ -273,18 +260,21 @@ function toDraft({ kind, place, role }: EditedRole): Draft {
 
 /** One job or school: who, what, when, and whether people see it. */
 export function RoleSheet({ edited, onClose }: { edited: EditedRole; onClose: () => void }) {
-  const { place, role } = edited;
+  const { role } = edited;
   const [kind, setKind] = useState(edited.kind);
   const words = useWords(kind);
   const { page } = useOwnPage();
   const id = useRowId(role?.id);
   // The sheet stays open while its switch and its proof change what the page has.
-  const current =
-    page.experience.flatMap(({ roles }) => roles).find((row) => row.id === id) ?? role;
+  const place =
+    page.experience.find(({ roles }) => roles.some((row) => row.id === id)) ?? edited.place;
 
-  const [draft, setDraft] = useState<Draft>(() => toDraft(edited));
+  const current = place?.roles.find((row) => row.id === id) ?? role;
 
-  const change = (next: Partial<Draft>) => setDraft((before) => ({ ...before, ...next }));
+  const [changes, setChanges] = useState<Partial<Draft>>({});
+  const draft = { ...toDraft({ ...edited, place, role: current }), ...changes };
+
+  const change = (next: Partial<Draft>) => setChanges((before) => ({ ...before, ...next }));
   const row = toRole({ draft, id, kind });
   const typed = [draft.title.trim(), draft.company.name.trim(), draft.line.trim()];
   const { isPending, save } = usePageSave();
@@ -317,7 +307,9 @@ export function RoleSheet({ edited, onClose }: { edited: EditedRole; onClose: ()
       {current && place && (
         <>
           <ShownRow id={id} isShown={current.isShown} section="roles" typed={typed} />
-          <RoleProof company={place.name} role={current} />
+          {kind === "work" && current.organizationId === row?.organizationId && (
+            <RoleProof company={place.name} role={current} />
+          )}
         </>
       )}
     </EditSheet>
