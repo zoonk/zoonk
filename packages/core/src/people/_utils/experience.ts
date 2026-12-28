@@ -19,7 +19,7 @@ type Company = Pick<
 const MONTHS = 12;
 const ONGOING = Number.POSITIVE_INFINITY;
 
-/** Only a company that runs its page can say who works there, or give a domain to prove it with. */
+/** `RUNS_ITS_PAGE`, on a row that's been read. */
 export function isOpenCompany(company: Company | null): company is Company {
   const site = company?.brandSite;
   return Boolean(site?.claimedAt && !site.removedAt && site.state === "ready");
@@ -43,7 +43,7 @@ function toDate(year: number | null, month: number | null): ProfileDate | null {
   return year === null ? null : { month, year };
 }
 
-export function getRoleDates(role: RoleRow) {
+function getRoleDates(role: RoleRow) {
   return {
     ended: toDate(role.endedYear, role.endedMonth),
     started: toDate(role.startedYear, role.startedMonth),

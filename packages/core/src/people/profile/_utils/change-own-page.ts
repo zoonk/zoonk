@@ -3,10 +3,10 @@ import { type TransactionClient, db } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getPersonCacheTag } from "../../../cache/tags";
-import { getSession } from "../../../users/get-session";
 import { settlePageMission } from "../../mission/settle-page-mission";
 import { type OwnPageWriteResult } from "../write-result";
 import { loadOwnPage } from "./own-page";
+import { readPageOwner } from "./page-owner";
 import { type PageWord, checkShownWords } from "./public-edits";
 
 const MAX_CHECKS = 3;
@@ -22,6 +22,17 @@ export type PageWrite =
 export type PageWriter = { tx: TransactionClient; userId: string };
 
 type Write = (writer: PageWriter) => Promise<PageWrite>;
+
+/** Takes back whatever a write did before it found out it can't be done. */
+class RefusedWriteError extends Error {
+  readonly refusal: Exclude<PageWrite, { status: "saved" }>;
+
+  constructor(refusal: Exclude<PageWrite, { status: "saved" }>) {
+    super(`The page refused a write: ${refusal.status}`);
+    this.name = "RefusedWriteError";
+    this.refusal = refusal;
+  }
+}
 
 /** Takes the write back: a public page would have shown words nothing checked. */
 class UncheckedWordsError extends Error {
@@ -60,18 +71,20 @@ async function runWrite({
     await lockLearner(tx, { userId });
     const result = await write({ tx, userId });
 
-    if (result.status === "saved" && result.changed) {
-      await settlePageMission(tx, { userId });
+    if (result.status !== "saved") {
+      throw new RefusedWriteError(result);
     }
 
-    if (result.status !== "saved" || !result.shows) {
-      return result;
-    }
-
-    const unchecked = result.shows.filter((word) => word.text && !checked.has(getKey(word)));
+    const unchecked = (result.shows ?? []).filter(
+      (word) => word.text && !checked.has(getKey(word)),
+    );
 
     if (unchecked.length > 0 && (await isPublic({ tx, userId }))) {
       throw new UncheckedWordsError(unchecked);
+    }
+
+    if (result.changed) {
+      await settlePageMission(tx, { userId });
     }
 
     return result;
@@ -96,6 +109,10 @@ async function writeChecked({
   try {
     return await runWrite({ checked, userId, write });
   } catch (error) {
+    if (error instanceof RefusedWriteError) {
+      return error.refusal;
+    }
+
     if (!(error instanceof UncheckedWordsError) || checks === MAX_CHECKS) {
       throw error;
     }
@@ -119,17 +136,13 @@ async function writeChecked({
  * the last one left, and touching only its own columns.
  */
 export async function changeOwnPage(write: Write): Promise<OwnPageWriteResult> {
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return { status: "unauthorized" };
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  if (session.user.isAnonymous) {
-    return { status: "accountNeeded" };
-  }
-
-  const userId = session.user.id;
+  const { userId } = owner;
   const result = await writeChecked({ userId, write });
 
   if (result.status !== "saved") {

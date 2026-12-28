@@ -6,29 +6,23 @@ import {
   getUserProgressCacheTag,
   getUserSessionCacheTag,
 } from "../../cache/tags";
-import { getSession } from "../../users/get-session";
 import { loadOwnPage } from "./_utils/own-page";
+import { readPageOwner } from "./_utils/page-owner";
 import { type OwnPage } from "./contract";
-
-/** A guest has no page until they have an account. */
-export type OwnPageRefusal = { status: "accountNeeded" | "unauthorized" };
+import { type OwnPageRefusal } from "./write-result";
 
 export type OwnPageResult = OwnPageRefusal | { page: OwnPage; status: "ready" };
 
 export async function getOwnPage(): Promise<OwnPageResult> {
   "use cache: private";
 
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return { status: "unauthorized" };
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  if (session.user.isAnonymous) {
-    return { status: "accountNeeded" };
-  }
-
-  const userId = session.user.id;
+  const { userId } = owner;
 
   cacheTag(
     getCertificatesCacheTag(userId),

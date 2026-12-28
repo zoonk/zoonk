@@ -2,8 +2,10 @@ import { accessError, createErrorResponse, httpStatus } from "@/lib/api-errors";
 import { withApiImageUrls } from "@/lib/file-urls";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
-import { type OwnPageRefusal } from "@zoonk/core/people/profile/get-own-page";
-import { type OwnPageWriteResult } from "@zoonk/core/people/profile/write-result";
+import {
+  type OwnPageRefusal,
+  type OwnPageWriteResult,
+} from "@zoonk/core/people/profile/write-result";
 import { NextResponse } from "next/server";
 import { ownPageErrorCodes } from "./own-page-error-codes";
 

@@ -41,6 +41,16 @@ export const skillTestTextSchema = z
   .strictObject({ text: z.string().trim().min(1).max(MAX_TEXT) })
   .meta({ id: "SkillTestText" });
 
+export const passRules = {
+  callSeconds: 120,
+  course: 20,
+  courseQuestions: 24,
+  extendedMinutes: 90,
+  listening: 6,
+  minutes: 45,
+  questionsPerSkill: 8,
+  reading: 6,
+};
 export const skillTestOptionsSchema = z
   .object({
     moreTime: z.boolean().meta({ description: "Whether the learner has asked for accommodations" }),
@@ -55,6 +65,22 @@ export const skillTestOptionsSchema = z
         })
         .meta({ id: "SkillTestOption" }),
     ),
+    passRules: z
+      .object({
+        callSeconds: z.int(),
+        course: z.int(),
+        courseQuestions: z.int(),
+        extendedMinutes: z.int(),
+        listening: z.int(),
+        minutes: z.int(),
+        questionsPerSkill: z.int(),
+        reading: z.int(),
+      })
+      .meta({
+        description:
+          "Minimum right answers in each part. Writing and speaking must each meet the requested language level.",
+        id: "SkillTestPassRules",
+      }),
   })
   .meta({ id: "SkillTestOptions" });
 

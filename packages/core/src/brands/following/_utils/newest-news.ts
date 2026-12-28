@@ -9,7 +9,7 @@ import { type BrandNews } from "../../directory/contract";
 import { getProductCourseWhere } from "../../directory/product-course";
 
 /** Whose news: a brand's, or one product's. */
-export type NewsOwner = "organizationId" | "productId";
+type NewsOwner = "organizationId" | "productId";
 
 type Asked = { ids: string[]; language: string; now: Date; of: NewsOwner };
 
