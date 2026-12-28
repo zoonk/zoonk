@@ -387,7 +387,8 @@
     "./writing/writing-screen": "./src/writing/writing-screen.tsx",
     "./writing/writing-start": "./src/writing/writing-start.tsx",
     "./writing/writing-walk": "./src/writing/writing-walk.ts",
-    "./writing/writing-walk-screens": "./src/writing/writing-walk-screens.tsx"
+    "./writing/writing-walk-screens": "./src/writing/writing-walk-screens.tsx",
+    "./tools/tool-paperclip": "./src/tools/tool-paperclip.tsx"
   },
   "scripts": {
     "i18n:lint": "eloqnt lint --strict",

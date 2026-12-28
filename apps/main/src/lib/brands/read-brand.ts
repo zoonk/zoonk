@@ -3,8 +3,8 @@ import { getBrandProduct } from "@zoonk/core/brands/directory/get-brand-product"
 import { getBrandProfile } from "@zoonk/core/brands/directory/get-brand-profile";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 
-type BrandParams = Promise<{ brandSlug: string; lang: string }>;
-type ProductParams = Promise<{ brandSlug: string; lang: string; productSlug: string }>;
+export type BrandParams = Promise<{ brandSlug: string; lang: string }>;
+export type ProductParams = Promise<{ brandSlug: string; lang: string; productSlug: string }>;
 
 /** The company at a page's address, as its layout, its tabs and their metadata all read it. */
 export async function readBrand(params: BrandParams) {

@@ -1,7 +1,5 @@
 import { getBrandStaticParams } from "@/data/catalog/catalog-static-params";
-import { getBrandPageMetadata } from "@/lib/brands/brand-metadata";
-import { readBrand } from "@/lib/brands/read-brand";
-import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
+import { getBrandMetadata } from "@/lib/brands/brand-metadata";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -18,29 +16,24 @@ export async function generateStaticParams({ params }: { params: { lang: string 
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { brand, language } = await readBrand(params);
-
-  if (!brand) {
-    return getNotFoundMetadata();
-  }
-
   const t = await getExtracted();
 
-  return getBrandPageMetadata({
-    description:
-      brand.line ??
-      t(
-        "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free.",
-        { brand: brand.name },
-      ),
-    href: `/b/${brand.slug}`,
-    isIndexed: brand.allCourses.length > 0 || brand.line !== null,
-    language,
-    title: t({
-      description: "A search result's title for a brand's page. {brand} is its name.",
-      message: "Learn to use {brand}",
-      values: { brand: brand.name },
+  return getBrandMetadata({
+    describe: (brand) => ({
+      description:
+        brand.line ??
+        t(
+          "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free.",
+          { brand: brand.name },
+        ),
+      isIndexed: brand.allCourses.length > 0 || brand.line !== null,
+      title: t({
+        description: "A search result's title for a brand's page. {brand} is its name.",
+        message: "Learn to use {brand}",
+        values: { brand: brand.name },
+      }),
     }),
+    params,
   });
 }
 

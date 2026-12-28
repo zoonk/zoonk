@@ -3,7 +3,6 @@ import { ProfileNotFound, ProfilePage } from "@/components/brands/profile-page";
 import { readBrand } from "@/lib/brands/read-brand";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { brandJsonLd, breadcrumbJsonLd } from "@/lib/public/structured-data";
-import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { getExtracted } from "next-intl/server";
 
 type Props = LayoutProps<"/[lang]/b/[brandSlug]">;
@@ -26,22 +25,18 @@ export default async function BrandLayout({ children, params }: Props) {
       header={<BrandHeader brand={brand} />}
       path={path}
       site={brand.url}
+      structuredData={[
+        breadcrumbJsonLd([
+          { name: t("Brands"), url: getLocalizedUrl({ href: "/brands", language }) },
+          { name: brand.name, url },
+        ]),
+        brandJsonLd({ brand, url }),
+      ]}
       tabs={[
         { href: path, label: t("Courses"), segment: null },
         { href: `${path}/products`, label: t("Products"), segment: "products" },
-        { href: `${path}/jobs`, label: t("Jobs"), segment: "jobs" },
-        { href: `${path}/people`, label: t("People"), segment: "people" },
       ]}
     >
-      <JsonLd
-        items={[
-          breadcrumbJsonLd([
-            { name: t("Brands"), url: getLocalizedUrl({ href: "/brands", language }) },
-            { name: brand.name, url },
-          ]),
-          brandJsonLd({ brand, url }),
-        ]}
-      />
       {children}
     </ProfilePage>
   );

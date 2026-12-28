@@ -1,8 +1,7 @@
 import { getProductStaticParams } from "@/data/catalog/catalog-static-params";
-import { getBrandPageMetadata } from "@/lib/brands/brand-metadata";
+import { getProductMetadata } from "@/lib/brands/brand-metadata";
 import { readProduct } from "@/lib/brands/read-brand";
 import { NoJobs } from "@zoonk/learner-web/company/profile-empties";
-import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -16,25 +15,19 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { language, product } = await readProduct(params);
-
-  if (!product) {
-    return getNotFoundMetadata();
-  }
-
   const t = await getExtracted();
 
-  return getBrandPageMetadata({
-    description: product.line,
-    href: `/b/${product.brand.slug}/products/${product.slug}/jobs`,
-    isIndexed: false,
-    language,
-    title: t({
-      description:
-        "A page's title in its tab: the jobs of the team that makes a product. {product} is its name.",
-      message: "Jobs on {product}",
-      values: { product: product.name },
+  return getProductMetadata({
+    describe: (product) => ({
+      isIndexed: false,
+      title: t({
+        description: "A page's title in its tab: the jobs of the team that makes a product. {product} is its name.",
+        message: "Jobs on {product}",
+        values: { product: product.name },
+      }),
     }),
+    params,
+    tab: "/jobs",
   });
 }
 

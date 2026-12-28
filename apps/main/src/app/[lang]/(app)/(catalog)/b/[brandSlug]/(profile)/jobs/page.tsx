@@ -1,10 +1,9 @@
 import { getBrandTabStaticParams } from "@/data/catalog/catalog-static-params";
-import { getBrandPageMetadata } from "@/lib/brands/brand-metadata";
+import { getBrandMetadata } from "@/lib/brands/brand-metadata";
 import { readBrand } from "@/lib/brands/read-brand";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { JobRows } from "@zoonk/learner-web/company/job-rows";
 import { NoJobs } from "@zoonk/learner-web/company/profile-empties";
-import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -18,23 +17,19 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { brand, language } = await readBrand(params);
-
-  if (!brand) {
-    return getNotFoundMetadata();
-  }
-
   const t = await getExtracted();
 
-  return getBrandPageMetadata({
-    href: `/b/${brand.slug}/jobs`,
-    isIndexed: brand.hasJobs,
-    language,
-    title: t({
-      description: "A search result's title for a company's open jobs. {brand} is its name.",
-      message: "Jobs at {brand}",
-      values: { brand: brand.name },
+  return getBrandMetadata({
+    describe: (brand) => ({
+      isIndexed: brand.hasJobs,
+      title: t({
+        description: "A search result's title for a company's open jobs. {brand} is its name.",
+        message: "Jobs at {brand}",
+        values: { brand: brand.name },
+      }),
     }),
+    params,
+    tab: "/jobs",
   });
 }
 

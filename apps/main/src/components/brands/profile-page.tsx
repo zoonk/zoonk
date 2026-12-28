@@ -5,6 +5,7 @@ import { ProfileFollow } from "@zoonk/learner-web/brands/profile-follow";
 import { NotFoundPage } from "@zoonk/learner-web/components/errors/not-found-page";
 import { LearnNotFound } from "@zoonk/learner-web/frame/learn-not-found";
 import { type ProfileTab, ProfileTabs } from "@zoonk/learner-web/profile/profile-tabs";
+import { JsonLd, type JsonLdObject } from "@zoonk/ui/components/json-ld";
 import { getExtracted } from "next-intl/server";
 import { ProfileMenu } from "./profile-menu";
 
@@ -21,9 +22,9 @@ export async function ProfileNotFound() {
 
 /**
  * The page of a company or one of its products: the way back and Follow in its bar, who it is, then
- * its views as tabs. It stays as someone goes between them.
+ * its views as tabs, which end with its jobs and its people. It stays as someone goes between them.
  */
-export function ProfilePage({
+export async function ProfilePage({
   back,
   brand,
   children,
@@ -31,6 +32,7 @@ export function ProfilePage({
   path,
   product,
   site = null,
+  structuredData,
   tabs,
 }: {
   back: { href: string; label: string };
@@ -42,13 +44,17 @@ export function ProfilePage({
   product?: { id: string; name: string };
   /** The same page on the company's own site, or null for a company nobody claimed. */
   site?: string | null;
+  structuredData: JsonLdObject[];
+  /** The views only this kind of page has. */
   tabs: readonly ProfileTab[];
 }) {
+  const t = await getExtracted();
   const { color, domain, id, logo } = brand;
   const { name } = product ?? brand;
 
   return (
     <>
+      <JsonLd items={structuredData} />
       <LearnPageBar back={back} title={name}>
         <ProfileFollow
           brand={{ color, domain, id, logo, name: brand.name }}
@@ -58,7 +64,14 @@ export function ProfilePage({
       </LearnPageBar>
       <Page className="gap-6">
         {header}
-        <ProfileTabs label={name} tabs={tabs} />
+        <ProfileTabs
+          label={name}
+          tabs={[
+            ...tabs,
+            { href: `${path}/jobs`, label: t("Jobs"), segment: "jobs" },
+            { href: `${path}/people`, label: t("People"), segment: "people" },
+          ]}
+        />
         {children}
       </Page>
     </>

@@ -1,8 +1,8 @@
 "use client";
 
 import { ComposerBox } from "@zoonk/learn/onboarding/entry/goal-box";
-import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
 import { ToolChips } from "@zoonk/learn/tools/tool-attachments";
+import { ToolPaperclip } from "@zoonk/learn/tools/tool-paperclip";
 import { type ToolBoxState } from "@zoonk/learn/tools/use-tool-box";
 import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { SearchIcon } from "lucide-react";
@@ -68,15 +68,7 @@ export function FinderField({
         placeholder={question}
         readOnly={box.sending}
       >
-        {!box.capped && (
-          <Paperclip
-            canAttach
-            full={box.material.left <= 0}
-            label={t("Add a file or link")}
-            onAsk={box.material.askAccount}
-            onFiles={box.material.addFiles}
-          />
-        )}
+        <ToolPaperclip box={box} label={t("Add a file or link")} />
         {isAsking && (
           <EnterButton
             busy={box.sending}
