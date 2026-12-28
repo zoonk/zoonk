@@ -13,39 +13,36 @@ import { PersonFacts } from "./person-facts";
 import { PersonFamily } from "./person-family";
 import { SamePerson } from "./same-person";
 
-/** What the office keeps of a student, each part only for whoever may change it. */
-export async function OfficeParts({
+/** A student's family and their home, as the office keeps them. */
+export async function OfficeFamily({
   areas,
   isReached,
-  person,
+  person: { hasFamilies, id, keepsRecords, name },
 }: {
   areas: SchoolAreas;
   /** Somebody in the family gets what the school writes. */
   isReached: boolean;
   person: SeenPerson;
 }) {
-  const { id, schoolId } = person;
+  const [t, contacts] = await Promise.all([getExtracted(), getContacts({ personId: id })]);
 
-  const [t, classes, contacts, noes] = await Promise.all([
-    getExtracted(),
-    getClassChoices({ schoolId }),
-    getContacts({ personId: id }),
-    person.keepsRecords && person.hasFamilies ? getAiNoes({ personId: id }) : null,
-  ]);
+  if (contacts.status !== "ready") {
+    return null;
+  }
 
   return (
     <>
-      {person.keepsRecords && person.hasFamilies && contacts.status === "ready" && (
+      {keepsRecords && hasFamilies && (
         <PersonFamily
           adults={contacts.data.adults}
           canChange={areas.custody === "change"}
           canReach={areas.contacts === "change"}
           isReached={isReached}
           personId={id}
-          studentName={person.name}
+          studentName={name}
         />
       )}
-      {contacts.status === "ready" && contacts.data.own.length > 0 && (
+      {contacts.data.own.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Home phone")}</PageSectionTitle>
           <ContactRows
@@ -55,6 +52,22 @@ export async function OfficeParts({
           />
         </PageSection>
       )}
+    </>
+  );
+}
+
+/** What the office keeps of a student and seldom opens, each part only for whoever may change it. */
+export async function OfficeFile({ areas, person }: { areas: SchoolAreas; person: SeenPerson }) {
+  const { id, schoolId } = person;
+
+  const [classes, contacts, noes] = await Promise.all([
+    getClassChoices({ schoolId }),
+    getContacts({ personId: id }),
+    person.keepsRecords && person.hasFamilies ? getAiNoes({ personId: id }) : null,
+  ]);
+
+  return (
+    <>
       <PersonClasses classes={classes.status === "ready" ? classes.data : []} person={person} />
       <PersonFacts
         canChangeReach={areas.contacts === "change" && person.keepsRecords}

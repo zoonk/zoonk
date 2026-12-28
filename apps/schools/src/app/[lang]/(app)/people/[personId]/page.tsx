@@ -1,7 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { FaceHeader } from "@/components/class/face-header";
 import { AdultParts } from "@/components/people/adult-parts";
-import { OfficeParts } from "@/components/people/office-parts";
+import { OfficeFamily, OfficeFile } from "@/components/people/office-parts";
 import { PersonHealth } from "@/components/people/person-health";
 import { StudentAway } from "@/components/student/student-away";
 import { TeacherParts, hasSideColumn } from "@/components/student/teacher-parts";
@@ -9,7 +9,8 @@ import { getNewMessagePath } from "@/lib/family-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getStudentPath } from "@/lib/school-paths";
 import { getPerson } from "@zoonk/core/schools/people/get-people";
-import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
+import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
+import { type SchoolAreas, getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -54,6 +55,19 @@ async function WriteToFamily({
   );
 }
 
+/** What's written down of a student, for whoever may open any of it. */
+function getFile({ areas, person }: { areas: SchoolAreas; person: SeenPerson }): React.ReactNode {
+  const hasHealth = areas.health !== undefined && person.keepsRecords;
+  const keepsPeople = areas.people === "change";
+
+  return hasHealth || keepsPeople ? (
+    <>
+      {hasHealth && <PersonHealth canChange={areas.health === "change"} personId={person.id} />}
+      {keepsPeople && <OfficeFile areas={areas} person={person} />}
+    </>
+  ) : null;
+}
+
 async function Person({ params, searchParams }: Props) {
   const [t, { personId }, { away }] = await Promise.all([getExtracted(), params, searchParams]);
 
@@ -78,6 +92,7 @@ async function Person({ params, searchParams }: Props) {
   const [schoolClass] = student.classes;
   const isStudent = person.enrollments.length > 0;
   const hasFamily = !keepsPeople;
+  const file = getFile({ areas, person });
 
   // The office came from everyone's list, and a teacher from the class.
   const back =
@@ -99,7 +114,11 @@ async function Person({ params, searchParams }: Props) {
           {isStudent && student.classes.map(({ name }) => name).join(", ")}
         </FaceHeader>
       }
-      measure={isStudent && hasSideColumn({ hasFamily, student }) ? undefined : "column"}
+      measure={
+        isStudent && hasSideColumn({ hasFamily, hasFile: file !== null, student })
+          ? undefined
+          : "column"
+      }
     >
       {isStudent ? (
         <TeacherParts
@@ -115,15 +134,13 @@ async function Person({ params, searchParams }: Props) {
               />
             )
           }
+          file={file}
           hasFamily={hasFamily}
           personId={personId}
           student={student}
         >
-          {areas.health && person.keepsRecords && (
-            <PersonHealth canChange={areas.health === "change"} personId={personId} />
-          )}
           {keepsPeople && (
-            <OfficeParts areas={areas} isReached={student.hears?.length !== 0} person={person} />
+            <OfficeFamily areas={areas} isReached={student.hears?.length !== 0} person={person} />
           )}
         </TeacherParts>
       ) : (

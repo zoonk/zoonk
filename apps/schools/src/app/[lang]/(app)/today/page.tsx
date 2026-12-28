@@ -225,8 +225,9 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   );
 }
 
+/** Someone who was at one reads which it was, and anyone else that they aren't in any yet. */
 async function NoSchool() {
-  const t = await getExtracted();
+  const [t, mine] = await Promise.all([getExtracted(), getMySchools()]);
 
   return (
     <Empty>
@@ -235,11 +236,14 @@ async function NoSchool() {
           <SchoolIcon aria-hidden="true" />
         </EmptyMedia>
         <EmptyTitle>
-          <h2>{t("You’re not in a school yet")}</h2>
+          <h2>
+            {mine?.left
+              ? t("You’re not at {school} anymore.", { school: mine.left.name })
+              : t("You’re not in a school yet")}
+          </h2>
         </EmptyTitle>
       </EmptyHeader>
       <EmptyContent>
-        <LeftSchool />
         <LearnLink className={buttonVariants()} href={NEW_SCHOOL_PATH}>
           {t({
             description: "Starts setting up the person's own school.",

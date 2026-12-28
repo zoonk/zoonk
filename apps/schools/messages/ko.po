@@ -7,12 +7,10 @@ msgstr ""
 "X-Message-Key: msgctxt\n"
 
 #. Students who aren't at school today.
-#. Students the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.
 #: src/app/[lang]/(app)/absences/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/search/use-page-tasks.ts
 #: src/components/today/classes-today.tsx
-#: src/components/today/use-waiting-lines.ts
 msgctxt "N2hxSk"
 msgid "Not here"
 msgstr "결석"
@@ -1105,6 +1103,12 @@ msgstr "출석을 아직 안 부른 반"
 msgctxt "sd2ieZ"
 msgid "Week"
 msgstr "주간"
+
+#: src/app/[lang]/(app)/today/page.tsx
+#: src/components/app/left-school.tsx
+msgctxt "-gzLzM"
+msgid "You’re not at {school} anymore."
+msgstr "이제 {school} 소속이 아니에요."
 
 #: src/app/[lang]/(app)/today/page.tsx
 msgctxt "oR2d_u"
@@ -2421,11 +2425,6 @@ msgstr "{name}의 시험 일부를 저장하지 못했어요. 다시 읽어 주�
 msgctxt "BhndI8"
 msgid "{name}’s attendance couldn’t be saved. Take it again."
 msgstr "{name}의 출석을 저장하지 못했어요. 다시 불러 주세요."
-
-#: src/components/app/left-school.tsx
-msgctxt "-gzLzM"
-msgid "You’re not at {school} anymore."
-msgstr "이제 {school} 소속이 아니에요."
 
 #: src/components/app/offline-app.tsx
 #: src/components/room/followed-board.tsx
@@ -13433,6 +13432,12 @@ msgstr "{count, plural, other {학생 #명이 찾고 있어요}}"
 msgctxt "wI3fyc"
 msgid "{name} isn’t here"
 msgstr "{name} 학생이 없습니다"
+
+#. Students the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.
+#: src/components/today/use-waiting-lines.ts
+msgctxt "MIeBj_"
+msgid "No word yet"
+msgstr "아직 연락이 없습니다"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "qiVSxk"

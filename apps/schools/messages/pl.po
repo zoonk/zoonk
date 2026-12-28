@@ -7,12 +7,10 @@ msgstr ""
 "X-Message-Key: msgctxt\n"
 
 #. Students who aren't at school today.
-#. Students the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.
 #: src/app/[lang]/(app)/absences/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/search/use-page-tasks.ts
 #: src/components/today/classes-today.tsx
-#: src/components/today/use-waiting-lines.ts
 msgctxt "N2hxSk"
 msgid "Not here"
 msgstr "Nieobecni"
@@ -1105,6 +1103,12 @@ msgstr "Nie sprawdzono obecności"
 msgctxt "sd2ieZ"
 msgid "Week"
 msgstr "Tydzień"
+
+#: src/app/[lang]/(app)/today/page.tsx
+#: src/components/app/left-school.tsx
+msgctxt "-gzLzM"
+msgid "You’re not at {school} anymore."
+msgstr "Nie należysz już do szkoły {school}."
 
 #: src/app/[lang]/(app)/today/page.tsx
 msgctxt "oR2d_u"
@@ -2421,11 +2425,6 @@ msgstr "Nie udało się zapisać części sprawdzianów klasy {name}. Odczytaj j
 msgctxt "BhndI8"
 msgid "{name}’s attendance couldn’t be saved. Take it again."
 msgstr "Nie udało się zapisać obecności klasy {name}. Sprawdź ją jeszcze raz."
-
-#: src/components/app/left-school.tsx
-msgctxt "-gzLzM"
-msgid "You’re not at {school} anymore."
-msgstr "Nie należysz już do szkoły {school}."
 
 #: src/components/app/offline-app.tsx
 #: src/components/room/followed-board.tsx
@@ -13433,6 +13432,12 @@ msgstr "{count, plural, one {Uczeń cię potrzebuje} few {# uczniów cię potrze
 msgctxt "wI3fyc"
 msgid "{name} isn’t here"
 msgstr "Nie ma: {name}"
+
+#. Students the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.
+#: src/components/today/use-waiting-lines.ts
+msgctxt "MIeBj_"
+msgid "No word yet"
+msgstr "Wciąż brak wiadomości"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "qiVSxk"

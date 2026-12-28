@@ -4,9 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WEDNESDAY, classAt, makeMathTeacher } from "../_test-utils/math-teacher";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { setSettings } from "../_test-utils/set-settings";
+import { ready } from "../_test-utils/test-school";
 import { writeItems, writePlan } from "../_test-utils/written-item";
 import { changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
+import { setClassHours } from "../classes/set-class-hours";
 import { sayHowItWent } from "../day/say-how-it-went";
 import { getLibraryPage } from "../library/get-library";
 import { correctPlan } from "../library/store-unit";
@@ -102,6 +104,49 @@ describe("a teacher's plans", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("go with the class to its new hours, in their order, and leave what was taught where it was", async () => {
+    const { classSubjectId, items, plan, planOne, school, signInTeacher } = await makeMathTeacher();
+    await planOne(MONDAY);
+
+    await ready(
+      changeSchool(sayHowItWent, {
+        classSubjectId,
+        day: MONDAY,
+        note: "",
+        slot: 1,
+        state: "taught",
+      }),
+    );
+
+    await ready(plan(WEDNESDAY, items.second, null));
+    await ready(plan(FRIDAY, items.third, null));
+    await school.signInAgain();
+
+    // Mondays are gone, and Wednesdays and Fridays became Tuesdays and Thursdays.
+    await ready(
+      changeSchool(setClassHours, {
+        classId: school.classId("6A"),
+        hours: [{ classSubjectId, meets: [classAt(2), classAt(4)] }],
+      }),
+    );
+
+    await signInTeacher();
+    const { classes } = await readWeek({ day: MONDAY, firstWeekday: 1 });
+    const { classes: next } = await readWeek({ day: "2026-09-22", firstWeekday: 1 });
+
+    const show = (week: typeof classes) =>
+      week
+        .filter(({ planned }) => planned !== null)
+        .map(({ itemIds, time }) => [time.day, ...itemIds].join(" "))
+        .toSorted((a, b) => a.localeCompare(b));
+
+    expect([...show(classes), ...show(next)]).toStrictEqual([
+      `${MONDAY} ${items.first}`,
+      `2026-09-17 ${items.second}`,
+      `2026-09-22 ${items.third}`,
+    ]);
   });
 
   it("offers her own version of a class wherever she plans it next, and to nobody else", async () => {

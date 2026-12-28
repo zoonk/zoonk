@@ -23,6 +23,7 @@ import {
   onPlan,
   placeSchema,
   readPlannedClass,
+  swapPlaces,
 } from "./plan-place";
 
 const MOST_AT_ONCE = 40;
@@ -211,9 +212,6 @@ export const removePlan = defineSchoolChange({
   target: aboutPlan,
 });
 
-/** Where a row waits while another takes its place: before any class of the day. */
-const NOWHERE = 0;
-
 /** Moves a plan to another of its class's times. A plan that's already there comes to this one's. */
 export const movePlan = defineSchoolChange({
   area: "teaching",
@@ -242,18 +240,7 @@ export const movePlan = defineSchoolChange({
       return refuse("taken");
     }
 
-    const settle = (id: string, place: PlanPlace) =>
-      db
-        .update(tables.classSessions)
-        .set({ day: parseIsoDay(place.day), slot: place.slot })
-        .where(eq(tables.classSessions.id, id))
-        .returning()
-        .then(foundRow);
-
-    // The place is unique, so one steps aside for the other.
-    await settle(sessionId, { day: to.day, slot: NOWHERE });
-    await settle(other.id, from);
-    await settle(sessionId, to);
+    await swapPlaces({ db, from, otherId: other.id, sessionId, to });
 
     // Moved off a day it was skipped on, it's planned again.
     foundRow(

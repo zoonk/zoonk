@@ -85,26 +85,32 @@ async function Reminders({ name, personId }: { name: string; personId: string })
 
 export function hasSideColumn({
   hasFamily,
+  hasFile,
   student: { alerts, may },
 }: {
   hasFamily: boolean;
+  /** The office keeps something of them. */
+  hasFile: boolean;
   student: SeenStudent;
 }): boolean {
-  return alerts.length > 0 || (hasFamily && may.seeFamily);
+  return hasFile || alerts.length > 0 || (hasFamily && may.seeFamily);
 }
 
 /** How a student is doing, each part only for whoever may see it. */
 export function TeacherParts({
   away,
   children,
+  file,
   hasFamily,
   personId,
   student,
 }: {
   /** Where the days they won't come are written, over the ones they missed. */
   away: React.ReactNode;
-  /** What the office keeps, under it. */
+  /** Their family as the office keeps it, under it. */
   children: React.ReactNode;
+  /** What's written down of them and seldom read, beside the rest on a wide screen. Null when it isn't theirs. */
+  file: React.ReactNode;
   /** False where the office's own part has the family. */
   hasFamily: boolean;
   personId: string;
@@ -117,7 +123,7 @@ export function TeacherParts({
     <div
       className={cn(
         "flex flex-col gap-10",
-        hasSideColumn({ hasFamily, student }) &&
+        hasSideColumn({ hasFamily, hasFile: file !== null, student }) &&
           "lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr] lg:gap-x-16",
       )}
     >
@@ -135,9 +141,12 @@ export function TeacherParts({
         {may.seeNotes && <Notes canWrite={may.writeNotes} name={name.full} personId={personId} />}
         {children}
       </div>
-      {hasFamily && may.seeFamily && (
-        <div className="lg:col-start-2">
-          <StudentFamily isReached={hears === null || hears.length > 0} personId={personId} />
+      {(file !== null || (hasFamily && may.seeFamily)) && (
+        <div className="flex min-w-0 flex-col gap-10 lg:col-start-2">
+          {hasFamily && may.seeFamily && (
+            <StudentFamily isReached={hears === null || hears.length > 0} personId={personId} />
+          )}
+          {file}
         </div>
       )}
     </div>

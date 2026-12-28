@@ -141,7 +141,7 @@ function useDrawLines() {
               : t({
                   description:
                     "Students the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.",
-                  message: "Not here",
+                  message: "No word yet",
                 }),
           },
         ];

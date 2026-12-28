@@ -58,9 +58,9 @@ async function findSuggestedPlans({
   return new Map(plans.flat());
 }
 
-/** A day nobody teaches on anymore, or never did, with what the diary says of it all the same. */
-function toOwnTime({ day, slot }: PlannedClass): ClassTime {
-  return { day, ends: null, isOver: true, slot, starts: null };
+/** A day the class doesn't meet on, or not anymore, with what the diary says of it or what's planned all the same. */
+function toOwnTime({ day, slot, state }: PlannedClass, today: string): ClassTime {
+  return { day, ends: null, isOver: state !== "planned" || day < today, slot, starts: null };
 }
 
 /** The first day from today on with a class. Null when none is coming. */
@@ -122,15 +122,18 @@ export async function getWeek({
 
       const meets = track.times.filter((time) => isInside(time));
 
-      // The timetable changed since, or somebody wrote it on a day without classes. It happened all the same.
+      const today = school?.today ?? from;
+
+      // The timetable changed since, or somebody wrote it on a day without classes. It happened all the same, and
+      // what's planned on a day that lost its classes waits there for another one.
       const others = track.planned
         .filter(
           (one) =>
             isInside(one) &&
-            one.state !== "planned" &&
+            (one.state !== "planned" || one.day >= today) &&
             !meets.some(({ day: on, slot }) => on === one.day && slot === one.slot),
         )
-        .map((one) => toOwnTime(one));
+        .map((one) => toOwnTime(one, today));
 
       const shownTimes = [...meets, ...others];
 

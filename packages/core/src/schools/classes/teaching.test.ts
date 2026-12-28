@@ -2,6 +2,7 @@ import { foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { seeGrades } from "../marks/see-grades";
@@ -9,6 +10,7 @@ import { seePerson } from "../people/see-person";
 import { giveRole, leaveStaff } from "../roles/staff-roles";
 import { listTeaching } from "../teaching/list-teaching";
 import { listClasses } from "./list-classes";
+import { setClassHours } from "./set-class-hours";
 import { setSubjectTeacher, setTeaching } from "./teachers";
 
 const GRACE = ["Grace", "Lin"] as const;
@@ -23,6 +25,21 @@ type School = Awaited<ReturnType<typeof makeOneSchool>>;
 
 function teachesMath(name: readonly [string, string]) {
   return { name, place: { inClass: "6A", subject: "math" }, role: "teacher" as const };
+}
+
+/** A 6A whose math is Grace's, and the rest Theo's. */
+async function makeTwoTeachers() {
+  const [grace, theo] = await Promise.all([userFixture(), userFixture()]);
+
+  const school = await makeOneSchool({
+    classes: CLASSES,
+    staff: [
+      { ...teachesMath(GRACE), email: grace.email },
+      { email: theo.email, name: THEO, place: { inClass: "6A" }, role: "teacher" },
+    ],
+  });
+
+  return { grace, school, theo };
 }
 
 /** What a teacher's page says they teach, such as "6A math". */
@@ -73,15 +90,7 @@ describe("what one of the staff teaches", () => {
   });
 
   it("opens a class's plans on the subjects they teach there, and on all of them for whoever leads the school", async () => {
-    const [grace, theo] = await Promise.all([userFixture(), userFixture()]);
-
-    const school = await makeOneSchool({
-      classes: CLASSES,
-      staff: [
-        { ...teachesMath(GRACE), email: grace.email },
-        { email: theo.email, name: THEO, place: { inClass: "6A" }, role: "teacher" },
-      ],
-    });
+    const { grace, school, theo } = await makeTwoTeachers();
 
     const listPlanned = async () => {
       const seen = await askSchool(listTeaching, {
@@ -103,6 +112,37 @@ describe("what one of the staff teaches", () => {
     await school.signIn();
 
     await expect(listPlanned()).resolves.toStrictEqual(["math", "art"]);
+  });
+
+  it("changes the hours of their own subjects alone, where a school lets its teachers change classes", async () => {
+    const { grace, school, theo } = await makeTwoTeachers();
+
+    await setSettings(school.schoolId, { roles: { teacher: { access: { classes: "change" } } } });
+
+    const tryBoth = () =>
+      Promise.all(
+        ["math", "art"].map(async (subject) => {
+          const { status } = await changeSchool(setClassHours, {
+            classId: school.classId("6A"),
+            hours: [
+              {
+                classSubjectId: school.subjectId("6A", subject),
+                meets: [{ day: 1, ends: "09:50", starts: "09:00" }],
+              },
+            ],
+          });
+
+          return status;
+        }),
+      );
+
+    await signInToSchool(grace, new Date());
+
+    await expect(tryBoth()).resolves.toStrictEqual(["ready", "refused"]);
+
+    await signInToSchool(theo, new Date());
+
+    await expect(tryBoth()).resolves.toStrictEqual(["refused", "ready"]);
   });
 
   it("changes in one go, and takes nothing from whoever teaches it with them", async () => {

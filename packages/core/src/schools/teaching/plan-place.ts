@@ -1,5 +1,5 @@
 import "server-only";
-import { type ClassSession, foundRow, sameAs, sql, tables } from "@zoonk/db";
+import { type ClassSession, eq, foundRow, sameAs, sql, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -84,6 +84,36 @@ export async function holdSession({
   );
 
   return lockSession(db, id);
+}
+
+/** Where a row waits while another takes its place: before any class of the day. */
+const NOWHERE = 0;
+
+/** Puts a plan in another place, and the row that's there in its own. A place is unique, so one steps aside. */
+export async function swapPlaces({
+  db,
+  from,
+  otherId,
+  sessionId,
+  to,
+}: {
+  db: SchoolsDb;
+  from: PlanPlace;
+  otherId: string;
+  sessionId: string;
+  to: PlanPlace;
+}): Promise<void> {
+  const settle = (id: string, { day, slot }: PlanPlace) =>
+    db
+      .update(tables.classSessions)
+      .set({ day: parseIsoDay(day), slot })
+      .where(eq(tables.classSessions.id, id))
+      .returning()
+      .then(foundRow);
+
+  await settle(sessionId, { day: to.day, slot: NOWHERE });
+  await settle(otherId, from);
+  await settle(sessionId, to);
 }
 
 /** Two people, or two tabs, changing one plan take turns. */

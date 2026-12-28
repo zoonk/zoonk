@@ -62,7 +62,8 @@ async function Subjects() {
           <ListRowContent>
             <ListRowTitle>{readName({ language, languages, name })}</ListRowTitle>
           </ListRowContent>
-          {share !== null && (
+          {/* An empty bar has nothing to say. */}
+          {share !== null && share > 0 && (
             <ListRowTrailing>
               <span className="sr-only">{t("{share, number, percent} done", { share })}</span>
               <Meter as="span" className="w-24 sm:w-64">
