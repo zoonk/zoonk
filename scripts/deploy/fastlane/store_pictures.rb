@@ -2,14 +2,16 @@ require "digest"
 require "spaceship"
 
 # The App Store's pictures, in apps/apple/store-listing/<locale>/pictures. Apple keeps them in a library of its own, apart
-# from any version. `upload` fills that library, on any day. `place` only points a version at pictures already there, so
-# a release never uploads one, waits for one or is refused for one.
+# from any version. `upload` fills that library, and `place` puts pictures from it on the next version's page. Both run on
+# their own (apps-pictures.yml), never as part of a submission. Between any two calls the page is one Apple accepts, so a
+# release can go out at any moment, even after a run that stopped halfway.
 class StorePictures
   API = Spaceship::ConnectAPI
   LISTING = File.expand_path("../../../apps/apple/store-listing", __dir__)
   SCREENSHOTS = "APP_SCREENSHOTS_AND_PREVIEWS"
   ARTWORK = "CREATIVE_ASSETS"
   UPLOADS_AT_ONCE = 6
+  PROCESSING_LIMIT = 900
 
   # Where each file goes on the page. `group` is Apple's name for the device.
   SLOTS = [
@@ -20,10 +22,9 @@ class StorePictures
     { files: "search.png", type: "APP_STORE_SEARCH_RESULTS_ASSET", group: "DEFAULT_PROFILE", category: ARTWORK }
   ].freeze
 
-  def initialize(app, listing: LISTING, warn: ->(text) { $stdout.puts("::warning::#{text}") })
+  def initialize(app, listing: LISTING)
     @app = app
     @listing = listing
-    @warn = warn
   end
 
   # Uploads what the library lacks and waits until Apple has processed each one. Running it again goes on from there.
@@ -55,7 +56,7 @@ class StorePictures
     raise "Apple didn't take these pictures. Run this again for them:\n#{Array.new(failures.size) { failures.pop }.join("\n")}" unless failures.empty?
   end
 
-  # Gives the version this release's pictures. A set Apple doesn't have in full keeps what the page shows now.
+  # Puts the pictures on the version's page. `upload` ran first, so Apple has every one.
   def place(version)
     done = finished(API::AppAssetLibrary.get(app_id: @app.id))
 
@@ -116,10 +117,24 @@ class StorePictures
     Dir.mktmpdir do |folder|
       copy = File.join(folder, name)
       FileUtils.cp(path, copy)
-      API::AppAssetLibraryImage.create(app_asset_library_id: library.id, path: copy, category: category, processing_timeout: 900)
+      image = API::AppAssetLibraryImage.create(app_asset_library_id: library.id, path: copy, category: category, wait_for_processing: false)
+      wait_for(image)
     end
 
     puts("Uploaded #{name}")
+  end
+
+  # fastlane's own wait doesn't know the COMPLETE state.
+  def wait_for(image)
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + PROCESSING_LIMIT
+
+    until finished?(image)
+      raise "#{image.state} #{image.state_details}" if image.error?
+      raise "still #{image.state} after #{PROCESSING_LIMIT / 60} minutes" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+      sleep(3)
+      image = API::AppAssetLibraryImage.get(app_asset_library_image_id: image.id)
+    end
   end
 
   def fill(localization, slot, placed, done)
@@ -127,23 +142,29 @@ class StorePictures
     here = placed.select { |item| item.placement_type == slot[:type] && item.placement_group == slot[:group] }
     return if wanted.empty? || here.map { |item| name_hash(item.image) } == wanted
 
-    unless wanted.all? { |key| done.key?(key) }
-      @warn.call("#{localization.locale} keeps its current #{slot[:files]}: Apple doesn't have all the new ones yet.")
-      return
-    end
-
     kept, old = here.partition { |item| wanted.include?(name_hash(item.image)) }
-    old.each(&:delete!)
     ids = kept.to_h { |item| [name_hash(item.image), item.id] }
 
-    (wanted - ids.keys).each do |key|
-      ids[key] = API::AppAssetLibraryPlacement.create(
-        app_store_version_localization_id: localization.id, image_id: done.fetch(key),
-        placement_type: slot[:type], placement_group: slot[:group]
-      ).id
-    end
+    # Apple takes ten per device, so one goes just before the next comes.
+    (wanted - ids.keys).each { |key| ids[key] = swap(localization, slot, old.shift, done.fetch(key)) }
+    old.each(&:delete!)
 
     order(localization, slot, wanted.map { |key| ids.fetch(key) }) if wanted.size > 1
+  end
+
+  def swap(localization, slot, old, image_id)
+    old&.delete!
+    put(localization, slot, image_id)
+  rescue StandardError
+    put(localization, slot, old.image.id) if old
+    raise
+  end
+
+  def put(localization, slot, image_id)
+    API::AppAssetLibraryPlacement.create(
+      app_store_version_localization_id: localization.id, image_id: image_id,
+      placement_type: slot[:type], placement_group: slot[:group]
+    ).id
   end
 
   def order(localization, slot, ids)

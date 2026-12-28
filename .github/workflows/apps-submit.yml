@@ -3,8 +3,8 @@ name: Submit Apps
 run-name: Submit ${{ github.ref_name }} to the stores
 
 # Sends the builds apps-build.yml made of a release to review, once the owner approves:
-# `gh workflow run apps-submit.yml --ref v2.14.0 -f notes="$(cat notes.json)"`. It builds and
-# uploads nothing. The App Store page gets the release's pictures that Apple already has (apps-pictures.yml).
+# `gh workflow run apps-submit.yml --ref v2.14.0 -f notes="$(cat notes.json)"`. It builds nothing and leaves the store
+# listings alone.
 on:
   workflow_dispatch:
     inputs:

@@ -2,9 +2,9 @@ name: App Store Pictures
 
 run-name: Upload the App Store pictures of ${{ github.ref_name }}
 
-# Puts a release's new App Store pictures in Apple's library, once the owner approves:
-# `gh workflow run apps-pictures.yml --ref v2.17.0`. It changes no version and submits nothing, so it can run on any day.
-# The next app release that has them shows them (apps-submit.yml), and no release waits for this.
+# Puts a release's new App Store pictures on the next version's page, once the owner approves:
+# `gh workflow run apps-pictures.yml --ref v2.17.0`. It submits nothing: the next app release shows
+# them, and none waits for this.
 on:
   workflow_dispatch:
 

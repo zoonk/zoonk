@@ -127,7 +127,7 @@ Two workflows of their own ship the apps, so neither can hold back or fail a web
 - `ios` and `android` wait for the owner in the `app-stores` environment, then send the build testers have to review with [fastlane](../scripts/deploy/fastlane/Fastfile). They build nothing, hold no signing key, and do nothing when the build was already sent, so a failed one can be re-run.
 - `clean` deletes the tag of a build whose store job never started (`store-tags.mts`), since nobody has it. The next submission's `protect` does the same for a run that ended without it.
 
-**`apps-pictures.yml`** runs by hand on a tag and uploads that release's new App Store pictures to Apple's library after the owner approves. `ios` above points the page at the ones already there ([store_pictures.rb](../scripts/deploy/fastlane/store_pictures.rb)), so pictures never delay a submission.
+**`apps-pictures.yml`** runs by hand on a tag. After the owner approves, it uploads that release's new App Store pictures and puts them on the next version's page ([store_pictures.rb](../scripts/deploy/fastlane/store_pictures.rb)). No submission runs it or waits for it.
 
 The approval is a convention for agents, not a lock: they use the owner's GitHub login, so `scripts/agents/guard-command.mts` blocks the commands that approve a deployment or change an environment.
 
