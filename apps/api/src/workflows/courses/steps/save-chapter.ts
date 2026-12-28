@@ -1,9 +1,9 @@
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
+import { releaseFailedChapter } from "@zoonk/core/library/curriculum/release-failed-chapter";
 import {
   attachOutlineChapter,
   finishOutlineChapter,
   planOutlineChapter,
-  releaseFailedChapter,
 } from "@zoonk/core/library/curriculum/save-outline-chapter";
 import { resolveIdentity } from "../../_shared/library-identity";
 import { saveLibraryLessons } from "../../_shared/library-lessons";
