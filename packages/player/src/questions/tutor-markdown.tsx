@@ -29,7 +29,7 @@ import {
 } from "streamdown";
 import { type PlayerLinkComponent } from "../player-context";
 import { getSafeLessonQuestionUrl } from "./lesson-question-url";
-import { useMarkdownPlugins } from "./tutor-markdown-plugins";
+import { rehypeKeepSpacedMarks, useMarkdownPlugins } from "./tutor-markdown-plugins";
 
 const DISALLOWED_ANSWER_ELEMENTS = ["img"] as const;
 
@@ -88,10 +88,14 @@ export type TutorAnswerLinks = {
   verified: boolean;
 };
 
+const ANSWER_REHYPE_PLUGINS = [...Object.values(defaultRehypePlugins), rehypeKeepSpacedMarks];
+
 // Buddy answers must never render raw HTML.
-const BUDDY_REHYPE_PLUGINS = [defaultRehypePlugins.sanitize, defaultRehypePlugins.harden].flatMap(
-  (plugin) => (plugin ? [plugin] : []),
-);
+const BUDDY_REHYPE_PLUGINS = [
+  defaultRehypePlugins.sanitize,
+  defaultRehypePlugins.harden,
+  rehypeKeepSpacedMarks,
+].flatMap((plugin) => (plugin ? [plugin] : []));
 
 type AnswerLinks = Omit<TutorAnswerLinks, "openBlock"> & {
   openBlock?: (blockId: string) => void;
@@ -303,7 +307,7 @@ export function TutorMarkdown({
             linkSafety={appLinks ? undefined : LESSON_QUESTION_LINK_SAFETY}
             mode={isStreaming ? "streaming" : "static"}
             plugins={plugins}
-            rehypePlugins={appLinks ? BUDDY_REHYPE_PLUGINS : undefined}
+            rehypePlugins={appLinks ? BUDDY_REHYPE_PLUGINS : ANSWER_REHYPE_PLUGINS}
             urlTransform={getSafeLessonQuestionUrl}
           >
             {markdown}
