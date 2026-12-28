@@ -15,9 +15,9 @@ import {
 } from "./session-preparation";
 
 /**
- * Written past the one being studied. A lesson took about 2.4 minutes to write, and the lesson after
- * next was reached in 9 (medians, 28 Dec 2026), so two are ready in time. One further ahead is paid
- * for whether or not the learner gets there.
+ * Ready past the one being studied, into the next block when this one runs out. A lesson took about
+ * 2.4 minutes to write, and the lesson after next was reached in 9 (medians, 28 Dec 2026), so two are
+ * in time. One further ahead is paid for whether or not the learner gets there.
  */
 const LESSONS_AHEAD = 2;
 
@@ -49,14 +49,21 @@ function listUnoutlinedSkills(lessons: readonly PathItem[]): string[] {
   );
 }
 
-/** The lesson being studied, if any, and the next ones. Every start asks for them again. */
-function listNextLessons(facts: PathFacts): PathItem[] {
+/** This block's lessons, which a learner opens in any order, and the ones ahead. Each start asks again. */
+function listNextLessons({
+  block,
+  facts,
+}: {
+  block: PathBlock<PathItem> | undefined;
+  facts: PathFacts;
+}): PathItem[] {
   const started = new Set(facts.active.flatMap(({ payload }) => payload.planItemId ?? []));
   const left = facts.items.filter((item) => isPathLesson(item) && isTodo(item));
   const ahead = left.filter((item) => !(item.id && started.has(item.id)));
   const last = ahead[LESSONS_AHEAD - 1];
+  const reached = last ? left.indexOf(last) + 1 : left.length;
 
-  return last ? left.slice(0, left.indexOf(last) + 1) : left;
+  return left.slice(0, Math.max(reached, block?.lessons.filter(isTodo).length ?? 0));
 }
 
 function isMockAhead({ block, facts }: { block: PathBlock<PathItem>; facts: PathFacts }): boolean {
@@ -97,9 +104,9 @@ async function prepareCompanyPlan({
 }
 
 /**
- * What a goal needs written so that finishing a lesson rarely meets a wait: the next lessons, the
- * topics to outline for this block and the next two, and a mock's paper when one comes next. A guest
- * gets the one lesson they're about to start. Workflow bridge: ids must come from preparation access.
+ * What a goal needs written so that a learner rarely meets a wait: the next lessons, the topics to
+ * outline for this block and the next two, and a mock's paper when one comes next. A guest gets the
+ * one lesson they're about to start. Workflow bridge: ids must come from preparation access.
  */
 export async function listGoalPreparation({
   goalId,
@@ -127,7 +134,7 @@ export async function listGoalPreparation({
 
   const [current, ...following] = listBlocksLeft(facts);
   const ahead = guest ? [] : following.slice(0, OUTLINED_BLOCKS_AHEAD);
-  const next = guest ? listNextLessons(facts).slice(0, 1) : listNextLessons(facts);
+  const next = listNextLessons({ block: current, facts }).slice(0, guest ? 1 : undefined);
   const plannedLessonIds = [...new Set(next.flatMap((item) => item.lessonId ?? []))];
   const states = await getLessonGenerationStates(plannedLessonIds);
 

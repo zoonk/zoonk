@@ -199,10 +199,12 @@ describe("session preparation records admission for its children", () => {
         userId: user.id,
       });
 
-      const next = lands ? first.id : later.id;
+      const next = guest
+        ? [first.id]
+        : [lesson.id, later.id, ...(lands ? [first.id, second.id] : [])];
 
       expect(prepared).toStrictEqual(
-        guest ? { status: "guest" } : { lessonIds: [lesson.id, next], status: "prepared" },
+        guest ? { status: "guest" } : { lessonIds: next, status: "prepared" },
       );
 
       const token = `goal-preparation:${goal.id}:${lessonsAskedAt}`;
@@ -220,7 +222,7 @@ describe("session preparation records admission for its children", () => {
         Array.isArray(args) ? args.map((arg: { lessonId: string }) => arg.lessonId) : [],
       );
 
-      expect(started).toStrictEqual(guest ? [next] : [lesson.id, next]);
+      expect(started).toStrictEqual(next);
 
       await expect(
         db.query.usageRecords.findMany({

@@ -108,7 +108,7 @@ describe(sessionPreparationWorkflow, () => {
     vi.useRealTimers();
   });
 
-  it("writes the learner's next lessons, and none further ahead", async () => {
+  it("writes the lessons of the learner's block, and none past what's ready ahead", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
@@ -121,11 +121,12 @@ describe(sessionPreparationWorkflow, () => {
 
     const [next] = lessons;
 
-    await Promise.all(
-      lessons.map((lesson, position) =>
-        planItemFixture({ lessonId: lesson.id, planId: plan.id, position }),
+    await Promise.all([
+      ...lessons.map((lesson, index) =>
+        planItemFixture({ lessonId: lesson.id, planId: plan.id, position: index * 2 }),
       ),
-    );
+      planItemFixture({ kind: "practice", planId: plan.id, position: 3 }),
+    ]);
 
     const result = await sessionPreparationWorkflow({
       goalId: goal.id,

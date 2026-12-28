@@ -16,37 +16,39 @@ function unwrite(lessonIds: string[]) {
 }
 
 describe(listGoalPreparation, () => {
-  it("writes two lessons past the one being studied, and no more when none is", async () => {
+  it("writes the block's lessons, and two past the one being studied as the block runs out", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, lessons } = await pathGoalFixture({
       chapters: [
-        { lessons: 2, title: "How shares work" },
+        { lessons: 3, title: "How shares work" },
         { lessons: 3, title: "Picking dividend payers" },
       ],
     });
 
     const ids = lessons.map((lesson) => lesson.id);
+    const written = ids.slice(0, 2);
     const prepared = () => listGoalPreparation({ goalId: goal.id, userId: goal.userId });
 
     await unwrite(ids);
 
     await expect(prepared()).resolves.toMatchObject({
-      lessonIds: ids.slice(0, 2),
-      plannedLessonIds: ids.slice(0, 2),
+      lessonIds: ids.slice(0, 3),
+      plannedLessonIds: ids.slice(0, 3),
     });
 
     await db
       .update(tables.lessons)
       .set({ contentStatus: "completed" })
-      .where(eq(tables.lessons.id, pick(ids, 0)));
+      .where(matching.lessons({ id: { in: written } }));
 
     await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(ids, 0)}` });
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(ids, 1)}` });
 
     await expect(prepared()).resolves.toMatchObject({
-      lessonIds: ids.slice(1, 3),
+      lessonIds: ids.slice(2, 4),
       mockAhead: false,
-      plannedLessonIds: ids.slice(0, 3),
+      plannedLessonIds: ids.slice(0, 4),
       standInSkillIds: [],
     });
   });
