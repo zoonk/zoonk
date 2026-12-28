@@ -95,7 +95,7 @@ enum FocusTestPhase: Equatable {
       return .checkpoint(focusTest)
     }
 
-    return focusTest.offer == nil ? nil : .invitation(focusTest)
+    return focusTest.offers.isEmpty ? nil : .invitation(focusTest)
   }
 }
 

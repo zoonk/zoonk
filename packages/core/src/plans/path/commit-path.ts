@@ -202,9 +202,7 @@ export async function commitPath({
       await oweDatedPapers(tx, { ...settings, goal: context.goal });
     }
 
-    if (context.goal.kind === "learn") {
-      await applyStartsToNewLessons({ context, items: computed.built.items, tx });
-    }
+    await applyStartsToNewLessons({ context, items: computed.built.items, tx });
 
     await extraWrites?.(tx);
     await settlePlanOpening(tx, { goal: context.goal, items: computed.built.items });

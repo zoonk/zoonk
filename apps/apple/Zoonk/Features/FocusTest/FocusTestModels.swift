@@ -56,9 +56,14 @@ struct FocusTest: Decodable, Equatable, Sendable {
     let hint: Hint?
   }
 
-  /// What Start or Continue the test opens, said before the tap. A sitting left before its first
-  /// answer is still offered as it was promised.
+  enum Length: String, Decodable, Sendable {
+    case quick
+    case wholeCourse
+  }
+
+  /// A sitting a start can open, said before the tap.
   struct Offer: Decodable, Equatable, Sendable {
+    let length: Length
     let minutes: Int
     let questions: Int
   }
@@ -96,7 +101,8 @@ struct FocusTest: Decodable, Equatable, Sendable {
   }
 
   let checkpoint: Checkpoint?
-  let offer: Offer?
+  /// The one a start opens unasked first.
+  let offers: [Offer]
   let sitting: Sitting?
   /// Every subject, in the notice's order.
   let subjects: [Subject]

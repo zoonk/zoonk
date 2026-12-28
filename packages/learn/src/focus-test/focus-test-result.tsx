@@ -8,14 +8,14 @@ import { ListGroup } from "../_components/list-group";
 import { OnboardingDescription } from "../onboarding/onboarding-frame";
 import { TestOutcome } from "../onboarding/test-outcome";
 import { type TestPressed } from "../placement-test/test-offer";
-import { MoreQuestionsRow, PlanFocusRow } from "./focus-test-plan-rows";
+import { FullTestRow, PlanFocusRow } from "./focus-test-plan-rows";
 import {
   type FocusTestPlanActions,
   FocusTestProposal,
   type ProposalAnswer,
   useProposalAnswer,
 } from "./focus-test-proposal";
-import { FocusComparison, OtherSubjects } from "./focus-test-subjects";
+import { FocusComparison, FocusFact, OtherSubjects } from "./focus-test-subjects";
 import { useResultWords } from "./use-result-line";
 
 export type FocusTestHost = "onboarding" | "plan";
@@ -79,6 +79,7 @@ function FocusTestResult({
   const words = useResultWords();
   const focus = focusTest.checkpoint?.focus ?? null;
   const lessonsSkipped = focusTest.checkpoint?.lessonsSkipped ?? 0;
+  const [next] = focusTest.offers;
 
   return (
     <TestOutcome
@@ -117,12 +118,15 @@ function FocusTestResult({
         />
       )}
       {focus && lessonsSkipped > 0 && (
-        <p className="text-muted-foreground text-sm">
-          {t(
-            "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}",
-            { count: lessonsSkipped },
-          )}
-        </p>
+        <FocusFact
+          label={t({
+            description:
+              "On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”.",
+            message: "Your plan skips",
+          })}
+        >
+          {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonsSkipped })}
+        </FocusFact>
       )}
 
       <OtherSubjects
@@ -135,17 +139,25 @@ function FocusTestResult({
           {focus && plan.changeFocusHref && (
             <PlanFocusRow changeFocusHref={plan.changeFocusHref} focus={focus} />
           )}
-          {host === "plan" && focusTest.offer !== null && (
-            <MoreQuestionsRow
-              focusTest={focusTest}
-              onContinueTest={onContinueTest}
-              pressed={pressed}
-            />
+          {host === "plan" && next && (
+            <FullTestRow offer={next} onContinueTest={onContinueTest} pressed={pressed} />
           )}
         </ListGroup>
       )}
     </TestOutcome>
   );
+}
+
+/** The result as its next read will say it: the plan didn't take the suggested focus. */
+function withFocusLeftOut(focusTest: FocusTestView): FocusTestView {
+  const { checkpoint } = focusTest;
+
+  if (!checkpoint?.focus) {
+    return focusTest;
+  }
+
+  const state = checkpoint.focus.currentSubjects?.length ? "handPicked" : "declined";
+  return { ...focusTest, checkpoint: { ...checkpoint, focus: { ...checkpoint.focus, state } } };
 }
 
 /**
@@ -201,11 +213,15 @@ export function FocusTestCheckpoint({
     }
   };
 
+  // "Your plan stays as it was" would deny the lessons it just skipped.
+  const deniesSkips =
+    answer?.decision === "declined" && (focusTest.checkpoint?.lessonsSkipped ?? 0) > 0;
+
   return (
     <FocusTestResult
-      answer={answer}
+      answer={deniesSkips ? null : answer}
       failed={failed || answerFailed}
-      focusTest={focusTest}
+      focusTest={answer && answer.decision !== "applied" ? withFocusLeftOut(focusTest) : focusTest}
       host={host}
       onContinueTest={onContinueTest}
       onDone={onDone}

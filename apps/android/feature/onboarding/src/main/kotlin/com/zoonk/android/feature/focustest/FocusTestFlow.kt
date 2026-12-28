@@ -176,7 +176,7 @@ internal fun ColumnScope.FocusTestFlow(
             PlacementWaiting(
                 startFailed = true,
                 run = GenerationRun(GenerationRun.Status.Failed, GenerationFailure.Generation),
-                onRetry = vm::start,
+                onRetry = { vm.start() },
                 ready = false,
                 onStart = {},
                 pending = vm.busy,
@@ -198,7 +198,6 @@ internal fun ColumnScope.FocusTestFlow(
             if (onboarding) TrackOnboardingQuestion(goalId, "placement")
             FocusTestOffer(
                 test = shown.test,
-                minutes = shown.minutes,
                 onPlan = !onboarding,
                 firstLesson = firstLesson,
                 pressed = vm.pressed,

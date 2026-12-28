@@ -1,5 +1,6 @@
 "use client";
 
+import { type FocusTestLengthOffer } from "@zoonk/core/learner/placement/focus-test-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type GenerationRun } from "../generation/generation-run";
@@ -9,7 +10,11 @@ import { PlacementQuestionScreen } from "../onboarding/steps/placement-question"
 import { PlacementUnavailable } from "../onboarding/steps/placement-screens";
 import { PlacementWaiting, useWaitLeave } from "../onboarding/steps/placement-waiting";
 import { StepLoadFailed, StepLoading } from "../onboarding/steps/step-parts";
-import { useFirstQuestionShown, useTestAnalytics } from "../placement-test/use-test-analytics";
+import {
+  type TestRowId,
+  useFirstQuestionShown,
+  useTestAnalytics,
+} from "../placement-test/use-test-analytics";
 import { type FocusSubmission, useSubmission } from "./focus-submission";
 import { type FocusTestActions } from "./focus-test-actions";
 import { type QuestionPhase } from "./focus-test-phase";
@@ -18,6 +23,10 @@ import { FocusTestCheckpoint, type FocusTestHost } from "./focus-test-result";
 import { FocusTestEnded, FocusTestInvitation } from "./focus-test-screens";
 import { useFocusTest } from "./use-focus-test";
 import { useSeeResultLabel } from "./use-focus-test-texts";
+
+function toTestRow(offer: FocusTestLengthOffer | undefined): TestRowId {
+  return offer?.length === "wholeCourse" ? "whole_course" : "quick";
+}
 
 function FocusTestQuestion({
   onAnswer,
@@ -209,16 +218,18 @@ export function FocusTestFlow({
           failed={failed}
           host={host}
           firstLessonTitle={firstLessonTitle}
-          next={phase.next}
+          offers={phase.offers}
           onShown={() =>
             analytics.offered({
-              preselected: "quick",
-              questions: phase.next.questions,
-              rows: onboarding ? ["first_lesson", "quick"] : ["quick"],
+              preselected: toTestRow(phase.offers[0]),
+              questions: phase.offers[0]?.questions,
+              rows: onboarding
+                ? ["first_lesson", "quick"]
+                : phase.offers.map((offer) => toTestRow(offer)),
             })
           }
           onSkip={() => {
-            analytics.notNow({ questions: phase.next.questions });
+            analytics.notNow({ questions: phase.offers[0]?.questions });
             skip(onboarding ? "main" : "other");
           }}
           onStart={test.onStart}

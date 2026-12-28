@@ -28,7 +28,7 @@ class FocusTestPhaseTest {
     fun offersTheTestToALearnerWhoHasNotStartedWithTheTimeItTakes() {
         val shown = phase(ready(focusTestOf(offer = focusOfferOf(minutes = 15))))
 
-        assertEquals(15, (shown as FocusTestPhase.Offer).minutes)
+        assertEquals(listOf(15L), (shown as FocusTestPhase.Offer).test.offers.map { it.minutes })
     }
 
     @Test

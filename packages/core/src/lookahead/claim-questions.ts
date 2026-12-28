@@ -52,7 +52,7 @@ export async function requestClaimQuestionsFor({
     return { status: "ready" };
   }
 
-  const starts = owned.goal.kind === "learn" ? await loadCourseStarts(goalId) : new Map();
+  const starts = await loadCourseStarts(goalId);
 
   const { skills } = await pickPlacementItemSkills({
     exceptAnswered: true,
