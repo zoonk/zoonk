@@ -2,6 +2,7 @@
 
 import { checkDomainAction } from "@/lib/dashboard/settings-actions";
 import { type OwnDomain } from "@zoonk/core/domains/connect";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { DomainField } from "@zoonk/learner-web/own-domain/domain-field";
 import { DomainRow } from "@zoonk/learner-web/own-domain/domain-row";
 import { DomainSteps } from "@zoonk/learner-web/own-domain/domain-steps";
@@ -26,12 +27,14 @@ export function CompanyDomain({ domain, slug }: { domain: OwnDomain; slug: strin
 
   return (
     <>
-      <DomainRow
-        domain={domain}
-        isBusy={pending}
-        onDisconnect={() => run({ input: { id: domain.id }, kind: "disconnectDomain" })}
-        stays={`${slug}.zoonk.app`}
-      />
+      <ListGroup>
+        <DomainRow
+          domain={domain}
+          isBusy={pending}
+          onDisconnect={() => run({ input: { id: domain.id }, kind: "disconnectDomain" })}
+          stays={`${slug}.zoonk.app`}
+        />
+      </ListGroup>
       {(domain.state === "waiting" || domain.state === "failing") && (
         <DomainSteps check={checkDomainAction} domain={domain} />
       )}

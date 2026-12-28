@@ -60,7 +60,6 @@ export function DomainSteps({
 
   return (
     <PageSection>
-      <PageSectionTitle>{title}</PageSectionTitle>
       {done.length > 0 && (
         <ul className="flex flex-col gap-2">
           {done.map((record) => (
@@ -68,6 +67,7 @@ export function DomainSteps({
           ))}
         </ul>
       )}
+      <PageSectionTitle>{title}</PageSectionTitle>
       {next && <RecordCard record={next} />}
       <Button busy={isPending} className="self-start" onClick={look} variant="outline">
         {t({ description: "Looks for the DNS record somebody added.", message: "Check now" })}

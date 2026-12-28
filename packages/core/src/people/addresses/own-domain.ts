@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { cacheTag } from "next/cache";
-import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getPersonCacheTag } from "../../cache/tags";
 import {
   addDomainOnce,
@@ -31,7 +31,7 @@ export async function connectOwnDomain(hostname: string) {
   const status = await addDomainOnce({ hostname: name.data, owner: { userId } });
 
   if (status === "added") {
-    revalidateCourseContent([getPersonCacheTag(userId)]);
+    revalidateCacheTags([getPersonCacheTag(userId)]);
   }
 
   return { status };
@@ -78,6 +78,15 @@ export async function checkOwnDomain() {
     return owner;
   }
 
-  const domain = await db.query.siteDomains.findFirst({ where: { userId: owner.userId } });
-  return { status: domain ? await refreshDomain(domain.id) : ("empty" as const) };
+  const { userId } = owner;
+  const domain = await db.query.siteDomains.findFirst({ where: { userId } });
+
+  if (!domain) {
+    return { status: "empty" as const };
+  }
+
+  const status = await refreshDomain(domain.id);
+  // A record found brings the next one, before anything others see has changed.
+  revalidateCacheTags([getPersonCacheTag(userId)]);
+  return { status };
 }

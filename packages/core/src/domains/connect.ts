@@ -11,6 +11,7 @@ import {
 import { safeAsync } from "@zoonk/utils/error";
 import { z } from "zod";
 import { customHostname } from "../brands/pages/address";
+import { hasTxt } from "../brands/pages/proofs";
 import { toRegistrableDomain } from "../library/products/registrable-domain";
 import { domainProof } from "./lifecycle";
 import { type DomainOwner, getDomainApp, isDomainPaid } from "./owner";
@@ -117,18 +118,24 @@ export async function describeDomain(owner: DomainOwner): Promise<OwnDomain | nu
   const state = toState(row);
   const isAsked = row.provedAt !== null && state !== "removing";
 
-  const { data: provider } = isAsked
-    ? await safeAsync(() => inspectDomain({ app: getDomainApp(row), hostname, mode: "show" }))
-    : { data: null };
+  const proof = domainProof(row);
+
+  const [{ data: provider }, isProved] = await Promise.all([
+    isAsked
+      ? safeAsync(() => inspectDomain({ app: getDomainApp(row), hostname, mode: "show" }))
+      : { data: null },
+    // It was there once, and may be the one that went missing.
+    state === "failing"
+      ? safeAsync(() => hasTxt(proof)).then(({ data }) => data ?? true)
+      : row.provedAt !== null,
+  ]);
 
   return {
     hostname,
     id,
     managedAt: toRegistrableDomain(hostname) ?? hostname,
     records:
-      state === "removing"
-        ? []
-        : [{ ...domainProof(row), isDone: row.provedAt !== null }, ...(provider?.records ?? [])],
+      state === "removing" ? [] : [{ ...proof, isDone: isProved }, ...(provider?.records ?? [])],
     recordsMissing: isAsked && !provider,
     state,
   };

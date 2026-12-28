@@ -2,7 +2,6 @@
 
 import { type OwnDomain } from "@zoonk/core/domains/connect";
 import {
-  ListGroup,
   ListRow,
   ListRowContent,
   ListRowDescription,
@@ -78,7 +77,7 @@ function Disconnect({
   );
 }
 
-/** Somebody's own domain and where connecting it stands. What a waiting one needs is under it. */
+/** A list's row for somebody's own domain: where connecting it stands, and the way to stop. */
 export function DomainRow({
   domain: { hostname, state },
   isBusy,
@@ -101,24 +100,17 @@ export function DomainRow({
   }[state];
 
   return (
-    <ListGroup>
-      <ListRow className="items-center">
-        <ListRowLeading>
-          <DomainMark state={state} />
-        </ListRowLeading>
-        <ListRowContent>
-          <ListRowTitle className="wrap-anywhere">{hostname}</ListRowTitle>
-          {words && <ListRowDescription>{words}</ListRowDescription>}
-        </ListRowContent>
-        {state !== "removing" && (
-          <Disconnect
-            hostname={hostname}
-            isBusy={isBusy}
-            onDisconnect={onDisconnect}
-            stays={stays}
-          />
-        )}
-      </ListRow>
-    </ListGroup>
+    <ListRow className="items-center">
+      <ListRowLeading>
+        <DomainMark state={state} />
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle className="wrap-anywhere">{hostname}</ListRowTitle>
+        {words && <ListRowDescription>{words}</ListRowDescription>}
+      </ListRowContent>
+      {state !== "removing" && (
+        <Disconnect hostname={hostname} isBusy={isBusy} onDisconnect={onDisconnect} stays={stays} />
+      )}
+    </ListRow>
   );
 }

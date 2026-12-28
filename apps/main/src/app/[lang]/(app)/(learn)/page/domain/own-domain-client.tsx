@@ -1,6 +1,14 @@
 "use client";
 
 import { type OwnDomain } from "@zoonk/core/domains/connect";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowLeading,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { DomainField } from "@zoonk/learner-web/own-domain/domain-field";
 import { DomainRow } from "@zoonk/learner-web/own-domain/domain-row";
 import { DomainSteps } from "@zoonk/learner-web/own-domain/domain-steps";
@@ -12,7 +20,7 @@ import { checkDomainAction, connectDomainAction, disconnectDomainAction } from "
 
 const EXAMPLE = "yourname.com";
 
-export function ConnectOwnDomain() {
+function ConnectOwnDomain() {
   const t = useExtracted();
   const [isPending, startTransition] = useTransition();
 
@@ -43,27 +51,58 @@ export function ConnectOwnDomain() {
   );
 }
 
-export function OwnDomainClient({ domain, stays }: { domain: OwnDomain; stays: string }) {
+/** The address they always have, which stays whatever happens to a domain of their own. */
+function ZoonkAddress({ label }: { label: string }) {
+  return (
+    <ListRow className="items-center">
+      <ListRowLeading>
+        <DoneMark />
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle className="wrap-anywhere">{label}</ListRowTitle>
+      </ListRowContent>
+    </ListRow>
+  );
+}
+
+/** `site`: none for a username that can't be an address. `stays`: what's left without the domain. */
+export function OwnAddresses({
+  domain,
+  site,
+  stays,
+}: {
+  domain: OwnDomain | null;
+  site: string | undefined;
+  stays: string;
+}) {
   const t = useExtracted();
   const [isPending, startTransition] = useTransition();
 
+  function disconnect(id: string) {
+    startTransition(async () => {
+      const { data } = await safeAsync(() => disconnectDomainAction(id));
+
+      if (data?.status !== "done") {
+        showErrorToast(t("That didn’t work. Try again."));
+      }
+    });
+  }
+
   return (
     <>
-      <DomainRow
-        domain={domain}
-        isBusy={isPending}
-        onDisconnect={() => {
-          startTransition(async () => {
-            const { data } = await safeAsync(() => disconnectDomainAction(domain.id));
-
-            if (data?.status !== "done") {
-              showErrorToast(t("That didn’t work. Try again."));
-            }
-          });
-        }}
-        stays={stays}
-      />
-      {(domain.state === "waiting" || domain.state === "failing") && (
+      <ListGroup>
+        {site && <ZoonkAddress label={site} />}
+        {domain && (
+          <DomainRow
+            domain={domain}
+            isBusy={isPending}
+            onDisconnect={() => disconnect(domain.id)}
+            stays={stays}
+          />
+        )}
+      </ListGroup>
+      {!domain && <ConnectOwnDomain />}
+      {(domain?.state === "waiting" || domain?.state === "failing") && (
         <DomainSteps check={checkDomainAction} domain={domain} />
       )}
     </>

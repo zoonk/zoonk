@@ -125,11 +125,14 @@ describe("Custom domains", () => {
     expect(changes).toStrictEqual(["POST /v10/projects/sites/domains"]);
 
     await expect(getBrandDomain(organizationId)).resolves.toMatchObject({
-      records: [
-        proof,
-        { type: "TXT", value: "provider-proof" },
-        { type: "CNAME", value: "chosen.example." },
-      ],
+      domain: {
+        records: [
+          { ...proof, isDone: true },
+          { isDone: false, type: "TXT", value: "provider-proof" },
+          { isDone: true, type: "CNAME", value: "chosen.example." },
+        ],
+        state: "waiting",
+      },
     });
 
     await expect(findLiveSite(hostname)).resolves.toBeNull();
@@ -201,12 +204,18 @@ describe("Custom domains", () => {
 
     await expect(findLiveSite(hostname)).resolves.toBeNull();
 
-    await expect(getBrandDomain(organizationId)).resolves.toMatchObject({ status: "removing" });
+    await expect(getBrandDomain(organizationId)).resolves.toMatchObject({
+      domain: { state: "removing" },
+    });
 
     state.down = false;
 
     await expect(refreshDomain(mine.id)).resolves.toBe("removed");
-    await expect(getBrandDomain(organizationId)).resolves.toStrictEqual({ status: "empty" });
+
+    await expect(getBrandDomain(organizationId)).resolves.toStrictEqual({
+      domain: null,
+      status: "ready",
+    });
 
     expect(changes.at(-1)).toBe(`DELETE /v9/projects/sites/domains/${hostname}`);
 
@@ -225,7 +234,7 @@ describe("Custom domains", () => {
     const userId = user.id;
     await signInAs(user);
 
-    await expect(connectOwnDomain(hostname)).resolves.toStrictEqual({ status: "gone" });
+    await expect(connectOwnDomain(hostname)).resolves.toStrictEqual({ status: "unpaid" });
 
     const subscription = await subscriptionFixture({ plan: "plus", referenceId: userId });
 
@@ -239,13 +248,13 @@ describe("Custom domains", () => {
       })
       .returning();
 
-    await expect(connectOwnDomain(hostname)).resolves.toStrictEqual({ status: "gone" });
+    await expect(connectOwnDomain(hostname)).resolves.toStrictEqual({ status: "taken" });
 
     await db.delete(tables.siteDomains).where(eq(tables.siteDomains.id, foundRow([company]).id));
 
     const asked = await Promise.all([connectOwnDomain(hostname), connectOwnDomain(hostname)]);
 
-    expect(asked.map(({ status }) => status).toSorted()).toStrictEqual(["done", "gone"]);
+    expect(asked.map(({ status }) => status).toSorted()).toStrictEqual(["added", "full"]);
 
     const row = foundRow(await db.query.siteDomains.findFirst({ where: { userId } }));
 
@@ -264,12 +273,12 @@ describe("Custom domains", () => {
 
     await signInAs(user);
 
-    await expect(getOwnDomain()).resolves.toMatchObject({ hostname, verifiedAt: expect.any(Date) });
+    await expect(getOwnDomain()).resolves.toMatchObject({ domain: { hostname, state: "live" } });
 
     await db.delete(tables.subscriptions).where(eq(tables.subscriptions.id, subscription.id));
 
     await expect(checkOwnDomain()).resolves.toStrictEqual({ status: "removed" });
-    await expect(getOwnDomain()).resolves.toStrictEqual({ status: "empty" });
+    await expect(getOwnDomain()).resolves.toStrictEqual({ domain: null, status: "ready" });
 
     expect(changes.at(-1)).toBe(`DELETE /v9/projects/people/domains/${hostname}`);
   });

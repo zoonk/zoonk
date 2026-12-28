@@ -24,10 +24,10 @@ export function RecordCard({ record }: { record: Pick<DomainRecord, "name" | "ty
   ];
 
   return (
-    <Surface className="px-4 py-2 text-sm">
+    <Surface className="px-4 py-1 text-sm">
       <dl>
         {parts.map(({ label, value }) => (
-          <div className="flex min-h-10 items-center gap-4" key={label}>
+          <div className="flex min-h-10 items-center gap-4 py-1.5" key={label}>
             <dt className="text-muted-foreground w-14 shrink-0 sm:w-24">{label}</dt>
             <dd className="min-w-0 flex-1 font-mono wrap-anywhere">{value}</dd>
             <dd>
