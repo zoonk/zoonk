@@ -117,12 +117,14 @@ test("a visitor finds a course by a few words or by its topic, whose address can
 
   await expect(courses).toHaveCount(7);
 
-  // Back from a course is the topic it was opened from.
-  await courses.first().click();
+  // Back from a course is the topic it was opened from, where they were on it.
+  await page.setViewportSize({ height: 500, width: 390 });
+  await courses.last().click();
   await page.waitForURL("**/courses/*");
   await page.goBack();
 
   await expect(courses).toHaveCount(7);
+  await expect(courses.last()).toBeInViewport();
 
   await page.goBack();
 

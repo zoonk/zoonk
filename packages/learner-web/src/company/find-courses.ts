@@ -1,5 +1,6 @@
 import { type BrandCourse, type BrandTopic } from "@zoonk/core/brands/directory/contract";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
+import { FILLER_WORDS } from "./filler-words";
 
 /** The topic every company has without naming it: how to use what it sells, in order. */
 export const START_TOPIC = "start";
@@ -68,18 +69,40 @@ export function numberSteps(courses: readonly BrandCourse[]): ReadonlyMap<string
   );
 }
 
-const SHORTEST_STEM = 4;
+/**
+ * How much of two words has to start them both alike for them to be one word's forms: a few letters,
+ * and most of the shorter one. A Korean syllable says more, and what a noun does is written onto it.
+ */
+const LETTERS_STEM = { share: 0.65, shortest: 4 };
+const HANGUL_STEM = { share: 0.5, shortest: 2 };
+const HANGUL = /^\p{Script=Hangul}/u;
+
 const wordSegmenter = new Intl.Segmenter(undefined, { granularity: "word" });
 
+/** The words that say what a text is about, or all of them when none does. */
 function toWords(text: string): string[] {
-  return [...wordSegmenter.segment(normalizeString(text))]
+  const words = [...wordSegmenter.segment(normalizeString(text))]
     .filter(({ isWordLike }) => isWordLike)
     .map(({ segment }) => segment);
+
+  const telling = words.filter((word) => !FILLER_WORDS.has(word));
+  return telling.length > 0 ? telling : words;
+}
+
+function countShared(one: string, other: string): number {
+  const most = Math.min(one.length, other.length);
+  let shared = 0;
+
+  while (shared < most && one[shared] === other[shared]) {
+    shared += 1;
+  }
+
+  return shared;
 }
 
 /**
- * "pri" finds "price" while it's typed, and "cakes" finds "cake". A short word that's finished, such
- * as "or", finds only itself, never the start of "order".
+ * "pri" finds "price" while it's typed, "cakes" finds "cake", and "cartões" finds "cartão". A short
+ * word that's finished, such as "sol", finds only itself, never the start of "solution".
  */
 function isSameWord({
   isFinished,
@@ -90,16 +113,16 @@ function isSameWord({
   typed: string;
   written: string;
 }): boolean {
-  if (isFinished && typed.length < SHORTEST_STEM) {
-    return written === typed;
+  if (written === typed || (!isFinished && written.startsWith(typed))) {
+    return true;
   }
 
-  return (
-    written.startsWith(typed) || (written.length >= SHORTEST_STEM && typed.startsWith(written))
-  );
+  const { share, shortest } = HANGUL.test(typed) ? HANGUL_STEM : LETTERS_STEM;
+  const shared = countShared(typed, written);
+  return shared >= shortest && shared >= Math.min(typed.length, written.length) * share;
 }
 
-type IndexedCourse = { course: BrandCourse; words: string[] };
+type IndexedCourse = { course: BrandCourse; title: string[]; words: string[] };
 
 /** Every word a course can be found by: what it's called, says, is about and teaches. */
 export function indexCourses({
@@ -111,24 +134,18 @@ export function indexCourses({
 }): IndexedCourse[] {
   return courses.map((course) => {
     const topic = topics.find(({ id }) => id === course.topicId)?.name ?? "";
+    const about = [course.title, course.line, topic, course.product.name, ...course.lessons];
 
-    return {
-      course,
-      words: [
-        ...new Set(
-          toWords(
-            [course.title, course.line, topic, course.product.name, ...course.lessons].join("\n"),
-          ),
-        ),
-      ],
-    };
+    return { course, title: toWords(course.title), words: [...new Set(toWords(about.join("\n")))] };
   });
 }
 
+/** What a course is called says more of what it's about than anything else it holds. */
+const TITLE_WEIGHT = 2;
+
 /**
- * The courses about what someone typed, the closest first. A sentence is full of words any course
- * has ("a", "for", "my"), so each word counts by how few courses have it, and a course shows only
- * with one of the rare ones, or with all of them.
+ * The courses about what someone typed, the closest first. Each word counts by how few courses have
+ * it, so what every course of a page is about still finds them, under one that answers the rest too.
  */
 export function findCourses({
   index,
@@ -139,33 +156,30 @@ export function findCourses({
 }): BrandCourse[] {
   const typed = [...new Set(toWords(words))];
 
-  const found = typed.map((word, place) => {
-    const isFinished = place < typed.length - 1;
+  const has = (written: readonly string[], word: string, place: number) =>
+    written.some((entry) =>
+      isSameWord({ isFinished: place < typed.length - 1, typed: word, written: entry }),
+    );
 
-    const ids = index
-      .filter((entry) =>
-        entry.words.some((written) => isSameWord({ isFinished, typed: word, written })),
-      )
-      .map(({ course }) => course.id);
-
-    return {
-      ids: new Set(ids),
-      isRare: ids.length <= Math.max(3, index.length / 3),
-      weight: Math.log(1 + index.length / Math.max(ids.length, 1)),
-    };
+  const weights = typed.map((word, place) => {
+    const count = index.filter((entry) => has(entry.words, word, place)).length;
+    return Math.log(1 + index.length / Math.max(count, 1));
   });
 
   const scored = index
-    .map(({ course }) => {
-      const hits = found.filter(({ ids }) => ids.has(course.id));
+    .map(({ course, title, words: written }) => ({
+      course,
+      score: typed.reduce((total, word, place) => {
+        const weight = weights[place] ?? 0;
 
-      return {
-        course,
-        isAbout: hits.length === typed.length || hits.some(({ isRare }) => isRare),
-        score: hits.reduce((total, { weight }) => total + weight, 0),
-      };
-    })
-    .filter(({ isAbout, score }) => isAbout && score > 0);
+        if (has(title, word, place)) {
+          return total + weight * TITLE_WEIGHT;
+        }
+
+        return has(written, word, place) ? total + weight : total;
+      }, 0),
+    }))
+    .filter(({ score }) => score > 0);
 
   const best = Math.max(0, ...scored.map(({ score }) => score));
 
