@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   type TransactionClient,
   type UsageKind,
@@ -15,7 +16,6 @@ import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { type ClaimSubject } from "./find-sponsor";
 import { claimGuestSpend, findGuestSiteId } from "./guest-spend-budget";
-import { readAttempt } from "./usage-attempt";
 import { countUsage } from "./usage-counts";
 
 type UsageClaim = { decision: UsageDecision; recorded: boolean; recordId?: string };
@@ -124,6 +124,45 @@ async function reuseClaim({
   return { decision: { status: "allowed" }, recordId: existing.id, recorded: true };
 }
 
+/** Retrying a partial answer spends again but does not use a second tutor message. */
+function retriesPaidMessage(existing: UsageRecord | undefined, revision?: number) {
+  return (
+    existing?.kind === "tutorMessage" &&
+    revision !== undefined &&
+    revision > 1 &&
+    revision !== existing.tutorRevision
+  );
+}
+
+/**
+ * Whether the claim pays again for a use the learner already has. A lesson that has to be written
+ * again (`rewritten`, its start) spends but uses no second start, on the lesson's own hold. An
+ * outline or a map is claimed only when there's none and none on its way, so the last one failed.
+ */
+function readAttempt({
+  existing,
+  generated,
+  targetId,
+  tutorRevision,
+}: {
+  existing: UsageRecord | undefined;
+  generated: boolean;
+  targetId: string;
+  tutorRevision?: number;
+}) {
+  if (existing?.kind === "lessonStart" && generated && !existing.generated) {
+    return { holdTarget: targetId, recordTarget: randomUUID(), retry: true, rewritten: existing };
+  }
+
+  if (existing?.kind === "outline" || existing?.kind === "mindMap") {
+    return { holdTarget: targetId, recordTarget: randomUUID(), retry: true };
+  }
+
+  const retry = retriesPaidMessage(existing, tutorRevision);
+  const recordTarget = retry ? randomUUID() : targetId;
+  return { holdTarget: recordTarget, recordTarget, retry };
+}
+
 function estimateCost({
   company,
   generated,
@@ -163,12 +202,10 @@ async function takesGuestSpend({
 
 /** The start a rewrite renews names its writer again, so others who want the lesson join it. */
 async function recordUse({
-  reopened,
   rewritten,
   transaction,
   values,
 }: {
-  reopened?: UsageRecord;
   rewritten?: UsageRecord;
   transaction: TransactionClient;
   values: typeof tables.usageRecords.$inferInsert;
@@ -180,13 +217,6 @@ async function recordUse({
       .update(tables.usageRecords)
       .set({ generated: true })
       .where(eq(tables.usageRecords.id, rewritten.id));
-  }
-
-  if (reopened) {
-    await transaction
-      .update(tables.usageRecords)
-      .set({ countedAt: null })
-      .where(eq(tables.usageRecords.id, reopened.id));
   }
 
   return record.id;
@@ -201,7 +231,6 @@ export async function claimUsageInTransaction({
   preparing = false,
   kind,
   now,
-  paysEachRun = false,
   runCostMicros,
   seconds,
   subject,
@@ -218,8 +247,6 @@ export async function claimUsageInTransaction({
   preparing?: boolean;
   kind: UsageKind;
   now: Date;
-  /** The claim starts a run that says when it ends, so another one for the same target pays again. */
-  paysEachRun?: boolean;
   /** What a company that pays sets aside for the whole run this starts, when it's more than a call. */
   runCostMicros?: number;
   seconds?: number;
@@ -233,10 +260,9 @@ export async function claimUsageInTransaction({
     where: { kind, targetId, userId: viewer.userId },
   });
 
-  const { holdTarget, recordTarget, reopened, retry, rewritten } = readAttempt({
+  const { holdTarget, recordTarget, retry, rewritten } = readAttempt({
     existing,
     generated,
-    paysEachRun,
     targetId,
     tutorRevision,
   });
@@ -286,7 +312,6 @@ export async function claimUsageInTransaction({
   }
 
   const recordId = await recordUse({
-    reopened,
     rewritten,
     transaction,
     values: {

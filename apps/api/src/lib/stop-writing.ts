@@ -47,14 +47,13 @@ async function writeLesson(lessonId: string) {
 
 function writeQuestions({
   analytics,
-  claim,
   key,
   quickFormat,
   writes,
 }: Extract<StopWriting, { kind: "questions" }>["request"]) {
   return startOnce(
     challengeQuestionsWorkflow,
-    [{ analytics, claim, goalId: analytics.goalId, key, later: false, quickFormat, writes }],
+    [{ analytics, goalId: analytics.goalId, key, later: false, quickFormat, writes }],
     getChallengeQuestionsToken({ key }),
   );
 }

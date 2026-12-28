@@ -126,7 +126,7 @@ function toChallenges(asked: Asked | null, later: boolean) {
 
 /**
  * Internal, for a goal's preparation: what its next fight and its coming Reviews still need written.
- * `userId` must come from the learner's own write. Each claims what it costs, and a guest asks for a
+ * `userId` must come from the learner's own write. The run writing each claims it, and a guest asks for a
  * fight's on Start instead.
  */
 export async function requestAheadQuestionsFor({

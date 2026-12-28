@@ -10,11 +10,7 @@ import { type Skill, db, eq, foundRow, tables } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
-import {
-  type QuestionWritingClaim,
-  settleQuestionWritingInWrite,
-} from "../../entitlements/question-writing";
+import { getGoalsCacheTag } from "../../cache/tags";
 import { levelTestOutLevelSchema } from "../../language/level-test/level-test-contract";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { toListeningContent } from "../../library/listening/listening-content";
@@ -191,33 +187,4 @@ export async function fillTestOut(
   }
 
   return filled.ready;
-}
-
-/** Ends the claim of a run that left the test without all its questions; a retry writes the rest. */
-export async function settleTestOutWriting({
-  claim,
-  testOutId,
-  written,
-}: {
-  claim: QuestionWritingClaim;
-  testOutId: string;
-  written: boolean;
-}) {
-  const { userId } = claim;
-
-  const changed = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.query.testOuts.findFirst({ where: { id: testOutId } });
-
-    if (!current || current.finishedAt || readQuestionRefs(current).length > 0) {
-      return unchanged(false);
-    }
-
-    return (await settleQuestionWritingInWrite(tx, { ...claim, written }))
-      ? true
-      : unchanged(false);
-  });
-
-  if (changed && !written) {
-    revalidateCacheTags([getAllowanceCacheTag(userId)]);
-  }
 }

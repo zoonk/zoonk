@@ -1,9 +1,7 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { type QuestionWritingClaim } from "@zoonk/core/entitlements/question-writing";
 import {
   fillTestOut,
   readTestOutListening,
-  settleTestOutWriting,
   writeTestOutListeningSet,
 } from "@zoonk/core/learner/test-out/write-test-out-questions";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
@@ -16,17 +14,18 @@ import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../_shared/item-set-steps";
 import { acquireRunToken } from "../_shared/run-token";
-import { settleHoldStep } from "../brands/steps/hold-steps";
 import { voiceListeningRecording } from "../listening/voice-listening-recording";
+import { writeClaimedQuestions } from "./claimed-question-writing";
 import { preparePlacementItems } from "./placement-items";
 import { type QuestionWritingResult, runQuestionWriting } from "./question-writing-run";
 
 export type TestOutQuestionsInput = {
   analytics?: ContentAnalytics;
-  claim?: QuestionWritingClaim;
   goalId: string;
   /** A level's test-out also needs a recording with its questions. */
   listening: boolean;
+  /** How many aren't written yet, a recording's included. */
+  questions: number;
   skillIds: string[];
   testOutId: string;
 };
@@ -38,11 +37,6 @@ type Listening = NonNullable<Awaited<ReturnType<typeof readTestOutListening>>>;
 
 export function getTestOutQuestionsToken({ testOutId }: Pick<TestOutQuestionsInput, "testOutId">) {
   return `test-out-questions:${testOutId}`;
-}
-
-async function settleWritingStep(input: Parameters<typeof settleTestOutWriting>[0]) {
-  "use step";
-  await settleTestOutWriting(input);
 }
 
 async function readListeningStep(testOutId: string) {
@@ -76,12 +70,10 @@ async function writeListeningStep({
 /** One recording for the level's first shared topic; a run already writing it for another learner is left to finish. */
 async function writeListening({
   analytics,
-  onStored,
   testOutId,
   workflowRunId,
 }: {
   analytics: ContentAnalytics;
-  onStored: () => void;
   testOutId: string;
   workflowRunId: string;
 }) {
@@ -119,7 +111,6 @@ async function writeListening({
       : null);
 
   if (setId) {
-    onStored();
     await voiceListeningRecording({ analytics, setId, wait, workflowRunId });
   }
 }
@@ -136,63 +127,49 @@ export async function testOutQuestionsWorkflow(
 ): Promise<QuestionWritingResult> {
   "use workflow";
 
-  const { goalId, listening, skillIds, testOutId } = input;
+  const { goalId, listening, questions, skillIds, testOutId } = input;
   const { workflowRunId } = getWorkflowMetadata();
-  const analytics = input.analytics ?? { distinctId: goalId, goalId };
-  const recording = { stored: false };
 
-  try {
-    return await runQuestionWriting<TestOutQuestionsStepName>({
-      steps: { ready: TEST_OUT_QUESTIONS_READY_STEP, write: "writeTestOutQuestions" },
-      write: async () => {
-        // oxlint-disable-next-line zoonk/no-silent-catch -- The first failure is rethrown below, once both have ended.
-        const results = await Promise.allSettled([
-          preparePlacementItems({
-            analytics: input.analytics,
-            exceptAnswered: true,
-            formats: TEST_OUT_FORMATS,
-            goalId,
-            skillIds,
-            workflowRunId,
-          }),
-          listening
-            ? writeListening({
-                analytics,
-                onStored: () => {
-                  recording.stored = true;
-                },
-                testOutId,
-                workflowRunId,
-              })
-            : null,
-        ]);
+  return runQuestionWriting<TestOutQuestionsStepName>({
+    steps: { ready: TEST_OUT_QUESTIONS_READY_STEP, write: "writeTestOutQuestions" },
+    write: async () => {
+      const filled = await writeClaimedQuestions({
+        analytics: input.analytics,
+        goalId,
+        questions,
+        recordings: listening ? 1 : 0,
+        runId: workflowRunId,
+        write: async (paid) => {
+          // oxlint-disable-next-line zoonk/no-silent-catch -- The first failure is rethrown below, once both have ended.
+          const results = await Promise.allSettled([
+            preparePlacementItems({
+              analytics: paid,
+              exceptAnswered: true,
+              formats: TEST_OUT_FORMATS,
+              goalId,
+              skillIds,
+              workflowRunId,
+            }),
+            listening
+              ? writeListening({
+                  analytics: paid ?? { distinctId: goalId, goalId },
+                  testOutId,
+                  workflowRunId,
+                })
+              : null,
+          ]);
 
-        const failed = results.find((result) => result.status === "rejected");
+          const failed = results.find((result) => result.status === "rejected");
 
-        if (!failed && (await fillTestOutStep(testOutId, input.analytics?.platform ?? null))) {
-          return "written";
-        }
+          if (failed) {
+            throw failed.reason;
+          }
 
-        const [items] = results;
+          return fillTestOutStep(testOutId, input.analytics?.platform ?? null);
+        },
+      });
 
-        if (input.claim) {
-          await settleWritingStep({
-            claim: input.claim,
-            testOutId,
-            written: recording.stored || (items.status === "fulfilled" && items.value.written > 0),
-          });
-        }
-
-        if (failed) {
-          throw failed.reason;
-        }
-
-        return "failed";
-      },
-    });
-  } finally {
-    if (analytics.holdId) {
-      await settleHoldStep(analytics.holdId);
-    }
-  }
+      return filled ? "written" : "failed";
+    },
+  });
 }

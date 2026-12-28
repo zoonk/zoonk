@@ -6,6 +6,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { getWorkflowMetadata } from "workflow";
 import {
   acceptCompany,
   payingCompany,
@@ -162,29 +163,24 @@ describe(testOutQuestionsWorkflow, () => {
     vi.mocked(generatePlacementItems).mockRejectedValue(new Error("offline"));
     const retry = await startWriting(path);
 
-    const records = () =>
-      db.query.usageRecords.findMany({
-        columns: { costMicros: true, releasedAt: true },
-        orderBy: { createdAt: "asc" },
-        where: { userId: request.claim.userId },
-      });
-
-    // The second run spends again, on the use the first one took.
-    await expect(records()).resolves.toStrictEqual([
-      { costMicros: 8 * QUESTION_COST_MICROS, releasedAt: null },
-      { costMicros: 8 * QUESTION_COST_MICROS, releasedAt: expect.any(Date) },
-    ]);
-
-    // Asking again while it runs doesn't.
-    await startWriting(path);
-
-    await expect(records()).resolves.toHaveLength(2);
+    vi.mocked(getWorkflowMetadata).mockReturnValueOnce({
+      ...getWorkflowMetadata(),
+      workflowRunId: "second-run",
+    });
 
     await expect(testOutQuestionsWorkflow(retry)).rejects.toThrow(StreamedRunFailureError);
 
+    // Each run spends on what it was to write, and gives its use back since the test can't start.
     await expect(
-      db.query.usageRecords.findFirst({ where: { id: request.claim.usageId } }).then(foundRow),
-    ).resolves.toMatchObject({ countedAt: expect.any(Date), releasedAt: null });
+      db.query.usageRecords.findMany({
+        columns: { costMicros: true, releasedAt: true },
+        orderBy: { createdAt: "asc" },
+        where: { user: { goals: { id: path.goalId } } },
+      }),
+    ).resolves.toStrictEqual([
+      { costMicros: 7 * QUESTION_COST_MICROS, releasedAt: expect.any(Date) },
+      { costMicros: 6 * QUESTION_COST_MICROS, releasedAt: expect.any(Date) },
+    ]);
 
     expect(streamedSteps()).toStrictEqual([
       "writeTestOutQuestions:started",
@@ -264,13 +260,8 @@ describe(testOutQuestionsWorkflow, () => {
 
     await expect(testOutQuestionsWorkflow(request)).rejects.toThrow(StreamedRunFailureError);
 
-    await expect(
-      db.query.usageRecords.findFirst({ where: { id: request.claim.usageId } }).then(foundRow),
-    ).resolves.toMatchObject({ releasedAt: expect.any(Date) });
-
     const retry = await startWriting(path);
 
-    expect(retry.claim.usageId).not.toBe(request.claim.usageId);
     expect(retry.testOutId).toBe(request.testOutId);
 
     expect(streamedSteps()).toStrictEqual(["writeTestOutQuestions:started", "workflowError:error"]);

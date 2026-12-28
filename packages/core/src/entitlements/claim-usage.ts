@@ -87,7 +87,6 @@ export async function claimUsageInWrite({
   tutorRevision,
   costMicros,
   kind,
-  paysEachRun,
   runCostMicros,
   subject,
   targetId,
@@ -97,7 +96,6 @@ export async function claimUsageInWrite({
   tutorRevision?: number;
   costMicros?: number;
   kind: UsageKind;
-  paysEachRun?: boolean;
   runCostMicros?: number;
   subject?: ClaimSubject;
   targetId: string;
@@ -111,7 +109,6 @@ export async function claimUsageInWrite({
     generated: false,
     kind,
     now: new Date(),
-    paysEachRun,
     runCostMicros,
     subject,
     targetId,

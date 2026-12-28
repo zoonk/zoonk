@@ -14,10 +14,10 @@ export function startChallengeQuestions(
     return [];
   }
 
-  return request.challenges.map(({ analytics, claim, key, later, quickFormat, writes }) =>
+  return request.challenges.map(({ analytics, key, later, quickFormat, writes }) =>
     startOnce(
       challengeQuestionsWorkflow,
-      [{ analytics, claim, goalId: decision.goalId, key, later, quickFormat, writes }],
+      [{ analytics, goalId: decision.goalId, key, later, quickFormat, writes }],
       getChallengeQuestionsToken({ key }),
     ),
   );

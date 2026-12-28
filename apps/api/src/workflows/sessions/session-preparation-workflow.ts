@@ -4,9 +4,8 @@ import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
-import { settleQuestionWritingStep } from "../_shared/settle-question-writing-step";
 import { settle } from "../_shared/workflow-report";
-import { settleHoldStep } from "../brands/steps/hold-steps";
+import { writeClaimedQuestions } from "../goals/claimed-question-writing";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { prepareFocusTestItems, preparePlacementItems } from "../goals/placement-items";
@@ -102,10 +101,6 @@ async function personalizeLessons({
   });
 }
 
-/**
- * Asked for only by the run about to write them, so a run that writes none sets no company's money
- * aside, and the run that ends the hold is the only one using it.
- */
 async function writeClaimQuestions({
   analytics,
   input: { goalId, userId },
@@ -119,28 +114,28 @@ async function writeClaimQuestions({
     return;
   }
 
-  const { claim, holdId, skillIds } = request;
-  // A run that breaks may have stored some, so only one that says it wrote none returns its use.
-  const outcome = { written: true };
+  const { questions, skillIds } = request;
+  const { workflowRunId } = getWorkflowMetadata();
 
-  try {
-    const { written } = await preparePlacementItems({
-      analytics: { ...analytics, holdId },
-      exceptAnswered: true,
-      formats: ["tap"],
-      goalId,
-      later: true,
-      skillIds,
-      workflowRunId: getWorkflowMetadata().workflowRunId,
-    });
+  await writeClaimedQuestions({
+    analytics,
+    goalId,
+    questions,
+    runId: workflowRunId,
+    write: async (paid) => {
+      const { written } = await preparePlacementItems({
+        analytics: paid,
+        exceptAnswered: true,
+        formats: ["tap"],
+        goalId,
+        later: true,
+        skillIds,
+        workflowRunId,
+      });
 
-    outcome.written = written > 0;
-  } finally {
-    await Promise.all([
-      claim ? settleQuestionWritingStep({ ...claim, ...outcome }) : null,
-      holdId ? settleHoldStep(holdId) : null,
-    ]);
-  }
+      return written > 0;
+    },
+  });
 }
 
 /**

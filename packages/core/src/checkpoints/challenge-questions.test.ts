@@ -1,9 +1,8 @@
-import { db } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
-import { QUESTION_COST_MICROS } from "../entitlements/limits";
 import { SESSION_NOW, reachedFightFixture } from "../sessions/_test-utils/session-goal";
 import { requestChallengeQuestions } from "./challenge-questions";
 
@@ -40,7 +39,6 @@ describe(requestChallengeQuestions, () => {
 
     await expect(requestChallengeQuestions({ planItemId: boss.id })).resolves.toStrictEqual({
       analytics: { distinctId: user.id, goalId: goal.id, platform: null },
-      claim: { targetId: expect.any(String), usageId: expect.any(String), userId: user.id },
       key: expect.any(String),
       quickFormat: "multipleChoice",
       status: "start",
@@ -61,14 +59,10 @@ describe(requestChallengeQuestions, () => {
 });
 
 describe(requestChallengeQuestions, () => {
-  it("claims what a challenge's questions cost once, however many ask for them at once", async () => {
+  it("names one run however many ask at once, and leaves paying to it", async () => {
     const { boss, user } = await reachedFightFixture({ itemsPerSkill: 1 });
-
-    const requests = await Promise.all([
-      requestChallengeQuestions({ planItemId: boss.id }),
-      requestChallengeQuestions({ planItemId: boss.id }),
-      requestChallengeQuestions({ planItemId: boss.id }),
-    ]);
+    const ask = () => requestChallengeQuestions({ planItemId: boss.id });
+    const requests = await Promise.all([ask(), ask(), ask()]);
 
     const keys = requests.map((request) => {
       if (request.status !== "start") {
@@ -81,7 +75,7 @@ describe(requestChallengeQuestions, () => {
     expect(new Set(keys).size).toBe(1);
 
     await expect(
-      db.query.usageRecords.findMany({ columns: { costMicros: true }, where: { userId: user.id } }),
-    ).resolves.toStrictEqual([{ costMicros: 5 * QUESTION_COST_MICROS }]);
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(0);
   });
 });

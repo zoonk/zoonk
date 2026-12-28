@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
 import "server-only";
 import { type Goal, type GoalKind, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { toUsageClaimTarget } from "../entitlements/_utils/usage-claim-target";
 import { claimUsage } from "../entitlements/claim-usage";
 import { type RefusedUsage, type UsageDecision } from "../entitlements/contract";
 import { NEW_ATTEMPT_COST_MICROS } from "../entitlements/limits";
@@ -38,10 +38,10 @@ async function claimBuildAfterFailure(goal: Goal): Promise<UsageDecision> {
  */
 export async function getGoalGenerationAccess({
   goalId,
-  withResearch = false,
+  researchId,
 }: {
   goalId: string;
-  withResearch?: boolean;
+  researchId?: string;
 }): Promise<GoalGenerationAccess> {
   if (!isUuid(goalId)) {
     return { status: "notFound" };
@@ -67,7 +67,7 @@ export async function getGoalGenerationAccess({
     };
   };
 
-  if (!withResearch) {
+  if (!researchId) {
     return ready();
   }
 
@@ -80,10 +80,11 @@ export async function getGoalGenerationAccess({
     return ready();
   }
 
+  // Requests sent at once see the same last run, so they share the claim of the one run they start.
   const usage = await claimUsage({
     costMicros: NEW_ATTEMPT_COST_MICROS.build,
     kind: "assist",
-    targetId: randomUUID(),
+    targetId: toUsageClaimTarget(`reconcile:${goalId}:${researchId}:${owned.goal.generationRunId}`),
   });
 
   if (usage.status === "unauthorized") {

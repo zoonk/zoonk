@@ -1,34 +1,17 @@
 import "server-only";
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { type EntitlementViewer, getEntitlementViewerFor } from "./_utils/entitlement-viewer";
 import { claimUsageInWrite } from "./claim-usage";
-import { type RefusedUsage } from "./contract";
+import { type RefusedUsage, type UsageDecision } from "./contract";
 import { QUESTION_COST_MICROS, RECORDING_COST_MICROS } from "./limits";
 
-type QuestionWriting = {
-  goalId: string;
-  questions: number;
-  recordings?: number;
-  /** What it writes, so requests for the same questions share one claim while a run writes them. */
-  targetId: string;
-};
+type QuestionWriting = { goalId: string; questions: number; recordings?: number };
 
-/** The claim a run carries, to end it with `settleQuestionWriting`. */
-export type QuestionWritingClaim = { targetId: string; usageId: string; userId: string };
-
-type QuestionWritingAdmission =
-  | { claim: QuestionWritingClaim; holdId?: string; recorded: boolean; status: "allowed" }
-  | { decision: RefusedUsage; status: "refused" }
-  | { status: "unauthorized" };
-
-/**
- * Claims one use of small AI help at what writing the questions costs. A run asked for after the
- * last one ended pays again, without another use.
- */
-export async function claimQuestionWritingInWrite({
+function claimInWrite({
   goalId,
   questions,
   recordings = 0,
@@ -36,104 +19,138 @@ export async function claimQuestionWritingInWrite({
   transaction,
   viewer,
 }: QuestionWriting & {
+  targetId: string;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
-}): Promise<QuestionWritingAdmission> {
+}) {
   const costMicros = questions * QUESTION_COST_MICROS + recordings * RECORDING_COST_MICROS;
 
-  const { decision, recorded, recordId } = await claimUsageInWrite({
+  return claimUsageInWrite({
     costMicros,
     kind: "assist",
-    paysEachRun: true,
     runCostMicros: costMicros,
     subject: { goalId },
     targetId,
     transaction,
     viewer,
   });
-
-  if (decision.status === "unauthorized") {
-    return decision;
-  }
-
-  if (decision.status !== "allowed") {
-    return { decision, status: "refused" };
-  }
-
-  if (!recordId) {
-    throw new Error("Missing question writing admission");
-  }
-
-  return {
-    claim: { targetId, usageId: recordId, userId: viewer.userId },
-    holdId: decision.holdId,
-    recorded,
-    status: "allowed",
-  };
 }
 
-/** Internal, for workflows: `userId` must come from the learner's own write. */
-export async function claimQuestionWritingFor({
+/**
+ * Whether the run about to be asked for would be refused, so the learner hears it at once. It
+ * records nothing: the run that writes the questions claims them.
+ */
+export async function findQuestionWritingRefusal({
+  transaction,
+  viewer,
+  ...writing
+}: QuestionWriting & {
+  transaction: TransactionClient;
+  viewer: EntitlementViewer;
+}): Promise<Exclude<UsageDecision, { status: "allowed" }> | null> {
+  const undo = new Error("Only asked");
+  const asked: { decision?: UsageDecision } = {};
+
+  await transaction
+    .transaction(async (tx) => {
+      const { decision } = await claimInWrite({
+        ...writing,
+        targetId: crypto.randomUUID(),
+        transaction: tx,
+        viewer,
+      });
+
+      asked.decision = decision;
+      throw undo;
+    })
+    .catch((error: unknown) => {
+      if (error !== undo) {
+        throw error;
+      }
+    });
+
+  return !asked.decision || asked.decision.status === "allowed" ? null : asked.decision;
+}
+
+type RefusedWriting = { decision: RefusedUsage; status: "refused" } | { status: "unauthorized" };
+
+/** `findQuestionWritingRefusal` outside a write. Internal: `userId` comes from the learner's own. */
+export function findQuestionWritingRefusalFor({
   userId,
   ...writing
-}: QuestionWriting & { userId: string }): Promise<QuestionWritingAdmission> {
-  const admission = await writeLearnerChange<QuestionWritingAdmission>({ userId }, async (tx) => {
-    const viewer = await getEntitlementViewerFor(userId, tx);
+}: QuestionWriting & { userId: string }): Promise<RefusedWriting | null> {
+  return writeLearnerChange<RefusedWriting | null>({ userId }, async (transaction) => {
+    const viewer = await getEntitlementViewerFor(userId, transaction);
+
+    const refusal = viewer
+      ? await findQuestionWritingRefusal({ ...writing, transaction, viewer })
+      : ({ status: "unauthorized" } as const);
+
+    return unchanged(
+      !refusal || refusal.status === "unauthorized"
+        ? refusal
+        : { decision: refusal, status: "refused" as const },
+    );
+  });
+}
+
+export type QuestionWritingClaim = { holdId?: string; targetId: string; userId: string };
+
+/**
+ * Internal, for the run about to write the questions of a goal, which its caller authorized: one
+ * use of small AI help at what they cost. Keyed by the run, so a repeated step pays once and the
+ * next run pays for itself. Null when the learner's plan refuses it.
+ */
+export async function claimQuestionWriting({
+  runId,
+  ...writing
+}: QuestionWriting & { runId: string }): Promise<QuestionWritingClaim | null> {
+  const goal = await db.query.goals.findFirst({
+    columns: { userId: true },
+    where: { id: writing.goalId },
+  });
+
+  if (!goal) {
+    return null;
+  }
+
+  const { userId } = goal;
+  const targetId = getHashedUuid(`question-writing:${writing.goalId}:${runId}`);
+
+  const decision = await writeLearnerChange<UsageDecision>({ userId }, async (transaction) => {
+    const viewer = await getEntitlementViewerFor(userId, transaction);
 
     if (!viewer) {
       return unchanged({ status: "unauthorized" });
     }
 
-    const claimed = await claimQuestionWritingInWrite({ ...writing, transaction: tx, viewer });
-    return claimed.status === "allowed" && claimed.recorded ? claimed : unchanged(claimed);
+    const claim = await claimInWrite({ ...writing, targetId, transaction, viewer });
+    return claim.recorded ? claim.decision : unchanged(claim.decision);
   });
 
-  if (admission.status === "allowed" && admission.recorded) {
-    revalidateCacheTags([getAllowanceCacheTag(userId)]);
+  if (decision.status !== "allowed") {
+    return null;
   }
 
-  return admission;
+  revalidateCacheTags([getAllowanceCacheTag(userId)]);
+  return { holdId: decision.holdId, targetId, userId };
 }
 
-/**
- * The run ended. A first run that saved nothing returns its use, and what it spent stays spent.
- * False when an earlier call already ended it.
- */
-export async function settleQuestionWritingInWrite(
-  tx: TransactionClient,
-  { targetId, usageId, userId, written }: QuestionWritingClaim & { written: boolean },
-): Promise<boolean> {
-  const running = { countedAt: { isNull: true }, kind: "assist", targetId, userId } as const;
-
-  if (!written) {
-    const released = await tx
+/** Its run gave the learner nothing: the use comes back, and what it spent stays spent. */
+export async function returnQuestionWritingUse({
+  targetId,
+  userId,
+}: QuestionWritingClaim): Promise<void> {
+  await writeLearnerChange({ userId }, async (tx) => {
+    const { rowCount } = await tx
       .update(tables.usageRecords)
-      .set({ releasedAt: new Date(), targetId: usageId })
-      .where(matching.usageRecords({ ...running, id: usageId, releasedAt: { isNull: true } }));
+      .set({ releasedAt: new Date() })
+      .where(
+        matching.usageRecords({ kind: "assist", releasedAt: { isNull: true }, targetId, userId }),
+      );
 
-    if (released.rowCount) {
-      return true;
-    }
-  }
+    return rowCount ? true : unchanged(false);
+  });
 
-  const ended = await tx
-    .update(tables.usageRecords)
-    .set({ countedAt: new Date() })
-    .where(matching.usageRecords(running));
-
-  return Boolean(ended.rowCount);
-}
-
-export async function settleQuestionWriting(
-  input: QuestionWritingClaim & { written: boolean },
-): Promise<void> {
-  const { userId } = input;
-
-  const settled = await writeLearnerChange({ userId }, async (tx) =>
-    (await settleQuestionWritingInWrite(tx, input)) ? true : unchanged(false),
-  );
-
-  if (settled && !input.written) {
-    revalidateCacheTags([getAllowanceCacheTag(userId)]);
-  }
+  revalidateCacheTags([getAllowanceCacheTag(userId)]);
 }

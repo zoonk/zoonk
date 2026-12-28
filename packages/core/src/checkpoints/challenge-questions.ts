@@ -2,7 +2,6 @@ import "server-only";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { type RefusedUsage } from "../entitlements/contract";
-import { type QuestionWritingClaim } from "../entitlements/question-writing";
 import { type PlacementQuickFormat } from "../learner/placement/placement-quick-format";
 import { needsPlus } from "./_utils/challenge-plus";
 import { loadFightPreview } from "./_utils/fight-preview";
@@ -13,14 +12,11 @@ import { planStopQuestions } from "./stop-questions";
 type ChallengeAnalytics = {
   distinctId: string;
   goalId: string;
-  /** The company's hold the writing is on, which the run writing the questions ends. */
-  holdId?: string;
   platform: AnalyticsPlatform | null;
 };
 
 type ChallengeQuestionsWrite = {
   analytics: ChallengeAnalytics;
-  claim: QuestionWritingClaim;
   key: string;
   quickFormat: PlacementQuickFormat;
   writes: ChallengeQuestionWrite[];
@@ -45,7 +41,7 @@ export type UpcomingChallengeQuestionsRequest =
       status: "start";
     };
 
-/** Learner POSTs only; claims what the writing costs and refuses a call gated by Plus. */
+/** Learner POSTs only; refuses writing the learner's plan has no room for and a call gated by Plus. */
 export async function requestChallengeQuestions({
   planItemId,
 }: {

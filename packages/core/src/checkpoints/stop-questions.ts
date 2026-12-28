@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
 import "server-only";
 import { type Goal, db, matching, tables } from "@zoonk/db";
-import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
-import { claimQuestionWritingFor } from "../entitlements/question-writing";
+import { findQuestionWritingRefusalFor } from "../entitlements/question-writing";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
 import { loadQuestionBank } from "../library/items/load-question-bank";
@@ -19,6 +18,7 @@ import { type ChallengeQuestionsRequest } from "./challenge-questions";
 import { getFightQuestionSkills } from "./checkpoint-minutes";
 import {
   type ChallengeQuestionWrite,
+  countWrittenQuestions,
   listTaughtSkills,
   orderFightSkills,
   planChallengeWrites,
@@ -145,25 +145,18 @@ export async function admitWriting({
 }): Promise<ChallengeQuestionsRequest> {
   const { id: goalId, userId } = goal;
 
-  const admission = await claimQuestionWritingFor({
+  const refusal = await findQuestionWritingRefusalFor({
     goalId,
-    questions: writes.reduce(
-      (total, write) => total + write.questionsPerSkill * write.skillIds.length,
-      0,
-    ),
-    targetId: getHashedUuid(`stop-questions:${goalId}:${key}`),
+    questions: countWrittenQuestions(writes),
     userId,
   });
 
-  if (admission.status !== "allowed") {
-    return admission;
+  if (refusal) {
+    return refusal;
   }
 
-  const { claim, holdId } = admission;
-
   return {
-    analytics: { distinctId: userId, goalId, ...(holdId && { holdId }), platform },
-    claim,
+    analytics: { distinctId: userId, goalId, platform },
     key,
     quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
     status: "start",

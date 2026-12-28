@@ -4,6 +4,7 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
@@ -11,7 +12,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { analytics } from "../../_test-utils/test-boundaries";
-import { QUESTION_COST_MICROS, RECORDING_COST_MICROS } from "../../entitlements/limits";
+import { QUESTION_COST_MICROS, getDailySpendBudgetMicros } from "../../entitlements/limits";
 import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
 import { getGoalPath } from "../../plans/get-goal-plan";
 import { decidePathChange } from "../../plans/path/decide-path-change";
@@ -57,7 +58,7 @@ describe("a chapter's test-out", () => {
     });
   });
 
-  it("writes the topics still without questions first, counting the start as small AI help", async () => {
+  it("says what to write first, which the run writing it pays for, and nothing past the day's budget", async () => {
     const { chapterId, goal, skills, user } = await chapterGoal();
     const unwritten = skills[1]?.id ?? "";
 
@@ -71,17 +72,25 @@ describe("a chapter's test-out", () => {
     expect(started).toMatchObject({
       analytics: { distinctId: user.id, goalId: goal.id },
       status: "write",
-      write: { listening: false, skillIds: [unwritten] },
+      write: { listening: false, questions: 4, skillIds: [unwritten] },
     });
-
-    await expect(
-      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
-    ).resolves.toBe(1);
 
     const testOutId = started.status === "write" ? started.testOutId : "";
 
     await expect(getTestOut({ goalId: goal.id, testOutId })).resolves.toMatchObject({
       testOut: { questions: [], total: 0 },
+    });
+
+    const spent = getDailySpendBudgetMicros("free") - 4 * QUESTION_COST_MICROS;
+    await usageRecordsFixture({ costMicros: spent, count: 1, kind: "upload", userId: user.id });
+
+    await expect(start()).resolves.toMatchObject({ status: "write" });
+
+    await usageRecordsFixture({ costMicros: 1, count: 1, kind: "upload", userId: user.id });
+
+    await expect(start()).resolves.toMatchObject({
+      decision: { limit: { resource: "aiSpend" }, status: "limitReached" },
+      status: "refused",
     });
   });
 
@@ -480,22 +489,13 @@ describe("a language level's test-out", () => {
     ).resolves.toBe(0);
   });
 
-  it("claims what one reading topic and the recording a level lacks cost", async () => {
-    const { goal, user } = await levelGoal();
+  it("writes the one reading topic and the recording a level asks about", async () => {
+    const { goal } = await levelGoal();
 
     await expect(startTestOut({ goalId: goal.id, scope: { level: "C2" } })).resolves.toMatchObject({
       status: "write",
-      write: { listening: true, skillIds: [expect.any(String)] },
+      write: { listening: true, questions: 8, skillIds: [expect.any(String)] },
     });
-
-    await expect(
-      db.query.usageRecords.findMany({
-        columns: { costMicros: true, kind: true },
-        where: { userId: user.id },
-      }),
-    ).resolves.toStrictEqual([
-      { costMicros: 8 * QUESTION_COST_MICROS + RECORDING_COST_MICROS, kind: "assist" },
-    ]);
   });
 
   it("keeps offering a level its learner left open, even after today's misses", async () => {

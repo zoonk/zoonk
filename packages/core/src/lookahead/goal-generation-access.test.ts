@@ -23,7 +23,7 @@ describe(getGoalGenerationAccess, () => {
     const { goal, user } = await learnerGoal({ built: false });
 
     await expect(
-      getGoalGenerationAccess({ goalId: goal.id, withResearch: true }),
+      getGoalGenerationAccess({ goalId: goal.id, researchId: "research" }),
     ).resolves.toMatchObject({ goal: { id: goal.id }, status: "ready" });
 
     await expect(
@@ -36,9 +36,13 @@ describe(getGoalGenerationAccess, () => {
 
     const { goal, user } = await learnerGoal({ built: true });
 
-    await expect(
-      getGoalGenerationAccess({ goalId: goal.id, withResearch: true }),
-    ).resolves.toMatchObject({ status: "ready" });
+    const ask = () => getGoalGenerationAccess({ goalId: goal.id, researchId: "research" });
+
+    // Sent twice at once, they start one run.
+    await expect(Promise.all([ask(), ask()])).resolves.toMatchObject([
+      { status: "ready" },
+      { status: "ready" },
+    ]);
 
     await expect(
       db.query.usageRecords.findMany({
@@ -49,8 +53,13 @@ describe(getGoalGenerationAccess, () => {
 
     await usageRecordsFixture({ count: 99, kind: "assist", userId: user.id });
 
+    await db
+      .update(tables.goals)
+      .set({ generationRunId: "reconciled" })
+      .where(eq(tables.goals.id, goal.id));
+
     await expect(
-      getGoalGenerationAccess({ goalId: goal.id, withResearch: true }),
+      getGoalGenerationAccess({ goalId: goal.id, researchId: "research" }),
     ).resolves.toStrictEqual({
       limit: { limit: 100, period: "day", resource: "assist", tier: "free" },
       status: "limitReached",
@@ -132,7 +141,7 @@ describe(getGoalGenerationAccess, () => {
     await signInLearner();
 
     await expect(
-      getGoalGenerationAccess({ goalId: goal.id, withResearch: true }),
+      getGoalGenerationAccess({ goalId: goal.id, researchId: "research" }),
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 });
