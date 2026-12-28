@@ -25,3 +25,11 @@ export function getExampleLineSlot({
     ? { idea: opening ?? drawn.text }
     : exampleLineSlot;
 }
+
+/** The screen as its players get it, which ask for a learner's example only where there's a slot. */
+export function withExampleLineSlot<T extends { content: ExplanationContent; position: number }>(
+  step: T,
+): T {
+  const exampleLineSlot = getExampleLineSlot(step);
+  return exampleLineSlot ? { ...step, content: { ...step.content, exampleLineSlot } } : step;
+}
