@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// Main's `BrandMark`: a company's own icon in the app's tile shape, or its initials on its color
-/// when it has none. A brand nobody claimed keeps quiet letters, so it never looks like the
-/// company's own mark. Its name sits beside it, so the mark says nothing to VoiceOver.
+/// The name beside the mark is its VoiceOver label.
 struct CompanyMark: View {
   private let brand: Brand?
   private let product: ProductSummary?
