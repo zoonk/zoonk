@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { type DatabaseMode } from "../../packages/db/src/local-database-names.ts";
 import { safeAsync } from "../../packages/utils/src/error.ts";
 import {
+  canCopy,
   migrateDatabase,
   recordWrittenLibrary,
   seedDatabase,
@@ -12,7 +13,6 @@ import {
 import { readLibrarySource } from "./library-source.mts";
 import {
   databaseName,
-  hasDatabase,
   postgresEnvironment,
   query,
   run,
@@ -288,7 +288,7 @@ async function fillDatabases({
   source: URL;
   worktree: string;
 }): Promise<void> {
-  const copyFrom = (await hasDatabase(source)) ? source : null;
+  const copyFrom = (await canCopy({ source, worktree })) ? source : null;
   const development = databases.filter(({ mode }) => mode === "dev");
   const tests = databases.filter(({ mode }) => mode !== "dev");
 
@@ -310,7 +310,7 @@ async function fillDatabases({
   };
 
   await together([
-    // Without a `zoonk` to copy, core's planner writes the rows, and its code isn't in a template's name.
+    // Without a `zoonk` it can copy, core's planner writes the rows, and its code isn't in a template's name.
     copyFrom
       ? fill(development, copyFrom)
       : together(
