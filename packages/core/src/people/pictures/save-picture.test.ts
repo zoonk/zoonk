@@ -238,6 +238,27 @@ describe(savePagePicture, () => {
     ).resolves.toHaveLength(1);
   });
 
+  it("doesn't check again when the same upload was put there while this request read it", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    const request = { pathname: await sendPicture(person.id), target: PHOTO };
+    const file = uploads.get(request.pathname);
+    const isPut = Promise.withResolvers<null>();
+
+    vi.mocked(get).mockImplementationOnce(async (pathname) => {
+      await isPut.promise;
+      return file ? toGetResult({ ...file, pathname, url: `${PRIVATE_STORE}/${pathname}` }) : null;
+    });
+
+    const late = savePagePicture(request);
+    await vi.waitFor(() => expect(get).toHaveBeenCalled());
+    await savePagePicture(request);
+    isPut.resolve(null);
+
+    await expect(late).resolves.toMatchObject({ status: "saved" });
+    expect(checkPagePicture).toHaveBeenCalledOnce();
+  });
+
   it("keeps the photo off when its owner takes it off while a new one is checked", async () => {
     const person = await personFixture();
     mockSession(person.id);
