@@ -143,7 +143,7 @@ test("a visitor opens each part of a company nobody claimed, and learns whose co
 
   await page.getByRole("link", { exact: true, name: "People" }).click();
 
-  await expect(page.getByRole("link", { name: "Claim this page" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Add it to your page" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(brand.name);
 
   expect((await page.goto("/b/no-such-brand/products"))?.status()).toBe(404);

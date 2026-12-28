@@ -114,6 +114,37 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
     .toMatchObject({ line: "Which bill is late?" });
 });
 
+test("keeps what someone typed in a sheet that closes under them, until it's published", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookie, host, product } = await ownCompany();
+  const origin = await visitSite({ cookie, host });
+  await page.goto(`${origin}/dashboard/products/${product.id}`);
+
+  const add = page.getByRole("button", { exact: true, name: "Add" });
+  const title = page.getByRole("textbox", { name: "What they do" });
+  await add.click();
+  await title.fill("Track overdue payments");
+  await page.getByRole("textbox", { name: "How it helps" }).fill("See who needs a reminder.");
+  await page.keyboard.press("Escape");
+
+  await expect(title).toBeHidden();
+  await expect(add).toBeFocused();
+
+  await add.click();
+
+  await expect(title).toHaveValue("Track overdue payments");
+
+  await page.getByRole("button", { name: "Publish" }).click();
+
+  await expect(page.getByRole("button", { name: "Track overdue payments" })).toBeVisible();
+
+  await add.click();
+
+  await expect(title).toHaveValue("");
+});
+
 test("adds a job from another posting's list, a line each, with the place typed as its row is pressed", async ({
   page,
   visitSite,
@@ -129,7 +160,7 @@ test("adds a job from another posting's list, a line each, with the place typed 
   await page.keyboard.type("Porto, Portugal");
 
   await page
-    .locator("section", { has: page.getByRole("heading", { name: "What you’ll do" }) })
+    .locator("section", { has: page.getByRole("heading", { name: "What they’ll do" }) })
     .getByRole("button", { name: "Add a line" })
     .click();
 

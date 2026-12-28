@@ -104772,6 +104772,10 @@
             "type": "boolean",
             "description": "The company pays for everyone who prepares for its jobs. Otherwise it takes the person's own Plus"
           },
+          "isSharedWithCompany": {
+            "type": "boolean",
+            "description": "The company sees who prepares for it, which takes its subscription. Say so where someone decides to prepare"
+          },
           "language": {
             "nullable": true,
             "description": "The language `sections` are in: the one asked for when they're translated into it, else `writtenIn`. Null while there are none",
@@ -104837,6 +104841,7 @@
           "employment",
           "isOpen",
           "isPaidByCompany",
+          "isSharedWithCompany",
           "language",
           "pay",
           "place",

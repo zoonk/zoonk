@@ -9,7 +9,7 @@ import { useState } from "react";
 import { ChoiceFactRow, FactRow, TextFactRow } from "./fact-row";
 import { type JobWords, cleanJob } from "./job-words";
 import { PayFields } from "./pay-fields";
-import { toShownAddress } from "./web-address";
+import { isApplyAddress, toShownAddress } from "./web-address";
 
 const TITLE_FIELD = { maxLength: 160 };
 const PLACE_FIELD = { maxLength: 120 };
@@ -116,14 +116,22 @@ function ChoiceRows({ edit, noteOf, toRow, words }: RowsProps) {
 
 /** What a job says in one line each, over its posting. */
 export function JobFactRows({
+  asked,
+  ids,
   isNew,
   ...props
 }: Omit<RowsProps, "toRow"> & {
+  /** They pressed to add it, so what it can't do without says so while it's missing. */
+  asked: boolean;
+  ids: Record<"applyUrl" | "title", string>;
   /** Opens what a job can't do without. */
   isNew: boolean;
 }) {
   const t = useExtracted();
   const { edit, noteOf, words } = props;
+  /** Nobody is told an address is wrong while they type it. */
+  const [left, setLeft] = useState(false);
+  const isAsked = asked || (left && words.applyUrl.trim() !== "");
 
   const [open, setOpen] = useState<ReadonlySet<string>>(
     () => new Set(isNew ? ["title", "applyUrl"] : []),
@@ -139,10 +147,11 @@ export function JobFactRows({
       <TextFactRow
         {...toRow("title")}
         add={t("Add a title")}
-        field={TITLE_FIELD}
+        field={{ ...TITLE_FIELD, id: ids.title }}
         name={t({ description: "The name of a job, such as “Designer”.", message: "Job title" })}
         note={noteOf("title")}
         onChange={(title) => edit({ title })}
+        problem={asked && words.title.trim() === "" && t("Give the job a title.")}
         value={words.title}
       />
       <TextFactRow
@@ -172,10 +181,19 @@ export function JobFactRows({
       <TextFactRow
         {...toRow("applyUrl")}
         add={t("Add an address")}
-        field={ADDRESS_FIELD}
+        field={{ ...ADDRESS_FIELD, id: ids.applyUrl, onBlur: () => setLeft(true) }}
         name={t("Where people apply")}
         note={noteOf("applyUrl")}
         onChange={(applyUrl) => edit({ applyUrl })}
+        problem={
+          isAsked &&
+          !isApplyAddress(words.applyUrl) &&
+          t({
+            description:
+              "Under the field for the web address where people apply for a job, when it's empty or isn't one. The example stays as it is.",
+            message: "Add a web address, such as example.com/careers.",
+          })
+        }
         shown={toShownAddress(words.applyUrl)}
         value={words.applyUrl}
       />

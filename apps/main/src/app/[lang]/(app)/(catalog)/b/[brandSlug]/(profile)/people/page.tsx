@@ -1,4 +1,3 @@
-import { ClaimLink } from "@/components/brands/claim-link";
 import { getBrandMetadata } from "@/lib/brands/brand-metadata";
 import { readBrand } from "@/lib/brands/read-brand";
 import { PEOPLE_PAGE_SIZE, listCompanyPeople } from "@zoonk/core/people/public/list-people";
@@ -48,10 +47,6 @@ export default async function BrandPeoplePage({ params }: Props) {
       place={{ brandSlug: brand.slug }}
     />
   ) : (
-    <NoPeople
-      action={!brand.isClaimed && <ClaimLink />}
-      isClaimed={brand.isClaimed}
-      name={brand.name}
-    />
+    <NoPeople isClaimed={brand.isClaimed} name={brand.name} />
   );
 }

@@ -12,8 +12,13 @@ import { LinkIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { toShownAddress } from "../jobs/web-address";
+import { AFTER_REMOVAL, useRemoval } from "../use-removal";
 
 const MAX_ADDRESS = 2000;
+
+function nameOf(link: string): string {
+  return getSocialNetwork(link)?.label ?? toShownAddress(link);
+}
 
 function LinkRow({
   canMove,
@@ -22,19 +27,20 @@ function LinkRow({
 }: {
   canMove: boolean;
   link: string;
-  onRemove: () => void;
+  onRemove: (event: React.MouseEvent) => void;
 }) {
   const t = useExtracted();
   const network = getSocialNetwork(link);
   const Icon = network ? SOCIAL_ICONS[network.name] : LinkIcon;
-  const name = network?.label ?? toShownAddress(link);
+  const name = nameOf(link);
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-h-11 items-center gap-1.5 pointer-fine:min-h-9">
       {canMove && <SortableGrip label={t("Move “{title}”", { title: name })} />}
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       <span className="ms-1.5 min-w-0 flex-1 truncate text-sm">{toShownAddress(link)}</span>
       <Button
+        {...AFTER_REMOVAL}
         aria-label={t("Remove {name}", { name })}
         className="shrink-0"
         edge="end"
@@ -77,6 +83,7 @@ export function LinksField({
   const t = useExtracted();
   const id = useId();
   const problemId = `${id}-problem`;
+  const { list, note, remove } = useRemoval();
   const title = t("Social links");
 
   const words = problem && {
@@ -86,21 +93,26 @@ export function LinksField({
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2" ref={list}>
+      {note}
       <Label htmlFor={id}>{title}</Label>
       {links.length > 0 && (
         <SortableList
-          items={links.map((link) => ({
-            id: link,
-            label: getSocialNetwork(link)?.label ?? toShownAddress(link),
-          }))}
+          items={links.map((link) => ({ id: link, label: nameOf(link) }))}
           label={title}
           onReorder={onChange}
-          renderItem={({ id: link }) => (
+          renderItem={({ id: link }, index) => (
             <LinkRow
               canMove={links.length > 1}
               link={link}
-              onRemove={() => onChange(links.filter((other) => other !== link))}
+              onRemove={(event) =>
+                remove({
+                  event,
+                  index,
+                  name: nameOf(link),
+                  onRemove: () => onChange(links.filter((other) => other !== link)),
+                })
+              }
             />
           )}
           variant="rows"
@@ -108,6 +120,7 @@ export function LinksField({
       )}
       <div className="flex gap-2">
         <Input
+          {...AFTER_REMOVAL}
           aria-describedby={problem ? problemId : undefined}
           aria-invalid={problem ? true : undefined}
           autoCapitalize="none"

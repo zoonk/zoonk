@@ -99,6 +99,7 @@ export function MergeProblem({
   return (
     <>
       <Button
+        aria-haspopup="dialog"
         busy={publishing}
         icon={<MergeIcon aria-hidden="true" />}
         onClick={() => setOpen(true)}
