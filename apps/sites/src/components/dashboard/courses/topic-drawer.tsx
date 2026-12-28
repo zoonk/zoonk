@@ -57,10 +57,12 @@ export function TopicDrawer({
       onClose={onClose}
       onSubmit={() => {
         if (isReady && !publishing) {
+          const added = { create: { names: { [language]: name } }, model: "BrandTopic" };
+
           publish({
             message: topic ? t("Updated") : t("Topic added"),
             onPublished: onClose,
-            save: () =>
+            save: (keyOf) =>
               topic
                 ? publishPagePartAction({
                     edits: [
@@ -72,10 +74,7 @@ export function TopicDrawer({
                       },
                     ],
                   })
-                : publishChangeAction({
-                    create: { names: { [language]: name } },
-                    model: "BrandTopic",
-                  }),
+                : publishChangeAction(added, keyOf(added)),
           });
         }
       }}
