@@ -22,25 +22,16 @@ export type PageWriter = { tx: TransactionClient; userId: string };
 
 type Write = (writer: PageWriter) => Promise<PageWrite>;
 
-/** Takes back whatever a write did before it found out it can't be done. */
-class RefusedWriteError extends Error {
-  readonly refusal: Exclude<PageWrite, { status: "saved" }>;
+type Refusal = Exclude<PageWrite, { status: "saved" }>;
 
-  constructor(refusal: Exclude<PageWrite, { status: "saved" }>) {
-    super(`The page refused a write: ${refusal.status}`);
-    this.name = "RefusedWriteError";
-    this.refusal = refusal;
-  }
-}
+/** Takes back whatever a write did: it can't be done, or a public page would show unchecked words. */
+class RolledBackWriteError extends Error {
+  readonly why: Refusal | { status: "unchecked"; words: PageWord[] };
 
-/** Takes the write back: a public page would have shown words nothing checked. */
-class UncheckedWordsError extends Error {
-  readonly words: PageWord[];
-
-  constructor(words: PageWord[]) {
-    super("These words would show unchecked");
-    this.name = "UncheckedWordsError";
-    this.words = words;
+  constructor(why: RolledBackWriteError["why"]) {
+    super(`A page's write was taken back: ${why.status}`);
+    this.name = "RolledBackWriteError";
+    this.why = why;
   }
 }
 
@@ -71,7 +62,7 @@ async function runWrite({
     const result = await write({ tx, userId });
 
     if (result.status !== "saved") {
-      throw new RefusedWriteError(result);
+      throw new RolledBackWriteError(result);
     }
 
     const unchecked = (result.shows ?? []).filter(
@@ -79,7 +70,7 @@ async function runWrite({
     );
 
     if (unchecked.length > 0 && (await isPublic({ tx, userId }))) {
-      throw new UncheckedWordsError(unchecked);
+      throw new RolledBackWriteError({ status: "unchecked", words: unchecked });
     }
 
     return result;
@@ -104,15 +95,19 @@ async function writeChecked({
   try {
     return await runWrite({ checked, userId, write });
   } catch (error) {
-    if (error instanceof RefusedWriteError) {
-      return error.refusal;
-    }
-
-    if (!(error instanceof UncheckedWordsError) || checks === MAX_CHECKS) {
+    if (!(error instanceof RolledBackWriteError)) {
       throw error;
     }
 
-    const { words } = error;
+    if (error.why.status !== "unchecked") {
+      return error.why;
+    }
+
+    if (checks === MAX_CHECKS) {
+      throw error;
+    }
+
+    const { words } = error.why;
     const check = await checkShownWords({ userId, words });
 
     return check.status === "passed"
