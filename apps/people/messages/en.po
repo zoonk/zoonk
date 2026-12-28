@@ -24,11 +24,11 @@ msgctxt "qXR2TA"
 msgid "{year} – now"
 msgstr "{year} – now"
 
-#. What the check beside somebody's job means. {place} is the company.
+#. What the blue check beside somebody's job means. {company} is where they worked.
 #: src/components/experience.tsx
-msgctxt "Vo5-Kw"
-msgid "Confirmed by {place}"
-msgstr "Confirmed by {place}"
+msgctxt "jDDdzJ"
+msgid "Confirmed by {company}"
+msgstr "Confirmed by {company}"
 
 #. [do-interest] A kind of interest: things somebody does.
 #: src/components/interests.tsx
@@ -66,18 +66,18 @@ msgctxt "interestKinds.aaiLWk"
 msgid "Watch"
 msgstr "Watch"
 
+#. [catalog-filter] A filter's first choice: interests of every kind.
+#: src/components/interests.tsx
+msgctxt "zQvVDJ"
+msgid "All"
+msgstr "All"
+
 #. A tab on somebody's page: what they like to read, watch, listen to and do.
 #: src/components/interests.tsx
 #: src/lib/tab-titles.ts
 msgctxt "dDDm0f"
 msgid "Interests"
 msgstr "Interests"
-
-#. [catalog-filter] A filter's first choice: interests of every kind.
-#: src/components/interests.tsx
-msgctxt "zQvVDJ"
-msgid "All"
-msgstr "All"
 
 #: src/components/missing-page.tsx
 msgctxt "-ybqKO"

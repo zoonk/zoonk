@@ -1,17 +1,22 @@
+import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { initialsOf } from "@zoonk/ui/lib/person-initials";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { type PublicPerson } from "./person";
 
-export function getUrl({ host }: PublicPerson, path = "/"): string {
-  return new URL(path, `https://${host}`).toString();
+/** The one address a page of theirs has: their own domain, or `name.zoonk.me`. */
+export function getHost({ addresses }: PublicPerson): string {
+  return (addresses.site ?? addresses.page).label;
+}
+
+export function getUrl({ addresses }: PublicPerson, path = "/"): string {
+  return new URL(path, (addresses.site ?? addresses.page).url).toString();
 }
 
 /** Their photo in the browser's tab, or their initials: a page of theirs wears nothing of ours. */
-function getIcon({ name, photo }: PublicPerson): string {
-  if (photo) {
-    return photo;
+function getIcon({ name, photoUrl }: PublicPerson): string {
+  if (photoUrl) {
+    return photoUrl;
   }
 
   const letters = escapeHtml(initialsOf(name));

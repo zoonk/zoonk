@@ -1,70 +1,62 @@
-import { type Project, type PublicPerson, type Role } from "@/lib/person";
+import { type PublicPerson } from "@zoonk/core/people/public/contract";
+import { ProjectPicture } from "@zoonk/ui/patterns/person-page/project-picture";
 import { Timeline, TimelinePlace, TimelineRole } from "@zoonk/ui/patterns/person-page/timeline";
 import { useExtracted } from "next-intl";
 import { PageLink } from "./page-link";
-import { Picture } from "./picture";
 
-const PICTURES = 3;
-
-/** Roles that follow each other at one place are one entry. */
-function groupByPlace(roles: readonly Role[]): Role[][] {
-  const starts = roles.flatMap((role, index) =>
-    roles[index - 1]?.place.name === role.place.name ? [] : [index],
-  );
-
-  return starts.map((start, index) => roles.slice(start, starts[index + 1]));
-}
+type Role = PublicPerson["experience"][number]["roles"][number];
 
 function useYears() {
   const t = useExtracted();
 
-  function getYears({ endedYear, isCurrent, startedYear }: Role): string | null {
+  function getYears({ ended, isCurrent, started }: Role): string | null {
     if (isCurrent) {
-      return startedYear === null
-        ? null
-        : t({
-            description: "The years of a job someone still has. {year} is when it started.",
-            message: "{year} – now",
-            values: { year: String(startedYear) },
-          });
+      return (
+        started &&
+        t({
+          description: "The years of a job someone still has. {year} is when it started.",
+          message: "{year} – now",
+          values: { year: String(started.year) },
+        })
+      );
     }
 
-    const years = [startedYear, endedYear].filter((year) => year !== null);
+    const years = [started?.year, ended?.year].filter((year) => year !== undefined);
     return years.length > 0 ? [...new Set(years)].join(" – ") : null;
   }
 
   return getYears;
 }
 
-function RolePictures({ projects }: { projects: readonly Project[] }) {
+function RolePictures({ projects }: Pick<Role, "projects">) {
   return (
     <div className="grid grid-cols-3 gap-2 sm:gap-3">
-      {projects.map((project) => (
+      {projects.map(({ id, imageUrl, title }) => (
         <PageLink
-          aria-label={project.title}
+          aria-label={title}
           className="press focus-visible:ring-ring/50 rounded-lg outline-none [--press-scale:0.98] focus-visible:ring-[3px]"
-          href={`/projects/${project.id}`}
-          key={project.id}
+          href={`/projects/${id}`}
+          key={id}
         >
-          <Picture className="rounded-lg" project={project} sizes="(width >= 48rem) 13rem, 28vw" />
+          <ProjectPicture
+            className="rounded-lg"
+            imageUrl={imageUrl}
+            sizes="(width >= 48rem) 13rem, 28vw"
+          />
         </PageLink>
       ))}
     </div>
   );
 }
 
-function PersonRole({ person, role }: { person: PublicPerson; role: Role }) {
+function PersonRole({ company, role }: { company: string; role: Role }) {
   const t = useExtracted();
   const getYears = useYears();
 
-  const projects = person.projects
-    .filter(({ id, imageUrl }) => imageUrl && role.projectIds.includes(id))
-    .slice(0, PICTURES);
-
   const confirmed = t({
-    description: "What the check beside somebody's job means. {place} is the company.",
-    message: "Confirmed by {place}",
-    values: { place: role.place.name },
+    description: "What the blue check beside somebody's job means. {company} is where they worked.",
+    message: "Confirmed by {company}",
+    values: { company },
   });
 
   return (
@@ -74,7 +66,7 @@ function PersonRole({ person, role }: { person: PublicPerson; role: Role }) {
       title={role.title}
       years={getYears(role)}
     >
-      {projects.length > 0 && <RolePictures projects={projects} />}
+      {role.projects.length > 0 && <RolePictures projects={role.projects} />}
     </TimelineRole>
   );
 }
@@ -82,15 +74,13 @@ function PersonRole({ person, role }: { person: PublicPerson; role: Role }) {
 export function Experience({ person }: { person: PublicPerson }) {
   return (
     <Timeline className="max-w-form">
-      {groupByPlace(person.roles).map((roles) =>
-        roles.slice(0, 1).map(({ id, place }) => (
-          <TimelinePlace key={id} logo={place.logo} name={place.name}>
-            {roles.map((role) => (
-              <PersonRole key={role.id} person={person} role={role} />
-            ))}
-          </TimelinePlace>
-        )),
-      )}
+      {person.experience.map(({ brand, name, roles }) => (
+        <TimelinePlace brand={brand} key={roles[0]?.id ?? name} name={name}>
+          {roles.map((role) => (
+            <PersonRole company={name} key={role.id} role={role} />
+          ))}
+        </TimelinePlace>
+      ))}
     </Timeline>
   );
 }

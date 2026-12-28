@@ -1,4 +1,5 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getNextIntlOptions } from "@zoonk/i18n/next-intl-options";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
@@ -40,7 +41,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   redirects: async () => getHostRedirects(),
   rewrites: async () => ({ afterFiles: [], beforeFiles: getHostRewrites(), fallback: [] }),
-  turbopack: { rules: { ...tailwindRules } },
+  turbopack: { resolveAlias: databaseUrlAlias(), rules: { ...tailwindRules } },
 };
 
 const withNextIntl = createNextIntlPlugin(getNextIntlOptions(["./messages"]));

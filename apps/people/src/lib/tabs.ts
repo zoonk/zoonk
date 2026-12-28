@@ -1,9 +1,9 @@
-import { type PublicPerson } from "./person";
+import { type PublicPerson } from "@zoonk/core/people/public/contract";
 
 export type TabName = "experience" | "interests" | "projects" | "skills";
 
 const TABS = [
-  { has: ({ roles }: PublicPerson) => roles.length > 0, name: "experience" },
+  { has: ({ experience }: PublicPerson) => experience.length > 0, name: "experience" },
   { has: ({ projects }: PublicPerson) => projects.length > 0, name: "projects" },
   { has: ({ skills }: PublicPerson) => skills.length > 0, name: "skills" },
   { has: ({ interests }: PublicPerson) => interests.length > 0, name: "interests" },

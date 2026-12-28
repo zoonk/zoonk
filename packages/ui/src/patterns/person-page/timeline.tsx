@@ -1,5 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { BadgeCheckIcon } from "lucide-react";
+import { CompanyMark } from "../../components/company-mark";
 import { firstCharacter } from "../../lib/first-character";
 
 /** Someone's work and school in one line of time, newest first, grouped by where it was. */
@@ -7,99 +8,134 @@ export function Timeline({ className, ...props }: React.ComponentProps<"ol">) {
   return <ol className={cn("flex flex-col gap-8 sm:gap-10", className)} {...props} />;
 }
 
-/** A place's logo, or the first letter of its name. */
-export function PlaceMark({
-  className,
-  logo,
-  name,
-}: {
-  className?: string;
+/** A company, once an email or its team proved the job there. */
+export type PersonBrand = {
+  /** `#rrggbb`. */
+  color: string | null;
   logo: string | null;
   name: string;
+};
+
+const PLACE_MARK_CLASS = "size-12 sm:size-14";
+
+/** A proved company's own mark, or the first letter of the place's name. */
+export function PlaceMark({
+  brand,
+  className,
+  name,
+}: {
+  brand: PersonBrand | null;
+  className?: string;
+  name: string;
 }) {
-  return (
+  return brand ? (
+    <CompanyMark
+      className={cn(PLACE_MARK_CLASS, className)}
+      color={brand.color}
+      logo={brand.logo}
+      name={brand.name}
+    />
+  ) : (
     <span
       aria-hidden="true"
       className={cn(
-        "@container-size relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[22%] font-semibold sm:size-14",
-        logo
-          ? "after:border-foreground/10 bg-white after:absolute after:inset-0 after:rounded-[inherit] after:border"
-          : "bg-muted text-muted-foreground",
+        "bg-muted text-muted-foreground @container-size flex shrink-0 items-center justify-center rounded-[22%] font-semibold",
+        PLACE_MARK_CLASS,
         className,
       )}
       data-slot="place-mark"
     >
-      {logo ? (
-        // oxlint-disable-next-line next/no-img-element -- The packages have no image service; it's a small icon we already store.
-        <img alt="" className="size-full object-contain" src={logo} />
-      ) : (
-        <span className="text-[36cqw] leading-none">{firstCharacter(name).toUpperCase()}</span>
-      )}
+      <span className="text-[36cqw] leading-none">{firstCharacter(name).toUpperCase()}</span>
     </span>
   );
 }
 
 export function TimelinePlace({
+  brand,
   children,
-  logo,
   name,
+  nameLink,
 }: {
+  brand: PersonBrand | null;
   children: React.ReactNode;
-  logo: string | null;
   name: string;
+  /** Its name as a link, where the company has a page to open. */
+  nameLink?: React.ReactNode;
 }) {
   return (
     <li className="flex gap-4 sm:gap-5">
-      <PlaceMark logo={logo} name={name} />
+      <PlaceMark brand={brand} name={name} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 className="text-muted-foreground text-sm font-medium wrap-break-word">{name}</h2>
+        <h2 className="text-muted-foreground text-sm font-medium wrap-break-word">
+          {nameLink ?? name}
+        </h2>
         <div className="flex flex-col gap-6">{children}</div>
       </div>
     </li>
   );
 }
 
-/** The years sit at the end, and go under a title too long to share its line. */
+/** What the check beside a job means, for a screen reader: a role nobody confirmed has none. */
+export function ConfirmedMark({ className, label }: { className?: string; label?: string }) {
+  return (
+    <BadgeCheckIcon
+      aria-hidden={label ? undefined : true}
+      aria-label={label}
+      className={cn("fill-success stroke-background size-4.5 shrink-0", className)}
+      role={label ? "img" : undefined}
+    />
+  );
+}
+
+type RoleWords = { confirmed?: string; line: string | null; title: string; years: string | null };
+
+/**
+ * One job or course. Its years sit at the end, and go under a title too long to share its line.
+ * Spans alone, so on one's own page it can be a button.
+ */
+export function TimelineRoleWords({ confirmed, line, title, years }: RoleWords) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+        <span
+          aria-level={3}
+          className="min-w-0 text-base font-semibold tracking-tight wrap-break-word sm:text-lg sm:leading-6"
+          role="heading"
+        >
+          {title}
+          {confirmed && (
+            <ConfirmedMark
+              className="ml-1.5 inline-block -translate-y-px align-middle"
+              label={confirmed}
+            />
+          )}
+        </span>
+        {years && (
+          <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+            {years}
+          </span>
+        )}
+      </span>
+      {line && (
+        <span className="text-muted-foreground max-w-xl text-sm text-pretty whitespace-pre-line sm:text-[0.9375rem] sm:leading-6">
+          {line}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function TimelineRole({
   children,
-  confirmed,
-  line,
-  title,
-  years,
-}: {
+  ...words
+}: RoleWords & {
   /** The work it led to. */
   children?: React.ReactNode;
-  /** What the check means, for a screen reader; a role nobody confirmed has none. */
-  confirmed?: string;
-  line: string | null;
-  title: string;
-  years: string | null;
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-0.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-          <h3 className="min-w-0 text-base font-semibold tracking-tight wrap-break-word sm:text-lg sm:leading-6">
-            {title}
-            {confirmed && (
-              <BadgeCheckIcon
-                aria-label={confirmed}
-                className="fill-success stroke-background ml-1.5 inline-block size-4.5 -translate-y-px align-middle"
-                role="img"
-              />
-            )}
-          </h3>
-          {years && (
-            <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
-              {years}
-            </span>
-          )}
-        </div>
-        {line && (
-          <p className="text-muted-foreground max-w-xl text-sm text-pretty sm:text-[0.9375rem] sm:leading-6">
-            {line}
-          </p>
-        )}
+      <div className="flex">
+        <TimelineRoleWords {...words} />
       </div>
       {children}
     </div>

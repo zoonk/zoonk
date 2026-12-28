@@ -1,12 +1,13 @@
-import { type Project, type PublicPerson, type Skill } from "@/lib/person";
+import { getSkillName } from "@/lib/skill-name";
 import { getTabTitles } from "@/lib/tab-titles";
 import { listTabs } from "@/lib/tabs";
+import { type PublicPerson, type PublicProject } from "@zoonk/core/people/public/contract";
+import { ProjectPicture } from "@zoonk/ui/patterns/person-page/project-picture";
+import { PERSON_ROW_CLASS, PersonRowWords, PersonRows } from "@zoonk/ui/patterns/person-page/rows";
 import { ArrowUpRightIcon, ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PageLink } from "./page-link";
-import { Picture } from "./picture";
 import { ProjectTile } from "./project-tile";
-import { Row, RowWords, Rows } from "./rows";
 
 const MORE = 3;
 
@@ -41,7 +42,7 @@ function ProjectWebsite({ url }: { url: string }) {
   );
 }
 
-function ProjectSkills({ skills }: { skills: readonly Skill[] }) {
+function ProjectSkills({ language, skills }: Pick<PublicProject, "skills"> & { language: string }) {
   const t = useExtracted();
 
   return (
@@ -52,39 +53,51 @@ function ProjectSkills({ skills }: { skills: readonly Skill[] }) {
           message: "Skills in it",
         })}
       </h2>
-      <Rows>
-        {skills.map(({ id, name }) => (
-          <Row key={id}>
-            <RowWords title={name} />
-          </Row>
+      <PersonRows>
+        {skills.map((skill) => (
+          <li className={PERSON_ROW_CLASS} key={skill.id}>
+            <PersonRowWords title={getSkillName({ language, skill })} />
+          </li>
         ))}
-      </Rows>
+      </PersonRows>
     </section>
   );
 }
 
-export function ProjectDetails({ person, project }: { person: PublicPerson; project: Project }) {
-  const skills = person.skills.filter(({ projectIds }) => projectIds.includes(project.id));
+export function ProjectDetails({
+  language,
+  project,
+}: {
+  language: string;
+  project: PublicProject;
+}) {
+  const { link, skills } = project;
   const words = project.about ?? project.line;
 
   return (
     <div
       className={`grid gap-7 pt-2 lg:gap-12 lg:pt-4 ${project.imageUrl ? "lg:grid-cols-[1.5fr_1fr]" : "max-w-form"}`}
     >
-      <Picture isFirst project={project} sizes="(width >= 72rem) 40rem, 100vw" />
+      <ProjectPicture isMain imageUrl={project.imageUrl} sizes="(width >= 72rem) 40rem, 100vw" />
       <div className="flex flex-col gap-7">
         <div className="flex flex-col gap-3">
           <h1 className="text-title text-balance wrap-anywhere">{project.title}</h1>
           {words && <p className="text-base leading-7 text-pretty whitespace-pre-line">{words}</p>}
-          {project.url && <ProjectWebsite url={project.url} />}
+          {link && <ProjectWebsite url={link.url} />}
         </div>
-        {skills.length > 0 && <ProjectSkills skills={skills} />}
+        {skills.length > 0 && <ProjectSkills language={language} skills={skills} />}
       </div>
     </div>
   );
 }
 
-export function MoreProjects({ person, project }: { person: PublicPerson; project: Project }) {
+export function MoreProjects({
+  person,
+  project,
+}: {
+  person: PublicPerson;
+  project: PublicProject;
+}) {
   const t = useExtracted();
   const others = person.projects.filter(({ id }) => id !== project.id).slice(0, MORE);
 

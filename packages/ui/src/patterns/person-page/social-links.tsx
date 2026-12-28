@@ -25,14 +25,17 @@ const NETWORK_NAMES = {
 
 const ICONS: Partial<Record<keyof typeof NETWORK_NAMES, (typeof SOCIAL_ICONS)["x"]>> = SOCIAL_ICONS;
 
-function describe(address: string) {
+/** The network an address is on, or its site for any other. */
+export function getLinkName(address: string): string {
   const network = readSocialLink(address)?.network;
-  const { hostname } = new URL(address);
+  return network ? NETWORK_NAMES[network] : new URL(address).hostname.replace(/^www\./u, "");
+}
 
-  return {
-    Icon: (network && ICONS[network]) || GlobeIcon,
-    label: network ? NETWORK_NAMES[network] : hostname.replace(/^www\./u, ""),
-  };
+/** Its network's own mark, or a globe. */
+export function LinkIcon({ address, className }: { address: string; className?: string }) {
+  const network = readSocialLink(address)?.network;
+  const Icon = (network && ICONS[network]) || GlobeIcon;
+  return <Icon aria-hidden="true" className={cn("size-4 shrink-0", className)} />;
 }
 
 /** Someone's own addresses, each its network's mark or a globe: one block, so it moves to the next line whole. */
@@ -49,23 +52,19 @@ export function SocialLinks({
       className={cn("flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-x-4", className)}
       {...props}
     >
-      {links.map((link) => {
-        const { Icon, label } = describe(link);
-
-        return (
-          <li className="flex" key={link}>
-            <a
-              aria-label={label}
-              className="hit-area hover:text-foreground focus-visible:ring-ring/50 relative rounded-sm outline-none focus-visible:ring-[3px]"
-              href={link}
-              rel="me noopener noreferrer"
-              target="_blank"
-            >
-              <Icon aria-hidden="true" className="size-4" />
-            </a>
-          </li>
-        );
-      })}
+      {links.map((link) => (
+        <li className="flex" key={link}>
+          <a
+            aria-label={getLinkName(link)}
+            className="hit-area hover:text-foreground focus-visible:ring-ring/50 relative rounded-sm outline-none focus-visible:ring-[3px]"
+            href={link}
+            rel="me noopener noreferrer"
+            target="_blank"
+          >
+            <LinkIcon address={link} />
+          </a>
+        </li>
+      ))}
     </ul>
   );
 }

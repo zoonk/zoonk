@@ -1,5 +1,5 @@
 import { getUrl } from "@/lib/page-metadata";
-import { readAddress } from "@/lib/read-address";
+import { readPersonAt } from "@/lib/read-address";
 import { listTabs } from "@/lib/tabs";
 import { UNLISTED_ADDRESS } from "@/lib/unlisted";
 import { escapeHtml } from "@zoonk/utils/escape-html";
@@ -10,7 +10,7 @@ export function generateStaticParams() {
 
 export async function GET(_request: Request, { params }: RouteContext<"/[address]/site-map">) {
   const { address } = await params;
-  const person = (await readAddress(address))?.person;
+  const person = await readPersonAt(address);
 
   if (!person?.isSearchable) {
     return new Response(null, { status: 404 });

@@ -1,28 +1,28 @@
-import { type PublicPerson, type Skill } from "@/lib/person";
-import { PlaceMark } from "@zoonk/ui/patterns/person-page/timeline";
+import { getSkillName } from "@/lib/skill-name";
+import { type PublicPerson } from "@zoonk/core/people/public/contract";
+import { PERSON_ROW_CLASS, PersonRows } from "@zoonk/ui/patterns/person-page/rows";
+import { SkillWords, SkillWork } from "@zoonk/ui/patterns/person-page/skill-row";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { type SupportedLocale } from "@zoonk/utils/locale";
-import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Picture } from "./picture";
-import { Row, RowWords, Rows } from "./rows";
 
-function useSkillDetail(locale: SupportedLocale) {
+type Skill = PublicPerson["skills"][number];
+
+function useSkillDetail(locale: string) {
   const t = useExtracted();
 
-  return ({ completedOn, lessons, level, testedOn }: Skill): string => {
-    const day = testedOn ?? completedOn;
+  return ({ lessons, level, test }: Skill): string => {
+    const day = test?.testedOn ?? lessons?.finishedOn;
 
     return [
       level,
-      testedOn &&
+      test &&
         t({
           description: "On somebody's skill: they passed its test on Zoonk.",
           message: "Tested",
         }),
-      !testedOn &&
-        lessons !== null &&
-        t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons }),
+      !test &&
+        lessons &&
+        t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons.count }),
       day && formatIsoDate({ isoDate: day, locale, role: "rowMonth", today: day, year: "always" }),
     ]
       .filter(Boolean)
@@ -30,50 +30,21 @@ function useSkillDetail(locale: SupportedLocale) {
   };
 }
 
-/** The work a skill shows in: their projects' pictures and the companies' logos. */
-function SkillWork({ person, skill }: { person: PublicPerson; skill: Skill }) {
-  const places = new Map(
-    person.roles
-      .filter(({ id, place }) => place.logo && skill.roleIds.includes(id))
-      .map(({ place }) => [place.name, place]),
-  );
+export function Skills({ person: { language, skills } }: { person: PublicPerson }) {
+  const getDetail = useSkillDetail(language);
 
   return (
-    <span aria-hidden="true" className="flex shrink-0 items-center gap-1.5">
-      {person.projects
-        .filter(({ id, imageUrl }) => imageUrl && skill.projectIds.includes(id))
-        .map((project) => (
-          <Picture
-            className="h-8 w-12 rounded-md"
-            key={project.id}
-            project={project}
-            sizes="3rem"
+    <PersonRows className="max-w-form">
+      {skills.map((skill) => (
+        <li className={PERSON_ROW_CLASS} key={skill.id}>
+          <SkillWords
+            detail={getDetail(skill)}
+            isTested={skill.test !== null}
+            name={getSkillName({ language, skill })}
           />
-        ))}
-      {[...places.values()].map(({ logo, name }) => (
-        <PlaceMark className="size-8 sm:size-8" key={name} logo={logo} name={name} />
+          <SkillWork brands={skill.brands} pictures={skill.pictures} />
+        </li>
       ))}
-    </span>
-  );
-}
-
-/** What someone can do. A check is a test they passed here, alone. */
-export function Skills({ person }: { person: PublicPerson }) {
-  const getDetail = useSkillDetail(person.language);
-
-  return (
-    <Rows className="max-w-form">
-      {person.skills.map((skill) => (
-        <Row key={skill.id}>
-          <span className="flex w-5 shrink-0 justify-center">
-            {skill.testedOn && (
-              <CheckIcon aria-hidden="true" className="text-success size-4 translate-y-[2.0833%]" />
-            )}
-          </span>
-          <RowWords detail={getDetail(skill)} title={skill.name} />
-          <SkillWork person={person} skill={skill} />
-        </Row>
-      ))}
-    </Rows>
+    </PersonRows>
   );
 }

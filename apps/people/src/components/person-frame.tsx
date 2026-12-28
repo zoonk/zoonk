@@ -1,6 +1,5 @@
-import { getContactHref } from "@/lib/contact-href";
-import { type PublicPerson } from "@/lib/person";
 import { type TabName, listTabs } from "@/lib/tabs";
+import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { PersonPhoto } from "@zoonk/ui/patterns/person-page/person-photo";
 import { SocialLinks } from "@zoonk/ui/patterns/person-page/social-links";
@@ -15,16 +14,15 @@ const EDGES = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 
 function ContactLink({ contact }: { contact: string | null }) {
   const t = useExtracted();
-  const href = getContactHref(contact);
 
-  if (!href) {
+  if (!contact) {
     return null;
   }
 
   return (
     <a
       className="bg-primary text-primary-foreground hover:bg-primary/80 focus-visible:ring-ring/50 hit-area press text-compact relative ml-auto flex min-h-7.5 shrink-0 items-center gap-1 rounded-md pr-2.5 pl-2 font-medium outline-none focus-visible:ring-[3px]"
-      href={href}
+      href={contact}
     >
       <MailIcon aria-hidden="true" className="size-4" />
       {t({
@@ -80,7 +78,7 @@ export function PersonFrame({
           className="focus-visible:ring-ring/50 hit-area relative flex min-w-0 items-center gap-2.5 rounded-sm outline-none focus-visible:ring-[3px]"
           href="/"
         >
-          <PersonPhoto name={person.name} photo={person.photo} />
+          <PersonPhoto name={person.name} photo={person.photoUrl} />
           <span className="truncate text-sm font-semibold tracking-tight">{person.name}</span>
         </PageLink>
         <TabLinks
@@ -126,7 +124,7 @@ export function PersonTop({
         {(person.place || person.links.length > 0) && (
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-2 text-sm lg:text-base">
             {person.place && <span>{person.place}</span>}
-            {person.links.length > 0 && <SocialLinks links={person.links} />}
+            {person.links.length > 0 && <SocialLinks links={person.links.map(({ url }) => url)} />}
           </div>
         )}
       </div>

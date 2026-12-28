@@ -29,7 +29,7 @@ const OWN_DOMAIN = String.raw`(?<domain>(?!(?:.*\.)?(?:zoonk\.me|zoonk\.dev|verc
 const CRAWLER_FILES = { "/robots.txt": "/crawler-rules", "/sitemap.xml": "/site-map" };
 
 /** Next.js and Vercel serve the rest themselves. */
-const PAGES = String.raw`/:path((?!_next/|_vercel/|fixtures/|robots\.txt$|sitemap\.xml$).+)`;
+const PAGES = String.raw`/:path((?!_next/|_vercel/|robots\.txt$|sitemap\.xml$).+)`;
 
 type Match = Pick<NonNullable<Rewrite>[number], "has" | "missing">;
 

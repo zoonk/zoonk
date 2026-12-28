@@ -16,11 +16,11 @@
     "i18n": "translate-aligned",
     "start": "node ../../scripts/dev/run-service.mts people start:app",
     "start:app": "next start",
-    "test": "vitest run",
     "typecheck": "node ../../scripts/dev/typegen.mts people && tsrs --noEmit"
   },
   "dependencies": {
     "@zoonk/core": "workspace:*",
+    "@zoonk/db": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "lucide-react": "catalog:",
@@ -40,7 +40,6 @@
     "@zoonk/e2e": "workspace:*",
     "@zoonk/i18n": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   }
 }

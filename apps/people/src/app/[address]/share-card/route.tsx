@@ -1,5 +1,7 @@
-import { readAddress } from "@/lib/read-address";
+import { getHost } from "@/lib/page-metadata";
+import { readPersonAt } from "@/lib/read-address";
 import { UNLISTED_ADDRESS } from "@/lib/unlisted";
+import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
 import { initialsOf } from "@zoonk/ui/lib/person-initials";
 import {
   SHARE_CARD_MUTED,
@@ -15,19 +17,28 @@ export function generateStaticParams() {
   return [{ address: UNLISTED_ADDRESS }];
 }
 
-function Initials({ name }: { name: string }) {
-  return (
+const MARK = { borderRadius: 36, height: 72, width: 72 };
+
+async function readPhoto(url: string | null) {
+  const image = url && (await fetchImage(url));
+  return image ? getPngDataUrl({ image, maxEdge: MARK.width * 2 }) : null;
+}
+
+/** `PersonPhoto`, as `next/og` can draw it. */
+function Photo({ name, photo }: { name: string; photo: string | null }) {
+  return photo ? (
+    // oxlint-disable-next-line next/no-img-element -- `next/og` draws plain images only.
+    <img alt="" height={MARK.height} src={photo} style={MARK} width={MARK.width} />
+  ) : (
     <div
       style={{
+        ...MARK,
         alignItems: "center",
         background: "#f2f2f1",
-        borderRadius: 36,
         color: SHARE_CARD_MUTED,
         display: "flex",
         fontSize: 28,
-        height: 72,
         justifyContent: "center",
-        width: 72,
       }}
     >
       {initialsOf(name)}
@@ -38,7 +49,7 @@ function Initials({ name }: { name: string }) {
 /** What a shared link shows: who they are, their line and their address. */
 export async function GET(_request: Request, { params }: RouteContext<"/[address]/share-card">) {
   const { address } = await params;
-  const person = (await readAddress(address))?.person;
+  const person = await readPersonAt(address);
 
   if (!person) {
     return new Response(null, { status: 404 });
@@ -48,8 +59,8 @@ export async function GET(_request: Request, { params }: RouteContext<"/[address
 
   return new ImageResponse(
     <ShareCard
-      address={person.host}
-      mark={<Initials name={person.name} />}
+      address={getHost(person)}
+      mark={<Photo name={person.name} photo={await readPhoto(person.photoUrl)} />}
       name={person.name}
       titleStyle={{
         fontSize: words.length > LONGEST_LARGE_LINE ? TEXT.small : TEXT.large,

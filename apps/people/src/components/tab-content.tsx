@@ -1,5 +1,5 @@
-import { type PublicPerson } from "@/lib/person";
 import { type TabName } from "@/lib/tabs";
+import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { Experience } from "./experience";
 import { Interests } from "./interests";
 import { Projects } from "./projects";

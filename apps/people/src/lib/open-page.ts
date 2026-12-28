@@ -1,28 +1,32 @@
 import "server-only";
-import { permanentRedirect, redirect } from "next/navigation";
-import { type PublicPerson } from "./person";
+import { type PublicPerson, type PublicProject } from "@zoonk/core/people/public/contract";
+import { redirect } from "next/navigation";
 import { readThisAddress } from "./read-address";
 import { type Tab, type TabName, listTabs } from "./tabs";
 
-/** Whose page this is. An address its owner left sends its visitors on; one nobody has is null. */
-export async function openPerson(): Promise<PublicPerson | null> {
-  const address = await readThisAddress();
+/** Whose page this is, or null for an address nobody has. */
+export async function openPage(): Promise<{
+  person: PublicPerson;
+  projects: PublicProject[];
+} | null> {
+  const found = await readThisAddress();
 
-  if (address?.url) {
-    permanentRedirect(address.url);
+  if (found?.status === "moved") {
+    redirect(found.url);
   }
 
-  return address?.person ?? null;
+  return found;
 }
 
 /** A tab with nothing in it, or the one their page opens on, has no page of its own. */
 export async function openTab(name: TabName): Promise<{ person: PublicPerson; tab: Tab } | null> {
-  const person = await openPerson();
+  const page = await openPage();
 
-  if (!person) {
+  if (!page) {
     return null;
   }
 
+  const { person } = page;
   const tab = listTabs(person).find((candidate) => candidate.name === name);
 
   if (!tab || tab.href === "/") {

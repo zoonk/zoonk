@@ -1,28 +1,28 @@
+import { type PublicPerson, type PublicProject } from "@zoonk/core/people/public/contract";
 import { type JsonLdObject } from "@zoonk/ui/components/json-ld";
 import { getUrl } from "./page-metadata";
-import { type Project, type PublicPerson } from "./person";
+import { getSkillName } from "./skill-name";
 
 function toPerson(person: PublicPerson): JsonLdObject {
-  const work = person.roles.filter(({ kind }) => kind === "work");
-  const now = work.filter(({ isCurrent }) => isCurrent);
-  const schools = person.roles.filter(({ kind }) => kind === "school");
+  const schools = person.experience.filter(({ kind }) => kind === "school");
+
+  const now = person.experience.filter(
+    ({ kind, roles }) => kind === "work" && roles.some(({ isCurrent }) => isCurrent),
+  );
 
   return {
     "@id": getUrl(person, "/#person"),
     "@type": "Person",
-    alumniOf: schools.map(({ place }) => ({
-      "@type": "EducationalOrganization",
-      name: place.name,
-    })),
+    alumniOf: schools.map(({ name }) => ({ "@type": "EducationalOrganization", name })),
     description: person.line ?? undefined,
     homeLocation: person.place ? { "@type": "Place", name: person.place } : undefined,
-    image: person.photo ?? undefined,
-    jobTitle: now[0]?.title,
-    knowsAbout: person.skills.map(({ name }) => name),
+    image: person.photoUrl ?? undefined,
+    jobTitle: now[0]?.roles.find(({ isCurrent }) => isCurrent)?.title,
+    knowsAbout: person.skills.map((skill) => getSkillName({ language: person.language, skill })),
     name: person.name,
-    sameAs: [...person.links],
+    sameAs: person.links.map(({ url }) => url),
     url: getUrl(person),
-    worksFor: now.map(({ place }) => ({ "@type": "Organization", name: place.name })),
+    worksFor: now.map(({ name }) => ({ "@type": "Organization", name })),
   };
 }
 
@@ -36,7 +36,7 @@ export function getPersonJsonLd(person: PublicPerson): JsonLdObject {
   };
 }
 
-export function getProjectJsonLd(person: PublicPerson, project: Project): JsonLdObject {
+export function getProjectJsonLd(person: PublicPerson, project: PublicProject): JsonLdObject {
   return {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -44,7 +44,7 @@ export function getProjectJsonLd(person: PublicPerson, project: Project): JsonLd
     description: project.about ?? project.line ?? undefined,
     image: project.imageUrl ? getUrl(person, project.imageUrl) : undefined,
     name: project.title,
-    sameAs: project.url ?? undefined,
+    sameAs: project.link?.url,
     url: getUrl(person, `/projects/${project.id}`),
   };
 }

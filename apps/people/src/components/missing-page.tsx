@@ -30,14 +30,14 @@ async function NobodysPage() {
 
 /** Answers 404, under the person's name when the address is somebody's. */
 export async function MissingPage() {
-  const [t, address] = await Promise.all([getExtracted(), readThisAddress()]);
+  const [t, found] = await Promise.all([getExtracted(), readThisAddress()]);
 
   return (
     <>
-      {address?.person ? (
-        <PersonFrame current={null} person={address.person}>
+      {found?.status === "here" ? (
+        <PersonFrame current={null} person={found.person}>
           <h1 className="text-headline pt-5 pb-6 lg:pt-14">{t("Page not found")}</h1>
-          <PhoneTabs current={null} person={address.person} />
+          <PhoneTabs current={null} person={found.person} />
         </PersonFrame>
       ) : (
         <NobodysPage />

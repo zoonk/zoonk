@@ -17,10 +17,11 @@ export function generateStaticParams() {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[address]">) {
-  const address = await readThisAddress();
+  const found = await readThisAddress();
+  const language = found?.status === "here" ? found.person.language : DEFAULT_LOCALE;
 
   return (
-    <html className={FONT_VARIABLES} lang={address?.person?.language ?? DEFAULT_LOCALE}>
+    <html className={FONT_VARIABLES} lang={language}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

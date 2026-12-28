@@ -1,4 +1,4 @@
-import { type PublicPerson } from "@/lib/person";
+import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { ProjectTile } from "./project-tile";
 
 export function Projects({ person }: { person: PublicPerson }) {

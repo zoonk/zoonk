@@ -11,12 +11,12 @@ msgstr ""
 #: src/lib/page-metadata.ts
 msgctxt "QRccCM"
 msgid "Page not found"
-msgstr ""
+msgstr "Page introuvable"
 
 #: src/app/global-not-found.tsx
 msgctxt "ejEGdx"
 msgid "Home"
-msgstr ""
+msgstr "Accueil"
 
 #. The years of a job someone still has. {year} is when it started.
 #: src/components/experience.tsx
@@ -24,10 +24,10 @@ msgctxt "qXR2TA"
 msgid "{year} – now"
 msgstr ""
 
-#. What the check beside somebody's job means. {place} is the company.
+#. What the blue check beside somebody's job means. {company} is where they worked.
 #: src/components/experience.tsx
-msgctxt "Vo5-Kw"
-msgid "Confirmed by {place}"
+msgctxt "jDDdzJ"
+msgid "Confirmed by {company}"
 msgstr ""
 
 #. [do-interest] A kind of interest: things somebody does.
@@ -66,17 +66,17 @@ msgctxt "interestKinds.aaiLWk"
 msgid "Watch"
 msgstr ""
 
+#. [catalog-filter] A filter's first choice: interests of every kind.
+#: src/components/interests.tsx
+msgctxt "zQvVDJ"
+msgid "All"
+msgstr ""
+
 #. A tab on somebody's page: what they like to read, watch, listen to and do.
 #: src/components/interests.tsx
 #: src/lib/tab-titles.ts
 msgctxt "dDDm0f"
 msgid "Interests"
-msgstr ""
-
-#. [catalog-filter] A filter's first choice: interests of every kind.
-#: src/components/interests.tsx
-msgctxt "zQvVDJ"
-msgid "All"
 msgstr ""
 
 #: src/components/missing-page.tsx
@@ -104,18 +104,18 @@ msgstr ""
 #: src/components/person-frame.tsx
 msgctxt "l3_6NX"
 msgid "Made with Zoonk"
-msgstr ""
+msgstr "Créé avec Zoonk"
 
 #. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/components/person-frame.tsx
 msgctxt "cXBJ7U"
 msgid "Privacy"
-msgstr ""
+msgstr "Confidentialité"
 
 #: src/components/person-frame.tsx
 msgctxt "xkr-zo"
 msgid "Terms"
-msgstr ""
+msgstr "Conditions d’utilisation"
 
 #. Over the skills somebody used in a project of theirs.
 #: src/components/project.tsx
@@ -137,7 +137,7 @@ msgstr ""
 #: src/components/skills.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr ""
+msgstr "{count, plural, one {# leçon} other {# leçons}}"
 
 #. A tab on somebody's page: where they worked and studied.
 #: src/lib/tab-titles.ts
@@ -155,4 +155,4 @@ msgstr ""
 #: src/lib/tab-titles.ts
 msgctxt "EJSVsO"
 msgid "Skills"
-msgstr ""
+msgstr "Compétences"
