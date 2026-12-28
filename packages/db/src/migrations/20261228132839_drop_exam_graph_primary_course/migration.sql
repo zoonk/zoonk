@@ -1,0 +1,1 @@
+ALTER TABLE "localized_exam_skill_graphs" DROP COLUMN "primary_course_id";
