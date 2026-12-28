@@ -304,6 +304,11 @@ msgctxt "4Wmggd"
 msgid "Allow notifications?"
 msgstr "Permitir notificações?"
 
+#. Over the main things someone would do in a company's job.
+msgctxt "4c0TQj"
+msgid "What you’d do"
+msgstr "O que você faria"
+
 #. How the learner did in mock exams on the answers they were sure of and on those they marked "Not sure". %1$s and %2$s are counts like "8 of 10 right".
 msgctxt "4cMm1u"
 msgid "In your mock exams: {arg1} when sure, {arg2} when not sure."
@@ -445,7 +450,6 @@ msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "Permita o acesso ao microfone em Configurações e depois pressione Gravar."
 
-#. The question on a brand's page. The value is the brand or something it makes, like “Lumen One”.
 #. The question on a brand's page. %1$s is the brand or something it makes, like “Lumen One”.
 msgctxt "7-jK46"
 msgid "What do you want to do with {arg1}?"
@@ -1494,6 +1498,11 @@ msgstr "Todos"
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Escolher um simulado"
+
+#. The button on a company's job that makes a short plan to get ready for it.
+msgctxt "RN8Yqg"
+msgid "Prepare for it"
+msgstr "Se preparar para a vaga"
 
 msgctxt "RVfP8P"
 msgid "Keep talking"

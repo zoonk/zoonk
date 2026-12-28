@@ -31,14 +31,15 @@ const e2eAliases: Record<string, string> = isE2E
         "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/ai/tasks/language/transcribe-speech":
         "../../packages/e2e/src/pronunciation-grader.ts",
+      "@zoonk/ai/tasks/people/check-page-words": "../../packages/e2e/src/page-words-checker.ts",
       "@zoonk/auth": "../../packages/auth/src/e2e.ts",
     }
   : {};
 
 /**
- * A request with neither a session cookie nor a bearer token is a visitor, so its summary is the one
- * drawn at build: most of these reads come from people and crawlers who never signed in, and each
- * started a function.
+ * A request with neither a session cookie nor a bearer token is a visitor, so its summary is the
+ * one drawn at build: most of these reads come from people and crawlers who never signed in, and
+ * this answers them without starting a function.
  */
 const visitorSummaryRewrite = {
   destination: "/api/learner/summary/visitor",
@@ -108,9 +109,10 @@ export function createLearnerNextConfig({
         !isThrowawayBuild && !process.env.VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD,
       turbopackRustReactCompiler: true,
       // Off, each part of a screen that loads on demand brings its own copy of the code it shares.
-      turbopackServerSideNestedAsyncChunking: true,
+      // Turbopack crashes on work it saved before this was on, so people's machines leave it off.
+      turbopackServerSideNestedAsyncChunking: Boolean(process.env.CI || process.env.VERCEL),
       typedEnv: true,
-      // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as
+      // Each worker prerenders one fixed slice of the pages, and some slices take much longer than
       // others, so one worker more than there are cores finishes sooner than Next's one fewer.
       ...(isThrowawayBuild ? { cpus: availableParallelism() + 1 } : {}),
       // Left unset otherwise, since `true` also publishes the browser's source maps.

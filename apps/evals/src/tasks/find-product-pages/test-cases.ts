@@ -3,8 +3,8 @@ import { type FindProductPagesParams } from "@zoonk/ai/tasks/research/find-produ
 import { type FindProductPagesExpected } from "./task";
 
 export const TEST_CASES: TestCase<FindProductPagesExpected, FindProductPagesParams>[] = [
-  // The makers' main sites refuse our crawler (measured from Vercel, 19 Dec 2026), so search is asked
-  // again for the pages their other sites serve.
+  // The makers' main sites refuse our crawler, so search is asked again for the pages their other
+  // sites serve.
   {
     expected: { tried: ["aps.autodesk.com"] },
     id: "autocad-refused",

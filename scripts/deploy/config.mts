@@ -1,7 +1,7 @@
 /**
- * Vercel builds on the Node 26 its project setting names, so pnpm skips downloading devEngines' runtime.
- * The API's workflows carry the browser that lays out lesson drawings, 73 MB packed, which takes
- * their function past the 250 MB a function gets without asking.
+ * Vercel builds on the Node 26 its project setting names, so pnpm skips downloading devEngines'
+ * runtime. The API's workflows carry the browser that lays out lesson drawings, which takes their
+ * function past the 250 MB a function gets without asking.
  *
  * `saves`: Vercel keeps the build for the next one to continue from. Next's configs read the same
  * setting, so a build that isn't kept writes no Turbopack cache.
@@ -16,8 +16,8 @@ export function getBuildEnv({ saves }: { saves: boolean }): Record<string, strin
 
 /**
  * `fromNothing`: not even a repeat preview continues from the one before. Turbopack holds the saved
- * build's work in memory beside its own, and with days of changes between the two, Sites ran out of
- * 8 GB. Brands and People compile in seconds, so they have nothing to gain.
+ * build's work in memory beside its own, and with days of changes between the two, Sites runs out
+ * of it. Brands and People compile in seconds, so they have nothing to gain.
  */
 export const PROJECTS = [
   {

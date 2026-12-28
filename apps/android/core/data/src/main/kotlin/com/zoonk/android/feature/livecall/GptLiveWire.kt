@@ -197,7 +197,7 @@ class GptLiveWire : LiveCallWire {
     private companion object {
         /**
          * GPT-Live never says a turn ended, so the character's is over once words stopped this long. The
-         * learner's come back 1.3 to 1.8 s late (measured), and an exchange isn't over without them.
+         * learner's come back up to two seconds late, and an exchange isn't over without them.
          */
         const val TURN_SETTLED_MS = 2000L
 

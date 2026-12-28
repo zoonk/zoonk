@@ -10,8 +10,8 @@ import { cited } from "./cited-passages";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 
 /**
- * Luna found exactly what five real readings left out at a tenth of Flash's price (9 Oct 2026);
- * it's from another family than the reading's.
+ * Luna found exactly what real readings left out at a fraction of Flash's price; it's from another
+ * family than the reading's.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

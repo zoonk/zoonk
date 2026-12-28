@@ -1,0 +1,117 @@
+"use client";
+
+import { countWords } from "@zoonk/utils/string";
+import { useExtracted } from "next-intl";
+import { useId, useState } from "react";
+import { QuestionActions, QuestionMainAction } from "../_components/question-actions";
+import { QuestionTitle } from "../_components/question-title";
+import { AnswersSaveError } from "../_components/save-error";
+import { TaskBody } from "../_components/task-layout";
+import { useTimeLeft } from "../_utils/use-time-left";
+import { ReportProblemMenu } from "../feedback/content-feedback-menu";
+import { WritingEditor } from "../writing/writing-editor";
+import { ConnectionNote, SkillTestFrame } from "./skill-test-frame";
+import { type SkillTestView } from "./skill-test-types";
+import { useTextDraft } from "./use-text-draft";
+
+export function SkillTestWriting({
+  deadline,
+  exitHref,
+  onOver,
+  onSave,
+  onSend,
+  view,
+  writing,
+}: {
+  deadline: number | null;
+  exitHref: string;
+  /** The time ran out, with what was written already sent as it was. */
+  onOver: () => void;
+  onSave: (text: string) => Promise<boolean>;
+  /** False when it didn't go through. */
+  onSend: (text: string) => Promise<boolean>;
+  view: SkillTestView;
+  writing: NonNullable<SkillTestView["writing"]>;
+}) {
+  const t = useExtracted();
+  const countId = useId();
+  const draft = useTextDraft({ id: view.id, save: onSave, saved: writing.text });
+  const [failures, setFailures] = useState(0);
+  const [sending, setSending] = useState(false);
+  const { text } = draft;
+  const count = countWords(text);
+  const isWritten = count >= writing.words;
+
+  const send = async () => {
+    setSending(true);
+    const isSent = await onSend(text);
+    setSending(false);
+    setFailures((failed) => (isSent ? 0 : failed + 1));
+  };
+
+  const sendLast = async () => {
+    if (text.trim()) {
+      await send();
+    }
+
+    onOver();
+  };
+
+  useTimeLeft({ deadline, onTimeUp: () => void sendLast() });
+
+  return (
+    <SkillTestFrame
+      beforeExit={draft.beforeExit}
+      deadline={deadline}
+      exitHref={exitHref}
+      fit="always"
+      footer={
+        <>
+          {failures > 0 && !sending && (
+            <AnswersSaveError failures={failures} onRetry={() => void send()} />
+          )}
+          <QuestionActions>
+            <QuestionMainAction
+              action="next"
+              busy={sending}
+              disabled={!isWritten}
+              enter="off"
+              onPress={() => void send()}
+            />
+          </QuestionActions>
+        </>
+      }
+      footerNote={
+        failures === 0 && (
+          <ConnectionNote
+            kept={t({
+              description: "After “Connection lost.”, while somebody writes a text in a test.",
+              message: "Your text is kept on this device.",
+            })}
+          />
+        )
+      }
+      headerEnd={<ReportProblemMenu label={t("Question options")} screen="skill-test" />}
+      view={view}
+    >
+      <TaskBody className="min-h-0 gap-5 pb-4 [&_[data-slot=writing-editor]>div]:flex [&_[data-slot=writing-editor]>div]:items-end">
+        <QuestionTitle>{writing.prompt}</QuestionTitle>
+        <WritingEditor
+          countId={countId}
+          label={t("Your answer")}
+          onChange={draft.write}
+          readOnly={sending}
+          text={text}
+        />
+        <p className="text-muted-foreground -mt-3 font-mono text-xs tabular-nums" id={countId}>
+          {t({
+            description:
+              "Under a text somebody writes in a test: how many words it has, of how many it needs.",
+            message: "{count, number} of {total, plural, one {# word} other {# words}}",
+            values: { count, total: writing.words },
+          })}
+        </p>
+      </TaskBody>
+    </SkillTestFrame>
+  );
+}

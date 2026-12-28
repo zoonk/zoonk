@@ -12,8 +12,7 @@ import { listWrittenTasks, updateWrittenTasks } from "./written-task-ids";
 /**
  * Its own read, since the blueprint reading's schema is at the most states Gemini serves, and a new
  * field there fails every reading. In the `find-written-task-subjects` eval, Luna linked as well as
- * dearer models (9 Dec 2026), and Gemini 3.8 Flash once reasoned past this read's two minutes
- * (#3936).
+ * dearer models, and Gemini 3.8 Flash once reasoned past this read's two minutes (#3936).
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;

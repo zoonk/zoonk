@@ -7,11 +7,10 @@ import { toMaterialTranscript } from "./material-transcript";
 import systemPrompt from "./transcribe-material.prompt.md";
 
 /**
- * On the transcribe-material eval (15 pages, 3 runs each, 25 Nov 2026) Haiku 5.5 and Luna passed
- * every sign, relation and invention check; Haiku read dense cursive better, at about half the cost
- * per page ($0.58/1k against $1.17/1k) and 2.5 s p50. Gemini 3.8 Flash was as accurate but took
- * 12 s p50 at $13/1k, so it only backs up both; Flash Lite kept struck-out words and changed
- * decimals. `missingWriting` was right on all 69 Haiku runs over 23 pages (23 Dec 2026).
+ * In the transcribe-material eval, Haiku 5.5 and Luna passed every sign, relation and invention
+ * check; Haiku read dense cursive better, for less. Gemini 3.8 Flash was as accurate but slow and
+ * far dearer, so it only backs up both; Flash Lite kept struck-out words and changed decimals.
+ * Haiku's `missingWriting` was right on every run.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.8-flash"] as const;

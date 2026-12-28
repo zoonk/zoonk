@@ -1,6 +1,7 @@
 import { getExtracted } from "next-intl/server";
 import { type TabName } from "./tabs";
 
+// copied-on-purpose: this app takes nothing from the learner's packages, so its pages stay small.
 export async function getTabTitles(): Promise<Record<TabName, string>> {
   const t = await getExtracted();
 

@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { isCefrLevel } from "@zoonk/utils/cefr";
 import { cacheTag } from "next/cache";
 import { getFollowedPeopleCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
@@ -15,7 +16,7 @@ const MAX_FOLLOWED = 200;
 
 type DatedNews = PersonNews & { userId: string };
 
-const NO_LANGUAGE = { targetLanguage: null };
+const NOT_A_TEST = { courseLevel: null, level: null, targetLanguage: null };
 
 /** What each of them added that others see: something made, a job they have now, a test they show. */
 async function findNews(userIds: string[]): Promise<DatedNews[]> {
@@ -33,20 +34,30 @@ async function findNews(userIds: string[]): Promise<DatedNews[]> {
     db.query.profileSkills.findMany({
       columns: { id: true, userId: true },
       where: { ...shown, certificate: { testedAt: { isNotNull: true } }, showsTest: true },
-      with: { certificate: { columns: { targetLanguage: true, testedAt: true, title: true } } },
+      with: {
+        certificate: {
+          columns: {
+            courseLevel: true,
+            level: true,
+            targetLanguage: true,
+            testedAt: true,
+            title: true,
+          },
+        },
+      },
     }),
   ]);
 
   return [
     ...projects.map(({ createdAt, ...project }) => ({
       ...project,
-      ...NO_LANGUAGE,
+      ...NOT_A_TEST,
       addedAt: createdAt.toISOString(),
       kind: "project" as const,
     })),
     ...roles.map(({ createdAt, ...role }) => ({
       ...role,
-      ...NO_LANGUAGE,
+      ...NOT_A_TEST,
       addedAt: createdAt.toISOString(),
       kind: "role" as const,
     })),
@@ -55,8 +66,10 @@ async function findNews(userIds: string[]): Promise<DatedNews[]> {
         ? [
             {
               addedAt: certificate.testedAt.toISOString(),
+              courseLevel: certificate.courseLevel,
               id,
               kind: "test" as const,
+              level: isCefrLevel(certificate.level) ? certificate.level : null,
               targetLanguage: certificate.targetLanguage,
               title: certificate.title,
               userId,

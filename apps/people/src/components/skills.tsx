@@ -10,11 +10,19 @@ type Skill = PublicPerson["skills"][number];
 function useSkillDetail(locale: string) {
   const t = useExtracted();
 
-  return ({ lessons, level, test }: Skill): string => {
+  const levels = {
+    advanced: t("Advanced"),
+    beginner: t("Beginner"),
+    intermediate: t("Intermediate"),
+    overview: t("Overview"),
+  };
+
+  return ({ courseLevel, lessons, level, test }: Skill): string => {
     const day = test?.testedOn ?? lessons?.finishedOn;
 
     return [
-      level,
+      level ?? (courseLevel && levels[courseLevel]),
+      // copied-on-purpose: this app takes nothing from the learner's packages, so its pages stay small.
       test &&
         t({
           description: "On somebody's skill: they passed its test on Zoonk.",
@@ -32,6 +40,7 @@ function useSkillDetail(locale: string) {
 
 export function Skills({ person: { language, skills } }: { person: PublicPerson }) {
   const getDetail = useSkillDetail(language);
+  const hasMarks = skills.some(({ test }) => test);
 
   return (
     <PersonRows className="max-w-form">
@@ -39,6 +48,7 @@ export function Skills({ person: { language, skills } }: { person: PublicPerson 
         <li className={PERSON_ROW_CLASS} key={skill.id}>
           <SkillWords
             detail={getDetail(skill)}
+            hasMarks={hasMarks}
             isTested={skill.test !== null}
             name={getSkillName({ language, skill })}
           />

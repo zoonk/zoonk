@@ -1,7 +1,9 @@
 import { ClaimLink } from "@/components/brands/claim-link";
 import { getBrandMetadata } from "@/lib/brands/brand-metadata";
 import { readBrand } from "@/lib/brands/read-brand";
+import { PEOPLE_PAGE_SIZE, listCompanyPeople } from "@zoonk/core/people/public/list-people";
 import { NoPeople } from "@zoonk/learner-web/company/profile-empties";
+import { PeopleList } from "@zoonk/learner-web/people/people-list";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -17,8 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getExtracted();
 
   return getBrandMetadata({
-    describe: (brand) => ({
-      isIndexed: false,
+    describe: async (brand) => ({
+      isIndexed: (await listCompanyPeople({ brandSlug: brand.slug })).length > 0,
       title: t({
         description: "A page's title in its tab: who works at a company. {brand} is its name.",
         message: "People at {brand}",
@@ -33,13 +35,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BrandPeoplePage({ params }: Props) {
   const { brand } = await readBrand(params);
 
-  return (
-    brand && (
-      <NoPeople
-        action={!brand.isClaimed && <ClaimLink />}
-        isClaimed={brand.isClaimed}
-        name={brand.name}
-      />
-    )
+  if (!brand) {
+    return null;
+  }
+
+  const people = await listCompanyPeople({ brandSlug: brand.slug });
+
+  return people.length > 0 ? (
+    <PeopleList
+      isWhole={people.length < PEOPLE_PAGE_SIZE}
+      people={people}
+      place={{ brandSlug: brand.slug }}
+    />
+  ) : (
+    <NoPeople
+      action={!brand.isClaimed && <ClaimLink />}
+      isClaimed={brand.isClaimed}
+      name={brand.name}
+    />
   );
 }

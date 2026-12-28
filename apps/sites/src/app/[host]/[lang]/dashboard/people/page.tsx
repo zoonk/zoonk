@@ -1,13 +1,17 @@
+import { ClaimedJobs } from "@/components/dashboard/claimed-jobs";
 import { CountedPeople } from "@/components/dashboard/counted-people";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { ExportPeople } from "@/components/dashboard/export-people";
 import { ListPages } from "@/components/dashboard/list-pages";
 import { NoPeople } from "@/components/dashboard/no-people";
 import { PeopleRows } from "@/components/dashboard/people-list";
-import { PeopleViews } from "@/components/dashboard/people-views";
+import { PeopleOnPage } from "@/components/dashboard/people-on-page";
+import { PeopleViews, WORK_HERE } from "@/components/dashboard/people-views";
 import { readyOrMissing, toPageNumber, toSearchText } from "@/lib/dashboard-answer";
 import { PEOPLE_VIEWS, listBrandPeople } from "@zoonk/core/brands/people/list-brand-people";
-import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { type BrandDashboard, getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { listClaimedJobs } from "@zoonk/core/people/proof/company-answers";
+import { listCompanyPeople } from "@zoonk/core/people/public/list-people";
 import { PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
@@ -22,12 +26,25 @@ async function readPeople({ searchParams }: Pick<Props, "searchParams">) {
   return readyOrMissing(await listBrandPeople({ page: toPageNumber(query.page), view }));
 }
 
+/** Only an owner or an admin answers for the company, so the rest of the team has no such view. */
+async function readWorkHere(company: BrandDashboard["company"]) {
+  const [claimed, onPage] = await Promise.all([
+    listClaimedJobs(),
+    listCompanyPeople({ brandSlug: company.slug }),
+  ]);
+
+  return claimed.status === "ready" ? { jobs: claimed.jobs, onPage } : null;
+}
+
 async function People({ searchParams }: Pick<Props, "searchParams">) {
-  const [t, list, { person }] = await Promise.all([
+  const [t, list, { company, person }, { show }] = await Promise.all([
     getExtracted(),
     readPeople({ searchParams }),
     getBrandDashboard().then(readyOrMissing),
+    searchParams,
   ]);
+
+  const workHere = await readWorkHere(company);
 
   if (list.status === "counted") {
     return (
@@ -41,13 +58,27 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
 
   const { counts, page, pages, people, unnamed, view } = list;
 
-  if (counts.everyone === 0) {
+  const tellers = workHere ? workHere.jobs.length + workHere.onPage.length : null;
+
+  if (counts.everyone === 0 && !tellers) {
     return <NoPeople unnamed={unnamed} />;
+  }
+
+  if (workHere && tellers && (show === WORK_HERE || counts.everyone === 0)) {
+    return (
+      <PageTabsGroup>
+        <PeopleViews counts={counts} view={WORK_HERE} workHere={tellers} />
+        <div className="flex flex-col gap-10">
+          <ClaimedJobs jobs={workHere.jobs} />
+          <PeopleOnPage people={workHere.onPage} />
+        </div>
+      </PageTabsGroup>
+    );
   }
 
   return (
     <PageTabsGroup>
-      <PeopleViews counts={counts} view={view} />
+      <PeopleViews counts={counts} view={view} workHere={tellers} />
       <PeopleRows people={people} />
       <ListPages
         label={t("People")}

@@ -1,5 +1,5 @@
 import "server-only";
-import { replaceEmDashes } from "@zoonk/utils/string";
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -9,9 +9,9 @@ import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./rewrite-lesson-line.prompt.md";
 
 /**
- * Everyone who takes the lesson reads the line, and someone waits for it. On 15 cases, Sonnet and
- * Terra passed every run and answered in under two seconds at p95. Haiku and Luna, at a tenth of the
- * price, missed 2 and 1 of 45 and padded lines, which costs the person another try.
+ * Everyone who takes the lesson reads the line, and someone waits for it. In its eval, Sonnet and
+ * Terra passed every run and answered fast. Haiku and Luna, far cheaper, missed some and padded
+ * lines, which costs the person another try.
  */
 const defaultModel = "anthropic/claude-sonnet-5.6";
 const defaultReasoning: Reasoning = "none";

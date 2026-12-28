@@ -1,0 +1,170 @@
+"use client";
+
+import { type OwnPage } from "@zoonk/core/people/profile/contract";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { showErrorToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
+import { useExtracted } from "next-intl";
+import { createContext, use, useOptimistic, useState, useTransition } from "react";
+import { type OwnPageOutcome } from "./own-page-outcome";
+
+const FAILED = { status: "failed" } as const;
+
+export type PageEdit = (page: OwnPage) => OwnPage;
+
+type HeldEdit = { edit: PageEdit; saved: OwnPage };
+
+type OwnPageState = {
+  edit: (edit: PageEdit) => void;
+  /** Keeps an edit on the screen once its transition is over, and gives back the way to drop it. */
+  hold: (edit: PageEdit) => () => void;
+  /** Where the page is: `/@name`, or `/page` until there's a username. */
+  home: string;
+  page: OwnPage;
+};
+
+const OwnPageContext = createContext<OwnPageState | null>(null);
+
+/** Held over every tab, so a change shows on the next one before it's saved. */
+export function OwnPageProvider({
+  children,
+  home,
+  page: saved,
+}: {
+  children: React.ReactNode;
+  home: string;
+  page: OwnPage;
+}) {
+  const [held, setHeld] = useState<readonly HeldEdit[]>([]);
+
+  // A page read since has them saved already.
+  const known = held
+    .filter((edit) => edit.saved === saved)
+    .reduce((current, { edit }) => edit(current), saved);
+
+  const [page, edit] = useOptimistic(known, (current: OwnPage, change: PageEdit) =>
+    change(current),
+  );
+
+  const hold = (change: PageEdit) => {
+    const added = { edit: change, saved };
+    setHeld((current) => [...current.filter((item) => item.saved === saved), added]);
+    return () => setHeld((current) => current.filter((item) => item !== added));
+  };
+
+  return <OwnPageContext value={{ edit, hold, home, page }}>{children}</OwnPageContext>;
+}
+
+function useOwnPageState(): OwnPageState {
+  const state = use(OwnPageContext);
+
+  if (!state) {
+    throw new Error("This belongs on one's own page");
+  }
+
+  return state;
+}
+
+export function useOwnPage(): Pick<OwnPageState, "home" | "page"> {
+  return useOwnPageState();
+}
+
+/** Says why a change didn't go through, in a toast, so nothing on the screen moves for it. */
+export function useShowOutcome() {
+  const t = useExtracted();
+  const saveFailed = useChangeSaveFailed();
+
+  return ({ status }: OwnPageOutcome) => {
+    switch (status) {
+      case "saved":
+        return;
+      case "refused":
+        showErrorToast(
+          t({
+            description:
+              "When words somebody wrote for their public page break the rules, such as an insult.",
+            message: "Those words can’t go on a public page. Try different ones.",
+          }),
+        );
+
+        return;
+      case "full":
+        showErrorToast(
+          t({
+            description: "When somebody's page already holds as many things as it can.",
+            message: "Your page is full. Remove something first.",
+          }),
+        );
+
+        return;
+      case "limited":
+        showErrorToast(
+          t({
+            description: "When somebody changed their public page too many times today.",
+            message: "That’s a lot of changes for one day. Try again tomorrow.",
+          }),
+        );
+
+        return;
+      case "failed":
+        saveFailed();
+        return;
+      default:
+        status satisfies never;
+    }
+  };
+}
+
+/**
+ * Saves a change to the page. With `edit` it shows at once and goes back if it didn't save;
+ * `onSaved` runs once it did, such as to close the sheet that waited for it.
+ */
+export function usePageSave() {
+  const { edit, hold } = useOwnPageState();
+  const showOutcome = useShowOutcome();
+  const [isPending, startTransition] = useTransition();
+
+  const save = ({
+    action,
+    edit: change,
+    onSaved,
+  }: {
+    action: () => Promise<OwnPageOutcome>;
+    edit?: PageEdit;
+    onSaved?: () => void;
+  }) => {
+    startTransition(async () => {
+      if (change) {
+        edit(change);
+      }
+
+      const request = action();
+      const { data } = await safeAsync(() => untilNavigation(request));
+
+      // Closing a sheet that has an address is a navigation too, and what it changed is still here.
+      if (data === LEFT) {
+        const drop = change && hold(change);
+
+        void safeAsync(() => request).then(({ data: late }) => {
+          showOutcome(late ?? FAILED);
+
+          if (late?.status !== "saved") {
+            drop?.();
+          }
+        });
+
+        return;
+      }
+
+      const outcome = data ?? FAILED;
+      showOutcome(outcome);
+
+      if (outcome.status === "saved") {
+        onSaved?.();
+      }
+    });
+  };
+
+  return { isPending, save };
+}

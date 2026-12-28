@@ -11,8 +11,8 @@ import {
 import systemPrompt from "./call-goodbye.prompt.md";
 
 /**
- * This chain kept the right goodbye in all 40 call-goodbye runs (19 Dec 2026).
- * Ember 1.1 took 0.77 s p50 and 1.11 s p95 for $0.049/1k. Haiku saved $0.009/1k but its p95 was 2.89 s.
+ * This chain kept the right goodbye in every call-goodbye run. Haiku is a little cheaper than Ember
+ * 1.1 but has a much longer tail.
  */
 const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "none";

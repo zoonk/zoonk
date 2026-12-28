@@ -10,8 +10,8 @@ import systemPrompt from "./goal-specificity.prompt.md";
 
 /**
  * Onboarding waits on this call, and in the `goal-specificity` eval Muse Ember 1.1 was quicker and
- * cheaper than 1.0 and labeled every case right (9 Dec 2026). Luna is the only fallback, since
- * Haiku 5.5 kept a learner's own target in a shared goal (19 Dec 2026).
+ * cheaper than 1.0 and labeled every case right. Luna is the only fallback, since Haiku 5.5 kept a
+ * learner's own target in a shared goal.
  */
 const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "none";

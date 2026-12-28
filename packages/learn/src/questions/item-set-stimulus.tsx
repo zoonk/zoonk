@@ -23,6 +23,11 @@ const UNFOLD_CLASS =
 
 function SetPlace({ set }: { set: ItemSetView }) {
   const t = useExtracted();
+
+  if (set.count < 2) {
+    return null;
+  }
+
   const place = { count: set.count, position: set.position + 1 };
 
   const label = {

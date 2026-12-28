@@ -1,4 +1,5 @@
 import { getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { getPersonHref } from "@zoonk/learner-web/people/person-href";
 import { BUDDY_QUESTION_PARAM } from "@zoonk/utils/typed-words-params";
 import { type PaletteItem } from "./command-palette-items";
 
@@ -37,6 +38,10 @@ export function getPaletteItemHref(item: PaletteItem) {
 
   if (item.kind === "brand") {
     return `/b/${item.brandSlug}` as const;
+  }
+
+  if (item.kind === "person") {
+    return getPersonHref(item.username);
   }
 
   if (item.kind === "product") {

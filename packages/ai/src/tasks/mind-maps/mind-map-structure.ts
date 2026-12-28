@@ -15,9 +15,9 @@ import {
 import promptTemplate from "./mind-map-structure.prompt.md";
 
 /**
- * In the `mind-map-structure` eval (9 Dec 2026), Haiku 5.5 passed every code check for the least.
- * Luna scored a little higher, but a score alone doesn't switch shared content, so the order stays
- * until a blind read.
+ * In the `mind-map-structure` eval, Haiku 5.5 passed every code check for the least. Luna scored a
+ * little higher, but a score alone doesn't switch shared content, so the order stays until a blind
+ * read.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["google/gemini-3.8-flash", "openai/gpt-6-luna"] as const;

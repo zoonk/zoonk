@@ -28,7 +28,7 @@ import { RebuildFollower } from "../lib/goals/rebuild-follower";
 import { useReportTabMissions } from "../lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "../lib/learn/use-refresh-on-plan-change";
 import { getLessonAgainHref } from "../lib/lessons/lesson-origin";
-import { getMenu } from "../lib/menu";
+import { MENU_URLS } from "../lib/menu-urls";
 import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
 import { readLessonReadiness } from "../lib/session/read-lesson-readiness";
 import { readWeeklyRecap } from "../lib/session/read-weekly-recap";
@@ -239,7 +239,7 @@ export function TodayClient({
             return outcome === "saved";
           },
           chooseExamOption: (input) => hear(chooseExamOptionAction(goalId, input)),
-          collectionHref: getMenu("collection").url,
+          collectionHref: MENU_URLS.collection,
           courseHref: getCourseHref,
           examHref: "/exam",
           keepStudying: async () => {

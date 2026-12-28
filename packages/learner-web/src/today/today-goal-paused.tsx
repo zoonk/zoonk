@@ -17,7 +17,7 @@ import { setGoalStatusAction } from "../frame/goal-status-action";
 import { LearnGoalMenu } from "../frame/learn-goal-menu";
 import { Link } from "../i18n/navigation";
 import { getLearnerBuddy } from "../lib/learn/learner-buddy";
-import { getMenu } from "../lib/menu";
+import { MENU_URLS } from "../lib/menu-urls";
 
 export async function TodayGoalPaused({ banner }: { banner: React.ReactNode }) {
   const [t, goal] = await Promise.all([getExtracted(), getCurrentGoal()]);
@@ -60,9 +60,9 @@ export async function TodayGoalPaused({ banner }: { banner: React.ReactNode }) {
         <TodayPractice
           {...practice}
           className="min-[72rem]:flex"
-          lessonsHref={getMenu("lessons").url}
+          lessonsHref={MENU_URLS.lessons}
           mistakes
-          mistakesHref={getMenu("mistakes").url}
+          mistakesHref={MENU_URLS.mistakes}
         />
       )}
 

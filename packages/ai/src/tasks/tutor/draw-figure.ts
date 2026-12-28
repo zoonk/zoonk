@@ -11,9 +11,9 @@ import prompt from "./draw-figure.prompt.md";
 import { type DrawnForm } from "./figure-forms";
 
 /**
- * On the draw-figure eval (18 Dec 2026, 4 cases x 2 runs, through the lessons' validator with one
- * repair try), GPT-6 Luna and Terra passed all 8 with the screen's numbers, Luna at $3/1k to
- * Terra's $25/1k. Gemini 3.8 Flash passed 6 ($63/1k); Haiku 5.5 wrote no JSON on 2.
+ * In the draw-figure eval, through the lessons' validator with one repair try, GPT-6 Luna and Terra
+ * passed every run with the screen's numbers, Luna for far less. Gemini 3.8 Flash passed fewer for
+ * more, and Haiku 5.5 sometimes wrote no JSON.
  */
 const DRAW_FIGURE_MODEL = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

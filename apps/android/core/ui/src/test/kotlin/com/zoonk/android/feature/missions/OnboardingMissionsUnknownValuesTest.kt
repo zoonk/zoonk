@@ -10,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** A mission or step newer than the build has no name here: it used to take another one's. */
+/** A mission or step newer than the build has no name here, and must not take another one's. */
 class OnboardingMissionsUnknownValuesTest {
     @Test
     fun aMissionOrStepThisBuildDoesNotKnowIsNotListed() {

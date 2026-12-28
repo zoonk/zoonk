@@ -4,6 +4,7 @@ export const SITEMAP_PAGES = {
   "library-chapters": 8,
   "library-lessons": 32,
   "mind-maps": 1,
+  people: 1,
 } as const;
 
 export type SitemapResource = keyof typeof SITEMAP_PAGES;

@@ -4,11 +4,13 @@ import { ProfileNotFound } from "@/components/brands/profile-page";
 import { getOpeningStaticParams } from "@/data/catalog/catalog-static-params";
 import { getBrandProfile } from "@zoonk/core/brands/directory/get-brand-profile";
 import { getBrandOpening, listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
+import { listOpeningPeople } from "@zoonk/core/people/public/list-people";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { JobClient } from "@zoonk/learner-web/company/job-client";
 import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { MENU_URLS } from "@zoonk/learner-web/lib/menu-urls";
+import { OpeningPeople } from "@zoonk/learner-web/people/opening-people";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -70,6 +72,8 @@ export default async function JobPage({ params }: Props) {
     return <ProfileNotFound />;
   }
 
+  const people = await listOpeningPeople({ brandSlug: brand.slug, openingSlug: job.slug });
+
   return (
     <CompanyScreen company={brand}>
       <LearnPageBar back={{ href: `/b/${brand.slug}/jobs`, label: brand.name }} title={job.title}>
@@ -79,6 +83,7 @@ export default async function JobPage({ params }: Props) {
         companySlug={brand.slug}
         isInApp
         job={job}
+        people={<OpeningPeople people={people} />}
         jobsHref={hasOpenJobs ? `/b/${brand.slug}/jobs` : null}
         upgradeHref={getPathname({ href: MENU_URLS.subscription, locale: language })}
       />

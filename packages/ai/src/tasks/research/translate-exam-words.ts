@@ -15,9 +15,8 @@ import {
 import promptTemplate from "./translate-exam-words.prompt.md";
 
 /**
- * On 6 cases run twice (6 Dec 2026), every run of Luna, Haiku 5.5 and Gemini 3.5 Flash Lite passed
- * the code checks. Luna cost the least ($0.31/1k runs, judge 7.57) against Haiku 5.5 ($0.65/1k,
- * 7.54) and Flash Lite ($0.94/1k, 7.39), so the tie goes to it.
+ * In its eval, every run of Luna, Haiku 5.5 and Gemini 3.5 Flash Lite passed the code checks and
+ * the judge scored them alike. Luna costs the least, so the tie goes to it.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;

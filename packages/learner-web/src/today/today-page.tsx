@@ -29,7 +29,7 @@ import { LearnNotFound } from "../frame/learn-not-found";
 import { getAppLocale } from "../i18n/locale";
 import { type RouteProps } from "../i18n/route-props";
 import { readLearnerSummary } from "../lib/learner/read-learner-summary";
-import { getMenu } from "../lib/menu";
+import { MENU_URLS } from "../lib/menu-urls";
 import { readReadyLessons } from "../lib/ready-lessons/read-ready-lessons";
 import { LazyStartClient, LazyStartClientOnRead } from "../onboarding/lazy-start-client";
 import { DRAFT_PARAM } from "../onboarding/start-params";
@@ -150,9 +150,9 @@ async function TodayFirstGoal({
             <TodayPractice
               className="min-[72rem]:flex"
               lessons={places.lessons}
-              lessonsHref={getMenu("lessons").url}
+              lessonsHref={MENU_URLS.lessons}
               mistakes={places.mistakes}
-              mistakesHref={getMenu("mistakes").url}
+              mistakesHref={MENU_URLS.mistakes}
             />
           )}
         </>

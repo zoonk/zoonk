@@ -44,13 +44,12 @@ The Makefile shortcuts require GNU Make and a POSIX shell. On native Windows, us
 
 ## Emulators and builds
 
-Several agents share one machine (Play Store AVDs use ~4.5 GB host RAM; `Zoonk_ATD_37` uses ~2 GB less). The emulator's hang detector kills one that stops responding; before blaming load, search its crash report (on macOS, `~/Library/Logs/DiagnosticReports/qemu-system-*.ips`) for `netsim::packet::GetChannel`. A thread waiting there couldn't reach the emulator's network helper, usually because macOS cleaned the temp folder that says where it is: start the emulator with the launcher, which keeps its own folder.
+Several agents share one machine (a Play Store AVD takes more of its memory than `Zoonk_ATD_37`). The emulator's hang detector kills one that stops responding; before blaming load, search its crash report (on macOS, `~/Library/Logs/DiagnosticReports/qemu-system-*.ips`) for `netsim::packet::GetChannel`. A thread waiting there couldn't reach the emulator's network helper, usually because macOS cleaned the temp folder that says where it is: start the emulator with the launcher, which keeps its own folder.
 
-- Use existing AVDs (`emulator -list-avds`); don't create AVDs per task. `pnpm android:phone` and `pnpm android:tablet` build before booting, tune Apple Silicon AVD `config.ini` files to Metal host GPU and `<=2` cores (`ZOONK_EMULATOR_GPU` / `ZOONK_EMULATOR_TUNE_AVDS=0` override), and pass `-- --headless` for `-read-only` agent boots (then attach the device tool to that serial). Shut yours down when done; the sweep reclaims orphaned `zoonk-test-*` emulators and idle ones unused for 2 hours.
+- Use existing AVDs (`emulator -list-avds`); don't create AVDs per task. `ZOONK_EMULATOR_GPU` overrides the GPU mode the launchers set. For an agent, boot with `-- --headless`, then attach the device tool to that serial. Shut yours down when done; the sweep reclaims orphaned `zoonk-test-*` emulators and idle ones unused for 2 hours.
 - Never sign an account into or set a screen lock on any AVD but `Play_Billing`: a PIN keeps every app but Android's own from starting, and the launch scripts stop on it. Play Billing checks that need the owner's license-tester Google account boot `Play_Billing` by name; its PIN is `1111` because the account's Workspace requires a screen lock.
 - Boot windowed only for TalkBack gestures; on macOS, run `pnpm dev:close-device-crash-alerts` before ending that task. If an emulator exits without `~/.cache/zoonk/sweep.log` listing it, run `pnpm dev:queue` before rebooting.
-- `make -C apps/android ui-test` builds APKs first, then runs `:app:connectedDebugAndroidTest` on a disposable `-read-only` headless emulator isolated via `ANDROID_SERIAL` (preferring an installed ATD AVD, or your pre-set `ANDROID_SERIAL`).
-- Run at most 2 emulators and at most 2 Gradle builds at once; local builds cap `--max-workers=4` and 2 Robolectric JVMs. Never run `./gradlew --stop`.
+- Run at most 2 emulators and at most 2 Gradle builds at once. Never run `./gradlew --stop`.
 
 ## Local API
 
@@ -82,7 +81,18 @@ With agent-device, the same launch is `open com.zoonk.debug --activity com.zoonk
 
 ## Structure
 
-[`app/`](app) is the shell: the activity, the application, navigation between features and error reporting. Product code lives in feature modules, organized by `feature/<feature>/` packages. [`core/designsystem/`](core/designsystem) holds the theme and the shared `ui/` pieces; [`core/ui/`](core/ui) the learning pieces several features show; [`core/lesson/`](core/lesson) the activities, the step engine and everything that draws a lesson step; [`core/tutor/`](core/tutor) the tutor's conversation, offers and ask button; [`feature/account/`](feature/account) sign-in, account, settings, statistics and Plus; [`feature/brands/`](feature/brands) brands, a brand's page, what a learner asks a company and its jobs; [`feature/catalog/`](feature/catalog) the catalog and search; [`feature/conversation/`](feature/conversation) live calls and speaking practice; [`feature/exam/`](feature/exam) exams, mocks and essays; [`feature/onboarding/`](feature/onboarding) starting a goal or a course, the goal switcher, the setup and the Focus test; [`feature/plan/`](feature/plan) the plan, goal content, language units and mind maps; [`feature/player/`](feature/player) the lesson player, explanations and pronunciation reviews; [`feature/practice/`](feature/practice) practice, checkpoints, challenges, test-outs, patterns and mistakes; [`feature/today/`](feature/today) Today, the session screen, buddy and recap; [`core/data/`](core/data) holds the container, `data/` (cache, session, drafts, API runtime), every store and the models they return; [`core/navigation/`](core/navigation) the routes and the navigator; [`core/resources/`](core/resources) every string, translation, drawable, font and asset. [`api/`](api) generates the Kotlin client from `api/openapi.json` on build. `lint-checks/` is build-time tooling, not part of the APK.
+Where code goes is in [AGENTS.md](AGENTS.md#scope-and-architecture). What a feature module holds beyond its name:
+
+- `feature/account/`: sign-in, settings, statistics and Plus.
+- `feature/brands/`: also what a learner asks a company, and its jobs.
+- `feature/catalog/`: also search.
+- `feature/conversation/`: live calls and speaking practice.
+- `feature/exam/`: also mocks and essays.
+- `feature/onboarding/`: also the goal switcher and the Focus test.
+- `feature/plan/`: also goal content, language units and mind maps.
+- `feature/player/`: also explanations and pronunciation reviews.
+- `feature/practice/`: also checkpoints, challenges, test-outs, patterns and mistakes.
+- `feature/today/`: also the session screen, buddy and recap.
 
 Each module adds a compile, a lint run and a test JVM of its own, so a few small shared pieces go in `core/ui/` rather than in a new module.
 
@@ -90,7 +100,7 @@ Each module adds a compile, a lint run and a test JVM of its own, so a few small
 
 The theme (`ui/theme`), shared pieces (`ui/components`), formatters (`ui/format`), all in `:core:designsystem`, icons and the debug gallery follow the [design-system reference](../../.agents/skills/android-material-guidelines/references/design-system.md): what each Zoonk meaning maps to, how to regenerate the palette from `globals.css` (`pnpm palette`), add a Material Symbol (`pnpm --filter android symbol <name>`) and capture the gallery's review screenshots.
 
-`pnpm palette` from the repository root regenerates both apps from `globals.css`, since they read the same values: here `ZoonkPalette.kt`, `ZoonkRadius.kt` and the window-color resources. This app's writer is `scripts/generate-palette.mts` (`pnpm --filter android palette` runs it alone); it shares the parser and color and radius math in [`scripts/theme/`](../../scripts/theme) with Apple. Run `pnpm test:deploy scripts/theme/` from the repository root to check generation drift and text contrast.
+`pnpm palette` from the repository root regenerates both apps from `globals.css`, since they read the same values: here `ZoonkPalette.kt`, `ZoonkRadius.kt` and the window-color resources (`pnpm --filter android palette` writes these alone). Run `pnpm test:deploy scripts/theme/` from the repository root to check generation drift and text contrast.
 
 ## Localization
 
@@ -146,7 +156,7 @@ Release builds send usage analytics to the Zoonk project in PostHog, named by `p
 
 ## Verification
 
-The [Android workflow](../../.github/workflows/android.yml) checks formatting, runs the tests and runs Android Lint, and runs the Release build after a merge or when started by hand; [shared code quality](../../.github/workflows/code-quality.yml) checks translations and TypeScript tooling. Each Android job builds on top of the build `main` saved last, so it reruns only what a change reaches; `gh workflow run android.yml --ref <branch> -f clean=true` builds from scratch, and on `main` that run replaces the saved builds.
+What to run is in [AGENTS.md](AGENTS.md#verification-by-impact). Each job of the [Android workflow](../../.github/workflows/android.yml) builds on top of the build `main` saved last, so it reruns only what a change reaches; `gh workflow run android.yml --ref <branch> -f clean=true` builds from scratch, and on `main` that run replaces the saved builds.
 
 For UI changes, inspect phone and tablet layouts, resizing, large text, and TalkBack. Instrumented tests don't replace manual accessibility testing; relaunch the app afterward if instrumentation removed the Debug APK.
 

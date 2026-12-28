@@ -7,10 +7,9 @@ import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./skill-lesson-order.prompt.md";
 
 /**
- * An order is written once per skill and every plan reuses it, so a miss lasts. On 9 cases (27 Dec
- * 2026) Sonnet 5.6 passed all 45 runs at $4.40/1k and 3.2 s p95. Haiku 5.5 missed 3 of 45 at
- * $0.52/1k, once keeping a comparison of two models and leaving both models out; Luna missed 4 of
- * 27, and Flash Lite 9 of 27, grammar for a reading skill included.
+ * An order is written once per skill and every plan reuses it, so a miss lasts. In its eval, Sonnet
+ * 5.6 passed every run. Haiku 5.5, far cheaper, once kept a comparison of two models and left both
+ * models out; Luna and Flash Lite missed more, grammar for a reading skill included.
  */
 const defaultModel = "anthropic/claude-sonnet-5.6";
 const fallbackModels = ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"] as const;

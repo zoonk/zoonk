@@ -50,8 +50,8 @@ function holdPressesBeforeReady({
   const TOGGLES = "[role=switch], [role=checkbox], [role=radio], [aria-pressed]";
   const OFF = ':disabled, [aria-disabled="true"]';
 
-  // Slow 3G hydrates in about 40 seconds: a page that hasn't taken the press by twice that never
-  // will, and the microphone mustn't stay on for it.
+  // Well past the slowest hydration: a page that hasn't taken the press by then never will, and the
+  // microphone mustn't stay on for it.
   const MICROPHONE_HOLD_MS = 90_000;
 
   // A second press this soon on a form that opens a page is a double tap; a later one is a retry of a

@@ -95,7 +95,7 @@ function blogPreviewUrlOf(log: string): string | null {
 
 const FILES_PER_PAGE = 100;
 
-/** Pages side by side: read one after another, a PR of 3,000 files takes 15 seconds. */
+/** Pages side by side: a big PR's are slow to read one after another. */
 async function readFiles({
   count,
   gh,

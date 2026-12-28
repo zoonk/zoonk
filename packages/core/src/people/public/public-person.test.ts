@@ -29,6 +29,7 @@ import {
   searchCompanyPeople,
   searchPeople,
 } from "./list-people";
+import { listSearchablePeople } from "./list-searchable-people";
 
 const UPLOAD = `https://${PUBLIC_IMAGE_HOSTS[0]}/people/photo.webp`;
 
@@ -167,6 +168,21 @@ describe("who's public", () => {
     const found = await findEverywhere(worker);
 
     expect(found.flat()).toStrictEqual([]);
+  });
+
+  it("isn't given to search engines by someone who said no, or never published", async () => {
+    const [listed, optedOut, unpublished] = await Promise.all([
+      personFixture(),
+      personFixture({ profile: { isSearchable: false } }),
+      personFixture({ profile: { publishedAt: null } }),
+    ]);
+
+    const people = await listSearchablePeople({ limit: 50_000 });
+    const names = new Set(people.map(({ username }) => username));
+
+    expect(names.has(listed.username)).toBe(true);
+    expect(names.has(optedOut.username)).toBe(false);
+    expect(names.has(unpublished.username)).toBe(false);
   });
 
   it("isn't there for whoever they blocked, nor the other way around", async () => {

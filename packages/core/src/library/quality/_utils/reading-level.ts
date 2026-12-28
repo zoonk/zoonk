@@ -2,11 +2,10 @@ import { replaceMath } from "@zoonk/utils/math-spans";
 import { getFirstSentence } from "@zoonk/utils/string";
 
 /**
- * Lessons are read by everyone in short sentences. On the pipeline eval's 10 lessons (Dec 2026),
- * the longest English sentence had 26 words and the longest Portuguese one 31, and a limit at 25
- * sent normal screens to a $0.13 fix round, so the check catches only what's clearly long.
- * Languages that pack meaning into longer words (German, Polish, Turkish, Russian) get fewer words;
- * scripts without spaces are counted in characters.
+ * Lessons are read by everyone in short sentences. A tighter limit sends normal screens to a paid
+ * fix round, so the check catches only what's clearly long. Languages that pack meaning into longer
+ * words (German, Polish, Turkish, Russian) get fewer words; scripts without spaces are counted in
+ * characters.
  */
 const MAX_SENTENCE_WORDS: Readonly<Record<string, number>> = {
   de: 26,

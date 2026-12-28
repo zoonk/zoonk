@@ -7,7 +7,7 @@ import { createContext, use } from "react";
 import { type StopOpen } from "../_components/stop-row";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type MissionLinks } from "../missions/mission-links";
-import { type PageMissionLinks } from "../missions/page-mission-row";
+import { type PageMissionLinks } from "../missions/page-mission-links";
 import { type LessonReadiness } from "../session/session-types";
 import { type NextCourse, type NextLevel } from "../session/story/story-next-level";
 

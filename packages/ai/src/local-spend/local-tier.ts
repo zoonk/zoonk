@@ -9,9 +9,9 @@ export function runAtProductionTier<T>(work: () => Promise<T>): Promise<T> {
 }
 
 /**
- * No learner waits on a call from a contributor's machine, so priority (about 1.8 times the
- * standard price) drops to the standard tier. Flex stays where the task chose it: switching a
- * deadline-bound call to flex would let its queue time out and pay for the call again.
+ * No learner waits on a call from a contributor's machine, so priority, which costs more, drops to
+ * the standard tier. Flex stays where the task chose it: switching a deadline-bound call to flex
+ * would let its queue time out and pay for the call again.
  */
 export const localTierMiddleware: LanguageModelMiddleware = {
   transformParams: async ({ params }) => {

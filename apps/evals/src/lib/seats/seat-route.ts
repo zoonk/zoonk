@@ -16,7 +16,7 @@ const isClaude = (modelId: string) => modelId.startsWith("anthropic/claude-");
 
 /**
  * GPT models that think as much on the ChatGPT plan as on the API. At the same level Sol, Terra and
- * Luna thought 45 to 95% less there (28 Dec 2026), which would test a weaker model than learners get.
+ * Luna think far less there, which would test a weaker model than learners get.
  */
 const SAME_ON_CHATGPT = new Set(["openai/gpt-6.3-astra"]);
 
@@ -35,7 +35,7 @@ const ALWAYS_THINKS = new Set([
 
 /**
  * The rest think at high when a call names no level (platform.claude.com's effort page and OpenAI's
- * reasoning guide, 28 Dec 2026).
+ * reasoning guide).
  */
 const MEDIUM_BY_DEFAULT = new Set([
   "anthropic/claude-haiku-5.5",
@@ -242,14 +242,13 @@ const wrapStream: WrapStream = async (options) => {
 };
 
 /**
- * An eval asks a subscription we already pay for before the API, with the same model, prompt, schema
- * and effort, and none of the login's memories or settings. Scores there matched the API's: Opus
- * 9.57 against 9.61 on 56 `language-lesson-check` cases, Sonnet 9.91 against 9.92 on 25
- * `check-sentence-orders` cases (28 Dec 2026). The API answers what a seat can't.
+ * An eval asks a subscription we already pay for before the API, with the same model, prompt,
+ * schema and effort, and none of the login's memories or settings. The
+ * API answers what a seat can't.
  *
- * Never for a call the app makes, which needs an API key (code.claude.com/docs/en/legal-and-compliance,
- * openai.com/policies/usage-policies). Google has no seat, since its terms bar using its client as a
- * backend (antigravity.google/terms).
+ * Never for a call the app makes, which needs an API key
+ * (code.claude.com/docs/en/legal-and-compliance, openai.com/policies/usage-policies). Google has no
+ * seat, since its terms bar using its client as a backend (antigravity.google/terms).
  */
 export const seatMiddleware: LanguageModelMiddleware = {
   wrapGenerate: async (options) => (await answerOnSeat(options)) ?? options.doGenerate(),

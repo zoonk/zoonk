@@ -25,10 +25,10 @@ import taskPrompt from "./placement-items.prompt.md";
 import { formatUsedSituations, getSituationSeed } from "./used-situations";
 
 /**
- * Placement questions are kept per skill and reused, and match-pair and order items skip the key solve,
- * so right keys outweigh price and a longer first wait. In the `placement-items` eval, Terra at high beat
- * Luna (8 Nov 2026), and Gemini Helium, at half of Neon's price, explained something false on 4 of 26 keys
- * to Neon's none (22 Dec 2026).
+ * Placement questions are kept per skill and reused, and match-pair and order items skip the key
+ * solve, so right keys outweigh price and a longer first wait. In the `placement-items` eval, Terra
+ * at high beat Luna, and Gemini Helium, though cheaper than Neon, explained something false on some
+ * keys where Neon didn't.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "high";

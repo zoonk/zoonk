@@ -1,18 +1,8 @@
 "use client";
 
-import { type TestOutResult } from "@zoonk/core/learner/test-out/get-test-out";
-import { type TestOutAnswerInput } from "@zoonk/core/learner/test-out/test-out-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
-import { Eyebrow } from "../_components/eyebrow";
-import {
-  QuestionActions,
-  QuestionDontKnow,
-  QuestionMainAction,
-} from "../_components/question-actions";
-import { QuestionLead } from "../_components/question-title";
-import { AnswersSaveError } from "../_components/save-error";
+import { useState } from "react";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TestWaysOut } from "../_components/test-ways-out";
 import { useQuestionClock } from "../_utils/use-activity-clock";
@@ -20,126 +10,20 @@ import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 import { type AnswerSender } from "../mistakes/drill/drill-types";
 import { usePreloadMath } from "../rich-text/use-preload-math";
-import {
-  QuestionInputs,
-  drawsOwnTitle,
-  toTestAnswer,
-  toTestInputs,
-} from "../session/question-block/question-view";
+import { toTestAnswer, toTestInputs } from "../session/question-block/question-view";
 import { TaskFrame, type TaskFrameAside } from "../shell/task-frame";
 import { useAnswerSaves } from "./_utils/use-answer-saves";
 import { getTestProgress } from "./test-progress";
+import {
+  type ChoiceQuestionAnswer,
+  type ChoiceQuestionView,
+  type TestAnswer,
+  TestQuestionBody,
+  TestQuestionFooter,
+  useQuestionAnswer,
+} from "./test-question";
 
 type QuestionsHeader = { closeHref: string; screen: string; title: string };
-
-/** Never says which answer is right. */
-export type ChoiceQuestionView = Extract<
-  TestOutResult,
-  { status: "ready" }
->["testOut"]["questions"][number];
-
-type TestAnswer = TestOutAnswerInput["answer"];
-
-export type ChoiceQuestionAnswer = { answer: TestAnswer; durationMs: number; itemId: string };
-
-function useQuestionAnswer(question: ChoiceQuestionView | undefined) {
-  const itemId = question?.itemId ?? null;
-
-  const [draft, setDraft] = useState<{ answer: TestAnswer | null; itemId: string | null }>({
-    answer: null,
-    itemId,
-  });
-
-  return [
-    draft.itemId === itemId ? draft.answer : null,
-    (answer: TestAnswer | null) => setDraft({ answer, itemId }),
-  ] as const;
-}
-
-/**
- * Focuses each new question's title, so Enter sends the pick instead of pressing the button the
- * last one was answered with.
- */
-function useFocusNewQuestion(itemId: string | null) {
-  const container = useRef<HTMLDivElement>(null);
-  const shownId = useRef(itemId);
-
-  useEffect(() => {
-    const previous = shownId.current;
-    shownId.current = itemId;
-
-    if (!itemId || previous === itemId) {
-      return;
-    }
-
-    // A background save recovered. Only move on from its busy button if the learner stayed there.
-    if (previous === null && !document.activeElement?.matches("[data-slot=question-main-action]")) {
-      return;
-    }
-
-    container.current
-      ?.querySelector<HTMLElement>("[data-slot=question-title]")
-      ?.focus({ preventScroll: true });
-  }, [itemId]);
-
-  return container;
-}
-
-function QuestionBody({
-  hint,
-  locked,
-  media,
-  onAnswer,
-  onSelect,
-  question,
-  selected,
-  trueFalseLabels,
-}: {
-  hint: string | null | undefined;
-  locked: boolean;
-  media: React.ReactNode;
-  onAnswer: (answer: TestAnswer) => void;
-  onSelect: (answer: TestAnswer | null) => void;
-  question: ChoiceQuestionView;
-  selected: TestAnswer | null;
-  trueFalseLabels: TrueFalseLabels;
-}) {
-  const ref = useFocusNewQuestion(locked ? null : question.itemId);
-
-  return (
-    <div className="flex flex-col gap-4" ref={ref}>
-      {hint && <Eyebrow className="min-w-0">{hint}</Eyebrow>}
-
-      <section className="flex flex-col gap-4" key={question.itemId}>
-        <QuestionLead
-          media={media}
-          question={question}
-          title={{ tabIndex: -1 }}
-          withTitle={!drawsOwnTitle(question.format)}
-        >
-          <QuestionInputs
-            key={selected && "dontKnow" in selected ? "skipped" : "answer"}
-            allowBlank={false}
-            disabled={locked}
-            onChange={(value) => onSelect(value && toTestAnswer(value))}
-            onSubmit={(value) => {
-              const sent = toTestAnswer(value);
-
-              if (sent && !locked) {
-                onAnswer(sent);
-              }
-            }}
-            order={selected && "order" in selected ? selected.order : undefined}
-            question={toTestInputs(question)}
-            result={null}
-            title={{ tabIndex: -1 }}
-            trueFalseLabels={trueFalseLabels}
-          />
-        </QuestionLead>
-      </section>
-    </div>
-  );
-}
 
 /** With every answer saved, the run opens ended on its last question, its finish still to send. */
 function openedAt(answered: number, total: number) {
@@ -227,7 +111,7 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
       exitHref={header.closeHref}
       footer={
         question && (
-          <QuestionsFooter
+          <TestQuestionFooter
             failures={Math.max(saves.failures, finishFailures)}
             isLast={isLast}
             locked={locked}
@@ -256,60 +140,19 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
       }}
     >
       {question && (
-        <QuestionBody
+        <TestQuestionBody
           hint={hint?.(question)}
+          inputs={toTestInputs(question)}
           locked={locked}
           media={renderMedia?.(question)}
           onAnswer={(sent) => answer(sent, "check")}
           onSelect={setSelected}
           question={question}
           selected={selected}
+          toAnswer={toTestAnswer}
           trueFalseLabels={trueFalseLabels}
         />
       )}
     </TaskFrame>
-  );
-}
-
-function QuestionsFooter({
-  failures,
-  isLast,
-  locked,
-  onDontKnow,
-  onNext,
-  onRetry,
-  pending,
-  selected,
-  sender,
-}: {
-  /** Saves that failed in a row, an answer's or the finish's, kept for Try again. */
-  failures: number;
-  isLast: boolean;
-  /** A failed save holds the test as it is: only its Try again sends the answers on. */
-  locked: boolean;
-  onDontKnow: () => void;
-  onNext: () => void;
-  onRetry: () => void;
-  pending: boolean;
-  selected: boolean;
-  sender: AnswerSender | null;
-}) {
-  return (
-    <>
-      {failures > 0 && !pending && <AnswersSaveError failures={failures} onRetry={onRetry} />}
-      <QuestionActions>
-        <QuestionDontKnow
-          busy={pending && sender === "notSure"}
-          disabled={locked}
-          onPress={onDontKnow}
-        />
-        <QuestionMainAction
-          action={isLast ? "finish" : "next"}
-          busy={pending && sender !== "notSure"}
-          disabled={locked || !selected}
-          onPress={onNext}
-        />
-      </QuestionActions>
-    </>
   );
 }

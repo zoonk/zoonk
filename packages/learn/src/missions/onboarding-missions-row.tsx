@@ -1,6 +1,7 @@
 "use client";
 
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { CalendarCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ListRow, ListRowContent, ListRowIcon, ListRowTitle } from "../_components/list-group";
@@ -9,7 +10,8 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { MissionSheetRow } from "./mission-sheet-row";
 import { type OnboardingMissionLinks, getCurrentMission } from "./onboarding-mission-links";
 import { useStepName } from "./onboarding-mission-words";
-import { OnboardingMissionsSheet } from "./onboarding-missions-sheet";
+
+const missionsSheet = createOnDemand(() => import("./onboarding-missions-sheet"));
 
 export function OnboardingMissionsRow({
   buddy,
@@ -33,10 +35,13 @@ export function OnboardingMissionsRow({
       art={<BuddyArt buddy={buddy} className="size-6" view="face" />}
       done={current.done}
       next={missions.next && stepName(missions.next.step)}
+      sheet={missionsSheet}
       title={t("Missions")}
       total={current.total}
     >
-      <OnboardingMissionsSheet buddy={buddy} links={links} missions={missions} />
+      {({ OnboardingMissionsSheet }, sheet) => (
+        <OnboardingMissionsSheet {...sheet} buddy={buddy} links={links} missions={missions} />
+      )}
     </MissionSheetRow>
   );
 }

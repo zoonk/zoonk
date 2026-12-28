@@ -11,11 +11,9 @@ import { toSkillNameKey } from "./_utils/skill-name-keys";
 import systemPrompt from "./member-coverage.prompt.md";
 
 /**
- * On 8 cases × 5 runs (27 Nov 2026), Haiku 5.5 scored 10.00 at $1.79/1k and 27.4 s p95 (the
- * 114-surah lists; 2 s for a goal that names no list). GPT-6 Luna scored 9.90 at $1.01/1k but once
- * wrote 113 surahs, renumbering past the one the graph dropped, the failure this check exists for.
- * Gemini 3.8 Flash (2 runs) scored 9.75 at $15.78/1k and 75.7 s p95, flagging a book the graph
- * taught.
+ * In its eval, Haiku 5.5 was right on every run. GPT-6 Luna, cheaper, once renumbered a list past
+ * the member the graph dropped, the failure this check exists for. Gemini 3.8 Flash costs and takes
+ * several times more, and flagged a book the graph taught.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6-luna"] as const;

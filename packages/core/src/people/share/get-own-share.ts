@@ -13,8 +13,15 @@ import { type OwnShare } from "./contract";
 
 /** High correction, so it still reads with their face over the middle. */
 function toCode(url: string): string[] {
-  const rows = encodeQR(url, "raw", { border: 0, ecc: "high" });
-  return rows.map((row) => row.map((isDark) => (isDark ? "1" : "0")).join(""));
+  // The library draws a border of at least one square, which isn't part of the code.
+  const rows = encodeQR(url, "raw", { border: 1, ecc: "high" }).slice(1, -1);
+
+  return rows.map((row) =>
+    row
+      .slice(1, -1)
+      .map((isDark) => (isDark ? "1" : "0"))
+      .join(""),
+  );
 }
 
 /**

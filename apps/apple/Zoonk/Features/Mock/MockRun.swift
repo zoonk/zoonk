@@ -23,7 +23,7 @@ final class MockRun {
   private static let stepTimeout = Duration.seconds(45)
   /// A speaking paper not written yet takes about a minute.
   private static let paperTimeout = Duration.seconds(300)
-  /// Essays take 10 to 25 s each to grade, at once for a mock's few.
+  /// Essays grade at once, so this is well past how long a mock's few take.
   private static let gradingTimeout = Duration.seconds(120)
   private static let textSaveDelay = Duration.milliseconds(1500)
   private static let leaveWait = Duration.seconds(5)

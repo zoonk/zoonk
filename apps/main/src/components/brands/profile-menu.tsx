@@ -1,48 +1,49 @@
 "use client";
 
-import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header-menu";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
-import { getPathname } from "@zoonk/learner-web/i18n/navigation";
-import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { GraduationCapIcon, Share2Icon } from "lucide-react";
+import { TaskHeaderMenuButton } from "@zoonk/learn/_components/task-header-menu-button";
+import { showErrorToast } from "@zoonk/ui/components/toast";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
+import { type ComponentType, useState } from "react";
 
-/** What else there is to do with the page: send it to someone, or open it on the company's own site. */
-export function ProfileMenu({
-  name,
-  path,
-  site,
-}: {
-  name: string;
-  path: string;
-  site: string | null;
-}) {
+export type ProfileMenuProps = { name: string; path: string; site: string | null };
+
+const menu = createOnDemand(() => import("./profile-menu-open"));
+
+/**
+ * What else there is to do with the page: send it to someone, or open it on the company's own site.
+ * Few people press it, so the menu's code comes with the press, or as a pointer or the keyboard
+ * reaches it.
+ */
+export function ProfileMenu(props: ProfileMenuProps) {
   const t = useExtracted();
-  const locale = useAppLocale();
-  const share = useShareLink();
+  const [opened, setOpened] = useState<{ Menu: ComponentType<ProfileMenuProps> } | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  if (opened) {
+    return <opened.Menu {...props} />;
+  }
+
+  const press = async () => {
+    setIsLoading(true);
+    const loaded = await menu.load();
+    setIsLoading(false);
+
+    if (loaded) {
+      setOpened({ Menu: loaded.ProfileMenuOpen });
+    } else {
+      showErrorToast(t("We couldn’t open this menu. Try again."));
+    }
+  };
 
   return (
-    <TaskHeaderMenu>
-      <DropdownMenuItem
-        onClick={() => {
-          const url = new URL(getPathname({ href: path, locale }), globalThis.location.href);
-          void share({ title: name, url: url.toString() });
-        }}
-      >
-        <Share2Icon aria-hidden="true" />
-        {t("Share")}
-      </DropdownMenuItem>
-      {site && (
-        <DropdownMenuItem render={<a href={site} />}>
-          <GraduationCapIcon aria-hidden="true" />
-          {t({
-            description:
-              "Opens the site where a company teaches its customers, at its own address.",
-            message: "Go to its own site",
-          })}
-        </DropdownMenuItem>
-      )}
-    </TaskHeaderMenu>
+    <TaskHeaderMenuButton
+      aria-expanded={false}
+      aria-haspopup="menu"
+      busy={isLoading}
+      onClick={() => void press()}
+      onFocus={() => void menu.load()}
+      onPointerEnter={() => void menu.load()}
+    />
   );
 }

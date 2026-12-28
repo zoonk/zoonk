@@ -27,8 +27,8 @@ import {
 
 /**
  * In the `coverage-check` eval, Sonnet 5.5 found every gap and left alone exam weights the notice
- * didn't support, where Terra missed a gap (8 Nov 2026). Haiku 5.5 stays out for changing such
- * weights (2 Dec 2026), and Gemini Helium was right in 29 of 30 runs (22 Dec 2026).
+ * didn't support, where Terra missed a gap. Haiku 5.5 stays out for changing such weights, and
+ * Gemini Helium was right in nearly every run.
  */
 const defaultModel = "anthropic/claude-sonnet-5.5";
 const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-helium"] as const;

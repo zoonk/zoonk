@@ -10,6 +10,7 @@ import {
   WRITING_PROMPT_KIND,
   type WritingPromptStepName,
 } from "@zoonk/core/library/generation/generation-steps";
+import { type CvImportStepName } from "@zoonk/core/people/import/contract";
 import { lesson } from "./lesson-kinds";
 
 type StepPlace<TPhase extends string> = TPhase | "aside" | "done" | "join";
@@ -151,6 +152,11 @@ const testOutQuestions = {
   },
 } as const satisfies GenerationKindDefinition<TestOutQuestionsStepName, "questions">;
 
+const skillTestQuestions = {
+  ...testOutQuestions,
+  phases: [{ id: "questions", seconds: 120 }],
+} as const satisfies GenerationKindDefinition<TestOutQuestionsStepName, "questions">;
+
 const writingPrompt = {
   doneOnCompleted: "writeWritingPrompt",
   phases: [{ id: "question", seconds: 45 }],
@@ -166,10 +172,9 @@ const challengeQuestions = {
   },
 } as const satisfies GenerationKindDefinition<ChallengeQuestionsStepName, "questions">;
 
-// Measured on model calls: a shared text and its questions take about 35 s; questions are written
-// ten at a time per subject, subjects side by side, about 25 s a batch with its checks; a full ENEM
-// day from an empty bank took about 4 min. A listening part writes its script, then voices its
-// clips one after another, part after part.
+// Sized for a full ENEM day from an empty bank: questions are written ten at a time per subject,
+// subjects side by side, each batch with its checks. A listening part writes its script, then
+// voices its clips one after another, part after part.
 const mockPaper = {
   phases: [
     { id: "texts", optional: true, seconds: 40 },
@@ -203,6 +208,15 @@ const explanation = {
   },
 } as const satisfies GenerationKindDefinition<ExplanationStepName, "find" | "read" | "write">;
 
+const cvImport = {
+  phases: [
+    { id: "open", seconds: 6 },
+    { id: "find", seconds: 18 },
+    { id: "fill", seconds: 2 },
+  ],
+  steps: { cvReady: "done", fillPage: "fill", findWork: "find", openCv: "open" },
+} as const satisfies GenerationKindDefinition<CvImportStepName, "fill" | "find" | "open">;
+
 const CALL_STEPS = { callReady: "done", joinRunningCall: "join", writeCall: "write" } as const;
 
 const conversationCall = {
@@ -231,6 +245,7 @@ const GENERATION_KINDS = {
   conversationCall,
   courseOutline,
   curriculum,
+  cvImport,
   examSpeaking,
   explanation,
   firstLesson,
@@ -239,6 +254,7 @@ const GENERATION_KINDS = {
   mockPaper,
   placement,
   placementQuestions,
+  skillTestQuestions,
   speakingMock,
   speakingPaper,
   testOutQuestions,

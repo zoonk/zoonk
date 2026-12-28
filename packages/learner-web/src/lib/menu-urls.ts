@@ -22,6 +22,7 @@ export const MENU_URLS = {
   mistakes: "/mistakes",
   mistakesPractice: "/mistakes/practice",
   mock: "/mock/new",
+  page: "/page",
   patterns: "/patterns",
   pricing: "/pricing",
   privacy: "/settings/privacy",

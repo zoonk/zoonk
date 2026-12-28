@@ -63,6 +63,7 @@
     "./patterns/person-page/skill-row": "./src/patterns/person-page/skill-row.tsx",
     "./patterns/person-page/social-links": "./src/patterns/person-page/social-links.tsx",
     "./patterns/person-page/timeline": "./src/patterns/person-page/timeline.tsx",
+    "./patterns/share-card/person-share-card": "./src/patterns/share-card/person-share-card.tsx",
     "./patterns/share-card/share-card": "./src/patterns/share-card/share-card.tsx",
     "./patterns/username/username-field": "./src/patterns/username/username-field.tsx",
     "./sheet-sources": "./src/sheet-sources.ts",

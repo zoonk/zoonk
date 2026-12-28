@@ -1,6 +1,6 @@
 import { languageConversationCompletionInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
-import { itemAnswerInputSchema } from "@zoonk/core/learner/contract";
 import {
+  skillTestAnswerSchema,
   skillTestOptionsSchema,
   skillTestQuerySchema,
   skillTestShape,
@@ -18,14 +18,32 @@ import {
   smallAiHelpRefusalResponses,
   unprocessableEntityResponse,
 } from "../schemas/responses";
-import { testOutQuestionSchema } from "../schemas/test-out";
+import { studyBlockQuestionSchema } from "../schemas/study-block-question";
 
 export const skillTestPathSchema = z.object({ skillTestId: uuidSchema() });
 const requestParams = { path: skillTestPathSchema };
 const sitting = "/skill-tests/{skillTestId}";
 
+const questionSchema = studyBlockQuestionSchema
+  .omit({
+    answered: true,
+    capsuleKey: true,
+    citation: true,
+    drill: true,
+    mistakeId: true,
+    quoted: true,
+  })
+  .extend({
+    format: studyBlockQuestionSchema.shape.format.meta({
+      description:
+        "matchPairs is answered with `matches`, numeric with `number`, order with `order` and typed with `text`",
+    }),
+    key: z.null(),
+  })
+  .meta({ description: "A test's question, without its answer", id: "SkillTestQuestion" });
+
 const schema = z
-  .object({ ...skillTestShape, next: testOutQuestionSchema.nullable() })
+  .object({ ...skillTestShape, next: questionSchema.nullable() })
   .meta({ id: "SkillTest" });
 
 const responses = {
@@ -79,7 +97,7 @@ export const skillTestPaths = {
     post: {
       description: "Saves the next answer once. A repeated answer returns current progress.",
       operationId: "answerSkillTest",
-      requestBody: jsonBody(itemAnswerInputSchema),
+      requestBody: jsonBody(skillTestAnswerSchema),
       requestParams,
       responses,
       summary: "Answer a skill test question",
@@ -87,7 +105,8 @@ export const skillTestPaths = {
   },
   [`${sitting}/texts`]: {
     post: {
-      description: "Submits the learner's writing once, without a verdict.",
+      description:
+        "Saves the learner's text, replacing the last save, until `isDone` hands it in. No verdict.",
       operationId: "submitSkillTestText",
       requestBody: jsonBody(skillTestTextSchema),
       requestParams,
@@ -97,7 +116,8 @@ export const skillTestPaths = {
   },
   [`${sitting}/talks`]: {
     post: {
-      description: "Submits the scored call for this sitting without a verdict.",
+      description:
+        "Hands in the sitting's call. No verdict. `stage` stays `speaking` when nothing was said and there's time to call again.",
       operationId: "submitSkillTestTalk",
       requestBody: jsonBody(languageConversationCompletionInputSchema),
       requestParams,
@@ -108,7 +128,7 @@ export const skillTestPaths = {
   [`${sitting}/completions`]: {
     post: {
       description:
-        "Finishes a complete or expired sitting. Repeating the request returns the same result.",
+        "Grades the text and the talk, then finishes a complete or expired sitting. Repeating the request returns the same result. While another request is grading it, `stage` is still `finish`: read it again.",
       operationId: "finishSkillTest",
       requestParams,
       responses,

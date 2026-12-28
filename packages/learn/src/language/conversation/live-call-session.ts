@@ -9,7 +9,7 @@ import {
   createLiveCallWire,
 } from "./live-call-wire";
 
-/** A call takes two to seven seconds to connect, and one that falls back to another model longer. */
+/** A call takes a few seconds to connect, and one that falls back to another model longer. */
 const CONNECT_TIMEOUT_MS = 30_000;
 
 const TICK_MS = 250;

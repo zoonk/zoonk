@@ -18,13 +18,13 @@ export default function defineEloqntConfig({
       path: process.env.ELOQNT_MESSAGES_PATH ?? "./messages",
       sourceLocale: "en",
     },
-    // Luna rather than Sol at xhigh, which ranked best in a blind read: translation runs thousands of
-    // times a week on the Codex subscription, and its cost matters more than a slightly better string.
+    // Luna rather than Sol at xhigh, which ranked best in a blind read: translation runs often on
+    // the Codex subscription, and its cost matters more than a slightly better string.
     model: codexCli("gpt-6-luna", {
       codexPath: getCodexPath(),
       // Codex otherwise sends AGENTS.md, memories, the skills list and agent context with every
-      // request, about 80% of each translation's input. The apps list changes between runs, so
-      // with it the prompt cache stops before Eloqnt's rules and style guide.
+      // request, most of each translation's input. The apps list changes between runs, so with it
+      // the prompt cache stops before Eloqnt's rules and style guide.
       configOverrides: {
         "features.apps": false,
         "features.memories": false,

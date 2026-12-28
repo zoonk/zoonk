@@ -16,7 +16,7 @@ import { secondsBetween } from "./seconds-between";
 /**
  * OpenAI can answer 503 even for a session it already closed, so a hangup it doesn't confirm still
  * ends the call, as if someone was on it: waiting for proof would block the learner's next call for
- * good. Measured: a session whose app vanished closed itself about 28 s later.
+ * good. A session whose app vanished closes itself soon after.
  */
 async function close(sessionId: string): Promise<LiveCallClosing> {
   const { data, error } = await safeAsync(() => hangUpGptLiveSession(sessionId));

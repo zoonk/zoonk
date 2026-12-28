@@ -21,15 +21,16 @@ A hotfix follows [releases and hotfixes](../../../.github/DEPLOYMENTS.md#release
 
 Each commit on `main` is a squashed PR whose number ends its subject: `git log --first-parent --format='%h %s' <last release tag>..<release commit>`. Sort them by the paths they touch (`git show --name-only --format= <commit>`) rather than by the scope in their title, which can hide a web change. AI prompts are Markdown files, but they change what learners get. Read the description of every PR that might reach learners (`gh pr view <number> --json title,body`), and open its diff when the description doesn't say what changed for them. Note PRs that make a [marketing page](../zoonk-design/references/marketing-pages.md) untrue or add what none shows; after release, one thread fixes them.
 
-With more than a few dozen PRs to read, group the ones that clearly belong together, then split the reading across subagents by product area, such as calls, lessons, Today and plans, and accounts. Give each the leave-out rules below and what the store lookups found. Each returns, per PR: what a learner notices before and after (or nothing), whether the problem existed at the last release, any numbers the PR measured, and the related PRs it saw.
+With more than a few dozen PRs to read, group the ones that clearly belong together, then split the reading across subagents by product area, such as calls, lessons, Today and plans, and accounts. Give each the leave-out rules below. Each returns, per PR: what a learner notices before and after (or nothing), whether the problem existed at the last release, any numbers the PR measured, and the related PRs it saw.
 
 Leave out what learners don't get from this release:
 
 - Agent instructions, CI, tooling, tests, evals, and refactors or dependency updates that change nothing a learner sees.
 - Admin, which only the team uses, and the blog, which deploys on its own.
-- Changes to the Apple or Android app while that app isn't in its store: `https://itunes.apple.com/lookup?bundleId=com.zoonk` returns `"resultCount":0`, and `https://play.google.com/store/apps/details?id=com.zoonk` returns a 404. Describe a PR that also changes the web by its web effect, without naming an app that isn't out. Once it's there, include its changes, name the platform and say they come with the app's next update.
 - Performance work that only counted database statements or queries: learners notice time, not counts.
 - What a release since the last release tag already announced, such as a hotfix brought back to `main`.
+
+Include changes to the Apple and Android apps, name the platform and say they come with the app's next update.
 
 A fix to something that never reached learners, such as a feature added in this same release, is part of building it: fold it into that feature's item. The code at the last release tag tells you whether the problem shipped.
 

@@ -12,8 +12,8 @@ import { type GoalTutorSearchSources, buildSearchQueries } from "./goal-tutor-se
 import systemPrompt from "./goal-tutor-web-search.prompt.md";
 
 /**
- * The gateway runs a search only on a model's tool call (`@ai-sdk/gateway` 4.0.110), so a model
- * that reads nothing but the code-built queries makes it. Sonnet 5.5 refuses a required tool.
+ * The gateway runs a search only on a model's tool call, so a model that reads nothing but the
+ * code-built queries makes it. Sonnet 5.5 refuses a required tool.
  */
 const SEARCH_MODEL = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

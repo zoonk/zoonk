@@ -15562,6 +15562,17 @@
           },
           {
             "in": "query",
+            "name": "skillId",
+            "schema": {
+              "description": "One of the skills on the learner's own page: the level they finished, or every level of what they typed",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "One of the skills on the learner's own page: the level they finished, or every level of what they typed"
+          },
+          {
+            "in": "query",
             "name": "targetLanguage",
             "schema": {
               "type": "string",
@@ -15896,7 +15907,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ItemAnswerInput"
+                "$ref": "#/components/schemas/SkillTestAnswer"
               }
             }
           }
@@ -15967,7 +15978,7 @@
     },
     "/skill-tests/{skillTestId}/texts": {
       "post": {
-        "description": "Submits the learner's writing once, without a verdict.",
+        "description": "Saves the learner's text, replacing the last save, until `isDone` hands it in. No verdict.",
         "operationId": "submitSkillTestText",
         "security": [
           {
@@ -16069,7 +16080,7 @@
     },
     "/skill-tests/{skillTestId}/talks": {
       "post": {
-        "description": "Submits the scored call for this sitting without a verdict.",
+        "description": "Hands in the sitting's call. No verdict. `stage` stays `speaking` when nothing was said and there's time to call again.",
         "operationId": "submitSkillTestTalk",
         "security": [
           {
@@ -16171,7 +16182,7 @@
     },
     "/skill-tests/{skillTestId}/completions": {
       "post": {
-        "description": "Finishes a complete or expired sitting. Repeating the request returns the same result.",
+        "description": "Grades the text and the talk, then finishes a complete or expired sitting. Repeating the request returns the same result. While another request is grading it, `stage` is still `finish`: read it again.",
         "operationId": "finishSkillTest",
         "security": [
           {
@@ -40038,7 +40049,6 @@
               "courseLevel": {
                 "type": "string",
                 "enum": [
-                  "overview",
                   "beginner",
                   "intermediate",
                   "advanced"
@@ -40093,11 +40103,11 @@
         ],
         "type": "object"
       },
-      "ItemAnswerInput": {
+      "SkillTestAnswer": {
         "type": "object",
         "properties": {
           "answer": {
-            "$ref": "#/components/schemas/ChoiceAnswer"
+            "$ref": "#/components/schemas/QuestionAnswer"
           },
           "durationMs": {
             "type": "integer",
@@ -40118,16 +40128,66 @@
         ],
         "additionalProperties": false
       },
-      "SkillTestText": {
+      "QuestionAnswer": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ChoiceAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/MatchAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/NumberAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/TypedAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/OrderAnswer"
+          }
+        ]
+      },
+      "NumberAnswer": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number",
+            "description": "A math question's answer, as a plain number without its unit"
+          }
+        },
+        "required": [
+          "number"
+        ],
+        "additionalProperties": false
+      },
+      "TypedAnswer": {
         "type": "object",
         "properties": {
           "text": {
             "type": "string",
-            "minLength": 1,
+            "maxLength": 500,
+            "description": "A typed question's answer: a word, a number or a short phrase"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "SkillTestText": {
+        "type": "object",
+        "properties": {
+          "isDone": {
+            "type": "boolean",
+            "description": "False keeps what's written so far, so it opens on any device; true hands it in and moves on"
+          },
+          "text": {
+            "type": "string",
             "maxLength": 4000
           }
         },
         "required": [
+          "isDone",
           "text"
         ],
         "additionalProperties": false
@@ -42594,52 +42654,6 @@
             "additionalProperties": false
           }
         ]
-      },
-      "QuestionAnswer": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/ChoiceAnswer"
-          },
-          {
-            "$ref": "#/components/schemas/MatchAnswer"
-          },
-          {
-            "$ref": "#/components/schemas/NumberAnswer"
-          },
-          {
-            "$ref": "#/components/schemas/TypedAnswer"
-          },
-          {
-            "$ref": "#/components/schemas/OrderAnswer"
-          }
-        ]
-      },
-      "NumberAnswer": {
-        "type": "object",
-        "properties": {
-          "number": {
-            "type": "number",
-            "description": "A math question's answer, as a plain number without its unit"
-          }
-        },
-        "required": [
-          "number"
-        ],
-        "additionalProperties": false
-      },
-      "TypedAnswer": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string",
-            "maxLength": 500,
-            "description": "A typed question's answer: a word, a number or a short phrase"
-          }
-        },
-        "required": [
-          "text"
-        ],
-        "additionalProperties": false
       },
       "AnytimeMockInput": {
         "type": "object",
@@ -90153,6 +90167,10 @@
       "SkillTestOption": {
         "type": "object",
         "properties": {
+          "isSuggested": {
+            "type": "boolean",
+            "description": "The one to open on: the level they last studied, else the first"
+          },
           "openId": {
             "nullable": true,
             "type": "string",
@@ -90177,14 +90195,31 @@
           "title": {
             "nullable": true,
             "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The first chapters of a course's level. Empty for a language"
+          },
+          "writingWords": {
+            "nullable": true,
+            "description": "How long a language test's text is. Null for a course",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           }
         },
         "required": [
+          "isSuggested",
           "openId",
           "retryAt",
           "target",
           "testedAt",
-          "title"
+          "title",
+          "topics",
+          "writingWords"
         ],
         "additionalProperties": false
       },
@@ -90253,14 +90288,18 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
-          "conversationId": {
+          "conversation": {
             "nullable": true,
-            "description": "Set at the speaking stage. Connect through the conversation's calls endpoint and submit its turns to the sitting",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "description": "Set at the speaking stage. Connect through the conversation's calls endpoint and submit its turns to the sitting. A call started before `dueAt` is heard out",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LanguageConversation"
+              }
+            ]
           },
           "dueAt": {
+            "nullable": true,
+            "description": "Null once the clock stopped: something of ours failed, such as every call. What they did is kept, and the rest can be done any time",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
@@ -90314,22 +90353,21 @@
             "maximum": 9007199254740991,
             "description": "Number of questions, excluding writing and speaking"
           },
-          "writingPrompt": {
-            "nullable": true,
-            "type": "string"
+          "writing": {
+            "$ref": "#/components/schemas/SkillTestWriting"
           },
           "next": {
             "nullable": true,
             "allOf": [
               {
-                "$ref": "#/components/schemas/TestOutQuestion"
+                "$ref": "#/components/schemas/SkillTestQuestion"
               }
             ]
           }
         },
         "required": [
           "answered",
-          "conversationId",
+          "conversation",
           "dueAt",
           "id",
           "now",
@@ -90339,7 +90377,7 @@
           "target",
           "title",
           "total",
-          "writingPrompt",
+          "writing",
           "next"
         ],
         "additionalProperties": false
@@ -90347,6 +90385,13 @@
       "SkillTestResult": {
         "type": "object",
         "properties": {
+          "goalId": {
+            "nullable": true,
+            "description": "After a fail, the learner's active plan for this course or language, if any",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "passed": {
             "type": "boolean"
           },
@@ -90355,6 +90400,13 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "skillId": {
+            "nullable": true,
+            "description": "After a pass, the skill on the learner's page it earned, shown only once they switch it on",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "skills": {
             "type": "array",
@@ -90382,13 +90434,16 @@
           }
         },
         "required": [
+          "goalId",
           "passed",
           "retryAt",
+          "skillId",
           "skills",
           "testedAt",
           "topics"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "What's still to go after a fail is `topics` for a course and `skills` for a language. No mark is ever given"
       },
       "SkillTestTopic": {
         "type": "object",
@@ -90399,8 +90454,14 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "lessonCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "lessonId": {
             "nullable": true,
+            "description": "The first of its lessons. Null while the course has none on it",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -90416,37 +90477,190 @@
         },
         "required": [
           "chapterId",
+          "lessonCount",
           "lessonId",
           "name",
           "skillId"
         ],
         "additionalProperties": false
       },
-      "TestOutQuestion": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/PlacementQuestion"
+      "SkillTestWriting": {
+        "nullable": true,
+        "description": "Set at the writing stage",
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string"
           },
-          {
+          "text": {
+            "type": "string",
+            "description": "What the learner saved so far, on any device"
+          },
+          "words": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How many words to write"
+          }
+        },
+        "required": [
+          "prompt",
+          "text",
+          "words"
+        ],
+        "additionalProperties": false
+      },
+      "SkillTestQuestion": {
+        "type": "object",
+        "properties": {
+          "context": {
+            "nullable": true,
+            "type": "string"
+          },
+          "entry": {
+            "nullable": true,
+            "description": "A math problem's answer box; null for other questions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionEntry"
+              }
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "multipleChoice",
+              "trueFalse",
+              "matchPairs",
+              "numeric",
+              "order",
+              "typed"
+            ],
+            "description": "matchPairs is answered with `matches`, numeric with `number`, order with `order` and typed with `text`"
+          },
+          "image": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionImage"
+              }
+            ]
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Identifies the question when answering the block. On a `wordMeanings` question this identifies the copy saved in the block and has no bank item for tutoring or item reports."
+          },
+          "key": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              null
+            ]
+          },
+          "left": {
+            "nullable": true,
+            "description": "Match pairs: the left column",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "nullable": true,
+            "description": "Multiple choice: the options. Order: the steps, shuffled",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "question": {
+            "type": "string"
+          },
+          "right": {
+            "nullable": true,
+            "description": "Match pairs: the right column",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "select": {
+            "nullable": true,
+            "description": "Multiple choice: how many options to pick; null otherwise",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionSelect"
+              }
+            ]
+          },
+          "set": {
+            "nullable": true,
+            "description": "The passage, case, chart or recording the question shares with the set's other questions, which the block asks back to back; null for a question on its own",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ItemSet"
+              }
+            ]
+          },
+          "skillId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "unit": {
+            "nullable": true,
+            "description": "A math problem's unit, shown next to the answer field",
             "type": "object",
             "properties": {
-              "set": {
-                "nullable": true,
-                "description": "The recording or passage the question asks about; null without one",
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/ItemSet"
-                  }
-                ]
+              "position": {
+                "type": "string",
+                "enum": [
+                  "prefix",
+                  "suffix"
+                ],
+                "description": "Where the unit goes: before the number for money (R$ 45)"
+              },
+              "symbol": {
+                "type": "string"
               }
             },
             "required": [
-              "set"
+              "position",
+              "symbol"
             ],
             "additionalProperties": false
+          },
+          "visual": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LessonVisual"
+              }
+            ]
           }
+        },
+        "required": [
+          "context",
+          "entry",
+          "format",
+          "image",
+          "itemId",
+          "key",
+          "left",
+          "options",
+          "question",
+          "right",
+          "select",
+          "set",
+          "skillId",
+          "unit",
+          "visual"
         ],
-        "description": "A test-out question without its answer"
+        "additionalProperties": false,
+        "description": "A test's question, without its answer"
       },
       "TestOut": {
         "type": "object",
@@ -90647,6 +90861,32 @@
           "trueFalseLabels"
         ],
         "additionalProperties": false
+      },
+      "TestOutQuestion": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PlacementQuestion"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "set": {
+                "nullable": true,
+                "description": "The recording or passage the question asks about; null without one",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ItemSet"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "set"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "description": "A test-out question without its answer"
       },
       "TestOutResult": {
         "type": "object",
@@ -98829,6 +99069,17 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
+          "courseLevel": {
+            "nullable": true,
+            "description": "The level of the course they finished or were tested on",
+            "type": "string",
+            "enum": [
+              "overview",
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -98844,6 +99095,19 @@
             ],
             "description": "Something they made, a job they started, or a test they passed"
           },
+          "level": {
+            "nullable": true,
+            "description": "For a language",
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
           "targetLanguage": {
             "nullable": true,
             "description": "A test's language, which names it",
@@ -98857,8 +99121,10 @@
         },
         "required": [
           "addedAt",
+          "courseLevel",
           "id",
           "kind",
+          "level",
           "targetLanguage",
           "title"
         ],
