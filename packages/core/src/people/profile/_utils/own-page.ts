@@ -113,6 +113,20 @@ function getPhotoState({ image, showsPhoto }: { image: string | null; showsPhoto
   return showsPhoto ? "shown" : "hidden";
 }
 
+/** Whether staff still have the owner's request to look again at the page they took down. */
+async function hasOpenReview({ profile, userId }: { profile: Profile | null; userId: string }) {
+  if (!profile?.removedAt) {
+    return false;
+  }
+
+  const request = await db.query.reports.findFirst({
+    columns: { id: true },
+    where: { personId: userId, reporterId: userId, resolvedAt: { isNull: true } },
+  });
+
+  return request !== undefined;
+}
+
 /** What someone's page says when they never wrote on it. */
 const EMPTY = {
   adultOn: null,
@@ -141,7 +155,11 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     throw new Error("A signed-in account has no row");
   }
 
-  const products = await readInterestProducts(page);
+  const [products, isReviewAsked] = await Promise.all([
+    readInterestProducts(page),
+    hasOpenReview({ profile: page.profile, userId }),
+  ]);
+
   const profile = page.profile ?? EMPTY;
   const chosen = new Set(page.profileSkills.map(({ certificateId }) => certificateId));
 
@@ -161,6 +179,7 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
       isShown: interest.isShown,
       productId: interest.productId,
     })),
+    isReviewAsked,
     isSearchable: profile.isSearchable,
     line: profile.line,
     links: page.profileLinks.map(({ id, isShown, url }) => ({ ...toLink(url), id, isShown })),
