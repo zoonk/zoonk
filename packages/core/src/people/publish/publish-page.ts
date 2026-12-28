@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
+import { settlePageMission } from "../mission/settle-page-mission";
 import { loadOwnPage } from "../profile/_utils/own-page";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
@@ -51,17 +52,18 @@ async function settleAdultDay({
     where: { userId },
   });
 
-  const adultOn = profile?.adultOn ?? findAdultDay({ ...input, today: now });
+  const saved = profile?.adultOn ?? null;
+  const { adultOn, needs } = findAdultDay({ ...input, saved, today: now });
 
-  if (adultOn === "month" || adultOn === "year") {
-    return { needs: adultOn === "month" ? "birthMonth" : "birthYear", status: "incomplete" };
-  }
-
-  if (!profile?.adultOn) {
+  if (adultOn && adultOn.getTime() !== saved?.getTime()) {
     await tx
       .insert(tables.profiles)
       .values({ adultOn, userId })
       .onConflictDoUpdate({ set: { adultOn }, target: tables.profiles.userId });
+  }
+
+  if (needs || !adultOn) {
+    return { needs: needs ?? "birthYear", status: "incomplete" };
   }
 
   return adultOn > now ? { adultOn, status: "tooYoung" } : { adultOn, status: "adult" };
@@ -115,6 +117,7 @@ async function tryPublish({
     const age = await settleAdultDay({ input, now, tx, userId });
 
     if (age.status !== "adult") {
+      await settlePageMission(tx, { userId });
       return age;
     }
 
@@ -131,6 +134,7 @@ async function tryPublish({
       .where(matching.profiles({ userId }));
 
     await showTests(tx, userId);
+    await settlePageMission(tx, { userId });
     await owePageNotice(tx, { userId });
     return { status: "published" };
   });

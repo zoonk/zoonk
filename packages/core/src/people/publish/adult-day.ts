@@ -1,33 +1,61 @@
 const ADULT_AGE = 18;
 const LAST_MONTH = 12;
+const LAST_DAY = 31;
 
 export type BirthAnswer = { birthMonth?: number; birthYear?: number };
 
+function toDay(year: number, monthIndex: number, day: number): Date {
+  return new Date(Date.UTC(year, monthIndex, day));
+}
+
 /**
- * From which day someone born then is surely an adult, or the one thing still to ask. A year alone
- * leaves the last day of December open, so only whoever turns 18 this year is asked for the month. A
- * year still to come is a slip, and asked again.
+ * Kept while the month is still asked: by this day everyone who turns 18 this year has. No answer
+ * with a month ever lands on it, so it also says which year they gave, and nobody trades it for an
+ * older one.
+ */
+function getMonthAskedDay(today: Date): Date {
+  return toDay(today.getUTCFullYear(), LAST_MONTH - 1, LAST_DAY);
+}
+
+export type AdultDay = {
+  /** From which day they're surely an adult, to keep. Null when they gave no year. */
+  adultOn: Date | null;
+  needs: "birthMonth" | "birthYear" | null;
+};
+
+/**
+ * What to keep of an answer, and what's still to ask. A year alone leaves the last day of December
+ * open, so only whoever turns 18 this year is asked for the month. The first answer stands. A year
+ * still to come is a slip, and asked again.
  */
 export function findAdultDay({
   birthMonth,
   birthYear,
+  saved,
   today,
-}: BirthAnswer & { today: Date }): "month" | "year" | Date {
+}: BirthAnswer & { saved: Date | null; today: Date }): AdultDay {
   const thisYear = today.getUTCFullYear();
+  const day = toDay(thisYear, today.getUTCMonth(), today.getUTCDate());
+  const monthAskedDay = getMonthAskedDay(today);
+  const awaitsMonth = saved !== null && saved > day && saved.getTime() === monthAskedDay.getTime();
 
-  if (birthYear === undefined || birthYear > thisYear) {
-    return "year";
+  if (saved && !awaitsMonth) {
+    return { adultOn: saved, needs: null };
   }
 
-  const turnsAdultIn = birthYear + ADULT_AGE;
+  const year = awaitsMonth ? thisYear - ADULT_AGE : birthYear;
 
-  if (turnsAdultIn === thisYear && birthMonth === undefined) {
-    return "month";
+  if (year === undefined || year > thisYear) {
+    return { adultOn: null, needs: "birthYear" };
   }
 
-  const month = turnsAdultIn === thisYear && birthMonth !== undefined ? birthMonth : LAST_MONTH;
-  const surelyAdultOn = new Date(Date.UTC(turnsAdultIn, month, 1));
-  const day = new Date(Date.UTC(thisYear, today.getUTCMonth(), today.getUTCDate()));
+  const turnsAdultIn = year + ADULT_AGE;
 
-  return surelyAdultOn < day ? day : surelyAdultOn;
+  if (turnsAdultIn === thisYear && birthMonth === undefined && day < monthAskedDay) {
+    return { adultOn: monthAskedDay, needs: "birthMonth" };
+  }
+
+  const month = turnsAdultIn === thisYear ? (birthMonth ?? LAST_MONTH - 1) : LAST_MONTH;
+  const surelyAdultOn = toDay(turnsAdultIn, month, 1);
+  return { adultOn: surelyAdultOn < day ? day : surelyAdultOn, needs: null };
 }
