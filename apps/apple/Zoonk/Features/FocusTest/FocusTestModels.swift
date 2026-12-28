@@ -62,7 +62,7 @@ struct FocusTest: Decodable, Equatable, Sendable {
   }
 
   /// A sitting a start can open, said before the tap.
-  struct Offer: OmittableAPIContent, Equatable, Sendable {
+  struct Offer: Decodable, Equatable, Sendable {
     let length: Length
     let minutes: Int
     let questions: Int

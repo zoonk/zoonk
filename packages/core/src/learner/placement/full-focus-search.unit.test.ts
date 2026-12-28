@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  type FullTestAnswer,
-  type FullTestTopic,
-  chooseFullTestTopic,
-  listShownTopicIds,
-} from "./full-focus-search";
+import { type FullTestTopic, chooseFullTestTopic, listShownTopicIds } from "./full-focus-search";
 import { buildSkillGraph } from "./placement-graph";
 
+type FullTestAnswer = Parameters<typeof listShownTopicIds>[0]["answers"][number];
 type TopicAttrs = Partial<FullTestTopic> & { builds?: string[]; id: string };
 
 function fullTest(attrs: TopicAttrs[], { everyTopic = false } = {}) {

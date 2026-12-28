@@ -12,6 +12,7 @@ function question(id: string): PlacementOutcome {
     focusTest: {
       checkpoint: null,
       offer: null,
+      offers: [],
       sitting: { answered: 2, hint: null, id, minutes: 15, questions: 15, subject: null },
       subjects: [],
       suggestsFocus: true,

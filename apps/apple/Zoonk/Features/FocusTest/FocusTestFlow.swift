@@ -303,7 +303,8 @@ struct FocusTestFlow: View {
   private func start(_ length: FocusTest.Length? = nil) async throws {
     visit.started()
     try await show(
-      try await update.reading { try await store.startPlacementSitting(goalID: goalID, length: length)
+      try await update.reading {
+        try await store.startPlacementSitting(goalID: goalID, length: length)
       })
   }
 

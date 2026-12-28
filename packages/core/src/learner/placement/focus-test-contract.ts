@@ -85,8 +85,6 @@ const offerShape = {
 
 export const focusTestOfferSchema = z.object(offerShape).meta({ id: "FocusTestOffer" });
 
-export type FocusTestOffer = z.infer<typeof focusTestOfferSchema>;
-
 const focusTestLengthOfferSchema = z
   .object({
     ...offerShape,

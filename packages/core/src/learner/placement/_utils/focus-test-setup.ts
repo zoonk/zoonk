@@ -131,7 +131,7 @@ export function toTestSetup({
 }
 
 /** When the test started, which is when a learner who passed placement by had its questions owed. */
-export function getTestStart(setup: TestSetup | null): Date | null {
+function getTestStart(setup: TestSetup | null): Date | null {
   const startedAt = setup?.record?.startedAt;
   return startedAt ? new Date(startedAt) : null;
 }

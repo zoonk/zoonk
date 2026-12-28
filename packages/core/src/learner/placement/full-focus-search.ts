@@ -22,7 +22,7 @@ export type FullTestTopic = {
   subject: string;
 };
 
-export type FullTestAnswer = { correct: boolean; skillId: string };
+type FullTestAnswer = { correct: boolean; skillId: string };
 
 type FullTest = {
   answers: readonly FullTestAnswer[];
