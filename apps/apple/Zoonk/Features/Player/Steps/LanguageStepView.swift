@@ -590,7 +590,7 @@ private struct FillBlankView: View {
   }
 
   private func sentencePart(_ words: String) -> some View {
-    Text(RichTextTypography.keepingSpacedMarks(words.trimmingCharacters(in: .whitespaces)))
+    Text(words.trimmingCharacters(in: .whitespaces))
       .typeStyle(.section.weight(.regular))
       .dimsOnceChecked()
   }
@@ -784,7 +784,7 @@ struct ArrangeWordsView: View {
                   Text([ListeningFailedNote.audioDidntPlay, intro].joinedSentences())
                     .typeStyle(.note)
                     .foregroundStyle(.mutedForeground)
-                  Text(RichTextTypography.keepingSpacedMarks(sentence.sentence))
+                  Text(sentence.sentence)
                     .typeStyle(.body)
                 }
               }

@@ -425,8 +425,6 @@ struct TutorAnswerBlock: Identifiable {
         while text.characters.last == "\n" {
           text.characters.removeLast()
         }
-      } else {
-        text = RichTextTypography.keepingSpacedMarks(in: text)
       }
 
       let listID = lists.last?.identity

@@ -135,7 +135,7 @@ struct LessonOpeningMap: View {
                 set: { expanded = $0 ? index : nil }
               )
             ) {
-              Text(RichTextTypography.keepingSpacedMarks(idea.about ?? ""))
+              Text(idea.about ?? "")
                 .typeStyle(.body)
                 .foregroundStyle(.mutedForeground)
                 .fixedSize(horizontal: false, vertical: true)

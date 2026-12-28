@@ -244,11 +244,11 @@ private struct CallTranscript: View {
       ForEach(Array(call.turns.enumerated()), id: \.offset) { _, turn in
         if turn.speaker == .learner {
           LearnerBubble(
-            words: RichTextTypography.keepingSpacedMarks(turn.text),
+            words: turn.text,
             spokenLabel: Text(
               "You: \(turn.text)", tableName: "Voice", comment: "VoiceOver: the learner's words"))
         } else {
-          Text(RichTextTypography.keepingSpacedMarks(turn.text))
+          Text(turn.text)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityLabel(Text(verbatim: "\(conversation.character.name): \(turn.text)"))
         }

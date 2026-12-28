@@ -49,8 +49,7 @@ struct LessonRichText: View {
     let parsed = CodeBreaks.inserted(
       into: (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text))
     let quoted = RichTextTypography.italicizingAngleQuotes(in: parsed)
-    let typeset = literalNumbers ? quoted : RichTextTypography.typesetNumbers(in: quoted)
-    return RichInline(text: RichTextTypography.keepingSpacedMarks(in: typeset))
+    return RichInline(text: literalNumbers ? quoted : RichTextTypography.typesetNumbers(in: quoted))
   }
 }
 

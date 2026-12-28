@@ -10,16 +10,6 @@ final class RichTextTypographyTests: XCTestCase {
       "1\u{00A0}200\u{00A0}litros, 12\u{00A0}345\u{00A0}678, 1 20, 2025 300")
   }
 
-  func testKeepsSpacedFrenchMarksOnTheirLineAndAddsNoSpace() throws {
-    let text = try AttributedString(
-      markdown: "**Haut** : « l’eau ». Oui ? `a ? b : c` à 14:00, oui! »Hallo« und ?q",
-      options: .init(interpretedSyntax: .inlineOnly))
-
-    XCTAssertEqual(
-      String(RichTextTypography.keepingSpacedMarks(in: text).characters),
-      "Haut\u{A0}: «\u{A0}l’eau\u{A0}». Oui\u{A0}? a ? b : c à 14:00, oui! »Hallo« und ?q")
-  }
-
   func testReadsAngleQuotesAsItalicsOutsideCodeAndBold() throws {
     let text = try AttributedString(
       markdown: "On dit « trois quarts » : `« a »`, **« b »** et «",

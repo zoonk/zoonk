@@ -60,14 +60,14 @@ private struct GrammarTipStepLines: View {
     }
 
     if let translation = step.translation {
-      Text(RichTextTypography.keepingSpacedMarks(translation))
+      Text(translation)
         .typeStyle(quietStyle)
         .foregroundStyle(.mutedForeground)
     }
   }
 
   private var sentence: AttributedString {
-    var sentence = AttributedString(RichTextTypography.keepingSpacedMarks(step.sentence))
+    var sentence = AttributedString(step.sentence)
     sentence.languageIdentifier = language
     return sentence
   }
