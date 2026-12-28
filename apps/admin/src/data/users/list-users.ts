@@ -43,8 +43,9 @@ export async function listUsers(params: {
 
 function getSignedUpUserWhere({ search }: { search?: string }) {
   return {
-    ...(search ? getUserSearchWhere({ search }) : { storeReviewer: false }),
+    ...(search && getUserSearchWhere({ search })),
     isAnonymous: false,
+    storeReviewer: false,
   } satisfies Filter<"users">;
 }
 
