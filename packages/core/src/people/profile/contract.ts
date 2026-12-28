@@ -116,7 +116,14 @@ export const ownPageSchema = z
       .nullable()
       .meta({
         description:
-          "From when they may publish. Null until they said which year they were born in, which isn't kept",
+          "From when they may publish, once `ageNeeded` is null. Neither the year nor the month they gave is kept",
+      }),
+    ageNeeded: z
+      .enum(["birthMonth", "birthYear"])
+      .nullable()
+      .meta({
+        description:
+          "What publishing still asks to know they're an adult: their year, or the month of the year they already gave. Null once it's settled",
       }),
     belt: beltSchema.nullable().meta({ description: "Null until they've learned something" }),
     contact: z.string().nullable().meta({ description: "An email address or an https address" }),
@@ -151,6 +158,9 @@ export const ownPageSchema = z
       .nullable()
       .meta({ description: "Why Zoonk took it down, when `state` is `removed`" }),
     showsBelt: z.boolean(),
+    showsPlace: z
+      .boolean()
+      .meta({ description: "Whether others see `place`. It's here for its owner either way" }),
     skills: z
       .array(ownSkillSchema)
       .meta({ description: "In their order, then what they learned here and never chose to show" }),

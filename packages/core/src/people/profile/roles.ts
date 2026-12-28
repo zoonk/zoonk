@@ -3,7 +3,7 @@ import { type ProfileRole, type TransactionClient, eq, matching, tables } from "
 import { getPublicBrandWhere } from "../../brands/directory/list-brands";
 import { askForBrands, placeKey } from "../brands/ask";
 import { changeOwnPage } from "./_utils/change-own-page";
-import { differs, hasRoom, ownedRow } from "./_utils/page-writes";
+import { differs, hasRoom, ownedRow, wordsAbout } from "./_utils/page-writes";
 import { editedWords, wordsOf } from "./_utils/shown-words";
 import { type NewRole, type RoleInput } from "./inputs";
 
@@ -57,7 +57,7 @@ function dropStaleProof({ role, words }: { role: ProfileRole; words: RoleWords }
 }
 
 export async function addPageRole({ id, ...input }: NewRole) {
-  return changeOwnPage(async ({ tx, userId }) => {
+  return changeOwnPage({ about: [wordsAbout(id)], input }, async ({ tx, userId }) => {
     const words = toWords(input);
     const same = await tx.query.profileRoles.findFirst({ where: ownedRow({ id, userId }) });
 
@@ -90,7 +90,7 @@ export async function addPageRole({ id, ...input }: NewRole) {
 }
 
 export async function savePageRole({ id, input }: { id: string; input: RoleInput }) {
-  return changeOwnPage(async ({ tx, userId }) => {
+  return changeOwnPage({ about: [wordsAbout(id)], input }, async ({ tx, userId }) => {
     const words = toWords(input);
     const { organizationId } = words;
 

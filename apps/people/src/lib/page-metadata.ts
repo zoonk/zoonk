@@ -1,3 +1,4 @@
+import { getOpenAddress } from "@zoonk/core/people/addresses/person-addresses";
 import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { initialsOf } from "@zoonk/ui/lib/person-initials";
 import { escapeHtml } from "@zoonk/utils/escape-html";
@@ -6,11 +7,11 @@ import { getExtracted } from "next-intl/server";
 
 /** The one address a page of theirs has: their own domain, or `name.zoonk.me`. */
 export function getHost({ addresses }: PublicPerson): string {
-  return (addresses.site ?? addresses.page).label;
+  return getOpenAddress(addresses).label;
 }
 
 export function getUrl({ addresses }: PublicPerson, path = "/"): string {
-  return new URL(path, (addresses.site ?? addresses.page).url).toString();
+  return new URL(path, getOpenAddress(addresses).url).toString();
 }
 
 /** Their photo in the browser's tab, or their initials: a page of theirs wears nothing of ours. */

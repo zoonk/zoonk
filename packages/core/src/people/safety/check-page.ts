@@ -2,12 +2,7 @@ import "server-only";
 import { checkPageWordRows } from "@zoonk/ai/tasks/people/check-page-words";
 import { claimAssist } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
-
-/** Words others would see, under the row or the field they're in. */
-export type PageWord = { id: string; text: string };
-
-/** `ids` and `texts`: the things whose words didn't pass, and those words as they were sent. */
-export type RefusedWords = { ids: string[]; status: "refused"; texts: string[] };
+import { type PageWord, type RefusedWords, toRefusedWords } from "./refused-words";
 
 export type WordsCheck = RefusedUsage | RefusedWords | { status: "passed" };
 
@@ -19,10 +14,6 @@ export async function checkPageWords({
   userId: string;
   words: readonly PageWord[];
 }): Promise<WordsCheck> {
-  if (words.length === 0) {
-    return { status: "passed" };
-  }
-
   const usage = await claimAssist();
 
   if (usage.status === "unauthorized") {
@@ -38,13 +29,5 @@ export async function checkPageWords({
     rows: words.map(({ text }) => text),
   });
 
-  const found = words.filter((_, index) => refused[index]);
-
-  return found.length > 0
-    ? {
-        ids: [...new Set(found.map(({ id }) => id))],
-        status: "refused",
-        texts: [...new Set(found.map(({ text }) => text))],
-      }
-    : { status: "passed" };
+  return toRefusedWords(words, refused) ?? { status: "passed" };
 }

@@ -23,6 +23,7 @@ import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
 import { readPageWords } from "../publish/_utils/page-words";
 import { expirePage, owePageNotice, owePageRemoval } from "../publish/page-notice";
+import { dropWaiting } from "./waiting-changes";
 
 const OPEN = { resolvedAt: { isNull: true } } satisfies Filter<"reports">;
 
@@ -241,6 +242,7 @@ export async function takeDownPersonPage({
       .where(eq(tables.profiles.userId, personId));
 
     await dropPictureAddresses(tx, personId);
+    await dropWaiting(tx, personId);
 
     await resolveReports(tx, {
       outcome: "removed",

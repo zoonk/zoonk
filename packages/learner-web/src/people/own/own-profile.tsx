@@ -214,14 +214,26 @@ function OwnActions({ hasShare, onOpen }: { hasShare: boolean; onOpen: (opened: 
   );
 }
 
-/** Skills come from what they learned here, so only their own words say the page was begun. */
-function isUnbegun({ experience, interests, line, projects, skills, state }: OwnPage): boolean {
-  const isWritten =
-    line !== null ||
-    [experience, interests, projects].some((rows) => rows.length > 0) ||
-    skills.some(({ isTyped }) => isTyped);
+/** Nothing they wrote or chose to show, so what they learned here counts once it's switched on. */
+function isUnbegun({
+  contact,
+  experience,
+  interests,
+  line,
+  links,
+  photoState,
+  place,
+  projects,
+  skills,
+  state,
+}: OwnPage): boolean {
+  const isBegun =
+    [contact, line, place].some((words) => words !== null) ||
+    [experience, interests, links, projects].some((rows) => rows.length > 0) ||
+    skills.some(({ isShown, isTyped }) => isShown || isTyped) ||
+    photoState === "shown";
 
-  return state === "private" && !isWritten;
+  return state === "private" && !isBegun;
 }
 
 function OwnScreen({ children, share }: { children: React.ReactNode; share: OwnShare | null }) {

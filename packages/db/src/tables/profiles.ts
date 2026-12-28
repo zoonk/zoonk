@@ -61,6 +61,8 @@ export const profiles = pgTable(
     removedReason: reportReason("removed_reason"),
     showsBelt: boolean("shows_belt").default(true).notNull(),
     showsPhoto: boolean("shows_photo").default(false).notNull(),
+    /** Off keeps `place` for its owner alone. */
+    showsPlace: boolean("shows_place").default(true).notNull(),
     userId: uuid("user_id").primaryKey(),
   },
   (t) => [
@@ -348,6 +350,33 @@ export const pastUsernames = pgTable(
   ],
 );
 export type PastUsername = typeof pastUsernames.$inferSelect;
+
+/**
+ * A change to someone's own page that waits for its words or its picture to be checked. It's gone once
+ * the change is made, or once a later one decides the same thing.
+ */
+export const pageChecks = pgTable(
+  "page_checks",
+  {
+    /** What the change decides, such as whether the page is public. A later one about it takes it off. */
+    about: text().array().notNull(),
+    /** The run that checks it. Another takes over once that one is late. */
+    checkId: uuid("check_id").notNull(),
+    /** A digest of the change, so the same one sent again finds this row. */
+    key: text().notNull(),
+    /** Each checked thing's answer, in order. Null until there is one. */
+    refused: boolean().array(),
+    startedAt: timestamp("started_at", { precision: 3 }).notNull(),
+    /** A digest of what's checked. */
+    subject: text().notNull(),
+    userId: uuid("user_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.key], name: "page_checks_pkey" }),
+    ownedBy(t.userId, "page_checks_user_id_fkey"),
+  ],
+);
+export type PageCheck = typeof pageChecks.$inferSelect;
 
 /** Signed in, neither of the two sees the other anywhere. */
 export const blocks = pgTable(

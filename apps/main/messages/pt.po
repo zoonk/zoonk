@@ -462,7 +462,7 @@ msgstr "Se prepare para essa vaga na {brand} com um plano curto de aulas e uma e
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "mMDwKL"
 msgid "{job} at {brand}"
-msgstr "{job} na {brand}"
+msgstr "{job} em {brand}"
 
 #. A page's title in its tab: the jobs of the team that makes a product. {product} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/jobs/page.tsx

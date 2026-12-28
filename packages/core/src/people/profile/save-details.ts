@@ -1,13 +1,16 @@
 import "server-only";
 import { type Profile, eq, tables } from "@zoonk/db";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
-import { type PageWord } from "../safety/check-page";
+import { type PageWord } from "../safety/refused-words";
 import { type PageWriter, changeOwnPage } from "./_utils/change-own-page";
 import { differs } from "./_utils/page-writes";
 import { type PageDetailsInput } from "./inputs";
 
 type Details = Partial<
-  Pick<Profile, "contact" | "isSearchable" | "line" | "place" | "showsBelt" | "showsPhoto">
+  Pick<
+    Profile,
+    "contact" | "isSearchable" | "line" | "place" | "showsBelt" | "showsPhoto" | "showsPlace"
+  >
 >;
 
 /** An empty text takes it off, since Apple's client can't send a null. */
@@ -18,15 +21,27 @@ function toDetails(input: PageDetailsInput): Details {
     ...switches,
     ...(contact !== undefined && { contact: contact || null }),
     ...(line !== undefined && { line: line || null }),
-    ...(place !== undefined && { place: place || null }),
+    // The next city they add shows, as anything they add does.
+    ...(place !== undefined && (place ? { place } : { place: null, showsPlace: true })),
   };
 }
 
+type Top = Pick<Profile, "contact" | "line" | "place" | "showsPlace">;
+
+const EMPTY_TOP: Top = { contact: null, line: null, place: null, showsPlace: true };
+
+/** What others read at the top. */
+function toShown({ contact, line, place, showsPlace }: Top) {
+  return { contact, line, place: showsPlace ? place : null };
+}
+
 /** The words at the top have no row, so each goes by its field's name. */
-function toWords({ next, saved }: { next: Details; saved: Profile | null }): PageWord[] {
+function toWords({ next, saved }: { next: Top; saved: Top }): PageWord[] {
+  const [shown, before] = [toShown(next), toShown(saved)];
+
   return (["contact", "line", "place"] as const).flatMap((id) => {
-    const text = next[id];
-    return text && text !== saved?.[id] ? [{ id, text }] : [];
+    const text = shown[id];
+    return text && text !== before[id] ? [{ id, text }] : [];
   });
 }
 
@@ -38,8 +53,12 @@ async function canShowPhoto({ tx, userId }: PageWriter): Promise<boolean> {
 
 /** The words and switches at the top of one's own page. Only what's sent changes. */
 export async function saveOwnPageDetails(input: PageDetailsInput) {
-  return changeOwnPage(async ({ tx, userId }) => {
-    const details = toDetails(input);
+  return changeOwnPage({ about: Object.keys(input), input }, async ({ about, tx, userId }) => {
+    const kept = Object.fromEntries(
+      Object.entries(input).filter(([field]) => about.includes(field)),
+    );
+
+    const details = toDetails(kept);
     const canShow = !details.showsPhoto || (await canShowPhoto({ tx, userId }));
     const next = canShow ? details : { ...details, showsPhoto: false };
 
@@ -53,10 +72,12 @@ export async function saveOwnPageDetails(input: PageDetailsInput) {
       ? tx.update(tables.profiles).set(next).where(eq(tables.profiles.userId, userId))
       : tx.insert(tables.profiles).values({ ...next, userId }));
 
+    const before = saved ?? EMPTY_TOP;
+
     return {
       changed: true,
       id: null,
-      shows: toWords({ next, saved: saved ?? null }),
+      shows: toWords({ next: { ...before, ...next }, saved: before }),
       status: "saved",
     };
   });

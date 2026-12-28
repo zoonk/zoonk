@@ -2096,6 +2096,11 @@ msgctxt "_-o6Pb"
 msgid "You picked {arg1} on “{arg2}”"
 msgstr "고른 답: {arg1} · 문제: “{arg2}”"
 
+#. Month of birth if the year alone cannot establish eligibility.
+msgctxt "_16toK"
+msgid "And which month?"
+msgstr "몇 월에 태어났나요?"
+
 #. A quick explanation failed to load
 msgctxt "_1_EUu"
 msgid "We couldn’t load this explanation"

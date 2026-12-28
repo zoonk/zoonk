@@ -135,7 +135,10 @@ export function getPersonCacheTag(userId: string): string {
   return `person:${userId}`;
 }
 
-/** A new person won't have their own tag on the company's cached list yet. */
+/** Every public page there is, such as Main's sitemap lists. Whatever changes one takes it. */
+export const PEOPLE_LIST_CACHE_TAG = "people";
+
+/** The people a company's pages list, at the company, on a job or on a product. Someone new has no tag of their own there yet. */
 export function getCompanyPeopleTag(organizationId: string): string {
   return `people-at:${organizationId}`;
 }

@@ -37,17 +37,20 @@ function PublishStep({
   const [isPending, startTransition] = useTransition();
   const [year, setYear] = useState("");
   const [month, setMonth] = useState("");
-  const [asksMonth, setAsksMonth] = useState(false);
+  // A year they gave on another visit is asked about no more, only its month.
+  const [ageNeeded, setAgeNeeded] = useState(page.ageNeeded);
   const [refusedIds, setRefusedIds] = useState<readonly string[]>([]);
 
-  const asksYear = page.adultOn === null;
-  const isAnswered = !asksYear || (asksMonth ? Boolean(month) : year.length === YEAR_LENGTH);
+  const asksMonth = ageNeeded === "birthMonth";
+  const isAnswered = !ageNeeded || (asksMonth ? Boolean(month) : year.length === YEAR_LENGTH);
 
   const settle = (outcome: PublishOutcome) => {
     if (outcome.status === "tooYoung") {
       onTooYoung(outcome.adultOn);
     } else if (outcome.status === "incomplete") {
-      setAsksMonth(outcome.needs === "birthMonth");
+      if (outcome.needs !== "username") {
+        setAgeNeeded(outcome.needs);
+      }
     } else if (outcome.status === "refused") {
       refuse(outcome.texts);
       setRefusedIds(outcome.ids);
@@ -98,7 +101,7 @@ function PublishStep({
       </DrawerContent>
       <DrawerFooter
         note={
-          asksYear && (
+          ageNeeded && (
             <BirthFields
               asksMonth={asksMonth}
               month={month}

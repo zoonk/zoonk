@@ -31,31 +31,40 @@ vi.mock("@zoonk/ai/tasks/brands/describe-brand", () => ({
 vi.mock("@zoonk/core/follow-ups/follow-up-starter", () => ({ startFollowUps: vi.fn() }));
 
 describe(startRoleBrands, () => {
-  it("links a government school and caches an ambiguous employer but not a failed description", async () => {
+  it("links a public school, never a site that only looks like a public body, and retries a failed description", async () => {
     const { id: userId } = await userFixture();
-    const domain = `harbor-${randomUUID()}.org`;
+    const domain = `harbor-${randomUUID()}.gov.br`;
+    const lookalike = domain.replace(".gov.br", ".org");
     const school = randomUUID();
     const employer = randomUUID();
     const failed = randomUUID();
+    const impostor = randomUUID();
     const common = { isCurrent: true, isShown: true, title: "Private title", userId };
 
     await db.insert(tables.profileRoles).values([
       { ...common, kind: "school", lookupKey: school, placeName: "Harbor" },
       { ...common, kind: "work", lookupKey: failed, placeName: "West Harbor" },
       { ...common, kind: "work", lookupKey: employer, placeName: "Central Hospital" },
+      { ...common, kind: "work", lookupKey: impostor, placeName: "Harbor Council" },
     ]);
 
     const site = "Harbor School teaches drawing and painting in evening classes for adults. ";
     servePage(`<title>Harbor School</title><p>${site.repeat(8)}</p>`, "text/html");
 
     vi.mocked(findRoleBrand).mockImplementation(async ({ kind, name }) => {
-      const website = name === "West Harbor" ? `https://unavailable-${domain}` : null;
-      return taskResult({ website: kind === "school" ? `https://${domain}` : website });
+      const websites: Record<string, string> = {
+        "Harbor Council": `https://${lookalike}`,
+        "West Harbor": `https://unavailable-${domain}`,
+      };
+
+      return taskResult({
+        website: kind === "school" ? `https://${domain}` : (websites[name] ?? null),
+      });
     });
 
     const run = await startRoleBrands({
       id: randomUUID(),
-      input: { city: null, country: null, keys: [school, employer, failed] },
+      input: { city: null, country: null, keys: [school, employer, failed, impostor] },
       key: randomUUID(),
       kind: "findRoleBrands",
       revision: 1,
@@ -79,6 +88,7 @@ describe(startRoleBrands, () => {
     expect(roles).toMatchObject([
       { lookupKey: null, organizationId: null, placeName: "Central Hospital" },
       { lookupKey: null, organizationId: place.id, placeName: "Harbor" },
+      { lookupKey: null, organizationId: null, placeName: "Harbor Council" },
       { lookupKey: null, organizationId: null, placeName: "West Harbor" },
     ]);
 
