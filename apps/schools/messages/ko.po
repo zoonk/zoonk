@@ -11931,17 +11931,15 @@ msgctxt "Gw337b"
 msgid "A lesson for a child who doesn’t read yet: a voice asks, and they tap a picture."
 msgstr "아직 글을 읽지 못하는 아이를 위한 레슨이에요. 목소리로 질문을 들려주면 그림을 눌러요."
 
-#. Describes a picture for people who can't see it.
 #: src/components/site/lesson-idea.tsx
-msgctxt "mfPECf"
-msgid "A geography lesson where a student finds Brazil on a map."
-msgstr "학생이 지도에서 브라질을 찾는 지리 레슨."
+msgctxt "i_-3Nh"
+msgid "A lesson on sound waves: two waves that cancel out, and why nothing is left."
+msgstr "음파 레슨. 두 파동이 서로 상쇄되고 아무것도 남지 않는 이유를 보여 줘요."
 
-#. Describes a picture for people who can't see it.
 #: src/components/site/lesson-idea.tsx
-msgctxt "MTgeF0"
-msgid "A science lesson where a student tests which rod is charged."
-msgstr "학생이 어떤 막대가 전하를 띠는지 확인하는 과학 레슨."
+msgctxt "wV4ien"
+msgid "A lesson on averages: three friends share their stickers equally."
+msgstr "평균 레슨. 세 친구가 스티커를 똑같이 나눠요."
 
 #. Leads back to the site's first page.
 #: src/components/site/not-found-page.tsx

@@ -4,7 +4,7 @@ import { getExtracted } from "next-intl/server";
 import { PaintMixer } from "./paint-mixer";
 import { Piece } from "./pieces";
 
-/** What a lesson is, shown by one that works and by screens of others: a small child's, geography and science. */
+/** What a lesson is, shown by one that works and by screens of others: a small child's, science and mathematics. */
 export async function LessonIdea({ children, tone }: { children?: React.ReactNode; tone: Tone }) {
   const t = await getExtracted();
 
@@ -62,23 +62,17 @@ export async function LessonIdea({ children, tone }: { children?: React.ReactNod
           phone={[14, 470, 196, -4]}
         />
         <Piece
-          alt={t({
-            description: "Describes a picture for people who can't see it.",
-            message: "A geography lesson where a student finds Brazil on a map.",
-          })}
+          alt={t("A lesson on sound waves: two waves that cancel out, and why nothing is left.")}
           at={[888, 0, 252, 1]}
           layer={3}
-          name="lessonMap"
+          name="lessonWaves"
           phone={null}
         />
         <Piece
-          alt={t({
-            description: "Describes a picture for people who can't see it.",
-            message: "A science lesson where a student tests which rod is charged.",
-          })}
+          alt={t("A lesson on averages: three friends share their stickers equally.")}
           at={[1096, 70, 252, 5]}
           layer={4}
-          name="lessonRods"
+          name="lessonAverage"
           phone={[182, 540, 196, 4]}
         />
       </Scene>

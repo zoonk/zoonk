@@ -11931,17 +11931,15 @@ msgctxt "Gw337b"
 msgid "A lesson for a child who doesn’t read yet: a voice asks, and they tap a picture."
 msgstr "Eine Lektion für ein Kind, das noch nicht lesen kann: Eine Stimme stellt eine Frage, und das Kind tippt auf ein Bild."
 
-#. Describes a picture for people who can't see it.
 #: src/components/site/lesson-idea.tsx
-msgctxt "mfPECf"
-msgid "A geography lesson where a student finds Brazil on a map."
-msgstr "Eine Lektion in Erdkunde, in der ein Kind Brasilien auf der Karte findet."
+msgctxt "i_-3Nh"
+msgid "A lesson on sound waves: two waves that cancel out, and why nothing is left."
+msgstr "Eine Lektion über Schallwellen: Zwei Wellen löschen sich aus, und warum nichts übrig bleibt."
 
-#. Describes a picture for people who can't see it.
 #: src/components/site/lesson-idea.tsx
-msgctxt "MTgeF0"
-msgid "A science lesson where a student tests which rod is charged."
-msgstr "Eine Lektion in Naturwissenschaften, in der ein Kind testet, welcher Stab geladen ist."
+msgctxt "wV4ien"
+msgid "A lesson on averages: three friends share their stickers equally."
+msgstr "Eine Lektion über Durchschnitte: Drei Freunde teilen ihre Sticker gerecht auf."
 
 #. Leads back to the site's first page.
 #: src/components/site/not-found-page.tsx
