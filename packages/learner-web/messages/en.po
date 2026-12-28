@@ -2545,6 +2545,12 @@ msgctxt "cgZ1SZ"
 msgid "What you do there"
 msgstr "What you do there"
 
+#. The field for the one line of a job somebody left, on one's own page.
+#: src/people/own/role-sheet.tsx
+msgctxt "SQ9Wfa"
+msgid "What you did there"
+msgstr "What you did there"
+
 #. A switch in a school's fields: the person still studies there.
 #: src/people/own/role-sheet.tsx
 msgctxt "bFIPof"
@@ -2612,11 +2618,13 @@ msgctxt "T9hImB"
 msgid "Projects you used it in"
 msgstr "Projects you used it in"
 
-#. Over somebody's jobs, to pick the ones a skill was used in.
+#. Over somebody's jobs and schools, to pick the ones a skill was used in.
+#. On somebody's own skill: the jobs, schools and projects it's tied to.
 #: src/people/own/skill-sheets.tsx
-msgctxt "Tz9t87"
-msgid "Jobs you used it in"
-msgstr "Jobs you used it in"
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "WlVj5q"
+msgid "Where you used it"
+msgstr "Where you used it"
 
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx
