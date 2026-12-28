@@ -1,23 +1,16 @@
 import "server-only";
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { PRODUCT_ORDER } from "../products/product-order";
+import { type TeamPage, readTeamPage } from "../_utils/team-page";
 import { type TeamAcademy, readTeamAcademy } from "./read-team-academy";
 
 export type { TeamCourse } from "./read-team-academy";
 
-export type BrandAcademy = TeamAcademy & {
-  color: string | null;
-  language: string;
-  /** The languages the page is written in, the main one first. */
-  languages: string[];
-  /** The page in this language, which an order of its courses, topics or products names. */
-  pageId: string | null;
-  /** What the company offers, for a page with no course yet. */
-  products: { id: string; name: string }[];
+export type BrandAcademy = TeamAcademy &
+  TeamPage & {
   /** The courses with a change someone proposed, to them or to anything in them. */
   waiting: string[];
 };
@@ -67,39 +60,13 @@ export async function getBrandAcademy({
   const { organizationId } = reader;
   cacheTag(siteTag(organizationId));
 
-  const { brandPages, brandSite, products } = foundRow(
-    await db.query.organizations.findFirst({
-      columns: {},
-      where: { id: organizationId },
-      with: {
-        brandPages: { columns: { id: true, language: true } },
-        brandSite: { columns: { color: true, languages: true } },
-        products: {
-          columns: { id: true, name: true },
-          orderBy: PRODUCT_ORDER,
-          where: { archivedAt: { isNull: true } },
-        },
-      },
-    }),
-  );
-
-  const offered = brandSite?.languages ?? [];
-  const languages = offered.filter((code) => brandPages.some((page) => page.language === code));
-  const language = languages.find((code) => code === asked) ?? languages[0] ?? "en";
+  const page = await readTeamPage({ asked, organizationId });
+  const { language } = page;
 
   const [academy, waiting] = await Promise.all([
     readTeamAcademy({ language, organizationId }),
     findWaiting(organizationId),
   ]);
 
-  return {
-    ...academy,
-    color: brandSite?.color ?? null,
-    language,
-    languages,
-    pageId: brandPages.find((page) => page.language === language)?.id ?? null,
-    products,
-    status: "ready",
-    waiting,
-  };
+  return { ...academy, ...page, status: "ready", waiting };
 }

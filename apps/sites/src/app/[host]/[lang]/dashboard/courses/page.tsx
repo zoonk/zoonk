@@ -61,11 +61,10 @@ async function Courses({ searchParams }: Pick<Props, "searchParams">) {
     listBrandCourses({ page: toPageNumber(query.page) }).then(readyOrMissing),
   ]);
 
-  const { color, firstCourses, hidden, languages, products, shelves, waiting } = academy;
+  const { color, hidden, howTo, ideas, languages, loose, pageId, products, topics, waiting } =
+    academy;
 
-  const isEmpty = [firstCourses, hidden, others.courses, shelves].every(
-    (list) => list.length === 0,
-  );
+  const isEmpty = [hidden, howTo, ideas, others.courses].every((list) => list.length === 0);
 
   if (isEmpty) {
     return <Products products={products} />;
@@ -84,7 +83,7 @@ async function Courses({ searchParams }: Pick<Props, "searchParams">) {
         color={color}
         key={academy.language}
         language={academy.language}
-        saved={{ firstCourses, hidden, shelves }}
+        saved={{ hidden, howTo, ideas, loose, pageId, topics }}
         waiting={waiting}
       >
         <OtherCourses courses={others.courses} />

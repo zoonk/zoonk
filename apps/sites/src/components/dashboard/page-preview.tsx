@@ -1,23 +1,23 @@
 "use client";
 
-import { type Academy } from "@zoonk/core/brands/academy/get-academy";
+import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { WantLabel } from "@zoonk/learn/company/want-label";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
+import { SOCIAL_ICONS } from "@zoonk/ui/components/brand-icons";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getSocialNetwork } from "@zoonk/utils/social-networks";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 const COURSES_SHOWN = 3;
 
-function PreviewShelf({
+function PreviewCourses({
   color,
-  shelf: { courses, title },
-}: {
-  color: string | null;
-  shelf: Pick<Academy["shelves"][number], "courses" | "title">;
-}) {
+  courses,
+  title,
+}: Pick<EditableBrandPage, "courses"> & { color: string | null; title: string | null }) {
   return (
     <span className="flex w-full flex-col gap-3">
       {title && <span className="text-sm font-semibold wrap-anywhere">{title}</span>}
@@ -40,24 +40,33 @@ function PreviewShelf({
 /** The company's page in small, as a visitor first sees it. It's a picture: nothing in it can be pressed. */
 export function PagePreview({
   color,
+  courses,
   example,
   line,
+  links,
   logo,
   name,
-  shelves,
   title,
-}: {
+  topics,
+}: Pick<EditableBrandPage, "courses" | "topics"> & {
   color: string | null;
   example: string;
   line: string | null;
+  links: readonly string[];
   logo: string | null;
   /** The company's, which its mark is made from. */
   name: string;
-  shelves: Academy["shelves"];
   title: string;
 }) {
   const t = useExtracted();
-  const pictured = shelves.filter(({ courses }) => courses.length > 0);
+
+  const groups = [...topics, { id: null, name: null }]
+    .map(({ id, name: topic }) => ({
+      courses: courses.filter(({ kind, topicId }) => kind === "idea" && topicId === id),
+      id,
+      topic,
+    }))
+    .filter((group) => group.courses.length > 0);
 
   return (
     <div
@@ -70,13 +79,18 @@ export function PagePreview({
           {title}
         </span>
         {line && <span className="text-muted-foreground text-balance wrap-anywhere">{line}</span>}
+        {links.length > 0 && (
+          <span className="text-muted-foreground flex flex-wrap justify-center gap-4 pt-1">
+            {links.map((link) => {
+              const network = getSocialNetwork(link);
+              const Icon = network && SOCIAL_ICONS[network.name];
+              return Icon && <Icon className="size-4" key={link} />;
+            })}
+          </span>
+        )}
       </span>
-      {pictured.map((shelf) => (
-        <PreviewShelf
-          color={color}
-          key={shelf.id}
-          shelf={{ ...shelf, title: pictured.length > 1 ? shelf.title : null }}
-        />
+      {groups.map(({ courses: listed, id, topic }) => (
+        <PreviewCourses color={color} courses={listed} key={id} title={topic} />
       ))}
       <span className="border-input flex w-full max-w-md flex-col gap-8 rounded-2xl border p-4 text-base shadow-sm">
         <span className="line-clamp-2">

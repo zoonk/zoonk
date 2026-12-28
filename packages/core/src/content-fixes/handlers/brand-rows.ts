@@ -1,4 +1,6 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
+import { readSocialLink } from "@zoonk/utils/social-link";
+import { getSocialNetwork } from "@zoonk/utils/social-networks";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { toNameKey } from "../../library/products/product-keys";
@@ -227,22 +229,23 @@ export const productReleaseSet = sharedRowHandler({
   },
 });
 
-const MAX_LINKS = 12;
-
-function networkOf(link: string): string {
-  return new URL(link).hostname.replace(/^www\./u, "");
-}
-
 const linksSchema = z
   .array(
-    webUrlSchema.refine((link) => link.startsWith("https://"), {
-      error: "must start with https://",
+    webUrlSchema.refine((link) => readSocialLink(link).status === "ready", {
+      error:
+        "must be its own page on a social network, such as https://www.linkedin.com/company/papertrail",
     }),
   )
-  .max(MAX_LINKS)
-  .refine((links) => new Set(links.map((link) => networkOf(link))).size === links.length, {
-    error: "Each network appears once",
-  })
+  .transform((links) =>
+    links.flatMap((link) => {
+      const page = readSocialLink(link);
+      return page.status === "ready" ? [page.link] : [];
+    }),
+  )
+  .refine(
+    (links) => new Set(links.map((link) => getSocialNetwork(link)?.name)).size === links.length,
+    { error: "Each network appears once" },
+  )
   .nullable()
   .meta({
     description:

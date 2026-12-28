@@ -20,6 +20,8 @@ export type EditableBrandPage = {
   company: { color: string | null; logo: string | null; name: string };
   /** The languages its words are ready in, the main one first. */
   languages: string[];
+  /** Its pages on social networks, in the order shown. Null until somebody looked for them. */
+  links: string[] | null;
   page: BrandPageWords | null;
   role: BrandRole;
   subscribed: boolean;
@@ -44,9 +46,9 @@ export async function getBrandPage({
 
   cacheTag(siteTag(reader.organizationId));
 
-  const { brandPages, brandSite, logo, name } = foundRow(
+  const { brandPages, brandSite, links, logo, name } = foundRow(
     await db.query.organizations.findFirst({
-      columns: { logo: true, name: true },
+      columns: { links: true, logo: true, name: true },
       where: { id: reader.organizationId },
       with: {
         brandPages: { columns: { example: true, language: true, line: true } },
@@ -68,6 +70,7 @@ export async function getBrandPage({
     courses: academy?.courses ?? [],
     company: { color: brandSite?.color ?? null, logo, name },
     languages: pages.map((written) => written.language),
+    links,
     page: page ?? null,
     role: reader.role,
     status: "ready",

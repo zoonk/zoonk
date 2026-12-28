@@ -1,73 +1,62 @@
 "use client";
 
-import {
-  type BrandAcademy,
-  type CourseList,
-  type TeamCourse,
-} from "@zoonk/core/brands/academy/get-brand-academy";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { type BrandAcademy, type TeamCourse } from "@zoonk/core/brands/academy/get-brand-academy";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { SortableGroups } from "@zoonk/learn/_components/sortable-groups";
 import { SortableList } from "@zoonk/learn/_components/sortable-list";
+import { Button } from "@zoonk/ui/components/button";
+import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { HiddenCourses } from "./hidden-courses";
-import { type CourseMoves, PageCourseRow } from "./page-course-row";
-import { type PageCoursesState, usePageCourses } from "./use-page-courses";
+import { NO_TOPIC, type PageCoursesState, listTopicCourses } from "./move-course";
+import { PageCourseRow } from "./page-course-row";
+import { TopicDrawer } from "./topic-drawer";
+import { TopicHeading } from "./topic-heading";
+import { usePageCourses } from "./use-page-courses";
 
 type Look = Pick<BrandAcademy, "color" | "language" | "waiting">;
 
-function CourseRows({
-  color,
-  firstNumber,
-  hasLead = false,
-  language,
-  list,
+/** How to use one product, in the order people take its courses. */
+function HowToRows({
+  courses,
   name,
   onHide,
   onReorder,
   waiting,
+  ...look
 }: Look & {
-  /** Numbered from here on, as a how-to list is. */
-  firstNumber?: number;
-  /** Its first course leads the page. */
-  hasLead?: boolean;
-  list: CourseList;
+  courses: readonly TeamCourse[];
   name: string;
   onHide: (id: string) => void;
-  onReorder: (list: CourseList, ids: readonly string[]) => void;
+  onReorder: (courses: readonly TeamCourse[], ids: readonly string[]) => void;
 }) {
-  const { courses } = list;
   const ids = courses.map(({ id }) => id);
-
-  const toMoves = (index: number, course: TeamCourse): CourseMoves => {
-    const moveTo = (place: number) =>
-      onReorder(list, ids.toSpliced(index, 1).toSpliced(place, 0, course.id));
-
-    return {
-      onDown: index < courses.length - 1 ? () => moveTo(index + 1) : undefined,
-      onHide: () => onHide(course.placeId),
-      onUp: index > 0 ? () => moveTo(index - 1) : undefined,
-    };
-  };
 
   return (
     <SortableList
       items={courses.map(({ id, title }) => ({ id, label: title }))}
       label={name}
-      onReorder={(order) => onReorder(list, order)}
+      onReorder={(order) => onReorder(courses, order)}
       renderItem={({ id }, index) => {
         const course = courses.find((row) => row.id === id);
+
+        const moveTo = (place: number) =>
+          onReorder(courses, ids.toSpliced(index, 1).toSpliced(place, 0, id));
 
         return (
           course && (
             <PageCourseRow
-              color={color}
+              {...look}
               course={course}
               isAlone={courses.length === 1}
-              isLead={hasLead && index === 0}
               isWaiting={waiting.includes(id)}
-              language={language}
-              moves={toMoves(index, course)}
-              number={firstNumber === undefined ? undefined : firstNumber + index}
+              moves={{
+                onDown: index < courses.length - 1 ? () => moveTo(index + 1) : undefined,
+                onHide: () => onHide(course.placeId),
+                onUp: index > 0 ? () => moveTo(index - 1) : undefined,
+              }}
+              number={index + 1}
             />
           )
         );
@@ -77,18 +66,14 @@ function CourseRows({
   );
 }
 
-/** How many courses come before each list, so a product's numbers go on from one to the next. */
-function countBefore(lists: readonly CourseList[], index: number): number {
-  return lists.slice(0, index).reduce((sum, { courses }) => sum + courses.length, 0);
-}
-
 /**
- * The page's own courses, in its order and with its pictures: each group of customers, how to use
- * each product, and what's hidden at the end.
+ * The page's own courses, as customers find them: how to use each product first, then each topic's,
+ * and what's hidden at the end.
  */
 export function PageCourses({
   children,
   saved,
+  waiting,
   ...look
 }: Look & {
   /** The company's other courses, over the ones it hid. */
@@ -96,80 +81,157 @@ export function PageCourses({
   saved: PageCoursesState;
 }) {
   const t = useExtracted();
-  const { hide, reorder, show, state } = usePageCourses(saved);
-  const { firstCourses, hidden, shelves } = state;
-  const edits = { ...look, onHide: hide, onReorder: reorder };
-  const pageName = t("Courses");
+  const { language } = look;
 
-  const toGuideName = (product: string) =>
-    t({
-      description:
-        "Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.",
-      message: "How to use {product}",
-      values: { product },
-    });
+  const { hide, move, moveTopic, removeTopic, reorderHowTo, show, state } = usePageCourses({
+    language,
+    saved,
+  });
+
+  /** The topic being named, or a new one. */
+  const [naming, setNaming] = useState<{ topicId: string | null } | null>(null);
+  const { hidden, howTo, loose, topics } = state;
 
   const startName = t({
     description:
-      "Over the first courses for people who just got one of a company's products, one card for each.",
-    message: "Get started",
+      "The first topic of a company's courses, which teach how to use its products, in order.",
+    message: "Start here",
   });
+
+  const otherName =
+    topics.length > 0
+      ? t({
+          description: "Over a company's courses that aren't on any of its page's topics.",
+          message: "No topic",
+        })
+      : t("Courses");
+
+  const names = [
+    ...topics.map(({ elsewhere, id, name }) => ({ id, name: name ?? elsewhere ?? "" })),
+    { id: NO_TOPIC, name: otherName },
+  ];
+
+  const lists = listTopicCourses(state);
+  const place = new Map(lists.flatMap(({ courses }) => courses.map((course) => [course.id, course])));
+
+  const groups = lists
+    .filter(({ courses, id }) => id !== NO_TOPIC || courses.length > 0)
+    .map(({ courses, id }) => ({
+      id,
+      items: courses.map((course) => ({ id: course.id, label: course.title })),
+      label: names.find((topic) => topic.id === id)?.name ?? "",
+    }));
 
   return (
     <>
-      {shelves.flatMap(({ courses, guides, id, title }, index) => {
-        const name = shelves.length > 1 ? title : null;
+      {howTo
+        .filter(({ courses }) => courses.length > 0)
+        .map(({ courses, product }) => {
+          const name =
+            howTo.length > 1
+              ? t({
+                  description:
+                    "Over the courses that teach how to use one of a company's products. {product} is its name.",
+                  message: "Start here: {product}",
+                  values: { product: product.name },
+                })
+              : startName;
 
-        return [
-          courses.length > 0 && (
-            <PageSection key={id}>
-              {name && <PageSectionTitle lang={look.language}>{name}</PageSectionTitle>}
-              {courses.map((list) => (
-                <ListGroup key={list.shelfId}>
-                  <CourseRows
-                    {...edits}
-                    hasLead={index === 0}
-                    list={list}
-                    name={name ?? pageName}
-                  />
-                </ListGroup>
-              ))}
+          return (
+            <PageSection key={product.id}>
+              <PageSectionTitle>{name}</PageSectionTitle>
+              <HowToRows
+                {...look}
+                courses={courses}
+                name={name}
+                onHide={hide}
+                onReorder={reorderHowTo}
+                waiting={waiting}
+              />
             </PageSection>
-          ),
-          ...guides
-            .filter(({ lists }) => lists.length > 0)
-            .map(({ lists, product }) => (
-              <PageSection key={`${id}:${product.id}`}>
-                <PageSectionTitle>{toGuideName(product.name)}</PageSectionTitle>
-                {lists.map((list, position) => (
-                  <ListGroup key={list.shelfId}>
-                    <CourseRows
-                      {...edits}
-                      firstNumber={countBefore(lists, position) + 1}
-                      list={list}
-                      name={toGuideName(product.name)}
-                    />
-                  </ListGroup>
-                ))}
-              </PageSection>
-            )),
-        ];
-      })}
-      {firstCourses.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{startName}</PageSectionTitle>
-          <div className="flex flex-col divide-y">
-            {firstCourses.map((list) => (
-              <ListGroup key={`${list.shelfId}:${list.product.id}`}>
-                <CourseRows {...edits} list={list} name={toGuideName(list.product.name)} />
-              </ListGroup>
-            ))}
-          </div>
-        </PageSection>
-      )}
+          );
+        })}
+      <SortableGroups
+        className="flex flex-col gap-10"
+        groups={groups}
+        onMove={move}
+        renderGroup={({ id, label }, rows) => {
+          const index = topics.findIndex((topic) => topic.id === id);
+          const topic = topics[index];
+
+          return (
+            <PageSection>
+              {topic ? (
+                <TopicHeading
+                  language={language}
+                  onDown={index < topics.length - 1 ? () => moveTopic(id, 1) : undefined}
+                  onRemove={() => removeTopic(id)}
+                  onRename={() => setNaming({ topicId: id })}
+                  onUp={index > 0 ? () => moveTopic(id, -1) : undefined}
+                  topic={topic}
+                />
+              ) : (
+                topics.length > 0 && <PageSectionTitle>{label}</PageSectionTitle>
+              )}
+              {rows}
+            </PageSection>
+          );
+        }}
+        renderItem={({ id }, { groupId, index }) => {
+          const course = place.get(id);
+          const count = groups.find((group) => group.id === groupId)?.items.length ?? 0;
+
+          return (
+            course && (
+              <PageCourseRow
+                {...look}
+                course={course}
+                isAlone={count === 1}
+                isWaiting={waiting.includes(id)}
+                moves={{
+                  onDown:
+                    index < count - 1 ? () => move({ groupId, id, index: index + 1 }) : undefined,
+                  onHide: () => hide(course.placeId),
+                  onUp: index > 0 ? () => move({ groupId, id, index: index - 1 }) : undefined,
+                  topics:
+                    topics.length > 0
+                      ? {
+                          all: names,
+                          current: groupId,
+                          onPick: (picked) =>
+                            move({
+                              groupId: picked,
+                              id,
+                              index: lists.find((list) => list.id === picked)?.courses.length ?? 0,
+                            }),
+                        }
+                      : undefined,
+                }}
+              />
+            )
+          );
+        }}
+      />
+      <Button
+        className="self-start"
+        edge="start"
+        icon={<PlusIcon aria-hidden="true" />}
+        onClick={() => setNaming({ topicId: null })}
+        variant="ghost"
+      >
+        {t("Add a topic")}
+      </Button>
       {children}
       {hidden.length > 0 && (
-        <HiddenCourses color={look.color} courses={hidden} language={look.language} onShow={show} />
+        <HiddenCourses color={look.color} courses={hidden} language={language} onShow={show} />
+      )}
+      {naming && (
+        <TopicDrawer
+          language={language}
+          onClose={() => setNaming(null)}
+          topic={topics.find(({ id }) => id === naming.topicId)}
+          topics={topics}
+        />
       )}
     </>
   );
