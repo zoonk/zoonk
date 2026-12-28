@@ -381,6 +381,21 @@ sealed interface AppRoute : NavKey {
     ) : AppRoute
 
     /**
+     * `/skill-test/{skillTestId}`: the sitting of a skill's test, which gives it its check. `/skill-test` is what comes before
+     * its clock starts, by what it tests: a course's level, or a language's. [profileSkillId] is the skill they typed that it's
+     * for, and [run] writes its questions.
+     */
+    @Serializable
+    data class SkillTest(
+        val skillTestId: String? = null,
+        val courseId: String? = null,
+        val targetLanguage: String? = null,
+        val level: String? = null,
+        val profileSkillId: String? = null,
+        val run: String? = null,
+    ) : AppRoute
+
+    /**
      * `/test-out/{testOutId}`: a test-out's sitting. An offer's tap opens it by what it covers instead, a [chapterId] or a
      * language [level], which starts it (or goes on with the open one of that scope).
      */
@@ -625,7 +640,7 @@ val AppRoute.presentation: Presentation
             -> Presentation.Section(AppSection.Onboarding)
 
             is AppRoute.Session, is AppRoute.QuestionBlock, is AppRoute.Lesson,
-            is AppRoute.MistakePractice, is AppRoute.TestOut,
+            is AppRoute.MistakePractice, is AppRoute.TestOut, is AppRoute.SkillTest,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
             is AppRoute.MindMapStudy, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
@@ -661,7 +676,7 @@ val AppRoute.requirement: Requirement
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
             is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates, is AppRoute.MissionDone,
-            is AppRoute.Ask,
+            is AppRoute.Ask, is AppRoute.SkillTest,
             -> Requirement.Account
 
             is AppRoute.Person -> if (username == null) Requirement.Account else Requirement.None

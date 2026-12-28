@@ -185,7 +185,7 @@ private fun PictureField(
 
 /** Where a skill of theirs shows, and its name when they typed it. */
 @Composable
-internal fun OwnSkillSheet(
+internal fun EditSkillSheet(
     sheet: PageSheet.Skill,
     page: OwnPage,
     pages: OwnPageViewModel,

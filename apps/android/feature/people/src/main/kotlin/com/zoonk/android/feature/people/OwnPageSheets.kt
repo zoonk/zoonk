@@ -59,7 +59,7 @@ internal fun OwnPageSheets(
             PageSheet.MakePrivate -> MakePrivateDialog(pages)
             is PageSheet.Role -> RoleSheet(sheet, page, pages, app, navigator::open)
             is PageSheet.Project -> ProjectSheet(sheet, page, pages)
-            is PageSheet.Skill -> OwnSkillSheet(sheet, page, pages)
+            is PageSheet.Skill -> OwnSkillSheet(sheet, page, pages, app, navigator)
             PageSheet.AddInterest -> AddInterestSheet(page, pages, app)
             is PageSheet.Interest -> InterestSheet(sheet, page, pages)
         }

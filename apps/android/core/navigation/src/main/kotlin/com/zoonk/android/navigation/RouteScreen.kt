@@ -79,6 +79,8 @@ val AppRoute.screen: String
 
             is AppRoute.TestOut -> "test-out"
 
+            is AppRoute.SkillTest -> "skill-test"
+
             is AppRoute.FocusTest -> "focus-test"
 
             is AppRoute.PlacementTest -> "placement-test"

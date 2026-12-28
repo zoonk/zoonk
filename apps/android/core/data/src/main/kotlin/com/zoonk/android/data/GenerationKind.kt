@@ -276,6 +276,16 @@ enum class GenerationKind(
                 "writeMockTexts" to StepPlace.Phase("texts"),
             ),
     ),
+    SkillTestQuestions(
+        label = R.string.testout_writing,
+        phases = listOf(GenerationPhase("questions", 120, R.string.testout_writing)),
+        steps =
+            mapOf(
+                "joinTestOutQuestions" to StepPlace.Join,
+                "testOutQuestionsReady" to StepPlace.Done,
+                "writeTestOutQuestions" to StepPlace.Phase("questions"),
+            ),
+    ),
     TestOutQuestions(
         label = R.string.testout_writing,
         phases =

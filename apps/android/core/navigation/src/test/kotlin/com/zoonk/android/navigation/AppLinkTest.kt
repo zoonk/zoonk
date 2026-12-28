@@ -113,6 +113,10 @@ class AppLinkTest {
             "/pattern/pattern-1" to AppRoute.Mistakes,
             "/test-out/test-out-1" to AppRoute.TestOut(testOutId = "test-out-1"),
             "/test-out/test-out-1?session=session-1" to AppRoute.TestOut(testOutId = "test-out-1", sessionId = "session-1"),
+            "/skill-test/test-1" to AppRoute.SkillTest(skillTestId = "test-1"),
+            "/skill-test?course=course-1&level=beginner&skill=skill-1&run=run-1" to
+                AppRoute.SkillTest(courseId = "course-1", level = "beginner", profileSkillId = "skill-1", run = "run-1"),
+            "/skill-test?language=es&level=B1" to AppRoute.SkillTest(targetLanguage = "es", level = "B1"),
             "/focus-test" to AppRoute.FocusTest(),
             "/focus-test?goal=goal-1" to AppRoute.FocusTest("goal-1"),
             "/placement-test" to AppRoute.PlacementTest(),

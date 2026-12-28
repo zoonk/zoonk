@@ -247,6 +247,16 @@ object AppLink {
                         AppRoute.PlacementTest(goalId = query["goal"])
                     }
 
+                    "skill-test" -> {
+                        AppRoute.SkillTest(
+                            courseId = query["course"],
+                            targetLanguage = query["language"],
+                            level = query["level"],
+                            profileSkillId = query["skill"],
+                            run = query["run"],
+                        )
+                    }
+
                     "level-test" -> {
                         AppRoute.LevelTest(goalId = query["goal"], testOut = query["testOut"] == "1")
                     }
@@ -335,6 +345,10 @@ object AppLink {
 
                     "pattern" -> {
                         AppRoute.Mistakes
+                    }
+
+                    "skill-test" -> {
+                        AppRoute.SkillTest(skillTestId = second)
                     }
 
                     "test-out" -> {

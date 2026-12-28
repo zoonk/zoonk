@@ -166,14 +166,7 @@ internal fun ChoiceQuestionsRun(
         key(shown) {
             if (part.showsScreen) {
                 hint(question)?.let { Eyebrow(it) }
-                question.set?.let { set ->
-                    if (set.listening != null) {
-                        ListeningSet(set, app, playsFor = question.itemId)
-                    } else if (inlineSet) {
-                        ItemSetText(set)
-                    }
-                }
-                ItemSupport(question)
+                RunMaterial(question, app, inlineSet)
             }
             QuestionAnswer(
                 question = question,
@@ -189,6 +182,23 @@ internal fun ChoiceQuestionsRun(
             )
         }
     }
+}
+
+/** What a test's question is about: its recording, which each question starts over, or its text, and what's drawn with it. */
+@Composable
+internal fun RunMaterial(
+    question: Question,
+    app: AppContainer,
+    inlineSet: Boolean,
+) {
+    question.set?.let { set ->
+        if (set.listening != null) {
+            ListeningSet(set, app, playsFor = question.itemId)
+        } else if (inlineSet) {
+            ItemSetText(set)
+        }
+    }
+    ItemSupport(question)
 }
 
 private fun answeredSegments(

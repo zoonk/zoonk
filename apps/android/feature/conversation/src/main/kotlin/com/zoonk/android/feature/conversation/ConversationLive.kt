@@ -438,7 +438,7 @@ private enum class TurnState { Calling, Reconnecting, Goodbye, Character, Muted,
  * wrap-up line and reconnecting announce themselves, since every other change is already heard.
  */
 @Composable
-private fun CallTurn(
+internal fun CallTurn(
     call: LiveCallState,
     name: String,
     parts: List<LanguageConversationObjectivesInner>,
@@ -699,14 +699,7 @@ private fun CallControls(
                 enabled = canMute,
                 modifier = Modifier.size(CONTROL_SIZE),
                 shape = ICON_BUTTON_SHAPE,
-                // Muted reads as a pick: the ink fill, not a lighter tonal one.
-                colors =
-                    IconButtonDefaults.filledTonalIconToggleButtonColors(
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        checkedContainerColor = MaterialTheme.colorScheme.primary,
-                        checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
+                colors = muteColors(),
             ) {
                 Icon(painterResource(if (off) R.drawable.ic_mic_off else R.drawable.ic_mic), contentDescription = label, modifier = glyph)
             }
@@ -728,6 +721,16 @@ private fun CallControls(
         }
     }
 }
+
+/** Muted reads as a pick: the ink fill, not a lighter tonal one. */
+@Composable
+internal fun muteColors() =
+    IconButtonDefaults.filledTonalIconToggleButtonColors(
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        checkedContainerColor = MaterialTheme.colorScheme.primary,
+        checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+    )
 
 /** A call control as phones show them: the button, its name under it, muted with it while it can't be used. */
 @Composable
@@ -815,7 +818,7 @@ private suspend fun LazyListState.scrollToEnd(animate: Boolean) {
 }
 
 private const val BUBBLE_SHARE = 0.8f
-private val CONTROL_SIZE = 56.dp
+internal val CONTROL_SIZE = 56.dp
 private const val HEARD_RING_ALPHA = 0.4f
 private const val TRANSCRIPT_TAIL = 3
 
