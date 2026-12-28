@@ -16,6 +16,7 @@ import {
   makeTestSchool,
   ready,
 } from "../_test-utils/test-school";
+import { type SchoolsDb } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { listToday } from "../day/list-today";
 import { seeClassLearning } from "../day/see-class-learning";
@@ -55,6 +56,33 @@ function say(workId: string, questionId: string, selectedIndex = 0) {
 
 function answer(workId: string, questionId: string) {
   return changeSchool(answerTest, say(workId, questionId));
+}
+
+/** A student's press that arrives while their teacher's change to the test isn't saved yet. */
+function whileTeacherHolds<T>({
+  assignmentId,
+  change,
+  press,
+  school,
+}: {
+  assignmentId: string;
+  change: (client: SchoolsDb) => PromiseLike<unknown>;
+  press: () => Promise<T>;
+  school: TestSchool;
+}) {
+  return school.within(async (client) => {
+    await client.execute(
+      sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`,
+    );
+
+    const [holder] = (await client.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
+      .rows;
+
+    const pressed = asAnotherRequest(press);
+    await asAnotherRequest(() => waitForBlockedStatement(holder?.pid ?? 0, /FROM assignments/u));
+    await change(client);
+    return { pressed };
+  });
 }
 
 describe("a test on a screen", () => {
@@ -431,27 +459,18 @@ describe("a test on a screen", () => {
 
     await signInWithSchoolSession({ personId: school.personId(ANA), schoolId: school.schoolId });
 
-    const saving = await school.within(async (client) => {
-      await client.execute(
-        sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`,
-      );
-
-      const [holder] = (await client.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
-        .rows;
-
-      const answering = asAnotherRequest(() => changeSchool(answerTest, sent));
-
-      await asAnotherRequest(() => waitForBlockedStatement(holder?.pid ?? 0, /FROM assignments/u));
-
-      await client
-        .update(tables.works)
-        .set({ endsAt: new Date(START.getTime() + 60 * 60_000) })
-        .where(eq(tables.works.id, sent.workId));
-
-      return { answering };
+    const saving = await whileTeacherHolds({
+      assignmentId,
+      change: (client) =>
+        client
+          .update(tables.works)
+          .set({ endsAt: new Date(START.getTime() + 60 * 60_000) })
+          .where(eq(tables.works.id, sent.workId)),
+      press: () => changeSchool(answerTest, sent),
+      school,
     });
 
-    await expect(saving.answering).resolves.toMatchObject({
+    await expect(saving.pressed).resolves.toMatchObject({
       data: { isOver: false, leftMs: 60 * 60_000 },
     });
   });
@@ -460,26 +479,18 @@ describe("a test on a screen", () => {
     const assignmentId = await giveOnScreens(school, null);
     await signInWithSchoolSession({ personId: school.personId(ANA), schoolId: school.schoolId });
 
-    const ending = await school.within(async (client) => {
-      await client.execute(
-        sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`,
-      );
-
-      const [holder] = (await client.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
-        .rows;
-
-      const starting = asAnotherRequest(() => changeSchool(startTest, { assignmentId }));
-      await asAnotherRequest(() => waitForBlockedStatement(holder?.pid ?? 0, /assignments|works/u));
-
-      await client
-        .update(tables.assignments)
-        .set({ dueAt: new Date(START.getTime() - 1000) })
-        .where(eq(tables.assignments.id, assignmentId));
-
-      return { starting };
+    const ending = await whileTeacherHolds({
+      assignmentId,
+      change: (client) =>
+        client
+          .update(tables.assignments)
+          .set({ dueAt: new Date(START.getTime() - 1000) })
+          .where(eq(tables.assignments.id, assignmentId)),
+      press: () => changeSchool(startTest, { assignmentId }),
+      school,
     });
 
-    await expect(ending.starting).resolves.toMatchObject({ status: "refused" });
+    await expect(ending.pressed).resolves.toMatchObject({ status: "refused" });
   });
 
   it("keeps the last answer to each question, says nothing of what's right, and is done once", async () => {
