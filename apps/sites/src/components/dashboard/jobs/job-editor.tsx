@@ -132,6 +132,11 @@ export function JobEditor({
 
     setOpen(null);
 
+    const added = {
+      create: Object.fromEntries(Object.entries(set).filter(([, value]) => value !== null)),
+      model: "BrandOpening",
+    };
+
     publish({
       message: job ? t("The job is updated") : t("The job is on your page"),
       onPublished: (kept) => {
@@ -142,7 +147,7 @@ export function JobEditor({
           router.push("/dashboard/jobs");
         }
       },
-      save: () =>
+      save: (keyOf) =>
         job
           ? publishEditsAction([
               ...(Object.keys(set).length > 0
@@ -150,10 +155,7 @@ export function JobEditor({
                 : []),
               ...taught.edits,
             ])
-          : publishChangeAction({
-              create: Object.fromEntries(Object.entries(set).filter(([, value]) => value !== null)),
-              model: "BrandOpening",
-            }),
+          : publishChangeAction(added, keyOf(added)),
     });
   };
 

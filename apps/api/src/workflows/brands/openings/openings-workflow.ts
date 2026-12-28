@@ -2,6 +2,7 @@ import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import { closeMissingOpenings, readJobsPage } from "@zoonk/core/brands/openings/jobs-page";
 import { listOwedMatches } from "@zoonk/core/brands/openings/match-lines";
 import {
+  countFailedReading,
   holdPostingWork,
   listOwedPostings,
   readOwedPosting,
@@ -9,6 +10,7 @@ import {
 import { readPosting } from "@zoonk/core/brands/openings/read-posting";
 import {
   type OwedTranslation,
+  countFailedTranslation,
   listOwedTranslations,
   translateOwedPosting,
 } from "@zoonk/core/brands/openings/translate-postings";
@@ -52,6 +54,16 @@ async function translateOwedPostingStep({
   return collectCourseContentTags(() => runUnderHold(holdId, () => translateOwedPosting(input)));
 }
 
+async function countFailedReadingStep(input: { organizationId: string; sourceId: string }) {
+  "use step";
+  return countFailedReading(input);
+}
+
+async function countFailedTranslationStep(input: OwedTranslation) {
+  "use step";
+  return countFailedTranslation(input);
+}
+
 async function listOwedMatchesStep(organizationId: string) {
   "use step";
   return listOwedMatches(organizationId);
@@ -74,13 +86,18 @@ async function closeMissingOpeningsStep(input: { listed: string[]; organizationI
   return collectCourseContentTags(() => closeMissingOpenings(input));
 }
 
-/** With no room on the company's bill it stays owed, and the next day's run asks again. */
+/**
+ * With no room on the company's bill it stays owed, and the next day's run asks again. So does work
+ * that failed, a few times.
+ */
 async function payFor({
+  onFailed,
   organizationId,
   run,
   runId,
   workId,
 }: {
+  onFailed: () => Promise<void>;
   organizationId: string;
   run: (holdId: string) => Promise<unknown>;
   runId: string;
@@ -94,6 +111,9 @@ async function payFor({
 
   try {
     await run(work.holdId);
+  } catch (error) {
+    await onFailed();
+    throw error;
   } finally {
     await settleHoldStep(work.holdId);
   }
@@ -134,6 +154,7 @@ export async function openingsWorkflow(organizationId: string): Promise<void> {
     postings.map((sourceId) =>
       payFor({
         ...paid,
+        onFailed: () => countFailedReadingStep({ organizationId, sourceId }),
         run: (holdId) =>
           deliverCourseContent(readOwedPostingStep({ holdId, organizationId, sourceId })),
         workId: sourceId,
@@ -148,6 +169,7 @@ export async function openingsWorkflow(organizationId: string): Promise<void> {
     translations.map((translation) =>
       payFor({
         ...paid,
+        onFailed: () => countFailedTranslationStep(translation),
         run: (holdId) => deliverCourseContent(translateOwedPostingStep({ ...translation, holdId })),
         workId: `${translation.openingId}:${translation.language}`,
       }),

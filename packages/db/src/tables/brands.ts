@@ -592,6 +592,34 @@ export const openingLineSkills = pgTable(
   ],
 );
 
+/**
+ * How work on a job's posting went: reading it, translating it into a language or tying it to the
+ * lessons in one. It's about one `revision` of what that work reads, so a changed posting starts over.
+ */
+export const postingWork = pgTable(
+  "posting_work",
+  {
+    /** Null while it only failed. */
+    doneAt: timestamp("done_at", { precision: 3 }),
+    /** Runs that failed after their retries. Enough of them and nobody pays for another. */
+    failures: smallint().default(0).notNull(),
+    /** The work and what it's on, such as `translate:<opening>:pt`. */
+    id: text().primaryKey(),
+    organizationId: uuid("organization_id").notNull(),
+    revision: text().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "posting_work_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("posting_work_organization_id_idx").on(t.organizationId),
+  ],
+);
+
 /** The company's products a job works on. */
 export const openingProducts = pgTable(
   "opening_products",

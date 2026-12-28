@@ -35,6 +35,8 @@ import { answerRow } from "./sitting-state";
 import { startSkillTest } from "./start";
 import { submitSkillTestTalk, submitSkillTestText } from "./submissions";
 
+const TEXT = "Could I visit the apartment tomorrow? I have a few questions. ".repeat(5).trim();
+
 const input = {
   language: "pt",
   moreTime: false,
@@ -295,7 +297,7 @@ describe("a language sitting", () => {
 
     await answerAll(sitting, (index) => index < 5, sitting.questions.slice(8));
     gradesAtTheirLevel();
-    const text = "Could I visit the apartment tomorrow?";
+    const text = TEXT;
     await submitSkillTestText(id, { isDone: false, text: "Could I" });
 
     await expect(getSkillTest(id)).resolves.toMatchObject({
@@ -419,7 +421,7 @@ describe("a language sitting", () => {
       });
 
       await answerAll(sitting);
-      await submitSkillTestText(id, { isDone: true, text: "Could I visit tomorrow?" });
+      await submitSkillTestText(id, { isDone: true, text: TEXT });
       await fail(conversationId);
 
       await expect(callSeconds(user.id)).resolves.toBe(0);
@@ -497,7 +499,7 @@ describe("a language sitting", () => {
   it("never stops the clock for a refused offer, a call cut short or words nobody heard", async () => {
     const { conversationId, id, sitting, user } = await sit();
     await answerAll(sitting);
-    await submitSkillTestText(id, { isDone: true, text: "Could I visit tomorrow?" });
+    await submitSkillTestText(id, { isDone: true, text: TEXT });
 
     const isRunning = () =>
       expect(getSkillTest(id)).resolves.toMatchObject({
@@ -570,7 +572,7 @@ describe("a language sitting", () => {
   it("goes on with a call its line dropped from, without saying anything twice", async () => {
     const { conversationId, id, sitting } = await sit();
     await answerAll(sitting);
-    await submitSkillTestText(id, { isDone: true, text: "Could I visit tomorrow?" });
+    await submitSkillTestText(id, { isDone: true, text: TEXT });
     const connectionId = await connectionOf(conversationId);
     await talked(connectionId, 60);
 
@@ -626,6 +628,30 @@ describe("a language sitting", () => {
     });
   });
 
+  it("keeps a short text as a draft until time runs out and grades it against the assigned length", async () => {
+    const { id, sitting } = await sit();
+    await answerAll(sitting);
+    const handIn = () => submitSkillTestText(id, { isDone: true, text: "Hi." });
+
+    await expect(handIn()).resolves.toMatchObject({ status: "invalidItem" });
+    await expect(getSkillTest(id)).resolves.toMatchObject({ sitting: { stage: "writing" } });
+
+    await db
+      .update(tables.skillTests)
+      .set({ dueAt: new Date(Date.now() - 1000) })
+      .where(eq(tables.skillTests.id, id));
+
+    await expect(handIn()).resolves.toMatchObject({ status: "ready" });
+
+    gradesAtTheirLevel();
+    await finishSkillTest(id);
+
+    expect(vi.mocked(gradeWritingEvidence).mock.calls.at(-1)?.[0]).toMatchObject({
+      context: expect.stringMatching(/50\D+1\b/u),
+      text: "Hi.",
+    });
+  });
+
   it("charges the time they talked: none for a call never made, all of it for one still going", async () => {
     const late = await sit();
 
@@ -644,7 +670,7 @@ describe("a language sitting", () => {
 
     const early = await sit();
     await answerAll(early.sitting);
-    await submitSkillTestText(early.id, { isDone: true, text: "Could I visit tomorrow?" });
+    await submitSkillTestText(early.id, { isDone: true, text: TEXT });
     const connectionId = await connectionOf(early.conversationId);
     await talked(connectionId, 5, "live");
     await hears(connectionId, [CHARACTER, LEARNER]);

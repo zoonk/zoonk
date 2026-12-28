@@ -1,4 +1,5 @@
 import "server-only";
+import { readSocialLink } from "@zoonk/utils/social-links";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -31,6 +32,16 @@ function toHome(website: string | null, isSearched: (url: string) => boolean) {
   }
 
   const url = new URL(website);
+
+  // A hosted page identifies its tenant only by its path. Never turn it into the host's brand.
+  if (
+    !/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/?)?$/iu.test(url.pathname) ||
+    url.search ||
+    url.hash ||
+    readSocialLink(website)
+  ) {
+    return null;
+  }
 
   return url.protocol === "https:" && !url.username && !url.password && !url.port
     ? url.origin

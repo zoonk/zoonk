@@ -137,19 +137,28 @@ describe(brandWordsWorkflow, () => {
     expect(describeProduct).toHaveBeenCalledOnce();
   });
 
-  it("still writes the products when the topics fail, and owes only the topics", async () => {
+  it("leaves a product for the run that puts its courses on topics", async () => {
     const reports = recordFailureReports();
     const organizationId = await oldPage();
-    vi.mocked(organizeAcademy).mockRejectedValue(new Error("busy"));
+    vi.mocked(organizeAcademy).mockRejectedValueOnce(new Error("busy"));
     await brandWordsWorkflow(organizationId);
 
     await expect(readPage(organizationId)).resolves.toMatchObject({
       brandTopics: [],
-      products: [{ words: [{ line: "An app for invoices." }], wordsOwedAt: null }],
+      products: [{ uses: [], wordsOwedAt: expect.any(Date) }],
       topicAttempts: 1,
       topicsOwedAt: expect.any(Date),
     });
 
     expect(JSON.stringify(reports)).toContain("brandTopics");
+
+    await brandWordsWorkflow(organizationId);
+    const { brandTopics, products } = await readPage(organizationId);
+
+    expect(brandTopics).toHaveLength(1);
+
+    expect(products).toMatchObject([
+      { uses: [{ topicId: brandTopics[0]?.id }], wordsOwedAt: null },
+    ]);
   });
 });

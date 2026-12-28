@@ -84,6 +84,10 @@ export const CATALOG_RULES = [
         text: /^(?:\{time\} left today$|(?:%\S+|\{count, plural, one \{#) left today\b)/iu,
       },
       {
+        reason: "When a job or a course somebody had ended, in the fields of their own page.",
+        text: /^End date$/u,
+      },
+      {
         reason:
           "Counts the days the learner studied: what they did, never a schedule they kept or missed.",
         text: /^(?:Your study days, lessons finished\b|Your belt, Energy, study days\b|%\S+ study days in the past\b)/iu,

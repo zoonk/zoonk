@@ -5,7 +5,7 @@ import { getCountryChoices, isCountryCode } from "@zoonk/utils/countries";
 import { normalizeString } from "@zoonk/utils/string";
 import { oweFollowUps, recordFollowUps } from "../../follow-ups/owe-follow-ups";
 
-type Place = Pick<ProfileRole, "kind" | "placeName">;
+type Place = Pick<ProfileRole, "isCurrent" | "kind" | "placeName">;
 
 function location({
   home,
@@ -39,34 +39,55 @@ export async function askForBrands(
   tx: TransactionClient,
   { places, source, userId }: { places: Place[]; source: "cv" | "edit"; userId: string },
 ) {
-  const owner = await tx.query.users.findFirst({
-    columns: { id: true },
-    where: { id: userId },
-    with: {
-      learningProfile: { columns: { homeCountry: true } },
-      profile: { columns: { language: true, place: true } },
-    },
-  });
+  const needsLocation = (place: Place) => place.isCurrent && place.kind === "work";
 
-  const { city, country } = location({
+  const owner = places.some((place) => needsLocation(place))
+    ? await tx.query.users.findFirst({
+        columns: { id: true },
+        where: { id: userId },
+        with: {
+          learningProfile: { columns: { homeCountry: true } },
+          profile: { columns: { language: true, place: true } },
+        },
+      })
+    : null;
+
+  const current = location({
     home: owner?.learningProfile?.homeCountry ?? null,
     language: owner?.profile?.language ?? null,
     place: owner?.profile?.place ?? null,
   });
 
-  const keys = places.map(({ kind, placeName }) =>
-    createHash("sha256")
-      .update(JSON.stringify([kind, placeKey(placeName), city?.toLowerCase(), country]))
-      .digest("hex"),
-  );
+  const unknown = { city: null, country: null };
 
+  const searches = places.map((place) => {
+    const hints = needsLocation(place) ? current : unknown;
+
+    const key = createHash("sha256")
+      .update(
+        JSON.stringify([
+          place.kind,
+          placeKey(place.placeName),
+          hints.city?.toLowerCase(),
+          hints.country,
+        ]),
+      )
+      .digest("hex");
+
+    return { hints, key };
+  });
+
+  const groups = Map.groupBy(searches, ({ hints }) => hints);
   const record = source === "cv" ? recordFollowUps : oweFollowUps;
 
   await record({
     db: tx,
-    followUps: [{ input: { city, country, keys: [...new Set(keys)] }, kind: "findRoleBrands" }],
+    followUps: [...groups].map(([hints, group]) => ({
+      input: { ...hints, keys: [...new Set(group.map(({ key }) => key))] },
+      kind: "findRoleBrands",
+    })),
     userId,
   });
 
-  return keys;
+  return searches.map(({ key }) => key);
 }

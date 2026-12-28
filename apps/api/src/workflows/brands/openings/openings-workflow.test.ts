@@ -2,11 +2,14 @@ import { randomUUID } from "node:crypto";
 import { getCurrentHold } from "@zoonk/ai/provenance/hold";
 import { readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
 import { translateJobPosting } from "@zoonk/ai/tasks/brands/translate-job-posting";
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { taskResult } from "@zoonk/testing/task-result";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getWorkflowMetadata } from "workflow";
 import { payingCompany } from "../../../../../../packages/core/src/_test-utils/company-learner";
+import { writeOwnLines } from "../../../../../../packages/core/src/brands/openings/_utils/line-rows";
 import { openingsWorkflow } from "./openings-workflow";
 
 vi.mock(import("undici"), async (importOriginal) => ({
@@ -136,5 +139,52 @@ describe(openingsWorkflow, () => {
 
     expect(holds).toHaveLength(1);
     await expect(listOpenings(organizationId)).resolves.toHaveLength(1);
+  });
+
+  it("stops paying for a translation that keeps failing, until the posting changes", async () => {
+    recordFailureReports();
+    const organizationId = await hiringCompany();
+
+    await db
+      .update(tables.brandSites)
+      .set({ languages: ["en", "pt"] })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
+    const tried = new Set<string | undefined>();
+
+    vi.mocked(translateJobPosting).mockImplementation(async () => {
+      tried.add(getCurrentHold());
+      throw new Error("A line of the posting has no translation.");
+    });
+
+    const runDaily = async (days: number) => {
+      for (let day = 0; day < days; day += 1) {
+        vi.mocked(getWorkflowMetadata).mockReturnValue({
+          ...getWorkflowMetadata(),
+          workflowRunId: randomUUID(),
+        });
+
+        // oxlint-disable-next-line no-await-in-loop -- One day after another.
+        await openingsWorkflow(organizationId);
+      }
+    };
+
+    await runDaily(5);
+
+    expect(tried.size).toBe(3);
+
+    const [opening] = await listOpenings(organizationId);
+
+    await db.transaction((tx) =>
+      writeOwnLines(tx, {
+        language: "en",
+        lines: [{ section: "does", text: "You repair wheels." }],
+        openingId: foundRow(opening).id,
+      }),
+    );
+
+    await runDaily(1);
+
+    expect(tried.size).toBe(4);
   });
 });

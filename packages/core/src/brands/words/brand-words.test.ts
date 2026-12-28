@@ -334,6 +334,21 @@ describe("Writing what a product's page says", () => {
     await expect(findProductWork(product.id)).resolves.toBeNull();
   });
 
+  it("waits for the page's topics, and goes on without them once they failed three times", async () => {
+    const { organizationId, place, product } = await company();
+    await place("Ask for a deposit");
+    vi.mocked(organizeAcademy).mockRejectedValue(new Error("busy"));
+
+    for (let run = 0; run < 3; run += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- One day after another.
+      await expect(takeProducts(organizationId)).resolves.toStrictEqual([]);
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await expect(organize(organizationId)).rejects.toThrow("busy");
+    }
+
+    await expect(takeProducts(organizationId)).resolves.toMatchObject([{ productId: product.id }]);
+  });
+
   it("waits for a product's courses, then takes it once", async () => {
     const { organizationId, product } = await company();
 
@@ -462,6 +477,40 @@ describe(listBrandsOwedWords, () => {
       .set({ wordsOwedAt: null })
       .where(eq(tables.products.id, product.id));
 
+    await expect(isListed(organizationId)).resolves.toBe(false);
+  });
+
+  it("lists a page whose topics lack a name in a language it's in, and no page that lacks none", async () => {
+    const { organizationId, place, product } = await company({ site: { languages: ["en", "pt"] } });
+    const words = { en: "Getting paid" };
+    const topic = await brandTopicFixture({ organizationId, words });
+    const courseId = await place("Collect a deposit", { brandTopicId: topic.id });
+
+    await Promise.all([
+      db
+        .update(tables.courses)
+        .set({ imageUrl: "https://example.org/cover.png" })
+        .where(eq(tables.courses.id, courseId)),
+      db
+        .update(tables.organizations)
+        .set({ links: [] })
+        .where(eq(tables.organizations.id, organizationId)),
+      db
+        .update(tables.products)
+        .set({ wordsOwedAt: null })
+        .where(eq(tables.products.id, product.id)),
+    ]);
+
+    vi.mocked(organizeAcademy).mockRejectedValueOnce(new Error("busy"));
+
+    await expect(organize(organizationId)).rejects.toThrow("busy");
+    await expect(isListed(organizationId)).resolves.toBe(true);
+
+    await db
+      .insert(tables.brandTopicWords)
+      .values({ language: "pt", name: "Receber", topicId: topic.id });
+
+    await expect(organize(organizationId)).resolves.toBe(false);
     await expect(isListed(organizationId)).resolves.toBe(false);
   });
 });

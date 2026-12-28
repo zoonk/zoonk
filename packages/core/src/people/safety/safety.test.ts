@@ -223,6 +223,7 @@ describe("what staff do about a page", () => {
     await expect(askForPageReview("It's really me")).resolves.toStrictEqual({ status: "reported" });
 
     await askForPageReview("It's really me");
+
     await expect(getOwnPage()).resolves.toMatchObject({ page: { isReviewAsked: true } });
 
     mockAdminSession(staff.id);

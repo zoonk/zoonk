@@ -1,7 +1,9 @@
 import "server-only";
 import { setTimeout as delay } from "node:timers/promises";
 import { type TransactionClient, db, eq, tables } from "@zoonk/db";
+import { isCefrLevel } from "@zoonk/utils/cefr";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { countWords } from "@zoonk/utils/string";
 import { connectedTalkSeconds } from "../language/conversations/_utils/live-call-money";
 import { unchanged } from "../learner/_utils/write-learner-change";
 import { type Saved, changeSitting } from "./change-sitting";
@@ -9,7 +11,7 @@ import { readHeard, wasHeard } from "./heard-calls";
 import { ownUser } from "./levels";
 import { pauseClock } from "./pause-clock";
 import { answerRow, isBeingGraded } from "./sitting-state";
-import { type SkillTestText, passRules } from "./skill-test-contract";
+import { type SkillTestText, WRITING_WORDS, passRules } from "./skill-test-contract";
 
 const READY = { status: "ready" } as const;
 const INVALID = { status: "invalidItem" } as const;
@@ -20,13 +22,23 @@ export async function submitSkillTestText(
   { isDone, text }: SkillTestText,
 ): Promise<Saved> {
   return changeSitting(id, async (tx, state) => {
-    if (state.stage === "question" || (isDone && !text.trim())) {
+    if (state.stage === "question") {
       return unchanged(INVALID);
     }
 
     // A save landing late never replaces what's being graded.
     if (state.stage !== "writing" || isBeingGraded(state.writing?.answer)) {
       return unchanged(READY);
+    }
+
+    const { dueAt, level, pausedAt } = state.sitting;
+
+    if (
+      isDone &&
+      (pausedAt || dueAt.getTime() > Date.now()) &&
+      (!isCefrLevel(level) || countWords(text) < WRITING_WORDS[level])
+    ) {
+      return unchanged(INVALID);
     }
 
     const answer = { isDone, kind: "writing", text };

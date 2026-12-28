@@ -61,7 +61,7 @@ export const skillTestTextSchema = z
       .boolean()
       .meta({
         description:
-          "False keeps what's written so far, so it opens on any device; true hands it in and moves on",
+          "False saves a draft. True hands it in and requires the assigned word count unless time has run out",
       }),
     text: z.string().max(MAX_TEXT),
   })

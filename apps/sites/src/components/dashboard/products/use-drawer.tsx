@@ -103,6 +103,11 @@ export function UseDrawer({
       return;
     }
 
+    const added = {
+      create: { productId, topicId: words.topicId, words: { [language]: said } },
+      model: "ProductUse",
+    };
+
     publish({
       message: use ? t("Updated") : t({ message: "Added" }),
       onPublished: (kept) => {
@@ -112,7 +117,7 @@ export function UseDrawer({
           onClose();
         }
       },
-      save: () =>
+      save: (keyOf) =>
         use
           ? publishPagePartAction({
               edits: [
@@ -130,10 +135,7 @@ export function UseDrawer({
                 },
               ],
             })
-          : publishChangeAction({
-              create: { productId, topicId: words.topicId, words: { [language]: said } },
-              model: "ProductUse",
-            }),
+          : publishChangeAction(added, keyOf(added)),
     });
   }
 
