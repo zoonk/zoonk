@@ -88,6 +88,11 @@ msgctxt "0coplJ"
 msgid "Account unavailable"
 msgstr "Account non disponibile"
 
+#. [under-its-number] The count is already shown above this label.
+msgctxt "0f07OL"
+msgid "topics to go"
+msgstr "argomenti rimanenti"
+
 #. Accessibility status while the next course page loads.
 msgctxt "0hVy1i"
 msgid "Loading more courses"
@@ -105,6 +110,11 @@ msgstr "{count, plural, one {Prima prepariamo {arg1} lezione e la conteggiamo tr
 msgctxt "0pjBaX"
 msgid "{count, plural, one {Review: you can change # more answer.} other {Review: you can change # more answers.}}"
 msgstr "{count, plural, one {Revisione: puoi cambiare ancora # risposta.} many {Revisione: puoi cambiare ancora # risposte.} other {Revisione: puoi cambiare ancora # risposte.}}"
+
+#. [under-its-number] The count is already shown above this label.
+msgctxt "0qO9GT"
+msgid "topic to go"
+msgstr "argomento rimanente"
 
 #. On Today's row of free lessons, beside their cells: how many are left, as in "2 left".
 msgctxt "0sGlTF"
@@ -2368,6 +2378,11 @@ msgctxt "dqUF6i"
 msgid "Open the mind map of {arg1}"
 msgstr "Apri la mappa mentale di {arg1}"
 
+#. [under-its-number] The count is already shown above this label.
+msgctxt "duX4Ih"
+msgid "skills to go"
+msgstr "competenze rimanenti"
+
 msgctxt "dwtLfl"
 msgid "Your Zoonk data was deleted, but Apple couldn’t confirm that Zoonk was removed from your Apple ID. Remove Zoonk from Sign in with Apple to finish."
 msgstr "I tuoi dati su Zoonk sono stati eliminati, ma Apple non ha potuto confermare la rimozione di Zoonk dal tuo Apple ID. Rimuovi Zoonk da Accedi con Apple per completare l’operazione."
@@ -2490,6 +2505,10 @@ msgstr "Hai sistemato tutte le carte. Scegline una per spostarla."
 msgctxt "g64lG1"
 msgid "Upload the official notice so your plan follows the real exam."
 msgstr "Carica il bando ufficiale per avere un piano basato sull’esame che dovrai sostenere."
+
+msgctxt "gI-mxF"
+msgid "Pass for a ✓ on your page"
+msgstr "Supera per ottenere un ✓ sulla tua pagina"
 
 #. On one exam's plan. The names are the learner's other exams that test some of the same topics
 msgctxt "gKK_ze"
@@ -3076,6 +3095,11 @@ msgctxt "uVhi0X"
 msgid "You say: {arg1}"
 msgstr "Dici: {arg1}"
 
+#. [under-its-number] The count is already shown above this label.
+msgctxt "uWY0vd"
+msgid "skill to go"
+msgstr "competenza rimanente"
+
 #. %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link.
 msgctxt "uYthMf"
 msgid "By continuing, you agree to the Zoonk {arg1} and {arg2}."
@@ -3321,6 +3345,11 @@ msgstr "mostra la risposta"
 msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "Ripristina acquisti"
+
+#. Words written and the number needed.
+msgctxt "xm12eY"
+msgid "{arg1} of {arg2} words"
+msgstr "{arg1} di {arg2} parole"
 
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
