@@ -74,7 +74,7 @@ async function Year({ canClose, ...school }: Search & { canClose: boolean; schoo
   );
 }
 
-async function AddDaysAction({ searchParams }: Search) {
+async function AddDaysAction({ searchParams, size }: Search & { size: "bar" | "sm" }) {
   const current = await getCurrentSchool();
 
   if (!current || !canKeepClasses(current.areas)) {
@@ -82,7 +82,7 @@ async function AddDaysAction({ searchParams }: Search) {
   }
 
   const shown = await readShownYear({ schoolId: current.school.id, searchParams });
-  return shown && shown.year.state !== "closed" && <AddDays year={shown.year} />;
+  return shown && shown.year.state !== "closed" && <AddDays size={size} year={shown.year} />;
 }
 
 export default async function SchoolYearPage({ searchParams }: PageProps<"/[lang]/settings/year">) {
@@ -90,11 +90,11 @@ export default async function SchoolYearPage({ searchParams }: PageProps<"/[lang
 
   return (
     <SettingsPage
-      actions={
+      renderAction={(size) => (
         <Suspense fallback={null}>
-          <AddDaysAction searchParams={searchParams} />
+          <AddDaysAction searchParams={searchParams} size={size} />
         </Suspense>
-      }
+      )}
       title={t({ description: "The months a school teaches in.", message: "School year" })}
       wide
     >

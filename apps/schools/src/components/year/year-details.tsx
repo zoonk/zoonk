@@ -7,34 +7,20 @@ import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { formatIsoDateRange } from "@zoonk/utils/date-format";
-import {
-  CalendarRangeIcon,
-  CircleAlertIcon,
-  ClockIcon,
-  Repeat2Icon,
-  SplitIcon,
-} from "lucide-react";
+import { CalendarRangeIcon, CircleAlertIcon, ClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import {
-  CycleSheet,
-  DatesSheet,
-  DayLengthSheet,
-  HolidaySheet,
-  SplitSheet,
-  toCycleKey,
-  useCycleNames,
-} from "./year-sheets";
+import { CycleRow, SplitRow } from "./year-choices";
+import { DatesSheet, DayLengthSheet, HolidaySheet } from "./year-sheets";
 import { type YearCalendar, type YearView } from "./year-view";
 
-type Open = "cycle" | "dates" | "dayLength" | "split" | { holiday: string } | null;
+type Open = "dates" | "dayLength" | { holiday: string } | null;
 
 /** How this year is laid out, each line opening what changes it. */
 export function YearDetails({ calendar, year }: { calendar: YearCalendar; year: YearView }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const today = useIsoToday();
-  const cycles = useCycleNames();
   const formatDuration = useFormatDuration();
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
@@ -73,14 +59,7 @@ export function YearDetails({ calendar, year }: { calendar: YearCalendar; year: 
           onOpen={() => setOpen("dates")}
           value={formatIsoDateRange({ end: year.ends, locale, start: year.starts, today })}
         />
-        {year.splits.length > 1 && (
-          <DetailRow
-            icon={SplitIcon}
-            label={t("How the year is split")}
-            onOpen={() => setOpen("split")}
-            value={year.splits.find(({ isUsed }) => isUsed)?.name}
-          />
-        )}
+        {year.splits.length > 1 && <SplitRow year={year} />}
         {countsTime && minutesADay !== null && (
           <DetailRow
             icon={ClockIcon}
@@ -89,19 +68,12 @@ export function YearDetails({ calendar, year }: { calendar: YearCalendar; year: 
             value={formatDuration(minutesADay)}
           />
         )}
-        <DetailRow
-          icon={Repeat2Icon}
-          label={t("Timetable")}
-          onOpen={() => setOpen("cycle")}
-          value={cycles[toCycleKey(year.cycle)]}
-        />
+        <CycleRow year={year} />
       </ListGroup>
       {open === "dates" && <DatesSheet onClose={close} year={year} />}
-      {open === "split" && <SplitSheet onClose={close} year={year} />}
       {open === "dayLength" && minutesADay !== null && (
         <DayLengthSheet calendar={calendar} minutes={minutesADay} onClose={close} year={year} />
       )}
-      {open === "cycle" && <CycleSheet onClose={close} year={year} />}
       {holiday && <HolidaySheet holiday={holiday} onClose={close} year={year} />}
     </PageSection>
   );

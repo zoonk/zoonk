@@ -36,6 +36,8 @@ const holderSchema = z.object({
   /** When it ends by itself. */
   lastDay: z.iso.date().nullable(),
   name: z.string(),
+  /** Whose page has their jobs, and what changes them. */
+  personId: z.string(),
   studentName: z.string().nullable(),
 });
 
@@ -81,12 +83,13 @@ export const seeRoles = defineSchoolRead({
         isOurs: isReadyRole({ kind: school.kind, role: shape.role }),
         people: held
           .filter(({ role }) => role === shape.role)
-          .map(({ endsAt, id, person, student, ...role }) => ({
+          .map(({ endsAt, id, person, personId, student, ...role }) => ({
             className: getClassName(role),
             hasLogin: person.logins.length > 0,
             id,
             lastDay: endsAt && toLastDay({ endsAt, timeZone: school.timeZone }),
             name: getFullName(person),
+            personId,
             studentName: student && getFullName(student),
           })),
       })),

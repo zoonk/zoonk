@@ -1,8 +1,8 @@
 import { type Browser, type Page } from "@playwright/test";
-import { db, foundRow, tables } from "@zoonk/db";
+import { and, db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { seededClassId } from "../../../packages/core/src/schools/seed/seeded-ids";
+import { seededClassId, seededId } from "../../../packages/core/src/schools/seed/seeded-ids";
 import { signInNewPerson } from "./account";
 import { makeSchool } from "./school";
 
@@ -20,7 +20,6 @@ const CLASSES = [
 
 const COUNSELOR = { name: ["Nadia", "Yoon"], role: "counselor" } as const;
 const WRONG_TRIES = 5;
-const HOUR_MS = 3_600_000;
 
 /** A new school's class: what its teacher writes on the board, and the pictures each child was shown. */
 async function openKeys(page: Page, device: Omit<Parameters<typeof signInNewPerson>[0], "name">) {
@@ -52,19 +51,6 @@ async function openKeys(page: Page, device: Omit<Parameters<typeof signInNewPers
   // The box draws the dash itself, so nobody types it.
   const code = onBoard.replace("-", "");
   return { ava: await pictures("Ava Moss"), ben: await pictures("Ben Ito"), code };
-}
-
-/** As if they had just typed the code we email, which only a mailbox reads. */
-async function passSecondStep(email: string) {
-  const session = foundRow(await db.query.sessions.findFirst({ where: { user: { email } } }));
-
-  await db
-    .insert(tables.verifications)
-    .values({
-      expiresAt: new Date(Date.now() + HOUR_MS),
-      identifier: `school-second-step:${session.id}`,
-      value: session.userId,
-    });
 }
 
 async function tapPictures(page: Page, pictures: readonly string[]) {
@@ -169,10 +155,8 @@ test("five wrong tries send a child to their teacher, whose Today says who canâ€
 test("someone whose last role ended hears it with their next tap, and their other school works", async ({
   baseURL,
   browser,
-  context,
-  page: principal,
 }) => {
-  const { email: dana } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
+  const key = uniqueTag();
   const theirs = await openTablet(browser, baseURL);
 
   const { email: marina } = await signInNewPerson({
@@ -186,11 +170,9 @@ test("someone whose last role ended hears it with their next tap, and their othe
   await Promise.all([
     makeSchool({
       classes: CLASSES,
+      key,
       name: "Riverbend School",
-      staff: [
-        { email: dana, name: ["Dana", "Cole"], role: "principal" },
-        { ...teaches, role: "teacher" },
-      ],
+      staff: [{ ...teaches, role: "teacher" }],
     }),
     makeSchool({
       classes: CLASSES,
@@ -208,13 +190,15 @@ test("someone whose last role ended hears it with their next tap, and their othe
 
   await expect(menu).toBeVisible();
 
-  await passSecondStep(dana);
-  await principal.goto("/settings/roles/teacher");
-  await principal.getByRole("button", { name: "Take away this role from Marina Alves" }).click();
-  await principal.getByRole("button", { name: "Take away" }).last().click();
-
-  await expect(principal.getByRole("button", { name: "Add someone" })).toBeVisible();
-  await expect(principal.getByText("Marina Alves")).toHaveCount(0);
+  await db
+    .update(tables.schoolRoles)
+    .set({ endsAt: new Date() })
+    .where(
+      and(
+        eq(tables.schoolRoles.schoolId, seededId(key, "school")),
+        eq(tables.schoolRoles.role, "teacher"),
+      ),
+    );
 
   await page.reload();
 

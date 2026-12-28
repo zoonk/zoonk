@@ -1,12 +1,13 @@
 import { SchoolOnly } from "@/components/app/school-only";
-import { RoleScreen } from "@/components/roles/role-screen";
+import { DropRole } from "@/components/roles/drop-role";
+import { RoleAreas } from "@/components/roles/role-areas";
+import { RolePeople } from "@/components/roles/role-people";
 import { RoleTitle } from "@/components/roles/role-title";
-import { SettingsPage } from "@/components/settings/settings-page";
+import { SettingsPage, SettingsSections } from "@/components/settings/settings-page";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassChoices } from "@zoonk/core/schools/people/get-people";
 import { getRoles } from "@zoonk/core/schools/roles/get-access";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
-import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
+import { type MySchool, getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PendingTitle } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
@@ -24,12 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Role({ params, school }: Pick<Props, "params"> & { school: MySchool }) {
   const language = await getAppLocale();
 
-  const [t, { role: key }, words, answer, classes] = await Promise.all([
+  const [t, { role: key }, words, answer, mine] = await Promise.all([
     getExtracted(),
     params,
     getSchoolWords({ language, schoolId: school.id }),
     getRoles({ schoolId: school.id }),
-    getClassChoices({ schoolId: school.id }),
+    getMySchools(),
   ]);
 
   const { canChange, own, roles } = readyOrMissing(answer);
@@ -39,21 +40,28 @@ async function Role({ params, school }: Pick<Props, "params"> & { school: MyScho
     notFound();
   }
 
+  const isTheirs =
+    mine?.schools
+      .find(({ id }) => id === school.id)
+      ?.roles.some((held) => held.role === role.role) ?? false;
+
   return (
     <SettingsPage
+      actions={canChange && <DropRole role={role} schoolId={school.id} />}
       back={{ href: "/settings/roles", label: t("Who sees what") }}
       title={<RoleTitle name={role.name} role={role.role} />}
     >
-      <RoleScreen
-        canChange={canChange}
-        classes={classes.status === "ready" ? classes.data : []}
-        key={`${school.id}-${role.role}-${JSON.stringify(role.access)}`}
-        marks={words?.marks ?? ""}
-        own={own}
-        role={role}
-        schoolId={school.id}
-        title={t("Add someone")}
-      />
+      <SettingsSections>
+        <RolePeople people={role.people} />
+        <RoleAreas
+          isTheirs={isTheirs}
+          key={`${school.id}-${role.role}`}
+          marks={words?.marks ?? ""}
+          own={canChange ? own : {}}
+          role={role}
+          schoolId={school.id}
+        />
+      </SettingsSections>
     </SettingsPage>
   );
 }

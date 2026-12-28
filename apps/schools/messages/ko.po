@@ -820,21 +820,6 @@ msgctxt "5qPAxv"
 msgid "Artificial intelligence"
 msgstr "인공지능"
 
-#: src/app/[lang]/(app)/settings/ai/page.tsx
-#: src/app/[lang]/(app)/settings/messages/page.tsx
-#: src/app/[lang]/(app)/settings/notes/page.tsx
-#: src/app/[lang]/(app)/settings/page.tsx
-#: src/app/[lang]/(app)/settings/school/page.tsx
-#: src/app/[lang]/(app)/settings/talk/page.tsx
-#: src/app/[lang]/(app)/settings/town/page.tsx
-#: src/components/app/settings-link.tsx
-#: src/components/roles/use-area-names.ts
-#: src/components/search/use-page-tasks.ts
-#: src/components/settings/settings-page.tsx
-msgctxt "D3idYv"
-msgid "Settings"
-msgstr "설정"
-
 #: src/app/[lang]/(app)/settings/contract/page.tsx
 #: src/components/search/use-page-tasks.ts
 #: src/components/settings/contract-row.tsx
@@ -915,6 +900,16 @@ msgctxt "0AmuRl"
 msgid "Earlier"
 msgstr "이전"
 
+#: src/app/[lang]/(app)/settings/layout.tsx
+#: src/app/[lang]/(app)/settings/page.tsx
+#: src/components/app/settings-link.tsx
+#: src/components/roles/use-area-names.ts
+#: src/components/search/use-page-tasks.ts
+#: src/components/settings/settings-page.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "설정"
+
 #: src/app/[lang]/(app)/settings/messages/page.tsx
 #: src/components/data/how-long.tsx
 #: src/components/history/use-family-history-words.ts
@@ -940,14 +935,6 @@ msgctxt "J8y4uJ"
 msgid "Who sees what"
 msgstr "누가 무엇을 볼 수 있는지"
 
-#: src/app/[lang]/(app)/settings/roles/[role]/page.tsx
-#: src/components/family/family-details.tsx
-#: src/components/roles/role-people.tsx
-#: src/components/settings/helper-settings.tsx
-msgctxt "LyQse5"
-msgid "Add someone"
-msgstr "사람 추가"
-
 #. The page where someone starts.
 #: src/app/[lang]/(app)/settings/school/page.tsx
 #: src/app/[lang]/(setup)/new/page.tsx
@@ -963,9 +950,12 @@ msgctxt "FOLqGg"
 msgid "Who students can ask for"
 msgstr "학생이 도움을 요청할 수 있는 사람"
 
+#. A school's settings: which parts of the app it uses.
 #: src/app/[lang]/(app)/settings/tools/page.tsx
-msgctxt "LuYJtx"
-msgid "What does your school use?"
+#: src/components/history/use-history-words.ts
+#: src/components/settings/use-settings-pages.ts
+msgctxt "kJqAqk"
+msgid "What your school uses"
 msgstr "학교에서 사용하는 기능"
 
 #. The town or the group a school is in.
@@ -2316,13 +2306,12 @@ msgid "On every phone and computer, this one too."
 msgstr "이 기기를 포함해 모든 휴대전화와 컴퓨터에서 로그아웃돼요."
 
 #: src/components/app/account-rows.tsx
-#: src/components/app/sure-button.tsx
+#: src/components/app/sure-dialog.tsx
 #: src/components/attendance/attendance-bar.tsx
 #: src/components/data/family-asks.tsx
 #: src/components/grading/curriculum-choices.tsx
 #: src/components/grading/use-grading-change.tsx
 #: src/components/people/undo-import.tsx
-#: src/components/roles/role-people.tsx
 #: src/components/search/search-dialog.tsx
 #: src/components/year/year-steps.tsx
 msgctxt "47FYwb"
@@ -2346,12 +2335,8 @@ msgstr "계정 삭제"
 #: src/components/marks/reports-screen.tsx
 #: src/components/notes/quick-note.tsx
 #: src/components/people/person-ai.tsx
-#: src/components/roles/role-screen.tsx
 #: src/components/settings/ai-settings.tsx
-#: src/components/settings/helper-settings.tsx
-#: src/components/settings/look-form.tsx
-#: src/components/settings/note-settings.tsx
-#: src/components/settings/student-sign-in-form.tsx
+#: src/components/settings/typed-setting.tsx
 #: src/components/setup/row-doubts.tsx
 #: src/components/today/how-it-went.tsx
 msgctxt "jvo0vs"
@@ -4080,6 +4065,7 @@ msgstr "초대장에 적힌 코드"
 #: src/components/setup/text-step.tsx
 #: src/components/student-app/start-item.tsx
 #: src/components/training/training-view.tsx
+#: src/components/year/year-choices.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"
@@ -4322,11 +4308,7 @@ msgstr "메시지를 받으실 언어"
 #: src/components/family/family-details.tsx
 #: src/components/grading/use-grading-change.tsx
 #: src/components/notes/quick-note.tsx
-#: src/components/roles/role-screen.tsx
-#: src/components/settings/helper-settings.tsx
-#: src/components/settings/look-form.tsx
-#: src/components/settings/note-settings.tsx
-#: src/components/settings/student-sign-in-form.tsx
+#: src/lib/use-setting-change.ts
 msgctxt "fsB_4p"
 msgid "Saved"
 msgstr "저장됨"
@@ -4361,6 +4343,12 @@ msgstr "{name}님 삭제 요청하기"
 msgctxt "YToTyN"
 msgid "Waiting for the office"
 msgstr "행정실 답을 기다리는 중"
+
+#: src/components/family/family-details.tsx
+#: src/components/settings/helper-settings.tsx
+msgctxt "LyQse5"
+msgid "Add someone"
+msgstr "사람 추가"
 
 #: src/components/family/family-door.tsx
 msgctxt "KK1uU3"
@@ -5781,13 +5769,6 @@ msgctxt "wTkpkP"
 msgid "Two students’ tests swapped"
 msgstr "두 학생의 시험 맞바꿈"
 
-#. A school's settings: which parts of the app it uses.
-#: src/components/history/use-history-words.ts
-#: src/components/settings/use-settings-pages.ts
-msgctxt "kJqAqk"
-msgid "What your school uses"
-msgstr "학교에서 사용하는 기능"
-
 #: src/components/history/use-history-words.ts
 msgctxt "8eXaw6"
 msgid "Work taken back"
@@ -6740,14 +6721,14 @@ msgid "Students see them at"
 msgstr "학생이 보는 시각"
 
 #: src/components/marks/calm-time.tsx
-msgctxt "MyVHeF"
-msgid "When results come out"
-msgstr "성적 공개 시각"
-
-#: src/components/marks/calm-time.tsx
 msgctxt "VIcWBX"
 msgid "Families, two hours later"
 msgstr "가정에는 두 시간 뒤"
+
+#: src/components/marks/calm-time.tsx
+msgctxt "MyVHeF"
+msgid "When results come out"
+msgstr "성적 공개 시각"
 
 #: src/components/marks/closed-mark-sheet.tsx
 msgctxt "6bo6PT"
@@ -8949,6 +8930,16 @@ msgctxt "pgm8ni"
 msgid "Step {step, number} of {all, number}: {share}"
 msgstr "{all, number}단계 중 {step, number}단계: {share}"
 
+#: src/components/roles/drop-role.tsx
+msgctxt "MCM7ET"
+msgid "Back to how it was"
+msgstr "처음 설정으로 되돌리기"
+
+#: src/components/roles/drop-role.tsx
+msgctxt "F31Hlw"
+msgid "Delete this role"
+msgstr "이 역할 삭제하기"
+
 #: src/components/roles/give-role.tsx
 msgctxt "Z_t_BM"
 msgid "Pick someone else"
@@ -9034,6 +9025,29 @@ msgctxt "6lRIsB"
 msgid "The school"
 msgstr "학교 운영"
 
+#. Ends someone's role at a school.
+#: src/components/roles/role-areas.tsx
+msgctxt "R_8D9t"
+msgid "Take away"
+msgstr "빼기"
+
+#. Under the question of taking part of a school's records away from a role: whoever does it won't be allowed to undo it.
+#: src/components/roles/role-areas.tsx
+msgctxt "E6ZJkK"
+msgid "You may not be able to give it back."
+msgstr "나중에 다시 주지 못할 수도 있어요."
+
+#. Asked before a role at a school sees or changes less of one part of its records, such as Health.
+#: src/components/roles/role-areas.tsx
+msgctxt "KZOtAy"
+msgid "Take away “{part}”?"
+msgstr "“{part}” 권한을 뺄까요?"
+
+#: src/components/roles/role-people.tsx
+msgctxt "HJ23uL"
+msgid "Who has it"
+msgstr "이 역할을 맡은 사람"
+
 #. The last day someone has a role at a school.
 #. How long a test stays open. {day} is a weekday or a date.
 #: src/components/roles/role-people.tsx
@@ -9046,42 +9060,6 @@ msgstr "{day}까지"
 msgctxt "xSarup"
 msgid "Hasn’t joined yet"
 msgstr "아직 참여하지 않음"
-
-#: src/components/roles/role-people.tsx
-msgctxt "l2fQLk"
-msgid "Take away this role from {name}"
-msgstr "{name}님에게서 이 역할 빼기"
-
-#. Ends someone's role at a school.
-#: src/components/roles/role-people.tsx
-msgctxt "R_8D9t"
-msgid "Take away"
-msgstr "빼기"
-
-#: src/components/roles/role-people.tsx
-msgctxt "HJ23uL"
-msgid "Who has it"
-msgstr "이 역할을 맡은 사람"
-
-#: src/components/roles/role-people.tsx
-msgctxt "ZRFjJL"
-msgid "Invite them"
-msgstr "초대하기"
-
-#: src/components/roles/role-people.tsx
-msgctxt "8cL096"
-msgid "Take away this role from {name}? They’re out of what it opens right away."
-msgstr "{name}님에게서 이 역할을 뺄까요? 이 역할로 보던 내용을 바로 볼 수 없게 돼요."
-
-#: src/components/roles/role-screen.tsx
-msgctxt "MCM7ET"
-msgid "Back to how it was"
-msgstr "처음 설정으로 되돌리기"
-
-#: src/components/roles/role-screen.tsx
-msgctxt "F31Hlw"
-msgid "Delete this role"
-msgstr "이 역할 삭제하기"
 
 #: src/components/roles/role-table.tsx
 msgctxt "wvpAzz"
@@ -10588,12 +10566,6 @@ msgctxt "mE5gEO"
 msgid "Where to find them"
 msgstr "있는 곳"
 
-#. How long the first adult has to answer a student before the next one is told.
-#: src/components/settings/helper-settings.tsx
-msgctxt "yG5Vw4"
-msgid "If nobody answers, tell the next one after"
-msgstr "답이 없을 때 다음 사람에게 알리기까지"
-
 #: src/components/settings/helper-settings.tsx
 msgctxt "eN3B1l"
 msgid "{count, plural, one {# minute} other {# minutes}}"
@@ -10603,6 +10575,12 @@ msgstr "{count, plural, other {#분}}"
 msgctxt "2RHYWa"
 msgid "Name two people. Until then no student can log in."
 msgstr "두 사람을 정하세요. 그때까지 학생은 로그인할 수 없어요."
+
+#. How long the first adult has to answer a student before the next one is told.
+#: src/components/settings/helper-settings.tsx
+msgctxt "yG5Vw4"
+msgid "If nobody answers, tell the next one after"
+msgstr "답이 없을 때 다음 사람에게 알리기까지"
 
 #. [toggle] When a teacher writes this kind of note about a student, this adult hears about it.
 #: src/components/settings/note-settings.tsx
@@ -10713,11 +10691,6 @@ msgctxt "9GcLXP"
 msgid "Stop the plan"
 msgstr "요금제 자동 결제 중지"
 
-#: src/components/settings/student-sign-in-form.tsx
-msgctxt "v9WjrZ"
-msgid "Log in with pictures up to"
-msgstr "그림으로 로그인하는 마지막 학년"
-
 #. No grade signs in with pictures.
 #: src/components/settings/student-sign-in-form.tsx
 msgctxt "aIDru7"
@@ -10728,6 +10701,11 @@ msgstr "없음"
 msgctxt "RoM8oi"
 msgid "Older students type the code on their card."
 msgstr "더 높은 학년은 카드에 적힌 코드를 입력해요."
+
+#: src/components/settings/student-sign-in-form.tsx
+msgctxt "v9WjrZ"
+msgid "Log in with pictures up to"
+msgstr "그림으로 로그인하는 마지막 학년"
 
 #: src/components/settings/tell-families.tsx
 msgctxt "X456Ju"
@@ -14299,6 +14277,39 @@ msgctxt "xcgR05"
 msgid "Set it up"
 msgstr "설정하기"
 
+#: src/components/year/year-choices.tsx
+msgctxt "yaVYBa"
+msgid "How the year is split"
+msgstr "학년도를 나누는 방식"
+
+#. A school timetable whose days take turns, whatever the weekday.
+#: src/components/year/year-choices.tsx
+msgctxt "SSU_YT"
+msgid "A and B days"
+msgstr "A일과 B일"
+
+#. A school timetable that comes round every two weeks.
+#: src/components/year/year-choices.tsx
+msgctxt "4dAuxO"
+msgid "Two weeks that alternate"
+msgstr "2주마다 번갈아"
+
+#. A school timetable that's the same every week.
+#: src/components/year/year-choices.tsx
+msgctxt "UoyZQo"
+msgid "The same every week"
+msgstr "매주 같음"
+
+#: src/components/year/year-choices.tsx
+msgctxt "F3Q089"
+msgid "Timetable"
+msgstr "시간표"
+
+#: src/components/year/year-choices.tsx
+msgctxt "7Msr_I"
+msgid "The hours your classes already have will be cleared."
+msgstr "반에 정해 둔 수업 시간이 지워져요."
+
 #: src/components/year/year-counts.tsx
 msgctxt "o1T2SI"
 msgid "{count, plural, one {{shown} day} other {{shown} days}}"
@@ -14360,24 +14371,12 @@ msgctxt "D6b0Au"
 msgid "Dates"
 msgstr "날짜"
 
-#: src/components/year/year-details.tsx
-#: src/components/year/year-sheets.tsx
-msgctxt "yaVYBa"
-msgid "How the year is split"
-msgstr "학년도를 나누는 방식"
-
 #. A day of the school year with classes.
 #: src/components/year/year-details.tsx
 #: src/components/year/year-months.tsx
 msgctxt "BhVI8n"
 msgid "School day"
 msgstr "수업일"
-
-#: src/components/year/year-details.tsx
-#: src/components/year/year-sheets.tsx
-msgctxt "F3Q089"
-msgid "Timetable"
-msgstr "시간표"
 
 #. A day with classes that makes up for one the school lost.
 #: src/components/year/year-months.tsx
@@ -14409,29 +14408,6 @@ msgstr "학교의 하루는 몇 시간인가요?"
 msgctxt "j9Y9nu"
 msgid "Hours"
 msgstr "시간"
-
-#. A school timetable whose days take turns, whatever the weekday.
-#: src/components/year/year-sheets.tsx
-msgctxt "SSU_YT"
-msgid "A and B days"
-msgstr "A일과 B일"
-
-#. A school timetable that comes round every two weeks.
-#: src/components/year/year-sheets.tsx
-msgctxt "4dAuxO"
-msgid "Two weeks that alternate"
-msgstr "2주마다 번갈아"
-
-#. A school timetable that's the same every week.
-#: src/components/year/year-sheets.tsx
-msgctxt "UoyZQo"
-msgid "The same every week"
-msgstr "매주 같음"
-
-#: src/components/year/year-sheets.tsx
-msgctxt "7Msr_I"
-msgid "The hours your classes already have will be cleared."
-msgstr "반에 정해 둔 수업 시간이 지워져요."
 
 #: src/components/year/year-steps.tsx
 msgctxt "9X8g_9"

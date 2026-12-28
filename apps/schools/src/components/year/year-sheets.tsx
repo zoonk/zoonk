@@ -3,14 +3,7 @@
 import { FormSheet } from "@/components/app/form-sheet";
 import { TextField } from "@/components/app/text-field";
 import { useChange } from "@/lib/use-change";
-import {
-  setCycleAction,
-  setDatesAction,
-  setDayLengthAction,
-  setHolidayAction,
-  splitYearAction,
-} from "@/lib/year-actions";
-import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
+import { setDatesAction, setDayLengthAction, setHolidayAction } from "@/lib/year-actions";
 import { Input } from "@zoonk/ui/components/input";
 import { MINUTES_PER_HOUR } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
@@ -19,7 +12,7 @@ import { type YearCalendar, type YearView } from "./year-view";
 
 type SheetProps = { onClose: () => void; year: YearView };
 
-function useWhy(): Partial<Record<string, string>> {
+export function useYearProblems(): Partial<Record<string, string>> {
   const t = useExtracted();
 
   return {
@@ -67,7 +60,7 @@ function DateFields({
 
 export function DatesSheet({ onClose, year }: SheetProps) {
   const t = useExtracted();
-  const why = useWhy();
+  const why = useYearProblems();
   const { change, pending } = useChange();
   const [terms, setTerms] = useState(year.terms);
   const [first, last] = [terms.at(0), terms.at(-1)];
@@ -104,36 +97,6 @@ export function DatesSheet({ onClose, year }: SheetProps) {
           starts={starts}
         />
       ))}
-    </FormSheet>
-  );
-}
-
-export function SplitSheet({ onClose, year }: SheetProps) {
-  const t = useExtracted();
-  const why = useWhy();
-  const { change, pending } = useChange();
-  const used = year.splits.find(({ isUsed }) => isUsed)?.key ?? null;
-  const [into, setInto] = useState(used);
-
-  return (
-    <FormSheet
-      busy={pending}
-      canSave={into !== null && into !== used}
-      onClose={onClose}
-      onSubmit={() =>
-        change(() => splitYearAction({ into: into ?? "", yearId: year.id }), {
-          onDone: onClose,
-          why,
-        })
-      }
-      title={t("How the year is split")}
-    >
-      <ChoiceRows
-        choices={year.splits.map(({ key, name }) => ({ label: name, value: key }))}
-        label={t("How the year is split")}
-        onChange={setInto}
-        value={into}
-      />
     </FormSheet>
   );
 }
@@ -197,85 +160,13 @@ export function DayLengthSheet({
   );
 }
 
-const CYCLES = {
-  ab: { by: "classDay", days: 2 },
-  everyTwoWeeks: { by: "week", weeks: 2 },
-  everyWeek: { by: "week", weeks: 1 },
-} as const satisfies Record<string, YearView["cycle"]>;
-
-type CycleKey = keyof typeof CYCLES;
-
-export function toCycleKey(cycle: YearView["cycle"]): CycleKey {
-  if (cycle.by === "classDay") {
-    return "ab";
-  }
-
-  return cycle.weeks > 1 ? "everyTwoWeeks" : "everyWeek";
-}
-
-export function useCycleNames(): Record<CycleKey, string> {
-  const t = useExtracted();
-
-  return {
-    ab: t({
-      description: "A school timetable whose days take turns, whatever the weekday.",
-      message: "A and B days",
-    }),
-    everyTwoWeeks: t({
-      description: "A school timetable that comes round every two weeks.",
-      message: "Two weeks that alternate",
-    }),
-    everyWeek: t({
-      description: "A school timetable that's the same every week.",
-      message: "The same every week",
-    }),
-  };
-}
-
-export function CycleSheet({ onClose, year }: SheetProps) {
-  const t = useExtracted();
-  const names = useCycleNames();
-  const { change, pending } = useChange();
-  const used = toCycleKey(year.cycle);
-  const [next, setNext] = useState(used);
-  // Weekdays and A and B days don't line up, so hours can't be carried over between them.
-  const losesHours = (used === "ab") !== (next === "ab");
-
-  return (
-    <FormSheet
-      busy={pending}
-      canSave={next !== used}
-      onClose={onClose}
-      onSubmit={() =>
-        change(() => setCycleAction({ cycle: CYCLES[next], yearId: year.id }), { onDone: onClose })
-      }
-      title={t("Timetable")}
-    >
-      <ChoiceRows
-        choices={(["everyWeek", "everyTwoWeeks", "ab"] as const).map((key) => ({
-          label: names[key],
-          value: key,
-        }))}
-        label={t("Timetable")}
-        onChange={setNext}
-        value={next}
-      />
-      <div role="status">
-        <p className={losesHours ? "text-muted-foreground text-sm" : "invisible text-sm"}>
-          {t("The hours your classes already have will be cleared.")}
-        </p>
-      </div>
-    </FormSheet>
-  );
-}
-
 export function HolidaySheet({
   holiday,
   onClose,
   year,
 }: SheetProps & { holiday: YearView["undated"][number] }) {
   const t = useExtracted();
-  const why = useWhy();
+  const why = useYearProblems();
   const { change, pending } = useChange();
   const [date, setDate] = useState("");
 

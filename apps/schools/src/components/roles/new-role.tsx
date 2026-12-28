@@ -19,7 +19,7 @@ import { useRoleProblems } from "./use-role-problems";
 const MAX_NAME = 60;
 
 /** A job this school has and no other does. It sees nothing until its own page says what. */
-export function NewRole({ schoolId }: { schoolId: string }) {
+export function NewRole({ schoolId, size }: { schoolId: string; size: "bar" | "sm" }) {
   const t = useExtracted();
   const id = useId();
   const router = useRouter();
@@ -32,7 +32,12 @@ export function NewRole({ schoolId }: { schoolId: string }) {
 
   const save = () =>
     change(() => saveRoleAction({ access: {}, own: { name, reach }, role: null, schoolId }), {
-      onDone: ({ role }) => router.push(getRolePath(role)),
+      onDone: ({ role }) => {
+        // The router keeps this page as it was left, so its sheet closes first.
+        setIsOpen(false);
+        setName("");
+        router.push(getRolePath(role));
+      },
       why,
     });
 
@@ -41,7 +46,7 @@ export function NewRole({ schoolId }: { schoolId: string }) {
       <Button
         icon={<PlusIcon aria-hidden="true" />}
         onClick={() => setIsOpen(true)}
-        size="bar"
+        size={size}
         type="button"
         variant="outline"
       >

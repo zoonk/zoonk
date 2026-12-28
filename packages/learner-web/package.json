@@ -70,6 +70,7 @@
     "./components/learn/learner-provider": "./src/components/learn/learner-provider.tsx",
     "./components/learn/learner-site": "./src/components/learn/learner-site.tsx",
     "./components/learn/link-pending-mark": "./src/components/learn/link-pending-mark.tsx",
+    "./components/learn/list-detail-split": "./src/components/learn/list-detail-split.tsx",
     "./components/learn/not-found-words": "./src/components/learn/not-found-words.tsx",
     "./components/learn/section-nav": "./src/components/learn/section-nav.tsx",
     "./components/learn/section-page": "./src/components/learn/section-page.tsx",
