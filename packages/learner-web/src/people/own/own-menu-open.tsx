@@ -1,6 +1,6 @@
 "use client";
 
-import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header-menu";
+import { type MenuPress, TaskHeaderMenu } from "@zoonk/learn/_components/task-header-menu";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { ArrowUpDownIcon, EyeIcon, FileTextIcon, IdCardLanyardIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -9,8 +9,10 @@ import { type Opened, useOpenSection } from "./opened";
 import { useOwnPage } from "./own-page-context";
 import { cvSheet, orderSheet, seenSheet, unpublishDialog } from "./own-sheets";
 
+export type OwnMenuProps = { onOpen: (opened: Opened) => void };
+
 /** The menu from its first press on, which opens it. */
-export function OwnMenuOpen({ onOpen }: { onOpen: (opened: Opened) => void }) {
+export function OwnMenuOpen({ onOpen, opensWith }: OwnMenuProps & { opensWith: MenuPress }) {
   const t = useExtracted();
   const { page } = useOwnPage();
   const section = useOpenSection();
@@ -23,7 +25,7 @@ export function OwnMenuOpen({ onOpen }: { onOpen: (opened: Opened) => void }) {
   unpublishDialog.useLoadAfterPage({ enabled: isPublic });
 
   return (
-    <TaskHeaderMenu defaultOpen>
+    <TaskHeaderMenu opensWith={opensWith}>
       <DropdownMenuItem onClick={() => onOpen("cv")}>
         <FileTextIcon aria-hidden="true" />
         {t({

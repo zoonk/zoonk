@@ -1,6 +1,6 @@
 "use client";
 
-import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header-menu";
+import { type MenuPress, TaskHeaderMenu } from "@zoonk/learn/_components/task-header-menu";
 import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@zoonk/ui/components/dropdown-menu";
 import { BanIcon, FlagIcon, Share2Icon } from "lucide-react";
@@ -18,6 +18,13 @@ const reportSheet = createOnDemandSheet("report-sheet", () =>
   import("./report-sheet").then((mod) => mod.ReportSheet),
 );
 
+export type PersonMenuProps = {
+  isVisitor: boolean;
+  name: string;
+  project?: { id: string; title: string };
+  username: string;
+};
+
 /**
  * The menu from its first press on, which opens it. `project` for the page of one thing they made,
  * which is what's shared and reported then.
@@ -25,14 +32,10 @@ const reportSheet = createOnDemandSheet("report-sheet", () =>
 export function PersonMenuOpen({
   isVisitor,
   name,
+  opensWith,
   project,
   username,
-}: {
-  isVisitor: boolean;
-  name: string;
-  project?: { id: string; title: string };
-  username: string;
-}) {
+}: PersonMenuProps & { opensWith: MenuPress }) {
   const t = useExtracted();
   const share = useShareLink();
   const [opened, setOpened] = useState<"block" | "report" | null>(null);
@@ -47,7 +50,7 @@ export function PersonMenuOpen({
 
   return (
     <>
-      <TaskHeaderMenu defaultOpen>
+      <TaskHeaderMenu opensWith={opensWith}>
         <DropdownMenuItem
           onClick={() => {
             const path = project
