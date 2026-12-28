@@ -348,7 +348,10 @@ export async function deploy(target: Target): Promise<void> {
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
   };
 
-  const builds: LabBuild[] = [{ app: "main", label: "r4 after" }];
+  const builds: LabBuild[] = [
+    ...(["main", "sites", "api", "brands", "admin"] as const).map((app) => ({ app, label: "r5 before", old: true })),
+    ...(["main", "main", "main", "sites", "sites", "api", "api", "brands", "admin"] as const).map((app) => ({ app, label: "r5 after" })),
+  ];
 
   await Promise.allSettled(
     builds.map(async ({ app, label, old }) => {

@@ -10,6 +10,8 @@ export const SENTRY_BUILD_OPTIONS = {
   // whose source maps are empty, and Turbopack's own runtime. Sentry matches a pattern from the
   // folder it uploads, here `.next/server`.
   sourcemaps: { ignore: ["app/**", "chunks/**/*_runtime.js"] },
+  // The build would wait for each report Sentry's plugin sends about itself.
+  telemetry: false,
   widenClientFileUpload: true,
 };
 
