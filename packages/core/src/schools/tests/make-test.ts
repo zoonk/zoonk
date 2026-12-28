@@ -3,9 +3,11 @@ import { type z } from "zod";
 import { getLessonSkillRows, getSkillsBefore, toIdKey } from "../../library/_utils/shared-rows";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { listTopicsNow } from "../room/topics-now";
 import { getCourseUnits } from "../student/get-my-day";
 import { getYoungest } from "../work/old-enough";
 import { seeToGive } from "../work/see-to-give";
+import { listSkillsNow } from "../work/skills-now";
 import { changeTest, draftTest } from "./draft-test";
 import { listCandidates } from "./list-candidates";
 import { draftExam } from "./official-exams";
@@ -18,6 +20,8 @@ import { type SeenTest, seeTest } from "./see-test";
 /** A test is on what was taught lately, and what a class did weeks ago is another's. */
 const RECENT_LESSONS = 12;
 const NEXT_LESSONS = 4;
+/** To pick a question from, one skill at a time. */
+const MOST_SKILLS = 8;
 
 type Room = NonNullable<z.output<typeof seeToGive.output>>;
 
@@ -249,10 +253,28 @@ export async function swapTestQuestion({
 
 type Drafted = Pick<SeenTest, "askedItemIds" | "classSubjectId" | "questions" | "youngest">;
 
-async function listBankSkills({ classSubjectId, questions }: Drafted): Promise<string[]> {
-  const room = await askSchoolNow(seeToGive, { classSubjectId });
-  const lately = room.status === "ready" && room.data ? await listTaughtSkills(room.data) : [];
-  return [...new Set([...questions.flatMap(({ skillId }) => skillId ?? []), ...lately])];
+/** The skills of what's in the test already, then what this class can be asked now, as giving it work offers. */
+async function listBankSkills({
+  classSubjectId,
+  questions,
+  youngest: age,
+}: Drafted): Promise<string[]> {
+  const answer = await askSchoolNow(seeToGive, { classSubjectId });
+  const room = answer.status === "ready" ? answer.data : null;
+
+  const now =
+    room && age !== null
+      ? await listSkillsNow({
+          age,
+          lessonIds: room.lessonIds.slice(-RECENT_LESSONS).toReversed(),
+          most: MOST_SKILLS,
+          topics: await listTopicsNow(room),
+        })
+      : [];
+
+  return [
+    ...new Set([...questions.flatMap(({ skillId }) => skillId ?? []), ...now.map(({ id }) => id)]),
+  ];
 }
 
 /**

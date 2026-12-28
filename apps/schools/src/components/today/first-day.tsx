@@ -1,5 +1,5 @@
 import { hasCurriculumToPick } from "@/components/grading/read-grading";
-import { getClassPath } from "@/lib/school-paths";
+import { getClassPath, getTimetablePath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type FirstDay as FirstDayFacts } from "@zoonk/core/schools/schools/first-day";
 import {
@@ -85,6 +85,8 @@ async function listTeamJobs({
 
   const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
   const canPick = needsCurriculum && (await hasCurriculumToPick(schoolId));
+  // Somebody else's class also needs to know who teaches it, which its own page asks.
+  const getHoursPath = isSolo ? getTimetablePath : getClassPath;
 
   return [
     needsTeam && {
@@ -98,7 +100,7 @@ async function listTeamJobs({
     },
     needsHours && {
       action: open,
-      href: onlyClassId ? getClassPath(onlyClassId) : "/classes",
+      href: onlyClassId ? getHoursPath(onlyClassId) : "/classes",
       icon: CalendarClockIcon,
       label: isSolo
         ? t("Say when your classes meet")

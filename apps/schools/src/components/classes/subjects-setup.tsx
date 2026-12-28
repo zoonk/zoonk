@@ -242,7 +242,7 @@ export function SubjectsSetup({ schoolClass, teachers }: Props) {
     <PageSection>
       <PageSectionHeader>
         <PageSectionTitle>{t("Subjects")}</PageSectionTitle>
-        {schoolClass.subjects.length > 1 && (
+        {schoolClass.subjects.length > 0 && (
           <LearnLink
             className={buttonVariants({ size: "sm", variant: "outline" })}
             href={getTimetablePath(schoolClass.id)}

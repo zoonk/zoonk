@@ -12,6 +12,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { formatClockTime } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { SchoolCrest } from "../class/school-crest";
@@ -24,15 +25,18 @@ type School = Today["schools"][number];
 
 type Shown = Pick<
   TodayMeeting,
-  "className" | "ends" | "languages" | "starts" | "subjectKey" | "subjectName"
+  "classId" | "className" | "ends" | "languages" | "starts" | "subjectKey" | "subjectName"
 >;
+
+const LINK_CLASS =
+  "focus-visible:ring-ring/50 hit-area relative w-fit rounded-md outline-none hover:underline focus-visible:ring-[3px]";
 
 /** What it is, when, what it's about, and at which school when there's more than one. */
 function CardHead({
   children,
   day,
   lessons,
-  meeting: { className, ends, languages, starts, subjectKey, subjectName },
+  meeting: { classId, className, ends, languages, starts, subjectKey, subjectName },
   school,
 }: {
   children?: React.ReactNode;
@@ -64,13 +68,13 @@ function CardHead({
         )}
         {school && <SchoolCrest className="size-5" isNamed school={school} />}
       </span>
-      <h2 className="text-readout wrap-anywhere">{className}</h2>
+      <h2 className="text-readout wrap-anywhere">
+        <LearnLink className={LINK_CLASS} href={getClassPath(classId)}>
+          {className}
+        </LearnLink>
+      </h2>
       {lessons.map(({ href, title }) => (
-        <LearnLink
-          className="focus-visible:ring-ring/50 hit-area relative w-fit rounded-md text-base font-medium outline-none hover:underline focus-visible:ring-[3px]"
-          href={href}
-          key={href}
-        >
+        <LearnLink className={cn(LINK_CLASS, "text-base font-medium")} href={href} key={href}>
           <ItemLine text={title} />
         </LearnLink>
       ))}
