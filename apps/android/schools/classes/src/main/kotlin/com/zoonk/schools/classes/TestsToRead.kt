@@ -17,6 +17,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.SeeClassOutput
 import com.zoonk.schools.api.models.SeeClassWorkOutputWorkInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.ClassPage
@@ -28,18 +29,20 @@ import com.zoonk.android.R as ZoonkR
 /** The class's tests a phone still has something to do for: a pile to read, or cards to hold up. The rest is on the web. */
 @Composable
 internal fun TestsToRead(
+    seen: SeeClassOutput,
     page: ClassPage,
     app: SchoolsContainer,
     navigator: SchoolNavigator,
 ) {
     val resource = remember(page.classId) { app.tests.work(page.classId) }
     val state by resource.collectShown()
+    // Somebody with two jobs here may give work in one subject and only see another's.
+    val gives = seen.subjects.filter { it.mayGiveWork }.map { it.id }
     val tests =
         state.value
-            ?.takeIf { it.mayGive }
             ?.work
             .orEmpty()
-            .filter { it.done < it.of }
+            .filter { it.classSubjectId in gives && it.done < it.of }
     val toDo = tests.filter { it.way == SeeClassWorkOutputWorkInner.Way.PAPER || it.way == SeeClassWorkOutputWorkInner.Way.CARDS }
     if (toDo.isEmpty()) return
     Column(Modifier.bleed(16.dp)) {

@@ -16,6 +16,7 @@ import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.OpenTownOutput
 import com.zoonk.schools.api.models.OpenTownSchoolOutput
 import com.zoonk.schools.api.models.SayHowItWentInput
+import com.zoonk.schools.api.models.SeeSchoolDayOutput
 import com.zoonk.schools.api.models.SendBoardPhotoInput
 import com.zoonk.schools.files.FileToSend
 import kotlinx.coroutines.async
@@ -55,6 +56,12 @@ interface TodayApi {
         schoolId: String,
     ): OpenTownSchoolOutput
 
+    /** Null for whoever doesn't have the whole school. */
+    suspend fun school(
+        session: AuthenticatedSession,
+        schoolId: String,
+    ): SeeSchoolDayOutput?
+
     suspend fun student(session: AuthenticatedSession): OpenMyDayOutput
 
     suspend fun children(session: AuthenticatedSession): List<ListChildrenOutputInner>
@@ -93,6 +100,15 @@ class TodayStore(
 
     /** One school of the town. */
     fun townSchool(schoolId: String): Resource<OpenTownSchoolOutput> = townSchools[schoolId]
+
+    // It also shows which classes there are, and taking one's attendance changes it.
+    private val schools =
+        cache.keyed<String, SeeSchoolDayOutput>(Audience.SignedIn, setOf(SchoolDomain.Day, SchoolDomain.Classes), FRESH) { session, id ->
+            api.school(session!!, id)
+        }
+
+    /** A whole school's day by class, for whoever has all of it. Empty for anybody else. */
+    fun school(schoolId: String): Resource<SeeSchoolDayOutput> = schools[schoolId]
 
     val student: Resource<OpenMyDayOutput> =
         cache.resource(Audience.SignedIn, setOf(SchoolDomain.OwnWork), FRESH) { api.student(it!!) }

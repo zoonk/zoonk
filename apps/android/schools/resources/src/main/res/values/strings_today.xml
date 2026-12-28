@@ -37,6 +37,11 @@
     <!-- %1$s is a new student and %2$s the class. -->
     <string name="school_today_joins">%1$s joins %2$s</string>
     <string name="school_today_no_classes">No classes coming up</string>
+    <!-- In place of a search box's words, over a school's classes of today and who's missing in each. -->
+    <string name="school_today_find_class">Class or student</string>
+    <string name="school_today_nobody_found">Nobody by that name</string>
+    <!-- Students who aren't at school today. -->
+    <string name="school_today_not_here">Not here</string>
     <!-- Opens the day of a whole school, for whoever runs it. -->
     <string name="school_today_whole_school">The whole school</string>
     <string name="school_today_away">While you were away</string>

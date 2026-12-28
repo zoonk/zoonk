@@ -41,17 +41,18 @@ private const val MAX_WHY = 1000
 
 private enum class Picking { Starts, Ends }
 
-/** "She won't come tomorrow", said before anybody has to ask. [today] is the school's own. */
+/** "She won't come tomorrow", said before anybody has to ask, starting with [firstDay], the next one with class. [today] is the school's own. */
 @Composable
 internal fun SayAwaySheet(
     model: ChildViewModel,
     name: String,
+    firstDay: LocalDate,
     today: LocalDate,
     onClose: () -> Unit,
 ) {
     var reason by rememberSaveable { mutableStateOf(AnnounceAbsenceInput.Reason.SICK) }
-    var startsDay by rememberSaveable { mutableStateOf(today.toEpochDay()) }
-    var endsDay by rememberSaveable { mutableStateOf(today.toEpochDay()) }
+    var startsDay by rememberSaveable { mutableStateOf(firstDay.toEpochDay()) }
+    var endsDay by rememberSaveable { mutableStateOf(firstDay.toEpochDay()) }
     var picking by rememberSaveable { mutableStateOf<Picking?>(null) }
     val starts = LocalDate.ofEpochDay(startsDay)
     val ends = LocalDate.ofEpochDay(endsDay)

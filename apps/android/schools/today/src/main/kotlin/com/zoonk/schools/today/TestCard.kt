@@ -18,7 +18,6 @@ import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.TopCard
 import com.zoonk.schools.ui.rememberOpenSchoolPage
-import com.zoonk.schools.ui.showNearDay
 import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
@@ -70,5 +69,5 @@ internal fun showRoundDays(
 ): String {
     val now = today.toJavaLocalDate()
     val last = lastDay.toJavaLocalDate()
-    return showTestDays(showNearDay(last, now), last, firstDay.toJavaLocalDate(), now)
+    return showTestDays(last, firstDay.toJavaLocalDate(), now)
 }

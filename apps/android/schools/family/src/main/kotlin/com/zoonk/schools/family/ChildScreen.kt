@@ -2,6 +2,7 @@ package com.zoonk.schools.family
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -161,18 +162,23 @@ internal fun ChildParts(
         from.onOpenTalk(it.toString())
     }
 
-    DaysAtSchool(details?.days) {
-        OutlinedButton(
-            onClick = {
-                model.forgetProblem()
-                isSayingAway = true
-            },
-            Modifier.fillMaxWidth(),
-            leadingIcon = { ButtonIcon(R.drawable.ic_event_busy) },
-            size = ButtonSize.Large,
-        ) { Text(stringResource(R.string.school_family_away)) }
+    // Once the school year has no class left, there's no day to be away from.
+    val nextClassDay = child.nextClassDay?.toJavaLocalDate()
+    val ahead: @Composable ColumnScope.() -> Unit = {
+        if (nextClassDay != null) {
+            OutlinedButton(
+                onClick = {
+                    model.forgetProblem()
+                    isSayingAway = true
+                },
+                Modifier.fillMaxWidth(),
+                leadingIcon = { ButtonIcon(R.drawable.ic_event_busy) },
+                size = ButtonSize.Large,
+            ) { Text(stringResource(R.string.school_family_away)) }
+        }
         SaidAway(child, model)
     }
+    DaysAtSchool(details?.days, ahead.takeIf { nextClassDay != null || child.saidAway.isNotEmpty() })
     when {
         details != null -> {
             details.report?.let { ChildMarks(it, child.name, from.onOpenReport) }
@@ -202,7 +208,9 @@ internal fun ChildParts(
         )
     }
 
-    if (isSayingAway) SayAwaySheet(model, child.name, child.today.day.toJavaLocalDate(), onClose = { isSayingAway = false })
+    if (isSayingAway && nextClassDay != null) {
+        SayAwaySheet(model, child.name, nextClassDay, child.today.day.toJavaLocalDate(), onClose = { isSayingAway = false })
+    }
     val teacher = details?.teachers?.firstOrNull { it.id == writingTo }
     if (teacher != null) WriteSheet(model, teacher, onClose = { writingTo = null })
 }

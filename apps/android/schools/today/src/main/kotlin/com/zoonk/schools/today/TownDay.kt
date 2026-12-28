@@ -3,14 +3,10 @@ package com.zoonk.schools.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -18,11 +14,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.ui.components.FilterChips
-import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
@@ -43,16 +36,9 @@ import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.rememberOpenSchoolPage
-import java.text.Normalizer
 import java.time.Instant
-import java.util.Locale
 import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
-
-/** As many as somebody goes through at once. With more, they look for one by its name. */
-private const val EASY_TO_SEE = 12
-
-private const val NEEDS = "needs"
 
 /**
  * A town office's day, as the web's: the tests its schools take and the keys to look at, then every school by name,
@@ -103,41 +89,21 @@ private fun TownSchools(
     onOpen: (TownSchool) -> Unit,
 ) {
     val now by rememberNow()
-    val typed = rememberTextFieldState()
-    var onlyNeeds by rememberSaveable { mutableStateOf(false) }
-    val needs = schools.filter { it.findNeed(now) != null }
-    val words = typed.text.toString().toSearched()
-    val shown = (if (onlyNeeds) needs else schools).filter { words in it.name.toSearched() }
-
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         EveryoneHere(schools)
-        if (schools.size > EASY_TO_SEE) {
-            OutlinedTextField(
-                typed,
-                placeholder = { Text(stringResource(R.string.school_town_find)) },
-                leadingIcon = { MarkIcon(ZoonkR.drawable.ic_search) },
-            )
-            if (needs.isNotEmpty()) {
-                FilterChips(
-                    listOf(
-                        FilterTab(null, stringResource(R.string.school_town_all), schools.size.toLong(), selected = !onlyNeeds),
-                        FilterTab(NEEDS, stringResource(R.string.school_town_to_look_at), needs.size.toLong(), selected = onlyNeeds),
-                    ),
-                    label = stringResource(R.string.school_town_schools),
-                    onSelect = { onlyNeeds = it == NEEDS },
-                    counts = true,
-                )
-            }
-        }
-        if (shown.isEmpty()) {
-            Text(
-                stringResource(R.string.school_town_not_found),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        } else {
-            DayRows(shown) { school -> SchoolRow(school, school.findNeed(now), onOpen = { onOpen(school) }) }
-        }
+        DayList(
+            schools,
+            nameOf = { it.name },
+            hasNeed = { it.findNeed(now) != null },
+            words =
+                DayListWords(
+                    title = stringResource(R.string.school_town_schools),
+                    all = stringResource(R.string.school_town_all),
+                    find = stringResource(R.string.school_town_find),
+                    needs = stringResource(R.string.school_town_to_look_at),
+                    nothing = stringResource(R.string.school_town_not_found),
+                ),
+        ) { school -> SchoolRow(school, school.findNeed(now), onOpen = { onOpen(school) }) }
     }
 }
 
@@ -249,16 +215,6 @@ private fun SchoolNeed.say(): String =
         SchoolNeed.Attendance -> stringResource(R.string.school_town_attendance_missing)
         is SchoolNeed.Test -> stringResource(R.string.school_town_test_to_give, title)
     }
-
-private val ACCENTS = Regex("\\p{Mn}+")
-
-/** "sao joao" for "São João", for both sides of a search. */
-private fun String.toSearched(): String =
-    Normalizer
-        .normalize(this, Normalizer.Form.NFD)
-        .replace(ACCENTS, "")
-        .lowercase(Locale.ROOT)
-        .trim()
 
 /** "Mathematics, Grade 6". */
 @Composable

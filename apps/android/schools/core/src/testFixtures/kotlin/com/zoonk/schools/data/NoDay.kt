@@ -9,6 +9,7 @@ import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.OpenTownOutput
 import com.zoonk.schools.api.models.OpenTownSchoolOutput
 import com.zoonk.schools.api.models.SayHowItWentInput
+import com.zoonk.schools.api.models.SeeSchoolDayOutput
 import com.zoonk.schools.api.models.SendBoardPhotoInput
 import com.zoonk.schools.files.FileToSend
 
@@ -22,6 +23,11 @@ object NoDay : TodayApi {
         session: AuthenticatedSession,
         schoolId: String,
     ): OpenTownSchoolOutput = error("Not asked")
+
+    override suspend fun school(
+        session: AuthenticatedSession,
+        schoolId: String,
+    ): SeeSchoolDayOutput? = error("Not asked")
 
     override suspend fun student(session: AuthenticatedSession): OpenMyDayOutput = error("Not asked")
 
