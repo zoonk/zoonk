@@ -262,7 +262,7 @@ export async function seedAnsweredReview({
     payload: {
       capsules: [
         {
-          format: "singleChoice",
+          format: "rapidFire",
           itemIds: items.map(({ id }) => id),
           key: `skill:${skill.id}`,
           lessonId: null,
