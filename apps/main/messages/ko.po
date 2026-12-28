@@ -462,7 +462,7 @@ msgstr "짧은 레슨 계획과 모의 면접으로 {brand}의 이 일자리를 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "mMDwKL"
 msgid "{job} at {brand}"
-msgstr "{brand} {job}"
+msgstr "{brand}의 {job}"
 
 #. A page's title in its tab: the jobs of the team that makes a product. {product} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/jobs/page.tsx

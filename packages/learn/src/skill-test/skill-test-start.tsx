@@ -78,9 +78,7 @@ function CourseSize({ questions, toPass }: { questions: number; toPass: number }
         <MeterTick share={toPass / questions} />
       </div>
       <div className="flex items-baseline justify-between gap-4 text-base">
-        <span className="font-medium">
-          {toQuestions(questions)}
-        </span>
+        <span className="font-medium">{toQuestions(questions)}</span>
         <span className="text-muted-foreground">
           {t({
             description: "Beside “24 questions”, before a test: how many right answers pass it.",
