@@ -134,6 +134,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "practitioner-audience": "Decides whether to write lessons for people who work in the field",
   "question-generality": "Decides whether a question is shared or personal",
   "quick-explanation": "Answers a question in a few short screens",
+  "read-cv": "Copies a CV onto its owner's page",
   "read-data-table": "Reads and checks the cells of an official table",
   "read-drawn-lesson": "Corrects the facts in a drawn lesson",
   "read-job-posting": "Reads what an open job asks for",

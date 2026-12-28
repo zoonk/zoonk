@@ -128,6 +128,7 @@ import { planEditIntentTask } from "./plan-edit-intent/task";
 import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
+import { readCvTask } from "./read-cv/task";
 import { readDataTableTask } from "./read-data-table/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
@@ -220,6 +221,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     tasks: [
       researchPlanTask,
       sourceResearchPlanTask,
+      readCvTask,
       readDataTableTask,
       findOfficialSourcesTask,
       findProductPagesTask,
