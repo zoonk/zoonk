@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -128,11 +127,13 @@ fun SchoolLine(
     school: ShownSchool?,
     /** The child's class there. */
     className: String?,
-) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-    school?.let { SchoolCrest(it, size = 18.dp) }
+    /** Under a row's title, as small as its other lines. */
+    isInRow: Boolean = false,
+) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    school?.let { SchoolCrest(it, size = if (isInRow) 16.dp else 18.dp) }
     Text(
         factsLine(className, school?.name),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
+        style = if (isInRow) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
     )
 }

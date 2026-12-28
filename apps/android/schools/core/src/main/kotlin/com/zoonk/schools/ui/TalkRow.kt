@@ -45,7 +45,7 @@ fun TalkRow(
         supporting = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 LastWords(talk)
-                if (isSeveral && school != null) SchoolLine(school.shown, className = null)
+                if (isSeveral && school != null) SchoolLine(school.shown, className = null, isInRow = true)
             }
         },
         trailing = { LastWhen(talk, school?.timeZone ?: "UTC") },

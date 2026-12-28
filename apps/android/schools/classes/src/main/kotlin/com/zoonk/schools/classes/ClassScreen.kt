@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatList
@@ -132,6 +133,10 @@ private fun Seen(
             .takeIf { all -> all.any { !it.isMine } }
             .orEmpty()
 
+    // Where the school keeps the list by number, it's in their order. Beside a list by name they'd say nothing.
+    val numbers = seen.students.map { it.number ?: 0 }
+    val isNumbered = seen.students.none { it.number == null } && numbers == numbers.sorted()
+
     ColumnList(PAGE_WIDTH) {
         item("title", contentType = "title") {
             Column(Modifier.padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) {
@@ -158,6 +163,7 @@ private fun Seen(
                 if (index > 0) ListDivider()
                 Student(
                     student,
+                    student.number.takeIf { isNumbered },
                     needs[student.personId].orEmpty(),
                     onOpen = { navigator.open(StudentPage(student.personId, student.name.full)) },
                 )
@@ -305,11 +311,12 @@ private fun nameStudents(names: List<String>): String {
 @Composable
 private fun Student(
     student: SeeClassOutputStudentsInner,
+    number: Long?,
     needs: List<String>,
     onOpen: () -> Unit,
 ) {
     ListRow(
-        headline = { StudentName(student.name.full, student.number) },
+        headline = { StudentName(student.name.full, number) },
         onClick = onOpen,
         leading = { Face(student.name.initials) },
         leadingIsGlyph = false,
@@ -318,7 +325,8 @@ private fun Student(
                 null
             } else {
                 {
-                    Column {
+                    // Under the name, past the number.
+                    Column(Modifier.padding(start = if (number == null) 0.dp else 24.dp * glyphScale())) {
                         student.alerts.forEach { Alert(it) }
                         if (needs.isNotEmpty()) Text((listOf(stringResource(R.string.school_class_needs_hand)) + needs).factsLine())
                     }

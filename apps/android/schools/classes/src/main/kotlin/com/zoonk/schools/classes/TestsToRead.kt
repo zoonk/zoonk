@@ -41,6 +41,7 @@ internal fun TestsToRead(
             .orEmpty()
             .filter { it.done < it.of }
     val toDo = tests.filter { it.way == SeeClassWorkOutputWorkInner.Way.PAPER || it.way == SeeClassWorkOutputWorkInner.Way.CARDS }
+    if (toDo.isEmpty()) return
     Column(Modifier.bleed(16.dp)) {
         toDo.forEachIndexed { index, test ->
             if (index > 0) ListDivider()

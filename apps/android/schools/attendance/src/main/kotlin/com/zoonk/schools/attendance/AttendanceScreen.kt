@@ -48,6 +48,7 @@ import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
@@ -67,7 +68,6 @@ import com.zoonk.schools.api.models.SeeRollOutputCodesInner
 import com.zoonk.schools.api.models.SeeRollOutputCodesInner.Meaning
 import com.zoonk.schools.api.models.SeeRollOutputSlotsInner
 import com.zoonk.schools.api.models.SeeRollOutputStudentsInner
-import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.FaceCells
 import com.zoonk.schools.ui.FaceTile
@@ -127,6 +127,7 @@ private fun Roll(
         title = { Text(title) },
         // With no signal only today is on the phone.
         actions = {
+            if (roll.isOpen) ClassAlerts(roll.students.filter { it.alerts.isNotEmpty() })
             if (mayTake && roll.hasCards) {
                 val label = stringResource(R.string.school_attendance_use_cards)
                 IconButton(onClick = model::openCards) { Icon(painterResource(R.drawable.ic_qr_code_scanner), contentDescription = label) }
@@ -165,7 +166,6 @@ private fun Roll(
                     if (roll.slots.size > 1) Slots(roll, onPick = { model.open(roll.day, it) })
                     if (base.waiting?.wasTried == true) SavedOnPhone()
                     Found(roll.students.filter { it.found?.words != null && !roll.codes.of(marks[it.enrollmentId]).isHere })
-                    if (roll.isOpen) ClassAlerts(roll.students.filter { it.alerts.isNotEmpty() })
                 }
             }
             if (roll.isOpen) {
@@ -302,22 +302,20 @@ private fun Student(
 }
 
 /**
- * What everyone with these students must know, over their faces so somebody new to the class meets it first. Whose it is opens in a
- * sheet, since the class may be looking at the same screen.
+ * What everyone with these students must know. The phone draws the faces from what it kept, which has no alerts, so this comes in after
+ * them and sits in the bar, where it moves no face from under a finger. Whose it is opens in a sheet, since the class may be looking
+ * at the same screen.
  */
 @Composable
 private fun ClassAlerts(students: List<SeeRollOutputStudentsInner>) {
     if (students.isEmpty()) return
     var isOpen by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.school_attendance_alerts)
-    ListRow(
-        headline = { Text(title) },
-        modifier = Modifier.bleed(16.dp),
+    TextButton(
         onClick = { isOpen = true },
-        leading = { MarkIcon(ZoonkR.drawable.ic_error, tint = MaterialTheme.zoonk.warning) },
-        meta = { DayDetail(students.size.toString()) },
-        chevron = true,
-    )
+        Modifier.semantics { contentDescription = "$title, ${students.size}" },
+        leadingIcon = { MarkIcon(ZoonkR.drawable.ic_error, tint = MaterialTheme.zoonk.warning) },
+    ) { Text(students.size.toString()) }
     if (!isOpen) return
     TitledSheet(title, onDismiss = { isOpen = false }) {
         DayRows(students) { student ->

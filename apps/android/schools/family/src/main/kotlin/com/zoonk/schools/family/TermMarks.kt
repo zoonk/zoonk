@@ -62,7 +62,7 @@ internal fun TermMarks(
                 ListRow(
                     headline = { Text(subject.name.readName(language, report.paper.languages)) },
                     leading = { SubjectGlyph(schoolSubject(subject.key)) },
-                    meta = { ResultText(report.paper.scales[subject.gradeKey], subject.value) },
+                    trailing = { ResultText(report.paper.scales[subject.gradeKey], subject.value) },
                 )
             }
         }

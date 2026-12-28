@@ -192,12 +192,15 @@ internal fun ChildParts(
             Skeleton(Modifier.fillMaxWidth().height(120.dp))
         }
     }
-    ListRow(
-        headline = { Text(stringResource(R.string.school_family_yours)) },
-        Modifier.bleed(16.dp),
-        onClick = from.onOpenFamily,
-        leading = { MarkIcon(ZoonkR.drawable.ic_group, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-    )
+    // Last, so nothing that loads pushes it from under a finger.
+    if (details != null || state is LoadState.Failed) {
+        ListRow(
+            headline = { Text(stringResource(R.string.school_family_yours)) },
+            Modifier.bleed(16.dp),
+            onClick = from.onOpenFamily,
+            leading = { MarkIcon(ZoonkR.drawable.ic_group, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        )
+    }
 
     if (isSayingAway) SayAwaySheet(model, child.name, child.today.day.toJavaLocalDate(), onClose = { isSayingAway = false })
     val teacher = details?.teachers?.firstOrNull { it.id == writingTo }
