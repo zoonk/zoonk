@@ -3,7 +3,8 @@ import { readCv } from "@zoonk/ai/tasks/people/read-cv";
 import { db, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getPersonCacheTag } from "../../cache/tags";
-import { claimAssist } from "../../entitlements/claim-usage";
+import { toUsageClaimTarget } from "../../entitlements/_utils/usage-claim-target";
+import { claimUsage } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { isOwnUploadPathname } from "../../library/sources/create-upload-token";
 import { deleteUploadedBlob, readUploadedBlob } from "../../library/sources/upload-blob";
@@ -21,7 +22,7 @@ export type AdmitCvResult =
   | { cv: CvImport; status: "ready" }
   | { status: "notFound" };
 
-/** Claims the reading of someone's own upload. The API starts the run that does it. */
+/** Claims the reading of someone's own upload, once however often it's sent: its run deletes the file. The API starts the run that does it. */
 export async function admitCvImport(pathname: string): Promise<AdmitCvResult> {
   const owner = await readPageOwner();
 
@@ -35,7 +36,7 @@ export async function admitCvImport(pathname: string): Promise<AdmitCvResult> {
     return { status: "notFound" };
   }
 
-  const usage = await claimAssist();
+  const usage = await claimUsage({ kind: "assist", targetId: toUsageClaimTarget(pathname) });
   return usage.status === "allowed" ? { cv: { pathname, userId }, status: "ready" } : usage;
 }
 

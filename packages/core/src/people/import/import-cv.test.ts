@@ -203,4 +203,17 @@ describe("a CV being read", () => {
 
     await expect(admitCvImport(pathname)).resolves.toStrictEqual({ status: "accountNeeded" });
   });
+
+  it("charges once for the same CV sent twice", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const { pathname } = cvOf(user.id);
+    const answers = await Promise.all([admitCvImport(pathname), admitCvImport(pathname)]);
+
+    expect(answers.map(({ status }) => status)).toStrictEqual(["ready", "ready"]);
+
+    await expect(
+      db.query.usageRecords.findMany({ where: { kind: "assist", userId: user.id } }),
+    ).resolves.toHaveLength(1);
+  });
 });
