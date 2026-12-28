@@ -107,6 +107,7 @@
   "OnboardingStep.blockedBy",
   "OnboardingStep.key",
   "OnboardingStepOpens",
+  "OwnAddresses.siteState",
   "OwnPage.removedReason",
   "OwnSkill.courseLevel",
   "OwnSkill.level",

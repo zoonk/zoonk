@@ -502,7 +502,6 @@
     "StartedGeneration.status"
   ],
   "The owner needs to see every choice before making a page public or changing its address.": [
-    "OwnAddresses.siteState",
     "OwnDomain.state",
     "OwnInterest.verb",
     "OwnPage.photoState",
