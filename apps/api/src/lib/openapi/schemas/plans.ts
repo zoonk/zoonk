@@ -4,7 +4,7 @@ import { LANGUAGE_ACTIVITY_TYPES } from "@zoonk/core/language/activities/languag
 import { languageAimViewSchema } from "@zoonk/core/language/aims/language-aim-schemas";
 import { focusTestSummarySchema } from "@zoonk/core/learner/placement/focus-test-contract";
 import { ownLevelSchema } from "@zoonk/core/learner/placement/placement-contract";
-import { MOCK_CADENCES, PRACTICE_AMOUNTS } from "@zoonk/core/plans/path/plan-state";
+import { MOCK_CADENCES } from "@zoonk/core/plans/path/plan-state";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { planCourseSchema } from "@zoonk/core/plans/plan-course-contract";
 import {
@@ -49,11 +49,8 @@ const steeringMocksSchema = z
   });
 
 const steeringPracticeSchema = z
-  .object({ amount: z.enum(PRACTICE_AMOUNTS), until: untilSchema })
-  .meta({
-    description:
-      "The practice that closes the learner's blocks today (`setPractice`): off, less (every second block), usual or more (ten questions)",
-  });
+  .object({ amount: z.literal("usual"), until: z.null() })
+  .meta({ deprecated: true, description: "Always `usual`: apps built from v2.13.0 read it." });
 
 const steeringReviewSchema = z
   .object({ off: z.boolean(), until: untilSchema })

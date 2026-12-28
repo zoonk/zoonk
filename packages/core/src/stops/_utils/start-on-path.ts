@@ -31,8 +31,9 @@ import { findStopTarget } from "./stop-target";
 type ReadyPlan = Extract<StopBlockPlan, { status: "ready" }>;
 
 export type StopStart = {
-  afterWriting: boolean;
   goal: Goal;
+  /** The fewest questions a fight starts with. */
+  minQuestions: number;
   /** The day's missions, picked before the transaction when the day has no record yet. */
   missions: MissionDocument | null;
   /** What picks a stage's mistakes, for a start of them. */
@@ -67,11 +68,12 @@ async function startBlock(
     start,
   }: { blockId: string; facts: PathFacts; record: StudySessionRow; start: StopStart },
 ): Promise<StopStartOutcome> {
-  const { afterWriting, goal, timeZone } = start;
+  const { goal, minQuestions, timeZone } = start;
 
   const started = await startBlockInTransaction({
     blockId,
-    input: { afterWriting, timeZone },
+    input: { timeZone },
+    minQuestions,
     mockSetup: start.mockSetup,
     session: record,
     timeZone: facts.timeZone,

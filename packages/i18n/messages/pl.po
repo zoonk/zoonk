@@ -6,6 +6,16 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Says the practice after lessons is the usual one through a day such as "December 17"
+msgctxt "-1xMb_"
+msgid "The usual practice after your lessons until {arg1}."
+msgstr "Zwykłe ćwiczenia po lekcjach, aż nadejdzie {arg1}."
+
+#. Asks to go back to the usual practice after lessons through a day such as "December 17"
+msgctxt "-6a71T"
+msgid "Back to the usual practice until {arg1}?"
+msgstr "Wrócić do zwykłych ćwiczeń, aż nadejdzie {arg1}?"
+
 #. Reports a save that keeps failing
 msgctxt "-MRAvz"
 msgid "Report"
@@ -48,6 +58,11 @@ msgstr "Jeszcze nie"
 msgctxt "0-iixm"
 msgid "You finished your {arg1} goal"
 msgstr "Udało ci się zrealizować cel: {arg1}"
+
+#. Up next, while a practice's questions are being written
+msgctxt "00XwHB"
+msgid "Writing your practice"
+msgstr "Przygotowujemy ćwiczenie"
 
 msgctxt "01vSyL"
 msgid "more **later today**"
@@ -328,6 +343,11 @@ msgctxt "58QROS"
 msgid "Take photo"
 msgstr "Zrób zdjęcie"
 
+#. Asks to leave out the practice after lessons through a day, such as "December 17"
+msgctxt "5Dari9"
+msgid "Take practice out of your plan until {arg1}?"
+msgstr "Wyłączyć ćwiczenia w planie, aż nadejdzie {arg1}?"
+
 msgctxt "5JlTql"
 msgid "Ask your buddy"
 msgstr "Zapytaj swojego kumpla"
@@ -361,6 +381,11 @@ msgstr "Adres e-mail"
 msgctxt "5T2-kc"
 msgid "Listening: not in this test"
 msgstr "Słuchanie: poza zakresem tego testu"
+
+#. Says no practice follows the lessons through a day such as "December 17"
+msgctxt "5UiMCx"
+msgid "No practice after your lessons until {arg1}."
+msgstr "Bez ćwiczeń po lekcjach, aż nadejdzie {arg1}."
 
 #. Shown for a unit that isn't in the learner's plan
 msgctxt "5V9z1f"
@@ -681,6 +706,11 @@ msgctxt "AOulzn"
 msgid "belongs in {arg1}"
 msgstr "należy do grupy {arg1}"
 
+#. Says no practice follows the lessons
+msgctxt "APBJk0"
+msgid "No practice after your lessons."
+msgstr "Bez ćwiczeń po lekcjach."
+
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "To mi mówi, które sytuacje ćwiczyć najpierw."
@@ -819,6 +849,16 @@ msgstr "Mikrofon włączony"
 msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "mówić po angielsku w Londynie"
+
+#. Says each block of lessons ends with more practice questions through a day such as "December 17"
+msgctxt "DJeW4z"
+msgid "Longer practice after your lessons until {arg1}."
+msgstr "Dłuższe ćwiczenia po lekcjach, aż nadejdzie {arg1}."
+
+#. Says practice follows every second block of lessons through a day such as "December 17"
+msgctxt "DivRAy"
+msgid "Practice half as often until {arg1}."
+msgstr "Ćwiczyć o połowę rzadziej, aż nadejdzie {arg1}."
 
 #. The list's next page didn't load
 msgctxt "Dlievc"
@@ -1080,6 +1120,11 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "Zarządzaj w App Store"
 
+#. Says practice follows every second block of lessons
+msgctxt "JkbcAS"
+msgid "Practice half as often."
+msgstr "Ćwiczyć o połowę rzadziej."
+
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
@@ -1186,6 +1231,11 @@ msgctxt "Lh42u7"
 msgid "The objective tests together need {arg1}, and this mock exam doesn’t have them all."
 msgstr "Łączne minimum z testów z zadaniami zamkniętymi to {arg1}, a ten egzamin próbny nie obejmuje ich wszystkich."
 
+#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
+msgctxt "LjXm9E"
+msgid "Practice instead"
+msgstr "Ćwicz zamiast"
+
 msgctxt "Llm6sf"
 msgid "You’ll get feedback on what you said so far."
 msgstr "Dowiesz się, jak ci poszło do tej pory."
@@ -1249,6 +1299,11 @@ msgstr "Maksymalny wynik"
 msgctxt "MslKIM"
 msgid "Checking…"
 msgstr "Sprawdzamy…"
+
+#. Onboarding mission step
+msgctxt "N-Oghv"
+msgid "Practice what you learned"
+msgstr "Przećwicz poznany materiał"
 
 #. How many lessons a chapter has, and how long
 msgctxt "N0UoAg"
@@ -1341,6 +1396,11 @@ msgctxt "OHg-tr"
 msgid "{arg1} added to your plan."
 msgstr "Dodano do twojego planu: {arg1}."
 
+#. Asks for more practice questions after each block of lessons
+msgctxt "ON_ITR"
+msgid "Longer practice after your lessons?"
+msgstr "Dłuższe ćwiczenia po lekcjach?"
+
 msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "więcej **jutro**"
@@ -1396,6 +1456,16 @@ msgstr "Tydzień"
 msgctxt "PT6F1r"
 msgid "The certificate didn’t load. Try again."
 msgstr "Nie udało się wczytać certyfikatu. Spróbuj ponownie."
+
+#. Asks to practice half as often, after every second block of lessons, through a day such as "December 17"
+msgctxt "PZzn1N"
+msgid "Practice half as often until {arg1}?"
+msgstr "Ćwiczyć o połowę rzadziej, aż nadejdzie {arg1}?"
+
+#. [setting] The plan's Practice setting: more practice after lessons than usual
+msgctxt "PbVFSl"
+msgid "More"
+msgstr "Więcej"
 
 #. VoiceOver: the trumpet valves to press together, by number: "1 and 2".
 msgctxt "PcXU2d"
@@ -1483,6 +1553,11 @@ msgstr "To potrwa minutę lub dwie. Pierwsze lekcje pojawią się tutaj, gdy tyl
 msgctxt "Qs5x5k"
 msgid "All"
 msgstr "Wszystkie"
+
+#. Asks to go back to the usual practice after lessons
+msgctxt "R-c1oV"
+msgid "Back to the usual practice?"
+msgstr "Wrócić do zwykłych ćwiczeń?"
 
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
@@ -1596,6 +1671,11 @@ msgstr "{count, plural, one {Posortowano {arg1} z {arg2}} few {Posortowano {arg
 msgctxt "SyM6_t"
 msgid "I just finished {arg1} on Zoonk: {arg2}."
 msgstr "Kurs „{arg1}” w Zoonku już za mną: {arg2}."
+
+#. Asks to practice half as often: after every second block of lessons
+msgctxt "T-kvzs"
+msgid "Practice half as often?"
+msgstr "Ćwiczyć o połowę rzadziej?"
 
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
@@ -1730,6 +1810,11 @@ msgctxt "VAexMN"
 msgid "Loading chapter"
 msgstr "Wczytujemy rozdział"
 
+#. Asks for more practice questions after each block of lessons, through a day such as "December 17"
+msgctxt "VBM2aC"
+msgid "Longer practice after your lessons until {arg1}?"
+msgstr "Dłuższe ćwiczenia po lekcjach, aż nadejdzie {arg1}?"
+
 #. Eyebrow of the Plan while the goal's plan is being built
 msgctxt "VOMed5"
 msgid "{arg1} · Building your plan"
@@ -1844,6 +1929,11 @@ msgstr "Zoonk zapisuje wybrane przez ciebie mapy myśli w twoich zdjęciach."
 msgctxt "Xq4oOc"
 msgid "{count, plural, one {about {arg1} of {arg2} line · may not fit on paper} other {about {arg1} of {arg2} lines · may not fit on paper}}"
 msgstr "{count, plural, one {około {arg1} z {arg2} wiersza · może się nie zmieścić na papierze} few {około {arg1} z {arg2} wierszy · może się nie zmieścić na papierze} many {około {arg1} z {arg2} wierszy · może się nie zmieścić na papierze} other {około {arg1} z {arg2} wiersza · może się nie zmieścić na papierze}}"
+
+#. Asks to leave out the practice after lessons
+msgctxt "Xs5Uc9"
+msgid "Take practice out of your plan?"
+msgstr "Wyłączyć ćwiczenia w planie?"
 
 #. Spoken label of the toolbar button shown when the learner's goals didn't load
 msgctxt "XwHqEc"
@@ -2525,6 +2615,11 @@ msgctxt "i8M5cY"
 msgid "{arg1}, current goal. Switch goal"
 msgstr "{arg1}, aktualny cel. Zmień cel"
 
+#. Says the practice after each block of lessons is back to the usual
+msgctxt "iBmWAD"
+msgid "The usual practice after your lessons."
+msgstr "Zwykłe ćwiczenia po lekcjach."
+
 #. How many lesson maps a chapter has, after its number: "Chapter 5 · 6 lesson maps".
 msgctxt "iHChtF"
 msgid "{count, plural, one {{arg1} lesson map} other {{arg1} lesson maps}}"
@@ -2796,6 +2891,11 @@ msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
 msgstr "{arg1}, aby wysłać materiały razem z celem."
 
+#. [setting] The plan's Practice setting: less practice after lessons than usual
+msgctxt "ptLXhz"
+msgid "Less"
+msgstr "Mniej"
+
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "To imię i nazwisko widnieją na twoich certyfikatach. Tak też zwraca się do ciebie twój kumpel."
@@ -2900,6 +3000,11 @@ msgstr "Przywrócono zakupy"
 msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "Ty: {arg1}"
+
+#. Says each block of lessons ends with more practice questions
+msgctxt "t4RpBY"
+msgid "Longer practice after your lessons."
+msgstr "Dłuższe ćwiczenia po lekcjach."
 
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"

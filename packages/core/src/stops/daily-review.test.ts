@@ -313,7 +313,7 @@ describe("the day's Review", () => {
       goal: { kind: "exam" },
     });
 
-    const secondBlock = pick(items, 4);
+    const secondBlock = pick(items, 3);
 
     const item = foundRow(
       await db.query.items.findFirst({ where: { skillId: pick(skills, 1).id } }),

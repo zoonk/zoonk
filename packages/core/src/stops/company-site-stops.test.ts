@@ -75,17 +75,6 @@ async function settleBefore({ fixture, position }: { fixture: Fixture; position:
   });
 }
 
-async function firstBlock(): Promise<{ closer: Fixture["items"][number]; fixture: Fixture }> {
-  const fixture = await pathGoalFixture();
-
-  const closer = pick(
-    fixture.items.filter(({ kind }) => kind !== "lesson"),
-    0,
-  );
-
-  return { closer, fixture };
-}
-
 async function reachedStageEnd() {
   const fixture = await pathGoalFixture({
     chapters: ["How shares work", "Living on dividends"].map((title) => ({ lessons: 9, title })),
@@ -135,8 +124,11 @@ async function examGoal(studied: number) {
 
 const FIRST_LONG_TASK = 15;
 
-/** Every kind of stop a plan schedules, at the moment it's next. A new kind fails the type check here. */
-const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
+/**
+ * Every kind of stop a company's plan schedules, at the moment it's next: a set to play closes only an
+ * instrument's blocks. A new kind fails the type check here.
+ */
+const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reached>> = {
   call: async () => {
     const fixture = await pathGoalFixture({
       chapters: ["At the café", "At the station"].map((title) => ({ lessons: 2, title })),
@@ -188,7 +180,7 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
     return { fixture, stopKey: `essay:${studied}` };
   },
   lesson: async () => {
-    const { fixture } = await firstBlock();
+    const fixture = await pathGoalFixture();
     return { fixture, stopKey: `lesson:${pick(fixture.lessons, 0).id}` };
   },
   mistakes: async () => {
@@ -231,13 +223,8 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
 
     return { fixture, stopKey: `mock:${FIRST_LONG_TASK}` };
   },
-  practice: async () => {
-    const { closer, fixture } = await firstBlock();
-    await settleBefore({ fixture, position: closer.position });
-    return { fixture, stopKey: `practice:lesson:${pick(fixture.lessons, 0).id}` };
-  },
   review: async () => {
-    const { fixture } = await firstBlock();
+    const fixture = await pathGoalFixture();
     const { lesson, steps } = pick(pick(fixture.chapters, 0).rows, 0);
 
     await dueSkillFixture({ skillId: pick(fixture.skills, 8).id, userId: fixture.user.id });

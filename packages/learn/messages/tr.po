@@ -1185,7 +1185,6 @@ msgstr "Yeni ders"
 
 #. [noun] Names the practice kind of study step.
 #: src/_components/stop-copy.ts
-#: src/plan/study-rows.tsx
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.KV-O0y"
 msgid "Practice"
@@ -7535,7 +7534,7 @@ msgctxt "3ell_z"
 msgid "Study tools"
 msgstr "Çalışma araçları"
 
-#. [mission] Onboarding mission's name: practice, review and the Trickster.
+#. [mission] Onboarding mission's name: review, mistakes and the Trickster.
 #: src/missions/onboarding-mission-name.ts
 msgctxt "practiceMission"
 msgid "Practice"
@@ -7640,11 +7639,6 @@ msgstr "Bir zihin haritası oluştur"
 msgctxt "M1Gs1D"
 msgid "Revisit your mistakes"
 msgstr "Yanlışlarını tekrar gözden geçir"
-
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "9vENaj"
-msgid "Practice what you learned"
-msgstr "Öğrendiklerini uygula"
 
 #. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
 #: src/missions/onboarding-mission-words.tsx
@@ -10599,29 +10593,17 @@ msgctxt "O6zpGA"
 msgid "Plan suggestion"
 msgstr "Plan önerisi"
 
-#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.
+#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no daily review or no mock exams.
 #: src/plan/study-rows.tsx
 msgctxt "OvzONl"
 msgid "Off"
 msgstr "Kapalı"
 
-#. [setting] The choice that keeps practice or mock exams as often as the plan normally has them.
+#. [setting] The choice that keeps mock exams as often as the plan normally has them.
 #: src/plan/study-rows.tsx
 msgctxt "1lorY8"
 msgid "Usual"
 msgstr "Normal sıklıkta"
-
-#. [setting] How much practice the plan has: less than usual.
-#: src/plan/study-rows.tsx
-msgctxt "mFYgAX"
-msgid "Less"
-msgstr "Daha az"
-
-#. [setting] How much practice the plan has: more than usual.
-#: src/plan/study-rows.tsx
-msgctxt "practiceAmountMore"
-msgid "More"
-msgstr "Daha fazla"
 
 #. [setting] The choice that keeps the daily review in the plan.
 #: src/plan/study-rows.tsx
@@ -10952,86 +10934,6 @@ msgstr "{count, plural, one {Bunu zaten biliyorsun. Tekrar çalışmalarında ka
 msgctxt "psTUYu"
 msgid "{count, plural, =0 {No lessons skipped} one {# lesson skipped} other {# lessons skipped}}"
 msgstr "{count, plural, =0 {Atlanan ders yok} one {# ders atlandı} other {# ders atlandı}}"
-
-#: src/plan/use-study-words.ts
-msgctxt "6nDCJa"
-msgid "Take practice out of your plan until {date}?"
-msgstr "{date} tarihine kadar planından alıştırmaları çıkaralım mı?"
-
-#: src/plan/use-study-words.ts
-msgctxt "ordsXN"
-msgid "No practice after your lessons until {date}."
-msgstr "{date} tarihine kadar derslerinden sonra alıştırma yok."
-
-#: src/plan/use-study-words.ts
-msgctxt "-8bOjX"
-msgid "Practice half as often until {date}?"
-msgstr "{date} tarihine kadar alıştırmaları yarı sıklıkta yapalım mı?"
-
-#: src/plan/use-study-words.ts
-msgctxt "BLGGpR"
-msgid "Practice half as often until {date}."
-msgstr "{date} tarihine kadar alıştırmalar yarı sıklıkta yapılıyor."
-
-#: src/plan/use-study-words.ts
-msgctxt "gGlwYH"
-msgid "Longer practice after your lessons until {date}?"
-msgstr "{date} tarihine kadar derslerinden sonra daha uzun süre alıştırma yapalım mı?"
-
-#: src/plan/use-study-words.ts
-msgctxt "yH9ZSp"
-msgid "Longer practice after your lessons until {date}."
-msgstr "{date} tarihine kadar derslerinden sonra daha uzun süre alıştırma yapılıyor."
-
-#: src/plan/use-study-words.ts
-msgctxt "leSuth"
-msgid "Back to the usual practice until {date}?"
-msgstr "{date} tarihine kadar alıştırmaları yine normal sıklıkta yapalım mı?"
-
-#: src/plan/use-study-words.ts
-msgctxt "efH0Va"
-msgid "The usual practice after your lessons until {date}."
-msgstr "{date} tarihine kadar derslerinden sonra alıştırmalar normal sıklıkta yapılıyor."
-
-#: src/plan/use-study-words.ts
-msgctxt "ulkDBb"
-msgid "Practice half as often?"
-msgstr "Alıştırmaları yarı sıklıkta yapalım mı?"
-
-#: src/plan/use-study-words.ts
-msgctxt "0yg_67"
-msgid "Practice half as often."
-msgstr "Alıştırmalar yarı sıklıkta yapılıyor."
-
-#: src/plan/use-study-words.ts
-msgctxt "BBfDz7"
-msgid "Longer practice after your lessons?"
-msgstr "Derslerinden sonra daha uzun süre alıştırma yapalım mı?"
-
-#: src/plan/use-study-words.ts
-msgctxt "nIqAPs"
-msgid "Longer practice after your lessons."
-msgstr "Derslerinden sonra daha uzun süre alıştırma yapılıyor."
-
-#: src/plan/use-study-words.ts
-msgctxt "ky4NbQ"
-msgid "Take practice out of your plan?"
-msgstr "Planından alıştırmaları çıkaralım mı?"
-
-#: src/plan/use-study-words.ts
-msgctxt "hPk43d"
-msgid "No practice after your lessons."
-msgstr "Derslerinden sonra alıştırma yok."
-
-#: src/plan/use-study-words.ts
-msgctxt "YfJu6U"
-msgid "Back to the usual practice?"
-msgstr "Alıştırmaları yine normal sıklıkta yapalım mı?"
-
-#: src/plan/use-study-words.ts
-msgctxt "L4mste"
-msgid "The usual practice after your lessons."
-msgstr "Derslerinden sonra alıştırmalar normal sıklıkta yapılıyor."
 
 #: src/plan/use-study-words.ts
 msgctxt "SsWY_5"
@@ -12084,11 +11986,6 @@ msgid "Do the next lessons first"
 msgstr "Önce sıradaki dersleri yap"
 
 #: src/session/next-stop-steps.tsx
-msgctxt "48X-PR"
-msgid "Writing your practice"
-msgstr "Alıştırmanı hazırlıyoruz"
-
-#: src/session/next-stop-steps.tsx
 msgctxt "c8Gg2P"
 msgid "Writing your test"
 msgstr "Testini hazırlıyoruz"
@@ -12117,12 +12014,6 @@ msgstr "Dersin hazır."
 msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "Başlamaya hazır."
-
-#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
-#: src/session/practice-instead.tsx
-msgctxt "sf5jCh"
-msgid "Practice instead"
-msgstr "Onun yerine pratik yap"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "KpN3WY"

@@ -54,11 +54,7 @@ async function examGoal({ days, targetDate }: { days: 1 | 2; targetDate: string 
     subscriptionFixture({ referenceId: fixture.user.id }),
   ]);
 
-  const firstBlock = fixture.items.find((item) => item.kind !== "lesson")?.position ?? 0;
-
-  await settleItems({
-    ids: fixture.items.filter((item) => item.position <= firstBlock).map((item) => item.id),
-  });
+  await settleItems({ ids: fixture.items.slice(0, 3).map((item) => item.id) });
 
   return fixture;
 }
@@ -102,19 +98,14 @@ async function readTurns(planId: string) {
 }
 
 describe("mocks a learner dates through the buddy", () => {
-  it("takes practice out of the blocks and puts the exam's paper days on the days named, beside the block", async () => {
+  it("puts the exam's paper days on the days named, beside the block", async () => {
     freezeClock();
     const { goal, plan, user } = await examGoal({ days: 2, targetDate: "2026-11-15" });
     const before = await readNext(goal.id);
 
-    expect(blockKinds(before)).toContain("practice");
-
     const result = await proposeTutorPlanChange({
       ...(await buddyAnswer({ goalId: goal.id, userId: user.id })),
-      requests: [
-        planRequest({ amount: "off", kind: "setPractice" }),
-        planRequest({ days: ["thursday", "friday"], kind: "addMockTurns" }),
-      ],
+      requests: [planRequest({ days: ["thursday", "friday"], kind: "addMockTurns" })],
     });
 
     expect(interpretPlanEdit).not.toHaveBeenCalled();
@@ -122,7 +113,6 @@ describe("mocks a learner dates through the buddy", () => {
     expect(result).toMatchObject({
       change: {
         operations: [
-          { amount: "off", kind: "setPractice", until: null },
           {
             kind: "addMockTurns",
             turns: [
@@ -132,10 +122,7 @@ describe("mocks a learner dates through the buddy", () => {
           },
         ],
       },
-      entries: [
-        { kind: "setPractice", result: "included" },
-        { dates: ["2026-10-01", "2026-10-02"], kind: "addMockTurns", result: "included" },
-      ],
+      entries: [{ dates: ["2026-10-01", "2026-10-02"], kind: "addMockTurns", result: "included" }],
       status: "proposed",
     });
 
@@ -153,7 +140,6 @@ describe("mocks a learner dates through the buddy", () => {
 
     const after = await readNext(goal.id);
 
-    expect(blockKinds(after)).not.toContain("practice");
     expect(after.nextKey).toBe(before.nextKey);
     expect(after.datedMock).toBeNull();
 

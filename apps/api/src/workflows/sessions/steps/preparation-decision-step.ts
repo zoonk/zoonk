@@ -6,7 +6,7 @@ import {
   type GoalPreparationAccess,
   getGoalPreparationAccessFor,
 } from "@zoonk/core/lookahead/session-preparation";
-import { requestFightQuestionsFor } from "@zoonk/core/stops/fight-questions";
+import { requestAheadQuestionsFor } from "@zoonk/core/stops/ahead-questions";
 import { settleEach } from "../../_shared/workflow-report";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
 import { ensureExamWords } from "../../research/steps/exam-words-steps";
@@ -37,7 +37,7 @@ export type PreparationDecision =
 async function readChallengeQuestions(access: ReadyAccess): Promise<ChallengeQuestions | null> {
   "use step";
   const { goalId, userId } = access;
-  const data = await requestFightQuestionsFor({ goalId, userId });
+  const data = await requestAheadQuestionsFor({ goalId, userId });
   return data.status === "start" ? data : null;
 }
 
@@ -72,7 +72,7 @@ async function readAccessStep(request: SessionPreparationRequest): Promise<Acces
 
 /**
  * Decides by the learner's id what their write left to prepare. Only a signed-in learner's
- * preparation writes the questions the upcoming challenges need.
+ * preparation writes the questions the upcoming fight and Reviews need.
  */
 export async function decidePreparationStep(
   request: SessionPreparationRequest,

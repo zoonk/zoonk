@@ -3730,9 +3730,9 @@ msgid "Your goal becomes short lessons, a few at a time, starting from what you 
 msgstr "Ton objectif devient une série de petites leçons, quelques-unes à la fois, en partant de ce que tu sais déjà."
 
 #: src/components/marketing/home-posters.tsx
-msgctxt "marketing.gGmx3G"
-msgid "A study plan ready to start: its first three lessons, then a practice."
-msgstr "Un plan d’étude prêt à commencer : ses trois premières leçons, puis une séance d’entraînement."
+msgctxt "marketing.qDcwXb"
+msgid "A study plan ready to start: its first three lessons."
+msgstr "Un plan d’étude prêt à démarrer : ses trois premières leçons."
 
 #. The home page, over examples of goals. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx

@@ -1185,7 +1185,6 @@ msgstr "새 레슨"
 
 #. [noun] Names the practice kind of study step.
 #: src/_components/stop-copy.ts
-#: src/plan/study-rows.tsx
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.KV-O0y"
 msgid "Practice"
@@ -7535,7 +7534,7 @@ msgctxt "3ell_z"
 msgid "Study tools"
 msgstr "학습 도구"
 
-#. [mission] Onboarding mission's name: practice, review and the Trickster.
+#. [mission] Onboarding mission's name: review, mistakes and the Trickster.
 #: src/missions/onboarding-mission-name.ts
 msgctxt "practiceMission"
 msgid "Practice"
@@ -7640,11 +7639,6 @@ msgstr "마인드맵 만들기"
 msgctxt "M1Gs1D"
 msgid "Revisit your mistakes"
 msgstr "오답 다시 보기"
-
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "9vENaj"
-msgid "Practice what you learned"
-msgstr "배운 내용 연습하기"
 
 #. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
 #: src/missions/onboarding-mission-words.tsx
@@ -10599,29 +10593,17 @@ msgctxt "O6zpGA"
 msgid "Plan suggestion"
 msgstr "계획 제안"
 
-#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.
+#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no daily review or no mock exams.
 #: src/plan/study-rows.tsx
 msgctxt "OvzONl"
 msgid "Off"
 msgstr "꺼짐"
 
-#. [setting] The choice that keeps practice or mock exams as often as the plan normally has them.
+#. [setting] The choice that keeps mock exams as often as the plan normally has them.
 #: src/plan/study-rows.tsx
 msgctxt "1lorY8"
 msgid "Usual"
 msgstr "평소대로"
-
-#. [setting] How much practice the plan has: less than usual.
-#: src/plan/study-rows.tsx
-msgctxt "mFYgAX"
-msgid "Less"
-msgstr "적게"
-
-#. [setting] How much practice the plan has: more than usual.
-#: src/plan/study-rows.tsx
-msgctxt "practiceAmountMore"
-msgid "More"
-msgstr "많이"
 
 #. [setting] The choice that keeps the daily review in the plan.
 #: src/plan/study-rows.tsx
@@ -10952,86 +10934,6 @@ msgstr "{count, plural, =1 {이미 알고 있는 레슨이에요. 계속 복습�
 msgctxt "psTUYu"
 msgid "{count, plural, =0 {No lessons skipped} one {# lesson skipped} other {# lessons skipped}}"
 msgstr "{count, plural, =0 {건너뛴 레슨 없음} other {건너뛴 레슨 #개}}"
-
-#: src/plan/use-study-words.ts
-msgctxt "6nDCJa"
-msgid "Take practice out of your plan until {date}?"
-msgstr "{date}까지 계획에서 연습을 빼 둘까요?"
-
-#: src/plan/use-study-words.ts
-msgctxt "ordsXN"
-msgid "No practice after your lessons until {date}."
-msgstr "{date}까지 레슨 후 연습이 없어요."
-
-#: src/plan/use-study-words.ts
-msgctxt "-8bOjX"
-msgid "Practice half as often until {date}?"
-msgstr "{date}까지 연습 횟수를 절반으로 줄일까요?"
-
-#: src/plan/use-study-words.ts
-msgctxt "BLGGpR"
-msgid "Practice half as often until {date}."
-msgstr "{date}까지 연습 횟수를 절반으로 줄여요."
-
-#: src/plan/use-study-words.ts
-msgctxt "gGlwYH"
-msgid "Longer practice after your lessons until {date}?"
-msgstr "{date}까지 레슨 후 연습을 더 길게 할까요?"
-
-#: src/plan/use-study-words.ts
-msgctxt "yH9ZSp"
-msgid "Longer practice after your lessons until {date}."
-msgstr "{date}까지 레슨 후 연습을 더 길게 해요."
-
-#: src/plan/use-study-words.ts
-msgctxt "leSuth"
-msgid "Back to the usual practice until {date}?"
-msgstr "{date}까지 평소대로 연습할까요?"
-
-#: src/plan/use-study-words.ts
-msgctxt "efH0Va"
-msgid "The usual practice after your lessons until {date}."
-msgstr "{date}까지 레슨 후 평소대로 연습해요."
-
-#: src/plan/use-study-words.ts
-msgctxt "ulkDBb"
-msgid "Practice half as often?"
-msgstr "연습 횟수를 절반으로 줄일까요?"
-
-#: src/plan/use-study-words.ts
-msgctxt "0yg_67"
-msgid "Practice half as often."
-msgstr "연습 횟수를 절반으로 줄여요."
-
-#: src/plan/use-study-words.ts
-msgctxt "BBfDz7"
-msgid "Longer practice after your lessons?"
-msgstr "레슨 후 연습을 더 길게 할까요?"
-
-#: src/plan/use-study-words.ts
-msgctxt "nIqAPs"
-msgid "Longer practice after your lessons."
-msgstr "레슨 후 연습을 더 길게 해요."
-
-#: src/plan/use-study-words.ts
-msgctxt "ky4NbQ"
-msgid "Take practice out of your plan?"
-msgstr "계획에서 연습을 빼 둘까요?"
-
-#: src/plan/use-study-words.ts
-msgctxt "hPk43d"
-msgid "No practice after your lessons."
-msgstr "레슨 후 연습이 없어요."
-
-#: src/plan/use-study-words.ts
-msgctxt "YfJu6U"
-msgid "Back to the usual practice?"
-msgstr "평소대로 연습할까요?"
-
-#: src/plan/use-study-words.ts
-msgctxt "L4mste"
-msgid "The usual practice after your lessons."
-msgstr "레슨 후 평소대로 연습해요."
 
 #: src/plan/use-study-words.ts
 msgctxt "SsWY_5"
@@ -12084,11 +11986,6 @@ msgid "Do the next lessons first"
 msgstr "다음 레슨 먼저 하기"
 
 #: src/session/next-stop-steps.tsx
-msgctxt "48X-PR"
-msgid "Writing your practice"
-msgstr "연습 문제를 만들고 있어요"
-
-#: src/session/next-stop-steps.tsx
 msgctxt "c8Gg2P"
 msgid "Writing your test"
 msgstr "테스트를 만들고 있어요"
@@ -12117,12 +12014,6 @@ msgstr "레슨이 준비됐어요."
 msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "시작할 준비가 됐어요."
-
-#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
-#: src/session/practice-instead.tsx
-msgctxt "sf5jCh"
-msgid "Practice instead"
-msgstr "대신 연습하기"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "KpN3WY"

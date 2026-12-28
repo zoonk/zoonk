@@ -8,8 +8,6 @@ import { LANGUAGE_ACTIVITY_TYPES } from "../../language/activities/language-acti
 import { instrumentIdSchema } from "../../library/instruments/play-contract";
 import { planDeepeningSchema } from "./deepening-settings";
 
-/** How much practice closes a block: none, every second block, every block, or every block at ten questions. */
-export const PRACTICE_AMOUNTS = ["off", "less", "usual", "more"] as const;
 export const MOCK_CADENCES = ["usual", "weekly", "off"] as const;
 export const DIFFICULTY_BIASES = ["easier", "standard", "harder"] as const;
 export const AREA_STARTS = ["pastBasics", "basics"] as const;
@@ -18,7 +16,6 @@ export const WRITTEN_CADENCES = ["weekly", "biweekly", "finalWeeks"] as const;
 export const BASE_CHOICES = ["deep", "essential", "quick", "skip"] as const;
 
 export type BaseChoice = (typeof BASE_CHOICES)[number];
-export type PracticeAmount = (typeof PRACTICE_AMOUNTS)[number];
 export type MockCadence = (typeof MOCK_CADENCES)[number];
 export type DifficultyBias = (typeof DIFFICULTY_BIASES)[number];
 export type WrittenCadence = (typeof WRITTEN_CADENCES)[number];
@@ -106,11 +103,6 @@ const focusPartSchema = z.object({
 });
 
 /** `until` is the last local day the choice holds; null keeps it until the learner changes it. */
-const practiceSchema = z.object({
-  amount: z.enum(PRACTICE_AMOUNTS).default("usual"),
-  until: isoDateSchema.nullable().default(null),
-});
-
 const reviewSchema = z.object({
   off: z.boolean().default(false),
   until: isoDateSchema.nullable().default(null),
@@ -160,7 +152,6 @@ const planSettingsSchema = z.object({
   movedMock: z.object({ afterKey: z.string(), day: z.int().positive().nullable() }).optional(),
   noticeDate: isoDateSchema.nullable().default(null),
   pastBasicsAreas: z.array(z.string()).default([]),
-  practice: practiceSchema.prefault({}),
   reducedAreas: z.array(z.string()).default([]),
   review: reviewSchema.prefault({}),
   skippedActivities: z.array(z.enum(LANGUAGE_ACTIVITY_TYPES)).default([]),

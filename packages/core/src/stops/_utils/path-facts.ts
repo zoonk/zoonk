@@ -31,7 +31,7 @@ import {
   parsePlanGraph,
   parsePlanSettings,
 } from "../../plans/path/plan-state";
-import { listHiddenPractices, passHiddenPractices } from "../../plans/path/practice-choice";
+import { leaveOutCalls } from "../../plans/path/unit-calls";
 import { longTaskSchema } from "../../sessions/block-identity";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
 import { type TurnState, isHeldForTurn, loadTurnStates } from "./dated-mocks";
@@ -64,14 +64,14 @@ export type PathFacts = {
   /** The learner has live calls in this goal, so a language unit closes with one. */
   calls: boolean;
   graph: PlanGraph;
-  /** The block practices the learner's practice choice leaves out today, by key; `items` has them skipped. */
-  hiddenPractices: ReadonlySet<string>;
   items: PathItem[];
   /** Marks how the plan's path was saved; see `hasSavedPath`. */
   inputsKey: string | null;
   /** When the learner asked for the plan's next lessons; null when no ask is open. */
   lessonsAskedAt: Date | null;
   longTask: LongTaskFacts | null;
+  /** The units' calls a learner without calls is past; `items` leaves them out. */
+  passedCallIds: string[];
   planId: string;
   settings: PlanSettings;
   subscribed: boolean;
@@ -304,20 +304,18 @@ export async function loadPathFacts({
       : [],
   ]);
 
-  const hiddenPractices = listHiddenPractices({
-    items: saved ?? [],
-    settings,
-    startedItemIds: new Set(active.flatMap(({ payload }) => payload.planItemId ?? [])),
-    today,
-  });
+  const calls = goal.kind === "language" && subscribed;
 
-  const items = passHiddenPractices({ hidden: hiddenPractices, items: saved ?? [] });
+  const { items, passedIds } = leaveOutCalls({
+    calls,
+    items: saved ?? [],
+    startedItemIds: new Set(active.flatMap(({ payload }) => payload.planItemId ?? [])),
+  });
 
   return {
     active,
-    calls: goal.kind === "language" && subscribed,
+    calls,
     graph,
-    hiddenPractices,
     inputsKey: plan.inputsKey,
     items,
     lessonsAskedAt: plan.lessonsAskedAt,
@@ -333,6 +331,7 @@ export async function loadPathFacts({
       today,
       turns,
     }),
+    passedCallIds: passedIds,
     planId: plan.id,
     settings,
     subscribed,

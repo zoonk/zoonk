@@ -3730,9 +3730,9 @@ msgid "Your goal becomes short lessons, a few at a time, starting from what you 
 msgstr "목표를 짧은 레슨으로 나눠 조금씩 배워요. 이미 아는 내용부터 시작해요."
 
 #: src/components/marketing/home-posters.tsx
-msgctxt "marketing.gGmx3G"
-msgid "A study plan ready to start: its first three lessons, then a practice."
-msgstr "바로 시작할 수 있는 학습 계획: 처음 세 레슨과 연습 문제예요."
+msgctxt "marketing.qDcwXb"
+msgid "A study plan ready to start: its first three lessons."
+msgstr "바로 시작할 수 있는 학습 계획: 초반 레슨 3개."
 
 #. The home page, over examples of goals. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx

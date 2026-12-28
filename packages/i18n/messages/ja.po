@@ -6,6 +6,16 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Says the practice after lessons is the usual one through a day such as "December 17"
+msgctxt "-1xMb_"
+msgid "The usual practice after your lessons until {arg1}."
+msgstr "{arg1}まで、いつもの頻度でレッスン後に練習します。"
+
+#. Asks to go back to the usual practice after lessons through a day such as "December 17"
+msgctxt "-6a71T"
+msgid "Back to the usual practice until {arg1}?"
+msgstr "{arg1}まで、いつもの頻度の練習に戻しますか？"
+
 #. Reports a save that keeps failing
 msgctxt "-MRAvz"
 msgid "Report"
@@ -48,6 +58,11 @@ msgstr "まだできません"
 msgctxt "0-iixm"
 msgid "You finished your {arg1} goal"
 msgstr "目標「{arg1}」を達成しました"
+
+#. Up next, while a practice's questions are being written
+msgctxt "00XwHB"
+msgid "Writing your practice"
+msgstr "練習を作成しています"
 
 msgctxt "01vSyL"
 msgid "more **later today**"
@@ -328,6 +343,11 @@ msgctxt "58QROS"
 msgid "Take photo"
 msgstr "写真を撮る"
 
+#. Asks to leave out the practice after lessons through a day, such as "December 17"
+msgctxt "5Dari9"
+msgid "Take practice out of your plan until {arg1}?"
+msgstr "練習を学習計画から外して{arg1}まで続けますか？"
+
 msgctxt "5JlTql"
 msgid "Ask your buddy"
 msgstr "相棒に質問する"
@@ -361,6 +381,11 @@ msgstr "メールアドレス"
 msgctxt "5T2-kc"
 msgid "Listening: not in this test"
 msgstr "リスニング：このテストの対象外"
+
+#. Says no practice follows the lessons through a day such as "December 17"
+msgctxt "5UiMCx"
+msgid "No practice after your lessons until {arg1}."
+msgstr "{arg1}まで、レッスン後の練習はありません。"
 
 #. Shown for a unit that isn't in the learner's plan
 msgctxt "5V9z1f"
@@ -681,6 +706,11 @@ msgctxt "AOulzn"
 msgid "belongs in {arg1}"
 msgstr "{arg1}に分類されます"
 
+#. Says no practice follows the lessons
+msgctxt "APBJk0"
+msgid "No practice after your lessons."
+msgstr "レッスン後の練習はありません。"
+
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "どんな場面を先に練習すればよいかがわかります。"
@@ -819,6 +849,16 @@ msgstr "マイクがオンです"
 msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "ロンドンで暮らすために英語を話す"
+
+#. Says each block of lessons ends with more practice questions through a day such as "December 17"
+msgctxt "DJeW4z"
+msgid "Longer practice after your lessons until {arg1}."
+msgstr "レッスン後の練習時間を長くして{arg1}まで続けます。"
+
+#. Says practice follows every second block of lessons through a day such as "December 17"
+msgctxt "DivRAy"
+msgid "Practice half as often until {arg1}."
+msgstr "練習の頻度を半分にして{arg1}まで続けます。"
 
 #. The list's next page didn't load
 msgctxt "Dlievc"
@@ -1080,6 +1120,11 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "App Storeで管理する"
 
+#. Says practice follows every second block of lessons
+msgctxt "JkbcAS"
+msgid "Practice half as often."
+msgstr "練習の頻度を半分にします。"
+
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
@@ -1186,6 +1231,11 @@ msgctxt "Lh42u7"
 msgid "The objective tests together need {arg1}, and this mock exam doesn’t have them all."
 msgstr "選択式の試験全体で{arg1}以上の得点が必要ですが、この模試では一部の試験が対象外です。"
 
+#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
+msgctxt "LjXm9E"
+msgid "Practice instead"
+msgstr "代わりに練習する"
+
 msgctxt "Llm6sf"
 msgid "You’ll get feedback on what you said so far."
 msgstr "ここまでに話した内容へのフィードバックを受け取れます。"
@@ -1249,6 +1299,11 @@ msgstr "満点"
 msgctxt "MslKIM"
 msgid "Checking…"
 msgstr "確認しています…"
+
+#. Onboarding mission step
+msgctxt "N-Oghv"
+msgid "Practice what you learned"
+msgstr "学んだことを練習する"
 
 #. How many lessons a chapter has, and how long
 msgctxt "N0UoAg"
@@ -1341,6 +1396,11 @@ msgctxt "OHg-tr"
 msgid "{arg1} added to your plan."
 msgstr "{arg1}が学習計画に加わります。"
 
+#. Asks for more practice questions after each block of lessons
+msgctxt "ON_ITR"
+msgid "Longer practice after your lessons?"
+msgstr "レッスン後の練習時間を長くしますか？"
+
 msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "**明日**に追加"
@@ -1396,6 +1456,16 @@ msgstr "週"
 msgctxt "PT6F1r"
 msgid "The certificate didn’t load. Try again."
 msgstr "証明書を読み込めませんでした。もう一度試してください。"
+
+#. Asks to practice half as often, after every second block of lessons, through a day such as "December 17"
+msgctxt "PZzn1N"
+msgid "Practice half as often until {arg1}?"
+msgstr "練習の頻度を半分にして{arg1}まで続けますか？"
+
+#. [setting] The plan's Practice setting: more practice after lessons than usual
+msgctxt "PbVFSl"
+msgid "More"
+msgstr "多め"
 
 #. VoiceOver: the trumpet valves to press together, by number: "1 and 2".
 msgctxt "PcXU2d"
@@ -1483,6 +1553,11 @@ msgstr "1〜2分ほどかかります。準備ができたレッスンからこ�
 msgctxt "Qs5x5k"
 msgid "All"
 msgstr "すべて"
+
+#. Asks to go back to the usual practice after lessons
+msgctxt "R-c1oV"
+msgid "Back to the usual practice?"
+msgstr "いつもの頻度の練習に戻しますか？"
 
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
@@ -1596,6 +1671,11 @@ msgstr "{count, plural, other {{arg1}/{arg2}枚を分類済み}}"
 msgctxt "SyM6_t"
 msgid "I just finished {arg1} on Zoonk: {arg2}."
 msgstr "Zoonkで{arg1}を修了しました（{arg2}）。"
+
+#. Asks to practice half as often: after every second block of lessons
+msgctxt "T-kvzs"
+msgid "Practice half as often?"
+msgstr "練習の頻度を半分にしますか？"
 
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
@@ -1730,6 +1810,11 @@ msgctxt "VAexMN"
 msgid "Loading chapter"
 msgstr "章を読み込んでいます"
 
+#. Asks for more practice questions after each block of lessons, through a day such as "December 17"
+msgctxt "VBM2aC"
+msgid "Longer practice after your lessons until {arg1}?"
+msgstr "レッスン後の練習時間を長くして{arg1}まで続けますか？"
+
 #. Eyebrow of the Plan while the goal's plan is being built
 msgctxt "VOMed5"
 msgid "{arg1} · Building your plan"
@@ -1844,6 +1929,11 @@ msgstr "選んだマインドマップを写真に保存します。"
 msgctxt "Xq4oOc"
 msgid "{count, plural, one {about {arg1} of {arg2} line · may not fit on paper} other {about {arg1} of {arg2} lines · may not fit on paper}}"
 msgstr "{count, plural, other {約{arg1}行／{arg2}行 · 紙に収まらない可能性があります}}"
+
+#. Asks to leave out the practice after lessons
+msgctxt "Xs5Uc9"
+msgid "Take practice out of your plan?"
+msgstr "練習を学習計画から外しますか？"
 
 #. Spoken label of the toolbar button shown when the learner's goals didn't load
 msgctxt "XwHqEc"
@@ -2525,6 +2615,11 @@ msgctxt "i8M5cY"
 msgid "{arg1}, current goal. Switch goal"
 msgstr "{arg1}、現在の目標です。目標を切り替える"
 
+#. Says the practice after each block of lessons is back to the usual
+msgctxt "iBmWAD"
+msgid "The usual practice after your lessons."
+msgstr "いつもの頻度でレッスン後に練習します。"
+
 #. How many lesson maps a chapter has, after its number: "Chapter 5 · 6 lesson maps".
 msgctxt "iHChtF"
 msgid "{count, plural, one {{arg1} lesson map} other {{arg1} lesson maps}}"
@@ -2796,6 +2891,11 @@ msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
 msgstr "{arg1}すると、目標と一緒に資料を送れます。"
 
+#. [setting] The plan's Practice setting: less practice after lessons than usual
+msgctxt "ptLXhz"
+msgid "Less"
+msgstr "少なめ"
+
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "証明書にこの名前が載ります。相棒もこの名前で呼びます。"
@@ -2900,6 +3000,11 @@ msgstr "購入情報を復元しました"
 msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "自分：{arg1}"
+
+#. Says each block of lessons ends with more practice questions
+msgctxt "t4RpBY"
+msgid "Longer practice after your lessons."
+msgstr "レッスン後の練習時間を長くします。"
 
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"

@@ -8,7 +8,7 @@ import { DAYS_PER_WEEK, isCalendarDate } from "@zoonk/utils/date";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { checkMockTurns } from "../../stops/_utils/dated-mocks";
 import { addDays, toIsoDate } from "../path/plan-date";
-import { isReviewOff, readPracticeAmount } from "../path/study-choices";
+import { isReviewOff } from "../path/study-choices";
 import { type PlanOperation } from "../plan-contract";
 import { type PlanContext } from "./plan-context";
 
@@ -60,23 +60,6 @@ function resolveUntil({ day, today }: { day: string | null; today: Date }) {
 
   const until = resolveRequestDay({ day, today });
   return until && until >= toIsoDate(today) ? { until } : null;
-}
-
-function resolvePractice({ context }: Facts, request: PlanChangeRequest): Resolved {
-  const { settings } = context.state;
-  const held = resolveUntil({ day: request.until, today: context.today });
-
-  if (!request.amount || !held) {
-    return { reason: "invalid" };
-  }
-
-  const current = readPracticeAmount({ settings, today: context.today });
-
-  if (current === request.amount && settings.practice.until === held.until) {
-    return { reason: "alreadySet" };
-  }
-
-  return { operation: { amount: request.amount, kind: "setPractice", until: held.until } };
 }
 
 function resolveReview({ context }: Facts, request: PlanChangeRequest): Resolved {
@@ -248,7 +231,6 @@ const SETTING_RESOLVERS: Partial<
   addMockTurns: resolveMockTurns,
   removeMockTurns: resolveRemovedTurns,
   setMockCadence: resolveMockCadence,
-  setPractice: resolvePractice,
   setReview: resolveReview,
 };
 

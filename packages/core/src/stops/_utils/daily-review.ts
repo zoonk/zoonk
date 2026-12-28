@@ -13,11 +13,11 @@ import { OWN_WORDS_KEY } from "../../sessions/_utils/word-board";
 import { toMinutes } from "../../sessions/block-minutes";
 import { type BlockCapsule, type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
-import { loadQuestionFacts } from "./block-practice";
 import { loadWordBoard } from "./load-word-board";
 import { type PathFacts } from "./path-facts";
 import { getPlanInstrument } from "./plan-instrument";
 import { buildPlayReview, toPlayPayload } from "./play-sets";
+import { loadQuestionFacts } from "./topic-test";
 
 /** A day's Review, as its block holds it once started. */
 export type DailyReview = {

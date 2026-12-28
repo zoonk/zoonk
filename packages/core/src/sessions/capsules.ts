@@ -36,7 +36,14 @@ export type CapsuleItemCandidate = {
   skillId: string;
 };
 
-const RAPID_FIRE_FORMATS = new Set<ItemFormat>(["multipleChoice", "trueFalse", "numeric"]);
+/** The questions a Review asks one after another. */
+export const RAPID_FIRE_ITEM_FORMATS = [
+  "multipleChoice",
+  "trueFalse",
+  "numeric",
+] as const satisfies ItemFormat[];
+
+const RAPID_FIRE_FORMATS = new Set<ItemFormat>(RAPID_FIRE_ITEM_FORMATS);
 
 function getCapsuleKey(skill: DueSkill): string {
   return skill.lessonId ?? `skill:${skill.skillId}`;

@@ -14,7 +14,7 @@ import {
   settleItems,
 } from "./_test-utils/path-goal";
 import { playBlock, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
-import { requestFightQuestionsFor } from "./fight-questions";
+import { requestAheadQuestionsFor } from "./ahead-questions";
 import { startStop } from "./start-stop";
 
 async function reachedFight() {
@@ -80,6 +80,12 @@ async function readStartedFight({ goalId, stopKey }: { goalId: string; stopKey: 
 
 function readStatus(id: string) {
   return db.query.planItems.findFirst({ columns: { status: true }, where: { id } }).then(foundRow);
+}
+
+async function emptyBank(skills: readonly { id: string }[]) {
+  await db
+    .delete(tables.items)
+    .where(matching.items({ skillId: { in: skills.map(({ id }) => id) } }));
 }
 
 describe("a stage's fight", () => {
@@ -148,49 +154,12 @@ describe("a stage's fight", () => {
     ).resolves.toMatchObject({ status: "changed" });
   });
 
-  it("counts only its own answers, not the stage's practice or the fight a rematch follows", async () => {
+  it("counts only its own answers, not the ones in the fight a rematch follows", async () => {
     freezeClock(PATH_NOW);
-
-    const { goal, items } = await pathGoalFixture({
-      chapters: [{ lessons: 8, title: "How shares work" }],
-      ownQuestionsOnly: true,
-    });
-
-    const practice = pick(
-      items.filter(({ kind }) => kind === "practice"),
-      0,
-    );
-
-    const fight = pick(
-      items.filter(({ kind }) => kind === "boss"),
-      0,
-    );
-
-    const stopKey = `boss:${fight.stage}`;
-
-    await settleItems({
-      ids: items.flatMap(({ id, position }) => (position < practice.position ? [id] : [])),
-    });
-
-    const { nextKey } = await readNext(goal.id);
-    const { opening } = await startedStop({ goalId: goal.id, stopKey: nextKey ?? "" });
-
-    if (opening.kind !== "session" || !opening.blockId) {
-      throw new Error(`Expected the practice, got ${opening.kind}`);
-    }
-
-    await playBlock({ blockId: opening.blockId, right: false, sessionId: opening.sessionId });
-
-    await settleItems({
-      ids: items.flatMap(({ id, kind, position }) =>
-        kind === "lesson" && position > practice.position && position < fight.position ? [id] : [],
-      ),
-    });
-
+    const { goal, stopKey } = await reachedFight();
     const first = await readStartedFight({ goalId: goal.id, stopKey });
 
     expect(first).toMatchObject({ answeredQuestions: [], rematch: false });
-    expect(first?.questions.every(({ answered }) => answered === null)).toBe(true);
 
     await playBlock({
       blockId: first?.blockId ?? "",
@@ -256,22 +225,22 @@ describe("a stage's fight", () => {
   });
 });
 
-describe(requestFightQuestionsFor, () => {
+describe(requestAheadQuestionsFor, () => {
   it("asks once for the questions the coming fight is short of, before the learner reaches it", async () => {
     freezeClock(PATH_NOW);
     const { fight, goal, skills } = await reachedFight();
-    const ask = () => requestFightQuestionsFor({ goalId: goal.id, userId: goal.userId });
+    const ask = () => requestAheadQuestionsFor({ goalId: goal.id, userId: goal.userId });
 
     await expect(ask()).resolves.toStrictEqual({ status: "ready" });
 
-    await db
-      .delete(tables.items)
-      .where(matching.items({ skillId: { in: skills.map(({ id }) => id) } }));
+    await emptyBank(skills);
 
     const first = await ask();
 
     expect(first).toMatchObject({
-      challenges: [{ later: false, planItemId: fight.id }],
+      challenges: expect.arrayContaining([
+        expect.objectContaining({ later: false, planItemId: fight.id }),
+      ]),
       status: "start",
     });
 
@@ -283,6 +252,29 @@ describe(requestFightQuestionsFor, () => {
         matching.usageRecords({ targetId: fight.id, userId: goal.userId }),
       ),
     ).resolves.toBe(1);
+  });
+
+  it("asks for the Review's questions on a lesson just studied, which would have none", async () => {
+    freezeClock(PATH_NOW);
+    const { goal, items, skills } = await pathGoalFixture();
+    const ask = () => requestAheadQuestionsFor({ goalId: goal.id, userId: goal.userId });
+    const studied = pick(items, 0);
+
+    await settleItems({ ids: [studied.id] });
+
+    await expect(ask()).resolves.toStrictEqual({ status: "ready" });
+
+    await emptyBank(skills);
+
+    await expect(ask()).resolves.toMatchObject({
+      challenges: [
+        {
+          planItemId: studied.id,
+          writes: [{ questionsPerSkill: 2, skillIds: [studied.skillId], target: 2 }],
+        },
+      ],
+      status: "start",
+    });
   });
 });
 

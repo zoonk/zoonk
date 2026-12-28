@@ -15,7 +15,7 @@ import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { awardMilestonesIn, trackAwardedMilestones } from "../milestones/award-milestones";
 import { exemptKnownClosers } from "../plans/path/known-closers";
-import { hasMoreToAsk, isOnlyPathLesson } from "../plans/path/path-stages";
+import { isAllSkipped, isOnlyPathLesson } from "../plans/path/path-stages";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
@@ -174,13 +174,13 @@ function listEmptyClosers({
   const fight = stage.end?.kind === "boss" ? stage.end : null;
 
   return [...new Set([block.closer, fight])].flatMap((closer) => {
-    const covered = (closer?.kind === "boss" ? stage.blocks : [block]).map(({ lessons }) =>
+    const covered = (closer?.kind === "boss" ? stage.blocks : [block]).flatMap(({ lessons }) =>
       lessons.map((row) => (row.id === item.id ? { ...row, status: "skipped" as const } : row)),
     );
 
     return closer?.id &&
       closer.status === "todo" &&
-      !hasMoreToAsk(covered) &&
+      isAllSkipped(covered) &&
       !started.has(closer.id)
       ? [closer.id]
       : [];

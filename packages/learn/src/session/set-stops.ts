@@ -28,15 +28,7 @@ export function getFightId({ kind, planItemId }: GoalStop): string | null {
 }
 
 export function getStopStarts({ start, stop }: { start: StartStop; stop: GoalStop }) {
-  const { key, kind, practiceKey } = stop;
-
-  return {
-    practice:
-      kind === "call" && practiceKey
-        ? () => start({ fightId: null, stopKey: practiceKey })
-        : undefined,
-    start: () => start({ fightId: getFightId(stop), stopKey: key }),
-  };
+  return { start: () => start({ fightId: getFightId(stop), stopKey: stop.key }) };
 }
 
 type StopStatus = Pick<GoalStop, "status">;

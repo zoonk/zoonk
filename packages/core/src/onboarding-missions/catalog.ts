@@ -15,7 +15,7 @@ export const ONBOARDING_MISSIONS = {
   exams: ["examGoal", "focus", "mock", "essay"],
   firstSteps: ["goal", "personalize", "lesson", "plan"],
   languages: ["languageGoal", "call", "pronunciation", "levelTest"],
-  practice: ["pathPractice", "review", "mistakes", "challenge"],
+  practice: ["review", "mistakes", "challenge"],
   studyTools: ["askBuddy", "explain", "mindMap", "saveLesson", "upload", "editPlan"],
 } as const satisfies Record<OnboardingMissionKey, readonly string[]>;
 
@@ -25,9 +25,16 @@ export const ONBOARDING_STEP_KEYS: OnboardingStepKey[] = ONBOARDING_MISSION_KEYS
   (mission) => ONBOARDING_MISSIONS[mission],
 );
 
-export const ONBOARDING_SKIP_KEYS = [...ONBOARDING_MISSION_KEYS, ...ONBOARDING_STEP_KEYS];
+/** A step no mission has any more, which apps built from v2.13.0 can still send to skip. */
+const RETIRED_STEP_KEY = "pathPractice";
 
-export type OnboardingSkipKey = OnboardingMissionKey | OnboardingStepKey;
+export const ONBOARDING_SKIP_KEYS = [
+  ...ONBOARDING_MISSION_KEYS,
+  ...ONBOARDING_STEP_KEYS,
+  RETIRED_STEP_KEY,
+] as const;
+
+export type OnboardingSkipKey = (typeof ONBOARDING_SKIP_KEYS)[number];
 
 export function isOnboardingMissionKey(key: string): key is OnboardingMissionKey {
   return Object.hasOwn(ONBOARDING_MISSIONS, key);

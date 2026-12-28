@@ -49,8 +49,8 @@ describe(getGoalNext, () => {
       },
     });
 
-    expect(next.block.stops).toMatchObject([
-      ...lessons
+    expect(next.block.stops).toMatchObject(
+      lessons
         .slice(0, 3)
         .map((lesson) => ({
           answeredShare: 0,
@@ -66,15 +66,7 @@ describe(getGoalNext, () => {
           title: lesson.title,
           wait: null,
         })),
-      {
-        canSkip: true,
-        closes: "block",
-        key: `practice:lesson:${lessons[0]?.id}`,
-        kind: "practice",
-        planItemId: items[3]?.id,
-        questions: null,
-      },
-    ]);
+    );
   });
 
   it("reads the same stops for a plan saved before stages, which the first write saves", async () => {
@@ -82,7 +74,7 @@ describe(getGoalNext, () => {
     const { goal, plan } = await pathGoalFixture({ saved: false });
     const before = await readNext(goal.id);
 
-    expect(before.block.stops.map(({ key }) => key)).toHaveLength(4);
+    expect(before.block.stops.map(({ key }) => key)).toHaveLength(3);
 
     await refreshGoalPath({ goalId: goal.id });
 
@@ -156,9 +148,9 @@ describe(getGoalNext, () => {
     await db
       .update(tables.planItems)
       .set({ chapterId: null, lessonId: null, lessons: 3 })
-      .where(eq(tables.planItems.id, pick(items, 4).id));
+      .where(eq(tables.planItems.id, pick(items, 3).id));
 
-    await db.delete(tables.planItems).where(eq(tables.planItems.id, pick(items, 5).id));
+    await db.delete(tables.planItems).where(eq(tables.planItems.id, pick(items, 4).id));
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       block: { title: "How shares work" },

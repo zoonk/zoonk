@@ -58,24 +58,3 @@ export async function loadLastAnswers({
     rows.flatMap(({ itemId, last }) => (itemId && last ? [[itemId, last] as const] : [])),
   );
 }
-
-/** Last-right questions must stay out of review days: repeating them tests recognition rather than recall. */
-export async function loadRightAnswers({
-  itemIds,
-  tx,
-  userId,
-}: {
-  itemIds: readonly string[];
-  tx?: TransactionClient;
-  userId: string;
-}): Promise<Set<string>> {
-  const lastAnswers = await loadAnswerPerItem<{ isCorrect: boolean; itemId: string }>({
-    columns: sql`is_correct AS "isCorrect", item_id AS "itemId"`,
-    order: "last",
-    tx,
-    userId,
-    where: sql`item_id = ANY(${sql.param([...itemIds])}::uuid[])`,
-  });
-
-  return new Set(lastAnswers.flatMap((answer) => (answer.isCorrect ? [answer.itemId] : [])));
-}

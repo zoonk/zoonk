@@ -19,10 +19,7 @@ type PlanStage = PlanPathFields["stages"][number];
 type PlanChapter = PlanStage["chapters"][number];
 
 type ChapterContext = {
-  calls: boolean;
   chapterTitles: ReadonlyMap<string, string>;
-  /** The block practices the learner's practice choice leaves out today. */
-  hidden: ReadonlySet<string>;
   isExam: boolean;
   next: PathItem | undefined;
   unitCalls: ReadonlyMap<string, PlanUnitCallView>;
@@ -76,7 +73,7 @@ function getTitle({
 
 function toChapter({
   blocks,
-  context: { calls, chapterTitles, hidden, isExam, next, unitCalls },
+  context: { chapterTitles, isExam, next, unitCalls },
   stage,
 }: {
   blocks: readonly PathBlock<PathItem>[];
@@ -85,9 +82,7 @@ function toChapter({
 }): PlanChapter[] {
   const lessons = blocks.flatMap((block) => block.lessons.filter((item) => isPathLesson(item)));
 
-  const closers = blocks.flatMap(({ closer }) =>
-    closer && isCloser(closer) && !hidden.has(closer.key) ? [closer] : [],
-  );
+  const closers = blocks.flatMap(({ closer }) => (closer && isCloser(closer) ? [closer] : []));
 
   const [first] = lessons;
 
@@ -102,7 +97,7 @@ function toChapter({
     next !== undefined &&
     next === stage.end &&
     isCloser(next) &&
-    getCloserKind({ calls, kind: next.kind }) !== "call";
+    getCloserKind(next.kind) !== "call";
 
   const current = !endsStage && [...lessons, ...closers].some((item) => item === next);
   const writing = lessons.some((item) => !item.lessonId && item.status === "todo");
@@ -115,7 +110,7 @@ function toChapter({
       chapterId: first.chapterId,
       closers: closers
         .filter((item) => item !== stage.end && item.status !== "testedOut")
-        .map((item) => toCloserView({ calls, item })),
+        .map((item) => toCloserView(item)),
       far,
       key: `${stage.id}:${first.key}`,
       lessonsDone: known + studied,
@@ -139,7 +134,7 @@ export function toPlanStages({
   const next = findNextItem(items);
 
   return listPathStages(items).flatMap((stage): PlanStage[] => {
-    const view = toPathStage({ calls: context.calls, stage });
+    const view = toPathStage(stage);
 
     if (!view) {
       return [];

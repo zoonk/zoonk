@@ -207,7 +207,7 @@ export async function completeGoalNext(
   }
 
   const { current } = agenda;
-  const stage = toPathStage({ calls: facts.calls, stage: current.stage });
+  const stage = toPathStage(current.stage);
 
   if (agenda.status === "preparing") {
     const writing = await isNextOutlinePending({

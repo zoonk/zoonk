@@ -5,6 +5,7 @@ import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { claimUsageFor } from "../entitlements/claim-usage";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
+import { getGoalField, getItemAudienceFilter } from "../library/items/item-field";
 import { loadQuestionBank } from "../library/items/load-question-bank";
 import { leaveOutCompanyWritten } from "../library/lessons/company-written";
 import { mistakesOf, openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
@@ -12,10 +13,16 @@ import { type PathItem } from "../plans/path/path-item";
 import { type PlanGraph, type PlanSettings } from "../plans/path/plan-state";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { getSkippedSkillIds } from "../sessions/_utils/review-skills";
+import { RAPID_FIRE_ITEM_FORMATS } from "../sessions/capsules";
 import { loadCheckpointCandidates } from "./_utils/checkpoint-candidates";
 import { type ChallengeQuestionsRequest } from "./challenge-questions";
 import { getFightQuestionSkills } from "./checkpoint-minutes";
-import { listTaughtSkills, orderFightSkills, planChallengeWrites } from "./checkpoint-rules";
+import {
+  type ChallengeQuestionWrite,
+  listTaughtSkills,
+  orderFightSkills,
+  planChallengeWrites,
+} from "./checkpoint-rules";
 
 /**
  * A listening-only goal's questions are all on recordings, which nothing writes on demand, and a
@@ -154,6 +161,37 @@ async function claimWriting({
     : { decision, status: "refused" };
 }
 
+async function admitWriting({
+  goal,
+  key,
+  platform,
+  targetId,
+  writes,
+}: Pick<StopQuestions, "goal" | "platform" | "targetId"> & {
+  key: string;
+  writes: ChallengeQuestionWrite[];
+}): Promise<ChallengeQuestionsRequest> {
+  const { userId } = goal;
+  const claim = await claimWriting({ goalId: goal.id, planItemId: targetId, userId });
+
+  if (claim.status !== "allowed") {
+    return claim;
+  }
+
+  return {
+    analytics: {
+      distinctId: userId,
+      goalId: goal.id,
+      ...(claim.holdId && { holdId: claim.holdId }),
+      platform,
+    },
+    key,
+    quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
+    status: "start",
+    writes,
+  };
+}
+
 type StopQuestions = {
   goal: Goal;
   /** Where the learner's request came from; null for a preparation with no request. */
@@ -198,24 +236,7 @@ export async function planStopQuestions({
     return { status: "ready" };
   }
 
-  const claim = await claimWriting({ goalId: goal.id, planItemId: targetId, userId });
-
-  if (claim.status !== "allowed") {
-    return claim;
-  }
-
-  return {
-    analytics: {
-      distinctId: userId,
-      goalId: goal.id,
-      ...(claim.holdId && { holdId: claim.holdId }),
-      platform,
-    },
-    key: toSkillsKey(written),
-    quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
-    status: "start",
-    writes,
-  };
+  return admitWriting({ goal, key: toSkillsKey(written), platform, targetId, writes });
 }
 
 /**
@@ -227,4 +248,59 @@ export async function requestStopQuestions(
 ): Promise<Extract<ChallengeQuestionsRequest, { status: "start" }> | null> {
   const request = await planStopQuestions(input);
   return request.status === "start" ? request : null;
+}
+
+/** Enough that a skill's second Review doesn't repeat the first. */
+const REVIEW_QUESTIONS_PER_SKILL = 2;
+
+/**
+ * The questions the Review needs on skills the learner just studied. A lesson's own exercises stay in
+ * the lesson, so a skill nobody was asked about yet has none, and one without any never comes back.
+ */
+export async function planReviewQuestions({
+  goal,
+  skillIds,
+  targetId,
+}: Pick<StopQuestions, "goal" | "skillIds" | "targetId">): Promise<ChallengeQuestionsRequest> {
+  const written = await listWrittenSkills({ goal, skillIds });
+
+  if (written.length === 0) {
+    return { status: "ready" };
+  }
+
+  const items = await db.query.items.findMany({
+    columns: { skillId: true },
+    where: {
+      ...getItemAudienceFilter({
+        bank: await loadQuestionBank({ goal }),
+        examBlueprintId: goal.examBlueprintId,
+        field: getGoalField(goal.details),
+      }),
+      format: { in: [...RAPID_FIRE_ITEM_FORMATS] },
+      skillId: { in: written },
+    },
+  });
+
+  const missing = Map.groupBy(written, (skillId) =>
+    Math.max(
+      0,
+      REVIEW_QUESTIONS_PER_SKILL - items.filter((item) => item.skillId === skillId).length,
+    ),
+  );
+
+  const writes = [...missing].flatMap(([questionsPerSkill, own]) =>
+    questionsPerSkill > 0
+      ? [{ questionsPerSkill, skillIds: own, target: REVIEW_QUESTIONS_PER_SKILL }]
+      : [],
+  );
+
+  return writes.length === 0
+    ? { status: "ready" }
+    : admitWriting({
+        goal,
+        key: `review:${toSkillsKey(writes.flatMap((write) => write.skillIds))}`,
+        platform: null,
+        targetId,
+        writes,
+      });
 }

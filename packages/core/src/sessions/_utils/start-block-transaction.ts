@@ -8,6 +8,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { fillCheckpointQuestions } from "../../checkpoints/_utils/fill-checkpoint-questions";
+import { FIGHT_QUESTIONS, MIN_FIGHT_QUESTIONS } from "../../checkpoints/checkpoint-rules";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
@@ -162,6 +163,7 @@ async function lockStartableSession({
 export async function startBlockInTransaction({
   blockId,
   input,
+  minQuestions = input.afterWriting ? MIN_FIGHT_QUESTIONS : FIGHT_QUESTIONS,
   mockSetup,
   owe,
   session,
@@ -171,6 +173,8 @@ export async function startBlockInTransaction({
 }: {
   blockId: string;
   input: StudyBlockStartInput;
+  /** The fewest questions a fight starts with. */
+  minQuestions?: number;
   mockSetup?: AnytimeMockSetup;
   /** What writes the work a mock's start owes; the seed records it without a request to run it after. */
   owe?: OweFollowUps;
@@ -242,9 +246,9 @@ export async function startBlockInTransaction({
   }
 
   const filled = await fillCheckpointQuestions({
-    afterWriting: input.afterWriting,
     block: current,
     goal: locked.goal,
+    minQuestions,
     tx,
     userId,
   });

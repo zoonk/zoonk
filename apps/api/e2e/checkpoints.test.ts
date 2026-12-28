@@ -355,11 +355,7 @@ test.describe("Checkpoints API", () => {
 
     expect(locked.call).toStrictEqual(intro.call);
 
-    await expect(readPlanCheckpoint()).resolves.toMatchObject({
-      kind: "practice",
-      planItemId: boss.id,
-      state: "todo",
-    });
+    await expect(readPlanCheckpoint()).resolves.toBeUndefined();
 
     await expect(
       db.$count(tables.languageConversations, eq(tables.languageConversations.userId, userId)),

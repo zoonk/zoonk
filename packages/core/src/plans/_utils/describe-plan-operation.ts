@@ -114,13 +114,6 @@ function describeNoticeOperation(operation: NoticeOperation): string {
   }
 }
 
-const PRACTICE_WORDS = {
-  less: "practice after every second block of lessons",
-  more: "longer practice after each block of lessons",
-  off: "no practice after lessons",
-  usual: "the usual practice after each block of lessons",
-} as const;
-
 const MOCK_CADENCE_WORDS = {
   off: "no mock exams on their own",
   usual: "mock exams as usual",
@@ -148,7 +141,7 @@ export function describePlanOperation(operation: PathOperation): string {
     case "restoreActivities":
       return `${list(operation.activities)} back in lessons`;
     case "setPractice":
-      return `${PRACTICE_WORDS[operation.amount]}${operation.until ? ` through ${operation.until}` : ""}`;
+      return "a choice about practice stops, which plans no longer have";
     case "setReview":
       return `${operation.off ? "no daily review" : "the daily review back"}${operation.until ? ` through ${operation.until}` : ""}`;
     case "setMockCadence":

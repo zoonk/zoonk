@@ -25,11 +25,6 @@ export function isCloser<Item extends Pick<PathItem, "kind">>(
   return CLOSER_KINDS.some((kind) => kind === item.kind);
 }
 
-/** The key of a unit's closer played as a practice, which no subscription change turns into a call. */
-export function getUnitPracticeKey(firstLessonKey: string): string {
-  return `practice:${firstLessonKey}`;
-}
-
 export function getItemKey({
   chapterId,
   facts,

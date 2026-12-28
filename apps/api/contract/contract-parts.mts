@@ -60,10 +60,19 @@ function isDeprecated(value: unknown): boolean {
   return isObject(value) && value.deprecated === true;
 }
 
-/** Takes out the fields marked `deprecated`, which the API still sends and no new build may read. */
-function dropDeprecatedFields(value: unknown): unknown[] {
+function dropDeprecatedItems(list: unknown[]): unknown[] {
+  const dropped = list.filter((item) => isDeprecated(item));
+  list.splice(0, list.length, ...list.filter((item) => !isDeprecated(item)));
+  return dropped;
+}
+
+/**
+ * Takes out the fields and the choices of a union marked `deprecated`, which the API still takes or
+ * sends and no new build may use.
+ */
+function dropDeprecatedParts(value: unknown): unknown[] {
   if (Array.isArray(value)) {
-    return value.flatMap((item) => dropDeprecatedFields(item));
+    return [...dropDeprecatedItems(value), ...value.flatMap((item) => dropDeprecatedParts(item))];
   }
 
   if (!isObject(value)) {
@@ -87,7 +96,7 @@ function dropDeprecatedFields(value: unknown): unknown[] {
 
   return [
     ...fields.map(([, field]) => field),
-    ...Object.values(value).flatMap((child) => dropDeprecatedFields(child)),
+    ...Object.values(value).flatMap((child) => dropDeprecatedParts(child)),
   ];
 }
 
@@ -111,10 +120,10 @@ function copyOf(contract: object): Node {
   return isObject(copy) ? copy : {};
 }
 
-/** The contract a build made today reads: `deprecated` fields and operations stay only for older builds. */
+/** The contract a build made today reads: what's `deprecated` stays only for older builds. */
 export function withoutDeprecated(contract: object): Node {
   const copy = copyOf(contract);
-  removeOrphans(copy, [...dropDeprecatedOperations(copy), ...dropDeprecatedFields(copy)]);
+  removeOrphans(copy, [...dropDeprecatedOperations(copy), ...dropDeprecatedParts(copy)]);
   return copy;
 }
 

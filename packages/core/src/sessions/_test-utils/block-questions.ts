@@ -3,9 +3,9 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { buildBlockPractice } from "../../stops/_utils/block-practice";
 import { buildDailyReview, toReviewPayload } from "../../stops/_utils/daily-review";
 import { loadPathFacts } from "../../stops/_utils/path-facts";
+import { buildTopicTest } from "../../stops/_utils/topic-test";
 
 async function questionFacts(goalId: string) {
   const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
@@ -21,8 +21,7 @@ async function questionFacts(goalId: string) {
 
 export async function blockPracticeFixture(goalId: string) {
   const input = await questionFacts(goalId);
-  const skillIds = input.facts.items.flatMap(({ skillId }) => (skillId ? [skillId] : []));
-  const practice = await buildBlockPractice({ ...input, skillIds });
+  const practice = await buildTopicTest(input);
   const { goal } = input;
 
   if (!practice) {
@@ -33,7 +32,7 @@ export async function blockPracticeFixture(goalId: string) {
 
   return studySessionBlockFixture({
     kind: "practice",
-    payload: practice.payload,
+    payload: { ...practice.payload, fullReview: false },
     sessionId: session.id,
     status: "active",
   });
