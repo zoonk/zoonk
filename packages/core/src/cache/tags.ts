@@ -129,3 +129,17 @@ export function siteHostTag(hostname: string): string {
 export function companyNameTag(slug: string): string {
   return siteHostTag(`${slug}.zoonk.app`);
 }
+
+/** What others see of someone, wherever they appear. */
+export function getPersonCacheTag(userId: string): string {
+  return `person:${userId}`;
+}
+
+/** What's read by a username, so one nobody published yet is found once somebody does. */
+export function getPersonNameCacheTag(username: string): string {
+  return `person-name:${username}`;
+}
+
+export function getFollowedPeopleCacheTag(userId: string): string {
+  return `followed-people:${userId}`;
+}
