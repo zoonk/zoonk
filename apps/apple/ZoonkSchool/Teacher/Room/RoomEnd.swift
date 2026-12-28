@@ -62,13 +62,15 @@ struct RoomEnd: View {
 
     return VStack(alignment: .leading, spacing: 8) {
       LessonTextBlocks(question.question).typeStyle(.body)
-      HStack(spacing: 12) {
-        Meter(value: Double(right), total: Double(max(asked.answered, 1)))
-          .accessibilityHidden(true)
-        DayDetail(
-          words: String(
-            localized: "\(right) of \(asked.answered)", table: "Teacher",
-            comment: "How many students are here, of how many in the class."))
+      if asked.answered > 0 {
+        HStack(spacing: 12) {
+          Meter(value: Double(right), total: Double(asked.answered))
+            .accessibilityHidden(true)
+          DayDetail(
+            words: String(
+              localized: "\(right) of \(asked.answered)", table: "Teacher",
+              comment: "How many students got a question right, of how many answered."))
+        }
       }
     }
     .accessibilityElement(children: .combine)

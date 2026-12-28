@@ -22,3 +22,17 @@ struct SchoolLine: View {
     }
   }
 }
+
+/// A page's title and what it's about, close under it, as one block.
+struct TitleBlock<Title: View, About: View>: View {
+  @ViewBuilder let title: Title
+  @ViewBuilder let about: About
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      title
+      about
+    }
+    .listBlock()
+  }
+}

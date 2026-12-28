@@ -64,12 +64,12 @@ private struct TalkView: View {
     ScrollViewReader { scroll in
       ZoonkList {
         Section {
-          PageHeader(title)
-          About(
-            talk: talk, school: sessions.current?.who.schools.first { $0.id == talk.schoolId }
-          )
-          .followsBlock()
-          .listBlock()
+          TitleBlock {
+            PageHeader(title)
+          } about: {
+            About(
+              talk: talk, school: sessions.current?.who.schools.first { $0.id == talk.schoolId })
+          }
 
           if let question {
             AskedInTalk(deliveryID: question.deliveryId, messages: dependencies.familyMessages)

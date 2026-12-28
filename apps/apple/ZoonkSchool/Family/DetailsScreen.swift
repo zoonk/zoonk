@@ -31,12 +31,12 @@ private struct DetailsScreen: View {
       case .loaded(let known):
         ZoonkList {
           Section {
-            PageHeader(title)
-            SchoolLine(
-              school: sessions.current?.who.schools.first { $0.id == child.schoolId }
-            )
-            .followsBlock()
-            .listBlock()
+            TitleBlock {
+              PageHeader(title)
+            } about: {
+              SchoolLine(
+                school: sessions.current?.who.schools.first { $0.id == child.schoolId })
+            }
           }
 
           HowWeReachYou(family: known.family, childID: child.id, change: reaching)

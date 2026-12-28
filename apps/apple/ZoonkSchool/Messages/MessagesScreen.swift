@@ -4,7 +4,6 @@ import ZoonkSchoolsAPI
 /// Everyone this person is writing with, the last one first. A dot is something they haven't read.
 struct MessagesScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolRouter.self) private var router
 
   let person: SchoolPerson
 
@@ -19,22 +18,9 @@ struct MessagesScreen: View {
         PlacePage(.messages, action: { StartWriting() }) {
           Section {
             ForEach(talks, id: \.id) { talk in
-              let school = person.schools.first { $0.id == talk.schoolId }
-
-              Button {
-                if talk.audience == nil {
-                  router.open(TalkPage(deliveryID: talk.id))
-                } else {
-                  router.open(SentMessagePage(deliveryID: talk.id))
-                }
-              } label: {
-                TalkRow(
-                  talk: talk, about: talk.children, school: school, saysSchool: isSeveral,
-                  timeZone: school?.timeZone ?? "UTC"
-                )
-                .disclosureChevron()
-              }
-              .tint(.primary)
+              TalkLink(
+                talk: talk, about: talk.children,
+                school: person.schools.first { $0.id == talk.schoolId }, saysSchool: isSeveral)
             }
           }
         }
@@ -62,17 +48,40 @@ struct MessagesScreen: View {
   private var title: String { String(localized: SchoolPlace.messages.title) }
 }
 
-/// One talk: with whom, about what, and the last thing said in it.
-struct TalkRow: View {
-  @Environment(\.stacksContent) private var isStacked
+/// One talk, and the way into it.
+struct TalkLink: View {
+  @Environment(SchoolRouter.self) private var router
 
   let talk: ListedTalk
   /// After who it's with: the children, or on a child's page what they teach.
   let about: [String]
-  var school: SchoolHere?
+  let school: SchoolHere?
   /// Whose school it is, where the list has several.
   var saysSchool = false
-  let timeZone: String
+
+  var body: some View {
+    Button {
+      if talk.audience == nil {
+        router.open(TalkPage(deliveryID: talk.id))
+      } else {
+        router.open(SentMessagePage(deliveryID: talk.id))
+      }
+    } label: {
+      TalkRow(talk: talk, about: about, school: school, saysSchool: saysSchool)
+        .disclosureChevron()
+    }
+    .tint(.primary)
+  }
+}
+
+/// With whom, about what, and the last thing said in it.
+private struct TalkRow: View {
+  @Environment(\.stacksContent) private var isStacked
+
+  let talk: ListedTalk
+  let about: [String]
+  let school: SchoolHere?
+  let saysSchool: Bool
 
   var body: some View {
     AccessibilityStack(spacing: 12, stackedSpacing: 8) {
@@ -91,7 +100,7 @@ struct TalkRow: View {
       .multilineTextAlignment(.leading)
       .frame(maxWidth: .infinity, alignment: .leading)
 
-      LastWhen(talk: talk, timeZone: timeZone)
+      LastWhen(talk: talk, timeZone: school?.timeZone ?? "UTC")
     }
   }
 

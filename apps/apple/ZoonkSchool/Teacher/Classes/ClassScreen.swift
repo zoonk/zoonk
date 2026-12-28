@@ -244,6 +244,7 @@ private struct ClassActions: View {
       .buttonStyle(.outline)
       .controlSize(.large)
       .buttonSizing(.flexible)
+      .followsBlock()
       .listBlock()
     }
   }

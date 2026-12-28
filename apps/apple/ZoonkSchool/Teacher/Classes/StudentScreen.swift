@@ -78,10 +78,19 @@ private struct StudentScreen: View {
 private struct StudentName: View {
   let name: String
   let initials: String
+  /// Their classes, once they're known.
+  var classes: [String] = []
 
   var body: some View {
-    PageHeader(name, mark: Face(initials: initials, size: 48))
-      .listBlock()
+    TitleBlock {
+      PageHeader(name, mark: Face(initials: initials, size: 48))
+    } about: {
+      if !classes.isEmpty {
+        Text(verbatim: classes.joined(separator: ", "))
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
   }
 }
 
@@ -107,7 +116,10 @@ private struct StudentParts: View {
     let reads: [(any CachedResource)?] = [knows, road, days, talks, written, family]
 
     ZoonkList {
-      Section { StudentName(name: page.name, initials: student.name.initials) }
+      Section {
+        StudentName(
+          name: page.name, initials: student.name.initials, classes: student.classes.map(\.name))
+      }
 
       if !student.alerts.isEmpty {
         Section {
@@ -204,7 +216,6 @@ private struct Knows: View {
 /// What whoever is reading already wrote with this student's family.
 private struct Talks: View {
   @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolRouter.self) private var router
   @Environment(SchoolSessions.self) private var sessions
 
   let person: SeenPerson
@@ -216,20 +227,7 @@ private struct Talks: View {
     if !own.isEmpty {
       Section {
         ForEach(own, id: \.id) { talk in
-          Button {
-            if talk.audience == nil {
-              router.open(TalkPage(deliveryID: talk.id))
-            } else {
-              router.open(SentMessagePage(deliveryID: talk.id))
-            }
-          } label: {
-            TalkRow(
-              talk: talk, about: talk.children, school: school,
-              timeZone: school?.timeZone ?? "UTC"
-            )
-            .disclosureChevron()
-          }
-          .tint(.primary)
+          TalkLink(talk: talk, about: talk.children, school: school)
         }
       } header: {
         SectionTitle(Text("Messages", tableName: "Teacher"))

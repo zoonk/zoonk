@@ -58,8 +58,11 @@ private struct ChildScreen: View {
 
     ZoonkList {
       Section {
-        PageHeader(child.name, mark: Face(initials: child.initials, size: 40))
-        SchoolLine(school: school, className: child.className).followsBlock().listBlock()
+        TitleBlock {
+          PageHeader(child.name, mark: Face(initials: child.initials, size: 40))
+        } about: {
+          SchoolLine(school: school, className: child.className)
+        }
       }
 
       ChildParts(child: child, visit: visit)
@@ -131,7 +134,7 @@ struct ChildParts: View {
     let details = dependencies.family.child(child.id)
 
     DaysAtSchool(read: details.value?.days) {
-      sayAway.listRowSeparator(.hidden).listBlock()
+      sayAway.listBlock().rowInsets(.bottom, 8).listRowSeparator(.hidden)
 
       ForEach(child.saidAway, id: \.startsOn) { days in
         SaidAwayRow(
@@ -329,22 +332,15 @@ private struct Conversations: View {
     let talks = lastTalks
     let written = Set(talks.compactMap(\.withId))
     let others = teachers.filter { !written.contains($0.id) }
-    let zone = sessions.current?.who.schools.first { $0.id == child.schoolId }?.timeZone ?? "UTC"
+    let school = sessions.current?.who.schools.first { $0.id == child.schoolId }
 
     if !talks.isEmpty || !others.isEmpty {
       Section {
         ForEach(talks, id: \.id) { talk in
-          Button {
-            router.open(TalkPage(deliveryID: talk.id))
-          } label: {
-            TalkRow(
-              talk: talk,
-              about: teachers.first { $0.id == talk.withId }.flatMap(subject).map { [$0] } ?? [],
-              timeZone: zone
-            )
-            .disclosureChevron()
-          }
-          .tint(.primary)
+          TalkLink(
+            talk: talk,
+            about: teachers.first { $0.id == talk.withId }.flatMap(subject).map { [$0] } ?? [],
+            school: school)
         }
 
         ForEach(others, id: \.id) { teacher in

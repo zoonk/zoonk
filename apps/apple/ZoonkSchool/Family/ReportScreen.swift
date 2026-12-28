@@ -57,17 +57,17 @@ private struct ReportRows: View {
 
     ZoonkList {
       Section {
-        PageHeader(title) {
-          if let first = heard.first {
-            ReadAloudButton(language: first.language, lines: heard.map(\.words))
+        TitleBlock {
+          PageHeader(title) {
+            if let first = heard.first {
+              ReadAloudButton(language: first.language, lines: heard.map(\.words))
+            }
           }
+        } about: {
+          SchoolLine(
+            school: sessions.current?.who.schools.first { $0.id == child.schoolId },
+            className: child.className)
         }
-        SchoolLine(
-          school: sessions.current?.who.schools.first { $0.id == child.schoolId },
-          className: child.className
-        )
-        .followsBlock()
-        .listBlock()
       }
 
       if let student { YearRows(report: report, student: student) }
