@@ -1,6 +1,6 @@
 # Saving the store drafts
 
-Use an agent with computer use in the owner's signed-in Chrome. Browser extensions don't reach those sessions. Confirm the app, version and locale before editing. Use only draft controls. If a change would go live on save, leave it for the owner.
+Work in [a hidden window of the owner's signed-in Chrome](../../../guides/signed-in-browser.md). Confirm the app, version and locale before editing. Use only draft controls. If a change would go live on save, leave it for the owner.
 
 ## App Store Connect
 
@@ -18,10 +18,14 @@ Use an agent with computer use in the owner's signed-in Chrome. Browser extensio
 
 ## Google Play Console
 
-Open **Default store listing** for `com.zoonk`. Add a locale through **Manage languages**. Match the locale to the Play folder, since Latin American Spanish uses `es-419` here and Mexican Spanish uses `es-MX` on Apple. Enter the app name, short description and full description. Assign the [planned media](pictures.md) to the matching slots. Dimmed pictures can be inherited from the default language.
+Open **Default store listing** for `com.zoonk`. Add a locale through **Manage languages**. Match the locale to the Play folder, since Latin American Spanish uses `es-419` here and Mexican Spanish uses `es-MX` on Apple. Enter the app name, short description and full description. Assign the [planned media](pictures.md) to the matching slots and leave Video empty. Dimmed pictures can be inherited from the default language.
+
+One agent edits a listing, in all its languages: a save overwrites the others with what its page loaded. Agents can take a listing each, and more can upload files to the shared asset library ahead of them.
 
 Uploads can finish out of order and Play can deduplicate assets. Check the selected thumbnails against the numbered files before choosing **Save as draft**.
 
+**Save as draft** keeps changes inside the listing, where nothing can send them. Once a listing is right in every language, choose **Next** to its **Review** page, answer the AI question with **Don't label assets** (our pictures are app screens and drawings our code makes, never an image model's) and choose **Save**. The changes then wait in **Publishing overview**, and the owner decides when they go to review. No app release is needed.
+
 ## Verify what stayed saved
 
-Reload and reopen every changed localization. Compare whole fields including the last link and internal line breaks. Play strips the trailing newline from the full description. Ignore only that final line break when comparing. Compare the saved media against your list by slot, count, language and order. Check the first tablet goal where there's no caption and play each processed video. Confirm the changes remain drafts and tell the owner what matched and what couldn't be saved.
+Reload and reopen every changed localization. Compare whole fields including the last link and internal line breaks. Play strips the trailing newline from the full description. Ignore only that final line break when comparing. Compare the saved media against your list by slot, count, language and order. Check the first tablet goal where there's no caption. Confirm the changes remain drafts and tell the owner what matched and what couldn't be saved.

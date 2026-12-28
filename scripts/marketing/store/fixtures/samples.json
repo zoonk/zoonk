@@ -3,7 +3,6 @@
     "goal": "Learn algebra",
     "scale": "Balanced equations",
     "weight": "How much does one bag weigh?",
-    "why": "Why both sides?",
     "explain": "Both sides stay equal when you subtract the same amount.",
     "lessons": ["Find the unknown", "Two-step equations"]
   },
@@ -11,7 +10,6 @@
     "goal": "Algebra lernen",
     "scale": "Gleichungen",
     "weight": "Wie viel wiegt ein Beutel?",
-    "why": "Warum auf beiden Seiten?",
     "explain": "Ziehst du auf beiden Seiten gleich viel ab, bleiben sie gleich.",
     "lessons": ["Die Unbekannte finden", "Gleichungen in zwei Schritten"]
   },
@@ -19,7 +17,6 @@
     "goal": "Aprender álgebra",
     "scale": "Ecuaciones",
     "weight": "¿Cuánto pesa una bolsa?",
-    "why": "¿Por qué de ambos lados?",
     "explain": "Si restas lo mismo en ambos lados, siguen siendo iguales.",
     "lessons": ["Hallar la incógnita", "Ecuaciones en dos pasos"]
   },
@@ -27,7 +24,6 @@
     "goal": "Apprendre l’algèbre",
     "scale": "Équations",
     "weight": "Combien pèse un sac ?",
-    "why": "Pourquoi des deux côtés ?",
     "explain": "En retirant la même quantité des deux côtés, on garde l’égalité.",
     "lessons": ["Trouver l’inconnue", "Équations en deux étapes"]
   },
@@ -35,7 +31,6 @@
     "goal": "Imparare l’algebra",
     "scale": "Equazioni",
     "weight": "Quanto pesa un sacco?",
-    "why": "Perché da entrambi i lati?",
     "explain": "Sottraendo la stessa quantità da entrambi i lati, mantieni l’uguaglianza.",
     "lessons": ["Trova l’incognita", "Equazioni in due passi"]
   },
@@ -43,7 +38,6 @@
     "goal": "代数の基礎を学ぶ",
     "scale": "方程式",
     "weight": "袋1つの重さは？",
-    "why": "なぜ両側から引くの？",
     "explain": "両側から同じ数を引けば、左右は等しいままです。",
     "lessons": ["未知数を求める", "2段階で解く方程式"]
   },
@@ -51,7 +45,6 @@
     "goal": "대수학 기초 배우기",
     "scale": "방정식",
     "weight": "한 봉지는 몇 kg인가요?",
-    "why": "왜 양쪽에서 빼나요?",
     "explain": "양쪽에서 같은 양을 빼면 등식이 유지돼요.",
     "lessons": ["미지수 구하기", "두 단계 방정식"]
   },
@@ -59,7 +52,6 @@
     "goal": "Nauczyć się algebry",
     "scale": "Równania",
     "weight": "Ile waży jeden worek?",
-    "why": "Dlaczego z obu stron?",
     "explain": "Gdy odejmiesz tyle samo po obu stronach, zachowasz równość.",
     "lessons": ["Znajdź niewiadomą", "Równania w dwóch krokach"]
   },
@@ -67,7 +59,6 @@
     "goal": "Aprender álgebra",
     "scale": "Equações",
     "weight": "Quanto pesa um saco?",
-    "why": "Por que dos dois lados?",
     "explain": "Ao tirar a mesma quantidade dos dois lados, a igualdade se mantém.",
     "lessons": ["Encontre a incógnita", "Equações em duas etapas"]
   },
@@ -75,7 +66,6 @@
     "goal": "Cebir öğrenmek",
     "scale": "Denklemler",
     "weight": "Bir torba kaç kilo?",
-    "why": "Neden iki taraftan da?",
     "explain": "İki taraftan aynı miktarı çıkarırsan eşitlik korunur.",
     "lessons": ["Bilinmeyeni bulma", "İki adımlı denklemler"]
   }

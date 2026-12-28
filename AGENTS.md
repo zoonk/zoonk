@@ -70,16 +70,16 @@ Skills (`.agents/skills/<name>/SKILL.md`) hold procedures; your harness lists th
 
 When you're:
 
-- **Finding where something lives, or which package may import which:** [Architecture map](.agents/guides/architecture.md)
+- **Finding where something lives, or what may import what:** [Architecture map](.agents/guides/architecture.md)
 - **Writing TypeScript or JavaScript:** [TypeScript](.agents/guides/typescript.md)
 - **Building or changing React or Next.js UI:** [Web UI](.agents/guides/web.md), which routes to rendering, links, the frame, actions and localization
 - **Deciding or judging how a screen looks, reads or moves:** [zoonk-design](.agents/skills/zoonk-design/SKILL.md), [zoonk-motion](.agents/skills/zoonk-motion/SKILL.md)
 - **Changing copy a person reads, or translating it:** [Translations](.agents/guides/translations.md); a new language: [adding a language](.agents/guides/adding-a-language.md)
-- **Writing a social post, or making its images or demo clip:** [zoonk-social-post](.agents/skills/zoonk-social-post/SKILL.md)
+- **Writing a social post or making its media:** [zoonk-social-post](.agents/skills/zoonk-social-post/SKILL.md)
 - **Making a launch film, a promo video or a numbers card:** [zoonk-video](.agents/skills/zoonk-video/SKILL.md)
 - **Making a narrated explainer, or a playlist's style:** [zoonk-explainer](.agents/skills/zoonk-explainer/SKILL.md)
 - **Sending the apps to the stores, or retiring old app versions:** [zoonk-app-release](.agents/skills/zoonk-app-release/SKILL.md)
-- **Changing the App Store or Google Play listing:** [zoonk-store-listing](.agents/skills/zoonk-store-listing/SKILL.md)
+- **Changing a store listing:** [zoonk-store-listing](.agents/skills/zoonk-store-listing/SKILL.md)
 - **Querying the database:** [Drizzle queries](.agents/guides/drizzle.md)
 - **Changing the schema or a migration:** [Database package](packages/db/AGENTS.md)
 - **Changing a core capability, a read, caching, admission or follow-ups:** [Core package](packages/core/AGENTS.md), [stored content](.agents/guides/stored-content.md)
@@ -93,13 +93,14 @@ When you're:
 - **Working in Admin or the staff CLI (`pnpm zoonk`):** [Admin](apps/admin/AGENTS.md), [CLI](apps/cli/AGENTS.md)
 - **Working in the Apple app:** [Apple app](apps/apple/AGENTS.md)
 - **Working in the Android app:** [Android app](apps/android/AGENTS.md)
-- **Changing Turborepo configuration:** the installed `turbo` package's `docs/README.md`, which matches its version
+- **Changing Turborepo configuration:** the installed `turbo` package's `docs/README.md`
 - **Making something faster, cheaper or more reliable, or about to state a cause, a limit or a saving:** [Evidence before a decision](.agents/guides/evidence.md)
-- **Starting the app, signing in, setting up databases:** [Running the app locally](.agents/guides/local-app.md)
+- **Starting the app, signing in, databases:** [Running the app locally](.agents/guides/local-app.md)
 - **Querying the local database:** `pnpm db:query "<sql>"`; the `.env` files are closed to agents
-- **Cropping, enlarging or joining pictures:** `pnpm picture`; Pillow and ImageMagick aren't installed
+- **Cropping, enlarging or joining pictures:** `pnpm picture`, not Pillow or ImageMagick
 - **Running Vitest or E2E, or a test database is in the way:** [Running tests locally](.agents/guides/local-tests.md)
 - **Running a heavy command, booting a device, or handing back a worktree:** [Sharing one machine](.agents/guides/shared-machine.md)
+- **Using the owner's signed-in Chrome:** [Signed-in browser](.agents/guides/signed-in-browser.md)
 - **Setting up a cloud agent:** [Cloud agents](.agents/guides/cloud-agents.md)
 - **Starting a subagent, or splitting a task into lanes:** [Orchestration](.agents/guides/orchestration.md), [lanes](.agents/guides/lanes.md)
 - **Picking a model for an agent:** [Models](.agents/guides/models.md)
