@@ -1,6 +1,8 @@
 import "server-only";
 import { type IconNeed, normalizeIconName, toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
-import { db } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
+import { screenPicturesSchema } from "./drawn-contract";
 import { type LoadPicture } from "./page/sheet";
 import { type RecordedDrawing } from "./program/record-drawing";
 
@@ -30,6 +32,18 @@ export function toPictureNeeds({
   return [...new Map(needs.map((need) => [need.name, need])).values()];
 }
 
+/** The pictures a screen shows beside its words, by the name it looks each one up by. */
+export function namedIcons(step: object): string[] {
+  const content = "content" in step ? step.content : null;
+  const drawn = isJsonObject(content) && screenPicturesSchema.safeParse(content.drawn).data;
+
+  if (!drawn) {
+    return [];
+  }
+
+  return (drawn.kind === "pictures" ? drawn.pictures : drawn.rows).map(({ icon }) => icon);
+}
+
 export type FoundPictures = {
   /** `lesson_icons.id` by the name the drawing uses. */
   ids: Record<string, string>;
@@ -46,10 +60,10 @@ async function readPicture(url: string): Promise<Buffer> {
   return Buffer.from(await response.arrayBuffer());
 }
 
-async function findPictureRows(names: readonly string[]) {
+async function findPictureRows(names: readonly string[], client: TransactionClient = db) {
   const wanted = [...new Set(names.map((name) => pictureName(name)))];
 
-  return db.query.lessonIcons.findMany({
+  return client.query.lessonIcons.findMany({
     columns: { id: true, name: true, url: true },
     where: { name: { in: wanted }, status: { ne: "failed" } },
   });
@@ -67,8 +81,11 @@ function toIds(names: readonly string[], rows: readonly { id: string; name: stri
 }
 
 /** `lesson_icons.id` by the name a screen uses, for pictures nobody has to look at yet. */
-export async function findPictureIds(names: readonly string[]): Promise<Record<string, string>> {
-  return names.length === 0 ? {} : toIds(names, await findPictureRows(names));
+export async function findPictureIds(
+  names: readonly string[],
+  client?: TransactionClient,
+): Promise<Record<string, string>> {
+  return names.length === 0 ? {} : toIds(names, await findPictureRows(names, client));
 }
 
 /**
