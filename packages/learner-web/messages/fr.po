@@ -1030,6 +1030,18 @@ msgctxt "WxKZm2"
 msgid "Subscribe to prepare for this job."
 msgstr "Abonne-toi pour te préparer à ce poste."
 
+#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "KJhwyu"
+msgid "{company} pays for your lessons and will see that you’re preparing."
+msgstr "{company} paie tes leçons et verra que tu te prépares."
+
+#. Over the button that makes a plan to get ready for a company's job. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "t5-Gua"
+msgid "{company} will see that you’re preparing."
+msgstr "{company} verra que tu te prépares."
+
 #. In a company's job that no longer takes applications.
 #: src/company/job-plan.tsx
 msgctxt "FErtWN"
@@ -1060,18 +1072,6 @@ msgstr "Ce que tu obtiens"
 msgctxt "6-_dOC"
 msgid "Learned here"
 msgstr "Appris ici"
-
-#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
-#: src/company/job-understood.tsx
-msgctxt "KJhwyu"
-msgid "{company} pays for your lessons and will see that you’re preparing."
-msgstr "{company} paie tes leçons et verra que tu te prépares."
-
-#. Over the button that makes a plan to get ready for a company's job. {company} is its name.
-#: src/company/job-understood.tsx
-msgctxt "t5-Gua"
-msgid "{company} will see that you’re preparing."
-msgstr "{company} verra que tu te prépares."
 
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
@@ -1107,17 +1107,17 @@ msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "Les leçons de {company} reprennent le {date}"
 
-#. Over the last courses on a product's page, after the ones for each thing people do with it.
-#: src/company/product-uses.tsx
-msgctxt "iteS1w"
-msgid "More courses"
-msgstr "Plus de cours"
-
 #. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
 #: src/company/product-uses.tsx
 msgctxt "TJ_eKs"
 msgid "How to use {product}"
 msgstr "Comment utiliser {product}"
+
+#. Over the last courses on a product's page, after the ones for each thing people do with it.
+#: src/company/product-uses.tsx
+msgctxt "iteS1w"
+msgid "More courses"
+msgstr "Plus de cours"
 
 #. On the page of a company that has no courses yet.
 #: src/company/profile-empties.tsx
@@ -1153,6 +1153,12 @@ msgstr "Suis {name} pour savoir ce qui sortira ensuite."
 msgctxt "txkmSX"
 msgid "No products yet"
 msgstr "Pas encore de produits"
+
+#. Under “People at Acme show up once they add it to their page.”, to somebody who works there: opens the reader's own page.
+#: src/company/profile-empties.tsx
+msgctxt "oB8FgH"
+msgid "Add it to your page"
+msgstr ""
 
 #. Where the people who work at a company will be, while there are none.
 #: src/company/profile-empties.tsx

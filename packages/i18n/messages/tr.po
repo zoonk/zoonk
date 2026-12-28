@@ -2564,6 +2564,12 @@ msgctxt "gxYLwH"
 msgid "The answer didn’t load"
 msgstr "Cevap yüklenmedi"
 
+#. Opens the site where a company can claim its page.
+#. On the page of a company nobody runs yet, to someone who works there.
+msgctxt "h39cio"
+msgid "Claim this page"
+msgstr "Bu sayfayı sahiplen"
+
 #. VoiceOver: a map activity's map, its number of places, then each place
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
