@@ -182,46 +182,58 @@ struct PagePublication: View {
       }
     }.disabled(request.busy)
       .navigationTitle(
-        Text(
-          "What people will see", tableName: "People",
-          comment: "Review the items you are about to publish.")
+        page.state == ._public
+          ? Text(
+            "What people see", tableName: "People",
+            comment: "Choose what's visible on a published page.")
+          : Text(
+            "What people will see", tableName: "People",
+            comment: "Review the items you are about to publish.")
       )
       .bottomBar {
-        VStack(spacing: 12) {
-          if page.ageNeeded != nil || asksMonth {
-            AccessibilityStack(spacing: 12) {
-              VStack(alignment: .leading) {
-                if asksMonth {
-                  Text(
-                    "What month were you born?", tableName: "People",
-                    comment: "Month of birth if the year alone cannot establish eligibility.")
-                } else {
-                  Text(
-                    "What year were you born?", tableName: "People",
-                    comment: "Year of birth for publishing.")
-                }
-                Text("Never shown", tableName: "People", comment: "Your answer stays private.")
-                  .typeStyle(.meta).foregroundStyle(.mutedForeground)
-              }
-              Spacer()
-              if asksMonth {
-                MonthChoice(month: $month)
-              } else {
-                TextField(text: $year) {
-                  Text("YYYY", tableName: "People", comment: "Four digits of your birth year.")
-                }.keyboardType(.numberPad).textFieldStyle(.roundedBorder).frame(maxWidth: 106)
-              }
-            }
-          }
-          if let issue = request.issue, issue != .month { PageIssueNote(issue: issue) }
-          BusyButton(isBusy: request.busy, action: publish) { Text("Publish", tableName: "People") }
-            .buttonStyle(.mainAction)
-            .disabled(
-              asksMonth
-                ? month == 0 : page.ageNeeded == .birthYear && (year.count != 4 || Int(year) == nil)
-            )
+        if page.state == ._public {
+          if let issue = request.issue { PageIssueNote(issue: issue) }
+        } else {
+          publication
         }
       }
+  }
+
+  private var publication: some View {
+    VStack(spacing: 12) {
+      if page.ageNeeded != nil || asksMonth {
+        AccessibilityStack(spacing: 12) {
+          VStack(alignment: .leading) {
+            if asksMonth {
+              Text(
+                "What month were you born?", tableName: "People",
+                comment: "Month of birth if the year alone cannot establish eligibility.")
+            } else {
+              Text(
+                "What year were you born?", tableName: "People",
+                comment: "Year of birth for publishing.")
+            }
+            Text("Never shown", tableName: "People", comment: "Your answer stays private.")
+              .typeStyle(.meta).foregroundStyle(.mutedForeground)
+          }
+          Spacer()
+          if asksMonth {
+            MonthChoice(month: $month)
+          } else {
+            TextField(text: $year) {
+              Text("YYYY", tableName: "People", comment: "Four digits of your birth year.")
+            }.keyboardType(.numberPad).textFieldStyle(.roundedBorder).frame(maxWidth: 106)
+          }
+        }
+      }
+      if let issue = request.issue, issue != .month { PageIssueNote(issue: issue) }
+      BusyButton(isBusy: request.busy, action: publish) { Text("Publish", tableName: "People") }
+        .buttonStyle(.mainAction)
+        .disabled(
+          asksMonth
+            ? month == 0 : page.ageNeeded == .birthYear && (year.count != 4 || Int(year) == nil)
+        )
+    }
   }
 
   @ViewBuilder private func choice(_ row: PageRow) -> some View {

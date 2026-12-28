@@ -234,6 +234,13 @@ private struct OwnPageView: View {
             comment: "Edit your account name and username.")
         }
         if page.state == ._public {
+          Button {
+            form = .publish
+          } label: {
+            Text(
+              "What people see", tableName: "People",
+              comment: "Choose what's visible on a published page.")
+          }
           Button(role: .destructive) {
             confirmPrivate = true
           } label: {

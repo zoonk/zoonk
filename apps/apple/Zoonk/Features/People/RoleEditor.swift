@@ -105,7 +105,10 @@ struct RoleEditor: View {
     ) {
       if id == nil {
         Picker(selection: $school) {
-          Text("Job", tableName: "People", comment: "Work experience on your page.").tag(false)
+          Text(
+            "Work", tableName: "People",
+            comment: "One of two kinds of thing to add: somewhere they worked."
+          ).tag(false)
           Text("School", tableName: "People").tag(true)
         } label: {
           Text("Experience", tableName: "People")

@@ -452,6 +452,9 @@
     "What it covered" : {
       "comment" : "Topics in this skill."
     },
+    "What people see" : {
+      "comment" : "Choose what's visible on a published page."
+    },
     "What people will see" : {
       "comment" : "Review the items you are about to publish."
     },
@@ -530,8 +533,8 @@
     "End date" : {
       "comment" : "When you finished."
     },
-    "Job" : {
-      "comment" : "Work experience on your page."
+    "Work" : {
+      "comment" : "One of two kinds of thing to add: somewhere they worked."
     },
     "Start date" : {
       "comment" : "When you started."
