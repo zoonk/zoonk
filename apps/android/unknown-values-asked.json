@@ -193,6 +193,7 @@
     "OwnAddresses.siteState",
     "OwnMindMap.status",
     "OwnMindMap.visibility",
+    "OwnPage.ageNeeded",
     "OwnPage.photoState",
     "OwnPage.state",
     "OwnedCertificate.kind",

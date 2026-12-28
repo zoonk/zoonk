@@ -57,6 +57,7 @@ internal fun OwnPageSheets(
             is PageSheet.Order -> OrderSheet(sheet.tab, page, pages)
             PageSheet.Photo -> PhotoSheet(page, pages)
             PageSheet.Publish -> PublishSheet(page, pages, app, onWrongYear = wrongYear::open)
+            PageSheet.Seen -> SeenSheet(page, pages)
             PageSheet.Share -> ShareSheet(page, pages, app)
             PageSheet.MakePrivate -> MakePrivateDialog(pages)
             is PageSheet.Role -> RoleSheet(sheet, page, pages, app, navigator::open)

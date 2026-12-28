@@ -86,14 +86,19 @@ internal fun DetailsSheet(
             }
         }
         PageField(line, pages, PageLimits.LINE, label = stringResource(R.string.people_line), minLines = 2)
-        PageField(
-            place,
-            pages,
-            PageLimits.PLACE,
-            label = stringResource(R.string.people_lives),
-            placeholder = stringResource(R.string.people_lives_example),
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            PageField(
+                place,
+                pages,
+                PageLimits.PLACE,
+                label = stringResource(R.string.people_lives),
+                placeholder = stringResource(R.string.people_lives_example),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+            )
+            if (page.place != null) {
+                SwitchLine(stringResource(R.string.people_on_your_page), page.showsPlace) { pages.showPlace(it, typed = listOf(page.place)) }
+            }
+        }
         LinksField(page, pages)
         if (page.addresses?.siteState == OwnAddresses.SiteState.READY) {
             PageField(

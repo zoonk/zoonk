@@ -49,6 +49,7 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DateLeaf
 import com.zoonk.android.ui.components.DateLeafSize
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -167,16 +168,17 @@ private fun PublishStep(
     val language = currentLocale().language
     val year = rememberTextFieldState()
     var month by rememberSaveable { mutableStateOf<Int?>(null) }
-    val asksMonth = pages.asksMonth
-    val asksYear = page.adultOn == null
-    val isAnswered = !asksYear || (if (asksMonth) month != null else year.words.length == TypedDate.YEAR_LENGTH)
+    // A year they gave on another visit is asked about no more, only its month.
+    val asksMonth = pages.asksMonth || page.ageNeeded == OwnPage.AgeNeeded.BIRTH_MONTH
+    val asksAge = page.ageNeeded != null
+    val isAnswered = !asksAge || (if (asksMonth) month != null else year.words.length == TypedDate.YEAR_LENGTH)
 
     TitledSheet(
         stringResource(R.string.people_will_see),
         onDismiss = pages::close,
         footer = {
             SheetFooter(failure = pages.problem?.let { stringResource(it.words) }) {
-                if (asksYear) BirthFields(asksMonth, year, month) { month = it }
+                if (asksAge) BirthFields(asksMonth, year, month) { month = it }
                 Button(
                     onClick = {
                         pages.publish(
@@ -195,7 +197,18 @@ private fun PublishStep(
     ) { WhatPeopleSee(page, pages) }
 }
 
-/** Their year, and the month for the one year that alone doesn't say. */
+/** What a public page shows, changed as each switch moves. */
+@Composable
+internal fun SeenSheet(
+    page: OwnPage,
+    pages: OwnPageViewModel,
+) = TitledSheet(
+    stringResource(R.string.people_what_people_see),
+    onDismiss = pages::close,
+    footer = pages.problem?.let { problem -> { InlineFailure(stringResource(problem.words)) } },
+) { WhatPeopleSee(page, pages) }
+
+/** Their year, or the month for the one year that alone doesn't say, which they may be asked on another day. */
 @Composable
 private fun BirthFields(
     asksMonth: Boolean,
@@ -329,14 +342,13 @@ private fun Shown(
     }
 }
 
-/** What's at the top: their photo, belt and city. Taking the city off erases it, so what it said stays here for whoever changes their mind. */
+/** What's at the top: their photo, belt and city. */
 @Composable
 private fun BesideName(
     page: OwnPage,
     pages: OwnPageViewModel,
 ) {
-    var kept by rememberSaveable { mutableStateOf(page.place) }
-    val place = page.place ?: kept
+    val place = page.place
     val hasPhoto = page.photoState != OwnPage.PhotoState.NEEDS_UPLOAD
     val belt = page.belt?.takeIf { it.color != ProfileBelt.Color.UNKNOWN_DEFAULT_OPEN_API }
     if (!hasPhoto && belt == null && place == null) return
@@ -356,15 +368,9 @@ private fun BesideName(
             SeenRow(
                 stringResource(R.string.people_lives),
                 place,
-                page.place != null,
-                isRefused = page.place != null && "place" in pages.refusedIds,
-            ) { isShown ->
-                kept = place
-                pages.change(
-                    PageChange.Details(PageDetailsInput(place = if (isShown) place else "")),
-                    edit = { it.copy(place = place.takeIf { isShown }) },
-                )
-            }
+                page.showsPlace,
+                isRefused = page.showsPlace && "place" in pages.refusedIds,
+            ) { pages.showPlace(it) }
         }
     }
 }

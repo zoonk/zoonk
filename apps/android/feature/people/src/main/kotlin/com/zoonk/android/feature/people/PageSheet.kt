@@ -25,6 +25,10 @@ internal sealed interface PageSheet {
     @Serializable
     data object Publish : PageSheet
 
+    /** The publish sheet's switches, on a page that's public already. */
+    @Serializable
+    data object Seen : PageSheet
+
     @Serializable
     data object Share : PageSheet
 

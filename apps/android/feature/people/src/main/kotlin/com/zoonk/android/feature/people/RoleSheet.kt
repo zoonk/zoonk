@@ -137,7 +137,7 @@ internal fun RoleSheet(
     ) {
         if (sheet.isNew) {
             Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlaceKind(R.string.people_kind_job, R.drawable.ic_work, !isSchool) { isSchool = false }
+                PlaceKind(R.string.people_kind_work, R.drawable.ic_work, !isSchool) { isSchool = false }
                 PlaceKind(R.string.people_kind_school, R.drawable.ic_school, isSchool) { isSchool = true }
             }
         }

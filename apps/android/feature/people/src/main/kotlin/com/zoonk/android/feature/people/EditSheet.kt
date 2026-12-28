@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -170,7 +171,10 @@ internal fun AddField(
     field: @Composable (Modifier) -> Unit,
 ) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     field(Modifier.weight(1f))
-    OutlinedButton(onClick = onAdd, enabled = isReady, busy = isBusy) { Text(stringResource(R.string.people_add)) }
+    // As tall as the field it's for, whose touch target starts a little above it.
+    OutlinedButton(onClick = onAdd, Modifier.padding(top = 2.dp).heightIn(min = 44.dp), enabled = isReady, busy = isBusy) {
+        Text(stringResource(R.string.people_add))
+    }
 }
 
 /** What a group of fields or choices is about, as a field's own label reads. */

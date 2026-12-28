@@ -216,11 +216,11 @@ private fun OwnPageContent(
     }
 }
 
-/** Skills come from what they learned here, so only their own words say the page was begun. */
+/** Nothing they wrote or chose to show, so what they learned here counts once it's switched on. */
 private val OwnPage.isUnbegun: Boolean
     get() =
-        state == OwnPage.State.PRIVATE && line == null && experience.isEmpty() && interests.isEmpty() && projects.isEmpty() &&
-            skills.none { it.isTyped }
+        state == OwnPage.State.PRIVATE && listOfNotNull(contact, line, place).isEmpty() && experience.isEmpty() && interests.isEmpty() &&
+            links.isEmpty() && projects.isEmpty() && skills.none { it.isShown || it.isTyped } && photoState != OwnPage.PhotoState.SHOWN
 
 @Composable
 private fun OwnActions(
@@ -272,6 +272,7 @@ private fun OwnMenu(
                 navigator.open(AppRoute.Profile)
             }
             if (page.state == OwnPage.State.PUBLIC) {
+                MenuItem(R.string.people_what_people_see, R.drawable.ic_visibility) { open(PageSheet.Seen) }
                 MenuItem(R.string.people_make_private, R.drawable.ic_lock) { open(PageSheet.MakePrivate) }
             }
         }
@@ -283,24 +284,24 @@ private fun OwnBarAction(
     page: OwnPage,
     isUnbegun: Boolean,
     pages: OwnPageViewModel,
-    main: Modifier,
+    modifier: Modifier,
 ) {
     when {
         page.state == OwnPage.State.REMOVED -> {
             Button(
                 onClick = pages::askForReview,
-                modifier = main,
+                modifier = modifier,
                 enabled = !page.isReviewAsked,
                 busy = pages.saving != null && pages.sheet == null,
             ) { Text(stringResource(if (page.isReviewAsked) R.string.people_review_asked else R.string.people_review_ask)) }
         }
 
         isUnbegun -> {
-            Button(onClick = { pages.open(PageSheet.Cv) }, modifier = main) { Text(stringResource(R.string.people_add_cv)) }
+            Button(onClick = { pages.open(PageSheet.Cv) }, modifier = modifier) { Text(stringResource(R.string.people_add_cv)) }
         }
 
         else -> {
-            Button(onClick = { pages.open(PageSheet.Publish) }, modifier = main) { Text(stringResource(R.string.people_publish)) }
+            Button(onClick = { pages.open(PageSheet.Publish) }, modifier = modifier) { Text(stringResource(R.string.people_publish)) }
         }
     }
 }
@@ -330,7 +331,7 @@ private fun OwnHeader(
         wideMark = WIDE_PHOTO,
     ) {
         if (!isPublic) PlainFact(stringResource(R.string.people_only_you), R.drawable.ic_lock)
-        page.place?.let { PlainFact(it) }
+        page.place?.takeIf { page.showsPlace }?.let { PlainFact(it) }
         page.belt?.takeIf { page.showsBelt }?.let { BeltFact(it) }
         PersonLinks(page.links.filter { it.isShown }.map { it.url })
         page.addresses?.let { Addresses(it, navigator) }
@@ -386,7 +387,10 @@ private fun Addresses(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MarkIcon(R.drawable.ic_language, size = FACT_ICON)
-        Text(label)
+        Text(label, Modifier.weight(1f, fill = false))
+        if (addresses.siteState == OwnAddresses.SiteState.NEEDS_PLUS) {
+            Text(stringResource(R.string.account_with_subscription), style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 

@@ -184,6 +184,12 @@ internal class OwnPageViewModel(
             edit = { it.copy(photoState = if (isShown) OwnPage.PhotoState.SHOWN else OwnPage.PhotoState.HIDDEN) },
         )
 
+    /** Hidden, their city stays theirs. */
+    fun showPlace(
+        isShown: Boolean,
+        typed: List<String?> = emptyList(),
+    ) = change(PageChange.Details(PageDetailsInput(showsPlace = isShown)), edit = { it.copy(showsPlace = isShown) }, typed)
+
     /** Goes public, or says what's in the way: the fields of a line or a contact, or the row. */
     fun publish(
         birthYear: Int?,

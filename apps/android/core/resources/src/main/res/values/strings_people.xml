@@ -121,6 +121,8 @@
     <string name="people_change_order">Change the order</string>
     <!-- Opens the settings where somebody changes both. -->
     <string name="people_name_and_username">Name and username</string>
+    <!-- In the menu of somebody's own public page, and over the switches it opens: each thing on it, shown or not. -->
+    <string name="people_what_people_see">What people see</string>
     <!-- Takes somebody's own page back from others. -->
     <string name="people_make_private">Make it private</string>
     <!-- Makes somebody's own page public. A button. -->
@@ -170,7 +172,7 @@
     <!-- When a file somebody chose as a picture isn't one we can open. -->
     <string name="people_picture_unreadable">We couldn’t open that file. Use a JPEG, PNG or WebP picture.</string>
     <!-- One of two kinds of thing to add: somewhere they worked. -->
-    <string name="people_kind_job">Job</string>
+    <string name="people_kind_work">Work</string>
     <!-- One of two kinds of thing to add: somewhere they studied. -->
     <string name="people_kind_school">School</string>
     <!-- Over the fields of a job, on one's own page. -->
@@ -321,7 +323,7 @@
     <!-- Asked once before somebody's page is public, to know they're 18. -->
     <string name="people_birth_year">What year were you born?</string>
     <!-- Asked once before somebody's page is public, to know they're 18. -->
-    <string name="people_birth_month">And which month?</string>
+    <string name="people_birth_month">What month were you born?</string>
     <!-- Under the question for somebody's birth year: nobody sees the answer. -->
     <string name="people_never_shown">Never shown</string>
     <!-- In the empty field for a year: four letters that stand for its digits. -->
