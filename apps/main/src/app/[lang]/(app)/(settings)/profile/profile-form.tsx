@@ -4,6 +4,7 @@ import { isNameChangeTooLong } from "@zoonk/auth/name-rules";
 import { useUsernameAvailability } from "@zoonk/core/auth/hooks/use-username-availability";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { UsernameField } from "@zoonk/learn/account/username-field";
 import { useFrameLearner } from "@zoonk/learner-web/components/learner/learner-seed-provider";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -17,7 +18,6 @@ import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { type ProfileFormStatus, profileFormAction } from "./actions";
 import { CertificateNamePreview, PROFILE_FORM_CLASS } from "./certificate-name-preview";
-import { ProfileUsername } from "./profile-username";
 
 const initialState = { status: "idle" as ProfileFormStatus, username: "" };
 
@@ -123,7 +123,7 @@ export function ProfileForm({
             )}
           </Field>
 
-          <ProfileUsername
+          <UsernameField
             hasPlus={learner.status === "ready" && learner.summary.tier === "plus"}
             onChange={setUsername}
             savedUsername={defaultUsername}

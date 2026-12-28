@@ -7,7 +7,7 @@ import {
 } from "@zoonk/auth/username-rules";
 import { type UsernameStatus } from "@zoonk/core/auth/hooks/use-username-availability";
 import { splitPersonAddresses } from "@zoonk/core/people/addresses/person-addresses";
-import { UsernameField } from "@zoonk/ui/patterns/username/username-field";
+import { UsernameField as Field } from "@zoonk/ui/patterns/username/username-field";
 import { useExtracted } from "next-intl";
 
 function useMessage({ status, username }: { status: UsernameStatus; username: string }) {
@@ -25,14 +25,14 @@ function useMessage({ status, username }: { status: UsernameStatus; username: st
 }
 
 /** `savedUsername` is already theirs to use. */
-export function ProfileUsername({
-  hasPlus,
+export function UsernameField({
+  hasPlus = false,
   onChange,
   savedUsername,
   status,
   username,
 }: {
-  hasPlus: boolean;
+  hasPlus?: boolean;
   onChange: (value: string) => void;
   savedUsername: string;
   status: UsernameStatus;
@@ -44,7 +44,7 @@ export function ProfileUsername({
   const checked = status === "idle" && isOwn ? "available" : status;
 
   return (
-    <UsernameField
+    <Field
       addresses={splitPersonAddresses(username)}
       label={t("Username")}
       maxLength={USERNAME_MAX_LENGTH}
