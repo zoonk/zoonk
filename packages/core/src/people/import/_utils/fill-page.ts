@@ -87,7 +87,8 @@ async function addRoles({ isShown, page, reading, tx, userId }: Writer & { readi
     return [];
   }
 
-  const places = roles.map(({ kind, placeName }) => ({
+  const places = roles.map(({ isCurrent, kind, placeName }) => ({
+    isCurrent,
     kind,
     placeName: fitTo(PAGE_TEXT_LIMITS.placeName, placeName),
   }));

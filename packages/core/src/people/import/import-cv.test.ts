@@ -130,10 +130,20 @@ describe(importCv, () => {
     ]);
   });
 
-  it("owes one search run for every new place, without publishing a guess from a name alone", async () => {
-    const person = await personFixture();
+  it("sends the current city only for current jobs and keeps the guesses private", async () => {
+    const person = await personFixture({ profile: { place: "Lisboa, PT" } });
     const names = ["Apple", "Mayo Clinic", "Embraer", "Netflix", "Unicamp", "Shopify"];
-    mockReading({ ...READING, roles: names.map((placeName) => ({ ...JOB, placeName })) });
+
+    mockReading({
+      ...READING,
+      roles: names.map((placeName, index) => ({
+        ...JOB,
+        isCurrent: index !== 1,
+        kind: placeName === "Unicamp" ? ("school" as const) : ("work" as const),
+        placeName,
+      })),
+    });
+
     await importCv({ cv: cvOf(person.id), onStep });
 
     const owed = await db.query.followUps.findMany({
@@ -142,8 +152,22 @@ describe(importCv, () => {
 
     const jobs = (await ownPage(person.id)).experience.flatMap(({ roles }) => roles);
 
-    expect(owed).toHaveLength(1);
-    expect(owed[0]?.input).toMatchObject({ keys: expect.any(Array) });
+    const roles = await db.query.profileRoles.findMany({ where: { userId: person.id } });
+
+    const keyOf = (name: string) =>
+      foundRow(roles.find((role) => role.placeName === name)).lookupKey;
+
+    expect(owed.map(({ input }) => input)).toStrictEqual(
+      expect.arrayContaining([
+        { city: null, country: null, keys: [keyOf("Mayo Clinic"), keyOf("Unicamp")] },
+        {
+          city: "Lisboa",
+          country: "PT",
+          keys: ["Apple", "Embraer", "Netflix", "Shopify"].map((name) => keyOf(name)),
+        },
+      ]),
+    );
+
     expect(jobs).toHaveLength(names.length);
 
     expect(jobs.every((role) => role.isFindingBrand && !role.isShown && !role.organizationId)).toBe(
