@@ -100,6 +100,10 @@ function phoneContent(req: Request, parts: Parts, spanHeight: number, y: number)
   const top = y + (plus ? 25 : 0) + (scene === "intro" ? (spanHeight - y) * 0.26 : 0);
   const width = Math.min(365, ((spanHeight - top - 15) * 360) / item.height);
 
+  const spare = scene === "lesson" ? spanHeight - top - 15 - (width * item.height) / 360 : 0;
+  const zu = spare > 80 ? buddy("cheer", 207, y - 22, spare * 1.1, 6) : "";
+
   const surround = phoneEdges(scene, parts, spanHeight, y);
-  return surround + piece(item.name, (402 - width) / 2, top, width, 0, 21, item.cut);
+
+  return surround + zu + piece(item.name, (402 - width) / 2, top + spare, width, 0, 21, item.cut);
 }

@@ -13,10 +13,10 @@ import { SCALE, captureLayouts, spreadOnly } from "./capture-layouts.mts";
 const samples = [
   ["goal.plan", 692],
   ["ready.plan", 692],
-  ["lesson", 726],
+  ["lesson", 526],
   ["tutor", 692],
   ["call", 620],
-  ["earth", 810],
+  ["earth", 740],
   ["goal.earth", 692],
   ["goal.languagePlan", 692],
   ["ready.languagePlan", 692],
@@ -32,7 +32,7 @@ function marketScenes(id: StoreMarket): [string, number][] {
     [`ready.${id}`, 692],
     [`exam.${id}`, 961],
     [`retry.${id}`, 961],
-    [`work.${id}`, MARKET_SAMPLES[id].practice ? 790 : 1020],
+    [`work.${id}`, MARKET_SAMPLES[id].practice ? 790 : 884],
   ];
 }
 
@@ -83,7 +83,6 @@ async function interact(page: Page, name: string) {
     await sql.fill("SELECT id, price\nFROM orders\nWHERE price > 50;");
     await sql.press("Control+Enter");
     await page.locator("[data-slot=activity-canvas] table").nth(1).waitFor({ timeout: 9000 });
-    await page.locator("[data-slot=question-main-action]:visible").click();
   }
 
   await blurFocus(page);
