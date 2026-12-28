@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { type Page, expect, test } from "@playwright/test";
 import { waitForStaticPagePrefetch } from "@zoonk/e2e/full-prefetch";
 
@@ -135,4 +136,27 @@ test("a visit sets no cookie and asks no other site for anything", async ({ cont
 
   expect([...hosts].filter(Boolean)).toStrictEqual([`${NORA}.localhost`]);
   await expect(context.cookies()).resolves.toStrictEqual([]);
+});
+
+/** What a phone on a slow line downloads before a page reads: gzipped, as every host sends it. */
+test("a page stays light", async ({ page, request }) => {
+  const weigh = async (path: string) => {
+    const response = await request.get(urlOf(NORA, path));
+    return gzipSync(await response.body()).length;
+  };
+
+  const [home, project, skills] = await Promise.all([weigh("/"), weigh(BOAT), weigh("/skills")]);
+
+  expect(Math.max(home, project, skills)).toBeLessThan(15_000);
+
+  await page.goto(urlOf(NORA));
+
+  const scripts = await page
+    .locator("script[src]:not([nomodule])")
+    .evaluateAll((all) => all.map((script) => script.getAttribute("src") ?? ""));
+
+  const sizes = await Promise.all(scripts.map((path) => weigh(path)));
+
+  // React and Next.js alone. Ours would come on top.
+  expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(150_000);
 });

@@ -30,6 +30,7 @@ Apps deliver: routes, HTTP, pages, translations and metadata. They never import 
 
 - `main`: the web app learners use ([main](../../apps/main/AGENTS.md)).
 - `sites`: every company's learning site, from one app: its proxy puts the request's host before the language (`[host]/[lang]`).
+- `people`: somebody's own page, at `name.zoonk.me` or their own domain: one app for everyone's, static, with no sign-in and no script of ours ([people](../../apps/people/AGENTS.md)).
 - `api`: the public API the native apps call, plus every workflow that generates content ([api](../../apps/api/AGENTS.md)).
 - `apple` and `android`: the native apps, built on the API's contract ([Apple](../../apps/apple/AGENTS.md), [Android](../../apps/android/AGENTS.md)).
 - `admin`: the staff web app for production data ([admin](../../apps/admin/AGENTS.md)).

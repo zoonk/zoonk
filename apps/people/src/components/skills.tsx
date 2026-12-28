@@ -1,14 +1,14 @@
 import { type PublicPerson, type Skill } from "@/lib/person";
 import { PlaceMark } from "@zoonk/ui/patterns/person-page/timeline";
-import { getIsoDateOptions, isoDateToUtc } from "@zoonk/utils/date-format";
+import { formatIsoDate } from "@zoonk/utils/date-format";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { CheckIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { Picture } from "./picture";
 import { Row, RowWords, Rows } from "./rows";
 
-function useSkillDetail() {
+function useSkillDetail(locale: SupportedLocale) {
   const t = useExtracted();
-  const format = useFormatter();
 
   return ({ completedOn, lessons, level, testedOn }: Skill): string => {
     const day = testedOn ?? completedOn;
@@ -23,11 +23,7 @@ function useSkillDetail() {
       !testedOn &&
         lessons !== null &&
         t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons }),
-      day &&
-        format.dateTime(
-          isoDateToUtc(day),
-          getIsoDateOptions({ isoDate: day, role: "rowMonth", today: day, year: "always" }),
-        ),
+      day && formatIsoDate({ isoDate: day, locale, role: "rowMonth", today: day, year: "always" }),
     ]
       .filter(Boolean)
       .join(" · ");
@@ -63,7 +59,7 @@ function SkillWork({ person, skill }: { person: PublicPerson; skill: Skill }) {
 
 /** What someone can do. A check is a test they passed here, alone. */
 export function Skills({ person }: { person: PublicPerson }) {
-  const getDetail = useSkillDetail();
+  const getDetail = useSkillDetail(person.language);
 
   return (
     <Rows className="max-w-form">

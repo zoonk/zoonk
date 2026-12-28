@@ -40,7 +40,7 @@ export type Skill = {
   testedOn: string | null;
 };
 
-export type Interest = { id: string; kind: InterestKind; line: string | null; title: string };
+type Interest = { id: string; kind: InterestKind; line: string | null; title: string };
 
 /** What someone chose to show, and nothing else. */
 export type PublicPerson = {

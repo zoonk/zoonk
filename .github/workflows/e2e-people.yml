@@ -1,0 +1,40 @@
+name: E2E Tests (People App)
+
+# The suite of people's own pages: on every pull request, and again on each push to `main`,
+# where `ci.yml` calls this workflow.
+on:
+  workflow_dispatch:
+  workflow_call:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-people-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Git waits forever on a connection that goes silent. This fails it after 30 seconds, so
+  # actions/checkout tries again.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 30
+  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
+
+jobs:
+  e2e-people:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - parallel:
+          - uses: ./.github/actions/setup-workspace
+          - uses: ./.github/actions/setup-playwright-browser
+      - run: pnpm turbo run e2e --filter people --log-order=stream --log-prefix=none
+      - run: pnpm perf:styles --built people --dist apps/people/.next-e2e
