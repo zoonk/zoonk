@@ -113,7 +113,7 @@
   /* Nearly every title fits each half on one line at these sizes, so it takes two lines, not four. */
   & .st-headline {
     --size: 62;
-    padding-right: calc(50 * var(--u));
+    padding-right: calc(10 * var(--u));
 
     @media (width < 64rem) {
       --size: 37;
