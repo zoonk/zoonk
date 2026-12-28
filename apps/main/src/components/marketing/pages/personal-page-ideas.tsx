@@ -106,7 +106,7 @@ async function getStartIdea(): Promise<Idea> {
     lead: t({
       description: "Under “You choose what shows.” The file is their CV.",
       message:
-        "Add your CV and we fill in your page, or add one job at a time. Nobody sees it until you publish it.",
+        "Add your CV and we fill in your page, or write it yourself. Nobody sees it until you publish it.",
     }),
     scene: (
       <Scene height={840} phone={600}>
@@ -114,7 +114,7 @@ async function getStartIdea(): Promise<Idea> {
         <Piece
           alt={t({
             description: "Describes a picture of what somebody chooses to show on their page.",
-            message: "Each job and skill with a switch, two of them off.",
+            message: "Where they worked and what they can do, each with a switch, two of them off.",
           })}
           at={[220, 180, 370, 3]}
           cut={620}
@@ -148,7 +148,7 @@ async function getShareIdea(): Promise<Idea> {
         <Piece
           alt={t({
             description: "Describes a picture: a code to scan with a phone's camera.",
-            message: "A name, a job and a code that opens the page.",
+            message: "A name, what they do for a living and a code that opens the page.",
           })}
           at={[80, 80, 430, -3]}
           layer={3}

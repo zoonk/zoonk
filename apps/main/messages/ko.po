@@ -3674,9 +3674,9 @@ msgstr "시험에 통과한 기술에 체크 표시가 있는 기술 목록"
 #. Describes a picture of an example person's page, with their jobs.
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/personal-page.tsx
-msgctxt "marketing.llsjeq"
-msgid "A data analyst’s page, with their jobs and pictures of their work."
-msgstr "데이터 분석가의 페이지, 경력과 작업물 이미지가 담긴"
+msgctxt "marketing.3oeb62"
+msgid "A data analyst’s page: where they worked and pictures of what they made."
+msgstr ""
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.kdu-Oo"
@@ -5042,15 +5042,15 @@ msgstr "무엇을 보여 줄지 <em>직접 선택해요.</em>"
 
 #. Under “You choose what shows.” The file is their CV.
 #: src/components/marketing/pages/personal-page-ideas.tsx
-msgctxt "marketing.DROB3Y"
-msgid "Add your CV and we fill in your page, or add one job at a time. Nobody sees it until you publish it."
-msgstr "이력서를 추가하면 페이지를 채워 드려요. 아니면 경력을 하나씩 추가할 수도 있어요. 공개하기 전까지는 아무도 볼 수 없어요."
+msgctxt "marketing.4uWm45"
+msgid "Add your CV and we fill in your page, or write it yourself. Nobody sees it until you publish it."
+msgstr ""
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
-msgctxt "marketing.Z9yOt_"
-msgid "Each job and skill with a switch, two of them off."
-msgstr "각 경력과 기술 옆에 스위치가 있고, 두 개는 꺼져 있어요."
+msgctxt "marketing.ygDy-4"
+msgid "Where they worked and what they can do, each with a switch, two of them off."
+msgstr ""
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -5066,9 +5066,9 @@ msgstr "누군가를 만나면 코드를 보여 주거나 링크를 보내세요
 
 #. Describes a picture: a code to scan with a phone's camera.
 #: src/components/marketing/pages/personal-page-ideas.tsx
-msgctxt "marketing.Gpasz2"
-msgid "A name, a job and a code that opens the page."
-msgstr "이름, 직무, 페이지를 여는 코드"
+msgctxt "marketing.82LxrZ"
+msgid "A name, what they do for a living and a code that opens the page."
+msgstr ""
 
 #. Answers “Can I use it as my resume?”
 #: src/components/marketing/pages/personal-page-questions.ts

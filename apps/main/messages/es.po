@@ -3674,9 +3674,9 @@ msgstr "Una lista de habilidades, con una marca en las que aprobaron."
 #. Describes a picture of an example person's page, with their jobs.
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/personal-page.tsx
-msgctxt "marketing.llsjeq"
-msgid "A data analyst’s page, with their jobs and pictures of their work."
-msgstr "La página de una persona analista de datos, con sus empleos y fotos de su trabajo."
+msgctxt "marketing.3oeb62"
+msgid "A data analyst’s page: where they worked and pictures of what they made."
+msgstr ""
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.kdu-Oo"
@@ -5042,15 +5042,15 @@ msgstr "Tú eliges <em>qué mostrar.</em>"
 
 #. Under “You choose what shows.” The file is their CV.
 #: src/components/marketing/pages/personal-page-ideas.tsx
-msgctxt "marketing.DROB3Y"
-msgid "Add your CV and we fill in your page, or add one job at a time. Nobody sees it until you publish it."
-msgstr "Agrega tu currículum para completar tu página, o agrega un empleo a la vez. Nadie la verá hasta que la publiques."
+msgctxt "marketing.4uWm45"
+msgid "Add your CV and we fill in your page, or write it yourself. Nobody sees it until you publish it."
+msgstr ""
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
-msgctxt "marketing.Z9yOt_"
-msgid "Each job and skill with a switch, two of them off."
-msgstr "Cada empleo y habilidad tiene un interruptor; dos están apagados."
+msgctxt "marketing.ygDy-4"
+msgid "Where they worked and what they can do, each with a switch, two of them off."
+msgstr ""
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -5066,9 +5066,9 @@ msgstr "Muestra el código cuando conozcas a alguien o envíale el enlace."
 
 #. Describes a picture: a code to scan with a phone's camera.
 #: src/components/marketing/pages/personal-page-ideas.tsx
-msgctxt "marketing.Gpasz2"
-msgid "A name, a job and a code that opens the page."
-msgstr "Un nombre, un empleo y un código que abre la página."
+msgctxt "marketing.82LxrZ"
+msgid "A name, what they do for a living and a code that opens the page."
+msgstr ""
 
 #. Answers “Can I use it as my resume?”
 #: src/components/marketing/pages/personal-page-questions.ts

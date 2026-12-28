@@ -36,7 +36,7 @@ async function PersonalPageHero() {
             eager
             alt={t({
               description: "Describes a picture of an example person's page, with their jobs.",
-              message: "A data analyst’s page, with their jobs and pictures of their work.",
+              message: "A data analyst’s page: where they worked and pictures of what they made.",
             })}
             at={[150, 50, 440, 3]}
             layer={3}
