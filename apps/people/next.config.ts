@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
     agentUpgrade: false,
-    // The root layout sits under `[host]`, so addresses no route matches need `app/global-not-found.tsx`.
+    // The root layout sits under `[address]`, so addresses no route matches need `app/global-not-found.tsx`.
     globalNotFound: true,
     turbopackFileSystemCacheForBuild: !process.env.VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD,
     ...localNextBuildExperimental(),
