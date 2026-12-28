@@ -93,7 +93,7 @@ The workflow deploys only the apps the PR changes. A change under `apps/blog` de
 
 When both deploy, the blog and API share a random newsletter signup secret for that run. The blog gets the API’s PR address at build time and sends its OIDC token with each signup. In the API project’s Trusted Sources, allow the blog’s Preview environment to call Preview. A blog-only preview has no signup form.
 
-Every preview gets its own authentication and follow-up secrets, made from its database's address and shared by the four database-connected apps, and an invented `BRAND_AI_PRICE`, so a company can subscribe with a Stripe test card. Main is told its PR address as its own, because a passkey is bound to the address it was made at.
+Every preview gets its own authentication and follow-up secrets, made from its database's address and shared by the four database-connected apps. A company can subscribe there with a Stripe test card. Main is told its PR address as its own, because a passkey is bound to the address it was made at.
 
 A preview has no `*.zoonk.app`, so one address serves every company, one at a time: `https://zoonk-sites-pr-<number>-zoonk.vercel.app/?site=<slug>` opens that company's page and `/dashboard?site=<slug>` its dashboard. The choice stays in a cookie until another `?site=`. Links from the other apps already carry it, and production ignores it. A company's own domain can't be connected in a preview, Stripe's events don't reach one, and no schedule runs there.
 

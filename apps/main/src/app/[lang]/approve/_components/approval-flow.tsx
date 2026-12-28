@@ -41,7 +41,6 @@ function useNotices(): Record<Notice, string> {
     subscriptionNeeded: t("Your company needs a subscription to publish changes."),
     tooManyAddresses: t("Too many tries. Try again in a while."),
     unauthorized: t("You’ve been logged out. Reload this page to log in."),
-    unavailable: t("Subscribing isn’t open yet. Try again soon."),
   };
 }
 

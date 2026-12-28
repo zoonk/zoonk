@@ -4,7 +4,6 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
-import { setAiPrice } from "../../_test-utils/company-learner";
 import { companyWorld } from "../../_test-utils/company-world";
 import { suggestLine } from "./suggest-line";
 
@@ -37,8 +36,6 @@ async function openMonth(organizationId: string) {
 
 describe(suggestLine, () => {
   beforeEach(() => {
-    setAiPrice();
-
     vi.mocked(rewriteLessonLine)
       .mockReset()
       .mockResolvedValue(taskResult({ fits: true, text: REWRITTEN }));

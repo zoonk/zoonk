@@ -20,7 +20,6 @@ import {
   companyLearner,
   getBillPeriod,
   payingCompany,
-  setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { getStartMock } from "../_test-utils/start-mock";
 import { imageProvenance } from "../images/_test-utils/image-results";
@@ -134,8 +133,6 @@ describe(chapterMindMapWorkflow, () => {
   });
 
   it("puts each call of a company's map on its hold, and never another learner's or a staff redraw's", async () => {
-    setAiPrice();
-
     const { organizationId } = await payingCompany();
 
     const [chapter, lesson, { goal, user }, outsider] = await Promise.all([

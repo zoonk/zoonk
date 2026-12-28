@@ -1,9 +1,9 @@
 import { type Lesson, db, foundRow, sameAs, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
-import { listCharges, payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { listCharges, payingCompany } from "../../_test-utils/company-learner";
 import { mockSiteSession } from "../../_test-utils/mock-session";
 import { prepareCourseGoalPlan } from "../../goals/prepare-course-goal-plan";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
@@ -202,8 +202,6 @@ function withScreens(list: unknown[]) {
 }
 
 describe("lessons a company's own AI writes", () => {
-  beforeEach(() => setAiPrice());
-
   it("are ready once approved, and only a finish is ever billed", async () => {
     const theirs = await payingBrand();
     const batchId = await suggest(theirs, course([screens]));

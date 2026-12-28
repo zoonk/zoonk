@@ -1638,11 +1638,6 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Hai effettuato la disconnessione. Ricarica questa pagina per accedere."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "Gli abbonamenti non sono ancora disponibili. Riprova più tardi."
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
 msgstr "Conferma con passkey"
@@ -1818,11 +1813,6 @@ msgstr "Assegna prima il ruolo di proprietario a un’altra persona"
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Hai fatto troppi tentativi. Riprova tra un po’."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5qNla7"
-msgid "Subscribing isn’t open yet"
-msgstr "Gli abbonamenti non sono ancora disponibili"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"

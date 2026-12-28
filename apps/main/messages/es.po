@@ -1638,11 +1638,6 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Se cerró tu sesión. Recarga esta página para ingresar."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "Aún no puedes suscribirte. Inténtalo de nuevo pronto."
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
 msgstr "Confirmar con una llave de acceso"
@@ -1818,11 +1813,6 @@ msgstr "Primero, convierte a otra persona en propietaria"
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Demasiados intentos. Vuelve a intentarlo más tarde."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5qNla7"
-msgid "Subscribing isn’t open yet"
-msgstr "Aún no se puede iniciar una suscripción"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"

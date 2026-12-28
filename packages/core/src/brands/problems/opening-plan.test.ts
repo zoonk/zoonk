@@ -8,7 +8,6 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { setAiPrice } from "../../_test-utils/company-learner";
 import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { answerInSteps, mockJobPath, mockVisitor } from "./_test-utils/company-requests";
 import { findAnsweringCompany } from "./company-pages";
@@ -328,8 +327,6 @@ describe(startOpeningPlan, () => {
   });
 
   it("lifts the goal limit for a company that pays, from zoonk.com too, and bills no other", async () => {
-    setAiPrice();
-
     const [paying, leaving] = await Promise.all([hiringCompany(), hiringCompany({ pays: false })]);
 
     const now = Date.now();

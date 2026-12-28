@@ -1,6 +1,5 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { readAiPrice } from "../brands/billing/_utils/ai-price";
 import { placeHolds } from "../brands/billing/holds";
 import { type ClaimSubject, findWorkSponsor } from "./_utils/find-sponsor";
 
@@ -21,12 +20,6 @@ export async function holdHelp({
   tx: TransactionClient;
   userId: string;
 }): Promise<string | null> {
-  const price = readAiPrice();
-
-  if (price === null) {
-    return null;
-  }
-
   const now = new Date();
 
   const user = await tx.query.users.findFirst({
@@ -41,7 +34,7 @@ export async function holdHelp({
   const held =
     sponsor &&
     (await placeHolds(tx, {
-      asks: [{ id: `help:${requestId}`, micros: Math.ceil(costMicros * price), work: "call" }],
+      asks: [{ costMicros, id: `help:${requestId}`, work: "call" }],
       goalId: sponsor.goalId,
       lessonId: subject.lessonId,
       now,
