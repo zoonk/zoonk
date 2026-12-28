@@ -57,8 +57,8 @@
       flex-grow: 1;
     }
 
-    /* What follows the pages is the answers' page's, such as a mock's note; where the text comes from ends the other one. */
-    :has(> .question-pages) ~ * {
+    /* What follows the pages is the answers' page's; where the text comes from ends the other one. */
+    .question-pages ~ * {
       margin-inline-start: 50%;
     }
 
@@ -105,7 +105,7 @@
       overflow: visible;
     }
 
-    @container question (width >= 32rem) {
+    @container question (width >= calc(30rem + 32px)) {
       & > .question-turn :focus {
         scroll-margin-top: 4.5rem;
       }

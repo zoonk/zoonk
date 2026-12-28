@@ -34,7 +34,6 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,7 +42,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.LocalSnackbarHostState
@@ -246,13 +244,9 @@ fun TaskScaffold(
                 content = { padding ->
                     // The note draws over the content just above the bar, so the content's end keeps its room clear.
                     val clear = padding.plusBottom(noteRoom.height)
-                    val shown = rememberUpdatedState(clear)
-                    val foot: Density.() -> Dp = remember { { shown.value.calculateBottomPadding() } }
-                    CompositionLocalProvider(
-                        LocalTitleFocus provides focus,
-                        LocalBarNoteRoom provides noteRoom,
-                        LocalContentFoot provides foot,
-                    ) { content(clear) }
+                    CompositionLocalProvider(LocalTitleFocus provides focus, LocalBarNoteRoom provides noteRoom) {
+                        ProvideContentFoot(clear) { content(clear) }
+                    }
                 },
             )
         }

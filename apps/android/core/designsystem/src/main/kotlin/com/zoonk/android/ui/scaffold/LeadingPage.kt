@@ -1,14 +1,18 @@
 package com.zoonk.android.ui.scaffold
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -23,6 +27,17 @@ import androidx.compose.ui.unit.offset
  * what sizes the content itself: a page that got it a pass earlier would be too tall while the bar grows, and lose the learner's place.
  */
 val LocalContentFoot = compositionLocalOf<Density.() -> Dp> { { 0.dp } }
+
+/** Around content that keeps a scaffold's [padding] clear, bar and all, for a [leadingPage] in it to run past. */
+@Composable
+fun ProvideContentFoot(
+    padding: PaddingValues,
+    content: @Composable () -> Unit,
+) {
+    val shown = rememberUpdatedState(padding)
+    val foot: Density.() -> Dp = remember { { shown.value.calculateBottomPadding() } }
+    CompositionLocalProvider(LocalContentFoot provides foot, content = content)
+}
 
 /**
  * A spread's page before the split, inside a screen that ends where its [BottomBar] starts. The bar belongs to the page after the
