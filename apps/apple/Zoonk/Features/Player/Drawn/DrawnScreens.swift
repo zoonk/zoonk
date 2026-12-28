@@ -61,6 +61,7 @@ struct DrawnUsesRows: View {
   @Environment(\.lessonIcons) private var icons
 
   let uses: DrawnUses
+  let own: String?
 
   var body: some View {
     DividedRows {
@@ -80,6 +81,25 @@ struct DrawnUsesRows: View {
         }
         .accessibilityElement(children: .combine)
       }
+
+      // Last, so a line that's ready after the screen shows moves nothing.
+      if let own {
+        HStack(spacing: 12) {
+          Image(systemName: "person")
+            .foregroundStyle(.mutedForeground)
+            .frame(width: 44, height: 44)
+            .background(Color(.muted), in: .circle)
+          LessonRichText(own)
+            .typeStyle(.snugReading)
+            .foregroundStyle(Color(.foreground))
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+          Text(
+            "Your example: \(LessonRichText.spoken(own))", tableName: "Player",
+            comment: "VoiceOver label of the learner's personal example"))
+      }
     }
   }
 }
@@ -96,6 +116,8 @@ struct DrawnExplanationView: View {
   let soundsEnabled: Bool
   /// The tool a screen of the lesson's own shows, and whether it did.
   let explore: ActivityExploreContent?
+  /// The learner's own example, for the screen that has room for one.
+  let ownExample: String?
   let isWatched: Bool
   let watched: @MainActor () -> Void
 
@@ -133,7 +155,7 @@ struct DrawnExplanationView: View {
   private var drawing: some View {
     switch drawn {
     case .uses(let uses):
-      DrawnUsesRows(uses: uses)
+      DrawnUsesRows(uses: uses, own: ownExample)
     case .tool(let tool):
       ShownToolView(tool: tool, explore: explore, isDone: isWatched, onDone: watched)
     case .attempt, .still, .watch:
