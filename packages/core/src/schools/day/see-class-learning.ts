@@ -7,6 +7,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { readInClassNow } from "../attendance/expected-students";
+import { findKeptSkills } from "../tests/kept-skills";
 import { listRunningTries } from "../tests/list-running-tries";
 import { type LatestAnswer, findNeeds, findStuckGroups } from "./find-groups";
 import { type GivenChoice, readGivenChoice } from "./read-given-choice";
@@ -181,7 +182,7 @@ export const seeClassLearning = defineSchoolRead({
       return { group: null, needs: {}, skills: [] };
     }
 
-    const answers = await listLatestAnswers({
+    const latest = await listLatestAnswers({
       assignmentIds,
       db,
       now,
@@ -191,6 +192,10 @@ export const seeClassLearning = defineSchoolRead({
       skillIds,
       teaches,
     });
+
+    // A test this person may not read yet says something newer, so what came before it says nothing.
+    const isKept = await findKeptSkills({ db, now, personIds, school, teaches });
+    const answers = latest.filter((answer) => !isKept(answer));
 
     const isHelped = await readHelped({
       classSubjectId,

@@ -59,6 +59,9 @@ export function ClassWorkList({
           dueOn && dueOn >= today ? sayDue({ ...given, dueOn }) : null,
         ].filter(Boolean);
 
+        // Questions asked out loud, with nobody's hands counted.
+        const isUncounted = kind === "quickCheck" && done === 0;
+
         return (
           <ListRowLink href={kind === "test" ? getTestPath(id) : getGivenPath(id)} key={id}>
             <ListRowLeading>
@@ -79,15 +82,17 @@ export function ClassWorkList({
                 </ListRowDescription>
               )}
             </ListRowContent>
-            <ListRowTrailing>
-              <span className="sr-only">
-                {t("{done, number} of {all, number} did it", { all: of, done })}
-              </span>
-              <span aria-hidden="true">{`${done}/${of}`}</span>
-              <Meter as="span" className="w-32 max-sm:hidden">
-                <MeterFill as="span" className="bg-success" share={of > 0 ? done / of : 0} />
-              </Meter>
-            </ListRowTrailing>
+            {!isUncounted && (
+              <ListRowTrailing>
+                <span className="sr-only">
+                  {t("{done, number} of {all, number} did it", { all: of, done })}
+                </span>
+                <span aria-hidden="true">{`${done}/${of}`}</span>
+                <Meter as="span" className="w-32 max-sm:hidden">
+                  <MeterFill as="span" className="bg-success" share={of > 0 ? done / of : 0} />
+                </Meter>
+              </ListRowTrailing>
+            )}
           </ListRowLink>
         );
       })}
