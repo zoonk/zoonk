@@ -99,6 +99,7 @@ export async function connectLanguageConversation({
   }
 
   const owned = await findOwnedConversation({
+    connecting: true,
     conversationId,
     organizationId: viewer.organizationId,
     userId: viewer.userId,

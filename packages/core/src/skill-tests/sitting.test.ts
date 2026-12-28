@@ -1,0 +1,224 @@
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { sendEmail } from "@zoonk/mailer";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import {
+  chapterSkillFixture,
+  courseChapterFixture,
+  libraryChapterFixture,
+} from "@zoonk/testing/fixtures/library-chapters";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { describe, expect, it, vi } from "vitest";
+import { mockSession } from "../_test-utils/mock-session";
+import { submitFeedback } from "../feedback/submit-feedback";
+import { listSkillTests } from "./levels";
+import { answerSkillTest, finishSkillTest, getSkillTest } from "./sitting";
+import { startSkillTest } from "./start";
+
+async function setup() {
+  const user = await userFixture();
+  mockSession(user.id);
+  const org = await aiOrganizationFixture();
+  const course = await courseFixture({ isPublished: true, organizationId: org.id });
+  const chapter = await libraryChapterFixture();
+  const skill = await skillFixture();
+  await courseChapterFixture({ chapterId: chapter.id, courseId: course.id });
+  await chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id });
+  const target = { courseId: course.id, courseLevel: "beginner", kind: "course" } as const;
+  const input = { language: "en", moreTime: false, target };
+  const field = `en:${course.id}:beginner`;
+
+  const fill = () =>
+    Promise.all(
+      Array.from({ length: 48 }, (_, index) =>
+        itemFixture({
+          content: choiceItemContent(),
+          field: index < 16 ? field : `${field}:fallback`,
+          heldFor: "test",
+          skillId: skill.id,
+        }),
+      ),
+    );
+
+  return { fill, input, skill, user };
+}
+
+async function open(input: Parameters<typeof startSkillTest>[0]) {
+  const opened = await startSkillTest(input);
+
+  if (opened.status !== "ready") {
+    throw new Error(opened.status);
+  }
+
+  return opened.id;
+}
+
+async function read(id: string) {
+  const result = await getSkillTest(id);
+
+  if (result.status !== "ready") {
+    throw new Error(result.status);
+  }
+
+  return result.sitting;
+}
+
+const report = (contentId: string) =>
+  submitFeedback({
+    context: { contentId, contentKind: "item", platform: "web" },
+    message: "The two answers say the same thing.",
+  });
+
+describe("skill tests", () => {
+  it("retires a reported question only when the reporter received it", async () => {
+    const { input, fill } = await setup();
+    const items = await fill();
+    const id = await open(input);
+    const question = foundRow((await read(id)).next);
+
+    vi.mocked(sendEmail).mockResolvedValue({ data: Response.json({ ok: true }), error: null });
+    const sitting = foundRow(await db.query.skillTests.findFirst({ where: { id } }));
+
+    const outside = foundRow(
+      items.find((row) => !sitting.questions.some((item) => item.id === row.id)),
+    );
+
+    await report(outside.id);
+    await report(question.itemId);
+
+    const retired = await db.query.items.findMany({
+      columns: { id: true },
+      where: { retiredAt: { isNotNull: true }, skillId: outside.skillId },
+    });
+
+    expect(retired).toStrictEqual([{ id: question.itemId }]);
+  });
+
+  it("starts once across two devices, grades the shown order and keeps the result separate from lesson credit", async () => {
+    const { user, input, fill } = await setup();
+    await fill();
+    const options = await listSkillTests({ courseId: input.target.courseId, language: "en" });
+
+    expect(options?.options).toMatchObject([{ openId: null, target: input.target }]);
+
+    const [id, again] = await Promise.all([open(input), open(input)]);
+
+    expect(again).toBe(id);
+
+    const first = await read(id);
+
+    expect(first).toMatchObject({ answered: 0, result: null, stage: "question", total: 24 });
+    expect(JSON.stringify(first)).not.toContain("isCorrect");
+    expect(JSON.stringify(first)).not.toContain("It follows the rule");
+    await expect(finishSkillTest(id)).resolves.toStrictEqual({ status: "invalidItem" });
+
+    const seen = new Set<string>();
+
+    async function answerNext(view: typeof first): Promise<void> {
+      if (!view.next) {
+        return;
+      }
+
+      const { itemId, options: choices } = view.next;
+      seen.add(itemId);
+
+      const answer =
+        seen.size <= 20
+          ? { selectedIndex: choices?.indexOf("Right answer") ?? -1 }
+          : { dontKnow: true as const };
+
+      const send = () => answerSkillTest(id, { answer, durationMs: 100, itemId });
+      await Promise.all([send(), send()]);
+      const updated = await read(id);
+
+      expect(updated.answered).toBe(seen.size);
+      expect(updated.result).toBeNull();
+
+      return answerNext(updated);
+    }
+
+    await answerNext(first);
+
+    expect((await read(id)).stage).toBe("finish");
+
+    await Promise.all([finishSkillTest(id), finishSkillTest(id)]);
+    const finished = await read(id);
+
+    expect(finished.result).toMatchObject({ passed: true, skills: [], topics: [] });
+
+    const certificate = foundRow(
+      await db.query.certificates.findFirst({ where: { userId: user.id } }),
+    );
+
+    expect(certificate).toMatchObject({
+      completedAt: null,
+      completedOn: null,
+      issuedAt: null,
+      testedAt: new Date(finished.result?.testedAt ?? ""),
+    });
+
+    mockSession((await userFixture()).id);
+
+    await expect(getSkillTest(id)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(finishSkillTest(id)).resolves.toStrictEqual({ status: "notFound" });
+  });
+
+  it("times out on the server, withholds unanswered questions on retry and extends the next wait", async () => {
+    const { input, fill, skill } = await setup();
+    const request = { ...input, moreTime: true };
+    const starts = await Promise.all([startSkillTest(request), startSkillTest(request)]);
+
+    expect(starts[0]).toMatchObject({
+      request: { batches: [{ count: 48, skillId: skill.id }] },
+      status: "write",
+    });
+
+    expect(starts[1]).toStrictEqual(starts[0]);
+
+    await fill();
+    const id = await open(request);
+    const first = foundRow(await db.query.skillTests.findFirst({ where: { id } }));
+
+    expect(first.dueAt.getTime() - first.startedAt.getTime()).toBe(90 * MS_PER_MINUTE);
+
+    const expire = async (testId: string) => {
+      await db
+        .update(tables.skillTests)
+        .set({ dueAt: new Date(Date.now() - 1000) })
+        .where(eq(tables.skillTests.id, testId));
+
+      const next = foundRow(first.questions[0]);
+
+      await answerSkillTest(testId, {
+        answer: { dontKnow: true },
+        durationMs: 100,
+        itemId: next.id,
+      });
+
+      expect((await read(testId)).answered).toBe(0);
+
+      await finishSkillTest(testId);
+      const { result } = await read(testId);
+
+      expect(result).toMatchObject({ passed: false, topics: [{ skillId: skill.id }] });
+
+      return Math.round((Date.parse(result?.retryAt ?? "") - Date.now()) / MS_PER_DAY);
+    };
+
+    await expect(expire(id)).resolves.toBe(3);
+    await expect(startSkillTest(input)).resolves.toStrictEqual({ status: "retryLater" });
+
+    await db
+      .update(tables.skillTests)
+      .set({ finishedAt: new Date(Date.now() - 4 * MS_PER_DAY) })
+      .where(eq(tables.skillTests.id, id));
+
+    const nextId = await open(input);
+    const next = foundRow(await db.query.skillTests.findFirst({ where: { id: nextId } }));
+
+    expect(new Set([...first.questions, ...next.questions].map((row) => row.id)).size).toBe(48);
+    await expect(expire(nextId)).resolves.toBe(14);
+  });
+});

@@ -1,0 +1,1 @@
+CEFR spoken interaction. For each criterion give 0 for no usable evidence or below A1, 1 for A1, 2 for A2, 3 for B1, 4 for B2, 5 for C1, 6 for C2. Assess responding to the partner and sustaining the interaction separately from the learner’s range and control of the language. A memorized monologue unrelated to the partner gives no evidence of interaction.

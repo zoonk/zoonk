@@ -53,7 +53,11 @@ function loadLearnerModel(userId: string) {
     db.query.mistakePracticeRounds.findMany({ orderBy: byCreation, where: { userId } }),
     db.query.milestones.findMany({ orderBy: { earnedAt: "asc" }, where: { userId } }),
     db.query.certificates.findMany({ orderBy: byCreation, where: { userId } }),
-    db.query.skillTests.findMany({ orderBy: { startedAt: "asc" }, where: { userId } }),
+    db.query.skillTests.findMany({
+      columns: { questions: false, right: false },
+      orderBy: { startedAt: "asc" },
+      where: { userId },
+    }),
   ]);
 }
 
@@ -154,7 +158,11 @@ export async function exportCurrentUserData() {
   return {
     account: accountFields,
     addressForm: learningProfile?.addressForm ?? null,
-    answers: { attempts },
+    answers: {
+      attempts: attempts.filter(
+        (row) => !row.focusTestId || !skillTests.some((sitting) => sitting.id === row.focusTestId),
+      ),
+    },
     brands,
     buddy,
     conditions: conditions.map(({ condition, note, createdAt }) => ({
