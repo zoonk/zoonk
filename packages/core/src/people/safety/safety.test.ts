@@ -212,12 +212,18 @@ describe("what staff do about a page", () => {
     mockSession(personId);
 
     await expect(getOwnPage()).resolves.toMatchObject({
-      page: { photoUrl: null, removedReason: "impersonation", state: "removed" },
+      page: {
+        isReviewAsked: false,
+        photoUrl: null,
+        removedReason: "impersonation",
+        state: "removed",
+      },
     });
 
     await expect(askForPageReview("It's really me")).resolves.toStrictEqual({ status: "reported" });
 
     await askForPageReview("It's really me");
+    await expect(getOwnPage()).resolves.toMatchObject({ page: { isReviewAsked: true } });
 
     mockAdminSession(staff.id);
     const open = await listOpenReports();

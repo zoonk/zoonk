@@ -97913,6 +97913,10 @@
               "$ref": "#/components/schemas/OwnInterest"
             }
           },
+          "isReviewAsked": {
+            "type": "boolean",
+            "description": "Zoonk has their request to look again at the page it took down"
+          },
           "isSearchable": {
             "type": "boolean"
           },
@@ -98004,6 +98008,7 @@
           "cvGenerationId",
           "experience",
           "interests",
+          "isReviewAsked",
           "isSearchable",
           "line",
           "links",
