@@ -44,6 +44,7 @@ const responses = new Map<string, unknown>([
       },
     }),
   ],
+  [`/checkpoints/${id(10)}/language-call`, { status: "notLanguage" }],
   [`/goals/${goalId}/onboarding`, onboarding],
   [`/goals/${goalId}/next`, next],
   [`/goals/${goalId}/plan`, plan],
