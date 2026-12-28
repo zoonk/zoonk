@@ -35026,41 +35026,6 @@
           {
             "type": "object",
             "properties": {
-              "amount": {
-                "type": "string",
-                "enum": [
-                  "off",
-                  "less",
-                  "usual",
-                  "more"
-                ]
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "setPractice"
-                ]
-              },
-              "until": {
-                "nullable": true,
-                "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              }
-            },
-            "required": [
-              "amount",
-              "kind",
-              "until"
-            ],
-            "additionalProperties": false,
-            "deprecated": true,
-            "description": "Changes nothing: apps built from v2.13.0 send it."
-          },
-          {
-            "type": "object",
-            "properties": {
               "kind": {
                 "type": "string",
                 "enum": [
@@ -35410,6 +35375,41 @@
             ],
             "additionalProperties": false,
             "description": "Sets the optional exam skills the learner chose. New skills must be offered by the current plan."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "less",
+                  "usual",
+                  "more"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "setPractice"
+                ]
+              },
+              "until": {
+                "nullable": true,
+                "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "amount",
+              "kind",
+              "until"
+            ],
+            "additionalProperties": false,
+            "deprecated": true,
+            "description": "Changes nothing: apps built from v2.13.0 send it."
           },
           {
             "type": "object",
@@ -49568,41 +49568,6 @@
               "kind"
             ],
             "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "amount": {
-                "type": "string",
-                "enum": [
-                  "off",
-                  "less",
-                  "usual",
-                  "more"
-                ]
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "setPractice"
-                ]
-              },
-              "until": {
-                "nullable": true,
-                "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              }
-            },
-            "required": [
-              "amount",
-              "kind",
-              "until"
-            ],
-            "additionalProperties": false,
-            "deprecated": true,
-            "description": "Changes nothing: apps built from v2.13.0 send it."
           },
           {
             "type": "object",
