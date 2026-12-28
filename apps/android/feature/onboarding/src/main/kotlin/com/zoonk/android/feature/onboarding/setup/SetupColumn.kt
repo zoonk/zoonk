@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.requireDensity
 import androidx.compose.ui.node.requireLayoutCoordinates
@@ -42,6 +45,7 @@ import androidx.compose.ui.relocation.BringIntoViewModifierNode
 import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.wait.PressGuard
@@ -50,6 +54,7 @@ import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.scaffold.BarNoteInPage
 import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.BottomBar
+import com.zoonk.android.ui.scaffold.LocalContentFoot
 import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.SpreadScreen
@@ -123,6 +128,11 @@ private fun SetupColumnBody(
         val spread = fold?.takeIf { aside == null }
         val beside = spread == null && aside == null && bar?.readsBeside == true
         val single = spread == null && !beside
+        val barHeight = remember { mutableStateOf(0.dp) }
+        val around = LocalContentFoot.current
+        val keyboard = WindowInsets.ime
+        val foot: Density.() -> Dp =
+            remember(around, keyboard) { { maxOf(around(), keyboard.getBottom(this).toDp()) + barHeight.value } }
         if (single) TrackBarEdge(scroll)
 
         Column(
@@ -139,7 +149,10 @@ private fun SetupColumnBody(
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val height = maxHeight
 
-                CompositionLocalProvider(LocalSetupPage provides SetupPage(spread, scroll, barSlot, maxWidth.takeIf { beside }?.div(2))) {
+                CompositionLocalProvider(
+                    LocalSetupPage provides SetupPage(spread, scroll, barSlot, maxWidth.takeIf { beside }?.div(2)),
+                    LocalContentFoot provides foot,
+                ) {
                     Box(
                         if (single) {
                             Modifier.fillMaxSize().barNoteViewport(noteRoom).verticalScroll(scroll)
@@ -171,17 +184,19 @@ private fun SetupColumnBody(
             }
 
             val failure = LocalSetupLayout.current?.failure
-            when {
-                bar != null && bar.actions != null -> {
-                    SpreadScreen(spreads = beside, hasPassage = beside, fillsPage = beside) { SetupActionBar(bar, noteRoom, failure) }
-                }
+            Box(Modifier.reportHeight(barHeight)) {
+                when {
+                    bar != null && bar.actions != null -> {
+                        SpreadScreen(spreads = beside, hasPassage = beside, fillsPage = beside) { SetupActionBar(bar, noteRoom, failure) }
+                    }
 
-                failure != null -> {
-                    BottomBar(
-                        columnWidth = SETUP_COLUMN_WIDTH,
-                        note = failure,
-                        noteRoom = noteRoom,
-                    ) {
+                    failure != null -> {
+                        BottomBar(
+                            columnWidth = SETUP_COLUMN_WIDTH,
+                            note = failure,
+                            noteRoom = noteRoom,
+                        ) {
+                        }
                     }
                 }
             }
@@ -192,6 +207,14 @@ private fun SetupColumnBody(
         }
     }
 }
+
+/** The column measures its bar before the pages over it, so they get [height] in the same pass. */
+private fun Modifier.reportHeight(height: MutableState<Dp>): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        height.value = placeable.height.toDp()
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
 
 internal data class SetupPage(
     val fold: PageFold?,

@@ -108,7 +108,7 @@ fun BottomBar(
     SideEffect { room.show(note) }
     FollowNoteIntoPage(room)
 
-    BoxWithConstraints(Modifier.reportsHeight(edge).onPageSpan { span = it }) {
+    BoxWithConstraints(Modifier.onPageSpan { span = it }) {
         val split = screenSplit(maxWidth, span)
         // Beside a [leadingPage] the bar is only the page's after the split, so the other one is read and scrolled down to the
         // window's bottom.
@@ -216,9 +216,6 @@ class BarEdge {
     /** Whether a [leadingPage] shows, so the bar keeps to the page after the split. */
     internal val runsBesidePage: Boolean get() = leadingPages > 0
 
-    /** The bar's height in pixels, the keyboard or the system's bar under it included; 0 without a bar. */
-    internal var barHeight by mutableIntStateOf(0)
-
     internal fun addLeadingPage() {
         leadingPages++
     }
@@ -271,18 +268,6 @@ fun TrackBarEdge(scroll: ScrollableState) {
     DisposableEffect(edge, scroll) {
         edge.add(scroll)
         onDispose { edge.remove(scroll) }
-    }
-}
-
-/** Measured before the page beside it, in the same pass, so the two never disagree while the bar grows. */
-@Composable
-private fun Modifier.reportsHeight(edge: BarEdge?): Modifier {
-    if (edge == null) return this
-    DisposableEffect(edge) { onDispose { edge.barHeight = 0 } }
-    return layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        edge.barHeight = placeable.height
-        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
 }
 

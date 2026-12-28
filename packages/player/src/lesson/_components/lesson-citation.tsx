@@ -59,7 +59,7 @@ export function LessonCitation({ citation }: { citation: LessonStepCitation | nu
   }
 
   return (
-    <PlayerContentFrame className="pt-6 pb-2">
+    <PlayerContentFrame className="pt-6 pb-2" data-slot="lesson-citation">
       <CitationByKind citation={citation} />
     </PlayerContentFrame>
   );

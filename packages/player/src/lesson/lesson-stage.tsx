@@ -2,6 +2,7 @@
 
 import { AnswerFeelContext } from "@zoonk/learn/_components/answer-feel";
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
+import { QuestionSourceContext } from "@zoonk/learn/_components/question-pages";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -12,7 +13,7 @@ import {
   FILL_FOR_WORD_BANK_CLASS,
   PlayerContentFrame,
 } from "../components/step-layouts";
-import { LessonCitation } from "./_components/lesson-citation";
+import { LessonCitation, LessonCitationLine } from "./_components/lesson-citation";
 import { UpcomingPictures } from "./_components/lesson-pictures";
 import { OrientationStrip } from "./_components/orientation-strip";
 import { isDrawnBoard } from "./_utils/drawn-steps";
@@ -128,6 +129,11 @@ export function LessonStage({
     [isShown, soundsEnabled, state.reviewing],
   );
 
+  const citation =
+    isShown && !isChecked && !isLanguageStep(presented) ? (presented.citation ?? null) : null;
+
+  const source = citation && <LessonCitationLine citation={citation} />;
+
   const stepView = (
     <LessonStepView
       answer={state.answers[step.id]}
@@ -148,7 +154,9 @@ export function LessonStage({
         <LessonScreenFrame turn={turn}>
           {checkedBoard && <RevealWhenShown fromTop />}
           <AnswerFeelContext value={feel}>
-            <BoardMissesContext value={onBoardMisses}>{stepView}</BoardMissesContext>
+            <BoardMissesContext value={onBoardMisses}>
+              <QuestionSourceContext value={source}>{stepView}</QuestionSourceContext>
+            </BoardMissesContext>
           </AnswerFeelContext>
         </LessonScreenFrame>
       </ScreenArrivalContext>
@@ -166,9 +174,7 @@ export function LessonStage({
 
       {isShown && (
         <>
-          {!isChecked && !isLanguageStep(presented) && (
-            <LessonCitation citation={presented.citation} />
-          )}
+          <LessonCitation citation={citation} />
           <UpcomingPictures steps={getUpcomingSteps(state)} />
         </>
       )}

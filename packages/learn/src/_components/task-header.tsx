@@ -13,6 +13,7 @@ import {
   SidebarToggleRoom,
   useSidebarOpen,
 } from "@zoonk/ui/components/sidebar-toggle";
+import { usePageCover } from "@zoonk/ui/hooks/use-page-cover";
 import { useScrolled } from "@zoonk/ui/hooks/use-scrolled";
 import { PINNED_TOP_PROPS } from "@zoonk/ui/lib/pinned-top";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -33,8 +34,10 @@ import {
 
 export { getTaskMainAction } from "../_utils/task-focus";
 
-export function TaskHeader({ className, ...props }: React.ComponentProps<"div">) {
+export function TaskHeader({ className, ...props }: Omit<React.ComponentProps<"div">, "ref">) {
   const scrolled = useScrolled();
+  const header = useRef<HTMLDivElement>(null);
+  usePageCover({ property: "--task-header-cover", ref: header });
 
   return (
     <div
@@ -44,6 +47,7 @@ export function TaskHeader({ className, ...props }: React.ComponentProps<"div">)
         className,
       )}
       data-slot="task-header"
+      ref={header}
       {...props}
       {...PINNED_TOP_PROPS}
       data-task-header=""

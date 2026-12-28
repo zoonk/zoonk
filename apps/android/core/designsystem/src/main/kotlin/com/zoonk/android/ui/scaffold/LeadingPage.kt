@@ -2,25 +2,27 @@ package com.zoonk.android.ui.scaffold
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+
+/**
+ * How far above the window's bottom the screen's content ends, for its bar and the keyboard. Read as the content is measured, from
+ * what sizes the content itself: a page that got it a pass earlier would be too tall while the bar grows, and lose the learner's place.
+ */
+val LocalContentFoot = compositionLocalOf<Density.() -> Dp> { { 0.dp } }
 
 /**
  * A spread's page before the split, inside a screen that ends where its [BottomBar] starts. The bar belongs to the page after the
@@ -29,38 +31,38 @@ import androidx.compose.ui.unit.offset
 @Composable
 fun Modifier.leadingPage(): Modifier {
     val edge = LocalBarEdge.current
-    // The scaffold's content also ends above the bar's note, which is over the page after the split too.
-    val note = LocalBarNoteRoom.current?.height ?: 0.dp
 
     DisposableEffect(edge) {
         edge?.addLeadingPage()
         onDispose { edge?.removeLeadingPage() }
     }
 
-    return runsBesideBar(edge, note).imePadding().fillMaxHeight().semantics { isTraversalGroup = true }
+    return behindLeadingPage().fillMaxHeight().semantics { isTraversalGroup = true }
 }
 
 /** What's drawn behind a screen's pages, such as a lesson's paper, down to where its [leadingPage] ends. */
 @Composable
-fun Modifier.behindLeadingPage(): Modifier = runsBesideBar(LocalBarEdge.current, LocalBarNoteRoom.current?.height ?: 0.dp)
+fun Modifier.behindLeadingPage(): Modifier {
+    val foot = LocalContentFoot.current
+    val keyboard = WindowInsets.ime
+
+    return layout { measurable, constraints ->
+        val beside = foot().roundToPx() - keyboard.getBottom(this)
+        val placeable = measurable.measure(constraints.offset(vertical = beside))
+        layout(placeable.width, (placeable.height - beside).coerceAtLeast(0)) { placeable.place(0, 0) }
+    }
+}
 
 /** Scrolls a [leadingPage], whose content ends clear of the system's navigation bar. */
 @Composable
 fun Modifier.leadingPageScroll(scroll: ScrollState): Modifier {
-    val edge = LocalBarEdge.current
-    val besideBar by remember(edge) { derivedStateOf { edge != null && edge.barHeight > 0 } }
-    val page = verticalScroll(scroll)
+    val window = WindowInsets.safeDrawing
+    val keyboard = WindowInsets.ime
 
-    // Without a bar the scaffold already ends the page above the system's.
-    return if (besideBar) page.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) else page
-}
-
-private fun Modifier.runsBesideBar(
-    edge: BarEdge?,
-    note: Dp,
-): Modifier =
-    layout { measurable, constraints ->
-        val beside = edge?.barHeight?.takeIf { it > 0 }?.let { it + note.roundToPx() } ?: 0
-        val placeable = measurable.measure(constraints.offset(vertical = beside))
-        layout(placeable.width, (placeable.height - beside).coerceAtLeast(0)) { placeable.place(0, 0) }
+    // Read from the window, since a scaffold around the page may count the navigation bar as already kept clear.
+    return verticalScroll(scroll).layout { measurable, constraints ->
+        val clear = (window.getBottom(this) - keyboard.getBottom(this)).coerceAtLeast(0)
+        val placeable = measurable.measure(constraints.offset(vertical = -clear))
+        layout(placeable.width, placeable.height + clear) { placeable.place(0, 0) }
     }
+}
