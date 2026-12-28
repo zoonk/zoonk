@@ -6,9 +6,10 @@ import { canUseLibrary } from "@/lib/can-open";
 import { getGradeNames } from "@/lib/grade-names";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getItemPath } from "@/lib/school-paths";
+import { getItemPath, getNewPlanPath } from "@/lib/school-paths";
 import { getLibraryPage } from "@zoonk/core/schools/library/get-library";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -36,6 +37,27 @@ async function Item({ params, searchParams }: Props) {
             schoolId: school.id,
           }),
         );
+
+        const { lessons, others, plan, planned, task, track, wait } = page;
+
+        // With nothing to look at first and one class it's for, the topic's page is where it's created.
+        if (
+          track &&
+          !planned &&
+          others.length === 0 &&
+          wait?.kind === "notWritten" &&
+          !(plan ?? task) &&
+          lessons.length === 0
+        ) {
+          return redirect({
+            href: getNewPlanPath({
+              gradeKey: track.isOneOfSeveral ? track.gradeKey : null,
+              itemId,
+              subjectId: track.classSubjectId,
+            }),
+            locale: await getAppLocale(),
+          });
+        }
 
         return (
           <ItemView

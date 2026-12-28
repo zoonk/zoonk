@@ -61,18 +61,30 @@ export function useWaitWords(): (
   };
 }
 
-/** Nobody has written it yet, or somebody is. It says what happens next, once. */
-export function NotWritten({ isWriting, wait }: { isWriting: boolean; wait: ItemWait }) {
+/** Nobody has written it yet, or somebody is. It says what happens next, once, and ends with what starts it. */
+export function NotWritten({
+  children,
+  isWriting,
+  wait,
+}: {
+  /** What a teacher presses to have it written, where they can. */
+  children?: React.ReactNode;
+  isWriting: boolean;
+  wait: ItemWait;
+}) {
   const { more, title } = useWaitWords()(wait, isWriting);
   useLookAgain(wait.kind === "writing");
 
   return (
-    <div className="bg-muted/60 flex flex-col gap-1 rounded-2xl p-5" role="status">
-      <p className="flex items-center gap-2.5 text-base font-medium">
-        {wait.kind === "writing" && <Spinner aria-hidden="true" className="size-4" />}
-        {title}
-      </p>
-      <p className="text-muted-foreground text-sm leading-6">{more}</p>
+    <div className="bg-muted/60 max-w-column flex flex-col gap-5 rounded-2xl p-5">
+      <div className="flex flex-col gap-1" role="status">
+        <p className="flex items-center gap-2.5 text-base font-medium">
+          {wait.kind === "writing" && <Spinner aria-hidden="true" className="size-4" />}
+          {title}
+        </p>
+        <p className="text-muted-foreground text-sm leading-6">{more}</p>
+      </div>
+      {children}
     </div>
   );
 }
