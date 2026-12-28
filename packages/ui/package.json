@@ -39,6 +39,7 @@
     "./lib/kept-typing-script": "./src/lib/kept-typing-script.ts",
     "./lib/motion": "./src/lib/motion.ts",
     "./lib/on-demand": "./src/lib/on-demand.ts",
+    "./lib/on-demand-palette": "./src/lib/on-demand-palette.ts",
     "./lib/overlay-actions": "./src/lib/overlay-actions.ts",
     "./lib/pinned-top": "./src/lib/pinned-top.ts",
     "./lib/scroll-behavior": "./src/lib/scroll-behavior.ts",
