@@ -278,10 +278,10 @@ private func makeCatalogSearchResults(
   CatalogSearchResults(
     chapters: payload.chapters.map(makeCatalogChapterSearchResult),
     courses: payload.courses.map(makeCatalogCourseSearchResult),
-    companies: payload.brands.map { .init(id: "brand-\($0.id)", name: $0.name, slug: $0.slug) }
+    companies: payload.brands.map { .init(id: $0.id, name: $0.name, slug: $0.slug) }
       + payload.products.map {
         .init(
-          id: "product-\($0.id)", name: $0.name, slug: $0.brandSlug, productSlug: $0.slug,
+          id: $0.id, name: $0.name, slug: $0.brandSlug, productSlug: $0.slug,
           brandName: $0.brandName)
       })
 }
