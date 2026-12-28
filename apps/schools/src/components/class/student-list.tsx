@@ -39,7 +39,7 @@ export function StudentList({
           <ListRowContent className="min-h-13">
             <ListRowTitle>
               {isNumbered && number !== null && (
-                <span className="text-muted-foreground me-2 font-mono text-xs font-normal tabular-nums">
+                <span className="text-muted-foreground me-2 inline-block min-w-4 text-end font-mono text-xs font-normal tabular-nums">
                   {number}
                 </span>
               )}
