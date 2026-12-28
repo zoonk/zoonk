@@ -127,9 +127,9 @@ internal fun TestTask(
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             TestSegments(sitting)
             BoxWithConstraints(Modifier.weight(1f).onPageSpan { span = it }) {
-                // A question takes an open book's two pages; what comes before and after it stays one column.
-                val fold = spreadFold(maxWidth, span).takeIf { sitting?.asking != null }
-                val layout = SetupLayout(fold = fold, supportingPane = false, foldAside = false, aside = {})
+                // On an open book a question takes both pages; what comes before and after it keeps to the first, as one decision does.
+                val fold = spreadFold(maxWidth, span)
+                val layout = SetupLayout(fold = fold, supportingPane = false, foldAside = sitting?.asking == null, aside = {})
                 when {
                     elsewhere != null -> {
                         TestRedirect(elsewhere, navigator)

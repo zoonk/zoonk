@@ -73,6 +73,7 @@ import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.FADE_WIDTH
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterTick
@@ -85,6 +86,7 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.enterHint
+import com.zoonk.android.ui.components.fadeCutEdges
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
@@ -562,15 +564,15 @@ private fun QuestionMap(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val width = maxOf(MAP_TARGET, (maxWidth + MAP_GAP) / count - MAP_GAP)
         val row = rememberLazyListState(initialFirstVisibleItemIndex = run.position)
+        val fade = with(LocalDensity.current) { FADE_WIDTH.roundToPx() }
         LaunchedEffect(run.position, maxWidth) {
             val info = row.layoutInfo
-            val visible =
-                info.visibleItemsInfo.any {
-                    it.index == run.position && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
-                }
-            if (!visible) row.scrollToItem(run.position)
+            val start = info.viewportStartOffset + if (row.canScrollBackward) fade else 0
+            val end = info.viewportEndOffset - if (row.canScrollForward) fade else 0
+            val visible = info.visibleItemsInfo.any { it.index == run.position && it.offset >= start && it.offset + it.size <= end }
+            if (!visible) row.scrollToItem(run.position, scrollOffset = -fade)
         }
-        LazyRow(state = row, horizontalArrangement = Arrangement.spacedBy(MAP_GAP)) {
+        LazyRow(Modifier.fadeCutEdges(row), state = row, horizontalArrangement = Arrangement.spacedBy(MAP_GAP)) {
             items(count) { index ->
                 QuestionCell(run, index, run.questions[index], onPick, Modifier.width(width))
             }
