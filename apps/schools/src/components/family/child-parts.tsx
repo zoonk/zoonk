@@ -75,8 +75,17 @@ async function Marks({ child: { id, name, schoolId } }: { child: FamilyChild }) 
   );
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
+type ChildProps = {
+  child: FamilyChild;
+  /** The questions the page asks already, over all this. */
+  shown?: ReadonlySet<string>;
+  timeZone: string;
+};
+
 /** Everyone at this child's school the family already talks with, then the teachers it could write to. */
-async function Conversations({ child, timeZone }: { child: FamilyChild; timeZone: string }) {
+async function Conversations({ child, shown = NONE, timeZone }: ChildProps) {
   const [locale, talks, teachers] = await Promise.all([
     getAppLocale(),
     getTalks(),
@@ -86,7 +95,7 @@ async function Conversations({ child, timeZone }: { child: FamilyChild; timeZone
   const about =
     talks.status === "ready"
       ? talks.data.flatMap((talk) =>
-          talk.childIds.includes(child.id) && talk.withId !== null
+          talk.childIds.includes(child.id) && talk.withId !== null && !shown.has(talk.id)
             ? [{ ...talk, withId: talk.withId }]
             : [],
         )
@@ -128,7 +137,7 @@ async function Conversations({ child, timeZone }: { child: FamilyChild; timeZone
 }
 
 /** What a parent comes to know of one child: the days, the marks, who to write to and what the school has of them. */
-export async function ChildParts({ child, timeZone }: { child: FamilyChild; timeZone: string }) {
+export async function ChildParts({ child, shown, timeZone }: ChildProps) {
   const t = await getExtracted();
   const { id, name, saidAway, today } = child;
 
@@ -143,7 +152,7 @@ export async function ChildParts({ child, timeZone }: { child: FamilyChild; time
       <Marks child={child} />
       <ShownPage personId={id} />
       <Notes name={name} personId={id} />
-      <Conversations child={child} timeZone={timeZone} />
+      <Conversations child={child} shown={shown} timeZone={timeZone} />
       <ListGroup>
         <ListRowLink href={`${getChildPath(id)}/family`}>
           <ListRowIcon>

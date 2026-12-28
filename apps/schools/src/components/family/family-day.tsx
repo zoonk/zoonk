@@ -46,7 +46,11 @@ export async function FamilyDay({ isOnly }: { isOnly: boolean }) {
         return (
           <ChildSection child={child} key={child.id} school={school} timeZone={timeZone}>
             {isOnly && children.data.length === 1 && (
-              <ChildParts child={child} timeZone={timeZone} />
+              <ChildParts
+                child={child}
+                shown={new Set(waiting.map(({ deliveryId }) => deliveryId))}
+                timeZone={timeZone}
+              />
             )}
           </ChildSection>
         );
