@@ -158,12 +158,11 @@ const both = (app: string): LabVariant[] => [
 
 const LAB: LabVariant[] = [
   { app: "sites", cache: false, env: { LAB_FS: "0", LAB_MODE: "today" }, label: "core" },
-  { app: "sites", cache: true, env: { LAB_MODE: "today" }, label: "today" },
   { app: "sites", cache: false, env: NOTHING, label: "nothing-1" },
   { app: "sites", cache: false, env: NOTHING, label: "nothing-2" },
   { app: "sites", cache: false, env: { ...NOTHING, LAB_TOP: '{"productionBrowserSourceMaps":true}' }, label: "nothing-release-maps" },
   { app: "sites", cache: false, env: { ...NOTHING, LAB_EXP: '{"turbopackSourceMaps":false}', LAB_TOP: '{"enablePrerenderSourceMaps":false}' }, label: "nothing-no-maps" },
-  { app: "sites", cache: false, env: { ...NOTHING, LAB_EXP: '{"cpus":4}' }, label: "nothing-4-workers" },
+  { app: "sites", cache: true, env: { LAB_MODE: "today" }, label: "today" },
   ...["main", "api", "admin", "brands"].flatMap(both),
 ];
 
@@ -207,6 +206,7 @@ async function deployApp({
         ...(target === "preview" ? { ciPreviewPr: requiredEnv("PR_NUMBER") } : {}),
       },
       name: project.name,
+      ...(lab.app === "sites" ? { buildMachine: "standard" } : {}),
       project: project.id,
       ...(target === "staging" ? { customEnvironmentSlugOrId: "staging" } : {}),
       // A production build stays off its domain until every app's build is ready (see `promote`).
