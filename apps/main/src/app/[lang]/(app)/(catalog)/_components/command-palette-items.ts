@@ -12,8 +12,10 @@ import {
   type LucideIcon,
   MessageCircleIcon,
   MessageSquareIcon,
+  PackageIcon,
   PlayIcon,
   PlusIcon,
+  StoreIcon,
   TimerIcon,
 } from "lucide-react";
 import { type ChapterPaletteItem, type CoursePaletteItem } from "./command-palette-catalog-items";
@@ -59,10 +61,15 @@ type PlanChapterPaletteItem = PaletteRow & {
   unit: boolean;
 };
 
+type BrandPaletteItem = PaletteRow & { brandSlug: string; kind: "brand" };
+
+type ProductPaletteItem = PaletteRow & { brandSlug: string; kind: "product"; productSlug: string };
+
 type MockPaletteItem = PaletteRow & { blockId: string; kind: "mockResult" };
 
 export type PaletteItem =
   | AskPaletteItem
+  | BrandPaletteItem
   | ChapterPaletteItem
   | ContinuePaletteItem
   | CoursePaletteItem
@@ -74,6 +81,7 @@ export type PaletteItem =
   | MockPaletteItem
   | NavigationPaletteItem
   | PlanChapterPaletteItem
+  | ProductPaletteItem
   | StartGoalPaletteItem
   | SubjectPaletteItem;
 
@@ -112,6 +120,51 @@ export function createExternalPaletteItem({
   link: { icon: LucideIcon; url: string };
 }): ExternalPaletteItem {
   return { icon: link.icon, id, kind: "external", label, searchValue: label, url: link.url };
+}
+
+export function createBrandPaletteItem({
+  id,
+  name,
+  slug,
+}: {
+  id: string;
+  name: string;
+  slug: string;
+}): BrandPaletteItem {
+  return {
+    brandSlug: slug,
+    icon: StoreIcon,
+    id: `brand-${id}`,
+    kind: "brand",
+    label: name,
+    searchValue: name,
+  };
+}
+
+/** Many products share a name, so each says whose it is. */
+export function createProductPaletteItem({
+  brandName,
+  brandSlug,
+  id,
+  name,
+  slug,
+}: {
+  brandName: string;
+  brandSlug: string;
+  id: string;
+  name: string;
+  slug: string;
+}): ProductPaletteItem {
+  return {
+    brandSlug,
+    icon: PackageIcon,
+    id: `product-${id}`,
+    kind: "product",
+    label: name,
+    meta: brandName,
+    productSlug: slug,
+    searchValue: `${name} ${brandName}`,
+  };
 }
 
 export function createLogoutPaletteItem({ label }: { label: string }): LogoutPaletteItem {

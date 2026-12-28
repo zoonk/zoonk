@@ -1,38 +1,38 @@
 "use client";
 
-import { type BrandSummary } from "@zoonk/core/brands/directory/contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { CurrentPageLoginLink } from "../components/current-page-login-link";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
-import { FollowButton } from "./follow-button";
+import { FollowButton, type FollowedCompany } from "./follow-button";
 import { readFollow } from "./read-follow";
 
 type Follow = Awaited<ReturnType<typeof readFollow>>;
 
 /**
- * Follow on a brand's public page, which is the same for everyone: a learner's own state arrives
- * after the page, in the same place, and a visitor logs in first.
+ * Follow on the page of a company or a product, which is the same for everyone: a learner's own
+ * state arrives after the page, in the same place, and a visitor logs in first.
  */
 export function ProfileFollow({
   brand,
-  className,
+  product,
 }: {
-  brand: Pick<BrandSummary, "color" | "domain" | "id" | "logo" | "name">;
-  className?: string;
+  brand: FollowedCompany;
+  product?: { id: string; name: string };
 }) {
   const t = useExtracted();
   const { status } = useLearnerSummary();
   const [follow, setFollow] = useState<Follow>(null);
+  const kind = product ? "product" : "brand";
+  const id = product?.id ?? brand.id;
 
   useEffect(() => {
     let left = false;
 
     if (status === "ready") {
-      void readFollow(brand.id).then((read) => {
+      void readFollow({ id, kind }).then((read) => {
         if (!left) {
           setFollow(read);
         }
@@ -42,12 +42,12 @@ export function ProfileFollow({
     return () => {
       left = true;
     };
-  }, [brand.id, status]);
+  }, [id, kind, status]);
 
   if (status === "visitor") {
     return (
       <CurrentPageLoginLink
-        className={cn(buttonVariants({ variant: "outline" }), className)}
+        className={buttonVariants({ size: "bar" })}
         icon={<PlusIcon aria-hidden="true" />}
       >
         {t({ description: "The button that follows a brand.", message: "Follow" })}
@@ -58,9 +58,9 @@ export function ProfileFollow({
   return (
     <FollowButton
       brand={brand}
-      className={className}
       isFollowing={follow?.following}
       needsAgreement={follow?.needsAgreement}
+      product={product}
     />
   );
 }

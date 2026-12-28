@@ -42,9 +42,17 @@ const COURSES = [
     topicId: "business",
   }),
   course({ line: "Leave out what you know.", title: "Turn your goal into a plan", isHowTo: true }),
-  course({ line: "Learn it inside a sentence.", title: "Words you’ll never say", topicId: "languages" }),
+  course({
+    line: "Learn it inside a sentence.",
+    title: "Words you’ll never say",
+    topicId: "languages",
+  }),
   course({ line: "Read for one decision.", title: "Put that book to work", topicId: "business" }),
-  course({ line: "Turn on the clock.", title: "A practice exam under real time", topicId: "exams" }),
+  course({
+    line: "Turn on the clock.",
+    title: "A practice exam under real time",
+    topicId: "exams",
+  }),
   course({ line: "Say it out loud.", title: "Practice a real conversation", topicId: "languages" }),
   course({ line: "Keep it to one page.", title: "Fit your slides on one page", topicId: "exams" }),
 ];
@@ -63,6 +71,7 @@ describe(findCourses, () => {
     expect(find("receipt")).toStrictEqual(["Catch what the taxi driver just said"]);
     expect(find("business")).toHaveLength(2);
     expect(find("lumen")).toHaveLength(COURSES.length);
+    expect(find("rece or taxi")).toStrictEqual(["Catch what the taxi driver just said"]);
     expect(find("compet")).toStrictEqual(["Set your price without copying a competitor"]);
   });
 

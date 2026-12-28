@@ -17,9 +17,9 @@ import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { sendFollow, sendUnfollow } from "./follow-request";
+import { type FollowTarget, sendFollow, sendUnfollow } from "./follow-request";
 
-type Brand = Pick<BrandSummary, "color" | "domain" | "id" | "logo" | "name">;
+export type FollowedCompany = Pick<BrandSummary, "color" | "domain" | "id" | "logo" | "name">;
 
 /** Shown once per company, before the first follow: the only thing it changes is what they see. */
 function FollowAgreement({
@@ -28,7 +28,7 @@ function FollowAgreement({
   onAgree,
   onClose,
 }: {
-  brand: Brand;
+  brand: FollowedCompany;
   busy: boolean;
   onAgree: () => void;
   onClose: () => void;
@@ -73,19 +73,28 @@ function FollowAgreement({
   );
 }
 
-/** Follows a brand and says so in place; pressed again, it stops. */
+/**
+ * Follows a company, or one of its products (`product`), and says so in place; pressed again, it
+ * stops. Either way the company is the one that sees who follows.
+ */
 export function FollowButton({
   brand,
-  className,
   isFollowing = false,
   needsAgreement = false,
+  product,
 }: {
-  brand: Brand;
-  className?: string;
+  brand: FollowedCompany;
   isFollowing?: boolean;
   needsAgreement?: boolean;
+  product?: { id: string; name: string };
 }) {
   const t = useExtracted();
+  const { name } = product ?? brand;
+
+  const target: FollowTarget = product
+    ? { id: product.id, kind: "product" }
+    : { id: brand.id, kind: "brand" };
+
   // `isFollowing` can arrive after a press, which must keep what the press opened.
   const [changed, setChanged] = useState<boolean | null>(null);
   const following = changed ?? isFollowing;
@@ -95,7 +104,7 @@ export function FollowButton({
 
   const follow = async (agreed: boolean) => {
     setBusy(true);
-    const outcome = await sendFollow({ agreed, brandId: brand.id });
+    const outcome = await sendFollow({ agreed, target });
     setBusy(false);
 
     if (outcome === "agreementNeeded") {
@@ -114,7 +123,7 @@ export function FollowButton({
 
   const unfollow = async () => {
     setBusy(true);
-    const saved = await sendUnfollow(brand.id);
+    const saved = await sendUnfollow(target);
     setBusy(false);
 
     if (saved) {
@@ -138,16 +147,14 @@ export function FollowButton({
     <>
       <Button
         aria-label={
-          following
-            ? t("Following {brand}", { brand: brand.name })
-            : t("Follow {brand}", { brand: brand.name })
+          following ? t("Following {brand}", { brand: name }) : t("Follow {brand}", { brand: name })
         }
         aria-pressed={following}
         busy={busy && !asking}
-        className={className}
         icon={following ? <CheckIcon aria-hidden="true" /> : <PlusIcon aria-hidden="true" />}
         onClick={press}
-        variant="outline"
+        size="bar"
+        variant={following ? "outline" : "default"}
       >
         {following
           ? t({

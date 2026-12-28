@@ -7,12 +7,14 @@ import { createChapterPaletteItem, createCoursePaletteItem } from "./command-pal
 import {
   type PaletteGroup,
   createAskPaletteItem,
+  createBrandPaletteItem,
   createExternalPaletteItem,
   createHelpPaletteItem,
   createLogoutPaletteItem,
   createMockPaletteItem,
   createNavigationPaletteItem,
   createPlanChapterPaletteItem,
+  createProductPaletteItem,
   createStartGoalPaletteItem,
   createSubjectPaletteItem,
   getVisiblePaletteGroups,
@@ -53,6 +55,7 @@ export function usePaletteGroups({
         label: t("Explore courses"),
         menu: getMenu("courses"),
       }),
+      createNavigationPaletteItem({ id: "brands", label: t("Brands"), menu: getMenu("brands") }),
       createNavigationPaletteItem({
         id: "start",
         label: t("Start a goal"),
@@ -180,9 +183,19 @@ export function usePaletteGroups({
       Number(matchesPaletteSearch({ query, value: left.label })),
   );
 
+  const brands: PaletteGroup = {
+    id: "brands",
+    items: [
+      ...results.brands.brands.map((brand) => createBrandPaletteItem(brand)),
+      ...results.brands.products.map((product) => createProductPaletteItem(product)),
+    ],
+    label: t("Brands"),
+  };
+
   const searched: PaletteGroup[] = [
     plan,
     ...mocks,
+    brands,
     { id: "catalog", items: catalogItems, label: t("In the catalog") },
   ].filter((group) => group.items.length > 0);
 

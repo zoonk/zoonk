@@ -1,13 +1,14 @@
 import { getSiteLanguages } from "@/lib/site";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
+import { CompanyPageFoot } from "@zoonk/ui/patterns/company-page/company-page";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 import { SiteLanguage } from "./site-language";
 
-const LINK_CLASS = buttonVariants({ size: "sm", variant: "ghost" });
+const LINK_CLASS =
+  "hover:text-foreground focus-visible:ring-ring/50 hit-area relative rounded-sm transition-colors outline-none focus-visible:ring-[3px]";
 
 /** Whose software this is and its terms, quietly, and the languages the company offers. */
 export async function SiteFooter({ site }: { site: LiveSite }) {
@@ -15,7 +16,7 @@ export async function SiteFooter({ site }: { site: LiveSite }) {
   const languages = getSiteLanguages(site);
 
   return (
-    <footer className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-(--page-gutter) pt-10 pb-6 text-sm">
+    <CompanyPageFoot>
       {site.claimed ? (
         <a
           aria-label={t({
@@ -28,7 +29,7 @@ export async function SiteFooter({ site }: { site: LiveSite }) {
           <ZoonkLogo className="size-4" />
         </a>
       ) : (
-        <span className="basis-full text-center text-balance">
+        <span className="basis-full">
           {t({
             description:
               "At the foot of a page we made for a company that hasn't claimed it. {company} is its name.",
@@ -53,6 +54,6 @@ export async function SiteFooter({ site }: { site: LiveSite }) {
         {t("Terms")}
       </a>
       {languages.length > 1 && <SiteLanguage languages={languages} />}
-    </footer>
+    </CompanyPageFoot>
   );
 }

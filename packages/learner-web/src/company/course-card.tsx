@@ -1,6 +1,10 @@
 import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
+import {
+  COURSE_CARD_CLASS,
+  COURSE_PICTURE_CLASS,
+} from "@zoonk/ui/patterns/company-page/company-page";
 import { useExtracted } from "next-intl";
 import { type AppRoute, Link } from "../i18n/navigation";
 
@@ -56,10 +60,6 @@ export const PROFILE_CARD_LINK_CLASS =
 export const PROFILE_CARD_TITLE_CLASS =
   "text-reading leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
 
-/** Courses a page lists together, all the same size: four to a line on a computer, a list on a phone. */
-export const COURSE_GRID_CLASS =
-  "grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-3 xl:grid-cols-4";
-
 /** `home` is where the app keeps the company's pages: `/b/acme`, or nothing on its own site. */
 export function getCourseHref({
   course,
@@ -98,15 +98,9 @@ export function CourseCard<const Href extends string>({
   ].filter(Boolean);
 
   return (
-    <Link
-      className={cn(
-        PROFILE_CARD_LINK_CLASS,
-        "items-center gap-4 sm:flex-col sm:items-stretch sm:gap-3",
-      )}
-      href={href}
-    >
+    <Link className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS)} href={href}>
       <CoursePicture
-        className="h-18 w-26 rounded-lg sm:aspect-3/2 sm:h-auto sm:w-full sm:rounded-xl"
+        className={COURSE_PICTURE_CLASS}
         color={color}
         imageUrl={course.imageUrl}
         isMain={isMain}

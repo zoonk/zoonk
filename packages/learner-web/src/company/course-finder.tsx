@@ -8,15 +8,15 @@ import { ToolNotices } from "@zoonk/learn/tools/tool-attachments";
 import { type ToolBoxState, useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { COURSE_GRID_CLASS } from "@zoonk/ui/patterns/company-page/company-page";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
-import { flushSync } from "react-dom";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
 import { GUEST_ATTACH_ACTIONS } from "../lib/goals/guest-attach-actions";
 import { useSendGoal } from "../lib/goals/use-send-goal";
-import { COURSE_GRID_CLASS, CourseCard, getCourseHref } from "./course-card";
+import { CourseCard, getCourseHref } from "./course-card";
 import { CourseTopics } from "./course-topics";
 import {
   START_TOPIC,
@@ -43,7 +43,8 @@ type Asking = { box: ToolBoxState; error: GoalError | null };
 
 function useOpenTopic(topics: readonly { id: string; slug: string }[]): string | null {
   const { topic } = useParams<{ topic?: string }>();
-  const slug = topic && URL.canParse(`https://zoonk.com/${topic}`) ? decodeURIComponent(topic) : null;
+  const slug =
+    topic && URL.canParse(`https://zoonk.com/${topic}`) ? decodeURIComponent(topic) : null;
   return topics.find((item) => item.slug === slug)?.id ?? null;
 }
 
@@ -83,7 +84,15 @@ function CourseGrid({
   );
 }
 
-function Finder({ box, color, courses, error, home, isFieldFolded = false, topics }: Asking & Page) {
+function Finder({
+  box,
+  color,
+  courses,
+  error,
+  home,
+  isFieldFolded = false,
+  topics,
+}: Asking & Page) {
   const t = useExtracted();
   const signUpHref = useSignUpHref();
   const [typed, setTyped] = useState(box.defaultValue ?? "");
@@ -105,11 +114,6 @@ function Finder({ box, color, courses, error, home, isFieldFolded = false, topic
   const hasTopics = named.length > 0;
   const isFolded = !isOpen && hasTopics;
 
-  const openField = () => {
-    flushSync(() => setIsOpen(true));
-    box.field.field.ref.current?.focus();
-  };
-
   return (
     <section
       aria-label={t({ description: "Names a company's list of courses.", message: "Courses" })}
@@ -117,19 +121,20 @@ function Finder({ box, color, courses, error, home, isFieldFolded = false, topic
     >
       <div className="flex flex-col gap-3">
         <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:gap-4">
-          <FinderField
-            box={box}
-            className={cn("lg:w-92 lg:shrink-0", isFolded && "max-lg:hidden")}
-            isAsking={isAsking}
-            onType={setTyped}
-          />
+          {/* Folded, it still takes focus, which opens it: a phone raises its keyboard only for a field focused by the tap itself. */}
+          <div
+            className={cn("min-w-0 lg:w-92 lg:shrink-0", isFolded && "max-lg:sr-only")}
+            onFocus={() => setIsOpen(true)}
+          >
+            <FinderField box={box} isAsking={isAsking} onType={setTyped} />
+          </div>
           {hasTopics && (
             <div className={cn("flex min-w-0 gap-2", isAsking && "max-lg:hidden")}>
               {isFolded && (
                 <Button
                   aria-label={t("Search")}
                   className="lg:hidden"
-                  onClick={openField}
+                  onClick={() => box.field.field.ref.current?.focus()}
                   size="icon"
                   variant="outline"
                 >
@@ -151,7 +156,7 @@ function Finder({ box, color, courses, error, home, isFieldFolded = false, topic
           )}
         </div>
         <ToolNotices box={box} />
-        <GoalErrorAlert error={error} signUpHref={signUpHref} />
+        {error && <GoalErrorAlert error={error} signUpHref={signUpHref} />}
       </div>
       {shown.length > 0 ? (
         <CourseGrid

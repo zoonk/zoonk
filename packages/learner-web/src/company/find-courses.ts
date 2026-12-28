@@ -77,8 +77,23 @@ function toWords(text: string): string[] {
     .map(({ segment }) => segment);
 }
 
-/** "pri" finds "price" while it's typed, and "cakes" finds "cake". */
-function isSameWord(typed: string, written: string): boolean {
+/**
+ * "pri" finds "price" while it's typed, and "cakes" finds "cake". A short word that's finished, such
+ * as "or", finds only itself, never the start of "order".
+ */
+function isSameWord({
+  isFinished,
+  typed,
+  written,
+}: {
+  isFinished: boolean;
+  typed: string;
+  written: string;
+}): boolean {
+  if (isFinished && typed.length < SHORTEST_STEM) {
+    return written === typed;
+  }
+
   return (
     written.startsWith(typed) || (written.length >= SHORTEST_STEM && typed.startsWith(written))
   );
@@ -124,9 +139,13 @@ export function findCourses({
 }): BrandCourse[] {
   const typed = [...new Set(toWords(words))];
 
-  const found = typed.map((word) => {
+  const found = typed.map((word, place) => {
+    const isFinished = place < typed.length - 1;
+
     const ids = index
-      .filter((entry) => entry.words.some((written) => isSameWord(word, written)))
+      .filter((entry) =>
+        entry.words.some((written) => isSameWord({ isFinished, typed: word, written })),
+      )
       .map(({ course }) => course.id);
 
     return {

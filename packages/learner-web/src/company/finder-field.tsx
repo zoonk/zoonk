@@ -5,13 +5,13 @@ import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
 import { ToolChips } from "@zoonk/learn/tools/tool-attachments";
 import { type ToolBoxState } from "@zoonk/learn/tools/use-tool-box";
 import { EnterButton } from "@zoonk/ui/components/enter-button";
-import { cn } from "@zoonk/ui/lib/utils";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 
 const FIELD_CLASSES = {
-  controls: "h-control col-span-1 col-start-2 row-start-1 flex-nowrap gap-1 self-start @xl:col-start-2",
+  controls:
+    "h-control col-span-1 col-start-2 row-start-1 flex-nowrap gap-1 self-start @xl:col-start-2",
   form: "min-h-control bg-background gap-x-0 gap-y-0 rounded-lg p-0",
   label: "text-muted-foreground h-control flex items-center py-0 ps-3",
   say: "col-span-1 flex-nowrap",
@@ -24,12 +24,10 @@ const FIELD_CLASSES = {
  */
 export function FinderField({
   box,
-  className,
   isAsking,
   onType,
 }: {
   box: ToolBoxState;
-  className?: string;
   /** There are words or a file to send. */
   isAsking: boolean;
   onType: (words: string) => void;
@@ -44,7 +42,7 @@ export function FinderField({
   });
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3", className)}>
+    <div className="flex min-w-0 flex-col gap-3">
       <ComposerBox
         classNames={FIELD_CLASSES}
         defaultValue={box.defaultValue}
