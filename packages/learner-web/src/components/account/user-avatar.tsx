@@ -1,18 +1,21 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
-import { firstCharacter } from "@zoonk/ui/lib/first-character";
+import { initialsOf } from "@zoonk/ui/lib/person-initials";
 import { User } from "lucide-react";
 import { useFrameLearner } from "../learner/learner-seed-provider";
 
-/** A guest has no name of their own (auth calls them "Anonymous"), so they get the plain person icon. */
+/**
+ * The account's own mark, filling the box it's put in. A guest has no name of their own (auth calls
+ * them "Anonymous"), so they get the plain person icon.
+ */
 export function UserAvatar({ image, name }: { image?: string | null; name?: string | null }) {
-  const fallback = firstCharacter(name ?? "").toUpperCase() || <User size={16} />;
-
   return (
-    <Avatar className="size-full cursor-pointer">
+    <Avatar className="@container size-full">
       <AvatarImage src={image || undefined} />
-      <AvatarFallback>{fallback}</AvatarFallback>
+      <AvatarFallback className="text-[max(36cqw,0.625rem)] font-medium">
+        {name ? initialsOf(name) : <User size={16} />}
+      </AvatarFallback>
     </Avatar>
   );
 }
