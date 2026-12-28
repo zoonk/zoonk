@@ -1,4 +1,3 @@
-import { getProductStaticParams } from "@/data/catalog/catalog-static-params";
 import { getProductMetadata } from "@/lib/brands/brand-metadata";
 import { readProduct } from "@/lib/brands/read-brand";
 import { NoUpdates } from "@zoonk/learner-web/company/profile-empties";
@@ -8,12 +7,11 @@ import { getExtracted } from "next-intl/server";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/products/[productSlug]/updates">;
 
+// copied-on-purpose: Next.js reads a route's settings from its own file.
 export const ensureStatic = "navigation";
 export const instant = { unstable_disableValidation: true };
 
-export function generateStaticParams() {
-  return getProductStaticParams();
-}
+export { getProductStaticParams as generateStaticParams } from "@/data/catalog/catalog-static-params";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getExtracted();

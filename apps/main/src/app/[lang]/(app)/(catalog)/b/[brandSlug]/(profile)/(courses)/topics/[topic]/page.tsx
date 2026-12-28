@@ -1,16 +1,14 @@
-import { getTopicStaticParams } from "@/data/catalog/catalog-static-params";
 import { getBrandMetadata } from "@/lib/brands/brand-metadata";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/topics/[topic]">;
 
+// copied-on-purpose: Next.js reads a route's settings from its own file.
 export const ensureStatic = "navigation";
 export const instant = { unstable_disableValidation: true };
 
-export function generateStaticParams() {
-  return getTopicStaticParams();
-}
+export { getTopicStaticParams as generateStaticParams } from "@/data/catalog/catalog-static-params";
 
 /** The same courses as the company's page, narrowed, so search engines show that one. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

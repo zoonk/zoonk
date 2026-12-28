@@ -252,7 +252,6 @@
     "./onboarding/entry/goal-outcomes": "./src/onboarding/entry/goal-outcomes.tsx",
     "./onboarding/entry/job-step": "./src/onboarding/entry/job-step.tsx",
     "./onboarding/entry/material-goal": "./src/onboarding/entry/material-goal.ts",
-    "./onboarding/entry/paperclip": "./src/onboarding/entry/paperclip.tsx",
     "./onboarding/entry/pasted-material": "./src/onboarding/entry/pasted-material.ts",
     "./onboarding/entry/understanding-start": "./src/onboarding/entry/understanding-start.ts",
     "./onboarding/goal-errors": "./src/onboarding/goal-errors.ts",
