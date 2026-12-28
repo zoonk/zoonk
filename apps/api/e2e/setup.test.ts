@@ -169,32 +169,36 @@ test.describe("Profile Setup Flow", () => {
   });
 
   test("a passkey made while signing up logs the learner in from the email field, until it's deleted", async ({
+    baseURL,
     context,
     page,
   }) => {
     const email = `e2epasskey${Date.now()}@zoonk.test`;
-    const login = `/auth/en/login?redirectTo=${encodeURIComponent(REDIRECT_URL)}`;
+    // A page that answers, unlike the app's: an error page would interrupt the next one opened.
+    const redirectTo = `${baseURL}/robots.txt`;
+    const login = `/auth/en/login?redirectTo=${encodeURIComponent(redirectTo)}`;
+    const returns = () => page.waitForURL(/\/robots\.txt\?token=/u);
     const lastUsed = page.getByText("Last used").filter({ visible: true });
 
-    await signInToSetup({ email, page });
+    await signInToSetup({ email, page, redirectTo });
     await page.getByRole("textbox", { exact: true, name: "Name" }).fill("Passkey Learner");
     await page.getByRole("button", { name: /^continue$/iu }).click();
-    const signedUp = waitForHandoff(page);
     await page.getByRole("button", { name: "Create passkey" }).click();
-    await signedUp;
+    await returns();
 
     // This device picks the suggested passkey as soon as the page offers it.
     await context.clearCookies({ name: /session/u });
-    const loggedIn = waitForHandoff(page);
-    await page.goto(login);
-    await loggedIn;
+    await page.goto(login, { waitUntil: "commit" });
+    await returns();
 
     const user = foundRow(await db.query.users.findFirst({ where: { email } }));
     await db.delete(tables.passkeys).where(eq(tables.passkeys.userId, user.id));
     await context.clearCookies({ name: /session/u });
     await page.goto(login);
 
-    await expect(page.getByText("That passkey was deleted. Log in another way.")).toBeVisible();
+    const notifications = page.getByRole("region", { name: "Notifications" });
+
+    await expect(notifications.getByText("That passkey was deleted")).toBeVisible();
     await expect(lastUsed).toHaveCount(1);
 
     await cleanupVerifications(email);
