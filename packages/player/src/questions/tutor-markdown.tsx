@@ -29,7 +29,8 @@ import {
 } from "streamdown";
 import { type PlayerLinkComponent } from "../player-context";
 import { getSafeLessonQuestionUrl } from "./lesson-question-url";
-import { rehypeKeepSpacedMarks, useMarkdownPlugins } from "./tutor-markdown-plugins";
+import { useMarkdownPlugins } from "./tutor-markdown-plugins";
+import { rehypeKeepSpacedMarks } from "./tutor-spaced-marks";
 
 const DISALLOWED_ANSWER_ELEMENTS = ["img"] as const;
 
