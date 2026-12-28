@@ -273,7 +273,7 @@ struct PagePublication: View {
 
 struct RemovedPage: View {
   @Environment(PeopleStore.self) private var store
-  @State private var request = VisitRequest<Bool>()
+  let request: VisitRequest<Bool>
   let page: OwnPage
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
@@ -312,6 +312,6 @@ struct RemovedPage: View {
         }.buttonStyle(.outline)
         if request.outcome == false { PageIssueNote(issue: .failed) }
       }
-    }.onVisitEnd { request.leave() }
+    }
   }
 }

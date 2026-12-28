@@ -17,7 +17,7 @@ enum PersonTab: String, CaseIterable {
 enum PageStep: String, Decodable { case line, photo, work, publish }
 
 enum PageForm: Hashable, Identifiable {
-  case details, photo, publish, cv, review
+  case details, photo, publish, cv
   case job(String?)
   case school(String?)
   case skill(String?)

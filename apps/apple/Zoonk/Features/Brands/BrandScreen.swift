@@ -38,6 +38,7 @@ private struct BrandPage: View {
   @Environment(\.dynamicTypeSize) private var typeSize
   @State private var words = ""
   @State private var composer = MaterialComposer(guestsAttach: true)
+  @State private var people = CompanyPeopleVisit()
   @State private var tab: BrandTab
   @State private var filter = BrandCourseFinder.Filter.all
   @State private var expanded = false
@@ -117,9 +118,10 @@ private struct BrandPage: View {
           }
         }
       case .jobs: CompanyJobs(brand: brand)
-      case .people: CompanyPeople(brand: brand)
+      case .people: CompanyPeople(visit: people, brand: brand)
       }
     }
+    .onVisitEnd { people.next.leave() }
     .toolbar { ProfileActions(brand: brand, site: profile.site) }
     .loads(tab == .jobs ? [store.jobs(brandSlug: brand.slug)] : [], refreshable: false)
     .onDisappear { composer.leave() }

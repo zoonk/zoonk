@@ -54,7 +54,6 @@ struct PageEditor: View {
           case .project(let id): ProjectEditor(page: page, id: id)
           case .interest(let id): InterestEditor(page: page, id: id)
           case .order(let tab): PageOrder(page: page, tab: tab)
-          case .review: RemovedPage(page: page)
           }
         }.toolbarTitleDisplayMode(.inline)
       }

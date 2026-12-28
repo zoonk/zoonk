@@ -70,6 +70,7 @@ private struct OwnPageView: View {
   @State private var confirmPrivate = false
   @State private var share = false
   @State private var justPublished = false
+  @State private var review = VisitRequest<Bool>()
   @State private var reading = VisitRequest<Bool>()
   @State private var request = VisitRequest<PageIssue>()
   let page: OwnPage
@@ -92,7 +93,7 @@ private struct OwnPageView: View {
   var body: some View {
     ProfileColumns {
       Section {
-        if page.state == .removed { RemovedPage(page: page) }
+        if page.state == .removed { RemovedPage(request: review, page: page) }
         PersonHeader(
           name: page.name, photo: page.photoState == .needsUpload ? nil : page.photoUrl,
           headline: page.now?.value1, line: page.line, place: page.place,
@@ -170,6 +171,7 @@ private struct OwnPageView: View {
     }
     .onVisitEnd {
       reading.leave()
+      review.leave()
       request.leave()
     }
   }

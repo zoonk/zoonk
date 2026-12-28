@@ -32,16 +32,20 @@ struct PersonRows: View {
   }
 }
 
+@MainActor @Observable final class CompanyPeopleVisit {
+  var query = ""
+  var requested = ""
+  let next = VisitRequest<Bool>()
+}
+
 struct CompanyPeople: View {
   @Environment(PeopleStore.self) private var store
-  @State private var query = ""
-  @State private var requested = ""
-  @State private var next = VisitRequest<Bool>()
+  @Bindable var visit: CompanyPeopleVisit
   let brand: Brand
   var product: String?
   private var key: PeopleList {
     if let product { return .product(brand.slug, product) }
-    return .company(brand.slug, query: requested)
+    return .company(brand.slug, query: visit.requested)
   }
   var body: some View {
     let read = store.list(key)
@@ -49,7 +53,7 @@ struct CompanyPeople: View {
       if product == nil, (store.list(.company(brand.slug, query: "")).value?.people.count ?? 0) >= 9
       {
         Section {
-          TextField(text: $query) {
+          TextField(text: $visit.query) {
             Text("Name or job", tableName: "People", comment: "Find someone at a company.")
           }.autocorrectionDisabled()
         }
@@ -57,7 +61,7 @@ struct CompanyPeople: View {
       if read.lastReadFailed { MoreFailure { await read.refresh() } }
       if let value = read.value {
         if value.people.isEmpty {
-          if requested.isEmpty {
+          if visit.requested.isEmpty {
             ProfileEmpty.people(brand)
           } else {
             Text(
@@ -68,13 +72,13 @@ struct CompanyPeople: View {
           Section {
             PersonRows(rows: value.people)
             if value.cursor != nil {
-              BusyButton(isBusy: next.isRunning) {
+              BusyButton(isBusy: visit.next.isRunning) {
                 let opening = key
-                next.run { await store.more(opening) }
+                visit.next.run { await store.more(opening) }
               } label: {
                 Text("Show more", tableName: "People", comment: "Show more people.")
               }
-              if next.outcome == false { PageIssueNote(issue: .failed) }
+              if visit.next.outcome == false { PageIssueNote(issue: .failed) }
             }
           }
         }
@@ -82,13 +86,13 @@ struct CompanyPeople: View {
         MoreLoading()
       }
     }.loads(read, refreshable: false)
-      .task(id: query) {
+      .task(id: visit.query) {
         do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
-        if requested != query.pageWords {
-          next.leave()
-          requested = query.pageWords
+        if visit.requested != visit.query.pageWords {
+          visit.next.leave()
+          visit.requested = visit.query.pageWords
         }
-      }.onVisitEnd { next.leave() }
+      }
   }
 }
 

@@ -3,6 +3,7 @@ import SwiftUI
 struct ProductScreen: View {
   @Environment(BrandsStore.self) private var store
   @State private var visit = FollowVisit()
+  @State private var people = CompanyPeopleVisit()
   @State private var tab: ProductTab
   let slug: String
   let brandSlug: String
@@ -69,9 +70,10 @@ struct ProductScreen: View {
       case .about: about(product)
       case .updates: updates(product)
       case .jobs: CompanyJobs(brand: brand, product: summary)
-      case .people: CompanyPeople(brand: brand, product: summary.slug)
+      case .people: CompanyPeople(visit: people, brand: brand, product: summary.slug)
       }
     }
+    .onVisitEnd { people.next.leave() }
     .toolbar { ProfileActions(brand: brand, product: summary, site: site) }
     .loads(tab == .jobs ? [store.jobs(brandSlug: brand.slug)] : [], refreshable: false)
   }
