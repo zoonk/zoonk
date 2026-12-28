@@ -5,6 +5,8 @@ import { cacheTag } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getFollowedPeopleCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
+import { IS_PUBLIC_PERSON } from "../_utils/page-rows";
+import { isUploadedPicture } from "../_utils/uploaded-picture";
 import { loadPublicPage } from "../public/_utils/public-page";
 import { type PersonSummary } from "../public/contract";
 
@@ -67,7 +69,7 @@ export async function unblockPerson(username: string): Promise<BlockPersonResult
   return { status: "ready" };
 }
 
-export type BlockedPerson = Pick<PersonSummary, "name" | "username">;
+export type BlockedPerson = Pick<PersonSummary, "name" | "photoUrl" | "username">;
 
 /** Whom the person blocked, the only place either is still named to them. */
 export async function listBlockedPeople(): Promise<
@@ -84,14 +86,29 @@ export async function listBlockedPeople(): Promise<
   const userId = session.user.id;
   cacheTag(getFollowedPeopleCacheTag(userId));
 
-  const people = await db.query.users.findMany({
-    columns: { name: true, username: true },
-    orderBy: (row) => [asc(row.name), asc(row.id)],
-    where: { blockedBy: { userId } },
-  });
+  const [people, shown] = await Promise.all([
+    db.query.users.findMany({
+      columns: { id: true, name: true, username: true },
+      orderBy: (row) => [asc(row.name), asc(row.id)],
+      where: { blockedBy: { userId } },
+    }),
+    db.query.users.findMany({
+      columns: { id: true, image: true },
+      where: { AND: [IS_PUBLIC_PERSON], blockedBy: { userId }, profile: { showsPhoto: true } },
+    }),
+  ]);
+
+  // Their name stays so they can be unblocked, but a photo they took back from others is gone.
+  const photos = new Map(shown.map(({ id, image }) => [id, image]));
 
   return {
-    people: people.flatMap(({ name, username }) => (username ? [{ name, username }] : [])),
+    people: people.flatMap(({ id, name, username }) => {
+      const photo = photos.get(id) ?? null;
+
+      return username
+        ? [{ name, photoUrl: isUploadedPicture(photo) ? photo : null, username }]
+        : [];
+    }),
     status: "ready",
   };
 }

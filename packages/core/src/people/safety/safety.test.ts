@@ -82,6 +82,31 @@ describe(reportPage, () => {
 });
 
 describe(blockPerson, () => {
+  it("names whom they blocked, with a photo only while others may see it", async () => {
+    const [one, other] = await Promise.all([
+      personFixture({ profile: { showsPhoto: true } }),
+      personFixture(),
+    ]);
+
+    const photo = `https://${PUBLIC_IMAGE_HOSTS[0]}/people/photo.webp`;
+    await db.update(tables.users).set({ image: photo }).where(eq(tables.users.id, one.id));
+    mockSession(other.id);
+    await blockPerson(one.username);
+
+    await expect(listBlockedPeople()).resolves.toMatchObject({
+      people: [{ name: one.name, photoUrl: photo, username: one.username }],
+    });
+
+    await db
+      .update(tables.profiles)
+      .set({ publishedAt: null })
+      .where(eq(tables.profiles.userId, one.id));
+
+    await expect(listBlockedPeople()).resolves.toMatchObject({
+      people: [{ name: one.name, photoUrl: null, username: one.username }],
+    });
+  });
+
   it("hides the two from each other and ends their follows, until it's undone", async () => {
     const [one, other] = await Promise.all([personFixture(), personFixture()]);
     mockSession(one.id);
@@ -187,12 +212,18 @@ describe("what staff do about a page", () => {
     mockSession(personId);
 
     await expect(getOwnPage()).resolves.toMatchObject({
-      page: { photoUrl: null, removedReason: "impersonation", state: "removed" },
+      page: {
+        isReviewAsked: false,
+        photoUrl: null,
+        removedReason: "impersonation",
+        state: "removed",
+      },
     });
 
     await expect(askForPageReview("It's really me")).resolves.toStrictEqual({ status: "reported" });
 
     await askForPageReview("It's really me");
+    await expect(getOwnPage()).resolves.toMatchObject({ page: { isReviewAsked: true } });
 
     mockAdminSession(staff.id);
     const open = await listOpenReports();

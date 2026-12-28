@@ -10,7 +10,7 @@ export const ownShareSchema = z
       .array(z.string())
       .meta({
         description:
-          "The QR code of `address`: a line for each row of squares, `1` for a dark one and `0` for a light one, with no margin. It still reads with up to a tenth of it covered in the middle",
+          "The QR code of `address`: a line for each row of squares, `1` for a dark one and `0` for a light one, with no margin. It still reads with a fifth of its side covered in the middle",
       }),
   })
   .meta({ id: "OwnShare" });

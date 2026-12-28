@@ -9,6 +9,7 @@ import { useSkillName } from "../use-skill-words";
 import { LabeledField } from "./edit-sheet";
 import { useOwnPage } from "./own-page-context";
 import { Picks } from "./picks";
+import { toWebAddress } from "./to-web-address";
 
 export type ProjectDraft = {
   about: string;
@@ -74,11 +75,14 @@ export function ProjectFields({
 
   return (
     <>
-      <LabeledField label={t({ description: "The field for a project's name.", message: "Title" })}>
+      <LabeledField
+        value={draft.title}
+        label={t({ description: "The field for a project's name.", message: "Title" })}
+      >
         {(field) => (
           <Input
             autoComplete="off"
-            id={field}
+            {...field}
             maxLength={PAGE_TEXT_LIMITS.projectTitle}
             onChange={(event) => change({ title: event.target.value })}
             value={draft.title}
@@ -86,6 +90,7 @@ export function ProjectFields({
         )}
       </LabeledField>
       <LabeledField
+        value={draft.line}
         label={t({
           description: "The field for what a project was, in one sentence.",
           message: "In one line",
@@ -94,7 +99,7 @@ export function ProjectFields({
         {(field) => (
           <Textarea
             className="min-h-16"
-            id={field}
+            {...field}
             maxLength={PAGE_TEXT_LIMITS.projectLine}
             onChange={(event) => change({ line: event.target.value })}
             value={draft.line}
@@ -102,6 +107,7 @@ export function ProjectFields({
         )}
       </LabeledField>
       <LabeledField
+        value={draft.about}
         label={t({
           description: "The field for the whole story of a project.",
           message: "More about it",
@@ -110,7 +116,7 @@ export function ProjectFields({
         {(field) => (
           <Textarea
             className="min-h-28"
-            id={field}
+            {...field}
             maxLength={PAGE_TEXT_LIMITS.about}
             onChange={(event) => change({ about: event.target.value })}
             value={draft.about}
@@ -118,14 +124,15 @@ export function ProjectFields({
         )}
       </LabeledField>
       <LabeledField
+        isInvalid={isWrongLink}
+        value={toWebAddress(draft.url)}
         label={t({ description: "The field for a project's web address.", message: "Link" })}
       >
         {(field) => (
           <Input
-            aria-invalid={isWrongLink}
             autoCapitalize="none"
             autoComplete="off"
-            id={field}
+            {...field}
             inputMode="url"
             maxLength={PAGE_TEXT_LIMITS.url}
             onChange={(event) => change({ url: event.target.value })}
@@ -142,7 +149,11 @@ export function ProjectFields({
           })}
         >
           {(field) => (
-            <RoleSelect id={field} onChange={(roleId) => change({ roleId })} value={draft.roleId} />
+            <RoleSelect
+              id={field.id}
+              onChange={(roleId) => change({ roleId })}
+              value={draft.roleId}
+            />
           )}
         </LabeledField>
       )}

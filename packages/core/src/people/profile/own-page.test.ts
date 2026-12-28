@@ -318,10 +318,14 @@ describe("a public page", () => {
 
     expect(checkPageWords).not.toHaveBeenCalled();
 
-    vi.mocked(checkPageWords).mockResolvedValue({ ids: [id], status: "refused" });
+    vi.mocked(checkPageWords).mockResolvedValue({
+      ids: [id],
+      status: "refused",
+      texts: ["Hidden words"],
+    });
 
     await expect(setPageVisibility({ id, isShown: true, section: "roles" })).resolves.toStrictEqual(
-      { ids: [id], status: "refused" },
+      { ids: [id], status: "refused", texts: ["Hidden words"] },
     );
 
     expect(checkPageWords).toHaveBeenCalledExactlyOnceWith({
@@ -366,7 +370,7 @@ describe("a public page", () => {
         await savePageRole({ id, input: { ...JOB, title: "Slipped in" } });
         return { status: "passed" };
       })
-      .mockResolvedValueOnce({ ids: [id], status: "refused" });
+      .mockResolvedValueOnce({ ids: [id], status: "refused", texts: ["Bad words"] });
 
     await expect(setPageVisibility({ id, isShown: true, section: "roles" })).resolves.toMatchObject(
       { status: "refused" },

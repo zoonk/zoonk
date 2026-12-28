@@ -1,0 +1,61 @@
+import { type TestCase } from "@/lib/types";
+import { type RoleBrandParams } from "@zoonk/ai/tasks/research/find-role-brand";
+
+function place(
+  id: string,
+  name: string,
+  domain: string | null,
+  country: string | null = null,
+  city: string | null = null,
+  kind: "work" | "school" = "work",
+): TestCase<{ domain: string | null }, RoleBrandParams> {
+  return {
+    expected: { domain },
+    id,
+    language: id.startsWith("pt-") ? "pt" : "en",
+    userInput: { city, country, kind, name },
+  };
+}
+
+export const TEST_CASES = [
+  place("apple", "Apple", "apple.com"),
+  place("mayo", "Mayo Clinic", "mayoclinic.org", "US", "Rochester"),
+  place("pt-usp", "Universidade de São Paulo", "usp.br", "BR", "São Paulo", "school"),
+  place("ambiguous", "Central Hospital", null),
+  place("pt-autonomo", "Autônomo", null, "BR"),
+  place("self", "Self-employed", null),
+  place("pt-padaria", "Padaria São José", null, "BR"),
+  place("pt-colegio", "Colégio São José", null, "BR", null, "school"),
+  place("school", "Lincoln High School", null, "US", null, "school"),
+  place("st-mary", "St. Mary's School", null, null, null, "school"),
+  place("springfield", "Springfield Dental", null, "US"),
+  place("freelance", "Freelance", null, "CA"),
+  place("bakery", "Sunrise Bakery", null),
+  place("pt-petrobras", "Petrobras", "petrobras.com.br", "BR", "Rio de Janeiro"),
+  place("pt-embraer", "Embraer", "embraer.com", "BR", "São José dos Campos"),
+  place("pt-unicamp", "Unicamp", "unicamp.br", "BR", "Campinas", "school"),
+  place("pt-einstein", "Hospital Israelita Albert Einstein", "einstein.br", "BR", "São Paulo"),
+  place("pt-federal", "Universidade Federal do Paraná", "ufpr.br", "BR", "Curitiba", "school"),
+  place("pt-lisboa", "Universidade de Lisboa", "ulisboa.pt", "PT", "Lisboa", "school"),
+  place("pt-porto", "Universidade do Porto", "up.pt", "PT", "Porto", "school"),
+  place("pt-livraria", "Livraria Lello", "livrarialello.pt", "PT", "Porto"),
+  place("pt-masp", "MASP", "masp.org.br", "BR", "São Paulo"),
+  place("tokyo", "東京大学", "u-tokyo.ac.jp", "JP", "東京", "school"),
+  place("kyoto", "京都大学", "kyoto-u.ac.jp", "JP", "京都", "school"),
+  place("munich", "Technische Universität München", "tum.de", "DE", "München", "school"),
+  place("charite", "Charité", "charite.de", "DE", "Berlin"),
+  place("paris", "Musée du Louvre", "louvre.fr", "FR", "Paris"),
+  place("montreal", "Université de Montréal", "umontreal.ca", "CA", "Montréal", "school"),
+  place("madrid", "Universidad Complutense de Madrid", "ucm.es", "ES", "Madrid", "school"),
+  place("mexico", "UNAM", "unam.mx", "MX", "Ciudad de México", "school"),
+  place("buenos-aires", "Universidad de Buenos Aires", "uba.ar", "AR", "Buenos Aires", "school"),
+  place("nairobi", "University of Nairobi", "uonbi.ac.ke", "KE", "Nairobi", "school"),
+  place("lagos", "University of Lagos", "unilag.edu.ng", "NG", "Lagos", "school"),
+  place("oxford", "Oxford University", "ox.ac.uk", "GB", "Oxford", "school"),
+  place("london", "Great Ormond Street Hospital", "gosh.nhs.uk", "GB", "London"),
+  place("sydney", "Sydney Opera House", "sydneyoperahouse.com", "AU", "Sydney"),
+  place("ikea", "IKEA", "ikea.com", "SE"),
+  place("canada", "Shopify", "shopify.com", "CA", "Ottawa"),
+  place("netflix", "Netflix", "netflix.com", "US"),
+  place("mit", "Massachusetts Institute of Technology", "mit.edu", "US", "Cambridge", "school"),
+];

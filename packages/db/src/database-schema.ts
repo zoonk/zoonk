@@ -34,6 +34,7 @@ const MODEL_NAMES = {
   brandHandoverPeople: "BrandHandoverPerson",
   brandHandovers: "BrandHandover",
   brandHolds: "BrandHold",
+  brandLookups: "BrandLookup",
   brandOpenings: "BrandOpening",
   brandPages: "BrandPage",
   brandPastAddresses: "BrandPastAddress",

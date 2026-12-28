@@ -90,11 +90,7 @@ export function OwnHeader({ onEdit, onPhoto }: { onEdit: () => void; onPhoto: ()
       }
       mark={
         <button
-          aria-label={t({
-            description: "Over somebody's own photo for their page.",
-            message: "Your photo",
-          })}
-          className="press focus-visible:ring-ring/50 block rounded-full outline-none focus-visible:ring-[3px]"
+          className="press focus-visible:ring-ring/50 relative block rounded-full outline-none focus-visible:ring-[3px]"
           onClick={onPhoto}
           type="button"
         >
@@ -106,6 +102,9 @@ export function OwnHeader({ onEdit, onPhoto }: { onEdit: () => void; onPhoto: ()
             name={page.name}
             photo={page.photoState === "needsUpload" ? null : page.photoUrl}
           />
+          <span className="sr-only">
+            {t({ description: "Over somebody's own photo for their page.", message: "Your photo" })}
+          </span>
         </button>
       }
       name={page.name}

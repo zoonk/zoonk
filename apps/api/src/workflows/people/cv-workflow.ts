@@ -1,3 +1,4 @@
+import { startFollowUps } from "@zoonk/core/follow-ups/follow-up-starter";
 import { CV_READY_STEP, type CvImportStepName } from "@zoonk/core/people/import/contract";
 import {
   type CvImport,
@@ -32,7 +33,16 @@ async function importCvStep(cv: CvImport): Promise<CvImportOutcome> {
 
   await using stream = createStepStream<CvImportStepName>();
 
-  return await importCv({ cv, onStep: (step) => stream.status({ status: "started", step }) });
+  const result = await importCv({
+    cv,
+    onStep: (step) => stream.status({ status: "started", step }),
+  });
+
+  if (result.status === "filled" && result.added.roles > 0) {
+    await startFollowUps(cv.userId);
+  }
+
+  return result;
 }
 
 async function readCvWorkflow(cv: CvImport): Promise<void> {
@@ -43,6 +53,7 @@ async function readCvWorkflow(cv: CvImport): Promise<void> {
   try {
     await holdCvReadingStep({ runId, userId: cv.userId });
     const { status } = await importCvStep(cv);
+
     await endCvReadingStep({ cv, runId });
 
     await progressStep(

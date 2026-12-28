@@ -12,12 +12,7 @@ export const brandSummarySchema = z
           "Its website's domain, such as `acme.com`. The company proved it's its own when `isClaimed`, unlike its name, which it writes itself",
       }),
     id: uuidSchema(),
-    isClaimed: z
-      .boolean()
-      .meta({
-        description:
-          "The company runs its page. Otherwise Zoonk wrote courses about its products and the company has no part in them",
-      }),
+    isClaimed: z.boolean().meta({ description: "Whether the company runs its page" }),
     isVerified: z
       .boolean()
       .meta({
@@ -27,7 +22,7 @@ export const brandSummarySchema = z
       .string()
       .nullable()
       .meta({ description: "What the company offers, in the language asked for" }),
-    logo: z.string().nullable().meta({ description: "Null for a brand nobody claimed" }),
+    logo: z.string().nullable().meta({ description: "Null when no logo is available" }),
     name: z.string(),
     slug: z.string(),
   })

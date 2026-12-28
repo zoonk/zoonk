@@ -1642,6 +1642,11 @@ msgctxt "TybCQ2"
 msgid "{count, plural, one {# question is blank} other {# questions are blank}}"
 msgstr "{count, plural, one {# domanda è in bianco} many {# domande sono in bianco} other {# domande sono in bianco}}"
 
+#. Tells the learner what to do when Google’s page can’t open because Guided Access, the iOS setting that keeps one app open, is on. Use Apple’s own name for it (Turkish: Denetimli Erişim)
+msgctxt "U3GViK"
+msgid "Turn off Guided Access to continue with Google."
+msgstr "Disattiva Accesso Guidato per continuare con Google."
+
 msgctxt "UDVKIY"
 msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
 msgstr "Hai raggiunto il limite di nuovi obiettivi che puoi inviare oggi con la tua formula. Riprova domani."

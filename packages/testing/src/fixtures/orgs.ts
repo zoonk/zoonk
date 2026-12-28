@@ -11,6 +11,7 @@ function organizationAttrs(
     kind: "brand",
     links: null,
     logo: null,
+    logoColor: null,
     logoOwedAt: null,
     metadata: null,
     name: "Test Organization",

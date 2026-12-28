@@ -6,7 +6,10 @@ import { type RefusedUsage } from "../../entitlements/contract";
 /** Words others would see, under the row or the field they're in. */
 export type PageWord = { id: string; text: string };
 
-export type WordsCheck = RefusedUsage | { ids: string[]; status: "refused" } | { status: "passed" };
+/** `ids` and `texts`: the things whose words didn't pass, and those words as they were sent. */
+export type RefusedWords = { ids: string[]; status: "refused"; texts: string[] };
+
+export type WordsCheck = RefusedUsage | RefusedWords | { status: "passed" };
 
 /** Whether these may be on a public page. `userId` is the session's. */
 export async function checkPageWords({
@@ -35,6 +38,13 @@ export async function checkPageWords({
     rows: words.map(({ text }) => text),
   });
 
-  const ids = words.filter((_, index) => refused[index]).map(({ id }) => id);
-  return ids.length > 0 ? { ids: [...new Set(ids)], status: "refused" } : { status: "passed" };
+  const found = words.filter((_, index) => refused[index]);
+
+  return found.length > 0
+    ? {
+        ids: [...new Set(found.map(({ id }) => id))],
+        status: "refused",
+        texts: [...new Set(found.map(({ text }) => text))],
+      }
+    : { status: "passed" };
 }

@@ -11,10 +11,13 @@ import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageRefusal } from "../profile/write-result";
 import { type OwnShare } from "./contract";
 
-/** High correction, so it still reads with their face over the middle. */
+/**
+ * The least correction that still reads with their face over the middle: low fails half the time, and
+ * anything higher only packs more squares in.
+ */
 function toCode(url: string): string[] {
   // The library draws a border of at least one square, which isn't part of the code.
-  const rows = encodeQR(url, "raw", { border: 1, ecc: "high" }).slice(1, -1);
+  const rows = encodeQR(url, "raw", { border: 1, ecc: "medium" }).slice(1, -1);
 
   return rows.map((row) =>
     row

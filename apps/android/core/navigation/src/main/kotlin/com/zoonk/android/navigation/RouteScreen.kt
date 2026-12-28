@@ -34,7 +34,7 @@ val AppRoute.screen: String
 
             is AppRoute.Speaking -> "speaking"
 
-            AppRoute.Brands -> "following"
+            AppRoute.Brands -> "brands"
 
             is AppRoute.Ask -> "ask"
 
@@ -65,7 +65,7 @@ val AppRoute.screen: String
             is AppRoute.Catalog -> "courses"
 
             is AppRoute.CatalogCourse, is AppRoute.CatalogChapter, is AppRoute.CatalogLesson, is AppRoute.Brand,
-            is AppRoute.BrandCourse, is AppRoute.Job,
+            is AppRoute.Product, is AppRoute.BrandCourse, is AppRoute.Job,
             -> "b"
 
             is AppRoute.StartGoal, is AppRoute.GoalSetup, is AppRoute.CourseStart -> "start"

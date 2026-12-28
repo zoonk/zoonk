@@ -121,7 +121,7 @@ describe(getBrandProfile, () => {
   it("never shows a private page, and beside a course Zoonk wrote nothing the company made", async () => {
     const [onlyPage, withCourse] = await Promise.all([
       academyCompany({ site: { claimedAt: null } }),
-      academyCompany({ site: { claimedAt: null } }),
+      academyCompany({ site: { claimedAt: null, color: "#c46512" } }),
     ]);
 
     const topic = await brandTopicFixture({
@@ -141,9 +141,9 @@ describe(getBrandProfile, () => {
       getBrandProfile({ brandSlug: withCourse.brandSlug, language }),
     ).resolves.toMatchObject({
       allCourses: [{ byZoonk: true, id: course.id, topicId: topic.id }],
-      color: null,
+      color: withCourse.site.color,
       isClaimed: false,
-      logo: null,
+      logo: withCourse.organization.logo,
       topics: [{ name: "Repairs" }],
       url: null,
     });

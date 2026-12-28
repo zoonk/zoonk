@@ -28,6 +28,9 @@ class LiveBrandsApi(
     override suspend fun course(course: CourseInLanguage) =
         perform { anonymous.getBrandCourse(course.brandSlug, course.slug, course.language) }
 
+    override suspend fun product(product: ProductInLanguage) =
+        perform { anonymous.getBrandProduct(product.brandSlug, product.slug, product.language) }
+
     override suspend fun jobs(brandSlug: String) = perform { anonymous.listBrandOpenings(brandSlug) }.openings
 
     override suspend fun job(
@@ -35,12 +38,17 @@ class LiveBrandsApi(
         language: String,
     ) = perform { anonymous.getBrandOpening(job.brandSlug, job.slug, language) }
 
+    override suspend fun knownLines(
+        session: AuthenticatedSession,
+        openingId: UUID,
+    ) = perform { api.clients(session).brands.getKnownOpeningLines(openingId) }.lineIds.toSet()
+
     override suspend fun followed(
         session: AuthenticatedSession,
         language: String,
     ): FollowedBrands {
         val brands = perform { api.clients(session).brands.listFollowedBrands(language) }
-        return FollowedBrands(brands.following, brands.more.map(::BrandToFollow))
+        return FollowedBrands(brands.following, brands.products)
     }
 
     override suspend fun news(
@@ -50,16 +58,29 @@ class LiveBrandsApi(
 
     override suspend fun followState(
         session: AuthenticatedSession,
-        id: UUID,
-    ) = perform { api.clients(session).brands.getBrandFollow(id) }
+        target: FollowTarget,
+    ) = perform {
+        val brands = api.clients(session).brands
+        when (target.kind) {
+            FollowTarget.Kind.Brand -> brands.getBrandFollow(target.id)
+            FollowTarget.Kind.Product -> brands.getProductFollow(target.id)
+        }
+    }
 
     override suspend fun follow(
         session: AuthenticatedSession,
-        id: UUID,
+        target: FollowTarget,
         agreed: Boolean,
     ): FollowAnswer =
         try {
-            perform { api.clients(session).brands.followBrand(id, FollowBrandInput(agreed = true.takeIf { agreed })) }
+            perform {
+                val brands = api.clients(session).brands
+                val input = FollowBrandInput(agreed = true.takeIf { agreed })
+                when (target.kind) {
+                    FollowTarget.Kind.Brand -> brands.followBrand(target.id, input)
+                    FollowTarget.Kind.Product -> brands.followProduct(target.id, input)
+                }
+            }
             FollowAnswer.Saved
         } catch (e: ApiException) {
             if (e.code != "AGREEMENT_NEEDED") throw e
@@ -68,15 +89,27 @@ class LiveBrandsApi(
 
     override suspend fun unfollow(
         session: AuthenticatedSession,
-        id: UUID,
+        target: FollowTarget,
     ) {
-        perform { api.clients(session).brands.unfollowBrand(id) }
+        perform {
+            val brands = api.clients(session).brands
+            when (target.kind) {
+                FollowTarget.Kind.Brand -> brands.unfollowBrand(target.id)
+                FollowTarget.Kind.Product -> brands.unfollowProduct(target.id)
+            }
+        }
     }
 
     override suspend fun newsSeen(
         session: AuthenticatedSession,
-        id: UUID,
-    ) = perform<Unit> { api.clients(session).brands.createBrandNewsView(id) }
+        target: FollowTarget,
+    ) = perform<Unit> {
+        val brands = api.clients(session).brands
+        when (target.kind) {
+            FollowTarget.Kind.Brand -> brands.createBrandNewsView(target.id)
+            FollowTarget.Kind.Product -> brands.createProductNewsView(target.id)
+        }
+    }
 
     override suspend fun sharing(session: AuthenticatedSession) = perform { api.clients(session).brands.listSharedCompanies() }.companies
 

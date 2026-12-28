@@ -24,5 +24,7 @@ export const reviewRequestInputSchema = z
   .meta({ id: "PageReviewRequestInput" });
 
 export const blockedPeopleSchema = z
-  .object({ people: z.array(personSummarySchema.pick({ name: true, username: true })) })
+  .object({
+    people: z.array(personSummarySchema.pick({ name: true, photoUrl: true, username: true })),
+  })
   .meta({ id: "BlockedPeople" });

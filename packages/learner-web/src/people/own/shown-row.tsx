@@ -10,13 +10,15 @@ export function ShownRow({
   id,
   isShown,
   section,
+  typed,
 }: {
   id: string;
   isShown: boolean;
   section: PageSection;
+  typed: readonly (string | null)[];
 }) {
   const t = useExtracted();
-  const show = useShowRow({ id, section });
+  const show = useShowRow({ id, section, typed });
 
   return (
     <SwitchRow

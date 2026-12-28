@@ -41,6 +41,8 @@ export const profiles = pgTable(
      * person surely is one. Never a birthday, a year or a month.
      */
     adultOn: date("adult_on", { mode: "date" }),
+    brandLookupDay: date("brand_lookup_day"),
+    brandLookups: smallint("brand_lookups").notNull().default(0),
     /** An email address or an https link, which their page's Contact opens. */
     contact: text(),
     /** The run that's reading their CV. Null when none is. */
@@ -87,10 +89,29 @@ export const profileLinks = pgTable(
 );
 export type ProfileLink = typeof profileLinks.$inferSelect;
 
-/**
- * A job or a school. `organizationId` is what they said; others see the company's logo and link only
- * once an email proved it or its team confirmed it.
- */
+/** Keyed by a digest of the name, kind and place. A finished lookup with no company found nothing. */
+export const brandLookups = pgTable(
+  "brand_lookups",
+  {
+    finishedAt: timestamp("finished_at", { precision: 3 }),
+    key: text().primaryKey(),
+    organizationId: uuid("organization_id"),
+    runId: text("run_id").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_lookups_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    index("brand_lookups_organization_id_idx").on(t.organizationId),
+  ],
+);
+export type BrandLookup = typeof brandLookups.$inferSelect;
+
+/** A link says which company or school this is. Only its team confirms the job. */
 export const profileRoles = pgTable(
   "profile_roles",
   {
@@ -109,6 +130,8 @@ export const profileRoles = pgTable(
     isShown: boolean("is_shown").notNull(),
     kind: profileRoleKind().notNull(),
     line: text(),
+    /** Only while waiting. Picking, rejecting or changing the company cancels the old match. */
+    lookupKey: text("lookup_key"),
     organizationId: uuid("organization_id"),
     /** What they call the place, kept when its company goes. */
     placeName: text("place_name").notNull(),
@@ -135,6 +158,9 @@ export const profileRoles = pgTable(
       .onDelete("set null"),
     ownedBy(t.userId, "profile_roles_user_id_fkey"),
     index("profile_roles_confirmed_by_id_idx").on(t.confirmedById),
+    index("profile_roles_lookup_key_idx")
+      .on(t.lookupKey)
+      .where(sql`lookup_key IS NOT NULL`),
     index("profile_roles_organization_id_idx").on(t.organizationId),
     index("profile_roles_user_id_idx").on(t.userId),
     check(

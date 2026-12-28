@@ -7,15 +7,24 @@ import OpenAPIRuntime
 struct ClientVersion: Sendable {
   static let requestHeader = HTTPField.Name("Zoonk-Client")!
   static let updateHeader = HTTPField.Name("Zoonk-Update")!
+  static let automatedTestHeader = HTTPField.Name("Zoonk-Automated-Test")!
 
   #if DEBUG
     static let live = ClientVersion(name: nil, update: .shared)
   #else
-    static let live = ClientVersion(name: "ios/\(AppVersion.current)", update: .shared)
+    static let live = ClientVersion(
+      name: "ios/\(AppVersion.current)", isAutomatedTest: AppVersion.isReleaseTest, update: .shared)
   #endif
 
   let name: String?
+  /// The API keeps the accounts a test makes out of stats, as it does for Android's robots and emulators.
+  var isAutomatedTest = false
   let update: AppUpdate
+
+  var headers: [(HTTPField.Name, String)] {
+    (name.map { [(Self.requestHeader, $0)] } ?? [])
+      + (isAutomatedTest ? [(Self.automatedTestHeader, "firebase-test-lab")] : [])
+  }
 
   func heard(_ answer: String?) {
     update.heard(isRequired: answer == "required")
@@ -31,7 +40,7 @@ struct ClientVersion: Sendable {
     }
 
     var request = request
-    if let name { request.setValue(name, forHTTPHeaderField: Self.requestHeader.rawName) }
+    for (header, value) in headers { request.setValue(value, forHTTPHeaderField: header.rawName) }
     let answer = try await load(request)
 
     if let response = answer.1 as? HTTPURLResponse {
@@ -56,7 +65,7 @@ struct ClientVersionTransport: ClientTransport {
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     var request = request
-    if let name = client.name { request.headerFields[ClientVersion.requestHeader] = name }
+    for (header, value) in client.headers { request.headerFields[header] = value }
     let answer = try await transport.send(
       request, body: body, baseURL: baseURL, operationID: operationID)
     client.heard(answer.0.headerFields[ClientVersion.updateHeader])

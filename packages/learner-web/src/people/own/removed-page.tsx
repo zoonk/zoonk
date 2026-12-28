@@ -59,12 +59,12 @@ export function RemovedNotice({ reason }: { reason: OwnPage["removedReason"] }) 
   );
 }
 
-/** Asking twice changes nothing for staff, so once is enough for a visit. */
-export function ReviewButton() {
+/** Asking again before staff answer would tell them nothing new. */
+export function ReviewButton({ isReviewAsked }: Pick<OwnPage, "isReviewAsked">) {
   const t = useExtracted();
   const saveFailed = useChangeSaveFailed();
   const { isPending, save } = useSave();
-  const [isAsked, setIsAsked] = useState(false);
+  const [isAsked, setIsAsked] = useState(isReviewAsked);
 
   return (
     <EnterButton

@@ -56,6 +56,7 @@ import { findOfficialSourcesTask } from "./find-official-sources/task";
 import { findOnBrandSiteTask } from "./find-on-brand-site/task";
 import { findPartNumbersTask } from "./find-part-numbers/task";
 import { findProductPagesTask } from "./find-product-pages/task";
+import { findRoleBrandTask } from "./find-role-brand/task";
 import { findSubjectQuestionsTask } from "./find-subject-questions/task";
 import { findTargetCutoffTask } from "./find-target-cutoff/task";
 import { findTopicFrequencyTask } from "./find-topic-frequency/task";
@@ -231,6 +232,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       readDataTableTask,
       findOfficialSourcesTask,
       findProductPagesTask,
+      findRoleBrandTask,
       readProductPagesTask,
       compareReleaseLessonsTask,
       findExamDateTask,

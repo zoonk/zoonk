@@ -8,7 +8,6 @@ export function Timeline({ className, ...props }: React.ComponentProps<"ol">) {
   return <ol className={cn("flex flex-col gap-8 sm:gap-10", className)} {...props} />;
 }
 
-/** A company, once an email or its team proved the job there. */
 export type PersonBrand = {
   /** `#rrggbb`. */
   color: string | null;
@@ -18,7 +17,7 @@ export type PersonBrand = {
 
 const PLACE_MARK_CLASS = "size-12 sm:size-14";
 
-/** A proved company's own mark, or the first letter of the place's name. */
+/** A linked company's own mark, or the first letter of the place's name. */
 export function PlaceMark({
   brand,
   className,
@@ -54,20 +53,26 @@ export function TimelinePlace({
   brand,
   children,
   name,
-  nameLink,
+  renderName,
 }: {
   brand: PersonBrand | null;
   children: React.ReactNode;
   name: string;
   /** Its name as a link, where the company has a page to open. */
-  nameLink?: React.ReactNode;
+  renderName?: (content: React.ReactNode) => React.ReactNode;
 }) {
+  const title = (
+    <>
+      <PlaceMark brand={brand} className="absolute inset-s-0 top-0" name={name} />
+      {name}
+    </>
+  );
+
   return (
-    <li className="flex gap-4 sm:gap-5">
-      <PlaceMark brand={brand} name={name} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <li className="relative min-h-12 ps-16 sm:min-h-14 sm:ps-19">
+      <div className="flex min-w-0 flex-col gap-1">
         <h2 className="text-muted-foreground text-sm font-medium wrap-break-word">
-          {nameLink ?? name}
+          {renderName ? renderName(title) : title}
         </h2>
         <div className="flex flex-col gap-6">{children}</div>
       </div>

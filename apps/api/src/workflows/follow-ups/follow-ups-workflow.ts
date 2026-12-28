@@ -30,6 +30,7 @@ import { toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
 import { getChapterMindMapToken, getMindMapRequestToken } from "../mind-maps/map-tokens";
 import { mindMapRequestWorkflow } from "../mind-maps/mind-map-request-workflow";
+import { startRoleBrands } from "../people/role-brands-workflow";
 import { layPlanOut } from "../plans/topic-lessons";
 import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
 import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
@@ -113,6 +114,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return placeExamSkills(followUp);
     case "settleSessionDay":
       return settleSessionDayStep({ ...followUp.input, userId });
+    case "findRoleBrands":
+      return startRoleBrands(followUp);
     case "expirePersonPage":
       return expirePersonPageStep({ ...followUp.input, userId });
     case "settleTestOutPlans":

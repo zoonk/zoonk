@@ -4,7 +4,7 @@ import {
   courseCertificateDetailsSchema,
   languageLevelCertificateDetailsSchema,
 } from "../../certificates/certificate-contract";
-import { type RoleRow, sortRoles, toPictures, toProvedBrand } from "./experience";
+import { type RoleRow, sortRoles, toLinkedBrand, toPictures } from "./experience";
 import { type PageRows } from "./page-rows";
 
 export type SkillRow = PageRows["profileSkills"][number];
@@ -90,7 +90,7 @@ export function findSkillWork({ page, skill }: { page: PageRows; skill: SkillRow
 }
 
 function toBrands(roles: readonly RoleRow[]) {
-  const brands = roles.flatMap((role) => toProvedBrand(role) ?? []);
+  const brands = roles.flatMap((role) => toLinkedBrand(role) ?? []);
   return [...new Map(brands.map((brand) => [brand.slug, brand])).values()];
 }
 

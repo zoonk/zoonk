@@ -22023,7 +22023,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22273,7 +22273,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22407,7 +22407,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22549,7 +22549,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22679,7 +22679,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22813,7 +22813,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22955,7 +22955,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23198,7 +23198,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23328,7 +23328,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23462,7 +23462,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23604,7 +23604,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23734,7 +23734,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23868,7 +23868,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -24010,7 +24010,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -24210,7 +24210,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -24344,7 +24344,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -24486,7 +24486,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -24616,7 +24616,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -25348,7 +25348,7 @@
             }
           },
           "422": {
-            "description": "`BIRTH_YEAR_REQUIRED`, `BIRTH_MONTH_REQUIRED` or `USERNAME_REQUIRED`: what's still missing. `WORDS_REFUSED`: `details.ids` names the things whose words can't be on a public page, or `name`, `username`, `line`, `place` or `contact`",
+            "description": "`BIRTH_YEAR_REQUIRED`, `BIRTH_MONTH_REQUIRED` or `USERNAME_REQUIRED`: what's still missing. `WORDS_REFUSED`: `details.ids` names the things whose words can't be on a public page, or `name`, `username`, `line`, `place` or `contact`, and `details.texts` has the words",
             "content": {
               "application/json": {
                 "schema": {
@@ -25780,7 +25780,7 @@
     },
     "/brands/{brandSlug}/people": {
       "get": {
-        "description": "People who work at a company now, with a proved job on their public page. `now` is what they do there, once the company's team confirmed it.",
+        "description": "People who show a current job there on their public page. Once the company runs its page, only jobs proved by a work email or its team count, and only its team confirms a title.",
         "operationId": "listCompanyPeople",
         "security": [],
         "summary": "List a company's people",
@@ -30781,7 +30781,7 @@
     },
     "/brands": {
       "get": {
-        "description": "Every brand with a public page: companies that subscribe, then the others that run theirs, then brands with a public course Zoonk wrote about their products, each group by name.",
+        "description": "Brands with courses, products or jobs. A search also finds public pages without them. Subscribers come first, then other companies that run their pages, then the rest, each group by name.",
         "operationId": "listBrands",
         "security": [],
         "summary": "List brands",
@@ -30870,7 +30870,7 @@
     },
     "/brands/{brandSlug}": {
       "get": {
-        "description": "A brand's public profile. One whose page nobody has claimed is found only when Zoonk has a public course about its products in this language, and a page taken down never is.",
+        "description": "A brand's public profile, including a company or school found from experience. Private pages and those taken down are never included.",
         "operationId": "getBrand",
         "security": [],
         "summary": "Get a brand",
@@ -41930,7 +41930,7 @@
           },
           "organizationId": {
             "default": null,
-            "description": "The company, when it's one Zoonk knows",
+            "description": "The company or school they picked. Null with the same name takes the link off for good. A new name with no id starts a lookup",
             "nullable": true,
             "type": "string",
             "format": "uuid",
@@ -42030,7 +42030,7 @@
           },
           "organizationId": {
             "default": null,
-            "description": "The company, when it's one Zoonk knows",
+            "description": "The company or school they picked. Null with the same name takes the link off for good. A new name with no id starts a lookup",
             "nullable": true,
             "type": "string",
             "format": "uuid",
@@ -98006,6 +98006,10 @@
               "$ref": "#/components/schemas/OwnInterest"
             }
           },
+          "isReviewAsked": {
+            "type": "boolean",
+            "description": "Zoonk has their request to look again at the page it took down"
+          },
           "isSearchable": {
             "type": "boolean"
           },
@@ -98097,6 +98101,7 @@
           "cvGenerationId",
           "experience",
           "interests",
+          "isReviewAsked",
           "isSearchable",
           "line",
           "links",
@@ -98201,7 +98206,7 @@
         "properties": {
           "brand": {
             "nullable": true,
-            "description": "Null for a school, and for a company nothing proved yet",
+            "description": "Null without a linked public page",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ProfileBrand"
@@ -98260,7 +98265,7 @@
           "slug"
         ],
         "additionalProperties": false,
-        "description": "A company someone proved they worked at, by a work email or by its team"
+        "description": "A linked company or school. Only the company's team can confirm a job"
       },
       "OwnRole": {
         "type": "object",
@@ -98317,16 +98322,24 @@
             "type": "boolean",
             "description": "A work email proved they work there"
           },
+          "isFindingBrand": {
+            "type": "boolean",
+            "description": "The company or school is still being looked up"
+          },
           "isShown": {
             "type": "boolean",
             "description": "Whether others see it once the page is public"
           },
           "organizationId": {
             "nullable": true,
-            "description": "The company they picked",
+            "description": "The linked company or school",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "placeName": {
+            "type": "string",
+            "description": "The name they gave, even when the linked page uses a different one"
           }
         },
         "required": [
@@ -98340,8 +98353,10 @@
           "title",
           "companyDomain",
           "isEmailProved",
+          "isFindingBrand",
           "isShown",
-          "organizationId"
+          "organizationId",
+          "placeName"
         ],
         "additionalProperties": false
       },
@@ -98503,7 +98518,7 @@
         "properties": {
           "brand": {
             "nullable": true,
-            "description": "Null until it's proved",
+            "description": "Null without a linked public page",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ProfileBrand"
@@ -98637,7 +98652,7 @@
             "items": {
               "$ref": "#/components/schemas/ProfileBrand"
             },
-            "description": "The proved companies whose jobs it shows in"
+            "description": "The companies and schools linked to the work"
           },
           "pictures": {
             "type": "array",
@@ -98934,7 +98949,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The QR code of `address`: a line for each row of squares, `1` for a dark one and `0` for a light one, with no margin. It still reads with up to a tenth of it covered in the middle"
+            "description": "The QR code of `address`: a line for each row of squares, `1` for a dark one and `0` for a light one, with no margin. It still reads with a fifth of its side covered in the middle"
           }
         },
         "required": [
@@ -99067,6 +99082,11 @@
                 "name": {
                   "type": "string"
                 },
+                "photoUrl": {
+                  "nullable": true,
+                  "description": "Null unless they chose to have it on their page",
+                  "type": "string"
+                },
                 "username": {
                   "type": "string",
                   "description": "Their page is at `/@{username}`"
@@ -99074,6 +99094,7 @@
               },
               "required": [
                 "name",
+                "photoUrl",
                 "username"
               ],
               "additionalProperties": false
@@ -99365,7 +99386,7 @@
         "properties": {
           "brand": {
             "nullable": true,
-            "description": "Null for a school, and for a company nothing proved yet",
+            "description": "Null without a linked public page",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ProfileBrand"
@@ -99596,7 +99617,7 @@
             "items": {
               "$ref": "#/components/schemas/ProfileBrand"
             },
-            "description": "The proved companies whose jobs it shows in"
+            "description": "The companies and schools linked to the work"
           },
           "pictures": {
             "type": "array",
@@ -105913,7 +105934,7 @@
           },
           "isClaimed": {
             "type": "boolean",
-            "description": "The company runs its page. Otherwise Zoonk wrote courses about its products and the company has no part in them"
+            "description": "Whether the company runs its page"
           },
           "isVerified": {
             "type": "boolean",
@@ -105926,7 +105947,7 @@
           },
           "logo": {
             "nullable": true,
-            "description": "Null for a brand nobody claimed",
+            "description": "Null when no logo is available",
             "type": "string"
           },
           "name": {
@@ -105979,7 +106000,7 @@
           },
           "isClaimed": {
             "type": "boolean",
-            "description": "The company runs its page. Otherwise Zoonk wrote courses about its products and the company has no part in them"
+            "description": "Whether the company runs its page"
           },
           "isVerified": {
             "type": "boolean",
@@ -105992,7 +106013,7 @@
           },
           "logo": {
             "nullable": true,
-            "description": "Null for a brand nobody claimed",
+            "description": "Null when no logo is available",
             "type": "string"
           },
           "name": {
@@ -106459,7 +106480,7 @@
           },
           "isClaimed": {
             "type": "boolean",
-            "description": "The company runs its page. Otherwise Zoonk wrote courses about its products and the company has no part in them"
+            "description": "Whether the company runs its page"
           },
           "isVerified": {
             "type": "boolean",
@@ -106472,7 +106493,7 @@
           },
           "logo": {
             "nullable": true,
-            "description": "Null for a brand nobody claimed",
+            "description": "Null when no logo is available",
             "type": "string"
           },
           "name": {
@@ -106586,7 +106607,7 @@
           },
           "isClaimed": {
             "type": "boolean",
-            "description": "The company runs its page. Otherwise Zoonk wrote courses about its products and the company has no part in them"
+            "description": "Whether the company runs its page"
           },
           "isVerified": {
             "type": "boolean",
@@ -106599,7 +106620,7 @@
           },
           "logo": {
             "nullable": true,
-            "description": "Null for a brand nobody claimed",
+            "description": "Null when no logo is available",
             "type": "string"
           },
           "name": {
