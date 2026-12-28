@@ -39533,6 +39533,7 @@
               "reportType": {
                 "type": "string",
                 "enum": [
+                  "birthYear",
                   "saveFailure"
                 ]
               },
