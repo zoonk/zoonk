@@ -996,6 +996,7 @@
     "./page-requests/page-request-runs": "./src/page-requests/page-request-runs.ts",
     "./page-requests/publish-page": "./src/page-requests/publish-page.ts",
     "./page-requests/request-page": "./src/page-requests/request-page.ts",
+    "./people/addresses/person-addresses": "./src/people/addresses/person-addresses.ts",
     "./people/following/contract": "./src/people/following/contract.ts",
     "./people/following/follow-person": "./src/people/following/follow-person.ts",
     "./people/following/list-followed-people": "./src/people/following/list-followed-people.ts",
