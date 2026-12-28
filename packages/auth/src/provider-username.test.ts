@@ -5,7 +5,7 @@ import { type GenericEndpointContext } from "better-auth";
 import { betterAuth } from "better-auth/minimal";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { toCookieHeaders } from "./_test-utils/cookie-headers";
-import { nameProviderAccount } from "./provider-username";
+import { nameNewAccount } from "./provider-username";
 import { baseAuthConfig, baseAuthPlugins } from "./server";
 
 const BASE_URL = "http://localhost:3000";
@@ -59,12 +59,12 @@ function uniquePrefix() {
   return `named${randomUUID().replaceAll("-", "").slice(0, 12)}`;
 }
 
-describe(nameProviderAccount, () => {
+describe(nameNewAccount, () => {
   it("names an account Google or Apple created in the browser after its email", async () => {
     const prefix = uniquePrefix();
     const user = newUser({ email: `${prefix}@example.test`, name: "Ana Souza" });
 
-    await expect(nameProviderAccount(user, endpoint("/callback/:id"))).resolves.toStrictEqual({
+    await expect(nameNewAccount(user, endpoint("/callback/:id"))).resolves.toStrictEqual({
       data: { ...user, username: prefix },
     });
   });
@@ -78,7 +78,7 @@ describe(nameProviderAccount, () => {
 
     const user = newUser({ email: `${prefix}@example.test`, name: "Ana Souza" });
 
-    const result = await nameProviderAccount(user, endpoint("/callback/:id"));
+    const result = await nameNewAccount(user, endpoint("/callback/:id"));
 
     expect(result).toMatchObject({ data: { username: expect.stringMatching(`^${prefix}_\\d+$`) } });
   });
@@ -88,20 +88,18 @@ describe(nameProviderAccount, () => {
     async (path) => {
       const user = newUser({ email: `${uniquePrefix()}@example.test`, name: "Ana Souza" });
 
-      await expect(nameProviderAccount(user, endpoint(path))).resolves.toStrictEqual({
-        data: user,
-      });
+      await expect(nameNewAccount(user, endpoint(path))).resolves.toStrictEqual({ data: user });
     },
   );
 
   it("leaves an account the provider didn't name to the setup, which asks for both", async () => {
     const user = newUser({ email: `${uniquePrefix()}@example.test`, name: "  " });
 
-    await expect(nameProviderAccount(user, endpoint("/callback/:id"))).resolves.toStrictEqual({
+    await expect(nameNewAccount(user, endpoint("/callback/:id"))).resolves.toStrictEqual({
       data: user,
     });
 
-    await expect(nameProviderAccount(user, null)).resolves.toStrictEqual({ data: user });
+    await expect(nameNewAccount(user, null)).resolves.toStrictEqual({ data: user });
   });
 });
 

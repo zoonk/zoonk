@@ -10,7 +10,7 @@ import { Suspense } from "react";
 import { getLoginHref, readRedirectTo } from "../../_utils/auth-redirect";
 import { readCodeEmail } from "../../_utils/code-email";
 import { type CompanyFrame } from "../../_utils/company-frame";
-import { getReturnAppUrl } from "../../_utils/return-app";
+import { getWayBack } from "../../_utils/return-app";
 import { OTPForm } from "./otp-form";
 
 type OTPPageProps = PageProps<"/auth/[locale]/otp">;
@@ -58,7 +58,7 @@ export async function OTPScreen({
   const request = readCodeRequest(searchParams);
 
   return (
-    <AuthFrame {...frame} appUrl={request.then(({ redirectTo }) => getReturnAppUrl(redirectTo))}>
+    <AuthFrame {...frame} appUrl={request.then(({ redirectTo }) => getWayBack(redirectTo))}>
       <OTP>
         <AuthHeader>
           <AuthTitle>{t("Check your email")}</AuthTitle>

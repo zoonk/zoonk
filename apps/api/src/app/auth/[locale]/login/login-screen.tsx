@@ -8,7 +8,7 @@ import { getMainPageUrl } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
 import { readRedirectTo } from "../../_utils/auth-redirect";
-import { getReturnAppUrl } from "../../_utils/return-app";
+import { getWayBack } from "../../_utils/return-app";
 import { EmailLoginForm } from "./email-login-form";
 import { SchoolWays } from "./school-ways";
 import { SocialLogin } from "./social-login";
@@ -43,7 +43,7 @@ export async function LoginScreen({
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
   const redirectTo = searchParams.then((params) => readRedirectTo(params.redirectTo));
-  const appUrl = redirectTo.then((address) => getReturnAppUrl(address));
+  const appUrl = redirectTo.then((address) => getWayBack(address));
 
   return (
     <AuthFrame appName={company?.name} appUrl={appUrl} logo={company?.logo}>

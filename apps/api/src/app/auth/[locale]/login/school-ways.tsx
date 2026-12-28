@@ -27,13 +27,9 @@ export async function SchoolWays({ redirectTo }: { redirectTo: Promise<string | 
 
   return (
     <nav aria-label={t("Other ways in")} className="flex flex-col border-t pt-3">
-      <Way href={new URL("/student", url).href} icon={KeyRoundIcon} label={t("I’m a student")} />
-      <Way
-        href={new URL("/family", url).href}
-        icon={UsersRoundIcon}
-        label={t("I’m a parent or guardian")}
-      />
-      <Way href={new URL("/join", url).href} icon={TicketIcon} label={t("I have an invitation")} />
+      <Way href={`${url}/student`} icon={KeyRoundIcon} label={t("I’m a student")} />
+      <Way href={`${url}/family`} icon={UsersRoundIcon} label={t("I’m a parent or guardian")} />
+      <Way href={`${url}/join`} icon={TicketIcon} label={t("I have an invitation")} />
     </nav>
   );
 }

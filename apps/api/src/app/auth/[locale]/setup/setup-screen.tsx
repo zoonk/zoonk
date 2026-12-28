@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCallbackHref, getLoginHref, readRedirectTo } from "../../_utils/auth-redirect";
 import { type CompanyFrame } from "../../_utils/company-frame";
-import { getReturnAppUrl } from "../../_utils/return-app";
+import { getWayBack } from "../../_utils/return-app";
 import { SetupProfileForm } from "./setup-form";
 
 async function SetupProfile({
@@ -42,7 +42,7 @@ export async function SetupScreen({
   const redirectTo = searchParams.then((params) => readRedirectTo(params.redirectTo));
 
   return (
-    <AuthFrame {...frame} appUrl={redirectTo.then(getReturnAppUrl)}>
+    <AuthFrame {...frame} appUrl={redirectTo.then(getWayBack)}>
       <Setup>
         <AuthHeader>
           <AuthTitle>{t("What should we call you?")}</AuthTitle>

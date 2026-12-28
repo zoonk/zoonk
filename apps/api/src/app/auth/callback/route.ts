@@ -11,6 +11,7 @@ import {
   isTeamReturn,
   readRedirectTo,
 } from "../_utils/auth-redirect";
+import { isInvited } from "../_utils/return-app";
 import { createOneTimeTokenUrl, isTrustedRedirect } from "./handoff";
 
 const MAIN_APP_LOGIN_URL = new URL("/login", MAIN_URL).toString();
@@ -52,10 +53,11 @@ export async function GET(request: NextRequest) {
   }
 
   // What someone is called matters where they learn. Setting up or running their company, a sign-in is
-  // one of its steps, such as going live at a new address, and nothing stops them there.
+  // one of its steps, such as going live at a new address, and nothing stops them there. A school that
+  // invited them has their name already.
   const isNew = !session.user.username || !session.user.name;
 
-  if (isNew && !isTeamReturn(redirectTarget)) {
+  if (isNew && !isTeamReturn(redirectTarget) && !isInvited(redirectTarget)) {
     return redirectTo(getSetupHref({ locale, redirectTo: redirectTarget }));
   }
 

@@ -46,7 +46,7 @@ import { passkeyChangePlugin } from "./plugins/passkey-change";
 import { restoreKeyPlugin } from "./plugins/restore-key";
 import { sessionHintPlugin } from "./plugins/session-hint";
 import { trustedOriginPlugin } from "./plugins/trusted-origin";
-import { nameProviderAccount } from "./provider-username";
+import { nameNewAccount } from "./provider-username";
 import { appleProvider } from "./providers/apple";
 import { googleProvider } from "./providers/google";
 import { microsoftProvider } from "./providers/microsoft";
@@ -88,7 +88,7 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
         before: async (user, context) => {
           rejectInvalidName(user.name);
           await assertSignUpEmailAllowed(user.email);
-          return nameProviderAccount(user, context);
+          return nameNewAccount(user, context);
         },
       },
       update: {

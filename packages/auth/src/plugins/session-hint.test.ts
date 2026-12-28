@@ -78,6 +78,14 @@ function expectHintBesideSession(response: Response) {
   expect(hint?.attributes.has("httponly")).toBe(false);
 }
 
+/** Old enough for the next read to renew it. */
+async function makeRenewable(userId: string) {
+  await db
+    .update(tables.sessions)
+    .set({ expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 20) })
+    .where(eq(tables.sessions.userId, userId));
+}
+
 describe("session hint", () => {
   it("says 1 for a learner who signs in, for as long as their session, on every sign-in", async () => {
     const { email, response } = await signUp();
@@ -127,6 +135,21 @@ describe("session hint", () => {
     await expect(read.json()).resolves.toMatchObject({ user: { id: person.userId } });
   });
 
+  it("leaves a session ended when the request that ends it had just renewed it", async () => {
+    const { response: signedUp, userId } = await signUp();
+
+    await makeRenewable(userId);
+
+    const response = await browserRequest(auth, {
+      cookie: `${SESSION_COOKIE}=${readSetCookies(signedUp).get(SESSION_COOKIE)?.value}`,
+      path: "/revoke-sessions",
+    });
+
+    expect(response.status).toBe(200);
+    expect(readSetCookies(response).get(SESSION_COOKIE)?.value).toBeFalsy();
+    expect(readSetCookies(response).get("better-auth.session_data")?.value).toBeFalsy();
+  });
+
   it("says nobody when signing out deletes the session cookie", async () => {
     const { cookie } = await signUp();
 
@@ -142,10 +165,7 @@ describe("session hint", () => {
     const { response: signedUp, userId } = await signUp();
     const session = readSetCookies(signedUp).get(SESSION_COOKIE);
 
-    await db
-      .update(tables.sessions)
-      .set({ expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 20) })
-      .where(eq(tables.sessions.userId, userId));
+    await makeRenewable(userId);
 
     const response = await browserRequest(auth, {
       cookie: `${SESSION_COOKIE}=${session?.value}`,

@@ -31,10 +31,15 @@ const writeErasedSession = createAuthMiddleware(async (ctx) => {
   }
 });
 
-/** Right after the guest's. */
+/** Right after the guest's, on the same sign-ins: a session that a request ends stays ended. */
 export function keepNewSessionPlugin() {
   return {
-    hooks: { after: [{ handler: writeErasedSession, matcher: () => true }] },
+    hooks: {
+      after: guestPlugin().hooks.after.map((hook) => ({
+        handler: writeErasedSession,
+        matcher: (context: Parameters<typeof hook.matcher>[0]) => hook.matcher(context),
+      })),
+    },
     id: "keep-new-session",
   } satisfies BetterAuthPlugin;
 }
