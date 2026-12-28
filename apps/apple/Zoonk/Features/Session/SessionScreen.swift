@@ -62,7 +62,7 @@ private struct SessionContent: View {
     }
   }
 
-  /// What the block teaches. A dated mock and the stage's mistakes aren't part of the block.
+  /// What the block teaches. A dated mock and the day's mistakes aren't part of the block.
   private var title: String {
     guard case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),
       let next = view.next.open,
