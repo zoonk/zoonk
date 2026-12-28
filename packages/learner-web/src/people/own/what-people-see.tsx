@@ -2,16 +2,7 @@
 
 import { type OwnPage } from "@zoonk/core/people/profile/contract";
 import { type PageSection } from "@zoonk/core/people/profile/inputs";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSectionTitle, PageSection as Section } from "@zoonk/learn/_components/page";
 import { Switch } from "@zoonk/ui/components/switch";
-import { cn } from "@zoonk/ui/lib/utils";
 import { getLinkName } from "@zoonk/ui/patterns/person-page/social-links";
 import { useExtracted } from "next-intl";
 import { useBeltName } from "../person-belt";
@@ -21,47 +12,10 @@ import { savePageDetailsAction } from "./own-page-actions";
 import { useOwnPage, usePageSave } from "./own-page-context";
 import { RefusedNote } from "./refused-note";
 import { RowSwitch } from "./row-switch";
+import { SeenGroup, SeenRow } from "./seen-row";
 import { type RefusedRows } from "./use-refused-rows";
 import { useShowPhoto } from "./use-show-photo";
 import { useShowPlace } from "./use-show-place";
-
-/** Whole words, with where it was under them, however long either is. */
-function Row({
-  children,
-  detail,
-  isOn,
-  isRefused = false,
-  title,
-}: {
-  children: React.ReactNode;
-  detail?: string | null;
-  isOn: boolean;
-  /** Its words can't be public, so it's changed or switched off. */
-  isRefused?: boolean;
-  title: string;
-}) {
-  return (
-    <ListRow className="items-center">
-      <ListRowContent>
-        <ListRowTitle className={cn("wrap-anywhere", !isOn && "text-muted-foreground")}>
-          {title}
-        </ListRowTitle>
-        {detail && <ListRowDescription className="wrap-anywhere">{detail}</ListRowDescription>}
-        {isRefused && <RefusedNote className="pt-1" />}
-      </ListRowContent>
-      {children}
-    </ListRow>
-  );
-}
-
-function Group({ children, title }: { children: React.ReactNode; title: string }) {
-  return (
-    <Section className="gap-1">
-      <PageSectionTitle>{title}</PageSectionTitle>
-      <ListGroup>{children}</ListGroup>
-    </Section>
-  );
-}
 
 type Item = { detail?: string | null; id: string; isShown: boolean; title: string };
 
@@ -78,12 +32,12 @@ function RowsGroup({
 }) {
   return (
     rows.length > 0 && (
-      <Group title={title}>
+      <SeenGroup title={title}>
         {rows.map(({ detail, id, isShown, title: name }) => (
-          <Row
+          <SeenRow
             detail={detail}
             isOn={isShown}
-            isRefused={refused.ids.includes(id)}
+            note={refused.ids.includes(id) && <RefusedNote className="pt-1" />}
             key={id}
             title={name}
           >
@@ -94,9 +48,9 @@ function RowsGroup({
               marked={refused.forRow(id)}
               section={section}
             />
-          </Row>
+          </SeenRow>
         ))}
-      </Group>
+      </SeenGroup>
     )
   );
 }
@@ -117,23 +71,23 @@ function TopGroup({ page, refused }: { page: OwnPage; refused: RefusedRows }) {
   }
 
   return (
-    <Group
+    <SeenGroup
       title={t({
         description: "Over the switches for what shows at the top of somebody's page.",
         message: "Beside your name",
       })}
     >
       {page.photoState !== "needsUpload" && (
-        <Row isOn={page.photoState === "shown"} title={photo}>
+        <SeenRow isOn={page.photoState === "shown"} title={photo}>
           <Switch
             aria-label={photo}
             checked={page.photoState === "shown"}
             onCheckedChange={showPhoto}
           />
-        </Row>
+        </SeenRow>
       )}
       {page.belt && (
-        <Row detail={getBelt(page.belt)} isOn={page.showsBelt} title={belt}>
+        <SeenRow detail={getBelt(page.belt)} isOn={page.showsBelt} title={belt}>
           <Switch
             aria-label={belt}
             checked={page.showsBelt}
@@ -144,19 +98,19 @@ function TopGroup({ page, refused }: { page: OwnPage; refused: RefusedRows }) {
               })
             }
           />
-        </Row>
+        </SeenRow>
       )}
       {page.place && (
-        <Row
+        <SeenRow
           detail={page.place}
           isOn={page.showsPlace}
-          isRefused={refused.ids.includes("place")}
+          note={refused.ids.includes("place") && <RefusedNote className="pt-1" />}
           title={city}
         >
           <Switch aria-label={city} checked={page.showsPlace} onCheckedChange={showPlace} />
-        </Row>
+        </SeenRow>
       )}
-    </Group>
+    </SeenGroup>
   );
 }
 
@@ -170,13 +124,13 @@ function SearchGroup({ page }: { page: OwnPage }) {
   });
 
   return (
-    <Group
+    <SeenGroup
       title={t({
         description: "Over the switch for whether search engines may list somebody's page.",
         message: "Who can find it",
       })}
     >
-      <Row isOn={page.isSearchable} title={label}>
+      <SeenRow isOn={page.isSearchable} title={label}>
         <Switch
           aria-label={label}
           checked={page.isSearchable}
@@ -187,8 +141,8 @@ function SearchGroup({ page }: { page: OwnPage }) {
             })
           }
         />
-      </Row>
-    </Group>
+      </SeenRow>
+    </SeenGroup>
   );
 }
 

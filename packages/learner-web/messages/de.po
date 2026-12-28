@@ -2856,25 +2856,25 @@ msgid "What’s wrong"
 msgstr "Was stimmt nicht"
 
 #. Under a skill somebody passed the test of. {date} is a whole date.
-#: src/people/skill-sheet.tsx
+#: src/people/skill-proof.tsx
 msgctxt "-efHnQ"
 msgid "Tested on {date}"
 msgstr "Getestet am {date}"
 
 #. Under a number: how many questions somebody's test had.
-#: src/people/skill-sheet.tsx
+#: src/people/skill-proof.tsx
 msgctxt "kMa1fw"
 msgid "{count, plural, one {question} other {questions}}"
 msgstr "{count, plural, one {Frage} other {Fragen}}"
 
 #. Under a zero: nobody gets hints in a test.
-#: src/people/skill-sheet.tsx
+#: src/people/skill-proof.tsx
 msgctxt "4hLwZk"
 msgid "hints"
 msgstr "Hinweise"
 
 #. Over what the test somebody passed, or the lessons they finished, covered.
-#: src/people/skill-sheet.tsx
+#: src/people/skill-proof.tsx
 msgctxt "4E5HkY"
 msgid "What it covered"
 msgstr "Das wurde abgefragt"

@@ -33,6 +33,7 @@ export const FEATURE_GROUPS = [
       "writing-feedback",
       "trickster",
       "certificates",
+      "personal-page",
     ],
   },
 ] as const;
