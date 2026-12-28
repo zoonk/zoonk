@@ -350,7 +350,7 @@ private struct Conversations: View {
                 childID: child.id, teacherID: teacher.id, teacher: teacher.name))
           } label: {
             FaceRow(
-              initials: teacher.initials, title: teacher.name,
+              initials: teacher.initials, size: 40, title: teacher.name,
               facts: subject(teacher).map { [$0] } ?? []
             )
             .disclosureChevron()
@@ -382,12 +382,13 @@ private struct Conversations: View {
 /// A person's row, their face starting on the title's edge.
 struct FaceRow: View {
   let initials: String
+  var size = 32.0
   let title: String
   var facts: [String] = []
 
   var body: some View {
     HStack(spacing: 12) {
-      Face(initials: initials)
+      Face(initials: initials, size: size)
 
       VStack(alignment: .leading, spacing: 1) {
         Text(verbatim: title)
