@@ -73,6 +73,14 @@
       max-width: 38rem;
     }
 
+    /* What waits in the task's aside elsewhere, such as a text a set of questions shares, is this page here. */
+    & > .question-reading [data-slot="task-aside-content"] {
+      position: static;
+      width: auto;
+      padding: 0;
+      overflow: visible;
+    }
+
     @container question (width >= 32rem) {
       & > .question-turn :focus {
         scroll-margin-top: 4.5rem;

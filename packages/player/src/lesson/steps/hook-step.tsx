@@ -12,6 +12,7 @@ import {
   LessonStepPicture,
   useHasStepPicture,
   useIsRequiredPictureDrawing,
+  useShowsAskedPicture,
 } from "../_components/lesson-pictures";
 import { LessonBody, LessonContext, LessonQuestion } from "../_components/lesson-step-text";
 import { OpeningMap } from "../_components/opening-map";
@@ -32,6 +33,7 @@ function HookGuess({
   const t = useExtracted();
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
   const hasPicture = useHasStepPicture(step);
+  const showsPicture = useShowsAskedPicture(step);
 
   if (step.content.variant !== "guess") {
     return null;
@@ -39,7 +41,7 @@ function HookGuess({
 
   const selectedId = answer?.kind === "hook" ? answer.optionId : null;
   const { data, question } = splitQuestionData(step.content.question);
-  const hasSupport = [hasPicture, step.content.visual, data].some(Boolean);
+  const hasSupport = [showsPicture, step.content.visual, data].some(Boolean);
 
   const chip = (
     <Eyebrow icon={<DicesIcon aria-hidden="true" />}>

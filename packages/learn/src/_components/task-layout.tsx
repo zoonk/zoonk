@@ -86,7 +86,7 @@ export type TaskAsideWidth = "default" | "half";
 
 const ASIDE_WIDTH_CLASS: Record<TaskAsideWidth, string> = {
   default: "lg:[--task-aside:min(18.75rem,40vw)] xl:[--task-aside:min(20rem,40vw)]",
-  half: "lg:[--task-aside:min(40rem,50%)]",
+  half: "lg:[--task-aside:min(40rem,50%)] lg:has-question-spread:[--task-aside:min(18.75rem,40vw)]",
 };
 
 /**

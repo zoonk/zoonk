@@ -1,10 +1,33 @@
+import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { atViewport } from "../_test-utils/browser-viewport";
+import { choiceQuestion, openQuestionBlock } from "../_test-utils/question-block";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { languageStep, numberedCheckStep, teachingStep } from "../preview/preview-steps";
+import {
+  contentStep,
+  languageStep,
+  numberedCheckStep,
+  teachingStep,
+} from "../preview/preview-steps";
+
+const ASKED = {
+  options: ["Mend the pipes", "Build a reservoir"],
+  question: "What does the text say is cheapest?",
+};
+
+const SHARED_TEXT = {
+  count: 2,
+  id: "set",
+  kind: "text",
+  listening: null,
+  position: 0,
+  source: null,
+  text: "Mending pipes takes months, and the water saved is already clean.",
+  title: "Fresh water",
+  visual: null,
+} as const;
 
 describe("lesson pages on a touch screen", () => {
   it("keeps a picture opposite its question, answers and action bar in landscape", async () => {
@@ -52,6 +75,32 @@ describe("lesson pages on a touch screen", () => {
       expect(answer.top).toBeGreaterThanOrEqual(title.bottom);
       expect(answer.left).toBeLessThanOrEqual(title.left);
     });
+  });
+
+  it("keeps a text a set of questions shares opposite its question on a tablet", async () => {
+    await atViewport({ height: 820, width: 1180 }, async () => {
+      openQuestionBlock({ question: { ...choiceQuestion(ASKED), set: SHARED_TEXT } });
+
+      const text = page.getByText(SHARED_TEXT.text);
+      const question = page.getByRole("heading", { name: ASKED.question });
+
+      await expect.element(text).toBeVisible();
+
+      expect(text.element().getBoundingClientRect().right).toBeLessThanOrEqual(
+        question.element().getBoundingClientRect().left,
+      );
+    });
+  });
+
+  it("says what a lost picture showed over the question about it", async () => {
+    const { image, ...content } = numberedCheckContent;
+    const lost = { alt: image.alt, prompt: image.prompt };
+
+    renderLessonPlayer({
+      lesson: buildLesson([contentStep("check", { content: { ...content, image: lost } })]),
+    });
+
+    await expect.element(page.getByText(image.alt)).toBeVisible();
   });
 
   it("keeps the recap in the open sidebar on a portrait tablet", async () => {

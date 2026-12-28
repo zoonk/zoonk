@@ -3,6 +3,7 @@
 import { type ExerciseImage } from "@zoonk/core/library/steps/contract/language-exercises";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { isLongReading } from "@zoonk/learn/_utils/fills-page";
+import { splitQuestionData } from "../lesson/_utils/lesson-aside";
 import { type StepResult } from "../step-answer";
 import {
   PlayerChoiceScene,
@@ -40,10 +41,13 @@ export function ChoiceStepLayout({
   question?: string | null;
   selectedKey: string | null;
 }) {
-  const support = (image || context) && (
+  const { data, question: asked } = splitQuestionData(question ?? "");
+
+  const support = (image || context || data) && (
     <div className="flex flex-col gap-3 lg:gap-4">
       {image && <ChoiceStepImage image={image} />}
       {context && <ContextText>{context}</ContextText>}
+      {data && <ContextText>{data}</ContextText>}
     </div>
   );
 
@@ -51,7 +55,7 @@ export function ChoiceStepLayout({
     <PlayerChoiceScene>
       <QuestionPages
         fillsPage={Boolean(image) || isLongReading(context, question)}
-        question={question && <QuestionText>{question}</QuestionText>}
+        question={asked && <QuestionText>{asked}</QuestionText>}
         support={support}
       >
         <PlayerChoiceSceneOptions

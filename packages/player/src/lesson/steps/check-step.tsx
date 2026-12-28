@@ -9,6 +9,7 @@ import {
   LessonStepPicture,
   useHasStepPicture,
   useIsRequiredPictureDrawing,
+  useShowsAskedPicture,
 } from "../_components/lesson-pictures";
 import { LessonQuestionSupport } from "../_components/lesson-question-support";
 import { LessonQuestion } from "../_components/lesson-step-text";
@@ -27,6 +28,7 @@ export function CheckStepView({
   const selectedId = answer?.kind === "check" ? answer.optionId : null;
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
   const hasPicture = useHasStepPicture(step);
+  const showsPicture = useShowsAskedPicture(step);
   const hasPictureOptions = step.content.options.some((option) => option.picture);
   const { data, question } = splitQuestionData(step.content.question);
 
@@ -34,7 +36,7 @@ export function CheckStepView({
     onAnswer(optionId ? { kind: "check", optionId } : null);
   }
 
-  const hasSupport = [hasPicture, step.content.context, step.content.visual, data].some(Boolean);
+  const hasSupport = [showsPicture, step.content.context, step.content.visual, data].some(Boolean);
 
   return (
     <PlayerChoiceScene>

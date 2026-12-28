@@ -15,9 +15,10 @@ extension LessonStep {
     SpreadReading(hasPassage: hasPassage, fillsPage: fillsPage)
   }
 
-  /// Whether the screen's question comes with something to read or look at.
+  /// Whether the screen's question comes with something to read or look at, what a lost picture
+  /// showed included.
   var hasSupport: Bool {
-    if hasPicture || hasPassage { return true }
+    if image != nil || picture != nil || hasPassage { return true }
 
     return switch content {
     case .hook(let hook): hook.visual != nil

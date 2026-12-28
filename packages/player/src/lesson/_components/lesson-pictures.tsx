@@ -141,6 +141,12 @@ function useStepPicture(step: PlayableLibraryStep) {
   return getStepPicture(use(LessonPicturesContext), step);
 }
 
+/** Whether a question's `LessonStepPicture` draws anything: its picture, the wait for it, or what it would have shown. */
+export function useShowsAskedPicture(step: PlayableLibraryStep): boolean {
+  const { image } = useStepPicture(step);
+  return Boolean(image) || getImageRequest(step) !== null;
+}
+
 export function useHasStepPicture(step: PlayableLibraryStep): boolean {
   const { image, pending } = useStepPicture(step);
   return Boolean(image) || pending;

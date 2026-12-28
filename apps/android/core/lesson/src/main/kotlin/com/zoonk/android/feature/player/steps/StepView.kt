@@ -265,10 +265,10 @@ val LessonStep.hasPassage: Boolean
             }
         }
 
-/** Whether a screen's question comes with something to read or look at. */
+/** Whether a screen's question comes with something to read or look at, what a lost picture showed included. */
 internal val LessonStep.hasSupport: Boolean
     get() =
-        image != null || isOwnPictureDrawing || hasPassage ||
+        image != null || picture != null || hasPassage ||
             when (val part = content) {
                 is StepContent.Guess -> part.content.visual != null
                 is StepContent.Check -> part.content.visual != null
