@@ -338,7 +338,8 @@
         "data": {
           "classSubjectId": "6a69be74-632b-734f-8767-c1656aa11477",
           "courseId": "7c113ccb-ec9a-82f3-8451-f841af1358a5",
-          "lesson": { "lessonId": "6925802f-526e-89db-8db9-5be51201e481", "version": 1 }
+          "lesson": { "lessonId": "6925802f-526e-89db-8db9-5be51201e481", "version": 1 },
+          "official": null
         }
       }
     },

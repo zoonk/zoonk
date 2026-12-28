@@ -2,58 +2,54 @@ import "server-only";
 import { type Filter, foundRow } from "@zoonk/db";
 import { type CourseLesson } from "../../library/courses/load-course-lessons";
 import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
-import { subjectGradesSchema } from "../classes/class-shape";
+import { type FollowedCourse, findFollowedCourse } from "../courses/followed-course";
+import { type YearRules } from "../places/year-schema";
 import { listClassLessons } from "./class-place";
 import { type ClassToGive } from "./given-to";
 import { findOpenLessons } from "./open-lessons";
 
-/** The course each grade of a class follows in one subject. */
-export function readSubjectGrades(grades: unknown): Map<string, string | null> {
-  return new Map(
-    subjectGradesSchema.parse(grades).map(({ course = null, grade }) => [grade, course]),
-  );
-}
-
-async function readFollowed(db: ReadsOf<"classSubjects">, classSubjectId: string) {
+async function readSubject(db: ReadsOf<"classSubjects">, classSubjectId: string) {
   return foundRow(
     await db.query.classSubjects.findFirst({
-      columns: { grades: true },
+      columns: { grades: true, mayGoAhead: true, subjectKey: true },
       where: { id: classSubjectId },
     }),
   );
 }
 
-/** The course a student's grade follows in one of their subjects. Null before anyone picked one. */
+/** What a student's grade learns from in one of their subjects. `findCourseId` finds the course. */
 export async function findClassCourse({
   classSubjectId,
   db,
   gradeKey,
+  rules,
 }: {
   classSubjectId: string;
   db: ReadsOf<"classSubjects">;
   gradeKey: string;
-}): Promise<string | null> {
-  const { grades } = await readFollowed(db, classSubjectId);
-  return readSubjectGrades(grades).get(gradeKey) ?? null;
+  rules: YearRules;
+}): Promise<FollowedCourse> {
+  const subject = await readSubject(db, classSubjectId);
+  return findFollowedCourse({ gradeKey, rules, subject });
 }
 
-/** The course of each grade that follows one, with how old its students are. */
+/** The same for each grade of a class that has one, with how old its students are. */
 export async function listClassCourses({
   classSubjectId,
   db,
-  given: { ageOf, schoolClass },
+  given: { ageOf, rules, schoolClass },
 }: {
   classSubjectId: string;
   db: ReadsOf<"classSubjects">;
-  given: Pick<ClassToGive, "ageOf" | "schoolClass">;
-}): Promise<{ age: number; courseId: string; gradeKey: string }[]> {
-  const { grades } = await readFollowed(db, classSubjectId);
-  const followed = readSubjectGrades(grades);
+  given: Pick<ClassToGive, "ageOf" | "rules" | "schoolClass">;
+}): Promise<(FollowedCourse & { age: number; gradeKey: string })[]> {
+  const subject = await readSubject(db, classSubjectId);
 
   return schoolClass.gradeKeys.flatMap((gradeKey) => {
-    const courseId = followed.get(gradeKey);
+    const followed = findFollowedCourse({ gradeKey, rules, subject });
     const age = ageOf(gradeKey);
-    return courseId && age !== null ? [{ age, courseId, gradeKey }] : [];
+    const hasCourse = followed.courseId !== null || followed.official !== null;
+    return hasCourse && age !== null ? [{ ...followed, age, gradeKey }] : [];
   });
 }
 
@@ -68,11 +64,13 @@ export function inYearOf(classSubjectId: string) {
 export async function readOpenLessons({
   classSubjectId,
   db,
+  followed,
   lessons,
   personId,
 }: {
   classSubjectId: string;
   db: SchoolsDb;
+  followed: FollowedCourse;
   lessons: readonly CourseLesson[];
   personId: string;
 }): Promise<{ next: CourseLesson | null; open: CourseLesson[] }> {
@@ -87,17 +85,13 @@ export async function readOpenLessons({
     with: { assignment: { columns: { lessonId: true } } },
   });
 
-  const { mayGoAhead } = foundRow(
-    await db.query.classSubjects.findFirst({
-      columns: { mayGoAhead: true },
-      where: { id: classSubjectId },
-    }),
-  );
+  const { mayGoAhead } = await readSubject(db, classSubjectId);
 
   return findOpenLessons({
     classLessonIds: await listClassLessons({ classSubjectId, db }),
     doneLessonIds: works.flatMap(({ assignment }) => assignment.lessonId ?? []),
     lessons,
     mayGoAhead,
+    waitsForClass: followed.official !== null,
   });
 }

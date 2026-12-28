@@ -9,6 +9,8 @@ import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions"
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { askSchoolNow } from "../access/run-school-capability";
 import { shaped } from "../access/shaped";
+import { readCourseHome } from "../courses/find-course";
+import { isCourseOf } from "../courses/followed-course";
 import { answerLesson } from "./answer-given-lesson";
 import { lessonAnswerInput, lessonAnswerOutput, loadAnsweredScreen } from "./answer-lesson";
 import { findClassCourse, readOpenLessons } from "./class-course";
@@ -77,37 +79,48 @@ export const openNextLesson = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   load: async ({ courseId, lessonId }) => {
-    const [lessons, version] = await Promise.all([
+    const [course, lessons, version] = await Promise.all([
+      readCourseHome(courseId),
       loadCourseLessons(courseId),
       readCurrentLessonVersion(lessonId),
     ]);
 
-    return { lessons, loaded: version ? await loadToPlay({ lessonId, version }) : null, version };
+    return {
+      course,
+      lessons,
+      loaded: version ? await loadToPlay({ lessonId, version }) : null,
+      version,
+    };
   },
   name: "openNextLesson",
   needsLessons: true,
   output: z.object({ assignmentId: uuidSchema() }),
-  run: async (given, { classSubjectId, courseId, lessonId }) => {
+  run: async (given, { classSubjectId, lessonId }) => {
     const { actor, db, target } = given;
-    const { lessons, loaded, version } = given.loaded;
+    const { course, lessons, loaded, version } = given.loaded;
     const { classId } = target;
     const found = await findSelfInClass(given);
-    const { gradeKey = "" } = found?.student ?? {};
 
     if (
       !classId ||
       !found?.isYearOpen ||
       !loaded ||
       !version ||
-      (await findClassCourse({ classSubjectId, db, gradeKey })) !== courseId ||
       found.age === null ||
       !isOldEnough({ age: found.age, stage: loaded.stage })
     ) {
       return refuse("notForYou");
     }
 
+    const { gradeKey } = found.student;
+    const followed = await findClassCourse({ classSubjectId, db, gradeKey, rules: found.rules });
+
+    if (!isCourseOf({ course, followed })) {
+      return refuse("notForYou");
+    }
+
     const { personId } = actor;
-    const { open } = await readOpenLessons({ classSubjectId, db, lessons, personId });
+    const { open } = await readOpenLessons({ classSubjectId, db, followed, lessons, personId });
 
     if (!open.some(({ id }) => id === lessonId)) {
       return refuse("notYet");

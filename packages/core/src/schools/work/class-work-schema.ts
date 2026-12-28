@@ -24,16 +24,7 @@ export const classWorkSchema = z.object({
   hasLessons: z.boolean(),
   languages: z.array(z.string()),
   mayGive: z.boolean(),
-  subjects: z.array(
-    z.object({
-      /** There are lessons in it to go ahead to. */
-      hasCourse: z.boolean(),
-      id: z.string(),
-      key: z.string(),
-      mayGoAhead: z.boolean(),
-      name: localizedSchema,
-    }),
-  ),
+  subjects: z.array(z.object({ id: z.string(), key: z.string(), name: localizedSchema })),
   today: z.iso.date(),
   work: z.array(
     givenSchema.extend({
@@ -60,6 +51,8 @@ export const assignmentSchema = givenSchema.extend({
   mayCheck: z.boolean(),
   /** What a student can be handed in for. */
   mayHandInFor: z.boolean(),
+  /** A lesson the whole class was given, which this person can go through with it on its board. */
+  mayShow: z.boolean(),
   prompt: z.string().nullable(),
   /** The questions most missed at first, each with who. */
   stuck: z.array(z.object({ id: z.string(), personIds: z.array(z.string()), text: z.string() })),

@@ -3,7 +3,6 @@ import { canAsk, canKeepClasses, canOpenSettings, canSeeContract } from "@/lib/c
 import { getSetupPath } from "@/lib/setup-paths";
 import { type MySchool, type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import {
-  BookOpenIcon,
   CalendarDaysIcon,
   ChartColumnIcon,
   CircleHelpIcon,
@@ -83,17 +82,6 @@ function useTeachingPages({
         description:
           "[search-words] What teachers type to find the questions they can put in a test, by grade, subject and official code. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
         message: "question bank, questions, test bank, item bank, exam questions",
-      }),
-    },
-    hasLessons && {
-      href: "/library/courses",
-      icon: BookOpenIcon,
-      id: "courses",
-      label: t("Add a course"),
-      words: t({
-        description:
-          "[search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
-        message: "add course, courses, programming, English course, elective",
       }),
     },
     hasLessons && {

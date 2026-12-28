@@ -31,14 +31,23 @@ type Room = NonNullable<z.output<typeof seeToGive.output>>;
 /** What a class can be given to do, and by whom. What only our server works with stays here. */
 type GiveRoom = Omit<
   Room,
-  "askedItemIds" | "courses" | "gradeKeys" | "lessonIds" | "newLessonIds" | "ownLessonIds" | "place"
+  | "askedItemIds"
+  | "courses"
+  | "gradeKeys"
+  | "lessonIds"
+  | "mayGoAhead"
+  | "newLessonIds"
+  | "ownLessonIds"
+  | "place"
 >;
 
 /** Null for whoever may not give work here, or a year that's over. */
 export type GiveMenu = GiveRoom & {
   /** The official exams this class sits, those with something to ask. */
   exams: ExamToGive[];
-  /** Lessons, practice and questions about earlier years all come from one. */
+  /** Whether students may open the lessons after the next one. Null with none to open. */
+  goAhead: boolean | null;
+  /** Lessons, practice and questions about earlier years all come from one. It may have none written yet. */
   hasCourse: boolean;
   lessons: { id: string; minutes: number; title: string }[];
   /** What they gave other classes in this subject, those of the same grades first. */
@@ -51,6 +60,7 @@ function toRoom({
   courses: _courses,
   gradeKeys: _grades,
   lessonIds: _lessons,
+  mayGoAhead: _goAhead,
   newLessonIds: _new,
   ownLessonIds: _own,
   place: _place,
@@ -121,7 +131,15 @@ export async function getGiveMenu({
       const ownTests = await listTestsFor({ classSubjectId, room });
 
       return {
-        data: { ...toRoom(room), exams: [], hasCourse: false, lessons: [], ownTests, skills: [] },
+        data: {
+          ...toRoom(room),
+          exams: [],
+          goAhead: null,
+          hasCourse: false,
+          lessons: [],
+          ownTests,
+          skills: [],
+        },
         status: "ready",
       };
     }
@@ -133,9 +151,9 @@ export async function getGiveMenu({
       toIdKey(room.courses.map(({ courseId }) => courseId)).map((id) => getCourseUnits(id)),
     );
 
-    const lessons = courses
+    const ahead = courses
       .filter(({ stage }) => age !== null && isOldEnough({ age, stage }))
-      .flatMap(({ units }) => {
+      .map(({ units }) => {
         const inOrder = units.flatMap((unit) => unit.lessons);
         const last = inOrder.findLastIndex(({ id }) => given.has(id));
         return inOrder.slice(last + 1, last + 1 + MOST_LESSONS);
@@ -167,10 +185,12 @@ export async function getGiveMenu({
       data: {
         ...toRoom(room),
         exams,
+        // The next one opens for everybody by itself.
+        goAhead: ahead.some((lessons) => lessons.length > 1) ? room.mayGoAhead : null,
         hasCourse: room.courses.length > 0,
         lessons: [
           ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
-          ...lessons,
+          ...ahead.flat(),
         ],
         ownTests,
         skills: [...new Set(newest.map(({ skillId }) => skillId))]

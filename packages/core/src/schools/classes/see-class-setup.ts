@@ -29,7 +29,6 @@ const setupSubjectSchema = z.object({
   /** Null in a grade that follows no official curriculum. */
   grades: z.array(
     z.object({
-      course: z.string().nullable(),
       curriculum: z.string().nullable(),
       grade: z.string(),
       /** This class follows its own, and not the year's. */
@@ -187,7 +186,6 @@ export const seeClassSetup = defineSchoolRead({
               const set = own.find((one) => one.grade === grade);
 
               return {
-                course: set?.course ?? null,
                 curriculum:
                   set?.curriculum ??
                   findCurriculum({ day: today, grade, place: rules, subject: subjectKey }),

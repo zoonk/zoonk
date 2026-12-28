@@ -6,7 +6,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useTimeName } from "./pick-time";
-import { type PlanView, isToSend } from "./plan-parts";
+import { type PlanView, isToCreate, isToSend } from "./plan-parts";
 import { type PlanActions } from "./use-plan-actions";
 
 function ReaderActions({ actions, words, onDone }: Pick<Props, "actions" | "onDone" | "words">) {
@@ -47,7 +47,7 @@ function MainAction({
   actions,
   draft,
   onDone,
-  page: { content, wait },
+  page: { content },
   schoolClass,
   seen,
   words,
@@ -64,18 +64,12 @@ function MainAction({
     return (
       time && (
         <EnterButton busy={busyWith === "save"} disabled={busyWith !== null} onClick={actions.save}>
-          {!content && wait?.kind === "notWritten"
-            ? t({
-                description:
-                  "[button] Has a lesson about a topic written, and puts it on the class's calendar.",
-                message: "Create this lesson",
-              })
-            : t({
-                description:
-                  "[button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.",
-                message: "Save to {when}",
-                values: { when: nameTime(time) },
-              })}
+          {t({
+            description:
+              "[button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.",
+            message: "Save to {when}",
+            values: { when: nameTime(time) },
+          })}
         </EnterButton>
       )
     );
@@ -112,7 +106,7 @@ function hasAction({ actions, draft, page, schoolClass, seen }: Props): boolean 
   const isOn =
     seen !== null && seen.may.change && page.content !== null && seen.day === schoolClass.today;
 
-  const isSaved = draft !== null && actions.time !== null;
+  const isSaved = draft !== null && actions.time !== null && !isToCreate({ draft, page });
   return isRead || isSaved || isToSend({ schoolClass, seen }) || isOn;
 }
 

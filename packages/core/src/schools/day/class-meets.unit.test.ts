@@ -3,6 +3,7 @@ import { buildCalendar } from "../places/calendar";
 import { openYear } from "../places/open-year";
 import { type YearRules } from "../places/year-schema";
 import { listMeetings } from "./class-meets";
+import { findNextMeeting } from "./next-meeting";
 
 const opened = openYear({
   code: "default",
@@ -76,5 +77,40 @@ describe("when a class meets", () => {
     expect(meetingsOn("2026-09-12", { meets: [{ day: 1, ...NINE }] })).toStrictEqual(untimed);
     expect(meetingsOn("2026-09-13", { meets: [] })).toStrictEqual([]);
     expect(meetingsOn("2026-09-08", { meets: [{ day: 1, ...NINE }] })).toStrictEqual([]);
+  });
+});
+
+function nextMeeting(now: string, meets: unknown) {
+  return findNextMeeting({
+    calendar: buildCalendar({ grade: "6", rules }),
+    now: new Date(now),
+    rules,
+    subjects: [{ meets }],
+    timeZone: "America/Los_Angeles",
+  });
+}
+
+describe(findNextMeeting, () => {
+  it("goes from the class that's on to the next one, past a day without school", () => {
+    const meets = [
+      { day: 4, ...NINE },
+      { day: 5, ...NINE },
+      { day: 1, ...TEN },
+    ];
+
+    // Thursday at 9:30 and then at 10:00 there. The Friday after it is the storm.
+    expect(nextMeeting("2026-09-03T16:30:00Z", meets)).toStrictEqual({
+      day: "2026-09-03",
+      starts: "09:00",
+    });
+
+    expect(nextMeeting("2026-09-03T17:00:00Z", meets)).toStrictEqual({
+      day: "2026-09-07",
+      starts: "10:00",
+    });
+  });
+
+  it("says no day for a class nobody gave a time", () => {
+    expect(nextMeeting("2026-09-03T16:30:00Z", [])).toBeNull();
   });
 });

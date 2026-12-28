@@ -166,12 +166,12 @@ test("a class holds up its cards, and only whoever has none up is missing", asyn
   await page.goto(`/classes/${classId}/attendance`);
   await page.getByRole("button", { name: "Use their cards" }).click();
 
-  await expect(page.getByText("2 of 3")).toBeVisible();
+  await expect(page.getByText("1 of 3")).toBeVisible();
 
   await page.getByRole("button", { name: "See who’s missing" }).click();
 
   await expect(page.getByRole("checkbox", { name: "Student 3" })).toBeEnabled();
-  await expect(page.getByText("2 of 3")).toBeVisible();
+  await expect(page.getByText("1 of 3")).toBeVisible();
   await expect(listMarks()).resolves.toStrictEqual([]);
 
   await page.getByRole("button", { name: "Done" }).click();

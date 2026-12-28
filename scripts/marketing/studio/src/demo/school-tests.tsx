@@ -165,6 +165,7 @@ export function OfficialExams() {
             className,
             dueDays: [],
             exams: exams.map((exam) => ({ ...exam, realQuestions: exam.questions })),
+            goAhead: null,
             hadFirstTest: true,
             hasCourse: true,
             hasLessons: true,

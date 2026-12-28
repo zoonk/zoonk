@@ -98,14 +98,10 @@ export function openCourse({
   mine: MyWork;
   subject: Subject;
 }) {
-  const course = subject.courseId ? library.courses.get(subject.courseId) : undefined;
+  const { age, courseId } = subject;
+  const course = library.courses.get(courseId ?? "");
 
-  if (
-    !course ||
-    !subject.courseId ||
-    subject.age === null ||
-    !isOldEnough({ age: subject.age, stage: course.stage })
-  ) {
+  if (!course || !courseId || age === null || !isOldEnough({ age, stage: course.stage })) {
     return null;
   }
 
@@ -117,13 +113,14 @@ export function openCourse({
 
   return {
     course,
-    courseId: subject.courseId,
+    courseId,
     doneLessonIds,
     ...findOpenLessons({
       classLessonIds: listReachedLessons({ library, subject, work: mine.work }),
       doneLessonIds,
       lessons: listCourseLessons(course),
       mayGoAhead: subject.mayGoAhead,
+      waitsForClass: subject.official !== null,
     }),
   };
 }

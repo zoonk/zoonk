@@ -21,16 +21,12 @@ import Image from "next/image";
 
 type ClassHas = { classId: string; has: boolean; name: string };
 
-/** A course a grade can have. `courseId` is null while nobody has written it. */
+/** One of Zoonk's own courses, which a grade can have beside what it's taught. */
 export type CourseView = {
   classes: ClassHas[];
-  courseId: string | null;
+  id: string;
   imageUrl: string | null;
-  key: string;
-  /** "34 skills" or "10 lessons". */
-  size: string;
-  /** Its subject in this place, or null for one of Zoonk's own. */
-  subject: string | null;
+  lessons: number;
   title: string;
 };
 
@@ -60,7 +56,7 @@ function Art({ imageUrl, title }: Pick<CourseView, "imageUrl" | "title">) {
 /** Gives the course to every class of the grade at once, or for a teacher to one of theirs. */
 export function CourseCard({
   canGiveGrade,
-  course: { classes, courseId, imageUrl, size, subject, title },
+  course: { classes, id: courseId, imageUrl, lessons, title },
   grade,
   schoolId,
 }: {
@@ -73,8 +69,7 @@ export function CourseCard({
   const { change, pending } = useChange();
   const without = classes.filter(({ has }) => !has);
   const [only] = without;
-  const course = { courseId, grade, subject };
-  const isWritten = courseId !== null;
+  const course = { courseId, grade };
 
   function give(to: ClassHas | null) {
     const classId = to?.classId;
@@ -93,12 +88,10 @@ export function CourseCard({
           : giveToGradeAction({ ...course, schoolId }),
       {
         onDone: ({ giftId }) =>
-          showSuccessToast(
-            isWritten
-              ? t("{course} added", { course: title })
-              : t("{course} added. We’re writing its first lessons.", { course: title }),
-            { label: t("Undo"), onClick: () => takeBack(giftId) },
-          ),
+          showSuccessToast(t("{course} added", { course: title }), {
+            label: t("Undo"),
+            onClick: () => takeBack(giftId),
+          }),
       },
     );
   }
@@ -111,15 +104,9 @@ export function CourseCard({
       <Art imageUrl={imageUrl} title={title} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-base font-semibold tracking-[-0.01em] text-balance">{title}</span>
-        <span className="text-muted-foreground font-mono text-xs">{size}</span>
-        {!isWritten && without.length > 0 && (
-          <span className="text-muted-foreground text-xs">
-            {t({
-              description: "A course whose lessons nobody has written.",
-              message: "Not written yet",
-            })}
-          </span>
-        )}
+        <span className="text-muted-foreground text-xs">
+          {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
+        </span>
       </span>
       {without.length === 0 && (
         <span className="mr-3 flex">

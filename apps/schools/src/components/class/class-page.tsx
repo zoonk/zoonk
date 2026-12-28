@@ -7,6 +7,7 @@ import {
   getGradesPath,
 } from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -15,48 +16,34 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { HandIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { nameTaught } from "../classes/to-class-groups";
 import { ClassMenu } from "./class-menu";
 
-/** The top of every page about one class. */
-export async function ClassPage({
-  askedSubjectId,
-  action,
-  bar,
-  children,
-  seen: { hasLessons, id, may, name, schoolId, subjects },
-  subjectId,
-  tab,
+/** What a teacher does with the class most. An empty one has nobody to give anything to. */
+async function ClassActions({
+  className,
+  seen: { hasLessons, id, may, students },
 }: {
-  /** The subject this person picked themselves, when they did. */
-  askedSubjectId?: string;
-  /** What ends the title's row, in place of attendance and giving work. */
-  action?: React.ReactNode;
-  /** The page's main action, in a `BottomBar`. */
-  bar?: React.ReactNode;
-  children: React.ReactNode;
-  /** The subject on screen, which giving work starts from. */
-  subjectId?: string;
-  tab: "grades" | "plan" | "students" | "work";
-  seen: Pick<SeenClass, "hasLessons" | "id" | "may" | "name" | "schoolId" | "subjects">;
+  className: string;
+  seen: Pick<SeenClass, "hasLessons" | "id" | "may" | "students">;
 }) {
-  const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
-  const words = await getSchoolWords({ language, schoolId });
+  const t = await getExtracted();
 
-  const actions = (may.askRoom || may.giveWork) && (
-    <>
+  return (
+    <div className={className}>
       {may.askRoom && (
         <LearnLink
           className={buttonVariants({ size: "lg", variant: "outline" })}
-          href={getAskPath({ classId: id, subjectId: askedSubjectId })}
+          href={getAskPath({ classId: id })}
         >
           <HandIcon aria-hidden="true" data-icon="inline-start" />
           {t({ description: "A teacher asks the whole class at once.", message: "Ask everyone" })}
         </LearnLink>
       )}
-      {may.giveWork && (
+      {may.giveWork && students.length > 0 && (
         <LearnLink
           className={buttonVariants({ size: "lg", variant: "outline" })}
-          href={getGivePath({ classId: id, subjectId })}
+          href={getGivePath({ classId: id })}
         >
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
           {hasLessons
@@ -67,8 +54,54 @@ export async function ClassPage({
             : t("New test")}
         </LearnLink>
       )}
-    </>
+    </div>
   );
+}
+
+/** The top of every page about one class. */
+export async function ClassPage({
+  action,
+  bar,
+  children,
+  seen,
+  tab,
+}: {
+  /** What ends the title's row, in place of attendance and giving work. */
+  action?: React.ReactNode;
+  /** The page's main action, in a `BottomBar`. */
+  bar?: React.ReactNode;
+  children: React.ReactNode;
+  tab: "grades" | "plan" | "students" | "work";
+  seen: Pick<
+    SeenClass,
+    | "hasLessons"
+    | "id"
+    | "languages"
+    | "may"
+    | "name"
+    | "schoolId"
+    | "students"
+    | "subjects"
+    | "taught"
+  >;
+}) {
+  const { hasLessons, id, languages, may, name, schoolId, students, subjects, taught } = seen;
+  const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
+  const words = await getSchoolWords({ language, schoolId });
+
+  const subtitle = [
+    nameTaught(
+      taught
+        .filter(({ isMine }) => isMine)
+        .map((subject) => readName({ language, languages, name: subject.name })),
+    ),
+    students.length > 0 &&
+      t("{count, plural, =0 {# students} one {# student} other {# students}}", {
+        count: students.length,
+      }),
+  ];
+
+  const hasActions = !action && (may.askRoom || (may.giveWork && students.length > 0));
 
   return (
     <PlaceChildPage
@@ -79,11 +112,13 @@ export async function ClassPage({
       }}
       bar={bar}
       action={
-        action ?? (actions && <div className="flex shrink-0 gap-2 max-sm:hidden">{actions}</div>)
+        action ??
+        (hasActions && <ClassActions className="flex shrink-0 gap-2 max-sm:hidden" seen={seen} />)
       }
+      subtitle={subtitle.filter(Boolean).join(" · ")}
       title={name}
     >
-      {actions && !action && <div className="flex gap-2 *:flex-1 sm:hidden">{actions}</div>}
+      {hasActions && <ClassActions className="flex gap-2 *:flex-1 sm:hidden" seen={seen} />}
       {(may.plan || may.seeWork || may.seeMarks) && (
         <PageTabs label={t({ description: "A page about one class.", message: "Class" })}>
           <PageTab current={tab === "students"} href={getClassPath(id)}>

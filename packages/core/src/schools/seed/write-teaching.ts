@@ -60,30 +60,6 @@ export type SeededTeaching = {
   taught: number;
 };
 
-/** A class's math follows its grade's course. */
-export async function followCourse({
-  className,
-  courseId,
-  grade,
-  key,
-}: {
-  className: string;
-  courseId: string;
-  grade: string;
-  key: string;
-}): Promise<void> {
-  await workInSchool(seededId(key, "school"), ({ db }) =>
-    db
-      .update(tables.classSubjects)
-      .set({ grades: [{ course: courseId, grade }] })
-      .where(
-        eq(tables.classSubjects.id, seededSubjectId(key, { name: className, subject: "math" })),
-      )
-      .returning()
-      .then(foundRow),
-  );
-}
-
 /** When each subject meets and what was taught in it so far, on its last class days. */
 export async function writeTeaching({
   key,

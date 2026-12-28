@@ -20,7 +20,7 @@ import { HandInForStudent } from "./hand-in-for-student";
 
 type Student = NamedAssignment["students"][number];
 
-/** Right and missed as two short bars, so nobody reads a score. */
+/** How many they got right the first time, of what they answered. */
 function Tally({ right, wrong }: Pick<Student, "right" | "wrong">) {
   const t = useExtracted();
   const all = right + wrong;
@@ -31,13 +31,7 @@ function Tally({ right, wrong }: Pick<Student, "right" | "wrong">) {
         <span className="sr-only">
           {t("{right, number} right, {wrong, number} to see again", { right, wrong })}
         </span>
-        <span
-          aria-hidden="true"
-          className="flex h-1.5 w-16 gap-0.5 overflow-hidden rounded-full forced-color-adjust-none sm:w-32"
-        >
-          {right > 0 && <span className="bg-success rounded-full" style={{ flexGrow: right }} />}
-          {wrong > 0 && <span className="bg-warning rounded-full" style={{ flexGrow: wrong }} />}
-        </span>
+        <span aria-hidden="true" className="font-mono">{`${right}/${all}`}</span>
       </>
     )
   );
