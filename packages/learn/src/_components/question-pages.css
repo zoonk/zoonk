@@ -32,6 +32,7 @@
     :is(
       [data-slot="task-header-progress"],
       [data-slot="task-header-segments"],
+      [data-slot="mock-meta"],
       [data-slot="player-read-scene"]:not(:has(.question-pages)),
       [data-slot="lesson-stage"]
         > [data-slot="player-content-frame"]:not(:has([data-slot="lesson-spoken-words"]))
@@ -71,6 +72,14 @@
       flex: 1 1 min(100%, 15rem);
       min-width: 0;
       max-width: 38rem;
+    }
+
+    /* What waits in the task's aside elsewhere, such as a text a set of questions shares, is this page here. */
+    & > .question-reading [data-slot="task-aside-content"] {
+      position: static;
+      width: auto;
+      padding: 0;
+      overflow: visible;
     }
 
     @container question (width >= 32rem) {

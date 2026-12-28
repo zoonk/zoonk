@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LanguageStepView: View {
+  let step: LessonStep
   let exercise: LanguageExercise
   let wordHints: WordHints?
   let context: LessonStepContext
@@ -14,7 +15,7 @@ struct LanguageStepView: View {
     case (.alphabet, .screen):
       AlphabetView(exercise: exercise)
     case (.multipleChoice, _):
-      MultipleChoiceView(exercise: exercise, context: context, part: part)
+      MultipleChoiceView(step: step, exercise: exercise, context: context, part: part)
     case (.translation, _):
       TranslationView(exercise: exercise, context: context, part: part, cantListen: cantListen)
     case (.fillBlank, .screen):
@@ -401,7 +402,7 @@ private struct AlphabetView: View {
 }
 
 private struct MultipleChoiceView: View {
-  @Environment(\.passageBeside) private var passageBeside
+  let step: LessonStep
   let exercise: LanguageExercise
   let context: LessonStepContext
   let part: LessonStepPart
@@ -413,12 +414,12 @@ private struct MultipleChoiceView: View {
         LessonRichText(text).foregroundStyle(.mutedForeground)
       }
 
-      if !passageBeside, let question = exercise.content.question {
-        LessonQuestionText(text: question)
+      if let question = exercise.content.question {
+        LessonAskedQuestion(step: step, text: question, part: part)
       }
     case .turn:
-      if passageBeside, let question = exercise.content.question {
-        LessonQuestionText(text: question)
+      if let question = exercise.content.question {
+        LessonAskedQuestion(step: step, text: question, part: part)
       }
       options
     }

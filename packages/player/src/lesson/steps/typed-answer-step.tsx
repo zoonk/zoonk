@@ -36,17 +36,10 @@ export function TypedAnswerStepView({
   const isExplanation = !isNumber && (step.content.acceptedAnswers ?? []).length === 0;
   const { data, question } = splitQuestionData(step.content.question);
 
-  const support = (
-    <>
-      {isExplanation && (
-        <Eyebrow icon={<PenLineIcon aria-hidden="true" />}>{t("In your own words")}</Eyebrow>
-      )}
-      <LessonQuestionSupport
-        context={step.content.context}
-        data={data}
-        visual={step.content.visual}
-      />
-    </>
+  const hasSupport = [step.content.context, step.content.visual, data].some(Boolean);
+
+  const chip = isExplanation && (
+    <Eyebrow icon={<PenLineIcon aria-hidden="true" />}>{t("In your own words")}</Eyebrow>
   );
 
   return (
@@ -55,14 +48,26 @@ export function TypedAnswerStepView({
         fillsPage={
           Boolean(step.content.visual) || isLongReading(step.content.context, step.content.question)
         }
-        support={
-          <>
+        question={
+          question && (
             <div className="flex flex-col gap-3">
-              {support}
+              {!hasSupport && chip}
               <LessonQuestion>{question}</LessonQuestion>
             </div>
-            {recap}
-          </>
+          )
+        }
+        recap={recap}
+        support={
+          hasSupport && (
+            <div className="flex flex-col gap-3">
+              {chip}
+              <LessonQuestionSupport
+                context={step.content.context}
+                data={data}
+                visual={step.content.visual}
+              />
+            </div>
+          )
         }
       >
         {sample && sample.length > ANSWER_LENGTH && <LessonRichText text={sample} />}

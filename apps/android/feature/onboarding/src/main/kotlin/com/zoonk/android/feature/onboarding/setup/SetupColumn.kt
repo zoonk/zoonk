@@ -196,7 +196,9 @@ internal data class SetupPage(
     val scroll: ScrollState,
     val bar: MutableState<PageBar?>,
     val passageWidth: Dp?,
-)
+) {
+    val splits get() = fold != null || passageWidth != null
+}
 
 internal val LocalSetupPage = compositionLocalOf<SetupPage?> { null }
 
