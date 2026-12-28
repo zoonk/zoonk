@@ -89,7 +89,9 @@ fun ColumnScope.StudentDay(
 
     if (hasLessons || hasCard) {
         WithBuddy(hasCard) {
-            if (first != null && !isAwayFirst) ItemCard(first, day.languages, opener, days = dueDay(first)?.let { showDue(first, it, today) })
+            if (first != null && !isAwayFirst) {
+                ItemCard(first, day.languages, opener, days = dueDay(first)?.let { showDue(first, it, today) })
+            }
             if (catchUp != null) {
                 val days = catchUp.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
                 CatchUpCard(days, hasMissed, isFirst = isAwayFirst, onOpen = { navigator.open(CatchUpPage) })
