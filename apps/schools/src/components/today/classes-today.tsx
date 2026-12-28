@@ -96,6 +96,9 @@ export function ClassesToday({
     return null;
   }
 
+  // Before every class says, how many came is of a part nobody can see from the number.
+  const isComplete = classes.every((one) => one.came !== null);
+
   const date = (
     <span className="inline-block first-letter:uppercase">
       {formatIsoDate({ isoDate: day, locale, role: "sentence", today, weekday: true })}
@@ -104,7 +107,7 @@ export function ClassesToday({
 
   return (
     <PageSection className="gap-5">
-      {came ? (
+      {came && isComplete ? (
         <h2 className="flex flex-col gap-1">
           <BigQuantity className="text-2xl">
             {t({

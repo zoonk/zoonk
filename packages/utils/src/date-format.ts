@@ -161,7 +161,9 @@ export function formatIsoDateRange({
 
   // Asked for a range across New Year's, `formatRange` adds the years whatever its options say.
   if (range.year === "never" && isInAnotherYear({ isoDate: range.end, today: range.start })) {
-    return [range.start, range.end].map((day) => formatter.format(isoDateToUtc(day))).join(" – ");
+    return [range.start, range.end]
+      .map((day) => formatter.format(isoDateToUtc(day)))
+      .join("\u00A0– ");
   }
 
   return formatter

@@ -99,7 +99,8 @@ export const seeTestsLeft = defineSchoolRead({
 
     return { tests: tests.toSorted((a, b) => a.lastDay.localeCompare(b.lastDay)), today };
   },
-  target: ({ schoolId }) => ({ school: schoolId }),
+  // It names teachers, so it's for the school's own office and never its town's.
+  target: ({ schoolId }) => ({ officeOf: schoolId }),
 });
 
 export type TestsLeft = z.output<typeof seeTestsLeft.output>;
