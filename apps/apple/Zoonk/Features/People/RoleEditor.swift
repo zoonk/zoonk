@@ -69,7 +69,7 @@ struct RoleEditor: View {
     let role = page.roles.first { $0.id == id }
     let company = id.flatMap(page.rolePlace)
     _title = State(initialValue: role?.title ?? "")
-    _place = State(initialValue: company?.name ?? "")
+    _place = State(initialValue: role?.placeName ?? "")
     _line = State(initialValue: role?.line ?? "")
     _current = State(initialValue: role?.isCurrent ?? !school)
     _start = State(initialValue: RoleDate(role?.started?.value1))
