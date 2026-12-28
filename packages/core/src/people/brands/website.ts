@@ -81,7 +81,7 @@ export async function canMakePage({ site, runId }: { site: BrandSite; runId: str
     pages: site.pages,
   });
 
-  return decideBrandPage(kind) === "make";
+  return kind === "government" || decideBrandPage(kind) === "make";
 }
 
 export type Description = BrandDescription & { language: string };

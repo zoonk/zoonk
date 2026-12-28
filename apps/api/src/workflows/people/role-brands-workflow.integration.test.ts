@@ -13,7 +13,7 @@ vi.mock("undici", async (original) => ({ ...(await original<object>()), fetch: v
 vi.mock("@zoonk/ai/tasks/research/find-role-brand", () => ({ findRoleBrand: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/brands/brand-site-kind", () => ({
-  judgeBrandSite: vi.fn(async () => ({ kind: "nonprofit" })),
+  judgeBrandSite: vi.fn(async () => ({ kind: "government" })),
 }));
 
 vi.mock("@zoonk/ai/tasks/brands/search-brand-site", () => ({ searchBrandSite: vi.fn() }));
@@ -27,7 +27,7 @@ vi.mock("@zoonk/ai/tasks/brands/describe-brand", () => ({
 vi.mock("@zoonk/core/follow-ups/follow-up-starter", () => ({ startFollowUps: vi.fn() }));
 
 describe(startRoleBrands, () => {
-  it("links a school by its website in a batch that also has an ambiguous employer", async () => {
+  it("links a government school by its website in a batch that also has an ambiguous employer", async () => {
     const { id: userId } = await userFixture();
     const domain = `harbor-${randomUUID()}.org`;
     const school = randomUUID();
@@ -48,7 +48,7 @@ describe(startRoleBrands, () => {
 
     const run = await startRoleBrands({
       id: randomUUID(),
-      input: { city: "Porto", country: "PT", keys: [school, employer] },
+      input: { city: null, country: null, keys: [school, employer] },
       key: randomUUID(),
       kind: "findRoleBrands",
       revision: 1,
@@ -76,8 +76,8 @@ describe(startRoleBrands, () => {
 
     expect(findRoleBrand).toHaveBeenCalledWith({
       analytics: { contentScope: "personal", traceId: run },
-      city: "Porto",
-      country: "PT",
+      city: null,
+      country: null,
       kind: "school",
       name: "Harbor",
     });
