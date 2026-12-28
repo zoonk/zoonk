@@ -11,18 +11,11 @@ import { loadWritingSkillIds } from "../../writing-skills";
 import { type FocusTestView } from "../focus-test-contract";
 import { type PlacementStatus } from "../placement-contract";
 import { type PlacementItemCandidate } from "../placement-item-choice";
-import { listKnownSkillIds } from "../placement-known";
-import {
-  type AreaStart,
-  type OwnLevel,
-  getAreaStarts,
-  getUndecidedSkills,
-  isPlacementSettled,
-} from "../placement-steps";
-import { countOpenSubjects, getTestStart, isAskable, startTestTurn } from "./focus-test-setup";
+import { type AreaStart, type OwnLevel, getAreaStarts } from "../placement-steps";
+import { type PlacementFacts, findPlacementQuestion } from "./find-placement-question";
+import { getQuestionsOwedAt, isAskable } from "./focus-test-setup";
 import { loadFocusTest } from "./load-focus-test";
 import { loadAttemptState, readIdleCourse } from "./load-placement-attempt-state";
-import { findNextQuestion } from "./next-placement-skill";
 import { countPlacementAnswers } from "./placement-answers";
 import { type PlacementAttemptView, type PlacementResult } from "./placement-attempt-record";
 import { loadPlacementItems } from "./placement-bank-items";
@@ -32,7 +25,6 @@ import { type PlacementQuestionView } from "./placement-items";
 import { loadPlanBuild } from "./placement-plan-build";
 import { readPlacementResult } from "./placement-result";
 import { getStatus, loadQuestion } from "./placement-state-view";
-import { readStatuses } from "./placement-statuses";
 
 export type PlacementState = {
   answered: number;
@@ -98,7 +90,7 @@ async function loadPlacementFacts({
     () => loadEvidence({ sittingId: exam.test?.record?.sitting?.id ?? null, skillIds, tx, userId }),
     () =>
       loadPlanBuild({
-        askedAt: getTestStart(exam.test),
+        askedAt: getQuestionsOwedAt(exam.test),
         everySkill: exam.answeredOnly,
         focusAreas: exam.focusAreas,
         goalId,
@@ -124,8 +116,6 @@ async function loadPlacementFacts({
   const sortsOptions = exam.test?.record?.sitting?.sortsOptions === true;
   return { ...answersRead, build, exam, items, ownLevel, sortsOptions };
 }
-
-type PlacementFacts = Awaited<ReturnType<typeof loadPlacementFacts>>;
 
 /** Uses all answers, not only placement's. */
 export async function loadPlacementWithSummary({
@@ -189,69 +179,18 @@ async function loadLegacyPlacement({
   today,
   tx,
 }: {
-  facts: PlacementFacts;
+  facts: PlacementFacts & { sortsOptions: boolean };
   plan: GoalPlan;
   today: Date;
   tx: TransactionClient;
 }): Promise<PlacementLoad> {
-  const skills = plan.skills;
-  const skillIds = skills.map((skill) => skill.id);
+  const { attempts, build, evidence, exam } = facts;
+  const { skills } = plan;
 
-  const {
-    attempts,
-    build,
-    evidence,
-    exam,
-    items,
-    ownLevel,
-    confirmationAnswers,
-    sittingOutcomes,
-    testSkills,
-  } = facts;
-
-  const { answeredOnly, focusAreas, knownAreas, quickFormat } = exam;
-
-  const turn = exam.test
-    ? startTestTurn({ attempts, setup: exam.test, sittingOutcomes, skills, testSkills })
-    : null;
+  const { complete, found, full, knownSkillIds, openSubjects, settled, statuses, turn, undecided } =
+    findPlacementQuestion({ facts, plan, today });
 
   const askable = isAskable(turn);
-
-  const { questionStatuses, questions, statuses } = readStatuses({
-    answeredOnly,
-    answers: confirmationAnswers,
-    evidence,
-    items,
-    knownAreas,
-    ownLevel,
-    skills,
-    testSkills,
-    today,
-    turn,
-  });
-
-  const complete = isPlacementSettled({ answeredOnly, skills, statuses });
-  const undecided = getUndecidedSkills({ answeredOnly, skills, statuses: questionStatuses });
-  const openSubjects = turn ? countOpenSubjects({ turn, undecided }) : 0;
-  const settled = turn ? openSubjects === 0 : complete;
-
-  const found = findNextQuestion({
-    choice: {
-      answeredOnly,
-      areaOrder: turn?.areaOrder,
-      areaShares: exam.areaShares,
-      evidence,
-      focusAreas,
-      ownLevel,
-      skills: turn?.skills ?? skills,
-      statuses: questionStatuses,
-    },
-    firstSitting: turn?.progress.sitting?.kind === "first",
-    items: questions,
-    preparingSkillIds: build.preparingSkillIds,
-    quickFormat,
-    waitsForExam: build.waitsForExam,
-  });
 
   const next = askable
     ? await loadQuestion({
@@ -265,14 +204,16 @@ async function loadLegacyPlacement({
   const answered = countPlacementAnswers({ attempts, since: exam.goalCreatedAt });
 
   const focusTest = await loadFocusTest({
-    answeredOnly,
+    answeredOnly: exam.answeredOnly,
     evidence,
     found: {
       asked: next !== null,
       nextSkillId: found.skillId,
       openSubjects,
+      settled,
       waiting: found.waiting,
     },
+    full,
     plan,
     turn,
     tx,
@@ -289,7 +230,7 @@ async function loadLegacyPlacement({
       attempt: null,
       complete,
       focusTest: focusTest?.view ?? null,
-      knownSkillIds: listKnownSkillIds({ answers: confirmationAnswers, evidence, skillIds }),
+      knownSkillIds,
       needsItems: undecided
         .filter((skill) => !found.askableSkillIds.has(skill.id))
         .map((skill) => skill.id),

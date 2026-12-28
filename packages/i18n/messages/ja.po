@@ -163,6 +163,11 @@ msgctxt "1_c0VN"
 msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
 msgstr "コードを送信できませんでした。もう一度試すか、hello@zoonk.comまでお問い合わせください。"
 
+#. A row on the Focus test's result: more of the test's questions
+msgctxt "1s5eYL"
+msgid "More questions"
+msgstr "追加の問題"
+
 msgctxt "1tKzie"
 msgid "Plus can’t be bought on this device right now. Make sure Google Play is installed and signed in."
 msgstr "今はこのデバイスでPlusを購入できません。Google Playのインストールとログインが済んでいるか確認してください。"
@@ -429,6 +434,11 @@ msgstr "直近{arg1}回の短縮版模試から"
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "この章について{arg1}に質問する"
+
+#. Opens another Focus test sitting from its result on the plan
+msgctxt "6p5kNS"
+msgid "Answer more questions"
+msgstr "続けて問題に答える"
 
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"

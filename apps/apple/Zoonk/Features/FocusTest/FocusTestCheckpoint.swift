@@ -295,20 +295,16 @@ struct FocusTestCheckpoint: View {
         }
       }
 
-      if focusTest.offer != nil {
+      if let offer = focusTest.offers.first {
         ExamSheetRow(
-          title: Self.moreQuestions, systemImage: "text.badge.plus",
-          trailing: focusTest.offer.map { Text(verbatim: TestCopy.about(minutes: $0.minutes)) }
+          title: Text(FocusTestCopy.name(of: .wholeCourse)), systemImage: "text.badge.plus",
+          trailing: Text(verbatim: TestCopy.about(minutes: offer.minutes))
         ) {
-          sheet = .questions
+          sheet = .fullTest
         }
       }
     }
   }
-
-  private static let moreQuestions = Text(
-    "More questions", tableName: "FocusTest",
-    comment: "A row on the Focus test's result: more of the test's questions")
 
   private var focusTitle: Text {
     focus?.currentSubjects?.isEmpty == false
@@ -322,7 +318,7 @@ struct FocusTestCheckpoint: View {
 
   private enum Sheet: Identifiable {
     case focus
-    case questions
+    case fullTest
 
     var id: Self { self }
   }
@@ -352,19 +348,17 @@ struct FocusTestCheckpoint: View {
           .listRowSeparator(.hidden)
         }
       }
-    case .questions:
-      let offered = focusTest.offer?.questions ?? 0
-      DetailsSheet(title: Self.moreQuestions) {
+    case .fullTest:
+      DetailsSheet(title: Text(FocusTestCopy.name(of: .wholeCourse))) {
         Section {
-          if offered > 0 { Text(verbatim: TestCopy.upToQuestions(offered)) }
+          Text(FocusTestCopy.fullLine)
+            .foregroundStyle(.mutedForeground)
+
           Button {
-            leave(to: .moreQuestions)
+            leave(to: .fullTest)
           } label: {
-            Text(
-              "Answer more questions", tableName: "FocusTest",
-              comment: "Opens another Focus test sitting from its result on the plan"
-            )
-            .frame(maxWidth: .infinity)
+            Text(TestCopy.start)
+              .frame(maxWidth: .infinity)
           }
           .buttonStyle(.outline)
           .controlSize(.large)
@@ -376,7 +370,7 @@ struct FocusTestCheckpoint: View {
 
   private enum SheetExit {
     case changeFocus
-    case moreQuestions
+    case fullTest
   }
 
   private func leave(to exit: SheetExit) {
@@ -391,7 +385,7 @@ struct FocusTestCheckpoint: View {
     switch exit {
     case .changeFocus:
       changeFocus?()
-    case .moreQuestions:
+    case .fullTest:
       onContinueTest()
     case nil:
       break

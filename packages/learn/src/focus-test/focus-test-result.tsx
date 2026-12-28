@@ -8,7 +8,7 @@ import { ListGroup } from "../_components/list-group";
 import { OnboardingDescription } from "../onboarding/onboarding-frame";
 import { TestOutcome } from "../onboarding/test-outcome";
 import { type TestPressed } from "../placement-test/test-offer";
-import { MoreQuestionsRow, PlanFocusRow } from "./focus-test-plan-rows";
+import { FullTestRow, PlanFocusRow } from "./focus-test-plan-rows";
 import {
   type FocusTestPlanActions,
   FocusTestProposal,
@@ -79,6 +79,7 @@ function FocusTestResult({
   const words = useResultWords();
   const focus = focusTest.checkpoint?.focus ?? null;
   const lessonsSkipped = focusTest.checkpoint?.lessonsSkipped ?? 0;
+  const [next] = focusTest.offers;
 
   return (
     <TestOutcome
@@ -135,12 +136,8 @@ function FocusTestResult({
           {focus && plan.changeFocusHref && (
             <PlanFocusRow changeFocusHref={plan.changeFocusHref} focus={focus} />
           )}
-          {host === "plan" && focusTest.offer !== null && (
-            <MoreQuestionsRow
-              focusTest={focusTest}
-              onContinueTest={onContinueTest}
-              pressed={pressed}
-            />
+          {host === "plan" && next && (
+            <FullTestRow offer={next} onContinueTest={onContinueTest} pressed={pressed} />
           )}
         </ListGroup>
       )}

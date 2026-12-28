@@ -25,6 +25,7 @@ import com.zoonk.api.models.FocusTestSitting
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
+import com.zoonk.api.models.PlacementLength
 import com.zoonk.api.models.PlanChange
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -168,10 +169,11 @@ internal class FocusTestViewModel(
     /** One of the wait's reads: true when it came back. */
     suspend fun check(): Boolean = store.placements[goalId].refreshed()
 
-    fun start() =
+    /** [length]: the one the learner picked; the one offered first without it. */
+    fun start(length: PlacementLength? = null) =
         save(Pressed.Main) { asked ->
             sitting.started()
-            when (val started = store.startPlacementSitting(goalId)) {
+            when (val started = store.startPlacementSitting(goalId, length)) {
                 is WriteOutcome.Done -> {
                     enter()
                     started.value.sittingOver()?.let { close(asked, it) } ?: true
@@ -187,11 +189,11 @@ internal class FocusTestViewModel(
             }
         }
 
-    /** The result's "Answer more questions": the same start, from its other button. */
+    /** The result's full test: the same start, from its other button. */
     fun continueTest() =
         save(Pressed.Other) {
             sitting.started()
-            val started = store.startPlacementSitting(goalId)
+            val started = store.startPlacementSitting(goalId, PlacementLength.WHOLE_COURSE)
             if (started is WriteOutcome.Done) enter()
             started !is WriteOutcome.Failed && started !is WriteOutcome.Refused
         }

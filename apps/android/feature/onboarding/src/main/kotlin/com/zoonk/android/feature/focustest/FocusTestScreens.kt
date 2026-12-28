@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.focustest
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -26,6 +27,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.api.models.FocusTest
+import com.zoonk.api.models.PlacementLength
 
 /**
  * A test screen's one headline, under the test's name, and at most one
@@ -45,24 +47,29 @@ internal fun TestHeader(
 }
 
 /**
- * The Focus test's offer: in onboarding, the test or the first lesson; on the plan, the test's card and "Not now".
+ * The Focus test's offer: in onboarding, the quick test or the first lesson; on the plan, each length and "Not now".
  * [onPlan]: the plan is already the learner's, so leaving it doesn't skip a step. [firstLesson]: onboarding's first
  * lesson by its name, where it's known.
  */
 @Composable
 internal fun ColumnScope.FocusTestOffer(
     test: FocusTest,
-    minutes: Int,
     onPlan: Boolean,
     firstLesson: String?,
     pressed: Pressed?,
     failed: Boolean,
-    onStart: () -> Unit,
+    onStart: (PlacementLength) -> Unit,
     onSkip: () -> Unit,
     analytics: TestContext,
 ) {
     val focus = test.suggestsFocus
-    val card = testCard(TestRow.Quick, stringResource(R.string.focustest_title), test.offer?.questions?.toInt(), minutes)
+    val offers = if (onPlan) test.offers else test.offers.take(1)
+    val isChoice = offers.size > 1
+    val cards =
+        offers.map {
+            val name = if (isChoice) lengthName(it.length) else R.string.focustest_title
+            testCard(it.length.row, stringResource(name), it.questions.toInt(), it.minutes.toInt())
+        }
     TestOffer(
         title =
             when {
@@ -70,16 +77,29 @@ internal fun ColumnScope.FocusTestOffer(
                 focus -> stringResource(R.string.focustest_find_focus)
                 else -> stringResource(R.string.focustest_find_start)
             },
-        sentence = stringResource(if (focus) R.string.focustest_offer_sentence else R.string.focustest_offer_line),
-        cards = if (onPlan) listOf(card) else listOf(card, firstLessonCard(firstLesson)),
-        initial = TestRow.Quick,
+        sentence =
+            stringResource(
+                when {
+                    isChoice -> R.string.focustest_full_line
+                    focus -> R.string.focustest_offer_sentence
+                    else -> R.string.focustest_offer_line
+                },
+            ),
+        cards = if (onPlan) cards else cards + firstLessonCard(firstLesson),
+        initial = cards.first().id,
         pressed = pressed,
         failed = failed,
-        onChoose = { if (it == TestRow.FirstLesson) onSkip() else onStart() },
+        onChoose = { row -> offers.firstOrNull { it.length.row == row }?.let { onStart(it.length) } ?: onSkip() },
         test = analytics,
         onNotNow = onSkip.takeIf { onPlan },
     )
 }
+
+@StringRes
+private fun lengthName(length: PlacementLength): Int =
+    if (length == PlacementLength.WHOLE_COURSE) R.string.focustest_full else R.string.focustest_quick
+
+private val PlacementLength.row get() = if (this == PlacementLength.WHOLE_COURSE) TestRow.WholeCourse else TestRow.Quick
 
 /** A sitting with nothing more to ask that isn't closed yet: the learner came back to it, or closing it failed. */
 @Composable

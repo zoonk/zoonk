@@ -5,7 +5,7 @@ import { loadPlanChangeView } from "../../../plans/_utils/owned-plan";
 import { type GoalPlan } from "../../_utils/goal-skill-graph";
 import { type FocusRow, type FocusTestView } from "../focus-test-contract";
 import { type SubjectProgress } from "../focus-test-progress";
-import { type SittingOffer, getOffer, isSittingOver } from "../focus-test-sitting";
+import { type SittingOffer, isSittingOver, listOffers } from "../focus-test-sitting";
 import { type FocusTestSummaryRecord, wantsPlacementQuestions } from "../focus-test-state";
 import {
   type FocusPlan,
@@ -16,6 +16,7 @@ import {
 import { type PlacementEvidence, getPlacementBeliefs } from "../placement-beliefs";
 import { loadFocusOwnership, loadFocusProposalFacts } from "./focus-proposal-facts";
 import { type TestTurn } from "./focus-test-setup";
+import { type readFullTest } from "./full-focus-test";
 
 type FocusTestLoad = {
   colorFor: ExamAreaColor;
@@ -27,8 +28,12 @@ type FocusTestLoad = {
   sittingOver: boolean;
   /** The focus to propose now; null when none is due. */
   dueFocus: string[] | null;
-  /** The sitting a start opens now. */
-  offer: SittingOffer | null;
+  /** The sittings a start can open now, the one it opens unasked first. */
+  offers: SittingOffer[];
+  /** The topics the open full test showed, whose lessons its end leaves out. */
+  shownSkillIds: string[];
+  /** Topics a full test started now would ask that have no questions yet. */
+  unwrittenSkillIds: () => string[];
   rows: FocusRow[];
   subjects: readonly SubjectProgress[];
   summary: FocusTestSummaryRecord;
@@ -45,8 +50,11 @@ type FocusTestRead = {
     nextSkillId: string | null;
     /** Subjects quick questions can check that still have something to ask. */
     openSubjects: number;
+    /** The test open now, or the one a start opens unasked, has nothing left to ask. */
+    settled: boolean;
     waiting: boolean;
   };
+  full: ReturnType<typeof readFullTest> | null;
   plan: GoalPlan;
   tx: TransactionClient;
 };
@@ -55,13 +63,14 @@ async function loadTurnFocusTest({
   answeredOnly,
   evidence,
   found,
+  full,
   plan,
   turn,
   tx,
 }: FocusTestRead & { turn: TestTurn }): Promise<FocusTestLoad> {
   const { progress, setup, subjectOf } = turn;
   const { goal, record } = setup;
-  const settled = found.openSubjects === 0;
+  const { settled } = found;
   // Answers from other goals are a result only once they leave this goal's test nothing to ask.
   const hasResult =
     progress.answers > 0 || (settled && progress.subjects.some((subject) => subject.asked > 0));
@@ -95,8 +104,9 @@ async function loadTurnFocusTest({
     proposal: facts.waitingId ? await loadPlanChangeView(facts.waitingId, tx) : null,
   };
 
-  const offer = getOffer({
-    askable: !settled && (found.nextSkillId !== null || !wantsPlacementQuestions(goal)),
+  const offers = listOffers({
+    canAsk: !settled && (found.nextSkillId !== null || !wantsPlacementQuestions(goal)),
+    fullQuestions: full?.questions ?? 0,
     openSubjects: found.openSubjects,
     progress,
   });
@@ -111,26 +121,28 @@ async function loadTurnFocusTest({
     colorFor: setup.colorFor,
     dueFocus: focusPlan.due,
     focusChoiceId: ownership.choiceId,
-    offer,
+    offers,
     plan: focusPlan,
     planId: setup.plan.id,
     rows,
+    shownSkillIds: progress.sitting?.kind === "continuation" ? (full?.shownSkillIds ?? []) : [],
     sittingId: progress.sitting?.id ?? null,
     sittingOver: isSittingOver({ asking, progress }),
     subjects: progress.subjects,
     summary: toFocusTestSummary({
       hasResult,
       inputsKey: setup.inputsKey,
-      offer,
+      offers,
       progress,
       settled,
     }),
+    unwrittenSkillIds: () => full?.unwrittenSkillIds() ?? [],
     view: toFocusTestView({
       asking,
       colorFor: setup.colorFor,
       hasResult,
       lessonsSkipped: plan.items.filter((item) => item.status === "testedOut").length,
-      offer,
+      offers,
       plan: focusPlan,
       progress,
       rows,

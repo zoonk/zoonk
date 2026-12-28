@@ -259,22 +259,21 @@ private fun PlanRows(
                 }
             }
         }
-        test.offer?.let { offer ->
+        test.offers.firstOrNull()?.let { offer ->
             if (focusRow != null) ListDivider()
-            val count = offer.questions.takeIf { it > 0 }
             SheetRow(
                 R.drawable.ic_playlist_add,
-                stringResource(R.string.focustest_more_questions),
+                stringResource(R.string.focustest_full),
                 trailing = { Text(stringResource(R.string.placementtest_about, formatMinutes(offer.minutes.toInt(), currentLocale()))) },
             ) {
-                count?.toInt()?.let { MutedText(pluralStringResource(R.plurals.placementtest_up_to_questions, it, it)) }
+                MutedText(stringResource(R.string.focustest_full_line))
                 OutlinedButton(
                     busy = pressed == Pressed.Other,
                     onClick = onContinueTest,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = pressed != Pressed.Main,
                     size = ButtonSize.Large,
-                ) { Text(stringResource(R.string.focustest_answer_more)) }
+                ) { Text(stringResource(R.string.placementtest_start)) }
             }
         }
     }

@@ -92,7 +92,7 @@ describe("test progress while a sitting stays open", () => {
     ]);
 
     expect(placement?.complete).toBe(true);
-    expect(placement?.focusTest?.offer).toBeNull();
+    expect(placement?.focusTest?.offers).toMatchObject([{ length: "wholeCourse" }]);
     expect(placement?.focusTest?.checkpoint).toMatchObject({ fromEarlierAnswers: true });
   });
 

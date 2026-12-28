@@ -7,6 +7,7 @@ import { type PlacementState, loadPlacementWithSummary } from "./_utils/load-pla
 import { openPlacementAttempt } from "./_utils/placement-attempt";
 import { openTestSitting, saveTestSummary } from "./_utils/test-sitting";
 import { type PlacementSittingInput } from "./focus-test-contract";
+import { type SittingOffer } from "./focus-test-sitting";
 
 export type PlacementSittingResult =
   | { placement: PlacementState; status: "ready" }
@@ -14,10 +15,22 @@ export type PlacementSittingResult =
   | { status: "unauthorized" }
   | { status: "unavailable" };
 
+function pickOffer({
+  length,
+  offers,
+}: {
+  length: PlacementSittingInput["length"];
+  offers: readonly SittingOffer[];
+}): SittingOffer | null {
+  const kind = length === "wholeCourse" ? "continuation" : "first";
+  return (length && offers.find((offer) => offer.kind === kind)) ?? offers[0] ?? null;
+}
+
 /**
  * Opens an exam goal's next sitting, the first or a further one, and marks its Focus test started.
  * Asking again while a sitting is open returns that sitting; one with nothing left to ask is
- * finished first. With nothing to ask at all, the state comes back with no sitting.
+ * finished first. With nothing to ask at all, the state comes back with no sitting. A `length` the
+ * goal doesn't offer now opens the one it does.
  * `unavailable`: the goal does not use course placement or Focus.
  */
 export async function startPlacementSitting({
@@ -61,14 +74,15 @@ export async function startPlacementSitting({
 
   const finished = test.sittingId
     ? await completePlacement({ goal, plan, sittingId: test.sittingId, timeZone })
-    : { offer: test.offer, state: open.state };
+    : { settled: test, state: open.state };
 
   if (!finished) {
     const { state } = await loadPlacementWithSummary({ goalId, userId });
     return { placement: state, status: "ready" };
   }
 
-  const { offer, state } = finished;
+  const { settled, state } = finished;
+  const offer = settled && pickOffer({ length: input.length, offers: settled.offers });
 
   if (!state.focusTest || !offer) {
     return { placement: state, status: "ready" };
@@ -77,9 +91,11 @@ export async function startPlacementSitting({
   await openTestSitting({
     focusChoiceAtStart: test.focusChoiceId,
     goal,
+    hasResult: state.focusTest.checkpoint !== null,
     now,
     offer,
     planId: test.planId,
+    unwrittenSkillIds: offer.kind === "continuation" ? settled.unwrittenSkillIds() : [],
   });
 
   const opened = await saveTestSummary({ goalId, timeZone, today, userId });

@@ -1,0 +1,191 @@
+import { type Filter, db, eq, matching, tables } from "@zoonk/db";
+import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
+import { describe, expect, it } from "vitest";
+import { listOwed } from "../../_test-utils/follow-ups";
+import { getGoalPath } from "../../plans/get-goal-plan";
+import { decidePathChange } from "../../plans/path/decide-path-change";
+import { PLAN_SHOWN, examTestGoalFixture } from "../_test-utils/exam-test-goal";
+import { lowGuessTapItems } from "../_test-utils/placement-tap-items";
+import { answerPlacementQuestion } from "./answer-placement-question";
+import { finishGoalPlacement } from "./finish-goal-placement";
+import { getGoalPlacement } from "./get-goal-placement";
+import { startPlacementSitting } from "./start-placement-sitting";
+
+const DONT_KNOW = { dontKnow: true } as const;
+
+/** Two subjects of four topics each, where each topic builds on the one before it. */
+async function fullTestGoal({ written = true } = {}) {
+  const fixture = await examTestGoalFixture({
+    goal: PLAN_SHOWN,
+    subjects: [
+      { name: "Direito", questions: 40, skills: 4 },
+      { name: "Português", questions: 30, skills: 4 },
+    ],
+  });
+
+  const { goal, plan, skills, subjectOf } = fixture;
+
+  await Promise.all(
+    skills.flatMap((skill, index) => {
+      const basic = skills[index - 1];
+
+      return basic?.area === skill.area
+        ? [skillPrerequisiteFixture({ prerequisiteId: basic.id, skillId: skill.id })]
+        : [];
+    }),
+  );
+
+  const bank = written ? await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id))) : [];
+  const answers = new Map(bank.flat().map(({ answer, item }) => [item.id, answer]));
+
+  const start = async () => {
+    const result = await startPlacementSitting({
+      goalId: goal.id,
+      input: { length: "wholeCourse" },
+    });
+
+    if (result.status !== "ready") {
+      throw new Error(`The full test didn't start: ${result.status}`);
+    }
+
+    return result.placement;
+  };
+
+  /** Answers to the end: right on the topics of `knows`, "I don't know yet" on the rest. */
+  const answerAll = async (knows: (subject: string | null) => boolean) => {
+    let placement = await start();
+
+    while (placement.next) {
+      const { itemId, skillId } = placement.next;
+      const right = answers.get(itemId);
+
+      if (!right) {
+        throw new Error("The full test asked a question a guess could pass");
+      }
+
+      // oxlint-disable-next-line no-await-in-loop -- Each answer decides the next question.
+      const result = await answerPlacementQuestion({
+        goalId: goal.id,
+        input: {
+          answer: knows(subjectOf(skillId)) ? right : DONT_KNOW,
+          durationMs: 10_000,
+          itemId,
+        },
+      });
+
+      if (result.status !== "ready") {
+        throw new Error(`The answer wasn't taken: ${result.status}`);
+      }
+
+      ({ placement } = result);
+    }
+
+    return placement;
+  };
+
+  const skippedAreas = async () => {
+    const where = { planId: plan.id, status: "testedOut" } satisfies Filter<"planItems">;
+    const items = await db.query.planItems.findMany({ columns: { skillId: true }, where });
+    return items.map((item) => subjectOf(item.skillId ?? undefined));
+  };
+
+  return { ...fixture, answerAll, skippedAreas, start };
+}
+
+describe("an exam goal's full Focus test", () => {
+  it("is offered beside the quick test, and alone once the quick one has an answer", async () => {
+    const { goal } = await fullTestGoal();
+
+    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
+      placement: {
+        focusTest: {
+          offer: { questions: 6 },
+          offers: [
+            { length: "quick", minutes: 3, questions: 6 },
+            { length: "wholeCourse", minutes: 9, questions: 16 },
+          ],
+        },
+      },
+    });
+
+    const quick = await startPlacementSitting({ goalId: goal.id, input: {} });
+    const itemId = (quick.status === "ready" && quick.placement.next?.itemId) || "";
+
+    await answerPlacementQuestion({
+      goalId: goal.id,
+      input: { answer: DONT_KNOW, durationMs: 10_000, itemId },
+    });
+
+    await expect(finishGoalPlacement({ goalId: goal.id, input: {} })).resolves.toMatchObject({
+      completion: { focusTest: { offers: [{ length: "wholeCourse" }] } },
+    });
+  });
+
+  it("skips what the learner knows with the basics under it, once, and Undo brings it back", async () => {
+    const { answerAll, goal, skippedAreas } = await fullTestGoal();
+    const last = await answerAll((subject) => subject === "Direito");
+
+    // Two on the topic Direito's others lead to, and three misses that end Português.
+    expect(last).toMatchObject({ answered: 5, status: "done" });
+
+    const finished = await finishGoalPlacement({ goalId: goal.id, input: {} });
+
+    expect(finished).toMatchObject({
+      completion: {
+        finish: { lessonsSkipped: 4 },
+        focusTest: { checkpoint: { focus: { rows: [{ subject: { name: "Português" } }] } } },
+        lessonsSkipped: 4,
+      },
+    });
+
+    await expect(skippedAreas()).resolves.toStrictEqual(Array.from({ length: 4 }, () => "Direito"));
+
+    await finishGoalPlacement({ goalId: goal.id, input: {} });
+
+    const path = await getGoalPath(goal.id);
+
+    const skips =
+      path.status === "ready"
+        ? path.plan.changes.filter((change) => change.kind === "testedOut")
+        : [];
+
+    expect(skips).toMatchObject([{ canUndo: true, lessonsKnown: 4 }]);
+
+    await decidePathChange({
+      changeId: skips[0]!.id,
+      decision: { status: "undone" },
+      goalId: goal.id,
+    });
+
+    await expect(skippedAreas()).resolves.toStrictEqual([]);
+  });
+
+  it("has its missing questions written when it starts, and waits for the first", async () => {
+    const { goal, plan, skills, start, user } = await fullTestGoal({ written: false });
+
+    await expect(start()).resolves.toMatchObject({ next: null, status: "waitingForQuestions" });
+
+    const owed = await listOwed(user.id);
+    const input = owed.find((entry) => entry.kind === "preparePlacementItems")?.input;
+
+    expect(input).toMatchObject({ goalId: goal.id, skillIds: expect.any(Array) });
+
+    await lowGuessTapItems(skills[3]!.id);
+
+    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
+      placement: { next: { skillId: skills[3]!.id }, status: "asking" },
+    });
+
+    await db
+      .update(tables.plans)
+      .set({ placementPreparedAt: new Date() })
+      .where(eq(tables.plans.id, plan.id));
+
+    await db.delete(tables.items).where(matching.items({ skillId: skills[3]!.id }));
+
+    // Nothing came of the writing, so the test ends instead of waiting on it.
+    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
+      placement: { next: null, status: "done" },
+    });
+  });
+});

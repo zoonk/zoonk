@@ -1,5 +1,5 @@
 import { type TestProgress } from "./focus-test-progress";
-import { type SittingKind, getSittingQuestions } from "./focus-test-rules";
+import { type SittingKind, getQuickTestQuestions, isFullTestChoice } from "./focus-test-rules";
 import { getTestMinutes } from "./test-minutes";
 
 /** What the sitting can still do, from what the engine found to ask next. */
@@ -32,39 +32,45 @@ export function isSittingOver({
   return sitting.left <= 0 || asking.settled || !(asking.nextSubject !== null || asking.waiting);
 }
 
-/** A sitting as a start would open it; the API says only its `minutes`. */
+/** A sitting as a start would open it. */
 export type SittingOffer = { kind: SittingKind; minutes: number; questions: number };
 
+function toOffers(kind: SittingKind, questions: number): SittingOffer[] {
+  return questions > 0 ? [{ kind, minutes: getTestMinutes(questions), questions }] : [];
+}
+
 /**
- * The sitting a start opens now. A sitting with no answer yet is still offered as it was promised,
- * so the invitation reads the same after "Start"; null once it has an answer, and when nothing
- * can be asked.
+ * The sittings a start can open now, the one it opens unasked first: the quick test until the
+ * learner has an answer, with the full one beside it when it's really longer, and the full one from
+ * then on. A sitting with no answer yet is still offered as it was promised, so the invitation reads
+ * the same after "Start"; none once it has an answer.
  */
-export function getOffer({
-  askable,
+export function listOffers({
+  canAsk,
+  fullQuestions,
   openSubjects,
   progress,
 }: {
-  /** A start has something to ask: a question is ready, being written, or about to be. */
-  askable: boolean;
+  /** A quick question is ready, being written, or about to be. */
+  canAsk: boolean;
+  /** 0 when the full test has nothing to ask. */
+  fullQuestions: number;
   /** Subjects quick questions can check that still have something to ask. */
   openSubjects: number;
   progress: TestProgress;
-}): SittingOffer | null {
-  const { sitting } = progress;
+}): SittingOffer[] {
+  const { answers, sitting } = progress;
 
-  if (!askable || (sitting && sitting.answered > 0)) {
-    return null;
+  if (sitting) {
+    return sitting.answered > 0 ? [] : toOffers(sitting.kind, sitting.questions);
   }
 
-  const kind = sitting?.kind ?? (progress.answers > 0 ? "continuation" : "first");
+  const full = toOffers("continuation", fullQuestions);
 
-  const questions =
-    sitting?.questions ?? getSittingQuestions({ kind, quickSubjects: openSubjects });
-
-  if (questions === 0) {
-    return null;
+  if (answers > 0) {
+    return full;
   }
 
-  return { kind, minutes: getTestMinutes(questions), questions };
+  const quick = toOffers("first", canAsk ? getQuickTestQuestions(openSubjects) : 0);
+  return quick.length === 0 || isFullTestChoice(fullQuestions) ? [...quick, ...full] : quick;
 }

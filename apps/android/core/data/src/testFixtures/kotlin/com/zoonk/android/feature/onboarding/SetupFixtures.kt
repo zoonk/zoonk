@@ -165,7 +165,7 @@ fun focusTestOf(
     checkpoint: String? = null,
 ) = """
     {"suggestsFocus":true,"subjects":[${focusSubjects(asked).joinToString(",")}],
-     "sitting":${sitting ?: "null"},"offer":${offer ?: "null"},"checkpoint":${checkpoint ?: "null"}}
+     "sitting":${sitting ?: "null"},"offer":${offer ?: "null"},"offers":[${offer?.let { """{"length":"quick",${it.trim().removePrefix("{")}""" }.orEmpty()}],"checkpoint":${checkpoint ?: "null"}}
     """.trimIndent()
 
 private fun stageOf(

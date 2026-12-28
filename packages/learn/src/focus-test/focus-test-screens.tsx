@@ -1,21 +1,26 @@
 "use client";
 
-import { type FocusTestOffer } from "@zoonk/core/learner/placement/focus-test-contract";
+import { type FocusTestLengthOffer } from "@zoonk/core/learner/placement/focus-test-contract";
 import { useExtracted } from "next-intl";
 import { TestOutcome } from "../onboarding/test-outcome";
 import { useTestOfferTexts } from "../placement-test/placement-test-offers";
 import { TestOffer, type TestPressed } from "../placement-test/test-offer";
 import { type FocusTestHost } from "./focus-test-result";
-import { useFocusTestLine, useFocusTestTitle, useSeeResultLabel } from "./use-focus-test-texts";
+import {
+  useFocusTestLine,
+  useFocusTestNames,
+  useFocusTestTitle,
+  useSeeResultLabel,
+} from "./use-focus-test-texts";
 
-type OfferChoice = "firstLesson" | "focusTest";
+type OfferChoice = FocusTestLengthOffer["length"] | "firstLesson";
 
-/** Onboarding offers the test beside a first lesson; the Plan offers the test alone. */
+/** Onboarding offers the quick test beside a first lesson; the Plan offers every length it has. */
 export function FocusTestInvitation({
   failed,
   firstLessonTitle,
   host,
-  next,
+  offers,
   onShown,
   onSkip,
   onStart,
@@ -25,10 +30,10 @@ export function FocusTestInvitation({
   failed: boolean;
   firstLessonTitle: string | null;
   host: FocusTestHost;
-  next: FocusTestOffer;
+  offers: readonly FocusTestLengthOffer[];
   onShown: () => void;
   onSkip: () => void;
-  onStart: () => void;
+  onStart: (length: FocusTestLengthOffer["length"]) => void;
   pressed: TestPressed;
   suggestsFocus: boolean;
 }) {
@@ -37,22 +42,31 @@ export function FocusTestInvitation({
   const line = useFocusTestLine();
   const texts = useTestOfferTexts();
 
-  const test = texts.test<OfferChoice>({
-    label: t("Focus test"),
-    minutes: next.minutes,
-    questions: next.questions,
-    value: "focusTest",
-  });
+  const names = useFocusTestNames();
+  const [first] = offers;
+
+  if (!first) {
+    return null;
+  }
+
+  const toCard = ({ length, minutes, questions }: FocusTestLengthOffer, label: string) =>
+    texts.test<OfferChoice>({ label, minutes, questions, value: length });
+
+  const start = (choice: OfferChoice) => (choice === "firstLesson" ? onSkip() : onStart(choice));
+
+  const isChoice = offers.length > 1;
 
   if (host === "plan") {
     return (
       <TestOffer<OfferChoice>
-        cards={[test]}
-        description={line.offer(suggestsFocus)}
+        cards={offers.map((offer) =>
+          toCard(offer, isChoice ? names[offer.length] : t("Focus test")),
+        )}
+        description={isChoice ? line.full : line.offer(suggestsFocus)}
         failed={failed}
-        initial="focusTest"
+        initial={first.length}
         onShown={onShown}
-        onStart={onStart}
+        onStart={start}
         other={{ label: t("Not now"), onPress: onSkip }}
         pressed={pressed}
         title={title(suggestsFocus)}
@@ -62,10 +76,10 @@ export function FocusTestInvitation({
 
   return (
     <TestOffer<OfferChoice>
-      cards={[test, texts.firstLesson(firstLessonTitle)]}
+      cards={[toCard(first, t("Focus test")), texts.firstLesson(firstLessonTitle)]}
       description={line.offer(suggestsFocus)}
       failed={failed}
-      initial="focusTest"
+      initial={first.length}
       mainLabel={(choice) =>
         choice === "firstLesson"
           ? t("Continue")
@@ -75,7 +89,7 @@ export function FocusTestInvitation({
             })
       }
       onShown={onShown}
-      onStart={(choice) => (choice === "firstLesson" ? onSkip() : onStart())}
+      onStart={start}
       pressed={pressed}
       title={texts.startTitle}
     />

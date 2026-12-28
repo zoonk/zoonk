@@ -86,6 +86,7 @@ enum AnalyticsEvent: Equatable {
     case quick
     case testOut = "test_out"
     case notNow = "not_now"
+    case wholeCourse = "whole_course"
   }
 
   case activityAbandoned(

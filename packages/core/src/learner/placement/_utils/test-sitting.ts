@@ -20,21 +20,28 @@ import { summaryInputsKey } from "./focus-test-setup";
 import { loadPlacementWithSummary } from "./load-placement-state";
 
 /**
- * Opens the sitting the offer promised; one already open stays as it is. The first start also
- * owes the questions a plan build skipped for a learner who passed placement by.
+ * Opens the sitting the offer promised; one already open stays as it is. A full test owes the
+ * questions it has none of, and the first quick one those a plan build skipped for a learner who
+ * passed placement by.
  */
 export async function openTestSitting({
   focusChoiceAtStart,
   goal,
+  hasResult,
   now,
   offer,
   planId,
+  unwrittenSkillIds,
 }: {
   focusChoiceAtStart: string | null;
   goal: Pick<Goal, "details" | "id" | "planRevealedAt" | "userId">;
+  /** An earlier sitting has a result, so this one continues the test. */
+  hasResult: boolean;
   now: Date;
   offer: Pick<SittingOffer, "kind" | "questions">;
   planId: string;
+  /** Topics a full test asks that have no questions yet: its start owes them. */
+  unwrittenSkillIds: readonly string[];
 }): Promise<void> {
   const at = now.toISOString();
 
@@ -52,8 +59,10 @@ export async function openTestSitting({
                   answered: 0,
                   id: randomUUID(),
                   kind: offer.kind,
+                  ...(unwrittenSkillIds.length > 0 && { preparing: [...unwrittenSkillIds] }),
                   questions: offer.questions,
                   sortsOptions: true,
+                  startedAt: at,
                 },
                 startedAt: record.startedAt ?? at,
               },
@@ -65,7 +74,10 @@ export async function openTestSitting({
         return unchanged(null);
       }
 
-      if (saved.before.startedAt !== null || !isPlacementSkipped(goal)) {
+      const owesQuick =
+        offer.kind === "first" && saved.before.startedAt === null && isPlacementSkipped(goal);
+
+      if (!owesQuick && unwrittenSkillIds.length === 0) {
         return saved.after.sitting;
       }
 
@@ -80,7 +92,14 @@ export async function openTestSitting({
       await oweFollowUps({
         db: tx,
         followUps: [
-          { input: { goalId: goal.id, waitsForNotice: true }, kind: "preparePlacementItems" },
+          {
+            input: {
+              goalId: goal.id,
+              ...(unwrittenSkillIds.length > 0 && { skillIds: [...unwrittenSkillIds] }),
+              waitsForNotice: true,
+            },
+            kind: "preparePlacementItems",
+          },
         ],
         userId: goal.userId,
       });
@@ -99,20 +118,16 @@ export async function openTestSitting({
     test: "focus",
   });
 
-  const continuation = sitting.kind === "continuation";
+  const pickedRow = sitting.kind === "continuation" ? "whole_course" : testStartRow(goal);
 
   const events: AnalyticsEvent[] = [
     {
       name: "Test Started",
-      properties: {
-        ...properties,
-        resumed: false,
-        row: continuation ? "continue" : testStartRow(goal),
-      },
+      properties: { ...properties, resumed: false, row: hasResult ? "continue" : pickedRow },
     },
   ];
 
-  if (continuation) {
+  if (hasResult) {
     events.unshift({
       name: "Test Continued",
       properties: { ...properties, from_part: 1, reason: "more_focus" },

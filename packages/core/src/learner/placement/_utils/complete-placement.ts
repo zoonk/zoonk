@@ -8,12 +8,15 @@ import { unlessPlanConflict } from "../../../plans/plan-conflict";
 import { refreshGoalPath } from "../../../plans/refresh-goal-path";
 import { type GoalPlan } from "../../_utils/goal-skill-graph";
 import { type FocusTestView } from "../focus-test-contract";
-import { type SittingOffer } from "../focus-test-sitting";
 import { readFocusTestRecord } from "../focus-test-state";
 import { type placementFinishSchema } from "../placement-contract";
 import { applyPlacement } from "./apply-placement";
-import { beginSittingCompletion, closeTestSitting } from "./finish-test-sitting";
-import { type PlacementState } from "./load-placement-state";
+import {
+  type ClosedSitting,
+  beginSittingCompletion,
+  closeTestSitting,
+} from "./finish-test-sitting";
+import { type PlacementLoad, type PlacementState } from "./load-placement-state";
 import { type PlacementAttemptView, type PlacementResult } from "./placement-attempt-record";
 import { settleFocusTest } from "./settle-focus-test";
 
@@ -31,6 +34,73 @@ export type PlacementCompletion = {
   result?: PlacementResult | null;
   testedOutPlanItemIds: string[];
 };
+
+function countSkipped(writes: readonly ({ lessonsSkipped: number } | null)[]): number {
+  return writes.reduce((sum, write) => sum + (write?.lessonsSkipped ?? 0), 0);
+}
+
+function toCompletion({
+  applied,
+  closed,
+  lessonsSkipped,
+  state,
+}: {
+  applied: Awaited<ReturnType<typeof applyPlacement>>;
+  closed: ClosedSitting | null;
+  lessonsSkipped: number;
+  state: PlacementState;
+}): PlacementCompletion {
+  return {
+    areas: state.areas,
+    changeId: applied.changeId,
+    complete: state.complete,
+    ...(closed && {
+      finish: {
+        answered: closed.answered,
+        end: closed.end,
+        lessonsSkipped,
+        unknowns: closed.dontKnow,
+      },
+    }),
+    focusTest: state.focusTest,
+    knownSkillIds: state.knownSkillIds,
+    lessonsSkipped,
+    testedOutPlanItemIds: [
+      ...applied.testedOutPlanItemIds,
+      ...(closed?.testedOutPlanItemIds ?? []),
+    ],
+  };
+}
+
+function trackFinishedSitting({
+  closed,
+  goal,
+  lessonsSkipped,
+}: {
+  closed: ClosedSitting;
+  goal: Goal;
+  lessonsSkipped: number;
+}) {
+  trackTestEvents(goal, [
+    {
+      name: "Test Finished",
+      properties: {
+        ...testEventContext(goal, {
+          attemptId: closed.id,
+          questions: closed.questions,
+          test: "focus",
+        }),
+        answered: closed.answered,
+        duration_ms: closed.durationMs,
+        end: closed.end,
+        lessons_skipped: lessonsSkipped,
+        levels_skipped: 0,
+        parts_left: 0,
+        unknowns: closed.dontKnow,
+      },
+    },
+  ]);
+}
 
 /**
  * Applies every answer so far to where the plan starts. An exam goal's sitting stops taking answers first,
@@ -50,8 +120,8 @@ export async function completePlacement({
   timeZone: string;
 }): Promise<{
   completion: PlacementCompletion;
-  /** The sitting an exam goal's start would open after this finish. */
-  offer: SittingOffer | null;
+  /** An exam goal's test after this finish, with the sittings a start can open. */
+  settled: PlacementLoad["focusTest"];
   state: PlacementState;
 } | null> {
   const { id: goalId, userId } = goal;
@@ -90,56 +160,20 @@ export async function completePlacement({
     return null;
   }
 
+  const lessonsSkipped = countSkipped([applied, closed]);
+
   if (closed) {
-    trackTestEvents(goal, [
-      {
-        name: "Test Finished",
-        properties: {
-          ...testEventContext(goal, {
-            attemptId: closed.id,
-            questions: closed.questions,
-            test: "focus",
-          }),
-          answered: closed.answered,
-          duration_ms: closed.durationMs,
-          end: closed.end,
-          lessons_skipped: applied.lessonsSkipped,
-          levels_skipped: 0,
-          parts_left: 0,
-          unknowns: closed.dontKnow,
-        },
-      },
-    ]);
+    trackFinishedSitting({ closed, goal, lessonsSkipped });
   }
 
-  const { offer, state } = tested
+  const { focusTest: settled, state } = tested
     ? await settleFocusTest({
         goalId,
         timeZone,
         today: getDateInTimeZone({ date: now, timeZone }),
         userId,
       })
-    : { offer: null, state: applied.state };
+    : { focusTest: null, state: applied.state };
 
-  return {
-    completion: {
-      areas: state.areas,
-      changeId: applied.changeId,
-      complete: state.complete,
-      ...(closed && {
-        finish: {
-          answered: closed.answered,
-          end: closed.end,
-          lessonsSkipped: applied.lessonsSkipped,
-          unknowns: closed.dontKnow,
-        },
-      }),
-      focusTest: state.focusTest,
-      knownSkillIds: state.knownSkillIds,
-      lessonsSkipped: applied.lessonsSkipped,
-      testedOutPlanItemIds: applied.testedOutPlanItemIds,
-    },
-    offer,
-    state,
-  };
+  return { completion: toCompletion({ applied, closed, lessonsSkipped, state }), settled, state };
 }

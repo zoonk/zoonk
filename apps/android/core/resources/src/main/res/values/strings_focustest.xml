@@ -24,8 +24,6 @@
     <string name="focustest_subjects">Subjects</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Done</string>
-    <!-- Button on the Focus test's result: continues the test with more questions. -->
-    <string name="focustest_answer_more">Answer more questions</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">Give these subjects more time?</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
@@ -89,6 +87,9 @@
     <string name="focustest_chip_hand_picked">Your choice</string>
     <!-- Beside "Your plan's focus": the plan gives no subject more time. -->
     <string name="focustest_chip_declined">None</string>
-    <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
-    <string name="focustest_more_questions">More questions</string>
+    <!-- The shorter of the Focus test's two lengths, on the card that offers it. -->
+    <string name="focustest_quick">Quick test</string>
+    <!-- The longer of the Focus test's two lengths, on the card or row that offers it. -->
+    <string name="focustest_full">Full test</string>
+    <string name="focustest_full_line">The full test also finds lessons you can skip.</string>
 </resources>

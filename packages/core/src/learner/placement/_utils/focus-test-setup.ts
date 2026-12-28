@@ -4,6 +4,8 @@ import { type Goal } from "@zoonk/db";
 import { type ExamAreaColor, getExamAreaColor } from "../../../exams/exam-area-colors";
 import { toListeningExam } from "../../../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../../../exams/listening/listening-skills";
+import { readMockStructure } from "../../../exams/mocks/_utils/read-mock-structure";
+import { findExamQuestions } from "../../../exams/mocks/mock-structure";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { getExamChoiceFormats } from "../../../library/exams/exam-choice-format";
 import { readNoticeFormats } from "../../../library/exams/notice-formats";
@@ -29,6 +31,8 @@ export type TestSetup = {
   colorFor: ExamAreaColor;
   goal: TestGoal;
   inputsKey: string;
+  /** How many questions the exam's own paper asks; null when nothing says. */
+  paperQuestions: number | null;
   plan: { focusAreas: string[]; id: string };
   record: FocusTestRecord | null;
   subjects: TestSubject[];
@@ -83,6 +87,17 @@ export function summaryInputsKey({ goal, graph, settings }: SummaryInputs): stri
   return createHash("sha256").update(JSON.stringify(inputs)).digest("hex");
 }
 
+function getPaperQuestions({ goal, settings }: Pick<SummaryInputs, "goal" | "settings">) {
+  const blueprint = goal.examBlueprint;
+
+  return blueprint
+    ? (findExamQuestions({
+        noticeQuestions: null,
+        structure: readMockStructure({ blueprint, picks: settings }),
+      })?.questions ?? null)
+    : null;
+}
+
 /** Only an exam goal's placement is a Focus test. */
 export function toTestSetup({
   goal,
@@ -108,6 +123,7 @@ export function toTestSetup({
     colorFor,
     goal,
     inputsKey: summaryInputsKey({ goal, graph, settings }),
+    paperQuestions: getPaperQuestions({ goal, settings }),
     plan: { focusAreas: settings.focusAreas, id: plan.id },
     record: readFocusTestRecord(goal),
     subjects: listGoalSubjects({ colorFor, goal, graph, settings, structure }),
@@ -118,6 +134,12 @@ export function toTestSetup({
 export function getTestStart(setup: TestSetup | null): Date | null {
   const startedAt = setup?.record?.startedAt;
   return startedAt ? new Date(startedAt) : null;
+}
+
+/** When the questions the open test still waits for were owed. */
+export function getQuestionsOwedAt(setup: TestSetup | null): Date | null {
+  const startedAt = setup?.record?.sitting?.startedAt;
+  return startedAt ? new Date(startedAt) : getTestStart(setup);
 }
 
 export type TestTurn = {

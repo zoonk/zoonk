@@ -172,33 +172,44 @@ struct FocusTestFlow: View {
       ) {
         save(.main) { try await onDone() }
       } onContinueTest: {
-        save(.other, start)
+        save(.other) { try await start(.wholeCourse) }
       }
     }
   }
 
-  /// Onboarding's test or "First lesson"; the plan's one test with its facts.
+  /// Onboarding's quick test; the plan's every length.
   private func invitation(_ focusTest: FocusTest) -> some View {
     let findsFocus = focusTest.suggestsFocus
-    let test = TestCopy.testCard(
-      label: String(localized: FocusTestCopy.name), questions: focusTest.offer?.questions,
-      minutes: focusTest.offer?.minutes)
     let onboarding = host == .onboarding
+    let offers = onboarding ? Array(focusTest.offers.prefix(1)) : focusTest.offers
+    let isChoice = offers.count > 1
+    let questions = offers.first?.questions
 
     return TestOffer(
-      cards: [test],
+      cards: offers.map { offer in
+        TestCopy.testCard(
+          offer.length.row,
+          label: String(
+            localized: isChoice ? FocusTestCopy.name(of: offer.length) : FocusTestCopy.name),
+          questions: offer.questions, minutes: offer.minutes)
+      },
       title: Text(FocusTestCopy.title(findsFocus: findsFocus)),
-      description: onboarding ? nil : Text(FocusTestCopy.offerLine(findsFocus: findsFocus)),
+      description: onboarding
+        ? nil
+        : Text(isChoice ? FocusTestCopy.fullLine : FocusTestCopy.offerLine(findsFocus: findsFocus)),
       says: onboarding ? Text(FocusTestCopy.offerLine(findsFocus: findsFocus)) : nil,
-      preselected: .quick, context: context(questions: focusTest.offer?.questions),
+      preselected: offers.first?.length.row ?? .quick, context: context(questions: questions),
       isSaving: pressed != nil, failed: failed,
       onNotNow: {
-        UsageAnalytics.track(.testSkipped(context(questions: focusTest.offer?.questions)))
+        UsageAnalytics.track(.testSkipped(context(questions: questions)))
         // Onboarding saves its step's skip; the plan starts from the level the learner gave.
         save(.other) { try await leave(closing: onboarding) }
       },
       isOnboarding: onboarding,
-      onStart: { _ in save(.main, start) })
+      onStart: { row in
+        let length = offers.first { $0.length.row == row }?.length
+        save(.main) { try await start(length) }
+      })
   }
 
   private func context(questions: Int?, attemptID: String? = nil) -> AnalyticsEvent.TestContext {
@@ -270,7 +281,7 @@ struct FocusTestFlow: View {
       onRetry: { failure in
         // A writer that failed starts again from the sitting's start; a lost connection reads again.
         if failure == .generation {
-          save(.main, start)
+          save(.main) { try await start() }
         } else {
           reached = .waiting(answered: answered, failure: nil, sitting: phase.sitting)
           waitRound += 1
@@ -288,11 +299,12 @@ struct FocusTestFlow: View {
     tasks.save(button, pressed: $pressed, failed: $failed, action)
   }
 
-  /// Opens the next sitting; asked again, it answers with the one already open.
-  private func start() async throws {
+  /// Opens a sitting of `length`, or the one offered first; asked again, it answers with the one open.
+  private func start(_ length: FocusTest.Length? = nil) async throws {
     visit.started()
     try await show(
-      try await update.reading { try await store.startPlacementSitting(goalID: goalID) })
+      try await update.reading { try await store.startPlacementSitting(goalID: goalID, length: length)
+      })
   }
 
   private func startOnOpen() async {

@@ -13,8 +13,11 @@ const sittingSchema = z.object({
   end: placementFinishSchema.shape.end.optional(),
   id: z.string(),
   kind: z.enum(["continuation", "first"]),
+  /** The topics a full test had questions written for as it started. */
+  preparing: z.array(z.string()).optional(),
   questions: z.int().min(1),
   sortsOptions: z.literal(true).optional(),
+  startedAt: z.iso.datetime().optional(),
 });
 
 const suggestedSubjectSchema = z.object({
