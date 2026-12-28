@@ -23,8 +23,8 @@ import {
   translateAcademyStep,
 } from "./steps";
 
-/** One writing, its checks, about 15 pictures and the page's other languages. */
-const ACADEMY_MICROS = 400_000;
+/** One writing, its checks, about 25 pictures and the page's other languages. */
+const ACADEMY_MICROS = 460_000;
 
 const MATERIAL_POLL = "5s";
 /** Past five minutes, the courses are written from what was read by then. */
