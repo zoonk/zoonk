@@ -68,12 +68,14 @@ internal fun ColumnScope.FocusTestCheckpoint(
 
     val lessons = checkpoint.lessonsSkipped.toInt()
     val answer = plan?.answer
+    // "Your plan stays as it was" would deny the lessons it just skipped.
+    val said = answer?.takeUnless { it.status == PathPlanChangeDecisionInput.Status.DECLINED && lessons > 0 }
     SetupContent {
         val earlier = if (checkpoint.fromEarlierAnswers) stringResource(R.string.focustest_from_earlier_answers) else null
         TestHeader(
             title = resultTitle(focus, lessons),
-            description = answer?.let { outcomeLine(it) } ?: earlier,
-            announced = answer != null,
+            description = said?.let { outcomeLine(it) } ?: earlier,
+            announced = said != null,
         )
         if (plan != null && answer != null) Undo(answer, plan)
         if (focus != null) {

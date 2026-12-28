@@ -36,7 +36,7 @@ struct FocusTestCheckpoint: View {
     }
     .presentsSheet(item: $sheet, onDismiss: leaveSheet, content: sheetContent)
     // The answer's buttons leave with it, so VoiceOver says what it did.
-    .announcesStatus(decision.map(Self.answerLine))
+    .announcesStatus(saidDecision.map(Self.answerLine))
     .testTop(.open)
     .onDisappear {
       proposalSave.leave()
@@ -45,6 +45,12 @@ struct FocusTestCheckpoint: View {
   }
 
   private var focus: FocusTest.Focus? { focusTest.checkpoint?.focus }
+
+  /// "Your plan stays as it was" would deny the lessons it just skipped.
+  private var saidDecision: PlanChangeDecision? {
+    let skips = (focusTest.checkpoint?.lessonsSkipped ?? 0) > 0
+    return decision == .declined && skips ? nil : decision
+  }
 
   /// The focus the test proposes for a plan that's already there, until the learner answers it.
   private var waitingProposal: TodayView.PlanChange? {
@@ -103,8 +109,8 @@ struct FocusTestCheckpoint: View {
             supporting: decision == nil ? earlierAnswersLine : nil
           )
 
-          if let decision {
-            answerLead(decision)
+          if let saidDecision {
+            answerLead(saidDecision)
           }
         }
       }
