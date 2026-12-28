@@ -93,3 +93,11 @@ export function wantsPlacementQuestions(goal: GoalDetails): boolean {
     readPlacementAttempt(goal).attempt !== null
   );
 }
+
+/** The open test never asks a question twice, so ones already answered leave its topics short. */
+export function asksUnseenQuestions(goal: GoalDetails): boolean {
+  return (
+    readPlacementAttempt(goal).attempt !== null ||
+    readFocusTestRecord(goal)?.sitting?.kind === "continuation"
+  );
+}

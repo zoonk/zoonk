@@ -19,6 +19,8 @@ import { type TestTurn } from "./focus-test-setup";
 import { type readFullTest } from "./full-focus-test";
 
 type FocusTestLoad = {
+  /** Topics an answer to the open full test still counts for. */
+  answerableSkillIds: string[];
   colorFor: ExamAreaColor;
   focusChoiceId: string | null;
   planId: string;
@@ -58,6 +60,12 @@ type FocusTestRead = {
   plan: GoalPlan;
   tx: TransactionClient;
 };
+
+function countSkippedLessons({ items }: GoalPlan): number {
+  return items
+    .filter((item) => item.status === "testedOut" && item.skillIds.length > 0)
+    .reduce((sum, item) => sum + item.lessonCount, 0);
+}
 
 async function loadTurnFocusTest({
   answeredOnly,
@@ -118,6 +126,7 @@ async function loadTurnFocusTest({
   };
 
   return {
+    answerableSkillIds: full?.answerableSkillIds ?? [],
     colorFor: setup.colorFor,
     dueFocus: focusPlan.due,
     focusChoiceId: ownership.choiceId,
@@ -125,7 +134,7 @@ async function loadTurnFocusTest({
     plan: focusPlan,
     planId: setup.plan.id,
     rows,
-    shownSkillIds: progress.sitting?.kind === "continuation" ? (full?.shownSkillIds ?? []) : [],
+    shownSkillIds: full?.shownSkillIds ?? [],
     sittingId: progress.sitting?.id ?? null,
     sittingOver: isSittingOver({ asking, progress }),
     subjects: progress.subjects,
@@ -141,7 +150,7 @@ async function loadTurnFocusTest({
       asking,
       colorFor: setup.colorFor,
       hasResult,
-      lessonsSkipped: plan.items.filter((item) => item.status === "testedOut").length,
+      lessonsSkipped: countSkippedLessons(plan),
       offers,
       plan: focusPlan,
       progress,

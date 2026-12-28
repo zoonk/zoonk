@@ -34,12 +34,14 @@ type FullTest = {
 };
 
 function readAnswers(answers: readonly FullTestAnswer[]) {
+  const right = Map.groupBy(
+    answers.filter((answer) => answer.correct),
+    (answer) => answer.skillId,
+  );
+
   return {
     missed: new Set(answers.filter((answer) => !answer.correct).map((answer) => answer.skillId)),
-    right: Map.groupBy(
-      answers.filter((answer) => answer.correct),
-      (answer) => answer.skillId,
-    ),
+    rightOn: (skillId: string) => right.get(skillId)?.length ?? 0,
   };
 }
 
@@ -64,41 +66,43 @@ function readBasics({
   return { shaky: shown.length < basics.length, shown };
 }
 
-/** The topics whose lessons the plan can leave out until practice says otherwise. */
-export function listShownTopicIds(test: FullTest): string[] {
-  const { missed, right } = readAnswers(test.answers);
+/** `proven`: by their own answers. `inferred`: only by a topic that builds on them. */
+function readShown(test: FullTest) {
+  const { missed, rightOn } = readAnswers(test.answers);
 
-  const shown = test.topics.filter(
-    (topic) => !missed.has(topic.id) && (right.get(topic.id)?.length ?? 0) >= ANSWERS_PER_TOPIC,
+  const proven = test.topics.filter(
+    (topic) => !missed.has(topic.id) && rightOn(topic.id) >= ANSWERS_PER_TOPIC,
   );
 
-  return [
-    ...new Set(
-      shown.flatMap((topic) => [
-        topic.id,
-        ...readBasics({ ...test, topic }).shown.map((basic) => basic.id),
-      ]),
-    ),
-  ];
+  const provenIds = new Set(proven.map((topic) => topic.id));
+  const basics = proven.flatMap((topic) => readBasics({ ...test, topic }).shown);
+  const inferred = new Set(basics.filter((basic) => !provenIds.has(basic.id)));
+
+  return { inferred: [...inferred], proven };
+}
+
+/** The topics whose lessons the plan can leave out until practice says otherwise. */
+export function listShownTopicIds(test: FullTest): string[] {
+  const { inferred, proven } = readShown(test);
+  return [...proven, ...inferred].map((topic) => topic.id);
 }
 
 function listClosedSubjects({ answers, everyTopic, topics }: FullTest): Set<string> {
-  const { missed, right } = readAnswers(answers);
+  const { missed, rightOn } = readAnswers(answers);
 
   const closed = [...Map.groupBy(topics, (topic) => topic.subject)].filter(
     ([, own]) =>
       own.filter((topic) => missed.has(topic.id)).length >= OPENING_MISSES &&
-      !own.some((topic) => right.has(topic.id)),
+      !own.some((topic) => rightOn(topic.id) > 0),
   );
 
   return new Set(everyTopic ? [] : closed.map(([subject]) => subject));
 }
 
-/** Topics the sitting can still open, the ones with the most lessons to gain first. */
+/** Topics nothing shows yet, the ones with the most lessons to gain first. */
 export function listOpenTopics(test: FullTest): FullTestTopic[] {
-  const { missed, right } = readAnswers(test.answers);
+  const { missed, rightOn } = readAnswers(test.answers);
   const shown = new Set(listShownTopicIds(test));
-
   const closed = listClosedSubjects(test);
 
   const gain = (topic: FullTestTopic) => {
@@ -119,12 +123,43 @@ export function listOpenTopics(test: FullTest): FullTestTopic[] {
         topic.missed !== "today" &&
         !shown.has(topic.id) &&
         !missed.has(topic.id) &&
-        !right.has(topic.id) &&
+        rightOn(topic.id) === 0 &&
         !closed.has(topic.subject),
     )
     .map((topic) => ({ gain: gain(topic), topic }))
     .toSorted((a, b) => b.gain - a.gain)
     .map(({ topic }) => topic);
+}
+
+/** What the test asks about, in order; `needs` is how many questions the topic still takes. */
+function listSteps(test: FullTest): { needs: number; topics: FullTestTopic[] }[] {
+  const { missed, rightOn } = readAnswers(test.answers);
+  const { inferred } = readShown(test);
+  const inferredIds = new Set(inferred.map((topic) => topic.id));
+
+  const halfway = test.topics.filter(
+    (topic) =>
+      !missed.has(topic.id) &&
+      !inferredIds.has(topic.id) &&
+      rightOn(topic.id) > 0 &&
+      rightOn(topic.id) < ANSWERS_PER_TOPIC,
+  );
+
+  const unchecked = inferred
+    .filter((topic) => topic.lessons > 0 && rightOn(topic.id) === 0)
+    .toSorted((a, b) => b.lessons - a.lessons);
+
+  return [
+    { needs: 1, topics: halfway },
+    { needs: ANSWERS_PER_TOPIC, topics: listOpenTopics(test) },
+    // Questions left over check what was only inferred, so a miss keeps those lessons.
+    { needs: 1, topics: unchecked },
+  ];
+}
+
+/** Topics an answer still counts for, whichever of them the test would ask now. */
+export function listAnswerableTopicIds(test: FullTest): string[] {
+  return listSteps(test).flatMap((step) => step.topics.map((topic) => topic.id));
 }
 
 /** Subjects take turns by their share of the exam, each asked once before any again. */
@@ -153,48 +188,49 @@ function pickSubject({
 }
 
 type NextInput = FullTest & {
-  isAskable: (topic: FullTestTopic) => boolean;
+  /** `needs`: how many unseen questions the topic takes from here. */
+  isAskable: (topic: FullTestTopic, needs: number) => boolean;
   shares: ReadonlyMap<string, number>;
 };
 
-/** The topic to ask now: the one just answered right until it's shown, then the next subject's best. */
+/** The topic to ask now: one answered right once, then the next subject's best, then the inferred. */
 export function chooseFullTestTopic({ isAskable, shares, ...test }: NextInput): string | null {
-  const { missed, right } = readAnswers(test.answers);
-  const last = test.topics.find((topic) => topic.id === test.answers.at(-1)?.skillId);
+  for (const { needs, topics } of listSteps(test)) {
+    const open = topics.filter((topic) => isAskable(topic, needs));
+    const subject = pickSubject({ answers: test.answers, open, shares, topics: test.topics });
+    const next = open.find((topic) => topic.subject === subject);
 
-  if (
-    last &&
-    last.questions > 0 &&
-    !missed.has(last.id) &&
-    (right.get(last.id)?.length ?? 0) < ANSWERS_PER_TOPIC
-  ) {
-    return last.id;
+    if (next) {
+      return next.id;
+    }
   }
 
-  const open = listOpenTopics(test).filter((topic) => isAskable(topic));
-  const subject = pickSubject({ answers: test.answers, open, shares, topics: test.topics });
-
-  return open.find((topic) => topic.subject === subject)?.id ?? null;
+  return null;
 }
 
-/** The topics a sitting of `questions` would reach if every answer were right. */
+/**
+ * The topics a sitting of `questions` can reach: every answer right, and each subject's first ones
+ * for a learner who misses them.
+ */
 export function listFullTestTopics({
   questions,
   shares,
   ...test
 }: FullTest & { questions: number; shares: ReadonlyMap<string, number> }): string[] {
-  const reach = (picked: readonly string[]): string[] => {
-    if (picked.length * ANSWERS_PER_TOPIC >= questions) {
-      return [...picked];
-    }
+  const reach = (answers: readonly FullTestAnswer[]): string[] => {
+    const next =
+      answers.length < questions
+        ? chooseFullTestTopic({ ...test, answers, isAskable: () => true, shares })
+        : null;
 
-    const answers = picked.flatMap((skillId) =>
-      Array.from({ length: ANSWERS_PER_TOPIC }, () => ({ correct: true, skillId })),
-    );
-
-    const next = chooseFullTestTopic({ ...test, answers, isAskable: () => true, shares });
-    return next ? reach([...picked, next]) : [...picked];
+    return next
+      ? reach([...answers, { correct: true, skillId: next }])
+      : answers.map((answer) => answer.skillId);
   };
 
-  return reach([]);
+  const openings = [
+    ...Map.groupBy(listOpenTopics(test), (topic) => topic.subject).values(),
+  ].flatMap((topics) => topics.slice(0, OPENING_MISSES).map((topic) => topic.id));
+
+  return [...new Set([...reach([]), ...openings])];
 }

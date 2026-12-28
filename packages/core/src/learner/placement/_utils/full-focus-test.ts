@@ -5,6 +5,7 @@ import {
   ANSWERS_PER_TOPIC,
   type FullTestTopic,
   chooseFullTestTopic,
+  listAnswerableTopicIds,
   listFullTestTopics,
   listOpenTopics,
   listShownTopicIds,
@@ -60,7 +61,9 @@ function countLessonsLeft({
   provenSkillIds,
 }: Pick<FullTestFacts, "plan" | "provenSkillIds">) {
   const items = Map.groupBy(
-    plan.items.flatMap((item) => item.skillIds.map((id) => ({ id, status: item.status }))),
+    plan.items.flatMap(({ lessonCount, skillIds, status }) =>
+      skillIds.map((id) => ({ id, lessons: status === "todo" ? lessonCount : 0 })),
+    ),
     (item) => item.id,
   );
 
@@ -73,7 +76,7 @@ function countLessonsLeft({
       return 0;
     }
 
-    return own ? own.filter((item) => item.status === "todo").length : 1;
+    return own ? own.reduce((sum, item) => sum + item.lessons, 0) : 1;
   };
 }
 
@@ -122,9 +125,12 @@ export function readFullTest(facts: FullTestFacts) {
   const { sitting } = splitAttempts(facts);
 
   const test = {
-    answers: sitting.flatMap((attempt) =>
-      attempt.skillId ? [{ correct: attempt.isCorrect, skillId: attempt.skillId }] : [],
-    ),
+    // A sitting opened before the full test existed may hold right answers a guess could give.
+    answers: sitting
+      .filter((attempt) => !attempt.isCorrect || (attempt.item && isLowGuessTap(attempt.item)))
+      .flatMap((attempt) =>
+        attempt.skillId ? [{ correct: attempt.isCorrect, skillId: attempt.skillId }] : [],
+      ),
     everyTopic: facts.everyTopic,
     graph: buildSkillGraph(facts.turn.skills),
     topics: listTopics(facts),
@@ -141,11 +147,15 @@ export function readFullTest(facts: FullTestFacts) {
 
   const ahead = new Set(test.topics.filter((topic) => topic.lessons > 0).map((topic) => topic.id));
 
+  const isOpen = facts.turn.progress.sitting?.kind === "continuation";
+
   return {
+    /** Topics an answer to the open sitting still counts for. */
+    answerableSkillIds: isOpen ? listAnswerableTopicIds(test) : [],
     questions,
     shares,
     /** The topics the open sitting showed, whose lessons its end leaves out. */
-    shownSkillIds: listShownTopicIds(test).filter((id) => ahead.has(id)),
+    shownSkillIds: isOpen ? listShownTopicIds(test).filter((id) => ahead.has(id)) : [],
     test,
     /** What a start must have written before the test can reach it. */
     unwrittenSkillIds: () => {
@@ -174,8 +184,8 @@ function pickTap({
   return taps.find((item) => item.format !== last) ?? taps[0] ?? null;
 }
 
-function isReady(topic: FullTestTopic): boolean {
-  return topic.questions >= ANSWERS_PER_TOPIC;
+function isReady(topic: FullTestTopic, needs = ANSWERS_PER_TOPIC): boolean {
+  return topic.questions >= needs;
 }
 
 /** The open full test's next question, in the shape `findNextQuestion` gives. */

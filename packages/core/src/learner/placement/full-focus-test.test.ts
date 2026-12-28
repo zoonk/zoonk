@@ -125,8 +125,8 @@ describe("an exam goal's full Focus test", () => {
     const { answerAll, goal, skippedAreas } = await fullTestGoal();
     const last = await answerAll((subject) => subject === "Direito");
 
-    // Two on the topic Direito's others lead to, and three misses that end Português.
-    expect(last).toMatchObject({ answered: 5, status: "done" });
+    // Direito's last topic twice, then the three under it; Português ends at three misses.
+    expect(last).toMatchObject({ answered: 8, status: "done" });
 
     const finished = await finishGoalPlacement({ goalId: goal.id, input: {} });
 

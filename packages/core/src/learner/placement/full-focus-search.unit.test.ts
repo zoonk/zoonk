@@ -52,7 +52,7 @@ function fullTest(attrs: TopicAttrs[], { everyTopic = false } = {}) {
 }
 
 describe("the full Focus test", () => {
-  it("asks a topic twice while it's answered right, and leaves out the basics it builds on", () => {
+  it("asks a topic twice while it's answered right, and shows the basics it builds on", () => {
     const { ask } = fullTest([
       { id: "basics" },
       { builds: ["basics"], id: "contracts" },
@@ -60,8 +60,21 @@ describe("the full Focus test", () => {
     ]);
 
     expect(ask(() => true)).toStrictEqual({
-      asked: ["contracts", "contracts", "numbers", "numbers"],
-      shown: ["contracts", "basics", "numbers"],
+      asked: ["contracts", "contracts", "numbers", "numbers", "basics"],
+      shown: ["contracts", "numbers", "basics"],
+    });
+  });
+
+  it("checks the basics it only inferred, and keeps the ones missed", () => {
+    const { ask } = fullTest([
+      { id: "terms" },
+      { builds: ["terms"], id: "clauses" },
+      { builds: ["clauses"], id: "contracts" },
+    ]);
+
+    expect(ask((id) => id !== "terms")).toStrictEqual({
+      asked: ["contracts", "contracts", "terms", "clauses"],
+      shown: ["contracts", "clauses"],
     });
   });
 
