@@ -1,16 +1,16 @@
 import { getUrl } from "@/lib/page-metadata";
 import { readAddress } from "@/lib/read-address";
 import { listTabs } from "@/lib/tabs";
-import { UNLISTED_HOST } from "@/lib/unlisted";
+import { UNLISTED_ADDRESS } from "@/lib/unlisted";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 
 export function generateStaticParams() {
-  return [{ host: UNLISTED_HOST }];
+  return [{ address: UNLISTED_ADDRESS }];
 }
 
-export async function GET(_request: Request, { params }: RouteContext<"/[host]/site-map">) {
-  const { host } = await params;
-  const person = (await readAddress(host))?.person;
+export async function GET(_request: Request, { params }: RouteContext<"/[address]/site-map">) {
+  const { address } = await params;
+  const person = (await readAddress(address))?.person;
 
   if (!person?.isSearchable) {
     return new Response(null, { status: 404 });

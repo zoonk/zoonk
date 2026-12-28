@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { host } from "next/root-params";
+import { address } from "next/root-params";
 import { ADDRESSES } from "./fixtures";
 import { type PublicPerson } from "./person";
 
@@ -19,6 +19,6 @@ export async function readAddress(address: string): Promise<Address | null> {
 
 /** The address this request is for. */
 export async function readThisAddress(): Promise<Address | null> {
-  const address = await host();
-  return address ? readAddress(address) : null;
+  const host = await address();
+  return host ? readAddress(host) : null;
 }

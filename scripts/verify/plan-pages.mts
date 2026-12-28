@@ -49,7 +49,7 @@ const SPEED = new Set(
 const MEMORY = new Set(["Effect", "Timer or listener"].map((name) => ruleId(name)));
 
 /** Folders whose value the visitor's language or the page's own address gives. */
-const ADDRESSED = new Set(["[host]", "[lang]"]);
+const ADDRESSED = new Set(["[address]", "[host]", "[lang]"]);
 
 function urlOf(folder: string): string {
   const segments = folder

@@ -1,5 +1,5 @@
 import { readAddress } from "@/lib/read-address";
-import { UNLISTED_HOST } from "@/lib/unlisted";
+import { UNLISTED_ADDRESS } from "@/lib/unlisted";
 import { initialsOf } from "@zoonk/ui/lib/person-initials";
 import {
   SHARE_CARD_MUTED,
@@ -12,7 +12,7 @@ const LONGEST_LARGE_LINE = 60;
 const TEXT = { large: 84, small: 60 };
 
 export function generateStaticParams() {
-  return [{ host: UNLISTED_HOST }];
+  return [{ address: UNLISTED_ADDRESS }];
 }
 
 function Initials({ name }: { name: string }) {
@@ -36,9 +36,9 @@ function Initials({ name }: { name: string }) {
 }
 
 /** What a shared link shows: who they are, their line and their address. */
-export async function GET(_request: Request, { params }: RouteContext<"/[host]/share-card">) {
-  const { host } = await params;
-  const person = (await readAddress(host))?.person;
+export async function GET(_request: Request, { params }: RouteContext<"/[address]/share-card">) {
+  const { address } = await params;
+  const person = (await readAddress(address))?.person;
 
   if (!person) {
     return new Response(null, { status: 404 });

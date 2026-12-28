@@ -8,7 +8,7 @@ import { UNLISTED_PROJECT } from "@/lib/unlisted";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { type Metadata } from "next";
 
-type Props = PageProps<"/[host]/projects/[projectId]">;
+type Props = PageProps<"/[address]/projects/[projectId]">;
 
 export function generateStaticParams() {
   return [{ projectId: UNLISTED_PROJECT }];
