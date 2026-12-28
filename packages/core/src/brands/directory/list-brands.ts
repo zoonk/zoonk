@@ -4,6 +4,7 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
 import { BRAND_LIST_CACHE_TAG, COURSE_LIST_CACHE_TAG } from "../../cache/tags";
+import { getMarkColor } from "../logo/mark-color";
 import { NOT_PRIVATE } from "../sites/private-site";
 import { findSubscribedBrands } from "../sites/subscription";
 import { productsIn, toListedProduct } from "./_utils/listed-products";
@@ -81,7 +82,7 @@ async function readBrands({
       const products = offered.map((product) => toListedProduct(product));
 
       return {
-        color: brand.brandSite?.color ?? brand.logoColor,
+        color: getMarkColor(brand),
         domain: brand.domain,
         id: brand.id,
         isClaimed: isClaimed(brand),
