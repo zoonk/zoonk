@@ -133,7 +133,9 @@ export function TeacherParts({
         </div>
       )}
       <div className="flex min-w-0 flex-col gap-10 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-        {may.seeLearning && <StudentLearning personId={personId} />}
+        {may.seeLearning && (
+          <StudentLearning classId={student.classes[0]?.id} personId={personId} />
+        )}
         <StudentWriting personId={personId} />
         {may.seeAttendance ? <StudentDays personId={personId}>{away}</StudentDays> : away}
         {may.writeNotes && <Reminders name={name.full} personId={personId} />}

@@ -3312,6 +3312,7 @@ msgid "Two wrong answers in a row"
 msgstr "2問続けて不正解"
 
 #: src/components/class/stuck-group.tsx
+#: src/components/student/student-learning.tsx
 msgctxt "U_dC4_"
 msgid "Give practice"
 msgstr "練習問題を出す"

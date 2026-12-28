@@ -2,6 +2,7 @@ import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
 import { type z } from "zod";
 import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { isSharedLesson, readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { askSchool } from "../access/run-school-capability";
@@ -12,7 +13,7 @@ import { getCourseUnits } from "../student/get-my-day";
 import { type ExamToGive, listExamsToGive } from "../tests/official-exams";
 import { type OwnTest, listOwnTests } from "../tests/own-tests";
 import { seeRubrics } from "../writing/see-rubrics";
-import { isOldEnough } from "./old-enough";
+import { STAGES, isOldEnough } from "./old-enough";
 import { type PracticeToGive, getPracticeToGive } from "./practice-to-give";
 import { seeToGive } from "./see-to-give";
 import { listSkillsNow } from "./skills-now";
@@ -314,6 +315,32 @@ export async function getToGive({
       };
     },
   );
+}
+
+/** Which of these skills there's practice on for one student, so nothing about them leads to an empty page. */
+export async function listSkillsToGive({
+  classSubjectId,
+  personId,
+  skillIds,
+}: {
+  classSubjectId: string;
+  personId: string;
+  skillIds: string[];
+}): Promise<string[]> {
+  "use cache: private";
+
+  const answer = await askSchool(seeToGive, { classSubjectId });
+  const room = answer.status === "ready" ? answer.data : null;
+  const age = room?.hasLessons ? getYoungestOf({ personIds: [personId], ...room }) : null;
+
+  return age === null
+    ? []
+    : [
+        ...(await listSkillsToPractice({
+          skillIds: toIdKey(skillIds),
+          stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
+        })),
+      ];
 }
 
 /** What this class could read aloud, the easiest first. Null where the school doesn't listen. */

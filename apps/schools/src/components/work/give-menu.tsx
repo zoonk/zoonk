@@ -54,23 +54,6 @@ export function GiveMenu({
           ))}
         </PageTabs>
       )}
-      {topics.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{t("Create a lesson")}</PageSectionTitle>
-          <ListGroup>
-            {topics.map(({ id, title }) => (
-              <ListRowLink href={getNewPlanPath({ itemId: id, subjectId: current })} key={id}>
-                <ListRowIcon>
-                  <BookOpenIcon />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle>{title}</ListRowTitle>
-                </ListRowContent>
-              </ListRowLink>
-            ))}
-          </ListGroup>
-        </PageSection>
-      )}
       {hasLessons && lessons.length + topics.length === 0 && (
         <ListGroup>
           <ListRowLink href={getClassPlanPath(classId)}>
@@ -119,6 +102,23 @@ export function GiveMenu({
                 </ListRowIcon>
                 <ListRowContent>
                   <ListRowTitle>{name}</ListRowTitle>
+                </ListRowContent>
+              </ListRowLink>
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+      {topics.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>{t("Create a lesson")}</PageSectionTitle>
+          <ListGroup>
+            {topics.map(({ id, title }) => (
+              <ListRowLink href={getNewPlanPath({ itemId: id, subjectId: current })} key={id}>
+                <ListRowIcon>
+                  <BookOpenIcon />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>{title}</ListRowTitle>
                 </ListRowContent>
               </ListRowLink>
             ))}

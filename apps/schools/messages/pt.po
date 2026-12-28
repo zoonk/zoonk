@@ -3312,6 +3312,7 @@ msgid "Two wrong answers in a row"
 msgstr "Duas respostas erradas seguidas"
 
 #: src/components/class/stuck-group.tsx
+#: src/components/student/student-learning.tsx
 msgctxt "U_dC4_"
 msgid "Give practice"
 msgstr "Passar exercícios"
