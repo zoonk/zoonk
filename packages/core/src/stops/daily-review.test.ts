@@ -1,5 +1,5 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -435,7 +435,19 @@ describe("the day's Review", () => {
       startStop({ goalId: goal.id, stopKey: REVIEW_KEY, timeZone: PATH_ZONE }),
     ).resolves.toMatchObject({ status: "changed" });
 
-    await skillQuestionsFixture(studied.id, 3);
+    const [asked] = await skillQuestionsFixture(studied.id, 3);
+
+    // Asked today already, in the stage's fight or another goal, so it can't make up the ten.
+    const attempt = await attemptFixture({
+      answeredAt: PATH_NOW,
+      itemId: asked?.id,
+      skillId: studied.id,
+      userId: goal.userId,
+    });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ review: null });
+
+    await db.delete(tables.attempts).where(eq(tables.attempts.id, attempt.id));
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       nextKey: REVIEW_KEY,

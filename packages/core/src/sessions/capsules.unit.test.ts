@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type CapsuleItemCandidate,
   fillCapsules,
+  getCapsuleFormat,
   groupIntoCapsules,
   orderCapsuleItems,
 } from "./capsules";
@@ -53,14 +54,14 @@ describe(orderCapsuleItems, () => {
 
     const candidates = [long, item("short", "a", "multipleChoice", "2026-09-01T10:00:00Z")];
 
-    expect(orderCapsuleItems({ candidates, netScoring: false, skillIds: ["a"] })).toStrictEqual({
-      format: "rapidFire",
-      itemIds: ["short", "long"],
-    });
+    expect(orderCapsuleItems({ candidates, netScoring: false, skillIds: ["a"] })).toStrictEqual([
+      "short",
+      "long",
+    ]);
 
     expect(
       orderCapsuleItems({ candidates: [long], netScoring: false, skillIds: ["a"] }),
-    ).toStrictEqual({ format: "rapidFire", itemIds: ["long"] });
+    ).toStrictEqual(["long"]);
   });
 
   it("keeps the learner's field questions first, long ones included", () => {
@@ -72,9 +73,12 @@ describe(orderCapsuleItems, () => {
 
     const candidates = [item("short1", "a"), item("short2", "a"), item("short3", "a"), fieldLong];
 
-    expect(
-      orderCapsuleItems({ candidates, netScoring: false, skillIds: ["a"] }).itemIds,
-    ).toStrictEqual(["field-long", "short1", "short2", "short3"]);
+    expect(orderCapsuleItems({ candidates, netScoring: false, skillIds: ["a"] })).toStrictEqual([
+      "field-long",
+      "short1",
+      "short2",
+      "short3",
+    ]);
   });
 
   it("fills a round with short questions from any skill before a long one", () => {
@@ -86,7 +90,7 @@ describe(orderCapsuleItems, () => {
     const candidates = [item("short1", "a"), item("short2", "a"), item("short3", "a"), long];
 
     expect(
-      orderCapsuleItems({ candidates, netScoring: false, skillIds: ["a", "b"] }).itemIds,
+      orderCapsuleItems({ candidates, netScoring: false, skillIds: ["a", "b"] }),
     ).toStrictEqual(["short1", "short2", "short3", "long"]);
   });
 
@@ -102,7 +106,7 @@ describe(orderCapsuleItems, () => {
 
     expect(
       orderCapsuleItems({ candidates, netScoring: false, skillIds: ["a", "b"] }),
-    ).toStrictEqual({ format: "rapidFire", itemIds: ["a-new", "b-1", "a-old", "b-2"] });
+    ).toStrictEqual(["a-new", "b-1", "a-old", "b-2"]);
   });
 
   it("opens with a match board only when it comes first, and asks one at most", () => {
@@ -111,7 +115,7 @@ describe(orderCapsuleItems, () => {
 
     expect(
       orderCapsuleItems({ candidates: [pairs, choice], netScoring: false, skillIds: ["a", "b"] }),
-    ).toStrictEqual({ format: "rapidFire", itemIds: ["choice"] });
+    ).toStrictEqual(["choice"]);
 
     expect(
       orderCapsuleItems({
@@ -119,34 +123,51 @@ describe(orderCapsuleItems, () => {
         netScoring: false,
         skillIds: ["a", "b"],
       }),
-    ).toStrictEqual({ format: "rapidFire", itemIds: ["pairs", "choice"] });
+    ).toStrictEqual(["pairs", "choice"]);
 
     expect(
       orderCapsuleItems({ candidates: [pairs], netScoring: false, skillIds: ["b"] }),
-    ).toStrictEqual({ format: "matchPairs", itemIds: ["pairs"] });
+    ).toStrictEqual(["pairs"]);
   });
 
-  it("selects statements for net-scored exams and defaults to rapid-fire for recordings", () => {
+  it("puts the statements of a net-scored exam first and fills with its other questions", () => {
     const candidates = [
       item("pairs", "a", "matchPairs"),
+      item("choice", "a"),
       item("tf", "a", "trueFalse", "2026-09-01T10:00:00Z"),
     ];
 
-    expect(orderCapsuleItems({ candidates, netScoring: true, skillIds: ["a"] })).toStrictEqual({
-      format: "swipe",
-      itemIds: ["tf"],
-    });
+    expect(orderCapsuleItems({ candidates, netScoring: true, skillIds: ["a"] })).toStrictEqual([
+      "tf",
+      "choice",
+    ]);
 
     expect(orderCapsuleItems({ candidates: [], netScoring: false, skillIds: ["a"] })).toStrictEqual(
-      { format: "rapidFire", itemIds: [] },
+      [],
     );
   });
 });
 
-const capsule = (key: string, count: number, recordings = 0) => ({
+const format = (asked: CapsuleItemCandidate[], netScoring = true) =>
+  getCapsuleFormat({ asked, netScoring });
+
+describe(getCapsuleFormat, () => {
+  it("scores net only a capsule of statements alone", () => {
+    const [statement, choice] = [item("tf", "a", "trueFalse"), item("choice", "a")];
+
+    expect(format([statement])).toBe("swipe");
+    expect(format([statement], false)).toBe("rapidFire");
+    expect(format([statement, choice])).toBe("rapidFire");
+    expect(format([item("pairs", "a", "matchPairs")])).toBe("matchPairs");
+  });
+});
+
+const capsule = (key: string, count: number, recordings: readonly number[] = []) => ({
   itemIds: Array.from({ length: count }, (_, index) => `${key}${index + 1}`),
   key,
-  recordingIds: Array.from({ length: recordings }, (_, index) => `${key}-heard${index + 1}`),
+  recordings: recordings.map((size, set) =>
+    Array.from({ length: size }, (_, index) => `${key}-heard${set + 1}.${index + 1}`),
+  ),
 });
 
 const count = (filled: ReturnType<typeof fillCapsules>) => filled.map(({ asked }) => asked.length);
@@ -171,12 +192,26 @@ describe(fillCapsules, () => {
   it("asks a recording whole or not at all", () => {
     const filled = fillCapsules({
       cap: 10,
-      capsules: [capsule("a", 0, 6), capsule("b", 0, 6), capsule("c", 8)],
+      capsules: [capsule("a", 0, [6]), capsule("b", 0, [6]), capsule("c", 8)],
     });
 
     expect(filled.map(({ asked, capsule: { key } }) => [key, asked.length])).toStrictEqual([
       ["a", 6],
       ["c", 4],
+    ]);
+  });
+
+  it("asks more recordings whole only when the other questions can't fill it", () => {
+    const heard = capsule("a", 0, [2, 2, 2, 2, 2]);
+
+    expect(count(fillCapsules({ cap: 10, capsules: [heard] }))).toStrictEqual([10]);
+
+    expect(count(fillCapsules({ cap: 10, capsules: [heard, capsule("b", 9)] }))).toStrictEqual([
+      2, 8,
+    ]);
+
+    expect(count(fillCapsules({ cap: 10, capsules: [heard, capsule("b", 4)] }))).toStrictEqual([
+      6, 4,
     ]);
   });
 });

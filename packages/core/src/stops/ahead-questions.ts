@@ -7,6 +7,7 @@ import {
 } from "../checkpoints/challenge-questions";
 import { FIGHT_QUESTIONS } from "../checkpoints/checkpoint-rules";
 import { planReviewQuestions, planStopQuestions } from "../checkpoints/stop-questions";
+import { loadSkillsToConfirm } from "../learner/_utils/load-skill-claims";
 import { findGoalFor } from "../learner/_utils/owned-goal";
 import { loadQuestionBank } from "../library/items/load-question-bank";
 import { getLearnerTier } from "../lookahead/learner-lookahead";
@@ -89,8 +90,15 @@ async function askForReview({
     timeZone: facts.timeZone,
   });
 
+  // A Review asks one question on a claim and no more, and those are written apart.
+  const claimed = new Set(await loadSkillsToConfirm({ goalId: goal.id, userId: goal.userId }));
+
   const [skills, { picks }, bank] = await Promise.all([
-    loadReviewSkills({ horizon, skillIds: getPlanSkillIds(facts), userId: goal.userId }),
+    loadReviewSkills({
+      horizon,
+      skillIds: getPlanSkillIds(facts).filter((skillId) => !claimed.has(skillId)),
+      userId: goal.userId,
+    }),
     loadQuestionFacts({ facts, goal }),
     loadQuestionBank({ goal, graph: facts.graph }),
   ]);

@@ -15,6 +15,7 @@ import {
   type CapsuleItemCandidate,
   type DueSkill,
   fillCapsules,
+  getCapsuleFormat,
   groupIntoCapsules,
   orderCapsuleItems,
 } from "../capsules";
@@ -239,54 +240,69 @@ export async function loadReviewCapsules({
   const lately = getLatelySince(horizon.todayStart);
   const isEligible = (id: string) => !reserved.has(id);
 
+  // A question already answered today would come back answered, or be asked twice in a day.
   const candidates: CapsuleItemCandidate[] = items
-    .filter((item) => isEligible(item.id))
-    .map((item) => {
-      const lastAnsweredAt = lastAnswers.get(item.id) ?? null;
-
-      return {
-        answeredLately: lastAnsweredAt !== null && lastAnsweredAt >= lately,
-        content: item.content,
-        format: item.format,
-        id: item.id,
-        inField: field !== null && item.field === field,
-        lastAnsweredAt,
-        skillId: item.skillId,
-      };
-    });
+    .map((item) => ({ item, lastAnsweredAt: lastAnswers.get(item.id) ?? null }))
+    .filter(
+      ({ item, lastAnsweredAt }) =>
+        isEligible(item.id) && (lastAnsweredAt === null || lastAnsweredAt < horizon.todayStart),
+    )
+    .map(({ item, lastAnsweredAt }) => ({
+      answeredLately: lastAnsweredAt !== null && lastAnsweredAt >= lately,
+      content: item.content,
+      format: item.format,
+      id: item.id,
+      inField: field !== null && item.field === field,
+      lastAnsweredAt,
+      skillId: item.skillId,
+    }));
 
   const groups = groupIntoCapsules(sources);
 
-  const recordings = pickCapsuleRecordings({
-    groups,
-    listeningSkillIds,
-    recordings: audio.filter((set) => set.items.every((item) => isEligible(item.id))),
-  });
+  const heard = audio.filter((set) => set.items.every((item) => isEligible(item.id)));
+  const first = pickCapsuleRecordings({ groups, listeningSkillIds, recordings: heard });
+
+  const spare = Map.groupBy(
+    heard.filter((set) => !first.includes(set)),
+    (set) =>
+      groups.find((group) =>
+        set.skillIds.some((id) => listeningSkillIds.has(id) && group.skillIds.includes(id)),
+      ),
+  );
 
   const fillable = groups.map((group, index) => {
-    const recording = recordings[index] ?? null;
+    const heardSets = [...(first[index] ? [first[index]] : []), ...(spare.get(group) ?? [])];
 
     return {
       ...group,
-      ...orderCapsuleItems({ candidates, netScoring, skillIds: group.skillIds }),
-      recording,
-      recordingIds: recording?.items.map((item) => item.id) ?? [],
+      heardSets,
+      itemIds: orderCapsuleItems({ candidates, netScoring, skillIds: group.skillIds }),
+      recordings: heardSets.map((set) => set.items.map((item) => item.id)),
     };
   });
 
   return fillCapsules({ cap, capsules: fillable }).map(
-    ({ asked, capsule: { format, key, lessonId, recording, title } }) => ({
-      format,
-      itemIds: asked,
-      key,
-      lessonId,
-      skillIds: [
-        ...new Set([
-          ...(recording?.skillIds ?? []),
-          ...candidates.flatMap((item) => (asked.includes(item.id) ? [item.skillId] : [])),
-        ]),
-      ],
-      title,
-    }),
+    ({ asked, capsule: { heardSets, key, lessonId, title } }) => {
+      const askedItems = candidates.filter((item) => asked.includes(item.id));
+
+      const askedSets = heardSets.filter((set) =>
+        set.items.some((item) => asked.includes(item.id)),
+      );
+
+      return {
+        format:
+          askedSets.length > 0 ? "rapidFire" : getCapsuleFormat({ asked: askedItems, netScoring }),
+        itemIds: asked,
+        key,
+        lessonId,
+        skillIds: [
+          ...new Set([
+            ...askedSets.flatMap((set) => set.skillIds),
+            ...askedItems.map((item) => item.skillId),
+          ]),
+        ],
+        title,
+      };
+    },
   );
 }

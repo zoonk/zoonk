@@ -1,11 +1,11 @@
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getCheckpoint } from "../checkpoints/get-checkpoint";
 import { changeGoalPath } from "../plans/change-goal-plan";
-import { skillQuestionsFixture } from "../sessions/_test-utils/session-goal";
+import { dueSkillFixture, skillQuestionsFixture } from "../sessions/_test-utils/session-goal";
 import { readBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import {
@@ -315,6 +315,54 @@ describe(requestAheadQuestionsFor, () => {
       challenges: [
         { later: true, writes: [{ questionsPerSkill: 4, skillIds: [studied.id], target: 14 }] },
       ],
+      status: "start",
+    });
+  });
+
+  it("counts no question on a claim as supply, and never replaces the lessons already asked for", async () => {
+    freezeClock(PATH_NOW);
+    const { chapters, goal, plan, skills } = await pathGoalFixture();
+    const [studied, claimed] = [pick(skills, 0), pick(skills, 8)];
+    const { lesson, steps } = pick(pick(chapters, 0).rows, 0);
+    const lessonsAskedAt = PATH_NOW.getTime();
+
+    await emptyBank(skills);
+
+    await Promise.all([
+      skillQuestionsFixture(claimed.id),
+      dueSkillFixture({ skillId: claimed.id, userId: goal.userId }),
+      db
+        .update(tables.plans)
+        .set({ settings: { baseChoices: [{ choice: "skip", skillId: claimed.id }] } })
+        .where(eq(tables.plans.id, plan.id)),
+    ]);
+
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
+
+    const owed = () =>
+      db.query.followUps
+        .findFirst({ where: { kind: "prepareGoalLessons", userId: goal.userId } })
+        .then(foundRow);
+
+    const { id, revision } = await owed();
+
+    await db
+      .update(tables.followUps)
+      .set({ input: { goalId: goal.id, lessonsAskedAt } })
+      .where(eq(tables.followUps.id, id));
+
+    await playLesson({ lessonId: lesson.id, steps });
+
+    // A run that read the goal before the finish can't end this ask, whose revision moved on.
+    const after = await owed();
+
+    expect(after.input).toStrictEqual({ goalId: goal.id, lessonsAskedAt });
+    expect(after.revision).toBeGreaterThan(revision);
+
+    await expect(
+      requestAheadQuestionsFor({ goalId: goal.id, userId: goal.userId }),
+    ).resolves.toMatchObject({
+      challenges: [{ writes: [{ questionsPerSkill: 12, skillIds: [studied.id] }] }],
       status: "start",
     });
   });

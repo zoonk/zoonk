@@ -2,7 +2,6 @@ import "server-only";
 import { type Goal, type TransactionClient, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { NOT_A_CAPSULE, lessonRunsWhere } from "../../lesson-player/_utils/lesson-runs";
-import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
 import {
@@ -16,6 +15,7 @@ import { type StoryFacts } from "../../sessions/story-facts";
 import { type StopKind } from "../goal-next-contract";
 import { loadBlockTitle } from "./block-title";
 import { type BlockPlace, findBlockPlace, findCurrentBlock, listBlockItems } from "./current-block";
+import { oweAnotherPreparation, owePreparation } from "./owe-preparation";
 import { type PathFacts, loadPathFacts } from "./path-facts";
 import { getPlanInstrument } from "./plan-instrument";
 import { listSecondTakesOwed } from "./returning-lesson";
@@ -170,36 +170,6 @@ async function toWonStage({ facts, goal, place: { stage }, tx }: Ended) {
   };
 }
 
-export async function owePreparation(
-  tx: TransactionClient,
-  { facts, goal, now }: { facts: PathFacts; goal: Goal; now: Date },
-): Promise<void> {
-  const preparing = findCurrentBlock(facts).kind === "preparing";
-  const lessonsAskedAt = preparing ? await markLessonsAsked(tx, { goalId: goal.id, now }) : null;
-
-  await oweFollowUps({
-    db: tx,
-    followUps: [{ input: { goalId: goal.id, lessonsAskedAt }, kind: "prepareGoalLessons" }],
-    userId: goal.userId,
-  });
-}
-
-/**
- * Asks for the goal's preparation, which writes what its next Review is short of. An ask already
- * waiting does the same work and may be one the learner's next lessons wait for, so it stays.
- */
-export async function oweReviewQuestions(
-  tx: TransactionClient,
-  goal: Pick<Goal, "id" | "userId">,
-): Promise<void> {
-  await oweFollowUps({
-    db: tx,
-    followUps: [{ input: { goalId: goal.id, lessonsAskedAt: null }, kind: "prepareGoalLessons" }],
-    keepExisting: true,
-    userId: goal.userId,
-  });
-}
-
 async function oweBlockEnd({ facts, goal, now, tx }: Ended & { now: Date }): Promise<void> {
   await owePreparation(tx, { facts, goal, now });
 
@@ -350,7 +320,7 @@ export async function settleFinishedStop(
     await oweBlockEnd({ ...ended, now });
   } else if (goal.status === "active") {
     // A learner may stop for the day after any lesson, and their next Review asks about it.
-    await oweReviewQuestions(tx, goal);
+    await oweAnotherPreparation(tx, goal);
   }
 
   const view = toPathStage(stage);

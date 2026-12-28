@@ -133,11 +133,8 @@ export async function loadFightSkillIds({
 
 const KEY_LENGTH = 32;
 
-function toSkillsKey(skillIds: readonly string[]): string {
-  return createHash("sha256")
-    .update(skillIds.toSorted().join(","))
-    .digest("hex")
-    .slice(0, KEY_LENGTH);
+function toKey(parts: readonly unknown[]): string {
+  return createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, KEY_LENGTH);
 }
 
 async function claimWriting({
@@ -239,7 +236,7 @@ export async function planStopQuestions({
     return { status: "ready" };
   }
 
-  return admitWriting({ goal, key: toSkillsKey(written), platform, targetId, writes });
+  return admitWriting({ goal, key: toKey(written.toSorted()), platform, targetId, writes });
 }
 
 /**
@@ -294,6 +291,8 @@ export async function planReviewQuestions({
     return { status: "ready" };
   }
 
+  const quickFormat = getPlacementQuickFormat(await loadExamStructure(goal));
+
   const askable = {
     ...getItemAudienceFilter({
       bank,
@@ -302,12 +301,17 @@ export async function planReviewQuestions({
       picks,
       userId: goal.userId,
     }),
-    format: getPlacementQuickFormat(await loadExamStructure(goal)),
+    format: quickFormat,
     skillId: { in: written },
   } satisfies Filter<"items">;
 
   const [held, rested] = await Promise.all([
-    countBySkill(askable),
+    // What the writer itself counts toward its target.
+    countBySkill({
+      ...getItemAudienceFilter({ bank, examBlueprintId: goal.examBlueprintId, picks: [1] }),
+      format: quickFormat,
+      skillId: { in: written },
+    }),
     countBySkill({
       ...askable,
       NOT: { attempts: { answeredAt: { gte: since }, userId: goal.userId } },
@@ -340,7 +344,8 @@ export async function planReviewQuestions({
     ? { status: "ready" }
     : admitWriting({
         goal,
-        key: `review:${toSkillsKey(writes.flatMap((write) => write.skillIds))}`,
+        // Learners short of the same questions share one run, and no other request joins it.
+        key: `review:${toKey([bank.owner.organizationId, goal.examBlueprintId, quickFormat, writes])}`,
         platform: null,
         targetId,
         writes,

@@ -135,13 +135,7 @@ describe("a language Review", () => {
 
   it("waits while the lessons can't fill it", async () => {
     freezeClock(PATH_NOW);
-    const { goal, skills } = await studiedLanguage(LESSONS.slice(0, 1));
-
-    await expect(readNext(goal.id)).resolves.toMatchObject({ review: null });
-
-    await db
-      .delete(tables.learnerSkills)
-      .where(eq(tables.learnerSkills.skillId, pick(skills, 0).id));
+    const { goal } = await studiedLanguage(LESSONS.slice(0, 1));
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ review: null });
   });
