@@ -118,10 +118,13 @@ struct SkillTestRun: View {
           overtime = true
         }
       }
-      .task(id: text) {
+      .task(id: test.stage == .writing ? text : nil) {
         guard test.stage == .writing, text != test.writing?.text else { return }
         try? await Task.sleep(for: .milliseconds(1500))
         if !Task.isCancelled { saveText() }
+      }
+      .onChange(of: DeviceConnection.shared.online) { _, online in
+        if online { saveText() }
       }
       .onChange(of: scene) { _, phase in
         if phase == .active, !locked, !talking, !checking, test.result == nil { send(.read) }
