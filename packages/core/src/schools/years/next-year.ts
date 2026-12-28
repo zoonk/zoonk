@@ -10,6 +10,7 @@ import { localizedSchema } from "../places/place-schema";
 import { type YearRules } from "../places/year-schema";
 import { findSchoolPlace } from "../schools/school-place";
 import { copyClasses, inAtTheEnd } from "./copy-classes";
+import { isInLastTerm } from "./last-term";
 import { findNextClass, getNextGrade, listNextClasses, nameNextClass } from "./move-up";
 import { followPlaceCurricula } from "./place-curricula";
 import { holdYear, nameYear, readYear } from "./saved-year";
@@ -98,10 +99,17 @@ export const seeNextYear = defineSchoolRead({
     languages: z.array(z.string()),
     /** Null when the place's law now asks for more than the school's own rules. */
     next: z
-      .object({ ends: z.string(), isMade: z.boolean(), name: z.string(), starts: z.string() })
+      .object({
+        ends: z.string(),
+        /** The year before it isn't in its last term yet, so nobody prepares it. */
+        isEarly: z.boolean(),
+        isMade: z.boolean(),
+        name: z.string(),
+        starts: z.string(),
+      })
       .nullable(),
   }),
-  run: async ({ db, school, target }) => {
+  run: async ({ db, now, school, target }) => {
     const year = await readYear(db, target.id);
     const rules = planNextYear({ from: year.rules, school });
     const held = await listHeld(db, year.id);
@@ -121,6 +129,7 @@ export const seeNextYear = defineSchoolRead({
     });
 
     const taken = new Set(classes.map(({ name }) => name));
+    const order = year.rules.stages.flatMap(({ grades }) => grades.map(({ key }) => key));
 
     const groups = classes.flatMap((from) =>
       [...Map.groupBy(from.enrollments, ({ gradeKey }) => gradeKey)].map(([gradeKey, students]) => {
@@ -133,7 +142,8 @@ export const seeNextYear = defineSchoolRead({
           classId: from.id,
           className: from.name,
           gradeKey,
-          newClass: next && nameNextClass({ from: from.name, grade: gradeKey, next, taken }),
+          newClass:
+            next && nameNextClass({ from: from.name, grade: gradeKey, next, stages, taken }),
           students: students.map(({ id, person }) => ({
             ...person,
             enrollmentId: id,
@@ -144,6 +154,9 @@ export const seeNextYear = defineSchoolRead({
       }),
     );
 
+    // From the first grade on, and a grade's classes by name.
+    groups.sort((a, b) => order.indexOf(a.gradeKey) - order.indexOf(b.gradeKey));
+
     return {
       classes,
       from: year.name,
@@ -152,6 +165,7 @@ export const seeNextYear = defineSchoolRead({
       languages: year.rules.languages,
       next: rules && {
         ends: rules.ends,
+        isEarly: !isInLastTerm({ now, rules: year.rules, timeZone: school.timeZone }),
         isMade: await isThere(db, nameYear(rules)),
         name: nameYear(rules),
         starts: rules.starts,

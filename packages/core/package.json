@@ -1401,7 +1401,6 @@
     "./schools/rounds/make-round": "./src/schools/rounds/make-round.ts",
     "./schools/rounds/round-bank": "./src/schools/rounds/round-bank.ts",
     "./schools/rounds/see-round": "./src/schools/rounds/see-round.ts",
-    "./schools/rounds/see-rounds": "./src/schools/rounds/see-rounds.ts",
     "./schools/rounds/town-tests": "./src/schools/rounds/town-tests.ts",
     "./schools/safety/asks": "./src/schools/safety/asks.ts",
     "./schools/safety/helper-address": "./src/schools/safety/helper-address.ts",

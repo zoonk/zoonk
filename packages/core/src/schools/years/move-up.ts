@@ -20,33 +20,67 @@ export function getNextGrade({ grade, stages }: { grade: string; stages: Stage[]
   return place === -1 ? null : (keys[place + 1] ?? null);
 }
 
-/** What tells 6A from 6B: its name without the grade's number. */
-function getLetter(name: string): string {
-  return normalizeString(name)
+type Grade = Stage["grades"][number];
+
+function findGrade(stages: Stage[], key: string): Grade | undefined {
+  return stages.flatMap(({ grades }) => grades).find((grade) => grade.key === key);
+}
+
+/** What its grade is called in a class's own name, such as "3ª série" in "3ª série A". */
+function findGradeIn(name: string, grade: Grade | undefined) {
+  return Object.entries(grade?.name ?? {}).find(([, said]) => name.includes(said));
+}
+
+/** What tells 6A from 6B: its name without its grade. */
+function getLetter({ name, stages }: { name: string; stages: Stage[] }): string {
+  const own = stages
+    .flatMap(({ grades }) => grades)
+    .flatMap((grade) => findGradeIn(name, grade)?.[1] ?? []);
+
+  return normalizeString(own.reduce((left, said) => left.replace(said, ""), name))
     .replaceAll(/\d+\s*[ºª°.]?/gu, "")
     .trim();
 }
 
 const MAX_NAME = 40;
 
-/** "7B" as "8B", for a class that goes on into a new one. Null when the school already has an 8B. */
+/**
+ * "7B" as "8B", for a class that goes on into a new one. Where the numbers start again, as after "9º A", it takes
+ * the grade's whole name: "1ª série A". Null when the school already has one.
+ */
 export function nameNextClass({
   from,
-  grade,
-  next,
+  grade: gradeKey,
+  next: nextKey,
+  stages,
   taken,
 }: {
   from: string;
   grade: string;
   next: string;
+  stages: Stage[];
   taken: ReadonlySet<string>;
 }): string | null {
-  const name = from.replace(
-    new RegExp(String.raw`(?<!\d)${RegExp.escape(grade)}(?!\d)`, "u"),
-    next,
-  );
+  const [grade, next] = [findGrade(stages, gradeKey), findGrade(stages, nextKey)];
+
+  if (!grade || !next) {
+    return null;
+  }
+
+  const [language, said] = findGradeIn(from, grade) ?? [];
+  const nextName = next.name[language ?? ""] ?? Object.values(next.name).at(-1) ?? next.short;
+  const goesOn = !Number(grade.short) || Number(next.short) === Number(grade.short) + 1;
+  const number = RegExp.escape(grade.short);
+
+  const name = said
+    ? from.replace(said, nextName)
+    : from.replace(
+        new RegExp(String.raw`(?<!\d)${number}(?!\d)${goesOn ? "" : "[ºª°.]?"}`, "u"),
+        goesOn ? next.short : nextName,
+      );
+
   // "Fourth" has no number to change.
-  const named = name === from ? `${from} ${next}`.slice(-MAX_NAME).trim() : name;
+  const named = name === from ? `${from} ${next.short}`.slice(-MAX_NAME).trim() : name;
   return taken.has(named) ? null : named;
 }
 
@@ -67,7 +101,8 @@ export function listNextClasses({
 /**
  * The class a group goes to next year: the one with its letter in the next grade, the same one where grades
  * sit together, or the only one there is. "unclear" is the office's to say. With no class for it, "new"
- * goes on into one while the stage does, and null is where the school ends.
+ * goes on into one while the stage does. After its last grade it's "unclear" in a school that has some of the
+ * next stage, and null where the school ends.
  */
 export function findNextClass({
   classes,
@@ -89,12 +124,20 @@ export function findNextClass({
   }
 
   if (!only) {
-    const stage = stages.find(({ grades }) => grades.some(({ key }) => key === grade));
-    return stage?.grades.some(({ key }) => key === next) ? "new" : null;
+    const inStage =
+      stages.find(({ grades }) => grades.some(({ key }) => key === next))?.grades ?? [];
+
+    const has = (key: string) => inStage.some((one) => one.key === key);
+
+    if (has(grade)) {
+      return "new";
+    }
+
+    return classes.some(({ gradeKeys }) => gradeKeys.some((key) => has(key))) ? "unclear" : null;
   }
 
-  const letter = getLetter(from.name);
-  const alike = choices.filter(({ name }) => getLetter(name) === letter);
+  const letter = getLetter({ name: from.name, stages });
+  const alike = choices.filter(({ name }) => getLetter({ name, stages }) === letter);
 
   const found =
     choices.find(({ id }) => id === from.id) ??

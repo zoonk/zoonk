@@ -40,7 +40,7 @@ async function Next({
     await getNextYear({ yearId: from }),
   );
 
-  if (!next || next.isMade) {
+  if (!next || next.isMade || next.isEarly) {
     return redirect({ href: "/settings/year", locale: language });
   }
 
@@ -62,7 +62,7 @@ async function Next({
         })),
         to: toShown(to),
       }))}
-      name={next.name}
+      next={next}
       yearId={from}
     />
   );

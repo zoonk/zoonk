@@ -10,12 +10,15 @@ import {
   ListRowDescription,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { formatIsoDateRange } from "@zoonk/utils/date-format";
 import { ArrowRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -60,7 +63,7 @@ function GroupRow({
         <ListRowTitle>{group.className}</ListRowTitle>
         {group.gradeName && <ListRowDescription>{group.gradeName}</ListRowDescription>}
       </ListRowContent>
-      <Button className="shrink" onClick={onOpen} size="sm" variant="ghost">
+      <Button className="shrink-0" onClick={onOpen} size="sm" variant="outline">
         {apart > 0
           ? t("{count, plural, one {# student} other {# students}}, {apart} apart", {
               apart: String(apart),
@@ -74,7 +77,7 @@ function GroupRow({
       <NativeSelect
         aria-invalid={to === UNSAID || undefined}
         aria-label={t("Where {name} goes", { name: group.className })}
-        className="w-36 min-w-24 shrink"
+        className="w-52 min-w-0 shrink"
         onChange={(event) => onPick(event.target.value)}
         size="sm"
         value={to}
@@ -107,19 +110,36 @@ function GroupRow({
   );
 }
 
+function Going({ count, label }: { count: number; label: string }) {
+  const t = useExtracted();
+
+  return (
+    count > 0 && (
+      <div className="flex flex-col gap-1">
+        <BigQuantity>
+          {t("{count, plural, one {# student} other {# students}}", { count })}
+        </BigQuantity>
+        <span className="text-muted-foreground text-sm">{label}</span>
+      </div>
+    )
+  );
+}
+
 /** Next year as it would be, for the office to put right before it's made. */
 export function NextYear({
   classes,
   groups,
-  name,
+  next: { ends, name, starts },
   yearId,
 }: {
   classes: { id: string; name: string }[];
   groups: NextGroup[];
-  name: string;
+  next: { ends: string; name: string; starts: string };
   yearId: string;
 }) {
   const t = useExtracted();
+  const locale = useAppLocale();
+  const today = useIsoToday();
   const router = useRouter();
   const { change, pending } = useChange();
   const [open, setOpen] = useState<string | null>(null);
@@ -140,11 +160,11 @@ export function NextYear({
   const opened = groups.find((group) => keyOf(group) === open);
   const isReady = groups.every((group) => going[keyOf(group)]);
 
-  const moving = groups.reduce(
-    (sum, group) =>
-      sum + group.students.filter(({ id }) => (ways[id] || going[keyOf(group)]) !== LEAVES).length,
-    0,
+  const everyWay = groups.flatMap((group) =>
+    group.students.map(({ id }) => ways[id] || going[keyOf(group)] || UNSAID),
   );
+
+  const count = (isIn: (way: string) => boolean) => everyWay.filter((way) => isIn(way)).length;
 
   function make() {
     change(
@@ -173,9 +193,33 @@ export function NextYear({
   return (
     <>
       <div className="flex flex-col gap-7">
-        <BigQuantity>
-          {t("{count, plural, one {# student} other {# students}}", { count: moving })}
-        </BigQuantity>
+        <p className="text-muted-foreground text-sm">
+          {formatIsoDateRange({ end: ends, locale, start: starts, today })}
+        </p>
+        <div className="flex flex-wrap items-start gap-x-14 gap-y-6">
+          <Going
+            count={count((way) => way === UNSAID)}
+            label={t({
+              description: "Under how many students nobody placed in a class for next year yet.",
+              message: "to place",
+            })}
+          />
+          <Going
+            count={count((way) => way !== UNSAID && way !== LEAVES)}
+            label={t({
+              description: "Under how many students go on to the next school year. {year} is 2027.",
+              message: "go on to {year}",
+              values: { year: name },
+            })}
+          />
+          <Going
+            count={count((way) => way === LEAVES)}
+            label={t({
+              description: "Under how many students won't be at this school next year.",
+              message: "finish here",
+            })}
+          />
+        </div>
         <ListGroup>
           {groups.map((group) => {
             const key = keyOf(group);
