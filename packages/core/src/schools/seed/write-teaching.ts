@@ -134,9 +134,12 @@ export async function writeTeaching({
       const done = items.slice(0, taught);
       const weekdays = new Set(meets.map(({ day }) => day));
 
+      const last = [addIsoDays({ day: today, days: -1 }), rules.ends].toSorted()[0] ?? today;
+      const off = new Set(rules.holidays.map(({ date }) => date));
+
       const days = Array.from({ length: 200 }, (_, index) =>
-        addIsoDays({ day: today, days: -index - 1 }),
-      ).filter((day) => day >= rules.starts && weekdays.has(getWeekday(day)));
+        addIsoDays({ day: last, days: -index }),
+      ).filter((day) => day >= rules.starts && weekdays.has(getWeekday(day)) && !off.has(day));
 
       const sessions = done.flatMap((item, index) => {
         const day = days[index];

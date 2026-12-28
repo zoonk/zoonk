@@ -419,6 +419,11 @@ const TOWN_SCHOOLS = (
       principal: { email: at("prado"), name: ["Célia", "Prado"], phone: "+554835550161" },
       sizes: [21, 24, 19],
       takes: ["5º A", "6º A", "7º A"],
+      teachers: [
+        ["Helder", "Amorim"],
+        ["Tânia", "Correia"],
+        ["Jonas", "Pimenta"],
+      ],
     },
     {
       color: "#7c3aed",
@@ -426,6 +431,11 @@ const TOWN_SCHOOLS = (
       principal: { email: at("santana"), name: ["Ivo", "Santana"], phone: "+554835550162" },
       sizes: [9, 10, 9],
       takes: ["5º A", "6º A"],
+      teachers: [
+        ["Silvana", "Dutra"],
+        ["Wagner", "Boaventura"],
+        ["Olga", "Meireles"],
+      ],
     },
     {
       // Nobody there takes attendance, so its town's office always has one school to ask.
@@ -434,9 +444,14 @@ const TOWN_SCHOOLS = (
       principal: { email: at("teles"), name: ["Rosana", "Teles"], phone: "+554835550163" },
       sizes: [16, 14, 18],
       takes: [],
+      teachers: [
+        ["Ademir", "Falcone"],
+        ["Yara", "Sepúlveda"],
+        ["Caio", "Lessa"],
+      ],
     },
   ] as const
-).map(({ color, name, principal, sizes, takes }): SeededSchool => {
+).map(({ color, name, principal, sizes, takes, teachers }): SeededSchool => {
   const key = `seed-${name.toLowerCase().replaceAll(" ", "-")}`;
   const classes = listTownClasses(key, sizes);
   const students = classes.flatMap((one) => one.students);
@@ -459,7 +474,14 @@ const TOWN_SCHOOLS = (
     name,
     parentKey: TOWN.key,
     place: "BR",
-    staff: [{ ...principal, role: "principal" }],
+    staff: [
+      { ...principal, role: "principal" },
+      ...classes.map(({ name: inClass }, index) => ({
+        name: teachers[index] ?? principal.name,
+        place: { inClass },
+        role: "teacher" as const,
+      })),
+    ],
     timeZone: "America/Sao_Paulo",
     year: SPRING_YEAR,
   };
@@ -561,6 +583,8 @@ const IPE: SeededSchool = {
       place: { inClass: "7º B", subject: "math" },
       role: "teacher",
     },
+    { name: ["Dora", "Viegas"], place: { inClass: "1º B" }, role: "teacher" },
+    { name: ["Nelson", "Aguiar"], place: { inClass: "6º A" }, role: "teacher" },
   ],
   timeZone: "America/Sao_Paulo",
   year: SPRING_YEAR,
@@ -649,6 +673,9 @@ const RIO_MANSO: SeededSchool = {
     { email: at("zilda"), name: ["Zilda", "Coutinho"], phone: "+554835550166", role: "principal" },
     { name: ["Rosana", "Lins"], role: "counselor" },
     { email: at("lara"), name: ["Lara", "Brito"], place: { inClass: "1º A" }, role: "teacher" },
+    { name: ["Irene", "Fagundes"], place: { inClass: "3º A" }, role: "teacher" },
+    { name: ["Saulo", "Bernardes"], place: { inClass: "6º A" }, role: "teacher" },
+    { name: ["Cátia", "Vidigal"], place: { inClass: "7º A" }, role: "teacher" },
   ],
   timeZone: "America/Sao_Paulo",
   year: SPRING_YEAR,
