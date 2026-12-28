@@ -1,15 +1,13 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
-import { EllipsisIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { useRef } from "react";
 import { getFocusAfterMenu } from "../_utils/task-focus";
+import { TaskHeaderMenuButton } from "./task-header-menu-button";
 
 /**
  * The bare "…" that ends a task's header, a bar or a line. `label` names the menu when it isn't
@@ -17,25 +15,20 @@ import { getFocusAfterMenu } from "../_utils/task-focus";
  */
 export function TaskHeaderMenu({
   children,
+  defaultOpen,
   label,
   onOpenChange,
 }: {
   children: React.ReactNode;
+  defaultOpen?: boolean;
   label?: string;
   onOpenChange?: (open: boolean) => void;
 }) {
-  const t = useExtracted();
   const trigger = useRef<HTMLButtonElement>(null);
 
   return (
-    <DropdownMenu onOpenChange={onOpenChange}>
-      <DropdownMenuTrigger
-        ref={trigger}
-        render={<Button className="shrink-0" edge="end" size="icon-bar" variant="ghost" />}
-      >
-        <EllipsisIcon aria-hidden="true" />
-        <span className="sr-only">{label ?? t("Screen options")}</span>
-      </DropdownMenuTrigger>
+    <DropdownMenu defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+      <DropdownMenuTrigger ref={trigger} render={<TaskHeaderMenuButton label={label} />} />
 
       <DropdownMenuContent
         align="end"
