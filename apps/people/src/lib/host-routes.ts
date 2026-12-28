@@ -64,6 +64,7 @@ function getPreviewRewrites() {
     : [];
 }
 
+/** @public */
 export function getHostRewrites(): NonNullable<Rewrite> {
   return [
     ...toPage({ host: ":name.zoonk.me", match: { has: [{ type: "host", value: PEOPLE }] } }),
@@ -72,6 +73,7 @@ export function getHostRewrites(): NonNullable<Rewrite> {
   ];
 }
 
+/** @public */
 export function getPreviewHeaders(): Rule<"headers">[] {
   return isPreview
     ? [
@@ -86,6 +88,7 @@ export function getPreviewHeaders(): Rule<"headers">[] {
     : [];
 }
 
+/** @public */
 export function getHostRedirects(): Rule<"redirects">[] {
   return [
     {

@@ -20,7 +20,6 @@
     "typecheck": "node ../../scripts/dev/typegen.mts people && tsrs --noEmit"
   },
   "dependencies": {
-    "@sentry/nextjs": "catalog:",
     "@zoonk/core": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
@@ -33,6 +32,7 @@
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
+    "@sentry/nextjs": "catalog:",
     "@tailwindcss/turbopack": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
