@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { type Request } from "./composition.mts";
 
 const displays = {
-  duo: { crop: { height: 1932, left: 0, top: 0, width: 2592 }, height: 2006, width: 2852 },
+  duo: { crop: { height: 1932, left: 0, top: 0, width: 2612 }, height: 2006, width: 2852 },
   foldable: { crop: { height: 1944, left: 0, top: 120, width: 2076 }, height: 2152, width: 2076 },
 };
 
@@ -28,25 +28,19 @@ export async function prepareNative(
 ) {
   await mkdir(out, { recursive: true });
 
-  const captures = new Map<
-    string,
-    { display: (typeof displays)[keyof typeof displays]; mock: boolean }
-  >();
+  const captures = new Map<string, (typeof displays)[keyof typeof displays]>();
 
   for (const job of jobs) {
     const { id } = job.canvas;
     const scene = nativeScene(job);
 
     if (scene && (id === "duo" || id === "foldable")) {
-      captures.set(`${id}.${scene}.png`, {
-        display: displays[id],
-        mock: id === "duo" && scene === "mock",
-      });
+      captures.set(`${id}.${scene}.png`, displays[id]);
     }
   }
 
   await Promise.all(
-    [...captures].map(async ([file, { display, mock }]) => {
+    [...captures].map(async ([file, display]) => {
       if (!root) {
         throw new Error(`Pass --native <capture folder> with ${locale}/${file}`);
       }
@@ -61,8 +55,7 @@ export async function prepareNative(
         );
       }
 
-      const crop = mock ? { ...display.crop, height: 1740 } : display.crop;
-      await image.extract(crop).png().toFile(join(out, file));
+      await image.extract(display.crop).png().toFile(join(out, file));
     }),
   );
 }

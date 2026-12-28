@@ -1,3 +1,5 @@
+import { assertLocalSpend, countLocalSpend } from "@zoonk/ai/local-spend/local-gateway";
+import { computeCallCostUsd } from "@zoonk/ai/pricing/call-cost";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import {
   type LiveConversationInstructionsParams,
@@ -143,6 +145,8 @@ function pickCallOpener(model: string) {
  * falls quiet, and answers what the character says.
  */
 export async function runLiveCall({ call, learner, model }: LiveCallRun) {
+  await assertLocalSpend();
+
   const instructions = buildLiveConversationInstructions({ ...call, continuesCall: false });
 
   const script = buildLiveCallScript({
@@ -173,6 +177,13 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
 
   const context = { call, cues: script.cues, learner, learnerPrompt, live };
 
+  const hangUp = async () => {
+    const { seconds, ...tokens } = await live.close();
+    const usage = { audioSeconds: seconds, ...tokens };
+    countLocalSpend({ model, usd: computeCallCostUsd({ model, usage }) });
+    return usage;
+  };
+
   try {
     const first = await live.exchange(script.cues.opening);
     const opening = first.reply ? first : await live.exchange(script.cues.opening);
@@ -189,11 +200,11 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
       step: 0,
     });
 
-    const usage = await live.close();
+    const usage = await hangUp();
 
     return { instructions, latencies: ended.latencies, learnerPrompt, turns: ended.turns, usage };
   } catch (error) {
-    await live.close();
+    await hangUp();
     throw error;
   }
 }

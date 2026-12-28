@@ -1,4 +1,5 @@
 import "server-only";
+import { countLocalSpend } from "../../../local-spend/local-gateway";
 import { type AiGenerationContext } from "../../../provenance/ai-generation-event";
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
 import { LIVE_CONVERSATION_PROMPT_VERSION } from "../live-conversation-instructions";
@@ -19,10 +20,13 @@ export async function recordGeminiLiveUsage({
   costMicros: number;
   runId: string;
 }): Promise<void> {
+  const costUsd = costMicros / MICROS_PER_USD;
+  countLocalSpend({ model: GEMINI_LIVE_MODEL, usd: costUsd });
+
   await captureAiGeneration({
     context: analytics,
     provenance: {
-      costUsd: costMicros / MICROS_PER_USD,
+      costUsd,
       generatedAt: new Date().toISOString(),
       latencyMs: 0,
       model: GEMINI_LIVE_MODEL,

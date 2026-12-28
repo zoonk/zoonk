@@ -224,7 +224,7 @@ function banner({ scene }: Request, { piece, buddy, caption, under }: Parts) {
   if (scene === "feature") {
     return (
       under +
-      piece("perspective", -56, 316, 225, -13) +
+      piece("perspective", -72, 352, 225, -13) +
       piece("molecule", 664, 41, 267, 9) +
       piece("world", 778, 244, 230, -5) +
       buddy("cheer", 584, 175, 217, -6) +

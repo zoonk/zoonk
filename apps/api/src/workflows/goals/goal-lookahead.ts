@@ -150,15 +150,13 @@ export async function startLikelyLessons({
 
   const firstLesson = reportPlanLesson({ goalId, opened, reportedLessonId, writing: opening[0] });
 
-  const [current, following] = await Promise.all([
-    writeLessons({ goalId, lessonIds: preparation.lessonIds.filter((id) => id !== first), writer }),
-    writeLessons({ goalId, lessonIds: preparation.laterLessonIds, wait: "later", writer }),
-  ]);
+  const next = await writeLessons({
+    goalId,
+    lessonIds: preparation.lessonIds.filter((id) => id !== first),
+    writer,
+  });
 
-  return {
-    firstLesson,
-    started: [...opening, ...current, ...following].map(({ lessonId }) => lessonId),
-  };
+  return { firstLesson, started: [...opening, ...next].map(({ lessonId }) => lessonId) };
 }
 
 type Followed = { opening: Opening | undefined; started: string[] };

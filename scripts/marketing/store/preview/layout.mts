@@ -53,13 +53,13 @@ export function films(device: Device): Record<string, Shot[]> {
 }
 
 function tablet(scene: Scene, market: Market) {
-  // Centered width, top, bottom, start of pinned feedback (if any), output width.
+  // Centered width, top, bottom, start of the pinned verdict (if any, down to the buttons under it), output width.
   const crops: Record<Scene, [number, number, number, number, number]> = {
     balance: [1424, 66, 1456, 0, 1152],
-    check: [1424, 184, 1424, 2332, 1152],
-    earth: [1464, 184, 1938, 0, 1088],
-    exam: [1424, 66, "chart" in question(market) ? 1420 : 756, 2448, 1152],
-    lesson: [1424, 66, 918, 2448, 1152],
+    check: [1424, 184, 1424, 2408, 1152],
+    earth: [1464, 184, 1764, 2408, 1040],
+    exam: [1424, 66, "chart" in question(market) ? 1440 : 756, 2408, 1152],
+    lesson: [1424, 66, 692, 2408, 1152],
     plan: [1344, 114, 1146, 0, 1112],
     tutor: [1136, 860, 1430, 0, 1112],
   };

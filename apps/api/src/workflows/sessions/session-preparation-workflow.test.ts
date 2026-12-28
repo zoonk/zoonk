@@ -69,17 +69,9 @@ describe("session preparation records admission for its children", () => {
     vi.useRealTimers();
   });
 
-  it("personalizes the current block's written lessons without waiting for the next block's", async () => {
+  it("personalizes the next lessons at once when they're written", async () => {
     const { chapterId, goal, lesson, plan, user } = await sessionWithLesson();
-
-    const [next, written, nextBlock] = await Promise.all([
-      libraryChapterFixture(),
-      Promise.all([
-        libraryLessonFixture({ contentStatus: "completed" }),
-        libraryLessonFixture({ contentStatus: "completed" }),
-      ]),
-      Promise.all([libraryLessonFixture(), libraryLessonFixture(), libraryLessonFixture()]),
-    ]);
+    const written = await libraryLessonFixture({ contentStatus: "completed" });
 
     await Promise.all([
       db
@@ -90,26 +82,12 @@ describe("session preparation records admission for its children", () => {
         .update(tables.goals)
         .set({ details: { placementDeclined: true, purpose: "work", role: "ICU nurse" } })
         .where(eq(tables.goals.id, goal.id)),
-      ...written.map((later, index) =>
-        planItemFixture({ chapterId, lessonId: later.id, planId: plan.id, position: index + 1 }),
-      ),
-      ...nextBlock.map((later, index) =>
-        planItemFixture({
-          chapterId: next.id,
-          lessonId: later.id,
-          planId: plan.id,
-          position: index + 3,
-        }),
-      ),
+      planItemFixture({ chapterId, lessonId: written.id, planId: plan.id, position: 1 }),
     ]);
 
     await expect(
       sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
-    ).resolves.toMatchObject({
-      laterLessonIds: [nextBlock[0]?.id],
-      lessonIds: [],
-      status: "prepared",
-    });
+    ).resolves.toStrictEqual({ lessonIds: [], status: "prepared" });
 
     expect(sleep).not.toHaveBeenCalled();
   });
@@ -225,14 +203,13 @@ describe("session preparation records admission for its children", () => {
         userId: user.id,
       });
 
-      const preparedIds =
-        prepared.status === "prepared" ? [...prepared.lessonIds, ...prepared.laterLessonIds] : [];
+      const next = guest
+        ? [first.id]
+        : [lesson.id, later.id, ...(lands ? [first.id, second.id] : [])];
 
-      expect(prepared.status).toBe(guest ? "guest" : "prepared");
-
-      const landed = lands ? [first.id, later.id] : [later.id];
-
-      expect(preparedIds).toStrictEqual(expect.arrayContaining(guest ? [] : landed));
+      expect(prepared).toStrictEqual(
+        guest ? { status: "guest" } : { lessonIds: next, status: "prepared" },
+      );
 
       const token = `goal-preparation:${goal.id}:${lessonsAskedAt}`;
 
@@ -249,12 +226,7 @@ describe("session preparation records admission for its children", () => {
         Array.isArray(args) ? args.map((arg: { lessonId: string }) => arg.lessonId) : [],
       );
 
-      expect(started.toSorted()).toStrictEqual(
-        (guest
-          ? [first.id]
-          : [lesson.id, ...(lands ? [first.id, second.id] : []), later.id]
-        ).toSorted(),
-      );
+      expect(started).toStrictEqual(next);
 
       await expect(
         db.query.usageRecords.findMany({
