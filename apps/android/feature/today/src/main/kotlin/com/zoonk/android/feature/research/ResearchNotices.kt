@@ -186,9 +186,16 @@ private fun SuggestionContentScope.UploadBox(
         onPasteMaterial = { vm.paste(visit, request, it, canUpload) },
         maxLength = MAX_PASTED_TEXT_LENGTH,
     )
-    if (uploads?.limit != null || vm.addedOn == visit || composer.chips.isNotEmpty()) {
-        ComposerNotes(composer, uploads, canAttach = true, signUpAsked = false, onCreateAccount, onSubscribe)
-    }
+    ComposerNotes(
+        composer,
+        uploads,
+        canAttach = true,
+        signUpAsked = false,
+        onCreateAccount,
+        onSubscribe,
+        showsLeft = true,
+        showsFailure = vm.addedOn == visit,
+    )
 }
 
 /** A change to a source the goal follows, such as a new notice. */
@@ -222,6 +229,14 @@ private fun requestCopy(request: TodayUploadRequest): RequestCopy {
     val notice = request.examDocument == ExamDocument.NOTICE
 
     return when {
+        request.reason == TodayUploadRequest.Reason.CLASS_MATERIAL && request.goalKind != TodayUploadRequest.GoalKind.EXAM -> {
+            RequestCopy(
+                stringResource(R.string.own_material_title),
+                stringResource(R.string.own_material_body),
+                stringResource(R.string.research_class_action),
+            )
+        }
+
         request.reason == TodayUploadRequest.Reason.CLASS_MATERIAL -> {
             RequestCopy(
                 stringResource(R.string.research_class_title),

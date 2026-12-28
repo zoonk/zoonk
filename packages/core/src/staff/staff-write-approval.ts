@@ -18,6 +18,7 @@ export type StaffWrite = {
     | "giveContract"
     | "liftAiCeiling"
     | "makeBrandPages"
+    | "makePage"
     | "remakeBrandPage"
     | "removeBrandPage"
     | "mergeSkill"

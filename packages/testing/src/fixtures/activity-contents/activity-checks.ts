@@ -10,6 +10,15 @@ export const citedData = {
 
 export const exampleData = { isExample: true } as const;
 
+/** A bridge and hints that fit any tool, for a test about practice itself. */
+export const samplePractice = {
+  bridge: {
+    text: "Here’s a case like the one you just read. Try it before you see how it ends.",
+    title: "Now you try",
+  },
+  hints: [{ text: "Start with the part you know." }, { text: "Compare it with the example." }],
+};
+
 /** Give every option a value when the template computes a number the options stand for. */
 export function choiceCheck(question: string, options: [string, boolean, number?][]) {
   return {

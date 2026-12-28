@@ -21,14 +21,19 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   public let payload: JSONValue
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var offersSolution = false
-  public internal(set) var minTolerance: ActivityCheck.Tolerance?
   public internal(set) var roundedAnswer: ActivityRoundedAnswer?
   public internal(set) var baseMap: ActivityBaseMap?
   public internal(set) var codeLanguage: CodeLanguageDescriptor?
   public internal(set) var score: PlayScore?
+  /// Without it, a `categorize` board is sorted as any other.
+  public package(set) var drawn: DrawnBoard?
 
   private enum CodingKeys: String, CodingKey {
-    case check, practice, data, prompt, template
+    case check, practice, data, fields, prompt, template
+  }
+
+  private enum FieldKeys: String, CodingKey {
+    case drawn
   }
 
   public init(from decoder: any Decoder) throws {
@@ -39,6 +44,11 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
     check = try container.decode(ActivityCheck.self, forKey: .check)
     data = try container.decodeIfPresent(ActivityData.self, forKey: .data)
     payload = try JSONValue(from: decoder)
+
+    if template == "categorize" {
+      drawn = try container.nestedContainer(keyedBy: FieldKeys.self, forKey: .fields)
+        .decodeIfKnown(DrawnBoard.self, forKey: .drawn)
+    }
   }
 
   public func encode(to encoder: any Encoder) throws {

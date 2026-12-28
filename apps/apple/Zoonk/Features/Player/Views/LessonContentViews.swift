@@ -48,7 +48,8 @@ struct LessonRichText: View {
       failurePolicy: .returnPartiallyParsedIfPossible)
     let parsed = CodeBreaks.inserted(
       into: (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text))
-    return RichInline(text: literalNumbers ? parsed : RichTextTypography.typesetNumbers(in: parsed))
+    let quoted = RichTextTypography.italicizingAngleQuotes(in: parsed)
+    return RichInline(text: literalNumbers ? quoted : RichTextTypography.typesetNumbers(in: quoted))
   }
 }
 
@@ -187,6 +188,30 @@ struct LessonQuestionText: View {
     if !parts.question.isEmpty {
       QuestionTitle(text: parts.question, isMuted: isChecked)
         .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+}
+
+/// A question in its place. On a spread, one about something to read or look at goes on the
+/// learner's page, right over its answers, so a tall text or chart never pushes it out of sight;
+/// one with nothing to face leads.
+struct LessonAskedQuestion: View {
+  @Environment(\.isPaneSplit) private var isPaneSplit
+
+  let step: LessonStep
+  let text: String
+  let part: LessonStepPart
+
+  var body: some View {
+    let parts = LessonQuestionParts(text)
+    let isOverAnswers = isPaneSplit && (step.hasSupport || parts.data != nil)
+
+    if part == .screen, let data = parts.data {
+      LessonContextText(data)
+    }
+
+    if isOverAnswers == (part == .turn), !parts.question.isEmpty {
+      LessonQuestionText(text: parts.question)
     }
   }
 }

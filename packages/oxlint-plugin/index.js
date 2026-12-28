@@ -48,6 +48,7 @@ import rowDrawsChevron from "./rules/row-draws-chevron.js";
 import shortcutKeys from "./rules/shortcut-keys.js";
 import staticFailureOperation from "./rules/static-failure-operation.js";
 import storyNotDialog from "./rules/story-not-dialog.js";
+import stripePriceLookupKey from "./rules/stripe-price-lookup-key.js";
 import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
 import teamsDoors from "./rules/teams-doors.js";
 import teamsMatching from "./rules/teams-matching.js";
@@ -109,6 +110,7 @@ export default eslintCompatPlugin({
     "shortcut-keys": shortcutKeys,
     "static-failure-operation": staticFailureOperation,
     "story-not-dialog": storyNotDialog,
+    "stripe-price-lookup-key": stripePriceLookupKey,
     "tailwind-canonical-classes": tailwindCanonicalClasses,
     "teams-doors": teamsDoors,
     "teams-matching": teamsMatching,

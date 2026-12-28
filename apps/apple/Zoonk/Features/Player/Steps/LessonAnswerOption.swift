@@ -6,6 +6,8 @@ struct LessonAnswerOption: Equatable {
     case talk
     case stopListening
     case listen
+    /// Leave the practice for another day.
+    case notNow
   }
 
   let owner: UUID
@@ -43,6 +45,12 @@ struct LessonAnswerOption: Equatable {
           Text("I can listen now", tableName: "Player")
         } icon: {
           Image(systemName: "ear")
+        }
+      case .notNow:
+        Label {
+          Text("Not now", tableName: "Player")
+        } icon: {
+          Image(systemName: "clock")
         }
       }
     }

@@ -10,7 +10,7 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
   enum StepKey: String, OmittableAPIContent, Sendable {
     case goal, personalize, lesson, plan
     case askBuddy, explain, mindMap, saveLesson, upload, editPlan
-    case pathPractice, review, mistakes, challenge
+    case review, mistakes, challenge
     case courseGoal, placement, chapterTest
     case languageGoal, call, pronunciation, levelTest
     case examGoal, focus, mock, essay
@@ -150,9 +150,6 @@ extension OnboardingMissions.StepKey {
         comment: "Onboarding mission step: upload notes or a document to a goal")
     case .editPlan:
       String(localized: "Change your plan", table: "Today", comment: "Onboarding mission step")
-    case .pathPractice:
-      String(
-        localized: "Practice what you learned", table: "Today", comment: "Onboarding mission step")
     case .review:
       String(
         localized: "reviewMission", defaultValue: "Review", table: "Today",
@@ -216,7 +213,6 @@ extension OnboardingMissions.StepKey {
     case .saveLesson: "bookmark"
     case .upload: "paperclip"
     case .editPlan: "pencil.line"
-    case .pathPractice: LearnKind.practice.systemImage
     case .review: LearnKind.review.systemImage
     case .mistakes: LearnKind.mistakes.systemImage
     case .challenge: LearnKind.challenge.systemImage

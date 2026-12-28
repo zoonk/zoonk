@@ -135,7 +135,7 @@ export async function renderLibraryImage({
       prompt,
       provenance: drawn.provenance,
       reuseKey,
-      scene,
+      scene: drawn.scene,
       teamId,
     }),
   );

@@ -14,7 +14,8 @@ import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { awardMilestonesIn, trackAwardedMilestones } from "../milestones/award-milestones";
-import { isOnlyPathLesson } from "../plans/path/path-stages";
+import { exemptKnownClosers } from "../plans/path/known-closers";
+import { isAllSkipped, isOnlyPathLesson } from "../plans/path/path-stages";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
@@ -22,8 +23,9 @@ import { type CompletionStory } from "../sessions/completion-story-contract";
 import { type MissionDocument } from "../sessions/missions/catalog";
 import { withTurn } from "./_utils/dated-mocks";
 import { ensureDayRecord, loadNewDayMissions } from "./_utils/day-record";
-import { type FinishFacts, owePreparation, settleFinishedStop } from "./_utils/finish-facts";
+import { type FinishFacts, settleFinishedStop } from "./_utils/finish-facts";
 import { loadGoalNext } from "./_utils/goal-agenda";
+import { owePreparation } from "./_utils/owe-preparation";
 import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
 import { loadSavedFacts } from "./_utils/save-path";
 import { type SkipOffer, toMistakesSkipOffer, toSkipOffer } from "./_utils/skip-offer";
@@ -159,8 +161,8 @@ async function skipReview(
 }
 
 /**
- * Closing stops whose every lesson is skipped now, which a rebuilt path wouldn't hold either: the
- * block's own closer, and the stage's fight, which covers the whole stage.
+ * Closing stops with nothing left to ask once this lesson is skipped, which a rebuilt path wouldn't
+ * hold either: the block's own closer, and the stage's fight, which covers the whole stage.
  */
 function listEmptyClosers({
   facts,
@@ -173,13 +175,14 @@ function listEmptyClosers({
   const fight = stage.end?.kind === "boss" ? stage.end : null;
 
   return [...new Set([block.closer, fight])].flatMap((closer) => {
-    const covered = closer?.kind === "boss" ? stage.items : block.lessons;
-
-    const empty = covered.every(
-      (row) => row.kind !== "lesson" || row.id === item.id || row.status === "skipped",
+    const covered = (closer?.kind === "boss" ? stage.blocks : [block]).flatMap(({ lessons }) =>
+      lessons.map((row) => (row.id === item.id ? { ...row, status: "skipped" as const } : row)),
     );
 
-    return closer?.id && closer.status === "todo" && empty && !started.has(closer.id)
+    return closer?.id &&
+      closer.status === "todo" &&
+      isAllSkipped(covered) &&
+      !started.has(closer.id)
       ? [closer.id]
       : [];
   });
@@ -220,6 +223,8 @@ async function skipPathStop(
   if (empty.length > 0) {
     await tx.delete(tables.planItems).where(matching.planItems({ id: { in: [...empty] } }));
   }
+
+  await exemptKnownClosers(tx, { goalId: goal.id });
 
   const after = await loadPathFacts({ client: tx, goal, now, timeZone: input.timeZone });
 

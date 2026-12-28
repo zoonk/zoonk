@@ -51,9 +51,9 @@ async function ExamHero() {
           <Cast eager at={[985, -38, 210, 8]} layer={1} name="zu-think" phone={null} />
           <Piece
             eager
-            alt={t("A chart in a lesson on percent change.")}
+            alt={t("A lesson on averages: three friends share their stickers equally.")}
             at={[170, 100, 350, -6]}
-            name="lessonChart"
+            name="lessonAverage"
             phone={[-140, 90, 230, -7]}
           />
           <Piece
@@ -73,7 +73,7 @@ async function ExamHero() {
           />
           <Prop
             eager
-            at={[40, 380, 200, -10]}
+            at={[14, 380, 200, -10]}
             layer={4}
             name="history"
             phone={[-8, 370, 110, -10]}
@@ -163,25 +163,27 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
         feature: "short-lessons",
         headline: t.rich({
           description:
-            "On the Exam prep page, over a worked example and a practice question. <em> marks the part on its own line.",
+            "On the Exam prep page, over a lesson the learner tries and a question like the exam's. <em> marks the part on its own line.",
           message: "Questions like <em>the ones you’ll get.</em>",
           values: { em },
         }),
-        lead: t("Work through an example, then try a question like one on your exam."),
+        lead: t(
+          "See how it works and try it yourself, then answer a question like one on your exam.",
+        ),
         scene: (
           <Scene height={860} phone={640}>
             <Piece
-              alt={t("A worked example that finds a percent change in three steps.")}
-              at={[-20, 90, 360, -4]}
-              name="lessonWorked"
-              phone={[4, 30, 250, -4]}
+              alt={t("A lesson on averages: drag a pile of stickers until everyone gets 8.")}
+              at={[-30, 60, 370, -4]}
+              name="lessonAverageTry"
+              phone={[4, 24, 250, -4]}
             />
             <Piece
-              alt={t("A slider changes the discount and shows the bike’s new price.")}
-              at={[230, 360, 370, 3]}
+              alt={t("An exam question on averages, answered right.")}
+              at={[265, 455, 350, 3]}
               layer={3}
-              name="lessonTry"
-              phone={[118, 290, 260, 3]}
+              name="lessonAverageQuestion"
+              phone={[130, 318, 246, 3]}
             />
           </Scene>
         ),

@@ -43,22 +43,7 @@ export async function seedFirstSet({ goal, state }: SeedContext) {
     titleSnapshot: lesson.title,
   }));
 
-  // Its practice is skipped already, so the last lesson ends the block.
-  const practice = {
-    facts: { firstLessonKey: `lesson:${lessons[0]?.id}` },
-    kind: "practice" as const,
-    status: "skipped" as const,
-    titleSnapshot: "",
-  };
-
-  await planFixture({
-    goalId: goal.id,
-    items: [
-      ...items.slice(0, FIRST_SET.lessons.length),
-      practice,
-      ...items.slice(FIRST_SET.lessons.length),
-    ],
-  });
+  await planFixture({ goalId: goal.id, items });
 
   return failed ? "/session" : "/today";
 }

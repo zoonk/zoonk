@@ -20,6 +20,7 @@ export function getFightQuestionSkills({
     : { recordings: true, skillIds: [...skillIds] };
 }
 
+/** Recordings that can be asked whole, in order, until they make a fight, or all of them while they don't. */
 export function pickWholeRecordingSets(sets: readonly RecordingSet[]): string[] {
   const whole = sets.filter((set) => set.whole);
 
@@ -28,5 +29,5 @@ export function pickWholeRecordingSets(sets: readonly RecordingSet[]): string[] 
       whole.slice(0, index + 1).flatMap((set) => set.itemIds).length >= MIN_FIGHT_QUESTIONS,
   );
 
-  return enough === -1 ? [] : whole.slice(0, enough + 1).flatMap((set) => set.itemIds);
+  return whole.slice(0, enough === -1 ? undefined : enough + 1).flatMap((set) => set.itemIds);
 }

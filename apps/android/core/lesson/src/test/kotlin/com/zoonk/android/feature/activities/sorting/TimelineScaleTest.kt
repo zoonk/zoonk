@@ -1,25 +1,18 @@
 package com.zoonk.android.feature.activities.sorting
 
-import com.zoonk.android.feature.activities.ActivityFixtures
-import com.zoonk.android.feature.activities.interaction
-import com.zoonk.android.feature.activities.timelineAnswer
-import com.zoonk.android.feature.activities.timelineHits
-import com.zoonk.android.feature.activities.timelinePlacements
-import com.zoonk.api.models.ActivityExpectedAnswer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Main's `timeline-scale.test.ts`. */
 class TimelineScaleTest {
     @Test
-    fun marksTheYearsSentAgainstTheLessonWindows() {
-        val expected = ActivityFixtures.expected("timeline").interaction as ActivityExpectedAnswer.ActivityExpectedTimelineValue
-        val guesses = listOf("moon" to -2000L, "cleo" to -3000L)
-        val answer = timelineAnswer(guesses)
-        assertEquals(guesses, answer.timelinePlacements)
-        assertEquals(emptySet<String>(), timelineHits(answer, expected.value.targets))
-        val near = timelineAnswer(listOf("moon" to 2000L, "cleo" to -50L))
-        assertEquals(setOf("moon", "cleo"), timelineHits(near, expected.value.targets))
+    fun aDateCloseEnoughIsTheRightOneUnlessSomethingCameBetween() {
+        assertTrue(isCloseTo(1969, guess = 1751, others = listOf(-51), start = -3000, end = 2000))
+        assertFalse(isCloseTo(1969, guess = 1701, others = emptyList(), start = -3000, end = 2000))
+        assertFalse(isCloseTo(1969, guess = 1801, others = listOf(1914), start = -3000, end = 2000))
+        assertTrue(isCloseTo(1915, guess = 1914, others = emptyList(), start = 1914, end = 1918))
     }
 
     @Test

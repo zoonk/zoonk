@@ -1,7 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type BrandHold, type TransactionClient, type UsageKind } from "@zoonk/db";
-import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { LESSON_HOLD_MICROS, toWorkKey } from "../../brands/billing/_utils/bill-amounts";
 import { type HoldAsk } from "../../brands/billing/holds";
 import { type OwnLearningHold, holdOwnLearning } from "../../teams/cover/hold-own-learning";
@@ -37,19 +36,20 @@ export function listOwnAsks({
   runCostMicros,
   targetId,
 }: OwnUse & { costMicros: number; generated: boolean; runCostMicros?: number }): HoldAsk[] {
-  const price = readAiPrice() ?? 0;
-
   if (runCostMicros !== undefined) {
-    const id = `${kind}:${targetId}`;
-    return [{ id, micros: Math.ceil(runCostMicros * price), work: "system" }];
+    return [{ costMicros: runCostMicros, id: `${kind}:${targetId}`, work: "system" }];
   }
 
   if (kind === "codeRun" || costMicros === 0) {
     return [];
   }
 
-  const micros = kind === "lessonStart" ? LESSON_HOLD_MICROS : Math.ceil(costMicros * price);
-  return [{ ...toOwnHold({ generated, kind, targetId }), micros }];
+  return [
+    {
+      ...toOwnHold({ generated, kind, targetId }),
+      ...(kind === "lessonStart" ? { micros: LESSON_HOLD_MICROS } : { costMicros }),
+    },
+  ];
 }
 
 /** What a company set aside for this use of this person's, while its work goes on. */

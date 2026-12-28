@@ -5,28 +5,30 @@ import { GOAL_READY_STEP } from "@zoonk/core/library/generation/generation-steps
 import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { getWorkflowMetadata } from "workflow";
 import { closeStepStream } from "../_shared/stream-status";
+import { settle } from "../_shared/workflow-report";
 import { waitForGoalAnswer } from "../brands/problems/start-answer";
 import { openGoalHoldStep, settleHoldStep } from "../brands/steps/hold-steps";
+import { startExamPages } from "../pages/start-exam-pages";
 import { updateCoursesBehind } from "../products/product-releases";
 import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { prepareAhead, startPairLevelTest } from "./goal-ahead";
-import { isBuiltBeforeResearch, waitForContentCountry } from "./goal-content-inputs";
+import { waitForContentCountry } from "./goal-content-inputs";
 import { type FirstStop, openWithFirstStop } from "./goal-first-stop";
 import { type LikelyLessons, followPlanStart } from "./goal-lookahead";
 import { outlinePlanAhead } from "./goal-outlines";
 import { preparePlanPlacement } from "./goal-placement-items";
 import { buildPlan } from "./goal-plan-build";
-import { reconcileResearch, reconcileStoredPlan } from "./goal-research-reconcile";
+import { reconcileResearch } from "./goal-research-reconcile";
 import { type GoalRunContext } from "./goal-run-context";
 import { setUpPlan } from "./plan-setup";
+import { reconcileRestartedResearch } from "./reconcile-restarted-research";
 import { reportBuildFailure, reportMissingGoal } from "./report-goal-failure";
 import { isPlanPreparedStep } from "./steps/goal-build-outcome-steps";
-import { decideGoalScopeStep, loadGoalCurriculumStep } from "./steps/goal-curriculum-steps";
+import { loadGoalCurriculumStep } from "./steps/goal-curriculum-steps";
 import { listPlanSetupTasksStep, prepareCourseGoalPlanStep } from "./steps/goal-plan-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 import { recordGoalRunStep } from "./steps/record-goal-run-step";
-import { loadStoredCurriculumStep } from "./steps/stored-plan-steps";
 
 export type GoalContentInput = {
   audience?: GoalAudienceChoice;
@@ -49,29 +51,6 @@ export function getGoalContentToken({
   rebuild,
 }: Pick<GoalContentInput, "goalId" | "rebuild">): string {
   return `goal-${rebuild ? "rebuild" : "content"}:${goalId}`;
-}
-
-async function reconcileRestartedResearch({
-  context,
-  inputs,
-  researchId,
-}: {
-  context: GoalRunContext;
-  inputs: GoalCurriculumInputs;
-  researchId?: string | null;
-}): Promise<void> {
-  if (!researchId || !isBuiltBeforeResearch({ inputs, researchId })) {
-    return;
-  }
-
-  const curriculum = await loadStoredCurriculumStep({ goalId: inputs.goal.id, researchId });
-
-  if (!curriculum) {
-    return;
-  }
-
-  const scope = await decideGoalScopeStep({ ...context, inputs });
-  await reconcileStoredPlan({ context, curriculum, inputs, researchId, scope });
 }
 
 /** Every lesson is ready, and no question places the learner, so the plan only settles its setup. */
@@ -217,6 +196,11 @@ async function buildGoal({
       }),
       rebuild ? null : reconcileResearch({ context, curriculum, inputs, researchId, scope }),
     ]);
+
+    // Last, so a page for everyone never holds this learner's plan or lessons back.
+    if (inputs.goal.kind === "exam") {
+      await settle("examPageStart", [startExamPages({ goalId })]);
+    }
 
     return { goalId, speculativeLessonIds, status: "built" };
   } finally {

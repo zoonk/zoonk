@@ -1,8 +1,7 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { Check, GripVertical, Minus, Plus, X } from "lucide-react";
+import { Check, GripVertical, X } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type Ref, useId, useRef } from "react";
 import { ACTIVITY_BOX_CLASS, ACTIVITY_LINE_CLASS } from "../_components/activity-canvas";
@@ -150,26 +149,6 @@ export function EventCard({
     }
   }
 
-  function adjust(by: number) {
-    const next = moveYear({ axis, by, year: event.guess });
-
-    return (
-      <Button
-        size="icon-lg"
-        variant="ghost"
-        aria-label={`${event.label} · ${formatYear(next)}`}
-        disabled={next === event.guess}
-        tabIndex={-1}
-        onClick={() => {
-          onPick();
-          onMove(next);
-        }}
-      >
-        {by < 0 ? <Minus /> : <Plus />}
-      </Button>
-    );
-  }
-
   return (
     <div
       data-slot="timeline-event"
@@ -226,16 +205,14 @@ export function EventCard({
         tabIndex={disabled && !event.isRevealed ? -1 : 0}
       >
         <div className="flex min-w-0 flex-1 flex-col">
-          {!isMovable && (
-            <p
-              className={cn(
-                "text-xs font-semibold tabular-nums",
-                event.isRevealed ? "text-foreground" : "text-viz-accent",
-              )}
-            >
-              {formatYear(event.isRevealed ? event.year : event.guess)}
-            </p>
-          )}
+          <p
+            className={cn(
+              "text-xs font-semibold tabular-nums",
+              event.isRevealed ? "text-foreground" : "text-viz-accent-text",
+            )}
+          >
+            {formatYear(event.isRevealed ? event.year : event.guess)}
+          </p>
           <p className="text-sm leading-snug font-medium">{event.label}</p>
           {hasShownGuess(event) && (
             <p className="text-muted-foreground text-xs tabular-nums">
@@ -250,13 +227,6 @@ export function EventCard({
           <ResultIcon result={event.result} />
         )}
       </div>
-      {isMovable && (
-        <div className="text-viz-accent flex items-center justify-between gap-1 px-1 text-sm font-semibold tabular-nums">
-          {adjust(-1)}
-          <span aria-hidden="true">{formatYear(event.guess)}</span>
-          {adjust(1)}
-        </div>
-      )}
     </div>
   );
 }

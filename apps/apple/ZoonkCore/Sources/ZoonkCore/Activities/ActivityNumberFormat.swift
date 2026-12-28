@@ -2,12 +2,6 @@ import Foundation
 
 /// Mirrors main's `useFormatNumber` (`@zoonk/utils/math-answer`).
 public enum ActivityNumberFormat {
-  public static func currencyUnit(_ unit: String?) -> String? { money(unit) == nil ? nil : unit }
-  public static func guess(
-    _ value: Double, unit: String?, digits: Int? = nil, locale: Locale
-  ) -> String {
-    format(value, unit: currencyUnit(unit), digits: digits, locale: locale)
-  }
 
   /// Main's `CURRENCY_MARKS`.
   private static let currencies: [String: String] = [

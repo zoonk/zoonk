@@ -143,7 +143,7 @@ async function verifyBatch(
 
   const packet = JSON.stringify(batch);
 
-  const { response, costUsd, channel, seatContext } = await readPacket({
+  const { response, costUsd, channel } = await readPacket({
     content: imageContent({
       entries: batch,
       identify: (entry) => entry.claims.map((claim) => claim.claimId).join(", "),
@@ -193,7 +193,6 @@ async function verifyBatch(
     protocolHash: sha256(manifest.protocols.verifier),
     reader: { ...reader, channel },
     response,
-    seatContext,
   });
 }
 

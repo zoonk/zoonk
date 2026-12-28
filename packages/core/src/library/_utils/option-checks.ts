@@ -239,7 +239,7 @@ function fromLatex(text: string): string {
   return text.replaceAll(/\\(?:times|cdot)/gu, " × ").replaceAll(/[$\\{}]/gu, " ");
 }
 
-function says({ accepted, sample }: { accepted: string; sample: string }): boolean {
+export function says({ accepted, sample }: { accepted: string; sample: string }): boolean {
   return saysPhrase({
     phrase: normalizeTypedAnswer(fromLatex(accepted)),
     text: normalizeTypedAnswer(fromLatex(sample)),

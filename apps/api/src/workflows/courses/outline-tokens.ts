@@ -9,3 +9,5 @@ export function getPreparationToken(
 export function getCourseOutlineToken(courseId: string): string {
   return `course-outline:${courseId}`;
 }
+
+export const WRITTEN_AHEAD = { ahead: true } as const;

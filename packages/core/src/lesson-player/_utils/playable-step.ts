@@ -2,6 +2,7 @@ import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-ru
 import { type Step, type StepKind } from "@zoonk/db";
 import { getActivityAnswerRules } from "../../library/activities/activity-answers";
 import { getExploreExpected } from "../../library/activities/activity-expected";
+import { withExampleLineSlot } from "../../library/example-lines/_utils/example-line-slot";
 import { scorePlay } from "../../library/instruments/score-play";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
 import { type LessonLanguages } from "../../player/contracts/build-word-bank-options";
@@ -125,7 +126,7 @@ function withExploreDetails(step: PlayableTeachingStepOf<"explanation">): Playab
 
 function buildExplanationStep(row: PlayableStepRow): PlayableExplanationStep | null {
   const step = buildTeachingStep("explanation", row);
-  return step && withExploreDetails(step);
+  return step && withExploreDetails(withExampleLineSlot(step));
 }
 
 function buildSpokenAnswerStep({

@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { getTestEnvironment } from "../../packages/db/src/test-environment.ts";
+import "../../packages/testing/src/refuse-live-zoonk.mjs";
 import { getStopWithLauncherEnvironment } from "../dev/process.mts";
 import { stopChildProcess } from "./stop-child-process.mts";
 

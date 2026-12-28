@@ -1,19 +1,18 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { type LessonVisualKind } from "@zoonk/ai/tasks/lesson-spec/lesson-visuals";
-import { type SecondTakeInput } from "@zoonk/ai/tasks/lesson-spec/second-take-rules";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 
 export type LessonSpecExpected = {
-  anchorTitle?: string;
   avoidTemplates?: readonly string[];
   display?: readonly (LessonVisualKind | "annualBalance")[];
   explanation?: "brainLobes" | "covalentBond";
+  /** Every date is invented, so none carries a calendar year. */
+  inventedDates?: boolean;
   maps?: "none" | "some";
   pictures?: "any" | "none" | "some";
   practiceTemplates?: readonly string[];
   questionPicture?: boolean;
-  secondTake?: SecondTakeInput;
 };
 
 const ACTIVITY_TEMPLATES: LessonSpecParams["activityTemplates"] = listPlannerTemplates();

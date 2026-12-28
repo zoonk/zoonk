@@ -1,5 +1,6 @@
 import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
+import { LIBRARY_PICTURES } from "@zoonk/ai/tasks/drawn-lesson/library-pictures";
 import { type IconCandidate } from "@zoonk/ai/tasks/icons/icon-match";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import {
@@ -14,22 +15,15 @@ import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text
 import { type PrivateTo, getPrivateReaderId } from "../private-to";
 import { toIconFiles } from "./_utils/icon-files";
 
-export type IconRow = { id: string; name: string; status: GenerationStatus };
+export type LibraryIcon = IconCandidate & { status: GenerationStatus };
 
-const iconRowSelect = { columns: { id: true, name: true, status: true } } as const;
-
-type DrawnFiles = {
-  generatedAt: Date;
-  model: string;
-  promptVersion: string;
-  smallUrl: string;
-  url: string;
-};
-
-export function findIconsByName(names: readonly string[]): Promise<IconRow[]> {
+export function findIconsByName(names: readonly string[]): Promise<LibraryIcon[]> {
   return names.length === 0
     ? Promise.resolve([])
-    : db.query.lessonIcons.findMany({ ...iconRowSelect, where: { name: { in: [...names] } } });
+    : db.query.lessonIcons.findMany({
+        columns: { id: true, name: true, status: true, tags: true },
+        where: { name: { in: [...names] } },
+      });
 }
 
 export async function searchIconCandidates(need: IconNeed): Promise<IconCandidate[]> {
@@ -49,7 +43,7 @@ export async function searchIconCandidates(need: IconNeed): Promise<IconCandidat
   });
 
   const icons = await db.query.lessonIcons.findMany({
-    columns: { description: true, id: true, name: true, tags: true },
+    columns: { id: true, name: true, tags: true },
     where: { id: { in: [...ids] } },
   });
 
@@ -58,6 +52,11 @@ export async function searchIconCandidates(need: IconNeed): Promise<IconCandidat
 
 export type IconClaim = { claimed: boolean; iconId: string; need: IconNeed };
 
+/** A name every lesson's writer is offered, with no words of the lesson's own. */
+function isOffered({ name, searchWords }: IconNeed): boolean {
+  return searchWords.length === 0 && LIBRARY_PICTURES.has(name);
+}
+
 /**
  * Internal workflow bridge: inserts a running row for each new name, and only the run whose insert
  * won draws it, including after a retry of its claim step; the others link the row as it is, and
@@ -65,8 +64,8 @@ export type IconClaim = { claimed: boolean; iconId: string; need: IconNeed };
  * the name without an icon, as a failed draw does: no run takes the claim over or waits for it.
  *
  * Every lesson shares the library, with each icon's name, words and drawing at a public address. A
- * private lesson only takes from it: a name read from its screens could tell what its learner or
- * team works on.
+ * private lesson adds only names every lesson is offered: any other, read from its screens, could
+ * tell what its learner or team works on.
  */
 export async function claimLessonIcons({
   needs,
@@ -78,12 +77,13 @@ export async function claimLessonIcons({
   readers: PrivateTo;
   runId: string;
 }): Promise<IconClaim[]> {
-  if (!getPrivateReaderId(readers) && needs.length > 0) {
+  const added = getPrivateReaderId(readers) ? needs.filter((need) => isOffered(need)) : needs;
+
+  if (added.length > 0) {
     await db
       .insert(tables.lessonIcons)
       .values(
-        needs.map((need) => ({
-          description: need.description,
+        added.map((need) => ({
           name: need.name,
           runId,
           status: "running" as const,
@@ -107,13 +107,13 @@ export async function claimLessonIcons({
   });
 }
 
-async function drawFiles({
+export async function drawIcon({
   analytics,
   need,
 }: {
   analytics?: AiGenerationContext;
   need: IconNeed;
-}): Promise<DrawnFiles> {
+}) {
   const { data, provenance } = await generateLessonIconImage({ analytics, need });
   const files = await toIconFiles(data.image.uint8Array);
   const slug = need.name.replaceAll(" ", "-");
@@ -136,6 +136,7 @@ async function drawFiles({
     model: provenance.model,
     promptVersion: provenance.promptVersion,
     smallUrl: small.data,
+    styleVersion: LESSON_ICON_STYLE_VERSION,
     url: large.data,
   };
 }
@@ -160,7 +161,7 @@ export async function drawLessonIcon({
     return;
   }
 
-  const drawn = await drawFiles({ analytics, need });
+  const drawn = await drawIcon({ analytics, need });
 
   await db
     .update(tables.lessonIcons)

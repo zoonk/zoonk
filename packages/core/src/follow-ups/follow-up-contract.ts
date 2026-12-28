@@ -67,7 +67,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("removeFiles"),
   }),
   z.object({
-    input: z.object({ id: uuidSchema(), kind: z.enum(["sentence", "word"]) }),
+    input: z.object({ id: uuidSchema(), kind: z.enum(["lessonIcon", "sentence", "word"]) }),
     kind: z.literal("updateLessonsShowing"),
   }),
   z.object({

@@ -10,6 +10,7 @@ import {
 } from "@zoonk/ui/components/message-scroller";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { ArrowDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, type ReactNode } from "react";
@@ -48,7 +49,7 @@ function Transcript({ call, language, name }: { call: LiveCall; language: string
             lang={language}
           >
             <span className="sr-only">{t("You:")} </span>
-            {turn.text}
+            {keepSpacedMarks(turn.text)}
           </LearnerBubble>
         ) : (
           <p
@@ -58,7 +59,7 @@ function Transcript({ call, language, name }: { call: LiveCall; language: string
             lang={language}
           >
             <span className="sr-only">{`${name}:`} </span>
-            {turn.text}
+            {keepSpacedMarks(turn.text)}
           </p>
         ),
       )}

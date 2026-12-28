@@ -7,6 +7,7 @@ import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
 import { loadQuestionBank } from "../library/items/load-question-bank";
 import { leaveOutCompanyWritten } from "../library/lessons/company-written";
+import { loadNonObjectiveSkillIds } from "../lookahead/placement-item-skills";
 import { mistakesOf, openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
 import { type PathItem } from "../plans/path/path-item";
 import { type PlanGraph, type PlanSettings } from "../plans/path/plan-state";
@@ -15,13 +16,18 @@ import { getSkippedSkillIds } from "../sessions/_utils/review-skills";
 import { loadCheckpointCandidates } from "./_utils/checkpoint-candidates";
 import { type ChallengeQuestionsRequest } from "./challenge-questions";
 import { getFightQuestionSkills } from "./checkpoint-minutes";
-import { listTaughtSkills, orderFightSkills, planChallengeWrites } from "./checkpoint-rules";
+import {
+  type ChallengeQuestionWrite,
+  listTaughtSkills,
+  orderFightSkills,
+  planChallengeWrites,
+} from "./checkpoint-rules";
 
 /**
- * A listening-only goal's questions are all on recordings, which nothing writes on demand, and a
- * company that wrote its own lessons is asked for no more.
+ * Nothing writes a listening question or a written exam's task on demand, and a company that wrote
+ * its own lessons is asked for no more.
  */
-async function listWrittenSkills({
+export async function listWrittenSkills({
   goal,
   skillIds,
 }: {
@@ -32,8 +38,8 @@ async function listWrittenSkills({
     return [];
   }
 
-  const listening = await loadListeningSkillIds(goal.id);
-  return leaveOutCompanyWritten(skillIds.filter((skillId) => !listening.has(skillId)));
+  const unwritten = await loadNonObjectiveSkillIds(goal.id);
+  return leaveOutCompanyWritten(skillIds.filter((skillId) => !unwritten.has(skillId)));
 }
 
 export async function canWriteStopQuestions(input: {
@@ -123,8 +129,8 @@ export async function loadFightSkillIds({
 
 const KEY_LENGTH = 32;
 
-function toSkillsKey(skillIds: readonly string[]): string {
-  return sha256(skillIds.toSorted().join(",")).slice(0, KEY_LENGTH);
+export function toKey(parts: readonly unknown[]): string {
+  return sha256(JSON.stringify(parts)).slice(0, KEY_LENGTH);
 }
 
 async function claimWriting({
@@ -151,7 +157,38 @@ async function claimWriting({
     : { decision, status: "refused" };
 }
 
-type StopQuestions = {
+export async function admitWriting({
+  goal,
+  key,
+  platform,
+  targetId,
+  writes,
+}: Pick<StopQuestions, "goal" | "platform" | "targetId"> & {
+  key: string;
+  writes: ChallengeQuestionWrite[];
+}): Promise<ChallengeQuestionsRequest> {
+  const { userId } = goal;
+  const claim = await claimWriting({ goalId: goal.id, planItemId: targetId, userId });
+
+  if (claim.status !== "allowed") {
+    return claim;
+  }
+
+  return {
+    analytics: {
+      distinctId: userId,
+      goalId: goal.id,
+      ...(claim.holdId && { holdId: claim.holdId }),
+      platform,
+    },
+    key,
+    quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
+    status: "start",
+    writes,
+  };
+}
+
+export type StopQuestions = {
   goal: Goal;
   /** Where the learner's request came from; null for a preparation with no request. */
   platform: AnalyticsPlatform | null;
@@ -195,24 +232,7 @@ export async function planStopQuestions({
     return { status: "ready" };
   }
 
-  const claim = await claimWriting({ goalId: goal.id, planItemId: targetId, userId });
-
-  if (claim.status !== "allowed") {
-    return claim;
-  }
-
-  return {
-    analytics: {
-      distinctId: userId,
-      goalId: goal.id,
-      ...(claim.holdId && { holdId: claim.holdId }),
-      platform,
-    },
-    key: toSkillsKey(written),
-    quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
-    status: "start",
-    writes,
-  };
+  return admitWriting({ goal, key: toKey(written.toSorted()), platform, targetId, writes });
 }
 
 /**

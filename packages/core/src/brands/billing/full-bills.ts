@@ -1,7 +1,6 @@
 import "server-only";
 import { db, desc, matching, tables } from "@zoonk/db";
 import { findSubscribedBrands } from "../sites/subscription";
-import { readAiPrice } from "./_utils/ai-price";
 import { listBillTerms } from "./_utils/bill-terms";
 import { listHeld } from "./_utils/held";
 import { getRoom } from "./_utils/period";
@@ -13,7 +12,7 @@ const UNUSED = { settledMicros: 0n, usdRate: null };
  * begins until they raise the limit or the next month opens.
  */
 export async function findFullCompanies(organizationIds: readonly string[]): Promise<Set<string>> {
-  if (organizationIds.length === 0 || readAiPrice() === null) {
+  if (organizationIds.length === 0) {
     return new Set();
   }
 

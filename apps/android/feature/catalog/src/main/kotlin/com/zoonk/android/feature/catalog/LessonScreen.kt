@@ -84,6 +84,7 @@ fun LessonScreen(
         detail,
         shown,
         outlineLesson?.title,
+        AppRoute.CourseStart(route.courseId, place?.startChapterId),
         shareUrl = outlineLesson?.let { state.value?.course?.shareUrl(place.chapter.slug, it.slug) },
         alsoShown = listOf(lesson),
     ) { value, layout ->
@@ -203,12 +204,14 @@ private fun LessonFirstScreen(
     val start = @Composable {
         // A lesson not written yet says it starts writing; one with a first screen, that it opens.
         val label = if (lesson.firstScreen == null) R.string.catalog_start_this_lesson else R.string.catalog_start_lesson
-        Button(onClick = { navigator.open(AppRoute.Lesson(lessonId, fromCatalog = true)) }) { Text(stringResource(label)) }
+        Button(onClick = { navigator.open(AppRoute.Lesson(lessonId, fromCatalog = true)) }, modifier = Modifier.pageStart()) {
+            Text(stringResource(label))
+        }
     }
 
     when (val screen = lesson.firstScreen) {
         is CatalogLessonFirstScreen.CatalogFirstQuestionValue -> {
-            FirstQuestion(app, navigator, lessonId, screen.value, started)
+            Box(Modifier.pageStart()) { FirstQuestion(app, navigator, lessonId, screen.value, started) }
         }
 
         is CatalogLessonFirstScreen.CatalogFirstTextValue -> {
@@ -319,7 +322,7 @@ private fun LessonCourseStart(
     detail: CourseDetail,
     place: ChapterPlace,
 ) {
-    val startsHere = place.number > 1
+    val startsHere = place.startChapterId != null
     // A learner whose plan follows the course sees what its page says to them, never a new plan.
     val follows = followsCourse(app, detail.course.id.toString())
 
@@ -341,10 +344,7 @@ private fun LessonCourseStart(
             navigator = navigator,
             secondary = true,
             courseId = detail.course.id.toString(),
-            chapterId =
-                place.chapter.id
-                    .toString()
-                    .takeIf { startsHere },
+            chapterId = place.startChapterId,
         )
     }
 }

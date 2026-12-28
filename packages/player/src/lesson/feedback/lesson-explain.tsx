@@ -7,6 +7,7 @@ import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useExtracted } from "next-intl";
 import { ActivityExplain, activityExplains } from "../../activities/activity-explain";
 import { LessonCitationLine } from "../_components/lesson-citation";
+import { isDrawnBoard } from "../_utils/drawn-steps";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { isLanguageStep } from "../_utils/lesson-steps";
 import { LessonRecapSection, useHasRecap } from "../lesson-aside";
@@ -115,7 +116,7 @@ export function useExplains({
   const { adapters, lesson } = useLessonPlayerConfig();
   const hasRecap = useHasRecap();
 
-  if (!shown || shown.fixing || shown.result.disputed) {
+  if (!shown || shown.fixing || shown.result.disputed || isDrawnBoard(shown.step)) {
     return false;
   }
 

@@ -1,11 +1,19 @@
 "use client";
 
 import { inputReadByStep } from "@zoonk/core/library/activities/programs/program-input";
+import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
+import { CodeListing } from "@zoonk/learn/code/code-listing";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
-import { cn } from "@zoonk/ui/lib/utils";
+import { Button } from "@zoonk/ui/components/button";
+import { playSound } from "@zoonk/ui/lib/sounds";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
+import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
+import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
+import { ActivityBarAction } from "../_components/activity-bar-action";
 import {
   ACTIVITY_BOX_CLASS,
   ActivityCanvas,
@@ -13,26 +21,19 @@ import {
 } from "../_components/activity-canvas";
 import { ActivityCheckQuestion } from "../_components/activity-check-question";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
-import {
-  TracerCode,
-  TracerControls,
-  TracerInput,
-  TracerPredictionLog,
-  TracerVariables,
-} from "./tracer-parts";
-import { isRightOption, predictionResults } from "./tracer-predictions";
+import { TracerInput, TracerVariables } from "./tracer-parts";
 import {
   blockingPause,
   firstStep,
+  isRightOption,
   tracerAnswer,
-  upcomingPause,
   watchedValues,
 } from "./tracer-steps";
 
-const stepSchema = z.int().nonnegative();
-const furthestSchema = z.int().nonnegative();
+const stepSchema = z.int();
 const predictionsSchema = z.record(z.string(), z.string());
 
 type CodeTracerProps = ActivityRendererProps<"codeTracer">;
@@ -61,26 +62,11 @@ function inputRead({ fields, step }: { fields: Fields; step: number }) {
   return { lines, read: reads[step] ?? 0, readBefore: reads[step - 1] ?? 0 };
 }
 
-/** A screen opened again already checked shows the trace as it ended. */
-function openingStep({
-  fields,
-  isChecked,
-}: {
-  fields: CodeTracerProps["content"]["fields"];
-  isChecked: boolean;
-}): number {
-  return isChecked ? fields.trace.length - 1 : firstStep(fields);
-}
-
-/** Where the trace is, as words: the step, the line that ran, the values and the input read. */
+/** What each value is now, as words, with the line that just ran. */
 function TracerTextAlternative({
-  inputState,
-  position,
   ran,
   values,
 }: {
-  inputState: ReturnType<typeof inputRead>;
-  position: string;
   ran: Fields["trace"][number] | undefined;
   values: ReturnType<typeof watchedValues>;
 }) {
@@ -88,23 +74,14 @@ function TracerTextAlternative({
   const space = useSentenceSpace();
 
   return (
-    <ActivityTextAlternative>
-      {position}{" "}
+    <ActivityTextAlternative aria-live="polite">
       {[
-        ran && t("Line {line} ran.", { line: String(ran.line) }),
+        ran ? t("Line {line} ran.", { line: String(ran.line) }) : t("Before the first line"),
         values
-          .map((item) =>
-            item.value === null
-              ? null
-              : t("{name} is {value}", { name: item.name, value: item.value }),
+          .flatMap(({ name, value }) =>
+            value === null ? [] : [t("{name} is {value}", { name, value })],
           )
-          .filter(Boolean)
           .join(", "),
-        inputState &&
-          t("{read} of {total} input lines read.", {
-            read: String(inputState.read),
-            total: String(inputState.lines.length),
-          }),
       ]
         .filter(Boolean)
         .join(space)}
@@ -112,6 +89,46 @@ function TracerTextAlternative({
   );
 }
 
+/** What a line will do, asked before it runs: the right value runs it, and another says so. */
+function Prediction({
+  missed,
+  onPick,
+  pause,
+}: {
+  missed: string | null;
+  onPick: (optionId: string) => void;
+  pause: Pause;
+}) {
+  const spoken = useSpokenText();
+
+  return (
+    <div className="flex flex-col gap-2 pt-1" data-slot="code-tracer-prediction">
+      <ActivityCheckQuestion>{pause.question}</ActivityCheckQuestion>
+
+      <ActivitySelectGrid
+        className="font-mono"
+        columns={optionColumns(pause.options)}
+        label={spoken.blocks(pause.question)}
+      >
+        {pause.options.map((option) => (
+          <ActivitySelectGridItem
+            isSelected={missed === option.id}
+            key={option.id}
+            onToggle={() => onPick(option.id)}
+            resultState={missed === option.id ? "incorrect" : null}
+          >
+            {option.text}
+          </ActivitySelectGridItem>
+        ))}
+      </ActivitySelectGrid>
+    </div>
+  );
+}
+
+/**
+ * A program run one line at a time. Each press runs the next line and shows what it changed; where
+ * the lesson asks what a line will do, the learner says it and then sees it happen.
+ */
 export function CodeTracerActivity({
   answer,
   content,
@@ -120,20 +137,16 @@ export function CodeTracerActivity({
   phase,
 }: CodeTracerProps) {
   const t = useExtracted();
-  const spoken = useSpokenText();
+  const { onPick } = useAnswerFeel();
+  const { soundsEnabled } = useLessonPlayerConfig();
   const { fields } = content;
-  const isChecked = phase === "checked";
-  const isExploring = phase === "explore";
-  const asksNothing = isChecked || isExploring;
+  const isAnswering = phase === "answering";
   const start = firstStep(fields);
   const lastStep = fields.trace.length - 1;
+  const check = useCheckWhenAnswered(answer);
 
   const [step, setStep] = usePracticeState("step", stepSchema, () =>
-    openingStep({ fields, isChecked }),
-  );
-
-  const [furthest, setFurthest] = usePracticeState("furthest", furthestSchema, () =>
-    openingStep({ fields, isChecked }),
+    phase === "checked" ? lastStep : start,
   );
 
   const [predictions, setPredictions] = usePracticeState<Record<string, string>>(
@@ -142,99 +155,89 @@ export function CodeTracerActivity({
     () => (answer?.kind === "assignment" ? answer.pairs : {}),
   );
 
-  const blocking = asksNothing ? null : blockingPause({ pauses: fields.pauses, predictions, step });
-  const upcoming = isExploring ? null : upcomingPause({ pauses: fields.pauses, predictions, step });
-  const isRevealed = (pause: Pause) => furthest >= pause.step;
-  const asked = upcoming && !isRevealed(upcoming.pause) ? upcoming : null;
+  const [missed, setMissed] = useState<string | null>(null);
+  usePracticeProgress(Object.keys(predictions).length, missed !== null);
+
+  const asked = isAnswering ? blockingPause({ pauses: fields.pauses, predictions, step }) : null;
   const values = watchedValues({ step, trace: fields.trace, watch: fields.watch });
   const inputState = inputRead({ fields, step });
 
-  function goTo(next: number) {
+  // A question is about the line that comes next, so that's the one lit.
+  const line = fields.trace[asked ? asked.pause.step : step]?.line;
+
+  /** Runs up to a line. The program goes to its end, so its last values are seen before anything's judged. */
+  function runTo(next: number, made = predictions) {
     setStep(next);
-    setFurthest((current) => Math.max(current, next));
+    const whole = isAnswering && next >= lastStep ? tracerAnswer(fields.pauses, made) : null;
+
+    if (whole) {
+      onAnswerChange(whole);
+      check();
+    }
   }
 
-  function predict(index: number, optionId: string) {
-    const next = { ...predictions, [String(index)]: optionId };
+  function predict(optionId: string) {
+    if (!asked) {
+      return;
+    }
+
+    onPick();
+
+    if (!isRightOption({ fields, optionId, pause: asked.pause })) {
+      setMissed(optionId);
+      playSound("miss", { silent: !soundsEnabled });
+      return;
+    }
+
+    const next = { ...predictions, [String(asked.index)]: optionId };
+    setMissed(null);
     setPredictions(next);
-    onAnswerChange(tracerAnswer(fields.pauses, next));
+
+    if (!blockingPause({ pauses: fields.pauses, predictions: next, step })) {
+      runTo(step + 1, next);
+    }
   }
 
-  const logged = predictionResults({ fields, predictions }).filter((result) =>
-    isChecked ? result.pause !== asked?.pause : isRevealed(result.pause),
-  );
-
-  const askedResult = (optionId: string) => {
-    if (!isChecked || !asked) {
-      return null;
-    }
-
-    if (isRightOption({ fields, optionId, pause: asked.pause })) {
-      return "correct";
-    }
-
-    return predictions[String(asked.index)] === optionId ? "incorrect" : null;
-  };
-
-  const position =
-    step < 0
-      ? t("Before the first line")
-      : t("Step {current} of {total}", { current: String(step + 1), total: String(lastStep + 1) });
+  const isAtEnd = step >= lastStep;
 
   return (
     <ActivityCanvas className="gap-3" labelId={labelId}>
-      <TracerVariables values={values} />
-
-      <div className={cn(ACTIVITY_BOX_CLASS, "flex flex-col gap-1 px-2 pt-2 pb-2.5")}>
-        <TracerControls
-          canGoBack={step > start}
-          canGoForward={step < lastStep && !blocking}
-          label={position}
-          onBack={() => goTo(step - 1)}
-          onForward={() => goTo(step + 1)}
-        />
-
-        <TracerCode
-          code={fields.code}
-          currentLine={fields.trace[step]?.line ?? null}
-          language={fields.language}
-        />
+      <div className={ACTIVITY_BOX_CLASS} data-slot="code-tracer-program">
+        <div className="px-2 py-2.5">
+          <CodeListing
+            code={fields.code}
+            label={t("Code")}
+            language={fields.language}
+            toneOf={(number) => (number === line ? "current" : "plain")}
+          />
+        </div>
+        <TracerVariables values={values} />
       </div>
 
       {inputState && <TracerInput {...inputState} />}
 
-      {asked && (
-        <div className="flex flex-col gap-2 pt-1" data-slot="code-tracer-prediction">
-          <ActivityCheckQuestion>{asked.pause.question}</ActivityCheckQuestion>
+      {asked && <Prediction missed={missed} onPick={predict} pause={asked.pause} />}
 
-          <ActivitySelectGrid
-            className="font-mono"
-            columns={optionColumns(asked.pause.options)}
-            label={spoken.blocks(asked.pause.question)}
-          >
-            {asked.pause.options.map((option) => (
-              <ActivitySelectGridItem
-                disabled={isChecked}
-                isSelected={predictions[String(asked.index)] === option.id}
-                key={option.id}
-                onToggle={() => predict(asked.index, option.id)}
-                resultState={askedResult(option.id)}
-              >
-                {option.text}
-              </ActivitySelectGridItem>
-            ))}
-          </ActivitySelectGrid>
-        </div>
+      {phase === "explore" && (
+        <Button
+          className="w-full"
+          onClick={() => runTo(isAtEnd ? start : step + 1)}
+          size="lg"
+          variant="outline"
+        >
+          {isAtEnd ? t("Start over") : t("Next line")}
+        </Button>
       )}
 
-      <TracerPredictionLog results={logged} />
+      {isAnswering && !asked && !isAtEnd && (
+        <ActivityBarAction onPress={() => runTo(step + 1)} plays>
+          {t("Next line")}
+        </ActivityBarAction>
+      )}
 
-      <TracerTextAlternative
-        inputState={inputState}
-        position={position}
-        ran={fields.trace[step]}
-        values={values}
-      />
+      {asked && missed && <TryResult line={content.practice?.hints.at(-1)?.text} />}
+
+      <TracerTextAlternative ran={fields.trace[step]} values={values} />
     </ActivityCanvas>
   );
 }

@@ -21,7 +21,6 @@ import {
 export async function findGoalCourses({
   analytics,
   courses,
-  examCourseStart,
   goal,
   product,
   provenance,
@@ -33,7 +32,6 @@ export async function findGoalCourses({
   analytics?: ContentAnalytics;
   courses: readonly (GraphCourseScope & { title: string })[];
   goal: { kind: GoalKind };
-  examCourseStart?: boolean;
   /** The product the graph was told about, so a graph built without it gets no product course. */
   product: GoalProduct | null;
   provenance: Parameters<typeof findGoalCourseStep>[0]["provenance"];
@@ -56,11 +54,7 @@ export async function findGoalCourses({
         return [key, existing] as const;
       }
 
-      const format = getGoalCourseFormat({
-        kind: goal.kind,
-        ownerId: scope.ownerId,
-        wholeExam: Boolean(examCourseStart && courses.length === 1),
-      });
+      const format = getGoalCourseFormat({ kind: goal.kind, ownerId: scope.ownerId });
 
       const input = { analytics: context, format, scope: courseScope, title };
 

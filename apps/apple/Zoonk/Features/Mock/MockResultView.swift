@@ -79,7 +79,7 @@ struct MockResultView: View {
           }
         }
       }
-      .sheet(isPresented: $choices.showsDetails) { details }
+      .presentsSheet(isPresented: $choices.showsDetails) { details }
       .reportProblemSheet($choices.reporting)
     } wayOn: {
       storyActions
@@ -276,8 +276,9 @@ struct MockResultView: View {
         Text("Export", tableName: "Mock", comment: "Shares a mock exam report as a file")
       }
       .buttonStyle(.outline)
-      .popover(item: Binding(get: { export.outcome?.file }, set: { _ in export.outcome = nil })) {
-        file in
+      .presentsPopover(
+        item: Binding(get: { export.outcome?.file }, set: { _ in export.outcome = nil })
+      ) { file in
         MockShareSheet(file: file)
       }
     }

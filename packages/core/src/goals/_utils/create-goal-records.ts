@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient, tables } from "@zoonk/db";
+import { type Goal, type ResearchUploadReason, type TransactionClient, tables } from "@zoonk/db";
 import "server-only";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
@@ -20,10 +20,10 @@ import { findAutomatedTestPlanId } from "./automated-test-plan";
 import { type CardPlace, findCardGoal } from "./card-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
-import { saveMetadataInTransaction } from "./goal-metadata";
 import { findActiveGoalId } from "./goal-view";
 import { linkMaterial } from "./link-material";
 import { newPathSettings } from "./new-plan-settings";
+import { pauseGoal } from "./pause-goal";
 import { findPayingCompany } from "./paying-company";
 import { resolveReadyOpening } from "./ready-opening";
 import { setActiveGoal } from "./set-active-goal";
@@ -67,6 +67,8 @@ type GoalRecord = {
   courseStart?: CourseGoalOrigin;
   draft: GoalDraft;
   examName?: string;
+  /** The exam's page the goal starts from. */
+  examPageId?: string;
   id: string;
   input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
@@ -92,6 +94,7 @@ type GoalInsert = GoalRecord & {
   planShown?: boolean;
   /** A goal that replaces another keeps its card's answers, though not its place on the card. */
   replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id" | "onboardingDraftId">;
+  researchUploadReason?: ResearchUploadReason | null;
 };
 
 /** Runs in the caller's learner write, so a goal can be created atomically with other writes. */
@@ -122,6 +125,7 @@ export async function insertGoalRecords(
     organizationId,
     planShown = false,
     replacesGoal,
+    researchUploadReason = null,
     sourcePlanId,
     testedLanguage,
     userId,
@@ -188,6 +192,7 @@ export async function insertGoalRecords(
       planRevealedAt: planShown ? new Date() : null,
       prompt: draft.prompt,
       replacesGoalId,
+      researchUploadReason,
       sourceCourseId: courseStart?.sourceCourseId,
       sourcePlanId,
       subjectIsDiscipline,
@@ -201,31 +206,6 @@ export async function insertGoalRecords(
   await tx
     .insert(tables.plans)
     .values({ goalId: id, settings: newPathSettings({ examSubjects, kind: draft.kind }) });
-}
-
-async function pauseGoal(
-  tx: TransactionClient,
-  {
-    goalId,
-    organizationId,
-    userId,
-  }: { goalId: string; organizationId: string | null; userId: string },
-): Promise<boolean> {
-  const goal = await tx.query.goals.findFirst({
-    where: {
-      id: goalId,
-      kind: { ne: "explain" },
-      ...(organizationId && { organizationId }),
-      status: "active",
-      userId,
-    },
-  });
-
-  if (goal) {
-    await saveMetadataInTransaction(tx, { goal, input: { status: "paused" }, userId });
-  }
-
-  return Boolean(goal);
 }
 
 type CreateGoalResult =
@@ -326,6 +306,7 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
         draft: found.draft,
         hasMaterial: sourceIds.length > 0,
         planShown: record.sourcePlanId !== undefined,
+        researchUploadReason: sourceIds.length > 0 ? null : found.researchUploadReason,
         sourcePlanId,
       });
 

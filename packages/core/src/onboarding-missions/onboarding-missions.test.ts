@@ -330,7 +330,7 @@ describe("onboarding missions", () => {
     expect(ONBOARDING_STEP_KEYS.filter((step) => isOnboardingMissionKey(step))).toStrictEqual([]);
 
     await enrolledLearner();
-    const result = await skipOnboardingMissions({ keys: ["pathPractice"] });
+    const result = await skipOnboardingMissions({ keys: ["review"] });
 
     expect(result).toMatchObject({
       onboardingMissions: {
@@ -339,8 +339,7 @@ describe("onboarding missions", () => {
             key: "practice",
             state: "open",
             steps: [
-              expect.objectContaining({ key: "pathPractice", state: "skipped" }),
-              expect.objectContaining({ key: "review", state: "open" }),
+              expect.objectContaining({ key: "review", state: "skipped" }),
               expect.objectContaining({ key: "mistakes", state: "open" }),
               expect.objectContaining({ key: "challenge", state: "open" }),
             ],

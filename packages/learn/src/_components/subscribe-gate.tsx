@@ -142,12 +142,12 @@ export function SubscribeMainLink() {
 }
 
 /** The sign-up gate's one action, as a bar's main action. `href` comes back to where the guest was. */
-export function SignUpMainLink({ href }: { href?: string }) {
+export function SignUpMainLink({ href, onClick }: { href?: string; onClick?: () => void }) {
   const t = useExtracted();
   const routes = useLearnRoutes();
 
   return (
-    <EnterLink href={href ?? routes.signUp} link={DocumentLink}>
+    <EnterLink href={href ?? routes.signUp} link={DocumentLink} onClick={onClick}>
       {t("Create a free account")}
     </EnterLink>
   );

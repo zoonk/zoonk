@@ -1,4 +1,5 @@
 import { type PictureRedraw } from "@zoonk/core/library/media/check-image-asset";
+import { drawWithoutFlaw } from "@zoonk/core/library/media/resolve-picture";
 import {
   discardUnshownFileStep,
   findOwedMediaCheckStep,
@@ -32,15 +33,19 @@ async function redrawPicture({
   analytics?: PictureAnalytics;
   assetId: string;
   findings: string[];
-}): Promise<PictureRedraw> {
+}): Promise<PictureRedraw | null> {
   const scene = await planPictureAgainStep({ analytics, assetId, findings });
-  return redrawPictureStep({ analytics, assetId, findings, scene });
+
+  return drawWithoutFlaw({
+    corrections: findings,
+    draw: (corrections) => redrawPictureStep({ analytics, assetId, corrections, scene }),
+  });
 }
 
 /**
- * A rejected picture is planned again from what its check found and drawn once more, and keeps that
- * redraw only if it passes its own check. Otherwise it's taken out of use, also when a redraw step
- * runs out of retries.
+ * A rejected picture is planned again from what its check found and drawn again, and keeps that
+ * redraw only if it passes its own check. Otherwise it's taken out of use, also when no redraw can
+ * be used or a redraw step runs out of retries.
  */
 async function checkOwedPicture({
   analytics,

@@ -255,7 +255,7 @@ extension ShownVerdict {
       case .activity(let answer) = answer,
       let reason = content.renderer?.mistakeReason?(content, answer, result)
     {
-      if content.template == "labeledDiagram" || content.template == "categorize" {
+      if content.template == "categorize" {
         return (reason, false)
       }
       return VerdictReason.of(reason, language: language)
@@ -885,7 +885,7 @@ private struct PracticeVerdictView: View {
       }
       VerdictExplainRow { explaining = true }
     }
-    .sheet(isPresented: $explaining) {
+    .presentsSheet(isPresented: $explaining) {
       VerdictExplainSheet(close: { explaining = false }) {
         LessonQuestionText(text: content.prompt)
         ForEach(assessment.points.indices, id: \.self) { index in

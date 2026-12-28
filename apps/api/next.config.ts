@@ -1,6 +1,7 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { SENTRY_HOOK_ALIAS } from "@zoonk/core/analytics/sentry-next-config";
+import { DRAWING_FILES, DRAWING_PACKAGES } from "@zoonk/core/library/drawings/next-config";
 import { DOCUMENT_READERS, DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
@@ -15,7 +16,6 @@ import { type AuthLoginError } from "@zoonk/utils/origin";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withWorkflow } from "workflow/next";
-import { E2E_MAIN_APP_URL } from "./e2e/main-app-url";
 import { AUTH_BASE_PATH } from "./src/lib/auth-base-path";
 
 /**
@@ -146,17 +146,19 @@ const PROGRAM_RUNTIMES = [
   "../../node_modules/.pnpm/sql.js@*/node_modules/sql.js/{package.json,dist/sql-wasm.*}",
 ];
 
+/** What running and laying out a lesson's drawing loads from disk. */
+const DRAWING_RUNTIME = [
+  ...DRAWING_FILES,
+  "../../packages/core/src/images/fonts/**/*",
+  "../../packages/core/node_modules/quickjs-wasi/package.json",
+  "../../node_modules/.pnpm/quickjs-wasi@*/node_modules/quickjs-wasi/**",
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: appCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",
-  env: {
-    NEXT_PUBLIC_AUTH_BASE_PATH: AUTH_BASE_PATH,
-    ZOONK_APP: "api",
-    // Prerendered auth pages link to the main app as the build knew it, so the API's own E2E build
-    // names the address its server runs with, as deployments and Main's E2E do.
-    ...(isE2E && !process.env.MAIN_APP_URL ? { MAIN_APP_URL: E2E_MAIN_APP_URL } : {}),
-  },
+  env: { NEXT_PUBLIC_AUTH_BASE_PATH: AUTH_BASE_PATH, ZOONK_APP: "api" },
   experimental: {
     agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
@@ -168,20 +170,19 @@ const nextConfig: NextConfig = {
     instantInsights: { validationLevel: "manual-warning" },
     prerenderEarlyExit: false,
     requestInsights: true,
-    turbopackFileSystemCacheForBuild: true,
+    turbopackFileSystemCacheForBuild: !process.env.VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD,
     turbopackRustReactCompiler: true,
     typedEnv: true,
     ...localNextBuildExperimental(),
   },
   headers: async () => [...(await getPublicAppSecurityHeaders()), ...authLocaleCookies],
-  // The PDF renderer and lesson code checks load native and WebAssembly assets from disk, and lesson
-  // diagrams their fonts, which fontconfig finds through fonts.conf.
+  // The PDF renderer, lesson code checks and lesson drawings load native and WebAssembly assets from
+  // disk, and lesson diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
-    "/.well-known/workflow/**": [
-      ...DOCUMENT_READER_FILES,
-      "../../packages/core/src/images/fonts/**/*",
-      ...PROGRAM_RUNTIMES,
-    ],
+    "/.well-known/workflow/**": [...DOCUMENT_READER_FILES, ...DRAWING_RUNTIME, ...PROGRAM_RUNTIMES],
+    // A staff person's edited drawing runs and is laid out as they check and propose it.
+    "/staff/content-fixes/**": DRAWING_RUNTIME,
+    "/staff/drawn-lessons/**": DRAWING_RUNTIME,
   },
   partialPrefetching: true,
   reactCompiler: true,
@@ -198,7 +199,7 @@ const nextConfig: NextConfig = {
     ],
     fallback: [],
   }),
-  serverExternalPackages: DOCUMENT_READERS,
+  serverExternalPackages: [...DOCUMENT_READERS, ...DRAWING_PACKAGES],
   turbopack: {
     resolveAlias: {
       ...databaseUrlAlias(),

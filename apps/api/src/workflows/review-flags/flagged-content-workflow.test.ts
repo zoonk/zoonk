@@ -19,7 +19,6 @@ import { start } from "workflow/api";
 import {
   companyLesson,
   payingCompany,
-  setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -168,8 +167,6 @@ describe(flaggedContentWorkflow, () => {
   });
 
   it("puts a company's outdated lesson on its bill, and leaves it up while the limit is full", async () => {
-    setAiPrice();
-
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });

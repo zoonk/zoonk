@@ -110,7 +110,7 @@ private struct UpdatesWhenNeeded: ViewModifier {
       // The cover takes a moment to come up, and the page under it would flash by as the app opens.
       .opacity(router.showsUpdate ? 0 : 1)
       .accessibilityHidden(router.showsUpdate)
-      .fullScreenCover(isPresented: $router.showsUpdate) {
+      .presentsCover(isPresented: $router.showsUpdate) {
         UpdateScreen(buddy: buddy ?? BuddyLook())
           .zoonkStyles()
       }

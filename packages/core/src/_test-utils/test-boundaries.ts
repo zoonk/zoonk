@@ -84,6 +84,10 @@ export const boundaries = {
   },
   "@zoonk/ai/tasks/explain/quick-explanation": { generateQuickExplanation: vi.fn() },
   "@zoonk/ai/tasks/goals/find-exam-date": { findExamDate: vi.fn() },
+  // Words that name no material, unless a test says otherwise.
+  "@zoonk/ai/tasks/goals/own-material": {
+    namesOwnMaterial: vi.fn(async () => ({ ownMaterial: false })),
+  },
   "@zoonk/ai/tasks/goals/understand-goal": { understandGoal: vi.fn() },
   "@zoonk/ai/tasks/grading/explain-wrong-answer": { explainWrongAnswer: vi.fn() },
   "@zoonk/ai/tasks/grading/grade-essay": { gradeWritingEvidence: vi.fn() },
@@ -101,6 +105,8 @@ export const boundaries = {
   "@zoonk/ai/tasks/images/image-scene": { generateImageScene: vi.fn() },
   "@zoonk/ai/tasks/images/lesson-diagram": { generateLessonDiagram: vi.fn() },
   "@zoonk/ai/tasks/images/lesson-image": { generateLessonImage: vi.fn() },
+  "@zoonk/ai/tasks/images/lesson-map": { generateLessonMap: vi.fn() },
+  "@zoonk/ai/tasks/images/lesson-map-check": { checkLessonMap: vi.fn() },
   "@zoonk/ai/tasks/items/work-field": { classifyWorkField: vi.fn() },
   "@zoonk/ai/tasks/items/write-writing-prompt": { writeWritingPrompt: vi.fn() },
   "@zoonk/ai/tasks/language/alphabet-lesson": {
@@ -129,8 +135,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/speaking-score": { scoreSpeaking: vi.fn() },
   "@zoonk/ai/tasks/language/transcribe-speech": { transcribeSpeech: vi.fn() },
   "@zoonk/ai/tasks/lesson-marks/lesson-marks": { tagLesson: vi.fn() },
-  "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan": { planLessonActivities: vi.fn() },
-  "@zoonk/ai/tasks/lesson-writer/lesson-activities": { writeLessonActivities: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-fix": { fixLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-writer": { writeLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/listening/write-listening-set": { writeListeningSet: vi.fn() },

@@ -1,8 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLabeledDiagramValue as LabeledDiagramContent
 
 /** Core's picture wait, which covers the drawing's retries. */
 private const val PICTURE_WAIT_MS = 300_000L
@@ -12,10 +10,6 @@ val LessonStep.isOwnPictureDrawing: Boolean get() = imagePending && image == nul
 
 /** The API's `required`: the question is about the picture's numbered parts and can't be answered without it. */
 val LessonStep.isRequiredPictureDrawing: Boolean get() = isOwnPictureDrawing && picture?.required == true
-
-/** An explanation's labeled diagram can't be explored once its picture won't come. */
-val LessonStep.isExploredPictureLost: Boolean
-    get() = (content as? StepContent.Explanation)?.explore?.content is LabeledDiagramContent && image == null && !imagePending
 
 fun LessonStep.isWaitingForPicture(
     openedAt: Long,

@@ -1,16 +1,13 @@
 import { resolve } from "node:path";
 import { readMigrationFiles } from "drizzle-orm/migrator";
-import { type NodePgDatabase, drizzle } from "drizzle-orm/node-postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { migrate as recordMigrations } from "drizzle-orm/pg-core/async/session";
 import { type Client } from "pg";
 import { connectToMigrate } from "./connect-to-migrate";
-import { finishPrismaMigrations } from "./prisma-history";
 import { lockChangedTables, retryWhileBusy } from "./table-locks";
 
 export const MIGRATIONS_FOLDER = resolve(import.meta.dirname, "../migrations");
 
-/** Prisma's own lock, so a deployment that still runs Prisma and one that doesn't take turns. */
 const MIGRATION_LOCK = 72_707_369;
 
 async function hasTable(client: Client, name: string): Promise<boolean> {
@@ -20,29 +17,6 @@ async function hasTable(client: Client, name: string): Promise<boolean> {
   );
 
   return rows[0]?.found === true;
-}
-
-/** Drizzle's table exists for a moment before its first row does, so an interrupted move runs again. */
-async function hasMoved(client: Client): Promise<boolean> {
-  if (!(await hasTable(client, "drizzle.__drizzle_migrations"))) {
-    return false;
-  }
-
-  const { rowCount } = await client.query("SELECT FROM drizzle.__drizzle_migrations LIMIT 1");
-  return rowCount === 1;
-}
-
-/** Records Drizzle's first migration without running it: Prisma's migrations built the same schema. */
-async function recordFirstMigration(db: NodePgDatabase): Promise<void> {
-  const [first] = readMigrationFiles({ migrationsFolder: MIGRATIONS_FOLDER });
-
-  if (!first) {
-    throw new Error("The repository has no database migrations");
-  }
-
-  // What `drizzle-kit pull --init` passes; Drizzle's own type leaves it out.
-  const config = { init: true, migrationsFolder: MIGRATIONS_FOLDER };
-  await recordMigrations([first], db, config);
 }
 
 /** What the migrations this database doesn't have yet would run. */
@@ -66,11 +40,6 @@ export async function migrateDatabase(url: string): Promise<void> {
   try {
     await client.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK]);
     const db = drizzle({ client });
-
-    if (!(await hasMoved(client)) && (await hasTable(client, "public._prisma_migrations"))) {
-      await finishPrismaMigrations(client);
-      await recordFirstMigration(db);
-    }
 
     const pending = await readPendingSql(client);
 

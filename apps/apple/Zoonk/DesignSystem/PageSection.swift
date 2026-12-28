@@ -198,12 +198,13 @@ private struct BlockGrid: Layout {
   }
 }
 
+/// The hairline between two rows outside a list, as the list draws its own. A point tall: the
+/// system's `Divider` is one pixel, which rounds to none when a row ends between two.
 struct RowDivider: View {
-  @Environment(\.colorSchemeContrast) private var contrast
-
   var body: some View {
-    Divider()
-      .overlay(contrast == .increased ? Color.border : .clear)
+    Rectangle()
+      .fill(.border)
+      .frame(height: 1)
   }
 }
 

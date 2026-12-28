@@ -93,6 +93,24 @@ Our lessons on what laws ask (their text never goes in the repository)
                                            already written are left out.
       --again                              Send those too, in place of what they say now
 
+Lessons on a drawing (looked at one by one, and fixed whole: the drawing and its words)
+  staff drawings next [--limit n]          The lessons to look at next: what newcomers meet first,
+                                           then what people who pay take or are about to, then what
+                                           several people took. Each says why it's here and what its
+                                           learners did: left, tapped wrong first, asked the buddy,
+                                           sent a report. Default 20, at most 100
+  staff drawings get <lessonId> --out <dir>
+                                           Write its files to edit (drawing.tsx, words.json,
+                                           parts.json, lesson.json) and how each screen looks now,
+                                           wrong answers included, in <dir>/before
+  staff drawings check <dir>               Try the edited files past a new lesson's checks, and
+                                           write how each screen looks in <dir>/after. Exits 2
+                                           while something is broken. Nothing is saved
+  staff drawings propose <dir>...          Propose each folder's lesson as one fix, for the reason
+                                           its lesson.json gives, all in one batch of up to 20
+  staff drawings good <lessonId>           Nothing to fix: leave it off the list until it's written
+                                           again. A proposed fix does this by itself
+
 Content fixes (proposed here, approved by a staff person in Admin with a passkey)
   staff fixes propose [--check] <file.json>  Propose the fix or batch in the file, and print its review
                                            link and each fix's changes and effects. Nothing changes

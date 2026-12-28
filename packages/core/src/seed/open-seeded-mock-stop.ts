@@ -13,7 +13,12 @@ import { findCurrentBlock, listBlockItems } from "../stops/_utils/current-block"
 import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../stops/_utils/day-record";
 import { loadPathFacts } from "../stops/_utils/path-facts";
 import { planStopBlock } from "../stops/_utils/stop-blocks";
-import { answerSeededMock, sitOwnQuestions, writeOwnQuestions } from "./start-seeded-mock";
+import {
+  PAPER_TIMEOUT,
+  answerSeededMock,
+  sitOwnQuestions,
+  writeOwnQuestions,
+} from "./start-seeded-mock";
 
 type MockStopState = "mock-answered" | "mock-in-progress" | "mock-ready";
 
@@ -82,34 +87,36 @@ async function startMockStop({ goalId, now }: { goalId: string; now: Date }): Pr
   const perArea = block.payload.checkpoint?.mockQuestions ?? 0;
 
   const { data: blockId, error } = await safeAsync(() =>
-    db.transaction((tx) =>
-      sitOwnQuestions({
-        goal,
-        perArea,
-        start: async () => {
-          const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
-          const record = await appendBlock(tx, { block, record: day });
-          const id = record.blocks.at(-1)?.id ?? "";
+    db.transaction(
+      (tx) =>
+        sitOwnQuestions({
+          goal,
+          perArea,
+          start: async () => {
+            const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
+            const record = await appendBlock(tx, { block, record: day });
+            const id = record.blocks.at(-1)?.id ?? "";
 
-          const started = await startBlockInTransaction({
-            blockId: id,
-            input: {},
-            mockSetup,
-            owe: recordFollowUps,
-            session: record,
-            timeZone: facts.timeZone,
-            tx,
-            userId: goal.userId,
-          });
+            const started = await startBlockInTransaction({
+              blockId: id,
+              input: {},
+              mockSetup,
+              owe: recordFollowUps,
+              session: record,
+              timeZone: facts.timeZone,
+              tx,
+              userId: goal.userId,
+            });
 
-          if (started.status !== "ready") {
-            throw new StudyBlockStartUnchangedError(started);
-          }
+            if (started.status !== "ready") {
+              throw new StudyBlockStartUnchangedError(started);
+            }
 
-          return id;
-        },
-        tx,
-      }),
+            return id;
+          },
+          tx,
+        }),
+      PAPER_TIMEOUT,
     ),
   );
 
@@ -146,7 +153,7 @@ export async function openSeededMockStop({
     const { block, goal } = await loadMockStop({ goalId: copy.goalId, now });
     const perArea = block.payload.checkpoint?.mockQuestions ?? 0;
 
-    await db.transaction((tx) => writeOwnQuestions({ goal, perArea, tx }));
+    await db.transaction((tx) => writeOwnQuestions({ goal, perArea, tx }), PAPER_TIMEOUT);
 
     return;
   }

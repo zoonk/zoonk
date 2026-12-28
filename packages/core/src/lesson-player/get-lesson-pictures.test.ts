@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -199,23 +198,17 @@ describe(getLessonPictures, () => {
     await expect(poll()).resolves.toStrictEqual(drawn);
   });
 
-  it("leaves out a question about a numbered picture that never came, and a diagram's key", async () => {
-    const explore = {
-      fields: activityContentFixtures.labeledDiagram.fields,
-      template: "labeledDiagram",
-    };
-
+  it("leaves out a question about a numbered picture that never came", async () => {
     const { lesson, steps } = await playableLessonFixture({
       steps: [
         { content: numberedCheckContent, kind: "check" },
-        { content: { explore, text: "The heart has four chambers." }, kind: "explanation" },
-        { content: activityContentFixtures.labeledDiagram, kind: "activity" },
+        { content: { text: "The heart has four chambers." }, kind: "explanation" },
       ],
     });
 
     const fresh = await getPlayableLibraryLesson({ lessonId: lesson.id });
 
-    expect(fresh?.status === "ready" && fresh.lesson.steps).toHaveLength(3);
+    expect(fresh?.status === "ready" && fresh.lesson.steps).toHaveLength(2);
 
     await db
       .update(tables.steps)
@@ -227,6 +220,5 @@ describe(getLessonPictures, () => {
 
     expect(served.map((step) => step.id)).toStrictEqual([steps[1]?.id]);
     expect(served[0]).toMatchObject({ content: { text: "The heart has four chambers." } });
-    expect(served[0]?.kind === "explanation" && served[0].content.explore).toBeUndefined();
   });
 });

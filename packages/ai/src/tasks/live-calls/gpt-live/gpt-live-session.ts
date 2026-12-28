@@ -1,6 +1,6 @@
 import "server-only";
 import { getString, isJsonObject } from "@zoonk/utils/json";
-import { assertLiveCallBudget } from "../../../local-spend/live-call-budget";
+import { assertLocalSpend, countLocalSpend } from "../../../local-spend/local-gateway";
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
 import { type ConversationTurn } from "../../language/_utils/conversation-transcript";
 import { type GptLiveAnswer, callGptLive } from "./gpt-live-api";
@@ -63,7 +63,7 @@ export async function createGptLiveSession({
   turns: readonly ConversationTurn[];
   voice: string;
 }): Promise<{ sdp: string; sessionId: string }> {
-  await assertLiveCallBudget();
+  await assertLocalSpend();
 
   const created = await callGptLive({
     body: {
@@ -130,5 +130,7 @@ export async function isGptLiveSessionOn(sessionId: string): Promise<boolean> {
 export async function recordGptLiveUsage(
   usage: Parameters<typeof describeGptLiveUsage>[0],
 ): Promise<void> {
-  await captureAiGeneration(describeGptLiveUsage(usage));
+  const described = describeGptLiveUsage(usage);
+  countLocalSpend({ model: GPT_LIVE_MODEL, usd: described.provenance.costUsd });
+  await captureAiGeneration(described);
 }

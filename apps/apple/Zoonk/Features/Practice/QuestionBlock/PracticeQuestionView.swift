@@ -6,6 +6,11 @@ extension PracticeQuestion {
       || (set?.listening == nil && set?.text?.contains { !$0.isWhitespace } == true)
   }
 
+  /// Whether the question comes with something to read or look at. A recording is heard, not read.
+  var hasSupport: Bool {
+    hasPassage || (set != nil && set?.listening == nil) || image != nil || visual != nil
+  }
+
   var reading: SpreadReading {
     SpreadReading(
       hasPassage: hasPassage,
@@ -15,7 +20,8 @@ extension PracticeQuestion {
 }
 
 /// A spread draws it in two parts: `stimulus` on the leading page and `response` on the trailing
-/// one. In one column `stimulus` draws the question whole and `response` draws nothing.
+/// one. The question goes with its answers when it's about something on the leading page, so a tall
+/// text or chart never pushes it out of sight; with nothing to face, it leads. In one column `stimulus` draws the question whole and `response` draws nothing.
 struct PracticeQuestionView: View {
   enum Part {
     case whole
@@ -24,7 +30,6 @@ struct PracticeQuestionView: View {
   }
 
   let question: PracticeQuestion
-  @Environment(\.passageBeside) private var passageBeside
   let translation: String
   let labels: PracticeTrueFalseLabels
   let allowsBlank: Bool
@@ -82,7 +87,7 @@ struct PracticeQuestionView: View {
         }
       }
     case .response:
-      if passageBeside { title }
+      if isOverAnswers { title }
       responseContent
     case nil:
       EmptyView()
@@ -97,12 +102,16 @@ struct PracticeQuestionView: View {
     }
   }
 
+  private var isOverAnswers: Bool {
+    drawn != .whole && question.hasSupport
+  }
+
   private var showsTitle: Bool {
     question.format != .trueFalse
   }
 
   private var statementLeads: Bool {
-    !passageBeside && drawn != .whole && question.format == .trueFalse
+    drawn != .whole && !isOverAnswers && question.format == .trueFalse
   }
 
   private var showsStatementCard: Bool {
@@ -131,7 +140,7 @@ struct PracticeQuestionView: View {
 
     ItemSupportView(context: question.context, image: question.image, visual: question.visual)
 
-    if !passageBeside || drawn == .whole { title }
+    if !isOverAnswers { title }
 
     if showsStatementCard {
       TrueFalseStatementCard(

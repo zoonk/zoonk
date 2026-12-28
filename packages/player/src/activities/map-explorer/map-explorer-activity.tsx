@@ -6,18 +6,19 @@ import { projectPlace } from "@zoonk/core/library/activities/base-maps/base-map-
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { usePracticeMap } from "@zoonk/learn/maps/base-map-store";
 import { MAP_MAX_ASPECT, fitViewport } from "@zoonk/learn/maps/map-viewport";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { z } from "zod";
+import { TryResult } from "../../lesson/feedback/try-result";
+import { ActivityBarAction } from "../_components/activity-bar-action";
 import {
-  ACTIVITY_CARD_CLASS,
   ActivityCanvas,
   ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
+import { useCanvasQuestion } from "../_utils/canvas-question";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BaseMapView, MapFrame, type MapPin } from "./base-map-view";
@@ -26,6 +27,7 @@ import { RegionPractice } from "./region-practice";
 import { useBaseMapLabels, useBaseMapName, useBaseMapNote } from "./use-base-map-words";
 
 const selectedIdSchema = z.string().nullable();
+const isAskedSchema = z.boolean();
 const visitedSchema = z.array(z.string());
 
 type MapExplorerProps = ActivityRendererProps<"mapExplorer">;
@@ -65,22 +67,6 @@ function MapLegend({
         </li>
       ))}
     </ul>
-  );
-}
-
-function PlaceDetails({ number, place }: { number: number; place: Place }) {
-  return (
-    <div className={cn(ACTIVITY_CARD_CLASS, "flex flex-wrap gap-3")} data-slot="map-place-details">
-      <span className="bg-viz-accent text-background flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums">
-        {number}
-      </span>
-      <div className="flex min-w-0 flex-1 basis-[12ch] flex-col gap-0.5 wrap-anywhere">
-        <p className="text-sm leading-snug font-semibold">{place.label}</p>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          <LessonRichText text={place.reveals} />
-        </p>
-      </div>
-    </div>
   );
 }
 
@@ -142,10 +128,15 @@ function questionReferences(check: MapExplorerProps["content"]["check"]): string
 }
 
 function MapCanvas({
+  answer,
   content,
   drawing,
   labelId,
-}: Pick<MapExplorerProps, "content" | "labelId"> & { drawing: BaseMapDrawing }) {
+  missed = false,
+  phase,
+}: Pick<MapExplorerProps, "answer" | "content" | "labelId" | "missed" | "phase"> & {
+  drawing: BaseMapDrawing;
+}) {
   const t = useExtracted();
   const format = useFormatNumber();
   const labelText = useBaseMapLabels();
@@ -182,18 +173,24 @@ function MapCanvas({
     setVisited((current) => (current.includes(id) ? current : [...current, id]));
   }
 
+  // The clues come first: a question about them waits until every one was read.
+  const [isAsked, setIsAsked] = usePracticeState(
+    "isAsked",
+    isAskedSchema,
+    answer !== null || phase !== "answering",
+  );
+
+  const hasAll = visited.length >= fields.places.length;
+  const isSearching = phase === "answering" && !isAsked;
+  useCanvasQuestion(isSearching);
+
+  const clue = selected && {
+    line: selected.reveals,
+    word: `${String(selectedIndex + 1)}. ${selected.label}`,
+  };
+
   return (
     <ActivityCanvas labelId={labelId}>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <p className="text-sm font-medium">{name}</p>
-        <ActivityCanvasLabel className="max-w-full min-w-0 tabular-nums">
-          {t("{count} of {total} clues found", {
-            count: format(visited.length),
-            total: format(fields.places.length),
-          })}
-        </ActivityCanvasLabel>
-      </div>
-
       <MapFrame ref={ref}>
         <BaseMapView
           crop={crop}
@@ -215,14 +212,22 @@ function MapCanvas({
         />
       </MapFrame>
 
-      <div aria-live="polite" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <MapLegend drawing={drawing} labelText={labelText} />
-          {note && <ActivityCanvasLabel>{note}</ActivityCanvasLabel>}
-        </div>
+      <MapLegend drawing={drawing} labelText={labelText} />
+      {note && <ActivityCanvasLabel>{note}</ActivityCanvasLabel>}
 
-        {selected && <PlaceDetails number={selectedIndex + 1} place={selected} />}
-      </div>
+      {clue && !missed && phase !== "checked" && <TryResult {...clue} tone="neutral" />}
+
+      {isSearching && (
+        <ActivityBarAction
+          disabled={!hasAll}
+          onPress={() => {
+            setSelectedId(null);
+            setIsAsked(true);
+          }}
+        >
+          {t("Continue")}
+        </ActivityBarAction>
+      )}
 
       <ActivityTextAlternative>
         {t("{map} with {count} places to explore: {places}.", {
@@ -262,6 +267,13 @@ export function MapExplorerActivity(props: MapExplorerProps) {
   return content.fields.target ? (
     <RegionPractice {...props} drawing={drawing} target={content.fields.target} />
   ) : (
-    <MapCanvas content={content} drawing={drawing} labelId={labelId} />
+    <MapCanvas
+      answer={props.answer}
+      content={content}
+      drawing={drawing}
+      labelId={labelId}
+      missed={props.missed}
+      phase={props.phase}
+    />
   );
 }

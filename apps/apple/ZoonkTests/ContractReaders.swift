@@ -200,7 +200,9 @@ let contractReaders: [String: ContractReader] = [
       stepId: "1", request: CodeHintRequest(previousHint: nil, work: .object([:])), token: "t")
   },
   "getExplanation": { clients in
-    let explained = try await explanation(clients)
+    var explained = try await explanation(clients)
+    // The player gets the drawing itself, or none.
+    if explained?.lesson?.drawing?.value1.wrappedValue == nil { explained?.lesson?.drawing = nil }
     return explained as Any
   },
   "listReadyLessons": {

@@ -20,6 +20,12 @@ describe(typesetNumbers, () => {
     );
   });
 
+  it("keeps a logarithm with its number and an equals sign with its result", () => {
+    expect(
+      typesetNumbers({ locale: "pt", text: "Dois passos: 2 × 2 = 4. Por isso log₂ 4 = −2." }),
+    ).toBe(`Dois passos: 2 × 2${NBSP}=${NBSP}4. Por isso log₂${NBSP}4${NBSP}=${NBSP}−2.`);
+  });
+
   it("keeps digits as written in decimals, codes and years", () => {
     const text = "1,5 mais 12345,67 no CEP 01310-100 em 2026 com 5 pessoas e ID 123456789a";
 

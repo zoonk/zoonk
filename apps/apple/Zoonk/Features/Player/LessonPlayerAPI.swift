@@ -9,9 +9,15 @@ struct PlayableLesson: Hashable, Sendable {
   let chapterTitle: String?
   var chapterID: String?
   let steps: [LessonStep]
+  var drawing: LessonDrawing? = nil
+  /// By the name its screens give them, where there's no drawing to keep them. Nil while one isn't
+  /// drawn.
+  var icons: [String: LessonIcon?]? = nil
   let summary: LessonSummary?
   let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
   var guestRuns: [String: String] = [:]
+  /// Guests whose progress moved to the learner.
+  var guestIds: [String] = []
   var resume: [LessonRunAnswer] = []
   var place: LessonPlace?
   var saved: Bool? = nil
@@ -24,6 +30,12 @@ struct PlayableLesson: Hashable, Sendable {
   var pendingChangeId: String? = nil
   var deferredPractice:
     Components.Schemas.PlayableLibraryLessonResponseReady.LessonPayload.DeferredPracticePayload?
+}
+
+extension [String: Components.Schemas.LessonIcon?] {
+  var lessonIcons: [String: LessonIcon?] {
+    mapValues { $0.map { LessonIcon(url: $0.url, smallUrl: $0.smallUrl) } }
+  }
 }
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
@@ -165,11 +177,14 @@ struct LessonPlayerAPI: Sendable {
             id: lesson.id, title: lesson.title, language: lesson.language,
             targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
             chapterID: lesson.chapter?.id, steps: lesson.steps,
+            drawing: lesson.drawing?.value1.wrappedValue,
+            icons: lesson.icons?.additionalProperties.lessonIcons,
             summary: lesson.summary?.value1,
             tutorSuggestions: ready.tutorSuggestions,
             guestRuns: Dictionary(
               (ready.guestRuns ?? []).map { ($0.runId, $0.guestId) },
               uniquingKeysWith: { first, _ in first }),
+            guestIds: ready.guestIds ?? [],
             resume: (ready.resume ?? []).map(lessonRunAnswer), place: ready.place?.value1,
             saved: ready.saved,
             scripts: ReadingScripts(
@@ -274,6 +289,7 @@ struct LessonPlayerAPI: Sendable {
   func checkStep(
     stepId: String,
     answer: LessonAnswer,
+    answeredAt: Date? = nil,
     attemptId: String,
     durationMs: Int,
     runId: String,
@@ -284,7 +300,8 @@ struct LessonPlayerAPI: Sendable {
     token: String
   ) async throws -> LessonCheckOutcome {
     let body = Components.Schemas.LessonStepCheckInput(
-      answer: answer, attemptId: attemptId, durationMs: AnswerTime.sent(durationMs),
+      answer: answer, answeredAt: answeredAt, attemptId: attemptId,
+      durationMs: AnswerTime.sent(durationMs),
       practiceAction: practiceAction, recording: recording?.base64EncodedString(),
       retryRound: retryRound, runId: runId,
       timeZone: TimeZone.current.identifier, usedHelp: usedHelp)
@@ -689,9 +706,6 @@ extension LessonStepResult {
     }
     if case .SetupReadings(let result) = payload.activityReadings {
       setupReadings = try? JSONValue(encoding: result)
-    }
-    if case .SceneReadings(let result) = payload.activityReadings {
-      sceneOutcomes = try? JSONValue(encoding: result.outcomes)
     }
     if case .SketchReadings(let drawing) = payload.activityReadings,
       let value = try? JSONValue(encoding: drawing)

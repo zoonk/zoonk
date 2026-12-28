@@ -153,49 +153,41 @@ export const foodChainEnergyLesson: SeedLesson = {
     },
     {
       content: {
-        check: {
-          answer: 10_000,
-          explanation: t(
-            "Two levels up: 1,000,000 × 0.1 × 0.1 = 10,000 kcal, just 1% of what the plants captured.",
-            "Dois níveis acima: 1.000.000 × 0,1 × 0,1 = 10.000 kcal, só 1% do que as plantas captaram.",
-          ),
-          kind: "numeric",
-          question: t("How many kcal reach the jaguars?", "Quantas kcal chegam às onças?"),
-          tolerance: { kind: "relative", value: 0.01 },
-          unit: "kcal",
-        },
-        fields: {
-          comparison: t(
-            "A hundredth of the plants' energy: that's why a single jaguar needs a huge territory.",
-            "Um centésimo da energia das plantas: por isso uma única onça precisa de um território enorme.",
-          ),
-          max: 1_000_000,
-          min: 1,
-          scale: "log",
-          takeaway: t(
-            "Each level multiplies by about 0.1, so two levels up keeps 0.1 × 0.1 = 1%.",
-            "Cada nível multiplica por cerca de 0,1, então dois níveis acima sobra 0,1 × 0,1 = 1%.",
-          ),
-          truth: {
-            expression: "1000000 * 0.1^2",
-            kind: "computed",
-            workings: [
-              {
-                expression: "1000000 * 0.1",
-                label: t("Capybaras (level 2)", "Capivaras (nível 2)"),
-              },
-              { expression: "1000000 * 0.1^2", label: t("Jaguars (level 3)", "Onças (nível 3)") },
-            ],
-          },
-          unit: "kcal",
-        },
-        prompt: t(
-          "The plants of a wetland capture 1,000,000 kcal. Capybaras eat the plants and jaguars eat the capybaras. Guess first: how much reaches the jaguars?",
-          "As plantas de um pantanal captam 1.000.000 kcal. Capivaras comem as plantas e onças comem as capivaras. Chute primeiro: quanto chega às onças?",
+        basis: null,
+        context: t(
+          "The plants of a wetland capture 1,000,000 kcal. Capybaras eat the plants and jaguars eat the capybaras.",
+          "As plantas de um pantanal captam 1.000.000 kcal. Capivaras comem as plantas e onças comem as capivaras.",
         ),
-        template: "guessReveal",
+        options: [
+          option(
+            "a",
+            t("10,000 kcal", "10.000 kcal"),
+            t(
+              "Two levels up: 1,000,000 × 0.1 × 0.1 = 10,000 kcal, just 1% of what the plants captured.",
+              "Dois níveis acima: 1.000.000 × 0,1 × 0,1 = 10.000 kcal, só 1% do que as plantas captaram.",
+            ),
+            true,
+          ),
+          option(
+            "b",
+            t("100,000 kcal", "100.000 kcal"),
+            t(
+              "That’s what reaches the capybaras. The jaguars get a tenth of it.",
+              "Isso é o que chega às capivaras. As onças ficam com um décimo.",
+            ),
+          ),
+          option(
+            "c",
+            t("1,000 kcal", "1.000 kcal"),
+            t(
+              "That takes a tenth three times. There are only two steps, from plants to jaguars.",
+              "Isso tira um décimo três vezes. Das plantas às onças são só dois passos.",
+            ),
+          ),
+        ],
+        question: t("How many kcal reach the jaguars?", "Quantas kcal chegam às onças?"),
       },
-      kind: "activity",
+      kind: "check",
       skill: "ten-percent-rule",
     },
     {

@@ -7,7 +7,6 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { setAiPrice } from "../../_test-utils/company-learner";
 import { endContracts } from "../../_test-utils/contract-fixture";
 import { getLessonGenerationState } from "../../library/generation/lesson-generation-state";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
@@ -240,7 +239,6 @@ function listOpen(world: TeamsWorld, trainingId: string) {
 
 describe("what a course leaves out of its documents", () => {
   beforeEach(() => {
-    setAiPrice();
     mockReading();
   });
 

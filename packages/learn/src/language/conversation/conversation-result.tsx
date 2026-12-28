@@ -10,6 +10,7 @@ import {
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { Stage, StageObject, StageTitle } from "../../_components/stage";
 import { BrainPowerCount } from "../../_components/stage-readouts";
@@ -72,13 +73,13 @@ function BetterWay({
                 message: "You said",
               })}
             </span>
-            <span lang={language}>{improve.said}</span>
+            <span lang={language}>{keepSpacedMarks(improve.said)}</span>
           </span>
         </ResultRow>
         <ResultRow className="px-4">
           <span className="flex min-w-0 flex-col gap-1 wrap-anywhere">
             <span className="text-muted-foreground text-xs">{t("Better")}</span>
-            <strong lang={language}>{improve.better}</strong>
+            <strong lang={language}>{keepSpacedMarks(improve.better)}</strong>
           </span>
           <SpeakButton language={language} personal text={improve.better} />
         </ResultRow>
@@ -111,10 +112,12 @@ function CorrectionRow({
             className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere in-aria-expanded:hidden"
             lang={language}
           >
-            <span className="text-muted-foreground">{example.said}</span>
-            <span className="font-medium">{example.better}</span>
+            <span className="text-muted-foreground">{keepSpacedMarks(example.said)}</span>
+            <span className="font-medium">{keepSpacedMarks(example.better)}</span>
           </span>
-          <span className="hidden min-w-0 flex-1 wrap-anywhere in-aria-expanded:block">{why}</span>
+          <span className="hidden min-w-0 flex-1 wrap-anywhere in-aria-expanded:block">
+            {keepSpacedMarks(why)}
+          </span>
           {occurrences.length > 1 && (
             <span className="text-muted-foreground tabular-nums">{`×${occurrences.length}`}</span>
           )}
@@ -164,7 +167,7 @@ function ReviewStep({
       {corrections.length === 0 && strength && (
         <ResultGroup id="strength" label={t("What went well")}>
           <q className="font-medium" lang={language}>
-            {strength}
+            {keepSpacedMarks(strength)}
           </q>
         </ResultGroup>
       )}

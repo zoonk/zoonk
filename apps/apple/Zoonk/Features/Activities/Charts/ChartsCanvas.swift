@@ -26,60 +26,6 @@ struct ChartsReadout: View {
   }
 }
 
-/// A board's sum, as "3 + 4 = 7": each "+ part" and the "= total" wrap whole, and the total holds
-/// its number's room from the start, so the line breaks the same before and after a check.
-struct ChartsSum: View {
-  struct Part {
-    let text: String
-    var style: Color = .primary
-  }
-
-  let parts: [Part]
-  let total: String
-  var totalStyle: Color = .primary
-  /// The question asks for the total, so it's a "?" until the check.
-  let hidesTotal: Bool
-  var type: TypeStyle = .readout.weight(.medium)
-
-  @ScaledMetric(relativeTo: .title2) private var space = 6.0
-
-  var body: some View {
-    FlowLayout(spacing: space, alignment: .firstTextBaseline, rowSpacing: 0) {
-      ForEach(parts.indices, id: \.self) { index in
-        HStack(alignment: .firstTextBaseline, spacing: space) {
-          if index > 0 {
-            ChartsReadout(text: "+", type: type)
-          }
-          ChartsReadout(text: parts[index].text, style: parts[index].style, type: type)
-        }
-      }
-
-      HStack(alignment: .firstTextBaseline, spacing: space) {
-        ChartsReadout(text: "=", type: type)
-        ChartsAskedTotal(total: total, style: totalStyle, hides: hidesTotal, type: type)
-      }
-    }
-  }
-}
-
-/// Main's asked total: the number's room, with "?" drawn in it until the check, so the number lands
-/// without moving the line it ends.
-struct ChartsAskedTotal: View {
-  let total: String
-  var style: Color = .primary
-  let hides: Bool
-  var type: TypeStyle = .readout.weight(.medium)
-
-  var body: some View {
-    ZStack(alignment: .leading) {
-      ChartsReadout(text: total, style: style, type: type)
-        .opacity(hides ? 0 : 1)
-      ChartsReadout(text: "?", style: style, type: type)
-        .opacity(hides ? 1 : 0)
-    }
-  }
-}
-
 struct ChartsChoiceStyle: ButtonStyle {
   enum State {
     case plain, selected, right, wrong
@@ -229,24 +175,6 @@ struct ChartsDot: View {
       .fill(fill)
       .overlay { Circle().stroke(ring, lineWidth: 2.5) }
       .frame(width: radius * 2, height: radius * 2)
-  }
-}
-
-/// A dot inside a 44-point target, so a finger can grab it without covering the mark and a swipe
-/// elsewhere still scrolls the lesson.
-struct ChartsHandle: View {
-  static let radius = 11.0
-  var tint: Color = .primary
-  var isEnabled = true
-
-  var body: some View {
-    Circle()
-      .fill(tint)
-      .overlay { Circle().strokeBorder(.background, lineWidth: 2) }
-      .frame(width: Self.radius * 2, height: Self.radius * 2)
-      .frame(width: 44, height: 44)
-      .contentShape(.circle)
-      .opacity(isEnabled ? 1 : 0.6)
   }
 }
 

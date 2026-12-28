@@ -1,13 +1,14 @@
 import { createErrorResponse, errors, httpStatus, serverErrorCausedBy } from "@/lib/api-errors";
 import { type StaffResult } from "@zoonk/core/staff/read";
 import { NextResponse } from "next/server";
+import { loginRefusal } from "./login-refusal";
 
 export function staffResponse<T extends object>(result: StaffResult<T>) {
   switch (result.status) {
     case "unauthorized":
-      return errors.unauthorized("Run `pnpm zoonk login` to sign in.");
     case "forbidden":
-      return errors.forbidden("This login does not have staff access.");
+    case "missingScope":
+      return loginRefusal(result.status);
     case "invalid":
       return errors.badRequest(result.message);
     case "notFound":

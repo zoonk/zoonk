@@ -1,11 +1,13 @@
 package com.zoonk.android.feature.activities.code
 
+import com.zoonk.android.ui.code.SPACE_CHARS
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
+import java.util.Locale
 import com.zoonk.api.models.ActivityExpectedRowsRowsInnerInner as ExpectedCell
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerRowsRowsInnerInner as AnswerCell
-import com.zoonk.api.models.TutorActivitySqlPlaygroundFieldsExpectedRowsInnerInner as TableCell
+import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFieldsExpectedRowsInnerInner as TableCell
 
 typealias SqlRows = List<List<JsonPrimitive>>
 
@@ -76,11 +78,11 @@ internal fun compareRows(
     return RowMatch(actualMatched, expectedFound)
 }
 
-/** Core's `gradeRows` column test: the same names in the same order, whatever their case. */
-internal fun sameColumns(
-    actual: List<String>,
-    expected: List<String>,
-): Boolean = actual.map(String::lowercase) == expected.map(String::lowercase)
+/** Core's `columnsByName`: headings in lowercase, each with its own cells. Columns that share a heading keep the order they came in. */
+internal fun QueryResult.columnsByName(): QueryResult {
+    val sorted = columns.map(String::lowercase).withIndex().sortedBy { it.value }
+    return QueryResult(sorted.map { it.value }, rows.map { row -> sorted.map { row.getOrElse(it.index) { JsonNull } } })
+}
 
 /** Core's `gradeRows`, to show the reference query only once it returns the expected rows here too. */
 internal fun returnsRows(
@@ -89,24 +91,39 @@ internal fun returnsRows(
     rows: SqlRows,
     orderMatters: Boolean,
 ): Boolean {
-    val sameColumns = sameColumns(result.columns, columns)
-    val (actualKeys, expectedKeys) = result.rows.keys() to rows.keys()
+    val (actual, target) = result.columnsByName() to QueryResult(columns, rows).columnsByName()
+    val (actualKeys, expectedKeys) = actual.rows.keys() to target.rows.keys()
     val sameRows =
         if (orderMatters) {
             actualKeys == expectedKeys
         } else {
             actualKeys.groupingBy { it }.eachCount() == expectedKeys.groupingBy { it }.eachCount()
         }
-    return sameColumns && sameRows
+    return actual.columns == target.columns && sameRows
 }
 
-private val SQL_KEYWORDS = listOf("SELECT", "FROM", "WHERE", "AND", "OR", "ORDER BY", "DESC", "GROUP BY", "COUNT(*)")
+/** Which rows each side has, wherever they sit: the label says when order counts. Null when their columns differ. */
+internal fun matchRows(
+    result: QueryResult,
+    columns: List<String>,
+    rows: SqlRows,
+): RowMatch? {
+    val (actual, target) = result.columnsByName() to QueryResult(columns, rows).columnsByName()
+    return if (actual.columns == target.columns) compareRows(actual.rows, target.rows, orderMatters = false) else null
+}
 
-/** Main's `sqlSnippets`: SQL words, then each table and its columns, each label once. */
-internal fun sqlSnippets(tables: List<SqlTable>): List<CodeSnippet> =
-    (
-        SQL_KEYWORDS.map { CodeSnippet(it, it, "$it ") } +
-            tables.flatMap { table ->
-                listOf(CodeSnippet(table.name, table.name, "${table.name} ")) + table.columns.map { CodeSnippet(it.name, it.name, it.name) }
-            }
-    ).distinctBy(CodeSnippet::label)
+/** Every query needs these, so they're always there. */
+private val FIRST_WORDS = listOf("SELECT", "FROM")
+
+private val OTHER_WORDS = listOf("WHERE", "AND", "OR", "ORDER BY", "DESC", "GROUP BY", "COUNT(*)")
+
+/** Main's `sqlSnippets`: the words this query takes, then each table and its columns, each label once. */
+internal fun sqlSnippets(
+    solution: String,
+    tables: List<SqlTable>,
+): List<CodeSnippet> {
+    val query = " ${solution.uppercase(Locale.ROOT).split(Regex("[$SPACE_CHARS]+")).joinToString(" ")} "
+    val words = FIRST_WORDS + OTHER_WORDS.filter { " $it" in query }
+    val names = tables.flatMap { table -> listOf(table.name) + table.columns.map { it.name } }
+    return (words + names).distinct().map { CodeSnippet(it, it, "$it ") }
+}

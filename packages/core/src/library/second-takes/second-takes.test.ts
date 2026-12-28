@@ -20,6 +20,7 @@ import { loadLessonSpecInputs } from "../curriculum/lesson-spec-inputs";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { saveLessonContent } from "../lessons/_utils/save-lesson-content";
 import { loadLessonReuse } from "../lessons/lesson-reuse";
+import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 import { ensureSecondTake } from "./ensure-second-take";
 import { getSecondTakeIdentityKey } from "./second-take-identity";
 import * as sources from "./second-take-source";
@@ -346,6 +347,75 @@ describe(ensureSecondTake, () => {
         },
       }),
     ).resolves.toBeUndefined();
+  });
+
+  it("plans from a drawn lesson's facts and misses, and still from its facts once it's reset", async () => {
+    const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
+    const source = await firstLesson({ skillId: skill.id });
+    const facts = ["More equal parts make each one smaller."];
+
+    await Promise.all([
+      db
+        .update(tables.lessons)
+        .set({
+          spec: {
+            ...temperatureSpec(),
+            brief: {
+              facts,
+              goal: "",
+              learner: "",
+              made: "drawing",
+              practice: { does: "", tool: null },
+            },
+            screens: [],
+          },
+        })
+        .where(eq(tables.lessons.id, source.id)),
+      libraryStepFixture({
+        content: {
+          drawn: {
+            ask: "Cut the bar into smaller pieces",
+            drawing: randomUUID(),
+            kind: "try",
+            misses: [{ line: "Two parts are bigger than four.", places: [1], word: "Bigger" }],
+            press: "Cut",
+            start: 0,
+            works: { line: "Eight parts are smaller.", places: [2], word: "Smaller" },
+          },
+          text: "Eight parts are smaller.",
+        },
+        kind: "explanation",
+        lessonId: source.id,
+        position: 1,
+      }),
+    ]);
+
+    const lessonId = (await ensureSecondTake({ skillId: skill.id, userId: user.id }))!;
+
+    await expect(loadLessonSpecInputs(lessonId)).resolves.toMatchObject({
+      prompt: {
+        secondTake: {
+          facts,
+          firstLessonMap: FIRST_MAP,
+          wrongAnswers: [
+            {
+              answer: "Bigger",
+              question: "Cut the bar into smaller pieces",
+              reason: "Two parts are bigger than four.",
+            },
+          ],
+        },
+      },
+    });
+
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "pending", summary: null })
+      .where(eq(tables.lessons.id, source.id));
+
+    await expect(loadLessonSpecInputs(lessonId)).resolves.toMatchObject({
+      prompt: { lessonTitle: source.title, secondTake: { facts, firstLessonMap: null } },
+    });
   });
 
   it("keeps shared spec inputs on Library content, with check and item distractors", async () => {

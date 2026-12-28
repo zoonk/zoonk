@@ -44,6 +44,16 @@ describe("Saved lessons", () => {
 
     const replay = () => startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
+    const expectListed = async ({ available }: { available: boolean }) => {
+      await expect(listCurrentUserSavedLessons(input)).resolves.toMatchObject({
+        lessons: [{ available, lessonId: lesson.id }],
+      });
+
+      await expect(completed()).resolves.toMatchObject({
+        lessons: [{ available, lessonId: lesson.id, saved: true }],
+      });
+    };
+
     await expect(saveLesson({ ...input, saved: true })).resolves.toStrictEqual({
       onboardingMissions: null,
       saved: true,
@@ -52,18 +62,25 @@ describe("Saved lessons", () => {
 
     await expect(replay()).resolves.toMatchObject({ run: { replay: true }, status: "started" });
 
-    await expect(listCurrentUserSavedLessons(input)).resolves.toMatchObject({
-      lessons: [{ available: true, lessonId: lesson.id }],
-    });
-
-    await expect(completed()).resolves.toMatchObject({
-      lessons: [{ available: true, lessonId: lesson.id, saved: true }],
-    });
+    await expectListed({ available: true });
 
     await db
-      .update(tables.steps)
-      .set({ retiredAt: new Date() })
-      .where(eq(tables.steps.lessonId, lesson.id));
+      .update(tables.lessons)
+      .set({ contentStatus: "pending" })
+      .where(eq(tables.lessons.id, lesson.id));
+
+    await expectListed({ available: true });
+
+    await Promise.all([
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, lesson.id)),
+      db
+        .update(tables.steps)
+        .set({ retiredAt: new Date() })
+        .where(eq(tables.steps.lessonId, lesson.id)),
+    ]);
 
     await expect(saveLesson({ ...input, saved: true })).resolves.toStrictEqual({
       status: "notFound",
@@ -71,13 +88,7 @@ describe("Saved lessons", () => {
 
     await expect(replay()).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(listCurrentUserSavedLessons(input)).resolves.toMatchObject({
-      lessons: [{ available: false, lessonId: lesson.id }],
-    });
-
-    await expect(completed()).resolves.toMatchObject({
-      lessons: [{ available: false, lessonId: lesson.id, saved: true }],
-    });
+    await expectListed({ available: false });
   });
 
   it("applies the desired state and keeps the first save when requests repeat", async () => {

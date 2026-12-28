@@ -3,25 +3,24 @@ import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
-import { readAiPrice } from "../brands/billing/_utils/ai-price";
-import { MICROS_PER_DOLLAR } from "../brands/billing/_utils/bill-amounts";
+import { readAiPrice } from "../brands/billing/_utils/period";
 import { chargeHold } from "../brands/billing/charges";
 import { type AiCallRow, toAiCallRow, withLinkedIds } from "./write-ai-calls";
-
-/** Null when the call's cost can't be known, which bills nothing and needs someone to look. */
-function toBilledMicros(row: AiCallRow): number | null {
-  const price = readAiPrice();
-
-  return typeof row.costUsd === "number" && price !== null
-    ? Math.floor(row.costUsd * price * MICROS_PER_DOLLAR)
-    : null;
-}
 
 async function saveCall(
   tx: TransactionClient,
   { holdId, row }: { holdId?: string; row: AiCallRow },
 ): Promise<void> {
-  const hold = holdId && foundRow(await tx.query.brandHolds.findFirst({ where: { id: holdId } }));
+  const hold =
+    holdId &&
+    foundRow(
+      await tx.query.brandHolds.findFirst({
+        columns: { organizationId: true },
+        where: { id: holdId },
+        with: { period: { columns: { subscriptionId: true } } },
+      }),
+    );
+
   const [linked] = await withLinkedIds([row], tx);
 
   if (row.failed !== null) {
@@ -32,14 +31,14 @@ async function saveCall(
     .insert(tables.aiCalls)
     .values({ ...row, ...linked, ...(hold && { payerOrganizationId: hold.organizationId }) });
 
-  if (!holdId || row.failed !== false) {
+  if (!holdId || !hold || row.failed !== false) {
     return;
   }
 
-  const micros = toBilledMicros(row);
+  const aiPriceMicros = await readAiPrice(tx, hold.period);
 
-  if (micros === null) {
-    reportFailure("A company's AI call has no known cost, so nobody was charged", {
+  if (typeof row.costUsd !== "number" || aiPriceMicros === null) {
+    reportFailure("A company's AI call has no known cost or price, so nobody was charged", {
       key: row.task,
       tags: { "ai.run": row.runId },
     });
@@ -50,7 +49,7 @@ async function saveCall(
   await chargeHold(tx, {
     holdId,
     kind: "ai",
-    micros,
+    micros: Math.round(row.costUsd * aiPriceMicros),
     occurredAt: new Date(row.createdAt ?? Date.now()),
     sourceKey: row.runId,
   });

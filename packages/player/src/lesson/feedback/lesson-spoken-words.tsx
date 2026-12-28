@@ -1,11 +1,14 @@
 "use client";
 
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { type Listen, ListenButtons } from "@zoonk/learn/speech/listen-buttons";
 import { SoundsLike } from "@zoonk/learn/speech/sounds-like";
+import { SpeechFailedNote } from "@zoonk/learn/speech/speech-parts";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { AudioLinesIcon, SnailIcon, Volume2Icon } from "lucide-react";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
+import { AudioLinesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type SpokenAnswerHeard } from "../lesson-player-types";
@@ -45,13 +48,13 @@ function PracticeWordButton({
 function PracticePanel({
   id,
   language,
-  onPlay,
+  listen,
   onReplay,
   word,
 }: {
   id: string;
   language: string;
-  onPlay: (slow: boolean) => void;
+  listen: Listen;
   onReplay?: () => void;
   word: PracticeWord;
 }) {
@@ -73,20 +76,16 @@ function PracticePanel({
               {t("Your answer")}
             </Button>
           )}
-          {(word.audioUrl || !word.respelling) && (
-            <>
-              <Button onClick={() => onPlay(false)} size="sm" variant="outline">
-                <Volume2Icon aria-hidden="true" />
-                {t("Listen")}
-              </Button>
-              <Button onClick={() => onPlay(true)} size="sm" variant="outline">
-                <SnailIcon aria-hidden="true" />
-                {t("Slowly")}
-              </Button>
-            </>
-          )}
+          {(word.audioUrl || !word.respelling) && <ListenButtons listen={listen} />}
         </span>
       </div>
+      {listen.state.status === "failed" && (
+        <SpeechFailedNote
+          language={language}
+          limit={listen.state.limit}
+          onRetry={() => listen.press(listen.pace)}
+        />
+      )}
       {word.tip && (
         <p className="text-sm leading-relaxed">
           <LessonRichText text={word.tip} />
@@ -136,7 +135,7 @@ export function LessonSpokenWords({
         <>
           <p className="text-muted-foreground text-sm font-medium">{t("What we heard")}</p>
           <p className="text-lg leading-relaxed" lang={language}>
-            {heard.transcript}
+            {keepSpacedMarks(heard.transcript)}
           </p>
         </>
       )}
@@ -157,7 +156,11 @@ export function LessonSpokenWords({
         <PracticePanel
           id={panelId}
           language={language}
-          onPlay={(slow) => void audio.play(word, slow ? "slow" : "normal")}
+          listen={{
+            pace: audio.pace,
+            press: (pace) => audio.press(word, pace),
+            state: audio.state,
+          }}
           onReplay={canCompare ? () => void audio.play(word, "take") : undefined}
           word={word}
         />

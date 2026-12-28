@@ -83,29 +83,6 @@ export function getOptionPictures({
   );
 }
 
-/** Questions keyed by numbered pictures cannot play without them; explanations may retain their text. */
-function withoutLostNumberedPicture<TContent extends object>({
-  content,
-  image,
-  imagePending,
-  kind,
-}: {
-  content: TContent;
-  image: PlayableStepImage | null;
-  imagePending: boolean;
-  kind: StepKind;
-}): TContent | null {
-  const request = getStepImageRequest({ content, kind });
-
-  if (shouldOmitNumberedPicture({ content, imageAvailable: image !== null, imagePending, kind })) {
-    return null;
-  }
-
-  return kind === "explanation" && !image && !imagePending && request?.parts
-    ? { ...content, explore: undefined }
-    : content;
-}
-
 /** Null content marks an unavailable numbered-picture question; pending means a recently requested picture is still expected. */
 export function getScreenPictures<TContent extends object>({
   content,
@@ -131,7 +108,14 @@ export function getScreenPictures<TContent extends object>({
     isPicturePending({ now: Date.now(), startedAt: pictureWaitStartedAt });
 
   return {
-    content: withoutLostNumberedPicture({ content, image, imagePending, kind }),
+    content: shouldOmitNumberedPicture({
+      content,
+      imageAvailable: image !== null,
+      imagePending,
+      kind,
+    })
+      ? null
+      : content,
     image,
     imagePending,
     optionPictures,

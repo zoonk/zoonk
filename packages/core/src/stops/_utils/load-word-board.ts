@@ -1,5 +1,4 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { type Goal, db, sql } from "@zoonk/db";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { normalizeString } from "@zoonk/utils/string";
@@ -69,80 +68,6 @@ function getBoardTitle({
 }): string {
   const from = getLanguageName({ targetLanguage, userLanguage: language });
   return `${from} → ${getLanguageName({ targetLanguage: language })}`;
-}
-
-export type TaughtWord = { left: string; right: string; storedMeaning: string; wordId: string };
-
-/**
- * A match board of words a practice's lessons just taught, in the order given. None of them is due,
- * so a right match minutes after the lesson leaves the word's review on its day, and a miss brings
- * it back tomorrow. Null with too few words that fit a board.
- */
-export async function loadTaughtWordBoard({
-  goal: { language, targetLanguage, userId },
-  skillId,
-  words,
-}: {
-  goal: { language: string; targetLanguage: string; userId: string };
-  skillId: string;
-  words: readonly TaughtWord[];
-}): Promise<WordBoard | null> {
-  const chosen: (TaughtWord & Pair)[] = [];
-
-  for (const word of words) {
-    const senses = words.filter((other) => other.left === word.left).map((other) => other.right);
-
-    if (chosen.length < MAX_LIGHT_MATCH_PAIRS && fitsBoard({ ...word, senses }, chosen)) {
-      chosen.push({ ...word, senses });
-    }
-  }
-
-  if (chosen.length < MIN_PAIRS) {
-    return null;
-  }
-
-  const { rows: reviews } = await db.execute<{
-    meaning: string;
-    reviewedAt: Date | null;
-    stage: number;
-  }>(sql`
-    SELECT taught.meaning, coalesce(r.stage, 0) AS stage, r.last_reviewed_at AS "reviewedAt"
-    FROM (
-      SELECT word_id, lower(normalize(btrim(translation))) AS meaning, place
-      FROM unnest(
-        ${sql.param(chosen.map((word) => word.wordId))}::uuid[],
-        ${sql.param(chosen.map((word) => word.storedMeaning))}::text[]
-      ) WITH ORDINALITY AS pair(word_id, translation, place)
-    ) taught
-    LEFT JOIN word_meaning_reviews r
-      ON r.user_id = ${userId}::uuid AND r.word_id = taught.word_id
-      AND r.user_language = ${language} AND r.meaning = taught.meaning
-    ORDER BY taught.place
-  `);
-
-  return {
-    id: randomUUID(),
-    language,
-    pairs: chosen.flatMap(({ left, right, wordId }, index) => {
-      const review = reviews[index];
-
-      return review
-        ? [
-            {
-              due: false,
-              left,
-              meaning: review.meaning,
-              reviewedAt: review.reviewedAt?.toISOString() ?? null,
-              right,
-              stage: review.stage,
-              wordId,
-            },
-          ]
-        : [];
-    }),
-    question: getBoardTitle({ language, targetLanguage }),
-    skillId,
-  };
 }
 
 export async function loadWordBoard({

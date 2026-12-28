@@ -1,6 +1,7 @@
 import { useMathMarkup } from "#math-renderer";
+import { keepSpacedMarks, splitMarkAtStart } from "@zoonk/utils/spaced-marks";
 import { Suspense } from "react";
-import { InlineCode } from "../code/code-listing";
+import { InlineCode, isBoxedInlineCode } from "../code/code-listing";
 import { DisplayMath, InlineMath } from "./display-math";
 import { speakMath } from "./math-speech";
 import { MathMarkupView } from "./spoken-math";
@@ -89,11 +90,58 @@ function toRuns(segments: RichInlineSegment[]): SegmentRun[] {
   return runs;
 }
 
-function SegmentViews({ segments, start }: { segments: RichInlineSegment[]; start: number }) {
-  return segments.map((segment, index) => {
-    const key = `${segment.kind}-${start + index}`;
+function isProse({ kind }: RichInlineSegment): boolean {
+  return kind === "bold" || kind === "italic" || kind === "text";
+}
 
-    return <RichInlineSegmentView key={key} segment={segment} />;
+function isBox({ kind, text }: RichInlineSegment): boolean {
+  return kind === "math" || (kind === "code" && isBoxedInlineCode(text));
+}
+
+/** A space right after a formula on its own line would show as an indent once it can't collapse. */
+function keepSegmentMarks(segments: RichInlineSegment[]): RichInlineSegment[] {
+  return segments.map((segment, index) => {
+    if (!isProse(segment)) {
+      return segment;
+    }
+
+    const startsLine = segments[index - 1]?.kind === "displayMath";
+
+    return {
+      ...segment,
+      text: keepSpacedMarks(startsLine ? segment.text.trimStart() : segment.text),
+    };
+  });
+}
+
+function SegmentViews({ segments, start }: { segments: RichInlineSegment[]; start: number }) {
+  const kept = keepSegmentMarks(segments);
+
+  return kept.map((segment, index) => {
+    const key = `${segment.kind}-${start + index}`;
+    const next = kept[index + 1];
+
+    if (isBox(segment) && next && isProse(next)) {
+      const { mark } = splitMarkAtStart(next.text);
+
+      if (mark) {
+        return (
+          <span className="inline-flex max-w-full items-baseline" key={key}>
+            <RichInlineSegmentView segment={segment} />
+            {mark}
+          </span>
+        );
+      }
+    }
+
+    const previous = kept[index - 1];
+
+    const text =
+      previous && isBox(previous) && isProse(segment)
+        ? splitMarkAtStart(segment.text).rest
+        : segment.text;
+
+    return <RichInlineSegmentView key={key} segment={{ ...segment, text }} />;
   });
 }
 

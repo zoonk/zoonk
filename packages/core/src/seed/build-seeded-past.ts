@@ -32,7 +32,7 @@ import { getStudyAnswerEvidence } from "../sessions/_utils/record-study-answer";
 import { gradeSessionAnswer, parseSessionItem } from "../sessions/_utils/session-items";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
 import { loadMockPaper } from "../stops/_utils/long-task-size";
-import { draftOwnPrompts, sitOwnQuestions } from "./start-seeded-mock";
+import { PAPER_TIMEOUT, draftOwnPrompts, sitOwnQuestions } from "./start-seeded-mock";
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -411,25 +411,27 @@ async function sitPastMock({ checkpoint, goal }: { checkpoint: PastCheckpoint; g
     requests: listMockWrittenRequests({ shape: option, structure: setup.structure }),
   });
 
-  const started = await db.transaction((tx) =>
-    sitOwnQuestions({
-      goal,
-      perArea: paper.questions,
-      prompts,
-      start: () =>
-        writeMockSitting({
-          blockId: checkpoint.blockId,
-          goal,
-          localDate: checkpoint.localDate,
-          now: checkpoint.startedAt,
-          option,
-          owe: () => Promise.resolve(),
-          setup,
-          tx,
-          userId: goal.userId,
-        }),
-      tx,
-    }),
+  const started = await db.transaction(
+    (tx) =>
+      sitOwnQuestions({
+        goal,
+        perArea: paper.questions,
+        prompts,
+        start: () =>
+          writeMockSitting({
+            blockId: checkpoint.blockId,
+            goal,
+            localDate: checkpoint.localDate,
+            now: checkpoint.startedAt,
+            option,
+            owe: () => Promise.resolve(),
+            setup,
+            tx,
+            userId: goal.userId,
+          }),
+        tx,
+      }),
+    PAPER_TIMEOUT,
   );
 
   if (started.status !== "started") {

@@ -9,11 +9,11 @@ export function selectOutlineChapters<
   chapters: Chapter[];
   plan: {
     extensions: readonly { skill: { key: string } }[];
-    isNewBand: boolean;
+    writesWholeBand: boolean;
     otherChapterTitles: readonly string[];
   };
 }): Chapter[] {
-  if (plan.isNewBand) {
+  if (plan.writesWholeBand) {
     return chapters;
   }
 

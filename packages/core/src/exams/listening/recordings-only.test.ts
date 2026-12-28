@@ -237,6 +237,11 @@ async function startBoss(goalId: string) {
   return { itemIds: getBlockItemIds(payload), payload };
 }
 
+/** Studied but not due yet, so their text questions fill a Review beside a recording. */
+function studiedSkills({ skillIds, userId }: { skillIds: readonly string[]; userId: string }) {
+  return skillIds.map((skillId) => dueSkillFixture({ due: daysAgo(-5), skillId, userId }));
+}
+
 describe("an exam's listening skills outside practice", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -350,7 +355,7 @@ describe("an exam's listening skills outside practice", () => {
   );
 
   it("comes back in a review with one whole voiced recording when it's due", async () => {
-    const { goal, heardId, user } = await listeningLearnerFixture();
+    const { goal, heardId, readIds, user } = await listeningLearnerFixture();
 
     const [first, second] = await Promise.all([
       recordingFixture(heardId),
@@ -360,6 +365,7 @@ describe("an exam's listening skills outside practice", () => {
 
     await Promise.all([
       dueSkillFixture({ skillId: heardId, userId: user.id }),
+      ...studiedSkills({ skillIds: readIds, userId: user.id }),
       ...first.map((item) =>
         attemptFixture({
           answeredAt: daysAgo(7),
@@ -380,11 +386,12 @@ describe("an exam's listening skills outside practice", () => {
   });
 
   it("replays a missed recording question in the notebook while reviewing the whole recording", async () => {
-    const { goal, heardId, user } = await listeningLearnerFixture();
+    const { goal, heardId, readIds, user } = await listeningLearnerFixture();
     const [heard, missed] = await recordingFixture(heardId);
 
     await Promise.all([
       dueSkillFixture({ skillId: heardId, userId: user.id }),
+      ...studiedSkills({ skillIds: readIds, userId: user.id }),
       mistakeFixture({
         createdAt: daysAgo(2),
         itemId: missed?.id,
@@ -398,7 +405,8 @@ describe("an exam's listening skills outside practice", () => {
     const capsules = blocks.flatMap((block) => block.payload.capsules);
 
     expect(drills).toStrictEqual([]);
-    expect(capsules.flatMap((capsule) => capsule.itemIds)).toStrictEqual([heard?.id, missed?.id]);
+    expect(blocks[0]?.itemIds).toHaveLength(10);
+    expect(capsules[0]?.itemIds).toStrictEqual([heard?.id, missed?.id]);
 
     const notebook = await getMistakePractice({ goalId: goal.id, timeZone: "UTC" });
     const practice = notebook.status === "ready" ? notebook.practice : [];

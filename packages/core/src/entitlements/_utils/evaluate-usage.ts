@@ -17,6 +17,7 @@ type UsageClaim = {
   counts: UsageCounts;
   generated: boolean;
   preparing?: boolean;
+  /** How many slots it uses: 0 for work done again, which only the day's spend and lessons written limit. */
   required?: number;
   kind: UsageKind;
   now: Date;
@@ -38,25 +39,27 @@ function getLimitChecks({ counts, generated, kind, required = 1, tier }: UsageCl
       resource: "activeGoals",
       used: counts.activeGoals,
     },
-    rule.total !== undefined && {
-      limit: rule.total,
-      period: "total",
-      resource: kind,
-      used: counts.total + required - 1,
-    },
+    required > 0 &&
+      rule.total !== undefined && {
+        limit: rule.total,
+        period: "total",
+        resource: kind,
+        used: counts.total + required - 1,
+      },
     generated &&
       rule.generatedTotal !== undefined && {
         limit: rule.generatedTotal,
         period: "total",
         resource: "generatedLessons",
-        used: counts.generatedTotal + required - 1,
+        used: counts.generatedTotal + Math.max(required, 1) - 1,
       },
-    rule.day !== undefined && {
-      limit: rule.day,
-      period: "day",
-      resource: kind,
-      used: counts.day + required - 1,
-    },
+    required > 0 &&
+      rule.day !== undefined && {
+        limit: rule.day,
+        period: "day",
+        resource: kind,
+        used: counts.day + required - 1,
+      },
   ];
 
   return checks.filter((check): check is LimitCheck => check !== false);
@@ -147,7 +150,7 @@ function getReachedLimits(claim: UsageClaim): AllowanceLimit[] {
   const rule = getUsageRule(claim);
 
   const rolling: LimitCheck[] =
-    claim.kind !== "conversation" && rule.rolling30Days !== undefined
+    claim.kind !== "conversation" && claim.required !== 0 && rule.rolling30Days !== undefined
       ? [
           {
             limit: rule.rolling30Days,

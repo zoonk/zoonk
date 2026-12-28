@@ -57,7 +57,7 @@ struct RichInlineText: View {
           var font = style
           font.size *= script.size
           inline.text[run.range][AttributeScopes.SwiftUIAttributes.FontAttribute.self] =
-            font.runFont(legibility: legibilityWeight)
+            font.runFont(dynamicTypeSize, legibility: legibilityWeight)
           inline.text[run.range][AttributeScopes.SwiftUIAttributes.BaselineOffsetAttribute.self] =
             style.pointSize(dynamicTypeSize) * script.offset
         }

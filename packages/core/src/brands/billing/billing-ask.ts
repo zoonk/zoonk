@@ -57,10 +57,7 @@ export const billingAnswerSchema = z.object({
 export type BillingAnswer = z.input<typeof billingAnswerSchema>;
 
 export const billingPressAnswerSchema = z.union([
-  z.object({
-    problem: z.enum(["alreadySubscribed", "gone", "unavailable"]),
-    status: z.literal("refused"),
-  }),
+  z.object({ problem: z.enum(["alreadySubscribed", "gone"]), status: z.literal("refused") }),
   z.object({ returnTo: z.url().optional(), status: z.literal("done") }),
 ]);
 

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -74,6 +73,7 @@ import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.FADE_WIDTH
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterTick
@@ -86,6 +86,7 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.enterHint
+import com.zoonk.android.ui.components.fadeCutEdges
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
@@ -100,7 +101,10 @@ import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
+import com.zoonk.android.ui.scaffold.barKeepsOnlyMain
 import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.leadingPage
+import com.zoonk.android.ui.scaffold.leadingPageScroll
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.spreadFold
@@ -148,7 +152,7 @@ internal fun MockRunnerView(
     var span by remember { mutableStateOf<PageSpan?>(null) }
     BoxWithConstraints(Modifier.onPageSpan { span = it }) {
         // At a fold the question spreads as a practice question does, so its material and its options face each other;
-        // the answer sheet faces the question only on a wide window, as main's aside.
+        // the answer sheet faces the question only on a wide window, as main's aside, never in place of a passage's answers.
         val fold = if (passageBeside()) null else spreadFold(maxWidth, span)
         TaskScaffold(
             onClose = onClose,
@@ -176,7 +180,7 @@ internal fun MockRunnerView(
             bottomBar = { RunnerActions(viewModel, run, tip, onUnsure = toggleUnsure, onHandIn = handIn) },
             note = mockStepNote(viewModel, run),
             aside =
-                if (fold != null) {
+                if (fold != null || passageBeside()) {
                     null
                 } else {
                     TaskAside(
@@ -199,39 +203,31 @@ internal fun MockRunnerView(
             // The whole pane scrolls, margins included, with the question held to a readable column.
             val noteRoom = LocalBarNoteRoom.current
             val passage = passageBeside()
+            val splits = passage || fold != null
             // The one column and the screen's page across a fold share their scroll, so the reading place keeps as the book
             // opens or closes; the turn's page has its own. A new question starts at its top.
             val readScroll = key(question.itemId) { rememberScrollState() }
             val turnScroll = key(question.itemId) { rememberScrollState() }
-            val answerScroll = if (passage || fold != null) turnScroll else readScroll
-            TrackBarEdge(readScroll)
-            TrackBarEdge(turnScroll)
+            val answerScroll = if (splits) turnScroll else readScroll
+            TrackBarEdge(column = readScroll, turn = turnScroll)
             Row(Modifier.padding(padding).fillMaxSize()) {
-                if (passage || fold != null) {
+                if (splits) {
                     Column(
-                        (if (fold != null) Modifier.width(fold.start) else Modifier.weight(1f))
-                            .fillMaxHeight()
-                            .semantics { isTraversalGroup = true },
+                        (if (fold != null) Modifier.width(fold.start) else Modifier.weight(1f)).leadingPage(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        if (fold != null) {
-                            RunnerProgress(run, pace, itemStartedAt, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
-                        }
+                        RunnerProgress(run, pace, itemStartedAt, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
                         Column(
                             Modifier
                                 .weight(1f)
                                 .fillMaxWidth()
-                                .verticalScroll(readScroll)
+                                .leadingPageScroll(readScroll)
                                 .taskColumn()
                                 .padding(vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             key(question.itemId) {
-                                if (fold != null) {
-                                    MockQuestionCard(viewModel, run, question, passageBeside = false, StepPart.Screen)
-                                } else {
-                                    MockSupport(run, question)
-                                }
+                                MockQuestionCard(viewModel, run, question, StepPart.Screen)
                             }
                         }
                     }
@@ -243,7 +239,7 @@ internal fun MockRunnerView(
                     Modifier.weight(1f).fillMaxSize().semantics { isTraversalGroup = true },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    if (fold == null) {
+                    if (!splits) {
                         RunnerProgress(run, pace, itemStartedAt, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
                     }
                     Box(
@@ -255,13 +251,13 @@ internal fun MockRunnerView(
                         contentAlignment = Alignment.TopCenter,
                     ) {
                         Column(
-                            Modifier.taskColumn().padding(vertical = if (passage || fold != null) 8.dp else 24.dp),
+                            Modifier.taskColumn().padding(vertical = if (splits) 8.dp else 24.dp),
                             verticalArrangement = Arrangement.spacedBy(24.dp),
                         ) {
                             key(question.question.set?.id) { MockRecording(viewModel, run, question, speech) }
                             key(question.itemId) {
                                 CompositionLocalProvider(LocalPickKeys provides picks) {
-                                    MockQuestionCard(viewModel, run, question, passage, if (fold != null) StepPart.Turn else StepPart.Whole)
+                                    MockQuestionCard(viewModel, run, question, if (splits) StepPart.Turn else StepPart.Whole)
                                 }
                             }
                             MovesNote(run.moves)
@@ -530,7 +526,7 @@ private fun RunnerActions(
     val handingIn = run.busy == MockStep.Submit
 
     TaskActionBar {
-        if (!taskAsideBeside()) QuestionMap(run, onPick = viewModel::go)
+        if (!taskAsideBeside() && !barKeepsOnlyMain()) QuestionMap(run, onPick = viewModel::go)
         TaskActions { width ->
             UnsureButton(
                 on = unsure,
@@ -569,15 +565,15 @@ private fun QuestionMap(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val width = maxOf(MAP_TARGET, (maxWidth + MAP_GAP) / count - MAP_GAP)
         val row = rememberLazyListState(initialFirstVisibleItemIndex = run.position)
+        val fade = with(LocalDensity.current) { FADE_WIDTH.roundToPx() }
         LaunchedEffect(run.position, maxWidth) {
             val info = row.layoutInfo
-            val visible =
-                info.visibleItemsInfo.any {
-                    it.index == run.position && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
-                }
-            if (!visible) row.scrollToItem(run.position)
+            val start = info.viewportStartOffset + if (row.canScrollBackward) fade else 0
+            val end = info.viewportEndOffset - if (row.canScrollForward) fade else 0
+            val visible = info.visibleItemsInfo.any { it.index == run.position && it.offset >= start && it.offset + it.size <= end }
+            if (!visible) row.scrollToItem(run.position, scrollOffset = -fade)
         }
-        LazyRow(state = row, horizontalArrangement = Arrangement.spacedBy(MAP_GAP)) {
+        LazyRow(Modifier.fadeCutEdges(row), state = row, horizontalArrangement = Arrangement.spacedBy(MAP_GAP)) {
             items(count) { index ->
                 QuestionCell(run, index, run.questions[index], onPick, Modifier.width(width))
             }

@@ -3,6 +3,7 @@ import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
 import { exploreActivitySchema } from "../../activities/explore-activity-schema";
+import { drawnExplanationSchema, drawnOpeningSchema } from "../../drawings/drawn-contract";
 import {
   choiceOptionSchema,
   choiceOptionsSchema,
@@ -38,6 +39,7 @@ export const hookContentSchema = z.discriminatedUnion("variant", [
     .strict(),
   z
     .object({
+      drawn: drawnOpeningSchema.optional(),
       image: stepImageRequestSchema.optional(),
       text: richTextSchema,
       variant: z.literal("text"),
@@ -47,9 +49,10 @@ export const hookContentSchema = z.discriminatedUnion("variant", [
 ]);
 
 /**
- * Where an explanation shows its idea in daily life. `line` is the shared sentence every learner
- * reads unless one from their own life is ready. Lessons written before it have only `idea`, a hint
- * for the personal line that no learner reads.
+ * Where an explanation has room for a sentence from the learner's own life. `line` is the shared
+ * one every learner reads until theirs is ready; with only `idea`, what the sentence is about,
+ * nothing shows until then. A lesson taught on a drawing or a tool stores none: core gives its "what
+ * it's for" one as the lesson is read (`getExampleLineSlot`).
  */
 const exampleLineSlotSchema = z
   .object({ idea: explanationSchema.optional(), line: explanationSchema.optional() })
@@ -62,6 +65,7 @@ const exampleLineSlotSchema = z
  */
 export const explanationContentSchema = z
   .object({
+    drawn: drawnExplanationSchema.optional(),
     exampleLineSlot: exampleLineSlotSchema.optional(),
     explore: exploreActivitySchema.optional(),
     image: stepImageRequestSchema.optional(),
@@ -173,6 +177,9 @@ export const typedAnswerContentSchema = z
     context: richTextSchema.optional(),
     keyPoints: z.array(explanationSchema).min(1),
     question: promptSchema,
+    reason: explanationSchema
+      .optional()
+      .meta({ description: "Why it's the answer, when nobody has to write that too" }),
     sampleAnswer: richTextSchema,
     visual: visualSchema,
   })

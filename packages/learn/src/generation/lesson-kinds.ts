@@ -2,11 +2,12 @@ import { type LessonContentStepName } from "@zoonk/core/library/generation/gener
 import { type GenerationKindDefinition } from "./generation-kinds";
 
 export const lesson = {
+  // Most lessons are drawn before they're written; the others are written, marked and then drawn.
   phases: [
-    { id: "plan", seconds: 40 },
-    { id: "write", seconds: 50 },
-    { id: "mark", seconds: 10 },
-    { alongside: true, id: "draw", seconds: 45 },
+    { id: "plan", seconds: 30 },
+    { id: "draw", seconds: 90 },
+    { alongside: true, id: "write", seconds: 60 },
+    { alongside: true, id: "mark", optional: true, seconds: 10 },
   ],
   steps: {
     drawPictures: "draw",

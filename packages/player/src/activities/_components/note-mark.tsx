@@ -1,7 +1,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { ACTIVITY_COLOR } from "../_utils/activity-colors";
 
-export type NoteMarkKind = "correct" | "heard" | "kept" | "missed" | "new" | "removed" | "wrong";
+export type NoteMarkKind = "correct" | "heard" | "kept" | "missed" | "new" | "wrong";
 
 const OPEN = "bg-background";
 
@@ -13,7 +13,6 @@ const MARK_CLASSES: Record<NoteMarkKind, string> = {
   kept: cn(ACTIVITY_COLOR.placed.solid, FILLED),
   missed: cn(ACTIVITY_COLOR.missed.box, ACTIVITY_COLOR.missed.text, OPEN),
   new: cn(ACTIVITY_COLOR.data.solid, FILLED),
-  removed: cn(ACTIVITY_COLOR.guess.box, ACTIVITY_COLOR.guess.text, OPEN),
   wrong: cn("border-destructive border-2", ACTIVITY_COLOR.wrong.text, OPEN),
 };
 

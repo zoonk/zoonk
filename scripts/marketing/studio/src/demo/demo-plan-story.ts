@@ -12,7 +12,7 @@ import { todayViewSchema } from "@zoonk/core/view-models/today/today-contract";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 
-/** A plan's next lessons, as the learner's Today shows them: done, next, after, then a practice. */
+/** A plan's next lessons, as the learner's Today shows them: done, next, after. */
 type DemoPlan = { goal: string; lessons: ExampleLessons };
 
 type PlanSolution = Exclude<SolutionSlug, "exam-prep">;
@@ -26,7 +26,7 @@ type DemoStageEnd = "call" | "trickster";
 /** A long task Today serves alone, between blocks: a mock or an essay. */
 type DemoLongTask = "essay" | "mock";
 
-/** What Today shows in place of the block's practice, or alone. */
+/** What Today shows after the block's lessons, or alone. */
 type DemoSetEnd = "call" | DemoLongTask;
 
 /** Lessons studied in the stage before a block that ends it, so its three lessons finish the stage. */
@@ -51,8 +51,8 @@ function getLessonsBefore(end: DemoSetEnd | undefined): number {
 /**
  * The Today every platform's tests draw (core's `today.json`, a learner partway through a block),
  * with this example's lessons in it: the stage it sits in, the first lesson done, the second next,
- * a practice after the third. `end` puts a unit's call in the practice's place, the block that ends
- * the stage, or serves a mock or an essay alone, as Today does a long task. `stageEnd` is what ends
+ * the third after it. `end` puts a unit's call after them, the block that ends the stage, or serves
+ * a mock or an essay alone, as Today does a long task. `stageEnd` is what ends
  * the stage: a language plan's ends with a call. `mistakes` shows the stage's start instead (core's
  * `mistakes-next`): nothing done yet, the goal's mistakes from earlier days first.
  */
@@ -82,24 +82,30 @@ export function toToday(
     throw new Error("The Today fixture has no block in a stage");
   }
 
-  const closer = (stop: GoalStop): GoalStop =>
-    end === "call" && stop.kind === "practice"
-      ? {
-          ...stop,
-          closes: "stage",
-          key: `${end}:${stage.number}`,
-          kind: end,
-          minutes: CALL_MINUTES,
-          questions: null,
-          stage: null,
-        }
-      : stop;
-
-  const stops = next.block.stops.map((stop, index) => ({
-    ...closer(stop),
+  const lessonStops = next.block.stops.map((stop, index) => ({
+    ...stop,
     summary: null,
-    title: stop.kind === "lesson" ? (lessons.titles[index] ?? stop.title) : stop.title,
+    title: lessons.titles[index] ?? stop.title,
   }));
+
+  const [template] = lessonStops;
+
+  const stops: GoalStop[] =
+    end === "call" && template
+      ? [
+          ...lessonStops,
+          {
+            ...template,
+            closes: "stage",
+            key: `${end}:${stage.number}`,
+            kind: end,
+            lessonId: null,
+            minutes: CALL_MINUTES,
+            status: "todo",
+            title: null,
+          },
+        ]
+      : lessonStops;
 
   const longTask = longTaskStop(end === "essay" ? "essay" : "mock", mockQuestions);
 

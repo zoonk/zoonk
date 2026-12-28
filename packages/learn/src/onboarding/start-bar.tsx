@@ -4,7 +4,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type OnboardingBar } from "./onboarding-host";
-import { type StartState, offersChoice } from "./start-state";
+import { type StartState, asksMaterial, offersChoice } from "./start-state";
 
 /** A first goal's buddy comes before its overview, unless the learner picked one already. */
 function useDraftBuddy({ buddyPicked, state }: { buddyPicked: boolean; state: StartState }) {
@@ -48,7 +48,10 @@ export function useStartBar({
   const { buddyPick, choosingBuddy } = useDraftBuddy({ buddyPicked, state });
 
   const draft =
-    state.kind === "draft" && state.turn === undefined && offersChoice(state.draft)
+    state.kind === "draft" &&
+    state.turn === undefined &&
+    offersChoice(state.draft) &&
+    !asksMaterial(state)
       ? state.draft
       : null;
 

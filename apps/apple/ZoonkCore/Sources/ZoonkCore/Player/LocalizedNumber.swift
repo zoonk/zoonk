@@ -5,22 +5,6 @@ public func parseLocalizedNumber(_ text: String, locale: Locale) -> Double? {
   plainNumber(text, locale: locale).flatMap { Double($0) }
 }
 
-private let maxAmount = 999_999_999
-
-/// Mirrors main's `readTableAmount`: an amount as typed, thousands marks included, in hundredths.
-/// Nil until it reads as one.
-public func readTableAmount(_ text: String, locale: Locale) -> String? {
-  guard let number = plainNumber(text, locale: locale),
-    (number.split(separator: ".", omittingEmptySubsequences: false).dropFirst().first ?? "").count
-      <= 2, let value = Double(number)
-  else {
-    return nil
-  }
-
-  let minor = (value * 100).rounded()
-  return abs(minor) <= Double(maxAmount) ? String(Int(minor)) : nil
-}
-
 /// The number as typed, with a point for its decimals and no thousands marks.
 private func plainNumber(_ text: String, locale: Locale) -> String? {
   let cleaned = text.filter { !$0.isWhitespace }.replacingOccurrences(of: "\u{2212}", with: "-")

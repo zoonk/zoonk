@@ -15,9 +15,20 @@ public struct LessonSummary: Codable, Hashable, Sendable {
     /// What the idea covers without its answer, since the opening map shows it before it's taught.
     public let about: String?
     public let icon: LessonIcon?
+    public let cases: [Case]?
+  }
+
+  public struct Case: Codable, Hashable, Sendable {
+    public let word: String
+    public let realName: String?
+    public let line: String?
+    public let place: Int
+    public let part: DrawingArea
   }
 
   public let shape: Shape
+  /// What the lesson's idea is, in one line.
+  public let what: String?
   public let ideas: [Idea]
 }
 
@@ -27,4 +38,9 @@ public struct LessonIcon: Codable, Hashable, Sendable {
   public let url: String
   /// 96 px.
   public let smallUrl: String
+
+  public init(url: String, smallUrl: String) {
+    self.url = url
+    self.smallUrl = smallUrl
+  }
 }

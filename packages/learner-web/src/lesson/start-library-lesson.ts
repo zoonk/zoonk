@@ -45,9 +45,11 @@ function readLimit(body: unknown): LimitRefusal {
 
 function toStartOutcome({
   body,
+  isGuest,
   learnerId,
 }: {
   body: unknown;
+  isGuest: boolean;
   learnerId: string;
 }): LessonStartOutcome {
   const status = getString(body, "status");
@@ -60,6 +62,7 @@ function toStartOutcome({
           answers: run.data.answers,
           clockId: run.data.clockId ?? null,
           hyperdrive: run.data.hyperdrive,
+          isGuest,
           learnerId,
           optionalStepIds: run.data.optionalStepIds,
           place: run.data.place,
@@ -102,6 +105,7 @@ export async function startLibraryLesson({
   runId,
   studySessionId,
   opening = null,
+  onGuest,
   onOpened,
   onSession,
   renderedLearnerId,
@@ -110,6 +114,7 @@ export async function startLibraryLesson({
   goalId?: string | null;
   lessonId: string;
   opening?: LessonOpening;
+  onGuest?: (guestId: string) => void;
   onOpened?: (destination: LessonStartDestination) => void;
   onSession?: (sessionId: string | null) => void;
   renderedLearnerId?: string;
@@ -134,6 +139,10 @@ export async function startLibraryLesson({
   // A session check or guest sign-in that failed is worth retrying; it never means "signed out".
   if (guest.status !== "ready") {
     return { reason: "failed" };
+  }
+
+  if (guest.isGuest) {
+    onGuest?.(guest.learnerId);
   }
 
   const here = stayingHere(guest.learnerId);
@@ -175,5 +184,5 @@ export async function startLibraryLesson({
     }
   }
 
-  return toStartOutcome({ body, learnerId: guest.learnerId });
+  return toStartOutcome({ body, isGuest: guest.isGuest, learnerId: guest.learnerId });
 }

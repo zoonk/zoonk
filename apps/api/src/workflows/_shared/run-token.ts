@@ -104,15 +104,18 @@ function toClaim({ conflict, hook }: { conflict: Run<unknown> | null; hook: Hook
  * `conflict` is the run holding the token, or null when this run now holds it until it ends or the
  * claim is disposed. A stalled holder is stopped first, so nothing joins a run that will never end.
  */
-export async function claimRunToken(token: string): Promise<RunTokenClaim> {
-  const hook = createHook({ token });
+export async function claimRunToken(
+  token: string,
+  metadata?: { ahead: true },
+): Promise<RunTokenClaim> {
+  const hook = createHook({ metadata, token });
   const conflict = await hook.getConflict();
 
   if (!conflict || !(await stopStalledRunStep(conflict.runId))) {
     return toClaim({ conflict, hook });
   }
 
-  const retry = createHook({ token });
+  const retry = createHook({ metadata, token });
   return toClaim({ conflict: await retry.getConflict(), hook: retry });
 }
 

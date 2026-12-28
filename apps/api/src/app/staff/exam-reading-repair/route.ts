@@ -6,7 +6,7 @@ import { repairExamReading } from "@zoonk/core/staff/repair-exam-reading";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { loginRefusal } from "../content-fixes/_utils/response";
+import { loginRefusal } from "../_utils/login-refusal";
 
 const inputSchema = z.strictObject({
   apply: z.boolean().default(false),

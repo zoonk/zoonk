@@ -14,8 +14,8 @@ import {
 import { getReviewHorizon } from "../../sessions/_utils/load-review-capsules";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
-import { loadLessonSkillIds } from "./block-practice";
 import { loadBlockTitle } from "./block-title";
+import { loadLessonSkillIds } from "./lesson-skills";
 import { type PathFacts } from "./path-facts";
 import { getPlanInstrument } from "./plan-instrument";
 import { type StopBlockPlan, getAskedLessonIds } from "./stop-block-plan";
@@ -127,11 +127,6 @@ export async function buildPlayPractice({
     language,
     picked: pickEach(leastHeardFirst(played).slice(0, PRACTICE_PARTS)),
   });
-}
-
-/** An instrument's blocks and stages end in a set to play, never in questions. */
-export function isPlayStop({ facts, stop }: { facts: PathFacts; stop: PathStop }): boolean {
-  return stop.item.kind !== "lesson" && getPlanInstrument(facts) !== null;
 }
 
 /** Closes a block with a set mixing its lessons' parts, and a stage with its tune. */

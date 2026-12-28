@@ -30,6 +30,7 @@ import { toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
 import { getChapterMindMapToken, getMindMapRequestToken } from "../mind-maps/map-tokens";
 import { mindMapRequestWorkflow } from "../mind-maps/mind-map-request-workflow";
+import { layPlanOut } from "../plans/topic-lessons";
 import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
 import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
 import {
@@ -53,7 +54,6 @@ import {
   requestOwedMindMapStep,
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
-import { refreshPathStep } from "./steps/refresh-path-step";
 import { settleTestOutPlansStep } from "./steps/settle-test-out-plans-step";
 
 const MAX_PASSES = 20;
@@ -134,7 +134,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "settleTestOutPlans":
       return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":
-      return retryPlanConflicts(refreshPathStep, followUp.input);
+      return layPlanOut({ ...followUp.input, userId });
     case "catchUpMockReplan":
       return retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
     case "settleMock":
@@ -144,7 +144,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "prepareGoal":
       return prepareGoal(followUp.input);
     case "prepareGoalLessons":
-      await retryPlanConflicts(refreshPathStep, { goalId: followUp.input.goalId });
+      await layPlanOut({ goalId: followUp.input.goalId, userId });
 
       return followUp.input.lessonsAskedAt === null
         ? start(sessionPreparationWorkflow, [{ ...followUp.input, userId }])

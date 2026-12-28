@@ -1,6 +1,5 @@
 import "server-only";
 import { type Filter, type TransactionClient, asc } from "@zoonk/db";
-import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { everyCompanyDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 
@@ -82,10 +81,6 @@ export async function findCovers(
   db: TransactionClient,
   { now, userId }: { now: Date; userId: string },
 ): Promise<Cover[]> {
-  if (readAiPrice() === null) {
-    return [];
-  }
-
   // Nearly everybody works at none, and this read alone says so: a relation costs a statement even when it's empty.
   const mine = await everyCompanyDb(db).query.teamsPeople.findMany({
     columns: { id: true },
@@ -110,10 +105,6 @@ export async function listCoveredAccounts(
   db: TransactionClient,
   now: Date,
 ): Promise<Map<string, Cover[]>> {
-  if (readAiPrice() === null) {
-    return new Map();
-  }
-
   const covers = await listLiveCovers(db, { now, places: await listPlaces(db) });
   return Map.groupBy(covers, ({ userId }) => userId ?? "");
 }

@@ -1,37 +1,10 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
-import { exampleData, explained, numericCheck, reasonedChoice } from "./activity-checks";
-import { boardModes } from "./board-modes";
-import { combinationGridModes } from "./combination-grid-modes";
-import { budget, receipt } from "./fill-table";
+import { explained, numericCheck, reasonedChoice } from "./activity-checks";
 import { patternTesterModes } from "./pattern-tester-modes";
 import { playModes } from "./play";
 import { repotting } from "./repotting";
-import { indicators, response, rods } from "./scene";
-
-function moneyGuess(actual: number, max: number) {
-  return {
-    check: numericCheck(actual, { explanation: "Cost", question: "Your guess", unit: "R$" }),
-    fields: {
-      max,
-      min: 0,
-      scale: "linear",
-      takeaway: "Cost",
-      truth: {
-        expression: String(actual),
-        kind: "computed",
-        workings: [{ expression: String(actual), label: "Cost" }],
-      },
-      unit: "R$",
-    },
-    prompt: "Guess the cost.",
-    template: "guessReveal",
-  } as const;
-}
 
 export const engineModeFixtures = {
-  board: boardModes,
-  combinationGrid: combinationGridModes,
-  fillTable: { budget, receipt },
   formulaModel: {
     calculator: {
       check: numericCheck(251.54, {
@@ -145,32 +118,6 @@ export const engineModeFixtures = {
       template: "formulaModel",
     },
   },
-  guessReveal: {
-    cited: {
-      check: {
-        ...numericCheck(14, {
-          explanation:
-            "Africa covers about 30 million km² and Greenland about 2.2 million, so about 14 Greenlands fit.",
-          question: "How many Greenlands fit in Africa?",
-        }),
-        tolerance: { kind: "absolute", value: 2 },
-      },
-      data: { source: { title: "The True Size of Africa", year: 2010 } },
-      fields: {
-        max: 30,
-        min: 1,
-        scale: "linear",
-        takeaway:
-          "The usual world map stretches land near the poles, so Greenland looks far bigger than it is.",
-        truth: { kind: "cited", value: 14 },
-        unit: "times",
-      },
-      prompt: "How many Greenlands fit in Africa?",
-      template: "guessReveal",
-    },
-    money: moneyGuess(1200, 2000),
-    moneyMillions: moneyGuess(1_200_000, 2_000_000),
-  },
   keyboardFretboard: {
     byEar: {
       check: explained("The sound is C followed by G."),
@@ -207,87 +154,6 @@ export const engineModeFixtures = {
       template: "keyboardFretboard",
     },
   },
-  lineCrossing: {
-    breakEven: {
-      check: {
-        ...numericCheck(250, {
-          explanation:
-            "The rent adds $500 to the cost at every quantity, so Cost moves up to start at $2,500. Each lamp brings in $10 more than it costs, so it takes 250 lamps to cover that.",
-          question: "How many lamps does the workshop sell to break even now?",
-        }),
-        output: "x",
-      },
-      data: exampleData,
-      fields: {
-        change: "The rent for the workshop goes up by $500 a month.",
-        feedback: {
-          wrongDirection: "Higher rent costs more at every quantity.",
-          wrongLine: "The price of each lamp didn't change.",
-        },
-        lines: [
-          { id: "cost", intercept: 2000, label: "Cost", slope: 5 },
-          { id: "revenue", intercept: 0, label: "Revenue", slope: 15 },
-        ],
-        shift: { amount: 500, direction: "up", line: "cost" },
-        xLabel: "Lamps sold",
-        yLabel: "Dollars per month",
-      },
-      prompt: "Move a line to show the new rent.",
-      template: "lineCrossing",
-    },
-  },
   patternTester: patternTesterModes,
   play: playModes,
-  randomSimulation: {
-    sampling: {
-      check: reasonedChoice("Asking 4 times the people makes the margin of error…", [
-        {
-          isCorrect: true,
-          reason:
-            "The margin shrinks with the square root of the sample: 4 times the people, half the margin.",
-          text: "Half as big",
-          value: 0.5,
-        },
-        {
-          isCorrect: false,
-          reason:
-            "The margin shrinks more slowly than the sample grows: 4 times the people only halves it.",
-          text: "A quarter as big",
-          value: 0.25,
-        },
-        {
-          isCorrect: false,
-          reason: "A bigger sample lands closer to the town's true share, so the margin shrinks.",
-          text: "The same",
-          value: 1,
-        },
-      ]),
-      data: exampleData,
-      fields: {
-        mode: "sampling",
-        population: { kind: "proportion", proportion: 0.5 },
-        populationLabel: "Example town",
-        runs: 200,
-        sampleSizes: [100, 400],
-        sizeLabel: "People per sample",
-      },
-      prompt: "Poll the town 200 times with each sample size and see how far the results spread.",
-      template: "randomSimulation",
-    },
-  },
-  scene: {
-    indicators,
-    response,
-    rods,
-    rodsB: {
-      ...rods,
-      fields: {
-        ...rods.fields,
-        rounds: rods.fields.rounds.map((round) => ({
-          ...round,
-          variants: round.variants.toReversed(),
-        })),
-      },
-    },
-  },
 };

@@ -1,11 +1,16 @@
 package com.zoonk.android.feature.placementtest
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -16,8 +21,11 @@ import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
+import com.zoonk.android.ui.scaffold.PageSpan
+import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.readingBeside
+import com.zoonk.android.ui.scaffold.spreadFold
 
 /**
  * A test open on screen, which is a task: its wait and its result keep ✕ alone, and a question ([asking]) names what it
@@ -73,7 +81,7 @@ internal fun TestTitle(sitting: Sitting?) {
 }
 
 /**
- * One segment a question under the bar, across the question's column: answered ones in the progress blue with no
+ * One segment a question under the bar, across the question's column, or its page on an open book: answered ones in the progress blue with no
  * verdict, the current one tinted. TalkBack reads it as "Question 3 of 8".
  */
 @Composable
@@ -87,8 +95,15 @@ internal fun TestSegments(sitting: Sitting?) {
                 else -> TaskSegment.Ahead
             }
         }
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        val column = if (readingBeside(asking.hasPassage, asking.fillsPage)) Modifier else Modifier.widthIn(max = SETUP_COLUMN_WIDTH)
+    var span by remember { mutableStateOf<PageSpan?>(null) }
+    BoxWithConstraints(Modifier.fillMaxWidth().onPageSpan { span = it }, contentAlignment = Alignment.TopCenter) {
+        val fold = spreadFold(maxWidth, span)
+        val column =
+            when {
+                fold != null -> Modifier.align(Alignment.TopStart).width(fold.start)
+                readingBeside(asking.hasPassage, asking.fillsPage) -> Modifier
+                else -> Modifier.widthIn(max = SETUP_COLUMN_WIDTH)
+            }
         TaskSegments(
             segments = segments,
             modifier = column.padding(horizontal = pageMargin()),

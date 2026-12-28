@@ -57,7 +57,7 @@ async function evaluatePathEdit({
   // A choice that held until a day that has passed changes nothing now: confirming it says so.
   const expired = operations.some(
     (operation) =>
-      (operation.kind === "setPractice" || operation.kind === "setReview") &&
+      operation.kind === "setReview" &&
       operation.until !== null &&
       operation.until < toIsoDate(context.today),
   );

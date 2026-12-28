@@ -13,7 +13,6 @@ const PLAN: BandPlan = {
   country: null,
   courseTitle: "Quantitative reasoning",
   extensions: [],
-  isNewBand: true,
   level: "beginner",
   material: null,
   nextPosition: 0,
@@ -22,6 +21,7 @@ const PLAN: BandPlan = {
   skills: [SKILL],
   taughtElsewhere: [],
   withoutTools: false,
+  writesWholeBand: true,
 };
 
 describe(getBandTier, () => {

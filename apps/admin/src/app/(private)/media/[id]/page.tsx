@@ -7,6 +7,7 @@ import {
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { MediaPreview } from "@/components/media-preview";
 import { WrittenBySection } from "@/components/provenance";
 import { type AdminMediaAsset, getMedia } from "@/data/media/get-media";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
@@ -16,7 +17,6 @@ import { readRecord } from "@/lib/read-record";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { formatMediaUsage } from "../_utils/media-format";
-import { MediaPreview } from "../media-preview";
 import { MediaDetails, MediaPrompt } from "./media-overview";
 import { MediaUsage } from "./media-usage";
 
@@ -82,7 +82,7 @@ async function MediaDetailContent({ params, searchParams }: PageProps<"/media/[i
           >
             {/* Its own box, so the column doesn't stretch the picture to its width. */}
             <div>
-              <MediaPreview asset={asset} size="full" />
+              <MediaPreview alt={asset.prompt ?? ""} asset={asset} size="full" />
             </div>
           </AdminDetailColumns>
         ) : null}

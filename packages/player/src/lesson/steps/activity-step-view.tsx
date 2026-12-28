@@ -7,10 +7,12 @@ import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
 import { Suspense, useId, useLayoutEffect } from "react";
 import { ActivityCanvasSkeleton } from "../../activities/_components/activity-canvas";
+import { isHandsOn } from "../../activities/_utils/hands-on-tools";
+import { WATCHED_CLASS } from "../../activities/_utils/watched-class";
 import { ActivityStep } from "../../activities/activity-step";
 import { BrowserCanvas, CanvasBoundary } from "../../activities/browser-canvas";
 import { InteractiveStepLayout } from "../../components/step-layouts";
-import { PlayerInteractionContext } from "../../player-context";
+import { PlayerInteractionContext, usePlayerInteractionState } from "../../player-context";
 import {
   LessonStepPicture,
   useHasStepPicture,
@@ -34,11 +36,14 @@ function PracticeBridge({
 }: Pick<Props, "content" | "picture" | "recap" | "score">) {
   const t = useExtracted();
   const labelId = useId();
+  const interaction = usePlayerInteractionState();
   const bridge = content.practice?.bridge;
 
   if (!bridge) {
     return null;
   }
+
+  const isWatched = isHandsOn(content);
 
   return (
     <InteractiveStepLayout>
@@ -46,7 +51,7 @@ function PracticeBridge({
         support={
           <>
             <div className="flex flex-col gap-2">
-              <Eyebrow>{t("In practice")}</Eyebrow>
+              {!isWatched && <Eyebrow>{t("In practice")}</Eyebrow>}
               <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
             </div>
             <LessonBody>{bridge.text}</LessonBody>
@@ -55,24 +60,22 @@ function PracticeBridge({
         }
       >
         {picture}
-        {content.template !== "labeledDiagram" && (
-          <PlayerInteractionContext value="paused">
-            <div inert>
-              <CanvasBoundary>
-                <BrowserCanvas
-                  preview
-                  labelId={labelId}
-                  answer={null}
-                  expected={null}
-                  content={content}
-                  phase="answering"
-                  onAnswerChange={() => null}
-                  score={score}
-                />
-              </CanvasBoundary>
-            </div>
-          </PlayerInteractionContext>
-        )}
+        <PlayerInteractionContext value={isWatched ? interaction : "paused"}>
+          <div className={isWatched ? WATCHED_CLASS : undefined} inert={!isWatched}>
+            <CanvasBoundary>
+              <BrowserCanvas
+                preview
+                labelId={labelId}
+                answer={null}
+                expected={null}
+                content={content}
+                phase="answering"
+                onAnswerChange={() => null}
+                score={score}
+              />
+            </CanvasBoundary>
+          </div>
+        </PlayerInteractionContext>
       </QuestionPages>
     </InteractiveStepLayout>
   );

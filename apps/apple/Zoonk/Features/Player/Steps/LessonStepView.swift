@@ -15,13 +15,29 @@ extension LessonStep {
     SpreadReading(hasPassage: hasPassage, fillsPage: fillsPage)
   }
 
+  /// Whether the screen's question comes with something to read or look at, what a lost picture
+  /// showed included.
+  var hasSupport: Bool {
+    if image != nil || picture != nil || hasPassage { return true }
+
+    return switch content {
+    case .hook(let hook): hook.visual != nil
+    case .check(let check): check.visual != nil
+    case .typedAnswer(let typed): typed.visual != nil
+    default: false
+    }
+  }
+
+  private var hasPicture: Bool { image != nil || (imagePending && picture != nil) }
+
   private var fillsPage: Bool {
-    if image != nil || (imagePending && picture != nil) { return true }
+    if hasPicture { return true }
 
     return switch content {
     case .hook(let hook):
       hook.visual != nil || (hook.asksGuess && SpreadReading.isLong(hook.question))
-    case .explanation(let content): content.visual != nil || content.explore != nil
+    case .explanation(let content):
+      content.visual != nil || content.explore != nil || content.drawn != nil
     case .workedExample(let content):
       content.visual != nil || SpreadReading.isLong(content.problem)
     case .check(let check):
@@ -53,7 +69,8 @@ struct LessonStepView: View {
     content
       .environment(store.work(for: step.id, round: state.rounds[step.id] ?? 0))
       .environment(
-        \.highlightsLessonTerms, step.isExplaining && store.lesson?.targetLanguage == nil
+        \.highlightsLessonTerms,
+        (step.isExplaining || step.drawnOpening != nil) && store.lesson?.targetLanguage == nil
       )
       .environment(\.lessonLanguage, store.lesson?.targetLanguage)
       .environment(
@@ -66,9 +83,16 @@ struct LessonStepView: View {
     case .hook(let content):
       HookStepView(
         step: step, content: content, context: context, part: part,
-        openingMap: store.lesson?.openingMap)
+        openingMap: store.lesson?.openingMap, lessonTitle: store.lesson?.title)
     case .explanation(let content):
-      if let applied = store.appliedFigure(for: step.id) {
+      if let drawn = content.drawn {
+        DrawnExplanationView(
+          drawn: drawn, title: content.title, player: store.drawnPlayer(for: step), part: part,
+          soundsEnabled: store.soundsEnabled, explore: content.explore,
+          ownExample: store.exampleLines[step.id],
+          isWatched: state.hasPlayed(step.id)
+        ) { store.played(step) }
+      } else if let applied = store.appliedFigure(for: step.id) {
         ExplanationStepView(step: step, content: content, part: part, applied: applied)
           .environment(store.work(for: applied.changeId, round: 0))
           .id(applied.changeId)
@@ -78,6 +102,16 @@ struct LessonStepView: View {
     case .workedExample(let content):
       WorkedExampleStepView(
         step: step, content: content, shown: state.revealed[step.id] ?? 1, part: part)
+    case .activity(let content) where content.drawn != nil:
+      if let stage = store.drawing, let board = content.drawn,
+        let fields = try? content.fields(as: CategorizeFields.self),
+        let placing = store.placing(on: step)
+      {
+        DrawnBoardView(
+          stage: stage, board: board, fields: fields, prompt: content.prompt, placing: placing,
+          part: part
+        ) { store.place(on: $0, in: step) }
+      }
     case .check, .typedAnswer, .spokenAnswer, .activity, .language:
       LessonQuestionStepView(
         step: step, context: context, part: part,
@@ -109,10 +143,13 @@ struct LessonStepView: View {
 
   private var context: LessonStepContext {
     LessonStepContext(
+      problem: step.handsOn?.problem(in: state.steps.values),
       practiceView: state.practiceView,
       lessonId: state.lessonId,
       answer: state.answers[step.id],
-      result: state.results[step.id] ?? (step.id == state.currentStep?.id ? state.missedTry : nil),
+      result: state.results[step.id]
+        ?? (step.id == state.currentStep?.id && step.handsOn == nil ? state.missedTry : nil),
+      missed: step.id == state.currentStep?.id && step.handsOn != nil && state.missedTry != nil,
       isLocked: state.phase != .playing,
       opensKeyboard: state.notice == nil,
       waitsForPicture: step.isRequiredPictureDrawing(openedAt: store.openedAt),
@@ -156,7 +193,7 @@ struct LessonQuestionStepView: View {
     case .check(let content):
       CheckStepView(step: step, content: content, context: context, part: part)
     case .typedAnswer(let content):
-      TypedAnswerStepView(content: content, context: context, part: part)
+      TypedAnswerStepView(step: step, content: content, context: context, part: part)
     case .spokenAnswer(let content, let listening):
       SpokenAnswerStepView(
         step: step, content: content, listening: listening, context: context,
@@ -167,7 +204,7 @@ struct LessonQuestionStepView: View {
       ActivityStepView(step: step, content: content, context: context, part: part)
     case .language(let exercise, let hints):
       LanguageStepView(
-        exercise: exercise, wordHints: hints, context: context, part: part,
+        step: step, exercise: exercise, wordHints: hints, context: context, part: part,
         cantListen: $cantListen)
     default: EmptyView()
     }
@@ -175,10 +212,14 @@ struct LessonQuestionStepView: View {
 }
 
 struct LessonStepContext {
+  /// What the learner has to know to work on this screen's tool.
+  var problem: String? = nil
   var practiceView: LessonPlace.PracticeView? = nil
   let lessonId: String
   let answer: LessonAnswer?
   let result: LessonStepResult?
+  /// The last try on this screen's tool isn't it, and the learner goes on from it.
+  var missed = false
   let isLocked: Bool
   /// A written answer's field takes focus as its screen opens, unless a notice shows over the
   /// screen: the rising keyboard would scroll it away before the learner reads it.
@@ -202,18 +243,20 @@ private struct HookStepView: View {
   let context: LessonStepContext
   let part: LessonStepPart
   let openingMap: LessonSummary?
+  let lessonTitle: String?
   /// A map that comes while the scene is read shows from the next visit, so the scene doesn't move.
   @State private var showsOpeningMap: Bool
 
   init(
     step: LessonStep, content: HookContent, context: LessonStepContext, part: LessonStepPart,
-    openingMap: LessonSummary?
+    openingMap: LessonSummary?, lessonTitle: String?
   ) {
     self.step = step
     self.content = content
     self.context = context
     self.part = part
     self.openingMap = openingMap
+    self.lessonTitle = lessonTitle
     _showsOpeningMap = State(initialValue: openingMap != nil)
   }
 
@@ -235,14 +278,28 @@ private struct HookStepView: View {
         ),
         systemImage: "dice")
       StepMedia(step: step, visual: content.visual, asks: true, opens: true)
-      LessonQuestionText(text: question)
+      LessonAskedQuestion(step: step, text: question, part: part)
     } else {
       if !isPaneSplit {
         StepMedia(step: step, visual: nil, hero: true)
       }
 
-      LessonTextBlocks(content.text ?? "")
-        .typeStyle(.lessonText)
+      if let opening = content.drawn {
+        DrawnOpeningPictures(opening: opening)
+
+        VStack(alignment: .leading, spacing: 12) {
+          if let lessonTitle {
+            Text(verbatim: lessonTitle)
+              .typeStyle(.pageTitle)
+              .foregroundStyle(Color(.foreground))
+              .fixedSize(horizontal: false, vertical: true)
+              .accessibilityAddTraits(.isHeader)
+          }
+          text
+        }
+      } else {
+        text
+      }
 
       if !isPaneSplit, let visual = content.visual {
         LessonVisualView(visual: visual)
@@ -254,9 +311,17 @@ private struct HookStepView: View {
     }
   }
 
+  private var text: some View {
+    LessonTextBlocks(content.text ?? "")
+      .typeStyle(.lessonText)
+  }
+
   @ViewBuilder
   private var turn: some View {
     if content.asksGuess, let options = content.options {
+      if let question = content.question {
+        LessonAskedQuestion(step: step, text: question, part: part)
+      }
       LessonOptionList(
         options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
         selectedId: context.answer.flatMap { if case .hookGuess(let id) = $0 { id } else { nil } },
@@ -280,11 +345,6 @@ struct ExplanationStepView: View {
   let content: ExplanationContent
   let part: LessonStepPart
   var applied: Components.Schemas.AppliedFigure?
-
-  /// A labeled diagram's key means nothing without the picture it labels.
-  private var isExploredPictureLost: Bool {
-    content.explore?.template == "labeledDiagram" && step.image == nil && !step.imagePending
-  }
 
   var body: some View {
     switch part {
@@ -318,7 +378,7 @@ struct ExplanationStepView: View {
         if isPaneSplit { LessonFigureView(content: applied.content) }
       } else {
         if isPaneSplit { StepMedia(step: step, visual: content.visual, hero: true) }
-        if let explore = content.explore, !isExploredPictureLost {
+        if let explore = content.explore {
           LessonFigureView(content: explore)
         }
       }
@@ -402,7 +462,6 @@ private struct CheckStepView: View {
   let step: LessonStep
   let content: CheckContent
   let context: LessonStepContext
-  @Environment(\.passageBeside) private var passageBeside
   let part: LessonStepPart
 
   var body: some View {
@@ -418,9 +477,9 @@ private struct CheckStepView: View {
         LessonVisualView(visual: visual, isQuestion: true)
       }
 
-      if !passageBeside { LessonQuestionText(text: content.question) }
+      LessonAskedQuestion(step: step, text: content.question, part: part)
     case .turn:
-      if passageBeside { LessonQuestionText(text: content.question) }
+      LessonAskedQuestion(step: step, text: content.question, part: part)
       LessonOptionList(
         options: content.options.map {
           LessonOption(
@@ -438,19 +497,15 @@ private struct CheckStepView: View {
 }
 
 private struct TypedAnswerStepView: View {
+  let step: LessonStep
   let content: TypedAnswerContent
   let context: LessonStepContext
-  @Environment(\.passageBeside) private var passageBeside
   let part: LessonStepPart
   @FocusState private var isFocused: Bool
 
   var body: some View {
     switch part {
     case .screen:
-      if let context = content.context {
-        LessonContextText(context)
-      }
-
       if content.isOwnWords {
         Chip(
           Text(
@@ -458,13 +513,17 @@ private struct TypedAnswerStepView: View {
           systemImage: "pencil.line")
       }
 
-      if !passageBeside { LessonQuestionText(text: content.question) }
+      if let context = content.context {
+        LessonContextText(context)
+      }
 
       if let visual = content.visual {
         LessonVisualView(visual: visual, isQuestion: true)
       }
+
+      LessonAskedQuestion(step: step, text: content.question, part: part)
     case .turn:
-      if passageBeside { LessonQuestionText(text: content.question) }
+      LessonAskedQuestion(step: step, text: content.question, part: part)
       if let result = context.result, result.isSampleAnswer, let sample = result.correctAnswer {
         if sample.count > ShownVerdict.answerLength {
           LessonRichText(sample)

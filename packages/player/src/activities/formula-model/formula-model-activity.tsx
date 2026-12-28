@@ -6,10 +6,9 @@ import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-can
 import { ActivityFormulaChart } from "../_components/activity-formula-chart";
 import { ActivityOutputReadouts } from "../_components/activity-output-readouts";
 import { computeActivityValue } from "../_utils/compute-activity-value";
-import { type ModelValues, practiceTarget, startingValues } from "../_utils/formula-model";
+import { type ModelValues, practiceTarget } from "../_utils/formula-model";
 import { tickLabels } from "../_utils/plot-ticks";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { ActivityModelSliders } from "./activity-model-sliders";
 import { FormulaModelDescription } from "./formula-model-description";
 import { FormulaModelEvents, FormulaModelLegend } from "./formula-model-events";
 import {
@@ -20,13 +19,14 @@ import {
   useModelReadouts,
 } from "./formula-model-view";
 import { ModelAnswer, useModelControls } from "./model-controls";
+import { getGoal } from "./model-goal";
+import { ModelMoves } from "./model-moves";
 import { ModelShapes } from "./model-shapes";
+import { THUMB_RADIUS } from "./slider-hand";
 
 type FormulaModelProps = ActivityRendererProps<"formulaModel">;
 type Content = FormulaModelProps["content"];
 type Fields = Content["fields"];
-
-const THUMB_RADIUS = 14;
 
 function chartedOutput({ check, fields }: Content): Output | undefined {
   const asked = check.kind === "interaction" || check.kind === "explore" ? undefined : check.output;
@@ -103,6 +103,7 @@ function FormulaModelChart({
   expected,
   formatOutput,
   formatX,
+  goal,
   isChecked,
   tone,
   values,
@@ -115,6 +116,7 @@ function FormulaModelChart({
   expected: FormulaModelProps["expected"];
   formatOutput: (output: Output, value: number | null) => string;
   formatX: (value: number) => string;
+  goal: number | null;
   isChecked: boolean;
   tone: Tone | null;
   values: ModelValues;
@@ -145,6 +147,7 @@ function FormulaModelChart({
 
   return (
     <ActivityFormulaChart
+      goal={goal === null ? null : { label: formatCharted(goal), y: goal }}
       compact={Boolean(content.practice)}
       baseline={view.baselineCurve ? { points: view.baselineCurve, y: view.chartedBefore } : null}
       compare={view.compared && { ...view.compared, label: formatOutput(charted, view.compared.y) }}
@@ -167,6 +170,13 @@ function setupTarget(readings: FormulaModelProps["readings"], tone: Tone | null)
 
 function submittedAnswer({ readings, answer }: Pick<FormulaModelProps, "readings" | "answer">) {
   return readings?.kind === "setup" ? { inputs: readings.inputs, kind: "inputs" as const } : answer;
+}
+
+/** In a practice the problem is right above, and it already says what this is. */
+function ModelTitle({ content: { fields, practice } }: { content: Content }) {
+  return fields.title && !practice ? (
+    <ActivityCanvasLabel>{fields.title}</ActivityCanvasLabel>
+  ) : null;
 }
 
 function FormulaModelBoard({
@@ -196,6 +206,8 @@ function FormulaModelBoard({
   const isChecked = phase === "checked";
   const disabled = isChecked || preview;
   const hasEvents = Boolean(fields.events?.length);
+
+  const goal = phase === "answering" && !entry ? getGoal(content, charted) : null;
 
   const tone = gradedTone({ content, isChecked, isCorrect, typesAnswer: Boolean(entry) });
 
@@ -230,7 +242,7 @@ function FormulaModelBoard({
 
   return (
     <ActivityCanvas labelId={labelId}>
-      {fields.title && <ActivityCanvasLabel>{fields.title}</ActivityCanvasLabel>}
+      <ModelTitle content={content} />
 
       {hasEvents && (
         <FormulaModelEvents
@@ -267,6 +279,7 @@ function FormulaModelBoard({
           expected={expected}
           formatOutput={formatOutput}
           formatX={formatX}
+          goal={goal}
           isChecked={isChecked}
           tone={tone}
           values={{ ...sliders, ...events }}
@@ -275,18 +288,17 @@ function FormulaModelBoard({
       )}
 
       {controls.length > 0 && (
-        <ActivityModelSliders
-          baseline={view.baseline?.kind === "whatIf" ? undefined : startingValues(fields.variables)}
-          plot={
-            fields.shapes
-              ? undefined
-              : { left: axisLabels.left, name: axis.name, right: axisLabels.right }
-          }
+        <ModelMoves
+          axis={axis}
+          axisLabels={axisLabels}
+          content={content}
+          controls={controls}
           disabled={disabled}
+          isWhatIf={view.baseline?.kind === "whatIf"}
           onChange={(name, value) => update({ ...sliders, [name]: value }, events)}
           output={readouts.find((item) => item.isPrimary)}
+          showsHand={goal !== null}
           values={sliders}
-          variables={controls}
         />
       )}
       {entry && (

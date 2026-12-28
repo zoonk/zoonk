@@ -16,7 +16,15 @@ function fitsGuess(step: Screen | undefined, optionId: string | null) {
   );
 }
 
+/** What an explanation has the learner play before it lets them go on. */
+const PLAYED_KINDS = new Set(["tool", "try", "watch"]);
+
 function fitsExample(step: Screen | undefined, shown: number) {
+  if (step?.kind === "explanation") {
+    const drawn = safeParseStepContent("explanation", step.content).data?.drawn;
+    return shown === 1 && drawn !== undefined && PLAYED_KINDS.has(drawn.kind);
+  }
+
   const example =
     step?.kind === "workedExample" && safeParseStepContent("workedExample", step.content).data;
 
@@ -38,9 +46,16 @@ function fitsView(place: Pick<LessonPlace, "draft" | "view" | "round">, step: Sc
 
   const activity = step.kind === "activity" && safeParseStepContent("activity", step.content).data;
 
-  return Boolean(
-    activity && activity.practice && (place.round !== 1 || activity.check.kind !== "explore"),
-  );
+  if (!activity) {
+    return false;
+  }
+
+  // A drawn lesson's last question has no practice around it, and nothing brings it back.
+  if (activity.template === "categorize" && activity.fields.drawn) {
+    return place.view === "exercise" && place.round !== 1;
+  }
+
+  return Boolean(activity.practice && (place.round !== 1 || activity.check.kind !== "explore"));
 }
 
 function fitsLesson(place: LessonPlace, steps: Screen[]) {

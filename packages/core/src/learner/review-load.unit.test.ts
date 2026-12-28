@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type SkillMemory } from "./fsrs-scheduler";
-import { selectDueReviews } from "./review-load";
+import { orderReviews } from "./review-load";
 
 function candidate({
   due,
@@ -27,10 +27,10 @@ function candidate({
   return { memory, skillId };
 }
 
-describe(selectDueReviews, () => {
+describe(orderReviews, () => {
   const until = new Date("2026-09-10T03:00:00Z");
 
-  it("picks due skills most at risk first and stops at the cap", () => {
+  it("puts due skills most at risk first, then the ones not due yet", () => {
     const candidates = [
       candidate({
         due: "2026-09-09T03:00:00Z",
@@ -54,8 +54,13 @@ describe(selectDueReviews, () => {
       }),
     ];
 
-    const picked = selectDueReviews({ candidates, cap: 2, until });
+    const ordered = orderReviews({ candidates, until });
 
-    expect(picked.map(({ skillId }) => skillId)).toStrictEqual(["oldest", "middle"]);
+    expect(ordered.map(({ due, skillId }) => [skillId, due])).toStrictEqual([
+      ["oldest", true],
+      ["middle", true],
+      ["recent", true],
+      ["notDue", false],
+    ]);
   });
 });

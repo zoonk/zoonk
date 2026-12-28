@@ -87,6 +87,7 @@ private struct CatalogLessonList: View {
       if case .choice(let screen) = value.firstScreen {
         Section {
           CatalogFirstQuestion(lessonID: value.id, screen: screen)
+            .pageStart()
         }
       } else {
         Section {
@@ -105,6 +106,7 @@ private struct CatalogLessonList: View {
           }
           .buttonStyle(.mainAction)
           .controlSize(.large)
+          .pageStart()
           .layoutFillsCell()
         } footer: {
           if session.state.isSignedOut {
@@ -134,6 +136,9 @@ private struct CatalogLessonList: View {
       LessonPlanDay(lesson: lesson, chapterLessons: chapterLessons)
     }
     .pageGoalSwitch()
+    .pinnedStart {
+      StartCourseButton(courseID: lesson.chapter.courseID, chapterID: lesson.startChapterID)
+    }
   }
 }
 
@@ -193,11 +198,11 @@ private struct LessonPlanDay: View {
 
     CatalogClosing(title: closingTitle) {
       if goal == nil {
-        PlanLine(start: startsAtChapter ? .chapter : .course)
+        PlanLine(start: lesson.startChapterID == nil ? .course : .chapter)
       }
     } start: {
       CatalogStartActions(
-        courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
+        courseID: lesson.chapter.courseID, chapterID: lesson.startChapterID,
         tryLessonID: nil, planStyle: .outline)
     }
   }
@@ -214,8 +219,11 @@ private struct LessonPlanDay: View {
           "Heads the way into a plan on a lesson's Library page; the argument is the course")
     }
   }
+}
 
-  private var startsAtChapter: Bool {
-    (lesson.chapterNumber ?? 1) > 1
+extension LessonReference {
+  /// The chapter a plan from this lesson's page starts at; nil for the whole course.
+  fileprivate var startChapterID: String? {
+    (chapterNumber ?? 1) > 1 ? chapter.id : nil
   }
 }

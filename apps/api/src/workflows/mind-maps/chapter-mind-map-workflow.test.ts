@@ -21,7 +21,6 @@ import {
   getBillPeriod,
   listCharges,
   payingCompany,
-  setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
 import {
   coveredLearner,
@@ -147,8 +146,6 @@ describe(chapterMindMapWorkflow, () => {
   });
 
   it("puts each call of a company's map on its hold, and never another learner's or a staff redraw's", async () => {
-    setAiPrice();
-
     const { organizationId } = await payingCompany();
 
     const [chapter, lesson, { goal, user }, outsider] = await Promise.all([
@@ -170,6 +167,11 @@ describe(chapterMindMapWorkflow, () => {
     ]);
 
     const forCompany = { chapterId: chapter.id, goalId: goal.id, userId: user.id };
+
+    // An earlier try the learner's own plan paid for, before the company did.
+    await db
+      .insert(tables.usageRecords)
+      .values({ kind: "mindMap", targetId: chapter.id, userId: user.id });
 
     failNextDrawing();
 
@@ -205,8 +207,6 @@ describe(chapterMindMapWorkflow, () => {
   });
 
   it("puts an employee's map on their company's bill, again for a second try, and on nobody's once its month is full", async () => {
-    setAiPrice();
-
     const company = await payingTeam({ limit: 1 });
 
     const [{ organizationId, user }, outsider, chapter, lesson] = await Promise.all([

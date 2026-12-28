@@ -1,7 +1,15 @@
 import "server-only";
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
-import { MemoryCategory, type StepExampleLine, db, desc, matching, tables } from "@zoonk/db";
+import {
+  MemoryCategory,
+  type StepExampleLine,
+  type StepKind,
+  db,
+  desc,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { toUsageClaimTarget } from "../../../entitlements/_utils/usage-claim-target";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
@@ -12,6 +20,7 @@ import { getLessonCountry } from "../../content-country";
 import { stepsPlayableBy } from "../../lessons/lesson-versions";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { type ExampleLineContext, loadExampleLineContext } from "./example-line-context";
+import { getExampleLineSlot } from "./example-line-slot";
 import { meterExampleLines } from "./meter-example-lines";
 
 export type LessonLines =
@@ -57,12 +66,18 @@ export function toExampleLineClaimTarget({
   return toUsageClaimTarget(`example-lines:${userId}:${lessonId}:${version}:${contextKey}`);
 }
 
-function getSlot(content: unknown) {
-  const parsed = safeParseStepContent("explanation", content);
+type SlotRow = { content: unknown; position: number };
 
-  return parsed.success && parsed.data.exampleLineSlot
-    ? { ...parsed.data.exampleLineSlot, text: parsed.data.text }
-    : undefined;
+function getSlot({ content, position }: SlotRow, opening?: string) {
+  const parsed = safeParseStepContent("explanation", content);
+  const slot = parsed.data && getExampleLineSlot({ content: parsed.data, opening, position });
+
+  return slot && { ...slot, text: parsed.data.text };
+}
+
+function getOpening(step?: { content: unknown; kind: StepKind }): string | undefined {
+  const opening = step?.kind === "hook" ? safeParseStepContent("hook", step.content).data : null;
+  return opening?.variant === "text" ? opening.text : undefined;
 }
 
 export async function loadLessonOfStep({ stepId, userId }: { stepId: string; userId: string }) {
@@ -85,7 +100,7 @@ export async function loadLessonOfStep({ stepId, userId }: { stepId: string; use
 
   return {
     country: getLessonCountry({ course: step.lesson.homeChapter?.homeCourse, skill: step.skill }),
-    hasSlot: step.kind === "explanation" && Boolean(getSlot(step.content)),
+    hasSlot: step.kind === "explanation" && Boolean(getSlot(step)),
     kind: step.kind,
     language: step.lesson.language,
     lessonId: step.lessonId,
@@ -101,13 +116,15 @@ export async function loadSlotScreens({
   version: number;
 }) {
   const steps = await db.query.steps.findMany({
-    columns: { content: true, id: true },
+    columns: { content: true, id: true, kind: true, position: true },
     orderBy: { position: "asc" },
-    where: { kind: "explanation", lessonId, version },
+    where: { kind: { in: ["hook", "explanation"] }, lessonId, version },
   });
 
+  const opening = getOpening(steps[0]);
+
   return steps.flatMap((step) => {
-    const slot = getSlot(step.content);
+    const slot = step.kind === "explanation" && getSlot(step, opening);
     return slot ? [{ id: step.id, ...slot }] : [];
   });
 }

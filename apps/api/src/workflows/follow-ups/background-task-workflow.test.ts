@@ -24,7 +24,7 @@ import {
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { drawnImage, passedCheck, sceneFor } from "../images/_test-utils/image-results";
 import { mockImageUploads, serveStoredPictures } from "../images/_test-utils/mock-picture-models";
-import { drawnIcon } from "../marks/_test-utils/icon-results";
+import { drawnIcon, iconNeed, randomWord } from "../marks/_test-utils/icon-results";
 import { backgroundTaskWorkflow } from "./background-task-workflow";
 
 const clip = { language: "en", model: "Word", text: "rental" } as const;
@@ -172,30 +172,53 @@ describe("preparing media for a proposed content fix", () => {
     ).resolves.toMatchObject({ media: [{ result: "failed" }], mediaOwedAt: expect.any(Date) });
   });
 
-  it("saves a checked picture and a shared idea icon for the reviewer", async () => {
-    const icon = {
-      key: "map:seal",
+  it("saves a checked picture, a new idea's icon named as a lesson's is, and a library icon drawn again for the reviewer", async () => {
+    const [ideaName, iconName] = [randomWord(), randomWord()];
+
+    const ideaIcon = {
+      ideas: [{ iconId: null, label: null, text: "A seal shows nobody opened the letter." }],
+      index: 0,
+      key: "idea:0",
       kind: "ideaIcon" as const,
-      need: { description: "A wax seal", name: "wax seal", searchWords: ["wax"] },
+      language: "en",
+      lessonTitle: "Letters",
     };
 
-    const { fix, proposer } = await owedWordFix([picture, icon]);
+    const icon = { key: "icon:seal", kind: "icon" as const, need: iconNeed(iconName) };
+
+    const { fix, proposer } = await owedWordFix([picture, ideaIcon, icon]);
     mockPictureCheck(true);
     vi.mocked(generateLessonIconImage).mockResolvedValue(drawnIcon as never);
+
+    vi.mocked(tagLesson).mockResolvedValue({
+      ...taskResult({ ideas: [{ about: null, icon: iconNeed(ideaName) }], screens: [] }),
+      output: {} as never,
+    });
 
     await mediaTask({ fixId: fix.id, userId: proposer.id });
 
     expect(checkLessonImage).toHaveBeenCalledOnce();
-    expect(generateLessonIconImage).toHaveBeenCalledOnce();
 
-    const stored = foundRow(await db.query.contentFixes.findFirst({ where: { id: fix.id } }));
+    expect(
+      vi
+        .mocked(generateLessonIconImage)
+        .mock.calls.map(([input]) => input.need.name)
+        .toSorted(),
+    ).toStrictEqual([ideaName, iconName].toSorted());
+
+    const [stored, drawn] = await Promise.all([
+      db.query.contentFixes.findFirst({ where: { id: fix.id } }).then(foundRow),
+      db.query.lessonIcons.findFirst({ where: { name: ideaName } }).then(foundRow),
+    ]);
+
     const media = readContentFixMedia(stored.media);
 
     expect(stored.mediaOwedAt).toBeNull();
 
     expect(media).toMatchObject([
       { need: picture, result: { kind: "picture", url: expect.stringContaining("blob.test") } },
-      { need: icon, result: { kind: "ideaIcon", url: expect.stringContaining("blob.test") } },
+      { need: ideaIcon, result: { iconId: drawn.id, kind: "ideaIcon", url: drawn.url } },
+      { need: icon, result: { kind: "icon", url: expect.stringContaining("blob.test") } },
     ]);
 
     const result = media[0]?.result;

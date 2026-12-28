@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
-import { findBundleHold } from "../../entitlements/_utils/bundle-hold";
+import { findPaidHold } from "../../entitlements/_utils/claim-payer";
 import { lockLessonWriters } from "../../entitlements/_utils/lesson-writers";
 import { type UsageLedger } from "../../entitlements/_utils/usage-ledger";
 import { claimBundleInWrite } from "../../entitlements/bundle-claims";
@@ -73,17 +73,10 @@ export async function admitChapterMap(
   transaction: TransactionClient,
   {
     chapterId,
-    goalId,
     ledger,
     lessonIds,
     row,
-  }: {
-    chapterId: string;
-    goalId: string;
-    ledger: UsageLedger;
-    lessonIds: readonly string[];
-    row: MindMapRow;
-  },
+  }: { chapterId: string; ledger: UsageLedger; lessonIds: readonly string[]; row: MindMapRow },
 ): Promise<{ admission: ChapterMapAdmission; ledger: UsageLedger }> {
   const current = getMindMapStatus({
     canHaveMap: true,
@@ -131,13 +124,19 @@ export async function admitChapterMap(
       .returning({ id: tables.chapterMindMaps.id }),
   );
 
-  const holdId = await findBundleHold(transaction, {
-    claim: { kind: "mindMap", targetId: chapterId },
-    goalId,
-    ledger,
-  });
+  const holdId =
+    claim.payerId &&
+    (await findPaidHold(transaction, {
+      kind: "mindMap",
+      organizationId: claim.payerId,
+      targetId: chapterId,
+      userId: ledger.viewer.userId,
+    }));
 
-  return { admission: { map: { chapterId, holdId }, status: "claimed" }, ledger: claim.ledger };
+  return {
+    admission: { map: { chapterId, holdId: holdId ?? undefined }, status: "claimed" },
+    ledger: claim.ledger,
+  };
 }
 
 /** In the admitting write, so a map is owed only if its claim commits, and its run starts from it. */

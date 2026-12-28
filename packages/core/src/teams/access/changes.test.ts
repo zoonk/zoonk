@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
-import { setAiPrice } from "../../_test-utils/company-learner";
 import { markRows } from "../_test-utils/company-rows";
 import { CHANGES } from "../_test-utils/operations";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
@@ -17,7 +16,6 @@ describe("what a change does", () => {
   describe.each(CHANGES)("$name", ({ ask, by, chosen, name }) => {
     beforeEach(() => {
       vi.useFakeTimers({ now: A_WEDNESDAY, toFake: ["Date"] });
-      setAiPrice();
       signUploadPlaces();
     });
 

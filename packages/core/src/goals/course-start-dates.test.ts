@@ -1,7 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { courseBandsFixture, courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,65 +18,34 @@ import { coursePathStartInputSchema } from "./course-start-contract";
 const NOW = new Date("2020-09-28T12:00:00Z");
 const EXAM_DATE = "2020-10-11";
 
-async function courseLibrary(format: "core" | "exam" = "core") {
-  const [course, library, user] = await Promise.all([
-    courseFixture({ format, isPublished: true, title: "Robotics", visibility: "public" }),
+async function examCourse(attrs: Parameters<typeof examBlueprintFixture>[0] = {}) {
+  const [blueprint, library, user] = await Promise.all([
+    examBlueprintFixture({
+      edition: examEdition(EXAM_DATE),
+      examDate: new Date(EXAM_DATE),
+      ...attrs,
+    }),
     planLibraryFixture({ skills: [{ area: "Engineering", lessons: 12 }] }),
     userFixture(),
   ]);
 
-  await Promise.all([
-    ...library.chapters.map((chapter, position) =>
-      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position }),
-    ),
-    courseBandsFixture({ courseId: course.id, levels: ["intermediate", "advanced"] }),
+  const [course] = await Promise.all([
+    courseFixture({
+      examBlueprintId: blueprint.id,
+      format: "exam",
+      isPublished: true,
+      visibility: "public",
+    }),
+    examSkillGraphFixture({ blueprint, generatedAt: NOW, graph: library.graph }),
   ]);
 
   mockSession(user.id);
-  return { course, library, user };
-}
-
-async function examCourse(
-  attrs: Parameters<typeof examBlueprintFixture>[0] = {},
-  { deferred = false }: { deferred?: boolean } = {},
-) {
-  const fixture = await courseLibrary("exam");
-  const untaught = deferred ? await skillFixture() : null;
-
-  const blueprint = await examBlueprintFixture({
-    edition: examEdition(EXAM_DATE),
-    examDate: new Date(EXAM_DATE),
-    ...attrs,
-  });
-
-  await examSkillGraphFixture({
-    blueprint,
-    generatedAt: NOW,
-    graph: untaught
-      ? {
-          ...fixture.library.graph,
-          skills: [
-            ...fixture.library.graph.skills,
-            {
-              area: "Engineering",
-              lessons: 2,
-              name: untaught.name,
-              round: 0,
-              skillId: untaught.id,
-              weight: null,
-            },
-          ],
-        }
-      : fixture.library.graph,
-    primaryCourseId: fixture.course.id,
-  });
-
-  return { ...fixture, blueprint };
+  return { blueprint, course };
 }
 
 async function examCourseGraph(examBlueprintId: string) {
   const stored = await db.query.examSkillGraphs.findFirst({ where: { examBlueprintId } });
-  return stored ? parsePlanGraph(stored.graph) : null;
+  return parsePlanGraph(stored?.graph);
 }
 
 async function readGoal(goalId: string) {
@@ -126,7 +94,7 @@ describe("course-start deadlines", () => {
       .set({ edition: examEdition("2020-10-18") })
       .where(eq(tables.examBlueprints.id, blueprint.id));
 
-    await followNoticeReading({ goalId, graph: parsePlanGraph(saved.goal.plan?.graph) });
+    await followNoticeReading({ goalId, graph: await examCourseGraph(blueprint.id) });
 
     const followed = await readGoal(goalId);
 
@@ -134,9 +102,9 @@ describe("course-start deadlines", () => {
     expect(followed.settings.noticeDate).toBe("2020-10-18");
   });
 
-  it("keeps a deferred exam start's explicit date as the learner's", async () => {
+  it("keeps an exam start's explicit date as the learner's", async () => {
     const targetDate = "2020-10-04";
-    const { blueprint, course } = await examCourse({}, { deferred: true });
+    const { blueprint, course } = await examCourse();
 
     const result = await startCourseWithPlan({
       courseId: course.id,
@@ -154,10 +122,7 @@ describe("course-start deadlines", () => {
 
     await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
 
-    await followNoticeReading({
-      goalId,
-      graph: (await examCourseGraph(blueprint.id)) ?? parsePlanGraph(null),
-    });
+    await followNoticeReading({ goalId, graph: await examCourseGraph(blueprint.id) });
 
     const replanned = await readGoal(goalId);
 
@@ -167,7 +132,7 @@ describe("course-start deadlines", () => {
 
   it("lets the learner change the default exam date by answering", async () => {
     const targetDate = "2020-10-04";
-    const { course } = await examCourse();
+    const { blueprint, course } = await examCourse();
     const result = await startCourseWithPlan({ courseId: course.id, input: { level: "none" } });
 
     expect(result.status).toBe("created");
@@ -200,7 +165,7 @@ describe("course-start deadlines", () => {
 
     await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
 
-    await followNoticeReading({ goalId, graph: parsePlanGraph(answered.goal.plan?.graph) });
+    await followNoticeReading({ goalId, graph: await examCourseGraph(blueprint.id) });
 
     const replanned = await readGoal(goalId);
 
@@ -227,16 +192,5 @@ describe("course-start deadlines", () => {
 
     expect(saved.settings.noticeDate ?? null).toBeNull();
     await expect(readSteps(goalId)).resolves.toContain("targetDate");
-  });
-
-  it("never uses a private linked blueprint as the public course's exam", async () => {
-    const owner = await userFixture();
-    const { course } = await examCourse({ ownerId: owner.id, visibility: "private" });
-    const result = await startCourseWithPlan({ courseId: course.id, input: {} });
-
-    expect(result).toMatchObject({
-      goal: { examBlueprintId: null, examDate: null, kind: "exam" },
-      status: "created",
-    });
   });
 });

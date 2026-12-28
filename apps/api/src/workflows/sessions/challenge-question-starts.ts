@@ -14,9 +14,7 @@ export function startChallengeQuestions(
     return [];
   }
 
-  const { analytics, challenges, quickFormat } = request;
-
-  return challenges.map(({ key, later, writes }) =>
+  return request.challenges.map(({ analytics, key, later, quickFormat, writes }) =>
     startOnce(
       challengeQuestionsWorkflow,
       [{ analytics, goalId: decision.goalId, key, later, quickFormat, writes }],

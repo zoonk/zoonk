@@ -5,6 +5,7 @@ import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
 import { cn } from "@zoonk/ui/lib/utils";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { getTextDirection } from "../../components/_utils/text-direction";
 import { RomanizationText } from "../../components/romanization-text";
@@ -48,11 +49,11 @@ export function ConversationLine({
             })}{" "}
       </span>
       <span dir={getTextDirection(language)} lang={language}>
-        {line.text}
+        {keepSpacedMarks(line.text)}
       </span>
       {!muted && <RomanizationText>{line.romanization}</RomanizationText>}
       {!muted && line.translation && line.translation !== line.text && (
-        <span className="text-muted-foreground text-sm">{line.translation}</span>
+        <span className="text-muted-foreground text-sm">{keepSpacedMarks(line.translation)}</span>
       )}
     </>
   );

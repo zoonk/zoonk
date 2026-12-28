@@ -1,7 +1,5 @@
 import { toleranceSchema } from "../../../library/activities/activity-schemas";
 import { mapRegions } from "../../../library/activities/map-regions";
-import { sceneSolution, sceneTemplate } from "../../../library/activities/templates/scene";
-import { SCALE } from "../../../library/activities/templates/table-layout";
 
 /** One value of a screen: the keys that lead to it, and what's at each of them from the screen down. */
 export type Place = { parents: readonly unknown[]; path: readonly string[]; value: unknown };
@@ -27,49 +25,20 @@ function plain(value: unknown): string | null {
 
 /** Where a value that names something else by its id finds it, in what holds both. */
 const NAMED_IN: Partial<Record<string, readonly string[][]>> = {
-  add: [["source", "facts"]],
-  chip: [["chips"]],
-  fact: [["source", "facts"]],
-  from: [["nodes"]],
   groupId: [["groups"]],
-  line: [["lines"]],
   output: [
     ["fields", "outputs"],
     ["fields", "spans"],
-    ["fields", "steps"],
-    ["fields", "before", "facts"],
   ],
-  row: [["rows"]],
-  subtract: [["source", "facts"]],
-  to: [["nodes"]],
   y: [["outputs"]],
 };
 
 const LABELS = ["label", "text", "title", "name", "prompt"];
 
-/** What a fact holds, which is all its button says. */
-function valueOf(fact: unknown): string | null {
-  const value = entry(fact, "value");
-  return amountOf(value) ?? plain(entry(value, "text")) ?? plain(entry(value, "day"));
-}
-
 /** What a learner reads for something the screen names by its id. */
-function wordsOf(named: unknown, parents: readonly unknown[]): string | null {
+function wordsOf(named: unknown): string | null {
   const label = LABELS.map((key) => entry(named, key)).find((words) => words);
-  const fact = entry(named, "fact");
-
-  return (
-    [label, valueOf(named)].filter((words) => typeof words === "string").join(": ") ||
-    (typeof fact === "string" ? nameOf({ id: fact, key: "fact", parents }) : null)
-  );
-}
-
-function amountOf(value: unknown): string | null {
-  const minor = entry(value, "minor");
-
-  return typeof minor === "number"
-    ? `${String(minor / SCALE)} ${plain(entry(value, "unit")) ?? ""}`.trim()
-    : null;
+  return typeof label === "string" ? label : null;
 }
 
 type Name = { id: unknown; key: string; parents: readonly unknown[] };
@@ -83,7 +52,7 @@ function findNamed({ id, key, parents }: Name): unknown {
 
 function nameOf(name: Name): string | null {
   const named = findNamed(name);
-  return named === undefined ? null : wordsOf(named, name.parents);
+  return named === undefined ? null : wordsOf(named);
 }
 
 function toArrow(from: unknown, to: unknown): string | null {
@@ -107,72 +76,8 @@ function locate({ parents, path }: Pick<Place, "parents" | "path">) {
 
 const TOLD_BY_ROW: Partial<Record<string, { list: string; with: string }>> = {
   groupId: { list: "items", with: "text" },
-  part: { list: "parts", with: "label" },
   right: { list: "pairs", with: "left" },
-  to: { list: "links", with: "from" },
 };
-
-/** A table's cell, its column's heading or one of its facts, each told in one line. */
-export function isTablePart(path: readonly string[]): boolean {
-  const [key, parent, above] = path.toReversed();
-
-  return (
-    parent === "cells" ||
-    (key === "header" && above === "columns") ||
-    (parent === "facts" && above === "source")
-  );
-}
-
-type Named = Pick<Place, "parents" | "value">;
-
-/** What a cell shows, or what a learner puts there. */
-function sayCell({ parents, value }: Named): string | null {
-  const given = entry(value, "given");
-  const sum = entry(value, "sum");
-
-  if (given !== undefined) {
-    return plain(given) ?? wordsOf({ value: given }, parents);
-  }
-
-  if (sum === undefined) {
-    const chip = findNamed({ id: entry(value, "chip"), key: "chip", parents });
-    const fact = findNamed({ id: entry(chip, "fact"), key: "fact", parents });
-    return valueOf(fact) ?? wordsOf(chip, parents);
-  }
-
-  const namesOf = (key: "add" | "subtract") =>
-    listAt(sum, [key]).map((id) => nameOf({ id, key, parents }) ?? "–");
-
-  return [namesOf("add").join(" + "), ...namesOf("subtract")].join(" − ");
-}
-
-/** The columns of the table a cell is in, in the order they're on screen. */
-export function listColumns(parents: readonly unknown[]): unknown[] {
-  return (
-    parents.map((parent) => listAt(parent, ["columns"])).findLast(({ length }) => length > 0) ?? []
-  );
-}
-
-function sayTablePart({ parents, path, value }: Place): string | null {
-  if (value === undefined || value === null) {
-    return null;
-  }
-
-  const [key, list] = path.toReversed();
-
-  if (list === "facts") {
-    return wordsOf(value, parents);
-  }
-
-  const words = sayCell({ parents, value });
-
-  if (key === "header") {
-    return words;
-  }
-
-  const column = listColumns(parents).find((row) => entry(row, "id") === key);
-  return toArrow(sayCell({ parents, value: entry(column, "header") }) ?? "–", words ?? "–");
-}
 
 /** Whether another line says it: a card's group beside the card, the tolerance beside the answer. */
 export function isToldElsewhere(place: Place): boolean {
@@ -193,30 +98,10 @@ export function isToldElsewhere(place: Place): boolean {
 
   return (
     (key === "unit" &&
-      (typeof entry(row, "minor") === "number" ||
-        (typeof entry(row, "answer") === "number" && entry(row, "tolerance") !== undefined))) ||
+      typeof entry(row, "answer") === "number" &&
+      entry(row, "tolerance") !== undefined) ||
     (key === "orderMatters" && Array.isArray(entry(row, "rows")))
   );
-}
-
-/** What each turn of a scene shows, and what a learner marks in it. */
-function sayScene(round: number, fields: unknown): string | null {
-  const parsed = sceneTemplate.fields.safeParse(fields);
-
-  const isPlayable = parsed.data?.rounds.every(({ variants }) =>
-    variants[0]?.rows.some(({ fair }) => fair),
-  );
-
-  if (!parsed.success || !isPlayable) {
-    return null;
-  }
-
-  const { switches, things } = parsed.data;
-  const frame = sceneSolution(parsed.data).frames[round];
-  const seen = switches.map(({ options }, index) => options[Number(frame?.positions[index])]);
-  const marked = (frame?.marked ?? []).map((index) => things[index]?.name);
-
-  return toArrow(seen.join(", "), marked.join(", ") || "–");
 }
 
 const PERCENT = new Intl.NumberFormat("en", { maximumFractionDigits: 4, style: "percent" });
@@ -246,23 +131,17 @@ function withPlace(place: Place, words: string): string {
   return isOrdered ? `${String(Number(index) + 1)}. ${words}` : words;
 }
 
-/** What a learner puts together: a card and its group, two halves of a pair, a cause and its effect. */
+/** What a learner puts together: a card and its group, or two halves of a pair. */
 function sayTogether(place: Place): string | null {
   const { parents, value } = place;
-  const { key: part, list, owner, parent, row } = locate(place);
+  const { key: part, list, row } = locate(place);
   const name = (key: string) => nameOf({ id: entry(row, key), key, parents });
 
   switch (`${list ?? ""}.${part}`) {
     case "items.text":
       return toArrow(value, name("groupId"));
-    case "links.from":
-      return toArrow(name("from"), name("to"));
     case "pairs.left":
       return toArrow(value, entry(row, "right"));
-    case "parts.label":
-      return toArrow(entry(row, "part"), value);
-    case "rounds.start":
-      return sayScene(Number(parent), owner);
     default:
       return null;
   }
@@ -277,10 +156,6 @@ function regionName({ parents, value }: Place): string | undefined {
 export function sayValue(place: Place): string | null {
   const { parents, path, value } = place;
   const { key: field, row } = locate(place);
-
-  if (isTablePart(path)) {
-    return sayTablePart(place);
-  }
 
   if (isToldElsewhere(place)) {
     return null;
@@ -305,7 +180,6 @@ export function sayValue(place: Place): string | null {
 
   return (
     sayTogether(place) ??
-    (key === "minor" ? amountOf(row) : null) ??
     (key === "ids" ? regionName(place) : null) ??
     nameOf({ id: value, key, parents }) ??
     withPlace(place, words)
@@ -313,8 +187,8 @@ export function sayValue(place: Place): string | null {
 }
 
 const RIGHT_LISTS: ReadonlySet<string> = new Set(["acceptedAnswers", "answers"]);
-const MARKS = ["isCorrect", "isStrong", "isTarget", "isTrue"];
-const MARKED: ReadonlySet<string> = new Set(["quote", "statement", "text"]);
+const MARKS = ["isCorrect", "isTrue"];
+const MARKED: ReadonlySet<string> = new Set(["statement", "text"]);
 
 /** The mark of a right answer, which its own words show. */
 export function isToldByMark(place: Place): boolean {
@@ -334,10 +208,6 @@ export function isRight(place: Place): boolean | null {
     return null;
   }
 
-  if (isTablePart(path)) {
-    return entry(value, "cell") === undefined ? null : true;
-  }
-
   if (
     path.some((part) => RIGHT_LISTS.has(part)) ||
     (keyOf(path) === "ids" && path.includes("target"))
@@ -349,10 +219,6 @@ export function isRight(place: Place): boolean | null {
     return entry(row, "tolerance") !== undefined || entry(row, "blank") === true || null;
   }
 
-  if (key === "start" && list === "rounds") {
-    return true;
-  }
-
   if (!MARKED.has(key)) {
     return null;
   }
@@ -361,10 +227,6 @@ export function isRight(place: Place): boolean | null {
 
   if (typeof mark === "boolean") {
     return mark;
-  }
-
-  if (list === "passages") {
-    return entry(row, "target") !== undefined;
   }
 
   const error = entry(owner, "errorStepId");

@@ -21,6 +21,7 @@ import { ReadyLessons } from "../components/learn/ready-lessons";
 import { useMenuStartsGoal } from "../frame/switcher-goals";
 import { sendFromBrowser } from "../lib/api/browser-api";
 import { readHeldGoals } from "../lib/goals/held-goals";
+import { noteSettledAppWrite } from "../lib/http/app-write-ledger";
 import { type LearnerBuddy } from "../lib/learn/learner-buddy";
 import { type LearnerSummaryState } from "../lib/learner/learner-snapshot";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
@@ -110,10 +111,29 @@ export function StartClient({
   const page = useRef<HTMLDivElement>(null);
   const { actions, confirmed } = useStartActions({ confirmation, planId });
   const { toExplanation, toGoal, ...navigation } = useOnboardingNavigation({ confirmed, page });
+  const movedOn = useRef(false);
+
+  /**
+   * Once the address names another draft than the page opened with, reading the page again would
+   * start the flow over and drop what's in its box: the pages kept from before are read on the way
+   * out instead, and this one counts what it spent.
+   */
+  const refreshPages = () => {
+    if (movedOn.current) {
+      noteSettledAppWrite();
+    } else {
+      navigation.refreshPages();
+    }
+  };
+
+  const showDraft = (draftId: string | null) => {
+    movedOn.current = draftId !== (initialDraft?.id ?? null);
+    navigation.showDraft(draftId);
+  };
 
   const leaveForGoal = () => {
     reset.done();
-    navigation.showDraft(null);
+    showDraft(null);
   };
 
   const routes = useWebOnboardingRoutes();
@@ -127,7 +147,7 @@ export function StartClient({
         allowance={allowance}
         coveredBy={coveredBy}
         learner={learner}
-        refresh={navigation.refreshPages}
+        refresh={refreshPages}
       >
         <GenerationFollowerProvider follower={WorkflowRunFollower}>
           <div className="contents" ref={page}>
@@ -145,6 +165,7 @@ export function StartClient({
               initialDraft={confirmed?.draft ?? (opensEmpty ? null : initialDraft)}
               navigation={{
                 ...navigation,
+                showDraft,
                 toExplanation: (goalId) => {
                   leaveForGoal();
                   toExplanation(goalId);

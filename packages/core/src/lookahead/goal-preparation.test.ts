@@ -16,29 +16,39 @@ function unwrite(lessonIds: string[]) {
 }
 
 describe(listGoalPreparation, () => {
-  it("writes the open block's lessons now and the first lesson of each of the next two blocks later", async () => {
+  it("writes the block's lessons, and two past the one being studied as the block runs out", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, lessons } = await pathGoalFixture({
       chapters: [
-        { lessons: 6, title: "How shares work" },
+        { lessons: 3, title: "How shares work" },
         { lessons: 3, title: "Picking dividend payers" },
-        { lessons: 3, title: "Living on dividends" },
       ],
     });
 
     const ids = lessons.map((lesson) => lesson.id);
+    const written = ids.slice(0, 2);
+    const prepared = () => listGoalPreparation({ goalId: goal.id, userId: goal.userId });
 
-    await unwrite(ids.slice(1));
+    await unwrite(ids);
+
+    await expect(prepared()).resolves.toMatchObject({
+      lessonIds: ids.slice(0, 3),
+      plannedLessonIds: ids.slice(0, 3),
+    });
+
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(matching.lessons({ id: { in: written } }));
+
     await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(ids, 0)}` });
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(ids, 1)}` });
 
-    await expect(
-      listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
-    ).resolves.toMatchObject({
-      laterLessonIds: [pick(ids, 3), pick(ids, 6)],
-      lessonIds: [pick(ids, 1), pick(ids, 2)],
+    await expect(prepared()).resolves.toMatchObject({
+      lessonIds: ids.slice(2, 4),
       mockAhead: false,
-      plannedLessonIds: [...ids.slice(0, 3), pick(ids, 3), pick(ids, 6)],
+      plannedLessonIds: ids.slice(0, 4),
       standInSkillIds: [],
     });
   });
@@ -111,7 +121,6 @@ describe(listGoalPreparation, () => {
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
     ).resolves.toMatchObject({
-      laterLessonIds: [],
       lessonIds: [pick(lessons, 0).id],
       mockAhead: false,
       plannedLessonIds: [pick(lessons, 0).id],

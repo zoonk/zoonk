@@ -62,7 +62,7 @@ Compare a role across the app the way [the role read](../zoonk-design/references
 - `.tabBarMinimizeBehavior(.onScrollDown)` lets the tab bar recede on long reading screens; `tabViewBottomAccessory` holds a persistent mini control (a resumable session, for example). On iOS 27, `Tab(role: .prominent)` places one key destination apart at the trailing edge; guard it with `if #available(iOS 27, *)`.
 - On iOS 27, `toolbarMinimizationBehavior(_:for:)`, `ToolbarOverflowMenu`, `visibilityPriority(_:)` and the `topBarPinnedTrailing` placement manage crowded toolbars. Use the system overflow menu; don't build your own "More" menu.
 - A page's name lives in `navigationTitle` (Back, VoiceOver and the iPad and iPhone Duo bars read it) and its actions in `toolbar`. A page that leads with `PageHeader` takes `barTitleAfterHero(_:)`, so the bar names it only once the header scrolls under it. Never recreate a bar with a top `safeAreaInset`, a fixed header or a bottom overlay: on iPhone Duo the system moves bars to the side, and a fake bar won't follow.
-- Modal flows use sheets or `fullScreenCover`; required completion disables interactive dismissal and hides every dismissal affordance.
+- Modal flows use `presentsSheet` or `presentsCover`; required completion disables interactive dismissal and hides every dismissal affordance.
 
 ## iPhone Duo (iOS 27.1)
 

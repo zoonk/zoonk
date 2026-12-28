@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "guest_ids" uuid[] DEFAULT ARRAY[]::uuid[] NOT NULL;

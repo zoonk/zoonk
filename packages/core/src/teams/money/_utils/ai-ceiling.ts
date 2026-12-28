@@ -1,8 +1,7 @@
 import "server-only";
 import { type Filter, type TransactionClient, sql, sum, tables } from "@zoonk/db";
-import { readAiPrice } from "../../../brands/billing/_utils/ai-price";
 import { MICROS_PER_DOLLAR } from "../../../brands/billing/_utils/bill-amounts";
-import { listHeld, sumHeld } from "../../../brands/billing/_utils/held";
+import { type Held, listHeld, sumHeld } from "../../../brands/billing/_utils/held";
 import { matching } from "../../access/matching";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
 import { findOpeners, listUnpaidOpened } from "./opened-by";
@@ -123,10 +122,33 @@ async function readCosts(
   );
 }
 
-/** What of it no line of a bill has, nor will have. `covered` is at our price, and a cost is what we paid. */
-function toOurs({ answered, covered, failed }: Cost & { covered: bigint }): bigint {
-  const uncovered = answered * MICROS_PER_DOLLAR - Number(covered) / (readAiPrice() ?? 1);
-  return BigInt(Math.ceil(failed * MICROS_PER_DOLLAR + Math.max(0, uncovered)));
+/** What of it no line of a bill has, nor will have, once `covered` dollars of it do. */
+function toOurs({ answered, covered, failed }: Cost & { covered: number }): bigint {
+  return BigInt(Math.ceil((failed + Math.max(0, answered - covered)) * MICROS_PER_DOLLAR));
+}
+
+type Month = {
+  settledMicros: bigint;
+  subscription: { aiPriceMicros: number | null };
+  subscriptionId: string;
+};
+
+/** In dollars, what we paid for the AI that's on their bills or waits for its work, each plan's at its own price. */
+function sumCovered({ held, months }: { held: readonly Held[]; months: readonly Month[] }): number {
+  const plans = Map.groupBy(months, ({ subscriptionId }) => subscriptionId);
+
+  return [...plans].reduce((all, [id, own]) => {
+    const waiting = held.filter(({ subscriptionId }) => subscriptionId === id);
+
+    const charged = waiting.reduce(
+      (total, { waitingMicros }) => total + waitingMicros,
+      sumBilled(own),
+    );
+
+    // Without a price nothing of it was ever charged.
+    const price = own[0]?.subscription.aiPriceMicros;
+    return price ? all + Number(charged) / price : all;
+  }, 0);
 }
 
 /**
@@ -163,8 +185,9 @@ export async function readAiCeilings(
     readCosts(db, [...single, ...sharing]),
     listHeld(db, [...single, ...sharing]),
     db.query.brandPeriods.findMany({
-      columns: { id: true, organizationId: true, settledMicros: true },
+      columns: { id: true, organizationId: true, settledMicros: true, subscriptionId: true },
       where: { organizationId: { in: [...single, ...sharing] } },
+      with: { subscription: { columns: { aiPriceMicros: true } } },
     }),
   ]);
 
@@ -176,10 +199,7 @@ export async function readAiCeilings(
   const countOurs = (id: string): bigint =>
     toOurs({
       ...(costs.get(id) ?? { answered: 0, failed: 0 }),
-      covered: (heldOf.get(id) ?? []).reduce(
-        (all, { waitingMicros }) => all + waitingMicros,
-        billedOf(id),
-      ),
+      covered: sumCovered({ held: heldOf.get(id) ?? [], months: monthsOf.get(id) ?? [] }),
     });
 
   return new Map(

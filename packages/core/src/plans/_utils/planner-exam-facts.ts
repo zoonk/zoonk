@@ -12,12 +12,18 @@ import {
 } from "../../library/exams/words/learner-exam";
 import { type ExamDomains, readExamDomains } from "../path/exam-domain-size";
 import { type PlanGraph } from "../path/plan-state";
-import { type ExamSubjectShare, getAreaShares, getExamSubjectShares } from "./exam-subject-shares";
+import {
+  type ExamSubjectShare,
+  getAreaShares,
+  getExamSubjectShares,
+  getScoredAreas,
+} from "./exam-subject-shares";
 
 type ExamFacts = {
   areaShares: Map<string, number> | null;
   examSubjects: ExamSubjectShare[] | null;
   examDomains?: ExamDomains;
+  scoredAreas?: ReadonlySet<string>;
   topicLevels: TopicLevel[];
   writtenSkillIds?: string[];
 };
@@ -59,9 +65,12 @@ async function loadNoticeFacts({
   const areasBySubject = matchPlanAreas(graph, parsed?.subjects ?? []);
   const topicLevels = parsed ? listTopicLevels({ structure: parsed, topicFrequency }) : [];
 
+  const scoredAreas = parsed && getScoredAreas({ graph, structure: parsed });
+
   return {
     areaShares: parsed ? getAreaShares({ graph, structure: parsed }) : null,
     ...readExamDomains(parsed, areasBySubject),
+    ...(scoredAreas && { scoredAreas }),
     examSubjects: parsed ? getExamSubjectShares({ graph, structure: parsed }) : null,
     topicLevels: topicLevels.flatMap((level) =>
       (areasBySubject.get(level.subject) ?? []).map((area) => ({ ...level, subject: area })),

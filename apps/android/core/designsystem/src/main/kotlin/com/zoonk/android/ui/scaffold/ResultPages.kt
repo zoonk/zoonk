@@ -1,11 +1,9 @@
 package com.zoonk.android.ui.scaffold
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -53,9 +51,7 @@ fun ResultPages(
     val scroll = rememberScrollState()
     val doneScroll = rememberScrollState()
     val nextScroll = rememberScrollState()
-    TrackBarEdge(scroll)
-    TrackBarEdge(doneScroll)
-    TrackBarEdge(nextScroll)
+    TrackBarEdge(column = scroll, turn = nextScroll)
     var span by remember { mutableStateOf<PageSpan?>(null) }
     // Read here, where the caller makes [done] and [next], not in the measured box: read there, the box recomposed for
     // a fold before the caller passed what the fold changed, and inside Material's Scaffold it kept the content it had.
@@ -66,21 +62,23 @@ fun ResultPages(
             val fold = split?.let { foldAt(listOf(it), maxWidth, span) }
 
             if (fold == null) {
-                ResultPage(Modifier.fillMaxSize(), scroll, Alignment.CenterHorizontally, columnModifier) {
+                ResultPage(Modifier.fillMaxSize().verticalScroll(scroll), Alignment.CenterHorizontally, columnModifier) {
                     done()
                     next()
                 }
             } else {
                 ResultPage(
-                    Modifier.width(fold.start).fillMaxHeight().semantics { isTraversalGroup = true },
-                    doneScroll,
+                    Modifier.width(fold.start).leadingPage().leadingPageScroll(doneScroll),
                     Alignment.End,
                     columnModifier,
                     done,
                 )
                 ResultPage(
-                    Modifier.fillMaxSize().padding(start = fold.end).semantics { isTraversalGroup = true },
-                    nextScroll,
+                    Modifier
+                        .fillMaxSize()
+                        .padding(start = fold.end)
+                        .semantics { isTraversalGroup = true }
+                        .verticalScroll(nextScroll),
                     Alignment.Start,
                     columnModifier,
                     next,
@@ -93,14 +91,12 @@ fun ResultPages(
 @Composable
 private fun ResultPage(
     modifier: Modifier,
-    scroll: ScrollState,
     align: Alignment.Horizontal,
     columnModifier: Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier
-            .verticalScroll(scroll)
             .padding(vertical = 24.dp)
             .wrapContentWidth(align)
             .then(columnModifier),

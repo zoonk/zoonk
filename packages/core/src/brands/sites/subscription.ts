@@ -48,6 +48,7 @@ export async function findBrandSubscription({
   return client.query.subscriptions
     .findFirst({
       columns: {
+        aiPriceMicros: true,
         cancelAt: true,
         cancelAtPeriodEnd: true,
         id: true,

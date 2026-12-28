@@ -1,7 +1,6 @@
 import { asc, db, matching, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
-import { setAiPrice } from "../../_test-utils/company-learner";
 import { LIVED } from "../_test-utils/life/lived";
 import { CHANGES } from "../_test-utils/operations";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -56,7 +55,6 @@ async function readFacts({ db: client, organizationId }: TeamsWorld) {
 
 describe("a change the random company never makes", () => {
   beforeEach(() => {
-    setAiPrice();
     signUploadPlaces();
   });
 

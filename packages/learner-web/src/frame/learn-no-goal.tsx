@@ -44,7 +44,7 @@ export async function LearnNoGoal({
             label={t("Start with a goal")}
             stops={[
               { kind: "lesson", state: "next" },
-              { kind: "practice", state: "later" },
+              { kind: "lesson", state: "later" },
               { kind: "review", state: "later" },
               { kind: "challenge", state: "later" },
             ]}

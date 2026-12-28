@@ -14,8 +14,8 @@ const RARE_CODE = {
 };
 
 const CANVAS_CODE = {
-  areaModel: /\/area-model-activity\.tsx/u,
-  numberLine: /\/number-line-activity\.tsx/u,
+  chartReader: /\/chart-reader-activity\.tsx/u,
+  formulaModel: /\/formula-model-activity\.tsx/u,
 };
 
 function loaded(pattern: RegExp): boolean {
@@ -79,40 +79,40 @@ describe("a lesson's code", () => {
   });
 
   it("draws later screens' activities at once, their code loaded while the first screen is read", async () => {
-    const { fields } = activityContentFixtures.areaModel;
+    const { fields } = activityContentFixtures.formulaModel;
 
     renderLessonPlayer({
       lesson: buildLesson([
         check("Which cloud fits?"),
-        explanationStep({ explore: { fields, template: "areaModel" }, text: "Split it." }),
-        activityStep({ content: activityContentFixtures.numberLine }),
+        explanationStep({ explore: { fields, template: "formulaModel" }, text: "Move it." }),
+        activityStep({ content: activityContentFixtures.chartReader }),
       ]),
     });
 
     await expect.element(page.getByRole("heading", { name: "Which cloud fits?" })).toBeVisible();
 
     await expect
-      .poll(() => loaded(CANVAS_CODE.areaModel) && loaded(CANVAS_CODE.numberLine), {
+      .poll(() => loaded(CANVAS_CODE.formulaModel) && loaded(CANVAS_CODE.chartReader), {
         timeout: MODULE_LOAD_TIMEOUT_MS,
       })
       .toBe(true);
 
     await Promise.all([
-      import("../activities/area-model/area-model-activity"),
-      import("../activities/number-line/number-line-activity"),
+      import("../activities/formula-model/formula-model-activity"),
+      import("../activities/chart-reader/chart-reader-activity"),
     ]);
 
     const skeletonShown = watchCanvasSkeletons();
 
     await answerRightAndContinue();
-    const explanation = page.getByRole("paragraph").filter({ hasText: "Split it." });
+    const explanation = page.getByRole("paragraph").filter({ hasText: "Move it." });
 
     await expect.element(explanation).toBeVisible();
     expect(drawnCanvas("activity-explore")).not.toBeNull();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect.element(page.getByRole("heading", { name: /^At 7 am/u })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: /^Measure the rise/u })).toBeVisible();
     expect(drawnCanvas("activity-step")).not.toBeNull();
     expect(skeletonShown()).toBe(false);
   });

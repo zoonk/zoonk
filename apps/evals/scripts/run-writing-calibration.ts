@@ -1,6 +1,7 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { getCallsCost } from "@/lib/cost";
 import { routeEvalCalls } from "@/lib/eval-tier";
+import { PRICES } from "@/lib/prices";
 import { pullSavedResults } from "@/lib/saved-results";
 import { toModelCall } from "@/lib/types";
 import {
@@ -11,7 +12,6 @@ import {
   readCalibrationKeys,
 } from "@/tasks/grade-essay/calibration-cases";
 import { gradeEssayTask } from "@/tasks/grade-essay/task";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type BilledCall, meterBilledCalls } from "@zoonk/ai/provenance/billed-calls";
 import { getWritingGrader } from "@zoonk/ai/tasks/grading/grade-essay";
 import { getWritingKeyWriter } from "@zoonk/ai/tasks/items/write-writing-prompt";
@@ -143,10 +143,7 @@ async function measureJob({ input, ...job }: (typeof jobs)[number]): Promise<num
     }
   })();
 
-  const cost = getCallsCost({
-    calls: billed.map((call) => toModelCall(call)),
-    prices: GATEWAY_PRICES,
-  });
+  const cost = getCallsCost({ calls: billed.map((call) => toModelCall(call)), prices: PRICES });
 
   appendFileSync(
     file,

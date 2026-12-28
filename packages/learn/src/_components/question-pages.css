@@ -7,6 +7,10 @@
   gap: inherit;
 }
 
+.question-reading > [data-slot="question-source"] {
+  display: none;
+}
+
 :is(
   [data-slot="task-body"],
   [data-slot="question-block"],
@@ -32,6 +36,7 @@
     :is(
       [data-slot="task-header-progress"],
       [data-slot="task-header-segments"],
+      [data-slot="mock-meta"],
       [data-slot="player-read-scene"]:not(:has(.question-pages)),
       [data-slot="lesson-stage"]
         > [data-slot="player-content-frame"]:not(:has([data-slot="lesson-spoken-words"]))
@@ -45,6 +50,25 @@
     [data-slot="bottom-bar"] {
       width: min(50%, 40rem);
       margin-inline: 50% 0;
+    }
+
+    /* What holds the pages takes the room the bar leaves, so the page read beside it starts from there. */
+    :is(:has(.question-pages), .question-pages) {
+      flex-grow: 1;
+    }
+
+    /* What follows the pages is the answers' page's; where the text comes from ends the other one. */
+    .question-pages ~ * {
+      margin-inline-start: 50%;
+    }
+
+    [data-slot="lesson-citation"] {
+      display: none;
+    }
+
+    .question-reading > [data-slot="question-source"] {
+      display: block;
+      order: 1;
     }
 
     @container bottom-bar (width < 20rem) {
@@ -73,22 +97,45 @@
       max-width: 38rem;
     }
 
-    @container question (width >= 32rem) {
+    /* What waits in the task's aside elsewhere, such as a text a set of questions shares, is this page here. */
+    & > .question-reading [data-slot="task-aside-content"] {
+      position: static;
+      width: auto;
+      padding: 0;
+      overflow: visible;
+    }
+
+    @container question (width >= calc(30rem + 32px)) {
       & > .question-turn :focus {
         scroll-margin-top: 4.5rem;
       }
 
+      /* The bar is the answers' page's, so this page runs beside it down to the window's bottom, whatever the answers' height. */
       & > .question-reading {
+        --under-pages: 2rem;
+
+        contain: size;
         position: sticky;
-        top: 4.5rem;
-        align-self: flex-start;
-        max-height: max(5rem, 100dvh - 5rem - var(--task-dock, 5.5rem));
+        top: calc(var(--task-header-cover) + 1rem);
+        max-height: max(5rem, 100dvh - var(--task-header-cover) - 1rem);
+        margin-bottom: calc(-1 * (max(var(--bottom-bar-cover), 4.75rem) + var(--under-pages)));
         overflow-y: auto;
+        padding-bottom: max(1rem, var(--page-safe-bottom));
         padding-inline: var(--spacing-bleed);
         margin-inline: calc(-1 * var(--spacing-bleed));
 
         [data-slot="lesson-screen"] & {
+          --under-pages: 1.5rem;
+
           top: 1rem;
+        }
+
+        /* The header scrolled away with the page, so this one takes the window. */
+        &:is(*, [data-slot="lesson-screen"] *) {
+          @variant keyboard-fills {
+            top: 0;
+            max-height: 100dvh;
+          }
         }
       }
     }

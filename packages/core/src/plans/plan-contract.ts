@@ -12,7 +12,6 @@ import {
   BASE_CHOICES,
   DIFFICULTY_BIASES,
   MOCK_CADENCES,
-  PRACTICE_AMOUNTS,
   WRITTEN_CADENCES,
 } from "./path/plan-state";
 
@@ -80,6 +79,15 @@ const setExtrasOperationSchema = z
     "Sets the optional exam skills the learner chose. New skills must be offered by the current plan.",
   );
 
+export const retiredPracticeSchema = z
+  .object({
+    amount: z.enum(["off", "less", "usual", "more"]),
+    kind: z.literal("setPractice"),
+    until: untilSchema,
+  })
+  .strict()
+  .meta({ deprecated: true, description: "Changes nothing: apps built from v2.13.0 send it." });
+
 export const contentOperationSchemas = [
   z
     .object({
@@ -119,18 +127,6 @@ export const contentOperationSchemas = [
     })
     .strict(),
   z.object({ activities: activitiesSchema, kind: z.literal("restoreActivities") }).strict(),
-  z
-    .object({
-      amount: z
-        .enum(PRACTICE_AMOUNTS)
-        .meta({
-          description:
-            "The practice that closes the learner's blocks of lessons: off (none), less (every second block), usual (every block) or more (every block, at ten questions). What ends a stage (the Trickster's fight, a unit's call) always stays",
-        }),
-      kind: z.literal("setPractice"),
-      until: untilSchema,
-    })
-    .strict(),
   z
     .object({
       kind: z.literal("setReview"),
@@ -290,6 +286,7 @@ export const extraOperationSchemas = [
 
 export const anyPlanOperationSchema = z.union([
   ...contentOperationSchemas,
+  retiredPracticeSchema,
   savedDateOperationSchema,
   ...extraOperationSchemas,
 ]);

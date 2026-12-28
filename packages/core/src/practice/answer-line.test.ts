@@ -5,7 +5,6 @@ import { streamPracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line
 import { eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { setAiPrice } from "../_test-utils/company-learner";
 import { get } from "../teams/_test-utils/ask-teams";
 import { startPaying } from "../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
@@ -47,7 +46,6 @@ describe("the other person's answer", () => {
   });
 
   beforeEach(() => {
-    setAiPrice();
     vi.clearAllMocks();
 
     vi.mocked(markPracticeLine).mockResolvedValue({

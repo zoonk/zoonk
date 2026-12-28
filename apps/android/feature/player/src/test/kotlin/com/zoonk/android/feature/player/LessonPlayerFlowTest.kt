@@ -32,6 +32,7 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.PracticeFixtures
+import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.activities.controlAnswer
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.engine.CompletionStatus
@@ -43,6 +44,7 @@ import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
@@ -85,8 +87,12 @@ class LessonPlayerFlowTest {
     @Test
     fun reopensTheLastPracticeResultWithTheOriginalMiss() {
         val id = "00000000-0000-4000-8000-000000000001"
-        val hit = LessonAnswer.Activity(controlAnswer(mapOf("R" to 12.0)))
-        play(listOf(ActivityFixtures.step(PracticeFixtures.ohmsLaw, id))) {
+        val sorted = { group: String -> LessonAnswer.Activity(assignmentAnswer(listOf("i1", "i2", "i3").associateWith { group })) }
+        val hit = sorted("physical")
+        val sorting = ActivityFixtures.step("categorize", id)
+        val task = sorting.content as StepContent.Activity
+        val practice = (ActivityFixtures.step(PracticeFixtures.ohmsLaw, id).content as StepContent.Activity).frame.practice
+        play(listOf(sorting.copy(content = task.copy(frame = task.frame.copy(practice = practice))))) {
             grade = { _, input ->
                 val retry = input.retryRound == 0L
                 val answer = ApiJson.encodeToString(input.answer)
@@ -96,7 +102,7 @@ class LessonPlayerFlowTest {
         }
         rule.runOnIdle {
             viewModel.dispatch(LessonAction.Continue)
-            viewModel.dispatch(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("R" to 20.0)))))
+            viewModel.dispatch(LessonAction.SelectAnswer(id, sorted("chemical")))
             viewModel.check()
         }
         rule.waitUntil { viewModel.state.value?.phase == LessonPhase.Feedback }
@@ -133,6 +139,34 @@ class LessonPlayerFlowTest {
         )
         assertEquals(
             false,
+            viewModel.state.value
+                ?.firstVerdicts
+                ?.get(id),
+        )
+    }
+
+    /** A try that doesn't work never leaves the device, and the right answer after it is the only one the lesson has. */
+    @Test
+    fun onlyTheRightTryOnAToolIsSent() {
+        val id = "00000000-0000-4000-8000-000000000001"
+        val tune = { ohms: Double -> LessonAnswer.Activity(controlAnswer(mapOf("R" to ohms))) }
+        play(listOf(ActivityFixtures.step(PracticeFixtures.ohmsLaw, id)))
+        rule.runOnIdle {
+            viewModel.select(tune(20.0))
+            viewModel.check()
+        }
+        rule.waitForIdle()
+        assertEquals(LessonPhase.Playing, viewModel.state.value?.phase)
+        assertEquals(0, harness.api.checks.size)
+
+        rule.runOnIdle {
+            viewModel.select(tune(12.0))
+            viewModel.check()
+        }
+        rule.waitUntil { viewModel.state.value?.phase == LessonPhase.Feedback }
+        assertEquals(1, harness.api.checks.size)
+        assertEquals(
+            true,
             viewModel.state.value
                 ?.firstVerdicts
                 ?.get(id),

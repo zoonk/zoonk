@@ -79,5 +79,5 @@ export function previewAnswer({
 }
 
 export function shownPreviewStep(step: PlayableLibraryStep) {
-  return step.kind === "activity" ? { ...step, content: showAssignment(step.content, "pt") } : step;
+  return step.kind === "activity" ? { ...step, content: showAssignment(step.content) } : step;
 }

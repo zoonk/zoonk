@@ -1,16 +1,8 @@
 import "server-only";
-import {
-  type CourseFormat,
-  type GenerationStatus,
-  type TransactionClient,
-  asc,
-  db,
-} from "@zoonk/db";
+import { type GenerationStatus, type TransactionClient, asc, db } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { MASTERY_LEVELS } from "../../library/courses/course-levels";
-import { type PlanGraph } from "../../plans/path/plan-state";
 import { type CourseOutlineChapter } from "./course-plan-graph";
-import { getExamCourseSkills } from "./exam-course-skills";
 
 export async function loadCourseOutline(
   { courseId, userId }: { courseId: string; userId: string | null },
@@ -91,55 +83,14 @@ function coversEveryLevel({
   return MASTERY_LEVELS.every((level) => levels.has(level));
 }
 
-function coversExamSkills({
-  chapters,
-  courseFormat,
-  courseId,
-  examGraph,
-  outlineStatus,
-}: {
-  chapters: readonly Pick<CourseOutlineChapter, "lessonIds" | "lessons" | "level" | "tags">[];
-  courseFormat: CourseFormat;
-  courseId: string;
-  examGraph: PlanGraph;
-  outlineStatus: GenerationStatus | null;
-}): boolean {
-  const examSkills = getExamCourseSkills({
-    course: { format: courseFormat, id: courseId },
-    examGraph,
-  });
-
-  if (examSkills.length === 0) {
-    return coversEveryLevel({ chapters, outlineStatus });
-  }
-
-  if (!isSettledOutline({ chapters, outlineStatus })) {
-    return false;
-  }
-
-  const taught = new Set(
-    chapters.flatMap((chapter) =>
-      [...chapter.lessons.flat(), ...chapter.tags].map((skill) => skill.id),
-    ),
-  );
-
-  return examSkills.every((skill) => taught.has(skill.skillId));
-}
-
 export function plansFromCourseOutline({
   chapterId,
   chapters,
-  courseFormat,
-  courseId,
-  examGraph,
   isWhole = false,
   outlineStatus,
 }: {
   chapterId: string | null;
   chapters: readonly CourseOutlineChapter[];
-  courseFormat: CourseFormat;
-  courseId: string;
-  examGraph: PlanGraph | null;
   /** Nothing is missing from its outline (`isWholeCourse`), whatever levels it has. */
   isWhole?: boolean;
   outlineStatus: GenerationStatus | null;
@@ -152,7 +103,5 @@ export function plansFromCourseOutline({
     return chapters.length > 0 && isSettledOutline({ chapters, outlineStatus });
   }
 
-  return examGraph
-    ? coversExamSkills({ chapters, courseFormat, courseId, examGraph, outlineStatus })
-    : coversEveryLevel({ chapters, outlineStatus });
+  return coversEveryLevel({ chapters, outlineStatus });
 }

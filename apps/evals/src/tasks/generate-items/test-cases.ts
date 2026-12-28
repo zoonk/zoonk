@@ -621,6 +621,39 @@ export const TEST_CASES: TestCase<GenerateItemsExpected, GenerateItemsInput>[] =
     },
   },
   {
+    expectations: `One-minute ENEM Ciências Humanas items in Brazilian Portuguese for a daily Review: each gives one or two sentences about Brazil's First Republic, then asks what they show, imply or explain, with a command the learner finishes as ENEM does. \`context\` and \`question\` together stay near 250 characters and each option near 60, so a phone shows the whole question at a glance. Recall of dates or names, a full-length support text and a school exercise all fail. Every item needs 5 options.`,
+    id: "pt-enem-humanas-one-minute-review",
+    userInput: {
+      count: ITEMS_PER_CASE,
+      examFormat: ENEM,
+      format: "multipleChoice",
+      language: "pt",
+      level: "beginner",
+      purpose: "review",
+      skill: {
+        description:
+          "Explicar como as elites de São Paulo e Minas Gerais influenciaram a presidência na Primeira República.",
+        name: "Explicar a política do café com leite",
+      },
+    },
+  },
+  {
+    expectations: `One-minute digital SAT Math items for a daily Review on turning a percent into a decimal, which the SAT never asks alone: each asks for the result it leads to (a price after a discount, a new total), in SAT wording, with numbers that work out in the head or on one line. Asking which decimal equals a percent fails. Every item needs 4 options.`,
+    id: "en-sat-math-percent-one-minute-review",
+    userInput: {
+      count: ITEMS_PER_CASE,
+      examFormat: SAT_MATH,
+      format: "multipleChoice",
+      language: "en",
+      level: "beginner",
+      purpose: "review",
+      skill: {
+        description: "Rewrite a percent as a decimal to use it in a calculation.",
+        name: "Write a percent as a decimal",
+      },
+    },
+  },
+  {
     expectations: `Cebraspe true-or-false items in Brazilian Portuguese that judge statements about a chart. The skill is interpreting a chart, so every statement comes with a \`visual\` of kind \`chart\` or \`plot\` (a made-up case, never real statistics or a named survey) and turns on what the chart shows: a trend, a comparison between two categories or a conclusion the data does or doesn't support. Typical traps swap the series, overstate a trend or read a cropped axis as a large change. The key follows from the chart.`,
     id: "pt-cebraspe-interpretacao-de-graficos-chart",
     userInput: {

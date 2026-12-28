@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.windowHeight
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
@@ -53,18 +54,22 @@ import com.zoonk.api.models.StepMarks
 @Immutable
 internal data class LessonMarking(
     val map: LessonMap?,
+    /** What the lesson draws or runs and its words come first, so a short window leaves the strip out. */
+    val isDrawn: Boolean = false,
 )
 
 /**
  * Where a teaching screen or question sits in the lesson (concept 3's strip): its idea's place
  * among the map's ideas, drawn small, "Idea 2 of 4", its name and its icon. Nothing when the screen
- * names no idea of [map].
+ * names no idea of the map.
  */
 @Composable
 internal fun IdeaStrip(
-    map: LessonMap?,
+    marking: LessonMarking?,
     marks: StepMarks?,
 ) {
+    val map = marking?.map
+    if (marking?.isDrawn == true && windowHeight() < STRIP_HEIGHT) return
     val index = marks?.ideaIndex?.toInt()?.takeIf { map != null && it in map.ideas.indices } ?: return
     val ideas = map?.ideas ?: return
     val idea = ideas[index]
@@ -349,3 +354,4 @@ private val FRAME_WIDTH = 1.5.dp
 private val DASH = 5.dp
 
 private val DASH_GAP = 4.dp
+private val STRIP_HEIGHT = 800.dp

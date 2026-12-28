@@ -2,19 +2,23 @@ package com.zoonk.android.ui.components
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkRadius
 
 /** A key a task's bar answers with one of its buttons: [Sound] is P, main's `audio` shortcut, and [Main] is Enter. */
@@ -88,23 +92,21 @@ private fun hasKeyboard(): Boolean =
         else -> true
     }
 
-/** For a button whose frame sends Enter to that same action. */
+/** For a button whose frame sends Enter to that same action: main's inverse `ShortcutKbd`. */
 @Composable
-fun enterHint(): (@Composable () -> Unit)? =
-    if (!hasKeyboard()) {
-        null
-    } else {
-        {
-            Text(
-                "⏎",
-                modifier =
-                    Modifier
-                        .clearAndSetSemantics {}
-                        .background(LocalContentColor.current.copy(alpha = 0.15f), RoundedCornerShape(ZoonkRadius.sm))
-                        .padding(horizontal = 4.dp),
-            )
-        }
+fun enterHint(): (@Composable () -> Unit)? = if (hasKeyboard()) ({ EnterKey() }) else null
+
+@Composable
+private fun EnterKey() {
+    val ink = LocalContentColor.current
+    val shape = RoundedCornerShape(ZoonkRadius.sm)
+    Box(
+        Modifier.background(ink.copy(alpha = 0.15f), shape).border(1.dp, ink.copy(alpha = 0.25f), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(R.drawable.ic_keyboard_return), contentDescription = null, Modifier.size(12.dp * glyphScale()))
     }
+}
 
 /** Main's `ShortcutKbd` on an outline button: the letter key that presses it, where a keyboard is attached. */
 @Composable

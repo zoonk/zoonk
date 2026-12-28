@@ -528,7 +528,7 @@ private struct TodayLessonOne: View {
       VStack(alignment: .leading, spacing: 24) {
         StopsLine(
           stops: [.init(.later), .init(.later), .init(.later)], next: 0, state: .ready,
-          runsOn: true, label: Text(verbatim: lesson.title)
+          runsOn: true, label: Text(withSigns: lesson.title)
         )
         .accessibilityHidden(true)
         // Capped at a phone's width, so on a wide screen its ring stays by the title's edge.
@@ -536,7 +536,7 @@ private struct TodayLessonOne: View {
         .padding(.top, 20)
 
         VStack(alignment: .leading, spacing: 4) {
-          Text(verbatim: lesson.title)
+          Text(withSigns: lesson.title)
             .typeStyle(.section)
             .accessibilityAddTraits(.isHeader)
 

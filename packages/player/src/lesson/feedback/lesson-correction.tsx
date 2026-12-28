@@ -6,8 +6,8 @@ import { type AnswerDiffPart, AnswerDiffParts } from "@zoonk/learn/_components/a
 import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useEffect, useState } from "react";
-import { diagramMixUps } from "../../activities/labeled-diagram/labeled-diagram-model";
 import { diffAnswer, placeCorrections } from "../_utils/answer-diff";
+import { isDrawnBoard } from "../_utils/drawn-steps";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { type ShownVerdict } from "./lesson-verdict";
@@ -81,12 +81,6 @@ function getActivityReason(shown: ShownVerdict) {
     return null;
   }
 
-  if (step.content.template === "labeledDiagram") {
-    const [miss] = diagramMixUps({ answer: answer.answer, fields: step.content.fields });
-    // With no note for this pair, the first sentence may explain a different spot.
-    return { more: false, reason: miss?.feedback ?? result.feedback };
-  }
-
   if (
     step.content.template === "categorize" &&
     answer.answer.kind === "assignment" &&
@@ -114,6 +108,10 @@ export function getBarReason(
   shown: ShownVerdict,
   language: string,
 ): { card?: string; more: boolean; reason: string | null } {
+  if (isDrawnBoard(shown.step)) {
+    return { more: false, reason: shown.result.feedback };
+  }
+
   const reason = getActivityReason(shown);
 
   if (reason) {

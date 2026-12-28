@@ -1,3 +1,6 @@
+/** A browser can keep sound from ever starting, as during a phone call: past this, a screen goes on without it. */
+export const SOUND_WAIT_MS = 4000;
+
 const clock: { context: AudioContext | null } = { context: null };
 
 export function getActivityAudioContext(): AudioContext {
@@ -5,11 +8,12 @@ export function getActivityAudioContext(): AudioContext {
   return clock.context;
 }
 
-/** Starts the shared clock; call it from a tap or key press. */
+/** Screens call it through `useActivityAudio`. */
 export async function startActivityAudio(): Promise<AudioContext> {
   const context = getActivityAudioContext();
 
-  if (context.state === "suspended") {
+  // Safari also leaves it "interrupted" when a call or another app takes the sound.
+  if (context.state !== "running") {
     await context.resume();
   }
 

@@ -26,6 +26,10 @@ private fun isPostalCode(before: String) = POSTAL_LABEL.containsMatchIn(before) 
 private val DIGIT_GROUPS = Regex("\\b[1-9][0-9]{0,2}(?: [0-9]{3})+\\b")
 private val NUMBER_THEN_WORD = Regex("(?<=[0-9])[ \t]+(?=[\\p{L}%°])")
 
+/** "log₂ 8" and "= 3" read as one thing each, so neither breaks in the middle. */
+private val SHORT_MATH_GAP =
+    Regex("(?<=[₀-₉])[ \t]+(?=[0-9(−-])|(?<=[0-9])[ \t]+(?=[=≈])|(?<=[=≈])[ \t]+(?=[−-]?[0-9])")
+
 /** A sign and its amount, apart by a space or by the no-break space a question's text already keeps them with. */
 private val CURRENCY_THEN_NUMBER = Regex("(\\p{Lu}{0,2}\\p{Sc})[ \\u00A0](?=[0-9])")
 
@@ -64,6 +68,20 @@ internal fun moneySignGap(
 }
 
 /**
+ * "»" right before a word opens a German quote, a mark right before one is code (" ?q"), and "«" right after a word
+ * closes a German quote.
+ */
+private val SPACE_BEFORE_MARK = Regex("[ \t]+(?=[:;?!»]+(?![\\p{L}\\p{N}:;?!»]))")
+private val OPENING_QUOTE_THEN_SPACE = Regex("(^|[^\\p{L}\\p{N}.,!?…])«[ \t]+")
+
+/**
+ * Main's `keepSpacedMarks`: French writes a space before ":", ";", "?", "!" and "»" and after "«", and a plain one can
+ * leave the mark on another line than its words. This keeps the spaces a text has on the mark's line and adds none.
+ */
+internal fun keepSpacedMarks(text: String): String =
+    text.replace(SPACE_BEFORE_MARK, NBSP).replace(OPENING_QUOTE_THEN_SPACE) { "${it.groupValues[1]}«$NBSP" }
+
+/**
  * AI-written numbers set the way the learner's language prints them, so they match the readouts
  * and answers beside them, and a number never wraps away from the word, unit or currency beside it.
  */
@@ -73,7 +91,7 @@ internal fun typesetNumbers(
     group: Boolean = true,
 ): String {
     val grouped = text.replace(DIGIT_GROUPS) { it.value.replace(" ", NBSP) }
-    val together = grouped.replace(NUMBER_THEN_WORD, NBSP)
+    val together = grouped.replace(NUMBER_THEN_WORD, NBSP).replace(SHORT_MATH_GAP, NBSP)
     if (!group) return typesetMoney(locale, together)
 
     val grouping = NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = true }

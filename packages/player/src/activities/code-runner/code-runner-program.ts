@@ -1,4 +1,3 @@
-import { type OutputRange } from "@zoonk/learn/code/program-output";
 import { normalizeProgramOutput } from "@zoonk/utils/program-output";
 import { type ProgramRun } from "../_sandbox/run-program";
 
@@ -174,79 +173,44 @@ export function runHint({
   return firstDifference({ expected, output });
 }
 
-export function displayedOutput(output: string): string {
-  return output.replace(/(?:\r\n|[\r\n])$/u, "");
+/** A line of the program's screen: what a run printed there, and what the exercise asks for. */
+export type ScreenLine = { expected?: string; printed?: string };
+
+function linesOf(output: string): string[] {
+  const text = output.replace(/(?:\r\n|[\r\n])$/u, "");
+  return text === "" ? [] : text.split(/\r\n|[\r\n]/u);
 }
 
-type OutputLine = { offset: number; text: string };
-
-function outputLines(output: string): OutputLine[] {
-  const start = output.length - output.trimStart().length;
-
-  return Array.from(
-    output.trim().matchAll(/(?<break>^|\r\n|[\r\n])(?<line>[^\r\n]*)/gu),
-    (match) => ({
-      offset: start + match.index + (match.groups?.break?.length ?? 0),
-      text: (match.groups?.line ?? "").replace(/[\t ]+$/u, ""),
-    }),
-  );
-}
-
-function differingRange(line: OutputLine | undefined, sharedStart: string, sharedEnd: string) {
-  if (!line || line.text.length === sharedStart.length + sharedEnd.length) {
-    return null;
-  }
-
-  return {
-    from: line.offset + sharedStart.length,
-    to: line.offset + line.text.length - sharedEnd.length,
-  };
-}
-
-function sharedCharacters(first: readonly string[], second: readonly string[]) {
-  const differing = first.findIndex((character, index) => character !== second[index]);
-  return differing === -1 ? first.length : differing;
-}
-
-export function outputDifference({
+/** `expected` is null where the program has nothing to match, and `output` until it has run. */
+export function screenLines({
   expected,
   output,
 }: {
-  expected: string;
-  output: string;
-}): { expected: OutputRange | null; output: OutputRange | null } | null {
-  if (!output.trim()) {
-    return null;
-  }
+  expected: string | null;
+  output: string | null;
+}): ScreenLine[] {
+  const wanted = expected === null ? [] : linesOf(normalizeProgramOutput(expected));
 
-  const actual = outputLines(output);
-  const target = outputLines(expected);
-  const longer = actual.length > target.length ? actual : target;
+  const printed =
+    output === null ? [] : linesOf(expected === null ? output : normalizeProgramOutput(output));
 
-  const index = longer.findIndex(
-    (_, position) => actual[position]?.text !== target[position]?.text,
-  );
+  return Array.from({ length: Math.max(wanted.length, printed.length) }, (_, index) => ({
+    expected: wanted[index],
+    printed: printed[index],
+  }));
+}
 
-  if (index === -1) {
-    return null;
-  }
+const LINE_MS = 160;
+const PRINT_MS = 1000;
 
-  const printed = actual[index]?.text.match(/./gsu) ?? [];
-  const wanted = target[index]?.text.match(/./gsu) ?? [];
-  const prefix = sharedCharacters(printed, wanted);
+/** Printed lines land one after another, all within a second. */
+export function printPace(count: number): number {
+  return count === 0 ? 0 : Math.min(LINE_MS, PRINT_MS / count);
+}
 
-  const suffix = sharedCharacters(
-    printed.slice(prefix).toReversed(),
-    wanted.slice(prefix).toReversed(),
-  );
-
-  const start = printed.slice(0, prefix).join("");
-  const end = suffix === 0 ? "" : printed.slice(-suffix).join("");
-
-  return {
-    expected: differingRange(target[index], start, end),
-    output: differingRange(actual[index], start, end),
-  };
+export function printTime(output: string): number {
+  const { length } = linesOf(output);
+  return length * printPace(length);
 }
 
 const SYNTAX_HINT_PREFIXES = [

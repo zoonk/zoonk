@@ -2,7 +2,7 @@ import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startLessonActivitiesJob } from "@zoonk/core/staff/lesson-activities";
 import { NextResponse } from "next/server";
-import { loginRefusal } from "../content-fixes/_utils/response";
+import { loginRefusal } from "../_utils/login-refusal";
 import { runLanes } from "./_utils/run-lanes";
 
 export const POST = withApiErrorBoundary(

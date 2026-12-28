@@ -2,7 +2,6 @@
 pnpm-lock.yaml linguist-generated=true
 skills-lock.json linguist-generated=true
 Package.resolved linguist-generated=true
-packages/db/src/prisma/migrations/migration_lock.toml linguist-generated=true
 
 # Saved eval results are Git LFS files that clones keep as pointers until an eval command pulls
 # them (.lfsconfig). Their notes stay plain text.
@@ -58,3 +57,4 @@ apps/android/gradle/wrapper/gradle-wrapper.jar linguist-generated=true
 
 # PDFs are binary even when their bytes are ASCII; their cross-reference lines end in a space.
 *.pdf binary
+packages/core/src/geography/generated/*.json linguist-generated=true

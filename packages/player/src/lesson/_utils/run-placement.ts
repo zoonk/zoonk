@@ -6,8 +6,9 @@ import {
   type LessonPlayerAction,
   type LessonPlayerState,
   createInitialState,
+  getCurrentStep,
 } from "../lesson-player-state";
-import { type LessonRunAnswers } from "../lesson-player-types";
+import { type LessonPlayerAnswer, type LessonRunAnswers } from "../lesson-player-types";
 import { isAtEnd, setCompletionStatus } from "./lesson-end";
 import { enterPosition, skipSteps } from "./lesson-flow";
 import { exerciseDraft } from "./lesson-place";
@@ -64,6 +65,7 @@ function resumeFrom(
   const resumed = {
     ...resumedLesson,
     actedOn: state.actedOn,
+    drawnDone: [...new Set([...state.drawnDone, ...resumedLesson.drawnDone])],
     engaged: state.engaged,
     localPlace: state.localPlace,
     rounds: state.rounds,
@@ -171,6 +173,10 @@ export function placeUnsent(
   state: LessonPlayerState,
   action: Extract<LessonPlayerAction, { type: "unsentPlaced" }>,
 ): LessonPlayerState {
+  if (action.ungraded) {
+    return restoreUngraded(state, action.ungraded);
+  }
+
   if (action.recovered) {
     if (state.engaged || state.run.status !== "idle") {
       return state;
@@ -187,6 +193,23 @@ export function placeUnsent(
   return state.engaged
     ? mergeUntouched(state, action.answers, state.resumedPlace)
     : resumeFrom(state, action.answers, state.resumedPlace);
+}
+
+/** It counts as the learner's work on this visit, so the run that starts leaves it on its screen. */
+function restoreUngraded(
+  state: LessonPlayerState,
+  { answer, stepId }: { answer: LessonPlayerAnswer; stepId: string },
+): LessonPlayerState {
+  if (state.engaged || state.phase !== "playing" || getCurrentStep(state)?.id !== stepId) {
+    return state;
+  }
+
+  return {
+    ...state,
+    actedOn: [...state.actedOn, stepId],
+    answers: { ...state.answers, [stepId]: answer },
+    engaged: true,
+  };
 }
 
 function getMissing({

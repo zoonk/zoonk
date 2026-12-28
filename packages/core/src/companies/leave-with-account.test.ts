@@ -5,7 +5,6 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture } from "../_test-utils/brand-member";
-import { setAiPrice } from "../_test-utils/company-learner";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { createFakeStripe } from "../_test-utils/fake-stripe";
 import { nameCustomer } from "../_test-utils/name-customer";
@@ -132,7 +131,6 @@ const handedOver = ({ company, page }: Owned) => ({
 
 describe("somebody who owns a page of Brands and a company of Teams, and deletes their account", () => {
   beforeEach(() => {
-    setAiPrice();
     registerServerSinks();
     fake = createFakeStripe();
     stripe.client = fake.client;

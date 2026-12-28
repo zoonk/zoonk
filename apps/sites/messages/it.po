@@ -2763,11 +2763,6 @@ msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "Assegna prima il ruolo di proprietario a qualcun altro."
 
-#: src/components/dashboard/use-brand-action.ts
-msgctxt "e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "Gli abbonamenti non sono ancora disponibili. Riprova più tardi."
-
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"
 msgid "Last 7 days"

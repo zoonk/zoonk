@@ -5,62 +5,8 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
 
 type Words = { question: string; statement: string };
-type PracticeOperation = Extract<PathOperation, { kind: "setPractice" }>;
 type ReviewOperation = Extract<PathOperation, { kind: "setReview" }>;
 type MockCadence = Extract<PathOperation, { kind: "setMockCadence" }>["cadence"];
-
-function usePracticeWords() {
-  const t = useExtracted();
-  const formatDate = useFormatIsoDate();
-
-  const datedWords = (amount: PracticeOperation["amount"], until: string): Words => {
-    const date = formatDate(until, "sentence");
-
-    switch (amount) {
-      case "off":
-        return {
-          question: t("Take practice out of your plan until {date}?", { date }),
-          statement: t("No practice after your lessons until {date}.", { date }),
-        };
-      case "less":
-        return {
-          question: t("Practice half as often until {date}?", { date }),
-          statement: t("Practice half as often until {date}.", { date }),
-        };
-      case "more":
-        return {
-          question: t("Longer practice after your lessons until {date}?", { date }),
-          statement: t("Longer practice after your lessons until {date}.", { date }),
-        };
-      case "usual":
-        return {
-          question: t("Back to the usual practice until {date}?", { date }),
-          statement: t("The usual practice after your lessons until {date}.", { date }),
-        };
-      default:
-        return amount satisfies never;
-    }
-  };
-
-  const words: Record<PracticeOperation["amount"], Words> = {
-    less: { question: t("Practice half as often?"), statement: t("Practice half as often.") },
-    more: {
-      question: t("Longer practice after your lessons?"),
-      statement: t("Longer practice after your lessons."),
-    },
-    off: {
-      question: t("Take practice out of your plan?"),
-      statement: t("No practice after your lessons."),
-    },
-    usual: {
-      question: t("Back to the usual practice?"),
-      statement: t("The usual practice after your lessons."),
-    },
-  };
-
-  return ({ amount, until }: PracticeOperation): Words =>
-    until ? datedWords(amount, until) : words[amount];
-}
 
 function useReviewWords() {
   const t = useExtracted();
@@ -157,18 +103,13 @@ function useMockDateWords() {
   };
 }
 
-/** How practice, the daily review and mock exams come, as a change asks it and as it says it's done. */
+/** How the daily review and mock exams come, as a change asks it and as it says it's done. */
 export function useStudyWords() {
-  const practice = usePracticeWords();
   const review = useReviewWords();
   const cadence = useMockCadenceWords();
   const mockDates = useMockDateWords();
 
   const read = (operation: PathOperation): Words | null => {
-    if (operation.kind === "setPractice") {
-      return practice(operation);
-    }
-
     if (operation.kind === "setReview") {
       return review(operation);
     }

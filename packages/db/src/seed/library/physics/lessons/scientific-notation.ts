@@ -146,53 +146,44 @@ export const scientificNotationLesson: SeedLesson = {
     },
     {
       content: {
-        check: {
-          answer: 700_000,
-          explanation: t(
-            "7 × 10⁻⁵ m ÷ 1 × 10⁻¹⁰ m = 7 × 10⁵: about 700,000 atoms.",
-            "7 × 10⁻⁵ m ÷ 1 × 10⁻¹⁰ m = 7 × 10⁵: cerca de 700.000 átomos.",
-          ),
-          kind: "numeric",
-          question: t(
-            "How many atoms fit across the hair?",
-            "Quantos átomos cabem na largura do fio?",
-          ),
-          tolerance: { kind: "relative", value: 0.01 },
-          unit: t("atoms", "átomos"),
-        },
-        fields: {
-          comparison: t(
-            "If each atom were a person, that's more people than live in Boston, lined up across one hair.",
-            "Se cada átomo fosse uma pessoa, seria mais gente do que mora em Florianópolis, enfileirada na largura de um único fio.",
-          ),
-          max: 1_000_000_000,
-          min: 1,
-          scale: "log",
-          takeaway: t(
-            "Dividing powers of ten means subtracting them: 10⁻⁵ ÷ 10⁻¹⁰ = 10⁵. So 7 × 10⁵ = 700,000.",
-            "Dividir potências de dez é subtrair os expoentes: 10⁻⁵ ÷ 10⁻¹⁰ = 10⁵. Então 7 × 10⁵ = 700.000.",
-          ),
-          truth: {
-            expression: "7 * 10^(-5) / (1 * 10^(-10))",
-            kind: "computed",
-            workings: [
-              { expression: "7 * 10^(-5)", label: t("Hair width (m)", "Largura do fio (m)") },
-              { expression: "1 * 10^(-10)", label: t("Atom width (m)", "Largura do átomo (m)") },
-              {
-                expression: "7 * 10^(-5) / (1 * 10^(-10))",
-                label: t("Atoms across", "Átomos lado a lado"),
-              },
-            ],
-          },
-          unit: t("atoms", "átomos"),
-        },
-        prompt: t(
-          "A human hair is about 0.07 mm thick. Guess first: how many hydrogen atoms fit side by side across it?",
-          "Um fio de cabelo tem cerca de 0,07 mm de espessura. Chute primeiro: quantos átomos de hidrogênio cabem lado a lado nele?",
+        basis: null,
+        context: t(
+          "A human hair is about 7 × 10⁻⁵ m thick. A hydrogen atom is about 1 × 10⁻¹⁰ m wide.",
+          "Um fio de cabelo tem cerca de 7 × 10⁻⁵ m de espessura. Um átomo de hidrogênio tem cerca de 1 × 10⁻¹⁰ m de largura.",
         ),
-        template: "guessReveal",
+        options: [
+          option(
+            "right",
+            t("700,000 atoms", "700.000 átomos"),
+            t(
+              "Dividing powers of ten means subtracting them: 10⁻⁵ ÷ 10⁻¹⁰ = 10⁵. So 7 × 10⁵ = 700,000.",
+              "Dividir potências de dez é subtrair os expoentes: 10⁻⁵ ÷ 10⁻¹⁰ = 10⁵. Então 7 × 10⁵ = 700.000.",
+            ),
+            true,
+          ),
+          option(
+            "small",
+            t("700 atoms", "700 átomos"),
+            t(
+              "That’s 7 × 10². From 10⁻¹⁰ to 10⁻⁵ there are five powers of ten, not two.",
+              "Isso é 7 × 10². De 10⁻¹⁰ a 10⁻⁵ são cinco potências de dez, não duas.",
+            ),
+          ),
+          option(
+            "huge",
+            t("7 × 10¹⁵ atoms", "7 × 10¹⁵ átomos"),
+            t(
+              "That adds the exponents, which is how you multiply. Dividing subtracts them.",
+              "Isso soma os expoentes, como numa multiplicação. Na divisão, você subtrai.",
+            ),
+          ),
+        ],
+        question: t(
+          "How many atoms fit across the hair?",
+          "Quantos átomos cabem na largura do fio?",
+        ),
       },
-      kind: "activity",
+      kind: "check",
       skill: "orders-of-magnitude",
     },
     {

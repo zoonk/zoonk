@@ -1,5 +1,4 @@
 import { isDeepStrictEqual } from "node:util";
-import { withoutPictureRequest } from "../../../library/media/_utils/step-image-request";
 import { checkScreenContentChange } from "../../screen-content-rules";
 import { prepareScreenContent } from "../screen-content";
 import { type mapIdeas } from "./ideas";
@@ -10,6 +9,10 @@ import { type resolveVocabulary } from "./vocabulary";
 
 type Entry = ScreenList["screens"][number];
 type Vocabulary = Awaited<ReturnType<typeof resolveVocabulary>>;
+
+function withoutPicture({ image: _image, ...content }: Screen["content"]): Screen["content"] {
+  return content;
+}
 
 function validateEdit({
   byCompany,
@@ -49,8 +52,8 @@ function validateEdit({
   }
 
   const verdict = checkScreenContentChange({
-    after: picture ? withoutPictureRequest({ content: resolved, kind }) : resolved,
-    before: picture ? withoutPictureRequest({ content: original, kind }) : original,
+    after: picture ? withoutPicture(resolved) : resolved,
+    before: picture ? withoutPicture(original) : original,
     keyedElsewhere: false,
     kind,
   });

@@ -653,11 +653,11 @@ msgctxt "marketing.SiOybn"
 msgid "Mexico City"
 msgstr "Città del Messico"
 
-#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat.
+#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat. Use the feminine form where the language has one.
 #: src/demo/demo-call-story.ts
 msgctxt "marketing.B3hjRR"
 msgid "Landlord"
-msgstr "Proprietario di casa"
+msgstr "Proprietaria di casa"
 
 #. Encouragement after an example practice call on a public page, from the app to the learner.
 #: src/demo/demo-call-story.ts
@@ -667,15 +667,15 @@ msgstr "Hai portato avanti la conversazione e fatto domande chiare."
 
 #. Why a phrasing is better, after an example practice call on a public page.
 #: src/demo/demo-call-story.ts
-msgctxt "marketing.Q_KuRT"
-msgid "A full question sounds more natural, and “please” is polite with a stranger."
-msgstr "Una domanda completa suona più naturale e «per favore» è una forma cortese da usare con chi non conosci."
+msgctxt "marketing.Ecp7fP"
+msgid "Asking this way sounds softer, and “please” is polite with a stranger."
+msgstr "Chiedere così suona più gentile, e “per favore” è cortese con chi non si conosce."
 
-#. The situation of an example practice call on a public page.
+#. The situation of an example practice call on a public page. The landlord is a woman (Emma or Lucía): use the feminine form where the language has one.
 #: src/demo/demo-call-story.ts
 msgctxt "marketing.EsN4gR"
 msgid "You’re calling the landlord about a flat for rent."
-msgstr "Stai chiamando il proprietario di casa per un appartamento in affitto."
+msgstr "Stai chiamando la proprietaria per un appartamento in affitto."
 
 #. The title of an example practice call on a public page.
 #: src/demo/demo-call-story.ts
@@ -883,6 +883,175 @@ msgstr "Al bar è lo stesso: saluta, di’ cosa vorresti e poi aggiungi *per fav
 msgctxt "marketing.bTVPW4"
 msgid "With a driver you’ve just met, say hello, say where you’re going and add *please*. That’s polite without sounding stiff."
 msgstr "Con un autista che hai appena conosciuto, saluta, di’ dove stai andando e aggiungi *per favore*. È un modo cortese di parlare senza essere rigido."
+
+#. A small button on a drawing of two sound waves in a lesson: sound B is at its full size. Very short.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.qGTMSZ"
+msgid "B: full size"
+msgstr "B: intero"
+
+#. On a drawing of two sound waves: how much later one starts. Very short.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.bAjaZ1"
+msgid "½ wave later"
+msgstr "½ onda dopo"
+
+#. On a drawing of two sound waves: a line as high as sound A. Very short.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.V0IwZe"
+msgid "A’s size"
+msgstr "come A"
+
+#. The name of a wave on a drawing in a lesson. Very short.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.HGSL9Q"
+msgid "sound A"
+msgstr "suono A"
+
+#. The name of a wave on a drawing in a lesson. Very short.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.FauRXO"
+msgid "sound B"
+msgstr "suono B"
+
+#. The row where two sound waves are added, on a drawing in a lesson. Very short.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.1pbJN7"
+msgid "together"
+msgstr "insieme"
+
+#. A lesson on sound waves, on a public page, over a drawing of two waves.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.BiaJmS"
+msgid "B is as big as A, but it comes half a wave later. Watch the “together” row."
+msgstr "B è grande quanto A, ma arriva mezza onda dopo. Guarda la riga “insieme”."
+
+#. What a lesson on sound waves says once the learner has watched two waves cancel each other.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.rvsVqH"
+msgid "Where A pushes the air, B pulls it back just as much. Add them, and nothing is left."
+msgstr "Dove A spinge l’aria, B la tira indietro altrettanto. Sommali e non resta niente."
+
+#. A button in a lesson on sound waves. A verb.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.IMEe24"
+msgid "Add the waves"
+msgstr "Somma le onde"
+
+#. One word for what came out in a lesson on sound waves: the two sounds cancelled.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.kTeaVC"
+msgid "Silence"
+msgstr "Silenzio"
+
+#. The heading of one screen in a lesson on sound waves. B is the second of two sounds.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.46KfGo"
+msgid "What if B comes a bit later?"
+msgstr "E se B arriva un po’ dopo?"
+
+#. The title of a lesson on sound waves, on a public page.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.-PVrAA"
+msgid "When waves meet"
+msgstr "Quando le onde si incontrano"
+
+#. Beside a line that marks the average, on a drawing in a math lesson. Very short.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.63gLLu"
+msgid "average"
+msgstr "media"
+
+#. On a drawing in a math lesson, after “18 stickers”: shared by 3 people, how many each one gets. {amount} can be “?”.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.5ij_iG"
+msgid "÷ 3 = {amount} each"
+msgstr "÷ 3 = {amount} a testa"
+
+#. Under a person's name on a drawing in a math lesson: how many stickers they had before sharing. Very short.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.7NkErI"
+msgid "had {amount}"
+msgstr "aveva {amount}"
+
+#. Under a person's name on a drawing in a math lesson: how many stickers they have. Very short.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.d50rFt"
+msgid "has {amount}"
+msgstr "ha {amount}"
+
+#. On a drawing in a math lesson: how many stickers three friends have in all, the kind collected in an album. Very short.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.duD5K8"
+msgid "{count, plural, one {# sticker} other {# stickers}}"
+msgstr "{count, plural, one {# figurina} other {# figurine}}"
+
+#. One of three friends on a drawing in a math lesson: a woman's name.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.tzBwQi"
+msgid "Ana"
+msgstr "Ana"
+
+#. One of three friends on a drawing in a math lesson: a man's name.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.nRcqX2"
+msgid "Ben"
+msgstr "Ben"
+
+#. One of three friends on a drawing in a math lesson: a woman's name.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.BE5BJu"
+msgid "Carla"
+msgstr "Carla"
+
+#. A button in a math lesson: three friends share their stickers equally. A verb.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.isCwPD"
+msgid "Share equally"
+msgstr "Dividi in parti uguali"
+
+#. A math lesson on averages, on a public page, over a drawing of three piles.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.EvwYtm"
+msgid "They put their 18 stickers together and share them equally. Watch the tops of the piles."
+msgstr "Mettono insieme le loro 18 figurine e le dividono in parti uguali. Guarda la cima delle pile."
+
+#. A math lesson on averages, on a public page: the learner's turn. Ana, Ben and Carla are friends with a pile of stickers each.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.SQbsRe"
+msgid "Your turn. Ana has 4, Ben has 6, and only Carla’s pile changes."
+msgstr "Tocca a te. Ana ne ha 4, Ben ne ha 6 e cambia solo la pila di Carla."
+
+#. What came out in a math lesson: how many stickers each person gets. {amount} is a number.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.plKSZx"
+msgid "{amount} each"
+msgstr "{amount} a testa"
+
+#. What a math lesson on averages says once the learner has watched three friends share their stickers. Ana and Carla are two of them.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.Y_Tl7H"
+msgid "Two of Carla’s stickers went to Ana. 18 shared by 3 people is 6 each, and that’s the average."
+msgstr "Due figurine di Carla sono andate ad Ana. 18 diviso 3 persone fa 6 a testa, e questa è la media."
+
+#. The heading of one screen in a math lesson on averages.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.GJ-Ezx"
+msgid "What if all three share equally?"
+msgstr "E se tutti e tre dividono in parti uguali?"
+
+#. What to do in a math lesson on averages: Carla is one of three friends with a pile of stickers each.
+#: src/demo/demo-drawn-lessons.ts
+msgctxt "marketing.qtOIc8"
+msgid "Drag Carla’s pile until everyone gets 8"
+msgstr "Trascina la pila di Carla finché ognuno ne ha 8"
+
+#. The title of a math lesson, on a public page.
+#: src/demo/demo-drawn-lessons.ts
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.uogCSb"
+msgid "What an average is"
+msgstr "Che cos’è una media"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/demo/demo-duel-questions.ts
@@ -1172,117 +1341,29 @@ msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "Variazione percentuale"
 
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.1T84kB"
-msgid "South America"
-msgstr "America del Sud"
+#. Why an answer to an exam question on averages is right, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.eHnqt7"
+msgid "Right: 3 numbers of 7 make 21, and 5 + 6 is 11. That leaves 10."
+msgstr "Esatto: 3 numeri da 7 fanno 21, e 5 + 6 fa 11. Restano 10."
 
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.0HCOqn"
-msgid "Brazil covers much of eastern South America, along the Atlantic coast."
-msgstr "Il Brasile occupa gran parte dell’America meridionale orientale, lungo la costa atlantica."
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.iBbK-s"
+msgid "7 is the average. The other two are below it, so the third is above."
+msgstr "7 è la media. Gli altri due numeri sono più bassi, quindi il terzo è più alto."
 
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.PtKVcn"
-msgid "Follow the east coast to the widest part of the continent."
-msgstr "Segui la costa orientale fino alla parte più larga del continente."
+#. Why an answer to an exam question on averages is wrong, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.Xo-don"
+msgid "5, 6 and 8 make 19, and an average of 7 needs 21."
+msgstr "5, 6 e 8 fanno 19, mentre una media di 7 richiede 21."
 
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.CqICx6"
-msgid "Use the shape of the coastline to find a country."
-msgstr "Usa la forma della costa per trovare un paese."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.TJJm7W"
-msgid "Tap a country to mark it."
-msgstr "Seleziona un paese per segnarlo."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.5XWJCO"
-msgid "Find Brazil."
-msgstr "Trova il Brasile."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.WLa7o9"
-msgid "Chile is the long, narrow country on the west coast."
-msgstr "Il Cile è il paese lungo e stretto sulla costa occidentale."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.vMX_Si"
-msgid "Electric charge"
-msgstr "Carica elettrica"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.7APm2a"
-msgid "With the fan off, only the charged rod pulls the paper closer."
-msgstr "A ventola spenta, solo l’asticella carica attira la carta."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.hTQTRj"
-msgid "Compare each strip with its position when the rods were far away."
-msgstr "Confronta la posizione di ciascuna striscia con quella che aveva quando le asticelle erano lontane."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.Hwl7IS"
-msgid "Fan"
-msgstr "Ventola"
-
-#. [fan] The fan is switched off in a physics experiment.
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.OvzONl"
-msgid "Off"
-msgstr "Spenta"
-
-#. [fan] The fan is blowing in a physics experiment.
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.Zh-5A6"
-msgid "On"
-msgstr "Accesa"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.qLr9xL"
-msgid "Rods"
-msgstr "Asticelle"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.YCzPPB"
-msgid "Far"
-msgstr "Lontane"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.cKZjDe"
-msgid "Close, no contact"
-msgstr "Vicino, senza contatto"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.UQCHJC"
-msgid "Rod A"
-msgstr "Asticella A"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.JDtRM7"
-msgid "Rod B"
-msgstr "Asticella B"
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.mYjXbV"
-msgid "One rod is charged. Watch the paper strips to find out which one."
-msgstr "Un’asticella è carica. Osserva le strisce di carta per scoprire quale."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.KimIc4"
-msgid "The fan can move the paper too."
-msgstr "Anche la ventola può spostare la carta."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.rG9AFP"
-msgid "Test the rods and mark the charged one."
-msgstr "Prova le asticelle e segna quella carica."
-
-#: src/demo/demo-hands-on.ts
-msgctxt "marketing.XkOXNF"
-msgid "A balloon rubbed on your hair can pick up tiny pieces of paper."
-msgstr "Strofinando un palloncino sui capelli, puoi attirare piccoli pezzi di carta."
+#. An example exam question on averages, on a public page.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.F1M9RR"
+msgid "The average of three numbers is 7. Two of them are 5 and 6. What is the third?"
+msgstr "La media di tre numeri è 7. Due sono 5 e 6. Quanto fa il terzo?"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.9iy0Dv"
@@ -1429,53 +1510,6 @@ msgstr "Sposta il cursore per modificare lo sconto."
 msgctxt "marketing.ds2A8V"
 msgid "If the bike still costs too much, try a bigger discount."
 msgstr "Se la bici costa ancora troppo, prova ad aumentare lo sconto."
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.IX6GrX"
-msgid "A bigger stall gives you more room to show your cakes. Spending more on ads can bring more people to your stall."
-msgstr "Una bancarella più grande ti dà più spazio per esporre le torte. Spendere di più in pubblicità può attirare più persone alla bancarella."
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.PJlBdl"
-msgid "Market stall"
-msgstr "Bancarella al mercato"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.Pl8TKp"
-msgid "Ads"
-msgstr "Pubblicità"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.G5ZPRH"
-msgid "You’re selling cakes at a local fair. Decide how much to spend on a stall and how much to spend on ads. There’s no single right answer."
-msgstr "Vendi torte a una fiera di paese. Decidi quanto spendere per la bancarella e quanto per la pubblicità. Non c’è una sola risposta giusta."
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.2LGIbJ"
-msgid "Your first market stall"
-msgstr "La tua prima bancarella al mercato"
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.NcH4lH"
-msgid "Use plus and minus to change either amount."
-msgstr "Usa il più e il meno per modificare uno dei due importi."
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.4UGVce"
-msgid "The gap in the bar shows how much you have left to spend."
-msgstr "Lo spazio vuoto nella barra mostra quanto puoi ancora spendere."
-
-#: src/demo/demo-lesson-practice.ts
-msgctxt "marketing.j1HQ_m"
-msgid "Split {total} between a stall and ads."
-msgstr "Dividi {total} tra bancarella e pubblicità."
-
-#. A lesson's title in an example study plan on a public page.
-#: src/demo/demo-lesson-practice.ts
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.rm8nic"
-msgid "Finding your first customers"
-msgstr "Trovare i primi clienti"
 
 #. A short lesson's explanation on a public page, before an SQL query that joins two tables and its result. Keep `JOIN` as written.
 #: src/demo/demo-lesson-stories.ts
@@ -1813,6 +1847,12 @@ msgstr "La tua prima offerta"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts
+msgctxt "marketing.rm8nic"
+msgid "Finding your first customers"
+msgstr "Trovare i primi clienti"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
 msgctxt "marketing.EuvdYv"
 msgid "Who has the problem you solve"
 msgstr "Chi ha il problema che risolvi"
@@ -2077,6 +2117,72 @@ msgstr "Puoi disegnarlo?"
 msgctxt "marketing.CGsP0l"
 msgid "The arrow shows how much the town grew."
 msgstr "La freccia mostra quanto è cresciuta la città."
+
+#. On a drawing in a lesson about word of mouth: how many people tell others in turn. Very short.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing.ZuzUwv"
+msgid "{amount} pass it on"
+msgstr "{amount} lo dicono"
+
+#. Beside buttons 1, 2 and 4 on a drawing in a lesson about word of mouth: how many people tell others in turn. Very short.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing.sPGIC3"
+msgid "pass it on"
+msgstr "lo dicono"
+
+#. Under a column of people on a drawing in a lesson about word of mouth: the first, second or third round. Very short.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing._cT2wS"
+msgid "round {amount}"
+msgstr "giro {amount}"
+
+#. On a drawing in a lesson about word of mouth, over two people who tell others. Very short.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing.jJ-0yK"
+msgid "{amount} tell"
+msgstr "{amount} parlano"
+
+#. Under the first column of people on a drawing in a lesson about word of mouth. Very short, a noun.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing.zTylMM"
+msgid "start"
+msgstr "inizio"
+
+#. A business lesson about word of mouth, on a public page, over a drawing of people telling others.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing.ALl9EF"
+msgid "Each person tells 4 others. For every 2 who tell, 4 pass it on. Watch the columns grow."
+msgstr "Ogni persona lo racconta ad altre 4. Per ogni 2 che lo raccontano, 4 lo dicono ad altri. Guarda crescere le colonne."
+
+#. What a business lesson about word of mouth says once the learner has watched it spread.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing.XXoJG7"
+msgid "It doubles every round, from 4 people to 32. What counts is how many of them pass it on."
+msgstr "Raddoppia a ogni giro, da 4 persone a 32. Conta quante di loro lo dicono ad altri."
+
+#. A button in a lesson about word of mouth: watch it spread. A verb.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing.KHV4er"
+msgid "Let it spread"
+msgstr "Fallo girare"
+
+#. What came out in a lesson about word of mouth, in a word or two.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing.THHjV0"
+msgid "It spreads"
+msgstr "Si diffonde"
+
+#. The heading of one screen in a lesson about word of mouth.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing.ZjG8J9"
+msgid "When people pass it on"
+msgstr "Quando le persone lo raccontano"
+
+#. The title of a business lesson, on a public page.
+#: src/demo/demo-word-of-mouth.ts
+msgctxt "marketing.7mPBJs"
+msgid "How word of mouth spreads"
+msgstr "Come si diffonde il passaparola"
 
 #. A criterion an example essay is graded on, on a public page.
 #: src/demo/demo-writing-story.ts

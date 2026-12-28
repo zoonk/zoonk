@@ -1,6 +1,7 @@
 import "server-only";
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
 import { getLessonHref } from "@/lib/public/public-hrefs";
+import { listExamPageLessons } from "@zoonk/core/exams/page/get-exam-page";
 import { findLessonPlay } from "@zoonk/core/library/instruments/lesson-play";
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import {
@@ -52,6 +53,19 @@ export function placeLessons(chapter: {
   return chapter.lessons.map((lesson, index) => ({ chapter, lesson, number: index + 1 }));
 }
 
+async function withPictures(
+  lessons: readonly Omit<ShownLesson, "picture">[],
+): Promise<ShownLesson[]> {
+  const pictured = await getPublicLibraryLessons(
+    lessons.slice(0, PICTURED).map((lesson) => lesson.id),
+  );
+
+  return lessons.map((lesson) => ({
+    ...lesson,
+    picture: toPicture(pictured.get(lesson.id) ?? null),
+  }));
+}
+
 export async function readShownLessons({
   params,
   placements,
@@ -59,18 +73,32 @@ export async function readShownLessons({
   params: { brandSlug: string; courseSlug: string };
   placements: readonly Placement[];
 }): Promise<ShownLesson[]> {
-  const pictured = await getPublicLibraryLessons(
-    placements.slice(0, PICTURED).map(({ lesson }) => lesson.id),
+  return withPictures(
+    placements.map(({ chapter, lesson, number }) => ({
+      href: getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: lesson.slug }),
+      id: lesson.id,
+      minutes: lesson.estimatedMinutes,
+      number,
+      title: lesson.title,
+    })),
   );
+}
 
-  return placements.map(({ chapter, lesson, number }) => ({
-    href: getLessonHref({ ...params, chapterSlug: chapter.slug, lessonSlug: lesson.slug }),
-    id: lesson.id,
-    minutes: lesson.estimatedMinutes,
-    number,
-    picture: toPicture(pictured.get(lesson.id) ?? null),
-    title: lesson.title,
-  }));
+/** A lesson from each of the exam's subjects, opened in the course it belongs to. */
+export async function readExamLessons(
+  course: Parameters<typeof listExamPageLessons>[0],
+): Promise<ShownLesson[]> {
+  const lessons = await listExamPageLessons(course);
+
+  return withPictures(
+    lessons.map(({ slug, ...lesson }, index) => ({
+      href: getLessonHref({ ...lesson, lessonSlug: slug }),
+      id: lesson.id,
+      minutes: lesson.minutes,
+      number: index + 1,
+      title: lesson.title,
+    })),
+  );
 }
 
 /**

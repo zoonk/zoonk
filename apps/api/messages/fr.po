@@ -921,17 +921,17 @@ msgstr "Reprends ton plan pour {goal} quand tu veux."
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "eqgodj"
 msgid "Pick up where you left off: {next}"
-msgstr "Reprends là où tu en étais : {next}"
+msgstr "Reprends là où tu en étais : {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "yqRIOX"
 msgid "Back to it: {next}"
-msgstr "On reprend : {next}"
+msgstr "On reprend : {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "kHGBEX"
 msgid "Ready to continue: {next}"
-msgstr "Prêt·e à continuer : {next}"
+msgstr "Prêt·e à continuer : {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "wdqkFx"
@@ -961,12 +961,12 @@ msgstr "À venir : {next}"
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "yYVLVP"
 msgid "Ready when you are: {next}"
-msgstr "Quand tu veux : {next}"
+msgstr "Quand tu veux : {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "16k5_n"
 msgid "Your next step: {next}"
-msgstr "Ta prochaine étape : {next}"
+msgstr "Ta prochaine étape : {next}"
 
 #. Email to a company's owner. Both are amounts of money, for AI this month.
 #: src/lib/teams/bill-words.ts
@@ -1037,7 +1037,7 @@ msgstr "Ton équipe a utilisé {used} d’IA. Tant que ta première facture n’
 #: src/lib/teams/ceiling-words.ts
 msgctxt "Cj5wOQ"
 msgid "Need more before that? Open your AI page and tap “Talk to us”."
-msgstr "Il t’en faut plus d’ici là ? Ouvre ta page IA et appuie sur « Nous contacter »."
+msgstr "Il t’en faut plus d’ici là ? Ouvre ta page IA et appuie sur « Nous contacter »."
 
 #. Button in an email. Opens the page with what a company's AI costs.
 #: src/lib/teams/ceiling-words.ts
@@ -1080,7 +1080,7 @@ msgstr "Tu commences le {day}."
 #: src/lib/teams/invite-words.ts
 msgctxt "NwJdkA"
 msgid "Waiting for you: {titles}."
-msgstr "Ce qui t’attend : {titles}."
+msgstr "Ce qui t’attend : {titles}."
 
 #. Email to somebody new at a company. {names} is one or two people they can turn to.
 #: src/lib/teams/invite-words.ts
@@ -1219,7 +1219,7 @@ msgstr "Voir mon équipe"
 #: src/lib/teams/message-words.ts
 msgctxt "iutr0y"
 msgid "{title}: {count, plural, one {# person} other {# people}} to go, for {day}"
-msgstr "{title} : encore {count, plural, one {# personne} other {# personnes}}, pour le {day}"
+msgstr "{title} : encore {count, plural, one {# personne} other {# personnes}}, pour le {day}"
 
 #. Subject of an email on a Monday to whoever leads a team.
 #: src/lib/teams/message-words.ts
@@ -1275,7 +1275,7 @@ msgstr "C’est toi qui le gardes à jour, et personne ne l’a vérifié depuis
 #: src/lib/teams/message-words.ts
 msgctxt "gjGuJP"
 msgid "Is {title} still right?"
-msgstr "Le cours {title} est-il toujours exact ?"
+msgstr "Le cours {title} est-il toujours exact ?"
 
 #. Email about somebody's first month in a job. {day} is a date, such as Friday, January 15.
 #: src/lib/teams/month-words.ts
@@ -1305,7 +1305,7 @@ msgstr "{count, plural, one {Pour # nouvelle personne} other {Pour # nouvelles p
 #: src/lib/teams/month-words.ts
 msgctxt "Cc10Ev"
 msgid "A short talk is enough. What’s going well, and what’s still confusing?"
-msgstr "Une petite discussion suffit. Qu’est-ce qui se passe bien, et qu’est-ce qui n’est pas encore clair ?"
+msgstr "Une petite discussion suffit. Qu’est-ce qui se passe bien, et qu’est-ce qui n’est pas encore clair ?"
 
 #. Email subject to whoever helps a new person at work settle in. {name} is the new person.
 #: src/lib/teams/month-words.ts
@@ -1367,7 +1367,7 @@ msgstr "Une question pour toi sur {title}"
 #: src/lib/teams/question-words.ts
 msgctxt "BHLoaz"
 msgid "You asked: {question}"
-msgstr "Ta question : {question}"
+msgstr "Ta question : {question}"
 
 #. Email to somebody whose question about a course nobody answered, since who they asked doesn't work there anymore.
 #: src/lib/teams/question-words.ts
@@ -1415,7 +1415,7 @@ msgstr "Déclarer la séance"
 #: src/lib/teams/to-teach-words.ts
 msgctxt "HVyGWL"
 msgid "Teach “{title}” by {day}"
-msgstr "Formation « {title} » à animer d’ici au {day}"
+msgstr "Formation « {title} » à animer d’ici au {day}"
 
 #. Email subject. A colleague wrote and left their name off.
 #: src/lib/teams/wrong-words.ts

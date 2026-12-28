@@ -95,13 +95,7 @@ async function admitMindMap({
         viewer,
       });
 
-      const decided = await admitChapterMap(transaction, {
-        chapterId,
-        goalId,
-        ledger,
-        lessonIds,
-        row,
-      });
+      const decided = await admitChapterMap(transaction, { chapterId, ledger, lessonIds, row });
 
       if (decided.admission.status !== "claimed") {
         return unchanged(decided.admission);
@@ -183,7 +177,7 @@ async function requestFor({
 
 /**
  * A learner's tap only. The map and each lesson it writes first are claimed together or not at
- * all, and the claim owes the learner the map's run; retries are free per target and concurrent
+ * all, and the claim owes the learner the map's run; a retry uses no other map, and concurrent
  * learners join the same run.
  */
 export async function requestChapterMindMap({

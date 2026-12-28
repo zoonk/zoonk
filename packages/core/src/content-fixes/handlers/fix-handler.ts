@@ -145,7 +145,7 @@ function toLeafIssues(issue: z.core.$ZodIssue, path: PropertyKey[] = []): string
     : [`${at.map(String).join(".") || "change"}: ${issue.message}`];
 }
 
-function describeIssues(error: z.ZodError): string {
+export function describeIssues(error: z.ZodError): string {
   return error.issues.flatMap((issue) => toLeafIssues(issue)).join("; ");
 }
 

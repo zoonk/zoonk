@@ -5,6 +5,9 @@ import { openPeriod } from "../../brands/billing/_utils/period";
 import { endAiCeiling } from "../money/_utils/ai-ceiling";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 
+/** Invented, as every price in the seed. */
+export const AI_PRICE_MICROS = 2_000_000;
+
 const REAIS_PER_DOLLAR = 5.65;
 const AI_INSIDE_CENTS = 20_000n;
 
@@ -35,6 +38,7 @@ export async function writeContract({
     await db
       .insert(tables.subscriptions)
       .values({
+        aiPriceMicros: AI_PRICE_MICROS,
         plan: TEAMS_PLAN.name,
         provider: "zoonk",
         referenceId: organizationId,

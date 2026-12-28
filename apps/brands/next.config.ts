@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
     // The root layout sits under `[lang]`, so URLs no route matches need `app/global-not-found.tsx`.
     globalNotFound: true,
-    turbopackFileSystemCacheForBuild: !process.env.VERCEL,
+    turbopackFileSystemCacheForBuild: !process.env.VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD,
     turbopackRustReactCompiler: true,
     ...localNextBuildExperimental(),
   },

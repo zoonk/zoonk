@@ -57,7 +57,7 @@ function studyPlan(
   if (short) {
     const art = language
       ? buddy("happy", 75, top, 193, -7)
-      : piece("geometryBoard", -34, top + 13, 199, -12) + piece("balance", 134, top + 36, 211, 9);
+      : piece("perspective", -34, top + 13, 199, -12) + piece("balance", 134, top + 36, 211, 9);
 
     return (
       art + fit(goal, 183, top + space * 0.57, 334, space * 0.37) + fit(plan, 531, top, 347, space)
@@ -71,8 +71,8 @@ function studyPlan(
 
   const art = language
     ? buddy("happy", 360 - size / 2, y - size * 0.87, size, -7)
-    : piece("geometryBoard", -100, y - size * 0.74, size, -13) +
-      piece("numberLine", 415, y - size * 0.68, size, 9) +
+    : piece("perspective", -100, y - size * 0.74, size, -13) +
+      piece("balance", 415, y - size * 0.68, size, 9) +
       buddy("cheer", 360 - size * 0.5, y - size * 0.86, size, 8);
 
   return (
@@ -87,7 +87,7 @@ function tutor({ screen, piece, buddy }: Parts, { height, short, top, space }: A
 
   if (short) {
     return (
-      piece("moleculeBuilder", 4, top + space * 0.12, 291, -9) +
+      piece("molecule", 4, top + space * 0.12, 291, -9) +
       buddy("kind", 79, top + space * 0.34, 210, 8) +
       fit(chat, 501, top, 416, space)
     );
@@ -98,7 +98,7 @@ function tutor({ screen, piece, buddy }: Parts, { height, short, top, space }: A
   const y = height - room * 0.2 - 650 * chat.ratio;
 
   return (
-    piece("moleculeBuilder", -24, y - room * 0.72, Math.min(640, room * 0.45 + 327), -9) +
+    piece("molecule", -24, y - room * 0.72, Math.min(640, room * 0.45 + 327), -9) +
     buddy("kind", 634 - size * 0.86, y - size * 0.95, size, 8) +
     chat.draw(35, y, 650)
   );
@@ -164,12 +164,12 @@ function single(
   const y = top + room * (space > 1100 ? 0.72 : 0.82);
 
   const accents: Record<string, string> = {
-    earth: "unitCircle",
+    earth: "waves",
     lesson: canvas.id === "duo" ? "balance" : "notationPlayer",
-    work: "numberLine",
+    work: "vaccine",
   };
 
-  const accent = accents[scene] ?? "geometryBoard";
+  const accent = accents[scene] ?? "perspective";
   const alone = ["intro", "reply", "speaking", "review"].includes(scene);
   const size = Math.min(alone ? 602 : 469, room * 0.81);
 
@@ -196,9 +196,9 @@ function content(req: Request, parts: Parts, area: Area) {
 
   if (scene === "motion") {
     return short
-      ? piece("wideTriangle", 24, top + 15, 321, -4) +
+      ? piece("wideScale", 24, top + 15, 321, -4) +
           piece("wideCurve", 353, top + space * 0.24, 337, 4)
-      : piece("wideTriangle", 21, top + 39, 642, -5) + piece("wideCurve", 68, height - 302, 633, 4);
+      : piece("wideScale", 21, top + 39, 642, -5) + piece("wideCurve", 68, height - 302, 633, 4);
   }
 
   const main = workingArea(req, parts);

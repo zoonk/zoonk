@@ -58,7 +58,8 @@ final class LessonPlayerDependencies {
           PlayableLesson(
             id: lesson.id, title: host.title, language: lesson.language,
             targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapterTitle,
-            steps: host.steps, summary: lesson.summary, tutorSuggestions: lesson.tutorSuggestions,
+            steps: host.steps, drawing: host.drawing, icons: host.icons, summary: lesson.summary,
+            tutorSuggestions: lesson.tutorSuggestions,
             appliedFigures: lesson.appliedFigures, pendingChangeId: lesson.pendingChangeId))
       }
     }
@@ -70,6 +71,8 @@ final class LessonPlayerDependencies {
 struct LessonHost: Sendable {
   let title: String
   let steps: [LessonStep]
+  var drawing: LessonDrawing?
+  var icons: [String: LessonIcon?]?
 }
 
 extension EnvironmentValues {
@@ -130,6 +133,7 @@ private struct LessonPlayerContent: View {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.lessonAudio) private var audio
+  @Environment(\.imageLoader) private var images
   @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var session
   @Environment(LearnerSummaryStore.self) private var learnerSummary: LearnerSummaryStore?
@@ -218,7 +222,7 @@ private struct LessonPlayerContent: View {
         }
         .lessonSaveVisit()
     }
-    .sheet(isPresented: isShowingExplainSheet, onDismiss: store.explainSheetClosed) {
+    .presentsSheet(isPresented: isShowingExplainSheet, onDismiss: store.explainSheetClosed) {
       if let state = store.state, let step = state.currentStep, let shown = ShownVerdict(state) {
         VerdictExplainSheet(close: store.closeExplain) {
           LessonExplainView(shown: shown, store: store, recap: state.recap)
@@ -231,11 +235,11 @@ private struct LessonPlayerContent: View {
         .environment(store.promptAudio)
       }
     }
-    .sheet(isPresented: isShowingAskSheet) {
+    .presentsSheet(isPresented: isShowingAskSheet) {
       LessonAskPanel(store: store, isBeside: false, practice: deferredStep)
         .zoonkSheet()
     }
-    .sheet(isPresented: $isShowingMap) {
+    .presentsSheet(isPresented: $isShowingMap) {
       if let lesson = store.lesson, let summary = lesson.summary {
         LessonMapSheet(title: lesson.title, summary: summary)
           .zoonkSheet()
@@ -302,6 +306,9 @@ private struct LessonPlayerContent: View {
       }
     }
     .environment(\.lessonAudio, sounds)
+    .environment(\.drawingStage, store.drawing)
+    .environment(\.lessonIcons, store.drawing?.book.icons ?? store.lesson?.icons ?? [:])
+    .task(id: store.drawing?.book.id) { await store.drawing?.load(from: images) }
     .onChange(of: store.state?.currentStep?.id) { sounds.stop() }
     // From here rather than the stage, which is made anew as a lesson comes back from its end.
     .announcesStatus(store.state?.noticeLine)
@@ -445,7 +452,7 @@ private struct LessonPlayerContent: View {
           let chapter = completionChapter(completion)
           let next = store.lesson.flatMap { chapter?.value?.nextPlannedLesson(after: $0.id) }
           LessonCompletionView(
-            completion: completion, correct: state.correctCount, answered: state.answeredCount,
+            completion: completion, correct: state.score.correct, answered: state.score.answered,
             soundsEnabled: store.soundsEnabled,
             guestEnding: guestEnding, triedGoalID: store.tried?.goalID,
             chapterRoute: chapter?.value.map(chapterRoute),
@@ -517,7 +524,7 @@ private struct LessonPlayerContent: View {
       if hasUnsentAnswer {
         isLeaving = true
       } else {
-        closeLesson()
+        router.leaveTask()
       }
     } label: {
       Label {
@@ -535,7 +542,7 @@ private struct LessonPlayerContent: View {
       titleVisibility: .visible
     ) {
       Button(role: .destructive) {
-        dismiss()
+        router.leaveTask()
       } label: {
         Text(
           "Leave", tableName: "Player")
@@ -549,16 +556,6 @@ private struct LessonPlayerContent: View {
     } message: {
       Text(
         "Your answer hasn’t been checked, so it won’t be kept.", tableName: "Player")
-    }
-  }
-
-  private func closeLesson() {
-    if isInStory, store.state?.completion?.summary?.block != nil,
-      router.tasks.dropLast().last == .session
-    {
-      router.task(at: router.tasks.count - 2).wrappedValue = nil
-    } else {
-      dismiss()
     }
   }
 
@@ -723,9 +720,9 @@ private struct LessonPlayerContent: View {
     if let tune = playing?.set.tune {
       Text(verbatim: tune)
     } else if let lesson = store.lesson {
-      Text(lesson.title)
+      Text(withSigns: lesson.title)
     } else if case .waiting(let outline, _) = store.screen {
-      Text(outline.title)
+      Text(withSigns: outline.title)
     } else {
       Text("Lesson", tableName: "Player", comment: "Names a lesson's screen until its title loads")
     }
@@ -791,7 +788,7 @@ private struct UnsavedAnswersButton: View {
       }
     }
     .tint(.mutedForeground)
-    .popover(isPresented: $explains) {
+    .presentsPopover(isPresented: $explains) {
       Text(
         "Some answers aren’t saved yet. We’ll keep trying while this lesson is open.",
         tableName: "Player"

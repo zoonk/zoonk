@@ -21,6 +21,7 @@ import {
   badRequestResponse,
   errorResponse,
   forbiddenResponse,
+  guestRefusalResponse,
   jsonBody,
   jsonResponse,
   notFoundResponse,
@@ -83,7 +84,7 @@ export const researchSourcePaths = {
   "/research": {
     post: {
       description:
-        "Starts research for one of the learner's goals: an exam's blueprint, the current law or documentation a goal depends on, or a big learn goal's reference syllabi. Research runs once per goal: asking again returns the run that researched it, running or done, and only a failed run starts over. With `sourceIds`, the learner's own uploads, it answers the goal's open upload request, once: the ask is cleared at once, research reads the uploads instead of searching, and the goal's curriculum is rebuilt from them once research has read them. Each upload answers a goal's request once. A pending read settles before research starts, and when none of the uploads yield text the request reopens.",
+        "Starts research for one of the learner's goals: an exam's blueprint, the current law or documentation a goal depends on, or a big learn goal's reference syllabi. Research runs once per goal: asking again returns the run that researched it, running or done, and only a failed run starts over, which counts as small AI help (a refusal is `SLOW_DOWN` or `USAGE_LIMIT_REACHED`). With `sourceIds`, the learner's own uploads, it answers the goal's open upload request, once: the ask is cleared at once, research reads the uploads instead of searching, and the goal's curriculum is rebuilt from them once research has read them. Each upload answers a goal's request once. A pending read settles before research starts, and when none of the uploads yield text the request reopens.",
       operationId: "createResearch",
       requestBody: jsonBody(createResearchRequestSchema),
       responses: {
@@ -92,10 +93,13 @@ export const researchSourcePaths = {
           "Research started, or the goal's research run to follow",
         ),
         ...authenticatedResourceErrors,
+        "402": paymentRequiredResponse,
+        "403": guestRefusalResponse,
         "409": errorResponse(
           "The goal has no upload request to answer (`CONFLICT`), or research already read every upload in an earlier answer to this goal (`UPLOAD_ALREADY_READ`): sending the same document again reads nothing new, so the learner needs a different one",
         ),
         "422": errorResponse("No readable text in the submitted uploads (`UPLOAD_UNREADABLE`)"),
+        "429": tooManyRequestsResponse,
       },
       summary: "Research the dated sources a goal depends on",
     },

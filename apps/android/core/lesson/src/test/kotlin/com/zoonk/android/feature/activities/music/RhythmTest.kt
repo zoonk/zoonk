@@ -22,28 +22,19 @@ class RhythmTest {
     @Test
     fun theDevicesSteadyDelayIsTakenOutBeforeEachTapIsJudged() {
         assertEquals(
-            RhythmResults(
-                0,
-                listOf(hit(0, TapStatus.OnTime), hit(-10, TapStatus.OnTime), hit(20, TapStatus.OnTime), hit(0, TapStatus.OnTime)),
-            ),
+            listOf(hit(0, TapStatus.OnTime), hit(-10, TapStatus.OnTime), hit(20, TapStatus.OnTime), hit(0, TapStatus.OnTime)),
             results(listOf(150.0, 640.0, 1170.0, 1650.0), tolerance = 60),
         )
     }
 
     @Test
-    fun earlyLateAndMissedHitsAreNamedAndExtraTapsCounted() {
+    fun earlyLateAndMissedHitsAreNamed() {
         assertEquals(
-            RhythmResults(
-                1,
-                listOf(hit(0, TapStatus.OnTime), hit(-80, TapStatus.Early), hit(100, TapStatus.Late), hit(0, TapStatus.OnTime)),
-            ),
+            listOf(hit(0, TapStatus.OnTime), hit(-80, TapStatus.Early), hit(100, TapStatus.Late), hit(0, TapStatus.OnTime)),
             results(listOf(0.0, 420.0, 1100.0, 1500.0, 1520.0), tolerance = 50),
         )
         assertEquals(
-            RhythmResults(
-                0,
-                listOf(hit(0, TapStatus.OnTime), hit(0, TapStatus.OnTime), hit(null, TapStatus.Missed), hit(null, TapStatus.Missed)),
-            ),
+            listOf(hit(0, TapStatus.OnTime), hit(0, TapStatus.OnTime), hit(null, TapStatus.Missed), hit(null, TapStatus.Missed)),
             results(listOf(0.0, 500.0), tolerance = 50),
         )
     }
@@ -51,14 +42,11 @@ class RhythmTest {
     @Test
     fun aMeasuredDelayIsTakenOutAndOnlyASmallShiftIsForgiven() {
         assertEquals(
-            RhythmResults(
-                0,
-                listOf(hit(10, TapStatus.OnTime), hit(-20, TapStatus.OnTime), hit(70, TapStatus.Late), hit(-10, TapStatus.OnTime)),
-            ),
+            listOf(hit(10, TapStatus.OnTime), hit(-20, TapStatus.OnTime), hit(70, TapStatus.Late), hit(-10, TapStatus.OnTime)),
             results(listOf(130.0, 600.0, 1190.0, 1610.0), tolerance = 50, deviceDelayMs = 120.0),
         )
         assertEquals(
-            RhythmResults(0, List(4) { hit(40, TapStatus.OnTime) }),
+            List(4) { hit(40, TapStatus.OnTime) },
             results(listOf(100.0, 600.0, 1100.0, 1600.0), tolerance = 50, deviceDelayMs = 0.0),
         )
     }
@@ -68,16 +56,6 @@ class RhythmTest {
         assertEquals(1, Rhythm.worstHit(listOf(hit(-80, TapStatus.Early), hit(120, TapStatus.Late)))?.index)
         assertEquals(1, Rhythm.worstHit(listOf(hit(120, TapStatus.Late), hit(null, TapStatus.Missed)))?.index)
         assertNull(Rhythm.worstHit(listOf(hit(5, TapStatus.OnTime))))
-    }
-
-    @Test
-    fun theDevicesDelayIsTheMedianTapAfterEachClickWithinLimits() {
-        val clicks = listOf(1000.0, 2000.0, 3000.0, 4000.0, 5000.0, 6000.0)
-
-        assertEquals(105, Rhythm.estimateDeviceDelay(clicks, 1000.0, listOf(1110.0, 2090.0, 3130.0, 4100.0, 5120.0, 6095.0)))
-        assertNull(Rhythm.estimateDeviceDelay(clicks, 1000.0, listOf(1110.0, 2090.0, 3130.0)))
-        assertEquals(450, Rhythm.estimateDeviceDelay(clicks, 1000.0, clicks.map { it + 450 }))
-        assertNull(Rhythm.estimateDeviceDelay(clicks, 1000.0, listOf(880.0, 1890.0, 2880.0, 3890.0, 4880.0)))
     }
 
     private val sonClave = RhythmFields("x..x..x...x.x...", rounds = 2, stepsPerBeat = 4, tempo = 90, toleranceMs = 100)
@@ -115,17 +93,5 @@ class RhythmTest {
             sonClave.hitSteps.map { 10.0 + it * 60.0 / 90 / 4 },
             schedule.clicks.filter { it.kind == MusicClick.Hit }.map { it.heardAt },
         )
-    }
-
-    @Test
-    fun theSoundCheckCountsInThenAsksForATapOnEachClick() {
-        val check = SoundCheckSchedule(start = 10.0)
-
-        assertEquals(9, check.clicks.size)
-        assertEquals(MusicClick.Accent, check.clicks[3].kind)
-        assertEquals(listOf(13000.0, 14000.0, 15000.0, 16000.0, 17000.0, 18000.0), check.clicksMs)
-        assertNull(check.click(12.5))
-        assertEquals(2, check.click(14.2))
-        assertEquals(6, check.click(18.9))
     }
 }

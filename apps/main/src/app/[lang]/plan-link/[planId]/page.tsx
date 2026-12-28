@@ -54,7 +54,7 @@ async function PlanReadout({ outline }: { outline: PathLinkOutline }) {
 
   return (
     <div className="mt-6 flex max-w-xl flex-col gap-3" data-slot="plan-link-readout">
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
+      <div className="flex flex-wrap items-baseline gap-x-8 gap-y-1">
         <p className={READOUT_CLASS}>
           {t.rich(
             "{count, plural, one {<strong>#</strong> lesson} other {<strong>#</strong> lessons}}",

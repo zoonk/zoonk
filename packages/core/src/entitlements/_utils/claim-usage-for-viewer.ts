@@ -7,6 +7,7 @@ import { type ClaimSubject } from "./find-sponsor";
 import { lockUsageForViewer } from "./usage-lock";
 
 type ClaimInput = {
+  costMicros?: number;
   tutorRevision?: number;
   generated: boolean;
   preparing?: boolean;
@@ -25,6 +26,7 @@ export async function claimUsageForViewer(input: ClaimInput): Promise<UsageDecis
 
 /** `recorded` is false when the target was already claimed, so only the first request does the work. */
 export function claimUsageRecordForViewer({
+  costMicros,
   tutorRevision,
   generated,
   preparing = false,
@@ -38,6 +40,7 @@ export function claimUsageRecordForViewer({
     await lockUsageForViewer({ transaction, userId: viewer.userId });
 
     const claim = await claimUsageInTransaction({
+      costMicros,
       generated,
       kind,
       now,

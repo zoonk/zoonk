@@ -37,8 +37,6 @@ sealed interface TodayTap {
     /** Start or Continue, and Enter. */
     data object Next : TodayTap
 
-    data object PracticeInstead : TodayTap
-
     data class Stop(
         val key: String,
     ) : TodayTap
@@ -82,9 +80,6 @@ class TodayViewModel(
         tap: TodayTap,
     ) {
         if (pending != null) return
-        if (tap == TodayTap.PracticeInstead) {
-            return open(model.read, tap, StopRef(model.goalId, stop.practiceKey ?: return))
-        }
         val lesson = model.writtenLesson(stop)
         val destination =
             when {

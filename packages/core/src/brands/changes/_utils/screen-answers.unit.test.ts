@@ -1,18 +1,9 @@
-import {
-  activityContentFixtures,
-  regionPractice,
-  tableFixtures,
-} from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, regionPractice } from "@zoonk/testing/fixtures/activity-contents";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { getActivityExpected } from "../../../library/activities/activity-expected";
 import { activityContentSchema } from "../../../library/activities/activity-templates";
-import {
-  isKeyedByPart,
-  isPartId,
-  isPartReference,
-} from "../../../library/activities/part-references";
-import { sceneSolution } from "../../../library/activities/templates/scene";
+import { isPartId, isPartReference } from "../../../library/activities/part-references";
 import { changesLine, readScreen } from "./screen-lines";
 
 type Json = JsonObject[string] | undefined;
@@ -82,11 +73,7 @@ function readKey(content: JsonObject): string | null {
   }
 
   try {
-    const { data } = parsed;
-
-    return JSON.stringify(
-      data.template === "scene" ? sceneSolution(data.fields) : getActivityExpected(data),
-    );
+    return JSON.stringify(getActivityExpected(parsed.data));
   } catch {
     return null;
   }
@@ -117,11 +104,7 @@ function findHidden(content: JsonObject): string[] {
 
 /** Whether something else in the activity finds a part by `id`, so another part under it matters. */
 function isNamed(content: JsonObject, id: Json): boolean {
-  return listPaths(content).some(
-    (path) =>
-      (isPartReference(path) && readAt(content, path) === id) ||
-      (isKeyedByPart(path.slice(0, -1)) && path.at(-1) === id),
-  );
+  return listPaths(content).some((path) => isPartReference(path) && readAt(content, path) === id);
 }
 
 /** Every two parts of one list with one field the other way around, where another answer is right. */
@@ -162,18 +145,10 @@ function sayAdded(content: object): string[] {
   );
 }
 
-const { spreadsheet: _spreadsheet, ...purchases } = activityContentFixtures.fillTable.fields;
-
 const activities = [
   ...Object.entries(activityContentFixtures),
-  ...Object.entries(tableFixtures),
-  ["a table outside a spreadsheet", { ...activityContentFixtures.fillTable, fields: purchases }],
   ["region", regionPractice],
 ] as const;
-
-function namedFact(label: string, text: string) {
-  return { label, value: { kind: "label", text } };
-}
 
 describe("what decides the right answer, in a review", () => {
   it.each(activities)("reads differently once another answer is right: %s", (_, content) => {
@@ -191,46 +166,13 @@ describe("what decides the right answer, in a review", () => {
   );
 
   it("is told in the words a learner reads", () => {
-    const { categorize, fillTable, findError, matchPairs, processOrder } = activityContentFixtures;
+    const { categorize, findError, matchPairs, processOrder } = activityContentFixtures;
 
     expect(sayAdded(categorize)).toContain("Burning wood → New substance");
     expect(sayAdded(findError)).toContain("✓ 2. Down 20%: 120 × 0.8 = 100");
 
-    expect(sayAdded(fillTable).filter((line) => line.startsWith("✓"))).toStrictEqual([
-      "✓ Item → Mercado",
-      "✓ Valor (R$) → 47 R$",
-      "✓ Item → Farmácia",
-      "✓ Valor (R$) → 23 R$",
-    ]);
-
     expect(sayAdded(matchPairs)).toContain("embarazada → pregnant");
     expect(sayAdded(processOrder)).toContain("1. Chlorophyll absorbs sunlight");
-  });
-
-  it("tells what a table's button says from the label beside it", () => {
-    const { fillTable } = activityContentFixtures;
-    const { chips, source } = fillTable.fields;
-
-    const withRooms = (first: object, second: object) => ({
-      ...fillTable,
-      fields: {
-        ...fillTable.fields,
-        source: {
-          ...source,
-          facts: source.facts.map((fact) => ({
-            ...fact,
-            ...(fact.id === chips[1]?.fact && first),
-            ...(fact.id === chips[5]?.fact && second),
-          })),
-        },
-      },
-    });
-
-    const [whole, split] = [namedFact("", "Room 101"), namedFact("Room", "101")];
-    const lines = sayAdded(withRooms(whole, split));
-
-    expect(lines).toContain("✓ Item → 101");
-    expect(lines).not.toStrictEqual(sayAdded(withRooms(split, whole)));
   });
 
   it.each([

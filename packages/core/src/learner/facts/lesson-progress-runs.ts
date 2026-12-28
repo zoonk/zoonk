@@ -32,6 +32,19 @@ export async function readLastLessonFinish(
   return findLastLessonFinish({ lessonId, organizationId, userId });
 }
 
+export async function readLinkedGuestIds(userId: string) {
+  "use cache: private";
+
+  cacheTag(getUserProgressCacheTag(userId));
+
+  const account = await db.query.users.findFirst({
+    columns: { guestIds: true },
+    where: { id: userId },
+  });
+
+  return account?.guestIds ?? [];
+}
+
 async function readLessonProgressRuns(userId: string, lessonId: string, organizationId?: string) {
   "use cache: private";
 

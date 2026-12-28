@@ -115,7 +115,12 @@ export type AnswerOutcome =
 export type AttachedSource = { id: string; readStatus: SourceReadStatus; title: string };
 
 /** The material a goal is sent with; the draft keeps it from then on. */
-export type SentMaterial = { materialIntent?: "exam" | "understand"; sourceIds?: string[] };
+export type SentMaterial = {
+  /** The draft the material was added to, whose answered questions still hold. */
+  answersFrom?: string;
+  materialIntent?: "exam" | "understand";
+  sourceIds?: string[];
+};
 
 /** `availableAt` is when a cap over the last 30 days gives back its next use. */
 export type UsageCap = {

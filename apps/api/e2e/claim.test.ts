@@ -49,12 +49,19 @@ function codeField(page: Page) {
   return page.getByRole("textbox", { name: "Code from the email" });
 }
 
+/** This suite has no company sites, so where the page goes is read from the request. */
+function sentBack({ page, site }: { page: Page; site: string }) {
+  return page.waitForRequest(
+    (request) =>
+      request.isNavigationRequest() && request.url().startsWith(`${site}/auth/callback?`),
+  );
+}
+
 test.describe("Entering the code for a company's page", () => {
   test("a founder with no account signs in with it and goes straight back with the address proved", async ({
     page,
   }) => {
     const { claimUrl, email, mailed, organizationId, path, site } = await askedCode();
-    await page.route(`${site}/**`, (route) => route.fulfill({ body: "The company's page" }));
     await page.goto(path);
 
     await expect(page.getByText(email)).toBeVisible();
@@ -64,10 +71,10 @@ test.describe("Entering the code for a company's page", () => {
       claimUrl,
     );
 
+    const back = sentBack({ page, site });
     await codeField(page).fill(await mailed());
-    await page.waitForURL(`${site}/auth/callback?**`);
 
-    expect(new URL(page.url()).searchParams.get("token")).toBeTruthy();
+    expect(new URL((await back).url()).searchParams.get("token")).toBeTruthy();
 
     const { id: sessionId } = foundRow(
       await db.query.sessions.findFirst({ where: { user: { email } } }),
@@ -88,7 +95,6 @@ test.describe("Entering the code for a company's page", () => {
   test("a wrong code is gone after one try, and a new one signs in", async ({ page }) => {
     const { mailed, path, site } = await askedCode();
     const first = await mailed();
-    await page.route(`${site}/**`, (route) => route.fulfill({ body: "The company's page" }));
     await page.goto(path);
     await codeField(page).fill(first === "12345678" ? "87654321" : "12345678");
 
@@ -102,7 +108,8 @@ test.describe("Entering the code for a company's page", () => {
 
     expect(second).not.toBe(first);
 
+    const back = sentBack({ page, site });
     await codeField(page).fill(second);
-    await page.waitForURL(`${site}/auth/callback?**`);
+    await back;
   });
 });

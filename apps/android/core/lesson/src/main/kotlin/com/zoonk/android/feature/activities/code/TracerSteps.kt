@@ -3,9 +3,9 @@ package com.zoonk.android.feature.activities.code
 import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.activities.jsNumberText
 import com.zoonk.android.feature.player.model.ActivityAnswer
-import com.zoonk.api.models.TutorActivityCodeTracerFieldsPausesInner as Pause
-import com.zoonk.api.models.TutorActivityCodeTracerFieldsTraceInner as TraceStep
-import com.zoonk.api.models.TutorActivityCodeTracerFieldsTraceInnerValuesInnerValue as TraceValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsPausesInner as Pause
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsTraceInner as TraceStep
+import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeTracerFieldsTraceInnerValuesInnerValue as TraceValue
 
 /** A watched variable at a step: [previous] is its value one step before, null when it had none. */
 data class WatchedValue(
@@ -61,13 +61,7 @@ internal fun firstStep(
     return if (asksFirst || readsFirst) -1 else 0
 }
 
-/** The pause stepping forward from [step] reaches, by its index: the first one there still without a prediction. */
-internal fun upcomingPause(
-    pauses: List<Pause>,
-    predictions: Map<String, String>,
-    step: Int,
-): IndexedValue<Pause>? = blockingPause(pauses, predictions, step) ?: pauses.withIndex().firstOrNull { it.value.step == step + 1L }
-
+/** The question the line after [step] waits for, by its index. */
 internal fun blockingPause(
     pauses: List<Pause>,
     predictions: Map<String, String>,

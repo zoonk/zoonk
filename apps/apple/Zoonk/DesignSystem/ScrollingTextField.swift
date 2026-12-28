@@ -49,6 +49,11 @@ struct ScrollingTextField: UIViewRepresentable {
     field.returnKeyType = returnKey
     field.autocorrectionType = context.environment.autocorrectionDisabled ? .no : .default
     field.isScrollEnabled = growsFrom == nil
+    // A field that fills its page has no scroll around it to swipe the keyboard away with, and its
+    // Return is a line break.
+    let fillsPage = growsFrom == nil && lines == nil
+    field.keyboardDismissMode = fillsPage ? .interactive : .none
+    field.alwaysBounceVertical = fillsPage
     // Read-only refuses each change instead of turning editing off, which would drop the focus. A
     // focused field turns editing off after this update, since that drops the focus too.
     let isEnabled = context.environment.isEnabled

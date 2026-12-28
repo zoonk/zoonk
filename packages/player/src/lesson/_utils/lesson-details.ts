@@ -5,6 +5,8 @@ const NO_SCRIPT_CHOICES: ScriptChoice[] = [];
 
 export function lessonDetails(lesson: LessonPlayerLessonInput) {
   return {
+    drawing: lesson.drawing,
+    icons: lesson.icons,
     id: lesson.id,
     language: lesson.language,
     readingScript: lesson.readingScript ?? null,

@@ -6,6 +6,10 @@ extension EnvironmentValues {
   @Entry fileprivate var isKeyboardStale = false
   /// The keyboard is up, or rising, over the window.
   @Entry var isKeyboardShown = false
+  /// The keyboard leaves less height than a screen's top bar, a two-line bottom bar and one line to
+  /// write on take, as on an iPhone held sideways. The question and the field it's answered in then
+  /// get all of it, and the bars wait for the keyboard to go.
+  @Entry var keyboardFillsWindow = false
 }
 
 extension View {
@@ -23,10 +27,34 @@ extension View {
     modifier(IgnoresStaleKeyboard())
   }
 
-  /// A page's bar at its bottom edge, over the keyboard while one shows.
-  func bottomSafeAreaBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
-    safeAreaBar(edge: .bottom, content: bar)
+  /// A page's bar at its bottom edge, over the keyboard while one shows. Where the keyboard leaves
+  /// the page no height to spare, the bar and the navigation bar wait for it to go
+  /// (`keyboardFillsWindow`); a bar that `holdsField` stays with what's being typed in it.
+  func bottomSafeAreaBar<Bar: View>(holdsField: Bool = false, @ViewBuilder _ bar: () -> Bar)
+    -> some View
+  {
+    modifier(BottomSafeAreaBar(holdsField: holdsField, bar: bar()))
       .ignoresStaleKeyboard()
+  }
+}
+
+private struct BottomSafeAreaBar<Bar: View>: ViewModifier {
+  let holdsField: Bool
+  let bar: Bar
+
+  @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
+  @Environment(\.isInSheet) private var isInSheet
+
+  private var leaves: Bool { keyboardFillsWindow && !isInSheet }
+
+  func body(content: Content) -> some View {
+    content
+      .safeAreaBar(edge: .bottom) {
+        if !leaves || holdsField {
+          bar
+        }
+      }
+      .toolbarVisibility(leaves ? .hidden : .automatic, for: .navigationBar)
   }
 }
 
@@ -34,18 +62,22 @@ private struct KeyboardFollower: ViewModifier {
   @State private var isAway = false
   @State private var isStale = false
   @State private var isShown = false
+  @State private var fillsWindow = false
+  @State private var windowHeight: CGFloat = 0
 
   func body(content: Content) -> some View {
     content
       .environment(\.isKeyboardStale, isStale)
       .environment(\.isKeyboardShown, isShown)
+      .environment(\.keyboardFillsWindow, fillsWindow)
       // With its insets, the window's size, which a keyboard doesn't change.
       .onGeometryChange(for: CGSize.self) { proxy in
         let insets = proxy.safeAreaInsets
         return CGSize(
           width: proxy.size.width + insets.leading + insets.trailing,
           height: proxy.size.height + insets.top + insets.bottom)
-      } action: { _ in
+      } action: { window in
+        windowHeight = window.height
         if isAway { isStale = true }
       }
       .onReceive(
@@ -53,12 +85,14 @@ private struct KeyboardFollower: ViewModifier {
       ) { _ in
         isAway = true
         isShown = false
+        fillsWindow = false
       }
       .onReceive(
         NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)
-      ) { _ in
+      ) { notification in
         isAway = false
         isShown = true
+        fillsWindow = leavesTooLittle(notification)
 
         if isStale {
           // The keyboard's own rise: the bar leaves the bottom edge here, not as the safe area
@@ -66,6 +100,12 @@ private struct KeyboardFollower: ViewModifier {
           withAnimation(.spring(response: 0.28, dampingFraction: 1)) { isStale = false }
         }
       }
+  }
+
+  private func leavesTooLittle(_ shown: Notification) -> Bool {
+    guard let keyboard = shown.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+    else { return false }
+    return windowHeight > 0 && windowHeight - keyboard.height < 240
   }
 }
 

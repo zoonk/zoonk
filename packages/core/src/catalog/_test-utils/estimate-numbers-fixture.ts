@@ -14,7 +14,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 
 const NUMBERS_TODAY = "2020-09-28";
-export const NUMBERS_NOW = new Date(`${NUMBERS_TODAY}T12:00:00Z`);
+const NUMBERS_NOW = new Date(`${NUMBERS_TODAY}T12:00:00Z`);
 const LESSONS_PER_CHAPTER = 4;
 const AUTHORED_LESSON_MINUTES = 5;
 const QUESTION_SUBJECTS = 4;
@@ -25,7 +25,7 @@ const SUBJECT_NAMES = ["Math", "Science", "Languages", "Humanities", "Essay"];
 
 export async function estimateNumbersFixture() {
   const [course, blueprint, skills] = await Promise.all([
-    courseFixture({ format: "exam", isPublished: true, visibility: "public" }),
+    courseFixture({ isPublished: true, visibility: "public" }),
     examBlueprintFixture({
       structure: blueprintStructure({
         mock: {
@@ -86,12 +86,7 @@ export async function estimateNumbersFixture() {
     })),
   };
 
-  await examSkillGraphFixture({
-    blueprint,
-    generatedAt: NUMBERS_NOW,
-    graph,
-    primaryCourseId: course.id,
-  });
+  await examSkillGraphFixture({ blueprint, generatedAt: NUMBERS_NOW, graph });
 
   return { blueprint, chapters, course, graph, skills };
 }

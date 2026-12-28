@@ -2,8 +2,6 @@ import { clamp } from "@zoonk/utils/clamp";
 
 export type SnapRange = { max: number; min: number; step: number };
 
-export { isMultiple } from "@zoonk/core/library/activities/control-grid";
-
 const KEY_STEPS: Readonly<Record<string, number>> = {
   ArrowDown: -1,
   ArrowLeft: -1,

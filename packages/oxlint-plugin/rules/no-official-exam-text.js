@@ -33,6 +33,7 @@ const OFFICIAL_FILES = [
   "library/exams/check-freshness.ts",
   "library/exams/exam-identity.ts",
   "library/exams/exam-learners.ts",
+  "library/exams/find-named-exam.ts",
   "library/exams/find-same-exam.ts",
   "library/exams/notice-formats.ts",
   "library/exams/notice-reading.ts",

@@ -4,6 +4,7 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { makeFailures } from "./fake-stripe-failures";
 import { makeInvoiceItems, makeInvoices, toPlanInvoice } from "./fake-stripe-invoices";
 import { makePauses } from "./fake-stripe-pauses";
+import { COMPANY_PRICE, makePrices } from "./fake-stripe-prices";
 import {
   type Row,
   change,
@@ -21,13 +22,6 @@ import type Stripe from "stripe";
 /** Stripe counts each month from the first one, on its own clock: January 31, February 28, March 31. */
 const monthAfter = (start: number, months: number) =>
   addMonths(new Date(start * MS_PER_SECOND), months).getTime() / MS_PER_SECOND;
-
-const COMPANY_PRICE = {
-  currency: "usd",
-  id: "price_company",
-  recurring: { interval: "month", interval_count: 1 },
-  unit_amount: 4900,
-};
 
 /** A payment of an invoice that just succeeded. */
 export function paidNow(amount = COMPANY_PRICE.unit_amount) {
@@ -54,8 +48,6 @@ function toCancelAt(
 
   return withMonth === false || cancelAt === "" ? { cancel_at: null } : {};
 }
-
-const prices = { list: async () => ({ data: [COMPANY_PRICE] }) };
 
 const SECONDS_APART = 5;
 
@@ -90,12 +82,14 @@ const billingPortal = {
 };
 
 function newSubscription({
+  aiPriceId,
   customer,
   invoice,
   method,
   organizationId,
   start,
 }: {
+  aiPriceId?: string;
   customer: string;
   invoice: string;
   method: string;
@@ -112,9 +106,53 @@ function newSubscription({
     ended_at: null,
     items: { data: [{ current_period_end: monthAfter(start, 1), current_period_start: start }] },
     latest_invoice: invoice,
-    metadata: { kind: "company", organizationId },
+    metadata: { kind: "company", organizationId, ...(aiPriceId && { aiPriceId }) },
     start_date: start,
     status: "active",
+  };
+}
+
+function makeSubscriptions(
+  rows: ReturnType<typeof makeRows>,
+  periodEnds: ReadonlyMap<string, number>,
+) {
+  return {
+    cancel: async (id: string) => {
+      if (get(rows.subscriptions, id).ended_at) {
+        throw new Error(`No such subscription: '${id}'`);
+      }
+
+      return change(rows.subscriptions, id, {
+        ended_at: Math.floor(Date.now() / 1000),
+        status: "canceled",
+      });
+    },
+    list: ({ customer, status }: { customer: string; status: string }) =>
+      page(
+        ofCustomer(rows.subscriptions, customer).filter(
+          (row) => status === "all" || row.status === status,
+        ),
+      ),
+    retrieve: async (id: string, options?: { expand?: string[] }) => {
+      const found = get(rows.subscriptions, id);
+
+      return options?.expand?.includes("latest_invoice")
+        ? { ...found, latest_invoice: get(rows.invoices, String(found.latest_invoice)) }
+        : found;
+    },
+    update: async (id: string, data: Record<string, unknown>) => {
+      const { ended_at: endedAt, metadata } = get(rows.subscriptions, id);
+
+      if (endedAt) {
+        throw new Error("A canceled subscription can only update its metadata");
+      }
+
+      return change(rows.subscriptions, id, {
+        ...data,
+        ...toCancelAt(data, periodEnds.get(id)),
+        metadata: { ...metadata, ...toRecord(data.metadata) },
+      });
+    },
   };
 }
 
@@ -122,6 +160,7 @@ function newSubscription({
 export function createFakeStripe() {
   const rows = makeRows();
   const periodEnds = new Map<string, number>();
+  const prices = makePrices();
   const { forgetKeys, insert } = makeInsert();
   const { events, ...pauses } = makePauses({ insert, monthAfter, periodEnds, rows });
 
@@ -133,45 +172,8 @@ export function createFakeStripe() {
     invoiceItems: makeInvoiceItems(rows, insert),
     invoices: makeInvoices(rows, insert),
     ...makeRefunds(rows.refunds, insert),
-    prices,
-    subscriptions: {
-      cancel: async (id: string) => {
-        if (get(rows.subscriptions, id).ended_at) {
-          throw new Error(`No such subscription: '${id}'`);
-        }
-
-        return change(rows.subscriptions, id, {
-          ended_at: Math.floor(Date.now() / 1000),
-          status: "canceled",
-        });
-      },
-      list: ({ customer, status }: { customer: string; status: string }) =>
-        page(
-          ofCustomer(rows.subscriptions, customer).filter(
-            (row) => status === "all" || row.status === status,
-          ),
-        ),
-      retrieve: async (id: string, options?: { expand?: string[] }) => {
-        const found = get(rows.subscriptions, id);
-
-        return options?.expand?.includes("latest_invoice")
-          ? { ...found, latest_invoice: get(rows.invoices, String(found.latest_invoice)) }
-          : found;
-      },
-      update: async (id: string, data: Record<string, unknown>) => {
-        const { ended_at: endedAt, metadata } = get(rows.subscriptions, id);
-
-        if (endedAt) {
-          throw new Error("A canceled subscription can only update its metadata");
-        }
-
-        return change(rows.subscriptions, id, {
-          ...data,
-          ...toCancelAt(data, periodEnds.get(id)),
-          metadata: { ...metadata, ...toRecord(data.metadata) },
-        });
-      },
-    },
+    prices: prices.client,
+    subscriptions: makeSubscriptions(rows, periodEnds),
   };
 
   const { fail, failing } = makeFailures(rows);
@@ -249,10 +251,13 @@ export function createFakeStripe() {
         subscription,
       }),
     addSubscription({
+      aiPriceId,
       customer,
       organizationId,
       startsAt,
     }: {
+      /** What its checkout named; one from before checkouts did has none. */
+      aiPriceId?: string;
       customer: string;
       organizationId: string;
       startsAt: Date;
@@ -264,6 +269,7 @@ export function createFakeStripe() {
       const subscription = insert(
         rows.subscriptions,
         newSubscription({
+          aiPriceId,
           customer,
           invoice,
           // Each is bought with a card of its own.
@@ -287,6 +293,7 @@ export function createFakeStripe() {
     /** The next calls about a customer go unanswered, or none does. */
     fail,
     forgetKeys,
+    prices,
     renew,
     ...pauses,
     rows,

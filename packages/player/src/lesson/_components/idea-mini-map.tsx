@@ -5,8 +5,14 @@ const ROW_GAP = 12;
 const PAD = 6;
 const SCALE = 1.25;
 
-export function IdeaMiniMap({ count, current }: { count: number; current: number }) {
-  const slots = getIdeaSlots(count);
+export function IdeaMiniMap({
+  current,
+  ideas,
+}: {
+  current: number;
+  ideas: Parameters<typeof getIdeaSlots>[0];
+}) {
+  const slots = getIdeaSlots(ideas);
   const rows = getSlotRows(slots);
   const top = rows.first * ROW_GAP - PAD;
   const height = (rows.last - rows.first) * ROW_GAP + PAD * 2;

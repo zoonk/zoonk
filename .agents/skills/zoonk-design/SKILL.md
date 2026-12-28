@@ -41,9 +41,9 @@ These roles each have one piece and one way on every app screen. A screen never 
 - **A button.** Its label and at most one glyph. The main action that Enter presses is an `EnterButton`, and ⏎ is its one glyph, where the spinner goes while it works. A button Enter doesn't press may have one icon, or trail a chevron (`FORWARD_ICON`) when it goes forward. Never an arrow.
 - **The small line over a title.** `Eyebrow` (`@zoonk/learn/_components/eyebrow`): a chip written as a sentence, never mono, uppercase or plain text, over a task's, a card's, a sheet's or a question's title. A page's own title has no line over it, and something finished says so in its title, never in a chip.
 - **Paying.** The action reads "Subscribe", everywhere: never the plan's name or another verb ([the words learners never see](../../../packages/i18n/.eloqnt/styleguide.en.md#plain-words-first)).
-- **A paid feature.** Looks like any other: no badge, chip or card says it's paid. `SubscribeGate` shows once, when the learner tries to use it ([Subscribing and limits](references/limits.md)).
+- **A paid feature.** Looks like any other. `SubscribeGate` shows once, when a learner tries it ([Subscribing and limits](references/limits.md)).
 - **The "none" answer.** Skip. A step with Skip has no "None of these" or "Nothing to add" option.
-- **A check's verdict, a task's end and the buddy's button.** `VerdictBar` in the bottom bar, a story of `Stage` screens, and the bar's `ask`: read [the study loop](references/study-loop.md) before changing a question, a result, what follows a task or a bar that offers the buddy.
+- **A check's verdict, a task's end and the buddy's button.** `VerdictBar` in the bar, `Stage` screens and the bar's `ask`: read [the study loop](references/study-loop.md) and [typing](references/typing.md) before changing a question, a result, a task's end or the buddy's bar.
 - **A limit.** `LimitRow`, where the thing it limits is started, from three left ([a cap](references/limits.md#a-cap)).
 
 A [marketing page](references/marketing-pages.md) is outside a page's top and a screen's main action: its top is the public header over a first screen with its own room, and its one action sits in the page, shown in `BottomBar` once the page's own has scrolled away.
@@ -73,9 +73,9 @@ The landing page, the catalog, public course, chapter and lesson pages, pricing,
 - **Honest progress.** Show progress as it is, from the person's own work, and never promise a result. Follow the [English style guide](../../../packages/i18n/.eloqnt/styleguide.en.md) for progress wording.
 - **Guided tasks.** A task shows where the learner is, what's left and that leaving keeps their work, with its frame (the bar's progress, a meter, the bottom bar's actions) before any line of text. Every place to stop has one next step.
 - **Kind motivation.** Rewards come from learning, and what earns one shows where it's earned (a mission's row, a fight's pass mark). Nothing is random or sold, mistakes cost nothing, and nothing creates guilt or streak anxiety.
-- **Finished moments.** A task ends with one screen for each thing it earned, including the block or stage it finished ([the story](references/study-loop.md#a-tasks-end-is-a-story)).
+- **Finished moments.** A task ends with one screen for each thing it earned, its block or stage included ([the story](references/study-loop.md#a-tasks-end-is-a-story)).
 - **Learning is light; tests are tests.** In lessons, practice and review, the verdict comes at the smallest step the learner takes, and after a miss they try again at once. A verdict held until the end, an exam-hard question and a clock belong only on a screen that says it's a test, and a mock's clock is the real exam's.
-- **Explain, then do.** A lesson explains, then the learner does the skill itself, with help when stuck and the result explained ([practice](references/practice.md)). An activity never decorates.
+- **Explain, then do.** A lesson explains, then the learner does the skill, with help when stuck and the result explained. Most do both [on one drawing](references/drawn-lesson.md), the rest with a tool ([practice](references/practice.md)). An activity never decorates.
 - **Readable everywhere.** Neutral text (titles, body, muted lines) meets WCAG AA on every surface it sits on, in light and dark. Colored marks, icons, tints and colored words stay soft in the regular theme and turn strict only under `prefers-contrast: more`; color is never the only cue (a word, an icon, a shape or the mark's place in an order says the same, and a legend is added only when none of them does). Theme, contrast and reduced motion follow the device, and every animation has a calm reduced-motion version.
 
 ## Zoonk's visual language

@@ -6,7 +6,6 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { setAiPrice } from "../../_test-utils/company-learner";
 import { inTurn } from "../../_utils/in-turn";
 import { askLoosely } from "../_test-utils/ask-loosely";
 import { finishWriting } from "../_test-utils/finish-writing";
@@ -140,10 +139,6 @@ async function approveOnceRead(
 }
 
 describe("a new version of a course people take", () => {
-  beforeEach(() => {
-    setAiPrice();
-  });
-
   it("reaches nobody until somebody opened it and said yes, and then only whoever took it hears", async () => {
     const taken = await takenCourse();
     const { courseId, lessonId, organizationId, pointId, trainingId, waiting, world } = taken;
@@ -381,8 +376,6 @@ async function addPortuguese({
 
 describe("a course in one more language", () => {
   beforeEach(() => {
-    setAiPrice();
-
     vi.mocked(translateCourseOutline).mockImplementation(
       async ({ lessons, title }) =>
         taskResult({

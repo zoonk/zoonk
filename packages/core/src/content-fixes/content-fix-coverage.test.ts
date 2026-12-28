@@ -15,6 +15,7 @@ const FIXED_THROUGH: Record<string, string> = {
   ChapterSkill: "Chapter setSkills",
   CourseCategory: "Course setCategories",
   CourseChapter: "Course setChapters",
+  LessonDrawing: "Lesson setDrawing",
   LessonSkill: "Lesson setSkills",
   SkillPrerequisite: "Skill setPrerequisites",
   StepOptionPicture: "Step setOptions",
@@ -100,7 +101,6 @@ const NOT_FIXED: Record<string, string> = {
   "Lesson: merging": "Structure fixes rearrange existing rows only.",
   LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
   LessonDataTable: "Generation records which confirmed tables were available to a lesson.",
-  LessonIcon: "Pixels lesson marks point at; marks are derived and a fix can't redraw.",
   LessonPin: BOOKKEEPING,
   LessonQualityDecision: BOOKKEEPING,
   LessonQuestion: ONE_LEARNERS,
@@ -131,6 +131,7 @@ const NOT_FIXED: Record<string, string> = {
   "Organization: an account's organization":
     "Better Auth owns organizations research didn't write.",
   OrganizationContract: SIGN_IN,
+  PageRequest: "What staff asked for; the course or exam it made is fixed as one.",
   Passkey: SIGN_IN,
   Plan: ONE_LEARNERS,
   PlanChange: ONE_LEARNERS,

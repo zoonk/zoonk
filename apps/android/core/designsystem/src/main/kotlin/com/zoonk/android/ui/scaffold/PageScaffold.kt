@@ -88,10 +88,10 @@ fun PageScaffold(
                     // The bar lays out in the room the page's content has: clear of the side system bars the page still receives,
                     // not of one the shell's rail already took. The content centers its column there, and the bar keeps to it.
                     BoxWithConstraints(
-                        Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).onPageSpan {
-                            span =
-                                it
-                        },
+                        Modifier
+                            .topBarLeavesForKeyboard()
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                            .onPageSpan { span = it },
                     ) {
                         // Across a fold the column is the page before it.
                         val centered = columnWidth != Dp.Unspecified && screenSplit(maxWidth, span) == null

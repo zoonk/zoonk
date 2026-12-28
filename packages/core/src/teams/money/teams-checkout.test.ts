@@ -52,8 +52,11 @@ describe(openTeamsCheckout, () => {
       {
         allowed_payment_method_types: ["card"],
         currency: "brl",
-        line_items: [{ price_data: { product_data: { description: "R$19 por pessoa" } } }],
-        subscription_data: { metadata: { kind: "company", organizationId, personCents: "1900" } },
+        custom_text: { submit: { message: "R$19 por pessoa" } },
+        line_items: [{ price: "price_teams", quantity: 1 }],
+        subscription_data: {
+          metadata: { aiPriceId: "price_ai", kind: "company", organizationId, personCents: "1900" },
+        },
       },
     ]);
   });
@@ -101,7 +104,7 @@ describe(openTeamsCheckout, () => {
     bank.mockRejectedValueOnce(new Error("The bank didn't answer"));
 
     await expect(ask(organizationId)).resolves.toStrictEqual({
-      problem: "unavailable",
+      problem: "gone",
       status: "refused",
     });
 

@@ -4,7 +4,9 @@ import { noteSignIn } from "../learner/learner-store";
 import { carryUsageDataChoiceToAccount } from "../usage-data/usage-data-choice";
 import { keepSessionToken, readBrowserSession } from "../workflow/auth-headers";
 
-export type GuestSession = { learnerId: string; status: "ready" } | { status: "failed" };
+export type GuestSession =
+  | { isGuest: boolean; learnerId: string; status: "ready" }
+  | { status: "failed" };
 
 const FAILED: GuestSession = { status: "failed" };
 
@@ -21,7 +23,7 @@ async function startGuestSession(): Promise<GuestSession> {
   }
 
   if (data) {
-    return { learnerId: data.user.id, status: "ready" };
+    return { isGuest: data.user.isAnonymous === true, learnerId: data.user.id, status: "ready" };
   }
 
   const { authClient } = await import("@zoonk/auth/client/guest");
@@ -40,7 +42,7 @@ async function startGuestSession(): Promise<GuestSession> {
   }
 
   noteSignIn();
-  return { learnerId: guest.user.id, status: "ready" };
+  return { isGuest: true, learnerId: guest.user.id, status: "ready" };
 }
 
 let pending: Promise<GuestSession> | null = null;

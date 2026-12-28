@@ -29,8 +29,8 @@ const ideas = [
   { label: "Passivo", text: "Passivo é tudo o que a empresa deve." },
 ];
 
-const stamp = { description: "A wooden rubber stamp", name: "Rubber Stamp", searchWords: ["seal"] };
-const oven = { description: "A bakery's brick oven", name: "brick oven", searchWords: ["bakery"] };
+const stamp = { name: "Rubber Stamp", searchWords: ["seal"] };
+const oven = { name: "brick oven", searchWords: ["bakery"] };
 
 function exampleOf({ example, text }: { example: string; text: string }) {
   return normalizeLessonMarks({
@@ -81,11 +81,7 @@ describe(normalizeLessonMarks, () => {
       screens: [explanation, pictured, workedExample, question],
     });
 
-    const need = {
-      description: "A wooden rubber stamp",
-      name: "rubber stamp",
-      searchWords: ["seal"],
-    };
+    const need = { name: "rubber stamp", searchWords: ["seal"] };
 
     expect(marks).toStrictEqual({
       ideas: [
@@ -395,7 +391,7 @@ describe(normalizeLessonMarks, () => {
   });
 
   it("keeps the ideas' icons apart and never puts a screen's idea icon beside its text", () => {
-    const cell = { description: "A round animal cell", name: "cell", searchWords: [] };
+    const cell = { name: "cell", searchWords: [] };
 
     const marks = normalizeLessonMarks({
       ideas: [...ideas, { label: "Patrimônio", text: "Patrimônio é o ativo menos o passivo." }],

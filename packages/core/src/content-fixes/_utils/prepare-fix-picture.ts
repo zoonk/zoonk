@@ -66,23 +66,22 @@ export async function drawFixPicture({
     file: await uploadImageFile({ image: drawn.image, readers: await findFixReaders(fixId) }),
     palette: palette.key,
     provenance: drawn.provenance,
+    scene: drawn.scene,
   };
 }
 
 export async function checkFixPicture({
   drawn,
   need,
-  scene,
 }: {
   drawn: Awaited<ReturnType<typeof drawFixPicture>>;
   need: PictureNeed;
-  scene: ImageScene;
 }) {
   return reviewImage({
     alt: need.alt ?? need.request,
     image: await readStoredFile({ url: drawn.file.url }),
     language: need.language,
-    scene,
+    scene: drawn.scene,
     serviceTier: chooseServiceTier({ wait: "later" }),
   });
 }
@@ -91,28 +90,25 @@ export async function storeFixPicture({
   drawn,
   fixId,
   need,
-  scene,
 }: {
   drawn: Awaited<ReturnType<typeof drawFixPicture>>;
   fixId: string;
   need: PictureNeed;
-  scene: ImageScene;
 }) {
   const key = sha256(need.key);
   const readers = await findFixReaders(fixId);
-  const hasWords = !need.numberedParts?.length && scene.labels.length > 0;
+  const hasWords = !need.numberedParts?.length && drawn.scene.labels.length > 0;
 
   const { row } = await saveCheckedImageAsset({
     ...drawn,
     alt: need.alt ?? need.request,
     language: hasWords ? need.language : null,
     ...readers,
-    prompt: describeImageScene(scene),
+    prompt: describeImageScene(drawn.scene),
     reuseKey: scopeIdentityKey({
       key: `image:fix:${fixId}:${key}`,
       ownerId: getPrivateReaderId(readers),
     }),
-    scene,
   });
 
   return { key: need.key, kind: "picture" as const, mediaAssetId: row.id, url: row.url };

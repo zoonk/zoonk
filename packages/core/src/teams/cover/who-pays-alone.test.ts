@@ -1,15 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { TEST_AI_PRICE, subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it } from "vitest";
-import {
-  TEST_AI_PRICE,
-  companyLesson,
-  listCharges,
-  setAiPrice,
-} from "../../_test-utils/company-learner";
+import { describe, expect, it } from "vitest";
+import { companyLesson, listCharges } from "../../_test-utils/company-learner";
 import { LESSON_HOLD_MICROS } from "../../brands/billing/_utils/bill-amounts";
 import { chargeHold, settleHold } from "../../brands/billing/charges";
 import { holdLessonWriting } from "../../brands/billing/hold-lesson-writing";
@@ -21,9 +16,11 @@ import { claimUsageFor } from "../../entitlements/claim-usage";
 import { holdHelp } from "../../entitlements/hold-help";
 import { goalCallFixture } from "../../language/conversations/_test-utils/live-call-fixture";
 import { getLanguageCallOwner } from "../../language/conversations/_utils/language-call-owner";
+import { releaseStaleLessonClaims } from "../../library/generation/lesson-generation-state";
 import { geminiLive } from "../../live-calls/_utils/gemini-live-provider";
 import { reserveLiveCall } from "../../live-calls/_utils/reserve-live-call";
 import { endLiveCall } from "../../live-calls/end-live-call";
+import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { addOwner, coveredLearner, findOwnHolds, ownGoals } from "../_test-utils/covered-learner";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { endStay } from "../people/stays";
@@ -132,8 +129,6 @@ function claimCall({ seconds, userId }: { seconds: number; userId: string }) {
 }
 
 describe("who pays for what somebody learns alone", () => {
-  beforeEach(() => setAiPrice());
-
   it("the company they work for, apart from their own free plan, until they leave", async () => {
     const { db: client, organizationId, personId, user } = await coveredLearner();
     const { excel } = await ownGoals(user.id);
@@ -414,6 +409,45 @@ describe("who pays for what somebody learns alone", () => {
     ]);
   });
 
+  it("whoever's start was admitted, when somebody who joined them gets there first", async () => {
+    const lesson = await companyLesson({ organizationId: null, written: false });
+    const [first, joined] = await Promise.all([coveredLearner(), coveredLearner()]);
+    const lessonId = lesson.id;
+
+    // One after the other: both are told to start it, and only one start is admitted.
+    const starts = [
+      await requestLessonGenerationFor({ lessonId, userId: first.user.id }),
+      await requestLessonGenerationFor({ lessonId, userId: joined.user.id }),
+    ];
+
+    expect(starts).toMatchObject([{ status: "start" }, { status: "start" }]);
+
+    const [placed] = await findOwnHolds(first.user.id);
+
+    await expect(holdLessonWriting({ lessonId, userId: joined.user.id })).resolves.toBe(placed?.id);
+    await expect(findOwnHolds(joined.user.id)).resolves.toStrictEqual([]);
+  });
+
+  it("nobody, for a lesson that failed at one job and is asked for again after it", async () => {
+    const { organizationId, personId, user, ...company } = await coveredLearner();
+    const lesson = await companyLesson({ organizationId: null, written: false });
+    const lessonId = lesson.id;
+    const staleRunId = randomUUID();
+    await askForLesson({ lessonId, userId: user.id });
+
+    await db
+      .update(tables.lessons)
+      .set({ contentRunId: staleRunId, contentStatus: "running" })
+      .where(eq(tables.lessons.id, lessonId));
+
+    await addOwner(company);
+    await db.transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
+    await releaseStaleLessonClaims({ lessonId, staleRunId });
+    await askForLesson({ lessonId, userId: user.id });
+
+    await expect(holdLessonWriting({ lessonId, userId: user.id })).resolves.toBeNull();
+  });
+
   it("small help in a lesson it pays for, even once its month is full", async () => {
     const { organizationId, user } = await coveredLearner({
       company: await payingTeam({ limit: 1 }),
@@ -474,14 +508,6 @@ describe("who pays for what somebody learns alone", () => {
     expect(charges).toMatchObject([{ work: "call" }]);
     expect(Number(charges[0]?.amountMicros)).toBeCloseTo(costMicros * TEST_AI_PRICE, -1);
     await expect(readMonth(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
-  });
-
-  it("nobody, for whoever a company covers when no price of AI is set", async () => {
-    const { user } = await coveredLearner();
-    setAiPrice(null);
-    const viewer = await getEntitlementViewerFor(user.id);
-
-    expect(viewer).toStrictEqual({ isGuest: false, tier: "free", userId: user.id });
   });
 
   it("the company for a day they worked there, not for one after its plan ended", async () => {

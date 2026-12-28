@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ed52b389-d026-4a44-933c-b8656c266b3a",
+  "prevIds": ["b14e9a7e-66a0-4460-a1ab-49e7c771e1b1"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "subscriptions", "ai_price_micros"],
+      "writes": [
+        "s|col|public.subscriptions.ai_price_micros",
+        "n|col|public.subscriptions.ai_price_micros",
+        "e|col|public.subscriptions.ai_price_micros"
+      ],
+      "reads": ["n|tbl|public.subscriptions", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscriptions",
+        "name": "ai_price_micros",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

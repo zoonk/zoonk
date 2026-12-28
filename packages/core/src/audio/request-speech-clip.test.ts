@@ -8,7 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
-import { companyLearner, payingCompany, setAiPrice } from "../_test-utils/company-learner";
+import { companyLearner, payingCompany } from "../_test-utils/company-learner";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../_test-utils/guest-out-of-help";
 import { mockGuestSession, mockSession, mockSiteSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
@@ -193,7 +193,6 @@ describe(requestSpeechClip, () => {
   });
 
   it("owes the check on the money of the company that paid for the clip", async () => {
-    setAiPrice();
     const { organizationId } = await payingCompany();
     const { user } = await companyLearner({ lessonIds: [], organizationId });
     mockSiteSession({ organizationId, userId: user.id });

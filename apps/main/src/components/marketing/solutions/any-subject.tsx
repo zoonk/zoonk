@@ -7,7 +7,7 @@ import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { getExtracted } from "next-intl/server";
 import { HeroGoal } from "../hero-goal";
-import { getDrawingIdea } from "../pages/hands-on-ideas";
+import { getWavesIdea } from "../pages/hands-on-ideas";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
@@ -19,7 +19,7 @@ async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {
   return [
     {
       answer: t(
-        "Try music, physics, history, public speaking or a subject of your own. You can play your own guitar in one lesson and run an experiment in another.",
+        "Try music, physics, history, public speaking or a subject of your own. You can play your own guitar in one lesson and turn the Earth in another.",
       ),
       id: "what",
       question: t("What can I learn?"),
@@ -114,7 +114,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
     getExtracted("marketing"),
     getExampleGoals(),
     getAnySubjectQuestions(),
-    getDrawingIdea(),
+    getWavesIdea(),
   ]);
 
   return {

@@ -15,11 +15,11 @@ import { type OwnDb } from "../access/own-db";
 import { type TeamsActor } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { answerScreen } from "./_utils/answer-screen";
-import { type LoadedLesson, getGivenSeed, loadScreen, loadToPlay } from "./_utils/given-content";
+import { type LoadedLesson, loadScreen, loadToPlay } from "./_utils/given-content";
 import { toSavedAnswer } from "./_utils/own-answers";
 import { countTime, getRound, holdPart, readPlace } from "./_utils/own-part";
 import { toJson } from "./_utils/to-json";
-import { type OpenedLesson, getGivenId, openGivenLesson } from "./given";
+import { type OpenedLesson, openGivenLesson } from "./given";
 import { type OwnRun, toOwnRun } from "./own-run";
 import { fixVersion, holdOpenedPart, isOnScreen, pinLessons } from "./start-course";
 
@@ -141,12 +141,6 @@ export const answerLesson = defineOwnChange({
       isDone: part.doneAt !== null,
       receivedAt,
       screen,
-      seed: getGivenSeed({
-        givenId: getGivenId(opened),
-        lessonId: named.lessonId,
-        round,
-        userId: actor.userId,
-      }),
       sent: { answer, attemptId, retryRound },
       startedAt: part.createdAt,
     });

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { type PricedClaim } from "./usage-ledger";
 
@@ -19,13 +20,23 @@ export async function recordBundle(
       createdAt: now,
       generated: claim.generated,
       kind: claim.kind,
+      releasedAt: claim.rewrites ? now : null,
       sponsorOrganizationId: sponsorId,
-      targetId: claim.targetId,
+      targetId: claim.rewrites ? randomUUID() : claim.targetId,
       userId,
     }));
 
   if (rows.length > 0) {
     await transaction.insert(tables.usageRecords).values(rows);
+  }
+
+  const rewritten = recorded.filter((claim) => claim.rewrites).map((claim) => claim.targetId);
+
+  if (rewritten.length > 0) {
+    await transaction
+      .update(tables.usageRecords)
+      .set({ generated: true, sponsorOrganizationId: sponsorId })
+      .where(matching.usageRecords({ kind: "lessonStart", targetId: { in: rewritten }, userId }));
   }
 
   const promotions = recorded.filter((claim) => claim.existing).map((claim) => claim.targetId);

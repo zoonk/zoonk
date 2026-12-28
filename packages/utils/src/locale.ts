@@ -55,15 +55,6 @@ export function getSentenceSpace(locale: string): string {
 
 const SENTENCE_END = /[.!?…。！？]$/u;
 
-/** Ends a phrase with the locale's full stop, unless it already ends a sentence. */
-export function toSentence(text: string, locale: string): string {
-  if (SENTENCE_END.test(text)) {
-    return text;
-  }
-
-  return `${text}${writesFullWidthStops(locale) ? "。" : "."}`;
-}
-
 const STOP = /^[.!?…。！？]/u;
 
 /**

@@ -17,6 +17,7 @@ export async function startPaying(company: string): Promise<void> {
   await db
     .insert(tables.subscriptions)
     .values({
+      aiPriceMicros: 2_000_000,
       periodEnd: new Date(Date.now() + DAYS_LEFT * MS_PER_DAY),
       periodStart: new Date(Date.now() - DAYS_IN * MS_PER_DAY),
       plan: "teams",

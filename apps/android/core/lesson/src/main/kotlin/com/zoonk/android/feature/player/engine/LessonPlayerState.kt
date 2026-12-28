@@ -165,6 +165,7 @@ data class LessonPlayerState(
     val localPlace: LessonPlace? = null,
     val startedPractices: Set<String> = emptySet(),
     val practiceWork: Map<String, String> = emptyMap(),
+    val drawnWork: Map<String, DrawnWork> = emptyMap(),
     val notebook: Boolean = false,
     val original: LessonPlayerState? = null,
 ) {

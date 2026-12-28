@@ -2,6 +2,7 @@ import { getLessonMapShape } from "@zoonk/ai/tasks/lesson-writer/lesson-map";
 import { LESSON_MAP_SHAPES } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { drawnCasesSchema } from "../drawings/drawn-contract";
 import { type LessonIcon, lessonIconSchema } from "../icons/lesson-icon-contract";
 import { iconNeedSchema } from "../marks/step-marks";
 import { explanationSchema } from "../steps/contract/content-schemas";
@@ -17,6 +18,7 @@ const ideaSchema = z
         description:
           "One line in the lesson's language on what the idea covers, without giving away its answer, for before the lesson (the opening map's popover). Null until the lesson is tagged",
       }),
+    cases: drawnCasesSchema.optional(),
     icon: lessonIconSchema.optional(),
     label: z
       .string()
@@ -40,6 +42,9 @@ export const lessonMapSchema = z
         description:
           "`nested`: each idea is a level inside the next, smallest first. `hub`: ideas under the lesson's title",
       }),
+    what: explanationSchema
+      .optional()
+      .meta({ description: "What the lesson's idea is, in one line, to go under its title" }),
   })
   .strict()
   .meta({
@@ -62,7 +67,11 @@ export type SavedLessonMapIdea = z.infer<typeof savedIdeaSchema>;
 
 /** Saved maps may leave out the shape, which means `hub`. */
 const savedLessonMapSchema = z
-  .object({ ideas: z.array(savedIdeaSchema).min(1), shape: lessonMapSchema.shape.shape.optional() })
+  .object({
+    ideas: z.array(savedIdeaSchema).min(1),
+    shape: lessonMapSchema.shape.shape.optional(),
+    what: lessonMapSchema.shape.what,
+  })
   .strict();
 
 export type SavedLessonMap = z.infer<typeof savedLessonMapSchema>;
@@ -96,16 +105,23 @@ export function readPlayableLessonMap({
   summary: unknown;
 }): LessonMap | null {
   const map = readLessonMap(summary);
-  const saved = readSavedLessonMap(summary)?.ideas ?? [];
+  const { ideas: saved = [], what } = readSavedLessonMap(summary) ?? {};
 
   return (
     map && {
       ...map,
       ideas: map.ideas.map((idea, index) => {
-        const { about, iconId } = saved[index] ?? {};
+        const { about, cases, iconId } = saved[index] ?? {};
         const shown = iconId && !saved.slice(0, index).some((earlier) => earlier.iconId === iconId);
-        return { ...idea, about: about ?? null, icon: (shown && icons.get(iconId)) || null };
+
+        return {
+          ...idea,
+          about: about ?? null,
+          ...(cases && { cases }),
+          icon: (shown && icons.get(iconId)) || null,
+        };
       }),
+      ...(what && { what }),
     }
   );
 }

@@ -20,6 +20,21 @@ export async function pick(page: Page, text: string) {
     .first()
     .click({ timeout: 5000 });
 }
+/** The answers from their score bar down: every row, or the one that's open. */
+async function answers(page: Page, last: string) {
+  const [list, end] = await Promise.all([
+    page.locator("[data-slot=mock-review]").boundingBox(),
+    page.locator(last).last().boundingBox(),
+  ]);
+
+  if (!list || !end) {
+    throw new Error("Missing mock answers");
+  }
+
+  const y = Math.floor(list.y) - 16;
+  return { height: Math.ceil(end.y + end.height) + 12 - y, width: 360, x: 0, y };
+}
+
 export async function captureDemos({
   base,
   browser,
@@ -63,7 +78,13 @@ export async function captureDemos({
 
       await page.mouse.move(0, 0);
       await page.evaluate(() => document.fonts.ready);
-      await screenshot({ path: join(out, `${name}.png`) });
+
+      if (name === "review") {
+        const clip = await answers(page, "[data-slot=mock-review-entry]:visible");
+        await screenshot({ clip, path: join(out, "phone.review.png") });
+      } else {
+        await screenshot({ path: join(out, `${name}.png`) });
+      }
 
       if (layouts) {
         await captureLayouts(page, out, name);
@@ -79,7 +100,13 @@ export async function captureDemos({
 
         await page.mouse.move(0, 0);
         await page.waitForTimeout(250);
-        await screenshot({ path: join(out, "solution.png") });
+
+        const clip = await answers(
+          page,
+          "[data-slot=mock-review-entry]:visible:has([aria-expanded=true])",
+        );
+
+        await screenshot({ clip, path: join(out, "phone.solution.png") });
 
         if (layouts) {
           await captureLayouts(page, out, "solution");

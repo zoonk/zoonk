@@ -59,11 +59,11 @@ async function DownloadHero() {
       scene={
         <Scene height={820} phone={470}>
           <Piece
-            alt={t("A lesson about the layers of Earth in the iPhone app.")}
+            alt={t("A lesson on sound waves in the iPhone app, with two waves that cancel out.")}
             at={[325, 130, 320, 7]}
             device="iphone"
             eager
-            name="earth"
+            name="lessonWaves"
             phone={[186, 70, 210, 7]}
           />
           <Piece

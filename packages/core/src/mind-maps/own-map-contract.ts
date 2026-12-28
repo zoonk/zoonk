@@ -74,7 +74,7 @@ const ownMindMapStatusSchema = z
   .enum(["reading", "drawing", "ready", "failed", "refused", "notDrawn"])
   .meta({
     description:
-      "`reading`: the request is being read and matched with maps already made; GET it again. `drawing`: being written and drawn; `outline` is set as soon as it's written, `image` once the picture passed its word check; GET it again. `ready`: finished; `image` is null when its picture failed its check twice. `failed`: the run failed; `POST /mind-maps/{mindMapId}/retry` sends the learner's request again, words and material as first sent (a map the learner already paid for counts nothing more). `refused`: the words can't become a map. `notDrawn`: the learner's mind maps are used up and no map like it exists yet; `nearMatches` lists maps close to it, free to open",
+      "`reading`: the request is being read and matched with maps already made; GET it again. `drawing`: being written and drawn; `outline` is set as soon as it's written, `image` once the picture passed its word check; GET it again. `ready`: finished; `image` is null when its picture failed its check twice. `failed`: the run failed; `POST /mind-maps/{mindMapId}/retry` sends the learner's request again, words and material as first sent (a map the learner already claimed counts only toward the day's AI budget). `refused`: the words can't become a map. `notDrawn`: the learner's mind maps are used up and no map like it exists yet; `nearMatches` lists maps close to it, free to open",
   });
 
 export const ownMindMapSchema = z

@@ -74,6 +74,9 @@ private struct ChapterLandingList: View {
       }
     }
     .pageGoalSwitch()
+    .pinnedStart {
+      StartCourseButton(courseID: chapter.courseID, chapterID: startsHere ? chapter.id : nil)
+    }
   }
 
   private var outline: [CourseChapter] {
@@ -82,10 +85,6 @@ private struct ChapterLandingList: View {
 
   private var index: Int? {
     outline.firstIndex { $0.id == chapter.id }
-  }
-
-  private var areas: [String: String]? {
-    course?.course.examplePlan?.areaByChapter
   }
 
   private var hasLesson: Bool {
@@ -130,7 +129,7 @@ private struct ChapterLandingList: View {
   @ViewBuilder
   private var strip: some View {
     if let course, let index, outline.count > 1 {
-      ChapterStrip(areas: areas, course: course.course, index: index, outline: outline)
+      ChapterStrip(course: course.course, index: index, outline: outline)
     }
   }
 
@@ -201,14 +200,13 @@ private struct ChapterStart: View {
 }
 
 private struct ChapterStrip: View {
-  let areas: [String: String]?
   let course: Course
   let index: Int
   let outline: [CourseChapter]
 
   var body: some View {
     let here = outline[index]
-    let label = areas?[here.id] ?? String(localized: here.level.title(audience: course.audience))
+    let label = String(localized: here.level.title(audience: course.audience))
     let start = max(0, min(index, outline.count - 4))
 
     Section {

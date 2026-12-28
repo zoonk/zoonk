@@ -13,6 +13,16 @@ type ChapterDetails = Pick<Chapter, "description" | "homeCourseId" | "level" | "
 
 const PUBLIC = { visibility: "public" } as const;
 
+/** What a link to a lesson shows, and what its minutes are worked out from. */
+export const LESSON_LINK_COLUMNS = {
+  estimatedMinutes: true,
+  id: true,
+  identityKey: true,
+  slug: true,
+  targetLanguage: true,
+  title: true,
+} as const;
+
 function countPublicLessons({ id }: Pick<typeof tables.chapters, "id">) {
   return db.$count(
     tables.chapterLessons,
@@ -125,19 +135,7 @@ async function getCachedPublicChapters({
                   columns: {},
                   orderBy: { position: "asc" },
                   where: { chapter: { slug: chapterSlug }, lesson: PUBLIC },
-                  with: {
-                    lesson: {
-                      columns: {
-                        estimatedMinutes: true,
-                        homeChapterId: true,
-                        id: true,
-                        identityKey: true,
-                        slug: true,
-                        targetLanguage: true,
-                        title: true,
-                      },
-                    },
-                  },
+                  with: { lesson: { columns: { ...LESSON_LINK_COLUMNS, homeChapterId: true } } },
                 },
               },
             },

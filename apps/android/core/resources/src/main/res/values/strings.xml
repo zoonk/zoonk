@@ -21,6 +21,9 @@
     <string name="navigation_statistics">Statistics</string>
     <string name="navigation_back">Back</string>
     <string name="navigation_user_menu">User menu</string>
+    <!-- Where a learner adds the material their goal or their plan follows. -->
+    <string name="own_material_title">Add your notes, slides or book</string>
+    <string name="own_material_body">Your plan and lessons will follow them.</string>
     <string name="task_leave">Leave</string>
     <string name="gate_sign_in_title">Log in to continue</string>
     <!-- Title on a page that needs an account, once the learner is logged out of Zoonk. Not about a study session, which the app also calls a session. -->
@@ -114,8 +117,6 @@
     <string name="citation_slide">%1$s, slide %2$s</string>
     <string name="player_not_saved">Not saved yet</string>
     <string name="player_not_saved_description">Some answers aren’t saved yet. We’ll keep trying while this lesson is open.</string>
-    <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
-    <string name="activities_guess_in_unit">Unit: %1$s</string>
     <string name="verdict_missing">Missing: %1$s</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">Saved</string>

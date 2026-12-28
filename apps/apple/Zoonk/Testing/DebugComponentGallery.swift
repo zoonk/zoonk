@@ -13,7 +13,7 @@
 
     func body(content: Content) -> some View {
       if let section {
-        content.fullScreenCover(isPresented: .constant(true)) {
+        content.presentsCover(isPresented: .constant(true)) {
           NavigationStack {
             if section == "lessonGate" || section == "lessonGateLater" {
               DebugLessonGate(opensIn: section == "lessonGate" ? 20 : 5 * 86_400)
@@ -1060,13 +1060,13 @@
       }
     }
 
-    /// `reported` of the lesson's events: planning started, planning finished, writing started.
+    /// `reported` of the lesson's events: planning started, planning finished, drawing started.
     static func sample(reported: Int) -> GenerationWait {
       let now = Date.now
       let events = [
         GenerationEvent(at: now.addingTimeInterval(-60), status: "started", step: "planLesson"),
         GenerationEvent(at: now.addingTimeInterval(-8), status: "completed", step: "planLesson"),
-        GenerationEvent(at: now.addingTimeInterval(-7), status: "started", step: "writeLesson"),
+        GenerationEvent(at: now.addingTimeInterval(-7), status: "started", step: "drawPictures"),
       ]
       var wait = GenerationWait(kind: .lesson).started
 
@@ -1086,7 +1086,7 @@
     var body: some View {
       LessonWaitingView(
         outline: outline, writing: writing,
-        progress: Self.sample(reported: writing == .failed ? 3 : 1),
+        progress: Self.sample(reported: 3),
         alternative: .ReadyAlternativeReview(.init(dueSkills: 1, kind: .review))
       ) {}
       .lonePage()

@@ -51,6 +51,7 @@ export async function challengeQuestionsWorkflow(
             later,
             quickCount: write.questionsPerSkill,
             quickNeeded: write.target,
+            review: true,
             skillIds: write.skillIds,
             workflowRunId,
           }),

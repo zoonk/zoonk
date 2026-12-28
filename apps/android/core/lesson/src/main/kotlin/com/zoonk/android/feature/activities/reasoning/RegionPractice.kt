@@ -9,12 +9,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeJoin
@@ -27,9 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
-import com.zoonk.android.feature.activities.LocalActivityNote
 import com.zoonk.android.feature.activities.PracticeReading
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.selectionAnswer
@@ -41,6 +49,7 @@ import com.zoonk.android.feature.maps.drawBaseMap
 import com.zoonk.android.feature.maps.regionAtTap
 import com.zoonk.android.ui.components.MenuSelect
 import com.zoonk.android.ui.components.Swatch
+import com.zoonk.android.ui.components.isScreenReaderOn
 import com.zoonk.android.ui.components.mapClassTones
 import com.zoonk.android.ui.components.writtenFractionDigits
 import com.zoonk.android.ui.format.currentLocale
@@ -52,7 +61,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.Locale
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapContent
-import com.zoonk.api.models.TutorActivityMapExplorerFieldsTarget as Target
+import com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorerFieldsTarget as Target
 
 @Serializable
 private enum class Position(
@@ -104,6 +113,12 @@ private val regions by lazy {
 internal val regionPractice =
     PracticeTool(
         solution = { null },
+        isRight = { content, answer ->
+            val target = (content as MapContent).value.fields.target
+            val picked = answer.selectionIds.orEmpty()
+            // More places can fit than the question asks for.
+            target != null && picked.distinct().size == target.count.toInt() && target.ids.containsAll(picked)
+        },
         read = { task, answer ->
             val fields = (task.content as MapContent).value.fields
             fields.target?.let { target ->
@@ -167,7 +182,12 @@ private fun legendColors(target: Target): Map<String, Color> {
 }
 
 internal val regionExplain =
-    ActivityExplain(shows = { (it.content as MapContent).value.fields.target != null }) { checked ->
+    ActivityExplain(
+        shows = { checked ->
+            val target = (checked.content as MapContent).value.fields.target
+            target != null && (!checked.isCorrect || !target.legend.isNullOrEmpty())
+        },
+    ) { checked ->
         val fields = (checked.content as MapContent).value.fields
         fields.target?.let { target ->
             RegionResult(target, checked.answer.selectionIds.orEmpty(), regionNames(fields.baseMapId), legendColors(target))
@@ -215,51 +235,76 @@ internal fun RegionPractice(
     val correct = target.ids
     val colors = legendColors(target)
 
-    fun change(ids: List<String>) = props.onAnswerChange(ids.takeIf { it.isNotEmpty() }?.let(::selectionAnswer))
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            RegionMap(map, names.keys, picked, correct, props, colors) { tapped ->
-                change(if (tapped in picked) picked - tapped else picked.take(count - 1) + tapped)
-            }
-        }
-        if (!props.preview && !props.showsDebrief) {
-            val entries = regions[id].orEmpty()
-            val labels = if (props.isChecked) names else entries.mapValues { stringResource(it.value.position.label) }
-            val choices =
-                entries.mapValues { (key, region) ->
-                    val label = labels.getValue(key)
-                    if (props.isChecked || region.ordinal == null) label else "$label (${formatNumber(region.ordinal.toDouble(), locale)})"
-                }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(count) { index ->
-                    val current = picked.getOrNull(index)
-                    val yours = stringResource(R.string.player_your_answer)
-                    val slot = formatNumber(index + 1.0, locale)
-                    val label = if (count == 1) yours else "$yours $slot/${formatNumber(count.toDouble(), locale)}"
-                    MenuSelect(
-                        label = label,
-                        options = listOf("") + choices.keys.filter { it == current || it !in picked },
-                        value = current.orEmpty(),
-                        optionLabel = { choices[it] ?: label },
-                        optionDescription = { key ->
-                            choices[key]?.let { if (props.isChecked) it else "$it, ${names.getValue(key)}" }
-                                ?: label
-                        },
-                        valueLabel = if (count == 1) labels[current] else null,
-                        enabled = !props.isChecked && !props.isLocked && index <= picked.size,
-                        onPick = { next ->
-                            val ids = picked.toMutableList()
-                            if (index < ids.size) ids.removeAt(index)
-                            if (next.isNotEmpty()) ids.add(index, next)
-                            change(ids)
-                        },
-                    )
-                }
-            }
-        }
-        if (props.showsDebrief) RegionResult(target, picked, names, colors)
-        LocalActivityNote.current()
+    fun change(ids: List<String>) {
+        val next = ids.takeIf { it.isNotEmpty() }?.let(::selectionAnswer)
+        if (next != null && props.checksOnTouch) props.onComplete(next) else props.onAnswerChange(next)
     }
+    ActivityCanvas(gap = 16.dp) {
+        // The picker brings its own space, so the panel holds still as it goes.
+        Column {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                RegionMap(map, names.keys, picked, correct, props, colors) { tapped ->
+                    change(if (tapped in picked && count > 1) picked - tapped else picked.take(count - 1) + tapped)
+                }
+            }
+            if (!props.preview && !props.showsDebrief) {
+                val entries = regions[id].orEmpty()
+                val labels = if (props.isChecked) names else entries.mapValues { stringResource(it.value.position.label) }
+                val choices =
+                    entries.mapValues { (key, region) ->
+                        val label = labels.getValue(key)
+                        if (props.isChecked ||
+                            region.ordinal == null
+                        ) {
+                            label
+                        } else {
+                            "$label (${formatNumber(region.ordinal.toDouble(), locale)})"
+                        }
+                    }
+                Column(
+                    (if (count == 1) Modifier.onlyWhenReached() else Modifier).padding(top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    repeat(count) { index ->
+                        val current = picked.getOrNull(index)
+                        val yours = stringResource(R.string.player_your_answer)
+                        val slot = formatNumber(index + 1.0, locale)
+                        val label = if (count == 1) yours else "$yours $slot/${formatNumber(count.toDouble(), locale)}"
+                        MenuSelect(
+                            label = label,
+                            options = listOf("") + choices.keys.filter { it == current || it !in picked },
+                            value = current.orEmpty(),
+                            optionLabel = { choices[it] ?: label },
+                            optionDescription = { key ->
+                                choices[key]?.let { if (props.isChecked) it else "$it, ${names.getValue(key)}" }
+                                    ?: label
+                            },
+                            valueLabel = if (count == 1) labels[current] else null,
+                            enabled = !props.isChecked && !props.isLocked && index <= picked.size,
+                            onPick = { next ->
+                                val ids = picked.toMutableList()
+                                if (index < ids.size) ids.removeAt(index)
+                                if (next.isNotEmpty()) ids.add(index, next)
+                                change(ids)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        if (props.showsDebrief && (colors.isNotEmpty() || picked.any { it !in correct })) RegionResult(target, picked, names, colors)
+    }
+}
+
+/**
+ * The same answer from a keyboard or TalkBack. With one area to find, a tap on the map is the way, so this only shows once it's
+ * reached.
+ */
+@Composable
+private fun Modifier.onlyWhenReached(): Modifier {
+    if (isScreenReaderOn()) return this
+    var isReached by remember { mutableStateOf(false) }
+    return onFocusChanged { isReached = it.hasFocus }.then(if (isReached) Modifier else Modifier.height(0.dp).alpha(0f))
 }
 
 @Composable
@@ -319,7 +364,8 @@ private fun RegionMap(
         drawBaseMap(map, MapFit(crop, size), fill = { region ->
             when {
                 region.id !in ids -> colors.surfaceContainerHigh
-                !checked && region.id in picked -> accent
+                !checked && region.id in picked -> if (props.missed && region.id !in correct) wrong.copy(alpha = 0.4f) else accent
+                !checked -> colors.onSurface.copy(alpha = 0.15f)
                 checked && region.id in legend -> legend[region.id]
                 checked && region.id in correct -> colors.tertiary.copy(alpha = 0.4f)
                 checked && region.id in picked -> wrong.copy(alpha = 0.2f)
@@ -330,7 +376,7 @@ private fun RegionMap(
             map.regions.filter { it.id in marked }.forEach { region ->
                 val color =
                     if (!checked) {
-                        accent
+                        if (props.missed) wrong else accent
                     } else if (region.id in correct) {
                         colors.tertiary
                     } else {

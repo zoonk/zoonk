@@ -2,6 +2,7 @@ import { type CourseLevel, type StepKind } from "@zoonk/db";
 import { type RecordedMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { type LessonStepAnswer } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
+import { withoutDrawing } from "./drawn-board";
 import { type LessonAnswerVerdict } from "./grade-lesson-answer";
 import { getMistakeCorrectAnswer } from "./mistake-correct-answer";
 import { getStepQuestion } from "./step-question";
@@ -56,7 +57,7 @@ export function lessonMistakeSnapshot({
         language: lesson.language,
         lessonId: lesson.id,
         level: lesson.level,
-        step,
+        step: withoutDrawing(step),
         targetLanguage: lesson.targetLanguage,
       },
     },

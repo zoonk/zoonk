@@ -170,13 +170,6 @@ async function linkRequestedUploads({
         .returning({ id: tables.goals.id }),
     );
 
-    if (![...statuses.values()].includes("reading")) {
-      return {
-        ...access,
-        sourceIds: access.sourceIds.filter((id) => statuses.get(id) === "readable"),
-      };
-    }
-
     const answerId = randomUUID();
 
     await recordFollowUps({
@@ -264,12 +257,25 @@ export async function recordGoalResearchRun({
   await db.update(tables.goals).set({ researchRunId: runId }).where(eq(tables.goals.id, goalId));
 }
 
-/** Internal workflow bridge: the public boundary must already have authorized the goal. */
+/**
+ * A learn goal's `classMaterial` comes from the learner's own words, so only their upload or "Not
+ * now" ends it, never what research found. Any other ask is research's.
+ */
+function isLearnersOwnAsk({ kind, researchUploadReason }: Goal): boolean {
+  return kind === "learn" && researchUploadReason === "classMaterial";
+}
+
+/**
+ * Internal workflow bridge: the public boundary must already have authorized the goal. A run another
+ * one followed, such as the one reading the learner's upload, has nothing left to ask.
+ */
 export async function recordGoalResearchOutcome({
   goalId,
+  runId,
   uploadReason,
 }: {
   goalId: string;
+  runId: string;
   uploadReason: ResearchUploadReason | null;
 }): Promise<void> {
   const goal = await db.query.goals.findFirst({ where: { id: goalId } });
@@ -281,7 +287,14 @@ export async function recordGoalResearchOutcome({
   await writeLearnerChange({ userId: goal.userId }, async (tx) => {
     const current = await tx.query.goals.findFirst({ where: { id: goalId, userId: goal.userId } });
 
-    if (!current || current.researchUploadReason === uploadReason) {
+    const superseded = current?.researchRunId && current.researchRunId !== runId;
+
+    if (
+      !current ||
+      superseded ||
+      current.researchUploadReason === uploadReason ||
+      isLearnersOwnAsk(current)
+    ) {
       return unchanged(null);
     }
 

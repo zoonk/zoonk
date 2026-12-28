@@ -112,7 +112,7 @@ private struct CompanyPlanStarting: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .sheet(isPresented: $start.asksConsent) {
+      .presentsSheet(isPresented: $start.asksConsent) {
         if let company {
           ContinueToBrandSheet(
             company: company, isStarting: start.isStarting, error: start.error

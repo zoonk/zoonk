@@ -22,7 +22,7 @@ export type BandPlan = {
   country: string | null;
   courseTitle: string;
   level: CourseBandNeed["level"];
-  isNewBand: boolean;
+  writesWholeBand: boolean;
   material: string | null;
   nextPosition: number;
   otherChapterTitles: string[];
@@ -56,6 +56,19 @@ export function toBandAnchors({
       return [key, chapters[after - 1]?.chapterId ?? null];
     }),
   );
+}
+
+export function toChapterPosition({
+  early,
+  index,
+  plan,
+}: {
+  early: { position: number } | null;
+  index: number;
+  plan: BandPlan;
+}): number {
+  const position = plan.nextPosition + index;
+  return early && position >= early.position ? position + 1 : position;
 }
 
 type ChapterMove = { afterChapterId: string; chapterId: string };

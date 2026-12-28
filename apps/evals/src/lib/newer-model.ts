@@ -1,4 +1,4 @@
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
+import { PRICES } from "./prices";
 
 /** How far behind on cost, wait or reader preference still counts as only slightly worse. */
 const SLIGHT_SHARE = 0.1;
@@ -11,7 +11,7 @@ const ROUNDING = 1e-9;
 
 export function releasedOn(model: string): string | undefined {
   const [id = model] = model.split(/[:@]/u);
-  return GATEWAY_PRICES.released[id];
+  return PRICES.released[id];
 }
 
 function makerOf(model: string): string | undefined {

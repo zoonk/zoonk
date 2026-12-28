@@ -45,7 +45,7 @@ async function pictureFor({
   mockDrawnImages([await drawTestImage()]);
   const drawn = await drawFixPicture({ findings: [], fixId, need, scene });
   const options = vi.mocked(put).mock.lastCall?.[2];
-  const { mediaAssetId } = await storeFixPicture({ drawn, fixId, need, scene });
+  const { mediaAssetId } = await storeFixPicture({ drawn, fixId, need });
   const asset = foundRow(await db.query.mediaAssets.findFirst({ where: { id: mediaAssetId } }));
 
   return {

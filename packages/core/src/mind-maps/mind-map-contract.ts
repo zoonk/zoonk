@@ -201,13 +201,13 @@ const mindMapCreateOfferSchema = z
       .min(0)
       .meta({
         description:
-          "How many of the `eligible` chapters one request would start now, in course order, within the learner's current allowance. A failed map the learner already claimed starts again for free, so it counts even when `stop` is set. 0 with `stop` set means nothing can start now",
+          "How many of the `eligible` chapters one request would start now, in course order, within the learner's current allowance. A failed map the learner already claimed starts again without using another, so it counts even when `stop` is set. 0 with `stop` set means nothing can start now",
       }),
     stop: mindMapAllowanceStopSchema
       .nullable()
       .meta({
         description:
-          "What stops a new map now: one the learner hasn't claimed yet. Null while the allowance has room for one more; set once it hasn't, however many chapters are `eligible`, even while a failed map's free retry still counts in `startable`. A new map can start only while this is null, or when the chapter's map failed (the retry is free)",
+          "What stops a new map now: one the learner hasn't claimed yet. Null while the allowance has room for one more; set once it hasn't, however many chapters are `eligible`, even while a failed map's retry still counts in `startable`. A new map can start only while this is null, or when the chapter's map failed (the retry uses no other)",
       }),
   })
   .meta({ id: "MindMapCreateOffer" });

@@ -19,13 +19,7 @@ import {
   pick,
   settleItems,
 } from "./_test-utils/path-goal";
-import {
-  answerLessonCheck,
-  playBlock,
-  playLesson,
-  readNext,
-  startedStop,
-} from "./_test-utils/play-stop";
+import { answerLessonCheck, playLesson, readNext, startedStop } from "./_test-utils/play-stop";
 import { getGoalNext } from "./get-goal-next";
 import { startStop } from "./start-stop";
 
@@ -98,19 +92,13 @@ describe(startStop, () => {
     await playLesson({ lessonId: first.id, steps: steps(0) });
 
     const started = await startedStop({ goalId: goal.id, stopKey: `lesson:${second.id}` });
-    const sessionId = started.opening.kind === "lesson" ? started.opening.sessionId : undefined;
-    await playLesson({ lessonId: second.id, sessionId, steps: steps(1) });
+    const lesson = started.opening.kind === "lesson" ? started.opening : null;
 
-    const practice = await startedStop({ goalId: goal.id, stopKey: `practice:lesson:${first.id}` });
+    await playLesson({ lessonId: second.id, sessionId: lesson?.sessionId, steps: steps(1) });
 
-    if (practice.opening.kind !== "session" || !practice.opening.blockId) {
-      throw new Error("Expected the practice to open on the session screen");
-    }
-
-    const { completion } = await playBlock({
-      blockId: practice.opening.blockId,
-      sessionId: practice.opening.sessionId,
-    });
+    const ended = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: lesson?.blockId ?? "" } }),
+    );
 
     const [opening, [blocks]] = await Promise.all([
       db.query.learningEvents
@@ -130,9 +118,8 @@ describe(startStop, () => {
 
     expect(opening.brainPower).toBeGreaterThan(0);
 
-    expect(completion.story?.beats.at(-1)).toMatchObject({
-      brainPower: opening.brainPower + (blocks?.brainPower ?? 0),
-      kind: "block",
+    expect(ended.payload).toMatchObject({
+      storyFacts: { finishedBlock: { brainPower: opening.brainPower + (blocks?.brainPower ?? 0) } },
     });
   });
 
@@ -168,12 +155,7 @@ describe(startStop, () => {
     expect(stop).toMatchObject({ blockId: block.id, key: stopKey, status: "active" });
     expect(next.nextKey).toBe(stopKey);
 
-    expect(next.block.stops.map((shown) => shown.status)).toStrictEqual([
-      "active",
-      "todo",
-      "todo",
-      "todo",
-    ]);
+    expect(next.block.stops.map((shown) => shown.status)).toStrictEqual(["active", "todo", "todo"]);
 
     const again = await startedStop({ goalId: goal.id, stopKey });
 
@@ -395,20 +377,13 @@ describe("finishing a lesson", () => {
     expect(next.nextKey).toBe(`lesson:${lessons[1]?.id}`);
     expect(next.stage).toMatchObject({ lessonsDone: 1 });
 
-    expect(next.block.stops.map((stop) => stop.status)).toStrictEqual([
-      "done",
-      "todo",
-      "todo",
-      "todo",
-    ]);
+    expect(next.block.stops.map((stop) => stop.status)).toStrictEqual(["done", "todo", "todo"]);
   });
 
-  it("ends a block whose practice was skipped first, and says what comes next while that is prepared", async () => {
+  it("ends a block with its last lesson, and says what comes next while that is prepared", async () => {
     freezeClock(PATH_NOW);
     const { chapters, goal, items } = await pathGoalFixture();
-    const [practice, later] = [pick(items, 3), pick(items, 4)];
-
-    await settleItems({ ids: [practice.id], status: "skipped" });
+    const later = pick(items, 3);
 
     await db
       .update(tables.planItems)
@@ -426,7 +401,6 @@ describe("finishing a lesson", () => {
             { kind: "lesson", status: "done" },
             { kind: "lesson", status: "done" },
             { kind: "lesson", status: "done" },
-            { kind: "practice", status: "skipped" },
           ],
           title: "How shares work",
         },

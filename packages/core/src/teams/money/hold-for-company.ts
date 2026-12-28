@@ -1,6 +1,5 @@
 import "server-only";
 import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
-import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { type HoldWork, toWorkKey } from "../../brands/billing/_utils/bill-amounts";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { placeHolds } from "../../brands/billing/holds";
@@ -134,7 +133,7 @@ export async function holdForCompany(
   await lockBill(tx, organizationId);
   const [company] = await listTeamsBillSettings(tx, [organizationId]);
 
-  if (!company || readAiPrice() === null) {
+  if (!company) {
     return { status: "unpaid" };
   }
 

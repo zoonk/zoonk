@@ -1,30 +1,47 @@
 import "server-only";
-import { asc, db } from "@zoonk/db";
+import { type Filter, asc, db } from "@zoonk/db";
 import { type ContentOwner, LIBRARY_OWNER, sharedLessonsOf } from "../_utils/content-organization";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { readLessonMap } from "../lessons/lesson-map";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
+import { COURSE_PRODUCT_SELECT } from "../products/course-product";
 import { isQuickLessonIdentityKey } from "../quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_KEY_WHERE } from "./second-take-identity";
 
+const WRITTEN = {
+  contentStatus: "completed",
+  steps: CURRENT_STEPS,
+  summary: { isNotNull: true },
+} satisfies Filter<"lessons">;
+
+/**
+ * The lesson a second take teaches again. A plan takes one that isn't written now
+ * (`orUnwritten`) when no written one is left, such as after its lessons were reset: its outline
+ * and its facts still say what it taught.
+ */
 export async function findSecondTakeSource({
   contentOwner = LIBRARY_OWNER,
   language,
+  orUnwritten = false,
   ownerId,
   skillId,
 }: {
   contentOwner?: ContentOwner;
   language: string;
+  orUnwritten?: boolean;
   ownerId: string | null;
   skillId: string;
 }) {
   const lessons = await db.query.lessons.findMany({
     columns: {
       canDo: true,
+      contentStatus: true,
       description: true,
+      homeChapterId: true,
       id: true,
       identityKey: true,
       level: true,
+      spec: true,
       summary: true,
       targetLanguage: true,
       title: true,
@@ -33,29 +50,32 @@ export async function findSecondTakeSource({
     where: {
       AND: [ownerId ? libraryRowsVisibleTo(ownerId) : sharedLessonsOf(contentOwner)],
       NOT: SECOND_TAKE_KEY_WHERE,
-      contentStatus: "completed",
       language,
       setAsideAt: { isNull: true },
       skills: { skillId },
-      steps: CURRENT_STEPS,
-      summary: { isNotNull: true },
+      ...(!orUnwritten && WRITTEN),
     },
     with: {
       homeChapter: {
         columns: { title: true },
         with: {
-          homeCourse: { columns: { audience: true, country: true, format: true, title: true } },
+          homeCourse: {
+            columns: { audience: true, country: true, format: true, id: true, title: true },
+            with: { ...COURSE_PRODUCT_SELECT.with, organization: { columns: { name: true } } },
+          },
         },
       },
     },
   });
 
-  const mapped = lessons.flatMap(({ summary, ...lesson }) => {
-    const map = readLessonMap(summary);
-    return map ? [{ ...lesson, map }] : [];
-  });
+  const mapped = lessons.map(({ summary, ...lesson }) => ({
+    ...lesson,
+    map: lesson.contentStatus === "completed" ? readLessonMap(summary) : null,
+  }));
 
-  const planned = mapped.filter((lesson) => !isQuickLessonIdentityKey(lesson.identityKey));
+  const written = mapped.filter(({ map }) => map !== null);
+  const usable = written.length > 0 || !orUnwritten ? written : mapped;
+  const planned = usable.filter((lesson) => !isQuickLessonIdentityKey(lesson.identityKey));
 
   // One second take serves everyone on the skill, so an exam's lesson on a language comes last.
   return (
@@ -64,7 +84,7 @@ export async function findSecondTakeSource({
         !targetLanguage || homeChapter?.homeCourse?.format === "language",
     ) ??
     planned[0] ??
-    mapped[0] ??
+    usable[0] ??
     null
   );
 }

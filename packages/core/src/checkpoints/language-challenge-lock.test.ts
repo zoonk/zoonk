@@ -31,7 +31,7 @@ async function reachedUnitCall({ plus = false } = {}) {
 }
 
 describe("a language unit's call, opened by its plan item", () => {
-  it("needs Plus, and leaves a free learner the unit's practice", async () => {
+  it("needs Plus, and doesn't hold up a learner without it", async () => {
     const { call, goal, user } = await reachedUnitCall();
 
     await expect(getChallenge({ planItemId: call.id })).resolves.toMatchObject({
@@ -50,11 +50,7 @@ describe("a language unit's call, opened by its plan item", () => {
 
     const next = await readNext(goal.id);
 
-    expect(next.block.stops.at(-1)).toMatchObject({
-      key: next.nextKey,
-      kind: "practice",
-      planItemId: call.id,
-    });
+    expect(next.block.stops.map(({ planItemId }) => planItemId)).not.toContain(call.id);
 
     await expect(getAllowance()).resolves.toMatchObject({
       items: expect.arrayContaining([

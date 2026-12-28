@@ -1,9 +1,9 @@
 import { request } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
+import { MAIN_URL } from "@zoonk/utils/url";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { cleanupVerifications } from "./helpers/db";
-import { E2E_MAIN_APP_URL } from "./main-app-url";
 
 const TEST_EMAIL = `e2e-trusted-${Date.now()}@zoonk.test`;
 const TRUSTED_CROSS_ORIGIN = "http://localhost:3000";
@@ -51,7 +51,7 @@ test.describe("Trusted Origin Validation", () => {
 
     const link = page.getByRole("link", { name: "Open Zoonk" });
 
-    await expect(link).toHaveAttribute("href", E2E_MAIN_APP_URL);
+    await expect(link).toHaveAttribute("href", MAIN_URL);
   });
 
   test("allows Better Auth trusted-origin cookie operations", async () => {

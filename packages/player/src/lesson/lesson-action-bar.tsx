@@ -19,7 +19,7 @@ import {
 } from "@zoonk/learn/_components/verdict-explain";
 import { useSpokenDisputeNote } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
-import { SketchPhotoAction } from "../activities/sketch/sketch-photo-action";
+import { useDeferOption } from "../activities/sketch/use-defer-option";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
 import { useIsRequiredPictureDrawing } from "./_components/lesson-pictures";
@@ -45,6 +45,7 @@ import {
 } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonScreen } from "./lesson-player-screen";
+import { type LessonPlayerState } from "./lesson-player-state";
 import { LessonStepActions, PracticeActionBar } from "./lesson-step-actions";
 
 /** The bar's main action, from its button or the Enter key: it leaves Explain behind. */
@@ -109,6 +110,12 @@ function sketchExercise(screen: ReturnType<typeof useLessonPlayer>["screen"]) {
     : null;
 }
 
+/** What came out right has nothing to try again. */
+function isSolved(state: LessonPlayerState, step: LessonScreen["step"]) {
+  const result = step ? state.results[step.id] : undefined;
+  return Boolean(result?.checked && result.isCorrect);
+}
+
 function LessonSecondAction({ sheet }: { sheet: boolean }) {
   const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
@@ -126,7 +133,7 @@ function LessonSecondAction({ sheet }: { sheet: boolean }) {
     );
   }
 
-  if (!sheet && !screen.notebook && screen.practice?.view === "debrief") {
+  if (!sheet && !screen.notebook && screen.practice?.view === "debrief" && !isSolved(state, step)) {
     return (
       <QuestionSecondAction onClick={(event) => pressKeepingFocus(event, actions.tryAgain)}>
         {t("Try again")}
@@ -174,34 +181,14 @@ function useLessonCheckNote(): React.ReactNode {
 
 function DeferSketch({ stepId }: { stepId: string }) {
   const { actions, state, screen } = useLessonPlayer();
-  const { adapters } = useLessonPlayerConfig();
-  const t = useExtracted();
 
-  const answer = state.answers[stepId];
-
-  return (
-    <>
-      {adapters.uploadSketch && (
-        <SketchPhotoAction
-          stepId={stepId}
-          key={stepId}
-          disabled={state.phase !== "playing"}
-          remove={answer?.kind === "activity" && answer.answer.kind === "sketchPhoto"}
-          choose={(photo) =>
-            actions.selectAnswer(stepId, photo ? { answer: photo, kind: "activity" } : null)
-          }
-        />
-      )}
-      <QuestionSecondAction
-        disabled={state.phase !== "playing"}
-        onClick={() =>
-          screen.practicingAgain ? actions.goBack() : actions.deferPractice?.(stepId)
-        }
-      >
-        {t("Not now")}
-      </QuestionSecondAction>
-    </>
+  useDeferOption(
+    state.phase === "playing"
+      ? () => (screen.practicingAgain ? actions.goBack() : actions.deferPractice?.(stepId))
+      : null,
   );
+
+  return null;
 }
 
 function LessonActions({ sheet = false }: { sheet?: boolean }) {

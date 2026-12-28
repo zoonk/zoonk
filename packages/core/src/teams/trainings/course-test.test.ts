@@ -1,7 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { beforeEach, describe, expect, it } from "vitest";
-import { setAiPrice } from "../../_test-utils/company-learner";
 import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { getLessonGenerationState } from "../../library/generation/lesson-generation-state";
 import { loadPublishedLessonInputs } from "../../library/lessons/_utils/lesson-writing-inputs";
@@ -33,7 +32,6 @@ describe("the test at the end of a company's own course", () => {
   let world: TeamsWorld;
 
   beforeEach(async () => {
-    setAiPrice();
     world = await makeTeamsWorld();
     await startPaying(world);
   });

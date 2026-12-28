@@ -5,6 +5,7 @@ import { getExtracted } from "next-intl/server";
 import { BRAND_SCREENS } from "../../../../demo/brand-demo";
 import { DemoCall } from "../../../../demo/demo-call";
 import { DemoCertificatePage } from "../../../../demo/demo-certificate";
+import { DemoDrawing } from "../../../../demo/demo-drawings";
 import { DemoDuel } from "../../../../demo/demo-duel";
 import { DemoHost, OnDevice } from "../../../../demo/demo-host";
 import { DemoLesson } from "../../../../demo/demo-lesson";
@@ -16,6 +17,7 @@ import { type DemoStory, getDemoStory } from "../../../../demo/demo-stories";
 import { DemoNotebook, DemoReminders, DemoUnderstood } from "../../../../demo/demo-study";
 import { DEMO_NOTEBOOK_CLOCK } from "../../../../demo/demo-study-story";
 import { DemoMemory, DemoTutor } from "../../../../demo/demo-tutor";
+import { findDemoDrawing } from "../../../../demo/demo-wordless";
 import {
   DemoCriterion,
   DemoWritingCriterion,
@@ -107,6 +109,12 @@ export default async function Demo({ params }: Props) {
 
   if (DrawnScreen) {
     return <DrawnScreen />;
+  }
+
+  const drawing = findDemoDrawing(screen);
+
+  if (drawing) {
+    return <DemoDrawing {...drawing} />;
   }
 
   if (!isDemoScreen(screen)) {

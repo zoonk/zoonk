@@ -132,7 +132,6 @@ export function UpNext({
   const stopFacts = useStopFacts();
   const alternativeAction = useAlternativeAction();
   const starts = getStopStarts({ start: actions.start, stop });
-  const skip = starts.practice ? undefined : actions.skip;
   const aside = useSetAside({ next, stopKey: stop.key });
 
   return (
@@ -151,7 +150,9 @@ export function UpNext({
       aside={aside}
       generationId={generationId}
       lesson={lesson}
-      menu={<StopSkipMenu onSkip={skip?.bind(null, stop)} stop={stop} title={title(stop)} />}
+      menu={
+        <StopSkipMenu onSkip={actions.skip?.bind(null, stop)} stop={stop} title={title(stop)} />
+      }
       notWritten={notWritten}
       writing={writing}
       stop={{
@@ -168,7 +169,7 @@ export function UpNext({
         // A lesson says what it teaches on the row that led here and on its first screen.
         line: stop.kind === "lesson" ? null : stop.summary,
         minutes: stop.minutes,
-        skip: stop.canSkip && skip ? skip.bind(null, stop) : undefined,
+        skip: stop.canSkip ? actions.skip?.bind(null, stop) : undefined,
         ...starts,
         started: stop.status === "active",
         title: getShownTitle({ next, stop, title: title(stop) }),

@@ -2,6 +2,7 @@ import "server-only";
 import { type TeamsOwnPart, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { withoutDrawing } from "../../lesson-player/_utils/drawn-board";
 import { showStepOptions } from "../../lesson-player/_utils/shown-step-options";
 import { lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { isAnswerableStep } from "../../lesson-player/lesson-run";
@@ -32,7 +33,7 @@ async function loadQuestion(
   const step = lesson?.steps.find((item) => item.id === stepId && isAnswerableStep(item));
 
   return part && lesson && step
-    ? { partId, step: showStepOptions({ lesson, seed: toSeed(part), step }) }
+    ? { partId, step: showStepOptions({ lesson, seed: toSeed(part), step: withoutDrawing(step) }) }
     : null;
 }
 
@@ -96,7 +97,6 @@ export const answerReturn = defineOwnChange({
       isDone: false,
       receivedAt,
       screen,
-      seed: toSeed(part),
       sent: { answer, attemptId },
       startedAt: part.createdAt,
     });

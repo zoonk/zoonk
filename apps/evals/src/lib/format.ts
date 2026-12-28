@@ -16,6 +16,16 @@ export function formatDollars(value: number | null): string {
   return value >= 1 ? `$${value.toFixed(2)}` : `$${value.toFixed(4)}`;
 }
 
+export function formatRunPrice({
+  costPer1000Runs,
+  pricedOnSeat,
+}: {
+  costPer1000Runs: number | null;
+  pricedOnSeat: boolean;
+}): string {
+  return `${formatDollars(costPer1000Runs)}${pricedOnSeat ? " at seat" : ""}`;
+}
+
 export function formatLatencyBudget(budget: LatencyBudget): string {
   return `p50 ≤ ${formatSeconds(budget.p50)}, p95 ≤ ${formatSeconds(budget.p95)}`;
 }

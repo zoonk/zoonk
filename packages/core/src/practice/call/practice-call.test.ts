@@ -14,7 +14,6 @@ import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line"
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { setAiPrice } from "../../_test-utils/company-learner";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { askApi } from "../../follow-ups/ask-api";
 import { endLiveCall } from "../../live-calls/end-live-call";
@@ -58,7 +57,6 @@ describe("a practice call", () => {
   });
 
   beforeEach(async () => {
-    setAiPrice();
     vi.clearAllMocks();
 
     await db

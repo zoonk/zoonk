@@ -9,17 +9,25 @@ const CONNECT_TIMEOUT_SECONDS = 30;
 /** Migrations call `uuidv7()`, which PostgreSQL added in 18. */
 const MINIMUM_SERVER_VERSION = 180_000;
 
+/** Node prints an error nested in several others as `[AggregateError]`, without its message. */
+function failuresOf(results: readonly PromiseSettledResult<unknown>[]): unknown[] {
+  const reasons = results.flatMap((result) =>
+    result.status === "rejected" ? [result.reason as unknown] : [],
+  );
+
+  const failures = reasons.flatMap((reason) =>
+    reason instanceof AggregateError ? (reason.errors as unknown[]) : [reason],
+  );
+
+  // Several databases wait for one install, so its failure arrives once for each.
+  return [...new Set(failures)];
+}
+
 /** Finish sibling subprocesses before releasing the setup lock, including on failure. */
 export async function together<Values extends readonly unknown[] | []>(
   promises: Values,
 ): Promise<{ -readonly [Index in keyof Values]: Awaited<Values[Index]> }> {
-  const results = await Promise.allSettled(promises);
-
-  const failures = results.flatMap((result) =>
-    result.status === "rejected"
-      ? [result.reason instanceof Error ? result.reason : new Error(String(result.reason))]
-      : [],
-  );
+  const failures = failuresOf(await Promise.allSettled<unknown>(promises));
 
   if (failures.length > 0) {
     throw new AggregateError(failures, "Setup failed. Rerun it after resolving the errors.");
@@ -48,7 +56,7 @@ export async function run({
       { cwd, env, maxBuffer: MAX_OUTPUT_BYTES },
       (error, stdout) => {
         if (error) {
-          reject(new Error(error.message, { cause: error }));
+          reject(new Error(error.message, { cause: error.code }));
           return;
         }
 
@@ -171,12 +179,7 @@ function serverOf(source: URL): string {
 }
 
 function isMissingCommand(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    error.cause instanceof Error &&
-    "code" in error.cause &&
-    error.cause.code === "ENOENT"
-  );
+  return error instanceof Error && error.cause === "ENOENT";
 }
 
 /** psql's own first line, without the command that `run` puts before it. */

@@ -4,7 +4,6 @@ import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { isCustomerGone } from "../../brands/billing/_utils/ask-stripe-once";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-configuration";
@@ -20,6 +19,7 @@ import { readPlans } from "../../contracts/read-plans";
 import { getTeamsUrl } from "../teams-url";
 import { listTeamsBillSettings } from "./_utils/teams-bill-settings";
 import { PERSON_CENTS_KEY } from "./_utils/teams-plan";
+import { getTeamsPriceIds } from "./_utils/teams-price";
 import { PAID_PARAM, getBillingPath, getOwnPagePath } from "./billing-paths";
 
 export type Checkout = {
@@ -84,11 +84,11 @@ async function ensureCustomer({ email, organizationId }: Checkout): Promise<stri
   );
 }
 
-/** Null for a company that can't start paying now: it closed, or we have no price or no rate for its currency. */
+/** Null for a company that can't start paying now: it closed, or we have no rate for its currency. */
 async function findPayingTerms(organizationId: string) {
   const [company] = await listTeamsBillSettings(db, [organizationId]);
 
-  if (!company || company.closedAt || readAiPrice() === null) {
+  if (!company || company.closedAt) {
     return null;
   }
 
@@ -112,7 +112,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
   const latest = await readLastCheckout(organizationId);
 
   if (!terms) {
-    return { problem: "unavailable", status: "refused" };
+    return GONE;
   }
 
   // Paid in another tab, before Stripe's event reached us: a second checkout would make a second plan.
@@ -147,11 +147,8 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
   const paid = new URL(back);
   paid.searchParams.set(PAID_PARAM, "1");
 
-  const metadata = {
-    [PERSON_CENTS_KEY]: String(terms.personCents),
-    kind: COMPANY_KIND,
-    organizationId,
-  };
+  const prices = await getTeamsPriceIds(terms.currency);
+  const metadata = { kind: COMPANY_KIND, organizationId };
 
   const session = await stripeClient.checkout.sessions.create(
     {
@@ -160,25 +157,23 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
       allowed_payment_method_types: ["card"],
       cancel_url: back.href,
       currency: terms.currency,
+      // Beside the button, since Stripe says "$0.00 per month" in its largest words and nobody should think it's free.
+      custom_text: { submit: { message: words } },
       customer,
       customer_update: { address: "auto", name: "auto" },
-      line_items: [
-        {
-          price_data: {
-            currency: terms.currency,
-            // Under the "$0.00 per month" Stripe shows in its largest words, so nobody thinks it's free.
-            product_data: { description: words, name: "Zoonk for Teams" },
-            recurring: { interval: "month" },
-            unit_amount: 0,
-          },
-          quantity: 1,
-        },
-      ],
+      line_items: [{ price: prices.month, quantity: 1 }],
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Stripe names the locales it has, and falls back to the browser's for another.
       locale: locale as "auto",
       metadata,
       mode: "subscription",
-      subscription_data: { billing_mode: { type: "flexible" }, metadata },
+      subscription_data: {
+        billing_mode: { type: "flexible" },
+        metadata: {
+          ...metadata,
+          [PERSON_CENTS_KEY]: String(terms.personCents),
+          aiPriceId: prices.ai,
+        },
+      },
       success_url: paid.href,
       tax_id_collection: { enabled: true },
     },

@@ -8,7 +8,7 @@ import {
   passkeyAssertionSchema,
 } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { getContentFixApprovalOptions } from "@zoonk/core/content-fixes/decide-content-fix";
-import { proposeContentFixRevertInAdmin } from "@zoonk/core/content-fixes/propose-content-fix";
+import { proposeContentFixRevertInAdmin } from "@zoonk/core/content-fixes/propose-content-fix-revert";
 import {
   rejectContentFix,
   rejectContentFixBatch,

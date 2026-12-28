@@ -31,6 +31,7 @@ const LOOKS = {
   "dark-tablet": { fontScale: 1, isBook: false, qualifiers: "w1280dp-h800dp-land-night-xhdpi" },
   "large-text": { fontScale: 2, isBook: false, qualifiers: PHONE },
   phone: { fontScale: 1, isBook: false, qualifiers: PHONE },
+  "phone-sideways": { fontScale: 1, isBook: false, qualifiers: "w891dp-h411dp-land-xxhdpi" },
   tablet: { fontScale: 1, isBook: false, qualifiers: "w1280dp-h800dp-land-xhdpi" },
   "tablet-portrait": { fontScale: 1, isBook: false, qualifiers: "w800dp-h1280dp-xhdpi" },
 };

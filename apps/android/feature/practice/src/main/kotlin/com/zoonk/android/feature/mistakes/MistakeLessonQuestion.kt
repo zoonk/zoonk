@@ -22,6 +22,9 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.activities.LocalCanvasQuestion
+import com.zoonk.android.feature.activities.LocalToolBar
+import com.zoonk.android.feature.activities.ToolBar
+import com.zoonk.android.feature.activities.ToolButton
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.rememberCanvasQuestion
@@ -38,6 +41,7 @@ import com.zoonk.android.feature.player.LessonVerdict
 import com.zoonk.android.feature.player.LocalLessonSpeech
 import com.zoonk.android.feature.player.ResultNext
 import com.zoonk.android.feature.player.ShownVerdict
+import com.zoonk.android.feature.player.ToolVerdict
 import com.zoonk.android.feature.player.actionLabel
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.isMatchBoard
@@ -64,7 +68,6 @@ import com.zoonk.android.feature.player.steps.hasPassage
 import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
-import com.zoonk.android.feature.player.steps.standaloneCheck
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.IdeasAskButton
@@ -144,6 +147,7 @@ internal fun MistakeLessonQuestion(
     val screen = lesson.screen()
     val stepKeys = remember { StepKeys() }
     val canvasQuestion = rememberCanvasQuestion(state.run.index)
+    val toolBar = remember(state.run.index) { ToolBar() }
     val actions =
         object : StepActions {
             override fun hint(stepId: String) = viewModel.showHint(stepId)
@@ -229,6 +233,7 @@ internal fun MistakeLessonQuestion(
     val notSure = state.lessonGrade?.lessonResult?.checked == false && state.lessonGrade.answerId != null && !disputed
     val drillNotes = !disputed && hasDrillAnswerNotes(task.drill, notSure, state.lessonGrade?.trap)
     val mistakeNote = graded?.feedback?.takeIf { it.fixedCount > 1 || it.requiresLaterDay }
+    val tried = toolBar.result.takeIf { !checked }
     val verdict =
         practiceVerdict(
             shown,
@@ -262,7 +267,6 @@ internal fun MistakeLessonQuestion(
         app = app,
         onClose = viewModel::leave,
         mainAction = actions::runPrimary,
-        singlePage = !ideas && task.step.standaloneCheck,
         spreads = ideas || task.step.drawsTurn,
         report =
             if (ideas) {
@@ -312,7 +316,12 @@ internal fun MistakeLessonQuestion(
                         )
                     }
                     language.prompt?.let { PromptAudioBarButton(task.step, lesson, actions, it) }
-                    if (records) {
+                    val tool = toolBar.takeIf { !checked }
+                    tool?.side?.invoke()
+                    val action = tool?.action
+                    if (action != null) {
+                        ToolButton(action, width, trailingIcon = enterHint())
+                    } else if (records) {
                         SpokenRecordAction(task.step, actions, width)
                     } else {
                         Button(
@@ -329,7 +338,7 @@ internal fun MistakeLessonQuestion(
                 }
             }
         },
-        verdict = verdict,
+        verdict = verdict ?: tried?.let { RunVerdict(it.tone, arrives = true, isCorrect = null) { ToolVerdict(it) } },
     ) { part, _, _ ->
         CompositionLocalProvider(
             LocalLessonSpeech provides app.speech,
@@ -338,6 +347,7 @@ internal fun MistakeLessonQuestion(
             LocalBoardMisses provides boardMisses,
             LocalCanvasQuestion provides canvasQuestion,
             LocalOptionKeys provides true,
+            LocalToolBar provides toolBar,
         ) {
             if (ideas) {
                 if (part.showsScreen) DrillIdeas(task.drill)

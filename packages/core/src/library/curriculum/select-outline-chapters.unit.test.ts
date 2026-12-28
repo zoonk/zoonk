@@ -3,8 +3,8 @@ import { selectOutlineChapters } from "./select-outline-chapters";
 
 const PLAN = {
   extensions: [{ skill: { key: "interview" } }],
-  isNewBand: false,
   otherChapterTitles: ["Candidaturas e entrevistas"],
+  writesWholeBand: false,
 };
 
 const REPEATED = { skillKeys: ["interview"], title: "CANDIDATURAS E ENTREVISTAS" };
@@ -28,8 +28,8 @@ describe(selectOutlineChapters, () => {
   it("keeps the same chapters when opening a new band", () => {
     const chapters = [REPEATED, UNTAGGED];
 
-    expect(selectOutlineChapters({ chapters, plan: { ...PLAN, isNewBand: true } })).toStrictEqual(
-      chapters,
-    );
+    expect(
+      selectOutlineChapters({ chapters, plan: { ...PLAN, writesWholeBand: true } }),
+    ).toStrictEqual(chapters);
   });
 });

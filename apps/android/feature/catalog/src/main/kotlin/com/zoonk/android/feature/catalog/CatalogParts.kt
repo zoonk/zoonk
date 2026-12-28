@@ -243,7 +243,10 @@ internal fun StartActions(
     val continuing = LocalCatalogContinuation.current
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             val start: () -> Unit = {
                 when (val next = goal?.let(::courseContinue)) {
                     null -> {
@@ -266,7 +269,16 @@ internal fun StartActions(
                 }
             }
 
-            val target = Modifier.layoutTarget(if (goal == null) "course-start:$courseId:${chapterId.orEmpty()}" else "goal:${goal.id}")
+            val target =
+                Modifier.pageStart().layoutTarget(
+                    if (goal ==
+                        null
+                    ) {
+                        "course-start:$courseId:${chapterId.orEmpty()}"
+                    } else {
+                        "goal:${goal.id}"
+                    },
+                )
             val label = stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_start_course)
             if (secondary) {
                 OutlinedButton(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }

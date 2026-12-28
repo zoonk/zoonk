@@ -260,8 +260,11 @@ describe("checkWrittenLesson's flow checks", () => {
     }
 
     const { fields } = JSON.parse(activity.content) as { fields: unknown };
-    const explore = { content: JSON.stringify({ fields }), template: "numberLine" };
-    const exploreSpec = planned({ 4: { activityTemplate: "numberLine", visualKind: "template" } });
+    const explore = { content: JSON.stringify({ fields }), template: "formulaModel" };
+
+    const exploreSpec = planned({
+      4: { activityTemplate: "formulaModel", visualKind: "template" },
+    });
 
     expect(
       flowCodes(

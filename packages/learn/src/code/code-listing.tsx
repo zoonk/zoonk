@@ -78,10 +78,10 @@ export function CodeLineNumber({
 }
 
 /** The outline of code the learner types in, which their typing turns into a focus ring. */
-export const EDITABLE_CODE_CLASS =
+const EDITABLE_CODE_CLASS =
   "bg-background ring-viz-accent/40 contrast-more:ring-viz-accent ring-1 ring-inset focus-within:ring-ring focus-within:ring-2";
 
-export const CODE_FOCUS_CLASS =
+const CODE_FOCUS_CLASS =
   "bg-viz-highlight-soft forced-bar shadow-[inset_3px_0_0_var(--color-viz-highlight)] forced-colors:ps-0.5";
 
 export type CodeLineTone = "current" | "editable" | "error" | "plain";
@@ -316,6 +316,11 @@ export function CodeSnippet({ code, language }: { code: string; language: string
  * Code inside a sentence. A word of it short enough to fit on a line moves to the next one whole;
  * a longer one splits where a code line would, its pieces ending flush with the column.
  */
+/** Short code with a space keeps to one line, in a box of its own. */
+export function isBoxedInlineCode(code: string): boolean {
+  return code.length <= 24 && code.includes(" ");
+}
+
 export function InlineCode({ children }: { children: React.ReactNode }) {
   const chip = (
     <code
@@ -326,7 +331,7 @@ export function InlineCode({ children }: { children: React.ReactNode }) {
     </code>
   );
 
-  return typeof children === "string" && children.length <= 24 && children.includes(" ") ? (
+  return typeof children === "string" && isBoxedInlineCode(children) ? (
     <span className="inline-block max-w-full">{chip}</span>
   ) : (
     chip

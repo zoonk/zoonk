@@ -350,6 +350,7 @@ struct OnboardingAPI: Sendable {
         body: .json(
           .init(
             answering: answering.map { .init(value1: $0) },
+            answersFrom: material.answersFrom,
             goal: goal,
             language: Self.language,
             materialIntent: material.intent,

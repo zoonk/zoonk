@@ -11,7 +11,6 @@ import { type LessonQuestionNavigation } from "../../questions/lesson-question-n
 import { LessonQuestionHostProvider } from "../../questions/lesson-question-provider";
 import { TutorBuddyProvider } from "../../questions/tutor-buddy";
 import { isLanguageStep, isReadStep } from "../_utils/lesson-steps";
-import { hasDidntGetIt } from "../controls/didnt-get-it-button";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { LessonInteractionProvider } from "../lesson-player-interaction";
 import { type PlayableLibraryStep } from "../lesson-player-types";
@@ -57,12 +56,11 @@ function LessonBuddy({
   navigation: LessonQuestionNavigation;
   suggestionsOnly: boolean;
 }) {
-  const { lesson, deferred } = useLessonPlayerConfig();
+  const { deferred } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
   const step = deferred?.step ?? screen.step;
   const context = useTutorContext();
   const missed = useShowsMiss();
-  const asksSimpler = hasDidntGetIt({ step, targetLanguage: lesson.targetLanguage });
 
   return (
     <TutorBuddyProvider
@@ -70,7 +68,6 @@ function LessonBuddy({
       identity={identity}
       navigation={navigation}
       quote={<TutorQuote />}
-      screenSuggestion={asksSimpler ? "simpler" : undefined}
       suggests={suggestionsOnly || (!deferred && missed) || isTeachingRead(step)}
       visit={`${deferred?.runId ?? state.position}:${step?.id ?? ""}`}
     >

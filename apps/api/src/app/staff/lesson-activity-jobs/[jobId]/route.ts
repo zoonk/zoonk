@@ -5,8 +5,8 @@ import {
   resumeLessonActivitiesJob,
 } from "@zoonk/core/staff/lesson-activities";
 import { NextResponse } from "next/server";
+import { loginRefusal } from "../../_utils/login-refusal";
 import { staffResponse } from "../../_utils/response";
-import { loginRefusal } from "../../content-fixes/_utils/response";
 import { runLanes } from "../_utils/run-lanes";
 
 type Context = RouteContext<"/staff/lesson-activity-jobs/[jobId]">;

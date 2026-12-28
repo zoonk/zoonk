@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { getTestEnvironment } from "../packages/db/src/test-environment.ts";
+import "../packages/testing/src/refuse-live-zoonk.mjs";
 import { applyCommandExit, getPnpmCommand, runForegroundCommand } from "./dev/process.mts";
 import { waitForTurn } from "./dev/queue.mts";
 

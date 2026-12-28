@@ -60,10 +60,7 @@ function chapterState({ current, unfinished }: { current: boolean; unfinished: b
   return current ? "current" : "upcoming";
 }
 
-/**
- * One stage's chapters in path order, each with its part of the stage and the practices that close
- * its blocks; the stage's last block closes with its fight, which is the stage's end.
- */
+/** One stage's chapters in path order, each with its part of the stage. */
 function toChapters({
   blocks,
   doneBlocks,
@@ -81,20 +78,7 @@ function toChapters({
     const done = state === "done" || index < doneBlocks;
     const last = chapters.at(-1);
 
-    const closer =
-      index < blocks.length - 1
-        ? [
-            {
-              kind: "practice" as const,
-              planItemId: null,
-              state: done ? ("done" as const) : ("todo" as const),
-              stopKey: `practice:${stageNumber}:${index}`,
-            },
-          ]
-        : [];
-
     if (last?.chapterId === block.chapterId) {
-      last.closers.push(...closer);
       last.lessonsDone += done ? block.lessons : 0;
       last.lessonsTotal += block.lessons;
       return;
@@ -103,7 +87,7 @@ function toChapters({
     chapters.push({
       cells: null,
       chapterId: block.chapterId,
-      closers: closer,
+      closers: [],
       far: false,
       key: `${block.chapterId}:${stageNumber}`,
       lessonsDone: done ? block.lessons : 0,

@@ -2763,11 +2763,6 @@ msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "Primeiro, escolha outra pessoa como proprietária."
 
-#: src/components/dashboard/use-brand-action.ts
-msgctxt "e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "Ainda não é possível assinar. Tente de novo em breve."
-
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"
 msgid "Last 7 days"

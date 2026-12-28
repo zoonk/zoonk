@@ -1,6 +1,8 @@
 import Foundation
 import HTTPTypes
 import OpenAPIRuntime
+import SwiftUI
+import XCTest
 
 @testable import Zoonk
 
@@ -15,6 +17,13 @@ extension AppDependencies {
     AppDependencies(
       clients: .test(transport), session: .preview(account: .planTestAccount),
       imageLoader: .live(), subscriptionStore: .live(), learnerSummaryAPI: learnerSummaryAPI)
+  }
+}
+
+extension XCTestCase {
+  @MainActor
+  func showTabs(_ dependencies: AppDependencies, router: AppRouter) throws -> UIWindow {
+    try show(AppTabView().appDependencies(dependencies).environment(router).zoonkStyles())
   }
 }
 

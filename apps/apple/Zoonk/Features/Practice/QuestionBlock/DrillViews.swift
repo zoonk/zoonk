@@ -64,7 +64,7 @@ struct DrillIdeaView: View {
     VStack(alignment: .leading, spacing: 24) {
       if count > 0 { RedoCount(count: count) }
 
-      Text(lesson.title)
+      Text(withSigns: lesson.title)
         .typeStyle(.pageTitle)
         .accessibilityAddTraits(.isHeader)
         .practiceFocus(.idea)
@@ -181,7 +181,8 @@ struct MistakeAnswerNotes: View {
     FixedMistakesNote(grade: grade)
     if drill.isIdeaFirst, let lesson = drill.lesson {
       VStack(alignment: .leading, spacing: 8) {
-        Text(lesson.title).typeStyle(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+        Text(withSigns: lesson.title).typeStyle(.body.weight(.medium)).accessibilityAddTraits(
+          .isHeader)
         DrillLessonIdeas(lesson: lesson)
       }
     }

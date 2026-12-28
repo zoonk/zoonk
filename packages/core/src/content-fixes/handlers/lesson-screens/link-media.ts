@@ -73,7 +73,10 @@ function linkLessonMedia({
   media?: ProducedContentFixMedia;
 }): boolean {
   if (link.target === "idea" && media?.kind === "ideaIcon") {
-    linkIdeaIcon({ after, iconId: media.iconId, position: link.position });
+    if (media.iconId) {
+      linkIdeaIcon({ after, iconId: media.iconId, position: link.position });
+    }
+
     return true;
   }
 

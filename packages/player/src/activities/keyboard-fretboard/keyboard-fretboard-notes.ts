@@ -10,7 +10,6 @@ import {
   sortedUnique,
   spellChord,
 } from "@zoonk/core/library/activities/templates/_utils/music";
-import { isSameList } from "@zoonk/utils/same-list";
 import { type NoteMarkKind } from "../_components/note-mark";
 import { expectedInteraction } from "../_utils/activity-expected";
 import {
@@ -21,7 +20,6 @@ import {
 } from "../_utils/guitar-voicing";
 import { chordMidis, midiToNote, nameChord } from "../_utils/music-notes";
 import { type SoundEvent, oneByOne, together } from "../_utils/sound-events";
-import { type ActivityPhase } from "../activity-renderer";
 
 const OCTAVE = 12;
 
@@ -43,20 +41,6 @@ export function targetPitches(target?: NoteTarget): number[] {
       : notesPitchClasses(target.notes);
 
   return pitches ?? [];
-}
-
-export function changesOneHalfStep(start: readonly number[], target: readonly number[]): boolean {
-  const removed = start.filter((pitch) => !target.includes(pitch));
-  const added = target.filter((pitch) => !start.includes(pitch));
-  const [from] = removed;
-  const [to] = added;
-
-  if (removed.length !== 1 || added.length !== 1 || from === undefined || to === undefined) {
-    return false;
-  }
-
-  const distance = Math.abs(from - to);
-  return distance === 1 || distance === OCTAVE - 1;
 }
 
 export function targetSpelling(target: NoteTarget | undefined): string[] {
@@ -83,68 +67,88 @@ export function pitchSpelling(targets: readonly (NoteTarget | undefined)[]) {
   return (pitch: number): string => spelled.get(pitch % OCTAVE) ?? pitchClassName(pitch);
 }
 
-export type KeyboardHeading = "byEar" | "start" | "target" | "yours";
-
-/**
- * What the card's heading names: always what the keys show. The target is named only once
- * nothing is being built toward it, so the heading never tells the learner they got there.
- */
-export function keyboardHeading({
-  content: { check, fields },
-  phase,
-  shown,
-}: {
-  content: {
-    check: { kind: string };
-    fields: { byEar?: boolean; start?: NoteTarget; target: NoteTarget };
+/** The pressed key closest to this one, going around the octave. */
+function closestPitch(pitches: readonly number[], pitch: number): number | undefined {
+  const distance = (other: number) => {
+    const apart = Math.abs(other - pitch);
+    return Math.min(apart, OCTAVE - apart);
   };
-  phase: ActivityPhase;
-  shown: readonly number[];
-}): KeyboardHeading {
-  const isAnswering = phase === "answering";
 
-  if (fields.byEar && isAnswering) {
-    return "byEar";
-  }
-
-  if (phase !== "explore" && check.kind === "interaction" && isKeyboardMelody(fields)) {
-    return "yours";
-  }
-
-  const isBuilding = isAnswering && check.kind === "interaction";
-
-  if (!isBuilding && isSameList(shown, targetPitches(fields.target))) {
-    return "target";
-  }
-
-  if (fields.start && isSameList(shown, targetPitches(fields.start))) {
-    return "start";
-  }
-
-  return "yours";
+  return pitches.toSorted((a, b) => distance(a) - distance(b))[0];
 }
 
-export function togglePitch(pitches: readonly number[], pitch: number): number[] {
-  return pitches.includes(pitch)
-    ? pitches.filter((item) => item !== pitch)
-    : [...pitches, pitch].toSorted((a, b) => a - b);
+function differs(start: readonly number[], target: readonly number[]): number {
+  return target.filter((pitch) => !start.includes(pitch)).length;
+}
+
+/**
+ * Pressing a pressed key lets it go. Once as many are down as the sound has, a new one takes the
+ * place of the closest, so changing a note is one press and never leaves one too many. Where the
+ * whole change is one note, each press changes only that one: the others go back to the start.
+ */
+export function pressPitch({
+  pitch,
+  pitches,
+  start,
+  target,
+}: {
+  pitch: number;
+  pitches: readonly number[];
+  start: readonly number[];
+  target: readonly number[];
+}): number[] {
+  if (pitches.includes(pitch)) {
+    return pitches.filter((item) => item !== pitch);
+  }
+
+  const isOneChange = start.length === target.length && differs(start, target) === 1;
+  const isFull = pitches.length >= target.length;
+  const from = isOneChange && isFull ? start : pitches;
+
+  if (from.includes(pitch)) {
+    return [...from];
+  }
+
+  const moved = isFull ? closestPitch(from, pitch) : undefined;
+  return [...from.filter((item) => item !== moved), pitch].toSorted((a, b) => a - b);
+}
+
+/** A tune's places, with a note put in the first free one, or taken out. */
+export function fillSlot(slots: readonly (number | null)[], note: number): (number | null)[] {
+  const free = slots.indexOf(null);
+  return slots.map((slot, index) => (index === free ? note : slot));
+}
+
+export function emptySlot(slots: readonly (number | null)[], at: number): (number | null)[] {
+  return slots.map((slot, index) => (index === at ? null : slot));
+}
+
+/** As many places as the tune has notes, holding what the learner played so far. */
+export function tuneSlots(count: number, notes: readonly number[]): (number | null)[] {
+  return Array.from({ length: Math.max(count, notes.length) }, (_, index) => notes[index] ?? null);
 }
 
 export function answeringMarks({
+  missed,
   pressed,
   start,
+  target,
 }: {
+  /** The try that didn't work: its notes that don't belong are marked, never the ones that do. */
+  missed: boolean;
   pressed: readonly number[];
   start: readonly number[];
+  target: readonly number[];
 }): Map<number, NoteMarkKind> {
-  return new Map([
-    ...start
-      .filter((pitch) => !pressed.includes(pitch))
-      .map((pitch) => [KEYBOARD_FROM + pitch, "removed" as const] as const),
-    ...pressed.map(
-      (pitch) => [KEYBOARD_FROM + pitch, start.includes(pitch) ? "kept" : "new"] as const,
-    ),
-  ]);
+  const kindOf = (pitch: number): NoteMarkKind => {
+    if (missed && !target.includes(pitch)) {
+      return "wrong";
+    }
+
+    return start.includes(pitch) ? "kept" : "new";
+  };
+
+  return new Map(pressed.map((pitch) => [KEYBOARD_FROM + pitch, kindOf(pitch)] as const));
 }
 
 export function checkedMarks({
@@ -193,6 +197,11 @@ export function voicingFor(pitches: readonly number[], single?: string): GuitarV
     : findGuitarVoicing({ bass: bassOf(pitches), pitchClasses: pitches });
 }
 
+/** The first note as written, which keeps its string; a chord names none. */
+export function writtenNote(target: NoteTarget | undefined): string | undefined {
+  return target?.kind === "notes" ? target.notes[0] : undefined;
+}
+
 export function voicingPitches(voicing: GuitarVoicing): number[] {
   const pitches = voicing.flatMap((fret, index) =>
     fret === null ? [] : [stringNoteMidi(index, fret) % OCTAVE],
@@ -219,35 +228,18 @@ export function expectedPitches(
   return expectedInteraction(expected, "pitchClasses")?.pitchClasses ?? [...fallback];
 }
 
+/** Where the learner's notes begin: what they answered, or the sound they start from. */
 export function initialPitches({
   answer,
-  content,
-  phase,
+  content: { fields },
 }: {
   answer: ActivityAnswer | null;
-  content: {
-    check: { kind: string };
-    fields: { byEar?: boolean; start?: NoteTarget; target: NoteTarget };
-  };
-  phase: ActivityPhase;
+  content: { fields: { byEar?: boolean; start?: NoteTarget; target: NoteTarget } };
 }): number[] {
   const answered = answer?.kind === "notes" ? notesPitchClasses(answer.notes) : null;
+  const pitches = answered ?? targetPitches(fields.start);
 
-  if (answered) {
-    return isKeyboardMelody(content.fields) ? answered : sortedUnique(answered);
-  }
-
-  const { check, fields } = content;
-
-  // An explanation shows the solved end; without the prompt, a change's start would read as its end.
-  if (phase === "explore") {
-    return targetPitches(fields.target);
-  }
-
-  const showsTarget = !fields.byEar && check.kind !== "interaction";
-
-  const initial = targetPitches(fields.start ?? (showsTarget ? fields.target : undefined));
-  return isKeyboardMelody(fields) ? initial : sortedUnique(initial);
+  return isKeyboardMelody(fields) ? pitches : sortedUnique(pitches);
 }
 
 const MELODY_GAP = 0.7;
@@ -276,4 +268,23 @@ export function targetSound(target: NoteTarget, byEar = false): SoundEvent[] {
 
 export function melodySound(midis: readonly number[]): SoundEvent[] {
   return oneByOne(midis, MELODY_GAP).map((event) => ({ ...event, duration: MELODY_GAP }));
+}
+
+const SHOW_GAP = 0.45;
+
+/** Each note by itself, then all of them at once, so the learner hears what the sound is made of. */
+export function shownSound(midis: readonly number[]): SoundEvent[] {
+  return [
+    ...oneByOne(midis, SHOW_GAP),
+    ...together(midis, { at: midis.length * SHOW_GAP + CHORD_GAP, gap: CHORD_GAP }),
+  ];
+}
+
+export const NO_STRINGS: GuitarVoicing = GUITAR_TUNING.map(() => null);
+
+/** The neck with one finger on it, where a single note is played. */
+export function fretOf(midi: number | undefined): GuitarVoicing {
+  return midi === undefined
+    ? NO_STRINGS
+    : (voicingFor([midi % OCTAVE], midiToNote(midi)) ?? NO_STRINGS);
 }

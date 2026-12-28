@@ -39,6 +39,7 @@ describe("ensureGuestSession", () => {
     const ensureGuestSession = await loadHelper();
 
     await expect(ensureGuestSession()).resolves.toStrictEqual({
+      isGuest: true,
       learnerId: "guest-1",
       status: "ready",
     });
@@ -103,6 +104,7 @@ describe("ensureGuestSession", () => {
     const ensureGuestSession = await loadHelper();
 
     await expect(ensureGuestSession()).resolves.toStrictEqual({
+      isGuest: false,
       learnerId: "learner-l",
       status: "ready",
     });

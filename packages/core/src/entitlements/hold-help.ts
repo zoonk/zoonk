@@ -1,7 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
-import { readAiPrice } from "../brands/billing/_utils/ai-price";
 import { placeHolds } from "../brands/billing/holds";
 import { findPlus } from "../plus/find-plus";
 import { holdOwnLearning } from "../teams/cover/hold-own-learning";
@@ -18,13 +17,13 @@ type Help = {
 
 /** The company they work for, when it's the one that pays for what they picked alone. */
 async function holdCoveredHelp({
-  micros,
+  costMicros,
   now,
   requestId,
   subject,
   tx,
   userId,
-}: Omit<Help, "costMicros"> & { micros: number; now: Date }): Promise<string | null> {
+}: Help & { now: Date }): Promise<string | null> {
   const plus = await findPlus({ db: tx, now, subject, userId });
 
   if (plus?.kind !== "company") {
@@ -34,7 +33,7 @@ async function holdCoveredHelp({
   const { organizationId } = plus;
 
   const held = await holdOwnLearning(tx, {
-    asks: [{ id: `help:${requestId}:${randomUUID()}`, micros, work: "call" }],
+    asks: [{ costMicros, id: `help:${requestId}:${randomUUID()}`, work: "call" }],
     goalId: subject.goalId,
     kind: "assist",
     lessonId: subject.lessonId,
@@ -58,12 +57,6 @@ export async function holdHelp({
   tx,
   userId,
 }: Help): Promise<string | null> {
-  const price = readAiPrice();
-
-  if (price === null) {
-    return null;
-  }
-
   const now = new Date();
 
   const user = await tx.query.users.findFirst({
@@ -75,15 +68,14 @@ export async function holdHelp({
     return null;
   }
 
-  const micros = Math.ceil(costMicros * price);
   const sponsor = await findWorkSponsor({ db: tx, now, subject, userId });
 
   if (!sponsor) {
-    return holdCoveredHelp({ micros, now, requestId, subject, tx, userId });
+    return holdCoveredHelp({ costMicros, now, requestId, subject, tx, userId });
   }
 
   const held = await placeHolds(tx, {
-    asks: [{ id: `help:${requestId}`, micros, work: "call" }],
+    asks: [{ costMicros, id: `help:${requestId}`, work: "call" }],
     goalId: sponsor.goalId,
     lessonId: subject.lessonId,
     now,

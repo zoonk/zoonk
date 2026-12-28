@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.View
+import com.zoonk.android.feature.player.drawing.DrawingSound
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
 
@@ -45,6 +46,7 @@ class Sounds(
     private val ids = mutableMapOf<SoundCue, Int>()
     private val loaded = ConcurrentHashMap.newKeySet<Int>()
     private val playingUntil = mutableMapOf<SoundCue, Long>()
+    private val tones = DrawingTones()
 
     init {
         pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) loaded += id }
@@ -71,6 +73,14 @@ class Sounds(
             playingUntil[cue] = now + cue.lengthMillis
         }
         return cancelHaptics
+    }
+
+    /** A drawing's own tone, under the same rules as the app's sounds. */
+    fun play(
+        tone: DrawingSound,
+        silent: Boolean,
+    ) {
+        if (!silent && !appAudioPlaying()) tones.play(tone)
     }
 
     private fun id(cue: SoundCue): Int = ids.getOrPut(cue) { pool.load(context, cue.resource, 1) }

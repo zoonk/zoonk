@@ -1,5 +1,5 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -13,7 +13,11 @@ import { mockAccountSession, mockGuestSession } from "../_test-utils/mock-sessio
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { lowGuessOrderItems } from "../learner/_test-utils/placement-tap-items";
 import { getLearnerSummary } from "../learner/summary/get-learner-summary";
-import { daysAgo, dueSkillFixture } from "../sessions/_test-utils/session-goal";
+import {
+  daysAgo,
+  dueSkillFixture,
+  skillQuestionsFixture,
+} from "../sessions/_test-utils/session-goal";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { countMissions } from "../sessions/missions";
 import { getToday } from "../view-models/today/get-today";
@@ -56,7 +60,12 @@ async function reviewFixture({ mistakes = 1 }: { mistakes?: number } = {}) {
       ),
   );
 
-  await dueSkillFixture({ skillId: skills[8]?.id ?? "", userId: goal.userId });
+  const due = pick(skills, 8);
+
+  await Promise.all([
+    dueSkillFixture({ skillId: due.id, userId: goal.userId }),
+    skillQuestionsFixture(due.id),
+  ]);
 
   return { ...fixture, missed };
 }
@@ -116,7 +125,13 @@ describe("the day's Review", () => {
     expect(stop).toMatchObject({ blockId: block?.id, key: REVIEW_KEY, status: "active" });
     expect(payload.daily).toBe(true);
     expect(payload.drills).toStrictEqual([]);
-    expect(payload.capsules.map((capsule) => capsule.skillIds)).toStrictEqual([[skills[8]?.id]]);
+
+    expect(payload.capsules.map((capsule) => capsule.skillIds)).toStrictEqual([
+      [skills[8]?.id],
+      [skills[0]?.id],
+    ]);
+
+    expect(getBlockItemIds(payload)).toHaveLength(10);
     expect(getBlockItemIds(payload)).not.toContain(missed[0]?.itemId);
 
     await playBlock({ blockId: block?.id ?? "", sessionId: block?.sessionId ?? "" });
@@ -313,7 +328,7 @@ describe("the day's Review", () => {
       goal: { kind: "exam" },
     });
 
-    const secondBlock = pick(items, 4);
+    const secondBlock = pick(items, 3);
 
     const item = foundRow(
       await db.query.items.findFirst({ where: { skillId: pick(skills, 1).id } }),
@@ -327,6 +342,7 @@ describe("the day's Review", () => {
 
     await Promise.all([
       dueSkillFixture({ skillId: item.skillId ?? "", userId: user.id }),
+      skillQuestionsFixture(item.skillId ?? ""),
       studySessionBlockFixture({
         completedAt: PATH_NOW,
         finishedOn: PATH_TODAY,
@@ -385,6 +401,7 @@ describe("the day's Review", () => {
       [first.id],
       [second.id],
       [pick(skills, 8).id],
+      [pick(skills, 0).id],
     ]);
 
     const secondItem = foundRow(await db.query.items.findFirst({ where: { id: pick(asked, 1) } }));
@@ -393,42 +410,22 @@ describe("the day's Review", () => {
     expect(secondItem.skillId).toBe(second.id);
   });
 
-  it("is offered for claims alone, but only after the goal's first finished lesson", async () => {
+  it("is held until its ten questions are written, claims and all, and never comes short", async () => {
     freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture();
     const { goal, lessons, plan, skills } = fixture;
-
-    await passOver({ planId: plan.id, skillIds: [pick(skills, 6).id] });
-
-    await expect(readNext(goal.id)).resolves.toMatchObject({
-      nextKey: `lesson:${lessons[0]?.id}`,
-      review: null,
-    });
-
-    await finishFirstLesson(fixture);
-
-    const after = await readNext(goal.id);
-
-    expect(after).toMatchObject({ nextKey: REVIEW_KEY, review: { questions: 1, status: "todo" } });
-
-    const payload = await startedReview(goal.id);
-
-    expect(payload).toMatchObject({
-      capsules: [{ itemIds: [expect.any(String)], skillIds: [pick(skills, 6).id] }],
-      drills: [],
-    });
-  });
-
-  it("leaves out a claim whose questions aren't written yet, and holds nothing back for it", async () => {
-    freezeClock(PATH_NOW);
-    const fixture = await pathGoalFixture();
-    const { goal, lessons, plan, skills } = fixture;
-    const unwritten = pick(skills, 6);
+    const [claimed, unwritten, studied] = [pick(skills, 6), pick(skills, 7), pick(skills, 8)];
 
     await db.delete(tables.items).where(eq(tables.items.skillId, unwritten.id));
-    await passOver({ planId: plan.id, skillIds: [unwritten.id] });
+
+    await Promise.all([
+      passOver({ planId: plan.id, skillIds: [claimed.id, unwritten.id] }),
+      dueSkillFixture({ skillId: studied.id, userId: goal.userId }),
+    ]);
+
     await finishFirstLesson(fixture);
 
+    // One question on the claim, three on what's due and the three of today's lesson.
     await expect(readNext(goal.id)).resolves.toMatchObject({
       nextKey: `lesson:${lessons[1]?.id}`,
       review: null,
@@ -437,5 +434,34 @@ describe("the day's Review", () => {
     await expect(
       startStop({ goalId: goal.id, stopKey: REVIEW_KEY, timeZone: PATH_ZONE }),
     ).resolves.toMatchObject({ status: "changed" });
+
+    const [asked] = await skillQuestionsFixture(studied.id, 3);
+
+    // Asked today already, in the stage's fight or another goal, so it can't make up the ten.
+    const attempt = await attemptFixture({
+      answeredAt: PATH_NOW,
+      itemId: asked?.id,
+      skillId: studied.id,
+      userId: goal.userId,
+    });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ review: null });
+
+    await db.delete(tables.attempts).where(eq(tables.attempts.id, attempt.id));
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      nextKey: REVIEW_KEY,
+      review: { questions: 10, status: "todo" },
+    });
+
+    const payload = await startedReview(goal.id);
+
+    expect(payload.capsules.map((capsule) => capsule.skillIds)).toStrictEqual([
+      [claimed.id],
+      [studied.id],
+      [pick(skills, 0).id],
+    ]);
+
+    expect(getBlockItemIds(payload)).toHaveLength(10);
   });
 });

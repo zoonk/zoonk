@@ -62,6 +62,12 @@ export const goalUnderstandingInputSchema = z
         id: "GoalClarificationAnswer",
       })
       .optional(),
+    answersFrom: uuidSchema()
+      .optional()
+      .meta({
+        description:
+          "The learner's draft of these same words whose answered questions are read again with them, so material added after an answer keeps it. Ignored when its words differ or the draft is gone",
+      }),
     goal: z
       .string()
       .trim()

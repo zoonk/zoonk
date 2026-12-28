@@ -17,6 +17,7 @@ import { getLevelFloor } from "./level-bands";
 import { loadPlanMockMisses } from "./mock-misses";
 import { loadExamFacts } from "./planner-exam-facts";
 import { loadGoalPlannerLessons } from "./planner-lessons";
+import { loadSkillLessonOrders } from "./skill-lesson-orders";
 import { findStartLessonId } from "./start-lesson-id";
 import { loadStrongAreas } from "./strong-areas";
 
@@ -175,6 +176,7 @@ export async function loadPlannerInputs({
     startLessonId,
     currentLanguageLevel,
     mockMisses,
+    lessonOrders,
   ] = await Promise.all([
     loadGoalPlannerLessons({ blueprint: sources?.blueprint, goal, graph, userId }),
     sources?.prerequisites ?? loadSkillPrerequisites(skillIds),
@@ -198,6 +200,7 @@ export async function loadPlannerInputs({
     findStartLessonId(goal),
     loadCurrentLanguageLevel({ ...goal, userId }, { forPlanning: true }),
     isExam ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now }) : new Map<string, MockMiss>(),
+    loadSkillLessonOrders(skillIds),
   ]);
 
   const { writtenSkillIds, ...examFacts } = exam;
@@ -219,6 +222,7 @@ export async function loadPlannerInputs({
     bands,
     currentLanguageLevel,
     knownSkillIds: new Set([...knownSkillIds].toSorted()),
+    lessonOrders,
     lessons,
     levelFloor: getLevelFloor(
       getOwnLevel({

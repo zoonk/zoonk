@@ -2,10 +2,14 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let timeline = ActivityRenderer(
-    template: "timeline",
+    template: "timeline", continuesAfterCheck: true,
     grade: TimelineFields.grade,
-    explain: { (_: ActivityChecked, fields: TimelineFields) in
-      AnyView(TimelineGaps(fields: fields))
+    explain: { (checked: ActivityChecked, fields: TimelineFields) in
+      checked.isCorrect ? nil : AnyView(TimelineGaps(fields: fields))
+    },
+    // A question about the events waits until each is on the line.
+    question: { fields, _, work in
+      (work.value(TimelineCanvas.placedKey) ?? 0) < fields.events.count ? .filling : .ready
     },
     canvas: { context, fields in
       TimelineCanvas(fields: fields, context: context)
@@ -13,376 +17,351 @@ extension ActivityRenderer {
   )
 }
 
+/// Events to place on a line, one at a time. One close enough goes to its real date and stays there;
+/// another says which way to move.
 private struct TimelineCanvas: View {
+  static let placedKey = "placed"
+
   let fields: TimelineFields
   let context: ActivityCanvasContext
 
-  @ActivityState private var placements: [TimelineScale.Placement]
-  @ActivityState("isRevealed") private var isRevealed = false
+  @ActivityState(TimelineCanvas.placedKey) private var placed = 0
+  @ActivityState("guess") private var guess: Int? = nil
+  @State private var way: TimelineFields.Way?
+  @State private var tries = 0
 
-  init(fields: TimelineFields, context: ActivityCanvasContext) {
-    self.fields = fields
-    self.context = context
-    _placements = ActivityState(
-      wrappedValue: context.answer?.timelinePlacements ?? [], "placements")
+  private var done: Int {
+    switch context.phase {
+    case .answering: min(placed, fields.events.count)
+    case .checked, .explore: fields.events.count
+    }
   }
 
-  private var isExploring: Bool { context.phase == .explore }
-  private var showsTruth: Bool { isRevealed || context.phase.isChecked || isExploring }
+  private var active: TimelineFields.Event? {
+    done < fields.events.count ? fields.events[done] : nil
+  }
+
+  private var middle: Int {
+    TimelineScale.snapYear(
+      Double(TimelineScale.index(fields.start) + TimelineScale.index(fields.end)) / 2,
+      start: fields.start, end: fields.end)
+  }
+
+  private var items: [TimelineTrack.Item] {
+    let isExploring = context.phase == .explore
+    let anchors = fields.anchors.map {
+      TimelineTrack.Item(id: "anchor-\($0.year)-\($0.label)", label: $0.label, year: $0.year)
+    }
+    let events = fields.events.prefix(done).map {
+      TimelineTrack.Item(
+        id: $0.id, label: $0.label, year: $0.year, state: isExploring ? .known : .right)
+    }
+    let waiting = active.map {
+      TimelineTrack.Item(
+        id: $0.id, label: $0.label, year: guess ?? middle, state: .moving(isWrong: way != nil))
+    }
+    return anchors + events + [waiting].compactMap(\.self)
+  }
+
+  private var said: ToolInBar.Said? {
+    guard active != nil, let way else { return nil }
+    var said = ToolInBar.Said(
+      word: way == .later
+        ? String(
+          localized: "It happened later", table: "Activities",
+          comment: "The learner placed an event too early on a timeline.")
+        : String(
+          localized: "It happened earlier", table: "Activities",
+          comment: "The learner placed an event too late on a timeline."),
+      line: nil)
+    said.attempt = tries
+    return said
+  }
 
   var body: some View {
-    let unplaced = fields.events.filter { event in !placements.contains { $0.id == event.id } }
-
     VStack(alignment: .leading, spacing: 16) {
-      ChartsCanvas {
-        TimelineAxis(fields: fields, marks: marks)
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel(axisDescription)
+      TimelineTrack(
+        fields: fields, items: items, showsHand: placed == 0 && guess == nil && way == nil
+      ) { year in
+        guess = year
+        way = nil
       }
+      // Around the track, so the room it gives its years grows no more than they do.
+      .chartsPlotText()
 
-      if !isExploring {
-        VStack(spacing: 8) {
-          ForEach(track) {
-            item in
-            eventRow(item)
-          }
-        }
-
-        // Checked, what was under the line keeps its room, so the line and the page hold still.
-        if let next = unplaced.first {
-          let count = fields.events.count - unplaced.count
-          Button {
-            placements.append(
-              TimelineScale.Placement(
-                id: next.id,
-                year: TimelineScale.snapYear(
-                  Double(TimelineScale.index(fields.start) + TimelineScale.index(fields.end)) / 2,
-                  start: fields.start, end: fields.end)))
-            report()
-          } label: {
-            HStack {
-              Label {
-                LessonRichText(
-                  String(
-                    localized: "Place \(next.label) on the timeline", table: "Activities"))
-              } icon: {
-                Image(systemName: "plus")
-              }
-              .frame(maxWidth: .infinity, alignment: .leading)
-              ActivityCaption(Text(verbatim: "\(count) / \(fields.events.count)"))
-                .accessibilityHidden(true)
-            }
-          }
-          .buttonStyle(ActivityTileStyle(mark: .plain))
-          .accessibilityValue(
-            Text("\(count) of \(fields.events.count) events placed", tableName: "Activities")
-          )
-          .opacity(context.phase.isChecked ? 0 : 1)
-          .disabled(context.phase.isChecked)
-          .accessibilityHidden(context.phase.isChecked)
-        }
-
-        // Its room stays once the dates show, so a check moves nothing under it.
-        if case .choice = context.check, unplaced.isEmpty {
-          Button {
-            isRevealed = true
-          } label: {
-            Text(
-              "Show the real dates", tableName: "Activities")
-          }
-          .buttonStyle(.outline)
-          .opacity(showsTruth ? 0 : 1)
-          .disabled(showsTruth)
-          .accessibilityHidden(showsTruth)
-        }
-      }
-
-      // The learner's own reveal shows the gaps here; a check's are in Explain.
-      if isRevealed || isExploring {
+      if context.phase == .explore {
         TimelineGaps(fields: fields)
       }
     }
-    .announcesStatus(isRevealed ? TimelineGaps(fields: fields).spoken : nil)
+    .practiceProgress(done, failed: tries > 0)
+    .toolAction(
+      active == nil
+        ? nil
+        : .init(
+          title: LocalizedStringResource(
+            "Put it here", table: "Activities",
+            comment: "Drops an event where the learner moved it on a timeline."))
+    ) { place() }
+    .toolSaid(said)
   }
 
-  private var track: [TimelineFields.TrackEvent] {
-    fields.trackEvents(
-      placements: placements, answer: context.answer, isChecked: context.phase.isChecked)
-  }
+  private func place() {
+    guard let active else { return }
 
-  private func eventRow(_ item: TimelineFields.TrackEvent) -> some View {
-    let event = item.event
-    let guess = item.guess
-    let mark: ActivityTileMark = item.isRight.map { $0 ? .right : .wrong } ?? .plain
-
-    return VStack(alignment: .leading, spacing: 6) {
-      HStack(alignment: .firstTextBaseline) {
-        LessonRichText(event.label)
-          .typeWeight(.medium)
-        Spacer(minLength: 8)
-        // The mark's room is kept before the check, so the label doesn't wrap again when it shows.
-        Image(systemName: mark.symbol ?? "xmark")
-          .foregroundStyle(mark == .right ? Color.success : Color.destructive)
-          .opacity(mark.symbol == nil ? 0 : 1)
-          .accessibilityHidden(item.isRight == nil)
-          .accessibilityLabel(
-            mark == .right
-              ? Text(
-                "Correct", tableName: "Player",
-                comment: "[word-status] VoiceOver: a checked word in its right place")
-              : Text("Incorrect", tableName: "Player"))
-      }
-
-      // The slider's room stays once the real year shows, so the row keeps its size.
-      ZStack(alignment: .topLeading) {
-        VStack(alignment: .leading, spacing: 6) {
-          Slider(
-            value: Binding(
-              get: { Double(TimelineScale.index(guess)) },
-              set: {
-                move(event.id, to: TimelineScale.snapYear($0, start: fields.start, end: fields.end))
-              }),
-            // Years snap in the binding rather than with a step, which would draw a tick per year
-            // under the track.
-            in: Double(TimelineScale.index(fields.start))...Double(TimelineScale.index(fields.end))
-          ) {
-            Text(verbatim: LessonRichText.spoken(event.label))
-          }
-          .chartsAdjustable(
-            label: Text(verbatim: LessonRichText.spoken(event.label)),
-            value: fields.formatYear(guess),
-            isEnabled: !showsTruth
-          ) { steps in
-            let step = TimelineScale.yearStep(start: fields.start, end: fields.end)
-            let next = TimelineScale.year(TimelineScale.index(guess) + steps * step)
-            move(event.id, to: min(fields.end, max(fields.start, next)))
-          }
-
-          ChartsSliderScale(
-            min: fields.formatYear(fields.start), max: fields.formatYear(fields.end))
-
-          HStack {
-            adjustment(item, by: -1)
-            Spacer()
-            Text(fields.formatYear(guess))
-              .typeStyle(.body.weight(.semibold).monospaced())
-              .accessibilityHidden(true)
-            Spacer()
-            adjustment(item, by: 1)
-          }
-        }
-        .opacity(showsTruth ? 0 : 1)
-        .disabled(showsTruth)
-        .accessibilityHidden(showsTruth)
-
-        if showsTruth {
-          Group {
-            if item.showsGuess {
-              Text(
-                "\(fields.formatYear(event.year)). Your guess: \(fields.formatYear(guess))",
-                tableName: "Activities")
-            } else {
-              Text(verbatim: fields.formatYear(event.year))
-            }
-          }
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-        }
-      }
-    }
-    .padding(12)
-    .background(background(mark), in: .rect(cornerRadius: Radius.xl))
-    .accessibilityElement(children: showsTruth ? .combine : .contain)
-  }
-
-  private func adjustment(_ item: TimelineFields.TrackEvent, by amount: Int) -> some View {
-    let year = TimelineScale.year(TimelineScale.index(item.guess) + amount)
-    return Button {
-      move(item.id, to: year)
-    } label: {
-      Image(systemName: amount < 0 ? "minus" : "plus").frame(width: 44, height: 44)
-    }
-    .accessibilityLabel(
-      Text(verbatim: LessonRichText.spoken(item.event.label) + " · " + fields.formatYear(year))
-    )
-    .disabled(year < fields.start || year > fields.end)
-  }
-
-  private func background(_ mark: ActivityTileMark) -> Color {
-    switch mark {
-    case .right: Color.success.opacity(0.1)
-    case .wrong: Color.destructive.opacity(0.1)
-    default: Color.boxBackground
-    }
-  }
-
-  private func move(_ id: String, to year: Int) {
-    guard !showsTruth, year >= fields.start, year <= fields.end,
-      let index = placements.firstIndex(where: { $0.id == id })
-    else {
+    if let next = fields.way(from: guess ?? middle, to: active) {
+      way = next
+      tries += 1
       return
     }
 
-    placements[index].year = year
-    report()
-  }
+    let isLast = done + 1 == fields.events.count
+    announcePolitely(
+      "\(LessonRichText.spoken(active.label)): \(fields.formatYear(active.year))")
+    placed = done + 1
+    guess = nil
+    way = nil
 
-  private func report() {
-    guard case .interaction = context.check else {
-      return
+    if isLast, case .interaction = context.check {
+      context.complete(
+        .timeline(fields.events.map { TimelineScale.Placement(id: $0.id, year: $0.year) }))
     }
-
-    context.setAnswer(
-      placements.count == fields.events.count ? .timeline(placements) : nil)
-  }
-
-  private var marks: [TimelineAxis.Mark] {
-    let anchors = fields.anchors.map {
-      TimelineAxis.Mark(
-        label: $0.label + " · " + fields.formatYear($0.year), year: $0.year, guess: nil,
-        kind: .anchor)
-    }
-    let events =
-      isExploring
-      ? fields.events.map {
-        TimelineAxis.Mark(label: $0.label, year: $0.year, guess: nil, kind: .event)
-      }
-      : track.map { item in
-        showsTruth
-          ? TimelineAxis.Mark(
-            label: item.event.label, year: item.event.year, guess: item.guess, kind: .event)
-          : TimelineAxis.Mark(label: item.event.label, year: item.guess, guess: nil, kind: .guess)
-      }
-
-    return anchors + events
-  }
-
-  private var axisDescription: Text {
-    let dated = marks.sorted { $0.year < $1.year }
-      .map {
-        $0.kind == .anchor
-          ? LessonRichText.spoken($0.label)
-          : "\(LessonRichText.spoken($0.label)): \(fields.formatYear($0.year))"
-      }
-      .joined(separator: ". ")
-
-    return Text(
-      "A timeline from \(fields.formatYear(fields.start)) to \(fields.formatYear(fields.end)). \(dated).",
-      tableName: "Activities", comment: "VoiceOver: a timeline's range, then each date on it")
   }
 }
 
-private struct TimelineAxis: View {
-  struct Mark: Hashable {
-    enum Kind {
-      case anchor, guess, event
+/// A line of years from its start down to its end, with what's known on it and the event the
+/// learner moves.
+private struct TimelineTrack: View {
+  struct Item: Identifiable {
+    enum State: Equatable {
+      case known, right
+      case moving(isWrong: Bool)
     }
 
+    let id: String
     let label: String
     let year: Int
-    let guess: Int?
-    let kind: Kind
+    var state = State.known
+
+    var isMoving: Bool {
+      if case .moving = state { true } else { false }
+    }
   }
 
   let fields: TimelineFields
-  let marks: [Mark]
+  let items: [Item]
+  let showsHand: Bool
+  let move: (Int) -> Void
 
-  @ScaledMetric(relativeTo: .caption) private var rowHeight = 22.0
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @ScaledMetric(relativeTo: .caption) private var labelsWidth = 68.0
+  @State private var cardHeight: CGFloat = 52
+  @State private var heldFrom: Int?
 
-  var body: some View {
-    let sorted = marks.sorted { $0.year < $1.year }
+  private static let radius: CGFloat = 6
+  private static let leastHeight: CGFloat = 320
 
-    Canvas { context, size in
-      let inset = 12.0
-      let width = size.width - inset * 2
-      let axisY = rowHeight + 4
-      let x = { (year: Int) in
-        inset + width * Double(TimelineScale.yearsBetween(fields.start, year))
-          / Double(max(TimelineScale.yearsBetween(fields.start, fields.end), 1))
-      }
-
-      context.stroke(
-        Path {
-          $0.move(to: CGPoint(x: inset, y: axisY))
-          $0.addLine(to: CGPoint(x: inset + width, y: axisY))
-        },
-        with: .color(Color.border), lineWidth: 2)
-
-      // Both ends always show; a tick between them shows only where its year fits beside the
-      // others, so a narrow axis (a phone, a pane of the open iPhone Duo) never overlaps them.
-      let ticks = TimelineScale.ticks(start: fields.start, end: fields.end).map { tick in
-        let label = context.resolve(
-          Text(fields.formatYear(tick))
-            .font(TypeStyle.small.monospaced().font(in: context.environment))
-            .foregroundStyle(.mutedForeground))
-        let labelWidth = label.measure(in: size).width
-        let anchor = ChartsAxis.anchor(
-          at: x(tick), plotWidth: size.width, labelWidth: labelWidth)
-        let minX = x(tick) - labelWidth * anchor.x
-        return (label: label, tick: tick, anchor: anchor, span: minX...(minX + labelWidth + 8))
-      }
-      var shown = [ticks.first, ticks.count > 1 ? ticks.last : nil].compactMap { $0 }
-
-      for tick in ticks.dropFirst().dropLast()
-      where !shown.contains(where: { $0.span.overlaps(tick.span) }) {
-        shown.append(tick)
-      }
-
-      for tick in shown {
-        context.draw(tick.label, at: CGPoint(x: x(tick.tick), y: 0), anchor: tick.anchor)
-      }
-
-      for (index, mark) in sorted.enumerated() {
-        let y = axisY + rowHeight * Double(index + 1)
-        let color: Color =
-          mark.kind == .anchor ? .mutedForeground : mark.kind == .guess ? .primary : .success
-
-        if let guess = mark.guess, guess != mark.year {
-          context.stroke(
-            Path {
-              $0.move(to: CGPoint(x: x(guess), y: axisY))
-              $0.addLine(to: CGPoint(x: x(mark.year), y: axisY))
-            },
-            with: .color(Color.primary.opacity(0.5)), lineWidth: 4)
-          dot(context, at: CGPoint(x: x(guess), y: axisY), color: .primary, filled: false)
-        }
-
-        dot(
-          context, at: CGPoint(x: x(mark.year), y: axisY), color: color, filled: mark.kind != .guess
-        )
-        context.stroke(
-          Path {
-            $0.move(to: CGPoint(x: x(mark.year), y: axisY + 5))
-            $0.addLine(to: CGPoint(x: x(mark.year), y: y - 8))
-          },
-          with: .color(color.opacity(0.4)), lineWidth: 1)
-
-        let anchor: UnitPoint =
-          x(mark.year) < size.width / 3
-          ? .leading : x(mark.year) > size.width * 2 / 3 ? .trailing : .center
-        if let label = context.resolveSymbol(id: index) {
-          context.draw(label, at: CGPoint(x: x(mark.year), y: y), anchor: anchor)
-        }
-      }
-    } symbols: {
-      ForEach(Array(sorted.enumerated()), id: \.offset) { index, mark in
-        LessonRichText(mark.label)
-          .typeStyle(.meta)
-          .foregroundStyle(mark.kind == .anchor ? Color.mutedForeground : Color(.foreground))
-          .fixedSize()
-          .tag(index)
-      }
-    }
-    .frame(height: rowHeight + 4 + rowHeight * Double(marks.count + 1) + 4)
+  private var axisX: CGFloat { labelsWidth + 8 }
+  private var cardLeft: CGFloat { axisX + 20 }
+  private var gap: CGFloat { cardHeight + 12 }
+  private var height: CGFloat {
+    max(Self.leastHeight, gap * CGFloat(fields.anchors.count + fields.events.count + 1))
   }
 
-  private func dot(_ context: GraphicsContext, at point: CGPoint, color: Color, filled: Bool) {
-    let rect = CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)
+  private var span: Double { Double(max(TimelineScale.yearsBetween(fields.start, fields.end), 1)) }
 
-    if filled {
-      context.fill(Path(ellipseIn: rect), with: .color(color))
+  private func y(_ year: Int) -> CGFloat {
+    let share = Double(TimelineScale.yearsBetween(fields.start, year)) / span
+    return gap / 2 + (height - gap) * share
+  }
+
+  var body: some View {
+    let cards = TimelineScale.spread(
+      items.map { y($0.year) }, gap: gap, top: gap / 2, bottom: height - gap / 2)
+
+    ZStack(alignment: .topLeading) {
+      drawing(cards: cards)
+        .accessibilityHidden(true)
+
+      GeometryReader { box in
+        let width = box.size.width - cardLeft
+
+        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+          card(item)
+            .frame(width: width)
+            .position(x: cardLeft + width / 2, y: cards[index])
+            .zIndex(item.isMoving ? 1 : 0)
+        }
+
+        if showsHand, let index = items.firstIndex(where: \.isMoving) {
+          ToolHand(through: [CGPoint(x: 0, y: -36), CGPoint(x: 0, y: 36)])
+            .offset(x: box.size.width - 40, y: cards[index])
+            .zIndex(2)
+        }
+      }
+    }
+    .frame(height: height)
+    .animation(
+      reduceMotion || heldFrom != nil ? nil : .snappy(duration: 0.3), value: items.map(\.year)
+    )
+    .background { widestCard }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text(
+        "A timeline from \(fields.formatYear(fields.start)) to \(fields.formatYear(fields.end)).",
+        tableName: "Activities", comment: "VoiceOver: the first and last year of a timeline"))
+  }
+
+  /// Every card has the room of the tallest, so a line of them never moves under a finger.
+  private var widestCard: some View {
+    ZStack {
+      ForEach(fields.anchors.map(\.label) + fields.events.map(\.label), id: \.self) { label in
+        cardWords(label: label, year: fields.start, state: .right)
+      }
+    }
+    .padding(.leading, cardLeft)
+    .fixedSize(horizontal: false, vertical: true)
+    .hidden()
+    .onGeometryChange(for: CGFloat.self, of: \.size.height) { cardHeight = $0 }
+    .accessibilityHidden(true)
+  }
+
+  private func drawing(cards: [Double]) -> some View {
+    ZStack(alignment: .topLeading) {
+      ForEach(TimelineScale.ticks(start: fields.start, end: fields.end), id: \.self) { tick in
+        Text(fields.formatYear(tick))
+          .typeStyle(.meta.monospacedDigit())
+          .foregroundStyle(.mutedForeground)
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+          .frame(width: labelsWidth, alignment: .leading)
+          .position(x: labelsWidth / 2, y: y(tick))
+      }
+
+      Canvas { context, _ in
+        func line(_ from: CGPoint, _ to: CGPoint) -> Path {
+          Path {
+            $0.move(to: from)
+            $0.addLine(to: to)
+          }
+        }
+        context.stroke(
+          line(CGPoint(x: axisX, y: y(fields.start)), CGPoint(x: axisX, y: y(fields.end))),
+          with: .color(.vizGrid), lineWidth: 2)
+
+        let known = items.filter { !$0.isMoving }.map(\.year).sorted()
+        for (index, pair) in zip(known, known.dropFirst()).enumerated() {
+          context.stroke(
+            line(CGPoint(x: axisX, y: y(pair.0)), CGPoint(x: axisX, y: y(pair.1))),
+            with: .color(index.isMultiple(of: 2) ? .vizHighlight : .vizSecondary),
+            style: StrokeStyle(lineWidth: 4, lineCap: .round))
+        }
+
+        for (index, item) in items.enumerated() {
+          let dot = y(item.year)
+          context.stroke(
+            line(
+              CGPoint(x: axisX + Self.radius, y: dot), CGPoint(x: cardLeft, y: cards[index])),
+            with: .color(item.isMoving ? .vizAccent : .vizGrid),
+            style: StrokeStyle(lineWidth: 1.5, dash: item.isMoving ? [4, 3] : []))
+          let circle = Path(
+            ellipseIn: CGRect(
+              x: axisX - Self.radius, y: dot - Self.radius, width: Self.radius * 2,
+              height: Self.radius * 2))
+          context.fill(circle, with: .color(item.isMoving ? .vizAccent : Color(.foreground)))
+          context.stroke(circle, with: .color(Color(.background)), lineWidth: 2)
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func card(_ item: Item) -> some View {
+    let words = cardWords(label: item.label, year: item.year, state: item.state)
+
+    if item.isMoving {
+      words
+        .contentShape(.rect)
+        // Before the page's own scroll, which a finger on the card isn't asking for.
+        .highPriorityGesture(drag(item))
+        .chartsAdjustable(
+          label: Text(verbatim: LessonRichText.spoken(item.label)),
+          value: fields.formatYear(item.year)
+        ) { steps in
+          // Down the line is later, as an arrow down or a swipe up says.
+          let step = TimelineScale.yearStep(start: fields.start, end: fields.end)
+          move(clamped(TimelineScale.index(item.year) + steps * step))
+        }
     } else {
-      context.stroke(Path(ellipseIn: rect), with: .color(color), lineWidth: 2)
+      words
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(
+          item.state == .right
+            ? Text(
+              "Correct", tableName: "Player",
+              comment: "[word-status] VoiceOver: a checked word in its right place")
+            : Text(verbatim: ""))
+    }
+  }
+
+  private func drag(_ item: Item) -> some Gesture {
+    DragGesture(minimumDistance: 0, coordinateSpace: .global)
+      .onChanged { value in
+        let from = heldFrom ?? item.year
+        heldFrom = from
+        let change = value.translation.height / (height - gap)
+        let step = TimelineScale.yearStep(start: fields.start, end: fields.end)
+        let steps = (change * span / Double(step)).rounded()
+        let next = clamped(TimelineScale.index(from) + Int(steps) * step)
+        if next != item.year { move(next) }
+      }
+      .onEnded { _ in heldFrom = nil }
+  }
+
+  private func clamped(_ index: Int) -> Int {
+    TimelineScale.year(
+      min(max(index, TimelineScale.index(fields.start)), TimelineScale.index(fields.end)))
+  }
+
+  private func cardWords(label: String, year: Int, state: Item.State) -> some View {
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+    let isMoving = if case .moving = state { true } else { false }
+    let line: Color? =
+      switch state {
+      case .known: nil
+      case .right: .success
+      case .moving(let isWrong): isWrong ? .destructive : .vizAccent
+      }
+
+    return HStack(spacing: 8) {
+      VStack(alignment: .leading, spacing: 0) {
+        Text(fields.formatYear(year))
+          .typeStyle(.meta.weight(.semibold).monospacedDigit())
+          .foregroundStyle(isMoving ? Color.vizAccentText : Color(.foreground))
+        LessonRichText(label)
+          .typeStyle(.body.weight(state == .known ? .regular : .medium))
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+      switch state {
+      case .known: EmptyView()
+      case .right:
+        Image(systemName: "checkmark").foregroundStyle(.successText).accessibilityHidden(true)
+      case .moving:
+        Image(systemName: "line.3.horizontal").foregroundStyle(.mutedForeground)
+          .accessibilityHidden(true)
+      }
+    }
+    .typeStyle(.body)
+    .padding(.horizontal, 12)
+    .padding(.vertical, 6)
+    .frame(minHeight: 44)
+    .background(
+      (line == .success || line == .destructive ? line : nil)?.opacity(0.1) ?? .clear, in: shape
+    )
+    .background(.boxBackground, in: shape)
+    .overlay {
+      shape.strokeBorder(line ?? Color(.border), lineWidth: line == nil ? 1 : 2)
     }
   }
 }
@@ -405,17 +384,13 @@ extension TimelineFields {
   }
 }
 
-/// The time between the real dates: under a timeline the learner revealed, and in Explain after a
-/// check, which no longer writes them under the line.
+/// The time between the real dates, under a timeline that's explored and in Explain.
 private struct TimelineGaps: View {
   let fields: TimelineFields
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
   @Environment(\.locale) private var locale
-
-  var spoken: String {
-    datedPairs.map(spokenGap).joined(separator: ". ")
-  }
 
   private var datedPairs: [(earlier: (String, Int), later: (String, Int))] {
     let dated =
@@ -447,7 +422,8 @@ private struct TimelineGaps: View {
   private func gap(from earlier: (String, Int), to later: (String, Int)) -> RichInline {
     let years = TimelineScale.yearsBetween(earlier.1, later.1)
     var distance = AttributedString(gapText(years))
-    distance.font = TypeStyle.body.weight(.semibold).runFont(legibility: legibilityWeight)
+    distance.font = TypeStyle.body.weight(.semibold).runFont(
+      dynamicTypeSize, legibility: legibilityWeight)
     return RichInline(
       localized: LocalizedStringResource(
         "\(placeholder: .object) from \(placeholder: .object) (\(placeholder: .object)) to \(placeholder: .object) (\(placeholder: .object))",
@@ -458,15 +434,6 @@ private struct TimelineGaps: View {
         LessonRichText.typeset(later.0),
         RichInline(text: AttributedString(fields.formatYear(later.1))),
       ])
-  }
-
-  private func spokenGap(_ pair: (earlier: (String, Int), later: (String, Int))) -> String {
-    let years = TimelineScale.yearsBetween(pair.earlier.1, pair.later.1)
-
-    return String(
-      localized:
-        "\(gapText(years)) from \(LessonRichText.spoken(pair.earlier.0)) (\(fields.formatYear(pair.earlier.1))) to \(LessonRichText.spoken(pair.later.0)) (\(fields.formatYear(pair.later.1)))",
-      table: "Activities", comment: "The time between two dates of a timeline")
   }
 
   private func gapText(_ years: Int) -> String {

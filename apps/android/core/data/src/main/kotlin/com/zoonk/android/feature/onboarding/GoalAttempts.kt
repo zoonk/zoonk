@@ -18,9 +18,10 @@ suspend fun OnboardingStore.sendAttempt(
     materialIntent: GoalUnderstandingInput.MaterialIntent? = null,
     replacement: SetupReplacement? = null,
     answering: GoalClarificationAnswer? = null,
+    answersFrom: UUID? = null,
 ): WriteOutcome<PathOnboardingDraft> {
     analytics.track(attempt)
-    return sendGoal(goal, language, sourceIds, materialIntent, replacement, answering).also { outcome ->
+    return sendGoal(goal, language, sourceIds, materialIntent, replacement, answering, answersFrom).also { outcome ->
         if (outcome is WriteOutcome.Done) {
             analytics.track(
                 AnalyticsEvent.OnboardingProgressed(

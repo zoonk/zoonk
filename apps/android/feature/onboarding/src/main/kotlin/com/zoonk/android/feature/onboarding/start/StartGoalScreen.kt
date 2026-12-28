@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -55,7 +54,6 @@ import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
-import com.zoonk.android.feature.onboarding.MAX_PASTED_TEXT_LENGTH
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
@@ -73,9 +71,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.InlineFailure
@@ -84,7 +80,6 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.QuestionPanel
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.format.currentLocale
@@ -98,7 +93,6 @@ import com.zoonk.api.models.NamedOpening
 import com.zoonk.api.models.OnboardingFirstLesson
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
-import com.zoonk.api.models.SourceReadStatus
 
 @Composable
 fun StartGoalScreen(
@@ -255,7 +249,7 @@ fun StartGoalScreen(
             actions = {
                 when {
                     draft != null && screen.turn == null && draft.choiceGoals() != null && !vm.editsCard &&
-                        !draft.asksBuddy(buddy, vm.buddyChosen) -> {
+                        !vm.asksMaterial(draft) && !draft.asksBuddy(buddy, vm.buddyChosen) -> {
                         TextButton(
                             onClick = { vm.editCard(true) },
                             enabled = !creating,
@@ -331,9 +325,10 @@ fun StartGoalScreen(
 
                             screen is StartScreen.Draft -> {
                                 MaterialSyncNotice(vm)
-                                Draft(vm, store, screen.id, hasSession, canAttach, upFront, language, actions, buddy)
+                                val uploads = vm.composer.shownUploads(caps.value)
+                                Draft(vm, store, screen.id, hasSession, canAttach, upFront, uploads, language, actions, buddy)
                                 if (draft != null && vm.flow.editingMaterial) {
-                                    MaterialEditor(vm, store, draft, language, vm.composer.shownUploads(caps.value), actions)
+                                    MaterialEditor(vm, store, draft, language, uploads, actions)
                                 }
                             }
                         }
@@ -583,6 +578,7 @@ private fun ColumnScope.Draft(
     hasSession: Boolean,
     hasAccount: Boolean,
     upFront: GoalLimitReason?,
+    uploads: ShownAllowance?,
     language: String,
     actions: StartActions,
     buddy: Buddy?,
@@ -597,7 +593,8 @@ private fun ColumnScope.Draft(
             if (fresh is LoadState.Failed && vm.confirmed == null) {
                 LoadFailedMessage(onRetry = vm::readDraftAgain)
             } else {
-                DraftContent(vm, shown.value, rereading = fresh !is LoadState.Loaded, hasAccount, upFront, language, actions, buddy)
+                val rereading = fresh !is LoadState.Loaded
+                DraftContent(vm, store, shown.value, rereading, hasAccount, upFront, uploads, language, actions, buddy)
             }
         }
 
@@ -629,10 +626,12 @@ private fun ColumnScope.Draft(
 @Composable
 private fun ColumnScope.DraftContent(
     vm: StartGoalViewModel,
+    store: OnboardingStore,
     draft: PathOnboardingDraft,
     rereading: Boolean,
     hasAccount: Boolean,
     upFront: GoalLimitReason?,
+    uploads: ShownAllowance?,
     language: String,
     actions: StartActions,
     buddy: Buddy?,
@@ -649,6 +648,11 @@ private fun ColumnScope.DraftContent(
         vm.settle(draft, language) { read, question -> explanationInput(read, question, language) }
     }
     LaunchedEffect(draft.activeGoalsLeft) { vm.readRoom(draft.activeGoalsLeft) }
+
+    if (vm.asksMaterial(draft)) {
+        OwnMaterialStep(vm, store, draft, hasAccount, language, uploads, actions)
+        return
+    }
 
     val back = { vm.editDraft(draft) }
     val limit = vm.draftLimit?.takeUnless { it.lifted() }
@@ -832,79 +836,6 @@ private fun ColumnScope.DraftContent(
 
         // Asked above, as its question.
         is PathGoalUnderstanding.PathGoalUnderstandingUnclearValue -> {}
-    }
-}
-
-@Composable
-private fun MaterialEditor(
-    vm: StartGoalViewModel,
-    store: OnboardingStore,
-    draft: PathOnboardingDraft,
-    language: String,
-    uploads: ShownAllowance?,
-    actions: StartActions,
-) {
-    VisitOf(vm.materialEditVisit)
-    val resolver = LocalContext.current.contentResolver
-    val composer = vm.composer
-    val shown = followedChips(store.sources, composer.chips, vm.gone)
-    val retained = draft.sources.filterNot { it.readStatus == SourceReadStatus.UNREADABLE }.map { it.id.toString() }
-    val replacement = shown.any { it.chip.key !in retained && it.status != ChipStatus.Unreadable }
-    val canUpload = composer.canUpload(uploads)
-    val typed = vm.materialWords.text.isNotBlank()
-    val ready = !composer.isAdding && vm.gone.isEmpty() && if (typed) !composer.isFull else replacement
-    val save = { if (ready) vm.saveMaterial(draft, language) }
-    TitledSheet(
-        title = stringResource(R.string.onboarding_row_material),
-        onDismiss = { vm.dismissMaterial(draft) },
-        footer = {
-            Button(
-                onClick = save,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = ready,
-                busy = vm.isRegistering,
-                size = ButtonSize.Large,
-            ) {
-                Text(stringResource(R.string.onboarding_save))
-            }
-        },
-    ) {
-        GoalBox(
-            state = vm.materialWords,
-            onSubmit = { save() },
-            modifier = Modifier.padding(vertical = 4.dp),
-            canSubmitEmpty = replacement,
-            isSubmitting = vm.isRegistering,
-            placeholder = stringResource(if (canUpload) R.string.research_upload_placeholder else R.string.onboarding_your_text),
-            hiddenLabel = stringResource(R.string.onboarding_row_material),
-            buttonBeside = false,
-            pinSubmit = {},
-            wordsStyle = MaterialTheme.typography.bodyLarge,
-            maxLength = MAX_PASTED_TEXT_LENGTH,
-            leading =
-                if (canUpload) {
-                    {
-                        AttachButton(
-                            onFile = { file, preview -> vm.addFile(file, language, preview) },
-                            enabled = !composer.isFull && !vm.isRegistering,
-                        )
-                    }
-                } else {
-                    null
-                },
-            attachments =
-                if (shown.isNotEmpty()) {
-                    { MaterialChips(shown, onRemove = vm::removeAttached.takeUnless { vm.isRegistering }) }
-                } else {
-                    null
-                },
-            onPasteMaterial = { vm.paste(it, true, canUpload, language) },
-            onReceiveFiles = { uris -> vm.receivePictures(uris.map { resolver.picked(it) to it.toString() }, true, canUpload, language) },
-        )
-        ComposerAnnouncements(composer)
-        ComposerNotes(composer, uploads, true, false, actions.createAccount, actions.subscribe)
-        UnreadableNote(shown)
-        GoalErrorAlert(vm.entryError, actions.createAccount, actions.openPlan, actions.subscribe)
     }
 }
 

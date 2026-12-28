@@ -55,7 +55,7 @@ struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
       }
     }
     .environment(\.barHoldsMainAction, ready != nil)
-    .sheet(isPresented: $showsSteps) {
+    .presentsSheet(isPresented: $showsSteps) {
       DetailsSheet(title: stepsTitle) {
         progress()
       }

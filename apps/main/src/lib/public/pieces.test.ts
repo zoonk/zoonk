@@ -4,7 +4,7 @@ import { type Pieces } from "@zoonk/ui/components/poster";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { describe, expect, it } from "vitest";
 import { CAST, getCastName } from "./cast";
-import { SCENE_PIECES, SCREEN_PIECES, TOOL_PIECES } from "./pieces";
+import { DRAWING_PIECES, SCENE_PIECES, SCREEN_PIECES, TOOL_PIECES } from "./pieces";
 import pieces from "./pieces.json";
 import { FEATURE_LOOKS, SOLUTION_LOOKS, getArtSrc } from "./tones";
 
@@ -13,7 +13,9 @@ const { screens, tools }: Pieces = pieces;
 
 describe("the public site's pictures", () => {
   it("has every piece on disk in every language and theme", () => {
-    const names = [SCREEN_PIECES, SCENE_PIECES, TOOL_PIECES].flatMap((kind) => Object.keys(kind));
+    const names = [DRAWING_PIECES, SCREEN_PIECES, SCENE_PIECES, TOOL_PIECES].flatMap((kind) =>
+      Object.keys(kind),
+    );
 
     const missing = names.flatMap((name) =>
       SUPPORTED_LOCALES.flatMap((locale) => {

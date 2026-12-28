@@ -127,8 +127,8 @@ final class MusicTheoryTests: XCTestCase {
     let tapper = try content(clave)
     let expected = try tapper.fields(as: RhythmTapperFields.self).tapTimesMs
 
-    func grade(_ taps: [Double], delay: Double? = nil) -> Bool {
-      Rhythm.grade(tapper, .rhythm(tapTimesMs: taps, deviceDelayMs: delay))
+    func grade(_ taps: [Double]) -> Bool {
+      Rhythm.grade(tapper, .rhythm(tapTimesMs: taps))
     }
 
     XCTAssertTrue(grade(expected.map { $0 + 180 }))
@@ -136,30 +136,6 @@ final class MusicTheoryTests: XCTestCase {
     XCTAssertFalse(
       grade(expected.enumerated().map { $0.offset == 2 ? $0.element - 150 : $0.element }))
     XCTAssertFalse(grade(expected.map { $0 + 450 }))
-    XCTAssertTrue(grade(expected.map { $0 + 450 }, delay: 440))
-  }
-
-  func testReadsTheDeviceDelayFromTapsAlongWithClicks() {
-    let clicks: [Double] = [0, 1000, 2000, 3000, 4000, 5000]
-
-    func after(_ offsets: [Double]) -> [Double] {
-      zip(clicks, offsets).map { $0 + $1 }
-    }
-
-    XCTAssertEqual(
-      Rhythm.estimateDeviceDelay(
-        clicksMs: clicks, intervalMs: 1000, tapsMs: after([240, 260, 250, 230, 270, 250])),
-      250)
-    XCTAssertEqual(
-      Rhythm.estimateDeviceDelay(
-        clicksMs: clicks, intervalMs: 1000, tapsMs: after([-20, 10, 0, -10, 20, 0]) + [2400]), 0)
-    XCTAssertEqual(
-      Rhythm.estimateDeviceDelay(
-        clicksMs: clicks, intervalMs: 1000, tapsMs: after([470, 480, 460, 490, 475, 480])),
-      478)
-    XCTAssertNil(
-      Rhythm.estimateDeviceDelay(
-        clicksMs: clicks, intervalMs: 1000, tapsMs: after([100, 120, 110])))
   }
 
   func testJudgesEachTapAfterTakingTheDelayOut() {

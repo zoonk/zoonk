@@ -1,5 +1,6 @@
 import { AdminCheckDate } from "@/components/admin-check-date";
 import { AdminSection } from "@/components/admin-section";
+import { CopyLinkButton } from "@/components/copy-link-button";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { Link } from "@/components/link";
 import { STAT_TILES_CLASS, StatTile } from "@/components/stat-tile";
@@ -7,6 +8,7 @@ import { StateMark } from "@/components/state-mark";
 import { type AdminExam } from "@/data/exams/get-exam";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { countryName } from "@/lib/country-name";
+import { getCoursePageUrl } from "@/lib/course-page-url";
 import { formatCount, formatDateTime, formatDay } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
@@ -111,6 +113,34 @@ export function ExamEditionDates({ exam }: { exam: AdminExam }) {
             {formatExamDate(exam.registrationEndsAt)}
           </DetailField>
         )}
+      </DetailFields>
+    </AdminSection>
+  );
+}
+
+/** Its page in each language, once there is one: the header copies the only one's link. */
+export function ExamPages({ exam }: { exam: AdminExam }) {
+  if (exam.pages.length === 0) {
+    return null;
+  }
+
+  return (
+    <AdminSection title={exam.pages.length > 1 ? "Pages" : "Page"}>
+      <DetailFields>
+        {exam.pages.map((page) => (
+          <DetailField key={page.id} label={languageName(page.language)} mono={false}>
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <Link className={LINK_CLASS} href={`/courses/${page.id}`}>
+                {page.title}
+              </Link>
+              {page.isPublished ? (
+                <CopyLinkButton link={getCoursePageUrl(page)} name={page.title} />
+              ) : (
+                <StateMark state="archived">Hidden</StateMark>
+              )}
+            </span>
+          </DetailField>
+        ))}
       </DetailFields>
     </AdminSection>
   );

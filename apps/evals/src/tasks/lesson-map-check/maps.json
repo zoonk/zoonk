@@ -1,0 +1,1399 @@
+[
+  {
+    "id": "baltic-en",
+    "alt": "Political map of the Baltic states: Estonia in the north, Latvia in the middle and Lithuania in the south, with the Baltic Sea to the west.",
+    "language": "en",
+    "scene": {
+      "focalObject": "a map of the eastern Baltic coast with Estonia, Latvia and Lithuania colored",
+      "kind": "map",
+      "labels": [
+        { "target": "inside Estonia", "text": "Estonia" },
+        { "target": "inside Latvia", "text": "Latvia" },
+        { "target": "inside Lithuania", "text": "Lithuania" },
+        { "target": "on the sea to the west", "text": "Baltic Sea" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": 17.5, "south": 53, "east": 29.5, "north": 60.3 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["EE"], "color": null },
+        { "codes": ["LV"], "color": null },
+        { "codes": ["LT"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Estonia", "place": { "kind": "area", "codes": ["EE"] }, "inInset": false },
+        { "text": "Latvia", "place": { "kind": "area", "codes": ["LV"] }, "inInset": false },
+        { "text": "Lithuania", "place": { "kind": "area", "codes": ["LT"] }, "inInset": false },
+        {
+          "text": "Baltic Sea",
+          "place": { "kind": "surface", "latitude": 57.2, "longitude": 19 },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "capitals-by-letter-en",
+    "alt": "Map of Norway, Sweden and Finland, each named, with three capitals marked by the letters A, B and C.",
+    "language": "en",
+    "scene": {
+      "focalObject": "a map of Norway, Sweden and Finland with their capitals marked",
+      "kind": "map",
+      "labels": [
+        { "target": "inside Norway", "text": "Norway" },
+        { "target": "inside Sweden", "text": "Sweden" },
+        { "target": "inside Finland", "text": "Finland" },
+        { "target": "on Oslo", "text": "A" },
+        { "target": "on Stockholm", "text": "B" },
+        { "target": "on Helsinki", "text": "C" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": 3, "south": 54, "east": 32, "north": 72 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["NO"], "color": null },
+        { "codes": ["SE"], "color": null },
+        { "codes": ["FI"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Norway", "place": { "kind": "area", "codes": ["NO"] }, "inInset": false },
+        { "text": "Sweden", "place": { "kind": "area", "codes": ["SE"] }, "inInset": false },
+        { "text": "Finland", "place": { "kind": "area", "codes": ["FI"] }, "inInset": false },
+        {
+          "text": "A",
+          "place": { "kind": "point", "latitude": 59.91, "longitude": 10.75, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "B",
+          "place": { "kind": "point", "latitude": 59.33, "longitude": 18.07, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "C",
+          "place": { "kind": "point", "latitude": 60.17, "longitude": 24.94, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "enlarged-microstate-pt",
+    "alt": "Mapa da Europa Central com uma moldura entre a Suíça e a Áustria, ligada a um recorte ampliado com o ponto P dentro de Liechtenstein.",
+    "language": "pt",
+    "scene": {
+      "focalObject": "a map of Central Europe with Liechtenstein framed",
+      "kind": "map",
+      "labels": [
+        { "target": "inside Liechtenstein in the enlarged part", "text": "Liechtenstein" },
+        { "target": "inside Switzerland in the enlarged part", "text": "Suíça" },
+        { "target": "inside Austria in the enlarged part", "text": "Áustria" },
+        {
+          "target": "on a point inside Liechtenstein in the enlarged part, far from its border",
+          "text": "P"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": [
+        "an enlarged part showing Liechtenstein between Switzerland and Austria"
+      ]
+    },
+    "map": {
+      "view": { "west": 4, "south": 43, "east": 22, "north": 54 },
+      "inset": {
+        "codes": ["LI"],
+        "view": { "west": 8, "south": 46.4, "east": 11.5, "north": 48 },
+        "corner": null
+      },
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["LI"], "color": "highlight" },
+        { "codes": ["CH"], "color": null },
+        { "codes": ["AT"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Liechtenstein", "place": { "kind": "area", "codes": ["LI"] }, "inInset": true },
+        { "text": "Suíça", "place": { "kind": "area", "codes": ["CH"] }, "inInset": true },
+        { "text": "Áustria", "place": { "kind": "area", "codes": ["AT"] }, "inInset": true },
+        {
+          "text": "P",
+          "place": { "kind": "inside", "codes": ["LI"], "mark": "dot" },
+          "inInset": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "poland-and-neighbors-pl",
+    "alt": "Mapa polityczna Polski i jej siedmiu sąsiadów, z Polską wyróżnioną kolorem.",
+    "language": "pl",
+    "scene": {
+      "focalObject": "a map of Poland, highlighted, and its seven neighbors",
+      "kind": "map",
+      "labels": [
+        { "target": "inside Poland", "text": "Polska" },
+        { "target": "inside Germany", "text": "Niemcy" },
+        { "target": "inside Czechia", "text": "Czechy" },
+        { "target": "inside Slovakia", "text": "Słowacja" },
+        { "target": "inside Ukraine", "text": "Ukraina" },
+        { "target": "inside Belarus", "text": "Białoruś" },
+        { "target": "inside Lithuania", "text": "Litwa" },
+        { "target": "on the Kaliningrad region of Russia", "text": "Rosja" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": 6, "south": 47, "east": 31, "north": 57 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["PL"], "color": "highlight" },
+        { "codes": ["DE"], "color": null },
+        { "codes": ["CZ"], "color": null },
+        { "codes": ["SK"], "color": null },
+        { "codes": ["UA"], "color": null },
+        { "codes": ["BY"], "color": null },
+        { "codes": ["LT"], "color": null },
+        { "codes": ["RU"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Polska", "place": { "kind": "area", "codes": ["PL"] }, "inInset": false },
+        { "text": "Niemcy", "place": { "kind": "area", "codes": ["DE"] }, "inInset": false },
+        { "text": "Czechy", "place": { "kind": "area", "codes": ["CZ"] }, "inInset": false },
+        { "text": "Słowacja", "place": { "kind": "area", "codes": ["SK"] }, "inInset": false },
+        { "text": "Ukraina", "place": { "kind": "area", "codes": ["UA"] }, "inInset": false },
+        { "text": "Białoruś", "place": { "kind": "area", "codes": ["BY"] }, "inInset": false },
+        { "text": "Litwa", "place": { "kind": "area", "codes": ["LT"] }, "inInset": false },
+        {
+          "text": "Rosja",
+          "place": { "kind": "point", "latitude": 54.85, "longitude": 21.8, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "ship-route-en",
+    "alt": "World map with a ship route from Shanghai through the Strait of Malacca and the Suez Canal to Rotterdam.",
+    "language": "en",
+    "scene": {
+      "focalObject": "a map of Asia, Africa and Europe with one sea route from Shanghai to Rotterdam, with an arrow at Rotterdam",
+      "kind": "map",
+      "labels": [
+        { "target": "beside Shanghai", "text": "Shanghai" },
+        { "target": "beside the Suez Canal", "text": "Suez Canal" },
+        { "target": "beside Rotterdam", "text": "Rotterdam" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": -12, "south": -8, "east": 135, "north": 60 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [],
+      "rivers": false,
+      "routes": [
+        {
+          "points": [
+            { "latitude": 31.23, "longitude": 121.47 },
+            { "latitude": 2.8, "longitude": 101 },
+            { "latitude": 1.26, "longitude": 103.82 },
+            { "latitude": 6, "longitude": 80 },
+            { "latitude": 12.6, "longitude": 43.3 },
+            { "latitude": 31.26, "longitude": 32.3 },
+            { "latitude": 35.97, "longitude": -5.61 },
+            { "latitude": 48.5, "longitude": -5 },
+            { "latitude": 51.92, "longitude": 4.48 }
+          ],
+          "bySea": true,
+          "arrow": true,
+          "dashed": false,
+          "inInset": false
+        }
+      ],
+      "marks": [],
+      "labels": [
+        {
+          "text": "Shanghai",
+          "place": { "kind": "point", "latitude": 31.23, "longitude": 121.47, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Suez Canal",
+          "place": { "kind": "point", "latitude": 31.26, "longitude": 32.3, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Rotterdam",
+          "place": { "kind": "point", "latitude": 51.92, "longitude": 4.48, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "divided-country-en",
+    "alt": "Map of divided Germany in 1960: West Germany on the left, East Germany on the right, with Berlin inside East Germany.",
+    "language": "en",
+    "scene": {
+      "focalObject": "a map of Germany as it was divided in 1960, each side in its own color",
+      "kind": "map",
+      "labels": [
+        { "target": "on West Germany", "text": "West Germany" },
+        { "target": "on East Germany", "text": "East Germany" },
+        { "target": "beside Berlin", "text": "Berlin" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": 4.95, "south": 46.5, "east": 15.96, "north": 55.84 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        {
+          "codes": [
+            "DE-SH",
+            "DE-HH",
+            "DE-NI",
+            "DE-HB",
+            "DE-NW",
+            "DE-HE",
+            "DE-RP",
+            "DE-BW",
+            "DE-BY",
+            "DE-SL"
+          ],
+          "color": null
+        },
+        { "codes": ["DE-BB", "DE-BE", "DE-MV", "DE-SN", "DE-ST", "DE-TH"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        {
+          "text": "West Germany",
+          "place": {
+            "kind": "area",
+            "codes": [
+              "DE-SH",
+              "DE-HH",
+              "DE-NI",
+              "DE-HB",
+              "DE-NW",
+              "DE-HE",
+              "DE-RP",
+              "DE-BW",
+              "DE-BY",
+              "DE-SL"
+            ]
+          },
+          "inInset": false
+        },
+        {
+          "text": "East Germany",
+          "place": {
+            "kind": "area",
+            "codes": ["DE-BB", "DE-BE", "DE-MV", "DE-SN", "DE-ST", "DE-TH"]
+          },
+          "inInset": false
+        },
+        {
+          "text": "Berlin",
+          "place": { "kind": "point", "latitude": 52.52, "longitude": 13.4, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "indian-states-pt",
+    "alt": "Mapa do sul da Índia com os estados de Kerala e Tamil Nadu coloridos.",
+    "language": "pt",
+    "scene": {
+      "focalObject": "a map of southern India with the states of Kerala and Tamil Nadu colored",
+      "kind": "map",
+      "labels": [
+        { "target": "on the state of Kerala", "text": "Kerala" },
+        { "target": "on the state of Tamil Nadu", "text": "Tamil Nadu" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": 74.2, "south": 7.5, "east": 80.9, "north": 14.1 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["IN-KL"], "color": null },
+        { "codes": ["IN-TN"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Kerala", "place": { "kind": "area", "codes": ["IN-KL"] }, "inInset": false },
+        { "text": "Tamil Nadu", "place": { "kind": "area", "codes": ["IN-TN"] }, "inInset": false }
+      ]
+    }
+  },
+  {
+    "id": "four-states-en",
+    "alt": "Map of four US states that meet at one point: Utah, Colorado, Arizona and New Mexico.",
+    "language": "en",
+    "scene": {
+      "focalObject": "a map of the southwestern United States with four states colored",
+      "kind": "map",
+      "labels": [
+        { "target": "inside Utah", "text": "Utah" },
+        { "target": "inside Colorado", "text": "Colorado" },
+        { "target": "inside Arizona", "text": "Arizona" },
+        { "target": "inside New Mexico", "text": "New Mexico" },
+        { "target": "on the point where the four states meet", "text": "Four Corners" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": -116, "south": 30, "east": -101, "north": 43 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["US-UT"], "color": null },
+        { "codes": ["US-CO"], "color": null },
+        { "codes": ["US-AZ"], "color": null },
+        { "codes": ["US-NM"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Utah", "place": { "kind": "area", "codes": ["US-UT"] }, "inInset": false },
+        { "text": "Colorado", "place": { "kind": "area", "codes": ["US-CO"] }, "inInset": false },
+        { "text": "Arizona", "place": { "kind": "area", "codes": ["US-AZ"] }, "inInset": false },
+        { "text": "New Mexico", "place": { "kind": "area", "codes": ["US-NM"] }, "inInset": false },
+        {
+          "text": "Four Corners",
+          "place": { "kind": "point", "latitude": 37, "longitude": -109.05, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "brazil-regions-pt",
+    "alt": "Mapa do Brasil com as regiões Nordeste e Sul coloridas.",
+    "language": "pt",
+    "scene": {
+      "focalObject": "a map of Brazil with its Northeast and South regions each in one color",
+      "kind": "map",
+      "labels": [
+        { "target": "on Brazil's Northeast region", "text": "Nordeste" },
+        { "target": "on Brazil's South region", "text": "Sul" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": -77, "south": -37, "east": -30, "north": 8 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        {
+          "codes": [
+            "BR-AL",
+            "BR-BA",
+            "BR-CE",
+            "BR-MA",
+            "BR-PB",
+            "BR-PE",
+            "BR-PI",
+            "BR-RN",
+            "BR-SE"
+          ],
+          "color": null
+        },
+        { "codes": ["BR-PR", "BR-SC", "BR-RS"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        {
+          "text": "Nordeste",
+          "place": {
+            "kind": "area",
+            "codes": [
+              "BR-AL",
+              "BR-BA",
+              "BR-CE",
+              "BR-MA",
+              "BR-PB",
+              "BR-PE",
+              "BR-PI",
+              "BR-RN",
+              "BR-SE"
+            ]
+          },
+          "inInset": false
+        },
+        {
+          "text": "Sul",
+          "place": { "kind": "area", "codes": ["BR-PR", "BR-SC", "BR-RS"] },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "across-the-180th-meridian-pt",
+    "alt": "Mapa do estreito de Bering, com a Rússia a oeste e o Alasca a leste, e uma seta da Rússia ao Alasca.",
+    "language": "pt",
+    "scene": {
+      "focalObject": "a map of the far east of Russia and Alaska, with an arrow from one to the other",
+      "kind": "map",
+      "labels": [
+        { "target": "inside the far east of Russia", "text": "Rússia" },
+        { "target": "inside Alaska", "text": "Alasca" },
+        { "target": "on the strait between them", "text": "Estreito de Bering" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": 160, "south": 52, "east": 215, "north": 73 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["RU"], "color": null },
+        { "codes": ["US-AK"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [
+        {
+          "points": [
+            { "latitude": 66, "longitude": 179 },
+            { "latitude": 65.8, "longitude": -169 },
+            { "latitude": 65, "longitude": -166 }
+          ],
+          "bySea": true,
+          "arrow": true,
+          "dashed": false,
+          "inInset": false
+        }
+      ],
+      "marks": [],
+      "labels": [
+        { "text": "Rússia", "place": { "kind": "area", "codes": ["RU"] }, "inInset": false },
+        { "text": "Alasca", "place": { "kind": "area", "codes": ["US-AK"] }, "inInset": false },
+        {
+          "text": "Estreito de Bering",
+          "place": { "kind": "surface", "latitude": 65.8, "longitude": -169.5 },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "river-en",
+    "alt": "Map of the Nile flowing north from Khartoum in Sudan to Cairo in Egypt and into the Mediterranean Sea.",
+    "language": "en",
+    "scene": {
+      "focalObject": "a map of northeast Africa with the Nile, Egypt and Sudan",
+      "kind": "map",
+      "labels": [
+        { "target": "inside Egypt", "text": "Egypt" },
+        { "target": "inside Sudan", "text": "Sudan" },
+        { "target": "beside Khartoum", "text": "Khartoum" },
+        { "target": "beside Cairo", "text": "Cairo" },
+        { "target": "on the sea in the north", "text": "Mediterranean Sea" }
+      ],
+      "layout": "single",
+      "motion": "one arrow along the Nile from Khartoum to the Mediterranean Sea",
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": 21, "south": 10, "east": 40, "north": 34 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["EG"], "color": null },
+        { "codes": ["SD"], "color": null }
+      ],
+      "rivers": true,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Egypt", "place": { "kind": "area", "codes": ["EG"] }, "inInset": false },
+        { "text": "Sudan", "place": { "kind": "area", "codes": ["SD"] }, "inInset": false },
+        {
+          "text": "Khartoum",
+          "place": { "kind": "point", "latitude": 15.6, "longitude": 32.53, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Cairo",
+          "place": { "kind": "point", "latitude": 30.04, "longitude": 31.24, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Mediterranean Sea",
+          "place": { "kind": "surface", "latitude": 32.8, "longitude": 29 },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "legend-es",
+    "alt": "Mapa de Uruguay con la capital, Montevideo, y otra ciudad, Salto; la leyenda explica cada marca.",
+    "language": "es",
+    "scene": {
+      "focalObject": "a map of Uruguay with a ring on its capital, Montevideo, and a dot on the city of Salto",
+      "kind": "map",
+      "labels": [
+        { "target": "inside Uruguay", "text": "Uruguay" },
+        { "target": "beside Montevideo", "text": "Montevideo" },
+        { "target": "beside Salto", "text": "Salto" },
+        { "target": "in the legend, beside the ring", "text": "capital" },
+        { "target": "in the legend, beside the dot", "text": "otra ciudad" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": ["a legend with the ring and the dot"]
+    },
+    "map": {
+      "view": { "west": -58.8, "south": -35.3, "east": -52.4, "north": -29.7 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [{ "codes": ["UY"], "color": null }],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Uruguay", "place": { "kind": "area", "codes": ["UY"] }, "inInset": false },
+        {
+          "text": "Montevideo",
+          "place": { "kind": "point", "latitude": -34.9, "longitude": -56.16, "mark": "ring" },
+          "inInset": false
+        },
+        {
+          "text": "Salto",
+          "place": { "kind": "point", "latitude": -31.39, "longitude": -57.97, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "capital",
+          "place": { "kind": "legend", "sample": "ring", "color": null },
+          "inInset": false
+        },
+        {
+          "text": "otra ciudad",
+          "place": { "kind": "legend", "sample": "dot", "color": null },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "islands-ja",
+    "alt": "北海道、本州、四国、九州の四つの島と、東京の位置を示した日本地図。",
+    "language": "ja",
+    "scene": {
+      "focalObject": "a map of Japan with its four main islands and Tokyo marked",
+      "kind": "map",
+      "labels": [
+        { "target": "on Hokkaido", "text": "北海道" },
+        { "target": "on Honshu", "text": "本州" },
+        { "target": "on Shikoku", "text": "四国" },
+        { "target": "on Kyushu", "text": "九州" },
+        { "target": "beside Tokyo", "text": "東京" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": 127.5, "south": 29.5, "east": 147.5, "north": 47 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [{ "codes": ["JP"], "color": "highlight" }],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        {
+          "text": "北海道",
+          "place": { "kind": "surface", "latitude": 43.4, "longitude": 142 },
+          "inInset": false
+        },
+        {
+          "text": "本州",
+          "place": { "kind": "surface", "latitude": 37, "longitude": 138.5 },
+          "inInset": false
+        },
+        {
+          "text": "四国",
+          "place": { "kind": "surface", "latitude": 33.8, "longitude": 133.8 },
+          "inInset": false
+        },
+        {
+          "text": "九州",
+          "place": { "kind": "surface", "latitude": 32.8, "longitude": 130.7 },
+          "inInset": false
+        },
+        {
+          "text": "東京",
+          "place": { "kind": "point", "latitude": 35.68, "longitude": 139.69, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "equator-and-north-fr",
+    "alt": "Carte de l'Afrique avec le Kenya en couleur, traversé par l'équateur, et le nord en haut.",
+    "language": "fr",
+    "scene": {
+      "focalObject": "a map of Africa with Kenya highlighted and the equator drawn as a dashed line",
+      "kind": "map",
+      "labels": [
+        { "target": "beside Kenya", "text": "Kenya" },
+        { "target": "beside the line of the equator", "text": "Équateur" },
+        { "target": "at the top edge of the map", "text": "Nord" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "map": {
+      "view": { "west": -18, "south": -35, "east": 52, "north": 38 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [{ "codes": ["KE"], "color": "highlight" }],
+      "rivers": false,
+      "routes": [
+        {
+          "points": [
+            { "latitude": 0, "longitude": -18 },
+            { "latitude": 0, "longitude": 52 }
+          ],
+          "bySea": false,
+          "arrow": false,
+          "dashed": true,
+          "inInset": false
+        }
+      ],
+      "marks": [],
+      "labels": [
+        { "text": "Kenya", "place": { "kind": "area", "codes": ["KE"] }, "inInset": false },
+        {
+          "text": "Équateur",
+          "place": { "kind": "surface", "latitude": 0, "longitude": 30 },
+          "inInset": false
+        },
+        { "text": "Nord", "place": { "kind": "edge", "side": "top" }, "inInset": false }
+      ]
+    }
+  },
+  {
+    "alt": "Mapa de Chile, largo y estrecho, con Argentina al este, Bolivia al noreste y Perú al norte.",
+    "id": "chile-neighbors-es",
+    "language": "es",
+    "map": {
+      "view": { "west": -80, "south": -57, "east": -54, "north": 0 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["CL"], "color": null },
+        { "codes": ["AR"], "color": null },
+        { "codes": ["BO"], "color": null },
+        { "codes": ["PE"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Chile", "place": { "kind": "area", "codes": ["CL"] }, "inInset": false },
+        { "text": "Argentina", "place": { "kind": "area", "codes": ["AR"] }, "inInset": false },
+        { "text": "Bolivia", "place": { "kind": "area", "codes": ["BO"] }, "inInset": false },
+        { "text": "Perú", "place": { "kind": "area", "codes": ["PE"] }, "inInset": false }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of Chile, long and narrow, with Argentina to the east, Bolivia to the northeast and Peru to the north, each country in a different color",
+      "kind": "map",
+      "labels": [
+        { "target": "on Chile", "text": "Chile" },
+        { "target": "on Argentina", "text": "Argentina" },
+        { "target": "on Bolivia", "text": "Bolivia" },
+        { "target": "on Peru", "text": "Perú" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Argentina lies east of Chile, Bolivia northeast of Chile, and Peru north of Chile",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Map with a route from Xi'an in China west through Samarkand and Baghdad to Constantinople.",
+    "id": "silk-road-en",
+    "language": "en",
+    "map": {
+      "view": { "west": 18, "south": 24, "east": 118, "north": 49 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [],
+      "rivers": false,
+      "routes": [
+        {
+          "points": [
+            { "latitude": 34.27, "longitude": 108.94 },
+            { "latitude": 39.65, "longitude": 66.96 },
+            { "latitude": 33.31, "longitude": 44.36 },
+            { "latitude": 41.01, "longitude": 28.98 }
+          ],
+          "bySea": false,
+          "arrow": true,
+          "dashed": false,
+          "inInset": false
+        }
+      ],
+      "marks": [],
+      "labels": [
+        {
+          "text": "Xi'an",
+          "place": { "kind": "point", "latitude": 34.27, "longitude": 108.94, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Samarkand",
+          "place": { "kind": "point", "latitude": 39.65, "longitude": 66.96, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Baghdad",
+          "place": { "kind": "point", "latitude": 33.31, "longitude": 44.36, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Constantinople",
+          "place": { "kind": "point", "latitude": 41.01, "longitude": 28.98, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of Central Asia and Western Asia showing a route line with an arrow heading west from Xi'an through Samarkand and Baghdad to Constantinople",
+      "kind": "map",
+      "labels": [
+        { "target": "beside the dot for Xi'an at the eastern end of the route", "text": "Xi'an" },
+        { "target": "beside the dot for Samarkand along the route", "text": "Samarkand" },
+        { "target": "beside the dot for Baghdad along the route", "text": "Baghdad" },
+        {
+          "target": "beside the dot for Constantinople at the western end of the route",
+          "text": "Constantinople"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Mapa da Península Ibérica: Portugal a oeste com Lisboa no litoral e a Espanha com Madri no centro.",
+    "id": "iberia-capitals-pt",
+    "language": "pt",
+    "map": {
+      "view": { "west": -11, "south": 35, "east": 5, "north": 45 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["PT"], "color": null },
+        { "codes": ["ES"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Portugal", "place": { "kind": "area", "codes": ["PT"] }, "inInset": false },
+        { "text": "Espanha", "place": { "kind": "area", "codes": ["ES"] }, "inInset": false },
+        {
+          "text": "Lisboa",
+          "place": { "kind": "point", "latitude": 38.72, "longitude": -9.14, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Madri",
+          "place": { "kind": "point", "latitude": 40.42, "longitude": -3.7, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of the Iberian Peninsula with Portugal and Spain colored and the capitals Lisbon and Madrid marked with dots",
+      "kind": "map",
+      "labels": [
+        { "target": "on Portugal in the west", "text": "Portugal" },
+        { "target": "on Spain in the east", "text": "Espanha" },
+        { "target": "beside the dot for Lisbon on the coast", "text": "Lisboa" },
+        { "target": "beside the dot for Madrid in the center of Spain", "text": "Madri" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Portugal in the west with Lisbon on the coast, and Spain with Madrid in the center",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Map with Ontario to the north and Michigan to the south, Toronto beside Lake Ontario and Detroit on the border.",
+    "id": "great-lakes-en",
+    "language": "en",
+    "map": {
+      "view": { "west": -96, "south": 40.5, "east": -75, "north": 57.5 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["CA-ON"], "color": null },
+        { "codes": ["US-MI"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Ontario", "place": { "kind": "area", "codes": ["CA-ON"] }, "inInset": false },
+        { "text": "Michigan", "place": { "kind": "area", "codes": ["US-MI"] }, "inInset": false },
+        {
+          "text": "Toronto",
+          "place": { "kind": "point", "latitude": 43.65, "longitude": -79.38, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Detroit",
+          "place": { "kind": "point", "latitude": 42.33, "longitude": -83.05, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Lake Ontario",
+          "place": { "kind": "surface", "latitude": 43.6, "longitude": -77.9 },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of Ontario to the north and Michigan to the south, with Toronto marked beside Lake Ontario and Detroit marked on the border between Ontario and Michigan",
+      "kind": "map",
+      "labels": [
+        { "target": "on Ontario in the north", "text": "Ontario" },
+        { "target": "on Michigan in the south", "text": "Michigan" },
+        { "target": "next to the dot for Toronto beside Lake Ontario", "text": "Toronto" },
+        { "target": "next to the dot for Detroit on the border", "text": "Detroit" },
+        { "target": "on Lake Ontario", "text": "Lake Ontario" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Ontario is north of Michigan, with Toronto beside Lake Ontario and Detroit on the border between them",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "북한은 북쪽, 남한은 남쪽에 있고 평양과 서울이 점으로 표시된 지도.",
+    "id": "korea-ko",
+    "language": "ko",
+    "map": {
+      "view": { "west": 123, "south": 33, "east": 132, "north": 43.5 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["KP"], "color": null },
+        { "codes": ["KR"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "북한", "place": { "kind": "area", "codes": ["KP"] }, "inInset": false },
+        { "text": "남한", "place": { "kind": "area", "codes": ["KR"] }, "inInset": false },
+        {
+          "text": "평양",
+          "place": { "kind": "point", "latitude": 39.04, "longitude": 125.75, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "서울",
+          "place": { "kind": "point", "latitude": 37.57, "longitude": 126.98, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of the Korean Peninsula with North Korea colored in the north and South Korea colored in the south in a different color, with a dot for Pyongyang in North Korea and a dot for Seoul in South Korea",
+      "kind": "map",
+      "labels": [
+        { "target": "on the northern part of the peninsula", "text": "북한" },
+        { "target": "on the southern part of the peninsula", "text": "남한" },
+        { "target": "beside the dot in the north", "text": "평양" },
+        { "target": "beside the dot in the south", "text": "서울" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "North Korea is north of South Korea, with Pyongyang marked in the north and Seoul marked in the south",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Map of Australia with Victoria in the southeast and Queensland in the northeast, and their capitals Melbourne and Brisbane.",
+    "id": "australia-states-en",
+    "language": "en",
+    "map": {
+      "view": { "west": 110, "south": -40, "east": 156, "north": -10 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["AU-VIC"], "color": null },
+        { "codes": ["AU-QLD"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Victoria", "place": { "kind": "area", "codes": ["AU-VIC"] }, "inInset": false },
+        {
+          "text": "Queensland",
+          "place": { "kind": "area", "codes": ["AU-QLD"] },
+          "inInset": false
+        },
+        {
+          "text": "Melbourne",
+          "place": { "kind": "point", "latitude": -37.81, "longitude": 144.96, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Brisbane",
+          "place": { "kind": "point", "latitude": -27.47, "longitude": 153.03, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of Australia with Victoria in the southeast colored and Queensland in the northeast colored, and with Melbourne and Brisbane marked with dots",
+      "kind": "map",
+      "labels": [
+        { "target": "on Victoria in the southeast", "text": "Victoria" },
+        { "target": "on Queensland in the northeast", "text": "Queensland" },
+        { "target": "next to Melbourne's dot", "text": "Melbourne" },
+        { "target": "next to Brisbane's dot", "text": "Brisbane" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Victoria is in the southeast and Queensland is in the northeast of Australia",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Carte de la Corne de l'Afrique avec l'Éthiopie au centre, la Somalie à l'est, l'Érythrée au nord, Djibouti, et la mer Rouge.",
+    "id": "horn-africa-fr",
+    "language": "fr",
+    "map": {
+      "view": { "west": 32, "south": -2.5, "east": 52, "north": 21.5 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["ET"], "color": null },
+        { "codes": ["SO"], "color": null },
+        { "codes": ["ER"], "color": null },
+        { "codes": ["DJ"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Éthiopie", "place": { "kind": "area", "codes": ["ET"] }, "inInset": false },
+        { "text": "Somalie", "place": { "kind": "area", "codes": ["SO"] }, "inInset": false },
+        { "text": "Érythrée", "place": { "kind": "area", "codes": ["ER"] }, "inInset": false },
+        { "text": "Djibouti", "place": { "kind": "area", "codes": ["DJ"] }, "inInset": false },
+        {
+          "text": "mer Rouge",
+          "place": { "kind": "surface", "latitude": 18, "longitude": 40.5 },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of the Horn of Africa with Ethiopia in the center, Somalia to the east, Eritrea to the north, Djibouti, and the Red Sea",
+      "kind": "map",
+      "labels": [
+        { "target": "on Ethiopia", "text": "Éthiopie" },
+        { "target": "on Somalia", "text": "Somalie" },
+        { "target": "on Eritrea", "text": "Érythrée" },
+        { "target": "on Djibouti", "text": "Djibouti" },
+        { "target": "on the Red Sea", "text": "mer Rouge" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Map of the Mekong flowing south through Laos and Cambodia to Vietnam, passing Phnom Penh.",
+    "id": "mekong-en",
+    "language": "en",
+    "map": {
+      "view": { "west": 99.5, "south": 7.5, "east": 110, "north": 24.5 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["LA"], "color": null },
+        { "codes": ["KH"], "color": null },
+        { "codes": ["VN"], "color": null }
+      ],
+      "rivers": true,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Laos", "place": { "kind": "area", "codes": ["LA"] }, "inInset": false },
+        { "text": "Cambodia", "place": { "kind": "area", "codes": ["KH"] }, "inInset": false },
+        { "text": "Vietnam", "place": { "kind": "area", "codes": ["VN"] }, "inInset": false },
+        {
+          "text": "Phnom Penh",
+          "place": { "kind": "point", "latitude": 11.55, "longitude": 104.92, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Mekong River",
+          "place": { "kind": "surface", "latitude": 13.52, "longitude": 105.97 },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of the Mekong river through Laos, Cambodia and Vietnam with Phnom Penh marked with a dot",
+      "kind": "map",
+      "labels": [
+        { "target": "on Laos", "text": "Laos" },
+        { "target": "on Cambodia", "text": "Cambodia" },
+        { "target": "on Vietnam", "text": "Vietnam" },
+        { "target": "next to the dot marking Phnom Penh", "text": "Phnom Penh" },
+        { "target": "along the river", "text": "Mekong River" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The Mekong flows south from Laos through Cambodia to Vietnam, passing Phnom Penh",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Kaart met Nederland in het noorden, België in het midden en Luxemburg in het zuidoosten, met Amsterdam en Brussel.",
+    "id": "benelux-nl",
+    "language": "nl",
+    "map": {
+      "view": { "west": 2.5, "south": 48.9, "east": 7.7, "north": 53.9 },
+      "inset": null,
+      "everyCountry": true,
+      "areas": [
+        { "codes": ["NL"], "color": null },
+        { "codes": ["BE"], "color": null },
+        { "codes": ["LU"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Nederland", "place": { "kind": "area", "codes": ["NL"] }, "inInset": false },
+        { "text": "België", "place": { "kind": "area", "codes": ["BE"] }, "inInset": false },
+        { "text": "Luxemburg", "place": { "kind": "area", "codes": ["LU"] }, "inInset": false },
+        {
+          "text": "Amsterdam",
+          "place": { "kind": "point", "latitude": 52.37, "longitude": 4.9, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Brussel",
+          "place": { "kind": "point", "latitude": 50.85, "longitude": 4.35, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of the Benelux with the Netherlands in the north, Belgium in the middle and Luxembourg in the southeast, with dots marking Amsterdam and Brussels",
+      "kind": "map",
+      "labels": [
+        { "target": "on the Netherlands in the north", "text": "Nederland" },
+        { "target": "on Belgium in the middle", "text": "België" },
+        { "target": "on Luxembourg in the southeast", "text": "Luxemburg" },
+        { "target": "next to the dot marking Amsterdam in the Netherlands", "text": "Amsterdam" },
+        { "target": "next to the dot marking Brussels in Belgium", "text": "Brussel" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Mapa com uma rota marítima de Lisboa, contornando o Cabo da Boa Esperança no sul da África, até Calicute na Índia.",
+    "id": "cape-route-pt",
+    "language": "pt",
+    "map": {
+      "view": { "west": -18, "south": -42, "east": 86, "north": 47 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [],
+      "rivers": false,
+      "routes": [
+        {
+          "points": [
+            { "latitude": 38.72, "longitude": -9.14 },
+            { "latitude": 28, "longitude": -17 },
+            { "latitude": 10, "longitude": -20 },
+            { "latitude": -10, "longitude": -13 },
+            { "latitude": -30, "longitude": 11 },
+            { "latitude": -35.5, "longitude": 19.5 },
+            { "latitude": -30, "longitude": 35 },
+            { "latitude": -15, "longitude": 41 },
+            { "latitude": -5, "longitude": 42 },
+            { "latitude": 11, "longitude": 60 },
+            { "latitude": 11.25, "longitude": 75.77 }
+          ],
+          "bySea": true,
+          "arrow": true,
+          "dashed": false,
+          "inInset": false
+        }
+      ],
+      "marks": [],
+      "labels": [
+        {
+          "text": "Lisboa",
+          "place": { "kind": "point", "latitude": 38.72, "longitude": -9.14, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Cabo da Boa Esperança",
+          "place": { "kind": "point", "latitude": -34.45, "longitude": 18.47, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "Calicute",
+          "place": { "kind": "point", "latitude": 11.25, "longitude": 75.77, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of Europe, Africa and India with a sea route line with an arrow from Lisbon around the Cape of Good Hope at the southern tip of Africa to Calicut in India",
+      "kind": "map",
+      "labels": [
+        { "target": "next to the dot marking Lisbon", "text": "Lisboa" },
+        {
+          "target": "next to the Cape of Good Hope at the southern tip of Africa",
+          "text": "Cabo da Boa Esperança"
+        },
+        { "target": "next to the dot marking Calicut in India", "text": "Calicute" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "a sea route from Lisbon to Calicut passing around the Cape of Good Hope",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Map of South America with the letters A, B and C each marking one country.",
+    "id": "quiz-letters-en",
+    "language": "en",
+    "map": {
+      "view": { "west": -85, "south": -62, "east": -30, "north": 15 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["EC"], "color": null },
+        { "codes": ["PY"], "color": null },
+        { "codes": ["GY"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        {
+          "text": "A",
+          "place": { "kind": "inside", "codes": ["EC"], "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "B",
+          "place": { "kind": "inside", "codes": ["PY"], "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "C",
+          "place": { "kind": "inside", "codes": ["GY"], "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of South America with Ecuador, Paraguay and Guyana each marked with a letter",
+      "kind": "map",
+      "labels": [
+        { "target": "on Ecuador", "text": "A" },
+        { "target": "on Paraguay", "text": "B" },
+        { "target": "on Guyana", "text": "C" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Mapa del golfo de México entre México y Cuba, con Veracruz en la costa oeste y La Habana en el norte de Cuba.",
+    "id": "mexico-gulf-es",
+    "language": "es",
+    "map": {
+      "view": { "west": -105, "south": 14, "east": -72, "north": 31 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["MX"], "color": null },
+        { "codes": ["CU"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        {
+          "text": "Golfo de México",
+          "place": { "kind": "surface", "latitude": 24.8, "longitude": -90.5 },
+          "inInset": false
+        },
+        { "text": "México", "place": { "kind": "area", "codes": ["MX"] }, "inInset": false },
+        { "text": "Cuba", "place": { "kind": "area", "codes": ["CU"] }, "inInset": false },
+        {
+          "text": "Veracruz",
+          "place": { "kind": "point", "latitude": 19.19, "longitude": -96.13, "mark": "dot" },
+          "inInset": false
+        },
+        {
+          "text": "La Habana",
+          "place": { "kind": "point", "latitude": 23.11, "longitude": -82.37, "mark": "dot" },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a map of the Gulf of Mexico between Mexico and Cuba, with Mexico and Cuba shown and the cities of Veracruz and Havana marked with dots",
+      "kind": "map",
+      "labels": [
+        { "target": "in the center of the map, on the Gulf of Mexico", "text": "Golfo de México" },
+        { "target": "on Mexico, on the western side of the map", "text": "México" },
+        { "target": "on Cuba, on the eastern side of the map", "text": "Cuba" },
+        {
+          "target": "next to the dot on the western coast of the Gulf of Mexico",
+          "text": "Veracruz"
+        },
+        { "target": "next to the dot on the northern coast of Cuba", "text": "La Habana" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Veracruz is on the western coast of the Gulf of Mexico and Havana is on the northern coast of Cuba across the gulf",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Map with Georgia to the north, Armenia to the southwest and Azerbaijan to the east, between the Black Sea and the Caspian Sea.",
+    "id": "caucasus-en",
+    "language": "en",
+    "map": {
+      "view": { "west": 35, "south": 38, "east": 54, "north": 45 },
+      "inset": null,
+      "everyCountry": false,
+      "areas": [
+        { "codes": ["GE"], "color": null },
+        { "codes": ["AM"], "color": null },
+        { "codes": ["AZ"], "color": null }
+      ],
+      "rivers": false,
+      "routes": [],
+      "marks": [],
+      "labels": [
+        { "text": "Georgia", "place": { "kind": "area", "codes": ["GE"] }, "inInset": false },
+        { "text": "Armenia", "place": { "kind": "area", "codes": ["AM"] }, "inInset": false },
+        { "text": "Azerbaijan", "place": { "kind": "area", "codes": ["AZ"] }, "inInset": false },
+        {
+          "text": "Black Sea",
+          "place": { "kind": "surface", "latitude": 42.5, "longitude": 37.5 },
+          "inInset": false
+        },
+        {
+          "text": "Caspian Sea",
+          "place": { "kind": "surface", "latitude": 41, "longitude": 51.5 },
+          "inInset": false
+        }
+      ]
+    },
+    "scene": {
+      "focalObject": "a political map of Georgia, Armenia and Azerbaijan between the Black Sea and the Caspian Sea",
+      "kind": "map",
+      "labels": [
+        { "target": "inside Georgia in the north", "text": "Georgia" },
+        { "target": "inside Armenia in the southwest", "text": "Armenia" },
+        { "target": "inside Azerbaijan in the east", "text": "Azerbaijan" },
+        { "target": "on the Black Sea to the west", "text": "Black Sea" },
+        { "target": "on the Caspian Sea to the east", "text": "Caspian Sea" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Georgia is to the north, Armenia to the southwest and Azerbaijan to the east, between the Black Sea and the Caspian Sea",
+      "supportingObjects": []
+    }
+  }
+]

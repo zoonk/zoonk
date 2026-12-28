@@ -8,7 +8,7 @@
 
     func body(content: Content) -> some View {
       if let failure {
-        content.fullScreenCover(isPresented: .constant(true)) {
+        content.presentsCover(isPresented: .constant(true)) {
           ScrollView {
             Text(verbatim: failure)
               .typeStyle(.data)

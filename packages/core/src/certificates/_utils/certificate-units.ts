@@ -186,7 +186,7 @@ export function listCertificateUnits({
             fights: unitFights,
             halfStudied: isHalfOfSkillsStudied({
               learn,
-              scope,
+              scope: { ...scope, lessons: scope.courseLessons },
               skillIds: new Set(
                 [...skillLevels].flatMap(([skillId, taught]) =>
                   taught.includes(level) ? skillId : [],

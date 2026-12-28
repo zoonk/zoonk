@@ -12,8 +12,7 @@ export type BrandActionProblem =
   | "gone"
   | "languageAdded"
   | "lastOwner"
-  | "tooManyAddresses"
-  | "unavailable";
+  | "tooManyAddresses";
 
 export type BrandActionRefusal = { problem: BrandActionProblem; status: "refused" };
 

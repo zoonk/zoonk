@@ -5,7 +5,6 @@ import { namedValueSchema } from "./activity-schemas";
 import { MAX_ANSWER_ITEMS, MAX_ANSWER_TEXT } from "./answer-limits";
 import { MAX_CODE_BYTES } from "./programs/program-languages";
 import { MAX_PROGRAM_OUTPUT_LENGTH, MAX_QUERY_ROWS } from "./programs/program-limits";
-import { sceneAnswerSchema } from "./scene-contract";
 import { sketchAnswerSchema, sketchPhotoSchema } from "./sketch-contract";
 import { MAX_DEVICE_DELAY_MS, MIN_DEVICE_DELAY_MS } from "./templates/_utils/music";
 
@@ -14,13 +13,10 @@ const answerIdsSchema = z.array(answerTextSchema).max(MAX_ANSWER_ITEMS);
 const programTextSchema = z.string().max(MAX_PROGRAM_OUTPUT_LENGTH);
 const cellSchema = z.union([programTextSchema, z.number(), z.null()]);
 
-export const solverPicksSchema = z.record(answerTextSchema, answerIdsSchema);
-
 export const activityAnswerSchema = z
   .discriminatedUnion("kind", [
     sketchAnswerSchema,
     sketchPhotoSchema,
-    sceneAnswerSchema,
     z
       .object({
         kind: z.literal("assignment"),
@@ -30,33 +26,10 @@ export const activityAnswerSchema = z
     z.object({ kind: z.literal("choice"), optionId: answerTextSchema }).strict(),
     z
       .object({
-        curve: answerTextSchema.meta({ description: "The id of the line the learner moved" }),
-        direction: z.enum(["down", "left", "right", "up"]),
-        kind: z.literal("curveShift"),
-      })
-      .strict(),
-    z.object({ cells: answerIdsSchema, kind: z.literal("grid") }).strict(),
-    z
-      .object({
         kind: z.literal("links"),
         links: z
           .array(z.object({ from: answerTextSchema, to: answerTextSchema }).strict())
           .max(MAX_ANSWER_ITEMS),
-      })
-      .strict(),
-    z
-      .object({
-        atoms: z
-          .array(z.object({ element: answerTextSchema, id: answerTextSchema }).strict())
-          .max(MAX_ANSWER_ITEMS),
-        bonds: z
-          .array(
-            z
-              .object({ from: answerTextSchema, order: z.number().int(), to: answerTextSchema })
-              .strict(),
-          )
-          .max(MAX_ANSWER_ITEMS),
-        kind: z.literal("molecule"),
       })
       .strict(),
     z.object({ kind: z.literal("notes"), notes: answerIdsSchema }).strict(),
@@ -64,13 +37,7 @@ export const activityAnswerSchema = z
       inputs: z.array(namedValueSchema).min(1).max(MAX_ANSWER_ITEMS),
       kind: z.literal("inputs"),
     }),
-    z
-      .object({
-        kind: z.literal("numeric"),
-        operations: solverPicksSchema.optional(),
-        value: z.number(),
-      })
-      .strict(),
+    z.object({ kind: z.literal("numeric"), value: z.number() }).strict(),
     z.object({ ids: answerIdsSchema, kind: z.literal("order") }).strict(),
     z
       .object({

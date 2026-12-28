@@ -1,4 +1,4 @@
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -7,14 +7,18 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { LIBRARY_BANK } from "../library/items/question-bank";
-import { getReviewHorizon, loadReviewCapsules } from "./_utils/load-review-capsules";
+import {
+  getReviewHorizon,
+  loadReviewCapsules,
+  loadReviewSkills,
+} from "./_utils/load-review-capsules";
 import { answerStudyQuestion } from "./answer-study-question";
-import { readBlockPayload, toBlockPayload } from "./block-payload";
+import { toBlockPayload } from "./block-payload";
 import { getStudyBlock } from "./get-study-block";
 import { startStudyBlock } from "./start-study-block";
 
@@ -142,110 +146,7 @@ async function answerShared(fixture: Awaited<ReturnType<typeof setup>>, correct:
 }
 
 describe("shared daily skill reviews", () => {
-  it("serves only unreviewed skills in another saved goal after a correct answer", async () => {
-    const fixture = await setup();
-    await answerShared(fixture, true);
-
-    const memory = foundRow(
-      await db.query.learnerSkills.findFirst({
-        where: { skillId: fixture.shared.id, userId: fixture.user.id },
-      }),
-    );
-
-    expect(memory.lastReviewedAt).toStrictEqual(NOW);
-    expect(memory.due?.getTime()).toBeGreaterThan(TODAY.getTime());
-
-    const detail = await getStudyBlock({
-      blockId: fixture.otherBlock.id,
-      sessionId: fixture.other.id,
-    });
-
-    expect(
-      detail.status === "ready" && detail.detail.questions.map((question) => question.itemId),
-    ).toStrictEqual([fixture.third.id]);
-
-    await expect(
-      db.query.studySessionBlocks
-        .findFirst({ where: { id: fixture.otherBlock.id } })
-        .then(foundRow),
-    ).resolves.toStrictEqual(fixture.otherBlock);
-
-    await expect(
-      startStudyBlock({ blockId: fixture.otherBlock.id, input: {}, sessionId: fixture.other.id }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    const saved = foundRow(
-      await db.query.studySessionBlocks.findFirst({ where: { id: fixture.otherBlock.id } }),
-    );
-
-    expect(readBlockPayload(saved).capsules).toMatchObject([
-      { itemIds: [fixture.third.id], skillIds: [fixture.remaining.id] },
-    ]);
-
-    const source = await getStudyBlock({
-      blockId: fixture.sourceBlock.id,
-      sessionId: fixture.source.id,
-    });
-
-    expect(
-      source.status === "ready" && source.detail.questions.map((question) => question.itemId),
-    ).toContain(fixture.second.id);
-  });
-
-  it("skips a fully reviewed block once and owes no settlement", async () => {
-    const fixture = await setup();
-
-    await db
-      .update(tables.studySessionBlocks)
-      .set({
-        payload: toBlockPayload({
-          capsules: [
-            {
-              format: "rapidFire",
-              itemIds: [fixture.first.id],
-              key: `skill:${fixture.shared.id}`,
-              lessonId: null,
-              skillIds: [fixture.shared.id],
-              title: "Shared topic",
-            },
-          ],
-          skillIds: [fixture.shared.id],
-        }),
-      })
-      .where(eq(tables.studySessionBlocks.id, fixture.otherBlock.id));
-
-    await answerShared(fixture, false);
-
-    const start = () =>
-      startStudyBlock({ blockId: fixture.otherBlock.id, input: {}, sessionId: fixture.other.id });
-
-    await expect(Promise.all([start(), start()])).resolves.toStrictEqual([
-      { status: "blockFinished" },
-      { status: "blockFinished" },
-    ]);
-
-    await expect(start()).resolves.toStrictEqual({ status: "blockFinished" });
-
-    await expect(
-      db.query.studySessionBlocks
-        .findFirst({ where: { id: fixture.otherBlock.id } })
-        .then(foundRow),
-    ).resolves.toMatchObject({
-      brainPower: 0,
-      completedAt: null,
-      startedAt: null,
-      status: "skipped",
-    });
-
-    await expect(
-      db.$count(
-        tables.followUps,
-        matching.followUps({ kind: "settleSessionDay", userId: fixture.user.id }),
-      ),
-    ).resolves.toBe(0);
-  });
-
-  it("does not select a due-today skill already reviewed today, even if its due date stayed today", async () => {
+  it("puts what was reviewed today last, even if its due date stayed today", async () => {
     const fixture = await setup();
     await answerShared(fixture, false);
 
@@ -255,19 +156,15 @@ describe("shared daily skill reviews", () => {
       .where(matching.learnerSkills({ skillId: fixture.shared.id, userId: fixture.user.id }));
 
     await expect(
-      loadReviewCapsules({
-        bank: LIBRARY_BANK,
-        cap: 10,
-        examBlueprintId: null,
-        field: null,
+      loadReviewSkills({
         horizon: getReviewHorizon({ localDate: TODAY, timeZone: "UTC" }),
-        netScoring: false,
-        picks: [1],
-        planLessons: [],
-        skillIds: [fixture.shared.id],
+        skillIds: [fixture.shared.id, fixture.remaining.id],
         userId: fixture.user.id,
       }),
-    ).resolves.toStrictEqual([]);
+    ).resolves.toStrictEqual([
+      { due: true, skillId: fixture.remaining.id },
+      { due: false, skillId: fixture.shared.id },
+    ]);
   });
 
   it("uses quick questions before wordy matches and keeps a skill with only a wordy match", async () => {
@@ -299,6 +196,7 @@ describe("shared daily skill reviews", () => {
       netScoring: false,
       picks: [1],
       planLessons: [],
+      reviewed: [shared.id, remaining.id],
       skillIds: [shared.id, remaining.id],
       userId: user.id,
     });
@@ -315,95 +213,7 @@ describe("shared daily skill reviews", () => {
     );
   });
 
-  it("persists the filtered payload when resuming an already active review", async () => {
-    const fixture = await setup();
-    const ref = { blockId: fixture.otherBlock.id, sessionId: fixture.other.id };
-    await startStudyBlock({ ...ref, input: {} });
-    await answerShared(fixture, true);
-
-    await expect(startStudyBlock({ ...ref, input: {} })).resolves.toMatchObject({
-      status: "ready",
-    });
-
-    const saved = foundRow(
-      await db.query.studySessionBlocks.findFirst({ where: { id: fixture.otherBlock.id } }),
-    );
-
-    expect(readBlockPayload(saved).capsules).toMatchObject([{ itemIds: [fixture.third.id] }]);
-  });
-
-  it("keeps distinct exam practice and mistake drills after the skill's review elsewhere", async () => {
-    const fixture = await setup();
-    await answerShared(fixture, false);
-
-    const mistake = foundRow(
-      await db.query.mistakes.findFirst({ where: { userId: fixture.user.id } }),
-    );
-
-    const practice = await studySessionBlockFixture({
-      kind: "practice",
-      payload: toBlockPayload({ itemIds: [fixture.first.id], skillIds: [fixture.shared.id] }),
-      position: 1,
-      sessionId: fixture.other.id,
-    });
-
-    await db
-      .update(tables.studySessionBlocks)
-      .set({
-        payload: toBlockPayload({
-          drills: [
-            { itemIds: [fixture.second.id], kind: "retry", lessonId: null, mistakeId: mistake.id },
-          ],
-        }),
-      })
-      .where(eq(tables.studySessionBlocks.id, fixture.otherBlock.id));
-
-    for (const block of [practice, fixture.otherBlock]) {
-      // oxlint-disable-next-line no-await-in-loop -- each separate kind of practice must remain startable
-      await expect(
-        startStudyBlock({ blockId: block.id, input: {}, sessionId: fixture.other.id }),
-      ).resolves.toMatchObject({ status: "ready" });
-
-      // oxlint-disable-next-line no-await-in-loop -- inspect each goal-specific activity after starting it
-      const detail = await getStudyBlock({ blockId: block.id, sessionId: fixture.other.id });
-
-      expect(detail.status === "ready" && detail.detail.questions).toHaveLength(1);
-    }
-  });
-
-  it("uses the target goal's local midnight and allows the skill again on its next local day", async () => {
-    const fixture = await setup();
-
-    await db
-      .update(tables.goals)
-      .set({ timezone: "America/Sao_Paulo" })
-      .where(eq(tables.goals.id, fixture.other.goalId ?? ""));
-
-    await answerShared(fixture, false);
-    vi.setSystemTime(new Date("2020-09-29T02:30:00Z"));
-
-    const sameDay = await getStudyBlock({
-      blockId: fixture.otherBlock.id,
-      sessionId: fixture.other.id,
-    });
-
-    expect(
-      sameDay.status === "ready" && sameDay.detail.questions.map((question) => question.itemId),
-    ).toStrictEqual([fixture.third.id]);
-
-    vi.setSystemTime(new Date("2020-09-29T03:00:00Z"));
-
-    const nextDay = await getStudyBlock({
-      blockId: fixture.otherBlock.id,
-      sessionId: fixture.other.id,
-    });
-
-    expect(
-      nextDay.status === "ready" && nextDay.detail.questions.map((question) => question.itemId),
-    ).toStrictEqual(fixture.items.map((item) => item.id));
-  });
-
-  it("retains answers already saved in an active goal when another goal reviews that skill", async () => {
+  it("keeps a started Review whole when another goal reviews one of its skills", async () => {
     const fixture = await setup();
 
     await startStudyBlock({
@@ -431,7 +241,7 @@ describe("shared daily skill reviews", () => {
 
     expect(
       detail.status === "ready" && detail.detail.questions.map((question) => question.itemId),
-    ).toStrictEqual([fixture.first.id, fixture.third.id]);
+    ).toStrictEqual(fixture.items.map((item) => item.id));
 
     expect(detail.status === "ready" && detail.detail.questions[0]?.answered).toMatchObject({
       isCorrect: true,

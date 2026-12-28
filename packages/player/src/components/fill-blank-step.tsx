@@ -6,6 +6,7 @@ import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { cn } from "@zoonk/ui/lib/utils";
+import { keepSpacedMarks, splitMarkAtStart } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
@@ -126,7 +127,7 @@ function TemplateText({
   /** Under the screen's own question, the sentence is what the learner works on, not a second title. */
   titled: boolean;
 }) {
-  const segments = template.split("[BLANK]");
+  const segments = template.split("[BLANK]").map((segment) => keepSpacedMarks(segment));
   const { arrives } = useAnswerFeel();
 
   return (
@@ -140,16 +141,19 @@ function TemplateText({
       {segments.map((segment, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- The template's segments are fixed and can repeat, so their place is their identity.
         <span key={`seg-${segment}-${index}`}>
-          {segment}
+          {index === 0 ? segment : splitMarkAtStart(segment).rest}
 
           {index < segments.length - 1 && (
-            <BlankSlot
-              index={index}
-              isLocked={isLocked}
-              onRemove={() => onRemoveWord(index)}
-              resultState={hasResult ? getBlankResultState(index, blanks, answers) : null}
-              word={blanks[index] ?? null}
-            />
+            <span className="inline-flex max-w-full items-baseline">
+              <BlankSlot
+                index={index}
+                isLocked={isLocked}
+                onRemove={() => onRemoveWord(index)}
+                resultState={hasResult ? getBlankResultState(index, blanks, answers) : null}
+                word={blanks[index] ?? null}
+              />
+              {splitMarkAtStart(segments[index + 1] ?? "").mark}
+            </span>
           )}
         </span>
       ))}

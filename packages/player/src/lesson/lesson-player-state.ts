@@ -67,6 +67,8 @@ export type LessonPlayerState = {
     | null;
   /** The learner pressed or typed in the player on this page, so a late run start leaves them where they are. */
   engaged: boolean;
+  /** The drawn screens whose play was watched to its end, or whose try worked. */
+  drawnDone: string[];
   enteredByContinue: boolean;
   /** A question's attempt from before its retry started over, which its earlier copy still shows. */
   firstAttempts: Record<string, LessonAttempt>;
@@ -80,7 +82,8 @@ export type LessonPlayerState = {
   resumedPlace?: LessonPlace;
   /**
    * The first miss on a question the learner fixes themselves, while its verdict shows: its tiles
-   * are marked and the answer stays hidden until "Try again".
+   * are marked and the answer stays hidden until "Try again". Also each try on a tool that didn't
+   * work, which nothing else remembers.
    */
   missedTry: LessonStepResult | null;
   misses: { skillId: string | null; stepId: string }[];
@@ -128,7 +131,14 @@ export type LessonPlayerAction =
       type: "practiceRetried";
     }
   | { answer: LessonPlayerAnswer | null; stepId: string; type: "selectAnswer" }
-  | { counts: boolean; result: LessonStepResult; stepId: string; type: "checkResolved" }
+  | {
+      counts: boolean;
+      /** A try on a tool that didn't work: it stays there, and nothing is sent or scored. */
+      isTry?: boolean;
+      result: LessonStepResult;
+      stepId: string;
+      type: "checkResolved";
+    }
   | {
       attemptId: string;
       refused?: boolean;
@@ -157,7 +167,13 @@ export type LessonPlayerAction =
       place?: LessonPlace;
       type: "runStarted";
     }
-  | { answers: LessonRunAnswers; recovered?: LessonPlace[]; type: "unsentPlaced" }
+  | {
+      answers: LessonRunAnswers;
+      recovered?: LessonPlace[];
+      type: "unsentPlaced";
+      /** What an earlier visit sent to be graded and never was. */
+      ungraded?: { answer: LessonPlayerAnswer; stepId: string };
+    }
   | {
       answers: LessonRunAnswers;
       optionalStepIds?: string[];
@@ -184,6 +200,7 @@ export type LessonPlayerAction =
     }
   | { type: "practiceEdited"; stepId: string; key: string; value: string; waits?: boolean }
   | { type: "continue" }
+  | { stepId: string; type: "drawnPlayed" }
   | { type: "engaged" }
   | { type: "explainFirst" }
   | { stepId: string; shown?: number; type: "hintShown" }
@@ -208,6 +225,7 @@ export function createInitialState(
     checkIssue: null,
     completion:
       queue.length === 0 ? { failures: 0, result: null, status: "ready", testedOut: false } : null,
+    drawnDone: [],
     engaged: false,
     enteredByContinue: false,
     firstAttempts: {},

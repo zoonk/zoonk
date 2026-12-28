@@ -9,7 +9,8 @@ import {
 } from "@zoonk/ai/provider-options";
 import { type LanguageModelMiddleware, wrapProvider } from "ai";
 import { summarizeLatency } from "./latency";
-import { type OutputEntry } from "./types";
+import { payForCalls, payForEveryCall, seatMiddleware } from "./seats/seat-route";
+import { type OutputEntry, SEAT_TIER } from "./types";
 
 /**
  * No learner waits on an eval, so a call asks for flex, about half the standard price and a quarter
@@ -34,9 +35,9 @@ export const LATENCY_SAMPLE = { cases: 10, runs: 1 };
 
 const latencySample = new AsyncLocalStorage<TaskId>();
 
-/** Runs `work` at the task's production tier, so its waits are the learner's. */
+/** Runs `work` on the API at the task's production tier, so its waits are the learner's. */
 export function runAtProductionTier<T>(taskId: TaskId, work: () => Promise<T>): Promise<T> {
-  return latencySample.run(taskId, () => keepProductionTier(work));
+  return latencySample.run(taskId, () => payForCalls(() => keepProductionTier(work)));
 }
 
 function chainOf(modelId: string, fallbackModels: unknown) {
@@ -71,10 +72,14 @@ const evalTierMiddleware: LanguageModelMiddleware = {
   },
 };
 
-/** Every eval script resolves models by name through this provider. */
-export function routeEvalCalls(): void {
+/** Every eval script resolves models by name through this provider: a subscription first, then the API. */
+export function routeEvalCalls({ paid = false }: { paid?: boolean } = {}): void {
+  if (paid) {
+    payForEveryCall();
+  }
+
   globalThis.AI_SDK_DEFAULT_PROVIDER = wrapProvider({
-    languageModelMiddleware: evalTierMiddleware,
+    languageModelMiddleware: [seatMiddleware, evalTierMiddleware],
     provider: zoonkDefaultProvider,
   });
 }
@@ -87,12 +92,12 @@ export function productionTier({ modelId, taskId }: { modelId: string; taskId: T
   });
 }
 
-type MeasuredTier = "flex" | "priority" | "standard";
+type MeasuredTier = "flex" | "priority" | "standard" | typeof SEAT_TIER;
 
-const SPEED: Record<MeasuredTier, number> = { flex: 0, priority: 2, standard: 1 };
+const SPEED: Record<MeasuredTier, number> = { flex: 0, priority: 2, seat: 0, standard: 1 };
 
 function toMeasuredTier(tier: string | undefined): MeasuredTier {
-  return tier === "flex" || tier === "priority" ? tier : "standard";
+  return tier === "flex" || tier === "priority" || tier === SEAT_TIER ? tier : "standard";
 }
 
 /**

@@ -26,6 +26,11 @@ export const users = pgTable(
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     email: text().notNull(),
     emailVerified: boolean("email_verified").default(false).notNull(),
+    /** The guests who became this account, so work a device still holds for one is the learner's. */
+    guestIds: uuid("guest_ids")
+      .array()
+      .default(sql`ARRAY[]::uuid[]`)
+      .notNull(),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
@@ -278,6 +283,8 @@ export type Invitation = typeof invitations.$inferSelect;
 export const subscriptions = pgTable(
   "subscriptions",
   {
+    /** What a company's plan pays for a dollar of our AI, in micros, from when it was first saved. Null on a person's plan. */
+    aiPriceMicros: integer("ai_price_micros"),
     billingInterval: text("billing_interval"),
     cancelAt: timestamp("cancel_at", { precision: 3 }),
     cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false),

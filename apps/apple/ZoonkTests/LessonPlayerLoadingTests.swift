@@ -620,6 +620,59 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(after.count, 1)
   }
 
+  func testADrawnLessonLeftHalfwayOpensOnWhatWasPlayedAndTapped() async throws {
+    let lesson = try drawnLesson()
+    let (watch, board) = (lesson.steps[0], lesson.steps[1])
+    let transport = OpeningStartTransport(holds: false)
+
+    let watching = openingPlayer(lesson, transport: transport)
+    await watching.load()
+    let film = try XCTUnwrap(watching.drawnPlayer(for: watch))
+    XCTAssertFalse(film.isDone)
+    film.press(soundsEnabled: false)
+    watching.leave()
+    XCTAssertFalse(film.isDone, "cut short, so nobody saw it")
+    XCTAssertFalse(film.isBusy)
+    watching.played(watch)
+    try await waitForTestCondition { await !transport.places.isEmpty }
+
+    let tapping = openingPlayer(lesson, transport: transport)
+    await tapping.load()
+    XCTAssertEqual(tapping.drawnPlayer(for: watch)?.isDone, true)
+    tapping.continueLesson()
+    let first = try XCTUnwrap(tapping.placing(on: board))
+    let asked = try XCTUnwrap(first.inHand)
+    let wrong = try XCTUnwrap(first.situations.first { $0.groupId != asked.groupId }).groupId
+    tapping.place(on: wrong, in: board)
+    tapping.place(on: asked.groupId, in: board)
+    let left = try XCTUnwrap(tapping.placing(on: board))
+    try await waitForTestCondition {
+      await transport.places.last?.place.draft?.work == left.draft
+    }
+
+    let reopened = openingPlayer(lesson, transport: transport)
+    await reopened.load()
+    XCTAssertEqual(reopened.state?.currentStep?.id, board.id)
+    XCTAssertEqual(reopened.placing(on: board), left)
+    while let situation = reopened.placing(on: board)?.inHand {
+      reopened.place(on: situation.groupId, in: board)
+    }
+    XCTAssertEqual(reopened.placing(on: board)?.answer?.pairs?[asked.id], wrong)
+  }
+
+  /// Its play is the only way on, so a figure in its place would hold the learner there.
+  func testAFigureTheBuddyDrewNeverTakesTheLessonsOwnDrawingsPlace() async throws {
+    var lesson = try drawnLesson()
+    let watch = lesson.steps[0].id
+    let table = try JSONDecoder().decode(
+      ActivityExploreContent.self,
+      from: Data(#"{"template":"table","fields":{"headings":["x","y"],"rows":[["2","7"]]}}"#.utf8))
+    lesson.appliedFigures = [.init(changeId: "change", content: table, stepId: watch)]
+    let store = openingPlayer(lesson, transport: OpeningStartTransport(holds: false))
+    await store.load()
+    XCTAssertNil(store.appliedFigure(for: watch))
+  }
+
   func testASetSendsItsLatestSoundAsItStopsWithoutARequestForEachOne() async throws {
     let step = try JSONDecoder().decode(LessonStep.self, from: Data(setStep.utf8))
     guard case .activity(let content) = step.content else { return XCTFail("No set") }
@@ -845,26 +898,44 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.state?.currentResult?.checked, false)
   }
 
-  func testReopensTheLastPracticeResultWithTheOriginalMiss() async throws {
+  private func lampLesson() throws -> (LessonStep, PlayableLesson) {
     let step = try lampPractice()
     let lesson = PlayableLesson(
       id: "lesson", title: "Lamp", language: "en", targetLanguage: nil, chapterTitle: nil,
       steps: [step], summary: nil, tutorSuggestions: [])
+    return (step, lesson)
+  }
+
+  /// A try on a tool that didn't work stays on it: it's neither sent nor scored, however often.
+  func testAMissOnAToolIsNeverSentAndTheRightAnswerCountsAsTheFirst() async throws {
+    let (step, lesson) = try lampLesson()
     let transport = OpeningStartTransport(holds: false)
     let store = openingPlayer(lesson, transport: transport)
     await store.load()
-    store.continueLesson()
+
     store.select(.activity(.controls(["R": 20])))
     await store.check()
-    await waitUntil { store.held.isEmpty }
-    store.repeatPractice()
-    let hit = LessonAnswer.activity(.controls(["R": 12]))
-    store.select(hit)
+    XCTAssertNotNil(store.state?.missedTry)
+    XCTAssertEqual(store.state?.phase, .playing)
+    var checks = await transport.checks
+    XCTAssertEqual(checks, [])
+
+    store.select(.activity(.controls(["R": 12])))
+    XCTAssertNil(store.state?.missedTry)
     await store.check()
-    let sent = await transport.lastPractice
-    let saved = try XCTUnwrap(sent)
+    await waitUntil { store.held.isEmpty }
+    checks = await transport.checks
+    XCTAssertEqual(checks, ["lamp in run"])
+    XCTAssertEqual(store.state?.firstVerdicts[step.id], true)
+  }
+
+  func testReopensTheLastPracticeResultWithTheOriginalMiss() async throws {
+    let (step, lesson) = try lampLesson()
+    let hit = ActivityAnswer.controls(["R": 12])
+    let saved = String(decoding: try JSONEncoder().encode(hit), as: UTF8.self)
     let answers = """
-      [{"stepId":"lamp","isCorrect":false,"answeredAt":"2026-11-07T08:00:00.000Z","answer":\(saved),
+      [{"stepId":"lamp","isCorrect":false,"answeredAt":"2026-11-07T08:00:00.000Z",
+        "answer":{"kind":"activity","answer":\(saved)},
         "result":{"answerText":null,"checked":true,"correctAnswer":null,"corrections":[],
           "expected":null,"feedback":null,"isCorrect":true,"keyPoints":null,
           "savedMistake":false,"score":1,"spelling":null}}]
@@ -872,9 +943,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let reopened = openingPlayer(
       lesson, transport: OpeningStartTransport(holds: false, runAnswers: answers))
     await reopened.load()
-    XCTAssertEqual(store.state?.queue, [step.id])
     XCTAssertEqual(reopened.state?.queue, [step.id])
-    XCTAssertEqual(reopened.state?.currentAnswer, hit)
+    XCTAssertEqual(reopened.state?.currentAnswer, .activity(hit))
     XCTAssertEqual(reopened.state?.currentResult?.isCorrect, true)
     XCTAssertEqual(reopened.state?.firstVerdicts[step.id], false)
   }
@@ -1365,13 +1435,13 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(reopened.state?.steps["check"]?.image?.url, "https://example.com/a.png")
   }
 
-  func testIDidntGetItAsksOnlyAboutTheScreenItWasTappedOn() async throws {
+  func testAnOfferIsOnlyAboutTheScreenItWasTappedOn() async throws {
     let store = try openingPlayer(markedLesson(), transport: OfflineTransport())
     await store.load()
 
-    store.ask(suggestionId: "simpler", sendsAtOnce: true)
+    store.ask(suggestionId: "simpler")
 
-    XCTAssertEqual(store.startingOffer(about: "first")?.sendsAtOnce, true)
+    XCTAssertNotNil(store.startingOffer(about: "first"))
     XCTAssertNil(store.startingOffer(about: "second"), "moving on with Ask open never asks again")
   }
 
@@ -1432,7 +1502,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let store = try openingPlayer(
       markedLesson(), transport: HeldAnswersTransport(runAnswers: "[]"))
     await store.load()
-    store.ask(suggestionId: "simpler", sendsAtOnce: true)
+    store.ask(suggestionId: "simpler")
 
     store.continueLesson()
     XCTAssertEqual(store.state?.currentStep?.id, "second")
@@ -1626,6 +1696,64 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
     XCTAssertEqual(opened.state?.results["one"]?.isCorrect, true)
     XCTAssertNotEqual(opened.state?.currentStep?.id, "one")
+  }
+
+  /// A guest answers and writes while the start is on its way, it fails, they leave and sign up.
+  func testAnswersGivenBeforeAStartThatFailedComeBackAndGoToTheNextRun() async throws {
+    let defaults = ownDefaults()
+    let transport = HeldAnswersTransport(runAnswers: "[]")
+    await transport.failNextStart()
+    let left = try checksPlayer(
+      steps: ["one", "read", "two"], explanations: ["read"], typed: ["two"], defaults: defaults,
+      transport: transport, activated: false, account: .guestTestAccount)
+    await left.load()
+    left.select(.check(optionId: "right"))
+    await left.check()
+    left.continueLesson()
+    left.continueLesson()
+    left.select(.typedAnswer(text: "It grew there"))
+    await left.check()
+    await waitUntil { left.state?.run == .refused(.failed) }
+    left.leave()
+
+    let opened = try checksPlayer(
+      steps: ["one", "read", "two"], explanations: ["read"], typed: ["two"], defaults: defaults,
+      transport: transport, activated: false,
+      guestIds: [CurrentAccount.guestTestAccount.user.id])
+    await opened.load()
+
+    XCTAssertEqual(opened.state?.results["one"]?.isCorrect, true)
+    XCTAssertEqual(opened.state?.currentStep?.id, "two")
+    XCTAssertEqual(opened.state?.answers["two"], .typedAnswer(text: "It grew there"))
+
+    opened.act()
+    _ = try await waitForTestCondition("The kept answer never reached the run") {
+      await transport.requests.count >= 3
+    }
+
+    let requests = await transport.requests
+    XCTAssertEqual(requests.prefix(2), ["start", "start"])
+    XCTAssertTrue(requests[2].hasPrefix("check "))
+    XCTAssertEqual(opened.state?.currentStep?.id, "two")
+    XCTAssertEqual(opened.state?.answers["two"], .typedAnswer(text: "It grew there"))
+  }
+
+  /// A guest's answer goes on as their account's once it signs up, and is held once.
+  func testAGuestsAnswerWithoutARunMovesToTheAccountTheyBecame() async throws {
+    let defaults = ownDefaults()
+    let guest = HeldLessonAnswers(learnerId: "guest", lessonId: "lesson", defaults: defaults)
+    var early = heldAnswer("one", attemptId: "early", isCorrect: false)
+    early.runId = nil
+    guest.keep(early)
+    let account = HeldLessonAnswers(
+      learnerId: "account", lessonId: "lesson", defaults: defaults, guestIds: ["guest"])
+    XCTAssertEqual(account.read(), [early])
+
+    early.runId = "run"
+    account.keep(early)
+
+    XCTAssertEqual(account.read(), [early])
+    XCTAssertEqual(guest.read(), [])
   }
 
   func testALinkCountsAMissTheServerAlreadyHasOnce() async throws {
@@ -1979,13 +2107,16 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   private func checksPlayer(
     steps: [String] = ["one", "two", "three"], spoken: Set<String> = [],
-    defaults: UserDefaults? = nil,
+    explanations: Set<String> = [], typed: Set<String> = [], defaults: UserDefaults? = nil,
     transport: HeldAnswersTransport, guestRuns: [String: String] = [:],
-    resume: [LessonRunAnswer] = [], activated: Bool = true
+    resume: [LessonRunAnswer] = [], activated: Bool = true,
+    account: CurrentAccount = .planTestAccount, guestIds: [String] = []
   ) throws -> LessonPlayerStore {
-    let cache = AppCache(session: SessionStore.preview(account: .planTestAccount))
-    var loaded = try checkLesson(steps, spoken: spoken)
+    let cache = AppCache(session: SessionStore.preview(account: account))
+    var loaded = try checkLesson(
+      steps, spoken: spoken, explanations: explanations, typed: typed)
     loaded.guestRuns = guestRuns
+    loaded.guestIds = guestIds
     loaded.resume = resume
     let lesson = loaded
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
@@ -2049,9 +2180,17 @@ final class LessonPlayerLoadingTests: XCTestCase {
   }
 }
 
+extension CurrentAccount {
+  fileprivate static let guestTestAccount = CurrentAccount(
+    account: AccountAccess(
+      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
+    user: AccountUser(
+      email: "guest@zoonk.test", id: "guest", image: nil, name: "Guest", username: nil))
+}
+
 private func checkLesson(
   _ ids: [String], spoken: Set<String> = [], explanations: Set<String> = [], code: Set<String> = [],
-  codeTemplate: String = "codeRunner", unknown: Set<String> = []
+  typed: Set<String> = [], codeTemplate: String = "codeRunner", unknown: Set<String> = []
 ) throws -> PlayableLesson {
   let check = """
     "kind": "check", "content": {"question": "Capital of France?", "basis": null, "options": [
@@ -2071,13 +2210,17 @@ private func checkLesson(
   let unknownStep = """
     "kind": "futureKind", "content": {"prompt": "Something this build has never seen"}
     """
+  let typedAnswer = """
+    "kind": "typedAnswer", "content": {"question": "Why Paris?", "sampleAnswer": "It grew there.",
+      "keyPoints": [], "acceptedAnswers": null}
+    """
   let steps = try ids.enumerated().map { index, id in
     try JSONDecoder().decode(
       LessonStep.self,
       from: Data(
         """
         {"id": "\(id)", "position": \(index), "pictureWaitStartedAt": 0,
-         \(unknown.contains(id) ? unknownStep : code.contains(id) ? codeStep : spoken.contains(id) ? speak : explanations.contains(id) ? explanation : check)}
+         \(typed.contains(id) ? typedAnswer : unknown.contains(id) ? unknownStep : code.contains(id) ? codeStep : spoken.contains(id) ? speak : explanations.contains(id) ? explanation : check)}
         """.utf8))
   }
 
@@ -2130,6 +2273,25 @@ private func pictureLesson(isDrawn: Bool) throws -> PlayableLesson {
   return PlayableLesson(
     id: "lesson", title: "A lesson", language: "en", targetLanguage: nil, chapterTitle: nil,
     steps: [step], summary: nil, tutorSuggestions: [])
+}
+
+/// A screen to press and watch, then the endings, from a lesson main's own tests read.
+private func drawnLesson() throws -> PlayableLesson {
+  struct Sent: Decodable {
+    let drawing: LessonDrawing
+    let steps: [LessonStep]
+  }
+
+  let file = testSourceURL().deletingLastPathComponent().appending(
+    path: "../../../packages/core/fixtures/drawn-lessons/marchas-da-bicicleta.json")
+  let sent = try JSONDecoder().decode(Sent.self, from: Data(contentsOf: file))
+  let watch = try XCTUnwrap(
+    sent.steps.first { if case .watch = $0.drawnExplanation { true } else { false } })
+  let board = try XCTUnwrap(sent.steps.last)
+
+  return PlayableLesson(
+    id: "lesson", title: "Gears", language: "pt", targetLanguage: nil, chapterTitle: nil,
+    steps: [watch, board], drawing: sent.drawing, summary: nil, tutorSuggestions: [])
 }
 
 private func markedLesson() throws -> PlayableLesson {
@@ -2204,6 +2366,7 @@ private actor HeldAnswersTransport: ClientTransport {
   private var failingChecks: Set<Int> = []
   private var heldCheck: Int?
   private var heldCheckGate: TestContinuation<Void>?
+  private var failsNextStart = false
   private(set) var requests: [String] = []
   private(set) var isHoldingCheck = false
   /// Each finish's `unplayableStepIds`.
@@ -2211,6 +2374,10 @@ private actor HeldAnswersTransport: ClientTransport {
 
   init(runAnswers: String) {
     self.runAnswers = runAnswers
+  }
+
+  func failNextStart() {
+    failsNextStart = true
   }
 
   func failChecks(on stepIds: Set<String>) {
@@ -2252,6 +2419,10 @@ private actor HeldAnswersTransport: ClientTransport {
       return jsonResponse(#"{"status":"updated"}"#)
     case "createLibraryLessonStart":
       requests.append("start")
+      if failsNextStart {
+        failsNextStart = false
+        throw URLError(.networkConnectionLost)
+      }
       return jsonResponse(
         #"{"answers": \#(runAnswers), "hyperdrive": {"knownStepIds": [], "streak": 0}, "optionalStepIds": [], "replay": false, "saved": false, "sessionId":null, "runId": "run", "startedAt": "2026-11-07T09:00:00.000Z"}"#,
         status: .created)
@@ -2413,7 +2584,6 @@ private actor OpeningStartTransport: ClientTransport {
   private(set) var inputs: [String] = []
   private(set) var clocks: [ClockInput] = []
   private(set) var operations: [String] = []
-  private(set) var lastPractice: String?
   /// Each check as "step in run".
   private(set) var checks: [String] = []
 
@@ -2503,10 +2673,12 @@ private actor OpeningStartTransport: ClientTransport {
     HTTPResponse, HTTPBody?
   ) {
     let data = try await Data(collecting: try XCTUnwrap(body), upTo: 1 << 20)
-    let input = try JSONDecoder().decode(Components.Schemas.LessonStepCheckInput.self, from: data)
-    if input.retryRound == 0 {
-      lastPractice = String(decoding: try JSONEncoder().encode(input.answer), as: UTF8.self)
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .custom {
+      try ISO8601DateTranscoder(options: [.withInternetDateTime, .withFractionalSeconds])
+        .decode($0.singleValueContainer().decode(String.self))
     }
+    let input = try decoder.decode(Components.Schemas.LessonStepCheckInput.self, from: data)
     let stepId = try XCTUnwrap(request.path?.split(separator: "/").dropLast().last)
     checks.append("\(stepId) in \(input.runId)")
     if stepId == "practice" {

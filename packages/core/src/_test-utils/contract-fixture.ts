@@ -6,6 +6,8 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
+import { TEST_AI_PRICE } from "@zoonk/testing/fixtures/subscriptions";
+import { MICROS_PER_DOLLAR } from "../brands/billing/_utils/bill-amounts";
 import { CONTRACT_PLANS } from "../contracts/contract-terms";
 
 const FAR_OFF = new Date("2099-01-08");
@@ -23,6 +25,7 @@ export async function contractFixture({
     await db
       .insert(tables.subscriptions)
       .values({
+        aiPriceMicros: TEST_AI_PRICE * MICROS_PER_DOLLAR,
         plan: CONTRACT_PLANS[product][0],
         provider: "zoonk",
         referenceId: organizationId,

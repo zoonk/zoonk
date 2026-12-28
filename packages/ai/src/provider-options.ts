@@ -34,7 +34,8 @@ export type FallbackModel =
  * didn't follow the others' options in real calls (25 Nov 2026).
  */
 const reasoningOptionByProvider = {
-  anthropic: (effort: Reasoning) => ({ effort }),
+  anthropic: (effort: Reasoning) =>
+    effort === "none" ? { thinking: { type: "disabled" } } : { effort },
   google: (thinkingLevel: Reasoning) => ({ thinkingConfig: { thinkingLevel } }),
   openai: (reasoningEffort: Reasoning) => ({ reasoningEffort }),
 };

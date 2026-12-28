@@ -1,17 +1,10 @@
-import { goBack } from "./_utils/lesson-back";
+import { finishDrawnPlay } from "./_utils/drawn-steps";
 import { changeDispute, dropLeftTake } from "./_utils/lesson-disputes";
-import { isAtEnd, leaveMap, setCompletionStatus } from "./_utils/lesson-end";
-import {
-  advance,
-  continueReading,
-  explainFirst,
-  resolveCheck,
-  skipSteps,
-  startQuickCheck,
-} from "./_utils/lesson-flow";
+import { isAtEnd, setCompletionStatus } from "./_utils/lesson-end";
+import { explainFirst, resolveCheck, skipSteps, startQuickCheck } from "./_utils/lesson-flow";
 import { markHelped, rememberPlace, rememberRetry } from "./_utils/lesson-place";
 import { replacePracticeResult } from "./_utils/lesson-results";
-import { isReadStep } from "./_utils/lesson-steps";
+import { continueFrom, leaveMiss, navigate } from "./_utils/lesson-turns";
 import { rewriteSteps } from "./_utils/rewritten-steps";
 import { placeUnsent, restartChanged, resyncRun, startRun } from "./_utils/run-placement";
 import { restoreSkipped, skipSpeaking, skipWriting } from "./_utils/today-skips";
@@ -53,32 +46,6 @@ function selectAnswer(
     answers: { ...state.answers, [action.stepId]: action.answer },
     missedTry: null,
   };
-}
-
-function continueFrom(state: LessonPlayerState): LessonPlayerState {
-  const step = getCurrentStep(state);
-
-  if (state.phase === "feedback") {
-    return advance(state);
-  }
-
-  if (state.phase === "map") {
-    return leaveMap(state);
-  }
-
-  if (state.phase === "playing" && step && isReadStep(step)) {
-    return continueReading(state);
-  }
-
-  return state;
-}
-
-function navigate(state: LessonPlayerState, action: ActionOf<"navigate">): LessonPlayerState {
-  if (action.direction === "prev") {
-    return goBack(state);
-  }
-
-  return continueFrom(state);
 }
 
 /** The server's word on a saved miss goes to the attempt it answers, set aside by a retry or not. */
@@ -151,6 +118,12 @@ function completionSaved(
 }
 
 function recordVerdict(state: LessonPlayerState, action: ActionOf<"checkResolved">) {
+  if (action.isTry) {
+    return state.phase === "playing" && getCurrentStep(state)?.id === action.stepId
+      ? { ...state, checkFailed: false, missedTry: action.result }
+      : state;
+  }
+
   return isAtEnd(state) ? state : resolveCheck(state, action);
 }
 
@@ -217,6 +190,7 @@ function reduceServerAction(state: LessonPlayerState, action: ServerAction): Les
 const LEARNER_WORK = new Set<LessonPlayerAction["type"]>([
   "checkResolved",
   "checkStarted",
+  "drawnPlayed",
   "explainFirst",
   "hintShown",
   "knowThis",
@@ -263,6 +237,8 @@ function reduceLearnerAction(
       return { ...state, stepStartedAt: Date.now() };
     case "continue":
       return dropLeftTake(state, continueFrom(state));
+    case "drawnPlayed":
+      return finishDrawnPlay(state, action.stepId);
     case "skipWriting":
       return skipWriting(state, action);
     case "skipSpeaking":
@@ -272,7 +248,7 @@ function reduceLearnerAction(
     case "skipSteps":
       return skipSteps(state, action.stepIds);
     case "navigate":
-      return dropLeftTake(state, navigate(state, action));
+      return dropLeftTake(state, navigate(state, action.direction));
     case "explainFirst":
       return explainFirst(state);
     case "hintShown":
@@ -282,7 +258,7 @@ function reduceLearnerAction(
     case "checkStarted":
       return startChecking(state);
     case "tryAgain":
-      return state.missedTry ? { ...state, missedTry: null } : state;
+      return leaveMiss(state);
     case "recordingStarted":
       return state.checkFailed
         ? { ...state, checkFailed: false, checkIssue: null, failedTake: undefined }

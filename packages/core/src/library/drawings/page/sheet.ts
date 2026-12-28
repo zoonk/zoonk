@@ -1,0 +1,163 @@
+import "server-only";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { safeAsync } from "@zoonk/utils/error";
+import { escapeHtml } from "@zoonk/utils/escape-html";
+import { logWarning } from "@zoonk/utils/logger";
+import { type Page, type Route } from "playwright-core";
+import { stylesFor } from "./stylesheet";
+
+/** The room a lesson gives its drawing on a phone. */
+export const PANEL = { height: 230, width: 329 } as const;
+
+/** Every app sits two folders below the root. */
+const CORE_DIR = join(process.cwd(), "../../packages/core/src");
+
+/** No such site exists: the page asks it for what `serve` has, and gets nothing from anywhere else. */
+const ORIGIN = "https://drawing.invalid";
+const EDGE = 12;
+const VIEW_HEIGHT = 900;
+const VIEW_MARGIN = 16;
+
+/** Geist first, as in the app, then a font for each script it doesn't draw. */
+const FONTS = [
+  { family: "Geist", file: "images/fonts/Geist-Variable.ttf", weight: "100 900" },
+  {
+    family: "Geist Mono",
+    file: "library/drawings/page/fonts/geist-mono-latin.woff2",
+    weight: "100 900",
+  },
+  { family: "Noto Sans", file: "images/fonts/NotoSans-650.ttf", weight: "100 900" },
+  { family: "Noto Sans CJK", file: "images/fonts/NotoSansCJK-650.otf", weight: "100 900" },
+  { family: "Noto Sans Math", file: "images/fonts/NotoSansMath-Regular.ttf", weight: "100 900" },
+] as const;
+
+const FONT_STYLES = `${FONTS.map(
+  ({ family, weight }, index) =>
+    `@font-face { font-family: "${family}"; font-weight: ${weight}; src: url("${ORIGIN}/font/${String(index)}"); }`,
+).join("\n")}
+body { font-family: Geist, "Noto Sans", "Noto Sans CJK", "Noto Sans Math"; margin: 0; }
+#sheet { align-items: start; display: grid; gap: 12px; padding: 12px; }
+figure { box-sizing: border-box; margin: 0; padding: ${String(EDGE)}px; }
+figure > div { margin: -${String(EDGE)}px; padding: ${String(EDGE)}px; }
+figcaption { padding-top: 16px; }
+[data-ring] { border-radius: 10px; outline: 3px solid var(--viz-accent); outline-offset: 3px; }`;
+
+/** One picture on a sheet, what it's called, and what gets a ring because it can be touched. */
+export type Shown = { label?: string; markup: string; touched?: readonly string[] };
+
+export type Layout = { columns: number; scale?: number; scheme?: "dark" | "light"; width?: number };
+
+/** The bytes of a picture by its name, or null when there's none. */
+export type LoadPicture = (name: string) => Promise<Buffer | null>;
+
+async function answer(route: Route, pathname: string, loadPicture: LoadPicture): Promise<void> {
+  const [, kind = "", name = ""] = pathname.split("/").map((part) => decodeURIComponent(part));
+  const font = kind === "font" ? FONTS[Number(name)] : undefined;
+  const body = font ? await readFile(join(CORE_DIR, font.file)) : await loadPicture(name);
+
+  await (body
+    ? route.fulfill({ body, headers: { "access-control-allow-origin": "*" } })
+    : route.fulfill({ status: 404 }));
+}
+
+/** Answers everything a page asks for: only our own fonts and pictures ever load. */
+export async function serve(route: Route, loadPicture: LoadPicture): Promise<void> {
+  const { origin, pathname } = new URL(route.request().url());
+
+  if (origin !== ORIGIN) {
+    await route.abort();
+    return;
+  }
+
+  const { error } = await safeAsync(() => answer(route, pathname, loadPicture));
+
+  if (error) {
+    logWarning("A drawing's page didn't get a file", { error, pathname });
+    // The page can be gone by now, and then there's nothing left to answer.
+    await safeAsync(() => route.abort());
+  }
+}
+
+/** The app's pictures get their address here, so a program can't name one of its own. */
+function withPictures(markup: string): string {
+  return markup.replaceAll(
+    /<(?<tag>img|image)(?<rest>[^>]*) data-icon="(?<name>[^"]*)"/gu,
+    (_, tag: string, rest: string, name: string) =>
+      `<${tag}${rest} ${tag === "img" ? "src" : "href"}="${ORIGIN}/picture/${encodeURIComponent(name.replaceAll("&amp;", "&"))}" data-icon="${name}"`,
+  );
+}
+
+function sheetOf(items: readonly Shown[], { columns, width = PANEL.width }: Layout): string {
+  const figures = items.map(
+    ({ label, markup }, index) =>
+      `<figure><div class="bg-muted/50 rounded-2xl"><div data-picture="${String(index)}" style="width:${String(width)}px">${withPictures(markup)}</div></div>${label ? `<figcaption class="text-muted-foreground text-xs">${escapeHtml(label)}</figcaption>` : ""}</figure>`,
+  );
+
+  return `<div id="sheet" style="grid-template-columns:repeat(${String(columns)},${String(width + EDGE * 2)}px)">${figures.join("")}</div>`;
+}
+
+/** Runs in the page: rings what can be touched and waits for its fonts and pictures. */
+async function settle(touched: readonly (readonly string[])[]): Promise<void> {
+  for (const [index, ids] of touched.entries()) {
+    for (const id of ids) {
+      const thing = document.querySelector<HTMLElement | SVGElement>(
+        `[data-picture="${String(index)}"] [id="${CSS.escape(id)}"]`,
+      );
+
+      if (thing) {
+        thing.dataset.ring = "";
+      }
+    }
+  }
+
+  const pictures = [
+    ...document.querySelectorAll<
+      HTMLImageElement | (SVGElement & Pick<HTMLImageElement, "decode">)
+    >("[data-icon]"),
+  ];
+
+  await Promise.all([
+    document.fonts.ready,
+    ...pictures.map((picture) =>
+      picture.decode().then(
+        () => null,
+        () => {
+          picture.dataset.missing = "";
+        },
+      ),
+    ),
+  ]);
+}
+
+/** Puts pictures side by side on a page, in the app's styles. */
+export async function layOut({
+  items,
+  layout,
+  page,
+}: {
+  items: readonly Shown[];
+  layout: Layout;
+  page: Page;
+}): Promise<void> {
+  const { columns, scheme = "light", width = PANEL.width } = layout;
+  const styles = await stylesFor(items.map(({ markup }) => markup));
+
+  await page.setViewportSize({
+    height: VIEW_HEIGHT,
+    width: columns * (width + EDGE * 3) + VIEW_MARGIN,
+  });
+
+  // A class can hold any text, and `</style>` in one would end the styles early.
+  const safeStyles = styles.replaceAll("</", String.raw`<\/`);
+
+  await page.setContent(
+    `<!doctype html><html class="${scheme}" style="color-scheme:${scheme}"><head><style>${safeStyles}</style><style>${FONT_STYLES}</style></head><body class="bg-background text-foreground">${sheetOf(items, layout)}</body></html>`,
+    { waitUntil: "load" },
+  );
+
+  await page.evaluate(
+    settle,
+    items.map(({ touched = [] }) => [...touched]),
+  );
+}

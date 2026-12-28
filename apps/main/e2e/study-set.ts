@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -12,6 +12,7 @@ import {
   plannedSkills,
   studiedLessonsFixture,
 } from "@zoonk/testing/fixtures/goals";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -27,7 +28,6 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 
 const QUESTIONS_PER_SKILL = 2;
-const LESSONS_PER_CHAPTER = 3;
 const LEGACY_PLAN_START_DAYS_AGO = 7;
 const LESSONS_BEFORE_A_MOCK = 15;
 
@@ -150,25 +150,9 @@ type StudySetOptions = {
   written?: boolean;
 };
 
-function closerAfter(chapter: number, rows: readonly LessonRow[]) {
-  const first = rows[chapter * LESSONS_PER_CHAPTER];
-  const facts = { firstLessonKey: `lesson:${first?.lessonId}` };
-  const last = chapter === CHAPTERS.length - 1;
-
-  return {
-    kind: last ? ("boss" as const) : ("practice" as const),
-    titleSnapshot: "",
-    ...(!last && { facts }),
-  };
-}
-
-/** One stage of three blocks: a chapter's lessons, then what closes them. */
+/** One stage: three chapters' lessons, then its fight. */
 async function writePath({ planId, rows }: { planId: string; rows: readonly LessonRow[] }) {
-  const items = CHAPTERS.flatMap((_, chapter) => [
-    ...rows.slice(chapter * LESSONS_PER_CHAPTER, (chapter + 1) * LESSONS_PER_CHAPTER),
-    closerAfter(chapter, rows),
-  ]);
-
+  const items = [...rows, { kind: "boss" as const, titleSnapshot: "" }];
   await Promise.all(items.map((item, position) => planItemFixture({ ...item, planId, position })));
 }
 
@@ -250,19 +234,48 @@ export function findTodayStart(page: Page) {
   return main.getByRole("button", { name }).or(main.getByRole("link", { name }));
 }
 
-/** Two blocks' lessons have been studied; the second block's practice is still to do. */
-export async function seedPracticeStop(goalId: string) {
-  const items = await db.query.planItems.findMany({
-    orderBy: { position: "asc" },
-    where: { plan: { goalId } },
+/** A daily review under way with every question answered: only Finish is left. */
+export async function seedAnsweredReview({
+  chapters,
+  goalId,
+  userId,
+}: {
+  chapters: Awaited<ReturnType<typeof createStudySet>>["chapters"];
+  goalId: string;
+  userId: string;
+}) {
+  const [chapter] = chapters;
+
+  if (!chapter) {
+    throw new Error("The review needs a chapter with questions");
+  }
+
+  const { items, skill } = chapter;
+  const session = await studySessionFixture({ goalId, userId });
+
+  await Promise.all(
+    items.map(({ id: itemId }) => attemptFixture({ itemId, studySessionId: session.id, userId })),
+  );
+
+  return studySessionBlockFixture({
+    kind: "review",
+    payload: {
+      capsules: [
+        {
+          format: "rapidFire",
+          itemIds: items.map(({ id }) => id),
+          key: `skill:${skill.id}`,
+          lessonId: null,
+          skillIds: [skill.id],
+          title: chapter.chapter.title,
+        },
+      ],
+      skillIds: [skill.id],
+    },
+    sessionId: session.id,
+    startedAt: new Date(),
+    status: "active",
   });
-
-  const practice = items.findLast((item) => item.kind === "practice");
-
-  await db
-    .update(tables.planItems)
-    .set({ completedAt: new Date(), status: "done" })
-    .where(matching.planItems({ plan: { goalId }, position: { lt: practice?.position ?? 0 } }));
 }
 
 /** A full mock exam the learner asked for today. */

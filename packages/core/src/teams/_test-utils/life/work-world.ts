@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type TransactionClient, db } from "@zoonk/db";
-import { TEST_AI_PRICE } from "../../../_test-utils/company-learner";
+import { TEST_AI_PRICE } from "@zoonk/testing/fixtures/subscriptions";
 import { inTurn } from "../../../_utils/in-turn";
 import { savePaidCall } from "../../../ai-calls/save-call";
 import { type AiCallRow } from "../../../ai-calls/write-ai-calls";

@@ -1,6 +1,5 @@
 import "server-only";
 import { type Filter, type TransactionClient, db, jsonAt } from "@zoonk/db";
-import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { listHeld } from "../../brands/billing/_utils/held";
 import { getRoom } from "../../brands/billing/_utils/period";
@@ -132,10 +131,6 @@ export async function canPay(
     userId,
   }: { now: Date; openingId: string | null; organizationId: string; userId: string },
 ): Promise<boolean> {
-  if (readAiPrice() === null) {
-    return false;
-  }
-
   const person = await client.query.brandPeople.findFirst({
     columns: {},
     where: {
@@ -158,7 +153,8 @@ export async function canPay(
     return false;
   }
 
-  return Boolean(await findBrandSubscription({ db: client, now, organizationId }));
+  const plan = await findBrandSubscription({ db: client, now, organizationId });
+  return typeof plan?.aiPriceMicros === "number";
 }
 
 /**

@@ -42,36 +42,32 @@ private struct FindErrorCanvas: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      VStack(alignment: .leading, spacing: 4) {
-        Group {
-          if isAIAnswer {
-            Text(
-              "Someone asked an AI assistant", tableName: "Activities")
-          } else {
-            Text(
-              "Problem", tableName: "Activities",
-              comment: "[exercise-heading] Above the problem of a worked answer")
-          }
-        }
-        .typeStyle(.meta.weight(.medium))
-        .foregroundStyle(.mutedForeground)
-
+      if !context.isPractice {
         LessonRichText(fields.problem)
       }
 
       if isAIAnswer {
         Label {
-          Text(
-            "The AI’s answer. One step is wrong: spot the AI’s mistake.", tableName: "Activities")
+          Text("The AI assistant’s answer", tableName: "Activities")
         } icon: {
           Image(systemName: "sparkles")
         }
-        .typeStyle(.body.weight(.medium))
+        .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
       }
 
       VStack(spacing: 8) {
         ForEach(Array(fields.steps.enumerated()), id: \.element.id) { index, step in
           stepButton(step, index: index)
+        }
+      }
+      .overlay {
+        if context.phase == .answering, pickedId == nil {
+          GeometryReader { box in
+            // Down the steps, so none stands out.
+            ToolHand(through: [CGPoint(x: 0, y: 56), CGPoint(x: 0, y: 108)], isChoice: true)
+              .offset(x: box.size.width / 2, y: 28)
+          }
         }
       }
     }
@@ -81,7 +77,11 @@ private struct FindErrorCanvas: View {
     let mark = mark(for: step)
 
     return Button {
-      context.setAnswer(step.id == pickedId ? nil : .selection([step.id]))
+      if context.answersOnTouch {
+        context.complete(.selection([step.id]))
+      } else {
+        context.setAnswer(step.id == pickedId ? nil : .selection([step.id]))
+      }
     } label: {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
         Text(index + 1, format: .number)
@@ -94,6 +94,7 @@ private struct FindErrorCanvas: View {
       }
     }
     .buttonStyle(ActivityTileStyle(mark: mark))
+    .background(.boxBackground, in: .rect(cornerRadius: Radius.xl, style: .continuous))
     .disabled(context.phase.isChecked)
     .modifier(PickKey(index: index))
     .accessibilityLabel(
@@ -113,7 +114,8 @@ private struct FindErrorCanvas: View {
       return step.id == pickedId ? .wrong : .dimmed
     }
 
-    return step.id == pickedId ? .selected : .plain
+    guard step.id == pickedId else { return .plain }
+    return context.missed ? .wrong : .selected
   }
 
   private func verdict(_ mark: ActivityTileMark) -> Text {

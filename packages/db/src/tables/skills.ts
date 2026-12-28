@@ -16,7 +16,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import {
   cefrLevel,
   contentAudience,
@@ -57,6 +57,15 @@ export const skills = pgTable(
     /** Null until the item writer was asked for typed-number questions, false when it found none. */
     isQuantitative: boolean("is_quantitative"),
     language: varchar({ length: 10 }).notNull(),
+    /**
+     * Its lessons, the ones it needs most first, ordered once its courses hold more of them than a
+     * plan asks for: a plan takes its lessons from the top. Empty until then, and a lesson added
+     * since is in none of it.
+     */
+    lessonOrder: uuid("lesson_order").array().notNull().default([]),
+    /** The set of lessons a run last ordered or gave up on, so no other run pays for it again. */
+    lessonOrderKey: text("lesson_order_key"),
+    lessonOrderRunId: text("lesson_order_run_id"),
     level: courseLevel(),
     mainMode: skillMainMode("main_mode"),
     mergedIntoId: uuid("merged_into_id"),
@@ -223,7 +232,6 @@ export const items = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({ discrimination: doublePrecision() }),
   },
   (t) => [
     foreignKey({

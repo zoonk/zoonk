@@ -2,8 +2,7 @@ import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-ans
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
-import { findMoleculeStructure } from "@zoonk/core/library/activities/templates/_utils/molecule-structure";
-import { sceneSolution } from "@zoonk/core/library/activities/templates/scene";
+import { mapRegions } from "@zoonk/core/library/activities/map-regions";
 
 const PITCH_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
 
@@ -26,9 +25,6 @@ function interactionAnswer({
         placements: expected.targets.map(({ id, year }) => ({ id, year })),
       };
     case "assignment":
-    case "curveShift":
-    case "grid":
-    case "links":
     case "order":
     case "output":
     case "selection":
@@ -47,62 +43,13 @@ function interactionAnswer({
       return { kind: "rhythm", tapTimesMs: expected.tapTimesMs };
     case "rows":
       return { columns: expected.columns, kind: "rows", rows: expected.rows };
-    case "molecule": {
-      const built = findMoleculeStructure(expected.elements);
-      return built ? { atoms: [...built.atoms], bonds: [...built.bonds], kind: "molecule" } : null;
-    }
     default:
       return null;
   }
 }
 
-function missedTable({
-  fields,
-  right,
-}: {
-  fields: Extract<ActivityStepContent, { template: "fillTable" }>["fields"];
-  right: Extract<ActivityAnswer, { kind: "assignment" }>;
-}) {
-  const sum = Object.keys(right.pairs).find((id) => !right.pairs[id]?.startsWith("p"));
-
-  if (sum) {
-    const extraCents = 5000;
-
-    return {
-      ...right,
-      pairs: { ...right.pairs, [sum]: String(Number(right.pairs[sum]) + extraCents) },
-    };
-  }
-
-  if ("grid" in fields) {
-    return null;
-  }
-
-  const pieces = fields.source.facts.filter((fact) =>
-    fields.chips.some((chip) => "fact" in chip && chip.fact === fact.id),
-  );
-
-  const spare = pieces.findIndex(
-    (fact, i) => fact.value.kind === "amount" && !Object.values(right.pairs).includes(`p${i}`),
-  );
-
-  const cell = Object.keys(right.pairs).find(
-    (key) => pieces[Number(right.pairs[key]?.slice(1))]?.value.kind === "amount",
-  );
-
-  if (cell && spare !== -1) {
-    return { ...right, pairs: { ...right.pairs, [cell]: `p${spare}` } };
-  }
-
-  return null;
-}
-
 /** An activity's answer that the check marks right, as the preview holds it. */
 export function activityAnswer(content: ActivityStepContent): ActivityAnswer | null {
-  if (content.template === "scene") {
-    return sceneSolution(content.fields);
-  }
-
   const expected = getActivityExpected(content);
 
   if (expected?.kind === "numeric" && expected.inputs) {
@@ -114,39 +61,8 @@ export function activityAnswer(content: ActivityStepContent): ActivityAnswer | n
     : expected;
 }
 
-function weakerMolecule(answer: Extract<ActivityAnswer, { kind: "molecule" }>): ActivityAnswer {
-  const [bond, ...bonds] = answer.bonds;
-  const weaker = bond && bond.order > 1 ? [{ ...bond, order: bond.order - 1 }] : [];
-  return { ...answer, bonds: [...weaker, ...bonds] };
-}
-
-function flip(values: number[]) {
-  return values.includes(0) ? values.filter((i) => i !== 0) : [...values, 0];
-}
-
-function missedScene(answer: Extract<ActivityAnswer, { kind: "scene" }>): ActivityAnswer | null {
-  const first = answer.frames[0];
-
-  if (!first) {
-    return null;
-  }
-
-  const marked = flip(first.marked);
-  const action = first.rejected.length > 0;
-
-  return {
-    ...answer,
-    frames: answer.frames.with(0, {
-      ...first,
-      marked,
-      none: !action && marked.length === 0,
-      rejected: action ? flip(first.rejected) : [],
-    }),
-  };
-}
-
 function missedInteraction(
-  answer: Exclude<ActivityAnswer, { kind: "played" | "scene" | "sketch" | "sketchPhoto" }>,
+  answer: Exclude<ActivityAnswer, { kind: "played" | "sketch" | "sketchPhoto" }>,
 ): ActivityAnswer | null {
   switch (answer.kind) {
     case "timeline":
@@ -167,13 +83,6 @@ function missedInteraction(
         pairs: Object.fromEntries(keys.map((key, index) => [key, turned[index] ?? ""])),
       };
     }
-    case "curveShift":
-      return { ...answer, direction: answer.direction === "left" ? "right" : "left" };
-    case "grid": {
-      const [first, ...rest] = answer.cells;
-      const other = answer.cells.find((cell) => cell !== first);
-      return other ? { cells: [other, ...rest], kind: "grid" } : null;
-    }
     case "links":
       return { kind: "links", links: answer.links.slice(1) };
     case "notes":
@@ -192,8 +101,6 @@ function missedInteraction(
       return { ...answer, rows: answer.rows.slice(1) };
     case "selection":
       return { ids: answer.ids.slice(1), kind: "selection" };
-    case "molecule":
-      return weakerMolecule(answer);
     case "choice":
     case "inputs":
     case "revealed":
@@ -205,20 +112,10 @@ function missedInteraction(
 
 /** A template whose answer is one pick has no part to drop: its miss is another pick. */
 function missedPick(content: ActivityStepContent): ActivityAnswer | null {
-  if (content.template === "markText") {
-    const other = content.fields.passages.find((item) => !item.target);
-    const right = activityAnswer(content);
-
-    return other && right?.kind === "selection"
-      ? { ids: [other.id, ...right.ids.slice(1)], kind: "selection" }
-      : null;
-  }
-
-  if (content.template === "argumentBuilder") {
-    const weak = content.fields.evidence.find((item) => !item.isStrong);
-    const strong = content.fields.reasoning.find((item) => item.isStrong);
-
-    return weak && strong ? { ids: [weak.id, strong.id], kind: "selection" } : null;
+  if (content.template === "mapExplorer" && content.fields.target) {
+    const { baseMapId, target } = content.fields;
+    const other = mapRegions(baseMapId).find(({ id }) => !target.ids.includes(id));
+    return other ? { ids: [other.id, ...target.ids.slice(1)], kind: "selection" } : null;
   }
 
   if (content.template === "codeTracer") {
@@ -255,14 +152,6 @@ export function missedActivity(content: ActivityStepContent): ActivityAnswer | n
   }
 
   const right = activityAnswer(content);
-
-  if (content.template === "fillTable" && right?.kind === "assignment") {
-    return missedTable({ fields: content.fields, right }) ?? missedInteraction(right);
-  }
-
-  if (right?.kind === "scene") {
-    return missedScene(right);
-  }
 
   return right && right.kind !== "played" && right.kind !== "sketch" && right.kind !== "sketchPhoto"
     ? missedInteraction(right)

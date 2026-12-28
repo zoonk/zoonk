@@ -17,7 +17,7 @@ import {
 } from "../learner/placement/placement-contract";
 import { type OwnLevel } from "../learner/placement/placement-steps";
 import { type DeepenCard } from "./deepen-card-contract";
-import { type DifficultyBias, type MockCadence, type PracticeAmount } from "./path/plan-state";
+import { type DifficultyBias, type MockCadence } from "./path/plan-state";
 import { type PlanCourseView } from "./plan-course-contract";
 import { type PathChangeView } from "./plan-path-view-contract";
 import { type WrittenPractice } from "./written-practice-contract";
@@ -102,8 +102,8 @@ export type PlanView = {
      * hasn't started yet, each due from its day.
      */
     mocks: { cadence: MockCadence; turns: { day: number | null; from: string }[] } | null;
-    /** The practice that closes sets, as it holds today, and the last day a dated choice holds. */
-    practice: { amount: PracticeAmount; until: string | null };
+    /** Always the same: apps built from v2.13.0 read it. */
+    practice: { amount: "usual"; until: null };
     /** Whether the daily review is off today, and the last day a dated choice holds. */
     review: { off: boolean; until: string | null };
     skippedActivities: LanguageActivityType[];

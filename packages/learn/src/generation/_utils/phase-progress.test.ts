@@ -49,6 +49,22 @@ describe(getPhaseProgress, () => {
     ).toBe(100);
   });
 
+  it("shows only what's going on of the phases that can run together", () => {
+    const steps = { planLesson: "completed", writeLesson: "started" } as const;
+
+    expect(statusesOf("lesson", { steps })).toStrictEqual([
+      "plan:completed",
+      "draw:pending",
+      "write:active",
+    ]);
+
+    expect(statusesOf("lesson", { steps: { ...steps, drawPictures: "completed" } })).toStrictEqual([
+      "plan:completed",
+      "draw:completed",
+      "write:active",
+    ]);
+  });
+
   it("marks where a failed run stopped", () => {
     expect(
       statusesOf("explanation", {
@@ -66,7 +82,7 @@ describe(getPhaseProgress, () => {
         status: "failed",
         steps: { planLesson: "started" },
       }),
-    ).toStrictEqual(["plan:active", "write:pending", "mark:pending", "draw:pending"]);
+    ).toStrictEqual(["plan:active", "draw:pending", "write:pending"]);
   });
 
   it("starts the running stage when its first step started, on this device's clock", () => {

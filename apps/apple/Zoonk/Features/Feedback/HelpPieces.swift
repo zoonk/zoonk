@@ -106,7 +106,7 @@ struct FollowZoonkRow: View {
       .disclosureChevron()
     }
     .foregroundStyle(.primary)
-    .sheet(isPresented: $isOpen) {
+    .presentsSheet(isPresented: $isOpen) {
       DetailsSheet(
         title: Text(
           "Follow Zoonk", tableName: "Feedback",

@@ -11,15 +11,12 @@ import {
 import { getContentLocale } from "@zoonk/utils/locale";
 import { sha256 } from "@zoonk/utils/sha256";
 import { normalizeString } from "@zoonk/utils/string";
-import { loadCourseOutline } from "../../goals/_utils/course-outline";
-import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
 import { loadMissingGraphBands } from "../../language/aims/stored-graph-bands";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
 import { toLearnerBlueprint } from "../exams/words/learner-exam";
 import { isPrivateScope } from "../private-to";
-import { pinPlanGraphToCourse } from "./course-start-graph";
 import { type CurriculumScope } from "./curriculum-scope";
 import { toExamOutline } from "./exam-curriculum-outline";
 import { findExamSkillGraph } from "./exam-skill-graph";
@@ -92,14 +89,6 @@ export async function saveExamSkillGraph({
 
   const { examBlueprintId } = key;
 
-  const goal = await db.query.goals.findFirst({
-    columns: {},
-    where: { id: inputs.goal.id },
-    with: { primaryCourse: { columns: { format: true, id: true } } },
-  });
-
-  const examCourse = goal?.primaryCourse?.format === "exam" ? goal.primaryCourse : null;
-  const kept = { primaryCourseId: examCourse?.id ?? null, ...provenance };
   const stored = await findExamSkillGraph(key);
 
   if (stored && stored.runId !== provenance.runId) {
@@ -109,7 +98,7 @@ export async function saveExamSkillGraph({
   if (stored && isDeepStrictEqual(parsePlanGraph(stored.graph), parsePlanGraph(graph))) {
     await db
       .update(tables.examSkillGraphs)
-      .set(kept)
+      .set(provenance)
       .where(matching.examSkillGraphs({ id: stored.id, runId: provenance.runId }));
 
     return;
@@ -138,29 +127,18 @@ export async function saveExamSkillGraph({
     const pruned = await prunePlanNoticeGraph({ db: tx, graph, subjects: outline.subjects });
 
     if (!latest) {
-      await tx.insert(tables.examSkillGraphs).values({ ...kept, ...key, graph: pruned.graph });
+      await tx
+        .insert(tables.examSkillGraphs)
+        .values({ ...provenance, ...key, graph: pruned.graph });
 
       return;
     }
 
     await tx
       .update(tables.examSkillGraphs)
-      .set({ ...kept, graph: pruned.graph })
+      .set({ ...provenance, graph: pruned.graph })
       .where(matching.examSkillGraphs({ id: latest.id, runId: provenance.runId }));
   });
-}
-
-function findReusableExam({
-  inputs,
-  scope,
-}: {
-  inputs: SharedInputs;
-  scope: CurriculumScope;
-}): GraphKey | null {
-  const { startedCourse } = inputs;
-  const key = findSharedExam({ inputs: { ...inputs, startedCourse: null }, scope });
-
-  return startedCourse && isPrivateScope(startedCourse) ? null : key;
 }
 
 /** The same typed goal and shared answers share a language graph, whatever title the goal got. */
@@ -211,10 +189,11 @@ async function findStoredGraph({
   inputs: SharedInputs;
   scope: CurriculumScope;
 }): Promise<StoredGraph | null> {
-  const key = findReusableExam({ inputs, scope });
+  const key = findSharedExam({ inputs, scope });
 
   if (key) {
-    return findExamSkillGraph(key);
+    const stored = await findExamSkillGraph(key);
+    return stored && { ...stored, primaryCourseId: null };
   }
 
   const promptKey = findLanguageGraphKey({ inputs, scope });
@@ -233,7 +212,6 @@ async function toReusableCurriculum({
   inputs: SharedInputs;
   stored: StoredGraph;
 }): Promise<ReusableCurriculum | null> {
-  const { startedCourse } = inputs;
   const graph = parsePlanGraph(stored.graph);
 
   const skills = [...joinOptionSkills(graph).skills, ...(graph.extraSkills ?? [])];
@@ -245,32 +223,12 @@ async function toReusableCurriculum({
 
   const courseIds = skills.flatMap((skill) => skill.courseIds ?? []);
 
-  const course = startedCourse && {
-    ...startedCourse,
-    ...foundRow(
-      await db.query.courses.findFirst({
-        columns: { format: true },
-        where: { id: startedCourse.id },
-      }),
-    ),
-  };
-
-  const teachesNothing = course && getExamCourseSkills({ course, examGraph: graph }).length === 0;
-
-  if (teachesNothing || !(await hasOnlySharedCourses([...new Set(courseIds)]))) {
+  if (!(await hasOnlySharedCourses([...new Set(courseIds)]))) {
     return null;
   }
 
-  const pinned = course
-    ? pinPlanGraphToCourse({
-        chapters: await loadCourseOutline({ courseId: course.id, userId: null }),
-        course,
-        graph,
-      })
-    : graph;
-
   const pruned = await prunePlanNoticeGraph({
-    graph: pinned,
+    graph,
     subjects: inputs.graphPrompt.examBlueprint?.subjects ?? [],
   });
 
@@ -285,9 +243,7 @@ async function toReusableCurriculum({
     },
   });
 
-  return curriculum
-    ? { ...curriculum, primaryCourseId: startedCourse?.id ?? stored.primaryCourseId }
-    : null;
+  return curriculum ? { ...curriculum, primaryCourseId: stored.primaryCourseId } : null;
 }
 
 /** Internal workflow bridge: the goal must come from the learner's authorized run. */

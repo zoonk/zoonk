@@ -395,9 +395,9 @@ export const relations = defineRelations(tables, (r) => ({
     categories: r.many.courseCategories({ from: r.courses.id, to: r.courseCategories.courseId }),
     certificates: r.many.certificates({ from: r.courses.id, to: r.certificates.courseId }),
     courseChapters: r.many.courseChapters({ from: r.courses.id, to: r.courseChapters.courseId }),
-    examSkillGraphs: r.many.examSkillGraphs({
-      from: r.courses.id,
-      to: r.examSkillGraphs.primaryCourseId,
+    examBlueprint: r.one.examBlueprints({
+      from: r.courses.examBlueprintId,
+      to: r.examBlueprints.id,
     }),
     family: r.one.courseFamilies({ from: r.courses.familyId, to: r.courseFamilies.id }),
     goFurtherLessons: r.many.lessons({ from: r.courses.id, to: r.lessons.goFurtherCourseId }),
@@ -410,6 +410,7 @@ export const relations = defineRelations(tables, (r) => ({
     listedAs: r.one.courses({ from: r.courses.listedAsId, to: r.courses.id }),
     listsCourses: r.many.courses({ from: r.courses.id, to: r.courses.listedAsId }),
     organization: r.one.organizations({ from: r.courses.organizationId, to: r.organizations.id }),
+    pageRequests: r.many.pageRequests({ from: r.courses.id, to: r.pageRequests.courseId }),
     product: r.one.products({ from: r.courses.productId, to: r.products.id }),
     productRelease: r.one.productReleases({
       from: r.courses.productReleaseId,
@@ -462,6 +463,7 @@ export const relations = defineRelations(tables, (r) => ({
     items: r.many.items({ from: r.examBlueprints.id, to: r.items.examBlueprintId }),
     mockExams: r.many.mockExams({ from: r.examBlueprints.id, to: r.mockExams.examBlueprintId }),
     owner: r.one.users({ from: r.examBlueprints.ownerId, to: r.users.id }),
+    pages: r.many.courses({ from: r.examBlueprints.id, to: r.courses.examBlueprintId }),
     skillGraphs: r.many.examSkillGraphs({
       from: r.examBlueprints.id,
       to: r.examSkillGraphs.examBlueprintId,
@@ -497,7 +499,6 @@ export const relations = defineRelations(tables, (r) => ({
       optional: false,
       to: r.examBlueprints.id,
     }),
-    primaryCourse: r.one.courses({ from: r.examSkillGraphs.primaryCourseId, to: r.courses.id }),
   },
   feedback: {
     contentFixes: r.many.contentFixes({ from: r.feedback.id, to: r.contentFixes.feedbackId }),
@@ -752,9 +753,13 @@ export const relations = defineRelations(tables, (r) => ({
     lesson: r.one.lessons({ from: r.lessonWords.lessonId, optional: false, to: r.lessons.id }),
     word: r.one.words({ from: r.lessonWords.wordId, optional: false, to: r.words.id }),
   },
+  lessonDrawings: {
+    lesson: r.one.lessons({ from: r.lessonDrawings.lessonId, optional: false, to: r.lessons.id }),
+  },
   lessons: {
     chapters: r.many.chapterLessons({ from: r.lessons.id, to: r.chapterLessons.lessonId }),
     dataTables: r.many.lessonDataTables({ from: r.lessons.id, to: r.lessonDataTables.lessonId }),
+    drawings: r.many.lessonDrawings({ from: r.lessons.id, to: r.lessonDrawings.lessonId }),
     goFurtherCourse: r.one.courses({ from: r.lessons.goFurtherCourseId, to: r.courses.id }),
     homeChapter: r.one.chapters({ from: r.lessons.homeChapterId, to: r.chapters.id }),
     openingGoals: r.many.goals({ from: r.lessons.id, to: r.goals.openingLessonId }),
@@ -1037,6 +1042,10 @@ export const relations = defineRelations(tables, (r) => ({
     skills: r.many.skills({ from: r.organizations.id, to: r.skills.organizationId }),
     sources: r.many.sources({ from: r.organizations.id, to: r.sources.organizationId }),
     words: r.many.words({ from: r.organizations.id, to: r.words.organizationId }),
+  },
+  pageRequests: {
+    course: r.one.courses({ from: r.pageRequests.courseId, to: r.courses.id }),
+    requestedBy: r.one.users({ from: r.pageRequests.requestedById, to: r.users.id }),
   },
   passkeys: { user: r.one.users({ from: r.passkeys.userId, optional: false, to: r.users.id }) },
   planChangeSnapshots: {

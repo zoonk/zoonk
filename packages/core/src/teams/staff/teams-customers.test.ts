@@ -11,6 +11,7 @@ import {
   handleCompanyEvent,
   reconcileCompanyBill,
 } from "../../brands/billing/handle-company-event";
+import { placeHolds } from "../../brands/billing/holds";
 import { listBilledCompanies } from "../../brands/billing/list-billed-companies";
 import { asStaff } from "../_test-utils/as-staff";
 import { payByCard } from "../_test-utils/pay-by-card";
@@ -201,6 +202,26 @@ describe("a company our team looks after", () => {
     await expect(
       giveTeamsPlan({ organizationId, sent: contract({ currency: "BRL" }) }),
     ).resolves.toMatchObject({ message: "This company is billed in USD.", status: "invalid" });
+  });
+
+  it("pays for AI what it cost the day its contract was given, whatever Stripe asks later", async () => {
+    const { organizationId } = await makeCompany();
+    await giveTeamsPlan({ organizationId, sent: contract() });
+    fake.prices.sellAiAt("300");
+
+    const placed = await db.transaction((tx) =>
+      placeHolds(tx, {
+        asks: [{ costMicros: 50_000, id: randomUUID(), work: "outline" }],
+        now: new Date(),
+        organizationId,
+      }),
+    );
+
+    expect(placed.status).toBe("held");
+
+    await expect(
+      db.query.brandHolds.findMany({ where: { organizationId } }),
+    ).resolves.toMatchObject([{ heldMicros: 100_000 }]);
   });
 
   it("pays by card until its contract starts, agreed in one press, even while Stripe doesn't answer", async () => {

@@ -6,7 +6,6 @@ import {
 } from "@zoonk/testing/fixtures/playable-lessons";
 import { type PlayableStepKind } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
-import { assignScene, lessonSeed } from "../../lesson-player/_utils/shown-step-options";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { type LibraryLessonRun } from "../../lesson-player/contract";
@@ -18,7 +17,7 @@ import { updateLessonPlace } from "../../lesson-player/update-lesson-place";
 import { type AnswerPair, answerScreen } from "../_test-utils/answer-screen";
 import { placeAt, playAs, writeCourse } from "../_test-utils/given-course";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
-import { getGivenSeed, loadToPlay } from "./_utils/given-content";
+import { loadToPlay } from "./_utils/given-content";
 
 const LAST = { atMap: true };
 
@@ -41,7 +40,6 @@ function withoutNotebook(outcome: { result?: object; status: string }) {
 
 async function setUp(create: () => Promise<{ lesson: { id: string } }>) {
   const [world, { lesson }] = await Promise.all([makeTeamsWorld(), create()]);
-  const { userId } = world.people.nina;
   const givenId = world.refunds.workOf("nina");
   const lessonId = lesson.id;
   await writeCourse(world, { lessons: [lesson], trainingId: world.refunds.trainingId });
@@ -68,26 +66,18 @@ async function setUp(create: () => Promise<{ lesson: { id: string } }>) {
 
   return {
     answerBoth: async (step: PlayableLibraryStep, side: keyof AnswerPair) => {
-      const [ofOwn, ofGiven] = [
-        lessonSeed(userId, lessonId, null),
-        getGivenSeed({ givenId, lessonId, round: 1, userId }),
-      ].map(
-        (seed) =>
-          answerScreen(
-            assignScene({ language: loaded.lesson.language, seed: `${seed}:${step.id}`, step }),
-          )[side],
-      );
+      const answer = answerScreen(step)[side];
 
-      if (!ofOwn || !ofGiven) {
+      if (!answer) {
         return null;
       }
 
       const attemptId = randomUUID();
-      const input = { answer: ofOwn, attemptId, durationMs: 8000, runId, timeZone: "UTC" };
+      const input = { answer, attemptId, durationMs: 8000, runId, timeZone: "UTC" };
 
       const [own, atWork] = await Promise.all([
         world.as("nina", () => checkLessonStep({ input, stepId: step.id })),
-        given.answer({ answer: ofGiven, attemptId, stepId: step.id }),
+        given.answer({ answer, attemptId, stepId: step.id }),
       ]);
 
       return { atWork: withoutNotebook(atWork), own: withoutNotebook(own) };
@@ -128,8 +118,8 @@ type Template = keyof typeof activityContentFixtures;
 
 const GROUP = 6;
 
-/** Said out loud, so it's graded from a recording kept on somebody's own Zoonk. */
-const LEFT_OUT = new Set<string>(["speak"]);
+/** One is said out loud, so it's graded from a recording kept on somebody's own Zoonk, and one is a song to play. */
+const LEFT_OUT = new Set<string>(["play", "speak"]);
 
 const TEMPLATES = (Object.keys(activityContentFixtures) as Template[]).filter(
   (template) => !LEFT_OUT.has(template),

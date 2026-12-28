@@ -25,7 +25,22 @@ export type SubjectPlace = {
   questions: number | null;
   /** Whether the points come from the notice's own numbers rather than an even split or a past count. */
   stated: boolean;
+  /**
+   * Its points only count questions, at one each, since the notice never says what one is worth.
+   */
+  unvalued: boolean;
 };
+
+function hasQuestionWorth({ part, structure, subject }: SubjectPart): boolean {
+  const { marking = [], parts } = structure.mock?.scoring ?? {};
+  const statesMax = parts?.some((entry) => entry.name === part && entry.maxPoints !== null);
+
+  return (
+    pickPartRows({ marking, names: [subject.name, part] }).length > 0 ||
+    // Without a stated maximum, a part's points per question are only the default of one.
+    Boolean(statesMax && part && getPartPointsPerQuestion({ name: part, structure }) !== null)
+  );
+}
 
 function getQuestionPoints({
   part,
@@ -110,6 +125,7 @@ export function listSubjectPlaces({
       questions,
       stated:
         statedPoints !== null || (fromQuestions !== null && getNoticeQuestions(input) !== null),
+      unvalued: statedPoints === null && fromQuestions !== null && !hasQuestionWorth(input),
     };
   });
 }

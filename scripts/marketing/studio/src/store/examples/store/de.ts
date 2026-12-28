@@ -17,7 +17,7 @@ export const de: StoreSample = {
   },
   earth: {
     goal: "die Erde erkunden",
-    labels: ["Erdkruste", "Erdmantel", "Erdkern", "Atmosphäre"],
+    labels: ["Erdkruste", "Erdmantel", "Erdkern"],
     prompt: "Benenne die Schichten der Erde.",
     title: "Aufbau der Erde",
   },

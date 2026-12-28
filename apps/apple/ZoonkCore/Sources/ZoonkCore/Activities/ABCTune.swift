@@ -124,12 +124,6 @@ extension ABCTune {
     self = reader.read(notation)
   }
 
-  /// Tempos to practice at: slower steps rounded to 5, then the melody's own tempo.
-  public static func practiceTempos(_ tempo: Int) -> [Int] {
-    let slower = [0.6, 0.8].map { Int(ChartsMath.jsRound(Double(tempo) * $0 / 5)) * 5 }
-    return Array(Set(slower + [tempo])).sorted()
-  }
-
   /// The order bars play in, repeats and endings followed: a repeat goes back to its `|:` (or
   /// to the first bar after the last repeat), a first ending plays the first time and a second
   /// ending the second.

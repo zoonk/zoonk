@@ -1,4 +1,5 @@
 import { getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { BUDDY_QUESTION_PARAM } from "@zoonk/utils/typed-words-params";
 import { type PaletteItem } from "./command-palette-items";
 
 export function getPaletteItemHref(item: PaletteItem) {
@@ -8,7 +9,7 @@ export function getPaletteItemHref(item: PaletteItem) {
 
   if (item.kind === "ask") {
     return item.question
-      ? (`/buddy/new?ask=${encodeURIComponent(item.question)}` as const)
+      ? (`/buddy/new?${BUDDY_QUESTION_PARAM}=${encodeURIComponent(item.question)}` as const)
       : "/buddy";
   }
 

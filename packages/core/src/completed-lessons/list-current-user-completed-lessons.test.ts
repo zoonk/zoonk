@@ -212,7 +212,7 @@ describe(listCurrentUserCompletedLessons, () => {
       hasMore: false,
       lessons: [
         {
-          available: false,
+          available: true,
           chapterTitle: "Waves",
           finishedOn: "2026-10-29",
           group: null,
@@ -221,7 +221,7 @@ describe(listCurrentUserCompletedLessons, () => {
           title: "Interference",
         },
         {
-          available: false,
+          available: true,
           chapterTitle: null,
           finishedOn: "2026-10-25",
           group: null,

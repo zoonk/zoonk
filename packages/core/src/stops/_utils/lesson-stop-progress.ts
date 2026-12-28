@@ -1,4 +1,4 @@
-import { type Step } from "@zoonk/db";
+import { type Step, sql } from "@zoonk/db";
 import { filterSkippedSteps } from "../../language/activities/language-activities";
 import { findSittingVersion } from "../../lesson-player/_utils/lesson-rows";
 import { loadProgressAnswers, loadProgressRuns } from "../../lesson-player/_utils/lesson-runs";
@@ -81,6 +81,9 @@ export async function lessonStopProgress({
   const [rows, answers] = await Promise.all([
     client.query.steps.findMany({
       columns: { id: true, kind: true },
+      extras: {
+        isDrawn: ({ content }) => sql<boolean>`coalesce(${content}->'fields' ? 'drawn', false)`,
+      },
       orderBy: { position: "asc" },
       where: { lessonId, ...stepsOfVersion(version) },
     }),
@@ -109,7 +112,8 @@ export async function lessonStopProgress({
   const passed = passedScreens({ answered, place, steps });
 
   const retries = steps.filter((step) => {
-    if (completed.has(step.id) || !isRetryStep(step)) {
+    // A drawn board is put right as it's answered, so it's never asked again.
+    if (completed.has(step.id) || step.isDrawn || !isRetryStep(step)) {
       return false;
     }
 

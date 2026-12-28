@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { EvaluationTimeoutError } from "@zoonk/ai/evaluate/evaluation-timeout";
 import {
   generateCourseOutline,
   streamCourseOutline,
 } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
+import { orderSkillLessons } from "@zoonk/ai/tasks/curriculum/skill-lesson-order";
 import {
   type TeachingChaptersParams,
   findTeachingChapters,
@@ -43,8 +45,9 @@ import { mockLastRunEvent } from "../../../mocks/workflow-runtime";
 import { courseContentNotificationWorkflow } from "../_shared/course-content-notification-workflow";
 import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
+import { skillLessonOrderWorkflow } from "../plans/skill-lesson-order-workflow";
 import { courseDetailsWorkflow, courseIconWorkflow } from "./course-details-workflow";
-import { courseOutlineWorkflow } from "./course-outline-workflow";
+import { courseLevelsWorkflow, courseOutlineWorkflow } from "./course-outline-workflow";
 import { saveOutlineChapterStep, writeOutlineBandStep } from "./steps/course-outline-steps";
 
 type SkillGraph = Awaited<ReturnType<typeof generateSkillGraph>>["data"];
@@ -370,7 +373,6 @@ async function writeAfterEarlyAttempt(firstStatus: "completed" | "failed") {
       country: null,
       courseTitle: course.title,
       extensions: [],
-      isNewBand: true,
       level: "overview",
       material: null,
       nextPosition: 0,
@@ -379,6 +381,7 @@ async function writeAfterEarlyAttempt(firstStatus: "completed" | "failed") {
       skills: bandSkills,
       taughtElsewhere: [],
       withoutTools: false,
+      writesWholeBand: true,
     },
     scope,
     waitedSkillId: bandSkills[0]?.id,
@@ -1107,6 +1110,70 @@ describe(courseOutlineWorkflow, () => {
         [{ analytics: undefined, courseId: course.id }],
         { hook: { token: `course-details:${course.id}` } },
       ],
+      [
+        courseLevelsWorkflow,
+        [{ courseId: course.id }],
+        { hook: { token: `course-levels:${course.id}` } },
+      ],
+    ]);
+  });
+
+  it("gives a goal with room for a few of a topic's new lessons the ones the topic needs most", async () => {
+    const [user, skill, course] = await Promise.all([
+      userFixture(),
+      skillFixture({ language: "pt", name: "Recognize interview questions" }),
+      courseFixture({ language: "pt", outlineStatus: "pending", title: "Entrevistas" }),
+    ]);
+
+    const goal = await goalFixture({ language: "pt", userId: user.id });
+    await db.insert(tables.plans).values({ goalId: goal.id });
+
+    await createGoalPath({
+      goalId: goal.id,
+      graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id], lessons: 2 }]) },
+    });
+
+    const titles = ["Cargos", "Setores"];
+
+    vi.mocked(generateCourseOutline).mockResolvedValue(
+      taskResult({
+        chapters: titles.map((title) => interviewChapter(title, ["questions"])),
+        uncoveredSkillKeys: [],
+      }),
+    );
+
+    vi.mocked(orderSkillLessons).mockImplementation(({ chapters }) =>
+      Promise.resolve(
+        taskResult(chapters.flatMap(({ lessons }) => lessons.map(({ id }) => id)).toReversed()),
+      ),
+    );
+
+    getStartMock().mockImplementation(async (workflow, args) => {
+      if (workflow === skillLessonOrderWorkflow) {
+        await skillLessonOrderWorkflow(...(args as Parameters<typeof skillLessonOrderWorkflow>));
+      }
+
+      return { runId: `started-${randomUUID()}` } as never;
+    });
+
+    await courseOutlineWorkflow({
+      bands: [
+        {
+          level: "beginner",
+          skills: [
+            { description: skill.description, id: skill.id, key: "questions", name: skill.name },
+          ],
+        },
+      ],
+      courseId: course.id,
+      scope: { ...scope, generalGoal: null, language: "pt" },
+    });
+
+    const items = await lessonItems(goal.id);
+
+    expect(items.map((item) => item.titleSnapshot)).toStrictEqual([
+      "Resultados de um projeto Setores",
+      "Pontos fortes Setores",
     ]);
   });
 
@@ -1168,6 +1235,25 @@ describe(courseOutlineWorkflow, () => {
         properties: { content_kind: "course", model: null, task: "waiting-goals-replan" },
       }),
     );
+  });
+
+  it("writes a level asked for whole, before any goal names a skill, and never writes it again", async () => {
+    const course = await courseFixture({ outlineStatus: "pending", title: "Immunology" });
+    vi.mocked(generateCourseOutline).mockResolvedValue(taskResult(recordedOutline));
+
+    const ask = { bands: [{ level: "beginner" as const, skills: [] }], courseId: course.id, scope };
+
+    await expect(courseOutlineWorkflow(ask)).resolves.toMatchObject({
+      bandsWritten: 1,
+      status: "written",
+    });
+
+    const chapters = await readBand(course.id);
+
+    expect(chapters.length).toBeGreaterThan(0);
+
+    await expect(courseOutlineWorkflow(ask)).resolves.toMatchObject({ bandsWritten: 0 });
+    await expect(readBand(course.id)).resolves.toHaveLength(chapters.length);
   });
 
   it("writes a course's bands at once, so a later band doesn't wait for the first one to land", async () => {

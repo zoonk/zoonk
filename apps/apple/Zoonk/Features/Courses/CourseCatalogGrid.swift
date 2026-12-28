@@ -188,11 +188,11 @@ private struct CourseCell: View {
   }
 
   private var title: some View {
-    Text(course.title)
+    Text(withSigns: course.title)
       .typeStyle(.body.weight(.semibold))
       .foregroundStyle(.primary)
       .fixedSize(horizontal: false, vertical: true)
-      .layoutPart(.label, text: Text(course.title))
+      .layoutPart(.label, text: Text(withSigns: course.title))
       // VoiceOver names the course before its flag and subject, which a column draws over it.
       .accessibilitySortPriority(1)
   }

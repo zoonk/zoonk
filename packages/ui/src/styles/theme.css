@@ -162,6 +162,13 @@
   }
 }
 
+/* The window is shorter than a task's header, a bar of two rows and one line to write on, as Chrome on Android leaves it beside the keyboard of a phone held sideways. What pins to an edge scrolls with the page there, so the question and its field get the window. */
+@custom-variant keyboard-fills {
+  @media (height < 15rem) {
+    @slot;
+  }
+}
+
 /* Where a task's aside (`TaskAside` in `@zoonk/learn`) shows: from `lg`, unless the person collapsed it. `SidebarStateScript` marks `<html>` before the first paint. */
 @custom-variant with-aside {
   @media (width >= 64rem) {

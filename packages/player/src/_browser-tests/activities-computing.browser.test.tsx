@@ -6,15 +6,7 @@ import {
 } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import {
-  checkActivity,
-  expectCount,
-  expectVerdict,
-  focusOn,
-  openActivity,
-  openExplain,
-  press,
-} from "../_test-utils/activity-player";
+import { expectVerdict, focusOn, openActivity, press } from "../_test-utils/activity-player";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { runProgram } from "../activities/_sandbox/run-program";
 import { REGEX_TIME_LIMIT_MS } from "../activities/_sandbox/sandbox-host";
@@ -54,12 +46,8 @@ function editableLine(line: number) {
   return page.getByRole("textbox", { name: `Line ${line}, yours to edit` });
 }
 
-async function stepForward(times: number) {
-  for (const _ of Array.from({ length: times })) {
-    // oxlint-disable-next-line no-await-in-loop -- Each press runs one more step.
-    await page.getByRole("button", { name: "Step forward" }).click();
-  }
-}
+const nextLine = () => page.getByRole("button", { name: "Next line" });
+const testIt = () => page.getByRole("button", { name: "Test it" });
 
 describe("computing activities", () => {
   it("completes the lesson after checking the final Python activity", async () => {
@@ -75,14 +63,13 @@ describe("computing activities", () => {
 
     await editableLine(2).fill("for n in range(1, 101):");
 
-    await expect
-      .element(page.getByText("You changed the code. Run it again to see the new output."))
-      .toBeVisible();
-
-    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
+    // What the last program printed goes, so the screen only ever shows the code above it.
+    await expect.element(page.getByText("range stops before its end.")).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "Run" }).click();
-    await expectCount(page.getByText("5050", { exact: true }), 2);
+
+    await expect.element(page.getByText("5050", { exact: true })).toBeVisible();
+
     await expectVerdict("Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
 
@@ -111,7 +98,8 @@ describe("computing activities", () => {
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect.element(page.getByText("Error: broken")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
+    await expect.element(page.getByRole("button", { exact: true, name: "Run" })).toBeEnabled();
+    expect(page.getByText("Correct!").query()).toBeNull();
   });
 
   it("offers a hint on repeated stalls, skips duplicates and records a neutral reveal for retry", async () => {
@@ -165,7 +153,7 @@ describe("computing activities", () => {
 
     await page.getByRole("button", { exact: true, name: "Solution" }).click();
 
-    await expect.element(page.getByRole("button", { name: "Show your code" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
     expect(page.getByText("Not quite", { exact: true }).query()).toBeNull();
 
     expect(adapters.checkStep).toHaveBeenCalledWith(
@@ -240,7 +228,7 @@ describe("computing activities", () => {
     expect(track).toHaveBeenCalledWith({ name: "Activity Matched After Hint", properties });
   });
 
-  it("sends the SQL query and rows and can reveal even with Check enabled", async () => {
+  it("sends the SQL query and rows and can show the solution after a miss", async () => {
     const lesson = buildLesson([activityStep({ content: activityContentFixtures.sqlPlayground })]);
 
     const hint = vi
@@ -252,7 +240,7 @@ describe("computing activities", () => {
     await page.getByRole("textbox", { name: "Query" }).fill("SELECT 1 AS n");
     await page.getByRole("button", { name: "Run" }).click();
 
-    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeEnabled();
+    await expect.element(page.getByRole("columnheader", { exact: true, name: "n" })).toBeVisible();
 
     expect(page.getByText("Expected result, in this order").query()).toBeNull();
 
@@ -281,22 +269,44 @@ describe("computing activities", () => {
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeEnabled();
   });
 
-  it("code tracer: predicting the traced value is right", async () => {
+  it("code tracer: a wrong value stays open, and the right one runs its line", async () => {
     openActivity({ template: "codeTracer" });
-
-    await expect.element(page.getByText("Step 1 of 4", { exact: true })).toBeVisible();
-
-    await stepForward(2);
+    await nextLine().click();
+    await nextLine().click();
 
     await expect.element(page.getByText("What will mid be on pass 3?")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Step forward" })).toBeDisabled();
+    await expect.element(nextLine()).not.toBeInTheDocument();
+
+    await page.getByRole("button", { exact: true, name: "5" }).click();
+
+    await expect.element(page.getByText("What will mid be on pass 3?")).toBeVisible();
+    expect(page.getByText("Correct!").query()).toBeNull();
 
     await page.getByRole("button", { exact: true, name: "6" }).click();
-    await stepForward(1);
+    await expectVerdict("Correct!");
 
-    await expect.element(page.getByText("You said 6, and it was.")).toBeVisible();
+    await expect.element(page.getByText(/mid is 6/u)).toBeInTheDocument();
+  });
 
-    await checkActivity();
+  it("code tracer: the lines after the last question run before it's judged", async () => {
+    const { fields } = activityContentFixtures.codeTracer;
+
+    openActivity({
+      content: {
+        ...activityContentFixtures.codeTracer,
+        fields: { ...fields, trace: [...fields.trace, ...fields.trace.slice(-1)] },
+      },
+      template: "codeTracer",
+    });
+
+    await nextLine().click();
+    await nextLine().click();
+    await page.getByRole("button", { exact: true, name: "6" }).click();
+
+    await expect.element(nextLine()).toBeVisible();
+    expect(page.getByText("Correct!").query()).toBeNull();
+
+    await nextLine().click();
     await expectVerdict("Correct!");
   });
 
@@ -304,70 +314,25 @@ describe("computing activities", () => {
     openActivity({ content: programInputFixtures.codeTracer, template: "codeTracer" });
     const rows = page.getByRole("list", { name: "Input" }).getByRole("listitem");
 
-    await expect.element(page.getByText("Before the first line", { exact: true })).toBeVisible();
     await expect.element(rows.nth(0)).not.toHaveTextContent("Read");
 
-    await stepForward(1);
+    await nextLine().click();
 
     await expect.element(rows.nth(0)).toHaveTextContent("teaRead on this step");
     await expect.element(rows.nth(1)).not.toHaveTextContent("Read");
 
-    await stepForward(1);
+    await nextLine().click();
 
     await expect.element(rows.nth(0)).toHaveTextContent("teaRead");
     await expect.element(rows.nth(1)).toHaveTextContent("3Read on this step");
-
-    await page.getByRole("button", { name: "Step back" }).click();
-
-    await expect.element(rows.nth(0)).toHaveTextContent("teaRead on this step");
-    await expect.element(rows.nth(1)).not.toHaveTextContent("Read");
-
-    await page.getByRole("button", { name: "Step back" }).click();
-
-    await expect.element(page.getByText("Before the first line", { exact: true })).toBeVisible();
-    await expect.element(rows.nth(0)).not.toHaveTextContent("Read");
   });
 
-  it("code runner: a run on the learner's own input answers nothing until the input is reset", async () => {
+  it("code runner: the program reads the input the activity gives it", async () => {
     openActivity({ content: programInputFixtures.codeRunner, template: "codeRunner" });
-    const input = page.getByRole("textbox", { name: "Input" });
+
+    await expect.element(page.getByText(/^tea\s3$/u)).toBeVisible();
 
     await editableLine(3).fill('print(f"{quantity} x {product}")');
-    await input.fill("milk\n2");
-    await page.getByRole("button", { name: "Run" }).click();
-
-    await expect.element(page.getByText("2 x milk")).toBeVisible();
-
-    await expect
-      .element(
-        page.getByText("This output is for your input. Reset the input to check your answer."),
-      )
-      .toBeVisible();
-
-    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
-
-    await page.getByRole("button", { name: "Reset input" }).click();
-
-    await expect.element(input).toHaveValue("tea\n3");
-
-    await expect
-      .element(page.getByText("You changed the input. Run it again to see the new output."))
-      .toBeVisible();
-
-    await page.getByRole("button", { name: "Run" }).click();
-    await expectVerdict("Correct!");
-  });
-
-  it("code runner: blank lines after the activity's input still check the answer", async () => {
-    openActivity({ content: programInputFixtures.codeRunner, template: "codeRunner" });
-    const input = page.getByRole("textbox", { name: "Input" });
-
-    await editableLine(3).fill('print(f"{quantity} x {product}")');
-    await input.fill("tea\n3\n\n");
-
-    await expect.element(input).toHaveValue("tea\n3\n\n");
-    await expect.element(page.getByRole("button", { name: "Reset input" })).not.toBeInTheDocument();
-
     await page.getByRole("button", { name: "Run" }).click();
     await expectVerdict("Correct!");
   });
@@ -390,16 +355,9 @@ describe("computing activities", () => {
 
     await page.getByRole("button", { name: "Run" }).click();
 
-    await expect.element(page.getByText("Your result: 3 rows")).toBeVisible();
-
-    await checkActivity();
     await expectVerdict("Correct!");
 
     expect(adapters.checkStep).toHaveBeenCalledWith(expect.objectContaining({ usedHelp: true }));
-
-    const explain = await openExplain();
-
-    await expect.element(explain.getByText("A query that works")).toBeVisible();
   });
 
   it.each([
@@ -418,39 +376,42 @@ describe("computing activities", () => {
       query: `SELECT 1 AS "${"x".repeat(2001)}" WHERE 0`,
       reason: "a long column name even with no rows",
     },
-  ])("SQL playground: a result with $reason cannot be checked", async ({ message, query }) => {
+  ])("SQL playground: a result with $reason says what to change", async ({ message, query }) => {
     openActivity({ template: "sqlPlayground" });
 
     await page.getByRole("textbox", { name: "Query" }).fill(query);
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect.element(page.getByText(message)).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Check" })).toBeDisabled();
+    await expect.element(page.getByRole("button", { exact: true, name: "Run" })).toBeEnabled();
   });
 
-  it("pattern tester: a formula written the way the lesson writes it is right", async () => {
+  it("pattern tester: a formula says what to fix, and is right the way the lesson writes it", async () => {
     openActivity({ content: engineModeFixtures.patternTester.algebra, template: "patternTester" });
     const formula = page.getByRole("textbox", { name: "Your formula" });
 
     await expect.element(formula).toHaveAttribute("placeholder", "2p + 1");
-    await expect.element(page.getByText("Results show as you type.")).toBeVisible();
+    await expect.element(testIt()).toBeDisabled();
 
     await formula.fill("5(p + 2");
+    await testIt().click();
 
-    await expect.element(page.getByText("Close the bracket to see your results.")).toBeVisible();
-    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
+    await expect
+      .element(page.getByText("Close the bracket, then test it again.").first())
+      .toBeVisible();
 
     await formula.fill("5(x + 2)");
+    await testIt().click();
 
-    await expect.element(page.getByText("There’s no x in this task. Use p.")).toBeVisible();
-    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
+    await expect.element(page.getByText("There’s no x in this task. Use p.").first()).toBeVisible();
+
+    await formula.fill("5p + 2");
+    await testIt().click();
+
+    await expect.element(page.getByText(/^With p = .* it should give/u).first()).toBeVisible();
 
     await formula.fill("5(p + 2)");
-
-    await expect.element(page.getByText("3 of 3 examples pass.")).toBeVisible();
-
-    await expectCount(page.getByLabelText("matches", { exact: true }), 3);
-    await checkActivity();
+    await testIt().click();
     await expectVerdict("Correct!");
   });
 });
@@ -474,9 +435,7 @@ describe("computing activities with a keyboard or a runaway program", () => {
     // `{{` types a literal `{`: a single one starts a key name in userEvent's syntax.
     await userEvent.keyboard(String.raw`{{5}(-\d{{4})?$`);
 
-    await expect.element(page.getByText("5 of 5 examples pass.")).toBeVisible();
-
-    await focusOn(page.getByRole("button", { name: "Check" }));
+    await focusOn(testIt());
     await press("Enter");
     await expectVerdict("Correct!");
   });
@@ -518,37 +477,44 @@ describe("computing activities with a keyboard or a runaway program", () => {
     expect(page.getByText(hint).query()).toBeNull();
   });
 
-  it("pattern tester: a pattern that backtracks without end stops at the time limit, and the next run answers at once", async () => {
+  it("pattern tester: a pattern that backtracks without end stops at the time limit, and the next one answers at once", async () => {
     openActivity({ content: runawayPatternTester, template: "patternTester" });
     const pattern = page.getByRole("textbox", { name: "Your pattern" });
-    const shouldNotMatch = page.getByRole("region", { name: "Should not match" });
-    const cantRun = page.getByText("Don’t repeat a repeating group");
+    const cantRun = page.getByText("Don’t repeat a repeating group").first();
 
     await pattern.fill(BACKTRACKS_WITHOUT_END);
-    await pattern.fill("^a+b$");
-
-    await expect.element(shouldNotMatch).toMatchTextContent("1 of 1 pass");
-
-    await new Promise((resolve) => {
-      setTimeout(resolve, REGEX_TIME_LIMIT_MS * 2);
-    });
-
-    await expect.element(shouldNotMatch).toMatchTextContent("1 of 1 pass");
-    await expect.element(cantRun).not.toBeInTheDocument();
-
-    await pattern.fill(BACKTRACKS_WITHOUT_END);
+    await testIt().click();
 
     await expect.element(cantRun, { timeout: REGEX_TIME_LIMIT_MS * 3 }).toBeVisible();
-    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
 
     const started = performance.now();
     await pattern.fill("^a+b$");
-
-    await expect.element(shouldNotMatch).toMatchTextContent("1 of 1 pass");
+    await testIt().click();
+    await expectVerdict("Correct!");
 
     const printed = await runProgram({ code: 'console.log("ok")', language: "javascript" });
 
     expect(printed.output).toBe("ok\n");
     expect(performance.now() - started).toBeLessThan(REGEX_TIME_LIMIT_MS);
+  });
+
+  it("pattern tester: a pattern the device couldn't try is never marked, and tests on the next press", async () => {
+    openActivity({ content: runawayPatternTester, template: "patternTester" });
+    await page.getByRole("textbox", { name: "Your pattern" }).fill("^a+b$");
+
+    class BlockedWorker extends Worker {
+      constructor() {
+        super("data:text/javascript,throw new Error('blocked')");
+      }
+    }
+
+    vi.stubGlobal("Worker", BlockedWorker);
+    await testIt().click();
+
+    await expect.element(page.getByText("Something went wrong. Please try again.")).toBeVisible();
+
+    vi.unstubAllGlobals();
+    await testIt().click();
+    await expectVerdict("Correct!");
   });
 });

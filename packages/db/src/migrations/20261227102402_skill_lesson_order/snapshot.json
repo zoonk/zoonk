@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7d718bbd-4dbf-4b1e-a912-ae02fdea39db",
+  "prevIds": ["437ab18c-1ae9-4516-b885-a5122c60ccfa"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "skills", "lesson_order"],
+      "writes": [
+        "s|col|public.skills.lesson_order",
+        "n|col|public.skills.lesson_order",
+        "e|col|public.skills.lesson_order"
+      ],
+      "reads": ["n|tbl|public.skills", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "skills",
+        "name": "lesson_order",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

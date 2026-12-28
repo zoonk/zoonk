@@ -3,8 +3,9 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
-  checkLocalBudget,
-  formatUsd,
+  describeLocalSpend,
+  localBranch,
+  refuseLocalSpend,
 } from "../../../../packages/ai/src/local-spend/local-budget.ts";
 
 const USAGE = `Usage: pnpm --filter api exam:reread <examBlueprintId> [--runs <n>] [--out <file>]
@@ -14,13 +15,13 @@ code and real models, on a copy of what production stores (read with your staff 
 included, and lists every stored fact each re-read would change, the levels and conventions it adds,
 the graph areas whose skills it changes and the asked subjects the graph still doesn't teach. A
 re-read costs about as much as one in production: around $1 to $2, and about $7 for one with long
-scanned PDFs.
+scanned PDFs, which a branch's own amount of paid AI doesn't cover.
 `;
 
 const MAX_RUNS = 5;
 
-/** A re-read with long scanned PDFs, the usage's costliest, since the launcher can't tell which. */
-const RUN_FORECAST_USD = 7;
+/** What most re-reads cost at most: the launcher can't tell which exam has long scanned PDFs. */
+const RUN_FORECAST_USD = 2;
 const USAGE_ERROR = 2;
 const API_FOLDER = resolve(import.meta.dirname, "../..");
 
@@ -54,19 +55,16 @@ async function readAgain({
     process.loadEnvFile(envFile);
   }
 
-  // A re-read the budget stops halfway has paid for nothing it can show, so it checks first.
-  const forecast = RUN_FORECAST_USD * runs;
+  // A re-read stopped halfway has paid for nothing it can show, so it checks first.
+  const branch = localBranch();
+  const refusal = refuseLocalSpend({ branch, needUsd: RUN_FORECAST_USD * runs });
 
-  process.stdout.write(
-    `Forecast: up to ${formatUsd(forecast)} (most re-reads cost $1 to $2; long scanned PDFs about $7).\n`,
-  );
-
-  const overBudget = await checkLocalBudget({ needUsd: forecast });
-
-  if (overBudget) {
-    process.stderr.write(`${overBudget}\n`);
+  if (refusal) {
+    process.stderr.write(`${refusal}\n`);
     return 1;
   }
+
+  process.stdout.write(`${describeLocalSpend({ branch })}\n`);
 
   const { status } = spawnSync(
     "pnpm",

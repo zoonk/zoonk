@@ -2,7 +2,6 @@
 
 import { rhythmHitSteps } from "@zoonk/core/library/activities/templates/_utils/music";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
 import { type HitResult } from "./rhythm-results";
 import { type RunPosition } from "./use-rhythm-run";
 
@@ -12,6 +11,17 @@ const DOT_CLASSES: Record<HitResult["status"], string> = {
   missed: "border-destructive border-2 bg-transparent",
   onTime: "bg-success",
 };
+
+const SHIFT_PERCENT = 90;
+
+/** An early tap sits before its square and a late one after it. */
+function tapShift({ status }: HitResult): number {
+  if (status === "early") {
+    return -SHIFT_PERCENT;
+  }
+
+  return status === "late" ? SHIFT_PERCENT : 0;
+}
 
 function steps(pattern: string): { index: number; isHit: boolean }[] {
   return Array.from(pattern, (symbol, index) => ({ index, isHit: symbol === "x" }));
@@ -51,15 +61,16 @@ function RoundRow({
           >
             <span
               className={cn(
-                "size-2 rounded-full",
+                "size-2.5 rounded-full",
                 result ? DOT_CLASSES[result.status] : "bg-transparent",
               )}
+              style={result ? { translate: `${String(tapShift(result))}% 0` } : undefined}
             />
             <span
               className={cn(
-                "aspect-square max-h-8 w-full rounded-xs motion-safe:transition-shadow",
-                step.isHit ? "bg-viz-accent" : "bg-background",
-                playingStep === step.index && "ring-ring/50 contrast-more:ring-foreground ring-2",
+                "aspect-square max-h-8 w-full rounded-xs motion-safe:transition-[scale]",
+                step.isHit ? "bg-viz-accent" : "bg-foreground/10",
+                playingStep === step.index && "ring-foreground scale-115 ring-2",
               )}
             />
           </div>
@@ -82,7 +93,6 @@ export function RhythmGrid({
   rounds: number;
   stepsPerBeat: number;
 }) {
-  const t = useExtracted();
   const hitsPerRound = rhythmHitSteps(pattern).length;
 
   return (
@@ -109,21 +119,6 @@ export function RhythmGrid({
             {step.index % stepsPerBeat === 0 ? step.index / stepsPerBeat + 1 : null}
           </span>
         ))}
-      </div>
-
-      <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        <span className="flex items-center gap-1.5">
-          <span className="bg-viz-accent h-2 w-3 rounded-xs" />
-          {t("Rhythm hits")}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="bg-success size-2.5 rounded-full" />
-          {t("On time")}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="bg-warning size-2.5 rounded-full" />
-          {t("Early or late")}
-        </span>
       </div>
     </div>
   );

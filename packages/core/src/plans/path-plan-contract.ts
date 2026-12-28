@@ -5,6 +5,7 @@ import {
   MAX_PART_NAME_LENGTH,
   contentOperationSchemas,
   extraOperationSchemas,
+  retiredPracticeSchema,
 } from "./plan-contract";
 
 const examDateOperationSchema = z.strictObject({
@@ -20,10 +21,16 @@ export const pathOperationSchema = z
   ])
   .meta({ id: "PathPlanOperationOutput" });
 
-export type PathOperation = z.infer<typeof pathOperationSchema>;
+export type PathOperation =
+  | z.infer<typeof pathOperationSchema>
+  | z.infer<typeof retiredPracticeSchema>;
 
 const pathLearnerOperationSchema = z
-  .discriminatedUnion("kind", [...contentOperationSchemas, examDateOperationSchema])
+  .discriminatedUnion("kind", [
+    ...contentOperationSchemas,
+    retiredPracticeSchema,
+    examDateOperationSchema,
+  ])
   .meta({ id: "PathPlanOperation" });
 
 export type PathLearnerOperation = z.infer<typeof pathLearnerOperationSchema>;

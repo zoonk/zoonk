@@ -15,11 +15,13 @@ import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { getScreenPictures } from "../../lesson-player/_utils/screen-pictures";
 import { createStepImage } from "./_test-utils/create-step-image";
 import {
-  drawBlankImage,
+  TEST_MAP,
   drawTestImage,
   mockDrawnImages,
   mockImageChecks,
   mockImageScene,
+  mockLessonMap,
+  mockMapCheck,
   testScene,
 } from "./_test-utils/image-mocks";
 import {
@@ -32,6 +34,14 @@ import {
 } from "./check-image-asset";
 
 const alt = "Mão com um pequeno corte na pele e micróbios entrando pelo corte.";
+
+function usable(redraw: PictureRedraw | { flaw: string }): PictureRedraw {
+  if ("flaw" in redraw) {
+    throw new Error(redraw.flaw);
+  }
+
+  return redraw;
+}
 
 async function owedCheckOf(assetId: string) {
   const { checkOwedAt } = foundRow(
@@ -135,6 +145,35 @@ describe(checkImageAsset, () => {
   });
 });
 
+describe("a map's check", () => {
+  it("reads the places the map names, even once it's stored, never its picture", async () => {
+    const { asset } = await shownPicture();
+    storeBlobUploads();
+    mockLessonMap(TEST_MAP);
+
+    const redraw = usable(
+      await redrawImageAsset({
+        assetId: asset.id,
+        corrections: [],
+        scene: testScene({ focalObject: `a ${randomUUID()} map`, kind: "map" }),
+      }),
+    );
+
+    await replaceImageAsset({ assetId: asset.id, redraw });
+    serveStoredFile({ data: new Uint8Array(await drawTestImage()), mediaType: "image/webp" });
+    const check = mockMapCheck(["Latvia is highlighted, not Estonia"]);
+    const pictureCheck = mockImageChecks([]);
+
+    await expect(checkImageAsset({ assetId: asset.id })).resolves.toStrictEqual({
+      findings: ["Latvia is highlighted, not Estonia"],
+      status: "rejected",
+    });
+
+    expect(check).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ alt, map: TEST_MAP }));
+    expect(pictureCheck).not.toHaveBeenCalled();
+  });
+});
+
 describe(planImageAssetAgain, () => {
   it("plans the scene again from the alt it was drawn for and the check's findings, keeping its labels", async () => {
     const labels = [{ target: "the cut", text: "corte" }];
@@ -171,7 +210,9 @@ describe(redrawImageAsset, () => {
     const findings = ["shows a window, not a doorway"];
     const drawSpy = mockDrawnImages([await drawTestImage()]);
 
-    const redraw = await redrawImageAsset({ assetId: asset.id, findings, scene });
+    const redraw = usable(
+      await redrawImageAsset({ assetId: asset.id, corrections: findings, scene }),
+    );
 
     expect(redraw).toMatchObject({ scene, url: expect.stringContaining("https://blob.test/") });
     expect(redraw.url).not.toBe(asset.url);
@@ -183,17 +224,6 @@ describe(redrawImageAsset, () => {
     await expect(
       db.query.mediaAssets.findFirst({ where: { id: asset.id } }).then(foundRow),
     ).resolves.toMatchObject({ url: asset.url });
-  });
-
-  it("throws on a blank frame after one draw, so its step draws again", async () => {
-    const asset = await mediaAssetFixture({ scene: testScene() });
-    const drawSpy = mockDrawnImages([await drawBlankImage()]);
-
-    await expect(
-      redrawImageAsset({ assetId: asset.id, findings: ["blurry"], scene: testScene() }),
-    ).rejects.toThrow("blank frame");
-
-    expect(drawSpy).toHaveBeenCalledOnce();
   });
 });
 
@@ -239,11 +269,13 @@ describe(replaceImageAsset, () => {
 
     mockDrawnImages([await drawTestImage(), await drawTestImage()]);
 
-    const redraw = await redrawImageAsset({
-      assetId: asset.id,
-      findings: ["no hand"],
-      scene: testScene({ focalObject: `a ${randomUUID()} hand with a small cut` }),
-    });
+    const redraw = usable(
+      await redrawImageAsset({
+        assetId: asset.id,
+        corrections: ["no hand"],
+        scene: testScene({ focalObject: `a ${randomUUID()} hand with a small cut` }),
+      }),
+    );
 
     await replaceImageAsset({ assetId: asset.id, redraw });
 

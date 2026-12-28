@@ -10,7 +10,6 @@ import {
   gradeLessonAnswer,
 } from "../../../lesson-player/_utils/grade-lesson-answer";
 import { needsPrivateCheck } from "../../../lesson-player/_utils/private-check";
-import { assignScene } from "../../../lesson-player/_utils/shown-step-options";
 import { toStoredAnswer } from "../../../lesson-player/_utils/stored-answer";
 import { type LessonStepAnswer, type LessonStepCheckResult } from "../../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../../lesson-player/playable-lesson";
@@ -34,25 +33,16 @@ type Asked = {
   isDone: boolean;
   receivedAt: Date;
   screen: LoadedScreen;
-  seed: string;
   sent: SentAnswer;
   startedAt: Date;
 };
 
-function findStep({
-  screen: { loaded, row },
-  seed,
-  sent: { retryRound },
-}: Asked): PlayableLibraryStep | null {
+function findStep({ screen: { loaded }, sent: { retryRound } }: Asked): PlayableLibraryStep | null {
   if ("outcome" in loaded) {
     return null;
   }
 
-  const step = assignScene({
-    language: row.lesson.language,
-    seed: `${seed}:${row.id}`,
-    step: loaded.step,
-  });
+  const { step } = loaded;
 
   const mayAnswer =
     retryRound === undefined || (step.kind === "activity" && step.content.practice !== undefined);

@@ -12,7 +12,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, toUTCMidnight } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
-import { listCharges, payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { listCharges, payingCompany } from "../../_test-utils/company-learner";
 import { readBillLines } from "../../brands/billing/_utils/bill-lines";
 import { closePeriod } from "../../brands/billing/_utils/close-period";
 import { openPeriod } from "../../brands/billing/_utils/period";
@@ -416,7 +416,6 @@ describe("a company pays for what it got, once", () => {
   });
 
   it("each call of a company with a public page, as it comes, whatever becomes of its lesson", async () => {
-    setAiPrice();
     const { organizationId } = await payingCompany();
 
     const placed = await db.transaction((tx) =>

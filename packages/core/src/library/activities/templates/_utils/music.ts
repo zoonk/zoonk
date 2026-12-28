@@ -244,47 +244,6 @@ export function rhythmDelayShift(
   return Math.min(Math.max(median(rawOffsetsMs), -early), late);
 }
 
-const MIN_CALIBRATION_TAPS = 4;
-
-function pairCalibrationTaps({
-  clicksMs,
-  intervalMs,
-  tapsMs,
-}: {
-  clicksMs: readonly number[];
-  intervalMs: number;
-  tapsMs: readonly number[];
-}): number[] {
-  return clicksMs.flatMap((click) => {
-    const nearest = tapsMs
-      .map((tap) => tap - click)
-      .filter((offset) => Math.abs(offset) <= intervalMs / 2)
-      .toSorted((a, b) => Math.abs(a) - Math.abs(b))[0];
-
-    return nearest === undefined ? [] : [nearest];
-  });
-}
-
-export function estimateDeviceDelay({
-  clicksMs,
-  intervalMs,
-  tapsMs,
-}: {
-  clicksMs: readonly number[];
-  intervalMs: number;
-  tapsMs: readonly number[];
-}): number | null {
-  const offsets = pairCalibrationTaps({ clicksMs, intervalMs, tapsMs });
-
-  if (offsets.length < MIN_CALIBRATION_TAPS) {
-    return null;
-  }
-
-  const delay = Math.round(median(offsets));
-
-  return delay < MIN_DEVICE_DELAY_MS || delay > MAX_DEVICE_DELAY_MS ? null : delay;
-}
-
 export function rhythmTapOffsets({
   deviceDelayMs,
   expectedMs,
