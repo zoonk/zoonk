@@ -6,9 +6,12 @@ type CvProject = CvReading["projects"][number];
 const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+\.[\p{L}]{2,}/u;
 
 /** Seven digits or more, with what people write between them: a phone, a document, a bank account. */
-const PRIVATE_NUMBER = /(?:\d[\s().+/-]{0,3}){7,}/u;
+const PRIVATE_NUMBER = /(?:\p{Nd}[\s().+/·・\p{Pd}]{0,3}){7,}/u;
 
-const YEARS_TO_YEARS = /\b(?:19|20)\d{2}\s?[-/]\s?(?:19|20)\d{2}\b/gu;
+const YEARS_TO_YEARS = /\b(?:19|20)\d{2}\s?[/\p{Pd}]\s?(?:19|20)\d{2}\b/gu;
+
+/** Addresses that are somebody's phone number. */
+const PHONE_LINK = /^tel:|\b(?:wa\.me|whatsapp\.com|(?:t|telegram)\.me\/\+)|[&?]phone=/iu;
 
 const PROTOCOL = /^https?:\/\//iu;
 
@@ -28,7 +31,8 @@ function squash(text: string): string {
 }
 
 function hasPrivateNumbers(text: string): boolean {
-  return EMAIL.test(text) || PRIVATE_NUMBER.test(text.replaceAll(YEARS_TO_YEARS, " "));
+  const plain = text.normalize("NFKC");
+  return EMAIL.test(plain) || PRIVATE_NUMBER.test(plain.replaceAll(YEARS_TO_YEARS, " "));
 }
 
 function createCopyCheck(cv: string) {
@@ -115,7 +119,9 @@ export function keepWhatCvSays({ cv, reading }: { cv: string; reading: CvReading
     }));
 
   const hasLink = (link: string) =>
-    !EMAIL.test(link) && squash(cv).includes(squash(link.replace(PROTOCOL, "")));
+    !EMAIL.test(link) &&
+    !PHONE_LINK.test(link.normalize("NFKC")) &&
+    squash(cv).includes(squash(link.replace(PROTOCOL, "")));
 
   const places = new Set(roles.map((role) => role.placeName));
 
