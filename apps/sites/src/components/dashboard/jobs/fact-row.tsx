@@ -7,8 +7,10 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 
+/** What's typed comes first: the pay goes on in its amount, not in its currency. */
 function focusField(row: HTMLFieldSetElement | null) {
-  row?.querySelector<HTMLElement>("input, select, textarea")?.focus();
+  const field = row?.querySelector("input") ?? row?.querySelector("select");
+  field?.focus();
 }
 
 /** A fact as it reads, which a press turns into its field. */
