@@ -6,7 +6,7 @@ import { type MissionKind, type MissionPick } from "./catalog";
 const MISSIONS_A_DAY = 3;
 const MAX_CHAPTER_LESSONS = 2;
 
-/** The day's mistakes complete no mission of their own, and missions never point at them. */
+/** The day's mistakes alone make no mission: `practiceMistakesCandidate` offers one when they pile up. */
 const STOP_MISSIONS: Readonly<Record<Exclude<StopKind, "mistakes">, MissionKind>> = {
   call: "call",
   essay: "essay",

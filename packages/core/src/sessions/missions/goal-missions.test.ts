@@ -207,8 +207,18 @@ describe("a goal's missions", () => {
 
     expect(missions.find(({ kind }) => kind === "practiceMistakes")).toMatchObject({
       detail: { count: 10 },
-      opens: { kind: "mistakePractice" },
+      opens: { goalId: goal.id, kind: "stop", stopKey: expect.stringMatching(/^mistakes:/u) },
       total: 10,
+    });
+
+    // With nothing on Today to open, the notebook's own practice still completes it.
+    const next = await readNext(goal);
+
+    const skipped = { ...next, mistakes: null };
+    const left = await loadGoalMissions({ goal, next: skipped, now: new Date() });
+
+    expect(left.find(({ kind }) => kind === "practiceMistakes")).toMatchObject({
+      opens: { kind: "mistakePractice" },
     });
   });
 
