@@ -5,6 +5,7 @@ import {
   normalizeName,
   toAnyOrder,
 } from "../../joining/list/person-name";
+import { type Named, areApart, areTwo } from "../../joining/list/same-person";
 import { type PastLine } from "./read-past";
 
 export type PastPerson = { email: string | null; id: string; name: string; number: string | null };
@@ -69,7 +70,8 @@ function getFirstName(name: string): string {
 }
 
 /**
- * The same email or number is the same person, and so is a whole name only one of them has. `namesakes` are the
+ * The same email or number is the same person, and so is a whole name only one of them has, unless their emails or
+ * numbers say they're two. `namesakes` are the
  * people with the line's last name, `sameFirst` with its first one, for a slip in the last, and `turned` with its names
  * in any order: nobody else's name is compared, or a big company's list would never end.
  */
@@ -100,7 +102,7 @@ function match(
   const named = namesakes.filter((person) => normalizeName(person.name) === name);
   const [only] = named;
 
-  if (only && named.length === 1 && isWholeName(line.name)) {
+  if (only && named.length === 1 && isWholeName(line.name) && !areApart(line, only)) {
     return { person: only };
   }
 
@@ -115,8 +117,19 @@ function match(
   return alike.length === 1 && alike[0] ? { doubt: alike[0] } : {};
 }
 
-function toDoubtId(line: PastLine, person: PastPerson): string {
-  return `${normalizeName(line.name)}:${person.id}`;
+function toDoubtId({ email, name, number }: PastLine, person: PastPerson): string {
+  return [normalizeName(name), email, number, person.id].filter(Boolean).join(":");
+}
+
+/** With what tells them apart, or two people of one name would read the same. */
+function toDoubtName({ email, name, number }: Named, other: Named): string {
+  return [
+    name,
+    areTwo(email, other.email) ? email : null,
+    areTwo(number, other.number) ? number : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 function namesOf(lines: readonly PastLine[]): string[] {
@@ -157,7 +170,16 @@ export function planPast({
       const id = doubt && toDoubtId(line, doubt);
 
       return doubt && id && answers[id] === undefined
-        ? [[id, { id, listed: line.name, person: { id: doubt.id, name: doubt.name } }]]
+        ? [
+            [
+              id,
+              {
+                id,
+                listed: toDoubtName(line, doubt),
+                person: { id: doubt.id, name: toDoubtName(doubt, line) },
+              },
+            ],
+          ]
         : [];
     }),
   );

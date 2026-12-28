@@ -166,6 +166,24 @@ describe(planPast, () => {
     ]);
   });
 
+  it("asks about one name with another number or email, and says which", () => {
+    const plan = planPast({
+      lines: [
+        line("Nina Park", { number: "998" }),
+        line("Nina Park", { email: "npark@finch.example" }),
+        line("Nina Park", { number: "1041" }),
+      ],
+      people: PEOPLE,
+    });
+
+    expect(plan.found.map(({ place }) => place)).toStrictEqual([2]);
+
+    expect(plan.doubts.map(({ listed, person }) => [person.name, listed])).toStrictEqual([
+      ["Nina Park, 1041", "Nina Park, 998"],
+      ["Nina Park, nina@finch.example", "Nina Park, npark@finch.example"],
+    ]);
+  });
+
   it("finds a Japanese or Korean name and title, with their spaces or without", () => {
     const people = [
       { email: null, id: "taro", name: "山田太郎", number: null },

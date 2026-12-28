@@ -102,8 +102,10 @@ function findMonthEnd(text: string): string | null {
   return toIsoDay(new Date(Date.UTC(fullYear, monthNumber, 0)));
 }
 
+/** A whole date no calendar has, such as February 30, is no day, and never a month of another year. */
 export function readEnd(text: string, order: DateOrder): string | null {
-  return findDay(text, order) ?? findMonthEnd(text);
+  const written = cutDay(text, order);
+  return written ? written.day : findMonthEnd(text);
 }
 
 /** Null when it says nothing we understand, such as a note. `isTaken` is false for "no", "pending" or a dash. */
