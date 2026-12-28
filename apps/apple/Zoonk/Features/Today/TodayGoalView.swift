@@ -182,7 +182,9 @@ struct TodayGoalView: View {
       TodayFinished(next: next, busy: busy, failed: failed) { stop in
         start(stop, as: .stop(stop.key))
       }
-    case .finished, .preparing:
+    case .finished(let next, _):
+      if let mistakes = next.mistakes { ownStop(mistakes) }
+    case .preparing:
       EmptyView()
     }
   }
