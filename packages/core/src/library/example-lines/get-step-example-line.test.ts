@@ -59,11 +59,13 @@ describe(getStepExampleLine, () => {
 
     const lesson = await libraryLessonFixture({ contentStatus: "completed", language: "en" });
     const opening = "A cup holds what you pour.";
+
     const drawn = {
       kind: "uses",
       rows: [{ does: "Serves", icon: "cup", name: "Café" }],
       text: "It helps in:",
     };
+
     const uses = { drawn, text: "It helps in:\n- **Café**: Serves", title: "What it's for" };
 
     await libraryStepFixture({
@@ -72,6 +74,7 @@ describe(getStepExampleLine, () => {
       lessonId: lesson.id,
       position: 0,
     });
+
     const step = await libraryStepFixture({ content: uses, lessonId: lesson.id, position: 1 });
     await libraryStepFixture({ content: uses, lessonId: lesson.id, position: 2 });
 
