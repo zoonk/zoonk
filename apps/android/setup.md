@@ -142,17 +142,17 @@ Regenerate them after a change to what a launch runs (the application, the conta
 ANDROID_SERIAL=<serial> ./gradlew :app:generateBaselineProfile
 ```
 
-It builds `nonMinifiedRelease`, a debug-signed copy of the release build that calls `https://api.zoonk.com` as a visitor, and reads nothing a learner wrote. An emulator counts as Play's test robots, so the run sends nothing to Sentry or PostHog.
+It builds `nonMinifiedRelease`, a debug-signed copy of the release build that calls `https://api.zoonk.com` as a visitor, and reads nothing a learner wrote. On an emulator the run sends nothing to PostHog, and what it sends to Sentry is under [`release-test`](#crash-reports).
 
 ## Crash reports
 
-Release builds send crashes, hangs and errors to the `zoonk-android` project in Sentry. A hang is the main thread stuck for 750 ms or more, the same bar as iOS; Sentry reports one the app recovers from only on Android 11 and later, and below that only a full ANR. Debug builds and tests don't report.
+Release builds send crashes, hangs and errors to the `zoonk-android` project in Sentry. A hang is the main thread stuck for 750 ms or more, the same bar as iOS; Sentry reports one the app recovers from only on Android 11 and later, and below that only a full ANR. Debug builds and tests don't report. On an emulator, ours or one of Play's pre-launch robots, the environment is `release-test`; everywhere else it's `production`. Play's virtual OnePlus 8 Pro, which isn't an emulator, reports nothing.
 
 The store build uploads the bundle's R8 mapping, so crash reports show our code instead of obfuscated names. Other builds, `pnpm android:build` included, upload nothing.
 
 ## Usage analytics
 
-Release builds send usage analytics to the Zoonk project in PostHog, named by `posthogProjectToken` and `posthogHost` in [gradle.properties](gradle.properties), and only while the learner shares usage data. Debug builds and tests never start PostHog. To see what a release build sends, build it with `-PposthogHost=<your listener's URL>` so nothing reaches the real project.
+Release builds send usage analytics to the Zoonk project in PostHog, named by `posthogProjectToken` and `posthogHost` in [gradle.properties](gradle.properties), and only while the learner shares usage data. Debug builds and tests never start PostHog, nor does a release build on an emulator or a Play robot, which sends `Zoonk-Automated-Test` so the API keeps the accounts it makes out of stats. To see what a release build sends, run it on a phone, built with `-PposthogHost=<your listener's URL>` so nothing reaches the real project.
 
 ## Verification
 

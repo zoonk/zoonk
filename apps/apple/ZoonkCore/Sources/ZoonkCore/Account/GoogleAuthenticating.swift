@@ -2,6 +2,7 @@ import Foundation
 
 public enum GoogleAuthenticationError: Error, Sendable {
   case canceled
+  case guidedAccess
   case invalidToken
   case unavailable
 }
