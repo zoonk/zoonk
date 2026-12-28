@@ -1,7 +1,9 @@
 import { type Filter, db, eq, matching, tables } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
+import { pickPlacementItemSkills } from "../../lookahead/placement-item-skills";
 import { getGoalPath } from "../../plans/get-goal-plan";
 import { decidePathChange } from "../../plans/path/decide-path-change";
 import { PLAN_SHOWN, examTestGoalFixture } from "../_test-utils/exam-test-goal";
@@ -35,8 +37,11 @@ async function fullTestGoal({ written = true } = {}) {
     }),
   );
 
-  const bank = written ? await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id))) : [];
-  const answers = new Map(bank.flat().map(({ answer, item }) => [item.id, answer]));
+  const bank = written
+    ? (await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)))).flat()
+    : [];
+
+  const answers = new Map(bank.map(({ answer, item }) => [item.id, answer]));
 
   const start = async () => {
     const result = await startPlacementSitting({
@@ -89,7 +94,7 @@ async function fullTestGoal({ written = true } = {}) {
     return items.map((item) => subjectOf(item.skillId ?? undefined));
   };
 
-  return { ...fixture, answerAll, skippedAreas, start };
+  return { ...fixture, answerAll, bank, skippedAreas, start };
 }
 
 describe("an exam goal's full Focus test", () => {
@@ -158,6 +163,52 @@ describe("an exam goal's full Focus test", () => {
     });
 
     await expect(skippedAreas()).resolves.toStrictEqual([]);
+  });
+
+  it("takes the answer to a question that others written meanwhile have put second", async () => {
+    const { goal, skills, start } = await fullTestGoal({ written: false });
+    await start();
+
+    const [tap] = await lowGuessTapItems(skills[7]!.id);
+    const shown = await getGoalPlacement({ goalId: goal.id });
+
+    expect(shown).toMatchObject({ placement: { next: { skillId: skills[7]!.id } } });
+
+    await lowGuessTapItems(skills[3]!.id);
+
+    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
+      placement: { next: { skillId: skills[3]!.id } },
+    });
+
+    await expect(
+      answerPlacementQuestion({
+        goalId: goal.id,
+        input: { answer: tap!.answer, durationMs: 10_000, itemId: tap!.item.id },
+      }),
+    ).resolves.toMatchObject({ isCorrect: true, status: "ready" });
+  });
+
+  it("has new questions written on a topic whose stored ones the learner already answered", async () => {
+    const { bank, goal, skills, start, user } = await fullTestGoal();
+    const skillId = skills[3]!.id;
+
+    await Promise.all(
+      bank
+        .filter(({ item }) => item.skillId === skillId)
+        .map(({ item }) =>
+          attemptFixture({ isCorrect: true, itemId: item.id, skillId, userId: user.id }),
+        ),
+    );
+
+    await start();
+
+    const { skills: picked } = await pickPlacementItemSkills({
+      forPlacement: true,
+      goalId: goal.id,
+      skillIds: [skillId],
+    });
+
+    expect(picked).toMatchObject([{ id: skillId, tapsNeeded: 3 }]);
   });
 
   it("has its missing questions written when it starts, and waits for the first", async () => {

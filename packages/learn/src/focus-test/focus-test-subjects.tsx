@@ -40,7 +40,11 @@ function AnswerCells({ subject }: { subject: FocusTestSubject }) {
   ];
 
   return (
-    <span aria-hidden="true" className="flex flex-wrap justify-end gap-1" data-slot="answer-cells">
+    <span
+      aria-hidden="true"
+      className="flex max-w-28 flex-wrap justify-end gap-1"
+      data-slot="answer-cells"
+    >
       {cells.map((tone, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- Cells are positions, not items.
         <span className={cn("rounded-meter size-3", tone)} key={index} />
@@ -66,7 +70,7 @@ function SubjectResult({ subject }: { subject: FocusTestSubject }) {
   return (
     <ListRowTrailing className="gap-3">
       <AnswerCells subject={subject} />
-      <span aria-hidden="true" className="text-foreground min-w-[6ch] text-right">
+      <span aria-hidden="true" className="text-foreground min-w-[6ch] text-right whitespace-nowrap">
         {known
           ? t("{right} of {total}", {
               right: String(subject.right),
