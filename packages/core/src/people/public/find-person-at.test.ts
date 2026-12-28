@@ -47,7 +47,7 @@ describe(findPersonAt, () => {
         .where(eq(tables.profiles.userId, unpublished.id)),
       db
         .update(tables.profiles)
-        .set({ removedAt: new Date() })
+        .set({ removedAt: new Date(), removedReason: "other" })
         .where(eq(tables.profiles.userId, removed.id)),
       db.update(tables.users).set({ banned: true }).where(eq(tables.users.id, banned.id)),
     ]);

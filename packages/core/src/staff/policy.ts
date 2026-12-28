@@ -70,6 +70,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   RateLimit: ["key"],
   SharedGrade: ["questionHash"],
   Skill: ["identityKey", "lessonOrderKey"],
+  SkillTest: ["key"],
   Source: ["identityKey", "contentHash", "unnoticedFromHash"],
   SourceChangeNotice: ["previousHash", "contentHash"],
   StaffJob: ["key"],

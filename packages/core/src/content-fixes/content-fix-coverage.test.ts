@@ -23,6 +23,7 @@ const FIXED_THROUGH: Record<string, string> = {
 
 const ONE_LEARNERS = "One learner's own data or a snapshot of it, never shared content.";
 const SIGN_IN = "Sign-in, account or billing data.";
+const PERSON_OWN = "Someone's own page, which they write.";
 const COMPANY_OWN = "A company's own page, which the company edits.";
 const BOOKKEEPING = "Generation, grading or operations bookkeeping learners never read.";
 
@@ -42,6 +43,7 @@ const NOT_FIXED: Record<string, string> = {
   AnonymousLevelTest: ONE_LEARNERS,
   AnonymousMockAnswer: ONE_LEARNERS,
   Attempt: ONE_LEARNERS,
+  Block: "Who someone keeps away from their own page.",
   BrandBillNotice: SIGN_IN,
   BrandCharge: SIGN_IN,
   BrandClaimDispute: SIGN_IN,
@@ -81,6 +83,7 @@ const NOT_FIXED: Record<string, string> = {
   GoalUnderstanding: ONE_LEARNERS,
   GuestSpendDay: SIGN_IN,
   InstrumentWaitlistEntry: ONE_LEARNERS,
+  Interest: PERSON_OWN,
   Invitation: SIGN_IN,
   "Item: a private skill's question": "Private content is one learner's.",
   LanguageConversation: ONE_LEARNERS,
@@ -127,13 +130,21 @@ const NOT_FIXED: Record<string, string> = {
     "Better Auth owns organizations research didn't write.",
   PageRequest: "What staff asked for; the course or exam it made is fixed as one.",
   Passkey: SIGN_IN,
+  PastUsername: SIGN_IN,
   Plan: ONE_LEARNERS,
   PlanChange: ONE_LEARNERS,
   PlanChangeSnapshot: ONE_LEARNERS,
   PlanItem: ONE_LEARNERS,
+  Profile: PERSON_OWN,
   ProfileAnswer: ONE_LEARNERS,
+  ProfileLink: PERSON_OWN,
+  ProfileRole: PERSON_OWN,
+  ProfileSkill: PERSON_OWN,
+  ProfileSkillUse: PERSON_OWN,
+  Project: PERSON_OWN,
   PronunciationReview: ONE_LEARNERS,
   RateLimit: SIGN_IN,
+  Report: "What a visitor reported about a page, which staff answer in Admin.",
   RestoreKey: SIGN_IN,
   SavedLesson: ONE_LEARNERS,
   SavedMindMap: ONE_LEARNERS,
@@ -141,6 +152,7 @@ const NOT_FIXED: Record<string, string> = {
   SiteDomain: "A company's or a person's own address, which they change.",
   "Skill: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
   SkillOutlineAsk: ONE_LEARNERS,
+  SkillTest: ONE_LEARNERS,
   SourceLookup: "A cached search result; the Source it found is fixable.",
   SourceRedirect: ONE_LEARNERS,
   SourceUpload: ONE_LEARNERS,
