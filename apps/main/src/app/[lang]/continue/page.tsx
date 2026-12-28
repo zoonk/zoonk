@@ -1,7 +1,9 @@
 import "@/app/utilities.css";
 import { AccountFrame } from "@/components/account/account-frame";
+import { getCancelHref } from "@/lib/brands/site-return";
 import { getSiteConsent } from "@zoonk/core/brands/sites/consent";
 import { NotFoundPage } from "@zoonk/learner-web/components/errors/not-found-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
@@ -17,7 +19,7 @@ type Props = PageProps<"/[lang]/continue">;
 export const metadata = { robots: { follow: false, index: false } };
 
 async function Notice({ searchParams }: Pick<Props, "searchParams">) {
-  const [t, query] = await Promise.all([getExtracted(), searchParams]);
+  const [t, query, locale] = await Promise.all([getExtracted(), searchParams, getAppLocale()]);
   const params = new URLSearchParams();
 
   for (const [name, value] of Object.entries(query)) {
@@ -125,9 +127,12 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
         <Button size="lg" type="submit">
           {t("Continue")}
         </Button>
-        <Link className={buttonVariants({ size: "lg", variant: "ghost" })} href="/">
+        <a
+          className={buttonVariants({ size: "lg", variant: "ghost" })}
+          href={getCancelHref({ hostname: site.hostname, locale, params })}
+        >
           {t("Cancel")}
-        </Link>
+        </a>
       </form>
     </AccountFrame>
   );
