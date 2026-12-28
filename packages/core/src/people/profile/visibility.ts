@@ -50,7 +50,7 @@ async function setSkillVisibility(
 
   const skill = await tx.query.profileSkills.findFirst({
     where: ownedRow({ id, userId }),
-    with: { certificate: { columns: { testedAt: true, title: true } } },
+    with: { certificate: { columns: { testedAt: true } } },
   });
 
   if (!skill) {
@@ -66,8 +66,7 @@ async function setSkillVisibility(
 
   if (differs(skill, next)) {
     await tx.update(tables.profileSkills).set(next).where(eq(tables.profileSkills.id, id));
-    const name = skill.name ?? skill.certificate?.title ?? null;
-    const shows = isShown && !skill.isShown ? wordsOf("skills", { id, name }) : [];
+    const shows = isShown && !skill.isShown ? wordsOf("skills", skill) : [];
     return { changed: true, id, shows, status: "saved" };
   }
 

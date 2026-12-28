@@ -346,6 +346,18 @@ describe("a public page", () => {
     });
   });
 
+  it("shows a skill learned here with no check, since its name is ours", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    const { id } = await certificateFixture({ testedAt: new Date(), userId: person.id });
+
+    await expect(
+      setPageVisibility({ id, isShown: true, section: "skills" }),
+    ).resolves.toMatchObject({ status: "saved" });
+
+    expect(checkPageWords).not.toHaveBeenCalled();
+  });
+
   it("keeps a hidden city for its owner alone, and checks it before it shows", async () => {
     const person = await personFixture({ profile: { place: "Santos, Brazil" } });
     mockSession(person.id);
