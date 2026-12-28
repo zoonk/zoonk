@@ -10,6 +10,7 @@ import { truncateCatalogImageText } from "./catalog-opengraph-description";
 import { OpenGraphLogo } from "./open-graph-logo";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { PAPER_COLORS } from "./paper-palette";
+import { ShadowedBox, drawShadow } from "./shadowed-box";
 import { shareCardFonts } from "./share-card-fonts";
 import { type OWN_PICTURES_RENDERER, SHARE_CARD_SIZE } from "./share-card-image";
 import { getRenderableImageSrc } from "./share-card-image-src";
@@ -18,6 +19,7 @@ import { SHARE_CARD_TONES, type ShareCardTone } from "./share-card-tones";
 
 const MAX_TITLE_LENGTH = 76;
 const TILE_SIZE = 440;
+const TILE_RADIUS = 56;
 const CARD_INSET = 64;
 const TILE_RIGHT = 56;
 const ART_WIDTH = 500;
@@ -29,6 +31,15 @@ const LEAD_HEIGHT = 66;
 
 const LARGEST_TITLE_SIZE = 112;
 const TITLE_LINE_HEIGHT = 1.02;
+
+const TILE_SHADOW = await drawShadow({
+  blur: 60,
+  color: "rgba(0, 21, 85, 0.22)",
+  height: TILE_SIZE,
+  offset: 24,
+  radius: TILE_RADIUS,
+  width: TILE_SIZE,
+});
 
 /** Geist's average advance at the title's weight and tracking. */
 export const NARROW_EM = 0.51;
@@ -125,26 +136,30 @@ function getTitleFontSize({
 /** A white card lying on the field, with rounded corners and the posters' tilt. */
 export function ArtTile({ children, tilt = 3 }: { children: ReactNode; tilt?: number }) {
   return (
-    <div
+    <ShadowedBox
+      shadow={TILE_SHADOW}
       style={{
-        alignItems: "center",
-        background: PAPER_COLORS.paper,
-        borderRadius: 56,
         bottom: (SHARE_CARD_SIZE.height - TILE_SIZE) / 2,
-        boxShadow: "0 24px 60px rgba(0, 21, 85, 0.22)",
-        color: PAPER_COLORS.ink,
-        display: "flex",
-        height: TILE_SIZE,
-        justifyContent: "center",
-        overflow: "hidden",
-        position: "absolute",
         right: TILE_RIGHT,
         transform: `rotate(${tilt}deg)`,
-        width: TILE_SIZE,
       }}
     >
-      {children}
-    </div>
+      <div
+        style={{
+          alignItems: "center",
+          background: PAPER_COLORS.paper,
+          borderRadius: TILE_RADIUS,
+          color: PAPER_COLORS.ink,
+          display: "flex",
+          height: "100%",
+          justifyContent: "center",
+          overflow: "hidden",
+          width: "100%",
+        }}
+      >
+        {children}
+      </div>
+    </ShadowedBox>
   );
 }
 
