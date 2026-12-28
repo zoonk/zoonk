@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { holdScripts } from "@zoonk/e2e/hydration";
+import { MAIN_URL } from "@zoonk/utils/url";
 import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
-import { E2E_MAIN_APP_URL } from "./main-app-url";
 
 test.describe("Login Page", () => {
   test("signing in directly on the API ends in the main app, after a mistyped email, a dropped connection, and a reload with another email in a second tab", async ({
@@ -54,7 +54,7 @@ test.describe("Login Page", () => {
     const mainLogin = page.waitForResponse(
       (response) =>
         new URL(response.url()).pathname === "/auth/callback" &&
-        response.headers().location === `${E2E_MAIN_APP_URL}/login`,
+        response.headers().location === `${MAIN_URL}/login`,
     );
 
     await page.getByRole("button", { name: /^continue$/iu }).click();
@@ -70,7 +70,7 @@ test.describe("Login Page", () => {
     const again = await page.request.get("/auth/callback", { maxRedirects: 0 });
 
     expect(again.status()).toBe(307);
-    expect(again.headers().location).toBe(`${E2E_MAIN_APP_URL}/login`);
+    expect(again.headers().location).toBe(`${MAIN_URL}/login`);
 
     await Promise.all([cleanupVerifications(email), cleanupVerifications(otherEmail)]);
   });
