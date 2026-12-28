@@ -42,7 +42,7 @@ These roles each have one piece and one way on every app screen. A screen never 
 - **Paying.** The action reads "Subscribe", everywhere: never the plan's name or another verb ([the words learners never see](../../../packages/i18n/.eloqnt/styleguide.en.md#plain-words-first)).
 - **A paid feature.** Looks like any other: no badge, chip or card says it's paid. `SubscribeGate` shows once, when the learner tries to use it ([Subscribing and limits](references/limits.md)).
 - **The "none" answer.** Skip. A step with Skip has no "None of these" or "Nothing to add" option.
-- **A check's verdict, a task's end and the buddy's button.** `VerdictBar` in the bar, a story of `Stage` screens, and the bar's `ask`: read [the study loop](references/study-loop.md) and [typing](references/typing.md) before changing a question, a result, a task's end or the buddy's bar.
+- **A check's verdict, a task's end and the buddy's button.** `VerdictBar` in the bar, `Stage` screens and the bar's `ask`: read [the study loop](references/study-loop.md) and [typing](references/typing.md) before changing a question, a result, a task's end or the buddy's bar.
 - **A limit.** `LimitRow`, where the thing it limits is started, from three left ([a cap](references/limits.md#a-cap)).
 
 A [marketing page](references/marketing-pages.md) is outside a page's top and a screen's main action: its top is the public header over a first screen with its own room, and its one action sits in the page, shown in `BottomBar` once the page's own has scrolled away.
