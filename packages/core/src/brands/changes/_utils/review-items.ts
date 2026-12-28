@@ -227,8 +227,10 @@ const FOUND_BY_US = {
   restorePictures: true,
   roots: true,
   row: true,
+  skills: true,
   sourceFamilyId: true,
   state: true,
+  undoes: true,
   unit: true,
 } satisfies Record<Exclude<StoredPart<WithFields>, "answers" | "picture">, true>;
 
