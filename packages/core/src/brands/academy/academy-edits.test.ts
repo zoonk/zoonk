@@ -64,7 +64,7 @@ function own({ organizationId, page }: CompanyWorld) {
   return { change, reorder, show, undo };
 }
 
-/** Courses written for the first topic, whose place is kept until `save` puts them there. */
+/** Courses written for customers, whose place is kept until `save` puts them there. */
 async function write({
   organizationId,
   product,
@@ -84,7 +84,7 @@ async function write({
   const groups = await db.transaction((tx) =>
     openAcademy(tx, {
       ...place,
-      academy: { example: "", howTo: [], promise: "", shelves: [{ courses, for: "Freelancers" }] },
+      academy: { example: "", howTo: [], ideas: courses, promise: "" },
       products: new Map([[product.name, product.id]]),
     }),
   );
@@ -146,17 +146,16 @@ describe("a company putting its page right", () => {
 
     await expect(show()).resolves.toMatchObject({
       hidden: ["Raise your price", "Ask for a deposit"],
-      topics: [["Say no kindly", "New"], ["Close the month"]],
+      loose: ["New"],
+      topics: [["Say no kindly"], ["Close the month"]],
     });
 
     await change(display(hidden.id), display(lead.id));
 
     await expect(show()).resolves.toMatchObject({
       hidden: [],
-      topics: [
-        ["Say no kindly", "Raise your price", "Ask for a deposit", "New"],
-        ["Close the month"],
-      ],
+      loose: ["New"],
+      topics: [["Say no kindly", "Raise your price", "Ask for a deposit"], ["Close the month"]],
     });
   });
 
@@ -169,7 +168,8 @@ describe("a company putting its page right", () => {
     await expect(save()).resolves.toStrictEqual(saved);
 
     await expect(show()).resolves.toMatchObject({
-      topics: [["Ask for a deposit", "Say no kindly", "Newer", "New"], ["Close the month"]],
+      loose: ["Newer", "New"],
+      topics: [["Ask for a deposit", "Say no kindly"], ["Close the month"]],
     });
   });
 
@@ -234,18 +234,6 @@ describe("a company putting its page right", () => {
     await expect(
       change({ id: lead.id, model: "AcademyCourse", set: { topicId: null } }),
     ).resolves.toMatchObject({ status: "published" });
-  });
-
-  it("saves courses whose topic was taken off while they were written", async () => {
-    const { academy, change, organizationId, product, show } = await team();
-    const { save } = await write({ organizationId, product, titles: ["New"] });
-
-    await change({ id: academy.topics.first.id, model: "BrandTopic", remove: true });
-    await save();
-
-    await expect(show()).resolves.toMatchObject({
-      loose: ["Ask for a deposit", "Say no kindly", "New"],
-    });
   });
 
   it("keeps the topic a colleague moved a course to, and never takes another company's", async () => {

@@ -16,6 +16,8 @@ function organizationAttrs(
     name: "Test Organization",
     slug: `test-org-${randomUUID()}`,
     stripeCustomerId: null,
+    topicAttempts: 0,
+    topicsOwedAt: null,
     website: null,
     ...attrs,
   };

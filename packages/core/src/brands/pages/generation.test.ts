@@ -52,7 +52,14 @@ async function page(): Promise<PageToPublish> {
     ],
     provenance: generatedProvenance({ generatedAt: new Date(), runId }),
     runId,
-    site: { domain, linked: [], pages: "business", siteName: null, url: `https://${domain}/` },
+    site: {
+      domain,
+      linked: [],
+      links: ["https://x.com/fernstudio"],
+      pages: "business",
+      siteName: null,
+      url: `https://${domain}/`,
+    },
   };
 }
 
@@ -78,6 +85,10 @@ describe("Making a company page", () => {
       academyWrites: [{ language: "pt", status: "pending" }],
       customersKnow: "They have a microphone.",
     });
+
+    await expect(
+      db.query.organizations.findFirst({ where: { id: organizationId } }),
+    ).resolves.toMatchObject({ links: ["https://x.com/fernstudio"] });
 
     await expect(getSitePage(first)).resolves.toMatchObject({ example: "", line: null });
 

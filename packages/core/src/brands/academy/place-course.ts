@@ -9,6 +9,7 @@ import {
 } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { PRODUCT_ORDER } from "../products/product-order";
+import { oweTopics } from "../words/owe-words";
 import { type AcademyPlan } from "./academy-plan";
 import { COURSE_LESSONS_SELECT, listLessonTitles } from "./course-lessons";
 import { findLastPlace } from "./last-place";
@@ -62,7 +63,7 @@ export async function placeProblem(db: TransactionClient, course: Placed): Promi
 }
 
 /**
- * Puts a course the company already has on its page, last and on no topic, so nothing there moves.
+ * Puts a course the company already has on its page, last and owed a topic, so nothing there moves.
  * It promises the lessons it has. False when there's no product to show it with.
  */
 export async function placeCourse(tx: TransactionClient, course: Placed): Promise<boolean> {
@@ -97,6 +98,8 @@ export async function placeCourse(tx: TransactionClient, course: Placed): Promis
       position: last + 1,
       productId,
     });
+
+  await oweTopics(tx, organizationId);
 
   return true;
 }

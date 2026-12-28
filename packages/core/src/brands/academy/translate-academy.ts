@@ -15,13 +15,13 @@ import { type AcademyWork } from "./owe-academy";
 
 type Place = { language: string; organizationId: string };
 
-/** The courses these products have that this language lacks, and the topics they're on. */
+/** The courses these products have that this language lacks. */
 async function loadUntranslated({
   language,
   organizationId,
   productIds,
 }: AcademyWork & { organizationId: string }) {
-  const [offered, originals, topics, pages, site] = await Promise.all([
+  const [offered, originals, pages, site] = await Promise.all([
     db.query.products.findMany({
       columns: { id: true },
       where: { archivedAt: { isNull: true }, id: { in: [...productIds] } },
@@ -37,11 +37,6 @@ async function loadUntranslated({
         productId: { in: [...productIds] },
       },
       with: { course: { columns: { title: true } } },
-    }),
-    db.query.brandTopics.findMany({
-      orderBy: { position: "asc" },
-      where: { NOT: { words: { language } }, organizationId },
-      with: { words: true },
     }),
     db.query.brandPages.findMany({ where: { organizationId } }),
     db.query.brandSites
@@ -66,18 +61,14 @@ async function loadUntranslated({
     main: pages.find((page) => page.language === main) ?? null,
     page: pages.find((page) => page.language === language) ?? null,
     productIds: offered.map(({ id }) => id),
-    topics: topics.flatMap(({ id, words }) => {
-      const name = words.find((own) => own.language === main)?.name;
-      return name ? [{ id, name }] : [];
-    }),
   };
 }
 
 type Untranslated = Awaited<ReturnType<typeof loadUntranslated>>;
 
-/** The page's own words follow the main language's on its rule: once, and again for a new topic. */
-function listPageWords({ main, page, topics }: Untranslated): AcademyLine[] {
-  const canWrite = page && !page.editedAt && (page.line === null || topics.length > 0);
+/** The page's own words follow the main language's on its rule: again each time that one is written. */
+function listPageWords({ main, page }: Untranslated): AcademyLine[] {
+  const canWrite = page && !page.editedAt && page.line === null;
 
   return main?.line && canWrite
     ? [
@@ -90,7 +81,6 @@ function listPageWords({ main, page, topics }: Untranslated): AcademyLine[] {
 function toLines(untranslated: Untranslated): AcademyLine[] {
   return [
     ...listPageWords(untranslated),
-    ...untranslated.topics.map(({ name }) => ({ kind: "shelf" as const, text: name })),
     ...untranslated.courses.flatMap(({ line, plan, title }): AcademyLine[] => [
       { kind: "title", text: title },
       { kind: "line", text: line },
@@ -103,7 +93,6 @@ export type TranslatedAcademy = {
   courses: { line: string; originalId: string; plan: AcademyPlan; title: string }[];
   page: { example?: string; line: string } | null;
   provenance: LibraryProvenance;
-  topics: { id: string; name: string }[];
 };
 
 /** Puts each translated line back where it was read from. */
@@ -117,15 +106,14 @@ function toTranslated({
   untranslated: Untranslated;
 }): TranslatedAcademy {
   const words = listPageWords(untranslated);
-  const { courses, topics } = untranslated;
+  const { courses } = untranslated;
   const [line = "", example] = lines.slice(0, words.length);
-  const afterTopics = words.length + topics.length;
 
   return {
     courses: courses.map(({ id, plan }, index) => {
       const start = courses
         .slice(0, index)
-        .reduce((sum, before) => sum + 2 + before.plan.length, afterTopics);
+        .reduce((sum, before) => sum + 2 + before.plan.length, words.length);
 
       return {
         line: lines[start + 1] ?? "",
@@ -136,7 +124,6 @@ function toTranslated({
     }),
     page: words.length > 0 ? { line, ...(example && { example }) } : null,
     provenance,
-    topics: topics.map(({ id }, index) => ({ id, name: lines[words.length + index] ?? "" })),
   };
 }
 
@@ -215,24 +202,10 @@ async function addTranslation(
 export async function saveTranslatedAcademy({
   language,
   organizationId,
-  translated: { courses, page, provenance, topics },
+  translated: { courses, page, provenance },
 }: Place & { translated: TranslatedAcademy }): Promise<void> {
   await db.transaction(async (tx) => {
     await lockCourseHome({ homeId: organizationId, transaction: tx });
-
-    // The company can take a topic off while its name is being translated.
-    const kept = await tx.query.brandTopics.findMany({
-      columns: { id: true },
-      where: { id: { in: topics.map(({ id }) => id) }, organizationId },
-    });
-
-    const words = topics.flatMap(({ id, name }) =>
-      kept.some((topic) => topic.id === id) ? [{ language, name, topicId: id }] : [],
-    );
-
-    if (words.length > 0) {
-      await tx.insert(tables.brandTopicWords).values(words).onConflictDoNothing();
-    }
 
     if (page) {
       await tx

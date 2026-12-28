@@ -29,7 +29,6 @@ function draft(title: string, product: string): ClaimedCourse {
   };
 }
 
-type Shelves = ClaimedAcademy["shelves"];
 type HowTo = ClaimedAcademy["howTo"];
 
 async function academyFixture() {
@@ -40,15 +39,22 @@ async function academyFixture() {
   /** Saves the last group first, since groups finish their checks in any order. */
   const add = async ({
     howTo = [],
+    ideas,
     promise = "",
-    shelves,
   }: {
     howTo?: HowTo;
+    ideas: readonly string[];
     promise?: string;
-    shelves: Shelves;
   }) => {
     const provenance = { ...PROVENANCE, runId: randomUUID() };
-    const academy = { example: "", howTo, promise, shelves };
+
+    const academy = {
+      example: "",
+      howTo,
+      ideas: ideas.map((title) => draft(title, product.name)),
+      promise,
+    };
+
     const products = new Map([[product.name, product.id]]);
 
     const groups = await db.transaction((tx) => openAcademy(tx, { ...place, academy, products }));
@@ -71,86 +77,51 @@ async function academyFixture() {
   };
 
   const show = async () => {
-    const { courses, topics } = await getAcademy(place);
+    const { courses } = await getAcademy(place);
 
-    return {
-      howTo: courses.filter(({ kind }) => kind === "howTo").map(({ title }) => title),
-      topics: topics.map(({ id, name }) => ({
-        courses: courses.filter(({ topicId }) => topicId === id).map(({ title }) => title),
-        name,
-      })),
-    };
+    const titlesOf = (wanted: "howTo" | "idea") =>
+      courses.filter(({ kind }) => kind === wanted).map(({ title }) => title);
+
+    return { howTo: titlesOf("howTo"), ideas: titlesOf("idea") };
   };
 
   return { add, name: product.name, place, product, show };
 }
 
 describe("a company's academy", () => {
-  it("shows the courses of each topic, then how to use what they have", async () => {
-    const { add, name, place, show } = await academyFixture();
+  it("shows what customers want to do in the writer's order, then how to use what they have", async () => {
+    const { add, name, place } = await academyFixture();
+    const ideas = Array.from({ length: 8 }, (_, index) => `Idea ${index + 1}`);
+    const howTo = ["First ride", "Long ride", "Group ride"];
 
     await add({
-      howTo: [
-        {
-          courses: ["First ride", "Long ride", "Group ride"].map((title) => draft(title, name)),
-          product: name,
-          shelf: "Riders",
-        },
-      ],
-      shelves: [
-        { courses: [draft("Arrive dry", name), draft("Climb the hill", name)], for: "Riders" },
-        { courses: [draft("Rent out bikes", name)], for: "Shops" },
-      ],
-    });
-
-    await expect(show()).resolves.toStrictEqual({
-      howTo: ["First ride", "Long ride", "Group ride"],
-      topics: [
-        { courses: ["Arrive dry", "Climb the hill"], name: "Riders" },
-        { courses: ["Rent out bikes"], name: "Shops" },
-      ],
+      howTo: [{ courses: howTo.map((title) => draft(title, name)), product: name }],
+      ideas,
     });
 
     const { courses } = await getAcademy(place);
 
-    expect(courses.map(({ title }) => title)).toStrictEqual([
-      "Arrive dry",
-      "Climb the hill",
-      "Rent out bikes",
-      "First ride",
-      "Long ride",
-      "Group ride",
-    ]);
+    expect(courses.map(({ title }) => title)).toStrictEqual([...ideas, ...howTo]);
+
+    await expect(
+      db.query.organizations.findFirst({ where: { id: place.organizationId } }),
+    ).resolves.toMatchObject({ topicsOwedAt: expect.any(Date) });
   });
 
   it("keeps the course that leads and the company's order when another website adds courses", async () => {
-    const { add, name, show } = await academyFixture();
-
-    await add({ shelves: [{ courses: [draft("Arrive dry", name)], for: "Riders" }] });
-
-    await add({
-      shelves: [
-        { courses: [draft("Brake in the rain", name)], for: "riders" },
-        { courses: [draft("Rent out bikes", name)], for: "Shops" },
-      ],
-    });
+    const { add, show } = await academyFixture();
+    await add({ ideas: ["Arrive dry"] });
+    await add({ ideas: ["Brake in the rain", "Rent out bikes"] });
 
     await expect(show()).resolves.toMatchObject({
-      topics: [
-        { courses: ["Arrive dry", "Brake in the rain"], name: "Riders" },
-        { courses: ["Rent out bikes"], name: "Shops" },
-      ],
+      ideas: ["Arrive dry", "Brake in the rain", "Rent out bikes"],
     });
   });
 
   it("takes a product's courses off with it and brings them back, but never one the company hid", async () => {
-    const { add, name, place, product, show } = await academyFixture();
+    const { add, place, product, show } = await academyFixture();
 
-    await add({
-      shelves: [
-        { courses: [draft("Arrive dry", name), draft("Climb the hill", name)], for: "Riders" },
-      ],
-    });
+    await add({ ideas: ["Arrive dry", "Climb the hill"] });
 
     await db
       .update(tables.academyCourses)
@@ -166,31 +137,25 @@ describe("a company's academy", () => {
       .set({ archivedAt: new Date() })
       .where(eq(tables.products.id, product.id));
 
-    await expect(show()).resolves.toStrictEqual({ howTo: [], topics: [] });
+    await expect(show()).resolves.toStrictEqual({ howTo: [], ideas: [] });
 
     await db
       .update(tables.products)
       .set({ archivedAt: null })
       .where(eq(tables.products.id, product.id));
 
-    await expect(show()).resolves.toMatchObject({
-      topics: [{ courses: ["Arrive dry"], name: "Riders" }],
-    });
+    await expect(show()).resolves.toMatchObject({ ideas: ["Arrive dry"] });
   });
 
   it("follows the main language's order and pictures in every other language", async () => {
-    const { add, name, place, show } = await academyFixture();
+    const { add, place, show } = await academyFixture();
 
     await db
       .update(tables.brandSites)
       .set({ languages: ["en", "pt"] })
       .where(eq(tables.brandSites.organizationId, place.organizationId));
 
-    await add({
-      shelves: [
-        { courses: [draft("Arrive dry", name), draft("Climb the hill", name)], for: "Riders" },
-      ],
-    });
+    await add({ ideas: ["Arrive dry", "Climb the hill"] });
 
     const originals = await db.query.academyCourses.findMany({
       orderBy: { position: "asc" },
@@ -230,9 +195,7 @@ describe("a company's academy", () => {
       .set({ position: 9 })
       .where(eq(tables.academyCourses.courseId, originals[0]?.courseId ?? ""));
 
-    await expect(show()).resolves.toMatchObject({
-      topics: [{ courses: ["Climb the hill", "Arrive dry"] }],
-    });
+    await expect(show()).resolves.toMatchObject({ ideas: ["Climb the hill", "Arrive dry"] });
 
     const translated = await getAcademy({ ...place, language: "pt" });
 
@@ -250,29 +213,36 @@ describe("a company's academy", () => {
         {
           courses: ["First ride", "Long ride", "Group ride"].map((title) => draft(title, name)),
           product: name,
-          shelf: "Riders",
         },
       ],
-      shelves: [{ courses: [draft("Arrive dry", name)], for: "Riders" }],
+      ideas: ["Arrive dry"],
     });
 
     expect(pictures.map((courses) => courses.length)).toStrictEqual([1, 0]);
   });
 
-  it("changes the line for new customers only, and never one the company wrote", async () => {
-    const { add, name, place } = await academyFixture();
+  it("says what the page teaches by now in every language, and never over the company's words", async () => {
+    const { add, place } = await academyFixture();
+    const { organizationId } = place;
 
-    const readLine = () =>
-      db.query.brandPages.findFirst({ where: place }).then((page) => page?.line);
+    const readLine = (language = "en") =>
+      db.query.brandPages
+        .findFirst({ where: { language, organizationId } })
+        .then((page) => page?.line);
 
-    const shelf = (title: string) => [{ courses: [draft(`For ${title}`, name)], for: title }];
+    await db.insert(tables.brandPages).values([
+      { example: "", language: "pt", line: "Bicicletas.", organizationId },
+      { editedAt: new Date(), example: "", language: "es", line: "Nuestras.", organizationId },
+    ]);
 
-    await add({ promise: "Bikes for town.", shelves: shelf("Riders") });
-    await add({ promise: "Bikes, again.", shelves: shelf("riders") });
+    await add({ ideas: ["Arrive dry"], promise: "Bikes for town." });
 
     await expect(readLine()).resolves.toBe("Bikes for town.");
+    // Written again from the new one.
+    await expect(readLine("pt")).resolves.toBeNull();
+    await expect(readLine("es")).resolves.toBe("Nuestras.");
 
-    await add({ promise: "Bikes for town and for shops.", shelves: shelf("Shops") });
+    await add({ ideas: ["Rent out bikes"], promise: "Bikes for town and for shops." });
 
     await expect(readLine()).resolves.toBe("Bikes for town and for shops.");
 
@@ -281,14 +251,14 @@ describe("a company's academy", () => {
       .set({ editedAt: new Date(), line: "Ours." })
       .where(matching.brandPages(place));
 
-    await add({ promise: "Bikes for schools.", shelves: shelf("Schools") });
+    await add({ ideas: ["Ride with a class"], promise: "Bikes for schools." });
 
     await expect(readLine()).resolves.toBe("Ours.");
   });
 
   it("opens a course at its address in any language, until it leaves the page", async () => {
-    const { add, name, place, product } = await academyFixture();
-    await add({ shelves: [{ courses: [draft("Arrive dry", name)], for: "Riders" }] });
+    const { add, place, product } = await academyFixture();
+    await add({ ideas: ["Arrive dry"] });
 
     const { course } = foundRow(
       await db.query.academyCourses.findFirst({

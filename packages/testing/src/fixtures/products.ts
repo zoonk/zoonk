@@ -36,6 +36,7 @@ export async function productFixture(
       normalizedName: `testproduct${key.replaceAll("-", "")}`,
       slug: `test-product-${key}`,
       website: `https://product-${key}.test/`,
+      wordsOwedAt: null,
       ...fixtureProvenance(),
       ...attrs,
     })

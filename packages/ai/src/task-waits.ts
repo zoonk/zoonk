@@ -37,6 +37,7 @@ export const TASK_WAITS = {
   "coverage-check": "learner",
   "crop-endings": "learner",
   "describe-brand": "learner",
+  "describe-product": "soon",
   "draw-figure": "learner",
   "draw-lesson": "learner",
   "exam-identity-decision": "learner",
@@ -123,6 +124,7 @@ export const TASK_WAITS = {
   "mistake-cause": "later",
   "mistake-pattern": "later",
   "name-data": "learner",
+  "organize-academy": "soon",
   "own-material": "learner",
   "past-questions": "soon",
   // The answer it's for has someone waiting for its plan.
