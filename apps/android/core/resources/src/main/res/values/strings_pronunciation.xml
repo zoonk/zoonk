@@ -2,6 +2,7 @@
 <resources>
     <string name="pronunciation_title">Say it again</string>
     <string name="pronunciation_position">Sentence %1$s of %2$s</string>
+    <!-- [play-sound] A button that plays a sound. -->
     <string name="pronunciation_listen">Listen</string>
     <string name="pronunciation_options">Screen options</string>
     <string name="pronunciation_skip">Skip</string>

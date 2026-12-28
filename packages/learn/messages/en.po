@@ -12491,6 +12491,7 @@ msgctxt "aUHSNM"
 msgid "(heard as {heard})"
 msgstr "(heard as {heard})"
 
+#. [play-sound] A button that plays a sound.
 #: src/speech/listen-buttons.tsx
 msgctxt "zhvWvI"
 msgid "Listen"
