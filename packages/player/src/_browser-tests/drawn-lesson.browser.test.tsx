@@ -68,6 +68,32 @@ describe("a lesson on its drawing", () => {
 
   afterEach(() => commands.emulateMedia(DEVICE_DEFAULTS));
 
+  it("keeps a drawing played when the lesson's start fails and the learner comes back", async () => {
+    const lesson = gearsFrom(WATCH);
+    const failing = Promise.withResolvers<{ reason: "failed" }>();
+
+    const adapters = buildAdapters(lesson, {
+      startLesson: () => failing.promise,
+      updateLessonPlace: async () => ({ status: "updated" }),
+    });
+
+    const left = renderLessonPlayer({ adapters, lesson });
+    await pedal().click();
+
+    await expect.element(button("Continue")).toBeVisible();
+
+    failing.resolve({ reason: "failed" });
+
+    await expect.element(button("Try again")).toBeVisible();
+
+    left.unmount();
+    renderLessonPlayer({ adapters, lesson });
+
+    await expect.element(button("Continue")).toBeVisible();
+
+    localStorage.clear();
+  });
+
   it("goes on from a watch only once it was played, and shows it finished on the way back", async () => {
     renderLessonPlayer({ lesson: gearsFrom(WATCH) });
 

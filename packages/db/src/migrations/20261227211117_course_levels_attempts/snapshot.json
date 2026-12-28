@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f80a1d3d-2ae7-463e-b2fa-207f0dc3f62c",
+  "prevIds": ["89858a4d-2b40-4340-b182-a340febde312", "454d4e18-c284-4481-a8f6-9c1b2c40efcc"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "courses", "levels_attempts"],
+      "writes": [
+        "s|col|public.courses.levels_attempts",
+        "n|col|public.courses.levels_attempts",
+        "e|col|public.courses.levels_attempts"
+      ],
+      "reads": ["n|tbl|public.courses", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "courses",
+        "name": "levels_attempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

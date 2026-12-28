@@ -43,7 +43,7 @@ import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-o
 import { getStartMock } from "../_test-utils/start-mock";
 import { skillLessonOrderWorkflow } from "../plans/skill-lesson-order-workflow";
 import { courseDetailsWorkflow, courseIconWorkflow } from "./course-details-workflow";
-import { courseOutlineWorkflow } from "./course-outline-workflow";
+import { courseLevelsWorkflow, courseOutlineWorkflow } from "./course-outline-workflow";
 import { saveOutlineChapterStep, writeOutlineBandStep } from "./steps/course-outline-steps";
 
 type SkillGraph = Awaited<ReturnType<typeof generateSkillGraph>>["data"];
@@ -369,7 +369,6 @@ async function writeAfterEarlyAttempt(firstStatus: "completed" | "failed") {
       country: null,
       courseTitle: course.title,
       extensions: [],
-      isNewBand: true,
       level: "overview",
       material: null,
       nextPosition: 0,
@@ -378,6 +377,7 @@ async function writeAfterEarlyAttempt(firstStatus: "completed" | "failed") {
       skills: bandSkills,
       taughtElsewhere: [],
       withoutTools: false,
+      writesWholeBand: true,
     },
     scope,
     waitedSkillId: bandSkills[0]?.id,
@@ -1105,6 +1105,11 @@ describe(courseOutlineWorkflow, () => {
         courseDetailsWorkflow,
         [{ analytics: undefined, courseId: course.id }],
         { hook: { token: `course-details:${course.id}` } },
+      ],
+      [
+        courseLevelsWorkflow,
+        [{ courseId: course.id }],
+        { hook: { token: `course-levels:${course.id}` } },
       ],
     ]);
   });

@@ -89,6 +89,8 @@ export type LessonStartOutcome =
       answers: LessonRunAnswers;
       clockId: string | null;
       hyperdrive: LessonRunHyperdrive;
+      /** Whether the run is a guest's, the only kind that takes up a visitor's work. */
+      isGuest?: boolean;
       /** Whose run it is: answers not saved yet are kept on the device under this learner. */
       learnerId: string;
       optionalStepIds?: string[];
@@ -161,6 +163,17 @@ export type RunCode = (input: {
 
 export type ExampleLine = { line: string | null };
 
+export type LessonViewer = {
+  /** Guests whose progress moved to this learner. */
+  guestIds?: string[];
+  guestRuns?: { guestId: string; runId: string }[];
+  isGuest?: boolean;
+  /** Null for a visitor, whose first action makes a guest. */
+  learnerId: string | null;
+  /** The guest a visitor became on this visit. */
+  madeGuest?: { current: string | null };
+};
+
 /** Hosts own auth and transport; omitting an optional adapter disables its controls. */
 export type LessonPlayerAdapters = {
   /** Retries must reuse the answer's `attemptId` so the server records it only once. */
@@ -169,6 +182,8 @@ export type LessonPlayerAdapters = {
     practiceAction?: "prepare" | "defer" | "record";
     recording?: string;
     answer: LessonStepAnswer;
+    /** When it was given, only for one given before the run started. */
+    answeredAt?: string;
     attemptId: string;
     durationMs: number;
     retryRound?: number;
@@ -217,7 +232,11 @@ export type LessonPlayerAdapters = {
    */
   setReadingScript?: (script: ReadingScript) => Promise<boolean>;
   updateLessonPlace?: (input: LessonPlaceInput) => Promise<LessonPlaceOutcome | null>;
-  startLesson: (input?: { runId: string }) => Promise<LessonStartOutcome>;
+  /** `onGuest`: a visitor's start made a guest, told at once since the start itself can still fail. */
+  startLesson: (
+    input?: { runId: string },
+    options?: { onGuest?: (guestId: string) => void },
+  ) => Promise<LessonStartOutcome>;
   /**
    * Must outlive the page, since a pause goes out as it hides. Resolves `null` when the
    * transition didn't get through, so it's sent again under the same sequence.

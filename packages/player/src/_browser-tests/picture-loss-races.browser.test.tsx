@@ -370,6 +370,6 @@ describe("picture loss during a lesson", () => {
 
     await expect.element(page.getByText(picture.content.question)).toBeVisible();
     await expect.element(page.getByText(PICTURE_READY)).toBeVisible();
-    expect(startLesson).toHaveBeenLastCalledWith({ runId: run.runId });
+    expect(startLesson.mock.lastCall?.[0]).toStrictEqual({ runId: run.runId });
   });
 });

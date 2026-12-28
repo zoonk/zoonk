@@ -149,6 +149,30 @@ describe(writeCourseDetails, () => {
     expect(stored.categories.map((item) => item.category)).toStrictEqual(["health", "science"]);
   });
 
+  it("replaces the page of a course from before learning v2 all at once, and never again", async () => {
+    const organization = await aiOrganizationFixture();
+
+    const course = await outlinedCourse({
+      description: "The old description",
+      landingPage: storedLandingPage,
+      organizationId: organization.id,
+      runId: null,
+    });
+
+    await courseCategoryFixture({ category: "arts", courseId: course.id });
+    await writeCourseDetails({ courseId: course.id });
+
+    const stored = await readCourse(course.id);
+
+    expect(stored).toMatchObject({
+      description: details.description,
+      landingPage: details.landingPage,
+    });
+
+    expect(stored.categories.map((item) => item.category)).toStrictEqual(["health", "science"]);
+    await expect(writeCourseDetails({ courseId: course.id })).resolves.toBe("skipped");
+  });
+
   it("lists a language course under languages whatever the model says", async () => {
     const course = await outlinedCourse({ targetLanguage: "es", title: "Espanhol" });
 
@@ -242,6 +266,7 @@ describe(writeCourseDetails, () => {
     const course = await examCourse({
       description: "IELTS, part by part",
       landingPage: storedLandingPage,
+      runId: null,
       targetLanguage: "en",
       title: "IELTS",
     });

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getHookByToken, getRun } from "workflow/api";
 import { HookNotFoundError } from "workflow/errors";
 import { mockLastRunEvent } from "../../../mocks/workflow-runtime";
+import { WRITTEN_AHEAD } from "./outline-tokens";
 import { isOutlining } from "./read-outline-run";
 import { claimCourseOutlineStep } from "./steps/course-outline-steps";
 
@@ -52,7 +53,7 @@ describe(isOutlining, () => {
     await expect(getCourseOutlineOwner(course.id)).resolves.toBe("retry");
   });
 
-  it("follows a preparation before the claim, then a replacement even while the old owner is stalled", async () => {
+  it("follows a preparation before the claim, then a replacement even while the old owner is stalled, but never a level written ahead of everyone", async () => {
     const courseId = crypto.randomUUID();
     const goalId = crypto.randomUUID();
     const input = { courseId, goalId, lessonsAskedAt: Date.now(), runId: "stalled" };
@@ -65,7 +66,8 @@ describe(isOutlining, () => {
         throw new HookNotFoundError(token);
       }
 
-      return { runId } as Awaited<ReturnType<typeof getHookByToken>>;
+      const metadata = Promise.resolve(runId === "ahead" ? WRITTEN_AHEAD : undefined);
+      return { metadata, runId } as Awaited<ReturnType<typeof getHookByToken>>;
     });
 
     vi.mocked(getRun).mockReturnValue({
@@ -94,5 +96,9 @@ describe(isOutlining, () => {
     holders.set(`course-outline:${courseId}`, "replacement");
 
     await expect(isOutlining(input)).resolves.toBe(true);
+
+    holders.set(`course-outline:${courseId}`, "ahead");
+
+    await expect(isOutlining(input)).resolves.toBe(false);
   });
 });

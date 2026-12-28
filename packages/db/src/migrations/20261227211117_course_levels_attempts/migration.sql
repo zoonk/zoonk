@@ -1,0 +1,1 @@
+ALTER TABLE "courses" ADD COLUMN "levels_attempts" integer DEFAULT 0 NOT NULL;

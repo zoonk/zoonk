@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6b5dcd94-067e-4e78-bad6-04756b517165",
+  "prevIds": ["89858a4d-2b40-4340-b182-a340febde312", "454d4e18-c284-4481-a8f6-9c1b2c40efcc"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "users", "guest_ids"],
+      "writes": [
+        "s|col|public.users.guest_ids",
+        "n|col|public.users.guest_ids",
+        "e|col|public.users.guest_ids"
+      ],
+      "reads": ["n|tbl|public.users", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "guest_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "ARRAY[]",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

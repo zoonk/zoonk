@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -23,9 +24,12 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LessonPlace
+import com.zoonk.api.models.LessonPlaceInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -42,6 +46,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
 @org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
@@ -66,7 +71,7 @@ class LessonStartTest {
     ): LessonPlayerViewModel {
         val cache = AppCache(session, backgroundScope)
         val drafts = draftStore ?: DraftStore(folder.newFolder(), backgroundScope, dispatcher)
-        drafts.follow { DraftsChange("ana") }
+        drafts.follow { DraftsChange(session.current!!.accountId) }
         return LessonPlayerViewModel(
             lessonId = LESSON_ID,
             studySessionId = null,
@@ -1027,6 +1032,96 @@ class LessonStartTest {
             assertEquals(LessonPhase.Completed, vm.state.value?.phase)
             assertEquals("completion records the held answer once", listOf("quiz"), api.checks.map { it.first })
         }
+
+    /** A guest answers and writes while the start is on its way, it fails, they leave and sign up. */
+    @Test fun answersGivenBeforeAStartThatFailedComeBackAndGoToTheNextRun() =
+        runTest(dispatcher) {
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            val written = LessonAnswer.Typed("Warm air rises")
+            val account = session.current
+            session.session = AuthenticatedSession("guest", "guest-token", "guest-local")
+            api.startGate = CompletableDeferred()
+            api.startFailures = 1
+            lesson = playable(listOf(checkStep(ONE), explanationStep(FIRST), typedAnswerStep(TWO), explanationStep(LAST)))
+            api.load = LessonLoad.Ready(lesson)
+            val left = player(tapped = true, draftStore = drafts)
+            left.open(lesson)
+            runCurrent()
+            left.act()
+            left.select(LessonAnswer.Check("right"))
+            left.check()
+            repeat(2) { left.dispatch(LessonAction.Continue) }
+            left.select(written)
+            left.check()
+            advanceUntilIdle()
+            api.startGate!!.complete(Unit)
+            advanceUntilIdle()
+            assertTrue("start failed", left.state.value?.run is LessonRun.Refused)
+            val places = LessonPlaceSaves(api, AppCache(session, backgroundScope))
+            settle { places.unstarted(drafts, session.current!!, LESSON_ID).any { it.stepId.toString() == TWO } }
+            left.viewModelScope.cancel()
+            session.session = account
+            drafts.follow { DraftsChange("ana", moveFrom = "guest") }
+            lesson = lesson.copy(guestIds = listOf("guest"))
+            api.load = LessonLoad.Ready(lesson)
+
+            api.startGate = CompletableDeferred()
+            val opened = player(tapped = true, draftStore = drafts)
+            opened.open(lesson)
+            settle { opened.shown.currentStep?.id == TWO }
+
+            assertEquals(true, opened.shown.results[ONE]?.isCorrect)
+            assertEquals(written, opened.shown.answers[TWO])
+            assertTrue(api.checks.isEmpty())
+
+            api.startGate!!.complete(Unit)
+            settle { api.checks.isNotEmpty() && opened.shown.run is LessonRun.Started }
+
+            val (stepId, sent) = api.checks.single()
+            assertEquals(ONE to UUID.fromString(RUN_ID), stepId to sent.runId)
+            assertNotNull("the server judges it by when it was given", sent.answeredAt)
+            assertEquals(TWO, opened.shown.currentStep?.id)
+            assertEquals(written, opened.shown.answers[TWO])
+        }
+
+    @Test fun aGuestsPlaceIsKeptBesideTheOneTheirAccountAlreadyHad() =
+        runTest(dispatcher) {
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            val saves = LessonPlaceSaves(api, AppCache(session, backgroundScope))
+            val account = session.current!!
+            val guest = AuthenticatedSession("guest", "guest-token", "guest-local")
+
+            listOf(account to ONE, guest to TWO).forEach { (learner, step) ->
+                session.session = learner
+                drafts.follow { DraftsChange(learner.accountId) }
+                saves.save(drafts, learner, LESSON_ID, LessonPlaceInput(place = placeAt(step), runId = NO_RUN))
+                settle { saves.unstarted(drafts, learner, LESSON_ID).isNotEmpty() }
+            }
+            session.session = account
+            drafts.follow { DraftsChange(account.accountId, moveFrom = guest.accountId) }
+
+            repeat(2) {
+                val kept = saves.unstarted(drafts, account, LESSON_ID, listOf(guest.accountId))
+                assertEquals(setOf(ONE, TWO), kept.map { it.stepId.toString() }.toSet())
+            }
+        }
+
+    private fun placeAt(step: String) =
+        LessonPlace(
+            atMap = false,
+            examples = emptyList(),
+            guesses = emptyList(),
+            missing = emptyList(),
+            samples = emptyList(),
+            stepId = UUID.fromString(step),
+        )
+
+    private suspend fun TestScope.settle(isDone: suspend () -> Boolean) {
+        while (!isDone()) {
+            runCurrent()
+            kotlinx.coroutines.yield()
+        }
+    }
 
     private companion object {
         const val FIRST = "00000000-0000-4000-8000-000000000201"

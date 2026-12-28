@@ -10,6 +10,7 @@ export async function checkLessonStep({
   ...input
 }: {
   answer: LessonStepAnswer;
+  answeredAt?: string;
   attemptId?: string;
   durationMs: number;
   runId: string;

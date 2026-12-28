@@ -4,6 +4,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { mockSession } from "../_test-utils/mock-session";
 import { CAPSULE_LEDGER_KIND } from "../milestones/award-milestones";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
@@ -177,6 +178,20 @@ describe(getLessonVisit, () => {
     await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toStrictEqual({
       resume: [],
       saved: false,
+    });
+  });
+
+  it("names the guest who became the learner, even one whose first lesson never started", async () => {
+    const [{ lesson, user: guest }, account] = await Promise.all([
+      setupPlayableLesson({ guest: true }),
+      userFixture(),
+    ]);
+
+    await linkGuestAccount({ account, guestUserId: guest.id });
+    mockSession(account.id);
+
+    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+      guestIds: [guest.id],
     });
   });
 });
