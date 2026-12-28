@@ -10,7 +10,7 @@ import {
   getPreviewAccess,
   getProject,
 } from "./app-env.mts";
-import { BUILD_ENV, PROJECTS, requiredEnv } from "./config.mts";
+import { PROJECTS, getBuildEnv, requiredEnv } from "./config.mts";
 import { sandboxManifest } from "./sandbox-manifest.mts";
 
 /**
@@ -148,6 +148,28 @@ export async function cancelBuilds({ runId }: { runId?: string } = {}): Promise<
   await Promise.all(PROJECTS.map((project) => cancelProject(project)));
 }
 
+/**
+ * Without a build of its own, a branch would continue from the last release's. That one is days
+ * older, which takes longer than starting over.
+ */
+async function hasPreview(project: Project): Promise<boolean> {
+  const { deployments } = z
+    .object({ deployments: z.array(z.unknown()) })
+    .parse(
+      await vercel({
+        path: "/v6/deployments",
+        query: {
+          branch: requiredEnv("DEPLOY_REF"),
+          limit: "1",
+          projectId: project.id,
+          state: "READY",
+        },
+      }),
+    );
+
+  return deployments.length > 0;
+}
+
 async function deployApp({
   access,
   project,
@@ -167,9 +189,12 @@ async function deployApp({
 
   const env = getAppEnv({ access, project, target, urls });
 
+  const saves = target === "preview" && !project.fromNothing;
+  const continues = saves && (await hasPreview(project));
+
   const response = await vercel({
     body: {
-      build: { env: { ...env, ...BUILD_ENV } },
+      build: { env: { ...env, ...getBuildEnv({ saves }) } },
       env,
       gitSource: {
         ref: requiredEnv("DEPLOY_REF"),
@@ -193,7 +218,7 @@ async function deployApp({
     },
     method: "POST",
     path: "/v13/deployments",
-    query: { forceNew: "1", withCache: "1" },
+    query: { forceNew: "1", ...(continues ? { withCache: "1" } : {}) },
   });
 
   const deployment = z.object({ id: z.string(), target: z.string().nullish() }).parse(response);
