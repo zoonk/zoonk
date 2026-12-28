@@ -63,7 +63,7 @@ enum AnalyticsConsent: Equatable {
 }
 
 /// PostHog counts only learners who share usage data. It's set up the first time one does, so
-/// nothing reaches PostHog before, and only Release builds name a project.
+/// nothing reaches PostHog before, and only Release builds name a project. A release test never does.
 @MainActor
 enum UsageAnalytics {
   private static let configuration = makeConfiguration()
@@ -139,7 +139,7 @@ enum UsageAnalytics {
   }
 
   private static func makeConfiguration() -> PostHogConfig? {
-    guard
+    guard !AppVersion.isReleaseTest,
       let projectToken = Bundle.main.object(forInfoDictionaryKey: "ZoonkPostHogProjectToken")
         as? String,
       let host = Bundle.main.object(forInfoDictionaryKey: "ZoonkPostHogHost") as? String
