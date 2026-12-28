@@ -47,22 +47,24 @@ struct PagePublication: View {
     Group {
       if let date = blockedUntil {
         notYet(date)
-      } else if page.username == nil {
-        address
       } else {
-        review
-      }
-    }.sheetClose(isDisabled: request.busy) { dismiss() }
-      .interactiveDismissDisabled(request.busy)
-      .presentsSheet(
-        isPresented: $fixDetails, onDismiss: { request.visit.outcome = nil },
-        content: {
-          NavigationStack {
-            PageDetailsEditor(page: page, issue: request.issue).toolbarTitleDisplayMode(.inline)
+        NavigationStack {
+          Group {
+            if page.username == nil { address } else { review }
           }
+          .toolbarTitleDisplayMode(.inline)
+          .sheetClose(isDisabled: request.busy) { dismiss() }
         }
-      )
-      .onVisitEnd { request.visit.leave() }
+      }
+    }
+    .interactiveDismissDisabled(request.busy)
+    .presentsSheet(
+      isPresented: $fixDetails, onDismiss: { request.visit.outcome = nil },
+      content: {
+        PageDetailsEditor(page: page, issue: request.issue)
+      }
+    )
+    .onVisitEnd { request.visit.leave() }
   }
 
   private var address: some View {
@@ -112,33 +114,39 @@ struct PagePublication: View {
   }
 
   private func notYet(_ date: String) -> some View {
-    ZoonkList {
-      AccessibilityStack(spacing: 16) {
-        if !date.isEmpty { DateLeaf(isoDate: date, size: .page, today: "0000-01-01") }
-        Text(
-          "Public pages are for people 18 and over. You can publish yours from this day.",
-          tableName: "People", comment: "The date is shown beside this message.")
-      }.listRowSeparator(.hidden)
-      Button {
-        feedback = true
-      } label: {
-        Text("Wrong year?", tableName: "People", comment: "Ask for help correcting a birth year.")
-      }
-      .feedbackSheet(
-        isPresented: $feedback,
-        context: FeedbackContext(screen: "page-publish", reportType: .birthYear), isReport: true)
-    }.navigationTitle(
-      Text(
-        "Just for you, for now", tableName: "People",
-        comment: "Your page stays private until you turn 18.")
-    )
-    .bottomBar {
+    DetailsSheet(title: Text(verbatim: "")) {
+      StateMessage {
+        Label {
+          Text(
+            "Just for you, for now", tableName: "People",
+            comment: "Your page stays private until you turn 18.")
+        } icon: {
+          Image(systemName: "lock")
+        }
+      } description: {
+        AccessibilityStack(spacing: 16) {
+          if !date.isEmpty { DateLeaf(isoDate: date, size: .page, today: "0000-01-01") }
+          Text(
+            "Public pages are for people 18 and over. You can publish yours from this day.",
+            tableName: "People", comment: "The date is shown beside this message.")
+        }
+      } actions: {
+        Button {
+          feedback = true
+        } label: {
+          Text("Wrong year?", tableName: "People", comment: "Ask for help correcting a birth year.")
+            .softLink()
+        }.buttonStyle(.plain)
+      }.listBlock().listRowSeparator(.hidden)
+    } footer: {
       Button {
         dismiss()
       } label: {
         Text("Got it", tableName: "People", comment: "Close the age notice.")
       }.buttonStyle(.mainAction)
-    }
+    }.feedbackSheet(
+      isPresented: $feedback,
+      context: FeedbackContext(screen: "page-publish", reportType: .birthYear), isReport: true)
   }
 
   private var review: some View {
@@ -284,46 +292,64 @@ struct PagePublication: View {
 }
 
 struct RemovedPage: View {
+  let page: OwnPage
+
+  var body: some View {
+    HStack(alignment: .top, spacing: 12) {
+      Image(systemName: "eye.slash").typeStyle(.sheetTitle).foregroundStyle(.warning)
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 4) {
+        Text("We took your page down", tableName: "People", comment: "Staff removed this page.")
+          .typeStyle(.sheetTitle)
+        reason.typeStyle(.body)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(16)
+    .background(Color.warning.opacity(0.1), in: .rect(cornerRadius: Radius.xl))
+    .listBlock().rowInsets(.bottom, 4).listRowSeparator(.hidden)
+  }
+
+  @ViewBuilder private var reason: some View {
+    switch page.removedReason {
+    case .impersonation:
+      Text(
+        "It looks like it’s about someone else.", tableName: "People",
+        comment: "Reason for a review.")
+    case .offensive:
+      Text("Something on it is offensive.", tableName: "People", comment: "Reason for a review.")
+    case .spam: Text("It looks like spam.", tableName: "People", comment: "Reason for a review.")
+    case .other, nil:
+      Text(
+        "Something on it breaks our rules.", tableName: "People", comment: "Reason for a review.")
+    default: EmptyView()
+    }
+  }
+}
+
+struct ReviewButton: View {
   @Environment(PeopleStore.self) private var store
   let request: VisitRequest<Bool>
-  let page: OwnPage
+  let asked: Bool
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Label {
-        Text("We took your page down", tableName: "People", comment: "Staff removed this page.")
-          .typeStyle(.rowTitle)
-      } icon: {
-        Image(systemName: "eye.slash")
-      }
-      switch page.removedReason {
-      case .impersonation:
-        Text(
-          "It looks like it’s about someone else.", tableName: "People",
-          comment: "Reason for a review.")
-      case .offensive:
-        Text("Something on it is offensive.", tableName: "People", comment: "Reason for a review.")
-      case .spam: Text("It looks like spam.", tableName: "People", comment: "Reason for a review.")
-      case .other:
-        Text(
-          "Something on it breaks our rules.", tableName: "People", comment: "Reason for a review.")
-      default: EmptyView()
-      }
-      if page.isReviewAsked || request.outcome == true {
-        Text("Asked for a review", tableName: "People", comment: "A review is pending.")
-      } else {
-        BusyButton(isBusy: request.isRunning) {
-          request.run {
-            await store.changePeople([.myPage]) { client in
-              _ = try await client.requestPageReview(body: .json(.init())).noContent
-            }
+    VStack(spacing: 8) {
+      if request.outcome == false { PageIssueNote(issue: .failed) }
+      BusyButton(isBusy: request.isRunning) {
+        request.run {
+          await store.changePeople([.myPage]) { client in
+            _ = try await client.requestPageReview(body: .json(.init())).noContent
           }
-        } label: {
+        }
+      } label: {
+        if asked {
+          Text("Asked for a review", tableName: "People", comment: "A review is pending.")
+        } else {
           Text(
             "Ask for a review", tableName: "People",
             comment: "Ask staff to reconsider removing your page.")
-        }.buttonStyle(.outline)
-        if request.outcome == false { PageIssueNote(issue: .failed) }
-      }
+        }
+      }.buttonStyle(.mainAction).disabled(asked)
     }
   }
 }

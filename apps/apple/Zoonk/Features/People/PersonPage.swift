@@ -48,7 +48,7 @@ struct PersonHeader: View {
   @Environment(AppRouter.self) private var router
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 8) {
       AccessibilityStack(spacing: 16) {
         if let edit {
           Button {
@@ -63,18 +63,22 @@ struct PersonHeader: View {
         }
         HeroTitle(name)
       }
-      if let headline { PersonHeadline(value: headline) }
-      if let line {
-        Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground)
-      } else if let edit {
-        Button {
-          edit(.details)
-        } label: {
-          Text("Add a line about you", tableName: "People", comment: "Write a short introduction.")
+      VStack(alignment: .leading, spacing: 4) {
+        if let headline { PersonHeadline(value: headline) }
+        if let line {
+          Text(verbatim: line).foregroundStyle(.mutedForeground)
+        } else if let edit {
+          Button {
+            edit(.details)
+          } label: {
+            Text(
+              "Add a line about you", tableName: "People", comment: "Write a short introduction."
+            )
             .foregroundStyle(.mutedForeground)
-        }.buttonStyle(.plain)
-      }
-      FlowLayout(spacing: 14, rowSpacing: 6) {
+          }.buttonStyle(.plain)
+        }
+      }.typeStyle(.reading)
+      FlowLayout(spacing: 12, rowSpacing: 6) {
         if let own, own.state != ._public {
           Label {
             Text("Only you see this", tableName: "People", comment: "The page is private.")
@@ -85,15 +89,12 @@ struct PersonHeader: View {
         if let place { Text(verbatim: place) }
         if let belt, let color = ProgressBelt(rawValue: belt.color.rawValue) {
           HStack(spacing: 6) {
-            Belt(belt: color).frame(width: 24, height: 17)
-            Text(color.localizedTitle)
-            Text(verbatim: String(belt.level))
+            Belt(belt: color).frame(width: 20, height: 16)
+            Text(verbatim: "\(String(localized: color.shortTitle)) \(belt.level)")
           }.accessibilityElement(children: .combine)
         }
-        SocialLinks(links: links.compactMap(URL.init(string:)))
-      }.foregroundStyle(.mutedForeground).typeStyle(.meta)
-      if let addresses = own?.addresses {
-        FlowLayout(spacing: 16, rowSpacing: 6) {
+        SocialLinks(links: links.compactMap(URL.init(string:)), inline: true)
+        if let addresses = own?.addresses {
           Label {
             Text(verbatim: addresses.page.label)
           } icon: {
@@ -112,15 +113,15 @@ struct PersonHeader: View {
               }
             } icon: {
               Image(systemName: "globe")
-            }
+            }.contentShape(.rect.inset(by: -10))
           }.buttonStyle(.plain)
-        }.typeStyle(.meta).foregroundStyle(.mutedForeground)
-      }
-    }.listBlock().listRowSeparator(.hidden)
+        }
+      }.typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
+    }.listBlock().rowInsets(.bottom, 0).listRowSeparator(.hidden)
   }
 
   private var avatar: some View {
-    AccountAvatar(name: name, image: photo, size: 56)
+    AccountAvatar(name: name, image: photo, size: 52)
   }
 }
 
@@ -129,23 +130,27 @@ struct PersonHeadline: View {
   let value: PeopleSchema.ProfileHeadline
   var hasLink = true
   var body: some View {
-    if hasLink, let brand = value.brand?.value1 {
-      Button {
-        router.open(.brand(slug: brand.slug))
-      } label: {
-        HStack(spacing: 6) {
-          CompanyMark(brand.mark, size: 20)
-          words
-        }
-      }.buttonStyle(.plain)
-    } else {
-      words
-    }
-  }
-  private var words: Text {
     Text(
-      "\(value.title) at \(value.placeName)", tableName: "People",
-      comment: "Current job title and company or school.")
+      "\(value.title) at \(place)", tableName: "People",
+      comment: "Current job title and company or school."
+    )
+    .tint(Color(.foreground))
+    .environment(
+      \.openURL,
+      OpenURLAction { _ in
+        guard let brand = value.brand?.value1 else { return .discarded }
+        router.open(.brand(slug: brand.slug))
+        return .handled
+      })
+  }
+
+  private var place: AttributedString {
+    var place = AttributedString(value.placeName)
+    if hasLink, let brand = value.brand?.value1 {
+      place.link = URL(string: "https://zoonk.com")?.appending(path: "b/\(brand.slug)")
+      place.underlineStyle = .softLink
+    }
+    return place
   }
 }
 
@@ -192,12 +197,12 @@ struct PersonRole: View {
     VStack(alignment: .leading, spacing: 6) {
       AccessibilityStack(spacing: 8) {
         HStack(spacing: 6) {
-          Text(verbatim: title).typeStyle(.rowTitle)
+          Text(verbatim: title).typeStyle(.reading.weight(.semibold))
           if confirmed { VerifiedMark() }
           if !shown { HiddenOnPage() }
         }
         Spacer(minLength: 0)
-        years.typeStyle(.meta).foregroundStyle(.mutedForeground)
+        years.typeStyle(.data).foregroundStyle(.mutedForeground)
       }
       if let line { Text(verbatim: line).typeStyle(.body).foregroundStyle(.mutedForeground) }
     }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
@@ -230,29 +235,30 @@ struct PlaceRows<Content: View>: View {
   let school: Bool
   @ViewBuilder let content: Content
   var body: some View {
-    HStack(alignment: .top, spacing: 12) {
+    HStack(alignment: .top, spacing: 16) {
       if let brand {
         Button {
           router.open(.brand(slug: brand.slug))
         } label: {
-          CompanyMark(brand.mark, size: 44)
+          CompanyMark(brand.mark, size: 48)
         }
         .buttonStyle(.plain).accessibilityLabel(Text(verbatim: brand.name))
       } else {
-        Image(systemName: school ? "graduationcap" : "briefcase").frame(width: 44, height: 44)
+        Image(systemName: school ? "graduationcap" : "briefcase").frame(width: 48, height: 48)
           .background(.muted, in: RoundedRectangle(cornerRadius: Radius.lg)).accessibilityHidden(
             true)
       }
-      VStack(alignment: .leading, spacing: 10) {
+      VStack(alignment: .leading, spacing: 4) {
         if let brand {
           Button {
             router.open(.brand(slug: brand.slug))
           } label: {
-            Text(verbatim: brand.name).typeStyle(.meta)
+            Text(verbatim: brand.name).typeStyle(.body.weight(.medium)).foregroundStyle(
+              .mutedForeground)
           }
           .buttonStyle(.plain)
         } else {
-          Text(verbatim: name).typeStyle(.meta).foregroundStyle(.mutedForeground)
+          Text(verbatim: name).typeStyle(.body.weight(.medium)).foregroundStyle(.mutedForeground)
         }
         content
       }.frame(maxWidth: .infinity, alignment: .leading)
@@ -371,9 +377,8 @@ struct InterestLabel: View {
     if let kind = InterestKind(rawValue: verb) {
       HStack(spacing: 12) {
         Image(systemName: kind.icon).accessibilityLabel(kind.title)
-        AccessibilityStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
           Text(verbatim: title).typeStyle(.rowTitle)
-          Spacer(minLength: 0)
           if let line { Text(verbatim: line).foregroundStyle(.mutedForeground).typeStyle(.meta) }
         }
       }.frame(maxWidth: .infinity, alignment: .leading)

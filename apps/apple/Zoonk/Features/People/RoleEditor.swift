@@ -163,13 +163,13 @@ struct RoleEditor: View {
           }
         }
       } else {
-        TextField(
+        LabeledTextField(
           text: Binding(
             get: { place },
             set: {
               place = $0
               organization = nil
-            })
+            }), prompt: Text(verbatim: "")
         ) { placeLabel }
         .task(id: place.pageWords) {
           let words = place.pageWords

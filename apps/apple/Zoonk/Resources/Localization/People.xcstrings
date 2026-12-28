@@ -526,6 +526,15 @@
     },
     "YYYY" : {
       "comment" : "Four digits of your birth year."
+    },
+    "A photo and a sentence are enough." : {
+      "comment" : "How to describe a project."
+    },
+    "Something you made or did" : {
+      "comment" : "A project on an empty page."
+    },
+    "What you like to read, watch and do" : {
+      "comment" : "An empty list of interests."
     }
   },
   "version" : "1.0"

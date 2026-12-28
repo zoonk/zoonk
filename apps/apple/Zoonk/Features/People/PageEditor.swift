@@ -40,22 +40,18 @@ struct PageEditor: View {
   let form: PageForm
   let published: () -> Void
   var body: some View {
-    NavigationStack {
-      if let page = store.own.value {
-        Group {
-          switch form {
-          case .details: PageDetailsEditor(page: page)
-          case .photo: PagePhoto(page: page)
-          case .cv: PageFile()
-          case .publish: PagePublication(page: page, published: published)
-          case .job(let id): RoleEditor(page: page, school: false, id: id)
-          case .school(let id): RoleEditor(page: page, school: true, id: id)
-          case .skill(let id): SkillEditor(page: page, id: id)
-          case .project(let id): ProjectEditor(page: page, id: id)
-          case .interest(let id): InterestEditor(page: page, id: id)
-          case .order(let tab): PageOrder(page: page, tab: tab)
-          }
-        }.toolbarTitleDisplayMode(.inline)
+    if let page = store.own.value {
+      switch form {
+      case .details: PageDetailsEditor(page: page)
+      case .photo: PagePhoto(page: page)
+      case .cv: PageFile()
+      case .publish: PagePublication(page: page, published: published)
+      case .job(let id): RoleEditor(page: page, school: false, id: id)
+      case .school(let id): RoleEditor(page: page, school: true, id: id)
+      case .skill(let id): SkillEditor(page: page, id: id)
+      case .project(let id): ProjectEditor(page: page, id: id)
+      case .interest(let id): InterestEditor(page: page, id: id)
+      case .order(let tab): PageOrder(page: page, tab: tab)
       }
     }
   }
@@ -86,49 +82,51 @@ struct PageFields<Content: View>: View {
   @State private var asksRemoval = false
 
   var body: some View {
-    Form {
-      content
-      if let issue = request.issue { PageIssueNote(issue: issue) }
-    }.disabled(request.busy)
-      .navigationTitle(title)
-      .sheetClose(isDisabled: request.busy) { dismiss() }
-      .interactiveDismissDisabled(request.busy)
-      .toolbar {
-        if removal != nil {
-          ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-              Button(role: .destructive) {
-                asksRemoval = true
+    NavigationStack {
+      Form {
+        content
+        if let issue = request.issue { PageIssueNote(issue: issue) }
+      }.disabled(request.busy)
+        .navigationTitle(title).toolbarTitleDisplayMode(.inline)
+        .sheetClose(isDisabled: request.busy) { dismiss() }
+        .interactiveDismissDisabled(request.busy)
+        .toolbar {
+          if removal != nil {
+            ToolbarItem(placement: .topBarTrailing) {
+              Menu {
+                Button(role: .destructive) {
+                  asksRemoval = true
+                } label: {
+                  Text("Remove", tableName: "People", comment: "Remove a row from your page.")
+                }
               } label: {
-                Text("Remove", tableName: "People", comment: "Remove a row from your page.")
-              }
-            } label: {
-              Label {
-                Text("More", tableName: "People")
-              } icon: {
-                Image(systemName: "ellipsis")
+                Label {
+                  Text("More", tableName: "People")
+                } icon: {
+                  Image(systemName: "ellipsis")
+                }
               }
             }
           }
         }
-      }
-      .confirmationDialog(Text("Remove", tableName: "People"), isPresented: $asksRemoval) {
-        if let removal {
-          Button(role: .destructive) {
-            request.run({ await store.save(removal) }) { dismiss() }
-          } label: {
-            Text("Remove", tableName: "People")
+        .confirmationDialog(Text("Remove", tableName: "People"), isPresented: $asksRemoval) {
+          if let removal {
+            Button(role: .destructive) {
+              request.run({ await store.save(removal) }) { dismiss() }
+            } label: {
+              Text("Remove", tableName: "People")
+            }
           }
         }
-      }
-      .bottomBar {
-        BusyButton(isBusy: request.busy) {
-          request.run(save) { dismiss() }
-        } label: {
-          Text("Save", tableName: "People", comment: "Save changes to your page.")
-        }
-        .buttonStyle(.mainAction).disabled(!ready)
-      }.onVisitEnd { request.visit.leave() }
+        .bottomBar {
+          BusyButton(isBusy: request.busy) {
+            request.run(save) { dismiss() }
+          } label: {
+            Text("Save", tableName: "People", comment: "Save changes to your page.")
+          }
+          .buttonStyle(.mainAction).disabled(!ready)
+        }.onVisitEnd { request.visit.leave() }
+    }
   }
 }
 
@@ -140,8 +138,10 @@ struct PageField: View {
   var long = false
   var body: some View {
     Section {
-      TextField(text: $value, axis: long ? .vertical : .horizontal) { title }
-        .lineLimit(long ? 3...10 : 1...1)
+      LabeledTextField(
+        text: $value, prompt: Text(verbatim: ""), axis: long ? .vertical : .horizontal
+      ) { title }
+      .lineLimit(long ? 3...10 : 1...1)
       if case .refused(_, let texts) = issue, texts.contains(value.pageWords),
         !value.pageWords.isEmpty
       {
@@ -189,13 +189,12 @@ struct PageSwitch: View {
           }
         })
     ) {
-      HStack {
-        Text(verbatim: row.title)
+      VStack(alignment: .leading, spacing: 4) {
+        Text(verbatim: row.title).typeStyle(.rowTitle)
         if let detail = row.detail {
-          Spacer()
           Text(verbatim: detail).typeStyle(.meta).foregroundStyle(.mutedForeground)
         }
-      }
+      }.fixedSize(horizontal: false, vertical: true)
     }.disabled(request.busy)
   }
 
@@ -305,15 +304,13 @@ struct PageDetailsEditor: View {
 }
 
 private struct PagePhoto: View {
-  @Environment(\.dismiss) private var dismiss
   @State private var request = PageSave()
   let page: OwnPage
   var body: some View {
-    Form {
+    DetailsSheet(title: Text("Your photo", tableName: "People")) {
       PhotoControls(page: page, request: request)
       if let issue = request.issue { PageIssueNote(issue: issue) }
-    }.navigationTitle(Text("Your photo", tableName: "People"))
-      .sheetClose { dismiss() }.onVisitEnd { request.visit.leave() }
+    }.onVisitEnd { request.visit.leave() }
   }
 }
 
@@ -374,28 +371,38 @@ private struct PageFile: View {
   @State private var request = PageSave()
   @State private var choosing = false
   var body: some View {
-    ZoonkList {
-      Text(
-        "Your CV, or your LinkedIn page saved as a PDF", tableName: "People",
-        comment: "Files you can use to fill your page.")
-      if let issue = request.issue { PageIssueNote(issue: issue) }
-    }.navigationTitle(Text("Add your CV", tableName: "People")).sheetClose { dismiss() }
-      .bottomBar {
-        BusyButton(isBusy: request.busy) {
-          choosing = true
-        } label: {
+    DetailsSheet(title: Text("Add your CV", tableName: "People")) {
+      BusyButton(isBusy: request.busy) {
+        choosing = true
+      } label: {
+        VStack(spacing: 8) {
+          Image(systemName: "doc.text").typeStyle(.section).foregroundStyle(.mutedForeground)
           Text("Choose a file", tableName: "People", comment: "Open the system’s document picker.")
-        }.buttonStyle(.mainAction)
-      }.fileImporter(
-        isPresented: $choosing,
-        allowedContentTypes: [.pdf, UTType(filenameExtension: "docx")].compactMap { $0 }
-      ) { result in
-        guard case .success(let url) = result else {
-          request.visit.outcome = .failed
-          return
+            .typeStyle(.reading.weight(.semibold))
+          Text(
+            "Your CV, or your LinkedIn page saved as a PDF", tableName: "People",
+            comment: "Files you can use to fill your page."
+          )
+          .typeStyle(.body).foregroundStyle(.mutedForeground)
         }
-        request.run({ await store.importCV(url) }) { dismiss() }
-      }.onVisitEnd { request.visit.leave() }
+        .multilineTextAlignment(.center).padding(.horizontal, 16).padding(.vertical, 40)
+        .frame(maxWidth: .infinity)
+        .overlay {
+          RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(
+            .input, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+        }.contentShape(.rect)
+      }.buttonStyle(.plain).listRowSeparator(.hidden)
+      if let issue = request.issue { PageIssueNote(issue: issue) }
+    }.fileImporter(
+      isPresented: $choosing,
+      allowedContentTypes: [.pdf, UTType(filenameExtension: "docx")].compactMap { $0 }
+    ) { result in
+      guard case .success(let url) = result else {
+        request.visit.outcome = .failed
+        return
+      }
+      request.run({ await store.importCV(url) }) { dismiss() }
+    }.onVisitEnd { request.visit.leave() }
   }
 }
 

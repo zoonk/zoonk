@@ -60,7 +60,7 @@ private struct VisitorPage: View {
         if tabs.count > 1 {
           ProfileTabs(name: person.name, tab: Binding(get: { tab }, set: { selected = $0 })) {
             ForEach(tabs, id: \.self) { item in item.title.tag(item) }
-          }
+          }.rowInsets(.top, 24)
         }
         if blocking.outcome == false || following.outcome == false { PageIssueNote(issue: .failed) }
         if tie.lastReadFailed { MoreFailure { await tie.refresh() } }
@@ -207,9 +207,14 @@ private struct MissingPerson: View {
   var body: some View {
     Group {
       if let person = store.blocked.value?.people.first(where: { $0.username == name }) {
-        ContentUnavailableView {
-          Text(
-            "You blocked \(person.name)", tableName: "People", comment: "You blocked this person.")
+        StateMessage {
+          Label {
+            Text(
+              "You blocked \(person.name)", tableName: "People", comment: "You blocked this person."
+            )
+          } icon: {
+            Image(systemName: "person.slash")
+          }
         } description: {
           if request.outcome == false { PageIssueNote(issue: .failed) }
         } actions: {
