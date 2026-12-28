@@ -48,6 +48,22 @@ function addAnswers(
   return new Map([...all].flatMap(([id, answer]) => (answer ? [[id, answer] as const] : [])));
 }
 
+type NewAnswers = Parameters<typeof addAnswers>[1];
+
+/** `found` is the questions whose answer this device had kept, which turns up once the page is already there. */
+function useAnswers(open: OpenTest) {
+  const [answers, setAnswers] = useState(() => readAnswers(open));
+  const [found, setFound] = useState<ReadonlySet<string>>(new Set());
+  const add = (said: NewAnswers) => setAnswers((before) => addAnswers(before, said));
+
+  const addFound = (kept: NewAnswers) => {
+    add(kept);
+    setFound(new Set(kept.map(([questionId]) => questionId)));
+  };
+
+  return { add, addFound, answers, found };
+}
+
 function sayNow(answer: TestAnswer | null, durationMs: number): UnsentAnswer {
   return { answer, at: getServerTime(), durationMs, submissionId: crypto.randomUUID() };
 }
@@ -135,7 +151,7 @@ export function useTestRun({
   /** Their session ended, or another student's began here. What's unsent waits on this device for them. */
   const [isSignedOut, setIsSignedOut] = useState(false);
 
-  const [answers, setAnswers] = useState(() => readAnswers(open));
+  const { add, addFound, answers, found } = useAnswers(open);
 
   /** Said and not saved yet, by question. The last thing said is the one that's sent. */
   const waiting = useRef(new Map<string, UnsentAnswer>());
@@ -237,7 +253,7 @@ export function useTestRun({
     older.forEach(([questionId, said]) => waiting.current.set(questionId, said));
 
     if (older.length > 0) {
-      setAnswers((now) => addAnswers(now, older));
+      addFound(older);
       await send();
     }
   });
@@ -282,6 +298,7 @@ export function useTestRun({
     deadline,
     /** Sends what's said now. False when the line is down, and it goes by itself once it's back. */
     flush,
+    found,
     handIn,
     hasLost,
     isOver,
@@ -304,7 +321,7 @@ export function useTestRun({
       }
 
       keepUnsent({ unsent: waiting.current, workId });
-      setAnswers((before) => addAnswers(before, [[questionId, { answer }]]));
+      add([[questionId, { answer }]]);
 
       // In the year's first test the next question follows from this one, so it's sent with Next.
       if (!isFirst) {
