@@ -33,14 +33,23 @@ async function readOutcome(response: Response | null): Promise<PictureOutcome> {
 /** The photo, or the picture of one project. */
 type PicturePath = "/v1/me/page/photo" | `/v1/me/page/projects/${string}/picture`;
 
+/** Where the file waits, or null when it couldn't be sent. Deleted within a day when no page takes it. */
+export async function uploadPicture(file: File): Promise<string | null> {
+  const { data } = await safeAsync(() => uploadForPage(file));
+  return data;
+}
+
+/** `uploading`: the file's upload when it began earlier. One that failed is tried again. */
 export async function sendPicture({
   file,
   path,
+  uploading,
 }: {
   file: File;
   path: PicturePath;
+  uploading?: Promise<string | null> | null;
 }): Promise<PictureOutcome> {
-  const { data: pathname } = await safeAsync(() => uploadForPage(file));
+  const pathname = (await uploading) ?? (await uploadPicture(file));
 
   return pathname
     ? readOutcome(await sendFromBrowser({ body: { pathname }, method: "PUT", path }))
