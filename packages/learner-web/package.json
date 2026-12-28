@@ -44,6 +44,7 @@
     "./company/course-card": "./src/company/course-card.tsx",
     "./company/course-cards": "./src/company/course-cards.tsx",
     "./company/course-screen": "./src/company/course-screen.tsx",
+    "./company/group-academy": "./src/company/group-academy.ts",
     "./company/how-to-list": "./src/company/how-to-list.tsx",
     "./company/job-client": "./src/company/job-client.tsx",
     "./company/keep-first": "./src/company/keep-first.tsx",

@@ -67,8 +67,8 @@ export async function getBrandPage({
     page && (await getAcademy({ language: page.language, organizationId: reader.organizationId }));
 
   return {
-    courses: academy?.courses ?? [],
     company: { color: brandSite?.color ?? null, logo, name },
+    courses: academy?.courses ?? [],
     languages: pages.map((written) => written.language),
     links,
     page: page ?? null,

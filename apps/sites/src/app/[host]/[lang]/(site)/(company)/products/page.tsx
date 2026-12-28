@@ -3,7 +3,7 @@ import { ProductCourses } from "@/components/product-courses";
 import { ProductLeading } from "@/components/product-leading";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite, readSitePage } from "@/lib/site";
-import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
+import { getSiteProfile } from "@zoonk/core/brands/sites/site-content";
 import {
   ListGroup,
   ListRowContent,
@@ -27,16 +27,16 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Products() {
   const [t, site, language] = await Promise.all([getExtracted(), getCompanySite(), getAppLocale()]);
 
-  const [{ products }, { courses }] = await Promise.all([
+  const [{ products }, { allCourses }] = await Promise.all([
     readSitePage(site),
-    getAcademy({ language, organizationId: site.organizationId }),
+    getSiteProfile({ language, organizationId: site.organizationId }),
   ]);
 
   if (products.length === 0) {
     notFound();
   }
 
-  const byProduct = Map.groupBy(courses, ({ product }) => product.id);
+  const byProduct = Map.groupBy(allCourses, ({ product }) => product.id);
   const taught = products.filter(({ id }) => byProduct.has(id));
   const others = products.filter(({ id }) => !byProduct.has(id));
   const pictured = others.some(({ imageUrl }) => imageUrl !== null);

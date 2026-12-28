@@ -72,14 +72,14 @@ function needsAgreement({
   return Boolean(subscription) && !isGuest && !person?.consentedAt && !person?.followAgreedAt;
 }
 
-/** Whether anyone can open the page someone wants to follow. */
-async function isPublic({
+/** The page someone wants to follow, when anyone can open it, and since when its team runs it. */
+async function findPage({
   organizationId,
   target,
 }: {
   organizationId: string;
   target: FollowTarget;
-}): Promise<boolean> {
+}): Promise<{ claimedAt: Date | null } | null> {
   const brand = await db.query.organizations.findFirst({
     columns: { id: true },
     where: {
@@ -89,9 +89,10 @@ async function isPublic({
         products: { archivedAt: { isNull: true }, id: target.id },
       }),
     },
+    with: { brandSite: { columns: { claimedAt: true } } },
   });
 
-  return brand !== undefined;
+  return brand ? { claimedAt: brand.brandSite?.claimedAt ?? null } : null;
 }
 
 export type FollowState =
@@ -111,14 +112,14 @@ export async function getFollow(target: FollowTarget): Promise<FollowState> {
   const { follow, isGuest, tie } = found;
   cacheTag(getFollowedBrandsCacheTag(tie.userId));
 
-  const [canOpen, subscription, person, followed] = await Promise.all([
-    isPublic({ organizationId: tie.organizationId, target }),
+  const [page, subscription, person, followed] = await Promise.all([
+    findPage({ organizationId: tie.organizationId, target }),
     findBrandSubscription({ organizationId: tie.organizationId }),
     db.query.brandPeople.findFirst({ where: { ...tie } }),
     db.query.follows.findFirst({ columns: { id: true }, where: { ...follow, ...LIVE_FOLLOW } }),
   ]);
 
-  return canOpen
+  return page
     ? {
         following: followed !== undefined,
         needsAgreement: needsAgreement({ isGuest, person, subscription }),
@@ -158,13 +159,13 @@ export async function follow({
 
   const { isGuest, tie } = found;
 
-  const [canOpen, subscription, person] = await Promise.all([
-    isPublic({ organizationId: tie.organizationId, target }),
+  const [page, subscription, person] = await Promise.all([
+    findPage({ organizationId: tie.organizationId, target }),
     findBrandSubscription({ organizationId: tie.organizationId }),
     db.query.brandPeople.findFirst({ where: { ...tie } }),
   ]);
 
-  if (!canOpen) {
+  if (!page) {
     return { status: "notFound" };
   }
 
@@ -172,15 +173,31 @@ export async function follow({
     return { status: "agreementNeeded" };
   }
 
-  await db.transaction(async (tx) => {
-    // A page changing hands takes the same lock, so nobody agrees with a team that's gone.
+  const isSaved = await db.transaction(async (tx) => {
     await lockTeam(tx, tie.organizationId);
+
+    const site = await tx.query.brandSites.findFirst({
+      columns: { claimedAt: true },
+      where: { organizationId: tie.organizationId },
+    });
+
+    // The page went to another team since, and what someone agreed to was with the last one.
+    if (site?.claimedAt?.getTime() !== page.claimedAt?.getTime()) {
+      return false;
+    }
+
     await tx.insert(tables.follows).values(found.follow).onConflictDoNothing();
 
     if (agreed && subscription && !isGuest) {
       await agree(tx, tie);
     }
+
+    return true;
   });
+
+  if (!isSaved) {
+    return { status: "agreementNeeded" };
+  }
 
   revalidateCacheTags([getFollowedBrandsCacheTag(tie.userId)]);
   return { status: "ready" };

@@ -49,8 +49,9 @@ async function academyFixture() {
   }) => {
     const provenance = { ...PROVENANCE, runId: randomUUID() };
     const academy = { example: "", howTo, promise, shelves };
-    const groups = await db.transaction((tx) => openAcademy(tx, { ...place, academy }));
     const products = new Map([[product.name, product.id]]);
+
+    const groups = await db.transaction((tx) => openAcademy(tx, { ...place, academy, products }));
 
     const save = async (group: (typeof groups)[number]) =>
       db.transaction((tx) => saveAcademyGroup(tx, { ...place, group, products, provenance }));
@@ -70,14 +71,13 @@ async function academyFixture() {
   };
 
   const show = async () => {
-    const { firstCourses, shelves } = await getAcademy(place);
+    const { courses, topics } = await getAcademy(place);
 
     return {
-      firstCourses: firstCourses.map(({ title }) => title),
-      shelves: shelves.map(({ courses, guides, title }) => ({
-        courses: courses.map((course) => course.title),
-        guides: guides.map((guide) => guide.courses.map((course) => course.title)),
-        title,
+      howTo: courses.filter(({ kind }) => kind === "howTo").map(({ title }) => title),
+      topics: topics.map(({ id, name }) => ({
+        courses: courses.filter(({ topicId }) => topicId === id).map(({ title }) => title),
+        name,
       })),
     };
   };
@@ -86,7 +86,7 @@ async function academyFixture() {
 }
 
 describe("a company's academy", () => {
-  it("shows each kind of customer their courses, then how to use what they have", async () => {
+  it("shows the courses of each topic, then how to use what they have", async () => {
     const { add, name, place, show } = await academyFixture();
 
     await add({
@@ -104,14 +104,10 @@ describe("a company's academy", () => {
     });
 
     await expect(show()).resolves.toStrictEqual({
-      firstCourses: [],
-      shelves: [
-        {
-          courses: ["Arrive dry", "Climb the hill"],
-          guides: [["First ride", "Long ride", "Group ride"]],
-          title: "Riders",
-        },
-        { courses: ["Rent out bikes"], guides: [], title: "Shops" },
+      howTo: ["First ride", "Long ride", "Group ride"],
+      topics: [
+        { courses: ["Arrive dry", "Climb the hill"], name: "Riders" },
+        { courses: ["Rent out bikes"], name: "Shops" },
       ],
     });
 
@@ -120,25 +116,11 @@ describe("a company's academy", () => {
     expect(courses.map(({ title }) => title)).toStrictEqual([
       "Arrive dry",
       "Climb the hill",
+      "Rent out bikes",
       "First ride",
       "Long ride",
       "Group ride",
-      "Rent out bikes",
     ]);
-  });
-
-  it("puts a few first courses together instead of in a list of one", async () => {
-    const { add, name, show } = await academyFixture();
-
-    await add({
-      howTo: [{ courses: [draft("First ride", name)], product: name, shelf: "Riders" }],
-      shelves: [{ courses: [draft("Arrive dry", name)], for: "Riders" }],
-    });
-
-    await expect(show()).resolves.toStrictEqual({
-      firstCourses: ["First ride"],
-      shelves: [{ courses: ["Arrive dry"], guides: [], title: "Riders" }],
-    });
   });
 
   it("keeps the course that leads and the company's order when another website adds courses", async () => {
@@ -154,9 +136,9 @@ describe("a company's academy", () => {
     });
 
     await expect(show()).resolves.toMatchObject({
-      shelves: [
-        { courses: ["Arrive dry", "Brake in the rain"], title: "Riders" },
-        { courses: ["Rent out bikes"], title: "Shops" },
+      topics: [
+        { courses: ["Arrive dry", "Brake in the rain"], name: "Riders" },
+        { courses: ["Rent out bikes"], name: "Shops" },
       ],
     });
   });
@@ -184,7 +166,7 @@ describe("a company's academy", () => {
       .set({ archivedAt: new Date() })
       .where(eq(tables.products.id, product.id));
 
-    await expect(show()).resolves.toStrictEqual({ firstCourses: [], shelves: [] });
+    await expect(show()).resolves.toStrictEqual({ howTo: [], topics: [] });
 
     await db
       .update(tables.products)
@@ -192,7 +174,7 @@ describe("a company's academy", () => {
       .where(eq(tables.products.id, product.id));
 
     await expect(show()).resolves.toMatchObject({
-      shelves: [{ courses: ["Arrive dry"], title: "Riders" }],
+      topics: [{ courses: ["Arrive dry"], name: "Riders" }],
     });
   });
 
@@ -249,12 +231,12 @@ describe("a company's academy", () => {
       .where(eq(tables.academyCourses.courseId, originals[0]?.courseId ?? ""));
 
     await expect(show()).resolves.toMatchObject({
-      shelves: [{ courses: ["Climb the hill", "Arrive dry"] }],
+      topics: [{ courses: ["Climb the hill", "Arrive dry"] }],
     });
 
     const translated = await getAcademy({ ...place, language: "pt" });
 
-    expect(translated.shelves[0]?.courses).toMatchObject([
+    expect(translated.courses).toMatchObject([
       { imageUrl: "https://example.com/chain.webp", title: "PT Climb the hill" },
       { imageUrl: null, title: "PT Arrive dry" },
     ]);

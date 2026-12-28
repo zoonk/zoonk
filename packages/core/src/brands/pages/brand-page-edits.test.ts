@@ -148,27 +148,30 @@ describe("a company's page as its team edits it", () => {
       }),
     ).resolves.toMatchObject({ status: "published" });
 
-    const lines = [{ line: "Reminds them for you.", productId: other.id }];
-    await change({ id: page.id, model: "BrandPage", set: { productLines: lines } });
-
-    await expect(
-      db.query.brandPages.findFirst({ where: { id: page.id } }).then(foundRow),
-    ).resolves.toMatchObject({
-      productLines: [...lines, { line: "Sends an invoice in a minute.", productId: product.id }],
-    });
-
-    await change({ archive: true, id: other.id, model: "Product" });
-    await change({ id: product.id, model: "Product", restore: true });
-    const third = await productFixture({ name: "Reports", organizationId });
-    await change({ archive: true, id: third.id, model: "Product" });
-
     await expect(
       change({
-        id: page.id,
-        model: "BrandPage",
-        set: { productLines: [{ line: "New", productId: third.id }] },
+        id: other.id,
+        model: "ProductWord",
+        set: { en: { line: "Reminds them for you." } },
       }),
-    ).resolves.toMatchObject({ message: expect.stringContaining("Reports is archived") });
+    ).resolves.toMatchObject({ status: "published" });
+
+    await expect(
+      change({ id: product.id, model: "ProductWord", set: { en: { line: "New" } } }),
+    ).resolves.toMatchObject({ message: expect.stringContaining("archived") });
+
+    await change({ id: product.id, model: "Product", restore: true });
+
+    await expect(
+      db.query.productWords.findMany({
+        columns: { line: true, productId: true },
+        orderBy: { line: "asc" },
+        where: { productId: { in: [other.id, product.id] } },
+      }),
+    ).resolves.toStrictEqual([
+      { line: "Reminds them for you.", productId: other.id },
+      { line: "Sends an invoice in a minute.", productId: product.id },
+    ]);
   });
 
   it("refuses a logo that would blur or that no one can open", async () => {
@@ -184,16 +187,16 @@ describe("a company's page as its team edits it", () => {
     ).resolves.toStrictEqual({ status: "unreadable" });
   });
 
-  it("renames two groups of courses, and keeps the name a colleague gave one of them", async () => {
+  it("renames two topics, and keeps the name a colleague gave one of them", async () => {
     const { academy, organizationId, owner } = await companyWorld();
     await signInAs(owner);
-    const { first, second } = academy.shelves;
+    const { first, second } = academy.topics;
     const was = { [first.id]: "Freelancers", [second.id]: "Accountants" };
 
     await db
-      .update(tables.academyShelfTitles)
-      .set({ title: "Bookkeepers" })
-      .where(eq(tables.academyShelfTitles.shelfId, second.id));
+      .update(tables.brandTopicWords)
+      .set({ name: "Bookkeepers" })
+      .where(eq(tables.brandTopicWords.topicId, second.id));
 
     await expect(
       publishBrandPage({
@@ -206,12 +209,13 @@ describe("a company's page as its team edits it", () => {
       }),
     ).resolves.toMatchObject({ kept: [second.id], status: "published" });
 
-    const titles = await db.query.academyShelfTitles.findMany({
-      orderBy: { shelf: { position: "asc" } },
-      where: { shelf: { organizationId } },
+    const topics = await db.query.brandTopics.findMany({
+      orderBy: { position: "asc" },
+      where: { organizationId },
+      with: { words: true },
     });
 
-    expect(titles.map(({ title }) => title)).toStrictEqual([
+    expect(topics.flatMap(({ words }) => words.map(({ name }) => name))).toStrictEqual([
       "People who work alone",
       "Bookkeepers",
     ]);

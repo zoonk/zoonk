@@ -5,6 +5,7 @@ import {
   toReleaseTitle,
 } from "../../../library/products/release-news";
 import { type BrandProduct } from "../contract";
+import { offersLanguage, productWordsIn } from "./offered-language";
 import { type PageParts } from "./page-parts";
 
 const MAX_UPDATES = 50;
@@ -45,7 +46,7 @@ export async function readProductParts({
   productSlug,
 }: {
   language: string;
-  page: Pick<PageParts, "courses" | "products">;
+  page: Pick<PageParts, "allCourses" | "products">;
   productSlug: string;
 }): Promise<ProductParts | null> {
   const listed = page.products.find(({ slug }) => slug === productSlug);
@@ -64,16 +65,21 @@ export async function readProductParts({
           uses: {
             columns: { id: true, topicId: true },
             orderBy: { position: "asc" },
-            with: { words: { columns: { line: true, title: true }, where: { language } } },
+            with: {
+              words: {
+                columns: { line: true, title: true },
+                where: { language, use: { product: { organization: offersLanguage(language) } } },
+              },
+            },
           },
-          words: { columns: { about: true }, where: { language } },
+          words: productWordsIn(language),
         },
       })
       .then(foundRow),
     readUpdates({ id: listed.id, language }),
   ]);
 
-  const courses = page.courses.filter(({ product }) => product.id === listed.id);
+  const courses = page.allCourses.filter(({ product }) => product.id === listed.id);
 
   const teaching = (topicId: string | null) =>
     courses.filter((course) => topicId && !course.isHowTo && course.topicId === topicId);

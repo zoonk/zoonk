@@ -2,7 +2,7 @@ import { CompanyPage } from "@/components/company-page";
 import { NewsList } from "@/components/news-list";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite, readSitePage, toCompany } from "@/lib/site";
-import { getBrandFollow } from "@zoonk/core/brands/following/follow-brand";
+import { getFollow } from "@zoonk/core/brands/following/follow";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { FollowButton } from "@zoonk/learner-web/brands/follow-button";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function NewsFollow({ site }: { site: LiveSite }) {
-  const follow = await getBrandFollow({ brandId: site.organizationId });
+  const follow = await getFollow({ id: site.organizationId, kind: "brand" });
   const brand = { ...toCompany(site), domain: site.website, id: site.organizationId };
 
   return follow.status === "ready" ? (

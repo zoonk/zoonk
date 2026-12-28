@@ -1,4 +1,4 @@
-import { type BrandCourse, type BrandShelf } from "@zoonk/core/brands/directory/contract";
+import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { COURSE_GRID_CLASS, LEAD_COURSE_CLASS } from "@zoonk/ui/patterns/company-page/company-page";
@@ -6,13 +6,9 @@ import { getExtracted } from "next-intl/server";
 import { type ComponentProps, type ReactNode } from "react";
 import { CourseCard, toCourseHref } from "./course-card";
 import { CourseCards } from "./course-cards";
+import { type Academy, type Guide } from "./group-academy";
 import { HowToList } from "./how-to-list";
 import { KeepFirst } from "./keep-first";
-
-type Guide = BrandShelf["guides"][number];
-
-/** What a company teaches, as its own page and its page on zoonk.com both read it. */
-type Academy = { firstCourses: readonly BrandCourse[]; shelves: readonly BrandShelf[] };
 
 type Place = {
   color: string | null;

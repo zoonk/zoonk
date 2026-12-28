@@ -1,13 +1,14 @@
 import { getAcademyName } from "@/lib/academy-name";
 import { getPageProgress } from "@/lib/page-progress";
 import { readSitePage, toCompany } from "@/lib/site";
-import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
+import { getSiteProfile } from "@zoonk/core/brands/sites/site-content";
 import {
   AcademyPartLinks,
   PartTitle,
   listAcademyParts,
 } from "@zoonk/learner-web/company/academy-parts";
+import { groupAcademy } from "@zoonk/learner-web/company/group-academy";
 import { KeepFirst } from "@zoonk/learner-web/company/keep-first";
 import { ProblemStart } from "@zoonk/learner-web/company/problem-start";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -38,21 +39,23 @@ function Column({ children }: { children: React.ReactNode }) {
 export async function CompanyHome({ site }: { site: LiveSite }) {
   const language = await getAppLocale();
 
-  const [t, name, { jobs, news, page }, academy, progress] = await Promise.all([
+  const [t, name, { jobs, news, page }, profile, progress] = await Promise.all([
     getExtracted(),
     getAcademyName({ company: site.name, locale: language }),
     readSitePage(site),
-    getAcademy({ language, organizationId: site.organizationId }),
+    getSiteProfile({ language, organizationId: site.organizationId }),
     getPageProgress({ language, site }),
   ]);
 
-  const { firstCourses, shelves, writing } = academy;
+  const { writing } = profile;
+  const academy = groupAcademy(profile);
+  const { firstCourses, shelves } = academy;
   const { color } = site;
   const pictured = [...shelves.flatMap(({ courses }) => courses), ...firstCourses];
 
   const arriving =
     writing.isWriting ||
-    academy.courses.length === 0 ||
+    profile.allCourses.length === 0 ||
     pictured.some(({ imageUrl }) => imageUrl === null);
 
   const parts = [
