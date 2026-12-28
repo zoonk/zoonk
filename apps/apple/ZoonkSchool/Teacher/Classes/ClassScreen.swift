@@ -423,12 +423,10 @@ private struct StudentLine: View {
     Button {
       router.open(StudentPage(personID: student.personId, name: student.name.full))
     } label: {
-      ListRow(
-        name, description: alerts,
-        descriptionFacts: needs.isEmpty
-          ? [] : [String(localized: "Needs a hand", table: "Teacher")] + needs
-      ) {
+      ListRow(name, description: alerts, footnote: need) {
         Face(initials: student.name.initials, size: 36)
+      } trailing: {
+        EmptyView()
       }
       .disclosureChevron()
       .paddedAsDividedRow()
@@ -440,6 +438,13 @@ private struct StudentLine: View {
   private var name: Text {
     guard isNumbered, let number = student.number else { return Text(verbatim: student.name.full) }
     return StudentNumber.before(student.name.full, number: number)
+  }
+
+  /// Their own page names every skill.
+  private var need: Text? {
+    nameSome(needs, most: 2).map {
+      Text(verbatim: [String(localized: "Needs a hand", table: "Teacher"), $0].joinedFacts())
+    }
   }
 
   private var alerts: Text? {

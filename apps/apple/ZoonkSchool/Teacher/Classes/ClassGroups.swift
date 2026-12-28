@@ -25,9 +25,14 @@ func taughtFacts(_ names: [String]) -> String? {
   names.isEmpty || names.count >= 3 ? nil : names.joined(separator: ", ")
 }
 
-extension SchoolClasses {
-  private static let mostNamed = 3
+/// The first names, and how many others there are: "Prices with decimals, Scale a recipe +3".
+func nameSome(_ names: [String], most: Int) -> String? {
+  let more = names.count - most
+  let shown = names.prefix(most).joined(separator: ", ")
+  return names.isEmpty ? nil : more > 0 ? "\(shown) +\(more)" : shown
+}
 
+extension SchoolClasses {
   /// A teacher sees their classes with what they teach there. Everyone else sees every class, under
   /// its grade. As the web's `toClassGroups`.
   func groups(yours: String, nobody: String) -> [ClassGroup] {
@@ -42,7 +47,7 @@ extension SchoolClasses {
           name: name(ofGrades: keys),
           lines: others.filter { $0.gradeKeys == keys }.map {
             ClassLine(
-              id: $0.id, name: $0.name, about: some($0.teachers) ?? nobody,
+              id: $0.id, name: $0.name, about: nameSome($0.teachers, most: 3) ?? nobody,
               students: Int($0.students))
           })
       }
@@ -67,12 +72,6 @@ extension SchoolClasses {
       ? ""
       : grades.filter { keys.contains($0.key) }
         .map { SchoolSubject.name($0.name.additionalProperties, in: languages) }.joinedFacts()
-  }
-
-  private func some(_ names: [String]) -> String? {
-    let more = names.count - Self.mostNamed
-    let shown = names.prefix(Self.mostNamed).joined(separator: ", ")
-    return names.isEmpty ? nil : more > 0 ? "\(shown) +\(more)" : shown
   }
 
   private func order(of keys: [String]) -> Int {

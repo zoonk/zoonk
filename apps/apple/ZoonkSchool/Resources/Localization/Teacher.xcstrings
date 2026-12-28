@@ -92,7 +92,7 @@
       }
     },
     "%lld of %lld" : {
-      "comment" : "How many students are here, of how many in the class.\nHow many students are missing, of how many in the class.\nWhich question a class is on, of how many.",
+      "comment" : "How many students are here, of how many in the class.\nHow many students are missing, of how many in the class.\nHow many students got a question right, of how many answered.\nWhich question a class is on, of how many.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
