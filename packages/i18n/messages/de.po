@@ -1114,6 +1114,7 @@ msgctxt "KYWfFz"
 msgid "**{arg1}** done"
 msgstr "**{arg1}** erledigt"
 
+#. Under the settings after logging out failed
 msgctxt "KY_YgF"
 msgid "We couldn’t log you out. Check your connection and try again."
 msgstr "Wir konnten dich nicht abmelden. Prüf deine Verbindung und versuch es noch einmal."

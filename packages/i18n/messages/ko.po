@@ -1114,6 +1114,7 @@ msgctxt "KYWfFz"
 msgid "**{arg1}** done"
 msgstr "완료 **{arg1}**"
 
+#. Under the settings after logging out failed
 msgctxt "KY_YgF"
 msgid "We couldn’t log you out. Check your connection and try again."
 msgstr "로그아웃하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."

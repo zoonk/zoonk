@@ -87,10 +87,12 @@ enum SignInProvider: String {
 extension FailedRequests {
   /// A provider's sign-in that failed before any request: its error's domain and code, never its
   /// message, which can name the account.
-  func heard(_ provider: SignInProvider, _ error: any Error) {
+  func heard(_ provider: SignInProvider, _ error: any Error, reason: String? = nil) {
     let error = error as NSError
     heard(
-      FailedRequest(operation: provider.rawValue, code: String(error.code), cause: error.domain))
+      FailedRequest(
+        operation: provider.rawValue, code: String(error.code), cause: error.domain, reason: reason
+      ))
   }
 }
 

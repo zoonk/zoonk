@@ -19,7 +19,7 @@ final class SwitchingAccountAPI: AccountAPIClient, @unchecked Sendable {
   @MainActor
   func signIn(_ session: SessionStore, as userID: String) async {
     self.userID = userID
-    await session.signInWithEmailCode(email: "\(userID)@zoonk.test", code: "123456")
+    _ = await session.signInWithEmailCode(email: "\(userID)@zoonk.test", code: "123456")
   }
 
   func getCurrentAccount(token: String) async throws -> CurrentAccount {
