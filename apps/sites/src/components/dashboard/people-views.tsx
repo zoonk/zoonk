@@ -7,12 +7,13 @@ import { useExtracted } from "next-intl";
 /** The view of who works at the company, which its public page shows too. */
 export const WORK_HERE = "team-page";
 
-/** Everyone and followers always show; a view nobody is in yet stays out until someone is. */
+/** A view nobody is in yet stays out until someone is. */
 export function PeopleViews({
   counts,
+  unnamed,
   view,
   workHere,
-}: Pick<PeopleList, "counts"> & {
+}: Pick<PeopleList, "counts" | "unnamed"> & {
   view: PeopleView | typeof WORK_HERE;
   /** How many work here, by what they say. Null for whoever can't answer about them. */
   workHere: number | null;
@@ -34,7 +35,11 @@ export function PeopleViews({
   ];
 
   const shown = views.filter(
-    (entry) => entry.view === view || entry.view === "everyone" || counts[entry.view] > 0,
+    (entry) =>
+      entry.view === view ||
+      counts[entry.view] > 0 ||
+      // Who learns without a name to show is still somebody.
+      (entry.view === "everyone" && unnamed > 0),
   );
 
   return (

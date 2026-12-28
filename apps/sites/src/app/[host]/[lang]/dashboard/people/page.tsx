@@ -63,14 +63,16 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
     ? new Set([...workHere.jobs, ...workHere.onPage].map(({ username }) => username)).size
     : null;
 
+  const hasLearners = counts.everyone > 0 || unnamed > 0;
+
   if (counts.everyone === 0 && !tellers) {
     return <NoPeople unnamed={unnamed} />;
   }
 
-  if (workHere && tellers && (show === WORK_HERE || counts.everyone === 0)) {
+  if (workHere && tellers && (show === WORK_HERE || !hasLearners)) {
     return (
       <PageTabsGroup>
-        <PeopleViews counts={counts} view={WORK_HERE} workHere={tellers} />
+        <PeopleViews counts={counts} unnamed={unnamed} view={WORK_HERE} workHere={tellers} />
         <div className="flex flex-col gap-10">
           <ClaimedJobs jobs={workHere.jobs} />
           <PeopleOnPage people={workHere.onPage} />
@@ -81,15 +83,15 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <PageTabsGroup>
-      <PeopleViews counts={counts} view={view} workHere={tellers} />
-      <PeopleRows people={people} />
+      <PeopleViews counts={counts} unnamed={unnamed} view={view} workHere={tellers} />
+      {counts.everyone > 0 ? <PeopleRows people={people} /> : <NoPeople unnamed={unnamed} />}
       <ListPages
         label={t("People")}
         page={page}
         pages={pages}
         toHref={(number) => `/dashboard/people?show=${view}&page=${number}`}
       />
-      {unnamed > 0 && view === "everyone" && page === pages && (
+      {counts.everyone > 0 && unnamed > 0 && view === "everyone" && page === pages && (
         <p className="text-muted-foreground text-sm">
           {t(
             "{count, plural, one {# more person hasn’t shared their name} other {# more people haven’t shared their names}}",
