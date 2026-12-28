@@ -8,13 +8,13 @@ export type ChangedWords = { after: string | null; before: string | null };
 
 /** Fields whose new text says what changed. Any other, such as a link, means nothing without its name. */
 const TEXT_PARTS: ReadonlySet<ReviewPart | null> = new Set([
+  "brandTopic",
   "canDo",
   "description",
   "example",
   "line",
   "name",
   "question",
-  "shelf",
   "title",
   null,
 ]);
