@@ -118,3 +118,35 @@ test("a faint recolor beside a change elsewhere is kept", async () => {
 
   expect(places.some((place) => place.y < 200)).toBe(true);
 });
+
+test("a device screenshot's clock is not a change, and what the app changed still is", async () => {
+  const clock = { height: 16, x: 40, y: 8 };
+
+  const before = await screen([
+    { ...clock, width: 40 },
+    { ...ROW, y: 400 },
+  ]);
+
+  const later = await screen([
+    { ...clock, width: 48 },
+    { ...ROW, y: 400 },
+  ]);
+
+  const changed = await screen([
+    { ...clock, width: 48 },
+    { ...ROW, width: 240, y: 400 },
+  ]);
+
+  const same = await compareShots({ after: later, before, deviceScreenshot: true, scale: 1 });
+
+  const { places } = await compareShots({
+    after: changed,
+    before,
+    deviceScreenshot: true,
+    scale: 1,
+  });
+
+  expect(same.box).toBeUndefined();
+  expect(places).toHaveLength(1);
+  expect(places[0]?.y).toBeGreaterThan(300);
+});
