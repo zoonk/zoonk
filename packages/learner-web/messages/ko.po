@@ -1050,7 +1050,7 @@ msgid "Search or ask…"
 msgstr "검색하거나 물어보기…"
 
 #: src/components/account/user-avatar-menu.tsx
-#: src/frame/learn-sidebar-learner.tsx
+#: src/frame/learner-account-row.tsx
 msgctxt "6b2CRH"
 msgid "User menu"
 msgstr "사용자 메뉴"
@@ -1353,21 +1353,6 @@ msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "메뉴"
 
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}, 레벨 {level}"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "레벨 {level}"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "zF7Cth"
-msgid "Guest"
-msgstr "게스트"
-
 #: src/frame/learn-sidebar-links.tsx
 msgctxt "G5YSJR"
 msgid "Send feedback"
@@ -1387,6 +1372,21 @@ msgstr "사이드바 접기"
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "사이드바 펼치기"
+
+#: src/frame/learner-account-row.tsx
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}, 레벨 {level}"
+
+#: src/frame/learner-account-row.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "레벨 {level}"
+
+#: src/frame/learner-account-row.tsx
+msgctxt "zF7Cth"
+msgid "Guest"
+msgstr "게스트"
 
 #: src/frame/stats-pages.ts
 msgctxt "y1Qr81"

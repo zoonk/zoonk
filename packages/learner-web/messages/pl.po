@@ -1050,7 +1050,7 @@ msgid "Search or ask…"
 msgstr "Szukaj lub zapytaj…"
 
 #: src/components/account/user-avatar-menu.tsx
-#: src/frame/learn-sidebar-learner.tsx
+#: src/frame/learner-account-row.tsx
 msgctxt "6b2CRH"
 msgid "User menu"
 msgstr "Menu użytkownika"
@@ -1353,21 +1353,6 @@ msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}, poziom {level}"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "Poziom {level}"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "zF7Cth"
-msgid "Guest"
-msgstr "Gość"
-
 #: src/frame/learn-sidebar-links.tsx
 msgctxt "G5YSJR"
 msgid "Send feedback"
@@ -1387,6 +1372,21 @@ msgstr "Zwiń panel boczny"
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "Rozwiń panel boczny"
+
+#: src/frame/learner-account-row.tsx
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}, poziom {level}"
+
+#: src/frame/learner-account-row.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "Poziom {level}"
+
+#: src/frame/learner-account-row.tsx
+msgctxt "zF7Cth"
+msgid "Guest"
+msgstr "Gość"
 
 #: src/frame/stats-pages.ts
 msgctxt "y1Qr81"

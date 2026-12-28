@@ -395,7 +395,7 @@ msgstr "Non siamo riusciti a preparare il file da scaricare. Riprova."
 #: src/journey/goal-actions.tsx
 #: src/language/conversation/call-control.tsx
 #: src/mind-maps/own-map-controls.tsx
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
@@ -1054,7 +1054,7 @@ msgstr "Il salvataggio non è riuscito. Riprova."
 #: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
@@ -1163,6 +1163,7 @@ msgstr "Passaggio {current, number} di {total, number}"
 
 #: src/_components/step-open-failed.tsx
 #: src/collection/collection-open.ts
+#: src/missions/mission-sheet-row.tsx
 #: src/session/next-stop-bar.tsx
 msgctxt "kIrDAE"
 msgid "We couldn’t open this step. Try again."
@@ -1174,7 +1175,7 @@ msgstr "Non siamo riusciti ad aprire questo passaggio. Riprova."
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/missions/onboarding-mission-steps.tsx
-#: src/missions/page-mission-row.tsx
+#: src/missions/page-mission-sheet.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
@@ -1763,21 +1764,6 @@ msgid "Mastered"
 msgstr "Padroneggiato"
 
 #: src/account/username-field.tsx
-msgctxt "_uOlza"
-msgid "This username can’t be a web address"
-msgstr ""
-
-#: src/account/username-field.tsx
-msgctxt "vpxZRA"
-msgid "With a subscription"
-msgstr ""
-
-#: src/account/username-field.tsx
-msgctxt "JCIgkj"
-msgid "Username"
-msgstr ""
-
-#: src/account/username-field.tsx
 msgctxt "R76cpj"
 msgid "{username} is already taken"
 msgstr ""
@@ -1790,6 +1776,21 @@ msgstr ""
 #: src/account/username-field.tsx
 msgctxt "9N4_rz"
 msgid "{username} is available"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
 msgstr ""
 
 #: src/appearance/appearance-screen.tsx
@@ -4179,7 +4180,7 @@ msgstr "Una risposta sbagliata toglie il {share} dei punti di una risposta corre
 #: src/focus-test/focus-test-result.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/mistakes/practice-done.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/placement-test/placement-test-flow.tsx
@@ -4977,7 +4978,7 @@ msgstr ", in corso"
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/onboarding/start-over-menu.tsx
 msgctxt "I5NMJ8"
 msgid "More"
@@ -7575,8 +7576,8 @@ msgstr "A seguire: {step}"
 
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/missions/onboarding-missions-row.tsx
-#: src/missions/onboarding-missions-sheet.tsx
 msgctxt "6Fd8_d"
 msgid "Missions"
 msgstr "Missioni"
@@ -7752,72 +7753,73 @@ msgctxt "ATDuSB"
 msgid "After a few lessons"
 msgstr "Dopo qualche lezione"
 
-#: src/missions/onboarding-missions-row.tsx
-msgctxt "g5pc3a"
-msgid "Daily missions start tomorrow."
-msgstr "Le missioni giornaliere iniziano domani."
-
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 msgctxt "oiftrw"
 msgid "Bring this mission back"
 msgstr "Ripristina questa missione"
 
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 msgctxt "OS6nio"
 msgid "Skip this mission"
 msgstr "Salta questa missione"
 
 #. [mission-status] An onboarding mission the learner skipped.
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 msgctxt "missionSkipped"
 msgid "Skipped"
 msgstr "Saltata"
 
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 msgctxt "3U9H5n"
 msgid "Skip a step"
 msgstr "Salta un passaggio"
 
 #. Skips every remaining question about the learner in this setup.
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/onboarding/start-over-menu.tsx
 msgctxt "kIHftM"
 msgid "Skip all"
 msgstr "Salta tutto"
 
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 msgctxt "Xb5cX6"
 msgid "Skip every mission?"
 msgstr "Saltare tutte le missioni?"
 
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 msgctxt "v8enB4"
 msgid "Daily missions start tomorrow instead."
 msgstr "Le missioni giornaliere iniziano domani."
 
+#: src/missions/onboarding-missions-row.tsx
+msgctxt "g5pc3a"
+msgid "Daily missions start tomorrow."
+msgstr "Le missioni giornaliere iniziano domani."
+
 #: src/missions/page-mission-row.tsx
+#: src/missions/page-mission-sheet.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr ""
+
+#: src/missions/page-mission-words.ts
 msgctxt "cf6TJW"
 msgid "Say what you do"
 msgstr ""
 
-#: src/missions/page-mission-row.tsx
+#: src/missions/page-mission-words.ts
 msgctxt "XoZsd5"
 msgid "Add a photo"
 msgstr ""
 
-#: src/missions/page-mission-row.tsx
+#: src/missions/page-mission-words.ts
 msgctxt "syEQFE"
 msgid "Publish"
 msgstr ""
 
-#: src/missions/page-mission-row.tsx
+#: src/missions/page-mission-words.ts
 msgctxt "ljLu0h"
 msgid "Add your work"
-msgstr ""
-
-#: src/missions/page-mission-row.tsx
-msgctxt "Tgo-3c"
-msgid "Your page"
 msgstr ""
 
 #: src/mistakes/drill/drill-answer-notes.tsx
