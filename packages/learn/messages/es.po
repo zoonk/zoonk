@@ -12673,6 +12673,12 @@ msgctxt "-ClKsa"
 msgid "Finish here"
 msgstr "Terminar aquí"
 
+#. While a language test's text and call are being graded.
+#: src/skill-test/skill-test-checking.tsx
+msgctxt "FpyV6E"
+msgid "Checking your writing and speaking"
+msgstr "Revisando tu expresión escrita y oral"
+
 #. On somebody's skill: they passed its test on Zoonk.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "4SfHYA"
@@ -12721,12 +12727,6 @@ msgstr "{count, plural, one {tema por aprender} many {temas por aprender} other 
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
 msgstr "{count, plural, one {habilidad por alcanzar} many {habilidades por alcanzar} other {habilidades por alcanzar}}"
-
-#. While a language test's text and call are being graded.
-#: src/skill-test/skill-test-finish.tsx
-msgctxt "FpyV6E"
-msgid "Checking your writing and speaking"
-msgstr "Revisando tu expresión escrita y oral"
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx
