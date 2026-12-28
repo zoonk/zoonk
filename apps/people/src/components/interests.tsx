@@ -87,7 +87,12 @@ export function Interests({ person }: { person: PublicPerson }) {
           </legend>
           {/* A fieldset grows with what it holds, so what scrolls is inside it. */}
           <div className="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto px-4 py-1">
-            <Kind value={ALL}>{t("All")}</Kind>
+            <Kind value={ALL}>
+              {t({
+                description: "[catalog-filter] A filter's first choice: interests of every kind.",
+                message: "All",
+              })}
+            </Kind>
             {kinds.map((kind) => (
               <Kind key={kind} value={kind}>
                 {names[kind]}

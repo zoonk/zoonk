@@ -73,6 +73,7 @@ msgctxt "dDDm0f"
 msgid "Interests"
 msgstr ""
 
+#. [catalog-filter] A filter's first choice: interests of every kind.
 #: src/components/interests.tsx
 msgctxt "zQvVDJ"
 msgid "All"

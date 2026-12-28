@@ -7,7 +7,7 @@ const BOAT = "/projects/0193a000-0000-7000-8000-000000000001";
 
 /** Somebody's address, as a browser on this machine reaches it. */
 function urlOf(name: string, path = "/") {
-  return `http://${name}.localhost:${process.env.E2E_PEOPLE_PORT}${path}`;
+  return `http://${name}.localhost:${process.env.E2E_PORT}${path}`;
 }
 
 /** Opens a page, waits for these to load ahead, then holds the server's answers back: what opens after was ready. */
