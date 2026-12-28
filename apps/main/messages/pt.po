@@ -654,6 +654,11 @@ msgid "Saved."
 msgstr "Salvo."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
+msgctxt "mwoyaZ"
+msgid "Your page is public. Choose another name for it."
+msgstr ""
+
+#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
 msgstr "Use até 150 caracteres."

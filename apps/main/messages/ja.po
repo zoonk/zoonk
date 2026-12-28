@@ -654,6 +654,11 @@ msgid "Saved."
 msgstr "保存しました。"
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
+msgctxt "mwoyaZ"
+msgid "Your page is public. Choose another name for it."
+msgstr ""
+
+#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
 msgstr "150文字以内で入力してください。"
