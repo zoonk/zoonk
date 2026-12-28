@@ -3,7 +3,12 @@ import SwiftUI
 /// A page of the web's that the app opens in the browser, in the app's language.
 enum WebAddress {
   static func account(_ path: String) -> URL { page(path, at: "https://www.zoonk.com") }
-  static func school(_ path: String) -> URL { page(path, at: "https://schools.zoonk.com") }
+
+  static func school(_ path: String, query: KeyValuePairs<String, String> = [:]) -> URL {
+    let page = page(path, at: "https://schools.zoonk.com")
+    return query.isEmpty
+      ? page : page.appending(queryItems: query.map { URLQueryItem(name: $0.key, value: $0.value) })
+  }
 
   private static func page(_ path: String, at site: String) -> URL {
     let language = Locale.appLanguage.language.languageCode?.identifier ?? "en"

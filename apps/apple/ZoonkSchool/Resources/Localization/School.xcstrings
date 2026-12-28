@@ -1,75 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld away" : {
-      "comment" : "A student's days this term.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld away"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld away"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld here" : {
-      "comment" : "A student's days this term.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld here"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld here"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld late" : {
-      "comment" : "A student's days this term.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld late"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld late"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Days at school" : {},
     "Helped someone" : {},
     "Hurt someone" : {},
@@ -90,6 +21,27 @@
     "Try again" : {},
     "The page they wrote" : {
       "comment" : "For VoiceOver: a photo of the page a child wrote on."
+    },
+    "%@ at %@" : {
+      "comment" : "[date-and-time] A day and the time a class starts, such as Thursday at 9:00.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "Came in late" : {},
+    "Here every day" : {
+      "comment" : "On a student's page, when they came every day of this term, and on time."
+    },
+    "Show all %lld" : {
+      "comment" : "Shows every day a student missed. The variable is how many."
+    },
+    "Was away" : {
+      "comment" : "Beside a day: a student didn't come to school then."
     }
   },
   "version" : "1.0"

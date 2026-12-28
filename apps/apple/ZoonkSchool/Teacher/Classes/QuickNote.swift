@@ -16,10 +16,6 @@ struct NoteKind: Hashable, Identifiable {
 }
 
 extension NoteKind {
-  init(_ kind: SeenClass.NoteKindsPayloadPayload) {
-    self.init(key: kind.key, name: kind.name, isSerious: kind.isSerious)
-  }
-
   init(_ kind: StudentNotes.KindsPayloadPayload) {
     self.init(key: kind.key, name: kind.name, isSerious: kind.isSerious)
   }

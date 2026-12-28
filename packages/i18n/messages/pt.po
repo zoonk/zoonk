@@ -776,7 +776,6 @@ msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "Não é possível criar mais mapas mentais por enquanto."
 
-#. On a student's face. The variable is the student.
 #. Read by a screen reader on a student's face. %1$s is the student.
 msgctxt "CMfrjP"
 msgid "Write a note about {arg1}"
@@ -1335,7 +1334,6 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "Pause outro objetivo para começar um destes."
 
-#. On a class: how much of the year's curriculum was taught, such as 40%.
 #. For screen readers, on a class: how much of the year's curriculum was taught. %1$s is a share, such as 40%.
 msgctxt "NWXnui"
 msgid "{arg1} taught"
@@ -2087,11 +2085,6 @@ msgctxt "_NjlIP"
 msgid "Matched with {arg1}"
 msgstr "Associado a {arg1}"
 
-#. About one student.
-msgctxt "_Qtifn"
-msgid "Knows {arg1} of {count, plural, one {# skill} other {# skills}}, learning {arg2}"
-msgstr "{count, plural, one {Domina {arg1} de # habilidade e está aprendendo {arg2}} other {Domina {arg1} de # habilidades e está aprendendo {arg2}}}"
-
 msgctxt "_Rsg3E"
 msgid "Unanswered"
 msgstr "Sem resposta"
@@ -2211,7 +2204,6 @@ msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "O Plus ainda não foi ativado. Vamos tentar de novo quando você voltar."
 
-#. A student's days this term.
 #. A student's days this term, read by a screen reader.
 msgctxt "bcREKg"
 msgid "{count, plural, one {# here} other {# here}}"

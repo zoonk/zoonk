@@ -1,10 +1,13 @@
 import SwiftUI
+import ZoonkSchoolsAPI
 
 /// Whoever is signed in opens on their own day, and only theirs is asked for.
 struct TodayScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
 
   let person: SchoolPerson
+
+  @State private var visit = ChildVisit()
 
   private var worksHere: Bool { person.schools.contains { !$0.roles.isEmpty } }
 
@@ -20,13 +23,21 @@ struct TodayScreen: View {
         AnotherDay(family: store.family)
           .barTitleAfterHero(String(localized: SchoolPlace.today.title))
       } else {
-        DayPage(store.family) { FamilyDay(day: $0, schools: person.schools, isOnly: true) }
+        let children = store.family.value?.children ?? []
+
+        DayPage(
+          store.family,
+          beside: children.count == 1 ? ChildVisit.reads(children[0].id, dependencies) : []
+        ) {
+          FamilyDay(day: $0, schools: person.schools, visit: visit)
+        }
+        .visitsChild(visit)
       }
     case .adult where worksHere:
       // A teacher's own children come under their day, from whichever school they go to.
       let others: [any CachedResource] =
         (person.hasTown ? [store.town] : []) + (person.hasFamily ? [store.family] : [])
-      DayPage(store.teacher, beside: others) { day in
+      DayPage(store.teacher, beside: others, action: weekLink) { day in
         TeacherDay(
           read: day, isOffline: store.teacher.lastReadFailed,
           hasMore: person.hasTown && store.mayHaveTown)
@@ -36,6 +47,17 @@ struct TodayScreen: View {
     // A kind of person newer than this build has no day here to show either.
     case .adult, .unknown:
       NoSchool()
+    }
+  }
+
+  /// The week is the web's own page, and only someone with classes has one to look at.
+  @ViewBuilder private func weekLink(_ day: TeacherToday) -> some View {
+    if day.hasClasses, !dependencies.today.teacher.lastReadFailed {
+      WebPageButton(
+        words: Text("Week", tableName: "Today", comment: "A teacher's classes of one week."),
+        page: WebAddress.school("week")
+      )
+      .buttonStyle(.outline)
     }
   }
 }
@@ -66,19 +88,22 @@ private struct NoSchool: View {
   }
 }
 
-struct DayPage<Value: Equatable & Sendable, Lead: View, Content: View>: View {
+struct DayPage<Value: Equatable & Sendable, Action: View, Lead: View, Content: View>: View {
   let day: Resource<Value>
   let others: [any CachedResource]
+  @ViewBuilder let action: (Value) -> Action
   @ViewBuilder let lead: (Value) -> Lead
   @ViewBuilder let content: (Value) -> Content
 
   init(
     _ day: Resource<Value>, beside others: [any CachedResource] = [],
+    @ViewBuilder action: @escaping (Value) -> Action,
     @ViewBuilder lead: @escaping (Value) -> Lead,
     @ViewBuilder content: @escaping (Value) -> Content
   ) {
     self.day = day
     self.others = others
+    self.action = action
     self.lead = lead
     self.content = content
   }
@@ -87,7 +112,7 @@ struct DayPage<Value: Equatable & Sendable, Lead: View, Content: View>: View {
     Group {
       switch day.state {
       case .loaded(let value):
-        PlacePage(.today, lead: { lead(value) }) { content(value) }
+        PlacePage(.today, action: { action(value) }, lead: { lead(value) }) { content(value) }
       case .failed(let error):
         PageNotRead(error: error) { await day.refresh() }
           .barTitleAfterHero(String(localized: SchoolPlace.today.title))
@@ -100,12 +125,31 @@ struct DayPage<Value: Equatable & Sendable, Lead: View, Content: View>: View {
   }
 }
 
+extension DayPage where Action == EmptyView {
+  init(
+    _ day: Resource<Value>, @ViewBuilder lead: @escaping (Value) -> Lead,
+    @ViewBuilder content: @escaping (Value) -> Content
+  ) {
+    self.init(day, action: { _ in EmptyView() }, lead: lead, content: content)
+  }
+}
+
 extension DayPage where Lead == EmptyView {
+  init(
+    _ day: Resource<Value>, beside others: [any CachedResource] = [],
+    @ViewBuilder action: @escaping (Value) -> Action,
+    @ViewBuilder content: @escaping (Value) -> Content
+  ) {
+    self.init(day, beside: others, action: action, lead: { _ in EmptyView() }, content: content)
+  }
+}
+
+extension DayPage where Action == EmptyView, Lead == EmptyView {
   init(
     _ day: Resource<Value>, beside others: [any CachedResource] = [],
     @ViewBuilder content: @escaping (Value) -> Content
   ) {
-    self.init(day, beside: others, lead: { _ in EmptyView() }, content: content)
+    self.init(day, beside: others, action: { _ in EmptyView() }, content: content)
   }
 }
 

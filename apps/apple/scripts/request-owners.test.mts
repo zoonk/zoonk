@@ -18,7 +18,8 @@ const OWNERS: Record<string, string> = {
     "The way in, a stack of its own with no split: whoever closes it is signed in to nothing.",
   "Family/Answers.swift: recorder":
     "a voice nobody stopped is thrown away with the message it answered; one that's on its way goes on",
-  "Family/ChildScreen.swift: takingBack": "the page's own; OneChange still saves what was sent",
+  "Family/ChildScreen.swift: visit.takingBack":
+    "the page's own, a child's or a one-child family's Today; OneChange still saves what was sent",
   "Family/ChildSheets.swift: change":
     "a sheet the router presents, above anything a layout change can redraw; OneChange still saves what was sent",
   "Family/ChildSheets.swift: writing":

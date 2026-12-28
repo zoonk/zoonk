@@ -12,6 +12,7 @@ struct DetailsPage: SchoolPage {
 
 private struct DetailsScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolSessions.self) private var sessions
 
   let child: FamilyChild
 
@@ -31,6 +32,11 @@ private struct DetailsScreen: View {
         ZoonkList {
           Section {
             PageHeader(title)
+            SchoolLine(
+              school: sessions.current?.who.schools.first { $0.id == child.schoolId }
+            )
+            .followsBlock()
+            .listBlock()
           }
 
           HowWeReachYou(family: known.family, childID: child.id, change: reaching)

@@ -42,6 +42,7 @@ private struct TalkScreen: View {
 
 private struct TalkView: View {
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolSessions.self) private var sessions
 
   let talk: SeenTalk
   let deliveryID: String
@@ -63,7 +64,12 @@ private struct TalkView: View {
     ScrollViewReader { scroll in
       ZoonkList {
         Section {
-          PageHeader(title, supporting: about.map { Text(verbatim: $0) })
+          PageHeader(title)
+          About(
+            talk: talk, school: sessions.current?.who.schools.first { $0.id == talk.schoolId }
+          )
+          .followsBlock()
+          .listBlock()
 
           if let question {
             AskedInTalk(deliveryID: question.deliveryId, messages: dependencies.familyMessages)
@@ -106,11 +112,37 @@ private struct TalkView: View {
   private var unread: [String] {
     talk.messages.filter { !$0.isMine && !$0.isOpened }.map(\.deliveryId)
   }
+}
 
-  private var about: String? {
-    let children = talk.children.map(\.name).formatted(.list(type: .and).locale(.appLanguage))
-    let facts = [talk.children.isEmpty ? nil : children, talk.className].compactMap(\.self)
-    return facts.isEmpty ? nil : facts.joined(separator: ", ")
+/// Which child it's about, a press from their page, and which school.
+private struct About: View {
+  @Environment(SchoolRouter.self) private var router
+
+  let talk: SeenTalk
+  let school: SchoolHere?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      ForEach(talk.children, id: \.id) { child in
+        Button {
+          if talk.isFamily {
+            router.open(ChildPage(childID: child.id))
+          } else {
+            router.open(StudentPage(personID: child.id, name: child.name))
+          }
+        } label: {
+          HStack(spacing: 4) {
+            Text(verbatim: [child.name, talk.className].compactMap(\.self).joinedFacts())
+            Image(systemName: "chevron.forward").imageScale(.small)
+          }
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+          .contentShape(MinimumHitArea())
+        }
+        .buttonStyle(.plain)
+      }
+      if let school { SchoolLine(school: school) }
+    }
   }
 }
 

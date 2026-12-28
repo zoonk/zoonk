@@ -5,6 +5,7 @@ struct RoomPage: SchoolPage {
   let classID: String
   let className: String
   var classSubjectID: String?
+  var skillID: String?
   var testID: String?
 
   var isTask: Bool { true }
@@ -19,7 +20,8 @@ private struct RoomScreen: View {
   init(page: RoomPage) {
     _place = State(
       initialValue: RoomPlace(
-        classID: page.classID, classSubjectID: page.classSubjectID, testID: page.testID))
+        classID: page.classID, classSubjectID: page.classSubjectID, skillID: page.skillID,
+        testID: page.testID))
   }
 
   var body: some View {
@@ -180,13 +182,43 @@ private struct RoomStart: View {
 
         Section { if usesCards { HoldCard().listBlock() } }
       } else {
-        Section {
-          Text(
-            "Pick a course for this class first. Its questions show up here.", tableName: "Teacher"
-          )
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
-          .listBlock()
+        if room.lessons.isEmpty, room.topics.isEmpty {
+          Section {
+            Text(
+              "Plan this class’s first lesson, and its questions show up here.",
+              tableName: "Teacher"
+            )
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+            .listBlock()
+
+            WebPageButton(
+              words: Text("Lesson plans", tableName: "Teacher"),
+              page: WebAddress.school("classes/\(room.classID)/plan")
+            )
+            .buttonStyle(.mainAction)
+            .controlSize(.large)
+            .buttonSizing(.flexible)
+            .listBlock()
+          }
+        }
+      }
+
+      if !isTest {
+        webRows(room.lessons, under: Text("Show a lesson", tableName: "Teacher"), symbol: "display")
+        {
+          WebAddress.school(
+            "classes/\(room.classID)/show/\($0.id)",
+            query: ["asking": "1", "subject": room.classSubjectID])
+        }
+      }
+
+      if room.set == nil {
+        webRows(
+          room.topics, under: Text("Create a lesson with questions", tableName: "Teacher"),
+          symbol: "plus"
+        ) {
+          WebAddress.school("library/\($0.id)/plan", query: ["class": room.classSubjectID])
         }
       }
     }
@@ -200,6 +232,21 @@ private struct RoomStart: View {
             comment: "[start-button] Starts asking a class questions.")
         }
         .buttonStyle(.mainAction)
+      }
+    }
+  }
+
+  /// What the web's own pages do with one of these.
+  @ViewBuilder private func webRows(
+    _ all: [Room.Titled], under title: Text, symbol: String, page: @escaping (Room.Titled) -> URL
+  ) -> some View {
+    if !all.isEmpty {
+      Section {
+        ForEach(all) { one in
+          WebPageRow(words: Text(withSigns: one.title), symbol: symbol, page: page(one))
+        }
+      } header: {
+        SectionTitle(title)
       }
     }
   }

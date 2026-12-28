@@ -42,12 +42,12 @@ private typealias ReportSubject = ZoonkSchoolsAPI.Components.Schemas.SharedSubje
 
 private struct ReportRows: View {
   @Environment(SchoolRouter.self) private var router
+  @Environment(SchoolSessions.self) private var sessions
 
   let report: SharedReport
   let title: String
   let child: FamilyChild
 
-  private var languages: [String] { report.paper.languages }
   private var student: SharedReport.Student? { report.paper.students.first }
 
   var body: some View {
@@ -62,6 +62,12 @@ private struct ReportRows: View {
             ReadAloudButton(language: first.language, lines: heard.map(\.words))
           }
         }
+        SchoolLine(
+          school: sessions.current?.who.schools.first { $0.id == child.schoolId },
+          className: child.className
+        )
+        .followsBlock()
+        .listBlock()
       }
 
       if let student { YearRows(report: report, student: student) }
@@ -75,11 +81,7 @@ private struct ReportRows: View {
               .listBlock()
           }
         } header: {
-          if student?.saysYear == true {
-            SectionTitle(
-              Text(
-                verbatim: SchoolSubject.name(term.name.additionalProperties, in: languages)))
-          }
+          TermHeading(report: report, term: term)
         }
       }
 
@@ -94,6 +96,10 @@ private struct ReportRows: View {
         } header: {
           SectionTitle(Text("At home", tableName: "Family"))
         }
+      }
+
+      ForEach(report.terms.dropFirst(), id: \.key) {
+        TermMarks(report: report, term: $0, saysPass: false) { EmptyView() }
       }
 
       if !report.tests.isEmpty {
@@ -123,8 +129,6 @@ private struct ReportRows: View {
   }
 }
 
-/// How the year ended, once the school shared it: the word for it, and what each subject added up
-/// to.
 /// How a test went, and a press away what they got of each skill it asked.
 private struct SharedTestRow: View {
   @State private var isOpen = false
@@ -181,6 +185,68 @@ private struct SkillLine: View {
   }
 }
 
+/// The term these marks are from, and what the place asks to pass.
+struct TermHeading: View {
+  let report: SharedReport
+  let term: ZoonkSchoolsAPI.Components.Schemas.SharedTerm
+  /// Earlier terms are under one that said it.
+  var saysPass = true
+
+  var body: some View {
+    let name = SchoolSubject.name(term.name.additionalProperties, in: report.paper.languages)
+
+    SectionTitle(Text(verbatim: name)) {
+      if saysPass, let pass = report.scale?.value1.passMark {
+        Text(
+          "\(Text(verbatim: report.paper.words.passMark)) \(Text(verbatim: pass).foregroundStyle(Color(.foreground)))"
+        )
+        .typeStyle(.meta)
+      }
+    }
+  }
+}
+
+/// One term's marks, a subject to a row, then `more`. Only `more` where a term has no mark for a whole
+/// subject.
+struct TermMarks<More: View>: View {
+  let report: SharedReport
+  let term: ZoonkSchoolsAPI.Components.Schemas.SharedTerm
+  var saysPass = true
+  @ViewBuilder let more: More
+
+  var body: some View {
+    let marked = term.subjects.compactMap { subject in
+      subject.value.flatMap { value in
+        report.paper.scales.additionalProperties[subject.gradeKey]
+          .flatMap { MarkScale($0).show(value, locale: .appLanguage) }
+      }
+      .map { (subject: subject, mark: $0) }
+    }
+
+    if marked.isEmpty {
+      Section { more }
+    } else {
+      Section {
+        ForEach(marked, id: \.subject.id) { one in
+          ListRow(
+            SchoolSubject.name(one.subject.name.additionalProperties, in: report.paper.languages),
+            valuePart: .declared
+          ) {
+            SubjectGlyph(subject: SchoolSubject.color(of: one.subject.key))
+          } trailing: {
+            MarkText(words: one.mark)
+          }
+        }
+        more
+      } header: {
+        TermHeading(report: report, term: term, saysPass: saysPass)
+      }
+    }
+  }
+}
+
+/// How the year ended, once the school shared it: the word for it, and what each subject added up
+/// to.
 private struct YearRows: View {
   let report: SharedReport
   let student: SharedReport.Student
@@ -298,8 +364,6 @@ extension SharedReport {
 }
 
 extension SharedReport.Student {
-  fileprivate var saysYear: Bool { outcome != nil || subjects.contains { $0.year != nil } }
-
   /// Nil where only credits count, or this build has no word for it.
   fileprivate func ended(in words: ZoonkSchoolsAPI.Components.Schemas.PlaceWords) -> String? {
     switch outcome {

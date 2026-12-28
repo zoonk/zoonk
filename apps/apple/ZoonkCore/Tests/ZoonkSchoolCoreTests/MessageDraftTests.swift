@@ -3,20 +3,28 @@ import ZoonkSchoolCore
 
 /// Whose families a message goes to. One child's news in another family's hands can't be taken back.
 struct MessageDraftTests {
-  private let ana = MessageDraft.Student(id: "ana", name: "Ana", languages: ["es"])
-  private let bo = MessageDraft.Student(id: "bo", name: "Bo", languages: [])
-  private let cy = MessageDraft.Student(id: "cy", name: "Cy", languages: ["en", "es"])
+  private let ana = MessageDraft.Student(
+    id: "ana", name: "Ana", adults: ["Eva"], languages: ["es"])
+  private let bo = MessageDraft.Student(id: "bo", name: "Bo", adults: [], languages: [])
+  private let cy = MessageDraft.Student(
+    id: "cy", name: "Cy", adults: ["Lu", "Max"], languages: ["en", "es"])
 
   @Test func itStartsWithTheFewestItCouldBeFor() {
-    let away = recipients(away: ["bo", "gone"])
+    let away = recipients(away: ["cy", "gone"])
     let one = written(to: away, about: "ana").message(to: away)
     #expect(one?.studentIDs == ["ana"])
     #expect(one?.isTalk == true)
 
-    #expect(written(to: away).message(to: away)?.studentIDs == ["bo"])
+    #expect(written(to: away).message(to: away)?.studentIDs == ["cy"])
 
     let nobody = recipients(away: nil)
     #expect(written(to: nobody).message(to: nobody) == nil)
+  }
+
+  @Test func aMessageNobodyWouldGetDoesntLeave() {
+    let onlyBo = recipients(away: ["bo"])
+    #expect(written(to: onlyBo).who == .picked)
+    #expect(written(to: onlyBo, about: "bo").message(to: onlyBo) == nil)
   }
 
   @Test func onlyWhoeverIsPickedGetsItUntilItsForEveryone() {
@@ -44,7 +52,7 @@ struct MessageDraftTests {
   @Test func aGroupThatCameWhileItWasOpenCanBeWrittenTo() {
     var draft = written(to: recipients(away: nil))
     draft.who = .group("away")
-    #expect(draft.message(to: recipients(away: ["bo"]))?.studentIDs == ["bo"])
+    #expect(draft.message(to: recipients(away: ["cy"]))?.studentIDs == ["cy"])
   }
 
   @Test func aChoiceNeedsTwoAnswersAndEveryMessageItsWords() {

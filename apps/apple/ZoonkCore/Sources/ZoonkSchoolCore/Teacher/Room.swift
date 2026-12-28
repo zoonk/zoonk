@@ -77,6 +77,17 @@ public struct Room: Codable, Hashable, Sendable {
     }
   }
 
+  /// A lesson to put on the board, or a topic to have one written about.
+  public struct Titled: Codable, Hashable, Identifiable, Sendable {
+    public let id: String
+    public let title: String
+
+    public init(id: String, title: String) {
+      self.id = id
+      self.title = title
+    }
+  }
+
   public struct Questions: Codable, Hashable, Sendable {
     public let title: String
     public let skillID: String
@@ -108,6 +119,9 @@ public struct Room: Codable, Hashable, Sendable {
   public var students: [Student]
   public let subjects: [Choice]
   public let skills: [Choice]
+  public let lessons: [Titled]
+  /// What the class is at, for when nothing can be asked about it yet.
+  public let topics: [Titled]
   /// The tables of the class's last race, by enrollment.
   public let teams: [[String]]
   /// Nil when nothing of this class's can be asked yet.
@@ -116,7 +130,8 @@ public struct Room: Codable, Hashable, Sendable {
   public init(
     classID: String, className: String, classSubjectID: String, day: String, seenBy: String,
     languages: [String], offersCards: Bool, students: [Student], subjects: [Choice] = [],
-    skills: [Choice] = [], teams: [[String]] = [], set: Questions?
+    skills: [Choice] = [], lessons: [Titled] = [], topics: [Titled] = [],
+    teams: [[String]] = [], set: Questions?
   ) {
     self.classID = classID
     self.className = className
@@ -128,6 +143,8 @@ public struct Room: Codable, Hashable, Sendable {
     self.students = students
     self.subjects = subjects
     self.skills = skills
+    self.lessons = lessons
+    self.topics = topics
     self.teams = teams
     self.set = set
   }

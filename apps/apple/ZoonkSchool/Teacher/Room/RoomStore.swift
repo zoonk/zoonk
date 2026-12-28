@@ -236,7 +236,9 @@ extension Room {
           id: $0.enrollmentId, name: ShownName($0.name), isAway: $0.isAway, number: $0.number)
       },
       subjects: room.subjects.map { Choice(id: $0.id, name: $0.name.additionalProperties) },
-      skills: room.skills.map { Choice(id: $0.id, name: ["en": $0.name]) }, teams: room.teams,
+      skills: room.skills.map { Choice(id: $0.id, name: ["en": $0.name]) },
+      lessons: room.lessons.map { Titled(id: $0.id, title: $0.title) },
+      topics: room.topics.map { Titled(id: $0.id, title: $0.title) }, teams: room.teams,
       set: room.set.map {
         Questions(
           title: $0.title, skillID: $0.skillId, testID: $0.testId, sealed: $0.sealed,

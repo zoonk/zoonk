@@ -3,93 +3,84 @@ import ZoonkSchoolsAPI
 
 typealias StudentDays = ZoonkSchoolsAPI.Components.Schemas.SeeStudentDaysOutput
 
-/// A student's attendance this term in squares, a week to a column, on a teacher's page and a
-/// family's. Nothing before the first day.
-struct DaysAtSchool: View {
-  typealias DayState = StudentDays.DaysPayloadPayload.StatePayload
+/// The days of this term a student didn't come or came late, each by its date, under what's said of
+/// the next ones (`ahead`), on a teacher's page and a family's. Nothing before the first day.
+struct DaysAtSchool<Ahead: View>: View {
+  private static var mostShown: Int { 5 }
 
-  let read: StudentDays
+  @State private var showsAll = false
+
+  let read: StudentDays?
+  @ViewBuilder let ahead: Ahead
 
   var body: some View {
-    if !read.days.isEmpty {
-      let away = String(
-        localized: "\(count(.away)) away", table: "School", comment: "A student's days this term.")
-      let late = String(
-        localized: "\(count(.late)) late", table: "School", comment: "A student's days this term.")
-      let here = String(
-        localized: "\(count(.here)) here", table: "School", comment: "A student's days this term.")
+    let isTaken = read?.days.contains { ![.ahead, .notTaken, .unrecognized].contains($0.state) }
 
+    if Ahead.self != EmptyView.self || isTaken == true {
       Section {
-        DayCells(days: read.days)
-          .listBlock()
+        ahead
+        if let read, isTaken == true { missed(read) }
       } header: {
         SectionTitle(Text("Days at school", tableName: "School")) {
-          Text(verbatim: [away, late].joined(separator: ", "))
-            .accessibilityLabel(Text(verbatim: [away, late, here].joined(separator: ", ")))
+          if let read, isTaken == true, let term = read.term {
+            Text(verbatim: SchoolSubject.name(term.additionalProperties, in: read.languages))
+          }
         }
       }
     }
   }
 
-  private func count(_ state: DayState) -> Int {
-    read.days.count { $0.state == state }
+  /// The newest first. Somebody who missed many has the rest one press away.
+  @ViewBuilder private func missed(_ read: StudentDays) -> some View {
+    let days = Array(read.days.filter { $0.state == .away || $0.state == .late }.reversed())
+    let shown = showsAll ? days : Array(days.prefix(Self.mostShown))
+
+    if days.isEmpty {
+      HStack(spacing: 10) {
+        Image(systemName: "checkmark")
+          .foregroundStyle(Color(.success))
+          .accessibilityHidden(true)
+        Text(
+          "Here every day", tableName: "School",
+          comment:
+            "On a student's page, when they came every day of this term, and on time.")
+      }
+      .typeStyle(.body)
+      .listBlock()
+    }
+
+    ForEach(shown, id: \.date) { day in
+      ListRow(PlanDate.text(day.date, today: days[0].date, weekday: true)) {
+        EmptyView()
+      } trailing: {
+        Group {
+          if day.state == .away {
+            Text(
+              "Was away", tableName: "School",
+              comment: "Beside a day: a student didn't come to school then.")
+          } else {
+            Text("Came in late", tableName: "School")
+          }
+        }
+        .typeStyle(.meta)
+      }
+    }
+
+    if days.count > shown.count {
+      Button {
+        showsAll = true
+      } label: {
+        Text(
+          "Show all \(days.count)", tableName: "School",
+          comment: "Shows every day a student missed. The variable is how many.")
+      }
+      .buttonStyle(.ghost.onEdge(.leading))
+      .controlSize(.small)
+      .listBlock()
+    }
   }
 }
 
-/// The page says them in words, so VoiceOver hears nothing here.
-private struct DayCells: View {
-  private static let gap = 3.0
-  private static let corner = 2.0
-
-  let squares: DaySquares<DaysAtSchool.DayState>
-  @Environment(\.layoutDirection) private var direction
-  @ScaledMetric(relativeTo: .body) private var largest = 14.0
-  @State private var width = 0.0
-
-  init(days: [StudentDays.DaysPayloadPayload]) {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.locale = .current
-    squares = DaySquares(
-      days.map { (date: $0.date, state: $0.state) }, firstWeekday: calendar.firstWeekday)
-  }
-
-  var body: some View {
-    let weeks = Double(max(squares.weeks, 1))
-    let side = min(largest, max(0, (width - Self.gap * (weeks - 1)) / weeks))
-    let step = side + Self.gap
-
-    // One drawing: a term is a hundred squares, on a page that scrolls.
-    Canvas { context, size in
-      for square in squares.squares {
-        let column = direction == .rightToLeft ? squares.weeks - 1 - square.week : square.week
-        let rect = CGRect(
-          x: Double(column) * step, y: Double(square.row) * step, width: side, height: side)
-
-        switch square.state {
-        case .late: ring(rect, 1.5, Color(.foreground), in: context)
-        case .notTaken: ring(rect, 1, Color(.input), in: context)
-        case .away: fill(rect, Color(.foreground), in: context)
-        case .here: fill(rect, Color.success.opacity(0.3), in: context)
-        case .ahead, .unrecognized: fill(rect, .surface3, in: context)
-        }
-      }
-    }
-    .frame(
-      width: max(0, step * weeks - Self.gap), height: max(0, step * Double(squares.rows) - Self.gap)
-    )
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
-    .accessibilityHidden(true)
-  }
-
-  private func fill(_ rect: CGRect, _ color: Color, in context: GraphicsContext) {
-    context.fill(Path(roundedRect: rect, cornerRadius: Self.corner), with: .color(color))
-  }
-
-  private func ring(_ rect: CGRect, _ line: Double, _ color: Color, in context: GraphicsContext) {
-    context.stroke(
-      Path(
-        roundedRect: rect.insetBy(dx: line / 2, dy: line / 2), cornerRadius: Self.corner),
-      with: .color(color), lineWidth: line)
-  }
+extension DaysAtSchool where Ahead == EmptyView {
+  init(read: StudentDays) { self.init(read: read) { EmptyView() } }
 }

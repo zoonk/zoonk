@@ -52,6 +52,7 @@ private struct RollView: View {
   @State private var isPickingDay = false
   @State private var isSayingWhy = false
   @State private var isReadingCards = false
+  @State private var isReadingAlerts = false
   private let faceWidth = FaceWidth()
 
   let base: RollBase
@@ -70,7 +71,7 @@ private struct RollView: View {
           LocalizedStringResource("Who’s missing?", table: "Teacher"),
           supporting: Text(verbatim: facts)
         ) {
-          if roll.isOpen { count }
+          if roll.isOpen { missing }
         }
         .listBlock()
       }
@@ -104,6 +105,20 @@ private struct RollView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(StudentFace.found))
+      }
+
+      // Over the faces, so somebody new to the class meets it first. Whose it is opens in a sheet, since
+      // the class may be looking at the same screen.
+      if roll.isOpen, !alerted.isEmpty {
+        Section {
+          SheetRow(title: Text(Self.alertsTitle), valuePart: .declared) {
+            isReadingAlerts = true
+          } leading: {
+            RowSymbol("exclamationmark.circle").foregroundStyle(.warning)
+          } trailing: {
+            Text(alerted.count, format: .number)
+          }
+        }
       }
 
       Section {
@@ -163,6 +178,7 @@ private struct RollView: View {
         if day != roll.day { model.open(day: day) }
       }
     }
+    .presentsSheet(isPresented: $isReadingAlerts) { AlertsSheet(students: alerted) }
     .presentsCover(isPresented: $isReadingCards) {
       RollCards(roll: roll) { model.keepCards($0, over: base) }
         .zoonkStyles()
@@ -177,15 +193,27 @@ private struct RollView: View {
     }
   }
 
+  fileprivate static let alertsTitle = LocalizedStringResource(
+    "Health alerts", table: "Teacher",
+    comment: "Opens what everyone with these students must know, such as an allergy.")
+
+  private var alerted: [Roll.Student] { roll.students.filter { !$0.alerts.isEmpty } }
+
+  /// Which class it is, on what day and, where it has one, at what time.
   private var facts: String {
     let slot = roll.every == .lesson && roll.slots.count == 1 ? roll.slots.first : nil
-    return [roll.className, slot.map(roll.name)].compactMap(\.self).joinedFacts()
+    return [
+      roll.className, PlanDate.text(roll.day, today: roll.today, weekday: true),
+      slot.map(roll.name),
+    ].compactMap(\.self).filter { !$0.isEmpty }.joinedFacts()
   }
 
-  private var count: some View {
+  /// The answer to "Who's missing?" in numbers.
+  private var missing: some View {
+    let of = roll.students.count
     let words = String(
-      localized: "\(roll.countHere(marks)) of \(roll.students.count)", table: "Teacher",
-      comment: "How many students are here, of how many in the class.")
+      localized: "\(of - roll.countHere(marks)) of \(of)", table: "Teacher",
+      comment: "How many students are missing, of how many in the class.")
 
     return BigQuantity(words, style: .heroTitle)
       .announcesStatus(words)
@@ -195,16 +223,12 @@ private struct RollView: View {
     Button {
       isPickingDay = true
     } label: {
-      if roll.day == roll.today {
-        Label {
-          Text("Another day", tableName: "Teacher")
-        } icon: {
-          Image(systemName: "calendar")
-        }
-        .labelStyle(.iconOnly)
-      } else {
-        Text(verbatim: PlanDate.text(roll.day, today: roll.today, weekday: true))
+      Label {
+        Text("Another day", tableName: "Teacher")
+      } icon: {
+        Image(systemName: "calendar")
       }
+      .labelStyle(.iconOnly)
     }
   }
 
@@ -242,6 +266,25 @@ private struct RollView: View {
       dependencies.teacher.attendance.take(taken, of: roll.className)
     }
     dismiss()
+  }
+}
+
+private struct AlertsSheet: View {
+  let students: [Roll.Student]
+
+  var body: some View {
+    DetailsSheet(title: Text(RollView.alertsTitle)) {
+      Section {
+        ForEach(students) { student in
+          VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: student.name.full).typeStyle(.rowTitle)
+            ForEach(student.alerts, id: \.self) { Text(verbatim: $0).typeStyle(.body) }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .accessibilityElement(children: .combine)
+        }
+      }
+    }
   }
 }
 

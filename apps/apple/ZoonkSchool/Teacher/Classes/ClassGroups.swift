@@ -1,18 +1,15 @@
 import Foundation
 import ZoonkSchoolsAPI
 
-/// One line: a class or, for a teacher, one subject of it.
+/// One class in the list.
 struct ClassLine: Hashable, Identifiable {
-  let classID: String
+  let id: String
   let name: String
+  /// What a teacher has there, or for whoever runs the school, who teaches it.
+  let about: String?
   let students: Int
-  /// How far through its year the subject is. Nil where nobody counts it.
-  var progress: Double?
-  var subjectID: String?
-  var subjectKey: String?
-  var subjectName: String?
-
-  var id: String { [classID, subjectID].compactMap(\.self).joined(separator: " ") }
+  /// When its teacher has it next.
+  var next: String?
 }
 
 struct ClassGroup: Hashable, Identifiable {
@@ -22,14 +19,19 @@ struct ClassGroup: Hashable, Identifiable {
   var id: [String] { lines.map(\.id) }
 }
 
-extension SchoolClasses {
-  /// Whoever teaches a class nearly everything has one class, not one for each subject.
-  private static let wholeClass = 3
+/// What somebody teaches in a class. Whoever teaches it nearly everything has the class, and no list
+/// of subjects.
+func taughtFacts(_ names: [String]) -> String? {
+  names.isEmpty || names.count >= 3 ? nil : names.joined(separator: ", ")
+}
 
-  /// A teacher sees each subject they teach. Everyone else sees every class, under its grade. As the
-  /// web's `toClassGroups`.
-  func groups(yours: String) -> [ClassGroup] {
-    let mine = classes.flatMap(ownLines)
+extension SchoolClasses {
+  private static let mostNamed = 3
+
+  /// A teacher sees their classes with what they teach there. Everyone else sees every class, under
+  /// its grade. As the web's `toClassGroups`.
+  func groups(yours: String, nobody: String) -> [ClassGroup] {
+    let mine = classes.filter { $0.subjects.contains(where: \.isMine) }.map(ownLine)
     let others = classes.filter { !$0.subjects.contains(where: \.isMine) }
     var grades: [[String]] = []
     for one in others where !grades.contains(one.gradeKeys) { grades.append(one.gradeKeys) }
@@ -37,36 +39,40 @@ extension SchoolClasses {
       .sorted { (order(of: $0.element), $0.offset) < (order(of: $1.element), $1.offset) }
       .map { _, keys in
         ClassGroup(
-          name: self.grades.filter { keys.contains($0.key) }
-            .map { SchoolSubject.name($0.name.additionalProperties, in: languages) }.joinedFacts(),
-          lines: others.filter { $0.gradeKeys == keys }.map(line))
+          name: name(ofGrades: keys),
+          lines: others.filter { $0.gradeKeys == keys }.map {
+            ClassLine(
+              id: $0.id, name: $0.name, about: some($0.teachers) ?? nobody,
+              students: Int($0.students))
+          })
       }
 
     return (mine.isEmpty ? [] : [ClassGroup(name: byGrade.isEmpty ? nil : yours, lines: mine)])
       + byGrade
   }
 
-  private func ownLines(of one: ClassesPayloadPayload) -> [ClassLine] {
-    let own = one.subjects.filter(\.isMine)
-
-    if own.count >= Self.wholeClass {
-      var line = line(one)
-      line.progress = progress(own)
-      return [line]
-    }
-
-    return own.map { subject in
-      var line = line(one)
-      line.progress = progress([subject])
-      line.subjectID = subject.id
-      line.subjectKey = subject.key
-      line.subjectName = name(ofSubject: subject.key)
-      return line
-    }
+  private func ownLine(of one: ClassesPayloadPayload) -> ClassLine {
+    ClassLine(
+      id: one.id, name: one.name,
+      about: taughtFacts(one.subjects.filter(\.isMine).map { name(ofSubject: $0.key) }),
+      students: Int(one.students),
+      next: today.flatMap { today in
+        one.next.map { SchoolDay.dayAndTime($0.day, at: $0.starts, today: today) }
+      })
   }
 
-  private func line(_ one: ClassesPayloadPayload) -> ClassLine {
-    ClassLine(classID: one.id, name: one.name, students: Int(one.students))
+  /// A university has one grade, which tells no class from another.
+  private func name(ofGrades keys: [String]) -> String {
+    grades.count < 2
+      ? ""
+      : grades.filter { keys.contains($0.key) }
+        .map { SchoolSubject.name($0.name.additionalProperties, in: languages) }.joinedFacts()
+  }
+
+  private func some(_ names: [String]) -> String? {
+    let more = names.count - Self.mostNamed
+    let shown = names.prefix(Self.mostNamed).joined(separator: ", ")
+    return names.isEmpty ? nil : more > 0 ? "\(shown) +\(more)" : shown
   }
 
   private func order(of keys: [String]) -> Int {
@@ -79,11 +85,5 @@ extension SchoolClasses {
     return titles.additionalProperties[course]
       ?? subjects.first { $0.key == key }
       .map { SchoolSubject.name($0.name.additionalProperties, in: languages) } ?? key
-  }
-
-  private func progress(_ subjects: [ClassesPayloadPayload.SubjectsPayloadPayload]) -> Double? {
-    let items = subjects.reduce(0) { $0 + $1.items }
-    let taught = subjects.reduce(0) { $0 + min($1.taught, $1.items) }
-    return items > 0 ? Double(taught) / Double(items) : nil
   }
 }

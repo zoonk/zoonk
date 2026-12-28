@@ -36,7 +36,12 @@ struct FamilyUITests {
   }
 
   @Test func aWordToATeacherOpensItsTalk() throws {
-    try start("family")
+    // Before they ever wrote to each other: a talk there is opens instead.
+    let written = try answers(of: "family").filter {
+      $0["operation"] as? String == "listTalks" && $0["after"] != nil
+    }
+    try start(
+      "family", with: written + [["operation": "listTalks", "body": ["data": [Any]()]]])
     defer { app.terminate() }
     try openAva()
     try press("Grace Lin")

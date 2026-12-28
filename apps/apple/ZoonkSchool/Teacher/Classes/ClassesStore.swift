@@ -4,7 +4,6 @@ import ZoonkSchoolsAPI
 typealias SchoolClasses = ZoonkSchoolsAPI.Components.Schemas.ListClassesOutput
 typealias SeenClass = ZoonkSchoolsAPI.Components.Schemas.SeeClassOutput
 typealias ClassLearning = ZoonkSchoolsAPI.Components.Schemas.SeeClassLearningOutput
-typealias SkillState = ZoonkSchoolsAPI.Components.Schemas.SkillState
 typealias SeenPerson = ZoonkSchoolsAPI.Components.Schemas.SeePersonOutput
 typealias StudentLearning = ZoonkSchoolsAPI.Components.Schemas.SeeStudentLearningOutput
 typealias StudentNotes = ZoonkSchoolsAPI.Components.Schemas.SeeNotesOutput

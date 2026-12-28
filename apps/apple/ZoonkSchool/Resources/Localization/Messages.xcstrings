@@ -43,7 +43,10 @@
     "Whole school" : {
       "comment" : "A message went to every family of the school."
     },
-    "Write to %@" : {}
+    "Write to %@" : {},
+    "You:" : {
+      "comment" : "Before the last message of a conversation in a list, when the reader wrote it."
+    }
   },
   "version" : "1.0"
 }

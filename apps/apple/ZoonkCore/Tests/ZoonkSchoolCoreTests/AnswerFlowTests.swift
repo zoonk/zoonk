@@ -239,16 +239,6 @@ struct FamilyRulesTests {
       ])
   }
 
-  @Test func daysAreSquaresByWeekWithOnlyTheWeekdaysThereAre() {
-    // A Thursday, a Friday and the next Monday.
-    let days = [("2026-12-24", "here"), ("2026-12-25", "away"), ("2026-12-28", "late")]
-    let read = DaySquares(days.map { (date: $0.0, state: $0.1) }, firstWeekday: 1)
-    #expect(read.weeks == 2)
-    #expect(read.rows == 3)
-    #expect(read.squares.map(\.week) == [0, 0, 1])
-    #expect(read.squares.map(\.row) == [1, 2, 0])
-  }
-
   @Test func wordsStartOnTheirOwnSide() {
     #expect(["ar", "fa", "ur", "he"].allSatisfy(isWrittenFromTheRight))
     #expect(!["en", "pt", "ht", "hi", "ja"].contains(where: isWrittenFromTheRight))

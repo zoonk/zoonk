@@ -9,9 +9,7 @@ struct StudentDayPage: View {
   let day: Resource<StudentToday>
 
   var body: some View {
-    DayPage(day) {
-      FirstCard(opener: opener, day: $0)
-    } content: {
+    DayPage(day, lead: { FirstCard(opener: opener, day: $0) }) {
       StudentDay(opener: opener, day: $0)
     }
     .onVisitEnd { opener.leave() }

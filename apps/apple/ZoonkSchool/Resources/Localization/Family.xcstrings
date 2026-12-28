@@ -140,7 +140,6 @@
     "Who can pick them up" : {},
     "Who they are to the child" : {},
     "Why" : {},
-    "Write to a teacher" : {},
     "Your family" : {},
     "Your message" : {},
     "Away or late" : {
@@ -155,7 +154,8 @@
     "The school already knows about that day." : {},
     "Writing" : {
       "comment" : "Over how one child has learned to write so far."
-    }
+    },
+    "Messages" : {}
   },
   "version" : "1.0"
 }

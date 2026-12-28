@@ -47,82 +47,119 @@ struct WithChild<Content: View>: View {
 /// What Today already knew of them is drawn at once, and the rest comes in under it.
 private struct ChildScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolRouter.self) private var router
+  @Environment(SchoolSessions.self) private var sessions
 
   let child: FamilyChild
 
-  @State private var takingBack = OneChange()
-  @State private var telling = TellingAway()
+  @State private var visit = ChildVisit()
 
   var body: some View {
-    let details = dependencies.family.child(child.id)
+    let school = sessions.current?.who.schools.first { $0.id == child.schoolId }
 
     ZoonkList {
       Section {
         PageHeader(child.name, mark: Face(initials: child.initials, size: 40))
-
-        sayAway.followsBlock().listBlock()
+        SchoolLine(school: school, className: child.className).followsBlock().listBlock()
       }
 
-      if !child.saidAway.isEmpty {
-        Section {
-          ForEach(child.saidAway, id: \.startsOn) { days in
-            SaidAwayRow(days: days, today: child.today.day, isBusy: takingBack.running != nil) {
-              takeBack(days)
-            }
-          }
-        } footer: {
-          if takingBack.problem != nil { FailureLine(message: .notSaved) }
-        }
-      }
-
-      switch details.state {
-      case .loaded(let known): ChildDetailRows(details: known, child: child)
-      case .failed:
-        Section { PartNotRead(read: details).listBlock() }
-      case .empty, .idle, .loading:
-        Section {
-          ProgressView()
-            .frame(maxWidth: .infinity, minHeight: 120)
-            .listBlock()
-        }
-      }
-
-      Section {
-        if details.value?.report != nil {
-          row(
-            LocalizedStringResource(
-              "How \(child.name) is doing", table: "Family",
-              comment: "The title of a family's page with how their child is doing at school."),
-            symbol: "chart.bar"
-          ) {
-            router.open(ReportPage(childID: child.id))
-          }
-        }
-
-        row(LocalizedStringResource("Your family", table: "Family"), symbol: "person.2") {
-          router.open(DetailsPage(childID: child.id))
-        }
-      }
+      ChildParts(child: child, visit: visit)
     }
-    .loads(details)
     .barTitleAfterHero(child.name)
-    // The row says it to whoever sees the page.
-    .announcesStatus(
-      telling.said == .known ? String(localized: "The school knows", table: "Family") : nil
-    )
-    .bottomBar(
-      note: telling.said == .sent
-        ? BarNote(LocalizedStringResource("Sent", table: "Family"), tone: .status, reports: nil)
-        : nil
-    ) {}
-    .task(id: telling.said) {
-      guard telling.said != nil, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
-      telling.said = nil
+    .loads(ChildVisit.reads(child.id, dependencies))
+    .visitsChild(visit)
+  }
+}
+
+/// What a family is doing on a page about their child, which ends as they leave it.
+@MainActor
+@Observable
+final class ChildVisit {
+  let takingBack = OneChange()
+  let telling = TellingAway()
+
+  /// What `ChildParts` shows, for its page to load.
+  static func reads(_ childID: String, _ dependencies: SchoolDependencies) -> [any CachedResource] {
+    [dependencies.family.child(childID), dependencies.talks.talks]
+  }
+}
+
+extension View {
+  /// Says what came of what a family told the school on this page.
+  func visitsChild(_ visit: ChildVisit) -> some View { modifier(VisitsChild(visit: visit)) }
+}
+
+private struct VisitsChild: ViewModifier {
+  let visit: ChildVisit
+
+  func body(content: Content) -> some View {
+    let telling = visit.telling
+
+    content
+      // The row says it to whoever sees the page.
+      .announcesStatus(
+        telling.said == .known ? String(localized: "The school knows", table: "Family") : nil
+      )
+      .bottomBar(
+        note: telling.said == .sent
+          ? BarNote(LocalizedStringResource("Sent", table: "Family"), tone: .status, reports: nil)
+          : nil
+      ) {}
+      .task(id: telling.said) {
+        guard telling.said != nil, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
+        telling.said = nil
+      }
+      .onVisitEnd {
+        visit.takingBack.leave()
+        telling.said = nil
+      }
+  }
+}
+
+/// What a parent comes to know of one child: the days, the marks, whom to write to and what the
+/// school has of them. Its page loads
+/// `ChildVisit.reads` and calls `visitsChild`.
+struct ChildParts: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+
+  let child: FamilyChild
+  let visit: ChildVisit
+  /// The questions the page asks already, over all this.
+  var shown: Set<String> = []
+
+  var body: some View {
+    let details = dependencies.family.child(child.id)
+
+    DaysAtSchool(read: details.value?.days) {
+      sayAway.listRowSeparator(.hidden).listBlock()
+
+      ForEach(child.saidAway, id: \.startsOn) { days in
+        SaidAwayRow(
+          days: days, today: child.today.day, isBusy: visit.takingBack.running != nil
+        ) {
+          takeBack(days)
+        }
+      }
+
+      if visit.takingBack.problem != nil { FailureLine(message: .notSaved) }
     }
-    .onVisitEnd {
-      takingBack.leave()
-      telling.said = nil
+
+    switch details.state {
+    case .loaded(let known): ChildDetailRows(details: known, child: child, shown: shown)
+    case .failed:
+      Section { PartNotRead(read: details).listBlock() }
+    case .empty, .idle, .loading:
+      Section {
+        ProgressView()
+          .frame(maxWidth: .infinity, minHeight: 120)
+          .listBlock()
+      }
+    }
+
+    Section {
+      ChildRow(LocalizedStringResource("Your family", table: "Family"), symbol: "person.2") {
+        router.open(DetailsPage(childID: child.id))
+      }
     }
   }
 
@@ -130,7 +167,7 @@ private struct ChildScreen: View {
     Button {
       router.show(
         sheet: SayAwayPage(
-          childID: child.id, name: child.name, today: child.today.day, telling: telling))
+          childID: child.id, name: child.name, today: child.today.day, telling: visit.telling))
     } label: {
       Label {
         Text(
@@ -142,18 +179,29 @@ private struct ChildScreen: View {
     }
     .buttonStyle(.outline)
     .controlSize(.large)
+    .buttonSizing(.flexible)
   }
 
   private func takeBack(_ days: FamilyChild.SaidAwayPayloadPayload) {
-    takingBack.run("undo", days) {
+    visit.takingBack.run("undo", days) {
       await dependencies.family.takeBackAway(
         child.id, starts: days.startsOn, ends: days.endsOn, key: $0)
     }
   }
+}
 
-  private func row(
-    _ title: LocalizedStringResource, symbol: String, open: @escaping () -> Void
-  ) -> some View {
+private struct ChildRow: View {
+  let title: LocalizedStringResource
+  let symbol: String
+  let open: () -> Void
+
+  init(_ title: LocalizedStringResource, symbol: String, open: @escaping () -> Void) {
+    self.title = title
+    self.symbol = symbol
+    self.open = open
+  }
+
+  var body: some View {
     Button(action: open) {
       ListRow(title) { RowSymbol(symbol) }
         .disclosureChevron()
@@ -194,9 +242,16 @@ private struct ChildDetailRows: View {
 
   let details: ChildDetails
   let child: FamilyChild
+  let shown: Set<String>
 
   var body: some View {
-    DaysAtSchool(read: details.days)
+    if let report = details.report {
+      if let term = report.terms.first {
+        TermMarks(report: report, term: term) { reportRow }
+      } else {
+        Section { reportRow }
+      }
+    }
 
     if let writing = details.writing {
       let words = SchoolSubject.name(writing.about.additionalProperties, in: child.languages)
@@ -243,9 +298,56 @@ private struct ChildDetailRows: View {
       }
     }
 
-    if !details.teachers.isEmpty {
+    Conversations(child: child, teachers: details.teachers, shown: shown)
+  }
+
+  /// A press away: what each teacher wrote, the earlier terms and the paper.
+  private var reportRow: some View {
+    ChildRow(
+      LocalizedStringResource(
+        "How \(child.name) is doing", table: "Family",
+        comment: "The title of a family's page with how their child is doing at school."),
+      symbol: "chart.bar"
+    ) {
+      router.open(ReportPage(childID: child.id))
+    }
+  }
+}
+
+/// Whom a family can write to about this child: everyone they already talk with, and each teacher they
+/// didn't write to yet.
+private struct Conversations: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+  @Environment(SchoolSessions.self) private var sessions
+
+  let child: FamilyChild
+  let teachers: [ChildTeacher]
+  let shown: Set<String>
+
+  var body: some View {
+    let talks = lastTalks
+    let written = Set(talks.compactMap(\.withId))
+    let others = teachers.filter { !written.contains($0.id) }
+    let zone = sessions.current?.who.schools.first { $0.id == child.schoolId }?.timeZone ?? "UTC"
+
+    if !talks.isEmpty || !others.isEmpty {
       Section {
-        ForEach(details.teachers, id: \.id) { teacher in
+        ForEach(talks, id: \.id) { talk in
+          Button {
+            router.open(TalkPage(deliveryID: talk.id))
+          } label: {
+            TalkRow(
+              talk: talk,
+              about: teachers.first { $0.id == talk.withId }.flatMap(subject).map { [$0] } ?? [],
+              timeZone: zone
+            )
+            .disclosureChevron()
+          }
+          .tint(.primary)
+        }
+
+        ForEach(others, id: \.id) { teacher in
           Button {
             router.show(
               sheet: WriteToTeacherPage(
@@ -253,18 +355,31 @@ private struct ChildDetailRows: View {
           } label: {
             FaceRow(
               initials: teacher.initials, title: teacher.name,
-              facts: teacher.subject.map {
-                [SchoolSubject.name($0.additionalProperties, in: child.languages)]
-              } ?? []
+              facts: subject(teacher).map { [$0] } ?? []
             )
             .disclosureChevron()
           }
           .tint(.primary)
         }
       } header: {
-        SectionTitle(Text("Write to a teacher", tableName: "Family"))
+        SectionTitle(Text("Messages", tableName: "Family"))
       }
     }
+  }
+
+  /// The last one with each person, newest first.
+  private var lastTalks: [ListedTalk] {
+    var seen: Set<String> = []
+    return (dependencies.talks.talks.value ?? []).filter { talk in
+      guard talk.childIds.contains(child.id), !shown.contains(talk.id), let id = talk.withId else {
+        return false
+      }
+      return seen.insert(id).inserted
+    }
+  }
+
+  private func subject(_ teacher: ChildTeacher) -> String? {
+    teacher.subject.map { SchoolSubject.name($0.additionalProperties, in: child.languages) }
   }
 }
 

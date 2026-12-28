@@ -9,7 +9,8 @@ struct FamilyDay: View {
 
   let day: FamilyToday
   let schools: [SchoolHere]
-  let isOnly: Bool
+  /// With one child, all there is about them is right here. Nil under somebody's own day.
+  var visit: ChildVisit?
 
   var body: some View {
     if !day.asksNothing {
@@ -27,44 +28,26 @@ struct FamilyDay: View {
             .listBlock()
         }
       }
-    } else if isOnly {
-      AllDone(words: LocalizedStringResource("Nothing to do today", table: "Today"))
     }
 
     ForEach(day.children, id: \.id) { child in
       let school = schools.first { $0.id == child.schoolId }
+      let isAllHere = visit != nil && day.children.count == 1
 
       Section {
-        Button {
-          router.open(ChildPage(childID: child.id))
-        } label: {
-          MarkedRow(alignment: .center, stackedSpacing: 8) {
-            Face(initials: child.initials, size: 48)
-          } content: {
-            VStack(alignment: .leading, spacing: 4) {
-              Text(verbatim: child.name)
-                .typeStyle(.section)
-                .foregroundStyle(Color(.foreground))
-                .multilineTextAlignment(.leading)
-                .accessibilityAddTraits(.isHeader)
-              HStack(spacing: 8) {
-                if let school {
-                  SchoolCrest(school, size: 18, isNamed: true)
-                }
-                if let name = child.className {
-                  Text(verbatim: name)
-                    .typeStyle(.note)
-                    .foregroundStyle(.mutedForeground)
-                }
-              }
+        Group {
+          if isAllHere {
+            ChildHeader(child: child, school: school)
+          } else {
+            Button {
+              router.open(ChildPage(childID: child.id))
+            } label: {
+              ChildHeader(child: child, school: school)
+                .contentShape(.rect)
             }
-          } end: {
-            ChildMark(today: child.today, timeZone: school?.timeZone ?? "UTC")
-              .foregroundStyle(Color(.foreground))
+            .buttonStyle(.plain)
           }
-          .contentShape(.rect)
         }
-        .buttonStyle(.plain)
         .listRowSeparator(.hidden)
         .listBlock()
 
@@ -88,6 +71,12 @@ struct FamilyDay: View {
           }
         }
       }
+
+      if isAllHere, let visit {
+        ChildParts(
+          child: child, visit: visit,
+          shown: Set((day.questions.map(\.deliveryId)) + day.meetings.map(\.deliveryId)))
+      }
     }
   }
 
@@ -97,6 +86,30 @@ struct FamilyDay: View {
     case .test: "checklist"
     case .work: "book"
     case .closed, .unrecognized: "calendar.badge.minus"
+    }
+  }
+}
+
+/// One child, their school, and whether they're there today.
+private struct ChildHeader: View {
+  let child: FamilyChild
+  let school: SchoolHere?
+
+  var body: some View {
+    MarkedRow(alignment: .center, stackedSpacing: 8) {
+      Face(initials: child.initials, size: 48)
+    } content: {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(verbatim: child.name)
+          .typeStyle(.section)
+          .foregroundStyle(Color(.foreground))
+          .multilineTextAlignment(.leading)
+          .accessibilityAddTraits(.isHeader)
+        SchoolLine(school: school, className: child.className)
+      }
+    } end: {
+      ChildMark(today: child.today, timeZone: school?.timeZone ?? "UTC")
+        .foregroundStyle(Color(.foreground))
     }
   }
 }
