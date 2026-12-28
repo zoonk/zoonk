@@ -1,5 +1,6 @@
 import { storePlainItems } from "@zoonk/core/library/items/create-items";
 import { writeTestItems } from "@zoonk/core/library/items/write-skill-items";
+import { payForBank } from "@zoonk/core/skill-tests/bank-spend";
 import { type BankRequest, type CourseBatch } from "@zoonk/core/skill-tests/question-bank";
 import { checkTestTasks, saveTestTasks, writeTestTasks } from "@zoonk/core/skill-tests/test-tasks";
 import { getWorkflowMetadata } from "workflow";
@@ -10,6 +11,11 @@ import { runQuestionWriting } from "./question-writing-run";
 import { checkItemKeysStep } from "./steps/item-keys-step";
 
 type Input = BankRequest & { userId: string };
+
+async function payForBankStep(input: Parameters<typeof payForBank>[0]) {
+  "use step";
+  return payForBank(input);
+}
 
 async function writeStep(input: Parameters<typeof writeTestItems>[0]) {
   "use step";
@@ -144,13 +150,23 @@ async function fillBatch(input: Part) {
   return tasks + choices + fallback;
 }
 
-export async function skillTestBankWorkflow({ batches, languageBatches, scope, userId }: Input) {
+export async function skillTestBankWorkflow({
+  batches,
+  languageBatches,
+  scope,
+  reservationId,
+  userId,
+}: Input) {
   "use workflow";
   const { workflowRunId } = getWorkflowMetadata();
 
   return runQuestionWriting({
     steps: { ready: "testOutQuestionsReady", write: "writeTestOutQuestions" },
     write: async () => {
+      if (!(await payForBankStep({ reservationId, userId, workflowRunId }))) {
+        return "failed";
+      }
+
       const counts = await settle("fillSkillTestBatch", [
         ...batches.map((batch) => fillBatch({ batch, scope, userId, workflowRunId })),
         ...languageBatches.map((batch) =>
