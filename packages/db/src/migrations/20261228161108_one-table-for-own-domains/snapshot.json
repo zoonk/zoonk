@@ -3,17 +3,11 @@
   "version": "10",
   "dialect": "postgres",
   "id": "bd35c1ee-d099-4a20-8f9f-33065e1b249f",
-  "prevIds": [
-    "fbe5e8a3-2783-40d7-8f06-7b475f5552cf"
-  ],
+  "prevIds": ["fbe5e8a3-2783-40d7-8f06-7b475f5552cf"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "site_domains"
-      ],
+      "statementTarget": ["table", "public", "site_domains"],
       "writes": [
         "s|tbl|public.site_domains",
         "n|tbl|public.site_domains",
@@ -22,18 +16,11 @@
         "n|type|public.site_domains",
         "n|rel|public.site_domains_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "site_domains",
-        "site_domains_organization_id_key"
-      ],
+      "statementTarget": ["index", "public", "site_domains", "site_domains_organization_id_key"],
       "writes": [
         "s|idx|public.site_domains_organization_id_key",
         "n|idx|public.site_domains_organization_id_key",
@@ -48,71 +35,40 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "site_domains",
-        "site_domains_user_id_key"
-      ],
+      "statementTarget": ["index", "public", "site_domains", "site_domains_user_id_key"],
       "writes": [
         "s|idx|public.site_domains_user_id_key",
         "n|idx|public.site_domains_user_id_key",
         "e|idx|public.site_domains_user_id_key",
         "n|rel|public.site_domains_user_id_key"
       ],
-      "reads": [
-        "n|tbl|public.site_domains",
-        "n|sch|public",
-        "n|col|public.site_domains.user_id"
-      ]
+      "reads": ["n|tbl|public.site_domains", "n|sch|public", "n|col|public.site_domains.user_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "site_domains",
-        "site_domains_proved_hostname_key"
-      ],
+      "statementTarget": ["index", "public", "site_domains", "site_domains_proved_hostname_key"],
       "writes": [
         "s|idx|public.site_domains_proved_hostname_key",
         "n|idx|public.site_domains_proved_hostname_key",
         "e|idx|public.site_domains_proved_hostname_key",
         "n|rel|public.site_domains_proved_hostname_key"
       ],
-      "reads": [
-        "n|tbl|public.site_domains",
-        "n|sch|public",
-        "n|col|public.site_domains.hostname"
-      ]
+      "reads": ["n|tbl|public.site_domains", "n|sch|public", "n|col|public.site_domains.hostname"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "site_domains",
-        "site_domains_verified_hostname_key"
-      ],
+      "statementTarget": ["index", "public", "site_domains", "site_domains_verified_hostname_key"],
       "writes": [
         "s|idx|public.site_domains_verified_hostname_key",
         "n|idx|public.site_domains_verified_hostname_key",
         "e|idx|public.site_domains_verified_hostname_key",
         "n|rel|public.site_domains_verified_hostname_key"
       ],
-      "reads": [
-        "n|tbl|public.site_domains",
-        "n|sch|public",
-        "n|col|public.site_domains.hostname"
-      ]
+      "reads": ["n|tbl|public.site_domains", "n|sch|public", "n|col|public.site_domains.hostname"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "site_domains"
-      ],
+      "statementTarget": ["table", "public", "site_domains"],
       "writes": [
         "s|fk|public.site_domains.site_domains_organization_id_fkey",
         "n|fk|public.site_domains.site_domains_organization_id_fkey",
@@ -131,11 +87,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "site_domains"
-      ],
+      "statementTarget": ["table", "public", "site_domains"],
       "writes": [
         "s|fk|public.site_domains.site_domains_user_id_fkey",
         "n|fk|public.site_domains.site_domains_user_id_fkey",
@@ -454,14 +406,10 @@
         "table": "site_domains",
         "name": "site_domains_organization_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -474,14 +422,10 @@
         "table": "site_domains",
         "name": "site_domains_user_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "user_id"
-        ],
+        "columns": ["user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -493,9 +437,7 @@
         "schema": "public",
         "table": "site_domains",
         "name": "site_domains_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }

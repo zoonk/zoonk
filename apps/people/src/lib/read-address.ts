@@ -5,7 +5,7 @@ import { address as getHost } from "next/root-params";
 import { UNLISTED_ADDRESS } from "./unlisted";
 
 /** A page's copy is kept until a write says it changed, and checked again every 15 minutes in case nobody did. */
-export async function readAddress(host: string): Promise<PersonAt | null> {
+async function readAddress(host: string): Promise<PersonAt | null> {
   "use cache";
 
   cacheLife("page");

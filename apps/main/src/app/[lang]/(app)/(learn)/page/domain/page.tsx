@@ -29,7 +29,7 @@ async function Address({ addresses }: Pick<OwnPage, "addresses">) {
   const stays = site ?? addresses?.page.label ?? "zoonk.com";
 
   if (!subscription && !domain) {
-    return <SubscribeGate title={t("An address of your own comes with Plus")} />;
+    return <SubscribeGate title={t("Open your page at an address of your own")} />;
   }
 
   return <OwnAddresses domain={domain} site={site} stays={stays} />;

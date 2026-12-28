@@ -453,8 +453,8 @@ msgid "Your address"
 msgstr ""
 
 #: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
-msgctxt "_gOFhv"
-msgid "An address of your own comes with Plus"
+msgctxt "IELpTJ"
+msgid "Open your page at an address of your own"
 msgstr ""
 
 #: src/app/[lang]/(app)/(learn)/page/domain/page.tsx

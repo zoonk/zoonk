@@ -453,9 +453,9 @@ msgid "Your address"
 msgstr "Your address"
 
 #: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
-msgctxt "_gOFhv"
-msgid "An address of your own comes with Plus"
-msgstr "An address of your own comes with Plus"
+msgctxt "IELpTJ"
+msgid "Open your page at an address of your own"
+msgstr "Open your page at an address of your own"
 
 #: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
 msgctxt "Z2VLIQ"

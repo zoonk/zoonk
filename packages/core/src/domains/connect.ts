@@ -84,7 +84,7 @@ export async function takeDomainDown(
 export type DomainRecord = { isDone: boolean; name: string; type: string; value: string };
 
 /** `failing`: it opened the page until its records went missing, and still does for two days. */
-export type DomainState = "failing" | "live" | "removing" | "waiting";
+type DomainState = "failing" | "live" | "removing" | "waiting";
 
 export type OwnDomain = {
   hostname: string;

@@ -6,7 +6,7 @@ import { getPersonCacheTag, getPersonHostCacheTag, getPersonNameCacheTag } from 
 import { oweFollowUps, recordFollowUps } from "../../follow-ups/owe-follow-ups";
 
 /** Everything cached of a person: by who they are, by every name they have or had, and by their domain. */
-export async function readPageTags(userId: string): Promise<string[]> {
+async function readPageTags(userId: string): Promise<string[]> {
   const [domain, user, past] = await Promise.all([
     db.query.siteDomains.findFirst({ columns: { hostname: true }, where: { userId } }),
     db.query.users.findFirst({ columns: { username: true }, where: { id: userId } }),
