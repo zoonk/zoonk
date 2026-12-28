@@ -527,19 +527,19 @@ msgstr "Ingegnere di supporto per sviluppatori"
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.QJ1QWJ"
 msgid "Read a failed purchase’s log"
-msgstr ""
+msgstr "Leggere il log di un acquisto non riuscito"
 
 #. Something a software company asks of whoever helps its developers.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.3LRV9L"
 msgid "Explain refunds in plain words"
-msgstr ""
+msgstr "Spiegare i rimborsi con parole semplici"
 
 #. Something a software company asks of whoever helps its developers.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.b5I3ST"
 msgid "Two years of helping customers"
-msgstr ""
+msgstr "Due anni di assistenza clienti"
 
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.ft0TQM"
@@ -554,78 +554,78 @@ msgstr "Trasformare le risposte in documentazione"
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.7NFfmz"
 msgid "Products"
-msgstr ""
+msgstr "Prodotti"
 
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.9AcATF"
 msgid "Jobs"
-msgstr ""
+msgstr "Offerte di lavoro"
 
 #. A made-up web address of a company's site. Keep it as it is.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.4CBhGW"
 msgid "yourbookingapp.com"
-msgstr ""
+msgstr "yourbookingapp.com"
 
 #. What a booking app's booking page is for, on the company's page.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.RlVfnn"
 msgid "Clients pick a free hour without calling"
-msgstr ""
+msgstr "I clienti scelgono un orario libero senza telefonare"
 
 #. A booking app's product.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.216jvz"
 msgid "Booking page"
-msgstr ""
+msgstr "Pagina di prenotazione"
 
 #. What a booking app's reminders are for, on the company's page.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.bvhqf1"
 msgid "Fewer people forget they booked"
-msgstr ""
+msgstr "Meno persone dimenticano di aver prenotato"
 
 #. A booking app's product.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.-vBFap"
 msgid "Reminders"
-msgstr ""
+msgstr "Promemoria"
 
 #. What a booking app's deposits are for, on the company's page.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.G4-5td"
 msgid "Get paid something before the day"
-msgstr ""
+msgstr "Incassa un acconto prima dell’appuntamento"
 
 #. A booking app's product: part of the price paid in advance.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.5M13hW"
 msgid "Deposits"
-msgstr ""
+msgstr "Acconti"
 
 #. Somebody's job at a booking app.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.OlNhFg"
 msgid "Product designer"
-msgstr ""
+msgstr "Designer di prodotto"
 
 #. Somebody's job at a booking app.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.Jahf7l"
 msgid "Customer support"
-msgstr ""
+msgstr "Assistenza clienti"
 
 #. Somebody's job at a booking app.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.UsBJP-"
 msgid "Software developer"
-msgstr ""
+msgstr "Sviluppatore software"
 
 #. Somebody's job at a booking app.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.c8nvms"
 msgid "Sales"
-msgstr ""
+msgstr "Vendite"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
 #: src/demo/brand-share-card.tsx
@@ -2307,179 +2307,179 @@ msgstr "Rendi la richiesta più gentile"
 #: src/demo/person-demo.tsx
 msgctxt "personDemo.LNgvhK"
 msgid "Get answers from a database"
-msgstr ""
+msgstr "Ottenere risposte da un database"
 
 #. Something a grocery company asks a data analyst to be able to do.
 #: src/demo/person-demo.tsx
 msgctxt "personDemo.aYaKE7"
 msgid "Draw a chart anyone can read"
-msgstr ""
+msgstr "Creare un grafico leggibile da tutti"
 
 #. Something a grocery company asks a data analyst to be able to do.
 #: src/demo/person-demo.tsx
 msgctxt "personDemo.Wdh3lh"
 msgid "Compare stores fairly"
-msgstr ""
+msgstr "Confrontare equamente i punti vendita"
 
 #. Something a grocery company asks a data analyst to be able to do.
 #: src/demo/person-demo.tsx
 msgctxt "personDemo.E4uk1Z"
 msgid "Predict next week’s sales"
-msgstr ""
+msgstr "Prevedere le vendite della prossima settimana"
 
 #. What somebody would do in a data analyst's job at a grocery company.
 #: src/demo/person-demo.tsx
 msgctxt "personDemo.rrTRAK"
 msgid "Find out why a product stops selling"
-msgstr ""
+msgstr "Scoprire perché un prodotto non si vende più"
 
 #. What somebody would do in a data analyst's job at a grocery company.
 #: src/demo/person-demo.tsx
 msgctxt "personDemo.59fht8"
 msgid "Show store managers what to order"
-msgstr ""
+msgstr "Mostrare ai responsabili dei punti vendita cosa ordinare"
 
 #. A job somebody has.
 #: src/demo/person-demo.tsx
 #: src/demo/person-story.ts
 msgctxt "personDemo.EV-GCl"
 msgid "Data analyst"
-msgstr ""
+msgstr "Analista dei dati"
 
 #. Under “Which shelves go empty first”, somebody's own work on their page.
 #: src/demo/person-story.ts
 msgctxt "personDemo.Naf3SM"
 msgid "One shop, drawn from what it sold"
-msgstr ""
+msgstr "Un negozio raccontato da ciò che vendeva"
 
 #. Something an invented data analyst at a grocery store made, on their page.
 #: src/demo/person-story.ts
 msgctxt "personDemo._VgKbZ"
 msgid "Which shelves go empty first"
-msgstr ""
+msgstr "Quali scaffali si svuotano per primi"
 
 #. Under “Ice cream and warm weeks”, somebody's own work on their page.
 #: src/demo/person-story.ts
 msgctxt "personDemo.r1UxdJ"
 msgid "A year of sales beside the weather"
-msgstr ""
+msgstr "Un anno di vendite a confronto con il meteo"
 
 #. Something an invented data analyst at a grocery store made, on their page: a chart of how the weather changes ice cream sales.
 #: src/demo/person-story.ts
 msgctxt "personDemo.d0I1mO"
 msgid "Ice cream and warm weeks"
-msgstr ""
+msgstr "Gelati e settimane calde"
 
 #. Under “A faster stock count”, somebody's own work on their page.
 #: src/demo/person-story.ts
 msgctxt "personDemo.iqrmw6"
 msgid "A sheet that took the clipboard’s place"
-msgstr ""
+msgstr "Un foglio che ha sostituito la clipboard"
 
 #. Something an invented data analyst at a grocery store made, on their page.
 #: src/demo/person-story.ts
 msgctxt "personDemo.7_wHZV"
 msgid "A faster stock count"
-msgstr ""
+msgstr "Un inventario più rapido"
 
 #. Something somebody can do, on their page.
 #: src/demo/person-story.ts
 msgctxt "personDemo.H3eDAS"
 msgid "Statistics"
-msgstr ""
+msgstr "Statistica"
 
 #. Something somebody can do, on their page: drawing charts from numbers.
 #: src/demo/person-story.ts
 msgctxt "personDemo.yoPqZM"
 msgid "Charts people can read"
-msgstr ""
+msgstr "Grafici chiari per tutti"
 
 #. Something somebody can do, on their page: counting what a store has.
 #: src/demo/person-story.ts
 msgctxt "personDemo.Jgn6rg"
 msgid "Stock counts"
-msgstr ""
+msgstr "Conteggio delle scorte"
 
 #. What somebody likes to read.
 #: src/demo/person-story.ts
 msgctxt "personDemo.kN3vYe"
 msgid "Detective novels"
-msgstr ""
+msgstr "Romanzi gialli"
 
 #. What somebody likes to listen to.
 #: src/demo/person-story.ts
 msgctxt "personDemo.bTTRfm"
 msgid "Old jazz records"
-msgstr ""
+msgstr "Dischi jazz d’epoca"
 
 #. What somebody likes to play.
 #: src/demo/person-story.ts
 msgctxt "personDemo.FdF0hA"
 msgid "Chess in the park"
-msgstr ""
+msgstr "Scacchi al parco"
 
 #. What somebody likes to do.
 #: src/demo/person-story.ts
 msgctxt "personDemo.c0Ix2q"
 msgid "Baking bread on Sundays"
-msgstr ""
+msgstr "Preparare il pane la domenica"
 
 #. The example person's username in the address of their page, made from the name you gave “Sam Rivera”: lowercase letters without accents, no spaces.
 #: src/demo/person-story.ts
 msgctxt "personDemo.U7xOHh"
 msgid "samrivera"
-msgstr ""
+msgstr "samrivera"
 
 #. What an invented data analyst at a grocery store says of their job.
 #: src/demo/person-story.ts
 msgctxt "personDemo.1H7p3m"
 msgid "Finds out what sells where, and why."
-msgstr ""
+msgstr "Scopre cosa vende, dove e perché."
 
 #. What somebody who ran a grocery store's evening shift says of that job.
 #: src/demo/person-story.ts
 msgctxt "personDemo.lRO6Q6"
 msgid "Ran the evening team and the stock count."
-msgstr ""
+msgstr "Gestiva il turno serale e il conteggio delle scorte."
 
 #. A job somebody had in a store.
 #: src/demo/person-story.ts
 msgctxt "personDemo.7L2Yqg"
 msgid "Shift manager"
-msgstr ""
+msgstr "Responsabile del turno"
 
 #. What somebody studied: running a store.
 #: src/demo/person-story.ts
 msgctxt "personDemo.VR80zy"
 msgid "Retail management"
-msgstr ""
+msgstr "Gestione di un punto vendita"
 
 #. What an invented data analyst at a grocery store says about themselves.
 #: src/demo/person-story.ts
 msgctxt "personDemo.V677D3"
 msgid "I work out why shelves go empty."
-msgstr ""
+msgstr "Capisco perché gli scaffali si svuotano."
 
 #. What a test of SQL covered.
 #: src/demo/person-story.ts
 msgctxt "personDemo.y33eHl"
 msgid "Joining tables"
-msgstr ""
+msgstr "Unire tabelle"
 
 #. What a test of SQL covered.
 #: src/demo/person-story.ts
 msgctxt "personDemo.U4C774"
 msgid "Grouping and totals"
-msgstr ""
+msgstr "Raggruppamenti e totali"
 
 #. What a test of SQL covered.
 #: src/demo/person-story.ts
 msgctxt "personDemo.zkKLfp"
 msgid "Queries inside queries"
-msgstr ""
+msgstr "Query annidate"
 
 #. What a test of SQL covered.
 #: src/demo/person-story.ts
 msgctxt "personDemo.b8TEqr"
 msgid "Dates and gaps"
-msgstr ""
+msgstr "Date e intervalli"
