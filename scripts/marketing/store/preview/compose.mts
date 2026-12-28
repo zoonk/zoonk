@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { chromium } from "@playwright/test";
 import { z } from "zod";
 import { STORE_MARKETS } from "../../studio/src/store/store-frames.ts";
-import { devices, films, marketSchema } from "./layout.mts";
+import { devices, films } from "./layout.mts";
 import { artwork } from "./overlay.mts";
 
 const run = promisify(execFile);
@@ -22,21 +22,14 @@ const cut = z.tuple([z.string(), z.number().nonnegative(), z.number().positive()
 
 const { market, device, shots } = z
   .object({
-    device: z.enum(["iphone", "ipad", "phone"]),
-    market: marketSchema,
+    device: z.enum(["iphone", "ipad"]),
+    market: z.enum(STORE_MARKETS.apple),
     shots: z.record(z.string(), cut),
   })
   .parse(JSON.parse(readFileSync(input, "utf8")));
 
-const play = device === "phone";
-const store = play ? "play" : "apple";
-
-if (!STORE_MARKETS[store].some((id) => id === market)) {
-  throw new Error(`No ${store} listing for ${market}`);
-}
-
 const { width, height } = devices[device];
-const destination = join(out, store, market, device);
+const destination = join(out, "apple", market, device);
 mkdirSync(destination, { recursive: true });
 const dir = mkdtempSync(join(tmpdir(), "zoonk-preview-"));
 const browser = await chromium.launch();
@@ -74,7 +67,7 @@ try {
         source,
       ]);
 
-      const expected = { ipad: "2064x2752", iphone: "1320x2868", phone: "1080x2400" };
+      const expected = { ipad: "2064x2752", iphone: "1320x2868" };
 
       if (stdout.trim() !== expected[device]) {
         throw new Error(`${scene}: expected ${expected[device]}, got ${stdout.trim()}`);
@@ -156,7 +149,7 @@ try {
       "-x264-params",
       "nal-hrd=cbr:force-cfr=1",
       "-g",
-      play ? "15" : "30",
+      "30",
       "-bf",
       "2",
       "-color_primaries",

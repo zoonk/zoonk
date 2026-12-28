@@ -10,7 +10,7 @@ Use an agent with computer use in the owner's signed-in Chrome. Browser extensio
 
 ## Google Play Console
 
-Open **Default store listing** for `com.zoonk`. Add a locale through **Manage languages**. Match the locale to the Play folder, since Latin American Spanish uses `es-419` here and Mexican Spanish uses `es-MX` on Apple. Enter the app name, short description and full description. Assign the [planned media](pictures.md) to the matching slots. Dimmed pictures can be inherited from the default language.
+Open **Default store listing** for `com.zoonk`. Add a locale through **Manage languages**. Match the locale to the Play folder, since Latin American Spanish uses `es-419` here and Mexican Spanish uses `es-MX` on Apple. Enter the app name, short description and full description. Assign the [planned media](pictures.md) to the matching slots and leave Video empty. Dimmed pictures can be inherited from the default language.
 
 Uploads can finish out of order and Play can deduplicate assets. Check the selected thumbnails against the numbered files before choosing **Save as draft**.
 

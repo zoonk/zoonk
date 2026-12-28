@@ -19,7 +19,6 @@ export function question(market: Market) {
 export const devices = {
   ipad: { band: 260, height: 1600, left: 80, size: 94, width: 1200 },
   iphone: { band: 332, height: 1920, left: 64, size: 106, width: 886 },
-  phone: { band: 344, height: 1920, left: 100, size: 118, width: 1080 },
 };
 export type Device = keyof typeof devices;
 
@@ -28,28 +27,19 @@ type Shot = [Scene, number];
 export function films(device: Device): Record<string, Shot[]> {
   const ipad = device === "ipad";
 
-  return device === "phone"
-    ? {
-        promo: [
-          ["lesson", 6],
-          ["plan", 3.5],
-          ["earth", 5.5],
-          ["exam", 6],
-        ],
-      }
-    : {
-        "01-algebra": [
-          ["plan", 4],
-          ["balance", 7],
-          ["check", 4],
-          ["tutor", 5],
-        ],
-        "02-practice": [
-          ["lesson", ipad ? 7.5 : 6],
-          ["earth", ipad ? 6.5 : 6],
-          ["exam", 6.5],
-        ],
-      };
+  return {
+    "01-algebra": [
+      ["plan", 4],
+      ["balance", 7],
+      ["check", 4],
+      ["tutor", 5],
+    ],
+    "02-practice": [
+      ["lesson", ipad ? 7.5 : 6],
+      ["earth", ipad ? 6.5 : 6],
+      ["exam", 6.5],
+    ],
+  };
 }
 
 function tablet(scene: Scene, market: Market) {
@@ -81,10 +71,6 @@ function tablet(scene: Scene, market: Market) {
 export function layout(device: Device, scene: Scene, market: Market) {
   if (device === "ipad") {
     return tablet(scene, market);
-  }
-
-  if (device === "phone") {
-    return { filter: "crop=1080:2280:0:84", height: 1530, width: 712, x: 184, y: 344 };
   }
 
   return {
