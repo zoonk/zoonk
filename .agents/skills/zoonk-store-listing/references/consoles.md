@@ -5,8 +5,18 @@ Use an agent with computer use in the owner's signed-in Chrome. Browser extensio
 ## App Store Connect
 
 - In **App Information**, select or add the localization and save the name and subtitle. A “name already used” warning can refer to a name shared with another of Zoonk's localizations. Reload and check both names and subtitles against the files. If both persisted and the warning cleared, keep them. Report a persistent conflict to the owner without renaming the app or filing a claim.
-- In the editable **iOS version**, save promotional text, description, keywords and the [planned media](pictures.md) for each localization. Check the actual assignments in Media Manager. An inherited set can look complete while the locale has no images of its own.
+- In the editable **iOS version**, save promotional text, description and keywords for each localization. When there's none, add one with the next patch number: the release renames it to its own.
 - Under **App Privacy**, the Privacy Policy URL has a separate editor for each language. Check it independently of the description links. Leave privacy responses and the optional privacy choices URL alone.
+
+## App Store pictures
+
+Once you've looked at every picture of a set, store it from the capture script's `<folder>`:
+
+```sh
+pnpm store:pictures <folder>/apple --from <first version with these screens>
+```
+
+The command refuses a set with a missing picture or a wrong size. The next app release that has those screens uploads what changed, waits until Apple has every file, and submits. When Apple doesn't take one, the release goes out with the current pictures and its run says why.
 
 ## Google Play Console
 

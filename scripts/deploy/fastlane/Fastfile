@@ -85,9 +85,65 @@ platform :ios do
     sleep(15) while locked.call
   end
 
+  # The newest finished pictures (scripts/deploy/store-pictures.mts), when this version has the screens they show.
+  # Only what differs from the App Store is uploaded.
+  pictures_for = lambda do |app_version|
+    folder = ENV.fetch("PICTURES", "")
+    from = File.join(folder, "from.txt")
+    next unless File.file?(from) && Gem::Version.new(File.read(from).strip) <= Gem::Version.new(version)
+
+    ENV["FASTLANE_ENABLE_BETA_DELIVER_SYNC_SCREENSHOTS"] = "1"
+
+    artwork = app_version.get_app_store_version_localizations.flat_map do |localization|
+      placed = Spaceship::ConnectAPI::AppAssetLibraryPlacement.all(
+        app_store_version_localization_id: localization.id, includes: "image"
+      )
+
+      { "header" => "PRODUCT_PAGE_HEADER_ASSET", "search" => "APP_STORE_SEARCH_RESULTS_ASSET" }.filter_map do |name, type|
+        path = Dir.glob(File.join(folder, "artwork", localization.locale, "#{name}-*.png")).first
+        next unless path
+
+        same = placed.any? do |item|
+          item.placement_type == type && item.image&.file_name == File.basename(path) && item.image.complete?
+        end
+        next if same
+
+        { locale: localization.locale, path: path, placement_type: type, placement_group: "DEFAULT_PROFILE" }
+      end
+    end
+
+    {
+      skip_screenshots: false,
+      screenshots_path: File.join(folder, "screenshots"),
+      sync_screenshots: true,
+      screenshot_processing_timeout: 300,
+      creative_assets: artwork,
+      overwrite_creative_assets: true
+    }
+  end
+
+  # Zoonk's page has no videos: Apple takes too long to process them, and an unfinished one blocks the release.
+  remove_videos = lambda do |app_version|
+    app_version.get_app_store_version_localizations.flat_map(&:get_app_preview_sets).each(&:delete!)
+  end
+
   desc "Say whether this build still has to be made"
   lane :needed do
     report(uploaded: !find_build.call(find_app.call).nil?)
+  end
+
+  desc "Wait until Apple has processed the build, so nobody is asked to approve one it can't review yet"
+  lane :processed do
+    app = find_app.call
+
+    loop do
+      state = find_build.call(app)&.processing_state
+      break if state == "VALID"
+      UI.user_error!("Apple refused build #{version} (#{build}): #{state}.") if ["FAILED", "INVALID"].include?(state)
+
+      UI.message("Apple is still processing #{version} (#{build}).")
+      sleep(30)
+    end
   end
 
   desc "Upload the build at IPA to TestFlight"
@@ -118,7 +174,7 @@ platform :ios do
 
     make_room.call(app)
 
-    upload_to_app_store(
+    submission = {
       app_version: version,
       build_number: build,
       release_notes: notes("ios"),
@@ -129,7 +185,30 @@ platform :ios do
       skip_screenshots: true,
       run_precheck_before_submit: false,
       force: true
-    )
+    }
+
+    app.ensure_version!(version, platform: ios)
+    draft = app.get_edit_app_store_version(platform: ios)
+    remove_videos.call(draft)
+    pictures = pictures_for.call(draft)
+
+    begin
+      upload_to_app_store(**submission, **(pictures || {}))
+    rescue StandardError => error
+      sent_already = app.get_app_store_versions(filter: { platform: ios }).any? do |item|
+        item.version_string == version && sent.include?(item.app_version_state)
+      end
+      next if sent_already
+      raise unless pictures
+
+      # Pictures never hold a release back. A new draft starts from the page learners see now, whose files Apple has.
+      $stdout.puts("::warning::Apple didn't take the new pictures, so #{version} goes out with the current ones: #{error.message.lines.first}")
+      make_room.call(app)
+      Spaceship::ConnectAPI.client.tunes_request_client.delete("v1/appStoreVersions/#{draft.id}")
+      app.ensure_version!(version, platform: ios)
+      remove_videos.call(app.get_edit_app_store_version(platform: ios))
+      upload_to_app_store(**submission)
+    end
   end
 end
 
