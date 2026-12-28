@@ -7,7 +7,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
-import { createContext, use, useOptimistic, useState, useTransition } from "react";
+import { createContext, use, useOptimistic, useRef, useState, useTransition } from "react";
 import { type OwnPageOutcome } from "./own-page-outcome";
 import { showPageAgainAction } from "./show-page-again-action";
 
@@ -28,6 +28,9 @@ type OwnPageState = {
   /** Marks these words wherever they are in a field, until they're changed. */
   refuse: (texts: readonly string[]) => void;
   refused: readonly string[];
+  track: (request: Promise<OwnPageOutcome>) => void;
+  /** Waits for every change on its way, and says whether they all saved. */
+  untilSaved: () => Promise<boolean>;
 };
 
 const OwnPageContext = createContext<OwnPageState | null>(null);
@@ -44,6 +47,7 @@ export function OwnPageProvider({
 }) {
   const [refused, setRefused] = useState<readonly string[]>([]);
   const [held, setHeld] = useState<readonly HeldEdit[]>([]);
+  const saving = useRef(new Set<Promise<boolean>>());
 
   usePoll({
     active:
@@ -69,8 +73,21 @@ export function OwnPageProvider({
     return () => setHeld((current) => current.filter((item) => item !== added));
   };
 
+  const track = (request: Promise<OwnPageOutcome>) => {
+    const isSaved = safeAsync(() => request).then(({ data }) => data?.status === "saved");
+    saving.current.add(isSaved);
+    void isSaved.then(() => saving.current.delete(isSaved));
+  };
+
+  const untilSaved = async () => {
+    const results = await Promise.all(saving.current);
+    return results.every(Boolean);
+  };
+
   return (
-    <OwnPageContext value={{ edit, hold, home, page, refuse: setRefused, refused }}>
+    <OwnPageContext
+      value={{ edit, hold, home, page, refuse: setRefused, refused, track, untilSaved }}
+    >
       {children}
     </OwnPageContext>
   );
@@ -86,7 +103,10 @@ function useOwnPageState(): OwnPageState {
   return state;
 }
 
-export function useOwnPage(): Pick<OwnPageState, "home" | "page" | "refuse" | "refused"> {
+export function useOwnPage(): Pick<
+  OwnPageState,
+  "home" | "page" | "refuse" | "refused" | "untilSaved"
+> {
   return useOwnPageState();
 }
 
@@ -143,7 +163,7 @@ export function useShowOutcome() {
  * says so, and a toast says the rest.
  */
 export function usePageSave() {
-  const { edit, hold, refuse } = useOwnPageState();
+  const { edit, hold, refuse, track } = useOwnPageState();
   const showToast = useShowOutcome();
   const [isPending, startTransition] = useTransition();
 
@@ -186,6 +206,7 @@ export function usePageSave() {
       }
 
       const request = action();
+      track(request);
       const { data } = await safeAsync(() => untilNavigation(request));
 
       // Closing a sheet that has an address is a navigation too, and what it changed is still here.

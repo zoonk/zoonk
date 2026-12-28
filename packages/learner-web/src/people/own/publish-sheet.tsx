@@ -66,7 +66,7 @@ function PublishStep({
 }) {
   const t = useExtracted();
   const language = useAppLocale();
-  const { page, refuse } = useOwnPage();
+  const { page, refuse, untilSaved } = useOwnPage();
   const showOutcome = useShowOutcome();
   const [isPending, startTransition] = useTransition();
   const [year, setYear] = useState("");
@@ -105,6 +105,13 @@ function PublishStep({
 
   const publish = () =>
     startTransition(async () => {
+      // What they hid a moment ago has to be hidden first: one that didn't save is on again.
+      const { data: isSaved } = await safeAsync(() => untilNavigation(untilSaved()));
+
+      if (isSaved !== true) {
+        return;
+      }
+
       const { data } = await safeAsync(() =>
         untilNavigation(
           publishPageAction({

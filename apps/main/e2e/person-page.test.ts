@@ -1,4 +1,4 @@
-import { type Page } from "@playwright/test";
+import { type Page, type Route } from "@playwright/test";
 import { db, foundRow } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
@@ -31,6 +31,25 @@ async function openAndCloseSkill(page: Page, name: string) {
 
   await expect(sheet).toBeHidden();
   await expect(page).toHaveURL(/\/skills$/u);
+}
+
+/** Holds the request that hides something, and gives back the way to lose it. */
+async function holdNextHide(page: Page) {
+  const held = Promise.withResolvers<Route>();
+
+  await page.route("**/*", async (route) => {
+    if (route.request().postData()?.includes('"isShown":false')) {
+      held.resolve(route);
+    } else {
+      await route.fallback();
+    }
+  });
+
+  return async () => {
+    const route = await held.promise;
+    await route.abort("internetdisconnected");
+    await page.unrouteAll();
+  };
 }
 
 test("someone fills their page, keeps one job to themselves, and only the rest is ever public", async ({
@@ -73,6 +92,15 @@ test("someone fills their page, keeps one job to themselves, and only the rest i
   await expect(publish.getByRole("switch", { name: "Weekend baker" })).not.toBeChecked();
 
   await publish.getByLabel("What year were you born?").fill("1990");
+
+  const loseHide = await holdNextHide(owner);
+  await publish.getByRole("switch", { name: "Wound care" }).click();
+  await publish.getByRole("button", { name: "Publish" }).click();
+  await loseHide();
+
+  await expect(publish.getByRole("switch", { name: "Wound care" })).toBeChecked();
+  expect((await visitor.goto(address))?.status()).toBe(404);
+
   await publish.getByRole("button", { name: "Publish" }).click();
 
   await expect(owner.getByRole("img", { name: /^Code for/u })).toBeVisible();
