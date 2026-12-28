@@ -17,7 +17,6 @@ import { StepStartRow } from "../_components/step-open-failed";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { NEXT_STEP_CLASS, StepDoneMark, StepLink } from "./mission-step-parts";
 import {
-  type OnboardingMission as Mission,
   type OnboardingMissionLinks,
   type OnboardingMissionStep as Step,
 } from "./onboarding-mission-links";

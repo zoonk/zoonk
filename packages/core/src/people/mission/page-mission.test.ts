@@ -58,6 +58,7 @@ describe("the mission to fill one's own page", () => {
   it("is offered to an account from its first finished lesson, never to a guest", async () => {
     const user = await userFixture();
     mockSession(user.id);
+
     await expect(read(user.id)).resolves.toBeNull();
 
     await learningEventFixture({ userId: user.id });
@@ -82,6 +83,7 @@ describe("the mission to fill one's own page", () => {
 
   it("counts only a photo of theirs, never the one Google sent", async () => {
     const user = await learnerFixture();
+
     await db
       .update(tables.users)
       .set({ image: "https://lh3.googleusercontent.com/a/ana" })
@@ -98,6 +100,7 @@ describe("the mission to fill one's own page", () => {
   it("has no publishing for someone who isn't an adult yet, and ends without it, for good", async () => {
     const user = await learnerFixture();
     await addPhoto(user.id);
+
     await db
       .insert(tables.profiles)
       .values({ adultOn: new Date("2099-01-01T00:00:00Z"), userId: user.id });
@@ -112,6 +115,7 @@ describe("the mission to fill one's own page", () => {
     ]);
 
     await saveOwnPageDetails({ line: "Student" });
+
     await expect(read(user.id)).resolves.toBeNull();
 
     await removePageRow({ id: roleId, section: "roles" });

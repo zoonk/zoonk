@@ -4,8 +4,9 @@ import { type PageMission, type PageMissionStepKey } from "@zoonk/core/people/mi
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BriefcaseIcon, CameraIcon, type LucideIcon, PenLineIcon, SendIcon } from "lucide-react";
+import { BriefcaseIcon, CameraIcon, type LucideIcon, PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ListRow, ListRowContent, ListRowLeading, ListRowTitle } from "../_components/list-group";
 import { useChangeSaveFailed } from "../_components/save-error";
