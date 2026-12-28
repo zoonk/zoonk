@@ -6,7 +6,7 @@ import { describeStep } from "@zoonk/ai/provenance/task-provenance";
 import { type Reasoning } from "@zoonk/ai/provider-options";
 import { registerTelemetry } from "ai";
 import { type ModelConfig } from "./models";
-import { type ModelCall, toModelCall } from "./types";
+import { type ModelCall, SEAT_TIER, toModelCall } from "./types";
 
 const calls: (ModelCall | BilledCall[])[] = [];
 
@@ -69,7 +69,7 @@ export function meterModelCalls(): void {
     },
     /** `modelId` is the response's, which through the gateway is the provider's own id. */
     onLanguageModelCallEnd: ({ modelId, provider, providerMetadata, usage }) => {
-      if (attempt.getStore()?.generation) {
+      if (attempt.getStore()?.generation || providerMetadata?.[SEAT_TIER]) {
         return;
       }
 

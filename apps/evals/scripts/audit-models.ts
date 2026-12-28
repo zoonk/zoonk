@@ -4,7 +4,7 @@ import { hashJson } from "@/lib/comparisons/identity";
 import { manifestSchema } from "@/lib/comparisons/schemas";
 import { directory, listComparisons, readOptional } from "@/lib/comparisons/storage";
 import { getTaskResults, loadExistingScoredResults } from "@/lib/eval-runner";
-import { formatDollars, formatMeasuredSeconds } from "@/lib/format";
+import { formatMeasuredSeconds, formatRunPrice } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
 import {
   AI_TASKS_DIR,
@@ -221,11 +221,11 @@ function countCheckedRight(results: EvalResult[]): ModelRuns["checked"] {
 }
 
 function describe(entry: ModelRuns): string {
-  const { costPer1000Runs, latency } = entry.stats;
+  const { latency } = entry.stats;
   const { right, total } = entry.checked;
   const quality = total > 0 ? `${right}/${total} right` : `${entry.runs} runs`;
 
-  return `${entry.modelId} (${entry.reasoning}): ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatMeasuredSeconds(latency, "p50")} p50`;
+  return `${entry.modelId} (${entry.reasoning}): ${quality}, ${formatRunPrice(entry.stats)}/1k, ${formatMeasuredSeconds(latency, "p50")} p50`;
 }
 
 /** Only waits measured at the production tier compare one model's speed with another's. */
@@ -237,7 +237,10 @@ function rightShare({ right, total }: ModelRuns["checked"]): number {
   return total > 0 ? right / total : 0;
 }
 
-/** As right, cheap and fast as the other model, or worse by no more than a newer model may be. */
+/**
+ * As right, cheap and fast as the other model, or worse by no more than a newer model may be. A
+ * price from the seat runs high, so it's held only against another from the seat.
+ */
 function isAtMostSlightlyWorse({
   model,
   rival,
@@ -255,7 +258,8 @@ function isAtMostSlightlyWorse({
 
   return (
     missesSlightlyMore({ distribution: task.priorities.distribution, share: missesMore }) &&
-    isAtMostSlight(cost - rivalCost, rivalCost) &&
+    (model.stats.pricedOnSeat !== rival.stats.pricedOnSeat ||
+      isAtMostSlight(cost - rivalCost, rivalCost)) &&
     ((!task.latencyBudget && task.priorities.first !== "latency") ||
       wait === null ||
       rivalWait === null ||

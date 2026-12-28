@@ -11,7 +11,7 @@ import {
 import { type RunLatency, outputWait, summarizeRunLatency } from "./eval-tier";
 import { average, sum } from "./math";
 import { getModelById } from "./models";
-import { type TaskEvalResults } from "./types";
+import { type OutputEntry, SEAT_TIER, type TaskEvalResults } from "./types";
 
 export type TaskStats = {
   averageInputTokens: number;
@@ -19,6 +19,8 @@ export type TaskStats = {
   /** Null when the model has no runs. */
   latency: RunLatency | null;
   costPer1000Runs: number | null;
+  /** Only the subscription answered, whose client adds tokens of its own to what the API would bill. */
+  pricedOnSeat: boolean;
   runCost: number;
   judgeCost: number;
   extraCost: number;
@@ -27,6 +29,10 @@ export type TaskStats = {
 
 export function getSpent(stats: Pick<TaskStats, "extraCost" | "judgeCost" | "runCost">): number {
   return stats.runCost + stats.judgeCost + stats.extraCost;
+}
+
+function ranOnSeat(run: OutputEntry): boolean {
+  return Boolean(run.calls?.some((call) => call.serviceTier === SEAT_TIER));
 }
 
 export function getStatsFromResults({
@@ -57,17 +63,22 @@ export function getStatsFromResults({
     !audio?.some((run) => !run.known) &&
     !failedRuns.some((run) => run.calls?.some((call) => call.costUsd === null));
 
+  const apiRuns = outputs.filter((run) => !ranOnSeat(run));
+
   const projection =
     model.kind === "generation" ? priceAtProductionTier(evalResults.taskId) : undefined;
 
   const estimated = projection
     ? {
         failedCost: getFailedRunsCost({ failedRuns, prices, projection }),
-        runCosts: outputs.map((run) => getRunCost({ model, prices, projection, run })),
+        runCosts: (apiRuns.length > 0 ? apiRuns : outputs).map((run) =>
+          getRunCost({ model, prices, projection, run }),
+        ),
       }
     : { failedCost, runCosts };
 
   const generated = outputs.length > 0;
+  const pricedOnSeat = generated && apiRuns.length === 0;
 
   return {
     averageInputTokens: average(outputs.map((output) => output.inputTokens)),
@@ -89,6 +100,7 @@ export function getStatsFromResults({
         outputWait({ modelId: model.gatewayModelId, output, taskId: evalResults.taskId }),
       ),
     ),
+    pricedOnSeat,
     runCost: sum(runCosts) + failedCost,
   };
 }

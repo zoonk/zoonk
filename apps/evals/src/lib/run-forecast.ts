@@ -16,7 +16,7 @@ import { type ModelConfig } from "./models";
 import { runsToGenerate } from "./output-generator";
 import { getAllOutputsForTask } from "./output-loader";
 import { getBaseTestCaseId, getTestCaseRunId, pricingRuns } from "./test-case-runs";
-import { type ModelCall, type OutputEntry, type RegisteredTask } from "./types";
+import { type ModelCall, type OutputEntry, type RegisteredTask, SEAT_TIER } from "./types";
 
 type Price = { basis: string; usd: number } | null;
 
@@ -97,6 +97,7 @@ function priceRun({
   tier: Projection;
 }): Price {
   const own = outputs.get(model.id) ?? [];
+  const isOnSeat = tier({ modelId: model.gatewayModelId, serviceTier: undefined }) === SEAT_TIER;
 
   if (own.length > 0 && (model.kind === "speech" || model.kind === "transcription")) {
     const usd = priceEach({
@@ -131,7 +132,8 @@ function priceRun({
             ),
           );
 
-          return cost > 0 || runs.every((run) => run.calls?.length === 0) ? cost : null;
+          const isFree = isOnSeat || runs.every((run) => run.calls?.length === 0);
+          return cost > 0 || isFree ? cost : null;
         },
       }),
     );
@@ -175,7 +177,11 @@ function priceRun({
     }),
   );
 
-  return usd ? { basis: "estimated from other models' tokens", usd } : null;
+  if (usd === null || (usd === 0 && !isOnSeat)) {
+    return null;
+  }
+
+  return { basis: "estimated from other models' tokens", usd };
 }
 
 /**

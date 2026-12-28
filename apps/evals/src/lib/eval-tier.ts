@@ -9,7 +9,8 @@ import {
 } from "@zoonk/ai/provider-options";
 import { type LanguageModelMiddleware, wrapProvider } from "ai";
 import { summarizeLatency } from "./latency";
-import { type OutputEntry } from "./types";
+import { askSeat, payForClaude } from "./seat-route";
+import { type OutputEntry, SEAT_TIER } from "./types";
 
 /**
  * No learner waits on an eval, so a call asks for flex, about half the standard price and a quarter
@@ -71,10 +72,23 @@ const evalTierMiddleware: LanguageModelMiddleware = {
   },
 };
 
-/** Every eval script resolves models by name through this provider. */
-export function routeEvalCalls(): void {
+/** The seat's wait isn't the learner's, so a latency sample asks Claude's API. */
+const seatMiddleware: LanguageModelMiddleware = {
+  wrapGenerate: async (options) =>
+    latencySample.getStore() ? options.doGenerate() : askSeat(options),
+};
+
+/**
+ * Every eval script resolves models by name through this provider. Claude answers on the
+ * subscription unless the run pays for its API.
+ */
+export function routeEvalCalls({ paid = false }: { paid?: boolean } = {}): void {
+  if (paid) {
+    payForClaude();
+  }
+
   globalThis.AI_SDK_DEFAULT_PROVIDER = wrapProvider({
-    languageModelMiddleware: evalTierMiddleware,
+    languageModelMiddleware: [seatMiddleware, evalTierMiddleware],
     provider: zoonkDefaultProvider,
   });
 }
@@ -87,12 +101,12 @@ export function productionTier({ modelId, taskId }: { modelId: string; taskId: T
   });
 }
 
-type MeasuredTier = "flex" | "priority" | "standard";
+type MeasuredTier = "flex" | "priority" | "standard" | typeof SEAT_TIER;
 
-const SPEED: Record<MeasuredTier, number> = { flex: 0, priority: 2, standard: 1 };
+const SPEED: Record<MeasuredTier, number> = { flex: 0, priority: 2, seat: 0, standard: 1 };
 
 function toMeasuredTier(tier: string | undefined): MeasuredTier {
-  return tier === "flex" || tier === "priority" ? tier : "standard";
+  return tier === "flex" || tier === "priority" || tier === SEAT_TIER ? tier : "standard";
 }
 
 /**

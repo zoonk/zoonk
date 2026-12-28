@@ -116,6 +116,9 @@ export type ClassificationOutcome = {
   labelOnly?: true;
 };
 
+/** A call Claude answered on the subscription. It cost no API money; its tokens price what the API would. */
+export const SEAT_TIER = "seat";
+
 export type ModelCall = {
   costUsd?: number | null;
   gatewayCharge?: GatewayCharge;

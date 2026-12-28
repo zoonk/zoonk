@@ -120,7 +120,7 @@ const slotSchema = z.object({
     .object({
       provesMeet: z.boolean(),
       provesMiss: z.boolean(),
-      tier: z.enum(["flex", "priority", "standard", "unrecorded"]),
+      tier: z.enum(["flex", "priority", "seat", "standard", "unrecorded"]),
     })
     .optional(),
 });
