@@ -89,7 +89,7 @@ describe("an invitation opened from its email", () => {
       status: "ready",
     });
 
-    await expect(joinSchool(proof)).resolves.toMatchObject({ language: "en", status: "ready" });
+    await expect(joinSchool(proof)).resolves.toMatchObject({ status: "ready" });
 
     await expect(findLogin(email)).resolves.toMatchObject({
       personId,

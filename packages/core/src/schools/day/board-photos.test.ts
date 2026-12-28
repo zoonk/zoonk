@@ -105,9 +105,9 @@ describe("a photo of the board", () => {
     vi.useRealTimers();
   });
 
-  it("opens for the class's students once it was taught, its teachers and whoever leads the school, and nobody else", async () => {
+  it("opens for the class's students once it was taught, the subject's teachers and whoever leads the school, and nobody else", async () => {
     const board = await stored(randomUUID());
-    const staff = { homeroom: true, principal: true };
+    const staff = { principal: true };
 
     await expect(listOpeners(board)).resolves.toStrictEqual({ ...NOBODY, ...staff });
 
@@ -170,7 +170,7 @@ describe("a photo of the board", () => {
     await say("taught", PLACE_AFTER);
 
     await expect(listOpeners(before)).resolves.toMatchObject({ student: true });
-    await expect(listOpeners(after)).resolves.toMatchObject({ homeroom: true, student: false });
+    await expect(listOpeners(after)).resolves.toMatchObject({ principal: true, student: false });
 
     // Their page has the old class's board under the same subject of the new one.
     const mine = await world.as("student", () => askSchool(listMyWork, {}));

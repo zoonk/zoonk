@@ -995,6 +995,13 @@
     -webkit-line-clamp: 2;
   }
 
+  small {
+    display: block;
+    margin-bottom: 1mm;
+    font-size: 7.5pt;
+    text-align: end;
+  }
+
   strong {
     display: -webkit-box;
     overflow: hidden;

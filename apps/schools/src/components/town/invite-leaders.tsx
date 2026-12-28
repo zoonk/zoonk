@@ -261,7 +261,15 @@ export function InviteLeaders({
         cards={
           printing?.flatMap(({ name, paper, school }) =>
             paper
-              ? [{ code: showCode(paper.code), detail: school.name, name, scans: paper.scans }]
+              ? [
+                  {
+                    address: `${new URL(paper.scans).host}/join`,
+                    code: showCode(paper.code),
+                    detail: school.name,
+                    name,
+                    scans: paper.scans,
+                  },
+                ]
               : [],
           ) ?? null
         }

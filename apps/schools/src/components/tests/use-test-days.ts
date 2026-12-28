@@ -1,6 +1,6 @@
 "use client";
 
-import { showComingDay } from "@/lib/school-clock";
+import { showNearDay } from "@/lib/school-clock";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 
@@ -17,14 +17,14 @@ export function useTestDays() {
   const locale = useAppLocale();
 
   return ({ day, opensOn, today }: Days) => {
-    const last = showComingDay({ day, locale, today });
+    const last = showNearDay({ day, locale, today });
 
     if (!opensOn || day <= today) {
       return last;
     }
 
     return opensOn > today
-      ? `${showComingDay({ day: opensOn, locale, today })} – ${last}`
+      ? `${showNearDay({ day: opensOn, locale, today })} – ${last}`
       : t({
           description: "How long a test stays open. {day} is a weekday or a date.",
           message: "Until {day}",

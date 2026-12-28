@@ -6,7 +6,6 @@ import { beginTrialOnEntry } from "../billing/start-trial";
 import { NAME_PARTS, getFirstName, getFullName } from "../day/shown-name";
 import { JOB_COLUMNS, type SchoolJob, nameJobs } from "../roles/jobs";
 import { liveRole } from "../roles/role-rules";
-import { findSchoolPlace } from "../schools/school-place";
 import { enterMailbox, keepOwner } from "./enter-mailbox";
 import {
   type Invitation,
@@ -167,12 +166,7 @@ export async function joinSchool(
   code: string | null = null,
 ): Promise<
   | Extract<HolderAnswer, { status: "codeGone" | "codeNeeded" | "codeWrong" }>
-  | {
-      /** What the school writes in. */
-      language: string;
-      schoolId: string;
-      status: "ready";
-    }
+  | { schoolId: string; status: "ready" }
   | { status: NotOpen }
 > {
   const opened = await openInvitation(proof);
@@ -211,15 +205,15 @@ export async function joinSchool(
 
   const isProven = holder.status === "proven" || mailbox !== null;
 
-  const done = await workInSchool(schoolId, async ({ db, school }) => ({
-    language: findSchoolPlace(school).languages[0] ?? "en",
-    taken: isUsed
-      ? ("ready" as const)
-      : await takeInvitation({ adult, db, invitation: found, isProven }),
-  }));
+  // A used one is their way back in, so there's nothing left to take.
+  const taken = isUsed
+    ? "ready"
+    : await workInSchool(schoolId, ({ db }) =>
+        takeInvitation({ adult, db, invitation: found, isProven }),
+      );
 
-  if (done?.taken !== "ready") {
-    return { status: done?.taken ?? "notFound" };
+  if (taken !== "ready") {
+    return { status: taken ?? "notFound" };
   }
 
   await beginTrialOnEntry({ schoolId, userId: adult.userId });
@@ -229,5 +223,5 @@ export async function joinSchool(
     await nameNewAccount({ personId, schoolId });
   }
 
-  return { language: done.language, schoolId, status: "ready" };
+  return { schoolId, status: "ready" };
 }
