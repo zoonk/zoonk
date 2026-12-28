@@ -4836,9 +4836,9 @@ msgid "It comes back <em>on another day.</em>"
 msgstr "Ela volta <em>em outro dia.</em>"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.JA7LWc"
-msgid "Miss a question and it comes back when you start the next part of your plan, so you know the fix stuck."
-msgstr "Se você errar uma pergunta, ela aparece de novo quando você começa a próxima parte do plano, para você confirmar que corrigiu o erro."
+msgctxt "marketing._BDK0j"
+msgid "Once ten are waiting, your plan asks them again, never more than ten a day, so you know the fix stuck."
+msgstr "Quando dez estiverem esperando, seu plano pergunta sobre eles de novo, no máximo dez por dia, para você saber que corrigiu o erro de vez."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.lUo-TK"

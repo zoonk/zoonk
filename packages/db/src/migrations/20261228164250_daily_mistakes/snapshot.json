@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d617cc21-8523-4057-b3c0-0c1842064a96",
+  "prevIds": ["cb323596-cf72-4cfc-a51f-6904e47fb297", "ed52b389-d026-4a44-933c-b8656c266b3a"],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "study_session_blocks",
+        "study_session_blocks_mistakes_plan_id_mistakes_stage_key"
+      ],
+      "writes": [
+        "s|idx|public.study_session_blocks_mistakes_plan_id_mistakes_stage_key",
+        "n|idx|public.study_session_blocks_mistakes_plan_id_mistakes_stage_key",
+        "e|idx|public.study_session_blocks_mistakes_plan_id_mistakes_stage_key",
+        "n|rel|public.study_session_blocks_mistakes_plan_id_mistakes_stage_key"
+      ],
+      "reads": [
+        "n|tbl|public.study_session_blocks",
+        "n|sch|public",
+        "e|col|public.study_session_blocks.mistakes_plan_id",
+        "e|col|public.study_session_blocks.mistakes_stage"
+      ],
+      "sharedWrites": ["e|uniqueness|public.study_session_blocks.mistakes_plan_id.mistakes_stage"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "study_sessions", "mistakes_claimed_at"],
+      "writes": [
+        "s|col|public.study_sessions.mistakes_claimed_at",
+        "n|col|public.study_sessions.mistakes_claimed_at",
+        "e|col|public.study_sessions.mistakes_claimed_at"
+      ],
+      "reads": ["n|tbl|public.study_sessions", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "study_sessions",
+        "name": "mistakes_claimed_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"study_session_blocks_mistakes_plan_id_mistakes_stage_key\"]"
+    }
+  ]
+}

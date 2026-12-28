@@ -61705,7 +61705,7 @@
           "review",
           "mistakes"
         ],
-        "description": "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: the goal's own mistakes from earlier days, ten at most, asked again as a stage starts"
+        "description": "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: ten of the goal's own mistakes from earlier days, asked again"
       },
       "StudyStoryStop": {
         "type": "object",
@@ -63762,7 +63762,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), and so do the day's mistakes (`mistakes:2027-03-14`), so a request sent yesterday never reaches today's"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -84249,7 +84249,7 @@
           },
           "mistakes": {
             "nullable": true,
-            "description": "The goal's own mistakes from earlier days, offered as its stage starts: until a lesson of the stage is started or finished, and once started until it's finished or skipped, whatever the stage then. Null before the goal's first finished lesson, beside a mock, a test or an essay, when no mistake can be asked, and once skipped or finished",
+            "description": "Ten of the goal's own mistakes from earlier days, offered once each local day while at least ten can be asked. Once started it stays until it's finished or skipped, on any day. Null before the goal's first finished lesson, with fewer than ten, and for the rest of the day once finished or skipped, or once ten were practiced in the notebook",
             "allOf": [
               {
                 "$ref": "#/components/schemas/GoalStop"
@@ -84258,7 +84258,7 @@
           },
           "nextKey": {
             "nullable": true,
-            "description": "The `key` of the stop that comes next: one under way, then the dated mock, then the stage's mistakes, then the day's review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+            "description": "The `key` of the stop that comes next: one under way, then the dated mock, then the day's mistakes, then its review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
             "type": "string"
           },
           "returning": {
@@ -84326,7 +84326,7 @@
             "items": {
               "$ref": "#/components/schemas/GoalStop"
             },
-            "description": "In order, the closing one last. The stage's mistakes, the day's review and a lesson that came back aren't among them"
+            "description": "In order, the closing one last. The day's mistakes, its review and a lesson that came back aren't among them"
           },
           "subject": {
             "nullable": true,
@@ -84391,7 +84391,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), and so do the day's mistakes (`mistakes:2027-03-14`), so a request sent yesterday never reaches today's"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -84443,7 +84443,7 @@
           },
           "questions": {
             "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, for a set played on an instrument, and until they're chosen: a stage's mistakes are chosen when it starts",
+            "description": "How many questions it asks. Null for a lesson, for a set played on an instrument, and until they're chosen",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -84655,7 +84655,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), and so do the day's mistakes (`mistakes:2027-03-14`), so a request sent yesterday never reaches today's"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -84707,7 +84707,7 @@
           },
           "questions": {
             "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, for a set played on an instrument, and until they're chosen: a stage's mistakes are chosen when it starts",
+            "description": "How many questions it asks. Null for a lesson, for a set played on an instrument, and until they're chosen",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -84870,7 +84870,7 @@
           },
           "mistakes": {
             "nullable": true,
-            "description": "The goal's own mistakes from earlier days, offered as its stage starts: until a lesson of the stage is started or finished, and once started until it's finished or skipped, whatever the stage then. Null before the goal's first finished lesson, beside a mock, a test or an essay, when no mistake can be asked, and once skipped or finished",
+            "description": "Ten of the goal's own mistakes from earlier days, offered once each local day while at least ten can be asked. Once started it stays until it's finished or skipped, on any day. Null before the goal's first finished lesson, with fewer than ten, and for the rest of the day once finished or skipped, or once ten were practiced in the notebook",
             "allOf": [
               {
                 "$ref": "#/components/schemas/GoalStop"
@@ -84952,6 +84952,15 @@
             },
             "description": "The Trickster's fights the learner lost or put off, still to win, in order"
           },
+          "mistakes": {
+            "nullable": true,
+            "description": "Ten of the goal's own mistakes from earlier days, offered once each local day while at least ten can be asked. Once started it stays until it's finished or skipped, on any day. Null before the goal's first finished lesson, with fewer than ten, and for the rest of the day once finished or skipped, or once ten were practiced in the notebook",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
+          },
           "offer": {
             "nullable": true,
             "allOf": [
@@ -84979,6 +84988,7 @@
         "required": [
           "datedMock",
           "fights",
+          "mistakes",
           "offer",
           "returning",
           "status"
