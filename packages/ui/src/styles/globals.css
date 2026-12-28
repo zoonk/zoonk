@@ -27,13 +27,13 @@
 /* How much of the page the pinned bottom bar and a task's pinned header cover (`usePageCover`). */
 @property --bottom-bar-cover {
   syntax: "<length>";
-  inherits: false;
+  inherits: true;
   initial-value: 0px;
 }
 
 @property --task-header-cover {
   syntax: "<length>";
-  inherits: false;
+  inherits: true;
   initial-value: 0px;
 }
 

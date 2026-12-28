@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
@@ -139,7 +138,7 @@ fun FilterChips(
                 }
             }
             LazyRow(
-                modifier = group.fadeCutEdges(row, fade.toFloat()).layoutScrollSign(),
+                modifier = group.fadeCutEdges(row, edge),
                 state = row,
                 verticalAlignment = Alignment.CenterVertically,
                 contentPadding = PaddingValues(horizontal = LIST_ITEM_INSET),
@@ -152,16 +151,6 @@ fun FilterChips(
 }
 
 private val CHIP_FADE = 64.dp
-
-private fun Modifier.fadeCutEdges(
-    row: LazyListState,
-    fade: Float,
-): Modifier =
-    horizontalFade {
-        val start = if (row.canScrollBackward) fade else 0f
-        val end = if (row.canScrollForward) fade else 0f
-        start to end
-    }
 
 /** Main's column of the same tabs, where there's room beside the list: the group shown on `muted`, each with its count. */
 @Composable

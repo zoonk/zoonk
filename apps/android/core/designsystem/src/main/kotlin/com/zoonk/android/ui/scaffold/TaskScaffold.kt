@@ -244,7 +244,9 @@ fun TaskScaffold(
                 content = { padding ->
                     // The note draws over the content just above the bar, so the content's end keeps its room clear.
                     val clear = padding.plusBottom(noteRoom.height)
-                    CompositionLocalProvider(LocalTitleFocus provides focus, LocalBarNoteRoom provides noteRoom) { content(clear) }
+                    CompositionLocalProvider(LocalTitleFocus provides focus, LocalBarNoteRoom provides noteRoom) {
+                        ProvideContentFoot(clear) { content(clear) }
+                    }
                 },
             )
         }

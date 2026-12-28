@@ -92,6 +92,42 @@ describe("lesson pages on a touch screen", () => {
     });
   });
 
+  it("runs a long text beside the answers' bar to the window's bottom, under a strip and with its source", async () => {
+    const { image: _, ...content } = numberedCheckContent;
+    const context = Array.from({ length: 40 }, (__, line) => `Line ${line} of the text.`);
+
+    const step = {
+      ...contentStep("check", {
+        content: { ...content, context: context.join("\n\n") },
+        marks: { example: null, icon: null, ideaIndex: 0, underline: null },
+      }),
+      citation: { kind: "notInMaterial" as const },
+    };
+
+    const summary = { ideas: [{ text: "Water is lost on the way." }], shape: "hub" as const };
+
+    await atViewport({ height: 820, width: 900 }, async () => {
+      renderLessonPlayer({ lesson: buildLesson([step], { summary }) });
+
+      await expect.element(page.getByText("Line 0 of the text.")).toBeVisible();
+
+      const text = page.getByText("Line 0 of the text.").element().closest(".question-reading");
+      const main = page.getByRole("main").element();
+
+      await expect
+        .poll(() => Math.round(text?.getBoundingClientRect().bottom ?? 0))
+        .toBe(globalThis.innerHeight);
+
+      expect(main.scrollHeight).toBe(main.clientHeight);
+
+      text?.scrollTo({ top: text.scrollHeight });
+
+      await expect
+        .element(page.elementLocator(text ?? main).getByText("Not in your material"))
+        .toBeInViewport();
+    });
+  });
+
   it("says what a lost picture showed over the question about it", async () => {
     const { image, ...content } = numberedCheckContent;
     const lost = { alt: image.alt, prompt: image.prompt };

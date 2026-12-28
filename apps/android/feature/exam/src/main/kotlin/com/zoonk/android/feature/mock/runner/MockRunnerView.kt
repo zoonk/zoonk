@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -74,6 +73,7 @@ import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.FADE_WIDTH
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterTick
@@ -86,6 +86,7 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.enterHint
+import com.zoonk.android.ui.components.fadeCutEdges
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
@@ -101,6 +102,8 @@ import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.leadingPage
+import com.zoonk.android.ui.scaffold.leadingPageScroll
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.spreadFold
@@ -205,14 +208,11 @@ internal fun MockRunnerView(
             val readScroll = key(question.itemId) { rememberScrollState() }
             val turnScroll = key(question.itemId) { rememberScrollState() }
             val answerScroll = if (splits) turnScroll else readScroll
-            TrackBarEdge(readScroll)
-            TrackBarEdge(turnScroll)
+            TrackBarEdge(column = readScroll, turn = turnScroll)
             Row(Modifier.padding(padding).fillMaxSize()) {
                 if (splits) {
                     Column(
-                        (if (fold != null) Modifier.width(fold.start) else Modifier.weight(1f))
-                            .fillMaxHeight()
-                            .semantics { isTraversalGroup = true },
+                        (if (fold != null) Modifier.width(fold.start) else Modifier.weight(1f)).leadingPage(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         RunnerProgress(run, pace, itemStartedAt, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
@@ -220,7 +220,7 @@ internal fun MockRunnerView(
                             Modifier
                                 .weight(1f)
                                 .fillMaxWidth()
-                                .verticalScroll(readScroll)
+                                .leadingPageScroll(readScroll)
                                 .taskColumn()
                                 .padding(vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -564,15 +564,15 @@ private fun QuestionMap(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val width = maxOf(MAP_TARGET, (maxWidth + MAP_GAP) / count - MAP_GAP)
         val row = rememberLazyListState(initialFirstVisibleItemIndex = run.position)
+        val fade = with(LocalDensity.current) { FADE_WIDTH.roundToPx() }
         LaunchedEffect(run.position, maxWidth) {
             val info = row.layoutInfo
-            val visible =
-                info.visibleItemsInfo.any {
-                    it.index == run.position && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
-                }
-            if (!visible) row.scrollToItem(run.position)
+            val start = info.viewportStartOffset + if (row.canScrollBackward) fade else 0
+            val end = info.viewportEndOffset - if (row.canScrollForward) fade else 0
+            val visible = info.visibleItemsInfo.any { it.index == run.position && it.offset >= start && it.offset + it.size <= end }
+            if (!visible) row.scrollToItem(run.position, scrollOffset = -fade)
         }
-        LazyRow(state = row, horizontalArrangement = Arrangement.spacedBy(MAP_GAP)) {
+        LazyRow(Modifier.fadeCutEdges(row), state = row, horizontalArrangement = Arrangement.spacedBy(MAP_GAP)) {
             items(count) { index ->
                 QuestionCell(run, index, run.questions[index], onPick, Modifier.width(width))
             }

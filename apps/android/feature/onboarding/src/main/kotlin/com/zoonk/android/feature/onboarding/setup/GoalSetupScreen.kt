@@ -93,8 +93,10 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
+import com.zoonk.android.ui.scaffold.ProvideContentFoot
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
+import com.zoonk.android.ui.scaffold.readingBeside
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.api.models.BuddyInput
@@ -291,68 +293,71 @@ fun GoalSetupScreen(
         var announced by remember { mutableStateOf("") }
         val announce = remember { { text: String -> announced = text } }
 
-        BoxWithConstraints(Modifier.padding(padding).consumeWindowInsets(padding).onPageSpan { span = it }) {
-            val fold = spreadFold(maxWidth, span)
-            val bookFold = pageFold(maxWidth, span)
-            CompositionLocalProvider(
-                LocalWaitBeside provides (fold != null || supportingPaneBeside(maxWidth)),
-                LocalSetupLayout provides
-                    SetupLayout(
-                        fold = fold,
-                        previousAnswer = if (questionBack && !vm.answerPending) ({ vm.back() }) else null,
-                        supportingPane = fold == null && (testing == null || bookFold == null),
-                        foldAside = testing?.asking == null,
-                        aside = { view?.let { PlanSoFar(it.goal, it.instrument) } },
-                        failure = setupFailure(vm, step, onReportAnswers),
-                    ),
-                LocalStepPressGuard provides stepGuard,
-            ) {
-                Column(Modifier.fillMaxSize()) {
-                    TestSegments(testing)
-                    when (val shown = state) {
-                        is LoadState.Loaded -> {
-                            if (step == null) PageLoading()
-                            step?.let {
-                                SetupStep(
-                                    it,
-                                    shown.value,
-                                    vm,
-                                    store,
-                                    plans,
-                                    navigator,
-                                    RevealDoors(prepareToday, stops),
-                                    announce,
-                                    run,
-                                    lessonOne,
-                                    tries,
-                                    frame,
-                                    onReportPlacement,
-                                    onReportLevelTest,
-                                )
-                            }
-                        }
-
-                        is LoadState.Failed -> {
-                            SetupContent {
-                                if (shown.error == ApiError.NotFound) {
-                                    NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) })
-                                } else {
-                                    LoadFailedMessage(onRetry = { vm.reload() })
+        ProvideContentFoot(padding) {
+            BoxWithConstraints(Modifier.padding(padding).consumeWindowInsets(padding).onPageSpan { span = it }) {
+                val fold = spreadFold(maxWidth, span)
+                val bookFold = pageFold(maxWidth, span)
+                val testSplits = testing?.asking?.let { readingBeside(it.hasPassage, it.fillsPage) } == true
+                CompositionLocalProvider(
+                    LocalWaitBeside provides (fold != null || supportingPaneBeside(maxWidth)),
+                    LocalSetupLayout provides
+                        SetupLayout(
+                            fold = fold,
+                            previousAnswer = if (questionBack && !vm.answerPending) ({ vm.back() }) else null,
+                            supportingPane = fold == null && !testSplits && (testing == null || bookFold == null),
+                            foldAside = testing?.asking == null,
+                            aside = { view?.let { PlanSoFar(it.goal, it.instrument) } },
+                            failure = setupFailure(vm, step, onReportAnswers),
+                        ),
+                    LocalStepPressGuard provides stepGuard,
+                ) {
+                    Column(Modifier.fillMaxSize()) {
+                        TestSegments(testing)
+                        when (val shown = state) {
+                            is LoadState.Loaded -> {
+                                if (step == null) PageLoading()
+                                step?.let {
+                                    SetupStep(
+                                        it,
+                                        shown.value,
+                                        vm,
+                                        store,
+                                        plans,
+                                        navigator,
+                                        RevealDoors(prepareToday, stops),
+                                        announce,
+                                        run,
+                                        lessonOne,
+                                        tries,
+                                        frame,
+                                        onReportPlacement,
+                                        onReportLevelTest,
+                                    )
                                 }
                             }
-                        }
 
-                        LoadState.Idle, LoadState.Loading -> {
-                            PageLoading()
-                        }
+                            is LoadState.Failed -> {
+                                SetupContent {
+                                    if (shown.error == ApiError.NotFound) {
+                                        NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) })
+                                    } else {
+                                        LoadFailedMessage(onRetry = { vm.reload() })
+                                    }
+                                }
+                            }
 
-                        LoadState.Empty -> {
-                            SetupContent { NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }) }
+                            LoadState.Idle, LoadState.Loading -> {
+                                PageLoading()
+                            }
+
+                            LoadState.Empty -> {
+                                SetupContent { NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }) }
+                            }
                         }
                     }
                 }
+                ActivityAnnouncement(announced)
             }
-            ActivityAnnouncement(announced)
         }
     }
     TestWaysOut(testing?.asking?.stop, waysOut, busy = vm.leaving == SetupExit.CloseTest, leave = leaveTest)

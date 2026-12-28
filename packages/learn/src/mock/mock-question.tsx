@@ -17,6 +17,7 @@ import { NumericAnswerField } from "../questions/numeric-answer-field";
 import { WritingLineCount } from "../writing/writing-editor";
 import { WritingQuestionBody } from "../writing/writing-question";
 import { useMockScreen } from "./mock-context";
+import { MovesNote } from "./mock-moves";
 import { MockOptions, MockStatement, useLocked } from "./mock-options";
 
 const MAX_TYPED_ANSWER = 500;
@@ -154,6 +155,18 @@ export function MockRecording({ question }: { question: MockQuestion }) {
   );
 }
 
+/** The learner's turn: the answer, then what the exam's rules allow from here. */
+function MockTurn({ question }: { question: MockQuestion }) {
+  return (
+    <>
+      <MockAnswerInput question={question} />
+      <div className="text-muted-foreground mt-2 text-xs empty:hidden">
+        <MovesNote />
+      </div>
+    </>
+  );
+}
+
 export function MockQuestionCard({ question }: { question: MockQuestion }) {
   const { runner } = useMockScreen();
   const previous = runner.view.current?.questions[runner.position - 1];
@@ -182,11 +195,11 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
             </>
           }
         >
-          <MockAnswerInput question={question} />
+          <MockTurn question={question} />
         </QuestionPages>
       ) : (
         <QuestionLead question={question} withTitle={question.format !== "trueFalse"} media={media}>
-          <MockAnswerInput question={question} />
+          <MockTurn question={question} />
         </QuestionLead>
       )}
     </div>

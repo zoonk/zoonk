@@ -1,5 +1,10 @@
-import { type ReactNode } from "react";
+"use client";
+
+import { type ReactNode, createContext, use } from "react";
 import "./question-pages.css";
+
+/** Where the screen's content comes from. It ends the page the learner reads; in one column the screen draws it last. */
+export const QuestionSourceContext = createContext<ReactNode>(null);
 
 /**
  * What the learner reads or looks at (`support`) faces their turn. A `question` about it goes with the turn, right over
@@ -23,6 +28,7 @@ export function QuestionPages({
   support?: ReactNode;
 }) {
   const lead = support || question;
+  const source = use(QuestionSourceContext);
 
   if (!lead) {
     return children;
@@ -33,6 +39,7 @@ export function QuestionPages({
       <div className="question-reading" key={readingKey}>
         {lead}
         {recap}
+        {source && <div data-slot="question-source">{source}</div>}
       </div>
       <div className="question-turn">
         {support && question}

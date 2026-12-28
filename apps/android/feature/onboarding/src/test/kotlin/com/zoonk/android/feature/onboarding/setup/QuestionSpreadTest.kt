@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
@@ -39,6 +41,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,6 +105,18 @@ class QuestionSpreadTest {
             rule.onNodeWithText("A district court").assertIsSelected()
             rule.onNodeWithText(appString(R.string.onboarding_placement_confirm)).assertIsEnabled()
         }
+    }
+
+    /** The plan so far leaves: beside it, the answers and the bar would split at different places and squeeze the buttons. */
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun aPhoneOnItsSideKeepsConfirmUnderTheAnswers() {
+        showQuestion()
+
+        val answer = rule.onNodeWithText("A district court").getUnclippedBoundsInRoot()
+        val confirm = rule.onNodeWithText(appString(R.string.onboarding_placement_confirm)).getUnclippedBoundsInRoot()
+        assertTrue("the answers face their question: $answer", answer.left >= 445.dp)
+        assertTrue("Confirm keeps a button's width: $confirm", confirm.right - confirm.left >= 100.dp)
     }
 
     @OptIn(ExperimentalTestApi::class)
