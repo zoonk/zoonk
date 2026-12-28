@@ -35,7 +35,7 @@ export default defineConfig({
       },
     },
     setupFiles: ["../../packages/ai/setup-test-provider.ts", "./setup-tests.ts"],
-    // On CI two real-database suites share a 4-vCPU runner, where a 1-second test takes four or five.
+    // On CI two real-database suites share a runner, where a test takes several times as long.
     testTimeout: 15_000,
   },
 });

@@ -146,6 +146,13 @@ enum AppVersion {
   static let current =
     Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
 
+  /// A Release build on a simulator, where only we run one, to test it before learners get it.
+  #if !DEBUG && targetEnvironment(simulator)
+    static let isReleaseTest = true
+  #else
+    static let isReleaseTest = false
+  #endif
+
   /// "2.9.0" comes before "2.10.0", and "2.14" is "2.14.0".
   static func isOrdered(_ first: String, before second: String) -> Bool {
     let parts = [first, second].map { $0.split(separator: ".").map { Int($0) ?? 0 } }

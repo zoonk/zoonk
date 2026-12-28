@@ -166,10 +166,9 @@ const challengeQuestions = {
   },
 } as const satisfies GenerationKindDefinition<ChallengeQuestionsStepName, "questions">;
 
-// Measured on model calls: a shared text and its questions take about 35 s; questions are written
-// ten at a time per subject, subjects side by side, about 25 s a batch with its checks; a full ENEM
-// day from an empty bank took about 4 min. A listening part writes its script, then voices its
-// clips one after another, part after part.
+// Sized for a full ENEM day from an empty bank: questions are written ten at a time per subject,
+// subjects side by side, each batch with its checks. A listening part writes its script, then
+// voices its clips one after another, part after part.
 const mockPaper = {
   phases: [
     { id: "texts", optional: true, seconds: 40 },

@@ -18,9 +18,8 @@ export type WriteOpeningPathParams = BrandPathOptions & {
 };
 
 /**
- * On 3 jobs read 3 times each (22 Dec 2026), Terra never taught a culture lesson again and covered
- * each job for under a cent. Haiku, at a tenth of that, repeated one in a run of three, and Luna wrote
- * only 3 lessons before the interview for half of its jobs.
+ * In its eval, Terra never taught a culture lesson again and covered each job. Haiku, far cheaper,
+ * repeated one, and Luna wrote too few lessons before the interview for half of its jobs.
  */
 const CHAIN = ["openai/gpt-6.1-terra", "anthropic/claude-haiku-5.5", "openai/gpt-6-luna"] as const;
 

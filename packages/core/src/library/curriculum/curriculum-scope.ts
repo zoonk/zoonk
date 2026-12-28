@@ -70,21 +70,19 @@ export function getGoalCourseTitle({
 }
 
 /**
- * Private content can't spread its cost, so it takes the cheapest model that keeps quality. On the
- * 8 Nov 2026 evals Luna beat Gemini 3.8 Flash on course outlines (8.86 to 8.72) and skill graphs (8.53
- * to 8.44) at a sixth to a ninth of its cost; read side by side, its
- * graphs fell behind Terra's on career-change and from-zero goals.
+ * Private content can't spread its cost, so it takes the cheapest model that keeps quality. In the
+ * evals Luna beat Gemini 3.8 Flash on course outlines and skill graphs for far less; read side by
+ * side, its graphs fell behind Terra's on career-change and from-zero goals.
  */
 const PRIVATE_CONTENT_MODEL = "openai/gpt-6-luna";
 
 type ScopeModels = { fallbackModels: readonly string[]; model: string };
 
 /**
- * On 5 plans built from a learner's own job, notes or goal (8 Nov 2026), Terra scored 8.96 (EN
- * 8.63, PT 9.18) at $21.65/1k in 28 s p50, and Luna at high reasoning 7.86 (PT 7.69, under the
- * floor) at $9.27/1k in 144 s. Read blind, Terra won 4 and tied 1: Luna split one-lesson topics in
- * two and filled the new hook and application with placeholders. Opus is an outage route with no
- * run on these cases.
+ * On plans built from a learner's own job, notes or goal, Terra scored higher than Luna at high
+ * reasoning, which costs less but is slow and fell under the Portuguese floor, and a blind read
+ * preferred Terra: Luna split one-lesson topics in two and filled the new hook and application with
+ * placeholders. Opus is an outage route with no run on these cases.
  */
 const PRIVATE_LESSON_SPEC_MODELS: ScopeModels = {
   fallbackModels: ["anthropic/claude-opus-5.6"],

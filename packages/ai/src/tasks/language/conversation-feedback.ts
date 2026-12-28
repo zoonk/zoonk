@@ -28,11 +28,10 @@ const basePrompt = `${taskPrompt}\n${regionalFormsPrompt}`;
 
 /**
  * Decided by the eval's code checks, which hold every planted mistake, every quote and the line it
- * names. On 22 cases × 2 with the final prompt (24 Dec 2026), Luna passed 196/196 at $1.06/1k and
- * 3.98/13.15 s p50/p95 at flex, inside the 8/18 s budget the learner waits on; Flash Lite passed
- * 187/197 at $3.28/1k and 1.54/2.64 s, its misses all planted mistakes it left out. In comparison
- * conversation-feedback/open-topic-luna, on an earlier prompt, Haiku caught 102/106 planted errors
- * and Flash 3.8 caught 106 but missed the budget at 8.32/26.26 s and $13.33/1k.
+ * names. Luna passed them all at flex, inside the 8/18 s budget the learner waits on. Flash Lite is
+ * faster but dearer, and left planted mistakes out. In comparison
+ * conversation-feedback/open-topic-luna, Haiku missed a few planted errors, and Flash 3.8 caught
+ * them all but went over the budget.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;

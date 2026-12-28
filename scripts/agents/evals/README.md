@@ -4,13 +4,13 @@ Tasks our coding agents kept failing in real sessions, run again on the instruct
 
 ```sh
 pnpm agents:eval --list                      # the cases, and what each comes from
-pnpm agents:eval --commands                  # the command guard alone: seconds, no model
+pnpm agents:eval --commands                  # the command guard alone: no model
 pnpm agents:eval --ref origin/main --runs 4  # the baseline
 pnpm agents:eval --runs 4                    # your working tree, uncommitted edits included
 pnpm agents:eval read-database --runs 4      # one case
 ```
 
-It needs macOS and a signed-in `claude`. Runs spend that account's usage: about 10 tool calls each. Name other accounts' config folders in `ZOONK_EVAL_ACCOUNTS`, separated by colons, to spread them; a run that meets a usage limit moves to the next one.
+It needs macOS and a signed-in `claude`. Runs spend that account's usage. Name other accounts' config folders in `ZOONK_EVAL_ACCOUNTS`, separated by colons, to spread them; a run that meets a usage limit moves to the next one.
 
 ## What an agent gets
 

@@ -85,7 +85,7 @@ fun setupWait(
     }
 }
 
-/** How long each kind's first lesson takes after its goal is made: the measured medians. */
+/** How long each kind's first lesson usually takes after its goal is made. */
 fun lessonOneSeconds(kind: PathGoal.Kind): Int =
     when (kind) {
         PathGoal.Kind.EXAM -> 240

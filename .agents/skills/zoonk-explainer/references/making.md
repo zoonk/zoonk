@@ -1,6 +1,6 @@
 # Making an explainer
 
-A video is a folder that [`scripts/marketing/explainer/`](../../../../scripts/marketing/explainer/) turns into finished files. Skia draws the frames, so there's no browser. Three minutes take about ten minutes on a laptop. A style in 3D takes longer without a graphics card.
+A video is a folder that [`scripts/marketing/explainer/`](../../../../scripts/marketing/explainer/) turns into finished files. Skia draws the frames, so there's no browser. The full render is slow, and slower in a 3D style without a graphics card.
 
 ## Set up once
 
@@ -12,7 +12,7 @@ python3 -m venv ~/.cache/zoonk-explainer/venv
 mkdir -p ~/.cache/zoonk-explainer && curl -L https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj -C ~/.cache/zoonk-explainer
 ```
 
-The last line is the speech model (640 MB) that finds each line in a recording and checks the finished video. On Linux, the drawing also needs `libegl1`, `libgl1` and `libgl1-mesa-dri`. Pictures of the app come from the site: `pnpm site-pictures:pull`.
+The last line is the speech model that finds each line in a recording and checks the finished video. On Linux, the drawing also needs `libegl1`, `libgl1` and `libgl1-mesa-dri`. Pictures of the app come from the site: `pnpm site-pictures:pull`.
 
 ## The folder
 
@@ -57,7 +57,7 @@ A scene is `scene(canvas, t, at)`. It draws the whole frame for the moment `t`, 
 
 ## Record
 
-`pnpm --filter studio explainer:audio <folder>`, with the folder's full path, records the voices that are missing through AI Gateway, signed in with the Vercel login. They cost a few cents a video, and a new track about 25, so ask first when the user hasn't approved the spend. With several videos to make, write and draw them all, then ask once and record them together. To record a scene again, name it: `explainer:audio <folder> intro,quiz`, or `intro-station` for what `station` says in it. A scene whose lines changed is recorded again on the next run, since `audio/said.json` keeps the words of each one.
+`pnpm --filter studio explainer:audio <folder>`, with the folder's full path, records the voices that are missing through AI Gateway, signed in with the Vercel login. Voices cost little and a new track much more, so ask first when the user hasn't approved the spend. With several videos to make, write and draw them all, then ask once and record them together. To record a scene again, name it: `explainer:audio <folder> intro,quiz`, or `intro-station` for what `station` says in it. A scene whose lines changed is recorded again on the next run, since `audio/said.json` keeps the words of each one.
 
 - **Voice:** `google/gemini-3.8-flash-tts`, voice `Charon`. The examples have the direction for English. For Portuguese:
 

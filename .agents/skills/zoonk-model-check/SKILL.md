@@ -36,7 +36,7 @@ The comparison command prints what it will cost before it spends, and stops when
 - **One draft a case, on about six cases in English and Portuguese** (`--case`), for both sides on today's prompt.
 - **Free checks first.** Run with `--stop-after checks`: code checks and answer keys print in the table before any reader is paid, and a side they rule out needs no reader. Open a surprising score's outputs: a skipped search's empty list can pass.
 - **One decision per shared list.** Tasks that take their models from one list switch together, so compare the most demanding one and run only code checks on the rest.
-- **Readers that pass their controls the first time.** On long outputs the default readers fail theirs. Claude Sonnet and GPT-6.3 Astra read for free on their subscriptions (`--claude-reader`, `--gpt-reader`): on 24 packets Astra passed every control, and Luna on the API passed 21 (28 Dec 2026).
+- **Readers that pass their controls the first time.** On long outputs the default readers fail theirs. Claude Sonnet and GPT-6.3 Astra read for free on their subscriptions (`--claude-reader`, `--gpt-reader`).
 - **A backup for outages only** needs valid outputs, right keys and no reader calling it clearly worse.
 
 ## 3. Run the comparison
@@ -59,7 +59,7 @@ Every packet carries controls (an identical pair and a known defect). A packet w
 
 ## 5. Verify
 
-A verifier from another family checks each major problem a reader names, for a fraction of a cent. Only a verified problem counts.
+A verifier from another family checks each major problem a reader names. Only a verified problem counts.
 
 ## 6. Decide
 

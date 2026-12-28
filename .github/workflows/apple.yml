@@ -45,8 +45,8 @@ permissions:
   contents: read
 
 env:
-  # Some connections to GitHub crawl for over 15 minutes. Git gives up on one that stays under 1 MB/s
-  # for 30 seconds, so actions/checkout tries again on a new one.
+  # Some connections to GitHub crawl. Git gives up on one that stays under 1 MB/s for 30 seconds, so
+  # actions/checkout tries again on a new one.
   GIT_HTTP_LOW_SPEED_LIMIT: 1000000
   GIT_HTTP_LOW_SPEED_TIME: 30
   DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
@@ -143,15 +143,15 @@ jobs:
         name: Run ZoonkCore tests
         run: make -C apps/apple test-core
 
-  # Pull requests check formatting and run the native ZoonkCore unit suite (~seconds): on this
-  # runner, a change to the API contract or to many files recompiles the whole app. Agents run
-  # the hosted Mac unit tests locally.
+  # Pull requests check formatting and run the native ZoonkCore unit suite: on this runner, a change
+  # to the API contract or to many files recompiles the whole app. Agents run the hosted Mac unit
+  # tests locally.
   build:
     if: github.event_name != 'pull_request'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
-      # Almost half the files are results the evals saved, and a Mac is slow to write them. The filter
+      # Many of the files are results the evals saved, and a Mac is slow to write them. The filter
       # keeps Git from fetching the rest in a second, slower download.
       - &checkout
         name: Check out code

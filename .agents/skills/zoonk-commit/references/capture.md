@@ -4,7 +4,7 @@ How to take the proof a PR shows ([show the change](show-the-change.md)): both s
 
 ## Both sides from one command
 
-`pnpm pr:prove` runs the same capture or measurement on the base (the merge base with `origin/main`) and on this branch's commit, then writes `tmp/pr-media/media.md`, a draft for **Proof**. Nothing is taken by hand, so it works before or after you edit. Commit the change first, since the proof names the commit each side ran. The base runs in a checkout the command keeps warm for its next run; the first run sets it up, which takes a few minutes.
+`pnpm pr:prove` runs the same capture or measurement on the base (the merge base with `origin/main`) and on this branch's commit, then writes `tmp/pr-media/media.md`, a draft for **Proof**. Nothing is taken by hand, so it works before or after you edit. Commit the change first, since the proof names the commit each side ran. The base runs in a checkout the command keeps warm for its next run, so only the first run is slow.
 
 ```sh
 pnpm pr:prove /today /plan --email <learner>@zoonk.test                    # a screen
@@ -28,7 +28,7 @@ pnpm pr:prove / /dashboard --app sites --email company-owner@zoonk.test    # a c
 pnpm pr:capture after /today /plan --email <learner>@zoonk.test
 ```
 
-Each run shoots every path on a phone and a laptop in light mode (`--viewports`; `--schemes light,dark` when colors change), replaces `tmp/pr-media/<side>/` and rewrites `tmp/pr-media/media.md`: a collapsed panel per screen that opens with a sheet of what changed in each pair (made in `tmp/pr-media/changes/`), then the whole screens with those places outlined, then a panel per video. For a screen behind taps, or a video (`--video`), write the steps once and pass them to both runs, such as `pnpm pr:capture after --steps tmp/pr-media/steps.mts --video --viewports phone`:
+Each run shoots every path on a phone and a laptop in light mode (`--viewports`; `--schemes light,dark` when colors change), replaces `tmp/pr-media/<side>/` and rewrites `tmp/pr-media/media.md`. For a screen behind taps, or a video (`--video`), write the steps once and pass them to both runs, such as `pnpm pr:capture after --steps tmp/pr-media/steps.mts --video --viewports phone`:
 
 ```ts
 // tmp/pr-media/steps.mts

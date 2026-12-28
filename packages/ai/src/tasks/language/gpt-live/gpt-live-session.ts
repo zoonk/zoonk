@@ -12,7 +12,9 @@ import { getGptLiveStartupInput } from "./gpt-live-startup-input";
 
 export { isGptLiveAvailable } from "./gpt-live-availability";
 
-/** OpenAI answers a hangup within a second; one for a session that already ended took 6 s. */
+/**
+ * OpenAI answers a hangup within a second, but one for a session that already ended takes several.
+ */
 const REQUEST_TIMEOUT_MS = 15_000;
 
 /** What an app on the call may send and hear, on its own data channel. */
@@ -78,8 +80,7 @@ export async function createGptLiveSession({
         input: getGptLiveStartupInput({ greeting, turns }),
         instructions,
         model: GPT_LIVE_MODEL.replace(/^openai\//u, ""),
-        // Measured (22 Dec 2026): the default talked over a learner pausing a second inside a
-        // sentence in 20 of 47 pauses, and this in 18 of 70.
+        // The default talks over a learner pausing inside a sentence more often than this does.
         speech_eagerness: "low",
         store: false,
       },

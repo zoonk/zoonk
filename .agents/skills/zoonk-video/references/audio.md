@@ -19,7 +19,7 @@ There is no narrator. The music sets the grid, a few voices belong to people on 
 
 - A cue belongs to a shot and a beat, so it moves with its shot. `"end"` finishes on the beat, for a riser. Each clip starts at its first sound, so a hit lands where it's written.
 - Use the app's own sounds where the app would play them (`app/right`).
-- Vary pitch when a sound repeats, and keep repeated ones quiet: the same whoosh on every cut is the first thing viewers call annoying.
+- Vary pitch when a sound repeats, and keep repeated ones quiet: the same whoosh on every cut gets annoying.
 - **Lines with words** need the speech model: direct who is speaking and how fast. Time the shot to the finished clip, since a line often takes twice as long as planned. **A person on screen says real words,** never a grunt or a mutter: the sound-effects model makes those, and they come out like an animal. Record short words one at a time, so each lands on its beat and the jaw follows it.
 
 ## Levels

@@ -46,9 +46,7 @@ Go through it as the learner in [drawn-lesson](../../zoonk-design/references/dra
 
 Proposing also takes the lesson off the list, whatever the approver decides.
 
-## What the approver sees
-
-One page per lesson in Admin: your reason, then every screen that changed, before and after, side by side. Each shows its drawing at every moment that matters (as it opens, how it comes out, each wrong answer) with the words there, then the last question with its small copies, then the map at the end. Screens that stay the same are folded. They approve with a passkey, and nothing changes before that.
+## After it's approved
 
 An approved fix is a new version of the lesson. Whoever is in the middle of it finishes the one they started, with the drawing they started on, and nobody loses progress. A revert brings back the old drawing, words and map as another version.
 

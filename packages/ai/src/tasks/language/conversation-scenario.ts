@@ -13,8 +13,8 @@ import promptTemplate from "./conversation-scenario.prompt.md";
 
 /**
  * Cached per chapter, level and country and shared, so it runs rarely. In the
- * `conversation-scenario` eval, Luna scored highest at under half of Muse Ember's cost (11 Nov
- * 2026), and Ember 1.1 beat 1.0 (9 Dec 2026).
+ * `conversation-scenario` eval, Luna scored highest for less than Muse Ember, and Ember
+ * 1.1 beat 1.0.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.5-flash-lite"] as const;

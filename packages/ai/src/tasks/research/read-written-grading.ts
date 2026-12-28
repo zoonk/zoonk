@@ -13,8 +13,8 @@ import { listWrittenTasks, updateWrittenTasks } from "./written-task-ids";
 
 /**
  * Its own read, since the blueprint reading's schema is at the most states Gemini serves. In the
- * `read-written-grading` eval (27 Nov 2026), Gemini 3.8 Flash read every task's fields right; Luna
- * lost the Enem total and the OAB zero rules, and Haiku 5.5 failed the schema on 8 of 12 readings.
+ * `read-written-grading` eval, Gemini 3.8 Flash read every task's fields right; Luna lost the Enem
+ * total and the OAB zero rules, and Haiku 5.5 failed the schema on most readings.
  */
 const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["openai/gpt-6-luna"] as const;

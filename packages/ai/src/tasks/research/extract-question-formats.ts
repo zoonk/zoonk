@@ -12,9 +12,9 @@ import { mergeRepeatedFormats } from "./repeated-formats";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 
 /**
- * Low reasoning, since it reads after the blueprint reading and adds to the wait. On 11 cases, 3
- * runs each (12 Dec 2026), Gemini 3.8 Flash scored 9.92 at $18.05/1k (p95 31s) and Luna 9.22 at
- * $15.11/1k (p95 36s): Luna dropped one of two formats a table row names (CISSP) in 2 of 3 runs.
+ * Low reasoning, since it reads after the blueprint reading and adds to the wait. In its eval,
+ * Gemini 3.8 Flash scored higher than Luna for a little more: Luna often dropped one of two formats
+ * a table row names (CISSP).
  */
 const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["openai/gpt-6-luna"] as const;

@@ -93,8 +93,8 @@ export default defineConfig({
       },
       { extends: true, test: { ...DATABASE, include: OWN_MOCKS, name: "own-mocks" } },
     ],
-    // Tests read and write the real database; on CI two suites share a 4-vCPU runner, where a test
-    // that takes a second locally takes four or five. A test that hangs still fails.
+    // Tests read and write the real database; on CI two suites share a runner, where a test takes
+    // several times as long as it does locally. A test that hangs still fails.
     testTimeout: DATABASE_TEST_TIMEOUT_MS,
   },
 });

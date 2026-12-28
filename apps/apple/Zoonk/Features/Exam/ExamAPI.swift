@@ -199,8 +199,8 @@ struct ExamAPI {
     }
   }
 
-  /// Grading is a model call per essay (10 to 25 seconds), which main waits up to 90 seconds for
-  /// (120 for a mock's few).
+  /// Grading is a model call per essay, which main waits up to 90 seconds for (120 for a mock's
+  /// few).
   private func performLong<Output: Sendable>(
     token: String, operation: (Client) async throws -> Output
   ) async throws -> Output {

@@ -26,8 +26,8 @@ import basePrompt from "./language-lesson.prompt.md";
 
 /**
  * Written once per pair and shared, so quality wins: Terra scored highest in the `language-lesson`
- * eval (8 Nov 2026). Gemini 3.8 Flash is slower and below the floor, so it only covers an OpenAI
- * outage; Haiku 5.5 failed the fix's schema on every run (9 Dec 2026).
+ * eval. Gemini 3.8 Flash is slower and below the floor, so it only covers an OpenAI outage; Haiku
+ * 5.5 failed the fix's schema on every run.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

@@ -13,8 +13,7 @@ import { payForCalls, payForEveryCall, seatMiddleware } from "./seats/seat-route
 import { type OutputEntry, SEAT_TIER } from "./types";
 
 /**
- * No learner waits on an eval, so a call asks for flex, about half the standard price and a quarter
- * of priority's. A model without flex (Anthropic's, GPT-6.2 Sol) answers at its standard tier. Only
+ * No learner waits on an eval, so a call asks for flex, the cheapest tier. A model without flex (Anthropic's, GPT-6.2 Sol) answers at its standard tier. Only
  * a latency sample (`eval:run --latency`) runs at the tier production pays for.
  */
 const EVAL_SERVICE_TIER: ServiceTier = "flex";

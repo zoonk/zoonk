@@ -12,6 +12,17 @@ func repoRootURL() -> URL {
   URL(filePath: #filePath).appending(path: "../../../../../../../").standardizedFileURL
 }
 
+// copied-on-purpose: ZoonkTests is the app's target, and neither test target can import the other.
+func ownDefaults() -> UserDefaults { MemoryDefaults() }
+
+private final class MemoryDefaults: UserDefaults {
+  private var values: [String: Any] = [:]
+
+  override func object(forKey key: String) -> Any? { values[key] }
+  override func set(_ value: Any?, forKey key: String) { values[key] = value }
+  override func removeObject(forKey key: String) { values[key] = nil }
+}
+
 private struct CoreWaitTimeout: Error {}
 
 @MainActor

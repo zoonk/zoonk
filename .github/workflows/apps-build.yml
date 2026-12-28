@@ -1,8 +1,9 @@
 name: Build Apps
 
-# Puts a release's iPhone and Android apps in TestFlight and Play's internal testing:
-# `gh workflow run apps-build.yml --ref v2.14.0`. It runs only for a release about to go to the stores, since most never
-# do and the iPhone app alone takes over half an hour. apps-submit.yml sends a tested build to everyone.
+# Puts a release's iPhone and Android apps in TestFlight and Play's internal testing: `gh workflow
+# run apps-build.yml --ref v2.14.0`. It runs only for a release about to go to the stores, since
+# most never do and the iPhone app is slow to build. apps-submit.yml sends a tested build to
+# everyone.
 on:
   workflow_dispatch:
     inputs:
@@ -19,8 +20,8 @@ permissions:
   contents: read
 
 env:
-  # Some connections to GitHub crawl for over 15 minutes. Git gives up on one that stays under 1 MB/s
-  # for 30 seconds, so actions/checkout tries again on a new one.
+  # Some connections to GitHub crawl. Git gives up on one that stays under 1 MB/s for 30 seconds, so
+  # actions/checkout tries again on a new one.
   GIT_HTTP_LOW_SPEED_LIMIT: 1000000
   GIT_HTTP_LOW_SPEED_TIME: 30
 
@@ -137,8 +138,9 @@ jobs:
         if: always()
         run: sh apps/apple/scripts/store-signing.sh remove
 
-  # Apple takes minutes to an hour to process an upload, and refuses to review one before that. The Mac that built it
-  # costs ten times this runner, so the wait happens here. The run passes once the build can be submitted.
+  # Apple takes minutes to an hour to process an upload, and refuses to review one before that. The
+  # Mac that built it costs far more than this runner, so the wait happens here. The run passes once
+  # the build can be submitted.
   ios-processed:
     needs: [version, ios]
     runs-on: ubuntu-latest

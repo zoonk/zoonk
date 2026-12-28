@@ -5,7 +5,7 @@ import { useExtracted } from "next-intl";
 
 export type EssayStatus = "error" | "idle" | "pending";
 
-/** Grading takes about 9 to 17 s, and up to 24 s on the fallback model. */
+/** Past `slowMs` a grade is slower than usual, as on the fallback model. */
 export const GRADING_BOUNDS = { slowMs: 20_000, timeoutMs: 90_000 } as const;
 
 export function StatusLine({ saveFailed, status }: { saveFailed: boolean; status: EssayStatus }) {

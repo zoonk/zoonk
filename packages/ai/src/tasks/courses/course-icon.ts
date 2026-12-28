@@ -7,7 +7,7 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import { runImageChain } from "../_utils/run-image-chain";
 import promptTemplate from "./course-icon.prompt.md";
 
-/** It scored 8.27 on the course-icon eval at about $0.007 an icon (27 Sep 2026). */
+/** Chosen on the course-icon eval. */
 const defaultModel = "openai/gpt-image-2.5-flare";
 const DEFAULT_QUALITY: ImageGenerationQuality = "low";
 const ICON_SIZE = "1024x1024";

@@ -25,7 +25,7 @@ Next's own pages, for the version installed: `node_modules/next/dist/docs/app/gu
 
 - Links to app pages prefetch in full, so a tap shows the page at once. Opt out only for a destination that does something when opened (`prefetch={false}` for practice, which picks a fresh set; `prefetch="auto"` for content that may still be being written, such as a lesson).
 - A long list prefetches in full too: Next prefetches only the rows in or near view, and a prefetch that starts on hover or touch lands after a phone's tap, so the tap waits.
-- A tap shows at once even when its page isn't there yet: tabs, sidebar links and list rows give way while pressed (`press`), and a tab whose page is still on its way after 400 ms takes the current tab's look (`useLinkStatus` in main's `LearningLink`; a prefetched page renders before then).
+- A tap shows at once even when its page isn't there yet: tabs, sidebar links and list rows give way while pressed (`press`), and a tab whose page is still on its way a moment later takes the current tab's look (`useLinkStatus` in main's `LearningLink`; a prefetched page renders before then).
 - A plain link that loads another document in the tab, such as sign-in on the API, is a `PendingLink` (`@zoonk/ui/patterns/links/pending-link`): the browser keeps the old page up until the new one answers, and its head script marks it busy even before hydration.
 
 ## Checking a tap

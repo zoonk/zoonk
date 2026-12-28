@@ -41,10 +41,10 @@ import { practiceFitSchema } from "./practice-gap";
 const systemPrompt = `${specTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd())}${LESSON_KIND_RULES}`;
 
 /**
- * A shared plan is read by many learners, so it takes the planner that keeps the visual a screen needs: on
- * 22 visual plans (8 Nov 2026), a blind read preferred Sol on 11 and Terra on none. GPT-6.3 Astra writes
- * fewer wrong keys at twice the cost, but the lesson reviewer catches those (`astra-6-3-visual`, 11 Dec
- * 2026). A learner's own lesson is planned with its scope's models.
+ * A shared plan is read by many learners, so it takes the planner that keeps the visual a screen
+ * needs: a blind read preferred Sol and never Terra. GPT-6.3 Astra writes fewer wrong keys at twice
+ * the cost, but the lesson reviewer catches those (`astra-6-3-visual`). A learner's own lesson is
+ * planned with its scope's models.
  */
 const defaultModel = "openai/gpt-6.1-sol";
 const defaultFallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.6"] as const;

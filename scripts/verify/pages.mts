@@ -99,8 +99,8 @@ const laps = Number(values.soak ?? 0);
 
 await mkdir(out, { recursive: true });
 /**
- * Back-to-back runs of the same build at 2 runnable tasks per core agreed within 1% (6% for server
- * CPU); at 4.6 per core single loads swung by seconds.
+ * Back-to-back runs of the same build agree closely while the machine keeps up, and single loads
+ * swing by seconds once it's overloaded.
  */
 const loadPerCore = () => (loadavg()[0] ?? 0) / availableParallelism();
 const BUSY_LOAD_PER_CORE = 3;

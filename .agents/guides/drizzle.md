@@ -2,7 +2,7 @@
 
 Use these conventions wherever the database is queried: core capabilities, Admin, authentication, scripts and test fixtures. Query style doesn't change who owns a read or who may make it.
 
-We're on Drizzle 1's release candidate, newer than most models' training: check `packages/db/node_modules/drizzle-orm/**/*.d.ts` before writing something unfamiliar. `packages/db/src/index.ts` lists our helpers and the operators; import both from `@zoonk/db`.
+Our Drizzle is newer than most models' training: check `packages/db/node_modules/drizzle-orm/**/*.d.ts` before writing something unfamiliar. `packages/db/src/index.ts` lists our helpers and the operators; import both from `@zoonk/db`.
 
 ## Reading
 
@@ -19,7 +19,7 @@ We're on Drizzle 1's release candidate, newer than most models' training: check 
 
 - `matching.goals({ … })` turns the same filter into a condition for `update`, `delete`, `select` and `db.$count`. It refuses a filter with no condition, so a write never reaches every row by accident.
 - A write that must change one row ends in `.returning().then(foundRow)`. To claim something once, put what makes it claimable in the write's own filter and read what came back.
-- **A query starts when it's awaited, or when `.then()` is called on it.** Use `tx` inside the transaction callback. Await locks and dependent writes in order. Independent queries in a `Promise.all` travel together and PostgreSQL runs them in submission order. `db.transaction(run, { timeoutMs })`: PostgreSQL ends one that runs past its limit (5 s), and it wrote nothing. Queries submitted after it ends are refused.
+- **A query starts when it's awaited, or when `.then()` is called on it.** Use `tx` inside the transaction callback. Await locks and dependent writes in order. Independent queries in a `Promise.all` travel together and PostgreSQL runs them in submission order. `db.transaction(run, { timeoutMs })`: PostgreSQL ends one that runs past its limit, and it wrote nothing. Queries submitted after it ends are refused.
 - **`.values([])` throws, and so does a `.set()` whose values are all `undefined`:** check first. A counter is `sql`${tables.plans.version} + 1``.
 - An upsert that must not change an existing row is `.onConflictDoNothing()`, which returns nothing for it: read the row after.
 

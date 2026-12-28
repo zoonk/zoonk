@@ -15,8 +15,8 @@ declare module "vitest" {
 const OUT_DIR = join(import.meta.dirname, ".workflow-vitest");
 
 /**
- * Workspace packages stay imports so steps share the test's copy, which its `vi.mock` reaches. Inlined,
- * they also pull every package they use into a 21 MB bundle that Vite is slow to transform.
+ * Workspace packages stay imports so steps share the test's copy, which its `vi.mock` reaches.
+ * Inlined, they also pull every package they use into a bundle that Vite is slow to transform.
  */
 class ApiWorkflowTestBuilder extends BaseBuilder {
   constructor() {

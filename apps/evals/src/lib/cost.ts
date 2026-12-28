@@ -31,9 +31,9 @@ export function estimateCostPer1000Runs({
 }
 
 /**
- * OpenAI's Batch API bills half the standard rate, cached input included (pricing page, 10 Dec
- * 2026). The gateway's list carries a batch price for only some models, and batch calls go to
- * OpenAI directly, so no gateway charge applies.
+ * OpenAI's Batch API bills half the standard rate, cached input included (its pricing page). The
+ * gateway's list carries a batch price for only some models, and batch calls go to OpenAI directly,
+ * so no gateway charge applies.
  */
 const OPENAI_BATCH_PRICE_SCALE = 0.5;
 

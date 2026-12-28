@@ -36,20 +36,17 @@ struct GoogleAuthenticationClient: GoogleAuthenticating {
         throw GoogleAuthenticationError.canceled
       }
 
-      FailedRequests.shared.heard(.google, error, reason: Self.reason(error))
+      // The SDK gives almost every failure one code, and its message can name the account.
+      // AppAuth's words for a page it didn't open never do, so only that failure is told apart.
+      let pageDidNotOpen = error.localizedDescription == "Unable to open Safari."
+      if pageDidNotOpen, UIAccessibility.isGuidedAccessEnabled {
+        throw GoogleAuthenticationError.guidedAccess
+      }
+
+      FailedRequests.shared.heard(
+        .google, error, reason: pageDidNotOpen ? "page didn't open" : nil)
       throw error
     }
-  }
-
-  /// The SDK gives almost every failure one code, and its message can name the account. AppAuth's
-  /// words for a sign-in page iOS wouldn't open never do, so only that failure is told apart.
-  private static func reason(_ error: any Error) -> String? {
-    guard error.localizedDescription == "Unable to open Safari." else {
-      return nil
-    }
-
-    return UIAccessibility.isGuidedAccessEnabled
-      ? "page didn't open in Guided Access" : "page didn't open"
   }
 
   func signOut() {

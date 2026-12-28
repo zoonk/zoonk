@@ -31,7 +31,6 @@ Consult [Playwright actionability](https://playwright.dev/docs/actionability) or
 
 ## Coverage
 
-- Add or extend an E2E test only for a risk that clears [the E2E bar](#the-e2e-bar): a big deal for learners if it broke, likely enough to break, and nothing cheaper catches it.
 - Before adding a test, look for the flow that already reaches the screen or state and extend it. A new test pays for its own sign-in, fixtures and navigation, so it needs behavior of its own that no existing flow can reach.
 - Assert what guards the risk, not the screen's wording, layout or accessibility.
 

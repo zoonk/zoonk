@@ -1,6 +1,6 @@
 # Measuring the Apple app
 
-How to measure requests, memory, leaks, CPU and hangs for the iPhone and iPad app on a simulator. Every command here was run on Xcode 27.1 with an iOS 27 simulator. Measure the screens a change touches, before and after, on the same simulator, and put the numbers in the report. Measuring a screen's layout is in [layout capture](apple-layout-capture.md).
+How to measure requests, memory, leaks, CPU and hangs for the iPhone and iPad app on a simulator. Measure the screens a change touches, before and after, on the same simulator, and put the numbers in the report. Measuring a screen's layout is in [layout capture](apple-layout-capture.md).
 
 ## Set up
 
@@ -47,11 +47,11 @@ heap $PID | awk '$4 ~ /^Zoonk\./ { print $1, $4 }'   # live instances of the app
 leaks --outputGraph=zoonk.memgraph $PID  # memory graph to open in Xcode
 ```
 
-Repeat the same navigation loop ten times and compare footprint, leak count and the app's instance counts after the first loop and the last. They must stay flat: growth means something keeps every visit alive. A few dozen small system leaks (the Objective-C runtime's `map_images_nolock`, `CGPath`, `dispatch_source_t`) appear at launch and stay constant; a leak count that grows with the loops is the app's. For each leak's allocation stack, launch with `SIMCTL_CHILD_MallocStackLogging=1 xcrun simctl launch --terminate-running-process $UDID com.zoonk.dev` and run `leaks $PID` again: it prints a `STACK OF n INSTANCES OF 'ROOT LEAK: …'` block per leak. `xcrun xctrace record --template Leaks` (or `Allocations`) records on a simulator for a person to open in Instruments, but `xctrace export` has no table for leaks, so agents read the command-line tools.
+Repeat the same navigation loop ten times and compare footprint, leak count and the app's instance counts after the first loop and the last. They must stay flat: growth means something keeps every visit alive. Small system leaks (the Objective-C runtime's `map_images_nolock`, `CGPath`, `dispatch_source_t`) appear at launch and stay constant; a leak count that grows with the loops is the app's. For each leak's allocation stack, launch with `SIMCTL_CHILD_MallocStackLogging=1 xcrun simctl launch --terminate-running-process $UDID com.zoonk.dev` and run `leaks $PID` again: it prints a `STACK OF n INSTANCES OF 'ROOT LEAK: …'` block per leak. `xcrun xctrace record --template Leaks` (or `Allocations`) records on a simulator for a person to open in Instruments, but `xctrace export` has no table for leaks, so agents read the command-line tools.
 
 ## CPU and hangs
 
-- **Idle:** with nothing driving the app, read its CPU time before and after 30 seconds: `ps -o time= -p $PID`. An idle screen stays near 0% (Zoonk's tabs measured 0.13%); a timer, an animation or a polling loop shows up here.
+- **Idle:** with nothing driving the app, read its CPU time before and after 30 seconds: `ps -o time= -p $PID`. An idle screen stays near 0%; a timer, an animation or a polling loop shows up here.
 - **Profile and hangs:**
 
   ```sh
@@ -67,7 +67,3 @@ Repeat the same navigation loop ten times and compare footprint, leak count and 
 ## Report
 
 For each screen or flow the change touches: requests on first open, on return and on each tab switch (before and after), footprint and leak count after one and ten loops, idle CPU, and any hang. Save the commands' output next to the screenshots.
-
-## Generated API client
-
-The app imports the local `apps/apple/ZoonkAPI` package. Its generator inputs are the API's contract, `apps/api/contract/openapi.json`, and `apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi-generator-config.yaml`; regenerate the contract with `pnpm openapi:generate`. Include the package sources in Apple formatting checks.

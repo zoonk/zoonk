@@ -13,6 +13,9 @@ enum ErrorReporting {
 
     SentrySDK.start { options in
       options.dsn = dsn
+      // Every device, TestFlight's copy on a Mac and App Review's phones included, keeps Sentry's
+      // default, "production".
+      if AppVersion.isReleaseTest { options.environment = "release-test" }
       options.tracesSampleRate = 0.1
       options.tracePropagationTargets = [apiRequests()]
       // Sentry's default frame tracking wakes the app for every frame of the display, even on a

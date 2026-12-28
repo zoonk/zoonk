@@ -20,8 +20,7 @@ fun Context.isAutomatedTestDevice(): Boolean =
 
 /**
  * Test Lab documents [testLabSetting], but Play's virtual "OnePlus8Pro" leaves it unset. It lists x86 first, as
- * no phone does and an Intel Chromebook does. Play's Pixel robots are Android Emulator images, whose hardware is
- * ranchu (goldfish before it).
+ * no phone does and an Intel Chromebook does. Play's Pixel robots are emulators ([isEmulator]).
  */
 internal fun isAutomatedTestDevice(
     testLabSetting: String?,
@@ -30,10 +29,14 @@ internal fun isAutomatedTestDevice(
     chromebook: Boolean,
 ): Boolean =
     testLabSetting == "true" ||
-        hardware in EMULATOR_HARDWARE ||
+        isEmulator(hardware) ||
         (!chromebook && abis.firstOrNull()?.startsWith("x86") == true)
 
-private val EMULATOR_HARDWARE = setOf("ranchu", "goldfish")
+/**
+ * The Android Emulator, with or without Google Play, names its own virtual board: ranchu, or goldfish before it.
+ * No phone has either.
+ */
+fun isEmulator(hardware: String = Build.HARDWARE): Boolean = hardware == "ranchu" || hardware == "goldfish"
 
 /** Tells the API a pre-launch robot sent the request, so its goals copy a plan already built and its account stays out of stats. */
 internal const val AUTOMATED_TEST_HEADER = "Zoonk-Automated-Test"

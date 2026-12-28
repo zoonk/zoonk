@@ -31,16 +31,16 @@ export const TRANSCRIPTION_MODELS = [
 export type TranscriptionModelId = (typeof TRANSCRIPTION_MODELS)[number];
 
 /**
- * No expected words: as keywords they hid three more mistakes. In the `transcribe-speech` eval, MAI
+ * No expected words: as keywords they hide mistakes. In the `transcribe-speech` eval, MAI
  * Transcribe 2.5 kept fewer right readings and rejects WebM (#3798), and Gemini Transcribe 1 marked
- * more right readings wrong on real recordings (10 Dec 2026).
+ * more right readings wrong on real recordings.
  */
 const defaultModel: TranscriptionModelId = "openai/gpt-transcribe";
 
 /**
  * Says whether anyone spoke when the default model's transcript has none of the expected words; its
  * text is never graded. The default also writes "" for real one-syllable words ("vin", "pão"),
- * which this one heard in the `transcribe-speech` eval while staying silent on noise (10 Dec 2026).
+ * which this one heard in the `transcribe-speech` eval while staying silent on noise.
  */
 export const NO_SPEECH_CHECK_MODEL: TranscriptionModelId = "google/gemini-transcribe-1";
 
@@ -144,7 +144,7 @@ async function recordingForModel({
 }
 
 /**
- * Microsoft lists Ogg/Opus. MAI 2.5 also took MP4/AAC through Gateway (13 Dec 2026). Keep it opt-in until
+ * Microsoft lists Ogg/Opus, and MAI 2.5 also takes MP4/AAC through Gateway. Keep it opt-in until
  * paired recordings establish grading quality and total wait. A refusal (e.g. Irish or Malagasy)
  * still goes to the recording judge in core, with the original audio.
  */

@@ -67,8 +67,8 @@ export function recordWrittenLibrary({
 
 /**
  * Restored and seeded rows carry no planner statistics, and autovacuum leaves a small table without
- * them until 50 more of its rows change, so a new database would plan and measure 2 to 3 times slower
- * than one in use.
+ * them until 50 more of its rows change, so a new database would plan and measure much slower than
+ * one in use.
  */
 function analyzeDatabase({ url }: { url: URL }): Promise<string> {
   return run({

@@ -32,7 +32,7 @@ import {
 
 /**
  * Each fixed screen comes back as `LESSON` shows it, its number among its fields: with the screen
- * nested under `content` instead, Sonnet 5.5 answered flat in 3 of 7 tries (3 Nov 2026).
+ * nested under `content` instead, Sonnet 5.5 often answers flat.
  */
 function fixSchemaOf(scope: WrittenLessonScope) {
   return z.object({
@@ -104,10 +104,9 @@ function applyLessonFixes({
 }
 
 /**
- * The owner keeps the writer's own model as fixer: Luna broke the correct § 2º into § 1º (8 Nov
- * 2026). On 6 cases (11 Nov 2026), Terra, Opus, Gemini 4 Carbon and Fable all scored 10, at $12,
- * $76, $42 and $179 per 1k runs, so neither new model earned a place.
- * Returns changed screen indexes for provenance.
+ * The owner keeps the writer's own model as fixer: Luna broke the correct § 2º into § 1º, and
+ * Gemini 4 Carbon and Fable scored no better than Terra and Opus in its eval. Returns changed
+ * screen indexes for provenance.
  */
 export async function fixLessonDraft(params: FixLessonDraftParams) {
   const { analytics, lesson, model, reasoning, serviceTier, useFallback = true } = params;
