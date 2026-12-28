@@ -195,6 +195,7 @@
             "initials": "AM",
             "languages": ["en"],
             "name": "Ava",
+            "nextClassDay": "2026-12-24",
             "saidAway": [],
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
@@ -215,6 +216,7 @@
             "initials": "LM",
             "languages": ["en"],
             "name": "Leo",
+            "nextClassDay": "2026-12-24",
             "saidAway": [],
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown" }

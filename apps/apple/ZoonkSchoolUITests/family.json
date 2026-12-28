@@ -339,6 +339,7 @@
             "initials": "AM",
             "languages": ["en"],
             "name": "Ava",
+            "nextClassDay": "2026-12-24",
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
@@ -359,6 +360,7 @@
             "initials": "LM",
             "languages": ["en"],
             "name": "Leo",
+            "nextClassDay": "2026-12-24",
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
@@ -395,6 +397,7 @@
             "initials": "AM",
             "languages": ["en"],
             "name": "Ava",
+            "nextClassDay": "2026-12-24",
             "saidAway": [
               {
                 "canTakeBack": true,
@@ -422,6 +425,7 @@
             "initials": "LM",
             "languages": ["en"],
             "name": "Leo",
+            "nextClassDay": "2026-12-24",
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
@@ -568,6 +572,7 @@
         "data": [
           {
             "className": "6A",
+            "nextClassDay": "2026-12-24",
             "saidAway": [],
             "coming": [
               {
@@ -610,6 +615,7 @@
             "initials": "LM",
             "languages": ["en"],
             "name": "Leo",
+            "nextClassDay": "2026-12-24",
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
@@ -1636,6 +1642,7 @@
             "initials": "AM",
             "languages": ["en"],
             "name": "Ava",
+            "nextClassDay": "2026-12-24",
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
@@ -1656,6 +1663,7 @@
             "initials": "LM",
             "languages": ["en"],
             "name": "Leo",
+            "nextClassDay": "2026-12-24",
             "saidAway": [],
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "today": { "at": null, "day": "2026-12-24", "state": "unknown" }
