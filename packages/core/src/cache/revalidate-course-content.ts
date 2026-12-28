@@ -66,13 +66,14 @@ export async function notifyCourseContent(tags: readonly string[]): Promise<void
   ]);
 }
 
-/** Throws unless every app that shows people's pages dropped these. */
+/** Throws unless every other app that shows people's pages dropped these. */
 export async function notifyPersonTags(tags: readonly string[]): Promise<void> {
   const peopleUrl = process.env.PEOPLE_APP_URL;
   const ownAccess = await getApiDeploymentHeaders();
 
   await Promise.all([
-    notify({ access: mainAccess(), app: "Main", tags, url: MAIN_URL }),
+    process.env.ZOONK_APP !== "main" &&
+      notify({ access: mainAccess(), app: "Main", tags, url: MAIN_URL }),
     // The People project trusts these apps' own deployments, as Sites does.
     peopleUrl && notify({ access: ownAccess, app: "People", tags, url: peopleUrl }),
   ]);

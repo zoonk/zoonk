@@ -43,7 +43,7 @@ export async function listCompanyPeople({
   brandSlug: string;
   page?: number;
 }): Promise<PersonSummary[]> {
-  "use cache";
+  "use cache: remote";
 
   const company = await findCompany(brandSlug);
 
@@ -117,7 +117,7 @@ export async function listOpeningPeople({
   brandSlug: string;
   openingSlug: string;
 }): Promise<PersonSummary[]> {
-  "use cache";
+  "use cache: remote";
 
   const company = await findCompany(brandSlug);
 
@@ -162,7 +162,7 @@ export async function listProductPeople({
   page?: number;
   productSlug: string;
 }): Promise<PersonSummary[]> {
-  "use cache";
+  "use cache: remote";
 
   const product = await db.query.products.findFirst({
     columns: { id: true, organizationId: true },
