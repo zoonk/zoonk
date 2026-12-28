@@ -50,7 +50,7 @@ const usage = `Usage: pnpm --filter evals eval:compare --task <task> --id <id> [
   --challenger <model>     Challenger: model, model@<variant hash>, model@current to generate, or sealed:<comparison id>:<incumbent|challenger>
   --incumbent <model>      Incumbent, in the same forms; omit for a single-output audit
   --case <id>              Limit to a case (repeatable)
-  --runs <n>               Runs per case (default 2)
+  --runs <n>               Runs per case (default 1)
   --reader <channel:model> A reader such as gateway:anthropic/claude-haiku-5.5 (repeatable, one per family)
   --claude-reader <model> Full Anthropic model ID (default ${DEFAULT_CLAUDE_READER}, seat first for text packets)
                          Set CLAUDE_CONFIG_DIR to choose the Claude login.
@@ -387,7 +387,7 @@ async function getManifest() {
       .number()
       .int()
       .positive()
-      .parse(options.runs ?? 2),
+      .parse(options.runs ?? 1),
     sealOnly: options["seal-only"],
     stopAfterFreeze: stopAfter === "freeze",
     task,
