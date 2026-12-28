@@ -12,7 +12,6 @@ import com.zoonk.api.models.PathPlanOperationSetBaseChoicesChoicesInner
 import com.zoonk.api.models.PathPlanOperationSetFullCourse
 import com.zoonk.api.models.PathPlanOperationSetLanguageFocus
 import com.zoonk.api.models.PathPlanOperationSetMockCadence
-import com.zoonk.api.models.PathPlanOperationSetPractice
 import com.zoonk.api.models.PathPlanOperationSetReview
 import com.zoonk.api.models.PathPlanOperationSetTargetDate
 import com.zoonk.api.models.PathPlanOperationSetWrittenCadence

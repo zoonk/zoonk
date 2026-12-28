@@ -112,24 +112,38 @@ describe(sessionPreparationWorkflow, () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
-    const [plan, todayLesson, written, thirdLesson, nextBlockLesson, ...laterLessons] =
-      await Promise.all([
-        planFixture({ goalId: goal.id, inputsKey: "stages:preparation-test" }),
-        libraryLessonFixture(),
-        libraryLessonFixture({ contentStatus: "completed" }),
-        libraryLessonFixture(),
-        libraryLessonFixture(),
-        libraryLessonFixture(),
-        libraryLessonFixture(),
-      ]);
+    const [
+      chapter,
+      next,
+      plan,
+      todayLesson,
+      written,
+      thirdLesson,
+      nextBlockLesson,
+      ...laterLessons
+    ] = await Promise.all([
+      libraryChapterFixture(),
+      libraryChapterFixture(),
+      planFixture({ goalId: goal.id, inputsKey: "stages:preparation-test" }),
+      libraryLessonFixture(),
+      libraryLessonFixture({ contentStatus: "completed" }),
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+      libraryLessonFixture(),
+    ]);
 
     await Promise.all([
       ...[todayLesson, written, thirdLesson].map((lesson, position) =>
-        planItemFixture({ lessonId: lesson.id, planId: plan.id, position }),
+        planItemFixture({ chapterId: chapter.id, lessonId: lesson.id, planId: plan.id, position }),
       ),
-      planItemFixture({ kind: "practice", planId: plan.id, position: 3 }),
       ...[nextBlockLesson, ...laterLessons].map((lesson, index) =>
-        planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 4 + index }),
+        planItemFixture({
+          chapterId: next.id,
+          lessonId: lesson.id,
+          planId: plan.id,
+          position: 3 + index,
+        }),
       ),
     ]);
 
