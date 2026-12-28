@@ -34,7 +34,6 @@ async function studiedUnit({ plus, units = 2 }: { plus: boolean; units?: number 
     ...fixture,
     callKey: `checkpoint:lesson:${first?.lessonId}`,
     closer,
-    practiceKey: `practice:lesson:${first?.lessonId}`,
     subscription,
     unit,
   };
@@ -98,30 +97,20 @@ async function finishCall({
 }
 
 describe("what closes a language unit", () => {
-  it("is a practice for a learner without Plus, and a call with that practice beside it for one with it", async () => {
+  it("is a call for a learner with Plus, and nothing for one without it", async () => {
     freezeClock(PATH_NOW);
-    const { callKey, closer, goal, practiceKey, user } = await studiedUnit({ plus: false });
+    const { callKey, closer, goal, user } = await studiedUnit({ plus: false });
     const free = await readNext(goal.id);
 
-    expect(free.nextKey).toBe(practiceKey);
-
-    expect(free.block.stops.at(-1)).toMatchObject({
-      kind: "practice",
-      planItemId: closer.id,
-      practiceKey: null,
-    });
+    expect(free.nextKey).toMatch(/^lesson:/u);
+    expect(free.block.stops.map((stop) => stop.kind)).not.toContain("practice");
 
     await subscriptionFixture({ referenceId: user.id });
 
     const plus = await readNext(goal.id);
 
     expect(plus.nextKey).toBe(callKey);
-
-    expect(plus.block.stops.at(-1)).toMatchObject({
-      kind: "call",
-      planItemId: closer.id,
-      practiceKey,
-    });
+    expect(plus.block.stops.at(-1)).toMatchObject({ kind: "call", planItemId: closer.id });
   });
 
   it.each([
@@ -129,7 +118,7 @@ describe("what closes a language unit", () => {
     { plus: true, skipped: 3 },
     { plus: false, skipped: 1 },
   ])(
-    "stays next after one of its lessons is skipped and the others finished (plus: $plus, skipped: $skipped)",
+    "stays next once its unit is over, and is left behind for good without Plus (plus: $plus, skipped: $skipped)",
     async ({ plus, skipped }) => {
       freezeClock(PATH_NOW);
 
@@ -159,41 +148,26 @@ describe("what closes a language unit", () => {
         }
       }
 
+      if (!plus) {
+        await subscriptionFixture({ referenceId: user.id });
+      }
+
       const next = await readNext(goal.id);
 
-      expect(next).toMatchObject({
-        block: { title: "At the café" },
-        nextKey: expect.stringMatching(plus ? /^checkpoint:/u : /^practice:/u),
-      });
+      expect({
+        block: next.block.title,
+        next: next.block.stops.find((stop) => stop.key === next.nextKey)?.kind,
+      }).toStrictEqual(
+        plus ? { block: "At the café", next: "call" } : { block: "At the station", next: "lesson" },
+      );
 
-      expect(next.block.stops.at(-1)).toMatchObject({
-        kind: plus ? "call" : "practice",
-        planItemId: closer.id,
-      });
+      await expect(
+        db.query.planItems.findFirst({ where: { id: closer.id } }).then(foundRow),
+      ).resolves.toMatchObject({ kind: "checkpoint", status: plus ? "todo" : "skipped" });
     },
   );
 
-  it("never opens a call from a practice tapped before Plus began", async () => {
-    freezeClock(PATH_NOW);
-    const { closer, goal, practiceKey, user } = await studiedUnit({ plus: false });
-
-    await subscriptionFixture({ referenceId: user.id });
-
-    const started = await startStop({ goalId: goal.id, stopKey: practiceKey, timeZone: PATH_ZONE });
-
-    expect(started.status).not.toBe("started");
-
-    await expect(
-      db.$count(
-        tables.studySessionBlocks,
-        matching.studySessionBlocks({
-          RAW: (row) => jsonAt(row.payload, ["planItemId"]).eq(closer.id),
-        }),
-      ),
-    ).resolves.toBe(0);
-  });
-
-  it("opens the call on its own screen once, and asks for Plus when it lapsed before it began", async () => {
+  it("opens the call on its own screen once, and moves on from it when Plus lapsed before it began", async () => {
     freezeClock(PATH_NOW);
     const { callKey, closer, goal, subscription, unit } = await studiedUnit({ plus: true });
     const start = () => startStop({ goalId: goal.id, stopKey: callKey, timeZone: PATH_ZONE });
@@ -227,7 +201,11 @@ describe("what closes a language unit", () => {
       .delete(tables.subscriptions)
       .where(eq(tables.subscriptions.id, foundRow(subscription).id));
 
-    await expect(start()).resolves.toStrictEqual({ status: "plusRequired" });
+    const next = await readNext(goal.id);
+
+    expect(next.block.stops.map((stop) => stop.key)).not.toContain(callKey);
+    expect(next.nextKey).toMatch(/^lesson:/u);
+    await expect(start()).resolves.toMatchObject({ status: "changed" });
   });
 
   it("is over once its call is finished, won or not, and stays over without Plus", async () => {

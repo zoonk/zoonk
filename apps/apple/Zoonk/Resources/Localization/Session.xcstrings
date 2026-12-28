@@ -504,9 +504,6 @@
     "Practice complete" : {
       "comment" : "A practice's end."
     },
-    "Practice instead" : {
-      "comment" : "A button beside Start on a unit's call: starts the unit's practice in the call's place."
-    },
     "putOffMock" : {
       "comment" : "[button] Moves a mock exam the learner asked for on a day to their next day.",
       "extractionState" : "extracted_with_value",
@@ -606,7 +603,7 @@
       "comment" : "A lesson whose writing failed, offered again with Try again"
     },
     "We couldn’t get this ready" : {
-      "comment" : "A practice, a test or a fight whose questions couldn't be written, offered again with Try again"
+      "comment" : "A test or a fight whose questions couldn't be written, offered again with Try again"
     },
     "We couldn’t open the next step. Try again." : {
       "comment" : "Opening the next step failed"
@@ -625,9 +622,6 @@
     },
     "Writing questions on what you studied" : {
       "comment" : "The step of the wait while a fight's questions are written"
-    },
-    "Writing your practice" : {
-      "comment" : "Up next, while a practice's questions are being written"
     },
     "Writing your question" : {
       "comment" : "The wait while an essay's question is written"

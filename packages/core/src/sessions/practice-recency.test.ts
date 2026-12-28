@@ -5,7 +5,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { blockPracticeFixture } from "./_test-utils/block-questions";
 import { loadLibraryPractice } from "./_test-utils/library-practice";
 import {
   SESSION_NOW,
@@ -13,7 +12,6 @@ import {
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
-import { readBlockPayload } from "./block-payload";
 
 describe("today's practice", () => {
   beforeEach(() => {
@@ -21,10 +19,10 @@ describe("today's practice", () => {
     vi.setSystemTime(SESSION_NOW);
   });
 
-  it("never asks again what was answered in the last day, unless it closes a set whose other questions leave room", async () => {
+  it("never asks again what was answered in the last day", async () => {
     const user = await userFixture();
 
-    const { goal, planItems, skills } = await sessionGoalFixture({
+    const { planItems, skills } = await sessionGoalFixture({
       fightsDone: true,
       itemsPerSkill: 0,
       lessons: 1,
@@ -82,15 +80,5 @@ describe("today's practice", () => {
     const rested = [fresh?.id, answeredDaysAgo?.id];
 
     expect(practice.map((item) => item.itemId)).toStrictEqual(rested);
-
-    // Misses come back first, then what was answered longest ago.
-    const closing = await blockPracticeFixture(goal.id);
-
-    expect(readBlockPayload(closing).itemIds).toStrictEqual([
-      ...rested,
-      missedToday?.id,
-      rightLastNight?.id,
-      rightToday?.id,
-    ]);
   });
 });

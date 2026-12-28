@@ -7,7 +7,6 @@ export function planRequest(
   return {
     activities: null,
     aim: null,
-    amount: null,
     areas: null,
     bias: null,
     date: null,

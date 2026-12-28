@@ -79,12 +79,10 @@ final class GoalPlanTests: XCTestCase {
 
   /// Core refuses the change without its `until`, so it goes even while the choice has no end.
   func testAStudyChoiceWithNoEndStillSaysSo() throws {
-    for (edit, field) in [(PlanEdit.practice(.off), "amount"), (.review(off: true), "off")] {
-      let json = try JSONEncoder().encode(edit)
-      let object = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [String: Any])
+    let json = try JSONEncoder().encode(PlanEdit.review(off: true))
+    let object = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [String: Any])
 
-      XCTAssertEqual(Set(object.keys), [field, "kind", "until"])
-    }
+    XCTAssertEqual(Set(object.keys), ["kind", "off", "until"])
   }
 
   func testAStageMarkSaysWhatTheLearnerDidOfIt() throws {
@@ -137,7 +135,7 @@ func goalPlanFixture(
       "steering": {
         "difficultyBias": "standard", "lessonsStudied": \(studied),
         "mocks": \(mockCadence.map { #"{ "cadence": "\#($0)", "turns": [] }"# } ?? "null"),
-        "practice": { "amount": "usual", "until": null }, "review": { "off": false, "until": null },
+        "review": { "off": false, "until": null },
         "skippedActivities": []
       },
       "writtenPractice": null

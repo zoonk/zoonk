@@ -5,19 +5,19 @@ import { type LineStop, StopsLine } from "@zoonk/learn/_components/stops-line";
 import { useState } from "react";
 import { StageScreen, type StageShot } from "./stage-screen";
 
-const KINDS = ["review", "lesson", "lesson", "review", "practice"] as const;
+const KINDS = ["review", "lesson", "lesson", "review", "challenge"] as const;
 
 const MANY_KINDS = [
   "review",
   "lesson",
   "lesson",
-  "practice",
+  "challenge",
   "lesson",
   "review",
   "lesson",
   "mock",
   "lesson",
-  "practice",
+  "challenge",
   "lesson",
   "review",
 ] as const;
@@ -37,17 +37,17 @@ function getStops(kinds: readonly Kind[], next: number): LineStop[] {
 }
 
 const WORDS = {
+  challenge: { chip: "Challenge", sentence: null, title: "Scientific notation" },
   lesson: {
     chip: "Lesson",
     sentence: "Write the size of an atom and the distance to the Sun in a few characters.",
     title: "Writing very big and very small numbers",
   },
-  practice: { chip: "Practice", sentence: null, title: "Scientific notation" },
   review: { chip: "Review", sentence: null, title: "Inside the atom" },
 } as const;
 
 function getWords(kind: Kind) {
-  if (kind === "practice" || kind === "review") {
+  if (kind === "challenge" || kind === "review") {
     return WORDS[kind];
   }
 
@@ -99,7 +99,7 @@ const MARKS: readonly LineStop[] = [
   { kind: "lesson", state: "done" },
   { kind: "lesson", state: "known" },
   { kind: "lesson", state: "skipped" },
-  { kind: "practice", state: "next" },
+  { kind: "challenge", state: "next" },
 ];
 
 const SHOTS: Readonly<Record<string, StageShot>> = {
@@ -110,7 +110,7 @@ const SHOTS: Readonly<Record<string, StageShot>> = {
   marks: {
     action: "Start",
     align: "start",
-    body: <Next kinds={["lesson", "lesson", "lesson", "practice"]} next={3} stops={MARKS} />,
+    body: <Next kinds={["lesson", "lesson", "lesson", "challenge"]} next={3} stops={MARKS} />,
   },
   onward: {
     action: "Start",

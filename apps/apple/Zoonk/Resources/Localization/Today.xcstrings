@@ -276,17 +276,11 @@
     "Practice anytime" : {
       "comment" : "Practice section header"
     },
-    "Practice instead" : {
-      "comment" : "A button beside Start on a unit's call: starts the unit's practice in the call's place."
-    },
     "Practice mistakes" : {
       "comment" : "A block fixing mistakes"
     },
     "Practice pronunciation" : {
       "comment" : "Mission: pronunciation"
-    },
-    "Practice what you learned" : {
-      "comment" : "Onboarding mission step"
     },
     "Practice writing" : {
       "comment" : "Mission: write an essay"
@@ -563,6 +557,9 @@
           }
         }
       }
+    },
+    "Try again" : {
+      "comment" : "Opens the day's next step again"
     }
   },
   "version" : "1.0"

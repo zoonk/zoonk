@@ -42,7 +42,8 @@ function toCloser({ item, lessonId }: { item: PathRow; lessonId: string }): Chap
 
 /**
  * What closes each of the chapter's blocks on the plan's path, after its last lesson not skipped, so
- * the page lists what Today serves. A closer a test made needless isn't listed.
+ * the page lists what Today serves. A closer a test made needless isn't listed, nor is a unit's call,
+ * which its own page holds.
  */
 export function listChapterClosers({
   chapterId,
@@ -58,7 +59,7 @@ export function listChapterClosers({
       }
 
       const lessonId = last?.chapterId === chapterId ? last.lessonId : null;
-      const listed = lessonId && item.status !== "testedOut";
+      const listed = lessonId && item.kind !== "checkpoint" && item.status !== "testedOut";
 
       return { closers: listed ? [...closers, toCloser({ item, lessonId })] : closers, last: null };
     },

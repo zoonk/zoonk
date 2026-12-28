@@ -60,7 +60,7 @@ describe(addBackToPlan, () => {
     await expect(readPlan(goal.id)).resolves.toMatchObject({ skipped: { lessons: 0, rows: [] } });
   });
 
-  it("brings a chapter back whole, or one lesson of it, with what closes it", async () => {
+  it("brings a chapter back whole, or one lesson of it", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, items, lessons } = await pathGoalFixture({
@@ -91,9 +91,7 @@ describe(addBackToPlan, () => {
     expect(known.map((id) => one.get(id))).toStrictEqual(["testedOut", "todo", "testedOut"]);
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
-      block: {
-        stops: [{ status: "known" }, { status: "todo" }, { status: "known" }, { status: "todo" }],
-      },
+      block: { stops: [{ status: "known" }, { status: "todo" }, { status: "known" }] },
       nextKey: `lesson:${known[1]}`,
     });
 

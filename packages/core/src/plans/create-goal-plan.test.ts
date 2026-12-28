@@ -113,7 +113,6 @@ describe(createGoalPath, () => {
       ["lesson", true, library.skills[0]?.id],
       ["lesson", true, library.skills[0]?.id],
       ["lesson", true, library.skills[1]?.id],
-      ["practice", false, null],
       ["lesson", false, library.skills[2]?.id],
       ["boss", false, null],
     ]);

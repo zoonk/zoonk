@@ -79,6 +79,7 @@ import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.weekdayNames
+import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.wrappedAs
 import com.zoonk.android.ui.theme.zoonk
@@ -329,16 +330,16 @@ private fun LevelProgression(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
-                itemVerticalAlignment = Alignment.Bottom,
             ) {
                 Readout(
                     stringResource(R.string.stats_level_readout, whole(level.level, locale), stringResource(belt.label)),
+                    Modifier.padding(end = 16.dp).alignByBaseline(),
                 )
                 Text(
                     stringResource(R.string.stats_bp, whole(level.totalBrainPower, locale)),
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    modifier = Modifier.alignByBaseline(),
                     color = MaterialTheme.zoonk.brainText,
-                    style = MaterialTheme.zoonkType.data,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = GeistMono),
                     fontWeight = FontWeight.Medium,
                 )
             }

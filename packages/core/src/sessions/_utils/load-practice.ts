@@ -4,7 +4,7 @@ import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { interleaveByWeight } from "@zoonk/utils/interleave";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
-import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-per-item";
+import { loadLastAnswers } from "../../learner/_utils/answer-per-item";
 import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
@@ -14,12 +14,7 @@ import { type AreaShare } from "../../plans/_utils/exam-subject-shares";
 import { type DifficultyBias } from "../../plans/path/plan-state";
 import { PRACTICE_MINUTES_PER_QUESTION } from "../block-minutes";
 import { listAskedSets, takePracticeQuestions } from "./practice-sets";
-import {
-  type PracticeItem,
-  comparePractice,
-  listPracticeUnits,
-  takeClosingPractice,
-} from "./practice-units";
+import { type PracticeItem, comparePractice, listPracticeUnits } from "./practice-units";
 import { getPracticeItemFilter } from "./session-items";
 
 /** Recent answers test short-term recognition, so wait a full day before repeating them in practice. */
@@ -77,16 +72,14 @@ function loadMissedSkills({
     );
 }
 
-/** Never repeats an answer from the last day, unless `closesBlock`. */
+/** Never repeats an answer from the last day. */
 export async function loadPracticeItems({
   bank: questionBank,
   difficultyBias,
   everySkill = false,
-  includeUnstudied = everySkill,
   examBlueprintId,
   excludeItemIds,
   field,
-  closesBlock = false,
   listeningSkillIds = new Set(),
   maxMinutes,
   now,
@@ -101,16 +94,10 @@ export async function loadPracticeItems({
   difficultyBias: DifficultyBias;
   /** Ask every goal topic, studied or not, one whole group each before any second one, past `maxMinutes` when the topics need it. */
   everySkill?: boolean;
-  includeUnstudied?: boolean;
   examBlueprintId: string | null;
   excludeItemIds: ReadonlySet<string>;
   /** The goal's field (work and career goals): its questions come first, other fields' never. */
   field: string | null;
-  /**
-   * A block's closing practice, which its lessons' own questions are enough for: ones answered in the
-   * last day take the room the others leave, and a group too long for the room is asked alone.
-   */
-  closesBlock?: boolean;
   /** Text passages cannot substitute for listening; use voiced recordings or wait. */
   listeningSkillIds?: ReadonlySet<string>;
   maxMinutes: number;
@@ -137,7 +124,7 @@ export async function loadPracticeItems({
   const studiedBySkill = new Map(studied.map((row) => [row.skillId, row]));
   const missed = new Set(mistakes.map((mistake) => mistake.skillId));
 
-  const unstudied = pool.filter((skillId) => includeUnstudied && !studiedBySkill.has(skillId));
+  const unstudied = pool.filter((skillId) => everySkill && !studiedBySkill.has(skillId));
 
   const candidates = [...unstudied, ...pool.filter((skillId) => studiedBySkill.has(skillId))];
 
@@ -166,11 +153,7 @@ export async function loadPracticeItems({
 
   const itemIds = [...items, ...sets.flatMap((set) => set.items)].map((item) => item.id);
 
-  const [lastAnswers, answeredRight] = await readDatabaseFacts(
-    tx,
-    () => loadLastAnswers({ itemIds, tx, userId }),
-    () => (closesBlock ? loadRightAnswers({ itemIds, tx, userId }) : new Set<string>()),
-  );
+  const lastAnswers = await loadLastAnswers({ itemIds, tx, userId });
 
   const canAsk = (itemId: string) => !excludeItemIds.has(itemId);
 
@@ -228,7 +211,5 @@ export async function loadPracticeItems({
 
   const practice = units.flatMap((unit) => unit.questions);
 
-  return closesBlock
-    ? takeClosingPractice({ answeredRight, bank, canAsk, isRecent, practice, room, sets })
-    : takePracticeQuestions({ practice, room });
+  return takePracticeQuestions({ practice, room });
 }

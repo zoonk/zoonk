@@ -46,7 +46,7 @@ export async function PlanSection() {
         <Scene height={500} phone={460}>
           <Cast at={[420, -470, 230, 7]} layer={2} name="zu-cheer" phone={[210, -152, 150, 7]} />
           <Piece
-            alt={t("A study plan ready to start: its first three lessons, then a practice.")}
+            alt={t("A study plan ready to start: its first three lessons.")}
             at={[120, -280, 460, 3]}
             layer={3}
             name="ready"

@@ -87,15 +87,11 @@ describe(buildPath, () => {
 
     expect(built.items.map(({ key, lessons, stage }) => [key, lessons, stage])).toStrictEqual([
       ["skill:a#0", 3, 1],
-      ["practice:skill:a#0", null, 1],
       ["skill:a#3", 3, 1],
-      ["practice:skill:a#3", null, 1],
       ["skill:b#0", 3, 1],
       ["boss:1", null, 1],
       ["skill:b#3", 3, 2],
-      ["practice:skill:b#3", null, 2],
       ["skill:c#0", 3, 2],
-      ["practice:skill:c#0", null, 2],
       ["skill:c#3", 3, 2],
       ["boss:2", null, 2],
     ]);
@@ -315,11 +311,9 @@ describe(buildPath, () => {
       "lesson",
       "lesson",
       "lesson",
-      "practice",
       "lesson",
       "lesson",
       "lesson",
-      "practice",
       "lesson",
       "lesson",
       "lesson",

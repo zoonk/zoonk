@@ -68,10 +68,20 @@ export type ExamFormatWrite = {
   analytics?: ContentAnalytics;
   guideline: ItemGuideline | null;
   pick: WritingPick;
+  /** Written for a Review or a fight: the exam's kind of question, answered in about a minute. */
+  review?: boolean;
   workflowRunId: string;
 };
 
 export type WrittenItems = Awaited<ReturnType<typeof generateItems>>;
+
+function getPurpose({ mock, review }: Pick<ExamFormatWrite, "mock" | "review">) {
+  if (mock) {
+    return "mock";
+  }
+
+  return review ? "review" : "practice";
+}
 
 /** A first call, or with `drawing` the questions it asked to show with a drawing of one family. */
 export async function writeExamFormatItems({
@@ -81,6 +91,7 @@ export async function writeExamFormatItems({
   guideline,
   pick,
   mock,
+  review = false,
   wait,
   workflowRunId,
 }: ExamFormatWrite & { count: number; drawing?: ItemDrawing; wait: CallWait }): Promise<{
@@ -113,7 +124,7 @@ export async function writeExamFormatItems({
       : null,
     format,
     level: skill.level ?? "intermediate",
-    purpose: mock ? "mock" : "practice",
+    purpose: getPurpose({ mock, review }),
     serviceTier: chooseServiceTier({ wait }),
     skill,
     sources: guideline?.sources,

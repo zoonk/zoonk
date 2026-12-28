@@ -28,8 +28,8 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.android.ui.theme.zoonkType
 
 /** Main's `MistakesTally`: how many mistakes are left to fix, how many are fixed, and one cell a mistake under them. Once none are left, the fixed ones lead. */
 @Composable
@@ -47,19 +47,19 @@ internal fun MistakesTally(
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.Bottom,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Readout(
                 if (open == 0L) fixedCount else stringResource(R.string.mistakes_to_fix_count, number),
                 strong = if (open == 0L) fixedNumber else number,
-                modifier = Modifier.padding(end = 12.dp),
+                modifier = Modifier.padding(end = 12.dp).alignByBaseline(),
             )
             if (open > 0 && fixed > 0) {
                 Text(
                     fixedCount,
-                    Modifier.padding(bottom = 6.dp),
+                    Modifier.alignByBaseline(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.zoonkType.data,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = GeistMono),
                 )
             }
         }

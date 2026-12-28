@@ -61,7 +61,7 @@ describe(changeChapterLessons, () => {
     await expect(
       changeGoalPath({
         goalId: goal.id,
-        input: { operations: [{ amount: "more", kind: "setPractice", until: null }] },
+        input: { operations: [{ kind: "setReview", off: true, until: null }] },
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
@@ -86,7 +86,7 @@ describe(changeChapterLessons, () => {
     expect(removed.map((item) => item.lessonId)).toStrictEqual(lessons.map((row) => row.id));
 
     await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { practice: { amount: "more" } },
+      settings: { review: { off: true } },
     });
   });
 

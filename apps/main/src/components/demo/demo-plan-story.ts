@@ -10,15 +10,13 @@ export type FirstStage = {
 
 /**
  * What's next on a plan's first day, as Today shows it: stage 1 with nothing done yet, its first
- * block's lessons under their chapter's name with the first one next, the block's practice, and the
- * block after it.
+ * block's lessons under their chapter's name with the first one next, and the block after it.
  */
 export function toFirstToday({ block, following, lessonsTotal }: FirstStage): GoalNext {
   const next = goalNextSchema.parse(todayFixtures["first-day"].next);
   const [template] = next.status === "study" ? next.block.stops : [];
-  const practice = next.status === "study" ? next.block.stops.at(-1) : undefined;
 
-  if (next.status !== "study" || !next.stage?.end || !template || !practice) {
+  if (next.status !== "study" || !next.stage?.end || !template) {
     throw new Error("The first-day fixture has no block in a stage");
   }
 
@@ -33,11 +31,7 @@ export function toFirstToday({ block, following, lessonsTotal }: FirstStage): Go
 
   return {
     ...next,
-    block: {
-      ...next.block,
-      stops: [...lessons, { ...practice, planItemId: null }],
-      title: block.title,
-    },
+    block: { ...next.block, stops: lessons, title: block.title },
     following,
     nextKey: lessons[0]?.key ?? null,
     review: null,

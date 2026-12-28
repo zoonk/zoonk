@@ -1,18 +1,8 @@
 import { type PathItem } from "../../plans/path/path-item";
 import { type PathBlock, isOnlyPathLesson } from "../../plans/path/path-stages";
-import { type PathFacts } from "./path-facts";
 
-export function getShownBlock({
-  block: { closer, lessons },
-  facts: { hiddenPractices },
-}: {
-  block: PathBlock<PathItem>;
-  facts: Pick<PathFacts, "hiddenPractices">;
-}): PathBlock<PathItem> {
-  return {
-    closer: closer && !hiddenPractices.has(closer.key) ? closer : null,
-    lessons: lessons.filter((item) => item.status !== "skipped"),
-  };
+export function getShownBlock({ closer, lessons }: PathBlock<PathItem>): PathBlock<PathItem> {
+  return { closer, lessons: lessons.filter((item) => item.status !== "skipped") };
 }
 
 export function canSkipLesson({

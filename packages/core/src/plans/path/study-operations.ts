@@ -104,7 +104,7 @@ export function applyStudyOperation({
 
   switch (operation.kind) {
     case "setPractice":
-      return withSettings({ practice: { amount: operation.amount, until: operation.until } });
+      return { state };
     case "setReview":
       return withSettings({ review: { off: operation.off, until: operation.until } });
     case "setMockCadence":

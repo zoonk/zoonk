@@ -17,7 +17,7 @@ const CLAIM_ITEM_FORMATS = [...SESSION_ITEM_FORMATS, "order"] as const;
 /** The goal's field first, then a tap question that's hard to guess, then the least recently answered. */
 function byClaimOrder(a: CapsuleItemCandidate, b: CapsuleItemCandidate): number {
   return (
-    Number(!a.inField) - Number(!b.inField) ||
+    Number(!a.forGoal) - Number(!b.forGoal) ||
     Number(!isLowGuessTap(a)) - Number(!isLowGuessTap(b)) ||
     (a.lastAnsweredAt?.getTime() ?? 0) - (b.lastAnsweredAt?.getTime() ?? 0)
   );
@@ -85,9 +85,9 @@ export async function loadClaimCapsules({
   const candidates = items
     .map((item) => ({
       content: item.content,
+      forGoal: field !== null && item.field === field,
       format: item.format,
       id: item.id,
-      inField: field !== null && item.field === field,
       lastAnsweredAt: lastAnswers.get(item.id) ?? null,
       skillId: item.skillId,
     }))

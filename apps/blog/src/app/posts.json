@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026/iphone-and-android",
+    "date": "2026-12-28",
+    "title": "Zoonk is now on iPhone and Android",
+    "authorId": "will",
+    "tone": "blue",
+    "poster": ["Zoonk is now on", "iPhone and Android"],
+    "buddy": "cheer",
+    "screens": [
+      { "name": "lesson-done", "from": 126, "to": 560 },
+      { "name": "today-android", "from": 80, "to": 500 }
+    ]
+  },
+  {
     "id": "2026/zoonk-2-16",
     "date": "2026-12-28",
     "title": "Zoonk 2.16: learn on a drawing you can play with",

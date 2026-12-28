@@ -1,6 +1,5 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import { type PathItem } from "../../plans/path/path-item";
-import { getCloserKey } from "../../plans/path/path-stages";
 import { getBlockItemIds } from "../../sessions/block-payload";
 import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalStop, type StopKind } from "../goal-next-contract";
@@ -119,7 +118,6 @@ export function toCloserStop({
   const status = ITEM_STATUS[item.status];
   const over = status === "done" || status === "known";
   const questions = kind === "call" ? null : getStartedQuestions(work.block);
-  const { key, practiceKey } = getCloserKey({ item, kind });
 
   return {
     ...PLAIN,
@@ -127,11 +125,10 @@ export function toCloserStop({
     canSkip: canSkipCloser(item),
     characterName: kind === "call" ? characterName : null,
     closes,
-    key,
+    key: item.key,
     kind,
     minutes: kind === "call" ? (work.block?.estimatedMinutes ?? callMinutes) : null,
     planItemId: item.id,
-    practiceKey: over ? null : practiceKey,
     questions,
     stage: kind === "trickster" ? item.stage : null,
   };

@@ -2,8 +2,7 @@ import { type Item } from "@zoonk/db";
 import { getFieldRank } from "../../library/items/item-field";
 import { type ItemSetPick } from "../../library/items/item-sets";
 import { type DifficultyBias } from "../../plans/path/plan-state";
-import { QUESTION_CAP } from "../question-cap";
-import { listAskedSets, takePracticeQuestions, toSetUnits } from "./practice-sets";
+import { toSetUnits } from "./practice-sets";
 
 export type PracticeItem = { itemId: string; setId?: string; skillId: string };
 
@@ -67,24 +66,6 @@ export function comparePractice({
   return (a.lastAnsweredAt?.getTime() ?? 0) - (b.lastAnsweredAt?.getTime() ?? 0);
 }
 
-/** Questions back within the day: the ones last missed first, then the longest since answered. */
-function compareRepeats({
-  a,
-  b,
-  isMissed,
-}: {
-  a: PracticeUnit;
-  b: PracticeUnit;
-  isMissed: (itemId: string) => boolean;
-}): number {
-  const missed = (unit: PracticeUnit) =>
-    Number(unit.questions.some((question) => isMissed(question.itemId)));
-
-  return (
-    missed(b) - missed(a) || (a.lastAnsweredAt?.getTime() ?? 0) - (b.lastAnsweredAt?.getTime() ?? 0)
-  );
-}
-
 /** The questions a practice picks from, and the skills it asks about in order. */
 type PracticeBank = {
   items: readonly Omit<PracticeCandidate, "lastAnsweredAt">[];
@@ -115,53 +96,4 @@ export function listPracticeUnits({
         questions: [{ itemId: item.id, skillId: item.skillId }],
       })),
   ];
-}
-
-/**
- * A block's closing practice: `practice`, then what was answered in the last day while there's room,
- * so a block whose lessons hold the only questions still has one. A group longer than the room, such
- * as a ten-question recording, is asked when nothing else fits.
- */
-export function takeClosingPractice({
-  answeredRight,
-  bank,
-  canAsk,
-  isRecent,
-  practice,
-  room,
-  sets,
-}: {
-  answeredRight: ReadonlySet<string>;
-  bank: PracticeBank;
-  canAsk: (itemId: string) => boolean;
-  isRecent: (itemId: string) => boolean;
-  practice: readonly PracticeItem[];
-  room: number;
-  sets: readonly ItemSetPick[];
-}): PracticeItem[] {
-  const recentSets = listAskedSets({
-    isAsked: canAsk,
-    listeningSkillIds: bank.listeningSkillIds,
-    sets,
-  }).filter((set) => set.items.some((item) => isRecent(item.id)));
-
-  const isMissed = (itemId: string) => bank.lastAnswers.has(itemId) && !answeredRight.has(itemId);
-
-  const repeats = bank.ordered
-    .flatMap((skillId) =>
-      listPracticeUnits({
-        bank,
-        isAsked: (itemId) => canAsk(itemId) && isRecent(itemId),
-        sets: recentSets,
-        skillId,
-      }),
-    )
-    .toSorted((a, b) => compareRepeats({ a, b, isMissed }));
-
-  const closing = [...practice, ...repeats.flatMap((unit) => unit.questions)];
-  const fitting = takePracticeQuestions({ practice: closing, room });
-
-  return fitting.length > 0
-    ? fitting
-    : takePracticeQuestions({ practice: closing, room: QUESTION_CAP });
 }

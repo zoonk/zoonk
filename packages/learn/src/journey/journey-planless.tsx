@@ -40,7 +40,7 @@ const SETUP_TITLE_CLASS = "text-reading font-medium";
 const COMING_STOPS: readonly LineStop[] = [
   { kind: "lesson", state: "later" },
   { kind: "lesson", state: "later" },
-  { kind: "practice", state: "later" },
+  { kind: "lesson", state: "later" },
   { kind: "lesson", state: "later" },
 ];
 

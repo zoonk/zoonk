@@ -1074,7 +1074,7 @@ msgstr "{arg1} voltou ao seu plano porque você errou uma pergunta sobre esse t�
 #. Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”. %1$s is the number.
 msgctxt "JjOjyA"
 msgid "{count, plural, one {Practice {arg1} mistake} other {Practice {arg1} mistakes}}"
-msgstr "{count, plural, one {Praticar {arg1} erro} many {Praticar {arg1} erros} other {Praticar {arg1} erros}}"
+msgstr "{count, plural, one {Corrigir {arg1} erro} many {Corrigir {arg1} erros} other {Corrigir {arg1} erros}}"
 
 msgctxt "Jjcds_"
 msgid "Manage in App Store"

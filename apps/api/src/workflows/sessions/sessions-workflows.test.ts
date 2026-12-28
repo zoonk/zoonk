@@ -112,7 +112,9 @@ describe(sessionPreparationWorkflow, () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
-    const [plan, ...lessons] = await Promise.all([
+    const [chapter, nextChapter, plan, ...lessons] = await Promise.all([
+      libraryChapterFixture(),
+      libraryChapterFixture(),
       planFixture({ goalId: goal.id, inputsKey: "stages:preparation-test" }),
       libraryLessonFixture(),
       libraryLessonFixture({ contentStatus: "completed" }),
@@ -121,12 +123,16 @@ describe(sessionPreparationWorkflow, () => {
 
     const [next] = lessons;
 
-    await Promise.all([
-      ...lessons.map((lesson, index) =>
-        planItemFixture({ lessonId: lesson.id, planId: plan.id, position: index * 2 }),
+    await Promise.all(
+      lessons.map((lesson, index) =>
+        planItemFixture({
+          chapterId: index < 2 ? chapter.id : nextChapter.id,
+          lessonId: lesson.id,
+          planId: plan.id,
+          position: index,
+        }),
       ),
-      planItemFixture({ kind: "practice", planId: plan.id, position: 3 }),
-    ]);
+    );
 
     const result = await sessionPreparationWorkflow({
       goalId: goal.id,

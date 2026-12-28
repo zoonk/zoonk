@@ -2,7 +2,6 @@ import "server-only";
 import { type Goal, type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
 import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
 import { oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { isReviewOff } from "../../plans/path/study-choices";
 import {
   StudyBlockStartUnchangedError,
@@ -16,6 +15,7 @@ import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload
 import { type MissionDocument } from "../../sessions/missions/catalog";
 import { withTurn } from "./dated-mocks";
 import { appendBlock, ensureDayRecord } from "./day-record";
+import { oweAnotherPreparation } from "./owe-preparation";
 import { type PathFacts, countStudied, loadPathFacts } from "./path-facts";
 import { hasReturned } from "./returning-lesson";
 import {
@@ -31,8 +31,9 @@ import { findStopTarget } from "./stop-target";
 type ReadyPlan = Extract<StopBlockPlan, { status: "ready" }>;
 
 export type StopStart = {
-  afterWriting: boolean;
   goal: Goal;
+  /** The fewest questions a fight starts with. */
+  minQuestions: number;
   /** The day's missions, picked before the transaction when the day has no record yet. */
   missions: MissionDocument | null;
   /** What picks a stage's mistakes, for a start of them. */
@@ -50,14 +51,6 @@ export type StartedBlock = { blockId: string; sessionId: string; status: "starte
 /** `changed` commits what it settled on the way; a refusal throws, so nothing it wrote stays. */
 export type StopStartOutcome = StartedBlock | { status: "changed" };
 
-function oweGoalWork(tx: TransactionClient, goal: Goal) {
-  return oweFollowUps({
-    db: tx,
-    followUps: [{ input: { goalId: goal.id, lessonsAskedAt: null }, kind: "prepareGoalLessons" }],
-    userId: goal.userId,
-  });
-}
-
 async function startBlock(
   tx: TransactionClient,
   {
@@ -67,11 +60,12 @@ async function startBlock(
     start,
   }: { blockId: string; facts: PathFacts; record: StudySessionRow; start: StopStart },
 ): Promise<StopStartOutcome> {
-  const { afterWriting, goal, timeZone } = start;
+  const { goal, minQuestions, timeZone } = start;
 
   const started = await startBlockInTransaction({
     blockId,
-    input: { afterWriting, timeZone },
+    input: { timeZone },
+    minQuestions,
     mockSetup: start.mockSetup,
     session: record,
     timeZone: facts.timeZone,
@@ -79,15 +73,11 @@ async function startBlock(
     userId: goal.userId,
   });
 
-  if (started.status === "blockFinished") {
-    return { status: "changed" };
-  }
-
   if (started.status === "preparing") {
     throw new StudyBlockStartUnchangedError(started);
   }
 
-  await oweGoalWork(tx, goal);
+  await oweAnotherPreparation(tx, goal);
 
   return { blockId, sessionId: record.id, status: "started" };
 }

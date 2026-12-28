@@ -20,10 +20,21 @@ export function runsOf<Item, Key>(items: readonly Item[], key: (item: Item) => K
   return runs;
 }
 
-function balance<Item extends ChapterLesson>(visit: readonly Slice<Item>[]): Slice<Item>[][] {
+type BlockRow = Pick<ChapterLesson, "chapterId" | "key" | "lessons" | "skillId">;
+
+/** How many lessons each set of a visit holds: as even as they come, the longer ones first. */
+function balanceSizes(visit: readonly Pick<BlockRow, "lessons">[]): number[] {
   const size = visit.reduce((total, item) => total + (item.lessons ?? 1), 0);
   const count = Math.ceil(size / LESSONS_PER_BLOCK);
-  const small = Math.floor(size / count);
+
+  return Array.from(
+    { length: count },
+    (_, index) => Math.floor(size / count) + Number(index < size % count),
+  );
+}
+
+function balance<Item extends ChapterLesson>(visit: readonly Slice<Item>[]): Slice<Item>[][] {
+  const sizes = balanceSizes(visit);
   const blocks: Slice<Item>[][] = [];
   const cursor = { left: 0 };
 
@@ -32,7 +43,7 @@ function balance<Item extends ChapterLesson>(visit: readonly Slice<Item>[]): Sli
 
     for (let start = 0; start < length;) {
       if (!cursor.left) {
-        cursor.left = small + Number(blocks.length < size % count);
+        cursor.left = sizes[blocks.length] ?? LESSONS_PER_BLOCK;
         blocks.push([]);
       }
 
@@ -60,4 +71,29 @@ function balance<Item extends ChapterLesson>(visit: readonly Slice<Item>[]): Sli
 
 export function lessonBlocks<Item extends ChapterLesson>(items: readonly Slice<Item>[]) {
   return runsOf(items, chapterKey).flatMap((visit) => balance(visit));
+}
+
+/**
+ * The same sets read back from saved rows, which nothing on them marks: a visit to a chapter, balanced
+ * into sets of up to four lessons. A row stays whole, so a topic written longer than it was planned
+ * makes a longer set.
+ */
+export function listRowBlocks<Item extends BlockRow>(rows: readonly Item[]): Item[][] {
+  return runsOf(rows, chapterKey).flatMap((visit) => {
+    const sizes = balanceSizes(visit);
+    const blocks: Item[][] = [];
+    const cursor = { left: 0 };
+
+    for (const item of visit) {
+      if (cursor.left <= 0) {
+        cursor.left = sizes[blocks.length] ?? LESSONS_PER_BLOCK;
+        blocks.push([]);
+      }
+
+      blocks.at(-1)?.push(item);
+      cursor.left -= item.lessons ?? 1;
+    }
+
+    return blocks;
+  });
 }

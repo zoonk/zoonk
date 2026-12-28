@@ -50,7 +50,7 @@ export function MistakesTally({ fixed, open }: { fixed: number; open: number }) 
 
   return (
     <div className="flex flex-col gap-3" data-slot="mistakes-tally">
-      <p className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+      <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <BigQuantity>
           {open === 0
             ? fixedCount
@@ -62,9 +62,7 @@ export function MistakesTally({ fixed, open }: { fixed: number; open: number }) 
               })}
         </BigQuantity>
         {open > 0 && fixed > 0 && (
-          <span className="text-muted-foreground mb-1.5 font-mono text-sm tabular-nums">
-            {fixedCount}
-          </span>
+          <span className="text-muted-foreground font-mono text-sm tabular-nums">{fixedCount}</span>
         )}
       </p>
       <MistakeCells fixed={fixed} open={open} />
