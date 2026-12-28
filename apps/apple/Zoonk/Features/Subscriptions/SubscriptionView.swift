@@ -1013,17 +1013,10 @@ private struct PlanDateReadout: View {
       dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight, beside: .momentReadout)
     let daysLeft = max(0, Int((date.moment.timeIntervalSinceNow / 86_400).rounded(.up)))
 
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .firstTextBaseline, spacing: 16) {
-        bigDay(unitFont: unitFont)
-        Spacer(minLength: 0)
-        left(daysLeft)
-      }
-
-      VStack(alignment: .leading, spacing: 4) {
-        bigDay(unitFont: unitFont)
-        left(daysLeft)
-      }
+    ReadoutRow {
+      bigDay(unitFont: unitFont)
+    } end: {
+      left(daysLeft)
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(sentence)

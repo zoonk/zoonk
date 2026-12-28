@@ -125,12 +125,11 @@ private fun AllowanceLine(
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.Bottom,
         ) {
-            Text(title, fontWeight = FontWeight.Medium)
+            Text(title, Modifier.alignByBaseline(), fontWeight = FontWeight.Medium)
             Text(
                 left,
-                Modifier.semantics { contentDescription = left },
+                Modifier.alignByBaseline().semantics { contentDescription = left },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.zoonkType.data,
             )

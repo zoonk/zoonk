@@ -132,12 +132,11 @@ private fun PlanDateReadout(date: PlanDate) {
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = sentence },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.Bottom,
     ) {
         FlowRow(
+            Modifier.alignByBaseline(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.Bottom,
         ) {
             Text(
                 stringResource(
@@ -171,6 +170,7 @@ private fun PlanDateReadout(date: PlanDate) {
         if (date.kind != PlanDateKind.Renews) {
             Text(
                 pluralStringResource(R.plurals.subscription_days_left, daysLeft, daysLeft),
+                Modifier.alignByBaseline(),
                 color = muted,
                 style = MaterialTheme.zoonkType.data,
             )

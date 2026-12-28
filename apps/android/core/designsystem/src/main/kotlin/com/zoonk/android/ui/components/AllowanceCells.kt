@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -93,10 +93,9 @@ fun AllowanceReadout(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.Bottom,
         ) {
-            Readout(leftWords.text, leftWords.strong)
-            back?.let { Readout(it.text, it.strong, style = MaterialTheme.typography.headlineSmall) }
+            Readout(leftWords.text, leftWords.strong, Modifier.padding(end = 12.dp).alignByBaseline())
+            back?.let { Readout(it.text, it.strong, Modifier.alignByBaseline(), style = MaterialTheme.typography.headlineSmall) }
         }
         AllowanceCells(left, total, screen = true)
     }
