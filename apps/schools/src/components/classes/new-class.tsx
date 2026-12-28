@@ -71,8 +71,8 @@ export function NewClass({
       {
         onDone: ({ classId }) => {
           showSuccessToast(t("{name} is ready", { name: name.trim() }));
-          // A school's class still needs its teachers and hours.
-          if (takesNames) {
+          // A school's class still needs its teachers and hours, which are on its page.
+          if (isAlone) {
             router.push("/classes");
           } else {
             router.push(getClassPath(classId));

@@ -11,6 +11,7 @@ import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { hasLessons } from "../plans/school-plan";
 import { liveRole } from "../roles/role-rules";
+import { hasToAsk } from "../room/has-to-ask";
 import { isToolOn } from "../settings/tools";
 import { readAlerts } from "./read-alerts";
 import { isTaughtBy } from "./taught-subjects";
@@ -34,6 +35,7 @@ const classSchema = z.object({
   id: z.string(),
   languages: z.array(z.string()),
   may: z.object({
+    /** Only with somebody to ask and something to ask it about. */
     askRoom: z.boolean(),
     changeClass: z.boolean(),
     giveWork: z.boolean(),
@@ -152,7 +154,18 @@ export const seeClass = defineSchoolRead({
       id: classId,
       languages,
       may: {
-        askRoom: !isClosed && hasLessons(school.plan) && may("change", "teaching"),
+        askRoom:
+          !isClosed &&
+          hasLessons(school.plan) &&
+          may("change", "teaching") &&
+          students.length > 0 &&
+          (await hasToAsk({
+            classId,
+            db,
+            gradeKeys: row.gradeKeys,
+            rules,
+            subjects: inOrder.filter(({ id }) => isTheirs(id)),
+          })),
         changeClass: !isClosed && may("change", "classes"),
         giveWork: !isClosed && may("change", "work"),
         plan: !isClosed && may("change", "teaching"),

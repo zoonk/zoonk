@@ -2812,6 +2812,10 @@ msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "아직 학습하지 않았다면 Zoonk가 하루 한 번 알림을 보내요."
 
+msgctxt "o9CVcM"
+msgid "Pick a course for this class first. Its questions show up here."
+msgstr "먼저 이 반의 코스를 고르세요. 그 코스의 문제가 여기에 나와요."
+
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"
 msgstr "{arg1}님에게 이 말하기 모의고사에 대해 질문하기"

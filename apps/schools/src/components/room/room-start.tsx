@@ -3,7 +3,7 @@
 import { RadioChoice } from "@/components/app/radio-choice";
 import { SchoolLink } from "@/components/app/school-link";
 import { type RoomRun, type RoomSet, splitTeams, startRun } from "@/lib/room/room-run";
-import { COURSES_PATH, getAskPath, getClassPath, getShowLessonPath } from "@/lib/school-paths";
+import { getAskPath, getClassPath, getNewPlanPath, getShowLessonPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type RoomToAsk } from "@zoonk/core/schools/room/get-room";
 import { CHECK_LENGTH, MOST_TEAMS } from "@zoonk/core/schools/room/room-answers";
@@ -101,26 +101,51 @@ function LessonsToShow({ room: { classId, classSubjectId, lessons } }: { room: R
   );
 }
 
+/** What the class is at, each a tap from having a lesson and its questions written. */
+function TopicsToWrite({
+  room: { classSubjectId, topics },
+}: {
+  room: Pick<RoomToAsk, "classSubjectId" | "topics">;
+}) {
+  const t = useExtracted();
+
+  return (
+    topics.length > 0 && (
+      <section className="flex flex-col gap-2">
+        <h2 className="text-base font-medium">{t("Create a lesson with questions")}</h2>
+        <ul className="divide-border/60 flex flex-col divide-y">
+          {topics.map(({ id, title }) => (
+            <li key={id}>
+              <SchoolLink
+                className="flex min-h-12 items-center gap-3 py-2 text-base"
+                href={getNewPlanPath({ itemId: id, subjectId: classSubjectId })}
+              >
+                <span className="min-w-0 flex-1">{title}</span>
+                <RowChevron />
+              </SchoolLink>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  );
+}
+
 /** A class whose lessons ask with pictures has no questions of this kind, and its lessons go on the wall whole. */
 function NothingToAsk({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
   const t = useExtracted();
+  const isEmpty = room.lessons.length === 0 && room.topics.length === 0;
 
   return (
     <TaskFrame exitHref={getClassPath(room.classId)} headerTitle={room.className}>
       <StartHeader isKept={isKept} room={room} />
-      {room.lessons.length === 0 && (
-        <div className="m-auto flex max-w-72 flex-col items-center gap-5 text-center">
-          <p className="text-muted-foreground text-base text-balance">
-            {t("Pick a course for this class first. Its questions show up here.")}
-          </p>
-          {!isKept && (
-            <SchoolLink className={buttonVariants({ size: "lg" })} href={COURSES_PATH}>
-              {t("Add a course")}
-            </SchoolLink>
-          )}
-        </div>
+      {isEmpty && (
+        <p className="text-muted-foreground m-auto text-center text-base">
+          {t("No questions in this subject yet")}
+        </p>
       )}
       <LessonsToShow room={room} />
+      {!isKept && <TopicsToWrite room={room} />}
     </TaskFrame>
   );
 }

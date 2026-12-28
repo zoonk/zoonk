@@ -37051,6 +37051,25 @@
               ],
               "additionalProperties": false
             }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -37068,7 +37087,8 @@
           "teams",
           "lessons",
           "set",
-          "skills"
+          "skills",
+          "topics"
         ],
         "additionalProperties": false
       },
@@ -37963,17 +37983,11 @@
             "items": {
               "type": "object",
               "properties": {
-                "hasCourse": {
-                  "type": "boolean"
-                },
                 "id": {
                   "type": "string"
                 },
                 "key": {
                   "type": "string"
-                },
-                "mayGoAhead": {
-                  "type": "boolean"
                 },
                 "name": {
                   "type": "object",
@@ -37984,10 +37998,8 @@
                 }
               },
               "required": [
-                "hasCourse",
                 "id",
                 "key",
-                "mayGoAhead",
                 "name"
               ],
               "additionalProperties": false

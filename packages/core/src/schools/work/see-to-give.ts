@@ -36,6 +36,8 @@ const toGiveSchema = z.object({
   lastDay: z.iso.date(),
   /** Lessons the class was given or taught. */
   lessonIds: z.array(z.string()),
+  /** Its students may open lessons the class hasn't reached. */
+  mayGoAhead: z.boolean(),
   /** Those since the last test. */
   newLessonIds: z.array(z.string()),
   /** The school's own lessons for this subject in this class's grades. */
@@ -93,7 +95,7 @@ export const seeToGive = defineSchoolRead({
       return null;
     }
 
-    const { subjectKey } = foundRow(
+    const { mayGoAhead, subjectKey } = foundRow(
       await db.query.classSubjects.findFirst({ where: { id: classSubjectId } }),
     );
 
@@ -135,6 +137,7 @@ export const seeToGive = defineSchoolRead({
       languages: rules.languages,
       lastDay: rules.ends,
       lessonIds: await listClassLessons({ classSubjectId, db }),
+      mayGoAhead,
       newLessonIds: await listClassLessons({ classSubjectId, db, since: last?.createdAt }),
       ownLessonIds: await listOwnLessonIds({ db, gradeKeys: schoolClass.gradeKeys, subjectKey }),
       place: school.place,

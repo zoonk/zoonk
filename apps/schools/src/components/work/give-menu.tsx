@@ -18,6 +18,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BookOpenIcon, CameraIcon, MicIcon, PenLineIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { GiveTest } from "../tests/give-test";
+import { GoAheadSwitch } from "./go-ahead-switch";
 
 /** What a teacher could give next: the course's next lessons, practice on what was just learned, or their own. */
 export function GiveMenu({
@@ -33,7 +34,7 @@ export function GiveMenu({
 }) {
   const t = useExtracted();
   const language = useAppLocale();
-  const { canListen, hasCourse, hasLessons, languages, lessons, skills } = menu;
+  const { canListen, goAhead, hasCourse, hasLessons, languages, lessons, skills } = menu;
 
   const to = (what: Partial<Parameters<typeof getGivePath>[0]>) =>
     getGivePath({ classId, subjectId: current, ...what });
@@ -80,6 +81,7 @@ export function GiveMenu({
                 <ListRowTrailing>{t("{minutes, number} min", { minutes })}</ListRowTrailing>
               </ListRowLink>
             ))}
+            {goAhead !== null && <GoAheadSwitch classSubjectId={current} mayGoAhead={goAhead} />}
           </ListGroup>
         </PageSection>
       )}

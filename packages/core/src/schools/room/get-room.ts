@@ -1,13 +1,8 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import {
-  getLessonNameRows,
-  getLessonSkillRows,
-  getSkillNameRows,
-  toIdKey,
-} from "../../library/_utils/shared-rows";
-import { listSkillsToPractice, readPracticeSkill } from "../../library/items/practice-bank";
+import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { readPracticeSkill } from "../../library/items/practice-bank";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
 import { shaped } from "../access/shaped";
@@ -18,25 +13,31 @@ import { getPlan } from "../teaching/get-plan";
 import { seeCardTest } from "../tests/see-card-test";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
-import { STAGES, getYoungest, isOldEnough } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
 import { pickStage } from "../work/practice-to-give";
+import { CARD_FORMATS, listRoomSkills } from "./list-room-skills";
 import { pickRoomItems } from "./pick-room-items";
 import { toRoomQuestions } from "./plan-questions";
 import { fitsCard, fitsChalk, listAsked, sealRoomSet, toRoomQuestion } from "./room-set";
 import { roomViewSchema, seeRoom } from "./see-room";
+import { listTopicLessons, listTopicsNow } from "./topics-now";
 
 const RECENT_LESSONS = 6;
 const NEXT_LESSONS = 3;
-const MOST_SKILLS = 6;
-
-/** What a paper card can answer. */
-const CARD_FORMATS = ["multipleChoice", "trueFalse"] as const;
+const MOST_TOPICS = 3;
 
 type Seen = z.output<typeof roomViewSchema>;
 
 const roomToAskSchema = roomViewSchema
-  .omit({ askedItemIds: true, courses: true, hasLessons: true, lessonIds: true })
+  .omit({
+    age: true,
+    askedItemIds: true,
+    courses: true,
+    follows: true,
+    hasLessons: true,
+    lastItemIds: true,
+    lessonIds: true,
+  })
   .extend({
     /** Lessons of the class to put on the board: its latest first, and then the next ones. */
     lessons: z.array(z.object({ id: z.string(), title: z.string() })),
@@ -54,15 +55,20 @@ const roomToAskSchema = roomViewSchema
       })
       .nullable(),
     skills: z.array(z.object({ id: z.string(), name: z.string() })),
+    /** With nothing to ask or show yet, the official topics it's at, each to have a lesson written about. */
+    topics: z.array(z.object({ id: z.string(), title: z.string() })),
   })
   .meta({ id: "RoomToAsk" });
 export type RoomToAsk = z.output<typeof roomToAskSchema>;
 
 /** What a room is told of its class, without what its questions were picked by. */
 function tellRoom({
+  age: _age,
   askedItemIds: _asked,
   courses: _courses,
+  follows: _follows,
   hasLessons: _hasLessons,
+  lastItemIds: _last,
   lessonIds: _lessons,
   ...told
 }: Seen) {
@@ -84,43 +90,6 @@ async function listLessonsNow(room: Seen): Promise<string[]> {
   });
 
   return [...new Set([...room.lessonIds.slice(-RECENT_LESSONS).toReversed(), ...next])];
-}
-
-/** What the class can be asked about: the skill its teacher came for, and then those of its latest lessons. */
-async function listSkills({
-  age,
-  askedId,
-  lessonIds,
-}: {
-  age: number;
-  askedId: string | undefined;
-  lessonIds: string[];
-}) {
-  const taught = await getLessonSkillRows(toIdKey(lessonIds));
-
-  const newest = taught.toSorted(
-    (a, b) => lessonIds.indexOf(a.lessonId) - lessonIds.indexOf(b.lessonId),
-  );
-
-  const inOrder = [...new Set(newest.map(({ skillId }) => skillId))];
-  const skillIds = toIdKey([...inOrder, ...(askedId ? [askedId] : [])]);
-
-  const [names, askable] = await Promise.all([
-    getSkillNameRows(skillIds),
-    listSkillsToPractice({
-      formats: CARD_FORMATS,
-      skillIds,
-      stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
-    }),
-  ]);
-
-  const latest = inOrder.filter((id) => askable.has(id)).slice(0, MOST_SKILLS);
-  const isNew = askedId !== undefined && askable.has(askedId) && !latest.includes(askedId);
-
-  return (isNew ? [askedId, ...latest] : latest).map((id) => ({
-    id,
-    name: names.find((row) => row.id === id)?.name ?? "",
-  }));
 }
 
 /** Questions sealed for the phone. The order of the choices is this set's own, and saved with it. */
@@ -251,6 +220,7 @@ export async function getTestRoom(assignmentId: string): Promise<SchoolAnswer<Ro
             title,
           },
           skills: [],
+          topics: [],
         },
         status: "ready",
       };
@@ -280,12 +250,16 @@ export async function getRoom({
         return { status: "notFound" };
       }
 
-      const age = getYoungest(room);
-      const lessonIds = await listLessonsNow(room);
+      const { age } = room;
+      const topics = await listTopicsNow(room);
+
+      const lessonIds = [
+        ...new Set([...(await listLessonsNow(room)), ...(await listTopicLessons(topics))]),
+      ];
 
       const [names, skills] = await Promise.all([
         getLessonNameRows(toIdKey(lessonIds)),
-        age === null ? [] : listSkills({ age, askedId: skillId, lessonIds }),
+        age === null ? [] : listRoomSkills({ age, askedId: skillId, lessonIds, topics }),
       ]);
 
       const skill = skills.find(({ id }) => id === skillId) ?? skills[0];
@@ -294,17 +268,25 @@ export async function getRoom({
         ? await makePlanSet({ classSubjectId: room.classSubjectId, sessionId })
         : null;
 
+      const set =
+        planned ?? (skill && age !== null ? await makeSet({ age, room, skillId: skill.id }) : null);
+
+      const lessons = lessonIds.flatMap((id) => {
+        const title = names.find((row) => row.id === id)?.title;
+        return title ? [{ id, title }] : [];
+      });
+
+      const isEmpty = set === null && lessons.length === 0;
+
       return {
         data: {
           ...tellRoom(room),
-          lessons: lessonIds.flatMap((id) => {
-            const title = names.find((row) => row.id === id)?.title;
-            return title ? [{ id, title }] : [];
-          }),
-          set:
-            planned ??
-            (skill && age !== null ? await makeSet({ age, room, skillId: skill.id }) : null),
+          lessons,
+          set,
           skills,
+          topics: isEmpty
+            ? topics.slice(0, MOST_TOPICS).map(({ id, title }) => ({ id, title }))
+            : [],
         },
         status: "ready",
       };

@@ -1,4 +1,5 @@
 import "server-only";
+import { desc } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -6,6 +7,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { inClassOn, listClassmates } from "../attendance/expected-students";
 import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
+import { findFollowed } from "../classes/find-followed";
 import { nameCourses } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
@@ -20,6 +22,8 @@ import { listAway } from "./list-away";
 import { readRoomRules } from "./room-rules";
 
 export const roomViewSchema = z.object({
+  /** How old the youngest grade of the class is, whom what's asked must suit. */
+  age: z.int().nullable(),
   /** The bank's questions this class was already asked in this subject. */
   askedItemIds: z.array(z.string()),
   classId: z.string(),
@@ -28,11 +32,17 @@ export const roomViewSchema = z.object({
   /** The course each grade follows here, with how old its students are. */
   courses: z.array(z.object({ age: z.int(), courseId: z.string(), gradeKey: z.string() })),
   day: z.iso.date(),
+  /** The official topics each of its grades follows in this subject. */
+  follows: z.array(
+    z.object({ curriculum: z.string(), gradeKey: z.string(), subjectKey: z.string() }),
+  ),
   /** Without our lessons, the only questions there are to ask are a test's own. */
   hasLessons: z.boolean(),
   /** Whether a question with a picture can be shown to everyone. */
   hasProjector: z.boolean(),
   languages: z.array(z.string()),
+  /** The official topics of its last class in this subject, or of today's. */
+  lastItemIds: z.array(z.string()),
   lessonIds: z.array(z.string()),
   /** False where paper cards aren't offered, and a teacher counts hands. */
   offersCards: z.boolean(),
@@ -65,6 +75,34 @@ async function readLastTeams({ classId, db }: { classId: string; db: SchoolsDb }
   });
 
   return checks.map(({ rules }) => readRoomRules(rules).teams).find((teams) => teams.length > 0);
+}
+
+/** What the class had last, by what was taught or, before anybody said so, by what was planned. */
+async function readLastItems({
+  classSubjectId,
+  day,
+  db,
+}: {
+  classSubjectId: string;
+  day: Date;
+  db: SchoolsDb;
+}): Promise<string[]> {
+  const last = await db.query.classSessions.findFirst({
+    columns: { itemIds: true, taughtItemIds: true },
+    orderBy: (row) => [desc(row.day), desc(row.slot)],
+    where: {
+      OR: [{ itemIds: { ne: [] } }, { taughtItemIds: { ne: [] } }],
+      classSubjectId,
+      day: { lte: day },
+      state: { ne: "skipped" },
+    },
+  });
+
+  if (!last) {
+    return [];
+  }
+
+  return last.taughtItemIds.length > 0 ? last.taughtItemIds : last.itemIds;
 }
 
 /** Everything a teacher needs to ask the whole room something: who's here, and where the class is. */
@@ -124,17 +162,26 @@ export const seeRoom = defineSchoolRead({
     const nameOf = (key: string) =>
       rules.subjects.find((one) => one.key === key)?.name ?? { en: key };
 
+    const { subjectKey } = subject;
+    const ages = schoolClass.gradeKeys.flatMap((gradeKey) => given.ageOf(gradeKey) ?? []);
+
     return {
+      age: ages.length > 0 ? Math.min(...ages) : null,
       askedItemIds: await listAskedItems({ classSubjectId, db }),
       classId,
       className: schoolClass.name,
       classSubjectId,
       courses,
       day: today,
+      follows: schoolClass.gradeKeys.flatMap((gradeKey) => {
+        const curriculum = findFollowed({ gradeKey, rules, subject });
+        return curriculum ? [{ curriculum, gradeKey, subjectKey }] : [];
+      }),
       hasLessons: hasLessons(school.plan),
       hasProjector:
         roomSchema.safeParse(schoolClass.room).data?.has?.includes("projector") ?? false,
       languages: rules.languages,
+      lastItemIds: await readLastItems({ classSubjectId, day, db }),
       lessonIds: await listClassLessons({ classSubjectId, db }),
       offersCards:
         findPlace({ changes: school.settings.place, code: school.place }).answerCards !== false,

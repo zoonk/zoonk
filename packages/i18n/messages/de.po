@@ -2812,6 +2812,10 @@ msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Zoonk schickt dir eine Erinnerung pro Tag, wenn du noch nicht gelernt hast."
 
+msgctxt "o9CVcM"
+msgid "Pick a course for this class first. Its questions show up here."
+msgstr "Bitte zuerst einen Kurs für diese Klasse auswählen. Seine Fragen stehen dann hier."
+
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"
 msgstr "Frag {arg1} etwas zu dieser mündlichen Probeprüfung"

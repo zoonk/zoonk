@@ -503,7 +503,6 @@ msgid "A lesson from your own file"
 msgstr "내 파일로 만드는 레슨"
 
 #: src/app/[lang]/(app)/library/page.tsx
-#: src/components/room/room-start.tsx
 #: src/components/search/use-page-tasks.ts
 msgctxt "7O4sLm"
 msgid "Add a course"
@@ -5647,9 +5646,9 @@ msgctxt "aRfhBx"
 msgid "Left the school"
 msgstr "학교를 떠남"
 
-#. Over switches: students may open lessons their class hasn't reached.
+#. A switch under a course's next lessons: students may open them before their class.
 #: src/components/history/use-history-words.ts
-#: src/components/work/go-ahead-switches.tsx
+#: src/components/work/go-ahead-switch.tsx
 msgctxt "HKePf_"
 msgid "Students can go ahead"
 msgstr "학생이 앞서 나갈 수 있음"
@@ -9420,9 +9419,14 @@ msgid "Read the cards"
 msgstr "카드 읽기"
 
 #: src/components/room/room-start.tsx
-msgctxt "vETeHr"
-msgid "Pick a course for this class first. Its questions show up here."
-msgstr "먼저 이 반의 코스를 고르세요. 그 코스의 문제가 여기에 나와요."
+msgctxt "KlzRcW"
+msgid "Create a lesson with questions"
+msgstr "문제가 있는 수업 만들기"
+
+#: src/components/room/room-start.tsx
+msgctxt "WOqC_I"
+msgid "No questions in this subject yet"
+msgstr "이 과목에는 아직 문제가 없어요"
 
 #: src/components/room/room-start.tsx
 msgctxt "eyYrQ7"

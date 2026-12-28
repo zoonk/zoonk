@@ -24,16 +24,7 @@ export const classWorkSchema = z.object({
   hasLessons: z.boolean(),
   languages: z.array(z.string()),
   mayGive: z.boolean(),
-  subjects: z.array(
-    z.object({
-      /** There are lessons in it to go ahead to. */
-      hasCourse: z.boolean(),
-      id: z.string(),
-      key: z.string(),
-      mayGoAhead: z.boolean(),
-      name: localizedSchema,
-    }),
-  ),
+  subjects: z.array(z.object({ id: z.string(), key: z.string(), name: localizedSchema })),
   today: z.iso.date(),
   work: z.array(
     givenSchema.extend({

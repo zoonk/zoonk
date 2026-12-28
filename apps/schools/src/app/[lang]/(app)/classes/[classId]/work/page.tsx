@@ -2,7 +2,6 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
 import { ClassPage } from "@/components/class/class-page";
 import { ClassWorkList } from "@/components/work/class-work-list";
-import { GoAheadSwitches } from "@/components/work/go-ahead-switches";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassStagesPath, getClassWorkPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
@@ -35,7 +34,7 @@ async function Work({ params }: Props) {
     return <SignInGate next={getClassWorkPath(classId)} />;
   }
 
-  const { languages, mayGive, subjects, today, work } = readyOrMissing(given);
+  const { languages, subjects, today, work } = readyOrMissing(given);
 
   return (
     <ClassPage seen={readyOrMissing(seen)} tab="work">
@@ -53,7 +52,6 @@ async function Work({ params }: Props) {
         </ListGroup>
       )}
       <ClassWorkList languages={languages} subjects={subjects} today={today} work={work} />
-      {mayGive && <GoAheadSwitches languages={languages} subjects={subjects} />}
     </ClassPage>
   );
 }

@@ -503,7 +503,6 @@ msgid "A lesson from your own file"
 msgstr "Una lección a partir de tu archivo"
 
 #: src/app/[lang]/(app)/library/page.tsx
-#: src/components/room/room-start.tsx
 #: src/components/search/use-page-tasks.ts
 msgctxt "7O4sLm"
 msgid "Add a course"
@@ -5647,9 +5646,9 @@ msgctxt "aRfhBx"
 msgid "Left the school"
 msgstr "Dejó la escuela"
 
-#. Over switches: students may open lessons their class hasn't reached.
+#. A switch under a course's next lessons: students may open them before their class.
 #: src/components/history/use-history-words.ts
-#: src/components/work/go-ahead-switches.tsx
+#: src/components/work/go-ahead-switch.tsx
 msgctxt "HKePf_"
 msgid "Students can go ahead"
 msgstr "Los estudiantes pueden adelantarse"
@@ -9420,9 +9419,14 @@ msgid "Read the cards"
 msgstr "Leer las tarjetas"
 
 #: src/components/room/room-start.tsx
-msgctxt "vETeHr"
-msgid "Pick a course for this class first. Its questions show up here."
-msgstr "Primero elige un curso para este grupo. Sus preguntas aparecen aquí."
+msgctxt "KlzRcW"
+msgid "Create a lesson with questions"
+msgstr "Crear una clase con preguntas"
+
+#: src/components/room/room-start.tsx
+msgctxt "WOqC_I"
+msgid "No questions in this subject yet"
+msgstr "Todavía no hay preguntas en esta materia"
 
 #: src/components/room/room-start.tsx
 msgctxt "eyYrQ7"

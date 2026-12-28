@@ -1268,31 +1268,11 @@
               "teachers": ["Grace Lin"],
               "students": 26,
               "subjects": [
-                {
-                  "follows": [],
-                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                  "isMine": true,
-                  "items": 0,
-                  "key": "english",
-                  "taught": 0
-                },
-                {
-                  "follows": [],
-                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                  "isMine": true,
-                  "items": 0,
-                  "key": "math",
-                  "taught": 2
-                },
-                {
-                  "follows": [],
-                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                  "isMine": true,
-                  "items": 0,
-                  "key": "science",
-                  "taught": 0
-                }
-              ]
+                { "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d", "isMine": true, "key": "english" },
+                { "id": "6a69be74-632b-734f-8767-c1656aa11477", "isMine": true, "key": "math" },
+                { "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c", "isMine": true, "key": "science" }
+              ],
+              "next": null
             }
           ],
           "grades": [
@@ -1478,7 +1458,6 @@
             }
           ],
           "languages": ["en"],
-          "own": [],
           "subjects": [
             {
               "key": "language",
@@ -1561,7 +1540,8 @@
             "id": "62ee5c14-4cea-76db-84fd-ba24a1d45df6",
             "name": "2026–27",
             "state": "open"
-          }
+          },
+          "today": "2026-12-24"
         }
       }
     }

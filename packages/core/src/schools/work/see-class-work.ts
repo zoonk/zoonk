@@ -20,7 +20,6 @@ import { mayReadResults } from "../tests/may-read-results";
 import { findOpensOn } from "../tests/opens-on";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
-import { readSubjectGrades } from "./class-course";
 import { assignmentSchema, classWorkSchema } from "./class-work-schema";
 import { findStuck } from "./find-stuck";
 import { WORK_STATE_FIELDS, findWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
@@ -97,11 +96,9 @@ export const seeClassWork = defineSchoolRead({
       hasLessons: hasLessons(school.plan),
       languages: rules.languages,
       mayGive: may("change", "work") && year.state === "open",
-      subjects: own.map(({ grades, id, mayGoAhead, subjectKey }) => ({
-        hasCourse: [...readSubjectGrades(grades).values()].some((course) => course !== null),
+      subjects: own.map(({ id, subjectKey }) => ({
         id,
         key: subjectKey,
-        mayGoAhead,
         name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
       })),
       today: toSchoolDay(now, school.timeZone),
