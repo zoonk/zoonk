@@ -24,7 +24,7 @@ struct PageShare: View {
           let info = VStack(spacing: 14) {
             Text(verbatim: page.name).typeStyle(.sectionTitle)
             if let headline = page.now?.value1 {
-              Text(verbatim: headline.title).foregroundStyle(.mutedForeground)
+              PersonHeadline(value: headline, hasLink: false).foregroundStyle(.mutedForeground)
             }
           }
           let actions = VStack(spacing: 12) {
@@ -90,15 +90,33 @@ private struct PageCode: View {
   let photo: String?
   var body: some View {
     Canvas { context, size in
-      let unit = min(size.width, size.height) / CGFloat(rows.count + 8)
+      let count = rows.count
+      let unit = min(size.width, size.height) / CGFloat(count + 4)
+      context.scaleBy(x: unit, y: unit)
+      context.translateBy(x: 2, y: 2)
+      let far = count - 7
+      for (x, y) in [(0, 0), (far, 0), (0, far)] {
+        let finder = CGRect(x: x, y: y, width: 7, height: 7)
+        context.stroke(
+          Path(roundedRect: finder.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 1.7),
+          with: .color(.black), lineWidth: 1)
+        context.fill(
+          Path(roundedRect: finder.insetBy(dx: 2, dy: 2), cornerRadius: 0.9),
+          with: .color(.black))
+      }
+      let radius = Int(ceil(Double(count) / 5)) / 2
+      let middle = (count / 2 - radius)...(count / 2 + radius)
       var ink = Path()
       for (y, row) in rows.enumerated() {
         for (x, bit) in row.utf8.enumerated() where bit == 49 {
-          ink.addRect(
-            CGRect(x: CGFloat(x + 4) * unit, y: CGFloat(y + 4) * unit, width: unit, height: unit))
+          if (x < 7 && (y < 7 || y >= far)) || (y < 7 && x >= far) { continue }
+          if middle.contains(x) && middle.contains(y) { continue }
+          let cell = CGRect(x: x, y: y, width: 1, height: 1)
+          ink.addRoundedRect(
+            in: cell.insetBy(dx: 0.05, dy: 0.05), cornerSize: CGSize(width: 0.3, height: 0.3))
         }
       }
-      context.fill(ink, with: .color(.black), style: FillStyle(antialiased: false))
+      context.fill(ink, with: .color(.black))
     }.background(.white, in: RoundedRectangle(cornerRadius: Radius.xl))
       .overlay {
         GeometryReader { frame in

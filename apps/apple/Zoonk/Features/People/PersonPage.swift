@@ -127,8 +127,9 @@ struct PersonHeader: View {
 struct PersonHeadline: View {
   @Environment(AppRouter.self) private var router
   let value: PeopleSchema.ProfileHeadline
+  var hasLink = true
   var body: some View {
-    if let brand = value.brand?.value1 {
+    if hasLink, let brand = value.brand?.value1 {
       Button {
         router.open(.brand(slug: brand.slug))
       } label: {
