@@ -1,4 +1,4 @@
-import { type TransactionClient, jsonAt } from "@zoonk/db";
+import { type TransactionClient, foundRow, jsonAt } from "@zoonk/db";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -22,23 +22,41 @@ export function uniqueLessonIds(rows: readonly { lessonId: string }[]): string[]
 const SELECT = { columns: { lessonId: true } } as const;
 
 async function findLessonsWithIcon(db: TransactionClient, iconId: string): Promise<string[]> {
-  const [steps, lessons] = await Promise.all([
+  const { name } = await db.query.lessonIcons
+    .findFirst({ columns: { name: true }, where: { id: iconId } })
+    .then(foundRow);
+
+  const [steps, lessons, drawings] = await Promise.all([
     db.query.steps.findMany({
       ...SELECT,
-      where: { RAW: (row) => jsonAt(row.marks, ["iconId"]).eq(iconId), ...CURRENT_STEPS },
+      where: {
+        ...CURRENT_STEPS,
+        OR: [
+          { RAW: (row) => jsonAt(row.marks, ["iconId"]).eq(iconId) },
+          { RAW: (row) => jsonAt(row.content, ["drawn", "pictures"]).contains([{ icon: name }]) },
+          { RAW: (row) => jsonAt(row.content, ["drawn", "rows"]).contains([{ icon: name }]) },
+        ],
+      },
     }),
     db.query.lessons.findMany({
       columns: { id: true },
       where: { RAW: (row) => jsonAt(row.summary, ["ideas"]).contains([{ iconId }]) },
     }),
+    db.query.lessonDrawings.findMany({
+      ...SELECT,
+      where: {
+        RAW: (row, { sql }) =>
+          sql`exists (select from jsonb_each_text(${row.icons}) where value = ${iconId})`,
+      },
+    }),
   ]);
 
-  return uniqueLessonIds([...steps, ...lessons.map(({ id }) => ({ lessonId: id }))]);
+  return uniqueLessonIds([...steps, ...drawings, ...lessons.map(({ id }) => ({ lessonId: id }))]);
 }
 
 /**
  * Every lesson that shows it: for a word, those that teach it and those whose tiles find it by its
- * text; for an icon, those with it beside a screen or on their map.
+ * text; for an icon, those with it on a screen, their drawing or their map.
  */
 export async function findLessonsShowing(
   db: TransactionClient,

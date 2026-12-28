@@ -24,7 +24,7 @@ If no drawing or no words come out whole, the same run teaches the same brief [o
 A quick lesson, a second take, one that goes further, one in a learner's world and one from their own pages are made the same way. The brief is the only call that reads what makes them different (`lesson-kinds.prompt.md`, which the screens planner shares): the first lesson and its wrong answers, what the learner asked for, their words or their pages. It passes on `needs`, a few lines that win over the usual number of cases, tries and examples, so the calls after it read the same prompt for every kind.
 
 - **A second take** reads the facts, cases and misses of the lesson it teaches again. That lesson may not be written now, and then its facts and outline are enough (`findSecondTakeSource`).
-- **A learner's own lesson** gives nothing to the library: it only takes pictures that exist (`ownPictures`), and its prompts never count as the library's (`libraryInput`). The last read checks it against the pages, and each screen cites its page as any lesson does.
+- **A learner's own lesson** gives the library nothing of its own: it asks only for pictures every lesson is offered (`ownPictures`), and its prompts never count as the library's (`libraryInput`). The last read checks it against the pages, and each screen cites its page as any lesson does.
 - **An exam with written answers** ends on `typedAnswer` steps (`written` in the writer's answer), graded like any other. `reason` is shown with the verdict.
 
 ## Fixing one
