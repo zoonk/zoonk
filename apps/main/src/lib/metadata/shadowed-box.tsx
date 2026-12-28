@@ -3,6 +3,9 @@ import { getPngDataUrl } from "@zoonk/core/images/drawable-image";
 
 type Shadow = { height: number; offset: number; reach: number; src: string; width: number };
 
+/** How far a blur shows past its box, for each pixel of blur. */
+const BLUR_REACH = 1.5;
+
 /**
  * A box's soft shadow as a picture, drawn while the module loads, as `shareCardFonts` are read.
  * `next/og` blurs a `boxShadow` again for every card, over five times the box's width and height,
@@ -23,7 +26,7 @@ export async function drawShadow({
   radius: number;
   width: number;
 }): Promise<Shadow> {
-  const reach = blur * 1.5;
+  const reach = blur * BLUR_REACH;
   const canvas = `height="${height + reach * 2}" width="${width + reach * 2}"`;
 
   const image = Buffer.from(`<svg ${canvas} xmlns="http://www.w3.org/2000/svg">

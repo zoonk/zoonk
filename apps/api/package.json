@@ -72,7 +72,6 @@
     "@zoonk/i18n": "workspace:*",
     "@zoonk/testing": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
-    "raw-loader": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "undici": "catalog:",

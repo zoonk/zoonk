@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
 
-/** Match the apps' raw-loader, so a test reads the prompt production sends. */
+/** The apps import Markdown as its text too, so a test reads the prompt production sends. */
 const markdownAsText = {
   enforce: "pre" as const,
   name: "markdown-as-text",
