@@ -1,8 +1,8 @@
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { ProductScreen } from "@/components/dashboard/products/product-screen";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { getTeamProduct } from "@zoonk/core/brands/products/team-products";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
