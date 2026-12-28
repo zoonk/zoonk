@@ -45,6 +45,10 @@ function useWords(kind: NewRole["kind"]) {
           description: "The field for a job's one line, on one's own page.",
           message: "What you do there",
         }),
+        pastLine: t({
+          description: "The field for the one line of a job somebody left, on one's own page.",
+          message: "What you did there",
+        }),
         place: t({ description: "The field for where a job is.", message: "Company" }),
         title: t({ description: "The field for a job's title.", message: "Title" }),
       }
@@ -65,6 +69,7 @@ function useWords(kind: NewRole["kind"]) {
           description: "The field for one line about what somebody studied.",
           message: "More about it",
         }),
+        pastLine: null,
         place: t({ description: "The field for where somebody studied.", message: "School" }),
         title: t({
           description: "The field for a course, a degree or a subject somebody studied.",
@@ -232,7 +237,10 @@ function RoleFields({
           onChange={(isCurrent) => change({ isCurrent })}
         />
       </div>
-      <LabeledField value={draft.line} label={words.line}>
+      <LabeledField
+        value={draft.line}
+        label={draft.isCurrent ? words.line : (words.pastLine ?? words.line)}
+      >
         {(field) => (
           <Textarea
             className="min-h-20"

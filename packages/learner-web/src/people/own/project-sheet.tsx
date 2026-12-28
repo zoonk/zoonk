@@ -82,7 +82,7 @@ export function ProjectSheet({
       startSending(() => {
         if (outcome === "saved") {
           onClose();
-        } else {
+        } else if (outcome !== "failed") {
           setFile(null);
         }
       });

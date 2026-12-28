@@ -27,7 +27,8 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { RowPlus } from "@zoonk/ui/components/row-chevron";
+import { RowChevron, RowPlus } from "@zoonk/ui/components/row-chevron";
+import { SkillWork } from "@zoonk/ui/patterns/person-page/skill-row";
 import { ImageIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -144,8 +145,9 @@ function Offers({
   );
 }
 
-function WhereUsed({ onPress }: { onPress: () => void }) {
+function WhereUsed({ onPress, skill }: { onPress: () => void; skill: OwnSkillRow }) {
   const t = useExtracted();
+  const isUsed = skill.projectIds.length > 0 || skill.roleIds.length > 0;
 
   return (
     <ListGroup>
@@ -155,14 +157,21 @@ function WhereUsed({ onPress }: { onPress: () => void }) {
         </ListRowIcon>
         <ListRowContent>
           <ListRowTitle>
-            {t({
-              description:
-                "A row on somebody's own skill: opens the projects and jobs to tie it to.",
-              message: "Show where you used it",
-            })}
+            {isUsed
+              ? t({
+                  description:
+                    "On somebody's own skill: the jobs, schools and projects it's tied to.",
+                  message: "Where you used it",
+                })
+              : t({
+                  description:
+                    "A row on somebody's own skill: opens the projects and jobs to tie it to.",
+                  message: "Show where you used it",
+                })}
           </ListRowTitle>
         </ListRowContent>
-        <RowPlus />
+        <SkillWork brands={skill.brands} pictures={skill.pictures} />
+        {isUsed ? <RowChevron /> : <RowPlus />}
       </ListRowButton>
     </ListGroup>
   );
@@ -213,7 +222,7 @@ export function OwnSkillSheet({
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-5 pt-3">
           {tests && <Offers name={name} onPick={setValue} picked={picked} tests={tests} />}
-          <WhereUsed onPress={onEdit} />
+          <WhereUsed onPress={onEdit} skill={skill} />
         </DrawerContent>
         {(picked || skill.isTyped) && (
           <DrawerFooter>
