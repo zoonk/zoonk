@@ -35,17 +35,28 @@ export async function holdTalk(
     .where(recordOf({ conversationId: id, userId }));
 }
 
-/** One still going costs all it holds, so ending the test first saves nobody a minute. */
-function secondsOf(calls: LiveCallConnection[], now: Date) {
+/**
+ * One still going costs all it holds, so ending the test first saves nobody a minute. One our server
+ * never heard can't count for them, so it costs them nothing.
+ */
+function secondsOf({
+  calls,
+  heard,
+  now,
+}: {
+  calls: LiveCallConnection[];
+  heard: SkillTest["heard"];
+  now: Date;
+}) {
   const running = calls.filter(({ state }) => state === "starting" || state === "live");
-  const ended = calls.filter(({ state }) => state === "ended");
+  const ended = calls.filter(({ id, state }) => state === "ended" && heard[id]);
   return connectedTalkSeconds(ended, now) + sumOf(running.map(({ heldSeconds }) => heldSeconds));
 }
 
 /** A test's call costs the time they talked, and the rest of its minutes go back to them. */
 export async function chargeTalk(
   tx: TransactionClient,
-  { conversationId, userId }: Pick<SkillTest, "conversationId" | "userId">,
+  { conversationId, heard, userId }: Pick<SkillTest, "conversationId" | "heard" | "userId">,
 ) {
   if (!conversationId) {
     return;
@@ -59,7 +70,7 @@ export async function chargeTalk(
     .update(tables.usageRecords)
     .set({
       costMicros: sumOf(calls.map((connection) => getCallExposureMicros({ connection, now }))),
-      seconds: secondsOf(calls, now),
+      seconds: secondsOf({ calls, heard, now }),
     })
     .where(recordOf({ conversationId, userId }));
 }

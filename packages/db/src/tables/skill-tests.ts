@@ -16,6 +16,13 @@ import { users } from "./accounts";
 import { certificateKind, courseLevel } from "./enums";
 import { languageConversations } from "./language";
 
+export type HeardCall = {
+  /** False while the call goes on, or when our line to it was cut. */
+  isClosed: boolean;
+  /** Pieces in the order they came, timed from the call's start. */
+  speech: { endMs: number; speaker: "character" | "learner"; startMs: number; text: string }[];
+};
+
 export const skillTests = pgTable(
   "skill_tests",
   {
@@ -23,9 +30,13 @@ export const skillTests = pgTable(
     conversationId: uuid("conversation_id"),
     courseId: uuid("course_id"),
     courseLevel: courseLevel("course_level"),
-    /** Null once the clock stopped for something of ours that failed: only the test's last part ends it. */
-    dueAt: timestamp("due_at", { precision: 3 }),
+    dueAt: timestamp("due_at", { precision: 3 }).notNull(),
     finishedAt: timestamp("finished_at", { precision: 3 }),
+    /**
+     * What our server heard of the test's own calls, by connection. It's here because a call's row
+     * outlives its learner's account.
+     */
+    heard: jsonb().$type<Record<string, HeardCall>>().default({}).notNull(),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
@@ -35,6 +46,8 @@ export const skillTests = pgTable(
     level: varchar({ length: 2 }),
     minutes: smallint().notNull(),
     passed: boolean(),
+    /** Set while the clock is stopped for something of ours that failed: what's left runs from here to `dueAt`. */
+    pausedAt: timestamp("paused_at", { precision: 3 }),
     profileSkillId: uuid("profile_skill_id"),
     questions: jsonb().$type<{ id: string; skillId: string }[]>().notNull(),
     right: smallint(),

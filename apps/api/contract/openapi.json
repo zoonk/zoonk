@@ -16080,7 +16080,7 @@
     },
     "/skill-tests/{skillTestId}/talks": {
       "post": {
-        "description": "Hands in the sitting's call. No verdict. `stage` stays `speaking` when nothing was said and there's time to call again.",
+        "description": "Hands in the sitting's call once it's over, as our server heard it: the app sends nothing of what was said. No verdict. `stage` stays `speaking` when nothing was said and there's time to call again. It can take a few seconds, while the call's last words come in.",
         "operationId": "submitSkillTestTalk",
         "security": [
           {
@@ -16106,16 +16106,98 @@
             "required": true
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LanguageConversationCompletionInput"
+        "responses": {
+          "200": {
+            "description": "The learner's sitting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillTest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
-        },
+        }
+      }
+    },
+    "/skill-tests/{skillTestId}/resumptions": {
+      "post": {
+        "description": "Goes on with a `paused` test: its clock starts again with `secondsLeft`, and the next part comes back. Changes nothing while the clock runs.",
+        "operationId": "resumeSkillTest",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Go on with a skill test",
+        "tags": [
+          "Learner"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skillTestId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          }
+        ],
         "responses": {
           "200": {
             "description": "The learner's sitting",
@@ -90299,7 +90381,7 @@
           },
           "dueAt": {
             "nullable": true,
-            "description": "Null once the clock stopped: something of ours failed, such as every call. What they did is kept, and the rest can be done any time",
+            "description": "Null while the clock is stopped: something of ours failed, such as every call. `secondsLeft` says what's left",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
@@ -90329,15 +90411,25 @@
               }
             ]
           },
+          "secondsLeft": {
+            "nullable": true,
+            "description": "Set while the clock is stopped",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "stage": {
             "type": "string",
             "enum": [
               "question",
               "writing",
               "speaking",
+              "paused",
               "finish",
               "finished"
-            ]
+            ],
+            "description": "`paused` shows nothing of what's next until the learner goes on, today or any other day. A save that goes through or a call that starts also goes on"
           },
           "target": {
             "$ref": "#/components/schemas/SkillTestTarget"
@@ -90373,6 +90465,7 @@
           "now",
           "profileSkillId",
           "result",
+          "secondsLeft",
           "stage",
           "target",
           "title",

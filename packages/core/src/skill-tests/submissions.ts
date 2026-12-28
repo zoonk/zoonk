@@ -1,10 +1,13 @@
 import "server-only";
-import { eq, foundRow, tables } from "@zoonk/db";
+import { setTimeout as delay } from "node:timers/promises";
+import { type TransactionClient, db, eq, tables } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { connectedTalkSeconds } from "../language/conversations/_utils/live-call-money";
-import { type LanguageConversationCompletionInput } from "../language/conversations/conversation-contract";
 import { unchanged } from "../learner/_utils/write-learner-change";
 import { type Saved, changeSitting } from "./change-sitting";
+import { readHeard } from "./heard-calls";
+import { ownUser } from "./levels";
+import { pauseClock } from "./pause-clock";
 import { answerRow, isBeingGraded } from "./sitting-state";
 import { type SkillTestText, passRules } from "./skill-test-contract";
 
@@ -38,11 +41,56 @@ export async function submitSkillTestText(
   });
 }
 
-export async function submitSkillTestTalk(
-  id: string,
-  talk: LanguageConversationCompletionInput,
-): Promise<Saved> {
-  return changeSitting(id, async (tx, state) => {
+const LAST_WORDS_TRIES = 20;
+const LAST_WORDS_WAIT_MS = 500;
+
+/** Our server joins a call well before this. One it still hasn't heard by then, it lost. */
+const JOINED_BY_SECONDS = 10;
+
+type Test = { conversationId: string; userId: string };
+
+function findCalls(tx: TransactionClient, { conversationId, userId }: Test) {
+  return tx.query.liveCallConnections.findMany({
+    orderBy: { createdAt: "asc" },
+    where: { conversationId, startedAt: { isNotNull: true }, userId },
+  });
+}
+
+/** The call's last words reach our server a moment after it ends. */
+async function waitForLastWords(test: Test, tries = LAST_WORDS_TRIES): Promise<void> {
+  const [calls, sitting] = await Promise.all([
+    findCalls(db, test),
+    db.query.skillTests.findFirst({ columns: { heard: true }, where: test }),
+  ]);
+
+  if (tries > 0 && calls.some(({ id }) => !sitting?.heard[id]?.isClosed)) {
+    await delay(LAST_WORDS_WAIT_MS);
+    await waitForLastWords(test, tries - 1);
+  }
+}
+
+/** Hands in the call from what our server heard of it: what the app says was said is never read. */
+export async function submitSkillTestTalk(id: string): Promise<Saved> {
+  const userId = await ownUser();
+
+  if (!userId) {
+    return { status: "unauthorized" };
+  }
+
+  const found = await db.query.skillTests.findFirst({
+    columns: { conversationId: true },
+    where: { id, userId },
+  });
+
+  if (!found?.conversationId) {
+    return { status: found ? "invalidItem" : "notFound" };
+  }
+
+  const test = { conversationId: found.conversationId, userId };
+  const since = new Date();
+  await waitForLastWords(test);
+
+  const handed = await changeSitting<Saved | { status: "lost" }>(id, async (tx, state) => {
     const { sitting, stage } = state;
 
     if (stage === "finish" || stage === "finished" || isBeingGraded(state.writing?.answer)) {
@@ -53,25 +101,19 @@ export async function submitSkillTestTalk(
       return unchanged(INVALID);
     }
 
-    const connections = await tx.query.liveCallConnections.findMany({
-      where: {
-        conversationId: foundRow(sitting.conversationId),
-        providerSessionId: { isNotNull: true },
-        startedAt: { isNotNull: true },
-        userId: sitting.userId,
-      },
-    });
+    const calls = await findCalls(tx, test);
+    const now = new Date();
+    const heard = calls.filter((call) => sitting.heard[call.id]);
+    const lost = calls.filter((call) => !sitting.heard[call.id]);
+    const { spokenSeconds, turns } = readHeard(sitting.heard);
+    const spoke = turns.some((turn) => turn.speaker === "learner");
 
-    if (!connections.some((row) => row.id === talk.connectionId)) {
-      return unchanged(INVALID);
+    if (!spoke && connectedTalkSeconds(lost, now) >= JOINED_BY_SECONDS) {
+      return unchanged({ status: "lost" as const });
     }
 
-    const connected = connectedTalkSeconds(connections, new Date());
-    const spokenSeconds = Math.min(talk.spokenSeconds, connected);
-    const spoke = spokenSeconds > 0 && talk.turns.some((turn) => turn.speaker === "learner");
-
     // Silence with time left is a microphone to fix, not an answer.
-    if (!spoke && connected < passRules.callSeconds) {
+    if (!spoke && connectedTalkSeconds(heard, now) < passRules.callSeconds) {
       return unchanged(INVALID);
     }
 
@@ -79,7 +121,7 @@ export async function submitSkillTestTalk(
       .insert(tables.attempts)
       .values({
         ...answerRow(sitting),
-        answer: { ...talk, kind: "speaking", spokenSeconds },
+        answer: { kind: "speaking", spokenSeconds, turns },
         durationMs: spokenSeconds * MS_PER_SECOND,
         isCorrect: false,
         score: spoke ? null : 0,
@@ -87,4 +129,12 @@ export async function submitSkillTestTalk(
 
     return READY;
   });
+
+  if (handed.status !== "lost") {
+    return handed;
+  }
+
+  // They talked and our server never heard it, so they call again with all their time.
+  await pauseClock({ ...test, since });
+  return READY;
 }

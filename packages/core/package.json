@@ -1172,6 +1172,7 @@
     "./sessions/say-it-contract": "./src/sessions/say-it-contract.ts",
     "./sessions/say-it-listening": "./src/sessions/say-it-listening.ts",
     "./sessions/settle-owed-session-day": "./src/sessions/settle-owed-session-day.ts",
+    "./skill-tests/heard-calls": "./src/skill-tests/heard-calls.ts",
     "./skill-tests/language-bank": "./src/skill-tests/language-bank.ts",
     "./skill-tests/levels": "./src/skill-tests/levels.ts",
     "./skill-tests/question-bank": "./src/skill-tests/question-bank.ts",

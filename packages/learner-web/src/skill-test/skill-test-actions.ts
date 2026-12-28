@@ -1,8 +1,7 @@
 "use server";
 
-import { languageConversationCompletionInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { setPageVisibility } from "@zoonk/core/people/profile/visibility";
-import { answerSkillTest, getSkillTest } from "@zoonk/core/skill-tests/sitting";
+import { answerSkillTest, getSkillTest, resumeSkillTest } from "@zoonk/core/skill-tests/sitting";
 import {
   skillTestAnswerSchema,
   skillTestTextSchema,
@@ -19,6 +18,11 @@ import { logRefusedInput } from "../lib/refused-input";
 async function readSitting(id: string): Promise<SkillTestView | null> {
   const read = await getSkillTest(id);
   return read.status === "ready" ? read.sitting : null;
+}
+
+/** What it wouldn't take is out of step with the sitting: reading it again shows where it stands. */
+function readSaved(id: string, { status }: { status: string }): Promise<SkillTestView | null> {
+  return status === "ready" || status === "invalidItem" ? readSitting(id) : Promise.resolve(null);
 }
 
 /** Saves one part of a sitting and answers with what's next, or null when it wasn't taken. */
@@ -42,9 +46,7 @@ async function save<Input>({
     return null;
   }
 
-  const saved = await write(id, parsed.data);
-  // What it wouldn't take is out of step with the sitting: reading it again shows where it stands.
-  return saved.status === "ready" || saved.status === "invalidItem" ? readSitting(id) : null;
+  return readSaved(id, await write(id, parsed.data));
 }
 
 export async function readSkillTestAction(id: Unchecked<string>): Promise<SkillTestView | null> {
@@ -79,15 +81,12 @@ export async function saveSkillTestTextAction(
 
 export async function sendSkillTestTalkAction(
   id: Unchecked<string>,
-  input: unknown,
 ): Promise<SkillTestView | null> {
-  return save({
-    action: "sendSkillTestTalkAction",
-    id,
-    input,
-    schema: languageConversationCompletionInputSchema,
-    write: submitSkillTestTalk,
-  });
+  return isUuid(id) ? readSaved(id, await submitSkillTestTalk(id)) : null;
+}
+
+export async function resumeSkillTestAction(id: Unchecked<string>): Promise<SkillTestView | null> {
+  return isUuid(id) ? readSaved(id, await resumeSkillTest(id)) : null;
 }
 
 /** Through the API, which grades the text and the talk. */

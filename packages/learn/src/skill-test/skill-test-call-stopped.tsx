@@ -42,7 +42,7 @@ export function useStoppedWords({
       text: t({
         description:
           "Under “Calls are paused”, in a speaking test: a problem on our side, and the test waits for its call.",
-        message: "What you did is saved. Come back any time to finish it.",
+        message: "Your time is stopped. Come back any time to finish it.",
       }),
       title: refusals.callsPaused.title,
     };

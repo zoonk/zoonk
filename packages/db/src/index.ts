@@ -28,6 +28,7 @@ export type {
   FollowUp,
   Goal,
   GoalSource,
+  HeardCall,
   InstrumentWaitlistEntry,
   Interest,
   Item,

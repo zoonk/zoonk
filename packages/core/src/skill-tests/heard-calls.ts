@@ -1,0 +1,136 @@
+import "server-only";
+import { type HeardCall, type SkillTest, db, eq, foundRow, sql, tables } from "@zoonk/db";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { safeAsync } from "@zoonk/utils/error";
+import { sumOf } from "@zoonk/utils/number";
+import { getLiveCallProvider } from "../language/conversations/_utils/live-call-providers";
+import {
+  MAX_CONVERSATION_TURNS,
+  MAX_CONVERSATION_TURN_LENGTH,
+} from "../language/conversations/conversation-turn-limits";
+
+type Speech = HeardCall["speech"][number];
+type Turn = Pick<Speech, "speaker" | "text">;
+
+const SAVE_EVERY_MS = 3000;
+
+/** The provider says a call is over a moment after its deadline hangs it up. */
+const LAST_WORDS_MS = 30_000;
+
+function saveHeard({
+  call,
+  connectionId,
+  id,
+}: {
+  call: HeardCall;
+  connectionId: string;
+  id: string;
+}) {
+  const { heard } = tables.skillTests;
+
+  return db
+    .update(tables.skillTests)
+    .set({
+      heard: sql`jsonb_set(${heard}, ARRAY[${connectionId}::text], ${JSON.stringify(call)}::jsonb)`,
+    })
+    .where(eq(tables.skillTests.id, id));
+}
+
+/**
+ * Keeps what a test's call says while it's on, heard from its provider. For trusted callers: a
+ * workflow step, whose retry joins again and goes on from what's saved.
+ */
+export async function hearTestCall({ connectionId }: { connectionId: string }): Promise<void> {
+  const connection = foundRow(
+    await db.query.liveCallConnections.findFirst({ where: { id: connectionId } }),
+  );
+
+  const { conversationId, deadlineAt, liveModel, providerSessionId } = connection;
+  const test = await db.query.skillTests.findFirst({ where: { conversationId } });
+  const { listen } = getLiveCallProvider(liveModel);
+
+  if (!test || !listen || !providerSessionId) {
+    return;
+  }
+
+  const call = structuredClone(test.heard[connectionId]) ?? { isClosed: false, speech: [] };
+  const seen = new Set(call.speech.map((piece) => `${piece.speaker}:${piece.startMs}`));
+  const saving = { at: 0, last: Promise.resolve() };
+
+  const save = () => {
+    saving.at = Date.now();
+
+    saving.last = saving.last.then(async () => {
+      await saveHeard({ call, connectionId, id: test.id });
+    });
+  };
+
+  const { error } = await safeAsync(() =>
+    listen({
+      onJoin: save,
+      onSpeech: (piece) => {
+        const key = `${piece.speaker}:${piece.startMs}`;
+
+        if (seen.has(key)) {
+          return;
+        }
+
+        seen.add(key);
+        call.speech.push(piece);
+
+        if (Date.now() - saving.at > SAVE_EVERY_MS) {
+          save();
+        }
+      },
+      sessionId: providerSessionId,
+      signal: AbortSignal.timeout(Math.max(0, deadlineAt.getTime() - Date.now()) + LAST_WORDS_MS),
+    }),
+  );
+
+  // A call that was over before our line joined was never heard, and stays so.
+  if (saving.at > 0 || test.heard[connectionId]) {
+    call.isClosed = !error;
+    save();
+    await saving.last;
+  }
+
+  if (error) {
+    throw error;
+  }
+}
+
+function addPiece(turns: Turn[], { speaker, text }: Speech): Turn[] {
+  const last = turns.at(-1);
+
+  return last && last.speaker === speaker
+    ? [...turns.slice(0, -1), { speaker, text: last.text + text }]
+    : [...turns, { speaker, text }];
+}
+
+/** What was said over a test's calls, in order, and how long the learner spoke. */
+export function readHeard(heard: SkillTest["heard"]) {
+  // A connection's id starts with its time.
+  const calls = Object.entries(heard).toSorted(([one], [other]) => one.localeCompare(other));
+
+  const speech = calls.map(([, call]) =>
+    call.speech.toSorted((one, other) => one.startMs - other.startMs),
+  );
+
+  const turns = speech
+    .flatMap((pieces) => pieces.reduce<Turn[]>((said, piece) => addPiece(said, piece), []))
+    .map(({ speaker, text }) => ({
+      speaker,
+      text: text.trim().slice(0, MAX_CONVERSATION_TURN_LENGTH),
+    }))
+    .filter(({ text }) => text.length > 0)
+    .slice(-MAX_CONVERSATION_TURNS);
+
+  const spokenMs = sumOf(
+    speech
+      .flat()
+      .filter(({ speaker }) => speaker === "learner")
+      .map(({ endMs, startMs }) => endMs - startMs),
+  );
+
+  return { spokenSeconds: Math.round(spokenMs / MS_PER_SECOND), turns };
+}

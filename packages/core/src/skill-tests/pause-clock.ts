@@ -7,13 +7,15 @@ import { loadState } from "./sitting-state";
 import { chargeTalk } from "./talk-charge";
 
 /**
- * Something of ours failed during a test, so its clock stops for good: what they did stays, nothing
- * ends it but its last part, and the minutes its call didn't use go back to them.
+ * Something of ours failed during a test, so its clock stops where it was at `since`, and the
+ * minutes its call didn't use go back to them. Only for a failure our own server saw, never for one
+ * the app reports.
  */
-export async function stopClock({
+export async function pauseClock({
+  since,
   userId,
   ...sitting
-}: { userId: string } & ({ conversationId: string } | { id: string })) {
+}: { since: Date; userId: string } & ({ conversationId: string } | { id: string })) {
   const running = await db.query.skillTests.findFirst({
     columns: { id: true },
     where: { ...sitting, finishedAt: { isNull: true }, userId },
@@ -25,7 +27,7 @@ export async function stopClock({
 
   const { id } = running;
 
-  const isStopped = await writeLearnerChange<boolean>({ userId }, async (tx) => {
+  const isPaused = await writeLearnerChange<boolean>({ userId }, async (tx) => {
     const state = await loadState(tx, { id, isLate: true, userId });
 
     if (
@@ -37,12 +39,16 @@ export async function stopClock({
       return unchanged(false);
     }
 
-    await tx.update(tables.skillTests).set({ dueAt: null }).where(eq(tables.skillTests.id, id));
+    await tx
+      .update(tables.skillTests)
+      .set({ pausedAt: state.sitting.pausedAt ?? since })
+      .where(eq(tables.skillTests.id, id));
+
     await chargeTalk(tx, state.sitting);
     return true;
   });
 
-  if (isStopped) {
+  if (isPaused) {
     revalidateCacheTags([getAllowanceCacheTag(userId)]);
   }
 }

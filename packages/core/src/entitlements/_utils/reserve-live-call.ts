@@ -1,5 +1,6 @@
 import {
   type LanguageConversation,
+  type SkillTest,
   type TransactionClient,
   foundRow,
   matching,
@@ -19,6 +20,7 @@ import {
   type LiveCallRefusal,
   type LiveCallReservationResult,
 } from "../../language/conversations/live-call-contract";
+import { resumeClock } from "../../skill-tests/resume-clock";
 import { canTalk } from "../../skill-tests/sitting-close";
 import {
   LIVE_CALL_ATTEMPTS_PER_DAY,
@@ -46,14 +48,14 @@ type RequestedCall = { reconnect: boolean; seconds: number };
  * ended and other calls start over.
  */
 async function requestCall({
-  prepaid,
   conversation,
   now,
+  test,
   transaction,
 }: {
-  prepaid: boolean;
   conversation: LanguageConversation;
   now: Date;
+  test: Pick<SkillTest, "heard"> | null;
   transaction: TransactionClient;
 }): Promise<RequestedCall | null> {
   const connected = await transaction.query.liveCallConnections.findMany({
@@ -65,11 +67,10 @@ async function requestCall({
     },
   });
 
-  if (prepaid && connected.length > 0) {
-    const seconds =
-      conversation.minutes * SECONDS_PER_MINUTE - connectedTalkSeconds(connected, now);
-
-    return seconds > 0 ? { reconnect: true, seconds } : null;
+  if (test) {
+    const heard = connected.filter(({ id }) => test.heard[id]);
+    const seconds = conversation.minutes * SECONDS_PER_MINUTE - connectedTalkSeconds(heard, now);
+    return seconds > 0 ? { reconnect: heard.length > 0, seconds } : null;
   }
 
   const windowEndsAt = connected.reduce<number | null>(
@@ -166,7 +167,11 @@ export async function reserveLiveCall({
 }): Promise<LiveCallReservationResult> {
   const conversation = await transaction.query.languageConversations.findFirst({
     where: { id: conversationId, userId: viewer.userId },
-    with: { skillTest: { columns: { dueAt: true, finishedAt: true, id: true } } },
+    with: {
+      skillTest: {
+        columns: { dueAt: true, finishedAt: true, heard: true, id: true, pausedAt: true },
+      },
+    },
   });
 
   if (!conversation) {
@@ -213,10 +218,14 @@ export async function reserveLiveCall({
     return { period: "day", status: "connectionLimitReached" };
   }
 
-  const call = await requestCall({ conversation, now, prepaid: Boolean(test), transaction });
+  const call = await requestCall({ conversation, now, test, transaction });
 
   if (!call) {
     return { status: "conversationEnded" };
+  }
+
+  if (test) {
+    await resumeClock(transaction, test);
   }
 
   return holdCallTime({

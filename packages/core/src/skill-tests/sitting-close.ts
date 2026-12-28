@@ -3,13 +3,13 @@ import { isJsonObject } from "@zoonk/utils/json";
 
 /**
  * A call reserved in time is heard out, and one that reconnects after that adds no time of its own.
- * Never once its clock stopped.
+ * Never while its clock is stopped.
  */
 export function getClosingTime(
-  { dueAt }: Pick<SkillTest, "dueAt">,
+  { dueAt, pausedAt }: Pick<SkillTest, "dueAt" | "pausedAt">,
   calls: readonly Pick<LiveCallConnection, "createdAt" | "deadlineAt">[],
 ) {
-  if (!dueAt) {
+  if (pausedAt) {
     return Infinity;
   }
 
@@ -32,7 +32,7 @@ export async function canTalk(
   }: {
     conversationId: string;
     now: Date;
-    sitting: Pick<SkillTest, "dueAt" | "finishedAt" | "id">;
+    sitting: Pick<SkillTest, "dueAt" | "finishedAt" | "id" | "pausedAt">;
     userId: string;
   },
 ) {

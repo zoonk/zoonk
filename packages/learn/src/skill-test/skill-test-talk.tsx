@@ -13,7 +13,7 @@ import { type LiveCallActions } from "../language/conversation/use-live-call";
 import { StoppedActions, toStoppedReason, useStoppedWords } from "./skill-test-call-stopped";
 import { SkillTestFrame } from "./skill-test-frame";
 import { SkillTestLiveFooter, talkSecondsLeft } from "./skill-test-live-footer";
-import { type SkillTestActions, type SkillTestTalk, type SkillTestView } from "./skill-test-types";
+import { type SkillTestActions, type SkillTestView } from "./skill-test-types";
 
 function TalkBody({
   conversation,
@@ -56,7 +56,8 @@ function TalkRun({
   exitHref: string;
   /** The last call ended with nothing said. */
   isSilent: boolean;
-  onEnded: (talk: SkillTestTalk | null) => void;
+  /** False when no call of theirs ever went live. */
+  onEnded: (wasLive: boolean) => void;
   /** The call failed or dropped, which stops the sitting's clock when it was our doing. */
   onStopped: () => void;
   runs: ReturnType<typeof useCallRuns>;
@@ -65,7 +66,7 @@ function TalkRun({
   const { call, end, onRetry, onStart } = useCallRun({
     actions,
     conversation,
-    onEnded,
+    onEnded: (said) => onEnded(said !== null),
     onRestart: runs.onRestart,
     run: runs.run,
   });
@@ -92,7 +93,7 @@ function TalkRun({
           <StoppedActions
             canFinish={dropped !== null}
             onCall={() => (reason === "microphone" ? onStart(null) : onRetry())}
-            onFinish={() => (dropped ? end() : onEnded(null))}
+            onFinish={() => (dropped ? end() : onEnded(false))}
             reason={reason}
           />
         }
