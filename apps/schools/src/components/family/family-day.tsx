@@ -4,6 +4,7 @@ import {
   getQuestions,
 } from "@zoonk/core/schools/families/get-family";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { cn } from "@zoonk/ui/lib/utils";
 import { ChildParts } from "./child-parts";
 import { ChildSection } from "./child-section";
 import { MeetingsTogether } from "./meetings-together";
@@ -32,7 +33,7 @@ export async function FamilyDay({ isOnly }: { isOnly: boolean }) {
   const asked = waiting.filter(({ deliveryId }) => !inARow.has(deliveryId));
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className={cn("flex flex-col gap-10", isOnly && "max-w-column")}>
       {asked.map((question) => (
         <QuestionCard key={question.deliveryId} question={question} />
       ))}

@@ -7,6 +7,7 @@ import { StudentList } from "@/components/class/student-list";
 import { AddStudents } from "@/components/classes/add-students";
 import { SubjectsSetup } from "@/components/classes/subjects-setup";
 import { toClassView, toPerson } from "@/components/classes/to-class-view";
+import { isByNumber } from "@/lib/is-by-number";
 import { getClassPath } from "@/lib/school-paths";
 import { getClassSetup, getTeachers } from "@zoonk/core/schools/classes/get-classes";
 import {
@@ -114,7 +115,11 @@ async function Class({ params }: Props) {
       >
         <div className="flex min-w-0 flex-col gap-7">
           {students.length > 0 ? (
-            <StudentList needs={nameNeeds(learned)} students={students} />
+            <StudentList
+              isNumbered={await isByNumber(schoolId)}
+              needs={nameNeeds(learned)}
+              students={students}
+            />
           ) : (
             <p className="text-muted-foreground text-sm">{t("No students yet")}</p>
           )}

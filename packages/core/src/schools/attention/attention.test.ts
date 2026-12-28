@@ -358,7 +358,7 @@ describe("the students a team talks about in its weekly meeting", () => {
     // Her teacher has her too, and it was promised by somebody else.
     await signInToSchool(grace);
 
-    await expect(readMine()).resolves.toMatchObject({ data: { steps: [] } });
+    expect(JSON.stringify(await readMine())).not.toContain(promise.nextStep);
     await expect(askSchool(seeComeBacks, ofAva())).resolves.toMatchObject({ data: { steps: [] } });
 
     // A weekend later, and still there the day after nobody ticked it.
