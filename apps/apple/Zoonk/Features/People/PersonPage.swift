@@ -178,7 +178,7 @@ struct PersonRole: View {
               Button {
                 open(picture.id)
               } label: {
-                ProjectImage(url: picture.imageUrl).frame(width: 92, height: 68)
+                ProjectImage(url: picture.imageUrl).frame(width: 96, height: 64)
               }.buttonStyle(.plain).accessibilityLabel(Text(verbatim: picture.title))
             }
           }
@@ -268,7 +268,7 @@ struct ProjectImage: View {
         if let url = url.flatMap(URL.init(string:)), let images {
           ArtworkImage(loader: images, token: nil, url: url) { phase in
             if case .loaded(let image) = phase {
-              image.resizable().scaledToFit()
+              image.resizable().scaledToFill()
             } else {
               Color.clear
             }
@@ -286,7 +286,7 @@ struct ProjectTile: View {
   let url: String?
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      if let url { ProjectImage(url: url).aspectRatio(4 / 3, contentMode: .fit) }
+      if let url { ProjectImage(url: url).aspectRatio(3 / 2, contentMode: .fit) }
       Text(verbatim: title).typeStyle(.rowTitle)
       if let line { Text(verbatim: line).foregroundStyle(.mutedForeground).typeStyle(.body) }
     }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)

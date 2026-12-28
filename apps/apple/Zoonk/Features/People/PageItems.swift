@@ -68,7 +68,7 @@ struct ProjectEditor: View {
         if let preview, let image = UIImage(data: preview) {
           Image(uiImage: image).resizable().scaledToFit()
         } else if let image = item?.imageUrl {
-          ProjectImage(url: image).aspectRatio(4 / 3, contentMode: .fit)
+          ProjectImage(url: image).aspectRatio(3 / 2, contentMode: .fit)
         }
         PhotosPicker(selection: $photo, matching: .images) {
           Text("Choose a picture", tableName: "People", comment: "A picture of the project.")

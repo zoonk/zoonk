@@ -219,7 +219,7 @@ private struct ProjectDetails: View {
     ProfileColumns(canSplit: image != nil) {
       if let image {
         Section {
-          ProjectImage(url: image).aspectRatio(4 / 3, contentMode: .fit).listRowSeparator(.hidden)
+          ProjectImage(url: image).aspectRatio(3 / 2, contentMode: .fit).listRowSeparator(.hidden)
         }
       }
     } details: {
