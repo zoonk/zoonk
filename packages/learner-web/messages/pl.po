@@ -2388,7 +2388,7 @@ msgstr "Rozumiem"
 #: src/people/own/publish-age.tsx
 msgctxt "draYBV"
 msgid "What month were you born?"
-msgstr "W którym miesiącu przypadają twoje urodziny?"
+msgstr "W którym miesiącu przypadają twoje urodziny?"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
