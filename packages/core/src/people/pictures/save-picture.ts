@@ -15,6 +15,7 @@ import { isOwnUploadPathname } from "../../library/sources/create-upload-token";
 import { matchesSourceImageSignature } from "../../library/sources/source-image-signature";
 import { deleteUploadedBlob, readUploadedBlob } from "../../library/sources/upload-blob";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
+import { settlePageMission } from "../mission/settle-page-mission";
 import { loadOwnPage } from "../profile/_utils/own-page";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
@@ -93,6 +94,7 @@ async function replacePicture({ target, url, userId }: Place & { url: string | n
       await owePageNotice(tx, { userId });
     }
 
+    await settlePageMission(tx, { userId });
     return current;
   });
 }

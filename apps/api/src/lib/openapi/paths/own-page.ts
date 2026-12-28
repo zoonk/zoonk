@@ -1,3 +1,4 @@
+import { pageMissionResponseSchema } from "@zoonk/core/people/mission/contract";
 import {
   interestSuggestionsSchema,
   ownPageChangeSchema,
@@ -126,6 +127,15 @@ export const ownPagePaths = {
       requestParams: { path: pageRowPathParamsSchema },
       responses: writeResponses,
       summary: "Change a link on one's own page",
+    },
+  },
+  "/me/page/mission": {
+    get: {
+      description:
+        "What's left to fill on one's own page, for someone without a study goal. With one, Today's `pageMission` says the same.",
+      operationId: "getPageMission",
+      responses: { "200": jsonResponse(pageMissionResponseSchema, "What's left"), ...readErrors },
+      summary: "Get what's left to fill on one's own page",
     },
   },
   "/me/page/mission/skips": {

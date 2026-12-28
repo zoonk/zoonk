@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
+import { settlePageMission } from "../mission/settle-page-mission";
 import { loadOwnPage } from "../profile/_utils/own-page";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
@@ -115,6 +116,7 @@ async function tryPublish({
     const age = await settleAdultDay({ input, now, tx, userId });
 
     if (age.status !== "adult") {
+      await settlePageMission(tx, { userId });
       return age;
     }
 
@@ -132,6 +134,7 @@ async function tryPublish({
 
     await showTests(tx, userId);
     await owePageNotice(tx, { userId });
+    await settlePageMission(tx, { userId });
     return { status: "published" };
   });
 }

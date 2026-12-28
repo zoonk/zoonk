@@ -5,15 +5,16 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
-import { checkShownWords } from "../profile/_utils/public-edits";
 import { removePageRow } from "../profile/remove";
 import { addPageRole } from "../profile/roles";
 import { saveOwnPageDetails } from "../profile/save-details";
+import { publishOwnPage, unpublishOwnPage } from "../publish/publish-page";
+import { checkPageWords } from "../safety/check-page";
 import { loadPageMission } from "./load-page-mission";
 import { skipPageMission } from "./skip-page-mission";
 
 /** What checks words is a model, which these tests don't run. */
-vi.mock("../profile/_utils/public-edits", () => ({ checkShownWords: vi.fn() }));
+vi.mock("../safety/check-page", () => ({ checkPageWords: vi.fn() }));
 
 const OWN_PHOTO = `https://${PUBLIC_IMAGE_HOSTS[0]}/people/ana.webp`;
 
@@ -50,9 +51,17 @@ function addPhoto(userId: string) {
   return db.update(tables.users).set({ image: OWN_PHOTO }).where(eq(tables.users.id, userId));
 }
 
+async function filledFixture() {
+  const user = await learnerFixture();
+  await addPhoto(user.id);
+  await addWork();
+  await saveOwnPageDetails({ line: "Nurse" });
+  return user;
+}
+
 describe("the mission to fill one's own page", () => {
   beforeEach(() => {
-    vi.mocked(checkShownWords).mockReset().mockResolvedValue({ status: "passed" });
+    vi.mocked(checkPageWords).mockReset().mockResolvedValue({ status: "passed" });
   });
 
   it("is offered to an account from its first finished lesson, never to a guest", async () => {
@@ -122,6 +131,38 @@ describe("the mission to fill one's own page", () => {
 
     await expect(read(user.id)).resolves.toBeNull();
     await expect(read(user.id, new Date("2099-02-01T00:00:00Z"))).resolves.toBeNull();
+  });
+
+  it("ends with the publishing that finished it, or the answer that says it can't be done yet", async () => {
+    const adult = await filledFixture();
+
+    await db
+      .update(tables.users)
+      .set({ username: `ana_${randomUUID().slice(0, 8)}`.replaceAll("-", "_") })
+      .where(eq(tables.users.id, adult.id));
+
+    await expect(publishOwnPage({ birthYear: 1990, language: "en" })).resolves.toMatchObject({
+      status: "saved",
+    });
+
+    await unpublishOwnPage();
+
+    await expect(read(adult.id)).resolves.toBeNull();
+
+    const minor = await filledFixture();
+
+    await db
+      .update(tables.users)
+      .set({ username: `leo_${randomUUID().slice(0, 8)}` })
+      .where(eq(tables.users.id, minor.id));
+
+    await expect(
+      publishOwnPage({ birthYear: new Date().getUTCFullYear() - 15, language: "en" }),
+    ).resolves.toMatchObject({ status: "tooYoung" });
+
+    await expect(
+      db.query.profiles.findFirst({ where: { userId: minor.id } }),
+    ).resolves.toMatchObject({ missionEndedAt: expect.any(Date), publishedAt: null });
   });
 
   it("stays skipped, and leaves the page as it was", async () => {

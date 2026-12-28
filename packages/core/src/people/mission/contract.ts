@@ -24,3 +24,11 @@ export const pageMissionSchema = z
   .meta({ description: "Filling one's own page, step by step", id: "PageMission" });
 
 export type PageMission = z.infer<typeof pageMissionSchema>;
+
+export const pageMissionResponseSchema = z
+  .object({
+    pageMission: pageMissionSchema
+      .nullable()
+      .meta({ description: "Null when there's nothing to offer, as on Today" }),
+  })
+  .meta({ id: "PageMissionResponse" });

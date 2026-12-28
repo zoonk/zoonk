@@ -233,6 +233,7 @@
     "./missions/mission-moment": "./src/missions/mission-moment.tsx",
     "./missions/mission-track": "./src/missions/mission-track.tsx",
     "./missions/missions-row": "./src/missions/missions-row.tsx",
+    "./missions/page-mission-row": "./src/missions/page-mission-row.tsx",
     "./mistakes/mistake-practice-run": "./src/mistakes/mistake-practice-run.tsx",
     "./mistakes/mistakes-notebook": "./src/mistakes/mistakes-notebook.tsx",
     "./mock/mock-chooser": "./src/mock/mock-chooser.tsx",

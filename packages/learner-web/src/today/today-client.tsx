@@ -44,9 +44,8 @@ import {
   decidePlanChangeAction,
 } from "../plan/journey-actions";
 import { CompanyLessonsNotice } from "./company-lessons-notice";
-import { getPageStepHref } from "./page-step-href";
-import { skipPageMissionAction } from "./skip-page-mission-action";
 import { type TodayScreenData } from "./today-view";
+import { usePageMissionLinks } from "./use-page-mission-links";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
 import { writtenLessonHref } from "./written-lesson-href";
 
@@ -208,6 +207,7 @@ export function TodayClient({
     },
   });
 
+  const pageMission = usePageMissionLinks();
   const uploadAnswer = useUploadAnswer();
   const acceptNextLevel = useAcceptNextLevel();
 
@@ -260,18 +260,7 @@ export function TodayClient({
           missionLinks,
           mistakesHref: "/mistakes",
           open: (stop) => toStopOpen({ start: taps.start, stop, today }),
-          pageMission: {
-            hrefOf: getPageStepHref,
-            skip: async () => {
-              const skipped = await skipPageMissionAction();
-
-              if (skipped) {
-                refresh();
-              }
-
-              return skipped;
-            },
-          },
+          pageMission,
           prepare: taps.prepare,
           readLesson: readLessonReadiness,
           readWeeklyRecap: company
