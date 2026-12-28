@@ -12,7 +12,7 @@ description: Use when investigating a production bug, a learner's report or an e
 Run `pnpm zoonk whoami` from the repository root first.
 
 - It prints the account: go on.
-- Exit code 3, not logged in: ask the user to run `pnpm zoonk login` in their terminal and approve the code in the browser it opens. One login per machine renews itself while it's used and ends after 30 days unused. If they'd rather you start it, run it in the background, give them the URL and code it prints, and wait for it to finish.
+- Exit code 3, not logged in: ask the user to run `pnpm zoonk login` in their terminal and approve the code in the browser it opens. If they'd rather you start it, run it in the background, give them the URL and code it prints, and wait for it to finish.
 - It says the login has no staff access, or `pnpm zoonk login` says the login was denied in the browser: the account isn't a Zoonk staff account (a platform admin), or someone pressed Deny. Tell the user; don't look for another way in.
 
 Never read, print or copy `~/.config/zoonk/credentials.db` or any token.

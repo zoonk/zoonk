@@ -2,7 +2,7 @@
 
 ## The native bar
 
-A screen test in the Apple or Android app breaks whenever the screen's copy or layout changes, while the bugs it would pin turn up in reviews, parity audits and walks on a device. A native test earns its place only by guarding a risk that would hurt a learner and that a check on a device can't see, or can't practically see. Weigh impact, likelihood and cheaper coverage as for E2E, with failure paths counting as much as happy ones. In doubt, cut a screen test and keep a data-layer or race test. A test written to reproduce a bug ships only when it clears this bar. The lists below say what is and isn't worth a native test in the Apple and Android apps.
+A screen test in the Apple or Android app breaks whenever the screen's copy or layout changes, while the bugs it would pin turn up in reviews, parity audits and walks on a device. A native test earns its place only by guarding a risk that would hurt a learner and that a check on a device can't see, or can't practically see. Weigh impact, likelihood and cheaper coverage as for E2E, with failure paths counting as much as happy ones. In doubt, cut a screen test and keep a data-layer or race test. A test written to reproduce a bug ships only when it clears this bar.
 
 ## Worth a test
 
@@ -28,4 +28,4 @@ The lesson player's rules are written once, in the web's `lesson-player-reducer.
 ## Writing an Apple test
 
 - Write a new test file with Swift Testing, UI tests included: it's the framework Apple builds on. Move an existing XCTest file when a change rewrites much of it.
-- A UI test closes the app when it ends (`defer { app.terminate() }`), and the `Zoonk` scheme captures screenshots, not videos. Swift Testing starts the next test while XCTest still waits for an open app or for a recording to stop, and when that wait times out it cuts the next test's own waits short. On our test simulators, stopping a recording can take longer than the 30 seconds XCTest gives it.
+- A UI test closes the app when it ends (`defer { app.terminate() }`), and the `Zoonk` scheme captures screenshots, not videos. Swift Testing starts the next test while XCTest still waits for an open app or for a recording to stop, and when that wait times out it cuts the next test's own waits short.

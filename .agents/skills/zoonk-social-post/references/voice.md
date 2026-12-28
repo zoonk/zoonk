@@ -1,6 +1,6 @@
 # Voice
 
-In the owner's words, posts should sound like talking to people, "just showing something cool, showing what problems this solves, and how it's useful". Not engagement bait, not silly. Short, because "it's social media and people don't read long posts". Positive, with no criticism of other tools. The first drafts were "too boring", "not very personal" and "too much like marketing instead of sounding natural"; the owner wants them "closer to the reader, more natural, and a little cooler".
+In the owner's words, posts should sound like talking to people, "just showing something cool, showing what problems this solves, and how it's useful": close to the reader, natural and a little cool. Not engagement bait, not silly, and never like marketing.
 
 ## The rules
 
@@ -14,13 +14,13 @@ In the owner's words, posts should sound like talking to people, "just showing s
 
 ## Two voices
 
-**Zoonk's accounts** speak as the product: "we" for the team, "you" for the reader. A launch can open with "Introducing", which company launches use; everything after it is plain.
+**Zoonk's accounts** speak as the product: "we" for the team, "you" for the reader. A launch can open with "Introducing"; everything after it is plain.
 
 **The owner's personal account** is first person and only says what the owner has really said or done. The owner's own lines are the best material, such as opening 42 YouTube videos and finishing none, or always wanting an app that tells you what to do today. Don't add a feeling, a number or a story to make a draft land; ask the owner.
 
 ## Examples
 
-Good, from the 2.0 launch drafts:
+Good:
 
 > I always wanted an app where I type what I'm trying to learn and it tells me what to do today.
 >

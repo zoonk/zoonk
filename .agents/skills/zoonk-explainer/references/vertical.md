@@ -49,4 +49,4 @@ VERTICAL = {
 - Keep it **under three minutes.** Instagram doesn't recommend longer reels to people who don't follow the account, and some TikTok accounts can't post them.
 - There's no description to click there. When a video gets a vertical version, its script never says "the link is in the description".
 
-The apps cover the edges with the profile, the buttons and the post's text, so `vertical.py` keeps everything between 262 and 1488 px from the top and leaves only the backdrop below. Don't move that limit to win room.
+The apps cover the edges with the profile, the buttons and the post's text, so `vertical.py` keeps everything clear of them and leaves only the backdrop below. Don't move that limit to win room.

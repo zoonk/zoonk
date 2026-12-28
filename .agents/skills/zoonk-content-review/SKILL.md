@@ -26,8 +26,6 @@ What a learner builds on comes first, because one wrong blueprint or plan spread
 4. **Missing work:** content that should exist by now and doesn't, such as a goal without plan items, a plan item without its lesson, a lesson without screens, a media asset never made, or a `FollowUp` with `failedAt` set or long overdue.
 5. **Practice:** a lesson explains, then has the learner do the skill on a real case with a hands-on tool (an activity with `practice`: a bridge, hints, an explained result). Count the window's lessons with one, with none, and each `LessonQualityDecision` of phase `practiceLoss` by its reason and tool. Then read a sample of each, as a learner: before looking at the screen, name what a person does with that skill; a practice that asks for something else (sorting obvious cards where the skill is to write, measure, build or play) is a quiz in disguise, and a lesson left with only questions is missing a tool. `missingTool` records name the nearest tool and why it didn't fit.
 
-Take model and field names from `staff models`, never from memory or the code: production may run another schema.
-
 ## What counts as wrong
 
 - **Not true:** a fact, date, number, law, answer key, translation, pronunciation or worked step that's wrong.

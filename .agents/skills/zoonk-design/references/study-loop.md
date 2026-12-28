@@ -54,7 +54,7 @@ His fights come where [the path](plan-and-progress.md#the-path-and-its-stages) s
 | Rule                                            | Held by                                                                  |
 | ----------------------------------------------- | ------------------------------------------------------------------------ |
 | The word under the answer; the bar's lines      | `lesson-verdict-bar` browser test; `VerdictBarWord` takes no `className` |
-| Nothing moves at a check; a board holds its box | `lesson-verdict-keeps-place` and `check-keeps-place` browser tests       |
+| Nothing moves at a check; a board holds its box | `check-keeps-place` browser test                                         |
 | Every option stays                              | `question-block-options` browser test                                    |
 | The stage's one object, title and line          | lint `zoonk/one-stage`                                                   |
 | No dialog for what a task earned                | lint `zoonk/story-not-dialog`                                            |

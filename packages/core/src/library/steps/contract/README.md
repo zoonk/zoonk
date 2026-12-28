@@ -1,6 +1,6 @@
 # Step contract
 
-`Step.content` follows this contract. `Step.kind` picks the content schema and `Step.contractVersion` stores `STEP_CONTRACT_VERSION` (1). Import it from `@zoonk/core/library/steps/contract/step-contract`.
+`Step.content` follows this contract. `Step.kind` picks the content schema and `Step.contractVersion` stores `STEP_CONTRACT_VERSION`. Import it from `@zoonk/core/library/steps/contract/step-contract`.
 
 ## Kinds
 

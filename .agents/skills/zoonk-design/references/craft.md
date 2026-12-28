@@ -178,17 +178,17 @@ A page's "…", its way back, a sheet's close and a list's row are one size and 
 
 ### Z3. Targets are 44px and don't overlap
 
-Everything tappable takes 44 by 44px to press ([Z3](#z3-targets-are-44px-and-dont-overlap)), and two press areas never overlap. The user granted one more: with a mouse a control is 36px ([Z1](#z1-heights-from-the-set-one-height-per-row)); touch keeps 44px.
+Everything tappable takes 44 by 44px to press, and two press areas never overlap. The user granted one more: with a mouse a control is 36px ([Z1](#z1-heights-from-the-set-one-height-per-row)); touch keeps 44px.
 
 - **Check.** Small controls side by side: their `hit-area`s don't intersect.
 - **Usual break.** Two 30px buttons 8px apart.
 
 ### Z4. Two actions in a bar
 
-In the bottom bar (`BottomBar`, its row `BottomBarActions`; [R2](#r2-the-main-action-is-in-the-bottom-bar)) with a main and a second action, both are one height, 8px apart, and on a phone the main one fills what the second leaves. When their labels don't fit on one line, each takes a line of its own at full width, the main one last, and no label wraps to stay beside the other (`bar-actions`). The bar's room over and under its buttons is the frame's gutter, the same number as at its sides ([S5](#s5-the-gutter-is-the-frames), `BOTTOM_BAR_ROOM_CLASS`): a button alone in a corner reads right only with one inset from both edges. That makes the bar 77px tall on a phone and 85px from a tablet up; the gutter stays small enough that the bar never reads as chrome taller than what it holds. The buddy is a fixed task control outside this two-action count. A third action goes in the column as a quiet option. What the last action couldn't do shows over the screen above the bar (`note`), so the bar never grows and its buttons never move.
+In the bottom bar (`BottomBar`, its row `BottomBarActions`; [R2](#r2-the-main-action-is-in-the-bottom-bar)) with a main and a second action, both are one height, 8px apart, and on a phone the main one fills what the second leaves. When their labels don't fit on one line, each takes a line of its own at full width, the main one last, and no label wraps to stay beside the other (`bar-actions`). The bar's room over and under its buttons is the frame's gutter, the same number as at its sides ([S5](#s5-the-gutter-is-the-frames), `BOTTOM_BAR_ROOM_CLASS`): a button alone in a corner reads right only with one inset from both edges. The gutter stays small enough that the bar never reads as chrome taller than what it holds. The buddy is a fixed task control outside this two-action count. A third action goes in the column as a quiet option. What the last action couldn't do shows over the screen above the bar (`note`), so the bar never grows and its buttons never move.
 
 - **Check.** Equal visible heights; the bar's one gap; two button styles at most; the main action as far from the bar's bottom as from its end (16px at 390, 20px at 1440); the bar's height and its buttons' places the same with and without an error line.
-- **Usual break.** A corner with two insets (16px under the button, 24px beside it). A gutter grown to 40px, so the bar grows to 125px. An outline, a filled and a gray button in one bar. An error line as a second row in the bar. A stacked button only as wide as its words over a full-width one.
+- **Usual break.** A corner with two insets (16px under the button, 24px beside it). A gutter grown until the bar is taller than what it holds. An outline, a filled and a gray button in one bar. An error line as a second row in the bar. A stacked button only as wide as its words over a full-width one.
 
 ## Type
 
@@ -320,7 +320,7 @@ A control has a rest, hover, pressed, keyboard-focus, disabled and busy look. A 
 A pick is a soft tile: its fill (`selected-tint`, as light as `muted`) in its line's place, with the piece's own mark in ink (a radio's dot, a check, an answer's radio or checkbox, a chip's label, quiet while off), never a ring or a darker gray. The line returns with more contrast. The current item in navigation is the `muted` fill (`TAB_CLASS`, one look in every app); on a mock's answer sheet an answered question is that tile, the open one has a short bar under its number, a flagged one an amber tint. What's inspected or played (a calendar's day, a rhythm's step) takes the focus ring.
 
 - **Check.** No two kinds of "selected" on one screen drawn differently.
-- **Usual break.** A dark ring or outline marking a pick or the current item. A check on a chip: the owner ruled it clutter.
+- **Usual break.** A dark ring or outline marking a pick or the current item. A check on a chip, which is clutter.
 
 ### X3. A state change moves nothing
 

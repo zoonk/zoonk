@@ -11,7 +11,7 @@ A check is a lead, and a guard against a fault coming back. A pass says what was
 
 ## 1. Size it to the change
 
-Run `pnpm verify:diff --plan` (with `--base <base branch>` for the whole branch). It reads the changed paths and prints the tests, pages and devices to run before each commit and before the PR is marked ready, each with what it needs running (a database, `pnpm start`, a device) and what to report, then the questions a path can't answer. Answer each question: a yes adds the steps it names. A one-line copy fix and a new route don't need the same pass; a typecheck alone verifies neither.
+Run `pnpm verify:diff --plan` (with `--base <base branch>` for the whole branch). It reads the changed paths and prints the tests, pages and devices to run before each commit and before the PR is marked ready, each with what it needs running (a database, `pnpm start`, a device) and what to report, then the questions a path can't answer. Answer each question: a yes adds the steps it names.
 
 What a path can't size:
 
@@ -32,7 +32,7 @@ If a cap, a no-spend instruction or required approval blocks that check, [ask fo
 
 ## 4. Measure the pages
 
-`pnpm verify:pages <path...>`, on `pnpm start`, loads each path on a phone, tablets, a laptop, a desktop and a wide screen, in light and dark. It fails on errors, layout shift, blank frames, slow paints, blocking, sideways scrolling, accessibility, misaligned shared pieces and a learner's data reaching someone else, and lists leads to look at. `pnpm verify:pages --help` has the flags; [measuring pages](references/pages.md) says how to read a result and what usually fixes each failure.
+`pnpm verify:pages <path...>`, on `pnpm start`, loads each path on a phone, tablets, a laptop, a desktop and a wide screen, in light and dark. `pnpm verify:pages --help` has the flags; [measuring pages](references/pages.md) says how to read a result and what usually fixes each failure.
 
 - Before you change a page, save a run of it; afterwards pass that folder as `--baseline`. Answer each line its report lists that a learner could read on one side and not the other: removed on purpose, or fixed.
 - A still picture can't show a press, so before a PR every touched page runs with `--press`, which fails on what a press moves or draws over text ([presses](references/presses.md)).
@@ -75,7 +75,5 @@ Say what you ran and what it returned, so nobody has to run it again:
 - for screen coverage: the screens pictured at which sizes and languages, the rows you couldn't reach and why, the readers, each blocking cause with its fix, and the issues the rest went to
 - every departure from a rule about looks, for the user to accept or overrule
 - what you couldn't verify and why
-
-"All checks pass" without the evidence isn't verification.
 
 When a person (or you) catches the same fault on several screens, fix the instruction that asked for it first, then make the catch something the next agent finds: [grow the loop](references/grow-the-loop.md).
