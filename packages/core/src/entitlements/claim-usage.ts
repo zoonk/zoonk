@@ -78,6 +78,11 @@ export async function claimUsageFor({
   });
 }
 
+/** Claim immediately before starting a small AI call. */
+export function claimAssist(): Promise<UsageDecision> {
+  return claimUsage({ kind: "assist", targetId: randomUUID() });
+}
+
 /**
  * Claims inside the caller's learner write, after the write's own checks, so it's charged only if
  * that write commits. `recorded` says the claim wrote a row the write must keep. The caller expires
