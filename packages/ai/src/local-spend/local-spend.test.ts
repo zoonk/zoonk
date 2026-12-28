@@ -9,6 +9,7 @@ import {
   localBranch,
   readSpendCalls,
   readSpendReport,
+  recordLocalCall,
   refuseLocalSpend,
 } from "./local-budget";
 import { isLocalRun, withLocalGateway } from "./local-gateway";
@@ -121,9 +122,12 @@ describe("local AI spend", () => {
     const today = new Date().toISOString().slice(0, 10);
 
     vi.stubGlobal("fetch", async () =>
-      Response.json({ results: [{ day: today, market_cost: 100, request_count: 3 }] }),
+      Response.json({ results: [{ day: today, market_cost: 98, request_count: 3 }] }),
     );
 
+    // The gateway's report can't hold a live call.
+    const call = { branch: "a-call", job: "start", model: "openai/gpt-live-1.1", usd: 2 };
+    recordLocalCall({ ...call, direct: true });
     await countSpendElsewhere({ key: "dev-key" });
 
     expect(refuseLocalSpend({ branch: "a-branch" })).toMatch(/\$100\.00 of \$100\.00 this month/u);

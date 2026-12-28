@@ -145,7 +145,7 @@ function pickCallOpener(model: string) {
  * falls quiet, and answers what the character says.
  */
 export async function runLiveCall({ call, learner, model }: LiveCallRun) {
-  assertLocalSpend();
+  await assertLocalSpend();
 
   const instructions = buildLiveConversationInstructions({ ...call, continuesCall: false });
 

@@ -47,7 +47,7 @@ export async function createGeminiLiveSession({
   turns: readonly ConversationTurn[];
   voice: GeminiLiveVoice;
 }): Promise<string> {
-  assertLocalSpend();
+  await assertLocalSpend();
 
   const { postGeminiLive } = await import("./gemini-live-api");
   const input = getGeminiLiveStartupInput(turns);

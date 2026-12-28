@@ -28,6 +28,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export type SpendCall = {
   at: string;
   branch: string;
+  /** It went straight to its provider, so the gateway's report never has it. */
+  direct?: boolean;
   job: string;
   kind: "call";
   model: string;
@@ -45,6 +47,7 @@ type SpendEntry = SpendCall | SpendElsewhere | SpendGrant;
 type SpendTotals = {
   branches: Map<string, { spentUsd: number; upToUsd: number }>;
   bytesRead: number;
+  directUsd: number;
   elsewhere: { at: number; usd: number } | null;
   spentUsd: number;
 };
@@ -148,6 +151,7 @@ function count(totals: SpendTotals, entry: SpendEntry): void {
 
   totals.branches.set(entry.branch, { ...branch, spentUsd: branch.spentUsd + entry.usd });
   totals.spentUsd += entry.usd;
+  totals.directUsd += entry.direct ? entry.usd : 0;
 }
 
 const totalsByFile = new Map<string, SpendTotals>();
@@ -159,6 +163,7 @@ function readTotals(now: Date): SpendTotals {
   const totals = totalsByFile.get(file) ?? {
     branches: new Map(),
     bytesRead: 0,
+    directUsd: 0,
     elsewhere: null,
     spentUsd: 0,
   };
@@ -331,6 +336,7 @@ export async function countSpendElsewhere({
 
   const days = await readSpendReport({ group: "day", key, now, ownKey: true });
   const total = days.reduce((sum, day) => sum + day.usd, 0);
-  const usd = Math.max(0, total - readTotals(now).spentUsd);
+  const { directUsd, spentUsd } = readTotals(now);
+  const usd = Math.max(0, total - (spentUsd - directUsd));
   record({ at: now.toISOString(), kind: "elsewhere", usd });
 }

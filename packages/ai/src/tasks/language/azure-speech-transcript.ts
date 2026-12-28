@@ -82,7 +82,7 @@ export async function transcribeWithAzureSpeech({
     return null;
   }
 
-  assertLocalSpend();
+  await assertLocalSpend();
 
   const run = startTaskRun({
     analytics,

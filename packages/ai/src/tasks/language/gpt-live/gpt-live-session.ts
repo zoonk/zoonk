@@ -67,7 +67,7 @@ export async function createGptLiveSession({
   turns: readonly ConversationTurn[];
   voice: string;
 }): Promise<{ sdp: string; sessionId: string }> {
-  assertLocalSpend();
+  await assertLocalSpend();
 
   const created = await callGptLive({
     body: {
