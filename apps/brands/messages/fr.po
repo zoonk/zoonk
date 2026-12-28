@@ -261,7 +261,7 @@ msgstr "Ils décrivent un problème ou ajoutent une photo. Ton académie leur pr
 #: src/components/home-ideas.tsx
 msgctxt "AYBytf"
 msgid "A bike shop’s academy, where someone typed their problem and added a photo."
-msgstr ""
+msgstr "L’académie d’un magasin de vélos, où quelqu’un a saisi son problème et ajouté une photo."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx

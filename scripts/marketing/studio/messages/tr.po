@@ -302,7 +302,7 @@ msgstr "Robotların"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.odXlk8"
 msgid "Log in"
-msgstr ""
+msgstr "Giriş yap"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
@@ -338,7 +338,7 @@ msgstr "Ara"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.uS3qEu"
 msgid "What do you want to do?"
-msgstr ""
+msgstr "Ne yapmak istiyorsun?"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
@@ -413,7 +413,7 @@ msgstr "Vitesi yokuşta değil, yokuştan önce değiştir"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.REIuQp"
 msgid "Bikes for getting around town, and how to keep them rolling."
-msgstr ""
+msgstr "Şehir içinde ulaşım için bisikletler ve bakımlarını nasıl yapacağın."
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx

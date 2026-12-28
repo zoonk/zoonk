@@ -100,7 +100,13 @@ export function redeemGptLiveSdp({
 }): Promise<RedeemLiveCallSdpResult> {
   const { sdp, sessionConfig } = input;
   const turns = sessionConfig?.providerOptions?.zoonk?.turns;
-  return redeemLiveCallSdp({ ...call, input: { sdp, turns }, providers: [gptLive] });
+
+  return redeemLiveCallSdp({
+    ...call,
+    hearCall: null,
+    input: { sdp, turns },
+    providers: [gptLive],
+  });
 }
 
 export async function endGptLiveCall(call: {

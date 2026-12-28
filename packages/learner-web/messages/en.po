@@ -1170,15 +1170,15 @@ msgstr "People who use {product} show up once they add it to their page."
 
 #. Under “Nobody here yet”, on a company's page. {name} is the company's name.
 #: src/company/profile-empties.tsx
-msgctxt "dHiIW_"
-msgid "People at {name} show up once they add it to their page."
-msgstr "People at {name} show up once they add it to their page."
+msgctxt "IxOeC6"
+msgid "People at {name} show up once they prove they work here."
+msgstr "People at {name} show up once they prove they work here."
 
 #. Under “Nobody here yet”, on the page of a company nobody runs yet.
 #: src/company/profile-empties.tsx
-msgctxt "DJoe8e"
-msgid "If this is your company, your team can show up here."
-msgstr "If this is your company, your team can show up here."
+msgctxt "dHiIW_"
+msgid "People at {name} show up once they add it to their page."
+msgstr "People at {name} show up once they add it to their page."
 
 #: src/company/request-actions.tsx
 msgctxt "-JBw-b"
@@ -2011,6 +2011,18 @@ msgstr "Only you see this"
 msgctxt "atS83s"
 msgid "Add to your page"
 msgstr "Add to your page"
+
+#. Takes the school's link off a person's education and keeps the name they entered.
+#: src/people/own/company-field.tsx
+msgctxt "p29CGg"
+msgid "Not this school"
+msgstr "Not this school"
+
+#. Takes the company's link off a job and keeps the name the person entered.
+#: src/people/own/company-field.tsx
+msgctxt "9tKkHK"
+msgid "Not this company"
+msgstr "Not this company"
 
 #. Beside a CV that's being read, once its file's name isn't known.
 #: src/people/own/cv-reading.tsx

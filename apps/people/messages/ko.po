@@ -22,83 +22,83 @@ msgstr "홈"
 #: src/components/experience.tsx
 msgctxt "qXR2TA"
 msgid "{year} – now"
-msgstr ""
+msgstr "{year} – 현재"
 
 #. What the blue check beside somebody's job means. {company} is where they worked.
 #: src/components/experience.tsx
 msgctxt "jDDdzJ"
 msgid "Confirmed by {company}"
-msgstr ""
+msgstr "{company}에서 확인"
 
 #. [do-interest] A kind of interest: things somebody does.
 #: src/components/interests.tsx
 msgctxt "interestKinds.0ceNqw"
 msgid "Do"
-msgstr ""
+msgstr "하기"
 
 #. [listen-interest] A kind of interest: music and podcasts.
 #: src/components/interests.tsx
 msgctxt "interestKinds.zhvWvI"
 msgid "Listen"
-msgstr ""
+msgstr "듣기"
 
 #. [play-interest] A kind of interest: games, sports and instruments.
 #: src/components/interests.tsx
 msgctxt "interestKinds.J3ca41"
 msgid "Play"
-msgstr ""
+msgstr "즐기기"
 
 #. [read-interest] A kind of interest: books.
 #: src/components/interests.tsx
 msgctxt "interestKinds.filwqD"
 msgid "Read"
-msgstr ""
+msgstr "읽기"
 
 #. [use-interest] A kind of interest: tools and products somebody uses.
 #: src/components/interests.tsx
 msgctxt "interestKinds.yqpcOa"
 msgid "Use"
-msgstr ""
+msgstr "사용하기"
 
 #. [watch-interest] A kind of interest: films and shows.
 #: src/components/interests.tsx
 msgctxt "interestKinds.aaiLWk"
 msgid "Watch"
-msgstr ""
+msgstr "보기"
 
 #. [catalog-filter] A filter's first choice: interests of every kind.
 #: src/components/interests.tsx
 msgctxt "zQvVDJ"
 msgid "All"
-msgstr ""
+msgstr "전체"
 
 #. A tab on somebody's page: what they like to read, watch, listen to and do.
 #: src/components/interests.tsx
 #: src/lib/tab-titles.ts
 msgctxt "dDDm0f"
 msgid "Interests"
-msgstr ""
+msgstr "관심사"
 
 #: src/components/missing-page.tsx
 msgctxt "-ybqKO"
 msgid "Nobody has this page yet"
-msgstr ""
+msgstr "아직 이 페이지는 주인이 없어요"
 
 #: src/components/missing-page.tsx
 msgctxt "Dq5asf"
 msgid "Zoonk turns what you want to learn into short lessons, and gives you a page to show what you can do."
-msgstr ""
+msgstr "배우고 싶은 내용을 짧은 레슨으로 만들고, 할 수 있는 일을 보여 줄 페이지도 제공해요."
 
 #: src/components/missing-page.tsx
 msgctxt "h2aRXf"
 msgid "See how Zoonk works"
-msgstr ""
+msgstr "Zoonk 이용 방법 보기"
 
 #. On somebody's own page: writes to them, by email or where they like.
 #: src/components/person-frame.tsx
 msgctxt "zFegDD"
 msgid "Contact"
-msgstr ""
+msgstr "연락처"
 
 #. The small Zoonk mark at the foot of somebody's own page.
 #: src/components/person-frame.tsx
@@ -121,38 +121,38 @@ msgstr "이용약관"
 #: src/components/project.tsx
 msgctxt "qFHvF9"
 msgid "Skills in it"
-msgstr ""
+msgstr "사용한 역량"
 
 #: src/components/project.tsx
 msgctxt "uvKiid"
 msgid "More projects"
-msgstr ""
+msgstr "더 많은 프로젝트"
 
 #: src/components/skills.tsx
 msgctxt "3Rx6Qo"
 msgid "Advanced"
-msgstr ""
+msgstr "고급"
 
 #: src/components/skills.tsx
 msgctxt "0H9Fkb"
 msgid "Beginner"
-msgstr ""
+msgstr "초급"
 
 #: src/components/skills.tsx
 msgctxt "o5_DJA"
 msgid "Intermediate"
-msgstr ""
+msgstr "중급"
 
 #: src/components/skills.tsx
 msgctxt "9uOFF3"
 msgid "Overview"
-msgstr ""
+msgstr "개요"
 
 #. On somebody's skill: they passed its test on Zoonk.
 #: src/components/skills.tsx
 msgctxt "4SfHYA"
 msgid "Tested"
-msgstr ""
+msgstr "테스트 통과"
 
 #: src/components/skills.tsx
 msgctxt "n7xPkB"
@@ -163,13 +163,13 @@ msgstr "{count, plural, other {레슨 #개}}"
 #: src/lib/tab-titles.ts
 msgctxt "qmJ3Wd"
 msgid "Experience"
-msgstr ""
+msgstr "경험"
 
 #. A tab on somebody's page: the work they made.
 #: src/lib/tab-titles.ts
 msgctxt "UxTJRa"
 msgid "Projects"
-msgstr ""
+msgstr "프로젝트"
 
 #. A tab on somebody's page: what they can do.
 #: src/lib/tab-titles.ts

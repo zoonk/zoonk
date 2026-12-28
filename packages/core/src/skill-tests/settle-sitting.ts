@@ -14,7 +14,7 @@ export async function settle(tx: TransactionClient, state: State) {
   const { passed, right } = scoreSitting(state);
 
   // One left open ended when its time did, and its next try counts from there.
-  const finishedAt = new Date(Math.min(Date.now(), sitting.dueAt?.getTime() ?? Infinity));
+  const finishedAt = new Date(Math.min(Date.now(), sitting.dueAt.getTime()));
 
   await tx
     .update(tables.skillTests)

@@ -12,6 +12,8 @@ import { type LanguageConversationView } from "./conversation-contract";
 
 export type OwnedConversation = {
   checkpointKind: CheckpointKind;
+  /** The call of a skill's test. */
+  isTest: boolean;
   row: ConversationRow;
   settledBrainPower?: number;
 };
@@ -39,18 +41,23 @@ export async function findOwnedConversation({
       ...(organizationId && { goal: { organizationId } }),
       userId,
     },
-    with: { chapter: { columns: { id: true, title: true } }, studyBlock: true },
+    with: {
+      chapter: { columns: { id: true, title: true } },
+      skillTest: { columns: { id: true } },
+      studyBlock: true,
+    },
   });
 
   if (!found) {
     return null;
   }
 
-  const { studyBlock, ...row } = found;
+  const { skillTest, studyBlock, ...row } = found;
   const checkpoint = studyBlock ? readBlockPayload(studyBlock).checkpoint : null;
 
   return {
     checkpointKind: checkpoint?.kind ?? "boss",
+    isTest: Boolean(skillTest),
     row,
     settledBrainPower: studyBlock?.status === "completed" ? studyBlock.brainPower : undefined,
   };

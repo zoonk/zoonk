@@ -243,32 +243,32 @@ msgstr "プロフィールを作成する"
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "R76cpj"
 msgid "{username} is already taken"
-msgstr ""
+msgstr "{username}はすでに使われています"
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "dJOFyo"
 msgid "3–30 characters. Letters a–z, numbers, and underscores only."
-msgstr ""
+msgstr "3〜30文字。使えるのは英字a〜z、数字、アンダースコアのみです。"
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "9N4_rz"
 msgid "{username} is available"
-msgstr ""
+msgstr "{username}は使用できます"
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "JCIgkj"
 msgid "Username"
-msgstr ""
+msgstr "ユーザー名"
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "_uOlza"
 msgid "This username can’t be a web address"
-msgstr ""
+msgstr "このユーザー名はウェブアドレスにはできません"
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr ""
+msgstr "サブスクリプションに登録すると"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"

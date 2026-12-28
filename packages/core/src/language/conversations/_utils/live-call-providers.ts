@@ -20,6 +20,15 @@ export const LIVE_CALL_PROVIDERS: readonly LiveCallProvider[] = LIVE_CONVERSATIO
   (model) => PROVIDERS[model],
 );
 
+/** The ones a skill's test calls: a pass is public, so its talk is graded from what our server heard. */
+export function heardProviders(providers: readonly LiveCallProvider[]): LiveCallProvider[] {
+  return providers.filter(({ listen }) => listen !== null);
+}
+
+export function areTestCallsAvailable(): boolean {
+  return heardProviders(LIVE_CALL_PROVIDERS).some((provider) => provider.isAvailable());
+}
+
 /** Calls pause only once no provider can take one. */
 export function areLiveCallsAvailable(): boolean {
   return LIVE_CALL_PROVIDERS.some((provider) => provider.isAvailable());

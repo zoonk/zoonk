@@ -1,0 +1,79 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e678d2ca-8074-4b46-b9ae-a432e26a8ac6",
+  "prevIds": [
+    "eecc4767-c476-4e05-abd6-e5f4feb7e256",
+    "7eabda18-2093-423d-8cf1-d4af54ecbb29",
+    "4b1d4d51-1e71-419d-8472-059832817fd3"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "skill_tests", "heard"],
+      "writes": [
+        "s|col|public.skill_tests.heard",
+        "n|col|public.skill_tests.heard",
+        "e|col|public.skill_tests.heard"
+      ],
+      "reads": ["n|tbl|public.skill_tests", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "skill_tests", "paused_at"],
+      "writes": [
+        "s|col|public.skill_tests.paused_at",
+        "n|col|public.skill_tests.paused_at",
+        "e|col|public.skill_tests.paused_at"
+      ],
+      "reads": ["n|tbl|public.skill_tests", "n|sch|public"]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "skill_tests", "due_at"],
+      "writes": ["s|colprop|public.skill_tests.due_at.notNull"],
+      "reads": ["n|tbl|public.skill_tests", "n|sch|public", "n|col|public.skill_tests.due_at"],
+      "sqlHash": "faddd0e6acc73a36"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "skill_tests",
+        "name": "heard",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "skill_tests",
+        "name": "paused_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"skill_tests\",\"due_at\"]",
+      "set": { "notNull": true }
+    }
+  ]
+}

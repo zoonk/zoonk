@@ -6,10 +6,10 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. Reports a save that keeps failing
-msgctxt "-MRAvz"
-msgid "Report"
-msgstr "문제 신고"
+#. Number of questions on a test.
+msgctxt "-2GvQl"
+msgid "Questions"
+msgstr "문제 수"
 
 #. VoiceOver: the meter while a mind map is read, written and drawn
 msgctxt "-SL0T2"
@@ -38,6 +38,11 @@ msgstr "수능 준비하기"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "잘 아는 과목은 기초를 건너뛰어요. 나머지 과목은 간단한 테스트로 어디서 시작할지 정해요."
+
+#. What you watch.
+msgctxt "-sdBzn"
+msgid "Watch"
+msgstr "시청"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -182,6 +187,11 @@ msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "말하기 연습 대화(Plus보다 적은 횟수)"
 
+#. What you listen to.
+msgctxt "2K56W2"
+msgid "Listen"
+msgstr "듣기"
+
 msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "오늘의 연습으로 이동"
@@ -245,6 +255,11 @@ msgctxt "3D9u8j"
 msgid "The mind map couldn’t be made this time."
 msgstr "이번에는 마인드맵을 만들지 못했어요."
 
+#. What you do with it.
+msgctxt "3HzlTr"
+msgid "Interest"
+msgstr "관심사"
+
 msgctxt "3NVBlM"
 msgid "{count, plural, one {{arg1} answer} other {{arg1} answers}}"
 msgstr "{count, plural, other {답변 {arg1}개}}"
@@ -253,6 +268,11 @@ msgstr "{count, plural, other {답변 {arg1}개}}"
 msgctxt "3P12tP"
 msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
 msgstr "{count, plural, other {{arg1}. 살펴볼 장소가 #곳 있어요.}}"
+
+#. When you started.
+msgctxt "3WEN88"
+msgid "Start"
+msgstr "시작 시점"
 
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
@@ -268,6 +288,11 @@ msgstr "모의고사 · {arg1}"
 msgctxt "4-mpNS"
 msgid "to add them."
 msgstr "추가하려면."
+
+#. This email must belong to your workplace.
+msgctxt "41Nf5t"
+msgid "Use your work email."
+msgstr "직장 이메일을 사용하세요."
 
 #. A practical part of the exam that the Focus test can't ask about
 msgctxt "47qLFz"
@@ -303,11 +328,6 @@ msgstr "계정"
 msgctxt "4Wmggd"
 msgid "Allow notifications?"
 msgstr "알림을 허용할까요?"
-
-#. Over the main things someone would do in a company's job.
-msgctxt "4c0TQj"
-msgid "What you’d do"
-msgstr "맡게 될 일"
 
 #. How the learner did in mock exams on the answers they were sure of and on those they marked "Not sure". %1$s and %2$s are counts like "8 of 10 right".
 msgctxt "4cMm1u"
@@ -388,6 +408,11 @@ msgctxt "5coPPK"
 msgid "This certificate didn’t load."
 msgstr "인증서를 불러오지 못했어요."
 
+#. The web address of your own page.
+msgctxt "5fWxiA"
+msgid "Your own address"
+msgstr "내 웹 주소"
+
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
 msgid "That’s all the goals you can study at once. Pause one, or subscribe to study more."
@@ -450,11 +475,6 @@ msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "설정에서 마이크를 허용한 다음 녹음 버튼을 누르세요."
 
-#. The question on a brand's page. %1$s is the brand or something it makes, like “Lumen One”.
-msgctxt "7-jK46"
-msgid "What do you want to do with {arg1}?"
-msgstr "{arg1}(으)로 무엇을 하고 싶으세요?"
-
 msgctxt "72POJ7"
 msgid "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
 msgstr "{count, plural, other {#줄에 맞춰 쓰기}}"
@@ -495,6 +515,11 @@ msgstr "챕터를 불러올 수 없어요"
 msgctxt "7HhnE6"
 msgid "Your example: {arg1}"
 msgstr "내 예시: {arg1}"
+
+#. Some days at home.
+msgctxt "7UwaHv"
+msgid "Hybrid"
+msgstr "하이브리드"
 
 #. Spoken value of the misses meter in a quiz duel: misses given of the misses that lose
 msgctxt "7WEHZt"
@@ -569,6 +594,11 @@ msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
 msgstr "**{arg2}**문제 중 **{arg1}**문제 정답"
 
+#. What you play.
+msgctxt "8lVYI0"
+msgid "Play"
+msgstr "플레이"
+
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
 msgid "Loading more brands…"
@@ -633,6 +663,11 @@ msgstr "입력한 정보를 확인하고 다시 시도해 보세요."
 msgctxt "9aNmfK"
 msgid "Lesson not found"
 msgstr "레슨을 찾을 수 없어요"
+
+#. A picture of the project.
+msgctxt "9d50va"
+msgid "Choose a picture"
+msgstr "이미지 선택"
 
 #. IRT coherence: easy questions answered wrong
 msgctxt "9gyYPs"
@@ -723,6 +758,11 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "도움 받기"
 
+#. A type of job.
+msgctxt "BIBiTH"
+msgid "Internship"
+msgstr "인턴십"
+
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
 msgid "optional questions"
@@ -772,6 +812,11 @@ msgstr "가장 가까운 시험일 중 하나로 바꾸지 않으면 계획의 �
 msgctxt "C-vNRA"
 msgid "Not in the official guide"
 msgstr "공식 안내서에 없는 내용"
+
+#. The DNS records stopped working.
+msgctxt "C3HnYU"
+msgid "Check your records"
+msgstr "DNS 레코드를 확인해 보세요"
 
 #. Under the mind map maker box when the learner can't make another map yet
 #. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
@@ -829,11 +874,6 @@ msgstr "마이크 켜짐"
 msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "런던 생활을 위해 영어로 대화하기"
-
-#. The list's next page didn't load
-msgctxt "Dlievc"
-msgid "That didn’t load. Try again."
-msgstr "불러오지 못했어요. 다시 시도해 보세요."
 
 msgctxt "DzOSw0"
 msgid "About your answer to “{arg1}”"
@@ -903,6 +943,11 @@ msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (들리지 않음)"
 
+#. Your address at the company.
+msgctxt "FmX4kl"
+msgid "Work email"
+msgstr "직장 이메일"
+
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
@@ -932,6 +977,11 @@ msgstr "구매 내역을 연결하지 못했어요"
 msgctxt "GxmihP"
 msgid "Your plan already works that way."
 msgstr "계획이 이미 그렇게 짜여 있어요."
+
+#. Job hours.
+msgctxt "H1Gd8F"
+msgid "Full time"
+msgstr "풀타임"
 
 #. Tab of the mind maps the learner made or saved, with how many
 msgctxt "H2wL8h"
@@ -1041,6 +1091,11 @@ msgstr "공식 안내서 올리기"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1}의 기초부터 시작해요."
+
+#. Work from home.
+msgctxt "J0fg6t"
+msgid "Remote"
+msgstr "원격 근무"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1261,6 +1316,11 @@ msgctxt "MslKIM"
 msgid "Checking…"
 msgstr "확인하고 있어요…"
 
+#. Work at the company’s place.
+msgctxt "Mvclwi"
+msgid "On site"
+msgstr "현장 근무"
+
 #. How many lessons a chapter has, and how long
 msgctxt "N0UoAg"
 msgid "{count, plural, one {# lesson} other {# lessons}} · {arg1}"
@@ -1270,6 +1330,11 @@ msgstr "{count, plural, other {레슨 #개}} · {arg1}"
 msgctxt "N37KRv"
 msgid "Continue with email"
 msgstr "이메일로 계속하기"
+
+#. Manage your site address on the web.
+msgctxt "N4cks1"
+msgid "Manage domain"
+msgstr "도메인 관리"
 
 #. Text the learner can post with their certificate. %1$s is the course's title, %2$s the lessons they studied, such as "12 lessons", and %3$d about how many minutes they studied, under an hour.
 msgctxt "N6RGzd"
@@ -1360,6 +1425,11 @@ msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "지금까지 한 내용은 모두 남아 있어요."
 
+#. Connect your own address on the web.
+msgctxt "OelFEl"
+msgid "Connect a domain"
+msgstr "도메인 연결"
+
 #. Asks the learner to confirm the days of an exam held over several days
 msgctxt "Oewufd"
 msgid "Are these your exam dates?"
@@ -1413,19 +1483,6 @@ msgctxt "PcXU2d"
 msgid "Valves {arg1}"
 msgstr "밸브 {arg1}"
 
-#. Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”
-#. The chapters done, then the ones the learner already knew, on the line they fold under
-#. Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)".
-#. Read by TalkBack for a goal started with a company, whose mark is beside it: %1$s is the goal's title, %2$s the company's name.
-#. TalkBack reads a row's state, then whether it's open: "Studied, Expanded".
-#. TalkBack reads the certificate's picture: what it certifies, then the day it was earned, such as "Ana Souza completed Python, November 3, 2026".
-#. Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose".
-#. Joins "3 chapters done" and "2 skipped because you already know them".
-#. What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started".
-msgctxt "PhKe5F"
-msgid "{arg1}, {arg2}"
-msgstr "{arg1}, {arg2}"
-
 msgctxt "Psjpz0"
 msgid "Guitar frets"
 msgstr "기타 프렛"
@@ -1440,6 +1497,11 @@ msgstr "답변을 저장하지 못했어요."
 msgctxt "Q0aJ_u"
 msgid "{arg1} needs {arg2} of its points and isn’t in this mock exam."
 msgstr "{arg1}에서 만점의 {arg2} 이상을 받아야 하는데, 이번 모의고사에는 포함되지 않았어요."
+
+#. Things you use.
+msgctxt "QHu03i"
+msgid "Use"
+msgstr "사용"
 
 #. Says one subject starts from its basics
 #. %1$s is one subject.
@@ -1489,24 +1551,9 @@ msgctxt "QrIceh"
 msgid "It takes a minute or two. Your first lessons open here as soon as they’re ready."
 msgstr "1~2분 정도 걸려요. 초반 레슨이 준비되는 대로 여기에 표시돼요."
 
-#. [catalog-filter] Category option that shows courses from every category.
-#. [catalog-filter] Shows courses from all categories in the course catalog.
-msgctxt "Qs5x5k"
-msgid "All"
-msgstr "전체"
-
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "모의고사 선택하기"
-
-#. The button on a company's job that makes a short plan to get ready for it.
-msgctxt "RN8Yqg"
-msgid "Prepare for it"
-msgstr "준비 계획 만들기"
-
-msgctxt "RVfP8P"
-msgid "Keep talking"
-msgstr "계속 대화하기"
 
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
@@ -1599,6 +1646,12 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "일반적인 학습은 제한 없이 할 수 있어요. 레슨, 목표, AI 공부 짝꿍에는 봇과 자동화 도구를 막기 위한 제한만 있어요. 말하기 연습 대화에는 일일 및 월간 제한이 있지만, 무료보다 한도가 높아요."
 
+#. A product’s help site.
+#. A link on a product's page to its maker's help.
+msgctxt "Sj6ID3"
+msgid "Help"
+msgstr "도움말"
+
 msgctxt "SrttGO"
 msgid "{count, plural, one {# right in a row} other {# right in a row}}"
 msgstr "{count, plural, other {#문제 연속 정답}}"
@@ -1613,6 +1666,11 @@ msgctxt "SyM6_t"
 msgid "I just finished {arg1} on Zoonk: {arg2}."
 msgstr "Zoonk에서 {arg1} 학습을 막 마쳤어요({arg2})."
 
+#. The address needs DNS records.
+msgctxt "T2wAD3"
+msgid "Waiting for your records"
+msgstr "레코드를 기다리고 있어요"
+
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "전체 {arg2}개 중 **{arg1}**개 남음"
@@ -1626,6 +1684,11 @@ msgstr "앞으로 옮기기"
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "답변 없음"
+
+#. A job that ends.
+msgctxt "Tk6TIA"
+msgid "Temporary"
+msgstr "임시직"
 
 #. %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT).
 msgctxt "TqsqNN"
@@ -1647,6 +1710,11 @@ msgctxt "U3GViK"
 msgid "Turn off Guided Access to continue with Google."
 msgstr "Google로 계속하려면 사용법 유도를 끄세요."
 
+#. Your domain is being disconnected.
+msgctxt "UAZNya"
+msgid "Removing…"
+msgstr "삭제하고 있어요…"
+
 msgctxt "UDVKIY"
 msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
 msgstr "현재 요금제에서는 오늘 새 목표를 더 보낼 수 없어요. 내일 다시 시도해 보세요."
@@ -1664,6 +1732,11 @@ msgstr "Zoonk가 연결하지 못했어요. 인터넷 연결을 확인하고 다
 msgctxt "UP2tDz"
 msgid "{count, plural, one {{arg1} answer, needs {arg2} to count} other {{arg1} answers, needs {arg2} to count}}"
 msgstr "{count, plural, other {응답 {arg1}개, {arg2}개부터 반영}}"
+
+#. On the page of a company that has no courses yet.
+msgctxt "URJYNi"
+msgid "No courses yet."
+msgstr "아직 코스가 없어요."
 
 #. Dismisses a subscription status message
 msgctxt "URtgic"
@@ -1776,6 +1849,12 @@ msgstr "이 기기로 받기"
 msgctxt "VgH7Fo"
 msgid "You know this"
 msgstr "이미 아는 내용"
+
+#. The value is the company name.
+#. Under “Nobody here yet”, on a company's page or one of its products'. %1$s is the company's name.
+msgctxt "Vg_n8x"
+msgid "People at {arg1} show up once they add it to their profile."
+msgstr "{arg1}에서 일하는 이용자는 프로필에 추가하면 여기에 표시돼요."
 
 msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
@@ -1906,6 +1985,11 @@ msgctxt "YimScf"
 msgid "Counts toward a mission"
 msgstr "미션 달성에 반영돼요"
 
+#. Job hours.
+msgctxt "Ykh2ce"
+msgid "Part time"
+msgstr "파트타임"
+
 #. VoiceOver: how many more characters a text field takes, near its limit
 #. What TalkBack reads with a text field near its length limit: how many more characters the learner can type.
 msgctxt "Yt-2KP"
@@ -1923,11 +2007,6 @@ msgstr "{count, plural, other {레슨 {arg1}개}}"
 msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "이전 주"
-
-#. Under the name of a brand whose courses Zoonk wrote on its own. “Zoonk” is our name.
-msgctxt "Z4sNSK"
-msgid "Made by Zoonk"
-msgstr "Zoonk 제작"
 
 msgctxt "Z77HOL"
 msgid "Ask {arg1} about this mock exam"
@@ -1948,6 +2027,11 @@ msgstr "이걸 보면 어떤 상황을 함께 연습할지 알 수 있어요."
 msgctxt "ZEw8Gj"
 msgid "{arg1} belongs in {arg2}."
 msgstr "{arg1}은(는) {arg2}에 속해요."
+
+#. This image couldn’t be used.
+msgctxt "ZIwyqP"
+msgid "Try a different picture."
+msgstr "다른 이미지를 사용해 보세요."
 
 #. Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it.
 msgctxt "ZL2gZJ"
@@ -2357,6 +2441,11 @@ msgctxt "eABUAE"
 msgid "Loading more courses…"
 msgstr "코스를 더 불러오고 있어요…"
 
+#. Activities you do.
+msgctxt "eDJVHv"
+msgid "Do"
+msgstr "활동"
+
 #. [schedule-label] The day's next block
 msgctxt "eKPC8K"
 msgid "Next"
@@ -2366,6 +2455,11 @@ msgstr "다음"
 msgctxt "eR_yOv"
 msgid "{count, plural, one {{arg1} of {arg2} lesson} other {{arg1} of {arg2} lessons}}"
 msgstr "{count, plural, other {레슨 {arg1}/{arg2}}}"
+
+#. Too many requests for now.
+msgctxt "eVqMFo"
+msgid "Try again later."
+msgstr "나중에 다시 시도해 보세요."
 
 #. A query returned no rows
 msgctxt "eW1muz"
@@ -2437,6 +2531,16 @@ msgstr "“{arg1}”에 대해"
 msgctxt "flt2fw"
 msgid "An extra mock exam"
 msgstr "추가 모의고사"
+
+#. No hints on the test.
+msgctxt "fmRTHk"
+msgid "Hints"
+msgstr "힌트 없음"
+
+#. This list is full.
+msgctxt "fzmL8j"
+msgid "There’s no room for another one."
+msgstr "더는 추가할 공간이 없어요."
 
 #. Shown for a chapter that isn't in the learner's plan
 msgctxt "g0nkQx"
@@ -2556,6 +2660,7 @@ msgctxt "iHChtF"
 msgid "{count, plural, one {{arg1} lesson map} other {{arg1} lesson maps}}"
 msgstr "{count, plural, other {레슨 마인드맵 {arg1}개}}"
 
+#. Read by screen readers for the button that opens what else there is to do with a company's page.
 #. The study screen's menu of other ways to go.
 msgctxt "iHdnVj"
 msgid "More options"
@@ -2602,6 +2707,12 @@ msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "목표에 PDF, 노트 사진 또는 텍스트를 추가하려면 {arg1}(으)로 이동하세요."
 
+#. People tab of a brand nobody claimed.
+#. Under “Nobody here yet”, on the page of a company nobody runs yet.
+msgctxt "jZGA7n"
+msgid "If this is your company, your team can show up here."
+msgstr "여기가 본인 기업이라면 팀이 여기에 표시될 수 있어요."
+
 #. On one exam's plan. The name is the learner's other exam that tests some of the same topics
 msgctxt "jf0uvm"
 msgid "Topics shared with {arg1} count for both exams, so you study them once."
@@ -2616,11 +2727,6 @@ msgstr "학습 진도 **{arg1}**"
 msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
 msgstr "{arg1}에서 {arg2} 이상을 받아야 하지만, 이번 모의고사에는 이 시험이 없어요."
-
-#. Under a company's courses, over a box where someone writes what they want to do instead.
-msgctxt "k4yFjo"
-msgid "Something else in mind?"
-msgstr "다른 생각이 있으신가요?"
 
 #. Accessibility status while the course catalog loads.
 msgctxt "kC7jRA"
@@ -2778,6 +2884,11 @@ msgctxt "ocNYJ2"
 msgid "Managed on Google Play"
 msgstr "Google Play에서 관리"
 
+#. Your document is being read.
+msgctxt "ogiwLk"
+msgid "Reading your CV…"
+msgstr "이력서를 읽고 있어요…"
+
 #. On one exam's plan. %1$s names the learner's other exams that test some of the same topics.
 msgctxt "orBXpL"
 msgid "{count, plural, one {Topics shared with {arg1} count for both exams, so you study them once.} other {Topics shared with {arg1} count for every exam that has them, so you study them once.}}"
@@ -2890,6 +3001,11 @@ msgctxt "rhcVj4"
 msgid "Move later"
 msgstr "뒤로 옮기기"
 
+#. Remove the picture from a project.
+msgctxt "s9qSyk"
+msgid "Remove picture"
+msgstr "이미지 삭제"
+
 #. Said after the title of a lesson that is being made ready
 msgctxt "sFG3YC"
 msgid ", getting ready"
@@ -2914,6 +3030,11 @@ msgstr "이 챕터부터 시작하기"
 msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "계획에 따라 레슨 {arg1}개마다 에세이를 연습하고, 초안마다 채점받아요."
+
+#. An edit didn’t save.
+msgctxt "smoTXn"
+msgid "Couldn’t save. Try again."
+msgstr "저장하지 못했어요. 다시 시도해 보세요."
 
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
@@ -3049,6 +3170,12 @@ msgstr "{count, plural, other {아직 끝내지 않은 과제가 #개 있어 이
 msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
 msgstr "계획에 실제 시험 내용을 반영할 수 있도록 공식 안내서를 올려 주세요."
+
+#. Menu for a brand or product page.
+#. More page actions.
+msgctxt "uw8ZKR"
+msgid "More"
+msgstr "더 보기"
 
 #. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
 msgctxt "v1zYPT"
@@ -3350,6 +3477,11 @@ msgstr "가장 가까운 시험일로 바꾸지 않으면 계획의 날짜는 �
 msgctxt "z15rKo"
 msgid "Couldn’t load your plan"
 msgstr "계획을 불러오지 못했어요"
+
+#. A job for a freelancer.
+msgctxt "z2UAzV"
+msgid "Contract"
+msgstr "계약직"
 
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"

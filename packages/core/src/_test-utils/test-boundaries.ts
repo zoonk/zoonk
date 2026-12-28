@@ -140,6 +140,7 @@ export const boundaries = {
     isGptLiveSessionOn: vi.fn(),
     recordGptLiveUsage: vi.fn(),
   },
+  "@zoonk/ai/tasks/language/gpt-live/gpt-live-sideband": { listenToGptLiveSession: vi.fn() },
   "@zoonk/ai/tasks/language/language-lesson": {
     generateLanguageLesson: vi.fn(),
     generateLanguageLessonActivities: vi.fn(),
