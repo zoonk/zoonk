@@ -24,6 +24,8 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LessonPlace
+import com.zoonk.api.models.LessonPlaceInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -1056,7 +1058,7 @@ class LessonStartTest {
             advanceUntilIdle()
             assertTrue("start failed", left.state.value?.run is LessonRun.Refused)
             val places = LessonPlaceSaves(api, AppCache(session, backgroundScope))
-            settle { places.unstarted(drafts, session.current!!, LESSON_ID)?.stepId.toString() == TWO }
+            settle { places.unstarted(drafts, session.current!!, LESSON_ID).any { it.stepId.toString() == TWO } }
             left.viewModelScope.cancel()
             session.session = account
             drafts.follow { DraftsChange("ana", moveFrom = "guest") }
@@ -1081,6 +1083,38 @@ class LessonStartTest {
             assertEquals(TWO, opened.shown.currentStep?.id)
             assertEquals(written, opened.shown.answers[TWO])
         }
+
+    @Test fun aGuestsPlaceIsKeptBesideTheOneTheirAccountAlreadyHad() =
+        runTest(dispatcher) {
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            val saves = LessonPlaceSaves(api, AppCache(session, backgroundScope))
+            val account = session.current!!
+            val guest = AuthenticatedSession("guest", "guest-token", "guest-local")
+
+            listOf(account to ONE, guest to TWO).forEach { (learner, step) ->
+                session.session = learner
+                drafts.follow { DraftsChange(learner.accountId) }
+                saves.save(drafts, learner, LESSON_ID, LessonPlaceInput(place = placeAt(step), runId = NO_RUN))
+                settle { saves.unstarted(drafts, learner, LESSON_ID).isNotEmpty() }
+            }
+            session.session = account
+            drafts.follow { DraftsChange(account.accountId, moveFrom = guest.accountId) }
+
+            repeat(2) {
+                val kept = saves.unstarted(drafts, account, LESSON_ID, listOf(guest.accountId))
+                assertEquals(setOf(ONE, TWO), kept.map { it.stepId.toString() }.toSet())
+            }
+        }
+
+    private fun placeAt(step: String) =
+        LessonPlace(
+            atMap = false,
+            examples = emptyList(),
+            guesses = emptyList(),
+            missing = emptyList(),
+            samples = emptyList(),
+            stepId = UUID.fromString(step),
+        )
 
     private suspend fun TestScope.settle(isDone: suspend () -> Boolean) {
         while (!isDone()) {

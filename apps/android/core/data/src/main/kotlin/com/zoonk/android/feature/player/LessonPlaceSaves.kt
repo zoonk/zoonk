@@ -66,7 +66,12 @@ class LessonPlaceSaves(
             val entry = ApiJson.encodeToJsonElement(input)
             lock.withLock {
                 val pending = drafts.places(session)
-                pending.save(JsonObject(pending.value.first().orEmpty() - "$lessonId/$NO_RUN" + (key to entry)))
+                val others =
+                    pending.value
+                        .first()
+                        .orEmpty()
+                        .filterKeys { !it.startsWith("$lessonId/$NO_RUN") }
+                pending.save(JsonObject(others + (key to entry)))
             }
             if (input.runId == NO_RUN) return@launch
             val rest = sentAt?.takeIf { waits }?.let { WAIT - it.elapsedNow() }
@@ -109,13 +114,13 @@ class LessonPlaceSaves(
             .maxByOrNull { it.draft?.revision ?: 0 }
     }
 
-    /** The place this device kept for a lesson whose start hasn't answered; one a guest left goes on as the account's they became. */
+    /** The places this device kept for a lesson whose start hasn't answered, those left by a guest who became this account included. */
     suspend fun unstarted(
         drafts: DraftStore,
         session: AuthenticatedSession,
         lessonId: String,
         guestIds: List<String> = emptyList(),
-    ): LessonPlace? =
+    ): List<LessonPlace> =
         lock.withLock {
             val key = "$lessonId/$NO_RUN"
             val own = drafts.places(session)
@@ -123,13 +128,14 @@ class LessonPlaceSaves(
                 val guest = drafts.places(session, guestId)
                 val left = guest.value.first().orEmpty()
                 val entry = left[key] ?: return@forEach
-                own.save(JsonObject(mapOf(key to entry) + own.value.first().orEmpty()))
+                own.save(JsonObject(own.value.first().orEmpty() + ("$key/$guestId" to entry)))
                 guest.save(JsonObject(left - key))
             }
             own.value
                 .first()
-                ?.get(key)
-                ?.let { ApiJson.decodeFromJsonElement<LessonPlaceInput>(it).place }
+                .orEmpty()
+                .filterKeys { it.startsWith(key) }
+                .map { (_, entry) -> ApiJson.decodeFromJsonElement<LessonPlaceInput>(entry).place }
         }
 
     suspend fun resend(
