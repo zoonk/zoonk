@@ -181,6 +181,10 @@ export const brandOpeningPathParamsSchema = brandPathParamsSchema
   .extend({ openingSlug: z.string().min(1).meta({ description: "The job's name in its address" }) })
   .meta({ id: "BrandOpeningPathParams" });
 
+export const openingIdPathParamsSchema = z
+  .object({ openingId: uuidSchema().meta({ description: "The job's `id`" }) })
+  .meta({ id: "OpeningIdPathParams" });
+
 export const brandOpeningListSchema = z
   .object({ openings: z.array(brandOpeningSummarySchema) })
   .meta({ id: "BrandOpeningList" });

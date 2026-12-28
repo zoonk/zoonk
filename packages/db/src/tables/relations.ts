@@ -170,11 +170,13 @@ export const relations = defineRelations(tables, (r) => ({
   brandOpenings: {
     course: r.one.courses({ from: r.brandOpenings.courseId, to: r.courses.id }),
     goals: r.many.goals({ from: r.brandOpenings.id, to: r.goals.brandOpeningId }),
+    lines: r.many.openingLines({ from: r.brandOpenings.id, to: r.openingLines.openingId }),
     organization: r.one.organizations({
       from: r.brandOpenings.organizationId,
       optional: false,
       to: r.organizations.id,
     }),
+    products: r.many.openingProducts({ from: r.brandOpenings.id, to: r.openingProducts.openingId }),
     source: r.one.sources({ from: r.brandOpenings.sourceId, to: r.sources.id }),
   },
   brandPages: {
@@ -975,6 +977,42 @@ export const relations = defineRelations(tables, (r) => ({
   onboardingMissions: {
     user: r.one.users({ from: r.onboardingMissions.userId, optional: false, to: r.users.id }),
   },
+  openingLineSkills: {
+    line: r.one.openingLines({
+      from: r.openingLineSkills.lineId,
+      optional: false,
+      to: r.openingLines.id,
+    }),
+    skill: r.one.skills({ from: r.openingLineSkills.skillId, optional: false, to: r.skills.id }),
+  },
+  openingLineWords: {
+    line: r.one.openingLines({
+      from: r.openingLineWords.lineId,
+      optional: false,
+      to: r.openingLines.id,
+    }),
+  },
+  openingLines: {
+    opening: r.one.brandOpenings({
+      from: r.openingLines.openingId,
+      optional: false,
+      to: r.brandOpenings.id,
+    }),
+    skills: r.many.openingLineSkills({ from: r.openingLines.id, to: r.openingLineSkills.lineId }),
+    words: r.many.openingLineWords({ from: r.openingLines.id, to: r.openingLineWords.lineId }),
+  },
+  openingProducts: {
+    opening: r.one.brandOpenings({
+      from: r.openingProducts.openingId,
+      optional: false,
+      to: r.brandOpenings.id,
+    }),
+    product: r.one.products({
+      from: r.openingProducts.productId,
+      optional: false,
+      to: r.products.id,
+    }),
+  },
   organizations: {
     brandClaims: r.many.brandClaimDisputes({
       from: r.organizations.id,
@@ -1110,6 +1148,7 @@ export const relations = defineRelations(tables, (r) => ({
     follows: r.many.follows({ from: r.products.id, to: r.follows.productId }),
     goals: r.many.goals({ from: r.products.id, to: r.goals.productId }),
     interests: r.many.interests({ from: r.products.id, to: r.interests.productId }),
+    openings: r.many.openingProducts({ from: r.products.id, to: r.openingProducts.productId }),
     organization: r.one.organizations({
       from: r.products.organizationId,
       optional: false,
@@ -1263,6 +1302,7 @@ export const relations = defineRelations(tables, (r) => ({
     mergedInto: r.one.skills({ from: r.skills.mergedIntoId, to: r.skills.id }),
     mergedSkills: r.many.skills({ from: r.skills.id, to: r.skills.mergedIntoId }),
     mistakes: r.many.mistakes({ from: r.skills.id, to: r.mistakes.skillId }),
+    openingLines: r.many.openingLineSkills({ from: r.skills.id, to: r.openingLineSkills.skillId }),
     organization: r.one.organizations({ from: r.skills.organizationId, to: r.organizations.id }),
     owner: r.one.users({ from: r.skills.ownerId, to: r.users.id }),
     planItems: r.many.planItems({ from: r.skills.id, to: r.planItems.skillId }),

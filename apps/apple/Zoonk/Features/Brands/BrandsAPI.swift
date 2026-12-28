@@ -47,7 +47,7 @@ struct BrandsAPI: BrandsAPIClient {
       switch try await client.listBrandOpenings(path: .init(brandSlug: slug)) {
       case .ok(let response):
         return try response.body.json.openings.map {
-          BrandJobSummary(id: $0.id, slug: $0.slug, title: $0.title, place: $0.place)
+          BrandJobSummary($0)
         }
       case .notFound: return []
       default: throw APIError.unavailable
@@ -260,11 +260,27 @@ extension BrandCourse {
   }
 }
 
+extension BrandJobSummary {
+  fileprivate init(_ opening: Components.Schemas.BrandOpeningSummary) {
+    let places = opening.places.compactMap(\.place)
+
+    self.init(
+      id: opening.id, slug: opening.slug, title: opening.title,
+      place: places.isEmpty ? nil : places.joined(separator: " · "))
+  }
+}
+
 extension BrandJob {
   init(_ opening: Components.Schemas.BrandOpening) {
+    func lines(_ kind: Components.Schemas.BrandOpeningSection.KindPayload) -> [String] {
+      opening.sections.first { $0.kind == kind }?.lines.map(\.text) ?? []
+    }
+
     self.init(
       slug: opening.slug, title: opening.title, place: opening.place, team: opening.team,
-      applyURL: URL(string: opening.applyUrl), asks: opening.asks, isOpen: opening.isOpen,
+      applyURL: URL(string: opening.applyUrl),
+      work: lines(.does), asks: lines(.asks),
+      isOpen: opening.isOpen,
       isPaidByCompany: opening.isPaidByCompany)
   }
 }

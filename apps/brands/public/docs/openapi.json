@@ -3220,12 +3220,89 @@
                           "applyUrl": {
                             "type": "string"
                           },
+                          "closesOn": {
+                            "description": "The last day to apply",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "employment": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "fullTime",
+                                  "partTime",
+                                  "contract",
+                                  "internship",
+                                  "temporary"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "language": {
+                            "description": "The one `sections` are in, which the company wrote it in",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "pay": {
+                            "description": "In the posting's words",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "payCurrency": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "payMax": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "payMin": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "payPeriod": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "hour",
+                                  "month",
+                                  "year"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "place": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "postedOn": {
                             "type": [
                               "string",
                               "null"
@@ -3236,6 +3313,67 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991,
                             "description": "People who made a plan for it"
+                          },
+                          "productIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "requirements": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "text"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "The lines of `asks` and `plus`, with the id an OpeningLine's `setCourses` takes to say which of your courses teach one"
+                          },
+                          "sections": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "enum": [
+                                "about",
+                                "does",
+                                "asks",
+                                "plus",
+                                "offers",
+                                "steps",
+                                "company"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "about",
+                              "does",
+                              "asks",
+                              "plus",
+                              "offers",
+                              "steps",
+                              "company"
+                            ],
+                            "description": "What its page says, line by line, as `set` takes it back. A posting is read within a day of its page changing"
                           },
                           "status": {
                             "type": "string",
@@ -3252,17 +3390,45 @@
                           },
                           "title": {
                             "type": "string"
+                          },
+                          "workMode": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "onSite",
+                                  "hybrid",
+                                  "remote"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
                           "applicantsKnow",
                           "applyUrl",
+                          "closesOn",
+                          "employment",
                           "id",
+                          "language",
+                          "pay",
+                          "payCurrency",
+                          "payMax",
+                          "payMin",
+                          "payPeriod",
                           "place",
+                          "postedOn",
                           "preparing",
+                          "productIds",
+                          "requirements",
+                          "sections",
                           "status",
                           "team",
-                          "title"
+                          "title",
+                          "workMode"
                         ],
                         "additionalProperties": false
                       }

@@ -4,6 +4,7 @@ import { type ContentAnalytics } from "../../_shared/content-analytics";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { saveLibraryLessons } from "../../_shared/library-lessons";
 import { startOnce, waitForRun } from "../../_shared/run-token";
+import { startOpeningSkills } from "../openings/opening-skills-workflow";
 import {
   attachAnswerChapterStep,
   claimAnswerStep,
@@ -104,5 +105,10 @@ export async function answerProblemWorkflow(
   }
 
   await finish("completed");
+
+  if (input.target.kind === "opening") {
+    await startOpeningSkills({ language: input.target.language, openingId: input.target.id });
+  }
+
   return { status: "ready" };
 }

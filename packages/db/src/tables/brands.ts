@@ -7,6 +7,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   smallint,
@@ -33,9 +34,14 @@ import {
   brandOpeningStatus,
   brandSiteState,
   generationStatus,
+  openingEmployment,
+  openingPayPeriod,
+  openingSection,
+  openingWorkMode,
 } from "./enums";
 import { goals } from "./goals";
 import { products } from "./products";
+import { skills } from "./skills";
 import { sources } from "./sources";
 
 /**
@@ -430,19 +436,35 @@ export const brandOpenings = pgTable(
      */
     applicantsKnow: text("applicants_know"),
     applyUrl: text("apply_url").notNull(),
-    /** What the posting asks for, read from the text `sourceHash` names. */
-    asks: jsonb().default([]).notNull(),
+    /** The last day to apply. Past it, the daily sweep closes the job. */
+    closesOn: date("closes_on"),
     courseId: uuid("course_id"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** Set by the company's own edit, which no later read replaces. */
     editedAt: timestamp("edited_at", { precision: 3 }),
+    employment: openingEmployment(),
     generatedAt: timestamp("generated_at", { precision: 3 }),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
+    /** The one the company wrote it in, which its lines' own words are in. */
+    language: varchar({ length: 10 }),
+    /**
+     * The text its lines were read from. Another than `sourceHash`, or null, means a reading is owed,
+     * which never replaces lines the company edited.
+     */
+    linesSourceHash: text("lines_source_hash"),
     model: text(),
     organizationId: uuid("organization_id").notNull(),
+    /** As the company words it. The amounts beside it are the same pay as numbers. */
+    pay: text(),
+    /** ISO 4217. */
+    payCurrency: varchar("pay_currency", { length: 3 }),
+    payMax: numeric("pay_max", { mode: "number", precision: 14, scale: 2 }),
+    payMin: numeric("pay_min", { mode: "number", precision: 14, scale: 2 }),
+    payPeriod: openingPayPeriod("pay_period"),
     place: text(),
+    postedOn: date("posted_on"),
     /**
      * The posting's address on the company's jobs page. Null for an opening added by hand, which no
      * check closes.
@@ -462,6 +484,8 @@ export const brandOpenings = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    workMode: openingWorkMode("work_mode"),
+    ...unused({ asks: jsonb().default([]).notNull() }),
   },
   (t) => [
     foreignKey({
@@ -491,6 +515,106 @@ export const brandOpenings = pgTable(
   ],
 );
 export type BrandOpening = typeof brandOpenings.$inferSelect;
+
+/** One line of a job's page: a bullet or a paragraph, in the company's own words. */
+export const openingLines = pgTable(
+  "opening_lines",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    openingId: uuid("opening_id").notNull(),
+    /** From 0 in its section. */
+    position: smallint().notNull(),
+    section: openingSection().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.openingId],
+      foreignColumns: [brandOpenings.id],
+      name: "opening_lines_opening_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("opening_lines_opening_id_section_position_key").on(
+      t.openingId,
+      t.section,
+      t.position,
+    ),
+  ],
+);
+export type OpeningLine = typeof openingLines.$inferSelect;
+
+/** Copied from the posting in the job's own language, and translated in the others its page is in. */
+export const openingLineWords = pgTable(
+  "opening_line_words",
+  {
+    language: varchar({ length: 10 }).notNull(),
+    lineId: uuid("line_id").notNull(),
+    text: text().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.lineId, t.language], name: "opening_line_words_pkey" }),
+    foreignKey({
+      columns: [t.lineId],
+      foreignColumns: [openingLines.id],
+      name: "opening_line_words_line_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+  ],
+);
+
+/**
+ * What someone has when they have all of a line's skills in one language is what the line asks for.
+ * Only on `asks` and `plus`, once the job's lessons are written.
+ */
+export const openingLineSkills = pgTable(
+  "opening_line_skills",
+  { lineId: uuid("line_id").notNull(), skillId: uuid("skill_id").notNull() },
+  (t) => [
+    primaryKey({ columns: [t.lineId, t.skillId], name: "opening_line_skills_pkey" }),
+    foreignKey({
+      columns: [t.lineId],
+      foreignColumns: [openingLines.id],
+      name: "opening_line_skills_line_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.skillId],
+      foreignColumns: [skills.id],
+      name: "opening_line_skills_skill_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("opening_line_skills_skill_id_idx").on(t.skillId),
+  ],
+);
+
+/** The company's products a job works on. */
+export const openingProducts = pgTable(
+  "opening_products",
+  { openingId: uuid("opening_id").notNull(), productId: uuid("product_id").notNull() },
+  (t) => [
+    primaryKey({ columns: [t.openingId, t.productId], name: "opening_products_pkey" }),
+    foreignKey({
+      columns: [t.openingId],
+      foreignColumns: [brandOpenings.id],
+      name: "opening_products_opening_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.productId],
+      foreignColumns: [products.id],
+      name: "opening_products_product_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("opening_products_product_id_idx").on(t.productId),
+  ],
+);
 
 /**
  * One row of a company's Docs: a file, or an address or folder with many pages. A reading that fails

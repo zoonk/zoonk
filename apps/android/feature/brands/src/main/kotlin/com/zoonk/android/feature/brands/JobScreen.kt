@@ -46,6 +46,7 @@ import com.zoonk.android.ui.scaffold.plusBottom
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.BrandOpening
+import com.zoonk.api.models.BrandOpeningSection
 import kotlinx.coroutines.launch
 
 /** Main's page of one of a company's jobs: apply, or get ready for it. */
@@ -149,7 +150,7 @@ internal fun JobPage(
                 job.team?.let { team -> add { Fact(stringResource(R.string.brands_job_team), team) } }
             },
         )
-        JobAsks(stringResource(R.string.brands_job_work), job.asks)
+        JobAsks(stringResource(R.string.brands_job_work), job.linesOf(BrandOpeningSection.Kind.DOES))
         if (!isOpen) ClosedJobNote()
     }
 }

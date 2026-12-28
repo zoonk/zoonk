@@ -56,6 +56,7 @@ export type {
   MockExam,
   MockExamAnswer,
   OnboardingDraft,
+  OpeningLine,
   Organization,
   PageRequest,
   Plan,

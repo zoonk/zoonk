@@ -1,4 +1,4 @@
-import { db, foundRow } from "@zoonk/db";
+import { asc, db, foundRow } from "@zoonk/db";
 import { getAcademy } from "../brands/academy/get-academy";
 import { PRODUCT_ORDER } from "../brands/products/product-order";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
@@ -95,6 +95,13 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
         columns: { title: true },
         orderBy: { title: "asc" },
         where: { organizationId, status: "open" },
+        with: {
+          lines: {
+            columns: { section: true },
+            orderBy: (row) => [asc(row.section), asc(row.position)],
+            with: { skills: { columns: { skillId: true } }, words: { columns: { text: true } } },
+          },
+        },
       }),
       db.query.items.findMany({
         columns: { content: true },

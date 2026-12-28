@@ -88,6 +88,33 @@ export type BrandClaimOutcome = (typeof BrandClaimOutcome)[keyof typeof BrandCla
 export const BrandOpeningStatus = { open: "open", closed: "closed" } as const;
 export type BrandOpeningStatus = (typeof BrandOpeningStatus)[keyof typeof BrandOpeningStatus];
 
+/** In the order a posting's page shows them. */
+export const OpeningSection = {
+  about: "about",
+  does: "does",
+  asks: "asks",
+  plus: "plus",
+  offers: "offers",
+  steps: "steps",
+  company: "company",
+} as const;
+export type OpeningSection = (typeof OpeningSection)[keyof typeof OpeningSection];
+
+export const OpeningEmployment = {
+  fullTime: "fullTime",
+  partTime: "partTime",
+  contract: "contract",
+  internship: "internship",
+  temporary: "temporary",
+} as const;
+export type OpeningEmployment = (typeof OpeningEmployment)[keyof typeof OpeningEmployment];
+
+export const OpeningWorkMode = { onSite: "onSite", hybrid: "hybrid", remote: "remote" } as const;
+export type OpeningWorkMode = (typeof OpeningWorkMode)[keyof typeof OpeningWorkMode];
+
+export const OpeningPayPeriod = { hour: "hour", month: "month", year: "year" } as const;
+export type OpeningPayPeriod = (typeof OpeningPayPeriod)[keyof typeof OpeningPayPeriod];
+
 export const BrandDocumentOrigin = { site: "site", upload: "upload", github: "github" } as const;
 export type BrandDocumentOrigin = (typeof BrandDocumentOrigin)[keyof typeof BrandDocumentOrigin];
 

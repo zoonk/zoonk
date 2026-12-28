@@ -1,45 +1,80 @@
 "use client";
 
-import { type BrandOpeningView } from "@zoonk/core/brands/openings/contract";
-import { Page, PageTitle } from "@zoonk/learn/_components/page";
+import {
+  type BrandOpeningPlace,
+  type BrandOpeningView,
+} from "@zoonk/core/brands/openings/contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { Fact, FactList, StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@zoonk/ui/components/dropdown-menu";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useLearnerSite } from "../components/learn/learner-site";
-import { CompanyHomeLink } from "./company-home-link";
-import {
-  ClosedJobNote,
-  JobNote,
-  JobWork,
-  OpenJobsLink,
-  PrepareAction,
-  useStartPlan,
-} from "./job-plan";
+import { ProfileHeader } from "../profile/profile-header";
+import { CompanyMain } from "./company-main";
+import { JobFacts } from "./job-facts";
+import { ClosedJobNote, JobNote, OpenJobsLink, PrepareAction, useStartPlan } from "./job-plan";
+import { JobSections } from "./job-sections";
+import { useKnownLines } from "./use-known-lines";
 
-function JobFacts({ job }: { job: BrandOpeningView }) {
+/** One place for each opening of the job, over the button that needs one. */
+function PlacesMenu({
+  places,
+  render,
+  toItem,
+  trigger,
+}: {
+  places: readonly BrandOpeningPlace[];
+  render: React.ReactElement;
+  toItem: (place: BrandOpeningPlace) => React.ComponentProps<typeof DropdownMenuItem>;
+  trigger: React.ReactNode;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={render}>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent align="end" side="top">
+        {places.map((place) => (
+          <DropdownMenuItem key={place.slug} {...toItem(place)}>
+            {place.place}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ApplyAction({ places }: { places: readonly BrandOpeningPlace[] }) {
   const t = useExtracted();
 
-  return (
-    (job.place || job.team) && (
-      <FactList>
-        {job.place && (
-          <Fact label={t({ description: "Over the place a job is in.", message: "Where" })}>
-            {job.place}
-          </Fact>
-        )}
-        {job.team && (
-          <Fact
-            label={t({
-              description: "Over the team of a company that a job is in, such as “Support”.",
-              message: "Team",
-            })}
-          >
-            {job.team}
-          </Fact>
-        )}
-      </FactList>
-    )
+  const words = t({
+    description: "[job] The button that opens a company's own page to apply for a job.",
+    id: "applyForJob",
+    message: "Apply",
+  });
+
+  const className = buttonVariants({ className: "shrink-0", size: "lg", variant: "outline" });
+  const [only, ...others] = places;
+
+  return only && others.length === 0 ? (
+    <a className={className} href={only.applyUrl} rel="noopener">
+      {words}
+    </a>
+  ) : (
+    <PlacesMenu
+      places={places}
+      render={<Button className="shrink-0" size="lg" variant="outline" />}
+      toItem={({ applyUrl }) => ({
+        // oxlint-disable-next-line jsx-a11y/anchor-has-content -- The menu item gives it its words.
+        render: <a href={applyUrl} rel="noopener" />,
+      })}
+      trigger={words}
+    />
   );
 }
 
@@ -63,67 +98,64 @@ export function JobClient({
   const t = useExtracted();
   const { company } = useLearnerSite();
   const { busy, start, stop } = useStartPlan({ companySlug, jobSlug: job.slug });
+  const known = useKnownLines(job.id);
   const isOpen = job.isOpen && stop?.kind !== "closed";
-
   const hasOtherJobs = stop?.kind === "closed" ? stop.hasOpenJobs : true;
+
+  const ready = t({
+    description: "The button on a company's job that makes a short plan to get ready for it.",
+    message: "Get ready",
+  });
 
   const actions = isOpen ? (
     <>
-      <a
-        className={buttonVariants({ className: "shrink-0", size: "lg", variant: "outline" })}
-        href={job.applyUrl}
-        rel="noopener"
-      >
-        {t({
-          description: "[job] The button that opens a company's own page to apply for a job.",
-          id: "applyForJob",
-          message: "Apply",
-        })}
-      </a>
-      <PrepareAction busy={busy} onPrepare={start} stop={stop} upgradeHref={upgradeHref}>
-        {t({
-          description: "The button on a company's job that makes a short plan to get ready for it.",
-          message: "Prepare for it",
-        })}
-      </PrepareAction>
+      <ApplyAction places={job.places} />
+      {job.places.length > 1 && !busy && !stop ? (
+        <PlacesMenu
+          places={job.places}
+          render={<Button className="grow lg:grow-0" size="lg" />}
+          toItem={({ slug }) => ({ onClick: () => start(slug) })}
+          trigger={ready}
+        />
+      ) : (
+        <PrepareAction busy={busy} onPrepare={start} stop={stop} upgradeHref={upgradeHref}>
+          {ready}
+        </PrepareAction>
+      )}
     </>
   ) : (
     jobsHref && hasOtherJobs && <OpenJobsLink href={jobsHref} />
   );
 
-  const note = isOpen && (
-    <JobNote companyName={company?.name ?? ""} isPaidByCompany={job.isPaidByCompany} stop={stop} />
-  );
-
-  const content = (
-    <>
-      <JobFacts job={job} />
-      <JobWork
-        asks={job.asks}
-        title={t({
-          description: "Over the main things someone would do in a company's job.",
-          message: "What you’d do",
-        })}
+  return (
+    <CompanyMain
+      bar={
+        actions && (
+          <BottomBar note={isOpen && stop && <JobNote stop={stop} />}>
+            <BottomBarActions>{actions}</BottomBarActions>
+          </BottomBar>
+        )
+      }
+      className={cn("flex flex-col gap-8 lg:gap-10", !isInApp && "pt-3 lg:pt-6")}
+      isInApp={isInApp}
+    >
+      <ProfileHeader
+        facts={<JobFacts job={job} />}
+        mark={
+          isInApp &&
+          company && (
+            <CompanyMark
+              className="size-11 sm:size-14"
+              color={company.color}
+              logo={company.logo}
+              name={company.name}
+            />
+          )
+        }
+        name={job.title}
       />
       {!isOpen && <ClosedJobNote />}
-    </>
-  );
-
-  return isInApp ? (
-    <Page>
-      <div className="max-w-column flex flex-col gap-8">
-        <PageTitle>{job.title}</PageTitle>
-        {content}
-      </div>
-      {actions && (
-        <BottomBar note={note}>
-          <BottomBarActions>{actions}</BottomBarActions>
-        </BottomBar>
-      )}
-    </Page>
-  ) : (
-    <StepScreen actions={actions} mark={<CompanyHomeLink />} note={note} title={job.title}>
-      {content}
-    </StepScreen>
+      <JobSections known={known} language={job.language} sections={job.sections} />
+    </CompanyMain>
   );
 }

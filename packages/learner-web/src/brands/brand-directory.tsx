@@ -20,7 +20,7 @@ import { PROFILE_CARD_LINK_CLASS, PROFILE_CARD_TITLE_CLASS } from "../company/co
 import { Link } from "../i18n/navigation";
 import { VerifiedMark } from "../profile/verified-mark";
 import { BrandMark } from "./brand-mark";
-import { NewMark, getNewsHref } from "./brand-row";
+import { NewMark, getNewsHref, useNewsTitle } from "./brand-row";
 import { type FollowTarget, sendNewsSeen } from "./follow-request";
 
 type ListedBrand = BrandSummary & { productNames: string[] };
@@ -91,6 +91,7 @@ export function FollowedBrands({
   products: readonly FollowedProduct[];
 }) {
   const t = useExtracted();
+  const toNewsTitle = useNewsTitle();
   const isFound = useIsFound();
 
   const cards = [
@@ -132,7 +133,7 @@ export function FollowedBrands({
                 end={isNew && <NewMark />}
                 href={href}
                 isVerified={isVerified}
-                line={news?.title ?? line}
+                line={news ? toNewsTitle(news) : line}
                 mark={mark}
                 name={name}
                 onClick={isNew ? () => sendNewsSeen(target) : undefined}

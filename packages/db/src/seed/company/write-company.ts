@@ -1,5 +1,6 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { type TransactionClient, foundRow, tables } from "../../index";
+import { OpeningSection } from "../../enums";
+import { type TransactionClient, eq, foundRow, tables } from "../../index";
 import { SEED_PROVENANCE } from "../_utils/provenance";
 import { seedId } from "../_utils/seed-id";
 import { seedAccounts } from "../accounts";
@@ -263,33 +264,84 @@ async function writeProblem({
   });
 }
 
-async function writeOpening(db: TransactionClient, organizationId: string): Promise<void> {
+const OPENING_LINES = {
+  about: [
+    "Small businesses write to us when an invoice worries them. You’re the person who answers, finds out what happened and leaves them calmer than they came.",
+  ],
+  asks: [
+    "You have answered customers in writing before",
+    "Clear, friendly writing, even when someone is upset",
+    "2 years in support or in accounting",
+    "You find your way around a spreadsheet",
+  ],
+  company: [
+    "Marlowick makes invoicing software for people who work for themselves. We’re 24 people in Lisbon and Porto.",
+  ],
+  does: [
+    "Answer customers by email and chat, in plain words",
+    "Find out why an invoice wasn’t paid",
+    "Tell the product team what customers keep asking for",
+  ],
+  offers: ["25 days of vacation", "A laptop and a desk at home"],
+  plus: ["A second language"],
+  steps: ["Send us a page about you", "A call with the support team", "Our answer within a week"],
+} satisfies Record<OpeningSection, string[]>;
+
+async function writeOpening(
+  db: TransactionClient,
+  { now, organizationId }: { now: Date; organizationId: string },
+): Promise<void> {
   const slug = "customer-support-specialist";
 
   const data = {
     applicantsKnow: "They have answered customers in writing before.",
     applyUrl: `${WEBSITE}/jobs/${slug}`,
-    asks: {
-      [LANGUAGE]: [
-        "Answer customers by email and chat, in plain words",
-        "Find out why an invoice wasn’t paid",
-        "Tell the product team what customers keep asking for",
-      ],
-    },
-    place: "Remote",
+    employment: "fullTime" as const,
+    language: LANGUAGE,
+    payCurrency: "EUR",
+    payMax: 42_000,
+    payMin: 36_000,
+    payPeriod: "year" as const,
+    place: "Lisbon, Portugal",
+    postedOn: now.toISOString().slice(0, 10),
     status: "open" as const,
     team: "Support",
     title: "Customer support specialist",
+    workMode: "hybrid" as const,
     ...SEED_PROVENANCE,
   };
 
+  const { id: openingId } = foundRow(
+    await db
+      .insert(tables.brandOpenings)
+      .values({ ...data, organizationId, slug })
+      .onConflictDoUpdate({
+        set: data,
+        target: [tables.brandOpenings.organizationId, tables.brandOpenings.slug],
+      })
+      .returning(),
+  );
+
+  await db.delete(tables.openingLines).where(eq(tables.openingLines.openingId, openingId));
+
+  const lines = Object.values(OpeningSection).flatMap((section) =>
+    OPENING_LINES[section].map((text, position) => ({ position, section, text })),
+  );
+
+  const rows = await db
+    .insert(tables.openingLines)
+    .values(lines.map(({ position, section }) => ({ openingId, position, section })))
+    .returning();
+
   await db
-    .insert(tables.brandOpenings)
-    .values({ ...data, organizationId, slug })
-    .onConflictDoUpdate({
-      set: data,
-      target: [tables.brandOpenings.organizationId, tables.brandOpenings.slug],
-    });
+    .insert(tables.openingLineWords)
+    .values(
+      rows.map(({ id, position, section }) => ({
+        language: LANGUAGE,
+        lineId: id,
+        text: OPENING_LINES[section][position] ?? "",
+      })),
+    );
 }
 
 /**
@@ -308,7 +360,7 @@ export async function writeSeedCompany(
     writeSubscription({ db, now, organizationId }),
     writePage(db, organizationId),
     writeProblem({ db, organizationId, productId }),
-    writeOpening(db, organizationId),
+    writeOpening(db, { now, organizationId }),
     writeSeedPeople(db, { companyId: organizationId, now }),
   ]);
 }

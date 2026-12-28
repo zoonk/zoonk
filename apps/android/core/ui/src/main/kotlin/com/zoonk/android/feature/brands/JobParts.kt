@@ -25,6 +25,12 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.api.models.BrandOpening
+import com.zoonk.api.models.BrandOpeningSection
+
+/** What a job's posting says in one of its sections; empty for one it doesn't have. */
+fun BrandOpening.linesOf(kind: BrandOpeningSection.Kind): List<String> =
+    sections.firstOrNull { it.kind == kind }?.lines.orEmpty().map { it.text }
 
 /** What a job asks for, under the words that fit where it shows. */
 @Composable

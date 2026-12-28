@@ -1,0 +1,154 @@
+import { matchOpeningSkills } from "@zoonk/ai/tasks/brands/match-opening-skills";
+import { db, foundRow, tables } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { skillsFixture } from "@zoonk/testing/fixtures/skills";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
+import { describe, expect, it, vi } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
+import { writeOwnLines } from "./_utils/line-rows";
+import { getOpeningChapterKey } from "./_utils/opening-chapter";
+import { getKnownOpeningLines } from "./get-known-lines";
+import { getBrandOpening } from "./get-openings";
+import { listOwedMatches, matchOpeningLines } from "./match-lines";
+
+vi.mock("@zoonk/ai/tasks/brands/match-opening-skills", () => ({ matchOpeningSkills: vi.fn() }));
+
+const LEARNED = { recallDays: 3, reps: 5, stability: 30 };
+
+/** A job whose two lessons are written: reading a drawing, then programming a machine. */
+async function preparedJob() {
+  const { organization } = await brandSiteFixture();
+  const organizationId = organization.id;
+
+  const opening = foundRow(
+    await db
+      .insert(tables.brandOpenings)
+      .values({
+        applyUrl: "https://apply.example",
+        generatedAt: new Date("2026-01-01"),
+        language: "en",
+        organizationId,
+        slug: "engineer",
+        title: "Engineer",
+      })
+      .returning(),
+  );
+
+  await db.transaction((tx) =>
+    writeOwnLines(tx, {
+      language: "en",
+      lines: [
+        { section: "does", text: "Prove a part on a machine" },
+        { section: "asks", text: "Read drawings and program machines" },
+        { section: "asks", text: "Read drawings" },
+        { section: "asks", text: "5 years of experience" },
+      ],
+      openingId: opening.id,
+    }),
+  );
+
+  const [drawings, machines] = await skillsFixture(["Read a drawing", "Program a machine"]);
+  const skillIds = [foundRow(drawings).id, foundRow(machines).id] as const;
+
+  const chapter = await libraryChapterFixture({
+    identityKey: getOpeningChapterKey(opening.id),
+    organizationId,
+    outlineStatus: "completed",
+  });
+
+  await Promise.all(
+    skillIds.map(async (skillId, position) => {
+      const { lesson } = await playableLessonFixture({ lesson: { organizationId } });
+
+      await Promise.all([
+        chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
+        lessonSkillFixture({ lessonId: lesson.id, skillId }),
+      ]);
+    }),
+  );
+
+  return { brandSlug: organization.slug, opening, organizationId, skillIds };
+}
+
+function answer(lines: number[][]) {
+  vi.mocked(matchOpeningSkills).mockResolvedValueOnce(
+    taskResult({ lines }) as unknown as Awaited<ReturnType<typeof matchOpeningSkills>>,
+  );
+}
+
+async function readAsks({ brandSlug }: { brandSlug: string }) {
+  const job = await getBrandOpening({ brandSlug, language: "en", openingSlug: "engineer" });
+  return job?.sections.find(({ kind }) => kind === "asks")?.lines ?? [];
+}
+
+describe("what someone already has of what a job asks for", () => {
+  it("counts the lessons of each line, and checks one only with all of its skills", async () => {
+    const job = await preparedJob();
+    const { opening, organizationId, skillIds } = job;
+    const match = { language: "en", openingId: opening.id };
+
+    await expect(listOwedMatches(organizationId)).resolves.toStrictEqual([match]);
+
+    answer([[0, 1], [0], []]);
+    await matchOpeningLines(match);
+
+    await expect(listOwedMatches(organizationId)).resolves.toStrictEqual([]);
+
+    const asks = await readAsks(job);
+
+    expect(asks.map(({ lessons }) => lessons)).toStrictEqual([2, 1, 0]);
+
+    const [learner, stranger] = await Promise.all([userFixture(), userFixture()]);
+    await learnerSkillFixture({ ...LEARNED, skillId: skillIds[0], userId: learner.id });
+    const read = () => getKnownOpeningLines({ openingId: opening.id });
+
+    await signInAs(learner);
+
+    await expect(read()).resolves.toStrictEqual({ lineIds: [asks[1]?.id], status: "ready" });
+
+    await signInAs(stranger);
+
+    await expect(read()).resolves.toStrictEqual({ lineIds: [], status: "ready" });
+  });
+
+  it("asks again only about a line the company changed", async () => {
+    const job = await preparedJob();
+    const { opening, organizationId } = job;
+    const match = { language: "en", openingId: opening.id };
+    answer([[0, 1], [0], [1]]);
+    await matchOpeningLines(match);
+
+    await db.transaction((tx) =>
+      writeOwnLines(tx, {
+        language: "en",
+        lines: [
+          { section: "asks", text: "Read drawings" },
+          { section: "asks", text: "Program a five-axis machine" },
+        ],
+        openingId: opening.id,
+        sections: ["asks"],
+      }),
+    );
+
+    await expect(listOwedMatches(organizationId)).resolves.toStrictEqual([match]);
+
+    answer([[1]]);
+    await matchOpeningLines(match);
+
+    expect(vi.mocked(matchOpeningSkills)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ lines: ["Program a five-axis machine"] }),
+    );
+
+    const asks = await readAsks(job);
+
+    expect(asks).toMatchObject([
+      { lessons: 1, text: "Read drawings" },
+      { lessons: 1, text: "Program a five-axis machine" },
+    ]);
+  });
+});

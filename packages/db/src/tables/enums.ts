@@ -62,6 +62,10 @@ import {
   MistakeStatus,
   NewsletterSource,
   OnboardingDraftStatus,
+  OpeningEmployment,
+  OpeningPayPeriod,
+  OpeningSection,
+  OpeningWorkMode,
   PageRequestKind,
   PageRequestState,
   PlanChangeStatus,
@@ -118,6 +122,10 @@ export const brandSiteState = pgEnum("BrandSiteState", [
 export const brandClaimProof = pgEnum("BrandClaimProof", BrandClaimProof);
 export const brandClaimOutcome = pgEnum("BrandClaimOutcome", BrandClaimOutcome);
 export const brandOpeningStatus = pgEnum("BrandOpeningStatus", BrandOpeningStatus);
+export const openingEmployment = pgEnum("OpeningEmployment", OpeningEmployment);
+export const openingPayPeriod = pgEnum("OpeningPayPeriod", OpeningPayPeriod);
+export const openingSection = pgEnum("OpeningSection", OpeningSection);
+export const openingWorkMode = pgEnum("OpeningWorkMode", OpeningWorkMode);
 export const brandDocumentOrigin = pgEnum("BrandDocumentOrigin", BrandDocumentOrigin);
 export const brandDocumentAudience = pgEnum("BrandDocumentAudience", BrandDocumentAudience);
 export const brandDocumentTopic = pgEnum("BrandDocumentTopic", BrandDocumentTopic);

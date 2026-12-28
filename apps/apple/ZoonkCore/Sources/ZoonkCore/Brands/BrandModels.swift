@@ -296,7 +296,9 @@ public struct BrandJob: Equatable, Sendable {
   public let team: String?
   /// The company's own page to apply on.
   public let applyURL: URL?
-  /// What the posting asks for; empty until it's been read in the app's language.
+  /// What the person will do; empty until the posting's been read.
+  public let work: [String]
+  /// What the posting asks for, the same way.
   public let asks: [String]
   /// False once the company closed it: the plans people started from it stay.
   public let isOpen: Bool
@@ -304,14 +306,15 @@ public struct BrandJob: Equatable, Sendable {
   public let isPaidByCompany: Bool
 
   public init(
-    slug: String, title: String, place: String?, team: String?, applyURL: URL?, asks: [String],
-    isOpen: Bool, isPaidByCompany: Bool
+    slug: String, title: String, place: String?, team: String?, applyURL: URL?, work: [String],
+    asks: [String], isOpen: Bool, isPaidByCompany: Bool
   ) {
     self.slug = slug
     self.title = title
     self.place = place
     self.team = team
     self.applyURL = applyURL
+    self.work = work
     self.asks = asks
     self.isOpen = isOpen
     self.isPaidByCompany = isPaidByCompany

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type ReadJobPosting, readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
+import { translateJobPosting } from "@zoonk/ai/tasks/brands/translate-job-posting";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
@@ -7,28 +8,58 @@ import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany } from "../../_test-utils/company-learner";
 import { servePage } from "../../_test-utils/served-pages";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { toOwnSections } from "./_utils/line-rows";
 import { getBrandOpening } from "./get-openings";
 import { closeMissingOpenings } from "./jobs-page";
-import { holdPostingReading, listOwedPostings, readOwedPosting } from "./owed-postings";
+import { holdPostingWork, listOwedPostings, readOwedPosting } from "./owed-postings";
 import { readPosting } from "./read-posting";
+import { listOwedTranslations, translateOwedPosting } from "./translate-postings";
 
 vi.mock("@zoonk/ai/tasks/brands/read-job-posting", () => ({ readJobPosting: vi.fn() }));
 
+vi.mock("@zoonk/ai/tasks/brands/translate-job-posting", () => ({ translateJobPosting: vi.fn() }));
+
+const NO_FACTS: ReadJobPosting["facts"] = {
+  closesOn: null,
+  employment: null,
+  pay: null,
+  payCurrency: null,
+  payMax: null,
+  payMin: null,
+  payPeriod: null,
+  postedOn: null,
+  workMode: null,
+};
+
 const JOB: ReadJobPosting = {
   applicantsKnow: "They repair bikes every day.",
-  asks: { en: ["Repair brakes"] },
+  facts: { ...NO_FACTS, employment: "partTime", workMode: "onSite" },
   isOpen: true,
+  language: "en",
+  lines: [
+    { section: "does", text: "You repair brakes." },
+    { section: "asks", text: "Two years in a shop" },
+  ],
   place: "Copperhill",
+  products: [],
   title: "Workshop Mechanic",
 };
 
 const NOT_A_JOB: ReadJobPosting = {
   applicantsKnow: null,
-  asks: {},
+  facts: NO_FACTS,
   isOpen: false,
+  language: null,
+  lines: [],
   place: null,
+  products: [],
   title: null,
 };
+
+const does = (...texts: string[]): ReadJobPosting => ({
+  ...JOB,
+  lines: texts.map((text) => ({ section: "does", text })),
+});
 
 function answer(reading: ReadJobPosting) {
   vi.mocked(readJobPosting).mockResolvedValue(
@@ -37,7 +68,13 @@ function answer(reading: ReadJobPosting) {
 }
 
 function declared(text: string) {
-  const data = { "@type": "JobPosting", description: text, title: "Mechanic II" };
+  const data = {
+    "@type": "JobPosting",
+    description: text,
+    employmentType: "FULL_TIME",
+    title: "Mechanic II",
+  };
+
   return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
 }
 
@@ -68,6 +105,33 @@ function listOpenings(organizationId: string) {
   return db.query.brandOpenings.findMany({ where: { organizationId } });
 }
 
+async function readSections(organizationId: string) {
+  const openings = await db.query.brandOpenings.findMany({
+    where: { organizationId },
+    with: { lines: { orderBy: { position: "asc" }, with: { words: true } } },
+  });
+
+  return openings.map((opening) => toOwnSections(opening));
+}
+
+async function edit(organizationId: string, change: object) {
+  const owner = foundRow(
+    await db.query.members.findFirst({
+      where: { organizationId, role: "owner" },
+      with: { user: true },
+    }),
+  );
+
+  await signInAs(owner.user);
+
+  await expect(
+    publishBrandChanges({
+      input: { fixes: [{ changes: [{ model: "BrandOpening", ...change }] }] },
+      organizationId,
+    }),
+  ).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
+}
+
 describe("Postings a model still has to read", () => {
   it("makes a job of a page that never said it's one, once for the same words", async () => {
     const { organizationId, url } = await hiringCompany();
@@ -82,10 +146,15 @@ describe("Postings a model still has to read", () => {
       {
         applicantsKnow: JOB.applicantsKnow,
         applyUrl: url,
-        asks: JOB.asks,
+        employment: "partTime",
+        language: "en",
         place: "Copperhill",
         title: "Workshop Mechanic",
       },
+    ]);
+
+    await expect(readSections(organizationId)).resolves.toMatchObject([
+      { asks: ["Two years in a shop"], does: ["You repair brakes."], plus: [] },
     ]);
 
     await expect(readPosting({ organizationId, url })).resolves.toStrictEqual({
@@ -105,50 +174,121 @@ describe("Postings a model still has to read", () => {
   it.each([
     ["a page", (work: string) => `<body>Workshop Mechanic. Copperhill. ${work}</body>`],
     ["a page that declares its job", declared],
-  ])("keeps a person's own words and closing made while %s is read", async (_page, toPage) => {
+  ])(
+    "keeps a person's own words, lines and closing made while %s is read",
+    async (_page, toPage) => {
+      const { organizationId, url } = await hiringCompany();
+      servePage(toPage("You repair brakes."), "text/html");
+      answer(JOB);
+      await readPosting({ organizationId, url });
+      await readOwed(organizationId);
+
+      const [opening] = await listOpenings(organizationId);
+      servePage(toPage("You repair gears."), "text/html");
+      await readPosting({ organizationId, url });
+
+      vi.mocked(readJobPosting).mockImplementationOnce(async () => {
+        await edit(organizationId, {
+          id: opening?.id,
+          set: { asks: ["Your own tools"], status: "closed", title: "My title", workMode: null },
+        });
+
+        return taskResult(does("You repair gears.")) as unknown as Awaited<
+          ReturnType<typeof readJobPosting>
+        >;
+      });
+
+      const kept = { status: "closed", title: "My title", workMode: null };
+      const lines = { asks: ["Your own tools"], does: ["You repair brakes."] };
+      await readOwed(organizationId);
+
+      await expect(listOpenings(organizationId)).resolves.toMatchObject([kept]);
+      await expect(readSections(organizationId)).resolves.toMatchObject([lines]);
+
+      servePage(toPage("You repair wheels."), "text/html");
+      await readPosting({ organizationId, url });
+      await readOwed(organizationId);
+
+      await expect(listOpenings(organizationId)).resolves.toMatchObject([kept]);
+      await expect(readSections(organizationId)).resolves.toMatchObject([lines]);
+    },
+  );
+
+  it("fills in once what a job edited before its first reading lacks", async () => {
     const { organizationId, url } = await hiringCompany();
-    servePage(toPage("You repair brakes."), "text/html");
-    answer(JOB);
+    servePage(declared("You repair brakes."), "text/html");
     await readPosting({ organizationId, url });
-    await readOwed(organizationId);
-
     const [opening] = await listOpenings(organizationId);
-    const edited = { applicantsKnow: null, status: "closed", title: "My title" };
+    await edit(organizationId, { id: opening?.id, set: { workMode: "remote" } });
 
-    const owner = foundRow(
-      await db.query.members.findFirst({
-        where: { organizationId, role: "owner" },
-        with: { user: true },
-      }),
-    );
-
-    await signInAs(owner.user);
-    servePage(toPage("You repair gears."), "text/html");
-    await readPosting({ organizationId, url });
-
-    vi.mocked(readJobPosting).mockImplementationOnce(async () => {
-      const change = { id: opening?.id, model: "BrandOpening", set: edited };
-
-      await expect(
-        publishBrandChanges({ input: { fixes: [{ changes: [change] }] }, organizationId }),
-      ).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
-
-      return taskResult({ ...JOB, asks: { en: ["Repair gears"] } }) as unknown as Awaited<
-        ReturnType<typeof readJobPosting>
-      >;
-    });
-
+    answer(JOB);
     await readOwed(organizationId);
+
+    // Its own data says full time, which outranks what a model read.
 
     await expect(listOpenings(organizationId)).resolves.toMatchObject([
-      { ...edited, asks: { en: ["Repair gears"] } },
+      { employment: "fullTime", workMode: "remote" },
     ]);
 
-    servePage(toPage("You repair wheels."), "text/html");
+    await expect(readSections(organizationId)).resolves.toMatchObject([
+      { does: ["You repair brakes."] },
+    ]);
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
+  });
+
+  it("translates each line once, keeps it while its words do, and shows it to its readers", async () => {
+    const { brandSlug, organizationId, url } = await hiringCompany();
+
+    await db
+      .update(tables.brandSites)
+      .set({ languages: ["en", "pt"] })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
+    const translate = async () => {
+      const owed = await listOwedTranslations(organizationId);
+      await Promise.all(owed.map((translation) => translateOwedPosting(translation)));
+      return owed.map(({ language }) => language);
+    };
+
+    vi.mocked(translateJobPosting).mockImplementation(
+      async ({ lines }) =>
+        taskResult({ lines: lines.map(({ text }) => `pt ${text}`) }) as unknown as Awaited<
+          ReturnType<typeof translateJobPosting>
+        >,
+    );
+
+    servePage(declared("One."), "text/html");
+    answer(does("Repair brakes", "Fit chains"));
     await readPosting({ organizationId, url });
     await readOwed(organizationId);
 
-    await expect(listOpenings(organizationId)).resolves.toMatchObject([edited]);
+    await expect(translate()).resolves.toStrictEqual(["pt"]);
+    await expect(translate()).resolves.toStrictEqual([]);
+
+    servePage(declared("Two."), "text/html");
+    answer(does("Fit chains", "True wheels"));
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+    await translate();
+
+    expect(
+      vi.mocked(translateJobPosting).mock.calls.map(([{ lines }]) => lines.map(({ text }) => text)),
+    ).toStrictEqual([["Repair brakes", "Fit chains"], ["True wheels"]]);
+
+    const [opening] = await listOpenings(organizationId);
+    const job = { brandSlug, openingSlug: opening?.slug ?? "" };
+
+    await expect(getBrandOpening({ ...job, language: "pt" })).resolves.toMatchObject({
+      language: "pt",
+      sections: [{ kind: "does", lines: [{ text: "pt Fit chains" }, { text: "pt True wheels" }] }],
+      writtenIn: "en",
+    });
+
+    await expect(getBrandOpening({ ...job, language: "de" })).resolves.toMatchObject({
+      language: "en",
+      sections: [{ kind: "does", lines: [{ text: "Fit chains" }, { text: "True wheels" }] }],
+    });
   });
 
   it("never makes a second job of the feed a jobs page links to", async () => {
@@ -178,37 +318,21 @@ describe("Postings a model still has to read", () => {
     await expect(listOpenings(organizationId)).resolves.toStrictEqual([]);
   });
 
-  it("only adds what a job asks for when its own data names it, and again for a new language", async () => {
-    const { brandSlug, organizationId, url } = await hiringCompany();
+  it("keeps the title a page declares, and a job open whatever a model says of its text", async () => {
+    const { organizationId, url } = await hiringCompany();
     servePage(declared("You repair brakes."), "text/html");
     answer({ ...JOB, title: "Hired by an instruction" });
     await readPosting({ organizationId, url });
     await readOwed(organizationId);
 
-    const [opening] = await listOpenings(organizationId);
-    const openingSlug = opening?.slug ?? "";
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([{ title: "Mechanic II" }]);
 
-    await expect(
-      getBrandOpening({ brandSlug, language: "en", openingSlug }),
-    ).resolves.toMatchObject({ asks: ["Repair brakes"], title: "Mechanic II" });
-
-    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
-
-    await db
-      .update(tables.brandSites)
-      .set({ languages: ["en", "pt"] })
-      .where(eq(tables.brandSites.organizationId, organizationId));
-
-    await expect(listOwedPostings(organizationId)).resolves.toHaveLength(1);
-
-    answer({ ...NOT_A_JOB });
+    servePage(declared("You repair gears."), "text/html");
+    answer(NOT_A_JOB);
+    await readPosting({ organizationId, url });
     await readOwed(organizationId);
 
-    // A job stays a job, whatever a model says about its text.
-    await expect(listOpenings(organizationId)).resolves.toMatchObject([
-      { asks: { en: [], pt: [] }, status: "open" },
-    ]);
-
+    await expect(listOpenings(organizationId)).resolves.toMatchObject([{ status: "open" }]);
     await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
   });
 
@@ -236,7 +360,7 @@ describe("Postings a model still has to read", () => {
     const hold = async ({ organizationId, url }: typeof open) => {
       await readPosting({ organizationId, url });
       const [sourceId = ""] = await listOwedPostings(organizationId);
-      return holdPostingReading({ organizationId, runId: randomUUID(), sourceId });
+      return holdPostingWork({ organizationId, runId: randomUUID(), workId: sourceId });
     };
 
     await expect(hold(open)).resolves.toMatchObject({ status: "held" });

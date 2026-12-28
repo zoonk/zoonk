@@ -81,6 +81,12 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     create: {
       applicantsKnow: "They have sold to small companies.",
       applyUrl: "https://jobs.example/sales",
+      asks: ["You have led a team"],
+      employment: "fullTime",
+      payCurrency: "EUR",
+      payMax: 62_000,
+      payMin: 54_000,
+      payPeriod: "year",
       title: "Sales lead",
     },
     model: "BrandOpening",
@@ -91,7 +97,9 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     set: {
       applicantsKnow: "They write to customers every day.",
       applyUrl: "https://jobs.example/apply",
+      does: ["Answer customers by chat", "Write help pages"],
       status: "closed",
+      workMode: "hybrid",
     },
   }),
   "BrandPage set": ({ page }) => ({
@@ -191,6 +199,11 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       ),
       version: 1,
     },
+  }),
+  "OpeningLine setCourses": ({ academy, openingLine }) => ({
+    id: openingLine.id,
+    model: "OpeningLine",
+    setCourses: [academy.courses.other.id],
   }),
   "Organization set": ({ organization, organizationId }) => ({
     id: organizationId,

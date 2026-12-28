@@ -114,6 +114,8 @@ export const TASK_WAITS = {
   /** `understand-brand-need` and the library judge, matching one request after another. */
   "match-brand-problems": "learner",
   "match-clip-reading": "soon",
+  /** After a job's lessons are written, while the person is already in the first one. */
+  "match-opening-skills": "soon",
   "member-coverage": "learner",
   "memory-extraction": "soon",
   "memory-gate": "later",
@@ -167,6 +169,7 @@ export const TASK_WAITS = {
   "transcribe-speech": "learner",
   "translate-academy": "learner",
   "translate-exam-words": "learner",
+  "translate-job-posting": "later",
   "understand-brand-need": "learner",
   "understand-goal": "learner",
   "unsafe-prompt": "learner",
