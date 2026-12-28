@@ -4416,18 +4416,18 @@ msgstr "이미 아는 내용이 있나요?"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "mleMdh"
 msgid "Quick test"
-msgstr ""
+msgstr "짧은 진단"
 
 #. The longer of the Focus test's two lengths, on the card or row that offers it.
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "MVOTf7"
 msgid "Full test"
-msgstr ""
+msgstr "전체 진단"
 
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "CUZ1Mu"
 msgid "The full test also finds lessons you can skip."
-msgstr ""
+msgstr "전체 진단에서는 건너뛸 수 있는 레슨도 찾아줘요."
 
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "EZeMmG"

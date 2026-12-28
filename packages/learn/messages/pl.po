@@ -4416,18 +4416,18 @@ msgstr "Znasz już coś z tego?"
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "mleMdh"
 msgid "Quick test"
-msgstr ""
+msgstr "Krótki test"
 
 #. The longer of the Focus test's two lengths, on the card or row that offers it.
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "MVOTf7"
 msgid "Full test"
-msgstr ""
+msgstr "Pełny test"
 
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "CUZ1Mu"
 msgid "The full test also finds lessons you can skip."
-msgstr ""
+msgstr "Pełny test znajduje też lekcje, które możesz pominąć"
 
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "EZeMmG"
