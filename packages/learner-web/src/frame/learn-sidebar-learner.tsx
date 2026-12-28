@@ -16,6 +16,7 @@ import { LearnerAvatar, PendingAccountAvatar } from "../components/account/user-
 import { UserDropdownMenu } from "../components/account/user-dropdown-menu";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { useFrameLearner } from "../components/learner/learner-seed-provider";
+import { SignedInOnly } from "../components/learner/signed-in-only";
 import { VisitorLook } from "../components/learner/visitor-look";
 import { usePathname } from "../i18n/navigation";
 import { useBeltLabel } from "../lib/belt-label";
@@ -122,9 +123,9 @@ function StudySectionView({
 
 function PendingSections() {
   return (
-    <div className="signed-in:contents hidden">
+    <SignedInOnly>
       <StudySectionView />
-    </div>
+    </SignedInOnly>
   );
 }
 
@@ -174,14 +175,13 @@ function PendingSidebarAccount({ visitor }: { visitor: React.ReactNode }) {
   return (
     <>
       <VisitorLook>{visitor}</VisitorLook>
-      <div
-        aria-hidden="true"
-        className="signed-in:flex hidden h-11 w-full items-center gap-1.5 px-1"
-      >
-        <PendingAccountAvatar className="size-6" />
-        <Skeleton className="sidebar-collapsed:hidden h-3 w-20 rounded-sm" />
-        <Skeleton className="sidebar-collapsed:hidden ms-auto h-3 w-14 rounded-sm" />
-      </div>
+      <SignedInOnly>
+        <div aria-hidden="true" className="flex h-11 w-full items-center gap-1.5 px-1">
+          <PendingAccountAvatar className="size-6" />
+          <Skeleton className="sidebar-collapsed:hidden h-3 w-20 rounded-sm" />
+          <Skeleton className="sidebar-collapsed:hidden ms-auto h-3 w-14 rounded-sm" />
+        </div>
+      </SignedInOnly>
     </>
   );
 }
