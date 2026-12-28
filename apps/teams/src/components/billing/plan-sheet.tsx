@@ -6,9 +6,9 @@ import { readOfferAction } from "@/lib/billing-actions";
 import { runsCompany } from "@/lib/places";
 import { safeAsync } from "@zoonk/utils/error";
 import { useCallback, useState } from "react";
+import { countOnPlan } from "./count-on-plan";
 import { PlanSheetContext } from "./plan-sheet-context";
 import { StartPaying } from "./start-paying";
-import { countOnPlan } from "./use-price";
 
 type Shown = { company: string; offer: Offer };
 

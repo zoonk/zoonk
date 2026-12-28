@@ -1,6 +1,7 @@
 "use client";
 
-import { countOnPlan, useAddedPrice, useTeamPrice } from "@/components/billing/use-price";
+import { countOnPlan } from "@/components/billing/count-on-plan";
+import { useAddedPrice, useTeamPrice } from "@/components/billing/use-price";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { useChange } from "@/components/use-change";

@@ -1,7 +1,7 @@
 "use client";
 
+import { countOnPlan } from "@/components/billing/count-on-plan";
 import { StartPaying } from "@/components/billing/start-paying";
-import { countOnPlan } from "@/components/billing/use-price";
 import { type Offer } from "@/lib/billing";
 import {
   ListGroup,

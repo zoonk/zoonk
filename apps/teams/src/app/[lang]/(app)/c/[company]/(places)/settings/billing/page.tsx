@@ -6,7 +6,7 @@ import { MonthTotal } from "@/components/billing/month-total";
 import { PlanActions } from "@/components/billing/plan-actions";
 import { Agreed, PlanNotice } from "@/components/billing/plan-notice";
 import { AddCardButton, OfferLines } from "@/components/billing/start-paying";
-import { countOnPlan } from "@/components/billing/use-price";
+import { countOnPlan } from "@/components/billing/count-on-plan";
 import { WhoSeesBills } from "@/components/billing/who-sees-bills";
 import { OpenAgainButton } from "@/components/data/closing";
 import { getBill, getBillPages, getOffer } from "@/lib/billing";
