@@ -25,7 +25,13 @@ export function ProfileLink({
 }
 
 /** Each network by its own mark, in the order they were given. A page we can't name isn't shown. */
-export function SocialLinks({ className, links }: { className?: string; links: readonly string[] }) {
+export function SocialLinks({
+  className,
+  links,
+}: {
+  className?: string;
+  links: readonly string[];
+}) {
   const pages = links.flatMap((url) => {
     const network = getSocialNetwork(url);
     return network ? [{ ...network, url }] : [];

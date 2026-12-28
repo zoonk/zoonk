@@ -3,18 +3,17 @@
 import { useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
 import { BLOG_LINK, getMenu } from "@zoonk/learner-web/lib/menu";
 import { useExtracted } from "next-intl";
+import { createBrandPaletteItems } from "./command-palette-brand-items";
 import { createChapterPaletteItem, createCoursePaletteItem } from "./command-palette-catalog-items";
 import {
   type PaletteGroup,
   createAskPaletteItem,
-  createBrandPaletteItem,
   createExternalPaletteItem,
   createHelpPaletteItem,
   createLogoutPaletteItem,
   createMockPaletteItem,
   createNavigationPaletteItem,
   createPlanChapterPaletteItem,
-  createProductPaletteItem,
   createStartGoalPaletteItem,
   createSubjectPaletteItem,
   getVisiblePaletteGroups,
@@ -172,34 +171,38 @@ export function usePaletteGroups({
     query,
   }).map((group) => ({ ...group, items: group.items.slice(0, MAX_MOCK_RESULTS) }));
 
-  const catalogItems = [
-    ...results.catalog.courses.map((course) => createCoursePaletteItem(course)),
-    ...results.catalog.chapters.map((chapter) =>
-      createChapterPaletteItem({ chapter, showsCourse: results.catalog.showsCourse }),
+  const searched: PaletteGroup[] = [
+    plan,
+    ...mocks,
+    { id: "brands", items: createBrandPaletteItems(results.brands), label: t("Brands") },
+    {
+      id: "catalog",
+      items: listCatalogItems({ catalog: results.catalog, query }),
+      label: t("In the catalog"),
+    },
+  ].filter((group) => group.items.length > 0);
+
+  return [...placeSearched({ groups, searched }), ...(fallback ? [fallback] : [])];
+}
+
+/** The ones whose title says what was typed come first. */
+function listCatalogItems({
+  catalog,
+  query,
+}: {
+  catalog: PaletteSearchResults["catalog"];
+  query: string;
+}) {
+  return [
+    ...catalog.courses.map((course) => createCoursePaletteItem(course)),
+    ...catalog.chapters.map((chapter) =>
+      createChapterPaletteItem({ chapter, showsCourse: catalog.showsCourse }),
     ),
   ].toSorted(
     (left, right) =>
       Number(matchesPaletteSearch({ query, value: right.label })) -
       Number(matchesPaletteSearch({ query, value: left.label })),
   );
-
-  const brands: PaletteGroup = {
-    id: "brands",
-    items: [
-      ...results.brands.brands.map((brand) => createBrandPaletteItem(brand)),
-      ...results.brands.products.map((product) => createProductPaletteItem(product)),
-    ],
-    label: t("Brands"),
-  };
-
-  const searched: PaletteGroup[] = [
-    plan,
-    ...mocks,
-    brands,
-    { id: "catalog", items: catalogItems, label: t("In the catalog") },
-  ].filter((group) => group.items.length > 0);
-
-  return [...placeSearched({ groups, searched }), ...(fallback ? [fallback] : [])];
 }
 
 function placeSearched({

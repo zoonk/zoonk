@@ -18,12 +18,14 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
   const language = await getAppLocale();
   const place = { language, organizationId: site.organizationId };
 
-  const [name, page, { allCourses: courses, links, topics, writing }, progress] = await Promise.all([
-    getAcademyName({ company: site.name, locale: language }),
-    getSitePage(place),
-    getSiteProfile(place),
-    getPageProgress({ language, site }),
-  ]);
+  const [name, page, { allCourses: courses, links, topics, writing }, progress] = await Promise.all(
+    [
+      getAcademyName({ company: site.name, locale: language }),
+      getSitePage(place),
+      getSiteProfile(place),
+      getPageProgress({ language, site }),
+    ],
+  );
 
   const arriving =
     writing.isWriting || courses.length === 0 || courses.some(({ imageUrl }) => imageUrl === null);

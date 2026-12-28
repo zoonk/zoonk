@@ -34,7 +34,6 @@ export function ProfileMenu({
         {t("Share")}
       </DropdownMenuItem>
       {site && (
-        // oxlint-disable-next-line jsx-a11y/anchor-has-content -- The menu item gives it its words.
         <DropdownMenuItem render={<a href={site} />}>
           <GraduationCapIcon aria-hidden="true" />
           {t({

@@ -13,7 +13,7 @@ const HOME_SEGMENTS = new Set([undefined, "start", "topics"]);
  * own shape. Next.js draws it for each route as it builds.
  */
 export function FirstShape() {
-  const [segment] = useSelectedLayoutSegments().filter((name) => !name.startsWith("("));
+  const segment = useSelectedLayoutSegments().find((name) => !name.startsWith("("));
 
   if (segment === "claim") {
     return <ClaimRoom />;

@@ -1,4 +1,3 @@
-import { CoursesPage } from "@/components/courses-page";
 import { getAcademyName } from "@/lib/academy-name";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { readSitePage } from "@/lib/site";
@@ -30,4 +29,4 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export { CoursesPage as default };
+export { CoursesPage as default } from "@/components/courses-page";

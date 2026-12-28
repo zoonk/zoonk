@@ -25,42 +25,34 @@ import { type ReactNode } from "react";
 import { STAND_INS, type StandIn } from "../../../../../apps/brands/src/lib/stand-ins";
 import { AcademyFrame, ProblemBox, SiteFrame, StepFrame } from "./brand-frame";
 
-type Course = { line: string; picture: string; title: string };
+type Course = { lessonCount: number; picture: string; title: string };
 
-function toCard({ line, picture, title }: Course) {
-  return { imageUrl: `/marketing/brand-courses/${picture}.webp`, line, title };
+function toCard({ lessonCount, picture, title }: Course) {
+  return { imageUrl: `/marketing/brand-courses/${picture}.webp`, lessonCount, title };
 }
 
 /** A company's academy as it opens on a phone, down to where the screen ends. */
 function AcademyPage({
   company,
-  courses: [lead, ...others],
+  courses,
   line,
 }: {
   company: StandIn;
-  courses: [Course, ...Course[]];
+  courses: readonly Course[];
   /** What the company offers. */
   line: string;
 }) {
-  const t = useExtracted("brandDemo");
   const { color } = STAND_INS[company];
 
   return (
     <AcademyFrame company={company}>
-      <main className="flex flex-1 flex-col gap-8 px-4">
-        <div className="flex flex-col gap-1.5 text-center">
-          <h1 className="text-title">
-            {t({
-              description: "The title of an example page: the visitor's own academy.",
-              message: "Your Academy",
-            })}
-          </h1>
-          <p className="text-muted-foreground text-base text-balance">{line}</p>
+      <main className="flex flex-1 flex-col gap-6 px-4 pt-5">
+        <h1 className="text-xl leading-7 font-semibold tracking-tight text-balance">{line}</h1>
+        <div className="grid gap-5">
+          {courses.map((course) => (
+            <CourseCard color={color} course={toCard(course)} href="/" key={course.picture} />
+          ))}
         </div>
-        <CourseCard color={color} course={toCard(lead)} href="/" size="lead" />
-        {others.map((course) => (
-          <CourseCard color={color} course={toCard(course)} href="/" key={course.picture} />
-        ))}
       </main>
     </AcademyFrame>
   );
@@ -73,21 +65,9 @@ export function RoasteryPage() {
     <AcademyPage
       company="roastery"
       courses={[
-        {
-          line: t("Brew it stronger. The ice is part of your water."),
-          picture: "iced-coffee",
-          title: t("Iced coffee that isn’t watery"),
-        },
-        {
-          line: t("Sour means it’s under-brewed. Grind finer first."),
-          picture: "sour-coffee",
-          title: t("Why today’s cup tastes sour"),
-        },
-        {
-          line: t("Keep the bag shut and out of the fridge."),
-          picture: "coffee-bag",
-          title: t("Make a bag taste good to the end"),
-        },
+        { lessonCount: 5, picture: "iced-coffee", title: t("Iced coffee that isn’t watery") },
+        { lessonCount: 6, picture: "sour-coffee", title: t("Why today’s cup tastes sour") },
+        { lessonCount: 4, picture: "coffee-bag", title: t("Make a bag taste good to the end") },
       ]}
       line={t("Fresh coffee, and how to brew it at home.")}
     />
@@ -101,21 +81,9 @@ export function RobotsPage() {
     <AcademyPage
       company="robots"
       courses={[
-        {
-          line: t("One tray lasts minutes. Count how many a night needs."),
-          picture: "night-shift",
-          title: t("Keep a machine running all night"),
-        },
-        {
-          line: t("Move the base before you buy a longer arm."),
-          picture: "robot-reach",
-          title: t("The arm can’t reach the second box"),
-        },
-        {
-          line: t("Rubber fingers hold with less force than steel ones."),
-          picture: "robot-grip",
-          title: t("Pick up a part without marking it"),
-        },
+        { lessonCount: 5, picture: "night-shift", title: t("Keep a machine running all night") },
+        { lessonCount: 6, picture: "robot-reach", title: t("The arm can’t reach the second box") },
+        { lessonCount: 4, picture: "robot-grip", title: t("Pick up a part without marking it") },
       ]}
       line={t("Robot arms for small factories, and how to put them to work.")}
     />
@@ -129,21 +97,13 @@ export function BookingPage() {
     <AcademyPage
       company="booking"
       courses={[
+        { lessonCount: 5, picture: "no-show", title: t("Clients who don’t show up") },
         {
-          line: t("Remind them the day before, while they can still move it."),
-          picture: "no-show",
-          title: t("Clients who don’t show up"),
-        },
-        {
-          line: t("Show your hours in their time, not yours."),
+          lessonCount: 6,
           picture: "two-cities",
           title: t("Get booked by clients in other cities"),
         },
-        {
-          line: t("Block the break first, then open the rest of the day."),
-          picture: "lunch",
-          title: t("Stop working through lunch"),
-        },
+        { lessonCount: 4, picture: "lunch", title: t("Stop working through lunch") },
       ]}
       line={t("A booking page for people who work by the hour.")}
     />
@@ -156,21 +116,9 @@ export function BikesPage() {
   const { color } = STAND_INS.bikes;
 
   const courses = [
-    {
-      line: t("Ease off the pedals for one turn as you shift."),
-      picture: "bike-hill",
-      title: t("Shift before the hill, not on it"),
-    },
-    {
-      line: t("Find what’s in the tire first, or it goes flat again."),
-      picture: "bike-flat",
-      title: t("Fix a flat without a shop"),
-    },
-    {
-      line: t("Clean the rim or the disc before you buy new pads."),
-      picture: "bike-brakes",
-      title: t("Brakes that scream in the rain"),
-    },
+    { lessonCount: 4, picture: "bike-hill", title: t("Shift before the hill, not on it") },
+    { lessonCount: 5, picture: "bike-flat", title: t("Fix a flat without a shop") },
+    { lessonCount: 6, picture: "bike-brakes", title: t("Brakes that scream in the rain") },
   ];
 
   return (

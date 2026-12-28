@@ -43,9 +43,11 @@ type Asking = { box: ToolBoxState; error: GoalError | null };
 
 function useOpenTopic(topics: readonly { id: string; slug: string }[]): string | null {
   const { topic } = useParams<{ topic?: string }>();
-  const slug =
-    topic && URL.canParse(`https://zoonk.com/${topic}`) ? decodeURIComponent(topic) : null;
-  return topics.find((item) => item.slug === slug)?.id ?? null;
+
+  // The browser's own address has the slug encoded, and the server's can have it as written.
+  const open = topics.find(({ slug }) => [slug, encodeURIComponent(slug)].includes(topic ?? ""));
+
+  return open?.id ?? null;
 }
 
 function CourseGrid({
@@ -143,9 +145,9 @@ function Finder({
               )}
               <CourseTopics
                 className={cn(
-                  "max-lg:-me-(--page-gutter) max-lg:[&_[data-slot=horizontal-scroll-content]]:pe-(--page-gutter)",
+                  "max-lg:-me-(--page-gutter) max-lg:**:data-[slot=horizontal-scroll-content]:pe-(--page-gutter)",
                   !isFolded &&
-                    "max-lg:-ms-(--page-gutter) max-lg:[&_[data-slot=horizontal-scroll-content]]:ps-(--page-gutter)",
+                    "max-lg:-ms-(--page-gutter) max-lg:**:data-[slot=horizontal-scroll-content]:ps-(--page-gutter)",
                 )}
                 current={words ? null : topicId}
                 home={home}

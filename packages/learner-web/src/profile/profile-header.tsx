@@ -30,9 +30,7 @@ export function ProfileHeader({
       </h1>
       {(line || facts) && (
         <div className="col-span-2 flex flex-col gap-1 sm:col-span-1 sm:col-start-2">
-          {line && (
-            <p className="text-muted-foreground max-w-2xl text-base text-pretty">{line}</p>
-          )}
+          {line && <p className="text-muted-foreground max-w-2xl text-base text-pretty">{line}</p>}
           {facts && (
             <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-sm">
               {facts}

@@ -15,7 +15,7 @@ export type ProfileTab = {
  * only what's under the tabs changes.
  */
 export function ProfileTabs({ label, tabs }: { label: string; tabs: readonly ProfileTab[] }) {
-  const [current] = useSelectedLayoutSegments().filter((segment) => !segment.startsWith("("));
+  const current = useSelectedLayoutSegments().find((segment) => !segment.startsWith("("));
   const isKnown = tabs.some(({ segment }) => segment === current);
 
   return (

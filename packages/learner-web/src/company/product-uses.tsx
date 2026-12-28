@@ -57,8 +57,10 @@ export async function ProductUses({
 }: Place & { product: Pick<BrandProduct, "about" | "courses" | "howTo" | "name" | "uses"> }) {
   const t = await getExtracted();
   const place = { color, home };
+
   const pick = (ids: readonly string[]) =>
     ids.flatMap((id) => courses.find((course) => course.id === id) ?? []);
+
   const placed = new Set([...howTo, ...uses.flatMap(({ courseIds }) => courseIds)]);
   const others = courses.filter(({ id }) => !placed.has(id));
 

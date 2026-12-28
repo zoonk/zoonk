@@ -41,7 +41,7 @@ const COURSES = [
     title: "Set your price without copying a competitor",
     topicId: "business",
   }),
-  course({ line: "Leave out what you know.", title: "Turn your goal into a plan", isHowTo: true }),
+  course({ isHowTo: true, line: "Leave out what you know.", title: "Turn your goal into a plan" }),
   course({
     line: "Learn it inside a sentence.",
     title: "Words you’ll never say",
@@ -84,12 +84,13 @@ describe(findCourses, () => {
       courses: [
         course({ title: "値段の決め方" }),
         course({ title: "タクシーで話す" }),
-        course({ title: "Cobre sem vergonha", line: "Você não precisa brigar." }),
+        course({ line: "Você não precisa brigar.", title: "Cobre sem vergonha" }),
       ],
       topics: [],
     });
 
     const titles = (words: string) => findCourses({ index: own, words }).map(({ title }) => title);
+
     expect(titles("値段")).toStrictEqual(["値段の決め方"]);
     expect(titles("nao preciso")).toStrictEqual(["Cobre sem vergonha"]);
   });

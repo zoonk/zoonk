@@ -50,21 +50,22 @@ export function CourseTopics({
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
         <HorizontalScrollContent as="ul" className="lg:gap-1.5">
-          {[all, ...topics.map((topic) => ({ ...topic, href: `${home}/topics/${topic.slug}` }))].map(
-            ({ href, id, name }) => (
-              <li key={href} ref={id === current ? reveal : undefined}>
-                <LearnLink
-                  aria-current={id === current ? "page" : undefined}
-                  className={TOGGLE_LINK_CLASS}
-                  href={href}
-                  onClick={onPick}
-                  scroll={false}
-                >
-                  {name}
-                </LearnLink>
-              </li>
-            ),
-          )}
+          {[
+            all,
+            ...topics.map((topic) => ({ ...topic, href: `${home}/topics/${topic.slug}` })),
+          ].map(({ href, id, name }) => (
+            <li key={href} ref={id === current ? reveal : undefined}>
+              <LearnLink
+                aria-current={id === current ? "page" : undefined}
+                className={TOGGLE_LINK_CLASS}
+                href={href}
+                onClick={onPick}
+                scroll={false}
+              >
+                {name}
+              </LearnLink>
+            </li>
+          ))}
         </HorizontalScrollContent>
       </HorizontalScroll>
     </nav>

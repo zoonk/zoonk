@@ -8,15 +8,16 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { formatIsoDate } from "@zoonk/utils/date-format";
 import { SparklesIcon } from "lucide-react";
-import { getFormatter } from "next-intl/server";
 import { cacheLife } from "next/cache";
+import { getAppLocale } from "../i18n/locale";
 
 /** A page that's the same for everyone can't read the clock as it's drawn. */
-async function readThisYear() {
+async function readToday() {
   "use cache";
   cacheLife("catalog");
-  return Promise.resolve(new Date().getUTCFullYear());
+  return new Date().toISOString().slice(0, "2027-01-01".length);
 }
 
 type Update = {
@@ -31,13 +32,11 @@ type Update = {
 
 /** What came out in a product, the newest first. */
 export async function UpdateRows({ updates }: { updates: readonly Update[] }) {
-  const [format, thisYear] = await Promise.all([getFormatter(), readThisYear()]);
+  const [locale, today] = await Promise.all([getAppLocale(), readToday()]);
 
   return (
     <ListGroup as="ul" className="max-w-form">
       {updates.map(({ href, id, isMonthOnly, publishedAt, title }) => {
-        const day = new Date(publishedAt);
-
         const row = (
           <>
             <ListRowIcon>
@@ -47,11 +46,11 @@ export async function UpdateRows({ updates }: { updates: readonly Update[] }) {
               <ListRowTitle>{title}</ListRowTitle>
             </ListRowContent>
             <ListRowTrailing>
-              {format.dateTime(day, {
-                day: isMonthOnly ? undefined : "numeric",
-                month: "short",
-                timeZone: "UTC",
-                year: day.getUTCFullYear() === thisYear ? undefined : "numeric",
+              {formatIsoDate({
+                isoDate: publishedAt.slice(0, today.length),
+                locale,
+                role: isMonthOnly ? "rowMonth" : "row",
+                today,
               })}
             </ListRowTrailing>
           </>
