@@ -195,13 +195,13 @@ msgstr "Recrute des personnes <em>déjà formées.</em>"
 #: src/components/home-company-ideas.tsx
 msgctxt "YG5RuA"
 msgid "Each job gets a whole page: the work, the pay and what you ask for, with the lessons that teach it."
-msgstr ""
+msgstr "Chaque offre d’emploi a sa propre page : le travail, le salaire et les critères, avec les leçons qui y préparent."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
 msgctxt "suuSFv"
 msgid "A job on a company’s page: the pay, the work and what they ask for, with the lessons that teach it."
-msgstr ""
+msgstr "Une offre d’emploi sur la page d’une entreprise : le salaire, le travail et les critères, avec les leçons qui y préparent."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
@@ -213,31 +213,31 @@ msgstr "Le plan de préparation, qui se termine par un entretien d’entraîneme
 #: src/components/home-company-ideas.tsx
 msgctxt "Mvsh0P"
 msgid "A check on someone’s skill means they passed a test on it, on their own."
-msgstr ""
+msgstr "Une coche à côté d’une compétence sur la page de quelqu’un signifie que cette personne a réussi un test sur cette compétence, de son côté."
 
 #. On the companies' site: what a company's page on zoonk.com has besides courses. <em> marks the part on its own line.
 #: src/components/home-company-ideas.tsx
 msgctxt "h32LwN"
 msgid "Your products <em>and your people.</em>"
-msgstr ""
+msgstr "Tes produits <em>et tes équipes.</em>"
 
 #. Under “Your products and your people.”
 #: src/components/home-company-ideas.tsx
 msgctxt "tSF80v"
 msgid "Your page on Zoonk says what each product is for, who works with you, and where else to find you."
-msgstr ""
+msgstr "Ta page sur Zoonk explique à quoi sert chaque produit, qui travaille avec toi et où te trouver ailleurs."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
 msgctxt "uVxzY9"
 msgid "A booking app’s page on Zoonk: its website and links, and what each of its products is for."
-msgstr ""
+msgstr "La page sur Zoonk d’une appli de réservation : son site web et ses liens, ainsi que l’utilité de chacun de ses produits."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
 msgctxt "tx0jN7"
 msgid "The people who work at the booking app, with their jobs."
-msgstr ""
+msgstr "Les personnes qui travaillent pour l’appli de réservation et leurs postes."
 
 #. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
 #: src/components/home-examples.tsx

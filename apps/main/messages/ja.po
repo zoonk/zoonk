@@ -3669,14 +3669,14 @@ msgstr "小論文の一節と、主張を裏付ける方法の提案。"
 #: src/components/marketing/solutions/career-show-it.tsx
 msgctxt "marketing.PsYnVi"
 msgid "A list of skills, with a check on the ones they passed a test for."
-msgstr ""
+msgstr "スキルの一覧。テストに合格したスキルにはチェックが付いています。"
 
 #. Describes a picture of an example person's page, with their jobs.
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.llsjeq"
 msgid "A data analyst’s page, with their jobs and pictures of their work."
-msgstr ""
+msgstr "データアナリストのページ。職歴や仕事の写真が載っています。"
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.kdu-Oo"
@@ -3871,7 +3871,7 @@ msgstr "本番と同じ時間設定の模試。"
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.JTNKX_"
 msgid "Your own page: show what you can do."
-msgstr ""
+msgstr "自分のページで、できることを見せましょう。"
 
 #. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/marketing-heroes.ts
@@ -4114,13 +4114,13 @@ msgstr "模試"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.2Iv4kV"
 msgid "Your work and what you can do"
-msgstr ""
+msgstr "仕事と、できること"
 
 #. A feature's name, as people search for it: a page about one person, for others to open. A web page, not a settings profile.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.KGbGs2"
 msgid "Personal page"
-msgstr ""
+msgstr "個人ページ"
 
 #. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/marketing-names.ts
@@ -4349,13 +4349,13 @@ msgstr "LinkedInに追加できますか？"
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.bE4HTZ"
 msgid "It shows what you finished. To show you know it, take the test on your own, with no hints. Pass, and it has a check on your page."
-msgstr ""
+msgstr "完了した内容がわかります。知識を証明するには、ヒントなしで自分でテストを受けます。合格すると、ページにチェックが付きます。"
 
 #. On the Certificates page: whether a certificate proves somebody's knowledge.
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.BId0cz"
 msgid "Does it prove I know it?"
-msgstr ""
+msgstr "知識の証明になりますか？"
 
 #. The Certificates page's problem, then what a certificate does. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/certificates.tsx
@@ -4996,168 +4996,168 @@ msgstr "本番と同じ時間設定の模試 | Zoonk"
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.0XBr2U"
 msgid "A check means <em>you passed.</em>"
-msgstr ""
+msgstr "チェックは<em>合格の証。</em>"
 
 #. Under “A check means you passed.”
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.3BjfT7"
 msgid "Take a skill’s test on your own, with no hints. Pass, and anyone can open the check to see what it covered."
-msgstr ""
+msgstr "スキルのテストを、ヒントなしで自分で受けます。合格すると、誰でもチェックを開いてテスト内容を確認できます。"
 
 #. Describes a picture of the test behind a skill on somebody's page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.eJBoC1"
 msgid "A passed SQL test: the date, 20 questions, no hints and what it covered."
-msgstr ""
+msgstr "SQLテストの合格記録：日付、20問、ヒントなし、テスト内容。"
 
 #. On the Personal page page, over somebody's projects and what they like. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.Dt02ZV"
 msgid "More than <em>a job title.</em>"
-msgstr ""
+msgstr "<em>肩書きだけじゃない。</em>"
 
 #. Under “More than a job title.”
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.B52yvw"
 msgid "Show what you’ve made, with pictures, and what you like to read, watch, play and do."
-msgstr ""
+msgstr "作ったものを写真付きで紹介し、読みたいもの、見たいもの、遊びたいもの、やりたいことも載せられます。"
 
 #. Describes a picture of an example person's page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.bMqdDw"
 msgid "Things they made, each with a picture and a line about it."
-msgstr ""
+msgstr "作ったものの一覧。それぞれに写真と説明が付いています。"
 
 #. Describes a picture of an example person's page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.CE4O35"
 msgid "What they like: novels, records, chess and baking."
-msgstr ""
+msgstr "好きなもの：小説、レコード、チェス、お菓子作り。"
 
 #. On the Personal page page: over a list of what somebody shows on their page, each thing with a switch. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.UMxexD"
 msgid "You choose <em>what shows.</em>"
-msgstr ""
+msgstr "<em>見せるものは</em>自分で選べます。"
 
 #. Under “You choose what shows.” The file is their CV.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.DROB3Y"
 msgid "Add your CV and we fill in your page, or add one job at a time. Nobody sees it until you publish it."
-msgstr ""
+msgstr "履歴書を追加するとページに内容が入力されます。職歴を一つずつ追加することもできます。公開するまでは誰にも見られません。"
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.Z9yOt_"
 msgid "Each job and skill with a switch, two of them off."
-msgstr ""
+msgstr "職歴とスキルのそれぞれに切り替えスイッチがあり、2つはオフになっています。"
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.QmHB1p"
 msgid "Hand it over <em>in one scan.</em>"
-msgstr ""
+msgstr "<em>読み取るだけで渡せます。</em>"
 
 #. Under “Hand it over in one scan.”: two ways to give somebody the page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.ZRUovb"
 msgid "Hold up the code when you meet someone, or send the link."
-msgstr ""
+msgstr "会った人にコードを見せるか、リンクを送ります。"
 
 #. Describes a picture: a code to scan with a phone's camera.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.Gpasz2"
 msgid "A name, a job and a code that opens the page."
-msgstr ""
+msgstr "名前、職歴、ページを開くコード。"
 
 #. Answers “Can I use it as my resume?”
 #: src/components/marketing/pages/personal-page-questions.ts
 msgctxt "marketing.8Vo_vw"
 msgid "Yes. Send the link instead of a file. It opens on any phone or computer, no account needed, and shows your latest changes."
-msgstr ""
+msgstr "はい。ファイルの代わりにリンクを送れます。アカウントがなくても、スマートフォンやパソコンから開けて、最新の変更内容も見られます。"
 
 #. On the Personal page page. Use your country's everyday word for a resume or CV.
 #: src/components/marketing/pages/personal-page-questions.ts
 msgctxt "marketing.CuMz21"
 msgid "Can I use it as my resume?"
-msgstr ""
+msgstr "履歴書として使えますか？"
 
 #. Answers “Do I need a subscription?” on the Personal page page. Addresses: “zoonk.com/@” never changes; in “name.zoonk.me”, “name” stands for the person’s name and the rest never changes.
 #: src/components/marketing/pages/personal-page-questions.ts
 msgctxt "marketing.9FuVZA"
 msgid "No. Your page is at zoonk.com/@ and your username. With a subscription it also has an address of its own: name.zoonk.me, or a domain you own."
-msgstr ""
+msgstr "いいえ。ページはzoonk.com/@とユーザー名で開けます。サブスクリプションに登録すると、name.zoonk.meや自分のドメインでも開けるようになります。"
 
 #. On the Personal page page: whether having a page takes paying.
 #: src/components/marketing/pages/personal-page-questions.ts
 msgctxt "marketing.5ZMNpn"
 msgid "Do I need a subscription?"
-msgstr ""
+msgstr "サブスクリプションへの登録が必要ですか？"
 
 #. Answers “Can I take a test on something I learned elsewhere?” “It” is a skill.
 #: src/components/marketing/pages/personal-page-questions.ts
 msgctxt "marketing.rK7P5o"
 msgid "Yes, if we have a course on it. Add it to your page, pick your level and take the test."
-msgstr ""
+msgstr "そのスキルのコースがあれば、テストを受けられます。ページに追加して、レベルを選び、テストを受けてください。"
 
 #. On the Personal page page: a skill learned outside Zoonk.
 #: src/components/marketing/pages/personal-page-questions.ts
 msgctxt "marketing.v6UG7R"
 msgid "Can I take a test on something I learned elsewhere?"
-msgstr ""
+msgstr "ほかで学んだこともテストできますか？"
 
 #. Answers “Do you keep my CV?”
 #: src/components/marketing/pages/personal-page-questions.ts
 msgctxt "marketing.fWjij6"
 msgid "No. We read it once to fill in your page, and don’t keep the file."
-msgstr ""
+msgstr "いいえ。ページに入力するために一度読み取りますが、ファイルは保存しません。"
 
 #: src/components/marketing/pages/personal-page-questions.ts
 msgctxt "marketing.qal0Ca"
 msgid "Do you keep my CV?"
-msgstr ""
+msgstr "履歴書を保存しますか？"
 
 #. [personal-page] The Personal page page's button: the visitor starts a page about themselves, for other people to open.
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.c2s1ik"
 msgid "Make your page"
-msgstr ""
+msgstr "ページを作成する"
 
 #. Under “Show what you can do.”: what somebody's own page has, the page other people open at their address.
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.9tDPyD"
 msgid "One page with your work, what you’ve made, what you know and what you like."
-msgstr ""
+msgstr "仕事、作ったもの、知っていること、好きなものをまとめたページ。"
 
 #. The Personal page page's headline: a page that shows other people what the visitor can do. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.nxQ55W"
 msgid "Show what <em>you can do.</em>"
-msgstr ""
+msgstr "<em>できることを</em>見せましょう。"
 
 #. The Personal page page's last question, over the box where a visitor types their goal: something new to learn, to show on their page. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.49vJSY"
 msgid "What will you <em>add next?</em>"
-msgstr ""
+msgstr "次に<em>何を追加しますか？</em>"
 
 #. The Personal page page in search results. Use the words people search for in your country for a resume and a portfolio.
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.T2KW8w"
 msgid "An online resume and portfolio in one: your work, what you’ve made and what you can do. Pass a test and a skill gets a check. Fill it in from your CV. Start free."
-msgstr ""
+msgstr "履歴書とポートフォリオをひとつに。仕事、作ったもの、できることを紹介できます。テストに合格するとスキルにチェックが付きます。履歴書から入力できます。無料で始められます。"
 
 #. The Personal page page's problem, then its answer. <back> marks the first sentence, drawn lighter. “It” is the skill: a test shows they have it.
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.rZvCMC"
 msgid "<back>Anyone can type a skill into a list.</back> Here, you can prove it."
-msgstr ""
+msgstr "<back>スキルなら誰でも一覧に入力できます。</back>ここでは、身につけたことを証明できます。"
 
 #. The Personal page page's title in search results. “Tested” skills are ones the person passed a test for. Use the words people search for in your country for an online resume.
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.iYvpL9"
 msgid "Personal page: an online resume with tested skills | Zoonk"
-msgstr ""
+msgstr "個人ページ：スキルをテストで証明できるオンライン履歴書 | Zoonk"
 
 #. A learner's question to the tutor, in a big chat bubble on the Personal tutor page: a percent change is divided by the starting number.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6562,19 +6562,19 @@ msgstr "転職：希望する仕事を目指す学習計画 | Zoonk"
 #: src/components/marketing/solutions/career-show-it.tsx
 msgctxt "marketing.yKh4Xd"
 msgid "Learn it. <em>Then show it.</em>"
-msgstr ""
+msgstr "<em>学んだことを</em>見せよう。"
 
 #. Under “Learn it. Then show it.” The job is a company's opening on Zoonk; the page is the visitor's own.
 #: src/components/marketing/solutions/career-show-it.tsx
 msgctxt "marketing.C4p3sZ"
 msgid "A company’s job on Zoonk shows which lessons teach what it asks for. Pass a skill’s test, and it gets a check on your page."
-msgstr ""
+msgstr "Zoonkに掲載された企業の求人を見ると、どのレッスンで求められることを学べるかわかります。スキルのテストに合格すると、ページにチェックが付きます。"
 
 #. Describes a picture of a company's job opening.
 #: src/components/marketing/solutions/career-show-it.tsx
 msgctxt "marketing.mguJ8P"
 msgid "A data analyst job: what’s learned already has a check, and the rest says how many lessons teach it."
-msgstr ""
+msgstr "データアナリストの求人：すでに身につけたスキルにはチェックが付き、残りは習得できるレッスン数が表示されています。"
 
 #. {exams} lists exams people in the reader's country study for.
 #: src/components/marketing/solutions/exam-prep.tsx
@@ -7262,7 +7262,7 @@ msgstr "{feature}は、Plusより利用回数が少なくなります"
 #: src/components/pricing/plus-questions.tsx
 msgctxt "-sFUco"
 msgid "A page about you, at zoonk.com/@ and your username"
-msgstr ""
+msgstr "zoonk.com/@とユーザー名で開ける、自分のことを紹介するページ"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "oR4oM-"

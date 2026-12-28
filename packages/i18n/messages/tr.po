@@ -599,6 +599,11 @@ msgctxt "90jr5D"
 msgid "No mock exams for this goal"
 msgstr "Bu hedef için deneme sınavı yok"
 
+#. A belt's color and the level reached on it, beside the belt itself: “Blue 8” is the eighth level of the blue belt.
+msgctxt "93mG-7"
+msgid "Blue {arg1}"
+msgstr "Mavi {arg1}"
+
 #. Button that closes the lesson
 msgctxt "94UJYl"
 msgid "Close lesson"
@@ -923,6 +928,11 @@ msgctxt "FmX4kl"
 msgid "Work email"
 msgstr "İş e-postası"
 
+#. A belt's color and the level reached on it, beside the belt itself: “White 1” is the first level of the white belt.
+msgctxt "FvmJ9A"
+msgid "White {arg1}"
+msgstr "Beyaz {arg1}"
+
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
@@ -1066,6 +1076,11 @@ msgstr "{arg1} için temel konulardan başlanıyor."
 msgctxt "JCFRn7"
 msgid "They say: {arg1}"
 msgstr "Şöyle diyor: {arg1}"
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "JIXAyw"
+msgid "Purple {arg1}"
+msgstr "Mor {arg1}"
 
 #. [topic-list] Says several topics or subjects joined the plan, named as a list
 #. [topic-list] Says several topics or subjects joined the plan. %1$s lists them.
@@ -1256,6 +1271,11 @@ msgctxt "MZD3iY"
 msgid "Google Play couldn’t complete the purchase. Try again."
 msgstr "Google Play satın alma işlemini tamamlayamadı. Tekrar dene."
 
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "Mc4tZn"
+msgid "Yellow {arg1}"
+msgstr "Sarı {arg1}"
+
 #. [item-status] A step of the way to the plan the learner put off
 msgctxt "Mer-F0"
 msgid "Later"
@@ -1352,6 +1372,11 @@ msgstr "Yüklenemedi"
 msgctxt "NxPfuP"
 msgid "You wrote {arg1} on “{arg2}”"
 msgstr "{arg1} cevabını “{arg2}” sorusuna yazdın"
+
+#. When a change didn't save.
+msgctxt "NxTtRQ"
+msgid "That didn’t save. Try again in a moment."
+msgstr "Kaydedilemedi. Birazdan tekrar dene."
 
 #. Beside the cells of uploads a free learner has left, as in "2 uploads left".
 msgctxt "Nzq7pc"
@@ -1633,6 +1658,11 @@ msgstr "Bir sıra öne taşı"
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Cevaplanmadı"
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "TnxuI9"
+msgid "Brown {arg1}"
+msgstr "Kahverengi {arg1}"
 
 #. %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT).
 msgctxt "TqsqNN"
@@ -1918,6 +1948,11 @@ msgctxt "YPhK8J"
 msgid "{arg1} done."
 msgstr "{arg1} tamamlandı."
 
+#. Under a test: what passing it gives, where %1$s is a drawn check mark.
+msgctxt "YQztiS"
+msgid "Pass for a {arg1} on your page"
+msgstr "Sayfanda {arg1} için geçer puan"
+
 #. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and about how many days until its likely date
 msgctxt "YU4V2Y"
 msgid "{arg1} in ~{arg2} days"
@@ -2006,6 +2041,11 @@ msgstr "Sertifika"
 msgctxt "Zw3GLd"
 msgid "Today didn’t load"
 msgstr "Bugün yüklenemedi"
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "Zw8P99"
+msgid "Red {arg1}"
+msgstr "Kırmızı {arg1}"
 
 #. The learner’s displayed choice followed by the lesson question or prompt.
 #. %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt.
@@ -2735,6 +2775,11 @@ msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "Bu kullanıcı adı zaten kullanılıyor."
 
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "lY7LU7"
+msgid "Gray {arg1}"
+msgstr "Gri {arg1}"
+
 msgctxt "lhVyqD"
 msgid "This map can’t be shown. Continue to the next screen."
 msgstr "Bu harita gösterilemiyor. Sonraki ekrana geç."
@@ -2858,6 +2903,11 @@ msgctxt "pJ5ocS"
 msgid "{count, plural, one {# lesson skipped} other {# lessons skipped}}"
 msgstr "{count, plural, one {# ders atlandı} other {# ders atlandı}}"
 
+#. How many questions a test has.
+msgctxt "pUf_yM"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr "{count, plural, one {# soru} other {# soru}}"
+
 #. A plan change: topics came back after missed questions; their names
 msgctxt "pYMkF4"
 msgid "{arg1} are back in your plan: you missed questions on them."
@@ -2942,6 +2992,16 @@ msgctxt "rhcVj4"
 msgid "Move later"
 msgstr "Bir sıra arkaya taşı"
 
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "rjAtf7"
+msgid "Black {arg1}"
+msgstr "Siyah {arg1}"
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "rv25w3"
+msgid "Orange {arg1}"
+msgstr "Turuncu {arg1}"
+
 #. Remove the picture from a project.
 msgctxt "s9qSyk"
 msgid "Remove picture"
@@ -2971,6 +3031,11 @@ msgstr "Bu üniteden başla"
 msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "Planında her {arg1} derste bir kompozisyon pratiği yaptın; her taslağın puanlandı."
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "sfxGYc"
+msgid "Green {arg1}"
+msgstr "Yeşil {arg1}"
 
 #. An edit didn’t save.
 msgctxt "smoTXn"

@@ -12730,13 +12730,13 @@ msgstr "학습 시작"
 #: src/skill-test/skill-test-end.tsx
 msgctxt "y_mpv5"
 msgid "{count, plural, one {topic to go} other {topics to go}}"
-msgstr ""
+msgstr "{count, plural, other {남은 주제}}"
 
 #. [under-its-number] The number is drawn above and never repeated here: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
-msgstr ""
+msgstr "{count, plural, other {남은 영역}}"
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx

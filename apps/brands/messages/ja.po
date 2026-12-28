@@ -195,13 +195,13 @@ msgstr "<em>商品を知っている人を</em>採用する。"
 #: src/components/home-company-ideas.tsx
 msgctxt "YG5RuA"
 msgid "Each job gets a whole page: the work, the pay and what you ask for, with the lessons that teach it."
-msgstr ""
+msgstr "求人ごとに専用ページがあり、仕事内容や給与、応募条件と、それに必要なことを学べるレッスンを掲載できます。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
 msgctxt "suuSFv"
 msgid "A job on a company’s page: the pay, the work and what they ask for, with the lessons that teach it."
-msgstr ""
+msgstr "企業のページにある求人：給与、仕事内容、応募条件と、それに必要なことを学べるレッスン。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
@@ -213,31 +213,31 @@ msgstr "模擬面接で締めくくる、準備用の学習計画。"
 #: src/components/home-company-ideas.tsx
 msgctxt "Mvsh0P"
 msgid "A check on someone’s skill means they passed a test on it, on their own."
-msgstr ""
+msgstr "誰かのスキルに付いたチェックマークは、その人が自分でテストを受けて合格したことを示します。"
 
 #. On the companies' site: what a company's page on zoonk.com has besides courses. <em> marks the part on its own line.
 #: src/components/home-company-ideas.tsx
 msgctxt "h32LwN"
 msgid "Your products <em>and your people.</em>"
-msgstr ""
+msgstr "製品と<em>働く人。</em>"
 
 #. Under “Your products and your people.”
 #: src/components/home-company-ideas.tsx
 msgctxt "tSF80v"
 msgid "Your page on Zoonk says what each product is for, who works with you, and where else to find you."
-msgstr ""
+msgstr "Zoonkのページでは、各製品の用途、一緒に働く人、ほかの情報の掲載先を紹介できます。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
 msgctxt "uVxzY9"
 msgid "A booking app’s page on Zoonk: its website and links, and what each of its products is for."
-msgstr ""
+msgstr "予約アプリのZoonkページ：ウェブサイトやリンク、各製品の用途。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
 msgctxt "tx0jN7"
 msgid "The people who work at the booking app, with their jobs."
-msgstr ""
+msgstr "予約アプリで働く人と、それぞれの職種。"
 
 #. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
 #: src/components/home-examples.tsx

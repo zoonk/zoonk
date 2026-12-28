@@ -195,13 +195,13 @@ msgstr "제품을 <em>이미 아는 사람을 채용하세요.</em>"
 #: src/components/home-company-ideas.tsx
 msgctxt "YG5RuA"
 msgid "Each job gets a whole page: the work, the pay and what you ask for, with the lessons that teach it."
-msgstr ""
+msgstr "각 채용 공고에는 전용 페이지가 있어요. 업무와 급여, 지원자에게 원하는 조건, 필요한 레슨을 한눈에 볼 수 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
 msgctxt "suuSFv"
 msgid "A job on a company’s page: the pay, the work and what they ask for, with the lessons that teach it."
-msgstr ""
+msgstr "기업 페이지에 있는 채용 공고예요. 급여와 업무, 지원자에게 원하는 조건, 필요한 레슨을 담고 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
@@ -213,31 +213,31 @@ msgstr "모의 면접으로 마무리되는 준비 계획."
 #: src/components/home-company-ideas.tsx
 msgctxt "Mvsh0P"
 msgid "A check on someone’s skill means they passed a test on it, on their own."
-msgstr ""
+msgstr "누군가의 기술 옆에 확인 표시가 있으면, 그 사람이 직접 시험을 통과했다는 뜻이에요."
 
 #. On the companies' site: what a company's page on zoonk.com has besides courses. <em> marks the part on its own line.
 #: src/components/home-company-ideas.tsx
 msgctxt "h32LwN"
 msgid "Your products <em>and your people.</em>"
-msgstr ""
+msgstr "제품과 <em>함께하는 사람들.</em>"
 
 #. Under “Your products and your people.”
 #: src/components/home-company-ideas.tsx
 msgctxt "tSF80v"
 msgid "Your page on Zoonk says what each product is for, who works with you, and where else to find you."
-msgstr ""
+msgstr "Zoonk 페이지에서 각 제품의 용도와 함께 일하는 사람들, 다른 곳에서 찾을 수 있는 방법을 알려 줄 수 있어요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
 msgctxt "uVxzY9"
 msgid "A booking app’s page on Zoonk: its website and links, and what each of its products is for."
-msgstr ""
+msgstr "예약 앱의 Zoonk 페이지예요. 웹사이트와 링크, 각 제품의 용도를 보여 줘요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-company-ideas.tsx
 msgctxt "tx0jN7"
 msgid "The people who work at the booking app, with their jobs."
-msgstr ""
+msgstr "예약 앱에서 일하는 사람들과 각자의 직무예요."
 
 #. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
 #: src/components/home-examples.tsx
