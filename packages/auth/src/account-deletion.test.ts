@@ -138,6 +138,41 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     ).resolves.toStrictEqual([{ email: unproved.email }]);
   });
 
+  it("leaves the account's own domain behind, off, to be detached", async () => {
+    const id = randomUUID();
+
+    const user = foundRow(
+      await db
+        .insert(tables.users)
+        .values({ email: `domain-${id}@example.test`, id, name: "Deletion Test User" })
+        .returning(),
+    );
+
+    const domain = foundRow(
+      await db
+        .insert(tables.siteDomains)
+        .values({
+          challenge: id,
+          hostname: `me.${id}.com`,
+          provedAt: new Date(),
+          userId: id,
+          verifiedAt: new Date(),
+        })
+        .returning(),
+    );
+
+    await deleteUserDependenciesBeforeAuthDelete(user);
+    await db.delete(tables.users).where(eq(tables.users.id, id));
+
+    await expect(
+      db.query.siteDomains.findFirst({ where: { id: domain.id } }),
+    ).resolves.toMatchObject({
+      removeOwedAt: expect.any(Date) as Date,
+      userId: null,
+      verifiedAt: null,
+    });
+  });
+
   it("clears the email on feedback the learner sent signed out, and only theirs", async () => {
     const id = randomUUID();
 

@@ -21,7 +21,8 @@ import {
   toSkill,
   toSkillWork,
 } from "../../_utils/skills";
-import { getPersonAddress, getPersonSiteAddress } from "../../addresses/person-addresses";
+import { findSiteAddress } from "../../addresses/find-site-address";
+import { getPersonAddress } from "../../addresses/person-addresses";
 import {
   type PersonSummary,
   type PublicPerson,
@@ -92,7 +93,7 @@ async function toPublicPage(page: PageRows): Promise<PublicPage | null> {
   }
 
   const [products, isSubscriber] = await Promise.all([readInterestProducts(page), hasPlus(userId)]);
-  const site = isSubscriber ? getPersonSiteAddress(username) : null;
+  const site = isSubscriber ? await findSiteAddress({ userId, username }) : null;
   const person = toPersonSummary({ ...page, profile, username });
 
   return {
@@ -122,8 +123,13 @@ async function toPublicPage(page: PageRows): Promise<PublicPage | null> {
   };
 }
 
-async function findPublicPage(where: Filter<"users">): Promise<PublicPage | null> {
+/** Inside a cached read: it's tagged with whose page it is. */
+export async function findPublicPage(where: Filter<"users">): Promise<PublicPage | null> {
   const page = await readPageRows({ rows: "shown", where: { AND: [IS_PUBLIC_PERSON, where] } });
+
+  if (page) {
+    cacheTag(getPersonCacheTag(page.id));
+  }
 
   return page && toPublicPage(page);
 }
@@ -131,14 +137,7 @@ async function findPublicPage(where: Filter<"users">): Promise<PublicPage | null
 async function readPublicPage(username: string): Promise<PublicPage | null> {
   "use cache";
   cacheTag(getPersonNameCacheTag(username));
-
-  const page = await findPublicPage({ username });
-
-  if (page) {
-    cacheTag(getPersonCacheTag(page.userId));
-  }
-
-  return page;
+  return findPublicPage({ username });
 }
 
 /**

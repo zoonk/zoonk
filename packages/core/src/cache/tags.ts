@@ -140,6 +140,11 @@ export function getPersonNameCacheTag(username: string): string {
   return `person-name:${username}`;
 }
 
+/** What's read by a person's own domain, so one nobody had yet opens their page once it's live. */
+export function getPersonHostCacheTag(hostname: string): string {
+  return `person-host:${createHash("sha256").update(hostname).digest("hex")}`;
+}
+
 export function getFollowedPeopleCacheTag(userId: string): string {
   return `followed-people:${userId}`;
 }

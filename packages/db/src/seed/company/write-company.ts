@@ -5,6 +5,7 @@ import { seedId } from "../_utils/seed-id";
 import { seedAccounts } from "../accounts";
 import { libraryIds } from "../library/library-ids";
 import { writeLibraryCourse } from "../library/write-course";
+import { writeSeedPeople } from "../people/write-people";
 import { writeAcademy } from "./company-academy";
 import { PAID_ON_TIME, paidOnTimeCourse } from "./company-course";
 
@@ -289,7 +290,10 @@ async function writeOpening(db: TransactionClient, organizationId: string): Prom
     });
 }
 
-/** An invented company, claimed and subscribed, with one of each thing its page and dashboard show. */
+/**
+ * An invented company, claimed and subscribed, with one of each thing its page and dashboard show, and
+ * invented people, one of whom it confirms worked there.
+ */
 export async function writeSeedCompany(
   db: TransactionClient,
   { now }: { now: Date },
@@ -303,5 +307,6 @@ export async function writeSeedCompany(
     writePage(db, organizationId),
     writeProblem({ db, organizationId, productId }),
     writeOpening(db, organizationId),
+    writeSeedPeople(db, { companyId: organizationId, now }),
   ]);
 }

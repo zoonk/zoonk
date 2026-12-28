@@ -19,7 +19,11 @@ export function isCourseContentTag(tag: string): boolean {
 
 /** Tags of what others see of a person, which Main and the app of people's own addresses share. */
 function isPersonTag(tag: string): boolean {
-  return /^person:[a-f0-9-]{36}$/u.test(tag) || /^person-name:[a-z0-9_]+$/u.test(tag);
+  return (
+    /^person:[a-f0-9-]{36}$/u.test(tag) ||
+    /^person-name:[a-z0-9_]+$/u.test(tag) ||
+    /^person-host:[a-f0-9]{64}$/u.test(tag)
+  );
 }
 
 function isSharedTag(tag: string): boolean {

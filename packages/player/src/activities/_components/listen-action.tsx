@@ -12,7 +12,7 @@ export function ListenAction({ busy, onPress }: { busy?: boolean; onPress: () =>
 
   return (
     <ActivityBarAction busy={busy} onPress={onPress} plays>
-      {t("Listen")}
+      {t({ description: "[play-sound] A button that plays a sound.", message: "Listen" })}
     </ActivityBarAction>
   );
 }
@@ -23,7 +23,15 @@ export function ListenAgain({ onPress }: { onPress: () => void }) {
 
   return (
     <SoundInBar>
-      <Button aria-label={t("Listen")} onClick={onPress} size="icon" variant="outline">
+      <Button
+        aria-label={t({
+          description: "[play-sound] A button that plays a sound.",
+          message: "Listen",
+        })}
+        onClick={onPress}
+        size="icon"
+        variant="outline"
+      >
         <Volume2 aria-hidden="true" />
       </Button>
     </SoundInBar>

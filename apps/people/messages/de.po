@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: next-intl\n"
+"X-Message-Key: msgctxt\n"
+
+#: src/app/global-not-found.tsx
+#: src/components/missing-page.tsx
+#: src/lib/page-metadata.ts
+msgctxt "QRccCM"
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+#: src/app/global-not-found.tsx
+msgctxt "ejEGdx"
+msgid "Home"
+msgstr "Startseite"
+
+#. The years of a job someone still has. {year} is when it started.
+#: src/components/experience.tsx
+msgctxt "qXR2TA"
+msgid "{year} – now"
+msgstr ""
+
+#. What the blue check beside somebody's job means. {company} is where they worked.
+#: src/components/experience.tsx
+msgctxt "jDDdzJ"
+msgid "Confirmed by {company}"
+msgstr ""
+
+#. [do-interest] A kind of interest: things somebody does.
+#: src/components/interests.tsx
+msgctxt "interestKinds.0ceNqw"
+msgid "Do"
+msgstr ""
+
+#. [listen-interest] A kind of interest: music and podcasts.
+#: src/components/interests.tsx
+msgctxt "interestKinds.zhvWvI"
+msgid "Listen"
+msgstr ""
+
+#. [play-interest] A kind of interest: games, sports and instruments.
+#: src/components/interests.tsx
+msgctxt "interestKinds.J3ca41"
+msgid "Play"
+msgstr ""
+
+#. [read-interest] A kind of interest: books.
+#: src/components/interests.tsx
+msgctxt "interestKinds.filwqD"
+msgid "Read"
+msgstr ""
+
+#. [use-interest] A kind of interest: tools and products somebody uses.
+#: src/components/interests.tsx
+msgctxt "interestKinds.yqpcOa"
+msgid "Use"
+msgstr ""
+
+#. [watch-interest] A kind of interest: films and shows.
+#: src/components/interests.tsx
+msgctxt "interestKinds.aaiLWk"
+msgid "Watch"
+msgstr ""
+
+#. [catalog-filter] A filter's first choice: interests of every kind.
+#: src/components/interests.tsx
+msgctxt "zQvVDJ"
+msgid "All"
+msgstr ""
+
+#. A tab on somebody's page: what they like to read, watch, listen to and do.
+#: src/components/interests.tsx
+#: src/lib/tab-titles.ts
+msgctxt "dDDm0f"
+msgid "Interests"
+msgstr ""
+
+#: src/components/missing-page.tsx
+msgctxt "-ybqKO"
+msgid "Nobody has this page yet"
+msgstr ""
+
+#: src/components/missing-page.tsx
+msgctxt "Dq5asf"
+msgid "Zoonk turns what you want to learn into short lessons, and gives you a page to show what you can do."
+msgstr ""
+
+#: src/components/missing-page.tsx
+msgctxt "h2aRXf"
+msgid "See how Zoonk works"
+msgstr ""
+
+#. On somebody's own page: writes to them, by email or where they like.
+#: src/components/person-frame.tsx
+msgctxt "zFegDD"
+msgid "Contact"
+msgstr ""
+
+#. The small Zoonk mark at the foot of somebody's own page.
+#: src/components/person-frame.tsx
+msgctxt "l3_6NX"
+msgid "Made with Zoonk"
+msgstr "Mit Zoonk erstellt"
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/components/person-frame.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr "Datenschutz"
+
+#: src/components/person-frame.tsx
+msgctxt "xkr-zo"
+msgid "Terms"
+msgstr "Nutzungsbedingungen"
+
+#. Over the skills somebody used in a project of theirs.
+#: src/components/project.tsx
+msgctxt "qFHvF9"
+msgid "Skills in it"
+msgstr ""
+
+#: src/components/project.tsx
+msgctxt "uvKiid"
+msgid "More projects"
+msgstr ""
+
+#. On somebody's skill: they passed its test on Zoonk.
+#: src/components/skills.tsx
+msgctxt "4SfHYA"
+msgid "Tested"
+msgstr ""
+
+#: src/components/skills.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# Lektion} other {# Lektionen}}"
+
+#. A tab on somebody's page: where they worked and studied.
+#: src/lib/tab-titles.ts
+msgctxt "qmJ3Wd"
+msgid "Experience"
+msgstr ""
+
+#. A tab on somebody's page: the work they made.
+#: src/lib/tab-titles.ts
+msgctxt "UxTJRa"
+msgid "Projects"
+msgstr ""
+
+#. A tab on somebody's page: what they can do.
+#: src/lib/tab-titles.ts
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "Fähigkeiten"

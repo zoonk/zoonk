@@ -59,24 +59,26 @@ msgctxt "bW7B87"
 msgid "New"
 msgstr "Yeni"
 
-#: src/brands/follow-button.tsx
+#: src/brands/follow-agreement.tsx
 msgctxt "DoRoGn"
 msgid "Follow {brand}?"
 msgstr "{brand} takip edilsin mi?"
 
 #. Asked once, before someone first follows a company: what the company will see about them.
-#: src/brands/follow-button.tsx
+#: src/brands/follow-agreement.tsx
 msgctxt "kzjD7o"
 msgid "{brand} sees your name and email."
 msgstr "{brand} adını ve e-posta adresini görür."
 
-#: src/brands/follow-button.tsx
+#: src/brands/follow-agreement.tsx
 #: src/brands/shared-companies-section.tsx
+#: src/components/confirm-dialog.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "İptal et"
 
 #. The button that follows a brand.
+#: src/brands/follow-agreement.tsx
 #: src/brands/follow-button.tsx
 #: src/brands/profile-follow.tsx
 msgctxt "ieGrWo"
@@ -188,7 +190,9 @@ msgid "Line"
 msgstr "Alt başlık"
 
 #. [item-name] The name of a company or something it has.
+#. [item-name] A DNS record's name.
 #: src/brands/review-words.ts
+#: src/own-domain/record-card.tsx
 msgctxt "itemName"
 msgid "Name"
 msgstr "Ad"
@@ -336,7 +340,7 @@ msgstr "Ürünler"
 #: src/company/course-topics.tsx
 msgctxt "kc79d3"
 msgid "Topics"
-msgstr ""
+msgstr "Konular"
 
 #. In a change to a product's page: the things people do with it, such as “Get paid on time”.
 #: src/brands/review-words.ts
@@ -707,6 +711,18 @@ msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr ""
 
+#. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
+#: src/company/course-finder.tsx
+msgctxt "HO9CY2"
+msgid "No course on this yet."
+msgstr ""
+
+#. On the page of a company that has no courses yet.
+#: src/company/course-finder.tsx
+msgctxt "BDHWkf"
+msgid "No courses yet"
+msgstr ""
+
 #. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
 #: src/company/course-finder.tsx
 msgctxt "xmtnm9"
@@ -718,18 +734,6 @@ msgstr ""
 msgctxt "xmcVZ0"
 msgid "Search"
 msgstr "Ara"
-
-#. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
-#: src/company/course-finder.tsx
-msgctxt "HO9CY2"
-msgid "No course on this yet."
-msgstr ""
-
-#. On the page of a company that has no courses yet.
-#: src/company/course-finder.tsx
-msgctxt "O8L6-P"
-msgid "No courses yet."
-msgstr ""
 
 #. [start-button] Starts a course from its page.
 #. [start-button] Button that starts a learning activity.
@@ -1130,6 +1134,21 @@ msgstr "Oturumun kapandı"
 msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "Devam etmek için giriş yap"
+
+#: src/components/copy-button.tsx
+msgctxt "Hkv-rQ"
+msgid "Copy {what}"
+msgstr "{what} alanını kopyala"
+
+#: src/components/copy-button.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "Kopyala"
+
+#: src/components/copy-button.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Kopyalandı"
 
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/see-plan-press.tsx
@@ -1584,6 +1603,92 @@ msgstr "Neyi başarmak istediğini kendi sözlerinle yaz. Zoonk yalnızca eksik 
 msgctxt "G4ZsrK"
 msgid "Start with your goal"
 msgstr "Hedefinle başla"
+
+#: src/own-domain/domain-field.tsx
+msgctxt "ayl9xI"
+msgid "Use your own domain"
+msgstr "Kendi alan adını kullan"
+
+#. Connects somebody's own web address.
+#: src/own-domain/domain-field.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "Bağlan"
+
+#. Stops using somebody's own web address.
+#: src/own-domain/domain-row.tsx
+msgctxt "qj1uhz"
+msgid "Disconnect"
+msgstr "Bağlantıyı kes"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "SzUdRd"
+msgid "Disconnect {hostname}"
+msgstr "{hostname} bağlantısını kes"
+
+#. {address} is the one their page always has, such as ana.zoonk.me.
+#: src/own-domain/domain-row.tsx
+msgctxt "5RjByw"
+msgid "Links to it stop working. Your page stays at {address}."
+msgstr ""
+
+#: src/own-domain/domain-row.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "Bu alan adını kullanmayı bırakmak istiyor musun?"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "5vRdzM"
+msgid "We can’t find its DNS records anymore"
+msgstr "DNS kayıtlarını artık bulamıyoruz"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "y46LUG"
+msgid "Being disconnected"
+msgstr "Bağlantı kesiliyor"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "8RplvC"
+msgid "We couldn’t load the next record. Come back in a few minutes."
+msgstr ""
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "owdZS7"
+msgid "Your records are there. It opens in a few minutes."
+msgstr ""
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "_ia19C"
+msgid "Add this where you manage {domain}"
+msgstr "Bunu {domain} alan adını yönettiğin yere ekle"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "Bu adresi başka bir sayfa zaten kullanıyor."
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "ZsyLbG"
+msgid "We can’t see it yet. It can take an hour to show."
+msgstr ""
+
+#. Looks for the DNS record somebody added.
+#: src/own-domain/domain-steps.tsx
+msgctxt "bXsKZ1"
+msgid "Check now"
+msgstr "Şimdi kontrol et"
+
+#. A DNS record's type, such as CNAME.
+#: src/own-domain/record-card.tsx
+msgctxt "-U6ozc"
+msgid "Type"
+msgstr "Tür"
+
+#. A DNS record's value.
+#: src/own-domain/record-card.tsx
+msgctxt "GufXy5"
+msgid "Value"
+msgstr "Değer"
 
 #: src/plan/chapter-page.tsx
 msgctxt "LzFnTo"

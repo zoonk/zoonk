@@ -3,24 +3,13 @@
   "version": "10",
   "dialect": "postgres",
   "id": "fbe5e8a3-2783-40d7-8f06-7b475f5552cf",
-  "prevIds": [
-    "eb86addf-8fa6-403a-8be8-5a2a2c5a82f0",
-    "26a22e97-8e14-4909-bf61-e217ed220e6b"
-  ],
+  "prevIds": ["eb86addf-8fa6-403a-8be8-5a2a2c5a82f0", "26a22e97-8e14-4909-bf61-e217ed220e6b"],
   "footprints": [
     {
       "statementType": "alter_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "FollowUpKind"
-      ],
-      "writes": [
-        "s|enum|public.FollowUpKind"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "statementTarget": ["enum", "public", "FollowUpKind"],
+      "writes": ["s|enum|public.FollowUpKind"],
+      "reads": ["n|sch|public"]
     }
   ],
   "deltas": [

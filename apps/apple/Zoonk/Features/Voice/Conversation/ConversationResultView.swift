@@ -410,7 +410,7 @@ struct SpeakButton: View {
       }
     } label: {
       Label {
-        Text("Listen", tableName: "Voice")
+        Text("Listen", tableName: "Voice", comment: "[play-sound] A button that plays a sound")
       } icon: {
         switch state {
         case .loading:

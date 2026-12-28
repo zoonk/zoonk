@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Profile, db, eq, foundRow, tables } from "@zoonk/db";
+import { type Profile, type Project, db, eq, foundRow, tables } from "@zoonk/db";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 import { userFixture } from "./users";
 
@@ -26,4 +26,13 @@ export async function personFixture({
     .then(foundRow);
 
   return { ...user, username };
+}
+
+/** Something they made, shown on their page. */
+export function projectFixture(attrs: FixtureAttrs<Project> & Pick<Project, "userId">) {
+  return db
+    .insert(tables.projects)
+    .values({ isShown: true, position: 0, title: "A folding boat", ...attrs })
+    .returning()
+    .then(foundRow);
 }

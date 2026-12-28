@@ -22,6 +22,7 @@ const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction
       "PRIVATE_BLOB_STORE_ID",
     ],
   },
+  { apps: ["people"], names: ["APP_CACHE_SECRET"] },
   // Sites asks the API for what needs Stripe, so a key that moves money stays out of it.
   { apps: ["admin", "api", "main"], names: ["STRIPE_SECRET_KEY"] },
   { apps: ["api", "main", "sites"], names: ["BRAND_AI_PRICE"] },
@@ -39,8 +40,14 @@ const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction
     ],
     onlyProduction: true,
   },
+  // A person connects their own domain on Main, and the API's daily sweep checks it.
   {
-    apps: ["api", "brands", "main", "sites"],
+    apps: ["api", "main"],
+    names: ["PEOPLE_DOMAINS_TOKEN", "VERCEL_PROJECT_ID_PEOPLE"],
+    onlyProduction: true,
+  },
+  {
+    apps: ["api", "brands", "main", "people", "sites"],
     names: ["NEXT_PUBLIC_SENTRY_DSN", "SENTRY_AUTH_TOKEN"],
     onlyProduction: true,
   },

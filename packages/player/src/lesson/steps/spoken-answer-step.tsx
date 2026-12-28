@@ -138,7 +138,11 @@ function useAnswerMode({ isLocked, onAnswer, step }: LessonStepViewProps<StepOf<
   useQuestionOption(
     !isLocked && canSpeak && mode !== "type" && presented.kind !== "listening" && (
       <DropdownMenuItem
-        aria-label={speaking && canListen ? `${label}. ${t("Listen")}` : label}
+        aria-label={
+          speaking && canListen
+            ? `${label}. ${t({ description: "[play-sound] A button that plays a sound.", message: "Listen" })}`
+            : label
+        }
         onClick={switchMode}
       >
         {speaking ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}

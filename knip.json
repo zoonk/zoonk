@@ -75,6 +75,10 @@
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
+    "apps/people": {
+      "entry": [".eloqnt/config.ts", "src/lib/host-routes.ts!"],
+      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
+    },
     "apps/sites": {
       "ignoreBinaries": ["openssl"],
       "entry": [".eloqnt/config.ts"],

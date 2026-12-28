@@ -42,6 +42,14 @@ async function readEvents(runId: string): Promise<string> {
   return chunks.join("");
 }
 
+async function expectLetGo({ pathname, userId }: Awaited<ReturnType<typeof sentCv>>) {
+  await expect(db.query.profiles.findFirst({ where: { userId } })).resolves.toMatchObject({
+    cvRunId: null,
+  });
+
+  expect(del).toHaveBeenCalledWith(expect.stringContaining(pathname), expect.anything());
+}
+
 describe("reading a CV", () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
@@ -98,17 +106,15 @@ describe("reading a CV", () => {
 
     await expect(readRoles(cv.userId)).resolves.toMatchObject([{ title: "Nursing technician" }]);
 
-    await expect(
-      db.query.profiles.findFirst({ where: { userId: cv.userId } }),
-    ).resolves.toMatchObject({ cvRunId: null });
+    await expectLetGo(cv);
 
-    expect(del).toHaveBeenCalledWith(expect.stringContaining(cv.pathname), expect.anything());
     await expect(readEvents(runId)).resolves.toContain('"cvReady"');
 
     const world = await getWorld();
-    const steps = await world.steps.list({ runId });
+    const steps = JSON.stringify(await world.steps.list({ runId }));
 
-    expect(JSON.stringify(steps)).not.toContain("Nursing");
+    expect(steps).toContain("importCvStep");
+    expect(steps).not.toContain("Nursing");
   });
 
   it("lets go of the page and the file when the reading fails", async () => {
@@ -120,11 +126,8 @@ describe("reading a CV", () => {
 
     await expect(getRun(runId).returnValue).rejects.toThrow();
 
-    await expect(
-      db.query.profiles.findFirst({ where: { userId: cv.userId } }),
-    ).resolves.toMatchObject({ cvRunId: null });
+    await expectLetGo(cv);
 
-    expect(del).toHaveBeenCalledWith(expect.stringContaining(cv.pathname), expect.anything());
     await expect(readEvents(runId)).resolves.toContain('"workflowError"');
     await expect(readRoles(cv.userId)).resolves.toStrictEqual([]);
   });

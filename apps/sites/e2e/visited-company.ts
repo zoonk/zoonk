@@ -89,7 +89,7 @@ export async function openCompany() {
 
   const [domain, subscription] = await Promise.all([
     db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt })
       .returning()
       .then(foundRow),

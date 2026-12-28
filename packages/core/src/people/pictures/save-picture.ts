@@ -90,6 +90,8 @@ async function replacePicture({ target, url, userId }: Place & { url: string | n
         .where(eq(tables.projects.id, target.id));
     }
 
+    await settlePageMission(tx, { userId });
+
     if (profile?.publishedAt) {
       await owePageNotice(tx, { userId });
     }

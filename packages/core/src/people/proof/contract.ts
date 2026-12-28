@@ -1,6 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { profileDateSchema } from "../public/contract";
+import { type ProfileDate } from "../public/contract";
 
 export const WORK_CODE_LENGTH = 6;
 
@@ -27,36 +27,20 @@ export const workEmailProofInputSchema = z
 
 export type WorkEmailProofInput = z.infer<typeof workEmailProofInputSchema>;
 
-const claimedJobShape = {
-  ended: profileDateSchema.nullable(),
-  isCurrent: z.boolean(),
-  started: profileDateSchema.nullable(),
-  title: z.string(),
+type JobRead = {
+  ended: ProfileDate | null;
+  isCurrent: boolean;
+  started: ProfileDate | null;
+  title: string;
 };
 
-export const claimedJobSchema = z
-  .object({
-    ...claimedJobShape,
-    id: uuidSchema(),
-    name: z.string(),
-    photoUrl: z.string().nullable(),
-    username: z.string().meta({ description: "Their page is at `/@{username}`" }),
-  })
-  .meta({
-    description: "A job somebody shows at this company, which its team hasn't answered yet",
-    id: "ClaimedJob",
-  });
+/** A job somebody shows at a company, which its team hasn't answered yet. */
+export type ClaimedJob = JobRead & {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  username: string;
+};
 
-export type ClaimedJob = z.infer<typeof claimedJobSchema>;
-
-export const claimedJobAnswerSchema = z
-  .object({
-    ...claimedJobShape,
-    didIt: z
-      .boolean()
-      .meta({ description: "False takes the company off the job. The person's own words stay" }),
-  })
-  .strict()
-  .meta({ description: "The job as the team read it, and their answer", id: "ClaimedJobAnswer" });
-
-export type ClaimedJobAnswer = z.infer<typeof claimedJobAnswerSchema>;
+/** The job as the team read it, and whether that's what the person did. */
+export type ClaimedJobAnswer = JobRead & { didIt: boolean };

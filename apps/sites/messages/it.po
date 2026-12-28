@@ -17,24 +17,15 @@ msgstr "Smetti di condividere con {brand}"
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
-#: src/components/company-home.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "Offerte di lavoro"
 
-#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
 #: src/app/[host]/[lang]/(site)/(company)/products/[productSlug]/page.tsx
-#: src/components/company-home.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
 msgstr "Novità"
-
-#. Opens the newest thing a company released, from its list of what's new.
-#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
-msgctxt "dHYx3w"
-msgid "Try the newest"
-msgstr "Prova l’ultima novità"
 
 #: src/app/[host]/[lang]/(site)/(company)/products/page.tsx
 #: src/app/[host]/[lang]/dashboard/products/[productId]/page.tsx
@@ -136,6 +127,7 @@ msgstr "Impostazioni"
 #: src/components/dashboard/courses/course-frame.tsx
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
+#: src/components/site-menu.tsx
 #: src/components/site-palette.tsx
 msgctxt "R85gsW"
 msgid "Courses"
@@ -627,9 +619,7 @@ msgid "Check your email"
 msgstr "Controlla la tua email"
 
 #. Asks us to look on the person's website or domain now.
-#. Looks for the DNS records a company added.
 #: src/components/claim-client.tsx
-#: src/components/dashboard/settings/own-domain.tsx
 #: src/components/dashboard/sources/prove-website.tsx
 msgctxt "bXsKZ1"
 msgid "Check now"
@@ -793,12 +783,6 @@ msgstr "Carica un file"
 msgctxt "h3gBkU"
 msgid "Add a tag to your home page"
 msgstr "Aggiungi un tag alla tua home page"
-
-#. Under a company's courses, over a box where someone writes what they want to do instead.
-#: src/components/company-home.tsx
-msgctxt "L-7uUM"
-msgid "Something else in mind?"
-msgstr "Hai in mente qualcos’altro?"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "11DUhG"
@@ -1056,31 +1040,6 @@ msgctxt "k4m7GM"
 msgid "Changes waiting"
 msgstr "Modifiche in attesa"
 
-#: src/components/dashboard/confirm-dialog.tsx
-#: src/components/dashboard/settings/team-list.tsx
-#: src/components/setup/edit-company.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Annulla"
-
-#: src/components/dashboard/copy-button.tsx
-msgctxt "Hkv-rQ"
-msgid "Copy {what}"
-msgstr "Copia {what}"
-
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "Copia"
-
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Copiato"
-
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
 msgid "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}"
@@ -1144,6 +1103,16 @@ msgctxt "47BW_P"
 msgid "What the lesson covers"
 msgstr "Argomenti della lezione"
 
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Copiato"
+
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "Copia"
+
 #. Under “Connect a tool”: title over the words to paste into it once it's there.
 #: src/components/dashboard/courses/ask-your-ai.tsx
 msgctxt "Eqa_mD"
@@ -1155,6 +1124,16 @@ msgstr "Poi incolla questo"
 msgctxt "Wy1Cm4"
 msgid "the request"
 msgstr "la richiesta"
+
+#: src/components/dashboard/courses/change-menu.tsx
+msgctxt "wmFdws"
+msgid "Move up"
+msgstr "Sposta su"
+
+#: src/components/dashboard/courses/change-menu.tsx
+msgctxt "H_r5m6"
+msgid "Move down"
+msgstr "Sposta in basso"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
@@ -1244,12 +1223,10 @@ msgid "Column {number, number}"
 msgstr "Colonna {number, number}"
 
 #. [item-name] The name of a company or something it has.
-#. [item-name] A DNS record's name.
 #. [item-name] A company's name.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
-#: src/components/dashboard/settings/record-card.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/setup/edit-company.tsx
 msgctxt "itemName"
@@ -1432,18 +1409,6 @@ msgstr "Fai scrivere il corso alla tua IA"
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Modifica"
-
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/courses/topic-heading.tsx
-msgctxt "wmFdws"
-msgid "Move up"
-msgstr "Sposta su"
-
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/courses/topic-heading.tsx
-msgctxt "H_r5m6"
-msgid "Move down"
-msgstr "Sposta in basso"
 
 #. Over the topics a course on a company's page can be on.
 #: src/components/dashboard/courses/page-course-row.tsx
@@ -2230,21 +2195,6 @@ msgctxt "5ue7iM"
 msgid "How it helps (optional)"
 msgstr ""
 
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "5vRdzM"
-msgid "We can’t find its DNS records anymore"
-msgstr "Non troviamo più i record DNS di questo dominio"
-
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "y46LUG"
-msgid "Being disconnected"
-msgstr "Scollegamento in corso"
-
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "uogIEz"
-msgid "Waiting for your DNS records"
-msgstr "In attesa dei tuoi record DNS"
-
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "ipTA5m"
 msgid "Last used today"
@@ -2267,9 +2217,7 @@ msgid "Disconnect {name}"
 msgstr "Scollega {name}"
 
 #. Stops an AI tool from reaching a company's page.
-#. Stops using a company's own web address.
 #: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/settings/own-domain.tsx
 msgctxt "qj1uhz"
 msgid "Disconnect"
 msgstr "Scollega"
@@ -2306,64 +2254,6 @@ msgstr "{people, plural, one {# persona ha scritto in questa lingua} other {# pe
 msgctxt "sqZ1KN"
 msgid "Opens in a new tab"
 msgstr "Si apre in una nuova scheda"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "ayl9xI"
-msgid "Use your own domain"
-msgstr "Usa il tuo dominio"
-
-#. Connects a company's own web address.
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "-vVZ_G"
-msgid "Connect"
-msgstr "Collega"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "wQ6R2U"
-msgid "Another page already uses this address."
-msgstr "Un’altra pagina usa già questo indirizzo."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "-oF-cm"
-msgid "We can’t see the records yet. They can take an hour to show."
-msgstr "Non vediamo ancora i record. Potrebbe volerci un’ora."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "_ia19C"
-msgid "Add this where you manage {domain}"
-msgstr "Aggiungi questi record dove gestisci {domain}"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "09S4d7"
-msgid "We couldn’t load the other records. Come back in a few minutes."
-msgstr "Non siamo riusciti a caricare gli altri record. Torna tra qualche minuto."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "SzUdRd"
-msgid "Disconnect {hostname}"
-msgstr "Scollega {hostname}"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "I link a questo dominio smetteranno di funzionare. Il tuo indirizzo zoonk.app resterà attivo."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "Smettere di usare questo dominio?"
-
-#. A DNS record's type, such as CNAME.
-#: src/components/dashboard/settings/record-card.tsx
-msgctxt "-U6ozc"
-msgid "Type"
-msgstr "Tipo"
-
-#. A DNS record's value.
-#: src/components/dashboard/settings/record-card.tsx
-msgctxt "GufXy5"
-msgid "Value"
-msgstr "Valore"
 
 #: src/components/dashboard/settings/role-words.ts
 msgctxt "RGaFUy"
@@ -2466,6 +2356,13 @@ msgstr "Rendi {role}"
 msgctxt "x-ICEY"
 msgid "Cancel the invitation to {email}"
 msgstr "Annulla l’invito a {email}"
+
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/setup/edit-company.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Annulla"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "qJje_s"

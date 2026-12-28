@@ -1,7 +1,7 @@
 import { del, list } from "@vercel/blob";
-import { type Project, db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { personFixture } from "@zoonk/testing/fixtures/people";
+import { personFixture, projectFixture } from "@zoonk/testing/fixtures/people";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
@@ -23,14 +23,6 @@ import {
 } from "./staff-reports";
 
 const OFFENSIVE = { reason: "offensive", words: "" } as const;
-
-function addProject(attrs: Partial<Project> & Pick<Project, "userId">) {
-  return db
-    .insert(tables.projects)
-    .values({ isShown: true, position: 0, title: "A folding boat", ...attrs })
-    .returning()
-    .then(foundRow);
-}
 
 function reportsAbout(personId: string) {
   return db.query.reports.findMany({ where: { personId } });
@@ -72,7 +64,7 @@ describe(reportPage, () => {
       personFixture({ profile: { publishedAt: null } }),
     ]);
 
-    const project = await addProject({ isShown: false, userId: person.id });
+    const project = await projectFixture({ isShown: false, userId: person.id });
     const { username } = person;
     mockSession(null);
 
@@ -130,7 +122,7 @@ describe("what staff do about a page", () => {
     const person = await personFixture({ profile: { showsPhoto: true } });
     const photo = `https://${PUBLIC_IMAGE_HOSTS[0]}/${getPagePictureFolder(person.id)}photo.webp`;
     await db.update(tables.users).set({ image: photo }).where(eq(tables.users.id, person.id));
-    const project = await addProject({ imageUrl: photo, userId: person.id });
+    const project = await projectFixture({ imageUrl: photo, userId: person.id });
 
     mockSession(null);
     await report({ kind: "project", projectId: project.id, username: person.username });

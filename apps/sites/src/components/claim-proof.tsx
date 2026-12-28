@@ -1,8 +1,8 @@
 "use client";
 
+import { CopyButton } from "@zoonk/learner-web/components/copy-button";
 import { useExtracted } from "next-intl";
 import { type Begun, type WebMethod } from "./claim-words";
-import { CopyButton } from "./dashboard/copy-button";
 
 export type Proof = Extract<Begun, { status: "proof" }>;
 

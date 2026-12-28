@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
+import { ownDomainSchema } from "@zoonk/core/people/addresses/own-domain-contract";
 import { ownPageChangeSchema, ownPageSchema } from "@zoonk/core/people/profile/contract";
 import { publicPersonSchema, publicProjectSchema } from "@zoonk/core/people/public/contract";
 import { db, eq, tables } from "@zoonk/db";
@@ -81,6 +82,16 @@ test("somebody fills their own page, and nobody else reads it while it's private
   ]);
 
   expect(missing.map((response) => response.status())).toStrictEqual([404, 404, 404]);
+
+  const domain = await readBody({
+    response: await api.get("/v1/me/page/domain"),
+    schema: ownDomainSchema,
+  });
+
+  expect(domain.domain).toBeNull();
+  expect(domain.manageUrl).toMatch(/\/page\/domain$/u);
+
+  expect((await visitor.get("/v1/me/page/domain")).status()).toBe(401);
 
   await Promise.all([api.dispose(), visitor.dispose()]);
 });

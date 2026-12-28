@@ -26,7 +26,7 @@ const MAX_NAMES_INSIDE = 10;
 const MAX_ADDRESSES = 5;
 /** Zoonk is a company with a page like any other, and only its own website may carry its name. */
 export const OWN_DOMAIN = "zoonk.com";
-const RESERVED = /(?:^|\.)(?:zoonk\.(?:app|dev)|vercel\.app)$/u;
+const RESERVED = /(?:^|\.)(?:zoonk\.(?:app|dev|me)|vercel\.app)$/u;
 
 export function companyAddress(website: string) {
   const value = website.trim();

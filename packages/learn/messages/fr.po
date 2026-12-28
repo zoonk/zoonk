@@ -1174,6 +1174,7 @@ msgstr "Impossible d’ouvrir cette étape. Réessaie."
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/missions/onboarding-mission-steps.tsx
+#: src/missions/page-mission-row.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
@@ -1760,6 +1761,36 @@ msgstr "Solide"
 msgctxt "V8VdhC"
 msgid "Mastered"
 msgstr "Maîtrisé"
+
+#: src/account/username-field.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr ""
 
 #: src/appearance/appearance-screen.tsx
 msgctxt "DPBZhR"
@@ -7537,6 +7568,11 @@ msgctxt "inl5xi"
 msgid "Mission done"
 msgstr "Mission terminée"
 
+#: src/missions/mission-sheet-row.tsx
+msgctxt "QwQ2nI"
+msgid "Next: {step}"
+msgstr "À suivre : {step}"
+
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
 #: src/missions/onboarding-missions-row.tsx
@@ -7717,11 +7753,6 @@ msgid "After a few lessons"
 msgstr "Après quelques leçons"
 
 #: src/missions/onboarding-missions-row.tsx
-msgctxt "QwQ2nI"
-msgid "Next: {step}"
-msgstr "À suivre : {step}"
-
-#: src/missions/onboarding-missions-row.tsx
 msgctxt "g5pc3a"
 msgid "Daily missions start tomorrow."
 msgstr "Les missions quotidiennes commencent demain."
@@ -7763,6 +7794,31 @@ msgstr "Sauter toutes les missions ?"
 msgctxt "v8enB4"
 msgid "Daily missions start tomorrow instead."
 msgstr "Les missions quotidiennes commenceront demain."
+
+#: src/missions/page-mission-row.tsx
+msgctxt "cf6TJW"
+msgid "Say what you do"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "XoZsd5"
+msgid "Add a photo"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr ""
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "EAPzKr"
@@ -12507,6 +12563,7 @@ msgctxt "aUHSNM"
 msgid "(heard as {heard})"
 msgstr "(entendu comme {heard})"
 
+#. [play-sound] A button that plays a sound.
 #: src/speech/listen-buttons.tsx
 msgctxt "zhvWvI"
 msgid "Listen"

@@ -1,9 +1,9 @@
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { NoProducts } from "@/components/dashboard/products/no-products";
 import { ProductRows } from "@/components/dashboard/products/product-rows";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { listTeamProducts } from "@zoonk/core/brands/products/team-products";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

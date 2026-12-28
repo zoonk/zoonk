@@ -12,9 +12,9 @@ const QUALITY = 85;
 export type PictureKind = "photo" | "project";
 
 type PreparedPicture = {
-  /** What the check reads: small, on white, as JPEG. */
+  /** What the check reads: small, as JPEG. */
   forCheck: Buffer;
-  /** What's stored: upright, without the camera's data, as WebP. */
+  /** What's stored: upright, without the camera's data or anything see-through, as WebP. */
   stored: Buffer;
 };
 
@@ -45,11 +45,15 @@ export async function preparePicture({
 }): Promise<PreparedPicture | null> {
   const { data, error } = await safeAsync(async () => {
     const upright = sharp(bytes, { limitInputPixels: MAX_PIXELS }).autoOrient();
-    const stored = await fit({ kind, picture: upright }).webp({ quality: QUALITY }).toBuffer();
+
+    // Words drawn in white on nothing would pass a check on white and show in the dark.
+    const stored = await fit({ kind, picture: upright })
+      .flatten({ background: "white" })
+      .webp({ quality: QUALITY })
+      .toBuffer();
 
     const forCheck = await sharp(stored)
       .resize({ fit: "inside", height: CHECK_EDGE, width: CHECK_EDGE, withoutEnlargement: true })
-      .flatten({ background: "white" })
       .jpeg({ quality: QUALITY })
       .toBuffer();
 

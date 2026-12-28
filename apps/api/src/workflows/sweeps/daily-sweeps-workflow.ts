@@ -7,12 +7,12 @@ import { settleEach } from "../_shared/workflow-report";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { checkOwedDocuments, readDueDocuments } from "../brands/documents/start-document-reading";
 import { startDueOpenings } from "../brands/openings/start-openings";
-import { checkBrandDomains } from "../brands/pages/domain-sweep";
 import { findOwedLogos } from "../brands/pages/logo-sweep";
 import { startOwedBrandPages } from "../brands/pages/page-sweep";
 import { writeOwedBrandWords } from "../brands/words/start-brand-words";
 import { writeOwedSearchTexts } from "../courses/course-details-workflow";
 import { writeOwedCourseLevels } from "../courses/course-outline-workflow";
+import { checkOwnDomains } from "../domains/domain-sweep";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-steps";
 import { startMockSupply } from "../goals/mock-questions-workflow";
@@ -239,7 +239,6 @@ function sweep() {
     access: purgeExpiredAuthRecordsStep(),
     brandDocumentChecks: checkOwedDocuments(),
     brandDocuments: readDueDocuments(),
-    brandDomains: checkBrandDomains(),
     brandHandovers: sweepHandoversStep(),
     brandLogos: findOwedLogos(),
     brandOpenings: startDueOpenings(),
@@ -268,6 +267,7 @@ function sweep() {
     mockSupply: listDueMockGoalsStep().then((goals) =>
       Promise.all(goals.map((goal) => startMockSupply(goal))),
     ),
+    ownDomains: checkOwnDomains(),
     pageRequests: startOwedPageRequests(),
     pictureRedraws: redrawRemovedPictures(),
     pictures: checkOwedPictures(),

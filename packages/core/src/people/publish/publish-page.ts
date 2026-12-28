@@ -13,7 +13,7 @@ import { expirePage, owePageNotice } from "./page-notice";
 
 const MAX_CHECKS = 3;
 
-export type PublishRefusal =
+type PublishRefusal =
   | {
       /** `birthMonth` and `birthYear`: the answer that's still missing. `username`: they have none. */
       needs: "birthMonth" | "birthYear" | "username";
@@ -52,17 +52,18 @@ async function settleAdultDay({
     where: { userId },
   });
 
-  const adultOn = profile?.adultOn ?? findAdultDay({ ...input, today: now });
+  const saved = profile?.adultOn ?? null;
+  const { adultOn, needs } = findAdultDay({ ...input, saved, today: now });
 
-  if (adultOn === "month" || adultOn === "year") {
-    return { needs: adultOn === "month" ? "birthMonth" : "birthYear", status: "incomplete" };
-  }
-
-  if (!profile?.adultOn) {
+  if (adultOn && adultOn.getTime() !== saved?.getTime()) {
     await tx
       .insert(tables.profiles)
       .values({ adultOn, userId })
       .onConflictDoUpdate({ set: { adultOn }, target: tables.profiles.userId });
+  }
+
+  if (needs || !adultOn) {
+    return { needs: needs ?? "birthYear", status: "incomplete" };
   }
 
   return adultOn > now ? { adultOn, status: "tooYoung" } : { adultOn, status: "adult" };
@@ -133,6 +134,7 @@ async function tryPublish({
       .where(matching.profiles({ userId }));
 
     await showTests(tx, userId);
+    await settlePageMission(tx, { userId });
     await owePageNotice(tx, { userId });
     await settlePageMission(tx, { userId });
     return { status: "published" };

@@ -1,11 +1,11 @@
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { ListPages } from "@/components/dashboard/list-pages";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { DocumentRows } from "@/components/dashboard/sources/document-rows";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { listBrandDocuments } from "@zoonk/core/brands/documents/list-brand-documents";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";

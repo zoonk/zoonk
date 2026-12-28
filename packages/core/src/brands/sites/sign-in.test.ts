@@ -22,7 +22,7 @@ async function companyWithDomain() {
 
   await Promise.all([
     db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt: new Date() }),
     subscriptionFixture({ periodStart: new Date(), plan: "brand", referenceId: organizationId }),
   ]);

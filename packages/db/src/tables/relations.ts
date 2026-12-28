@@ -115,13 +115,6 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.brandDocumentSources.documentId,
     }),
   },
-  brandDomains: {
-    organization: r.one.organizations({
-      from: r.brandDomains.organizationId,
-      optional: false,
-      to: r.organizations.id,
-    }),
-  },
   brandGuestSpendDays: {
     organization: r.one.organizations({
       from: r.brandGuestSpendDays.organizationId,
@@ -991,10 +984,6 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.organizations.id,
       to: r.brandDocuments.organizationId,
     }),
-    brandDomain: r.one.brandDomains({
-      from: r.organizations.id,
-      to: r.brandDomains.organizationId,
-    }),
     brandGuestSpend: r.many.brandGuestSpendDays({
       from: r.organizations.id,
       to: r.brandGuestSpendDays.organizationId,
@@ -1044,6 +1033,7 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     reports: r.many.reports({ from: r.organizations.id, to: r.reports.organizationId }),
     sentences: r.many.sentences({ from: r.organizations.id, to: r.sentences.organizationId }),
+    siteDomain: r.one.siteDomains({ from: r.organizations.id, to: r.siteDomains.organizationId }),
     skills: r.many.skills({ from: r.organizations.id, to: r.skills.organizationId }),
     sources: r.many.sources({ from: r.organizations.id, to: r.sources.organizationId }),
     words: r.many.words({ from: r.organizations.id, to: r.words.organizationId }),
@@ -1241,6 +1231,13 @@ export const relations = defineRelations(tables, (r) => ({
   sharedGrades: {
     item: r.one.items({ from: r.sharedGrades.itemId, to: r.items.id }),
     step: r.one.steps({ from: r.sharedGrades.stepId, to: r.steps.id }),
+  },
+  siteDomains: {
+    organization: r.one.organizations({
+      from: r.siteDomains.organizationId,
+      to: r.organizations.id,
+    }),
+    user: r.one.users({ from: r.siteDomains.userId, to: r.users.id }),
   },
   skillOutlineAsks: {
     goal: r.one.goals({ from: r.skillOutlineAsks.goalId, optional: false, to: r.goals.id }),

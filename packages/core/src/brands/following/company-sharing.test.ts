@@ -34,7 +34,7 @@ async function siteLoginFixture({
 
   await Promise.all([
     db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt: new Date() }),
     db.insert(tables.oauthClients).values({ clientId, name: hostname, scopes: [SITE_SCOPE] }),
   ]);

@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { normalizeEmailAddress } from "@zoonk/utils/string";
 import { leaveCompanies } from "./leave-companies";
@@ -75,6 +75,14 @@ function getEmailOTPIdentifiers(email: string) {
  * email. A verified address's newsletter row goes too, since one typed on the blog has no account
  * link; an unverified address may be someone else's. Idempotent, so a later Better Auth failure can be retried.
  */
+/** Its row outlives the account until the daily sweep has detached it, or nobody could connect it again. */
+async function leaveDomain(transaction: TransactionClient, userId: string) {
+  await transaction
+    .update(tables.siteDomains)
+    .set({ removeOwedAt: new Date(), userId: null, verifiedAt: null })
+    .where(eq(tables.siteDomains.userId, userId));
+}
+
 async function deleteLocalUserDependencies({
   email,
   emailVerified,
@@ -107,6 +115,7 @@ async function deleteLocalUserDependencies({
     db.transaction(
       async (transaction) => {
         await leaveCompanies(transaction, userId);
+        await leaveDomain(transaction, userId);
         await anonymizeLearnerRecords({ emails: [email], transaction, userIds: [userId] });
       },
       { timeoutMs: ANONYMIZE_TIMEOUT_MS },

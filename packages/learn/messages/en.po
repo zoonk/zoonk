@@ -1174,6 +1174,7 @@ msgstr "We couldn’t open this step. Try again."
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/missions/onboarding-mission-steps.tsx
+#: src/missions/page-mission-row.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
@@ -1760,6 +1761,36 @@ msgstr "Solid"
 msgctxt "V8VdhC"
 msgid "Mastered"
 msgstr "Mastered"
+
+#: src/account/username-field.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr "This username can’t be a web address"
+
+#: src/account/username-field.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr "With a subscription"
+
+#: src/account/username-field.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr "Username"
+
+#: src/account/username-field.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr "{username} is already taken"
+
+#: src/account/username-field.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr "3–30 characters. Letters a–z, numbers, and underscores only."
+
+#: src/account/username-field.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr "{username} is available"
 
 #: src/appearance/appearance-screen.tsx
 msgctxt "DPBZhR"
@@ -7537,6 +7568,11 @@ msgctxt "inl5xi"
 msgid "Mission done"
 msgstr "Mission done"
 
+#: src/missions/mission-sheet-row.tsx
+msgctxt "QwQ2nI"
+msgid "Next: {step}"
+msgstr "Next: {step}"
+
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
 #: src/missions/onboarding-missions-row.tsx
@@ -7717,11 +7753,6 @@ msgid "After a few lessons"
 msgstr "After a few lessons"
 
 #: src/missions/onboarding-missions-row.tsx
-msgctxt "QwQ2nI"
-msgid "Next: {step}"
-msgstr "Next: {step}"
-
-#: src/missions/onboarding-missions-row.tsx
 msgctxt "g5pc3a"
 msgid "Daily missions start tomorrow."
 msgstr "Daily missions start tomorrow."
@@ -7763,6 +7794,31 @@ msgstr "Skip every mission?"
 msgctxt "v8enB4"
 msgid "Daily missions start tomorrow instead."
 msgstr "Daily missions start tomorrow instead."
+
+#: src/missions/page-mission-row.tsx
+msgctxt "cf6TJW"
+msgid "Say what you do"
+msgstr "Say what you do"
+
+#: src/missions/page-mission-row.tsx
+msgctxt "XoZsd5"
+msgid "Add a photo"
+msgstr "Add a photo"
+
+#: src/missions/page-mission-row.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "Publish"
+
+#: src/missions/page-mission-row.tsx
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr "Add your work"
+
+#: src/missions/page-mission-row.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "Your page"
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "EAPzKr"
@@ -12507,6 +12563,7 @@ msgctxt "aUHSNM"
 msgid "(heard as {heard})"
 msgstr "(heard as {heard})"
 
+#. [play-sound] A button that plays a sound.
 #: src/speech/listen-buttons.tsx
 msgctxt "zhvWvI"
 msgid "Listen"

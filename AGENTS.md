@@ -84,7 +84,6 @@ When you're:
 - **Changing a core capability, a read, caching, admission or follow-ups:** [Core package](packages/core/AGENTS.md), [stored content](.agents/guides/stored-content.md)
 - **Finding, reusing, placing, saving or asking content, whose lesson or question it is:** [Whose content it is](.agents/guides/content-ownership.md)
 - **Reading or changing something of a company's, for a person, their AI or a learner on its site:** [Acting for a company](.agents/guides/company-changes.md)
-- **Reading, changing or showing someone's own page:** [People's pages](.agents/guides/people-pages.md)
 - **Starting AI work a company's learner can reach, or changing a company's bill:** [Who pays](.agents/guides/company-billing.md)
 - **Reading, showing or storing an exam's text:** [Exams in the learner's language](.agents/guides/exam-language.md)
 - **Changing a route, the OpenAPI contract or a workflow:** [API app](apps/api/AGENTS.md)

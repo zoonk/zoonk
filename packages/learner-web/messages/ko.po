@@ -59,24 +59,26 @@ msgctxt "bW7B87"
 msgid "New"
 msgstr "신규"
 
-#: src/brands/follow-button.tsx
+#: src/brands/follow-agreement.tsx
 msgctxt "DoRoGn"
 msgid "Follow {brand}?"
 msgstr "{brand}을(를) 팔로우할까요?"
 
 #. Asked once, before someone first follows a company: what the company will see about them.
-#: src/brands/follow-button.tsx
+#: src/brands/follow-agreement.tsx
 msgctxt "kzjD7o"
 msgid "{brand} sees your name and email."
 msgstr "{brand}에서 이름과 이메일 주소를 확인할 수 있어요."
 
-#: src/brands/follow-button.tsx
+#: src/brands/follow-agreement.tsx
 #: src/brands/shared-companies-section.tsx
+#: src/components/confirm-dialog.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "취소"
 
 #. The button that follows a brand.
+#: src/brands/follow-agreement.tsx
 #: src/brands/follow-button.tsx
 #: src/brands/profile-follow.tsx
 msgctxt "ieGrWo"
@@ -188,7 +190,9 @@ msgid "Line"
 msgstr "소개 문구"
 
 #. [item-name] The name of a company or something it has.
+#. [item-name] A DNS record's name.
 #: src/brands/review-words.ts
+#: src/own-domain/record-card.tsx
 msgctxt "itemName"
 msgid "Name"
 msgstr "이름"
@@ -336,7 +340,7 @@ msgstr "제품"
 #: src/company/course-topics.tsx
 msgctxt "kc79d3"
 msgid "Topics"
-msgstr ""
+msgstr "주제"
 
 #. In a change to a product's page: the things people do with it, such as “Get paid on time”.
 #: src/brands/review-words.ts
@@ -707,6 +711,18 @@ msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr ""
 
+#. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
+#: src/company/course-finder.tsx
+msgctxt "HO9CY2"
+msgid "No course on this yet."
+msgstr ""
+
+#. On the page of a company that has no courses yet.
+#: src/company/course-finder.tsx
+msgctxt "BDHWkf"
+msgid "No courses yet"
+msgstr ""
+
 #. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
 #: src/company/course-finder.tsx
 msgctxt "xmtnm9"
@@ -718,18 +734,6 @@ msgstr ""
 msgctxt "xmcVZ0"
 msgid "Search"
 msgstr "검색"
-
-#. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
-#: src/company/course-finder.tsx
-msgctxt "HO9CY2"
-msgid "No course on this yet."
-msgstr ""
-
-#. On the page of a company that has no courses yet.
-#: src/company/course-finder.tsx
-msgctxt "O8L6-P"
-msgid "No courses yet."
-msgstr ""
 
 #. [start-button] Starts a course from its page.
 #. [start-button] Button that starts a learning activity.
@@ -1130,6 +1134,21 @@ msgstr "로그아웃됐어요"
 msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "계속하려면 로그인하세요"
+
+#: src/components/copy-button.tsx
+msgctxt "Hkv-rQ"
+msgid "Copy {what}"
+msgstr "{what} 복사"
+
+#: src/components/copy-button.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "복사"
+
+#: src/components/copy-button.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "복사됨"
 
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/see-plan-press.tsx
@@ -1584,6 +1603,92 @@ msgstr "이루고 싶은 것을 편한 말로 적어 주세요. Zoonk가 빠진 
 msgctxt "G4ZsrK"
 msgid "Start with your goal"
 msgstr "목표부터 시작하기"
+
+#: src/own-domain/domain-field.tsx
+msgctxt "ayl9xI"
+msgid "Use your own domain"
+msgstr "내 도메인 사용"
+
+#. Connects somebody's own web address.
+#: src/own-domain/domain-field.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "연결"
+
+#. Stops using somebody's own web address.
+#: src/own-domain/domain-row.tsx
+msgctxt "qj1uhz"
+msgid "Disconnect"
+msgstr "연결 해제"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "SzUdRd"
+msgid "Disconnect {hostname}"
+msgstr "{hostname} 연결 해제"
+
+#. {address} is the one their page always has, such as ana.zoonk.me.
+#: src/own-domain/domain-row.tsx
+msgctxt "5RjByw"
+msgid "Links to it stop working. Your page stays at {address}."
+msgstr ""
+
+#: src/own-domain/domain-row.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "이 도메인 사용을 중지할까요?"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "5vRdzM"
+msgid "We can’t find its DNS records anymore"
+msgstr "더 이상 DNS 레코드를 찾을 수 없어요"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "y46LUG"
+msgid "Being disconnected"
+msgstr "연결 해제 중"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "8RplvC"
+msgid "We couldn’t load the next record. Come back in a few minutes."
+msgstr ""
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "owdZS7"
+msgid "Your records are there. It opens in a few minutes."
+msgstr ""
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "_ia19C"
+msgid "Add this where you manage {domain}"
+msgstr "{domain}을(를) 관리하는 곳에 추가하세요"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "다른 페이지에서 이미 이 주소를 사용하고 있어요."
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "ZsyLbG"
+msgid "We can’t see it yet. It can take an hour to show."
+msgstr ""
+
+#. Looks for the DNS record somebody added.
+#: src/own-domain/domain-steps.tsx
+msgctxt "bXsKZ1"
+msgid "Check now"
+msgstr "지금 확인"
+
+#. A DNS record's type, such as CNAME.
+#: src/own-domain/record-card.tsx
+msgctxt "-U6ozc"
+msgid "Type"
+msgstr "유형"
+
+#. A DNS record's value.
+#: src/own-domain/record-card.tsx
+msgctxt "GufXy5"
+msgid "Value"
+msgstr "값"
 
 #: src/plan/chapter-page.tsx
 msgctxt "LzFnTo"

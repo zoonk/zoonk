@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import {
   type BrandClaimProof,
-  type BrandDomain,
+  type SiteDomain,
   type TransactionClient,
   eq,
   foundRow,
@@ -10,10 +10,10 @@ import {
   sql,
   tables,
 } from "@zoonk/db";
+import { oweDomain } from "../../domains/lifecycle";
 import { takeTeamWordsOff } from "../academy/team-courses";
 import { moveBill } from "../billing/move-bill";
 import { endConnections } from "../connections/_utils/end-connections";
-import { oweDomain } from "../domains/lifecycle";
 import { followsOf } from "../following/_utils/follows-of";
 import { lockTeam } from "../team/lock-team";
 import { bringSetupBack, deleteSetup, putSetupAway } from "../team/setup-content";
@@ -22,7 +22,7 @@ import { dropTeamWebsites } from "../websites/drop-proofs";
 
 /** Whoever ran the page before, what they lost with it, and where the rest is kept. */
 export type FormerTeam = {
-  domain: BrandDomain | null;
+  domain: SiteDomain | null;
   emails: string[];
   hiddenId: string;
   planEnded: boolean;
@@ -115,7 +115,7 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   // Once its websites count as nobody's, so no proof leaves with them.
   const setupTags = state === "ready" ? [] : await putSetupAway(tx, move);
 
-  const domain = await oweDomain(tx, organizationId);
+  const domain = await oweDomain(tx, { organizationId });
   const planEnded = await moveBill(tx, move);
 
   foundRow(

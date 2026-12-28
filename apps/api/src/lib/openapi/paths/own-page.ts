@@ -1,3 +1,4 @@
+import { ownDomainSchema } from "@zoonk/core/people/addresses/own-domain-contract";
 import { pageMissionResponseSchema } from "@zoonk/core/people/mission/contract";
 import {
   interestSuggestionsSchema,
@@ -63,6 +64,15 @@ export const ownPagePaths = {
       requestBody: jsonBody(pageDetailsInputSchema),
       responses: writeResponses,
       summary: "Change the top of one's own page",
+    },
+  },
+  "/me/page/domain": {
+    get: {
+      description:
+        "A domain of the person's own that opens their page, which a subscription includes. Connecting one takes changes to its DNS records, so it's done on the web.",
+      operationId: "getOwnDomain",
+      responses: { "200": jsonResponse(ownDomainSchema, "Their domain"), ...readErrors },
+      summary: "Get the person's own domain",
     },
   },
   "/me/page/interest-suggestions": {
