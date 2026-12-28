@@ -6,6 +6,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
+import { writeOwnLines } from "./_utils/line-rows";
 import { getBrandOpening, listBrandOpenings } from "./get-openings";
 import {
   closeMissingOpenings,
@@ -61,6 +62,12 @@ async function hiringCompany() {
 
 function readOpenings(organizationId: string) {
   return db.query.brandOpenings.findMany({ orderBy: { slug: "asc" }, where: { organizationId } });
+}
+
+/** Each row of the company's list, as the places it names. */
+async function listRows(brandSlug: string) {
+  const listed = (await listBrandOpenings(brandSlug)) ?? [];
+  return listed.map(({ places }) => places.map(({ slug }) => slug).join(" ")).toSorted();
 }
 
 describe("Openings from a company's jobs page", () => {
@@ -317,11 +324,13 @@ describe("Openings from a company's jobs page", () => {
     );
 
     const brandSlug = organization.slug;
-    const listed = (await listBrandOpenings(brandSlug)) ?? [];
 
-    expect(
-      listed.map(({ places }) => places.map(({ slug }) => slug).join(" ")).toSorted(),
-    ).toStrictEqual(["houston chicago", "one", "sales", "two"]);
+    await expect(listRows(brandSlug)).resolves.toStrictEqual([
+      "houston chicago",
+      "one",
+      "sales",
+      "two",
+    ]);
 
     await expect(
       getBrandOpening({ brandSlug, language: "en", openingSlug: "houston" }),
@@ -331,6 +340,57 @@ describe("Openings from a company's jobs page", () => {
         { applyUrl: "https://apply.example/houston", slug: "houston" },
         { applyUrl: "https://apply.example/chicago", slug: "chicago" },
       ],
+    });
+  });
+
+  it("shows each place on its own once its pay, hours or requirements differ", async () => {
+    const { organization } = await brandSiteFixture();
+    const brandSlug = organization.slug;
+
+    const rows = await db
+      .insert(tables.brandOpenings)
+      .values(
+        [
+          { pay: "$24 per hour", place: "Houston", slug: "houston", workMode: "onSite" as const },
+          { pay: "$35 per hour", place: "Chicago", slug: "chicago", workMode: "remote" as const },
+          { pay: "$35 per hour", place: "Dallas", slug: "dallas", workMode: "remote" as const },
+          { pay: "$35 per hour", place: "Austin", slug: "austin", workMode: "remote" as const },
+        ].map((opening) => ({
+          ...opening,
+          applyUrl: `https://apply.example/${opening.slug}`,
+          language: "en",
+          organizationId: organization.id,
+          title: "Field Technician",
+        })),
+      )
+      .returning();
+
+    await db.transaction(async (tx) => {
+      for (const { id: openingId, slug } of rows) {
+        // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
+        await writeOwnLines(tx, {
+          language: "en",
+          lines: [
+            { section: "about", text: `Join our shop in ${slug}` },
+            { section: "asks", text: slug === "austin" ? "A pilot's license" : "Weld steel" },
+          ],
+          openingId,
+        });
+      }
+    });
+
+    await expect(listRows(brandSlug)).resolves.toStrictEqual([
+      "austin",
+      "chicago dallas",
+      "houston",
+    ]);
+
+    await expect(
+      getBrandOpening({ brandSlug, language: "en", openingSlug: "houston" }),
+    ).resolves.toMatchObject({
+      pay: { words: "$24 per hour" },
+      places: [{ applyUrl: "https://apply.example/houston", slug: "houston" }],
+      workMode: "onSite",
     });
   });
 });

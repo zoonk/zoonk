@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
-import { undoBrandChanges } from "../changes/publish-brand-changes";
+import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { publishEdits } from "../changes/publish-edits";
 import { getTeamProduct } from "./team-products";
 
@@ -84,5 +84,26 @@ describe("a product's page as its team edits it", () => {
     await expect(getTeamProduct({ organizationId, productId: product.id })).resolves.toStrictEqual({
       status: "notFound",
     });
+  });
+
+  it("adds a use once however often one press of Add arrives", async () => {
+    const { organizationId, owner, product } = await companyWorld();
+    await signInAs(owner);
+    const title = "Prepare a cash flow report";
+
+    const words = { en: { line: null, title } };
+    const change = { create: { productId: product.id, words }, model: "ProductUse" };
+    const input = { fixes: [{ changes: [change] }], requestKey: randomUUID() };
+    const press = () => publishBrandChanges({ input, organizationId });
+
+    await Promise.all([press(), press()]);
+
+    await expect(press()).resolves.toMatchObject({ status: "published" });
+
+    const page = await getTeamProduct({ organizationId, productId: product.id });
+
+    expect(
+      page.status === "ready" && page.uses.filter((use) => use.words?.title === title),
+    ).toHaveLength(1);
   });
 });

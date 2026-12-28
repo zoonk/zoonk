@@ -139,6 +139,7 @@ const NOT_FIXED: Record<string, string> = {
   PlanChange: ONE_LEARNERS,
   PlanChangeSnapshot: ONE_LEARNERS,
   PlanItem: ONE_LEARNERS,
+  PostingWork: BOOKKEEPING,
   Profile: PERSON_OWN,
   ProfileAnswer: ONE_LEARNERS,
   ProfileLink: PERSON_OWN,
