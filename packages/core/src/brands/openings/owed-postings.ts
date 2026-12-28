@@ -22,11 +22,22 @@ import { writeOwnLines } from "./_utils/line-rows";
 import { NO_FACTS, fillFacts, isPastDay } from "./_utils/opening-facts";
 import { isCompanyJobsAddress } from "./_utils/posting-links";
 import { createOpening, getPostingKeys, writeUneditedOpening } from "./_utils/posting-rows";
+import { type PostingWork, countPostingFailure, keepOwed } from "./_utils/posting-work";
 
 /** A long posting read by the priciest model of the chain. */
 const READING_MICROS = 10_000;
 
 type OwedPosting = { organizationId: string; sourceId: string };
+
+function toReading({
+  organizationId,
+  source: { contentHash, id },
+}: {
+  organizationId: string;
+  source: Pick<Source, "contentHash" | "id">;
+}): PostingWork {
+  return { id: `read:${id}`, organizationId, revision: contentHash };
+}
 
 function findSite(organizationId: string) {
   return db.query.brandSites
@@ -68,11 +79,11 @@ export async function listOwedPostings(organizationId: string): Promise<string[]
 
   const [pages, openings] = await Promise.all([
     db.query.sources.findMany({
-      columns: { id: true, url: true },
+      columns: { contentHash: true, id: true, url: true },
       where: { identityKey: { like: `${getPostingKeys(organizationId)}%` }, readState: "owed" },
     }),
     db.query.brandOpenings.findMany({
-      columns: { postingUrl: true, sourceId: true },
+      columns: { postingUrl: true },
       where: {
         ...UNREAD_LINES,
         organizationId,
@@ -80,18 +91,32 @@ export async function listOwedPostings(organizationId: string): Promise<string[]
         sourceId: { isNotNull: true },
         status: "open",
       },
+      with: { source: { columns: { contentHash: true, id: true } } },
     }),
   ]);
 
-  const unread = openings.flatMap(({ postingUrl, sourceId }) =>
-    sourceId ? [{ id: sourceId, url: postingUrl }] : [],
+  const unread = openings.flatMap(({ postingUrl, source }) =>
+    source ? [{ ...source, url: postingUrl }] : [],
   );
 
-  const theirs = [...pages, ...unread].filter(
-    ({ url }) => url !== null && isCompanyJobsAddress({ domain, url }),
-  );
+  const theirs = [...pages, ...unread]
+    .filter(({ url }) => url !== null && isCompanyJobsAddress({ domain, url }))
+    .map((source) => ({ id: source.id, work: toReading({ organizationId, source }) }));
 
-  return [...new Set(theirs.map(({ id }) => id))];
+  const owed = await keepOwed(theirs);
+  return [...new Set(owed.map(({ id }) => id))];
+}
+
+/** Counted once a run gave up on it, so one that can't work stops being tried. */
+export async function countFailedReading({ organizationId, sourceId }: OwedPosting): Promise<void> {
+  const source = await db.query.sources.findFirst({
+    columns: { contentHash: true, id: true },
+    where: { id: sourceId },
+  });
+
+  if (source) {
+    await countPostingFailure(toReading({ organizationId, source }));
+  }
 }
 
 /**

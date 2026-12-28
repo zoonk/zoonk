@@ -1,6 +1,7 @@
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import {
   type OwedMatch,
+  countFailedMatch,
   holdOpeningMatch,
   matchOpeningLines,
 } from "@zoonk/core/brands/openings/match-lines";
@@ -23,6 +24,11 @@ async function matchOpeningLinesStep({ holdId, ...match }: OwedMatch & { holdId:
   );
 }
 
+async function countFailedMatchStep(match: OwedMatch) {
+  "use step";
+  return countFailedMatch(match);
+}
+
 async function openingSkillsWorkflow(match: OwedMatch): Promise<void> {
   "use workflow";
 
@@ -31,6 +37,9 @@ async function openingSkillsWorkflow(match: OwedMatch): Promise<void> {
 
   try {
     await deliverCourseContent(matchOpeningLinesStep({ ...match, holdId }));
+  } catch (error) {
+    await countFailedMatchStep(match);
+    throw error;
   } finally {
     if (holdId) {
       await settleHoldStep(holdId);

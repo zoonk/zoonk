@@ -11,7 +11,12 @@ import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { toOwnSections } from "./_utils/line-rows";
 import { getBrandOpening } from "./get-openings";
 import { closeMissingOpenings } from "./jobs-page";
-import { holdPostingWork, listOwedPostings, readOwedPosting } from "./owed-postings";
+import {
+  countFailedReading,
+  holdPostingWork,
+  listOwedPostings,
+  readOwedPosting,
+} from "./owed-postings";
 import { readPosting } from "./read-posting";
 import { listOwedTranslations, translateOwedPosting } from "./translate-postings";
 
@@ -433,6 +438,28 @@ describe("Postings a model still has to read", () => {
     ).resolves.toStrictEqual({ status: "gone" });
 
     expect(vi.mocked(readJobPosting)).not.toHaveBeenCalled();
+  });
+
+  it("reads a posting that keeps failing three times, until its words change", async () => {
+    const { organizationId, url } = await hiringCompany();
+    servePage("<body>Workshop Mechanic.</body>", "text/html");
+    await readPosting({ organizationId, url });
+    const [sourceId = ""] = await listOwedPostings(organizationId);
+    const fail = () => countFailedReading({ organizationId, sourceId });
+
+    await fail();
+    await fail();
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([sourceId]);
+
+    await fail();
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
+
+    servePage("<body>Workshop Mechanic, part time.</body>", "text/html");
+    await readPosting({ organizationId, url });
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([sourceId]);
   });
 
   it("shows the posting's own words in a language the company turned off", async () => {

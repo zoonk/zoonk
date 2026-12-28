@@ -8,7 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { skillsFixture } from "@zoonk/testing/fixtures/skills";
+import { skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -21,7 +21,7 @@ import { writeOwnLines } from "./_utils/line-rows";
 import { getOpeningChapterKey } from "./_utils/opening-chapter";
 import { getKnownOpeningLines } from "./get-known-lines";
 import { getBrandOpening } from "./get-openings";
-import { listOwedMatches, matchOpeningLines } from "./match-lines";
+import { countFailedMatch, listOwedMatches, matchOpeningLines } from "./match-lines";
 
 vi.mock("@zoonk/ai/tasks/brands/match-opening-skills", () => ({ matchOpeningSkills: vi.fn() }));
 
@@ -157,6 +157,44 @@ describe("what someone already has of what a job asks for", () => {
       { lessons: 1, text: "Read drawings" },
       { lessons: 1, text: "Program a five-axis machine" },
     ]);
+  });
+
+  it("owes each language its own comparison, one that found nothing included", async () => {
+    const { opening, organizationId } = await preparedJob();
+    const [en, pt] = ["en", "pt"].map((language) => ({ language, openingId: opening.id }));
+
+    const [chapter, { lesson }, skill] = await Promise.all([
+      libraryChapterFixture({
+        identityKey: getOpeningChapterKey(opening.id),
+        language: "pt",
+        organizationId,
+        outlineStatus: "completed",
+      }),
+      playableLessonFixture({ lesson: { language: "pt", organizationId } }),
+      skillFixture({ language: "pt", name: "Ler um desenho" }),
+    ]);
+
+    await Promise.all([
+      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+      lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
+    ]);
+
+    await expect(listOwedMatches(organizationId)).resolves.toHaveLength(2);
+
+    answer([[], [], []]);
+    await matchOpeningLines(foundRow(en));
+
+    await expect(listOwedMatches(organizationId)).resolves.toStrictEqual([pt]);
+
+    await Promise.all([1, 2, 3].map(() => countFailedMatch(foundRow(pt))));
+
+    await expect(listOwedMatches(organizationId)).resolves.toStrictEqual([]);
+
+    // Another lesson teaches something else, so there's something new to compare.
+    const more = await skillFixture({ language: "pt", name: "Programar uma máquina" });
+    await lessonSkillFixture({ lessonId: lesson.id, skillId: more.id });
+
+    await expect(listOwedMatches(organizationId)).resolves.toStrictEqual([pt]);
   });
 
   it("brings a line back with its lessons and translations when its edit is undone", async () => {
