@@ -63,7 +63,7 @@ export const TASK_WAITS = {
   "find-product-pages": "learner",
   "find-subject-questions": "soon",
   "find-target-cutoff": "soon",
-  // Research joins every subject. Gemini Flash flex held 199 of 202 calls past 20 s (#3914).
+  // Research joins every subject, and Gemini Flash on flex holds nearly every call (#3914).
   "find-topic-frequency": "soon",
   "find-written-task-subjects": "learner",
   "generate-items": "soon",

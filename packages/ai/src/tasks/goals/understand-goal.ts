@@ -16,11 +16,10 @@ import { type RawGoalUnderstanding } from "./understood-goal";
 export type { GoalUnderstanding, UnderstoodGoal } from "./understood-goal";
 
 /**
- * The first wait a new learner sees, within 3 s at p50 and 5 s at p95. Ten runs of 190 goals at
- * the priority tier this call runs at (11 Dec 2026): Luna at minimal reasoning failed a check on 70
- * of 1,900 in 2.46 s p50 at $0.40/1k; Flash Lite on 175 in 1.45 s at $2.92/1k, dropping a named
- * specialty and moving on unrelated goals with each prompt edit. At minimal, as the chain sends
- * them, Flash Lite failed 59 of 570 (three runs) and Haiku 5.5 68.
+ * The first wait a new learner sees, within 3 s at p50 and 5 s at p95. In its eval at the priority
+ * tier this call runs at, Luna at minimal reasoning failed the fewest checks inside the wait. Flash
+ * Lite is faster but dearer, dropped a named specialty and moved on unrelated goals with each
+ * prompt edit. At minimal, as the chain sends them, Flash Lite failed fewer checks than Haiku 5.5.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "minimal";

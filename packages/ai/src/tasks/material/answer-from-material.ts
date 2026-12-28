@@ -11,8 +11,7 @@ import taskPrompt from "./answer-from-material.prompt.md";
 const systemPrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
 
 /**
- * Luna and Flash Lite both scored 10.0 on the answer-from-material eval; Luna is cheaper (27 Sep
- * 2026).
+ * Luna and Flash Lite both got every case of the answer-from-material eval right; Luna is cheaper.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite", "anthropic/claude-haiku-5.5"] as const;

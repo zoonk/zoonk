@@ -3,6 +3,7 @@ import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { itemListJsonLd } from "@/lib/public/structured-data";
 import { listBrands } from "@zoonk/core/brands/directory/list-brands";
 import { listFollowedBrands } from "@zoonk/core/brands/following/list-followed-brands";
+import { listFollowedPeople } from "@zoonk/core/people/following/list-followed-people";
 import { Page, PageTitle } from "@zoonk/learn/_components/page";
 import {
   BrandDirectory,
@@ -37,11 +38,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Followed() {
-  const followed = await listFollowedBrands({ language: await getAppLocale() });
+  const language = await getAppLocale();
+
+  const [followed, people] = await Promise.all([
+    listFollowedBrands({ language }),
+    listFollowedPeople(),
+  ]);
 
   return (
     followed.status === "ready" && (
-      <FollowedBrands brands={followed.following} products={followed.products} />
+      <FollowedBrands
+        brands={followed.following}
+        people={people.status === "ready" ? people.people : []}
+        products={followed.products}
+      />
     )
   );
 }

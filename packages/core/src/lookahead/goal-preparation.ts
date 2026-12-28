@@ -16,9 +16,9 @@ import {
 } from "./session-preparation";
 
 /**
- * Ready past the one being studied, into the next block when this one runs out. A lesson took about
- * 2.4 minutes to write, and the lesson after next was reached in 9 (medians, 28 Dec 2026), so two are
- * in time. One further ahead is paid for whether or not the learner gets there.
+ * Ready past the one being studied, into the next block when this one runs out. A lesson is written
+ * well before a learner reaches the one after next, so two are in time. One further ahead is paid
+ * for whether or not the learner gets there.
  */
 const LESSONS_AHEAD = 2;
 

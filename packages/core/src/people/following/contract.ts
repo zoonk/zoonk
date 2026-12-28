@@ -1,14 +1,16 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { personSummarySchema } from "../public/contract";
+import { personSummarySchema, skillShape } from "../public/contract";
 
 const personNewsSchema = z
   .object({
     addedAt: z.iso.datetime(),
+    courseLevel: skillShape.courseLevel,
     id: uuidSchema().meta({ description: "The project, the job or the skill" }),
     kind: z
       .enum(["project", "role", "test"])
       .meta({ description: "Something they made, a job they started, or a test they passed" }),
+    level: skillShape.level,
     targetLanguage: z
       .string()
       .nullable()

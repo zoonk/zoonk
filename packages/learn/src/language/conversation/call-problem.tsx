@@ -169,7 +169,7 @@ export function CallProblem({
   );
 }
 
-/** A call's feedback takes a few seconds, an exam's grade 13 to 33 s (about 23 for most). */
+/** A call's feedback takes a few seconds, an exam's grade about half a minute. */
 const SLOW_SAVE_MS = { feedback: 20_000, grade: 45_000 } as const;
 
 export function SavingLine({ grading }: { grading: boolean }) {

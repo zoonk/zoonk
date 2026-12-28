@@ -2,6 +2,7 @@ import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { type InterestKind, InterestList } from "@zoonk/ui/patterns/person-page/interests";
 import { useExtracted } from "next-intl";
 
+// copied-on-purpose: this app takes nothing from the learner's packages, so its pages stay small.
 function useKindNames(): Record<InterestKind, string> {
   const t = useExtracted("interestKinds");
 
@@ -34,6 +35,7 @@ export function Interests({ person }: { person: PublicPerson }) {
   const t = useExtracted();
   const names = useKindNames();
 
+  // copied-on-purpose: this app takes nothing from the learner's packages, so its pages stay small.
   return (
     <InterestList
       interests={person.interests.map(({ id, line, product, title, verb }) => ({

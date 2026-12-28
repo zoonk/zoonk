@@ -5,12 +5,14 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import instructions from "./check-page-picture.prompt.md";
 
 /**
- * On 17 pictures (28 Dec 2026), Decider V1.3, Jev 1.16.0 and Luna told them all apart, at $0.017,
- * $0.038 and $0.37 per 1k. The cases hold words, papers and drawings: nudity and injuries were never
- * tried on any of them.
+ * On 86 pictures, nearly all public domain (28 Dec 2026), Decider V1.3 refused 34 of the 35 that must
+ * stay off (wounds, blood, painted nudes, weapons for sale, symbols of hate) and 1 of the 47 that may
+ * stay. Jev 1.16.0 refused all but one and 6 that may stay. Luna let 9 through, a third of the nudes
+ * among them, so it isn't the fallback. No photo of a nude person was tried, and we
+ * found no published number for one. Per 1k: $0.018, $0.039 and $0.37.
  */
 const EVALUATION_MODEL = "perplexity/pplx-decider-v1.3";
-const FALLBACK_EVALUATION_MODEL = "openai/gpt-6-luna";
+const FALLBACK_EVALUATION_MODEL = "typesafe-ai/jev-1.16.0";
 
 const REFUSED_AT = 0.5;
 

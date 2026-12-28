@@ -1817,6 +1817,11 @@ msgctxt "VgH7Fo"
 msgid "You know this"
 msgstr "You know this"
 
+#. The value is the company name.
+msgctxt "Vg_n8x"
+msgid "People at {arg1} show up once they add it to their profile."
+msgstr "People at {arg1} show up once they add it to their profile."
+
 msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "Ask {arg1} about this call"

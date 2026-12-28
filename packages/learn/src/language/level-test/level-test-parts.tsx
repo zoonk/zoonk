@@ -126,7 +126,7 @@ export function useLevelRangeFacts() {
 
 const RANGE_SKILLS = ["reading", "listening"] as const;
 
-export function useLevelLabel() {
+export function useCefrName() {
   const t = useExtracted();
 
   const names = {
@@ -138,7 +138,12 @@ export function useLevelLabel() {
     C2: t("Proficient"),
   };
 
-  return (level: keyof typeof names) => `${level} (${names[level]})`;
+  return (level: keyof typeof names) => names[level];
+}
+
+export function useLevelLabel() {
+  const getName = useCefrName();
+  return (level: Parameters<typeof getName>[0]) => `${level} (${getName(level)})`;
 }
 
 type LevelRangesProps = {

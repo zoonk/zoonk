@@ -17,7 +17,7 @@ const GIGABYTE = 1024 ** 3;
 // EX_TEMPFAIL: the job didn't run, and can run later or elsewhere.
 const BUSY_EXIT_CODE = 75;
 
-// A production build of the web apps peaks near 20 GB and saturates ~8 cores; more at once sends the Mac into swap.
+// What a production build of the web apps needs at its peak; more at once sends the Mac into swap.
 const GIGABYTES_PER_JOB = 20;
 const CORES_PER_SLOT = 8;
 const MAX_JOB_CORES = 6;

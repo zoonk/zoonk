@@ -8,8 +8,9 @@ import { getAllowanceCacheTag } from "../cache/tags";
 import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
+import { areLiveCallsAvailable } from "../language/conversations/_utils/live-call-providers";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { levelKey, ownUser, progress } from "./levels";
+import { findTestLanguage, levelKey, ownUser, progress } from "./levels";
 import { type BankRequest, pickBank } from "./question-bank";
 import { type SkillTestStart, passRules } from "./skill-test-contract";
 import { reserveTalk } from "./talk";
@@ -52,13 +53,14 @@ async function admitWriter(
     : { decision, status: "refused" };
 }
 
-export async function startSkillTest(input: SkillTestStart): Promise<StartResult> {
+export async function startSkillTest(asked: SkillTestStart): Promise<StartResult> {
   const userId = await ownUser();
 
   if (!userId) {
     return { status: "unauthorized" };
   }
 
+  const input = { ...asked, language: await findTestLanguage(asked) };
   const { language, target, profileSkillId } = input;
 
   if (
@@ -85,8 +87,13 @@ export async function startSkillTest(input: SkillTestStart): Promise<StartResult
       return unchanged({ id: openId, status: "ready" });
     }
 
-    if (retryAt && Date.parse(retryAt) > Date.now()) {
+    if (retryAt) {
       return unchanged({ status: "retryLater" });
+    }
+
+    // Before anything is written or held for a test they couldn't take.
+    if (kind === "languageLevel" && !areLiveCallsAvailable()) {
+      return unchanged({ status: "paused" });
     }
 
     const bank = await pickBank(tx, input, history);

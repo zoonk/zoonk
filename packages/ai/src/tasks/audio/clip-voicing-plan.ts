@@ -29,8 +29,7 @@ export type ClipVoicingPlan = {
 /**
  * Each automatic model is tried once: the next one is the retry. An explicit model gets a second
  * attempt, since transport retries can't see silent or malformed audio. A word English spells the
- * same only goes to Gemini Flash: in the 8 Nov 2026 eval Flash Lite misread two such words and
- * MAI-Voice read three the English way.
+ * same only goes to Gemini Flash: Flash Lite and MAI-Voice read some such words the English way.
  */
 function chooseSpeechModels({
   lookAlike,

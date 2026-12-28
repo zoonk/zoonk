@@ -50,8 +50,8 @@ function generateCheckedWholeGraph({ params, tasks }: Generation) {
 }
 
 /**
- * Written in sections at once, so it takes about as long as its largest part (a public-service
- * exam's 13,500 tokens took three minutes in one call).
+ * Written in sections at once, so it takes about as long as its largest part instead of minutes in
+ * one call.
  */
 async function generateSectionedGraph({ params, tasks }: Generation) {
   const frame = await tasks.frame(params);

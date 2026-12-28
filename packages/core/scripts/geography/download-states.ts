@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 /**
- * The states and provinces of every country, by ISO 3166-2 code, from Natural Earth (public domain).
- * Outlines keep the detail a phone shows, which takes the data from 41 MB to under 2.
+ * The states and provinces of every country, by ISO 3166-2 code, from Natural Earth (public
+ * domain). Outlines keep only the detail a phone shows, since the source is many times larger.
  */
 const SOURCE =
   "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson";

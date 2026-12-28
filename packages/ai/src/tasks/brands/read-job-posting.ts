@@ -10,8 +10,8 @@ import { listPostingPieces, readPieces, toNumberedPage } from "./posting-lines";
 import systemPrompt from "./read-job-posting.prompt.md";
 
 /**
- * On 4 jobs and 4 pages that aren't one, in 3 languages (22 Dec 2026), Luna, Haiku 5.5 and Flash
- * Lite told them all apart. Luna's lines were the shortest and cost the least, and nobody waits.
+ * In its eval, Luna, Haiku 5.5 and Flash Lite told every job from the pages that aren't one. Luna's
+ * lines were the shortest and cost the least, and nobody waits.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "none";

@@ -7,8 +7,8 @@ import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./mistake-cause.prompt.md";
 
 /**
- * On 23 cases × 3 runs without reasoning (9 Dec 2026), Haiku 5.5 named all 69 causes at $0.04 per
- * 1k, Flash Lite 68 at $0.20 and Luna 65 at $0.06. At its default reasoning Haiku named only 63.
+ * In its eval without reasoning, Haiku 5.5 named every cause for the least, ahead of Flash Lite and
+ * Luna. At its default reasoning Haiku does worse.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const defaultReasoning: Reasoning = "none";

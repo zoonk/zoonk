@@ -11,17 +11,21 @@ export const PROFILE_MARK_CLASS = "size-13 sm:size-20";
  */
 export function ProfileHeader({
   facts,
+  headline,
   isVerified = false,
   line,
   mark,
   name,
 }: {
   facts?: React.ReactNode;
+  /** What somebody does and where, in the text color over their line. */
+  headline?: React.ReactNode;
   isVerified?: boolean;
-  line?: string | null;
+  line?: React.ReactNode;
   /** Left out where the page's own bar already has it. */
   mark?: React.ReactNode;
-  name: string;
+  /** Its placeholder too, while the page loads. */
+  name: React.ReactNode;
 }) {
   return (
     <header
@@ -35,10 +39,11 @@ export function ProfileHeader({
         <span className="min-w-0 wrap-anywhere">{name}</span>
         {isVerified && <VerifiedMark />}
       </h1>
-      {(line || facts) && (
+      {(headline || line || facts) && (
         <div
           className={cn("flex flex-col gap-1", mark && "col-span-2 sm:col-span-1 sm:col-start-2")}
         >
+          {headline && <p className="max-w-2xl text-base text-pretty">{headline}</p>}
           {line && <p className="text-muted-foreground max-w-2xl text-base text-pretty">{line}</p>}
           {facts && (
             <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-sm">

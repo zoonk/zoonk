@@ -11,10 +11,9 @@ import { BRAND_PRODUCT_RULE } from "./brand-product-rule";
 import promptTemplate from "./find-on-brand-site.prompt.md";
 
 /**
- * Chosen on 12 real websites, three runs each (23 Dec 2026): Terra and Sonnet named the right kind of
- * thing every time, Terra in 3 s for 1.5 cents and Sonnet in 9 s for 3. Luna, at a tenth of the cost,
- * listed one product's parts or a shop's own name on some runs, and with reasoning took 17 s or more.
- * Haiku listed features as products.
+ * On real websites, Terra and Sonnet named the right kind of thing every time, Terra faster and for
+ * less. Luna listed one product's parts or a shop's own name on some runs, and is slow with
+ * reasoning. Haiku listed features as products.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "none";

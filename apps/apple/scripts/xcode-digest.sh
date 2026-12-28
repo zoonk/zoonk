@@ -1,6 +1,6 @@
 #!/bin/sh
 # Names the Xcode a saved build came from: the hash of what `xcodebuild -version` prints. It comes
-# from Xcode's own version file, since starting xcodebuild takes a fresh CI runner 5 to 12 seconds.
+# from Xcode's own version file, since starting xcodebuild is slow on a fresh CI runner.
 set -eu
 
 plist="$(xcode-select -p)/../version.plist"

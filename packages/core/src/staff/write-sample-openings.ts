@@ -8,8 +8,7 @@ import {
 import { getRepairActor } from "./_utils/repair-actor";
 
 /**
- * Production's lesson writing from 2026-12-03 to 12-17 cost $60.17 over 100 lessons: planning,
- * writing, fixing, checking and pictures.
+ * What a lesson costs on average in production: planning, writing, fixing, checking and pictures.
  */
 const OPENING_COST_USD = 0.6;
 

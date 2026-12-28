@@ -36,14 +36,14 @@ export async function getBrandMetadata({
   params,
   tab = "",
 }: {
-  describe: (brand: BrandProfile) => PageWords;
+  describe: (brand: BrandProfile) => PageWords | Promise<PageWords>;
   params: BrandParams;
   tab?: string;
 }): Promise<Metadata> {
   const { brand, language } = await readBrand(params);
 
   return brand
-    ? toMetadata({ ...describe(brand), href: `/b/${brand.slug}${tab}`, language })
+    ? toMetadata({ ...(await describe(brand)), href: `/b/${brand.slug}${tab}`, language })
     : getNotFoundMetadata();
 }
 

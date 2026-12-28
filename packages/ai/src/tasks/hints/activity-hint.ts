@@ -17,9 +17,9 @@ const basePrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
 const HINT_TARGET = 220;
 
 /**
- * In the `activity-hint` eval (18 Dec 2026), Luna passed every check, and blind readers leaned to
- * it over Luna without reasoning (`luna-none`). Flash Lite stays out: it invented mistakes the
- * learner's code didn't have.
+ * In the `activity-hint` eval, Luna passed every check, and blind readers leaned to it over Luna
+ * without reasoning (`luna-none`). Flash Lite stays out: it invented mistakes the learner's code
+ * didn't have.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "medium";

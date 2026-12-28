@@ -2,8 +2,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 
 const FINDER = 7;
 
-/** The empty middle, in squares, for whose page it is: the code's high correction makes up for it. */
-const MIDDLE = 7;
+/** How much of the code's side the empty middle takes, for whose page it is. High correction makes up for it. */
+const MIDDLE_SHARE = 0.2;
 
 /** The quiet zone a phone's camera needs. */
 const BORDER = 2;
@@ -31,13 +31,20 @@ function isInside({ from, place, width }: { from: Place; place: Place; width: nu
   );
 }
 
+/** In whole squares, an odd number of them as every code's side is. */
+function getMiddle(size: number): number {
+  const width = Math.ceil(size * MIDDLE_SHARE);
+  return width % 2 === 0 ? width + 1 : width;
+}
+
 function listSquares(rows: readonly string[]): Place[] {
   const size = rows.length;
-  const middle = (size - MIDDLE) / 2;
+  const width = getMiddle(size);
+  const middle = (size - width) / 2;
 
   const kept = [
     ...getCorners(size).map((from) => ({ from, width: FINDER })),
-    { from: { x: middle, y: middle }, width: MIDDLE },
+    { from: { x: middle, y: middle }, width },
   ];
 
   return rows

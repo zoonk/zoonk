@@ -19,9 +19,8 @@ import { getVerbForm } from "../_utils/verb-form";
 import promptTemplate from "./course-details.prompt.md";
 
 /**
- * On 15 cases (8 Nov 2026, rescored 9 Nov without length caps), Luna scored 9.12 (EN 9.29, PT 9.15)
- * at $0.87/1k pages and Haiku 5.5 8.88 at $1.38/1k; Flash Lite (8.39) promised a passing score and
- * said contract disputes need no professional advice.
+ * In its eval, Luna scored highest for the least, ahead of Haiku 5.5. Flash Lite promised a passing
+ * score and said contract disputes need no professional advice.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;

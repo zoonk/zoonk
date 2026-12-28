@@ -9,9 +9,8 @@ import { isCloserToNative } from "./_utils/ipa-similarity";
 import systemPrompt from "./check-word-pronunciation.prompt.md";
 
 /**
- * On 16 generated clips (8 Nov 2026), Flash Lite and Gemini 3.8 Flash judged every one right (PT
- * 4/4) at $0.148/1k and $0.586/1k; MiMo V2.6 Pro, the other provider, called two native clips
- * unclear (14/16), so it's only an outage route.
+ * In its eval, Flash Lite and Gemini 3.8 Flash judged every clip right, Flash Lite for less; MiMo
+ * V2.6 Pro, the other provider, called native clips unclear, so it's only an outage route.
  */
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["google/gemini-3.8-flash", "xiaomi/mimo-v2.6-pro"] as const;

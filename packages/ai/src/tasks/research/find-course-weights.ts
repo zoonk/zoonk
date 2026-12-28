@@ -11,9 +11,8 @@ import { runSearchTask } from "./run-search-task";
 export type { CourseWeightsFinding } from "./course-weights-finding";
 
 /**
- * At low reasoning on 3 cases (8 Nov 2026), Luna and Flash each returned UFRJ's published weights
- * and scored 10.00, at $7.46/1k and $13.77/1k. Flash Lite's 10.00 hid made-up equal weights, which
- * the scorer doesn't check.
+ * In its eval at low reasoning, Luna and Flash each returned UFRJ's published weights, Luna for
+ * less. Flash Lite made up equal weights, which the scorer doesn't check.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

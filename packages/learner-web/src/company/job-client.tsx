@@ -85,6 +85,7 @@ export function JobClient({
   isInApp = false,
   job,
   jobsHref,
+  people,
   upgradeHref,
 }: {
   companySlug: string;
@@ -93,6 +94,8 @@ export function JobClient({
   job: BrandOpeningView;
   /** The company's other open jobs, or null when it has none. */
   jobsHref: string | null;
+  /** Who does it there now, under what it asks for. */
+  people?: React.ReactNode;
   /** Where to subscribe when the company doesn't pay for this. */
   upgradeHref: string;
 }) {
@@ -169,6 +172,7 @@ export function JobClient({
       />
       {!isOpen && <ClosedJobNote />}
       <JobSections known={known} language={job.language} sections={job.sections} />
+      {people}
     </CompanyMain>
   );
 }

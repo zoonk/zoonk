@@ -21,6 +21,7 @@ function useYears() {
       );
     }
 
+    // copied-on-purpose: this app takes nothing from the learner's packages, so its pages stay small.
     const years = [started?.year, ended?.year].filter((year) => year !== undefined);
     return years.length > 0 ? [...new Set(years)].join(" – ") : null;
   }

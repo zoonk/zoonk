@@ -36,8 +36,8 @@ import toeflRubric from "./speaking-score-toefl.prompt.md";
 import basePrompt from "./speaking-score.prompt.md";
 
 /**
- * In the `speaking-score` eval, Luna matched Muse Ember at a fifth of the cost (11 Nov 2026) and
- * beat Haiku 5.5 (9 Dec 2026). Gemini 3.8 Flash dropped Portuguese accents, so it stays last.
+ * In the `speaking-score` eval, Luna matched Muse Ember at a fraction of the cost and beat Haiku
+ * 5.5. Gemini 3.8 Flash dropped Portuguese accents, so it stays last.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.8-flash"] as const;

@@ -25,9 +25,8 @@ const WORD_IPA_TEMPLATE =
   "The text is the {{LANGUAGE}} word, not the English word spelled the same. Pronounce it /{{IPA}}/.";
 
 /**
- * Quotes the word from its stress on, though for "ˈædrɛs" that's more than one syllable: 25 of 30
- * clips were right with it, against 17 of 25 of the same words when told to stress the syllable
- * after ˈ (26 Dec 2026).
+ * Quotes the word from its stress on, though for "ˈædrɛs" that's more than one syllable: told to
+ * stress the syllable after ˈ, the voice gets more words wrong.
  */
 function describeSpokenReading({ language, reading }: { language: string; reading: WordReading }) {
   const meaningLanguage = getPromptLanguageName({ language: reading.learnerLanguage });
@@ -46,9 +45,8 @@ function describeSpokenReading({ language, reading }: { language: string; readin
 }
 
 /**
- * Without it, a phrase left open on purpose ("vivo in") came out finished ("vivo in ca"): 7 of 21
- * open phrases before, 0 of 21 after, and ordinary words and sentences unchanged (Nov 2026).
- * Appending a full stop to the text instead still added speech to 2 of 21.
+ * Without it, a phrase left open on purpose ("vivo in") can come out finished ("vivo in ca").
+ * Appending a full stop to the text instead still adds speech to some.
  */
 const SAY_ONLY_THE_TEXT =
   "Say only the given text, exactly once. It may be an unfinished phrase that ends mid-sentence: stop right after its last word and add nothing (no other word, syllable, laugh or sound).";
@@ -77,8 +75,8 @@ export function getLanguageAudioPrompt({
   reading?: WordReading;
   /**
    * Asked to speak clearly, the voice stresses a word's last syllable: right for "to update", wrong
-   * for "the address" and "the present" in 10 of 10 clips (26 Dec 2026). Told only the reading, it's
-   * the other way around, so a retry switches between the two.
+   * for "the address" and "the present". Told only the reading, it's the other way around, so a
+   * retry switches between the two.
    */
   readingClearly?: boolean;
   usagePrompt?: string;

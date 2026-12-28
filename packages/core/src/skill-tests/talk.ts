@@ -7,7 +7,6 @@ import { getCallTimeLeft } from "../entitlements/_utils/evaluate-usage";
 import { countUsage } from "../entitlements/_utils/usage-counts";
 import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
 import { getLiveCallReservationMicros } from "../entitlements/limits";
-import { areLiveCallsAvailable } from "../language/conversations/_utils/live-call-providers";
 import { conversationScenarioSchema } from "../language/conversations/conversation-contract";
 import { type SkillTestTarget, passRules } from "./skill-test-contract";
 
@@ -34,10 +33,6 @@ export async function reserveTalk(
   target: Extract<SkillTestTarget, { kind: "languageLevel" }>,
   questions: SkillTest["questions"],
 ) {
-  if (!areLiveCallsAvailable()) {
-    return { status: "paused" as const };
-  }
-
   const viewer = await getEntitlementViewerFor(userId, tx);
 
   if (!viewer) {

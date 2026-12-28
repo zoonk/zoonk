@@ -1,5 +1,6 @@
 "use client";
 
+import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -104,6 +105,42 @@ function PutOffRematch({
   );
 }
 
+/** The level's test, while it's still to pass; else the certificate itself. */
+function CertificateSecond({
+  certificate,
+  link: Link,
+}: {
+  certificate: OwnedCertificateFacts;
+  link: StoryLink;
+}) {
+  const t = useExtracted();
+  const host = useStoryHost();
+  const testPath = host?.skillTestPath?.(certificate);
+
+  if (testPath) {
+    return (
+      <Link className={SECOND_LINK_CLASS} href={testPath}>
+        {t({
+          description: "Opens the test of somebody's skill. A button.",
+          message: "Take the test",
+        })}
+      </Link>
+    );
+  }
+
+  return (
+    host && (
+      <Link
+        aria-label={t("View certificate")}
+        className={SECOND_LINK_CLASS}
+        href={host.certificatePath(certificate.code)}
+      >
+        {t({ description: "Opens the certificate the learner just earned.", message: "View" })}
+      </Link>
+    )
+  );
+}
+
 /** An earned screen's bar: Back, the screen's own second action, then Continue or the story's last links. */
 export function BeatBar({
   answer,
@@ -140,7 +177,6 @@ export function BeatBar({
   rematch?: DuelRematch | null;
 }) {
   const t = useExtracted();
-  const host = useStoryHost();
   // A story that ends on links has no Continue to run after the choice: the links take its place.
   const leave = lastActions ? ignore : onNext;
   const choice = useBeatChoice({ answer, ask, beat, onAnswer, onNext: leave });
@@ -163,17 +199,8 @@ export function BeatBar({
               <PutOffRematch hasLinks={Boolean(lastActions)} href={offered.later} onNext={onNext} />
             )}
 
-            {beat.kind === "certificate" && host && (
-              <Link
-                aria-label={t("View certificate")}
-                className={SECOND_LINK_CLASS}
-                href={host.certificatePath(beat.code)}
-              >
-                {t({
-                  description: "Opens the certificate the learner just earned.",
-                  message: "View",
-                })}
-              </Link>
+            {beat.kind === "certificate" && (
+              <CertificateSecond certificate={beat.certificate} link={Link} />
             )}
 
             {!choice && lastSecondAction}

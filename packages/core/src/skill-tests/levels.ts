@@ -11,11 +11,17 @@ import {
   type SkillTestQuery,
   type SkillTestResult,
   type SkillTestTarget,
+  TESTED_LEVELS,
+  WRITING_WORDS,
   passRules,
   skillTestTargetSchema,
 } from "./skill-test-contract";
+import { findStudiedLevel } from "./studied-level";
 
 const RETRY_DAYS = 14;
+
+/** Enough to tell a level from the next. */
+const MAX_TOPICS = 3;
 const DAY_MS = 86_400_000;
 
 export async function ownUser() {
@@ -46,19 +52,42 @@ export function progress(history: History[], target: SkillTestTarget) {
 
   return {
     openId: own.find((row) => !row.finishedAt)?.id ?? null,
-    retryAt: date?.toISOString() ?? null,
+    retryAt: date && date.getTime() > Date.now() ? date.toISOString() : null,
     testedAt: own.find((row) => row.passed)?.finishedAt?.toISOString() ?? null,
   };
 }
 
+const LIBRARY = { organization: { slug: AI_ORG_SLUG }, visibility: "public" } as const;
+
 export function library(language: string) {
-  return getOpenCourseWhere({
-    language,
-    organization: { slug: AI_ORG_SLUG },
-    visibility: "public",
-  });
+  return getOpenCourseWhere({ language, ...LIBRARY });
 }
-type Option = { target: SkillTestTarget; title: string | null };
+
+/** A course's test is in the course's own language, whatever the app's. */
+export async function findTestLanguage({
+  language,
+  target,
+}: {
+  language: string;
+  target: SkillTestTarget;
+}) {
+  if (target.kind !== "course") {
+    return language;
+  }
+
+  const course = await db.query.courses.findFirst({
+    columns: { language: true },
+    where: { AND: [getOpenCourseWhere(LIBRARY), { id: target.courseId }] },
+  });
+
+  return course?.language ?? language;
+}
+type Option = {
+  target: SkillTestTarget;
+  title: string | null;
+  topics: string[];
+  writingWords: number | null;
+};
 
 function languageOptions(code: string): Option[] {
   const targetLanguage = toCanonicalLanguage(code);
@@ -67,6 +96,8 @@ function languageOptions(code: string): Option[] {
     ? CEFR_LEVELS.map((level) => ({
         target: { kind: "languageLevel", level, targetLanguage },
         title: null,
+        topics: [],
+        writingWords: WRITING_WORDS[level],
       }))
     : [];
 }
@@ -76,7 +107,7 @@ async function options({
   courseId,
   query,
   targetLanguage,
-}: SkillTestQuery): Promise<Option[]> {
+}: Omit<SkillTestQuery, "skillId">): Promise<Option[]> {
   if (targetLanguage) {
     return languageOptions(targetLanguage);
   }
@@ -88,12 +119,12 @@ async function options({
   }
 
   const courses = await db.query.courses.findMany({
-    columns: { id: true, targetLanguage: true, title: true },
+    columns: { id: true, normalizedTitle: true, targetLanguage: true, title: true },
     limit: 20,
     orderBy: (row) => [asc(row.title), asc(row.id)],
     where: {
       AND: [
-        library(language),
+        courseId ? getOpenCourseWhere(LIBRARY) : library(language),
         courseId
           ? { id: courseId }
           : { normalizedTitle: { ilike: `%${escapeLike(normalized ?? "")}%` } },
@@ -106,21 +137,69 @@ async function options({
         where: {
           chapter: { OR: [{ goalSkills: true }, { lessons: { lesson: { skills: true } } }] },
         },
+        with: { chapter: { columns: { title: true } } },
       },
     },
   });
 
-  return courses.flatMap((course): Option[] =>
+  const named = courses.filter((course) => course.normalizedTitle === normalized);
+
+  return (named.length > 0 ? named : courses).flatMap((course): Option[] =>
     course.targetLanguage
       ? languageOptions(course.targetLanguage)
-      : [...new Set(course.courseChapters.map((row) => row.level))].map((courseLevel) => ({
-          target: { courseId: course.id, courseLevel, kind: "course" },
-          title: course.title,
-        })),
+      : TESTED_LEVELS.flatMap((courseLevel) => {
+          const chapters = course.courseChapters.filter((row) => row.level === courseLevel);
+
+          return chapters.length > 0
+            ? [
+                {
+                  target: { courseId: course.id, courseLevel, kind: "course" as const },
+                  title: course.title,
+                  topics: chapters.slice(0, MAX_TOPICS).map(({ chapter }) => chapter.title),
+                  writingWords: null,
+                },
+              ]
+            : [];
+        }),
   );
 }
 
-export async function listSkillTests(query: SkillTestQuery): Promise<SkillTestOptions | null> {
+/** A skill they finished here is tested at its own level; one they typed, at any the Library has. */
+async function skillOptions({
+  language,
+  skillId,
+  userId,
+}: {
+  language: string;
+  skillId: string;
+  userId: string;
+}): Promise<Option[]> {
+  const [earned, typed] = await Promise.all([
+    db.query.certificates.findFirst({ where: { id: skillId, userId } }),
+    db.query.profileSkills.findFirst({ columns: { name: true }, where: { id: skillId, userId } }),
+  ]);
+
+  if (!earned) {
+    return typed?.name ? options({ language, query: typed.name }) : [];
+  }
+
+  const { courseId, courseLevel, level, targetLanguage } = earned;
+
+  const levels = await options({
+    courseId: targetLanguage ? undefined : (courseId ?? undefined),
+    language: earned.language,
+    targetLanguage: targetLanguage ?? undefined,
+  });
+
+  return levels.filter(({ target }) =>
+    target.kind === "course" ? target.courseLevel === courseLevel : target.level === level,
+  );
+}
+
+export async function listSkillTests({
+  skillId,
+  ...query
+}: SkillTestQuery): Promise<SkillTestOptions | null> {
   const userId = await ownUser();
 
   if (!userId) {
@@ -128,22 +207,33 @@ export async function listSkillTests(query: SkillTestQuery): Promise<SkillTestOp
   }
 
   const [levels, condition] = await Promise.all([
-    options(query),
+    skillId ? skillOptions({ language: query.language, skillId, userId }) : options(query),
     db.query.learnerConditions.findFirst({ columns: { userId: true }, where: { userId } }),
   ]);
 
-  const history =
-    levels.length > 0
-      ? await db.query.skillTests.findMany({
-          columns: { finishedAt: true, id: true, key: true, kind: true, passed: true },
-          orderBy: { startedAt: "desc" },
-          where: { key: { in: levels.map((row) => levelKey(row.target)) }, userId },
-        })
-      : [];
+  const targets = levels.map(({ target }) => target);
+
+  const [history, studied] =
+    targets.length > 0
+      ? await Promise.all([
+          db.query.skillTests.findMany({
+            columns: { finishedAt: true, id: true, key: true, kind: true, passed: true },
+            orderBy: { startedAt: "desc" },
+            where: { key: { in: targets.map((target) => levelKey(target)) }, userId },
+          }),
+          findStudiedLevel({ targets, userId }),
+        ])
+      : [[], null];
+
+  const suggested = studied ?? targets[0];
 
   return {
     moreTime: Boolean(condition),
-    options: levels.map((option) => ({ ...option, ...progress(history, option.target) })),
+    options: levels.map((option) => ({
+      ...option,
+      ...progress(history, option.target),
+      isSuggested: option.target === suggested,
+    })),
     passRules,
   };
 }
@@ -201,9 +291,16 @@ export async function courseTopics(
       for (const {
         skill: { id, name },
       } of lesson.skills) {
-        if (!topics.has(id)) {
-          topics.set(id, { chapterId, lessonId, name, skillId: id });
-        }
+        const known = topics.get(id);
+
+        topics.set(id, {
+          chapterId,
+          lessonId,
+          name,
+          skillId: id,
+          ...known,
+          lessonCount: (known?.lessonCount ?? 0) + 1,
+        });
       }
     }
 
@@ -211,7 +308,7 @@ export async function courseTopics(
       skill: { id, name },
     } of chapter.goalSkills) {
       if (!topics.has(id)) {
-        topics.set(id, { chapterId, lessonId: null, name, skillId: id });
+        topics.set(id, { chapterId, lessonCount: 0, lessonId: null, name, skillId: id });
       }
     }
   }

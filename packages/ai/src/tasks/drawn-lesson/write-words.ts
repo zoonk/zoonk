@@ -4,11 +4,10 @@ import { readJson, readWordsChanges, toBulletList } from "./answer-blocks";
 import { type DrawnCallContext, type DrawnTurn, runDrawnCall } from "./run-drawn-call";
 
 /**
- * The words are where the dearer model is worth it: blind, Sonnet lost to Opus 0 to 20 and Gemini
- * Flash lost to Sonnet 0 to 24. Opus at `low`, told to answer right away, wrote as well as Opus
- * thinking first, in a third of the time. GPT-6.2 Sol came closest of the others (11 to 13), so it's
- * the one that steps in. Finished lessons in the prompt made it say more than a learner needs, and
- * the lessons written without them were the clearer ones to play (27 Dec 2026).
+ * The words are where the dearer model is worth it: blind readers always preferred Opus to Sonnet,
+ * and Sonnet to Gemini Flash. Opus at `low`, told to answer right away, writes as well as Opus
+ * thinking first, and sooner. GPT-6.2 Sol came closest of the others, so it's the one that steps
+ * in. The prompt holds no finished lessons: they made it say more than a learner needs.
  */
 const defaultModel = "anthropic/claude-opus-5.6";
 const fallbackModels = [{ model: "openai/gpt-6.2-sol", reasoning: "low" }] as const;

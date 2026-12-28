@@ -9,10 +9,8 @@ import { type GeneratedItem } from "./item-schemas";
 import { type RecallQuestion, toRecallQuestion } from "./recall-question";
 
 /**
- * On 5 labeled cases (17 candidates: rewordings, negations, renamed cases and same-skill questions
- * that stay new; 3 runs each, 20 Nov 2026), Luna caught every repeat and kept every new question at
- * $0.35/1k and 5.0 s p50. Haiku 5.5 (9.93, $0.68/1k) once dropped a reversed percentage case, and
- * Gemini 3.5 Flash Lite (9.87, $0.84/1k) twice dropped a new judicial review question.
+ * In its eval, Luna caught every repeat and kept every new question for the least. Haiku 5.5
+ * dropped a reversed percentage case, and Gemini 3.5 Flash Lite a new judicial review question.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;

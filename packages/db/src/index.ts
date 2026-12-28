@@ -194,6 +194,7 @@ export {
 
 export {
   isForeignKeyError,
+  isRefusedData,
   isTransactionConflictError,
   isTransactionTimeoutError,
   isUniqueConstraintError,

@@ -25,4 +25,4 @@ When a proposal shouldn't go ahead (the user changed their mind, it's wrong, or 
 
 `pnpm zoonk staff fixes revert <fixId> --reason "…"` proposes putting back what an applied fix replaced, reviewed like any other fix, and `--batch <batchId>` instead of a fix id does it for every applied fix of a batch that no other revert undid or is waiting to undo, as a new batch. A revert is refused once a later fix changed the same thing.
 
-A learner who started a lesson or level test before a fix landed is never marked wrong for it: an answer the fix made wrong isn't counted. A login made before fixes existed can only read: the CLI says so, and the user runs `pnpm zoonk login` again.
+A learner who started a lesson or level test before a fix landed is never marked wrong for it: an answer the fix made wrong isn't counted.

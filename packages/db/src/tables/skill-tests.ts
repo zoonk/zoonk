@@ -23,7 +23,8 @@ export const skillTests = pgTable(
     conversationId: uuid("conversation_id"),
     courseId: uuid("course_id"),
     courseLevel: courseLevel("course_level"),
-    dueAt: timestamp("due_at", { precision: 3 }).notNull(),
+    /** Null once the clock stopped for something of ours that failed: only the test's last part ends it. */
+    dueAt: timestamp("due_at", { precision: 3 }),
     finishedAt: timestamp("finished_at", { precision: 3 }),
     id: uuid()
       .default(sql`uuidv7()`)

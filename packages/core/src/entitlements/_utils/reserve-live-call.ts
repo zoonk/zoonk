@@ -19,6 +19,7 @@ import {
   type LiveCallRefusal,
   type LiveCallReservationResult,
 } from "../../language/conversations/live-call-contract";
+import { canTalk } from "../../skill-tests/sitting-close";
 import {
   LIVE_CALL_ATTEMPTS_PER_DAY,
   LIVE_CALL_WRAP_UP_SECONDS,
@@ -182,20 +183,11 @@ export async function reserveLiveCall({
 
   const test = conversation.skillTest;
 
-  if (test) {
-    const answers = await transaction.query.attempts.findMany({
-      columns: { score: true },
-      where: { focusTestId: test.id, itemId: { isNull: true }, userId: viewer.userId },
-    });
-
-    if (
-      test.finishedAt ||
-      test.dueAt <= now ||
-      answers.length !== 1 ||
-      answers[0]?.score === null
-    ) {
-      return { status: "conversationEnded" };
-    }
+  if (
+    test &&
+    !(await canTalk(transaction, { conversationId, now, sitting: test, userId: viewer.userId }))
+  ) {
+    return { status: "conversationEnded" };
   }
 
   const open = await clearOpenConnection({

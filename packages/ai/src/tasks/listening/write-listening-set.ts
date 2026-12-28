@@ -25,9 +25,8 @@ import {
 import taskPrompt from "./write-listening-set.prompt.md";
 
 /**
- * On 7 cases (8 Nov 2026), Terra scored 9.07 at $13.69/1k, Opus 8.71 at $146.30/1k and Luna 8.43.
- * Opus 5.6 beat 5.5 on 2 of 3 sets with 1 unresolved and had no flawed key to its 2, at $84/1k
- * against $106/1k (22 Dec 2026, `opus-5-6`).
+ * In its eval, Terra scored higher than Opus and Luna, for far less than Opus. Opus 5.6 beat 5.5,
+ * with no flawed key and for less (`opus-5-6`).
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["anthropic/claude-opus-5.6"] as const;

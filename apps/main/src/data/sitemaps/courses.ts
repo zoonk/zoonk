@@ -9,7 +9,7 @@ type SitemapCourse = { brandSlug: string; courseSlug: string; language: string; 
 
 /**
  * Every sitemap read keeps a day: crawlers fetch sitemaps around once a day, and the default 15
- * minutes rebuilt each sitemap page about 150 times a week.
+ * minutes would rebuild each page far more often.
  */
 async function listSitemapCoursePage(page: number): Promise<SitemapCourse[]> {
   "use cache";

@@ -74,6 +74,19 @@ export function getOpeningStaticParams() {
   return [{ brandSlug: UNLISTED_ROUTE.brandSlug, openingSlug: UNLISTED_ROUTE.openingSlug }];
 }
 
+/** People come and go, so each page is written on its first visit. */
+export function getPersonStaticParams() {
+  return [{ username: UNLISTED_ROUTE.username }];
+}
+
+export function getPersonProjectStaticParams() {
+  return [{ projectId: UNLISTED_ROUTE.id, username: UNLISTED_ROUTE.username }];
+}
+
+export function getPersonSkillStaticParams() {
+  return [{ skillId: UNLISTED_ROUTE.id, username: UNLISTED_ROUTE.username }];
+}
+
 /** No card is drawn at build: one placeholder makes Next keep each course's card from its first request. */
 export function getCourseShareCardStaticParams() {
   return [{ brandSlug: UNLISTED_ROUTE.brandSlug, courseSlug: UNLISTED_ROUTE.courseSlug }];

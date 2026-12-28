@@ -1,0 +1,135 @@
+"use client";
+
+import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { Button } from "@zoonk/ui/components/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
+import { safeAsync } from "@zoonk/utils/error";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
+import { useExtracted } from "next-intl";
+import { useState, useTransition } from "react";
+import { useOwnPage, useShowOutcome } from "./own-page-context";
+import { type PublishOutcome, publishPageAction } from "./publish-actions";
+import { BirthFields, NotYet, YEAR_LENGTH } from "./publish-age";
+import { UsernameStep } from "./username-step";
+import { WhatPeopleSee } from "./what-people-see";
+
+/** Everything people will see, each with its switch, then the year only once. */
+function PublishStep({
+  onPublished,
+  onTooYoung,
+}: {
+  onPublished: () => void;
+  onTooYoung: (adultOn: string) => void;
+}) {
+  const t = useExtracted();
+  const language = useAppLocale();
+  const { page } = useOwnPage();
+  const showOutcome = useShowOutcome();
+  const [isPending, startTransition] = useTransition();
+  const [year, setYear] = useState("");
+  const [month, setMonth] = useState("");
+  const [asksMonth, setAsksMonth] = useState(false);
+
+  const asksYear = page.adultOn === null;
+  const isAnswered = !asksYear || (asksMonth ? Boolean(month) : year.length === YEAR_LENGTH);
+
+  const settle = (outcome: PublishOutcome) => {
+    if (outcome.status === "tooYoung") {
+      onTooYoung(outcome.adultOn);
+    } else if (outcome.status === "incomplete") {
+      setAsksMonth(outcome.needs === "birthMonth");
+    } else {
+      showOutcome(outcome);
+
+      if (outcome.status === "saved") {
+        onPublished();
+      }
+    }
+  };
+
+  const publish = () =>
+    startTransition(async () => {
+      const { data } = await safeAsync(() =>
+        untilNavigation(
+          publishPageAction({
+            birthMonth: month ? Number(month) : undefined,
+            birthYear: year ? Number(year) : undefined,
+            language,
+          }),
+        ),
+      );
+
+      if (data !== LEFT) {
+        startTransition(() => settle(data ?? { status: "failed" }));
+      }
+    });
+
+  return (
+    <>
+      <SheetHeader>
+        <DrawerTitle>
+          {t({
+            description: "Over everything on somebody's page, before it's public.",
+            message: "What people will see",
+          })}
+        </DrawerTitle>
+      </SheetHeader>
+      <DrawerContent className="flex flex-col gap-6 pt-2">
+        <WhatPeopleSee />
+      </DrawerContent>
+      <DrawerFooter
+        note={
+          asksYear && (
+            <BirthFields
+              asksMonth={asksMonth}
+              month={month}
+              onMonth={setMonth}
+              onYear={setYear}
+              year={year}
+            />
+          )
+        }
+      >
+        <Button busy={isPending} disabled={!isAnswered} onClick={publish} size="lg">
+          {t({ description: "Makes somebody's own page public. A button.", message: "Publish" })}
+        </Button>
+      </DrawerFooter>
+    </>
+  );
+}
+
+function isAhead(isoDate: string | null): boolean {
+  return isoDate !== null && Date.parse(isoDate) > Date.now();
+}
+
+/** What's between a page and its public: an address, a look at all of it, and an age. */
+export function PublishSheet({
+  onClose,
+  onPublished,
+}: {
+  onClose: () => void;
+  onPublished: () => void;
+}) {
+  const { page } = useOwnPage();
+  // Whoever heard their day already hears it first.
+  const [adultOn, setAdultOn] = useState(() => (isAhead(page.adultOn) ? page.adultOn : null));
+
+  return (
+    <Drawer onOpenChange={(open) => !open && onClose()} open>
+      <DrawerPopup initialFocus={false}>
+        {adultOn && <NotYet adultOn={adultOn} onClose={onClose} />}
+        {!adultOn && !page.username && <UsernameStep />}
+        {!adultOn && page.username && (
+          <PublishStep onPublished={onPublished} onTooYoung={setAdultOn} />
+        )}
+      </DrawerPopup>
+    </Drawer>
+  );
+}

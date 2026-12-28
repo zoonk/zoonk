@@ -960,6 +960,7 @@ msgid "Still open. Learners use their own Zoonk plan."
 msgstr "아직 열려 있어요. 학습자에게는 각자의 Zoonk 요금제가 적용돼요."
 
 #: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/claimed-jobs.tsx
 #: src/components/dashboard/courses/study-course-bar.tsx
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/jobs/jobs-options.tsx
@@ -1037,6 +1038,30 @@ msgstr "지난 변경 사항"
 msgctxt "k4m7GM"
 msgid "Changes waiting"
 msgstr "대기 중인 변경 사항"
+
+#. A company's answer about somebody who says they had a job there: they didn't.
+#: src/components/dashboard/claimed-jobs.tsx
+msgctxt "oUWADl"
+msgid "No"
+msgstr ""
+
+#. A company's answer about somebody who says they had a job there: they did, with that title and those years.
+#: src/components/dashboard/claimed-jobs.tsx
+msgctxt "N2IrpM"
+msgid "Confirm"
+msgstr ""
+
+#: src/components/dashboard/claimed-jobs.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "JbTbZy"
+msgid "This changed since you opened the page. Try again."
+msgstr "페이지를 연 뒤 내용이 바뀌었어요. 다시 시도해 보세요."
+
+#. On a company's list, over people who say they had a job there.
+#: src/components/dashboard/claimed-jobs.tsx
+msgctxt "2-N4qB"
+msgid "Did they do this job?"
+msgstr ""
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
@@ -2219,6 +2244,13 @@ msgctxt "4oqkt-"
 msgid "A personal plan"
 msgstr "개인 계획"
 
+#. On a company's list, over the people its public page shows work there.
+#: src/components/dashboard/people-on-page.tsx
+#: src/components/dashboard/sources/website-products.tsx
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "내 페이지에서"
+
 #: src/components/dashboard/people-views.tsx
 msgctxt "2XDuH4"
 msgid "Everyone"
@@ -2239,6 +2271,12 @@ msgstr "팀"
 msgctxt "uNejtk"
 msgid "Preparing for a job"
 msgstr "취업 준비"
+
+#. The tab with the people who say on their own page that they work, or worked, at the company.
+#: src/components/dashboard/people-views.tsx
+msgctxt "QPH1XJ"
+msgid "Work here"
+msgstr ""
 
 #: src/components/dashboard/person-facts.tsx
 msgctxt "JCIgkj"
@@ -2901,11 +2939,6 @@ msgctxt "-i7KS2"
 msgid "Nothing new here for your page."
 msgstr "페이지에 추가할 새 항목이 없어요."
 
-#: src/components/dashboard/sources/website-products.tsx
-msgctxt "fVnpDM"
-msgid "On your page"
-msgstr "내 페이지에서"
-
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
@@ -3022,11 +3055,6 @@ msgstr "이미 팀에 참여하고 있어요."
 msgctxt "8NTsDL"
 msgid "You’re already subscribed."
 msgstr "이미 구독 중이에요."
-
-#: src/components/dashboard/use-brand-action.ts
-msgctxt "JbTbZy"
-msgid "This changed since you opened the page. Try again."
-msgstr "페이지를 연 뒤 내용이 바뀌었어요. 다시 시도해 보세요."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"

@@ -1,0 +1,51 @@
+"use client";
+
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { SkillWords } from "@zoonk/ui/patterns/person-page/skill-row";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { PersonLink } from "../person-link";
+import { useSkillDetail, useSkillName } from "../use-skill-words";
+import { AddRow, OnYourPage, ROW_BUTTON_CLASS } from "./own-list";
+import { useOwnPage } from "./own-page-context";
+import { RowSwitch } from "./row-switch";
+import { AddSkillSheet } from "./skill-sheets";
+
+export function OwnSkills() {
+  const t = useExtracted();
+  const { home, page } = useOwnPage();
+  const getDetail = useSkillDetail();
+  const getName = useSkillName();
+  const [isAdding, setIsAdding] = useState(false);
+
+  return (
+    <div className="max-w-form flex w-full flex-col">
+      {page.skills.length > 0 && <OnYourPage />}
+      <ListGroup>
+        {page.skills.map((skill) => (
+          <div className="flex items-center gap-3" key={skill.id}>
+            <PersonLink className={ROW_BUTTON_CLASS} href={`${home}/skills/${skill.id}`}>
+              <SkillWords
+                detail={getDetail(skill)}
+                hasMarks
+                isMuted={!skill.isShown}
+                isTested={skill.test !== null}
+                name={getName(skill)}
+              />
+            </PersonLink>
+            <RowSwitch
+              id={skill.id}
+              isShown={skill.isShown}
+              label={getName(skill)}
+              section="skills"
+            />
+          </div>
+        ))}
+        <AddRow onClick={() => setIsAdding(true)}>
+          {t({ description: "Adds something somebody can do.", message: "Add a skill" })}
+        </AddRow>
+      </ListGroup>
+      {isAdding && <AddSkillSheet onClose={() => setIsAdding(false)} />}
+    </div>
+  );
+}

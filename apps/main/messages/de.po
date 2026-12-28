@@ -121,6 +121,12 @@ msgid "Mock exams"
 msgstr "Probeprüfungen"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/components/brands/profile-page.tsx
+msgctxt "Tpy00S"
+msgid "People"
+msgstr ""
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "42u92h"
 msgid "In the catalog"
 msgstr "Im Katalog"
@@ -283,8 +289,18 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Einstellungen"
 
+#. Somebody's own page about themselves.
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+#: src/components/people/person-gate.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "Deine Seite"
+
+#. A page's title in its tab: somebody's page about themselves.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
+#: src/lib/people/reader-metadata.ts
 msgctxt "itPgxd"
 msgid "Profile"
 msgstr "Profil"
@@ -564,11 +580,6 @@ msgstr ""
 msgctxt "Z2VLIQ"
 msgid "Open your page at a web address that’s yours."
 msgstr ""
-
-#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
-msgctxt "Tgo-3c"
-msgid "Your page"
-msgstr "Deine Seite"
 
 #: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
 msgctxt "l1XTI5"
@@ -2535,11 +2546,6 @@ msgstr ""
 msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "Jobs"
-
-#: src/components/brands/profile-page.tsx
-msgctxt "Tpy00S"
-msgid "People"
-msgstr ""
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -6877,6 +6883,12 @@ msgctxt "passkeys.M1PHRw"
 msgid "Create passkey"
 msgstr "Passkey erstellen"
 
+#. Under “Your page”, to somebody who has no account to keep one yet.
+#: src/components/people/person-gate.tsx
+msgctxt "lpBD_A"
+msgid "Your work, your skills and what you like, to show whoever you choose."
+msgstr ""
+
 #: src/components/pricing/free-plan.tsx
 msgctxt "d82w2J"
 msgid "Create a free account"
@@ -7597,6 +7609,36 @@ msgstr "Verliehen für den Abschluss jeder Lektion und jedes Quiz eines Lernplan
 msgctxt "ggjU2f"
 msgid "Learn it from <em>who makes it.</em>"
 msgstr "Lerne es von <em>denen, die es herstellen.</em>"
+
+#. Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
+#: src/lib/people/person-metadata.ts
+msgctxt "AZbJey"
+msgid "{title} at {placeName}"
+msgstr ""
+
+#. A tab on somebody's page: where they worked and studied.
+#: src/lib/people/person-metadata.ts
+msgctxt "qmJ3Wd"
+msgid "Experience"
+msgstr ""
+
+#. A tab on somebody's page: the work they made.
+#: src/lib/people/person-metadata.ts
+msgctxt "UxTJRa"
+msgid "Projects"
+msgstr ""
+
+#. A tab on somebody's page: what they can do.
+#: src/lib/people/person-metadata.ts
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr ""
+
+#. A tab on somebody's page: what they like to read, watch, listen to and do.
+#: src/lib/people/person-metadata.ts
+msgctxt "dDDm0f"
+msgid "Interests"
+msgstr ""
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

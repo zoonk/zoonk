@@ -15,7 +15,7 @@ const TYPED_WORDS = new RegExp(
   "giu",
 );
 
-/** Where the recorder puts a stylesheet's whole text, about 500 KB of ours, which names nobody. */
+/** Where the recorder puts a stylesheet's whole text, which is large, ours, and names nobody. */
 const STYLESHEET_ATTRIBUTE = "_cssText";
 
 export function maskPrivateText(text: string): string {

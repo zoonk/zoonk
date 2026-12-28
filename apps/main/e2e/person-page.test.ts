@@ -1,0 +1,88 @@
+import { type Page } from "@playwright/test";
+import { db, foundRow } from "@zoonk/db";
+import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
+import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { expectHydrated } from "@zoonk/e2e/hydration";
+import { personFixture } from "@zoonk/testing/fixtures/people";
+import { expect, test } from "./fixtures";
+
+async function addJob(page: Page, { company, title }: { company: string; title: string }) {
+  await page.getByRole("button", { name: /^Add a job/u }).click();
+  const sheet = page.getByRole("dialog", { name: "Add a job" });
+  await sheet.getByLabel("Title").fill(title);
+  await sheet.getByLabel("Company").fill(company);
+  await sheet.getByRole("button", { name: "Save" }).click();
+
+  await expect(sheet).toBeHidden();
+}
+
+test("someone fills their page, keeps one job to themselves, and only the rest is ever public", async ({
+  browser,
+}) => {
+  const user = await createE2EUser(getBaseURL());
+
+  const { username } = foundRow(
+    await db.query.users.findFirst({ columns: { username: true }, where: { id: user.id } }),
+  );
+
+  const address = `/@${username}`;
+  const owner = await (await browser.newContext({ storageState: user.storageState })).newPage();
+  const visitor = await (await browser.newContext()).newPage();
+
+  await owner.goto("/page");
+  await expectHydrated(owner.getByRole("button", { exact: true, name: "Add a job" }));
+
+  await addJob(owner, { company: "Harbor Clinic", title: "Night nurse" });
+  await addJob(owner, { company: "Corner Bakery", title: "Weekend baker" });
+
+  await owner.getByRole("button", { name: /Weekend baker/u }).click();
+  const job = owner.getByRole("dialog", { name: "Edit job" });
+  await job.getByRole("switch", { name: "On your page" }).click();
+  await job.getByRole("button", { name: "Close" }).click();
+
+  expect((await visitor.goto(address))?.status()).toBe(404);
+
+  await owner.getByRole("button", { exact: true, name: "Publish" }).click();
+  const publish = owner.getByRole("dialog", { name: "What people will see" });
+
+  await expect(publish.getByRole("switch", { name: "Weekend baker" })).not.toBeChecked();
+
+  await publish.getByLabel("What year were you born?").fill("1990");
+  await publish.getByRole("button", { name: "Publish" }).click();
+
+  await expect(owner.getByRole("img", { name: /^Code for/u })).toBeVisible();
+
+  const opened = await visitor.goto(address);
+
+  await expect(visitor.getByText("Night nurse")).toBeVisible();
+  expect(await opened?.text()).not.toContain("Weekend baker");
+
+  await owner.getByRole("button", { name: "Close" }).click();
+  await owner.getByRole("button", { name: "Screen options" }).click();
+  await owner.getByRole("menuitem", { name: "Make it private" }).click();
+  await owner.getByRole("button", { name: "Make it private" }).click();
+
+  await expect(owner.getByRole("button", { exact: true, name: "Publish" })).toBeVisible();
+  expect((await visitor.goto(address))?.status()).toBe(404);
+});
+
+test("whoever blocks a person no longer finds their page", async ({ authenticatedPage: page }) => {
+  const person = await personFixture();
+
+  await page.goto(`/@${person.username}`);
+  const follow = page.getByRole("button", { exact: true, name: "Follow" });
+  await expectHydrated(follow);
+  await follow.click();
+
+  await expect(page.getByRole("button", { exact: true, name: "Following" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Screen options" }).click();
+  await page.getByRole("menuitem", { name: "Block" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Block" }).click();
+
+  await expect(page.getByRole("alertdialog")).toBeHidden();
+
+  await page.goto(`/@${person.username}`);
+
+  await expect(page.getByRole("heading", { level: 1, name: person.name })).toBeHidden();
+});

@@ -16,7 +16,7 @@ export const nothingToSkipSchema = z
     id: "NothingToSkip",
   });
 
-export const testOutQuestionSchema = z
+const testOutQuestionSchema = z
   .intersection(
     placementQuestionSchema,
     z.object({

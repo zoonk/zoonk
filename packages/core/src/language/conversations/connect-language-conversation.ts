@@ -5,8 +5,12 @@ import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { claimLiveCallUsageForViewer } from "../../entitlements/_utils/claim-usage-for-viewer";
-import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import {
+  type EntitlementViewer,
+  getEntitlementViewer,
+} from "../../entitlements/_utils/entitlement-viewer";
 import { type StartStudyBlockResult, startStudyBlock } from "../../sessions/start-study-block";
+import { stopClock } from "../../skill-tests/stop-clock";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { getLiveCallBuilder } from "./_utils/conversation-view";
 import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
@@ -79,28 +83,25 @@ async function scheduleEnd({
   return error;
 }
 
-/** The deadline scheduler must start before returning the reservation; failure ends the reservation. */
-export async function connectLanguageConversation({
-  conversationId,
-  providers = LIVE_CALL_PROVIDERS,
-  scheduleDeadline,
-  takeover = false,
-}: {
+type ConnectInput = {
   conversationId: string;
   providers?: readonly LiveCallProvider[];
   scheduleDeadline: LiveCallDeadlineScheduler;
   /** End the learner's call in another conversation first, where its provider lets the server. */
   takeover?: boolean;
-}): Promise<ConnectLanguageConversationResult> {
-  const viewer = await getEntitlementViewer();
+};
 
-  if (!viewer) {
-    return { status: "unauthorized" };
-  }
-
+/** The deadline scheduler must start before returning the reservation; failure ends the reservation. */
+async function connectFor({
+  conversationId,
+  providers = LIVE_CALL_PROVIDERS,
+  scheduleDeadline,
+  takeover = false,
+  viewer,
+}: ConnectInput & { viewer: EntitlementViewer }): Promise<ConnectLanguageConversationResult> {
   const owned = await findOwnedConversation({
-    connecting: true,
     conversationId,
+    inTest: true,
     organizationId: viewer.organizationId,
     userId: viewer.userId,
   });
@@ -174,4 +175,22 @@ export async function connectLanguageConversation({
     },
     status: "ready",
   };
+}
+
+export async function connectLanguageConversation(
+  input: ConnectInput,
+): Promise<ConnectLanguageConversationResult> {
+  const viewer = await getEntitlementViewer();
+
+  if (!viewer) {
+    return { status: "unauthorized" };
+  }
+
+  const result = await connectFor({ ...input, viewer });
+
+  if (result.status === "callsPaused" || result.status === "retryable") {
+    await stopClock({ conversationId: input.conversationId, userId: viewer.userId });
+  }
+
+  return result;
 }

@@ -31,7 +31,7 @@ export type FallbackModel =
  * option overrides it, but a provider without one takes another's (an `openai` effort reaches
  * Claude too), so a chain whose models reason differently names every provider's level. Only the
  * main model may lack an option of its own and reason at the call's level: Muse Ember's reasoning
- * didn't follow the others' options in real calls (25 Nov 2026).
+ * doesn't follow the others' options.
  */
 const reasoningOptionByProvider = {
   anthropic: (effort: Reasoning) =>
@@ -133,9 +133,9 @@ function isSupportedModelPrefix(value: string): value is SupportedModelPrefix {
 
 /**
  * MAI-Image-2.7-Flash matched or beat MAI-Image-2.6 on the lesson-image, course-icon and
- * mind-map-image evals at about a quarter of the cost (18 Nov 2026). The other no-training models
- * fell short: MAI-Image-2.7 draws flawed course icons, MAI-Image-2.6-Flash misdraws lesson scenes,
- * Seedream misspells words and Grok ignores `size`.
+ * mind-map-image evals for less. The other no-training models fell short: MAI-Image-2.7 draws
+ * flawed course icons, MAI-Image-2.6-Flash misdraws lesson scenes, Seedream misspells words and
+ * Grok ignores `size`.
  */
 const IMAGE_FALLBACK_MODELS = [
   "openai/gpt-image-2.5-sunburst",
@@ -145,9 +145,8 @@ const IMAGE_FALLBACK_MODELS = [
 /**
  * These draw subjects OpenAI's models won't, but may train on prompts, so they only draw where
  * `allowsPromptTraining` allows it. Recraft refuses sizes outside its own list, such as 1024x1280.
- * FLUX 3.1 replaced FLUX 3 at $15 against $48 per 1k lesson images and 4.4 s against 16.3 s p50;
- * the owner preferred it blind in 7 of 9 cases (comparison `lesson-image/flux-3-1-paired`, 9 Dec
- * 2026).
+ * FLUX 3.1 is cheaper and faster than FLUX 3, and the owner preferred it blind (comparison
+ * `lesson-image/flux-3-1-paired`).
  */
 const TRAINING_IMAGE_FALLBACKS: readonly { model: string; sizes?: readonly string[] }[] = [
   { model: "bfl/flux-3.1-image" },
@@ -186,8 +185,8 @@ function refusesOpenAIOptions(models: readonly string[]): boolean {
 }
 
 /**
- * OpenAI's models need their options: without `quality`, Flare took 75 s and $0.21 for a mind map
- * instead of 12 s and $0.01 (21 Dec 2026). Other makers ignore them.
+ * OpenAI's models need their options: without `quality`, Flare draws far slower and at many times
+ * the price. Other makers ignore them.
  */
 function canShareImageCall(models: readonly string[]): boolean {
   return !(refusesOpenAIOptions(models) && hasFamily({ family: "openai", models }));
@@ -246,7 +245,7 @@ export function buildImageCalls({
 }
 
 /**
- * `flex` is best effort at about half the price; `priority` is faster at about twice. Only OpenAI
+ * `flex` is best effort for less; `priority` is faster for more. Only OpenAI
  * and Google models take a tier: a call that falls back to Anthropic answers at the standard one.
  */
 export type ServiceTier = Extract<GatewayProviderOptions["serviceTier"], "flex" | "priority">;

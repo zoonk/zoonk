@@ -9,8 +9,8 @@ import { runObjectTask } from "../_utils/run-object-task";
 import basePrompt from "./check-sentence-orders.prompt.md";
 
 /**
- * In the `check-sentence-orders` eval, Sonnet kept under 1% of the wrong orders and dropped fewer right
- * ones than any model that kept as few (3 Dec 2026); 5.6 tied 5.5 (21 Dec 2026).
+ * In the `check-sentence-orders` eval, Sonnet kept almost none of the wrong orders and dropped
+ * fewer right ones than any model that kept as few.
  */
 const defaultModel = "anthropic/claude-sonnet-5.6";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

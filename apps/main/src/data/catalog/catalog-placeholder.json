@@ -2,8 +2,10 @@
   "brandSlug": "-",
   "chapterSlug": "-",
   "courseSlug": "-",
+  "id": "-",
   "lessonSlug": "-",
   "openingSlug": "-",
   "productSlug": "-",
-  "topic": "-"
+  "topic": "-",
+  "username": "-"
 }
