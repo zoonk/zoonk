@@ -497,5 +497,13 @@
   ],
   "What a call has to speak, which can't be guessed: the call says it didn't connect.": [
     "LiveCallSdpResponse.protocol"
+  ],
+  "The owner needs to see every choice before making a page public or changing its address.": [
+    "OwnAddresses.siteState",
+    "OwnDomain.state",
+    "OwnInterest.verb",
+    "OwnPage.photoState",
+    "OwnPage.state",
+    "OwnPlace.kind"
   ]
 }

@@ -370,6 +370,13 @@ let contractReaders: [String: ContractReader] = [
   "getFollowedBrandNews": {
     try await BrandsAPI(clients: $0).news(token: "t", language: "en") as Any
   },
+  "getOwnPage": { try await PeopleAPI(clients: $0).page(token: "t") },
+  "getOwnDomain": { try await PeopleAPI(clients: $0).domain(token: "t") },
+  "listInterestSuggestions": { try await PeopleAPI(clients: $0).interests(token: "t") },
+  "listFollowedPeople": { try await PeopleAPI(clients: $0).following(token: "t") },
+  "getPerson": { try await PeopleAPI(clients: $0).person("name", token: "t") },
+  "getPersonProject": { try await PeopleAPI(clients: $0).project("name", id: "1", token: "t") },
+  "getPersonSkill": { try await PeopleAPI(clients: $0).skill("name", id: "1", token: "t") },
   "getBrandFollow": { try await BrandsAPI(clients: $0).follow(token: "t", target: .brand("1")) },
   "listSharedCompanies": { try await BrandsAPI(clients: $0).sharing(token: "t") },
   "getBrandRequest": { try await BrandRequestsAPI(clients: $0).read(id: "1", token: "t") },
