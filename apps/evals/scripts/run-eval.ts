@@ -49,6 +49,7 @@ import {
   removeModelOutputRuns,
 } from "@/lib/output-loader";
 import { setPaidScoring } from "@/lib/paid-scoring";
+import { PRICES } from "@/lib/prices";
 import { forecastTask, forecastTotal, formatForecast } from "@/lib/run-forecast";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { calculateScore, hasValidScore } from "@/lib/score-calculation";
@@ -72,7 +73,6 @@ import {
 import { RUNS_PER_TEST_CASE, TASK_GROUPS, getTaskById } from "@/tasks";
 import { checkVerdicts } from "@/tasks/check-cited-facts/task";
 import { countUncoveredSkills } from "@/tasks/course-outline/scorer";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
 import { TASK_WAITS } from "@zoonk/ai/task-waits";
 
@@ -670,7 +670,7 @@ async function checkForecast({
 
 async function runEvals(args: ReturnType<typeof parseCliArgs>) {
   const { caseIds, fresh, latency, paidScoring, runs, saved } = args;
-  const prices = GATEWAY_PRICES;
+  const prices = PRICES;
   const plans = await planTasks(args);
 
   if (!saved) {
@@ -780,7 +780,7 @@ async function main() {
   try {
     await runEvals(args);
   } catch (error) {
-    const spent = getCallsCost({ calls: getMeteredCalls(), prices: GATEWAY_PRICES });
+    const spent = getCallsCost({ calls: getMeteredCalls(), prices: PRICES });
     process.stdout.write(`\nThe run failed after ${formatDollars(spent)} of model calls.\n`);
     throw error;
   }

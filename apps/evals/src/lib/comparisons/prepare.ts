@@ -1,6 +1,5 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import z from "zod";
 import { getTestCaseLanguage } from "../case-languages";
 import { settleWithConcurrency } from "../concurrency";
@@ -9,6 +8,7 @@ import { LATENCY_SAMPLE, outputWait, runAtProductionTier } from "../eval-tier";
 import { captureEvalImages } from "../image-files";
 import { assertTakesNewRuns, supportsModel } from "../models";
 import { GENERATION_CONCURRENCY, generateComparisonRun } from "../output-generator";
+import { PRICES } from "../prices";
 import { isPricedFromOutputs, recordCalls } from "../spend-meter";
 import { assertPromptsCurrent } from "../stale-prompts";
 import { getTestCaseRunId, getTestCaseRunIds, pricingRuns } from "../test-case-runs";
@@ -652,12 +652,12 @@ async function generateSlot({
 
     const costUsd = getRunCost({
       model: { gatewayModelId },
-      prices: GATEWAY_PRICES,
+      prices: PRICES,
       projection: model.kind === "generation" ? priceAtProductionTier(task.id) : undefined,
       run: entry,
     });
 
-    const spentUsd = getRunCost({ model: { gatewayModelId }, prices: GATEWAY_PRICES, run: entry });
+    const spentUsd = getRunCost({ model: { gatewayModelId }, prices: PRICES, run: entry });
 
     const produced = variantFor({
       entry,

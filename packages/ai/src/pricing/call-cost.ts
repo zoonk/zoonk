@@ -8,7 +8,12 @@ import gatewayPricesFile from "./gateway-prices.json";
 import { PRICE_CHANGES, PRICE_OVERRIDES, RELEASE_OVERRIDES } from "./price-overrides";
 
 const GATEWAY_LISTING = gatewayPricesSchema.parse(gatewayPricesFile);
-const LISTED_PRICES = { ...GATEWAY_LISTING.models, ...PRICE_OVERRIDES };
+
+export const GATEWAY_PRICES = {
+  ...GATEWAY_LISTING,
+  models: { ...GATEWAY_LISTING.models, ...PRICE_OVERRIDES },
+  released: { ...GATEWAY_LISTING.released, ...RELEASE_OVERRIDES },
+};
 
 export type CallUsage = {
   /** Cached reads and writes included, as the AI SDK counts them. */
@@ -30,20 +35,16 @@ function getModelPricing({ at, model }: { at: Date; model: string }): ModelPrici
     (entry) => entry.model === model && new Date(entry.from).getTime() <= at.getTime(),
   ).toSorted((a, b) => new Date(b.from).getTime() - new Date(a.from).getTime())[0];
 
-  return change?.pricing ?? LISTED_PRICES[model];
+  return change?.pricing ?? GATEWAY_PRICES.models[model];
 }
 
-/** As of when this process started, which is what a script needs. A call is priced at its own time. */
-export const GATEWAY_PRICES = {
-  ...GATEWAY_LISTING,
-  models: Object.fromEntries(
-    Object.entries(LISTED_PRICES).map(([model, listed]) => [
-      model,
-      getModelPricing({ at: new Date(), model }) ?? listed,
-    ]),
-  ),
-  released: { ...GATEWAY_LISTING.released, ...RELEASE_OVERRIDES },
-};
+export function listPricesAt(at: Date): typeof GATEWAY_PRICES {
+  const models = Object.entries(GATEWAY_PRICES.models).map(
+    ([model, listed]) => [model, getModelPricing({ at, model }) ?? listed] as const,
+  );
+
+  return { ...GATEWAY_PRICES, models: Object.fromEntries(models) };
+}
 
 /**
  * From the gateway's own listing, not a provider's announced price, which can name a tier the

@@ -1,4 +1,3 @@
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type TaskId } from "@zoonk/ai/provider-options";
 import z from "zod";
 import {
@@ -12,6 +11,7 @@ import { isProductionWait, outputWait } from "../eval-tier";
 import { evalImageDigest, readEvalImage } from "../image-files";
 import { DEFAULT_REASONING, getModelById } from "../models";
 import { loadModelOutputs } from "../output-loader";
+import { PRICES } from "../prices";
 import { type OutputEntry, type RegisteredTask } from "../types";
 import { hash, hashJson } from "./identity";
 import { type Comparison, type Variant, identifier, type runSchema, side } from "./schemas";
@@ -143,7 +143,7 @@ async function legacySlotRefresher({
       ...slot,
       costUsd: getRunCost({
         model: { gatewayModelId },
-        prices: GATEWAY_PRICES,
+        prices: PRICES,
         projection: model.kind === "generation" ? priceAtProductionTier(taskId) : undefined,
         run: entry,
       }),
@@ -164,10 +164,10 @@ function savedForecastCosts({
   const price = (run: OutputEntry, projection: Projection) =>
     getRunCost({
       model: { gatewayModelId: run.generation?.model ?? model.gatewayModelId },
-      prices: GATEWAY_PRICES,
+      prices: PRICES,
       projection: model.kind === "generation" ? projection : undefined,
       run,
-    }) + getCallsCost({ calls: run.extraCalls ?? [], prices: GATEWAY_PRICES });
+    }) + getCallsCost({ calls: run.extraCalls ?? [], prices: PRICES });
 
   return runs.map((run) => ({
     eval: price(run, priceAtEvalTier),
@@ -412,7 +412,7 @@ export async function source(
       ...candidate,
       costUsd: getRunCost({
         model: { gatewayModelId: candidate.gatewayModelId },
-        prices: GATEWAY_PRICES,
+        prices: PRICES,
         projection: model.kind === "generation" ? priceAtProductionTier(taskId) : undefined,
         run: candidate.entry,
       }),

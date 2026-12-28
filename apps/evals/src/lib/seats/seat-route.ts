@@ -74,7 +74,6 @@ function toEffort({
 
 const paying = new AsyncLocalStorage<true>();
 
-/** Asks the paid API even for what a subscription covers. */
 export function payForCalls<T>(work: () => Promise<T>): Promise<T> {
   return paying.run(true, work);
 }

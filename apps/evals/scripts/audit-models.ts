@@ -17,12 +17,12 @@ import { getModelById, onlyClassifies } from "@/lib/models";
 import { isAtMostSlight, isNewerModel, missesSlightlyMore } from "@/lib/newer-model";
 import { type NamedModel, findNamedModels, readModelFiles } from "@/lib/newer-model-gaps";
 import { getAllOutputsForTask } from "@/lib/output-loader";
+import { PRICES } from "@/lib/prices";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { type TaskStats, getStatsFromResults } from "@/lib/stats";
 import { getBaseTestCaseId, getTestCaseRunIds } from "@/lib/test-case-runs";
 import { type EvalResult, type RegisteredTask } from "@/lib/types";
 import { TASK_GROUPS } from "@/tasks";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 
 /** Enough to count every saved run: comparisons run each case a few times. */
 const MAX_RUNS_READ = 10;
@@ -177,7 +177,7 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
           runsPerCase,
           stats: getStatsFromResults({
             evalResults: { ...saved, outputs: currentOutputs, results, taskId: task.id },
-            prices: GATEWAY_PRICES,
+            prices: PRICES,
           }),
         },
       ];
