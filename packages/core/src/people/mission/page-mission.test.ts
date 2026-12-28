@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { getOwnPage } from "../profile/get-own-page";
 import { removePageRow } from "../profile/remove";
 import { addPageRole } from "../profile/roles";
 import { saveOwnPageDetails } from "../profile/save-details";
@@ -176,5 +177,29 @@ describe("the mission to fill one's own page", () => {
     await expect(
       db.query.profiles.findFirst({ where: { userId: user.id } }),
     ).resolves.toMatchObject({ line: "Machinist", publishedAt: null });
+  });
+
+  it("still has Publish, and asks for the month, once a year alone was given", async () => {
+    vi.setSystemTime(new Date("2026-12-28T12:00:00Z"));
+    const user = await filledFixture();
+
+    await db
+      .update(tables.users)
+      .set({ username: `ana_${randomUUID().slice(0, 8)}` })
+      .where(eq(tables.users.id, user.id));
+
+    await expect(publishOwnPage({ birthYear: 2008, language: "en" })).resolves.toMatchObject({
+      needs: "birthMonth",
+    });
+
+    await expect(getOwnPage()).resolves.toMatchObject({
+      page: { adultOn: null, ageNeeded: "birthMonth" },
+    });
+
+    const mission = await read(user.id);
+
+    expect(mission?.steps.find(({ isDone }) => !isDone)?.key).toBe("publish");
+
+    vi.useRealTimers();
   });
 });

@@ -1,6 +1,8 @@
 import "server-only";
 import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getPersonCacheTag } from "../../cache/tags";
 import { settlePageMission } from "../mission/settle-page-mission";
 import { type PageWriter, changeOwnPage } from "../profile/_utils/change-own-page";
 import { readPageOwner } from "../profile/_utils/page-owner";
@@ -119,6 +121,8 @@ export async function publishOwnPage(input: PagePublicationInput): Promise<Publi
   const refusal = await findRefusal({ input, userId: owner.userId });
 
   if (refusal) {
+    // What they answered about their age is asked no more, on their page and on Today.
+    revalidateCacheTags([getPersonCacheTag(owner.userId)]);
     return refusal;
   }
 

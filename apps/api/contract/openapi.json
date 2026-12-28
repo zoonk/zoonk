@@ -97969,10 +97969,19 @@
           },
           "adultOn": {
             "nullable": true,
-            "description": "From when they may publish. Null until they said which year they were born in, which isn't kept",
+            "description": "From when they may publish, once `ageNeeded` is null. Neither the year nor the month they gave is kept",
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "ageNeeded": {
+            "nullable": true,
+            "description": "What publishing still asks to know they're an adult: their year, or the month of the year they already gave. Null once it's settled",
+            "type": "string",
+            "enum": [
+              "birthMonth",
+              "birthYear"
+            ]
           },
           "belt": {
             "nullable": true,
@@ -98096,6 +98105,7 @@
         "required": [
           "addresses",
           "adultOn",
+          "ageNeeded",
           "belt",
           "contact",
           "cvGenerationId",

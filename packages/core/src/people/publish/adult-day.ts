@@ -17,8 +17,8 @@ function getMonthAskedDay(today: Date): Date {
   return toDay(today.getUTCFullYear(), LAST_MONTH - 1, LAST_DAY);
 }
 
-export type AdultDay = {
-  /** From which day they're surely an adult, to keep. Null when they gave no year. */
+type AdultDay = {
+  /** From which day they're surely an adult, to keep. Null when they gave no year. While the month is asked it's no answer yet, so read it with `readAge`. */
   adultOn: Date | null;
   needs: "birthMonth" | "birthYear" | null;
 };
@@ -58,4 +58,13 @@ export function findAdultDay({
   const month = turnsAdultIn === thisYear ? (birthMonth ?? LAST_MONTH - 1) : LAST_MONTH;
   const surelyAdultOn = toDay(turnsAdultIn, month, 1);
   return { adultOn: surelyAdultOn < day ? day : surelyAdultOn, needs: null };
+}
+
+/**
+ * What the day someone's profile keeps says about them now. Everything but the write reads it here: a
+ * year whose month was never given is a question still open, and no day of theirs.
+ */
+export function readAge({ saved, today }: { saved: Date | null; today: Date }): AdultDay {
+  const { adultOn, needs } = findAdultDay({ saved, today });
+  return { adultOn: needs ? null : adultOn, needs };
 }

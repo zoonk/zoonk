@@ -1,5 +1,6 @@
 import "server-only";
 import { type Certificate, type Profile, db, desc } from "@zoonk/db";
+import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { readActiveSubscription } from "../../../learner/facts/subscription";
 import {
   type RoleRow,
@@ -14,6 +15,7 @@ import { toBelt, toInterest, toLink, toProject } from "../../_utils/person-parts
 import { type SkillRow, findSkillWork, toSkill, toSkillWork } from "../../_utils/skills";
 import { isUploadedPicture } from "../../_utils/uploaded-picture";
 import { findPersonAddresses } from "../../addresses/find-person-addresses";
+import { readAge } from "../../publish/adult-day";
 import { type OwnPage } from "../contract";
 
 const DAY_LENGTH = 10;
@@ -157,18 +159,21 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     throw new Error("A signed-in account has no row");
   }
 
-  const [addresses, products, isReviewAsked] = await Promise.all([
+  const [addresses, now, products, isReviewAsked] = await Promise.all([
     getAddresses({ isSubscriber: subscription !== null, userId, username: page.username }),
+    getRequestInstant(),
     readInterestProducts(page),
     hasOpenReview({ profile: page.profile, userId }),
   ]);
 
   const profile = page.profile ?? EMPTY;
+  const age = readAge({ saved: profile.adultOn, today: now });
   const chosen = new Set(page.profileSkills.map(({ certificateId }) => certificateId));
 
   return {
     addresses,
-    adultOn: profile.adultOn?.toISOString().slice(0, DAY_LENGTH) ?? null,
+    adultOn: age.adultOn?.toISOString().slice(0, DAY_LENGTH) ?? null,
+    ageNeeded: age.needs,
     belt: toBelt(page.progress),
     contact: profile.contact,
     cvGenerationId: profile.cvRunId,
