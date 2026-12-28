@@ -1,10 +1,9 @@
-/* oxlint-disable no-magic-numbers -- Sample IDs, answer choices and activity values. */
+/* oxlint-disable no-magic-numbers -- Sample IDs. */
 import { toAppSteps } from "../../../../apps/api/src/lib/app-steps.ts";
-import { contentStep } from "../../../../packages/player/src/preview/preview-steps.ts";
-import { balanceStep, earthStep, musicStep } from "../../studio/src/store/store-activities.ts";
+import { balanceStep, earthStep } from "../../studio/src/store/store-activities.ts";
 import { getStoreExamples } from "../../studio/src/store/store-examples.ts";
+import { type StoreMarket } from "../../studio/src/store/store-frames.ts";
 import { selected } from "../../studio/src/store/store-question.ts";
-import { type Market, question } from "./layout.mts";
 import samples from "./samples.json" with { type: "json" };
 
 export function id(index: number) {
@@ -12,56 +11,7 @@ export function id(index: number) {
 }
 export const goalId = id(9);
 
-function examStep(market: Market) {
-  const exam = question(market);
-
-  if ("options" in exam) {
-    return { ...exam, visual: undefined };
-  }
-
-  const { name, categories, categoryLabel, values } = exam.chart;
-  const options = market === "pt-BR" ? ["20%", "40%", "60%"] : ["20%", "25%", "30%"];
-
-  return {
-    ...exam,
-    options: market === "fr-CA" ? options.map((option) => option.replace("%", " %")) : options,
-    visual: {
-      axisStart: null,
-      categories,
-      categoryLabel,
-      chart: "bar",
-      kind: "chart",
-      series: [{ name, values }],
-      source: null,
-      title: `${categories.at(0)} → ${categories.at(-1)}`,
-      unit: null,
-      valueLabel: name,
-    },
-  };
-}
-
-function check({
-  question: prompt,
-  reason,
-  options,
-  visual,
-}: {
-  question: string;
-  reason: string;
-  options: string[];
-  visual?: object;
-}) {
-  return contentStep("check", {
-    content: {
-      basis: null,
-      options: options.map((text, i) => ({ id: `a${i}`, isCorrect: i === 1, reason, text })),
-      question: prompt,
-      visual,
-    },
-  });
-}
-
-export function sample(market: Market) {
+export function sample(market: StoreMarket) {
   const lang = Object.keys(samples).find(
     (key): key is keyof typeof samples => market.split("-")[0] === key,
   );
@@ -79,16 +29,13 @@ export function sample(market: Market) {
   }
 
   diagram.image = { ...diagram.image, id: id(300), url: "http://localhost:47638/earth.png" };
-  const exam = examStep(market);
   const scene = { examples, id: market, locale: lang };
   const chart = selected({ ...scene, scene: "exam" });
   const work = selected({ ...scene, scene: "query" });
 
   const scenes = [
     ["balance", t.scale, balanceStep(lang)],
-    ["lesson", examples.music.title, musicStep(examples)],
     ["earth", examples.earth.title, diagram],
-    ["exam", exam.title, check(exam)],
     ["work", work.title, work.step],
     ["chart", chart.title, chart.step],
   ] as const;

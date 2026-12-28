@@ -16,4 +16,4 @@ Uploads can finish out of order and Play can deduplicate assets. Check the selec
 
 ## Verify what stayed saved
 
-Reload and reopen every changed localization. Compare whole fields including the last link and internal line breaks. Play strips the trailing newline from the full description. Ignore only that final line break when comparing. Compare the saved media against your list by slot, count, language and order. Check the first tablet goal where there's no caption and play each processed video. Confirm the changes remain drafts and tell the owner what matched and what couldn't be saved.
+Reload and reopen every changed localization. Compare whole fields including the last link and internal line breaks. Play strips the trailing newline from the full description. Ignore only that final line break when comparing. Compare the saved media against your list by slot, count, language and order. Check the first tablet goal where there's no caption. Confirm the changes remain drafts and tell the owner what matched and what couldn't be saved.

@@ -129,7 +129,7 @@ async function crop(page: Page, name: string, height: number) {
   return area;
 }
 
-export async function saveCaptions(page: Page, out: string) {
+async function saveCaptions(page: Page, out: string) {
   const entries = await page
     .locator("[data-caption]")
     .evaluateAll((nodes) =>
