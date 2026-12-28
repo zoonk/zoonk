@@ -97,6 +97,7 @@ export const brandLookups = pgTable(
     key: text().primaryKey(),
     organizationId: uuid("organization_id"),
     runId: text("run_id").notNull(),
+    startedAt: timestamp("started_at", { precision: 3 }).defaultNow().notNull(),
   },
   (t) => [
     foreignKey({
