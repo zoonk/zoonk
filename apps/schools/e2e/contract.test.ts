@@ -44,9 +44,11 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
 
   await page.goto("/today");
   await page.getByRole("link", { name: "Settings" }).click();
-  await page.getByRole("main").getByRole("link", { name: "Plan and billing" }).click();
 
   const main = page.getByRole("main");
+
+  // It's the only setting they have, so it's open already.
+  await expect(main.getByRole("heading", { level: 1, name: "Plan and billing" })).toBeVisible();
 
   await expect(main.getByText("$4,800").filter({ visible: true }).first()).toBeVisible();
   await expect(main.getByText("Contract for 400 students").filter({ visible: true })).toBeVisible();
