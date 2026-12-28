@@ -238,7 +238,6 @@ public final class SessionStore {
     return account
   }
 
-  /// Nil once it's sent.
   public func sendEmailCode(email: String) async -> AccountFailure? {
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()
@@ -272,8 +271,8 @@ public final class SessionStore {
   }
 
   public func signInWithEmailCode(email: String, code: String) async -> AccountFailure? {
-    await signIn {
-      try await self.api.signInWithEmailCode(email: email, code: code, guestToken: self.token)
+    await signIn { [api] guestToken in
+      try await api.signInWithEmailCode(email: email, code: code, guestToken: guestToken)
     }
   }
 
@@ -311,33 +310,34 @@ public final class SessionStore {
   }
 
   public func signInWithApple(_ credentials: AppleSignInCredentials) async -> AccountFailure? {
-    await signIn {
-      try await self.api.signInWithApple(credentials, guestToken: self.token)
+    await signIn { [api] guestToken in
+      try await api.signInWithApple(credentials, guestToken: guestToken)
     }
   }
 
   public func signInWithGoogle(
     acquireToken: @escaping @MainActor () async throws -> String
   ) async -> AccountFailure? {
-    await signIn {
+    await signIn { [api] guestToken in
       let identityToken = try await acquireToken()
-      return try await self.api.signInWithGoogle(idToken: identityToken, guestToken: self.token)
+      return try await api.signInWithGoogle(idToken: identityToken, guestToken: guestToken)
     }
   }
 
   /// Nil once they're signed in, or after a cancel. It finishes even when the page that asked goes
   /// away: the server may have moved a guest's plan to the account already.
   private func signIn(
-    _ requestToken: @escaping @MainActor () async throws -> String
+    _ requestToken: @escaping @MainActor (_ guestToken: String?) async throws -> String
   ) async -> AccountFailure? {
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()
+    let guestToken = token
 
     return await Task {
       defer { finishWorkingOperation(workingRevision) }
 
       do {
-        try await completeSignIn(token: requestToken())
+        try await completeSignIn(token: requestToken(guestToken))
         return nil
       } catch GoogleAuthenticationError.canceled {
         return nil
@@ -476,10 +476,6 @@ public final class SessionStore {
   /// Revokes the bearer session before clearing local state, so a failed request can be retried and
   /// no other device keeps an unrevoked credential. Finishes even when the page that asked goes away.
   public func signOut() async -> AccountFailure? {
-    await Task { await self.revokeSession() }.value
-  }
-
-  private func revokeSession() async -> AccountFailure? {
     guard let token else {
       _ = clearLocalSession(sessionEnded: false)
       return nil
@@ -487,6 +483,13 @@ public final class SessionStore {
 
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()
+
+    return await Task {
+      await revokeSession(token: token, workingRevision: workingRevision)
+    }.value
+  }
+
+  private func revokeSession(token: String, workingRevision: UUID) async -> AccountFailure? {
     defer { finishWorkingOperation(workingRevision) }
 
     do {
@@ -521,25 +524,28 @@ public final class SessionStore {
     await delete(emailCredentials: EmailReauthenticationCredentials(email: email, otp: code))
   }
 
-  /// Finishes even when the page that asked goes away.
+  /// Finishes even when the page that asked goes away. The account is the one signed in when the
+  /// learner confirmed: another may be by the time the work starts.
   private func delete(
     appleCredentials: AppleSignInCredentials? = nil,
     emailCredentials: EmailReauthenticationCredentials? = nil
-  ) async -> AccountDeletionResult {
-    await Task {
-      await self.requestDeletion(
-        appleCredentials: appleCredentials, emailCredentials: emailCredentials)
-    }.value
-  }
-
-  private func requestDeletion(
-    appleCredentials: AppleSignInCredentials?,
-    emailCredentials: EmailReauthenticationCredentials?
   ) async -> AccountDeletionResult {
     guard let authenticatedSession else {
       return .dropped
     }
 
+    return await Task {
+      await requestDeletion(
+        of: authenticatedSession, appleCredentials: appleCredentials,
+        emailCredentials: emailCredentials)
+    }.value
+  }
+
+  private func requestDeletion(
+    of authenticatedSession: AuthenticatedSession,
+    appleCredentials: AppleSignInCredentials?,
+    emailCredentials: EmailReauthenticationCredentials?
+  ) async -> AccountDeletionResult {
     markInteractiveOperationStarted()
     let revision = interactiveOperationRevision
     let workingRevision = startWorkingOperation()

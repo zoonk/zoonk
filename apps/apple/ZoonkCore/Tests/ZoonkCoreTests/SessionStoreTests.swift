@@ -306,6 +306,27 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
+  func testDeletionIsForTheAccountSignedInWhenTheLearnerConfirmed() async throws {
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
+    var deleted = [String]()
+    api.deletionHandler = { token, _, _ in
+      deleted.append(token)
+      return AccountDeletionResponse(appleAuthorizationRevoked: nil)
+    }
+    let session = makeSession(
+      api: api, credentialStore: SessionCredentialStoreSpy(token: "confirmed-session"))
+    await session.restore()
+    let confirmed = try XCTUnwrap(session.authenticatedSession)
+
+    let deletion = Task { await session.deleteAccount() }
+    let sessionChange = Task { await session.expire(confirmed) }
+    _ = await deletion.value
+    await sessionChange.value
+
+    XCTAssertEqual(deleted, ["confirmed-session"])
+  }
+
+  @MainActor
   func testEmailDeletionKeepsRecoverableCodeAndDeliveryErrors() async {
     for (error, failure) in [
       (AccountAPIError.invalidCode, AccountFailure.invalidCode),

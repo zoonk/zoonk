@@ -18,7 +18,7 @@ const OWNERS: Record<string, string> = {
   "Features/Account/AccountDeletionView.swift: request":
     "A page of the account sheet's stack, as the profile is; the session store finishes a deletion it leaves.",
   "Features/Account/AccountSheet.swift: signingOut":
-    "The settings list; the session store finishes the log-out, so a resize only takes its line away.",
+    "The account sheet, which holds the PaneBeside its settings list is in.",
   "Features/Account/EmailLoginView.swift: request":
     "A page of the account sheet's stack, as the profile is; the session store finishes a sign-in it leaves.",
   "Features/Account/LoginView.swift: signingIn":
