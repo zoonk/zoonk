@@ -27,6 +27,7 @@ import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.TrueFalseWords
+import com.zoonk.android.feature.questions.hasSupport
 import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -35,7 +36,10 @@ import com.zoonk.android.R as ZoonkR
 
 private const val MAX_TEXT = 20_000
 
-/** One question of a test. It takes an answer and says nothing of whether it's right. */
+/**
+ * One question of a test. It takes an answer and says nothing of whether it's right. As in practice, a question about
+ * something on the page before the fold goes right over its answers.
+ */
 @Composable
 internal fun AskedQuestion(
     question: Question,
@@ -50,8 +54,8 @@ internal fun AskedQuestion(
         if (part.showsScreen) {
             question.set?.takeIf { inlineSet }?.let { AnsweredItemSet(it, speech, playsFor = question.itemId) }
             ItemSupport(question)
-            QuestionTitle(question.question)
         }
+        if (if (question.hasSupport) part.showsTurn else part.showsScreen) QuestionTitle(question.question)
         if (part.showsTurn) AnswerField(question, answer, onSay, onNext)
     }
 }
