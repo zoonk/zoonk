@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
+import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { lineResult, mockLines } from "./_test-utils/example-line-results";
 import { getStepExampleLine, requestStepExampleLine } from "./get-step-example-line";
 
@@ -52,6 +53,47 @@ function shareFact(userId: string, statement = "Works at a pharmacy") {
 }
 
 describe(getStepExampleLine, () => {
+  it("writes one example for a lesson taught on a tool, where its player has room for it", async () => {
+    const learner = await signInLearner();
+    await shareFact(learner.id);
+
+    const lesson = await libraryLessonFixture({ contentStatus: "completed", language: "en" });
+    const opening = "A cup holds what you pour.";
+    const drawn = {
+      kind: "uses",
+      rows: [{ does: "Serves", icon: "cup", name: "Café" }],
+      text: "It helps in:",
+    };
+    const uses = { drawn, text: "It helps in:\n- **Café**: Serves", title: "What it's for" };
+
+    await libraryStepFixture({
+      content: { text: opening, variant: "text" },
+      kind: "hook",
+      lessonId: lesson.id,
+      position: 0,
+    });
+    const step = await libraryStepFixture({ content: uses, lessonId: lesson.id, position: 1 });
+    await libraryStepFixture({ content: uses, lessonId: lesson.id, position: 2 });
+
+    const line = "At the pharmacy, you pour syrup into a measuring cup.";
+    mockLines([line]);
+
+    const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
+    const steps = played && "steps" in played.lesson ? played.lesson.steps : [];
+
+    const withRoom = steps.filter(
+      (one) => one.kind === "explanation" && one.content.exampleLineSlot,
+    );
+
+    expect(withRoom.map(({ id }) => id)).toStrictEqual([step.id]);
+
+    await expect(requestStepExampleLine({ stepId: step.id })).resolves.toMatchObject({ line });
+
+    expect(generateExampleLines).toHaveBeenLastCalledWith(
+      expect.objectContaining({ screens: [{ idea: opening, line: undefined, text: uses.text }] }),
+    );
+  });
+
   it("returns an empty example attempt, then charges the saved line only once", async () => {
     const learner = await signInLearner();
     const step = await createExplanation();

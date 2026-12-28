@@ -130,13 +130,11 @@ export function toExplanation({
   return { content: { drawn, text: wordsOfDrawn(drawn), title }, ideaIndex, kind: "explanation" };
 }
 
-/** What it is and what it's for, which every lesson opens with. A learner's own example joins what it's for. */
+/** What it is and what it's for, which every lesson opens with. */
 export function toOpeningScreens({
   opening,
   uses,
 }: Pick<DrawnLesson, "opening" | "uses">): DrawnScreenToSave[] {
-  const drawn: DrawnExplanation = { kind: "uses", rows: uses.rows, text: uses.text };
-
   return [
     {
       content: {
@@ -147,16 +145,11 @@ export function toOpeningScreens({
       ideaIndex: null,
       kind: "hook",
     },
-    {
-      content: {
-        drawn,
-        exampleLineSlot: { idea: opening.text },
-        text: wordsOfDrawn(drawn),
-        title: uses.title,
-      },
+    toExplanation({
+      drawn: { kind: "uses", rows: uses.rows, text: uses.text },
       ideaIndex: 0,
-      kind: "explanation",
-    },
+      title: uses.title,
+    }),
   ];
 }
 

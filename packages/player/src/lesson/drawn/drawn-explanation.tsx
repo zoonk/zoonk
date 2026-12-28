@@ -69,9 +69,9 @@ function OwnUse({ line }: { line: string }) {
         </span>
       </ListRowLeading>
       <ListRowContent>
-        <p className="text-base leading-snug">
+        <ListRowTitle className="text-base leading-snug font-normal">
           <LessonRichText text={line} />
-        </p>
+        </ListRowTitle>
       </ListRowContent>
     </ListRow>
   );
