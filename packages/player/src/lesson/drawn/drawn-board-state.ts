@@ -7,6 +7,9 @@ export const boardProgressSchema = z.object({
   tried: z.array(z.string()),
 });
 
+/** Where the lesson keeps what was tapped. */
+export const BOARD_WORK_KEY = "board";
+
 export type BoardProgress = z.infer<typeof boardProgressSchema>;
 
 /** Left right after the last tap, before its answer was kept: only that tap is asked again. */
