@@ -31,35 +31,43 @@ const CRAWLER_FILES = { "/robots.txt": "/crawler-rules", "/sitemap.xml": "/site-
 /** Next.js and Vercel serve the rest themselves. */
 const PAGES = String.raw`/:path((?!_next/|_vercel/|fixtures/|robots\.txt$|sitemap\.xml$).+)`;
 
-function toPage({ has, host }: { has: NonNullable<Rewrite>[number]["has"]; host: string }) {
+type Match = Pick<NonNullable<Rewrite>[number], "has" | "missing">;
+
+function toPage({ host, match }: { host: string; match: Match }) {
   return [
-    { destination: `/${host}/:path`, has, source: PAGES },
+    { destination: `/${host}/:path`, source: PAGES, ...match },
     ...Object.entries(CRAWLER_FILES).map(([source, route]) => ({
       destination: `/${host}${route}`,
-      has,
       source,
+      ...match,
     })),
     // Last, since Next.js tries the rules after a match on what it made.
-    { destination: `/${host}`, has, source: "/" },
+    { destination: `/${host}`, source: "/", ...match },
   ];
 }
 
 const isPreview = process.env.VERCEL_ENV === "preview";
+const ASKED = { key: "name", type: "query" } as const;
 
 /** A preview has one address, so `?name=` says whose page it shows, until another does. */
 function getPreviewRewrites() {
+  const value = `(?<name>${NAME})`;
+
   return isPreview
-    ? toPage({
-        has: [{ key: PREVIEW_COOKIE, type: "cookie", value: `(?<name>${NAME})` }],
-        host: ":name.zoonk.me",
-      })
+    ? [
+        ...toPage({ host: ":name.zoonk.me", match: { has: [{ ...ASKED, value }] } }),
+        ...toPage({
+          host: ":name.zoonk.me",
+          match: { has: [{ key: PREVIEW_COOKIE, type: "cookie", value }], missing: [ASKED] },
+        }),
+      ]
     : [];
 }
 
 export function getHostRewrites(): NonNullable<Rewrite> {
   return [
-    ...toPage({ has: [{ type: "host", value: PEOPLE }], host: ":name.zoonk.me" }),
-    ...toPage({ has: [{ type: "host", value: OWN_DOMAIN }], host: ":domain" }),
+    ...toPage({ host: ":name.zoonk.me", match: { has: [{ type: "host", value: PEOPLE }] } }),
+    ...toPage({ host: ":domain", match: { has: [{ type: "host", value: OWN_DOMAIN }] } }),
     ...getPreviewRewrites(),
   ];
 }
@@ -68,7 +76,7 @@ export function getPreviewHeaders(): Rule<"headers">[] {
   return isPreview
     ? [
         {
-          has: [{ key: "name", type: "query", value: `(?<name>${NAME})` }],
+          has: [{ ...ASKED, value: `(?<name>${NAME})` }],
           headers: [
             { key: "Set-Cookie", value: `${PREVIEW_COOKIE}=:name; Path=/; Secure; SameSite=Lax` },
           ],
