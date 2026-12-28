@@ -61,8 +61,11 @@
             "correctAnswer": null,
             "corrections": [],
             "expected": {
-              "kind": "assignment",
-              "pairs": { "four": "four", "six": "six", "ten": "ten" }
+              "answer": {
+                "kind": "assignment",
+                "pairs": { "four": "four", "six": "six", "ten": "ten" }
+              },
+              "kind": "interaction"
             },
             "feedback": "4, 6 and 10 are two, three and five times 2, so yellow is two, three and five times 3.",
             "isCorrect": true,

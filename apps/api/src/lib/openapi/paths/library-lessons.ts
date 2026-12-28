@@ -18,8 +18,8 @@ import {
   lessonPlaceInputSchema,
   lessonPlaceResultSchema,
 } from "@zoonk/core/lesson-player/lesson-place-contract";
+import { lessonFitSchema } from "../schemas/lesson-fit";
 import {
-  lessonFitSchema,
   libraryLessonProgressSchema,
   playableLibraryLessonResponseSchema,
 } from "../schemas/library-lessons";

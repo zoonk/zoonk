@@ -1,6 +1,6 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyShowLesson } from "@/components/room/lazy-room";
-import { getShowLessonPath } from "@/lib/school-paths";
+import { getAskPath, getClassPlanPath, getShowLessonPath } from "@/lib/school-paths";
 import { getBoardLesson } from "@zoonk/core/schools/room/board-lesson";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Lesson({ params, searchParams }: Props) {
-  const [{ classId, lessonId }, { subject }] = await Promise.all([params, searchParams]);
+  const [{ classId, lessonId }, { asking, subject }] = await Promise.all([params, searchParams]);
 
   if (typeof subject !== "string" || !isUuid(subject) || !isUuid(lessonId)) {
     return <LessonNotFound />;
@@ -28,8 +28,10 @@ async function Lesson({ params, searchParams }: Props) {
     return <LessonSignIn next={getShowLessonPath({ classId, lessonId, subjectId: subject })} />;
   }
 
+  const exit = asking ? getAskPath({ classId, subjectId: subject }) : getClassPlanPath(classId);
+
   return answer.status === "ready" && answer.data ? (
-    <LazyShowLesson classSubjectId={subject} key={lessonId} shown={answer.data} />
+    <LazyShowLesson classSubjectId={subject} exit={exit} key={lessonId} shown={answer.data} />
   ) : (
     <LessonNotFound />
   );

@@ -1,213 +1,41 @@
-import { type BandPlan, toChapterMoves } from "@zoonk/core/library/curriculum/band-outline";
+import { MASTERY_LEVELS } from "@zoonk/core/library/courses/course-levels";
 import {
   type CourseBandNeed,
-  type CourseOutlineNeed,
   joinLevelBands,
 } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { COURSE_OUTLINE_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
-import { type SkillOutlineAskRef } from "@zoonk/core/lookahead/skill-outline-ask";
 import { type StepStreamMessage, WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { type Run, start } from "workflow/api";
-import { type ContentAnalytics } from "../_shared/content-analytics";
-import { deliverCourseContent } from "../_shared/course-content-notification";
-import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
+import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken, startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
+import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { claimCourseWhenFree } from "./claim-course-when-free";
 import {
-  courseDetailsWorkflow,
-  courseIconWorkflow,
-  getCourseDetailsToken,
-} from "./course-details-workflow";
-import { getCourseOutlineToken } from "./outline-tokens";
-import { replanWaitingGoals } from "./replan-waiting-goals";
+  type CourseOutlineContext,
+  type CourseOutlineInput,
+  type CourseOutlineResult,
+} from "./course-outline-run";
+import { WRITTEN_AHEAD, getCourseOutlineToken } from "./outline-tokens";
+import { startIconEarly, startSharedCourseWork } from "./shared-course-work";
 import {
   type CourseOutlineStreamStep,
+  claimNextCourseLevelStep,
   courseOutlineProgressStep,
-  coverBandSkillsStep,
-  finishCourseOutlineStep,
-  needsLegacyCourseDetailsStep,
-  placeChaptersAfterStep,
+  listCoursesOwingLevelsStep,
+  listUntaggedCourseSkillsStep,
   planOutlineBandStep,
-  saveOutlineChapterStep,
-  writeOutlineBandStep,
 } from "./steps/course-outline-steps";
 import { endSkillOutlineAskStep } from "./steps/skill-outline-ask-step";
-
-export type CourseOutlineInput = CourseOutlineNeed & {
-  analytics?: ContentAnalytics;
-  /** The learner's ask that started this run; the run that ends the chain, written or not, ends it. */
-  ask?: SkillOutlineAskRef;
-  waitedSkillId?: string;
-  background?: boolean;
-  attempt?: number;
-  /** A guest's goal leaves the course's background work to a learner with an account, for the guests' daily budget. */
-  forGuest?: boolean;
-};
-
-export type CourseOutlineResult =
-  | { nextRunId?: string; status: "busy" | "joined" }
-  | { bandsWritten: number; chapterIds: string[]; status: "written" };
+import { waitForOutline } from "./wait-for-outline";
+import { writeClaimedBands } from "./write-course-bands";
 
 /** Each turn waits for a whole run, so a request still missing bands after this many is stuck, not busy. */
 const MAX_OUTLINE_TURNS = 10;
 const BUSY_WAIT = "15s";
 const MAX_CLAIM_TRIES = 20;
-
-type RunContext = Omit<CourseOutlineInput, "attempt" | "bands"> & { workflowRunId: string };
-
-function toPosition({
-  early,
-  index,
-  plan,
-}: {
-  early: { position: number } | null;
-  index: number;
-  plan: BandPlan;
-}): number {
-  const position = plan.nextPosition + index;
-  return early && position >= early.position ? position + 1 : position;
-}
-
-async function writeBand({ context, plan: needed }: { context: RunContext; plan: BandPlan }) {
-  const { anchors, plan, taughtSkillIds } = await deliverCourseContent(
-    coverBandSkillsStep({ ...context, plan: needed }),
-  );
-
-  if (taughtSkillIds.length > 0) {
-    await replanWaitingGoals({ context, goalIds: [], skillIds: taughtSkillIds });
-  }
-
-  // A level asked for whole names no skills: only one whose every skill turned out taught is done.
-  const asksForSkills = needed.skills.length > 0 || needed.extensions.length > 0;
-
-  if (asksForSkills && plan.skills.length === 0 && plan.extensions.length === 0) {
-    return [];
-  }
-
-  const { chapters, early, provenance } = await writeOutlineBandStep({ ...context, plan });
-  const skills = [...plan.skills, ...plan.extensions.map((extension) => extension.skill)];
-
-  // oxlint-disable-next-line zoonk/no-silent-catch -- The first failed chapter is rethrown below, once the saved ones keep their place, and fails the run.
-  const results = await Promise.allSettled(
-    chapters.map(async (chapter, index) => {
-      const { chapterId, kept } = await deliverCourseContent(
-        saveOutlineChapterStep({
-          ...context,
-          chapter,
-          goalSkills: skills,
-          level: plan.level,
-          position: toPosition({ early, index, plan }),
-          provenance,
-        }),
-      );
-
-      return { chapterId, kept, skillKeys: chapter.skillKeys };
-    }),
-  );
-
-  const saved = results.map((result) => (result.status === "fulfilled" ? result.value : null));
-  const waited = plan.skills.filter((skill) => skill.id === context.waitedSkillId);
-
-  const inOrder = early
-    ? saved.toSpliced(early.position - plan.nextPosition, 0, {
-        chapterId: early.chapterId,
-        kept: false,
-        skillKeys: waited.map((skill) => skill.key),
-      })
-    : saved;
-
-  const written = inOrder.filter((chapter) => chapter !== null);
-
-  const moves = toChapterMoves({ anchors, plan, written });
-
-  // Chapters already saved, the one learners already have included, keep their place if another fails.
-  if (moves.length > 0) {
-    await deliverCourseContent(
-      placeChaptersAfterStep({ courseId: context.courseId, level: plan.level, moves }),
-    );
-  }
-
-  const failed = results.find((result) => result.status === "rejected");
-
-  if (failed) {
-    throw failed.reason;
-  }
-
-  await replanWaitingGoals({
-    context,
-    goalIds: early?.goalIds ?? [],
-    skillIds: skills.map((skill) => skill.id),
-  });
-
-  return written.map((chapter) => chapter.chapterId);
-}
-
-async function writeBands({
-  bands,
-  context,
-}: {
-  bands: readonly BandPlan[];
-  context: RunContext;
-}): Promise<string[]> {
-  const written = await Promise.all(bands.map((plan) => writeBand({ context, plan })));
-  return written.flat();
-}
-
-async function writeClaimedBands({
-  bands,
-  context,
-}: {
-  bands: readonly BandPlan[];
-  context: RunContext;
-}): Promise<string[]> {
-  const { analytics, courseId, workflowRunId } = context;
-
-  try {
-    const chapterIds = await writeBands({ bands, context });
-
-    await deliverCourseContent(
-      finishCourseOutlineStep({ courseId, status: "completed", workflowRunId }),
-    );
-
-    return chapterIds;
-  } catch (error) {
-    await Promise.all([
-      deliverCourseContent(finishCourseOutlineStep({ courseId, status: "failed", workflowRunId })),
-      trackGenerationFailedStep({ analytics, contentKind: "course", task: "course-outline" }),
-    ]);
-
-    throw error;
-  } finally {
-    await replanWaitingGoals({
-      context,
-      goalIds: [],
-      skillIds: bands.flatMap((plan) => [
-        ...plan.skills.map((skill) => skill.id),
-        ...plan.extensions.map(({ skill }) => skill.id),
-      ]),
-    });
-  }
-}
-
-/** A guest's run also writes the new details of a course from before learning v2. */
-async function startSharedCourseWork(input: CourseOutlineInput): Promise<void> {
-  if (input.scope.ownerId) {
-    return;
-  }
-
-  if (input.forGuest && !(await needsLegacyCourseDetailsStep(input.courseId))) {
-    return;
-  }
-
-  await startOnce(
-    courseDetailsWorkflow,
-    [{ analytics: input.analytics, courseId: input.courseId }],
-    getCourseDetailsToken(input.courseId),
-  );
-}
 
 async function takeNextTurn({
   attempt,
@@ -232,7 +60,7 @@ async function planBands({
   context,
   needs,
 }: {
-  context: RunContext;
+  context: CourseOutlineContext;
   needs: readonly CourseBandNeed[];
 }) {
   const plans = await Promise.all(
@@ -250,7 +78,7 @@ async function outlineCourse({
   input,
 }: {
   conflict: Run<unknown> | null;
-  context: RunContext;
+  context: CourseOutlineContext;
   input: CourseOutlineInput;
 }): Promise<CourseOutlineResult> {
   if (conflict) {
@@ -287,7 +115,10 @@ export async function courseOutlineWorkflow(
   let handedOn = false;
 
   try {
-    const { conflict } = await claimRunToken(getCourseOutlineToken(input.courseId));
+    const { conflict } = await claimRunToken(
+      getCourseOutlineToken(input.courseId),
+      input.ahead ? WRITTEN_AHEAD : undefined,
+    );
 
     await courseOutlineProgressStep(
       conflict
@@ -302,6 +133,7 @@ export async function courseOutlineWorkflow(
     const result = await outlineCourse({ conflict, context: { ...input, workflowRunId }, input });
     handedOn = Boolean("nextRunId" in result && result.nextRunId);
     await courseOutlineProgressStep(getLastEvent(result), { last: true });
+    await finishCourseAhead({ input, status: result.status });
     return result;
   } catch (error) {
     await courseOutlineProgressStep(
@@ -317,20 +149,12 @@ export async function courseOutlineWorkflow(
   }
 }
 
-async function startIconEarly(context: RunContext): Promise<void> {
-  if (context.scope.ownerId || context.forGuest) {
-    return;
-  }
-
-  await start(courseIconWorkflow, [{ analytics: context.analytics, courseId: context.courseId }]);
-}
-
 async function writeOutline({
   context,
   input,
   workflowRunId,
 }: {
-  context: RunContext;
+  context: CourseOutlineContext;
   input: CourseOutlineInput;
   workflowRunId: string;
 }): Promise<CourseOutlineResult> {
@@ -357,4 +181,82 @@ async function writeOutline({
   await startSharedCourseWork(input);
 
   return { bandsWritten: bands.length, chapterIds, status: "written" };
+}
+
+/** Longer than a run queued behind a level takes to notice it ended, so a learner's goes first. */
+const LEARNERS_TURN = "30s";
+
+function getCourseLevelsToken(courseId: string): string {
+  return `course-levels:${courseId}`;
+}
+
+/** Whether to go on to the next level: false once none is left, or when this one failed. */
+async function writeNextLevel(courseId: string): Promise<boolean> {
+  const need = await claimNextCourseLevelStep(courseId);
+
+  if (!need) {
+    return false;
+  }
+
+  const run = await start(courseOutlineWorkflow, [{ ...need, ahead: true, background: true }]);
+  return waitForOutline(run.runId);
+}
+
+/** A plan made from a language course's outline reads its skills' levels. */
+async function tagLanguageSkills(courseId: string): Promise<void> {
+  const skillIds = await listUntaggedCourseSkillsStep(courseId);
+
+  if (skillIds.length > 0) {
+    await startOnce(
+      skillLevelsWorkflow,
+      [{ skillIds, wait: "later" }],
+      getSkillLevelsToken(courseId),
+    );
+  }
+}
+
+/**
+ * Writes the levels a shared course misses, one run each, so every level sees the chapters of the
+ * ones before it and a learner who needs the course meanwhile waits for one level at most. A level
+ * that fails ends it, and the daily sweep tries again. It's the Library's own work: no learner's
+ * goal or company's hold carries it.
+ *
+ * @public Tests run it whole.
+ */
+export async function courseLevelsWorkflow({ courseId }: { courseId: string }): Promise<void> {
+  "use workflow";
+
+  await repeatUntil({
+    done: (goOn) => !goOn,
+    run: () => writeNextLevel(courseId),
+    times: MASTERY_LEVELS.length,
+    wait: () => sleep(LEARNERS_TURN),
+  });
+
+  await tagLanguageSkills(courseId);
+}
+
+function startCourseLevels(courseId: string): Promise<string> {
+  return startOnce(courseLevelsWorkflow, [{ courseId }], getCourseLevelsToken(courseId));
+}
+
+/** What fails here is left to the daily sweep: the learner's own chapters are already written. */
+async function finishCourseAhead({
+  input: { ahead, courseId, forGuest, scope },
+  status,
+}: {
+  input: CourseOutlineInput;
+  status: "busy" | "joined" | "written";
+}): Promise<void> {
+  if (status === "written" && !ahead && !forGuest && !scope.ownerId) {
+    await settle("courseLevelsStart", [startCourseLevels(courseId)]);
+  }
+}
+
+/** Every existing course missing a level, and those a guest's or a failed run left unfinished. */
+export async function writeOwedCourseLevels(): Promise<number> {
+  const courseIds = await listCoursesOwingLevelsStep();
+  await Promise.all(courseIds.map((courseId) => startCourseLevels(courseId)));
+
+  return courseIds.length;
 }

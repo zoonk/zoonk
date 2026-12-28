@@ -100,26 +100,23 @@ export function getAskPath({
   skillId?: string;
   subjectId?: string;
 }) {
-  const query = new URLSearchParams(
-    Object.entries({ skill: skillId, subject: subjectId }).filter(
-      (entry): entry is [string, string] => entry[1] !== undefined,
-    ),
-  );
-
-  return `/classes/${classId}/ask${query.size > 0 ? `?${query.toString()}` : ""}` as const;
+  return `/classes/${classId}/ask${toQuery({ skill: skillId, subject: subjectId })}` as const;
 }
 
 /** Going through a lesson with the class, on its board. */
 export function getShowLessonPath({
+  asking = false,
   classId,
   lessonId,
   subjectId,
 }: {
+  /** Picked while asking the class, which its end goes back to. */
+  asking?: boolean;
   classId: string;
   lessonId: string;
   subjectId: string;
 }) {
-  return `/classes/${classId}/show/${lessonId}?subject=${subjectId}` as const;
+  return `/classes/${classId}/show/${lessonId}${toQuery({ asking: asking ? 1 : null, subject: subjectId })}` as const;
 }
 
 /** A test given to be answered with cards, asked now. */

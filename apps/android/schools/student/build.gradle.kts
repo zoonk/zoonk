@@ -17,6 +17,7 @@ dependencies {
     implementation(libs.coil.compose)
 
     testImplementation(testFixtures(project(":core:lesson")))
+    testImplementation(testFixtures(project(":core:runtime")))
     testImplementation(testFixtures(project(":schools:core")))
 }
 

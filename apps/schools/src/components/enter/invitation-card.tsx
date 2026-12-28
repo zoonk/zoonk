@@ -24,9 +24,10 @@ import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { BriefcaseIcon, HeartIcon, type LucideIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { CodeBoxes } from "../family/family-code";
 import { type JoinProblem } from "./join-school";
+import { keepJoining, takeJoining } from "./pending-join";
 
 function Fact({ icon: Icon, words }: { icon: LucideIcon; words: string }) {
   return (
@@ -69,6 +70,7 @@ export function InvitationCard({
   function join(code: string | null = null) {
     startTransition(async () => {
       if (!isSignedIn) {
+        keepJoining(proof);
         location.assign(getLoginPath({ locale, next: "/join" }));
         return;
       }
@@ -89,6 +91,15 @@ export function InvitationCard({
       }
     });
   }
+
+  const joinAfterLogin = useEffectEvent(() => {
+    if (isSignedIn && takeJoining(proof)) {
+      join();
+    }
+  });
+
+  // oxlint-disable-next-line zoonk/no-effect-navigation -- Their press came before the login, and this tab remembers it once: a reload or a link alone joins nothing.
+  useEffect(() => joinAfterLogin(), []);
 
   if (asked) {
     return (

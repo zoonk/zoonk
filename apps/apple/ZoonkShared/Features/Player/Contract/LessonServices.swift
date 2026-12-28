@@ -109,6 +109,8 @@ enum LessonUnwritten {
 struct LessonCheck: Sendable {
   let stepID: String
   let answer: LessonAnswer
+  /// When it was given, only for one given before the run started.
+  var answeredAt: Date?
   let attemptID: String
   let durationMs: Int
   let runID: String

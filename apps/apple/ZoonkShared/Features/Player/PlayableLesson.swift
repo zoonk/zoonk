@@ -15,6 +15,8 @@ struct PlayableLesson: Hashable, Sendable {
   let summary: LessonSummary?
   var tutorSuggestions: [Components.Schemas.LessonTutorSuggestion] = []
   var guestRuns: [String: String] = [:]
+  /// Guests whose progress moved to the learner.
+  var guestIds: [String] = []
   var resume: [LessonRunAnswer] = []
   var place: LessonPlace?
   var saved: Bool? = nil
@@ -58,7 +60,7 @@ extension PlayableLesson {
 }
 
 extension [String: Components.Schemas.LessonIcon?] {
-  fileprivate var lessonIcons: [String: LessonIcon?] {
+  var lessonIcons: [String: LessonIcon?] {
     mapValues { $0.map { LessonIcon(url: $0.url, smallUrl: $0.smallUrl) } }
   }
 }

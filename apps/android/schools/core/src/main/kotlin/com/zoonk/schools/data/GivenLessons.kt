@@ -49,8 +49,8 @@ data class GivenLesson(
 ) {
     val lessonId: UUID get() = UUID.fromString(lesson.id)
 
-    /** The lesson at the version it was given, which what a phone keeps of it is named by. */
-    val key: String get() = "${lesson.id}@$version"
+    /** The lesson at the version it was given and the work it was given in, which what a phone keeps of it is named by. */
+    val key: String get() = "${lesson.id}@$version@$assignmentId"
 }
 
 /** What comes after a lesson: the subject's next one or, after the last, the certificate. */

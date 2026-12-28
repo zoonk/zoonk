@@ -475,6 +475,7 @@ describe(checkLessonStep, () => {
       mockSession(account.id);
 
       await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+        guestIds: [user.id],
         guestRuns: [{ guestId: user.id, runId: run.id }],
         place,
       });

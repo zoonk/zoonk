@@ -43,12 +43,14 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.RunAnswer
 import com.zoonk.android.feature.player.engine.abandonEvent
+import com.zoonk.android.feature.player.engine.adding
 import com.zoonk.android.feature.player.engine.answersOnTouch
 import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
 import com.zoonk.android.feature.player.engine.isWaitingForPicture
+import com.zoonk.android.feature.player.engine.lessonStepIds
 import com.zoonk.android.feature.player.engine.playedSteps
 import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.practiceReady
@@ -59,6 +61,7 @@ import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.unplayableStepIds
+import com.zoonk.android.feature.player.engine.withHeld
 import com.zoonk.android.feature.player.engine.withPendingPractice
 import com.zoonk.android.feature.player.language.earlierReplies
 import com.zoonk.android.feature.player.language.isDictation
@@ -79,7 +82,6 @@ import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonPlaceInput
-import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 import com.zoonk.api.models.LessonStepCheckInput
 import com.zoonk.api.models.LessonStepCheckResult
@@ -117,6 +119,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import java.util.UUID
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -129,6 +132,8 @@ private data class PendingCheck(
 ) {
     val attemptId: String get() = input.attemptId.toString()
 
+    val isStarted get() = input.runId != NO_RUN
+
     /** An answer graded on the device, shown as it was graded while it waits for the server. */
     fun held(step: LessonStep?): RunAnswer? {
         val correct = isCorrect ?: return null
@@ -137,31 +142,24 @@ private data class PendingCheck(
         val result = step?.let { gradeOnDevice(it, answer) } ?: return null
         return RunAnswer(stepId, correct, at, answer, result.copy(attemptId = attemptId))
     }
+
+    /**
+     * Kept without a run, it can come back to a lesson written again since, and nothing on the server says which
+     * version it was given on. It still counts on a screen that's still there and grades it as the learner saw it graded.
+     */
+    fun stillCounts(
+        lesson: PlayableLesson,
+        now: Instant,
+    ): Boolean {
+        val shown = held(lesson.steps.find { it.id == stepId }) ?: return false
+        return shown.result.isCorrect == isCorrect && now - shown.answeredAt < 7.days
+    }
 }
 
 private data class HeldTake(
     val stepId: String,
     val dispute: TakeDispute,
 )
-
-private data class HeldDeviceVerdict(
-    val stepId: String,
-    val answer: LessonStepAnswer,
-    val attemptId: UUID,
-    val durationMs: Long,
-    val usedHelp: Boolean,
-    val answeredAt: Instant,
-    val isCorrect: Boolean,
-    val timeZone: String,
-) {
-    fun inRun(runId: UUID) =
-        PendingCheck(
-            stepId,
-            LessonStepCheckInput(answer, durationMs, runId, attemptId = attemptId, timeZone = timeZone, usedHelp = usedHelp),
-            isCorrect,
-            answeredAt,
-        )
-}
 
 @Serializable
 private data class UnsentAnswer(
@@ -351,9 +349,11 @@ abstract class LessonRunViewModel(
     /** Every clock change on its way, with the Start an ignored one waits for. */
     private val clockSends = openScope()
     private var visible = true
-    private val heldDeviceVerdicts = mutableListOf<HeldDeviceVerdict>()
     private var completing: Job? = null
     private val unsaved = mutableMapOf<String, MutableList<PendingCheck>>()
+
+    /** Answers only the server grades, sent before it gave a run: they come back as written, to check again. */
+    private val ungraded = mutableMapOf<String, PendingCheck>()
     private val screenLocks = mutableMapOf<String, Mutex>()
     private val unsentLock = Mutex()
     private var resending: Deferred<Boolean>? = null
@@ -395,6 +395,12 @@ abstract class LessonRunViewModel(
     /** The place this device kept, for a lesson opened from a link: a start brings its own. */
     private var keptPlace: LessonPlace? = null
 
+    /** What this device kept of a visit whose start never answered. */
+    private var unstartedPlace: LessonPlace? = null
+
+    /** The answers this device kept, read before anything writes over them. */
+    private var restoring: Job? = null
+
     fun open(lesson: PlayableLesson) {
         val session = sessions.current
 
@@ -426,8 +432,8 @@ abstract class LessonRunViewModel(
         clock = null
         acted = false
         workedHere.clear()
-        heldDeviceVerdicts.clear()
         unsaved.clear()
+        ungraded.clear()
         unverdicted.clear()
         screenLocks.clear()
         resending = null
@@ -442,8 +448,10 @@ abstract class LessonRunViewModel(
         // Written content is usable while admission runs; server work still waits for its run.
         openedAt = now()
         keptPlace = null
+        unstartedPlace = null
         showLesson(lesson)
-        if (!activated) work.launch { showKeptPlace() }
+        restoring = work.launch { restoreWork(lesson) }
+        work.launch { showKeptWork() }
         readExampleLines()
         work.launch {
             reading.join()
@@ -452,20 +460,27 @@ abstract class LessonRunViewModel(
         if (activated) startRun()
     }
 
-    private suspend fun showKeptPlace() {
-        keptPlace = owner?.let { places.latest(drafts, it, lessonId) } ?: return
-        val opened = lesson?.takeIf { !activated && !acted } ?: return
+    private suspend fun showKeptWork() {
+        restoring?.join()
+        if (keptPlace == null && unstartedPlace == null && unsaved.isEmpty() && ungraded.isEmpty()) return
+        val opened = lesson?.takeIf { !acted && mutableState.value?.run == LessonRun.Idle } ?: return
         showLesson(opened)
+        mutableState.update { state ->
+            val id = state?.currentStep?.id
+            val written = ungraded[id]?.input?.answer?.toLessonAnswer()
+            if (id == null || written == null || id in state.results) state else state.copy(answers = state.answers + (id to written))
+        }
         leaveOutUnanswerable(opening = true)
     }
 
     private fun showLesson(lesson: PlayableLesson) {
-        val place = lesson.place.withPendingPractice(keptPlace, lesson.playedSteps.map(LessonStep::id))
+        val order = lesson.playedSteps.map(LessonStep::id)
+        val place = lesson.place.withPendingPractice(keptPlace, order).adding(unstartedPlace, order)
         this.lesson = lesson
         mutableState.value =
             LessonPlayerState
                 .initial(lesson.id, lesson.playedSteps, now = openedAt)
-                .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt, place)
+                .resume(withHeld(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), heldAnswers(lesson)), openedAt, place)
                 .withFirstAnswer(openedAt)
     }
 
@@ -640,6 +655,7 @@ abstract class LessonRunViewModel(
         }
         if (action == LessonAction.Continue || action == LessonAction.GoBack) writeExampleLines()
         if (action == LessonAction.Continue) resendUnsaved()
+        if (action is LessonAction.DontKnow) forgetUngraded(action.stepId)
         val before = mutableState.value
         mutableState.update { state ->
             state?.let { reduce(it, action, now()).recordPlace(it, action) }
@@ -662,8 +678,35 @@ abstract class LessonRunViewModel(
     ) {
         val place = state.localPlace ?: return
         val session = owner?.takeIf { it == sessions.current } ?: return
-        val runId = admittedRunId ?: return
-        places.save(drafts, session, lessonId, LessonPlaceInput(place = place, runId = runId), waits)
+        val order = state.lessonStepIds
+        admittedRunId?.let { runId ->
+            places.save(drafts, session, lessonId, LessonPlaceInput(place = place, runId = runId), waits)
+            return
+        }
+        work.launch {
+            restoring?.join()
+            if (admittedRunId != null) return@launch
+            val all = place.adding(unstartedPlace, order) ?: return@launch
+            places.save(drafts, session, lessonId, LessonPlaceInput(place = all, runId = NO_RUN))
+        }
+    }
+
+    /** Gives the place kept without a run the one that started, unless the lesson was written again since: that would open its old version. */
+    private fun startPlace(
+        runId: UUID,
+        lesson: PlayableLesson,
+    ) {
+        val order = lesson.playedSteps.map(LessonStep::id)
+        val here = mutableState.value?.localPlace?.takeIf { it.stepId.toString() in order }
+        val place = here.adding(unstartedPlace, order)
+        unstartedPlace = null
+        val session = owner ?: return
+        if (place != null) places.save(drafts, session, lessonId, LessonPlaceInput(place = place, runId = runId))
+    }
+
+    private fun heldAnswers(lesson: PlayableLesson): List<RunAnswer> {
+        val steps = lesson.steps.associateBy(LessonStep::id)
+        return unsaved.values.flatten().mapNotNull { it.held(steps[it.stepId]) }
     }
 
     /**
@@ -1021,30 +1064,29 @@ abstract class LessonRunViewModel(
         if (local != null) {
             countActivity(step)
             dispatch(LessonAction.CheckResolved(step.id, local.copy(attemptId = attemptId.toString()), counts = true))
-            val held =
-                HeldDeviceVerdict(
-                    step.id,
-                    apiAnswer,
-                    attemptId,
-                    durationMs,
-                    step.id in state.helped,
-                    answeredAt,
-                    local.isCorrect,
-                    timeZone(),
+            val input =
+                LessonStepCheckInput(
+                    answer = apiAnswer,
+                    durationMs = durationMs,
+                    runId = admittedRunId ?: NO_RUN,
+                    answeredAt = answeredAt.takeIf { admittedRunId == null },
+                    attemptId = attemptId,
+                    timeZone = timeZone(),
+                    usedHelp = step.id in state.helped,
                 )
-            val runId = admittedRunId
-            if (runId == null) {
-                heldDeviceVerdicts += held
-            } else {
-                unsaved.getOrPut(step.id) { mutableListOf() } += held.inRun(runId)
-                work.launch {
-                    keepUnsent()
-                    saveScreen(step.id)
-                }
+            unsaved.getOrPut(step.id) { mutableListOf() } += PendingCheck(step.id, input, local.isCorrect, answeredAt)
+            work.launch {
+                keepUnsent()
+                if (admittedRunId != null) saveScreen(step.id)
             }
             return
         }
         unverdicted[step.id] = answer to attemptId
+        if (admittedRunId == null) {
+            val input = LessonStepCheckInput(apiAnswer, durationMs, NO_RUN, attemptId = attemptId, timeZone = timeZone())
+            ungraded[step.id] = PendingCheck(step.id, input, answeredAt = answeredAt)
+            work.launch { keepUnsent() }
+        }
         dispatch(LessonAction.CheckStarted(step.id))
         checksAwaitingRun.removeAll { it.isCompleted }
         checksAwaitingRun +=
@@ -1155,7 +1197,8 @@ abstract class LessonRunViewModel(
                 // The run keeps the screens it starts with, and the copy shown on opening may predate a plan change or
                 // a rewrite, so a stale one is read again first, as Apple's player does. Offline, the copy plays.
                 val reading = async { readLesson(again = false) }
-                restoreChecks(opened)
+                restoring?.join()
+                sendUnsent()
                 val pending = owner?.let { places.resend(drafts, it, lessonId) }
                 onStarting()
                 val outcome = start(runId = null)
@@ -1166,15 +1209,14 @@ abstract class LessonRunViewModel(
                         runClock(outcome.run)
                         val runId = outcome.run.runId
                         admittedRunId = runId
-                        mutableState.value?.let { savePlace(it) }
-                        val hasHeld = heldDeviceVerdicts.isNotEmpty()
-                        heldDeviceVerdicts.forEach { held -> unsaved.getOrPut(held.stepId) { mutableListOf() } += held.inRun(runId) }
-                        heldDeviceVerdicts.clear()
                         val current = reading.await()
                         if (sessions.current != owner) return@launch
                         val lesson = current?.takeUnless { hosted } ?: opened
+                        val hasHeld = giveRun(runId, lesson)
+                        val unstarted = unstartedPlace
+                        startPlace(runId, lesson)
                         this@LessonRunViewModel.lesson = lesson
-                        val state = playFrom(lesson, outcome.run, pending?.get(runId))
+                        val state = playFrom(lesson, outcome.run, pending?.get(runId), unstarted)
                         if (sessions.current != owner) return@launch
                         onStarted(outcome.run)
                         mutableState.value = state
@@ -1223,6 +1265,7 @@ abstract class LessonRunViewModel(
         lesson: PlayableLesson,
         run: LibraryLessonRun,
         pending: LessonPlace? = null,
+        unstarted: LessonPlace? = null,
     ): LessonPlayerState {
         val started = openedAt
         val cantWrite = owner?.let { choices.isChosen(it, TodayChoice.CantWrite) } == true
@@ -1234,10 +1277,9 @@ abstract class LessonRunViewModel(
                     )
             }
                 ?: LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = started)
-        val steps = lesson.steps.associateBy(LessonStep::id)
-        val held = unsaved.values.flatten().mapNotNull { it.held(steps[it.stepId]) }
-        val action = run.toStartedAction(held, keepsScreen = acted)
-        val place = run.place.withPendingPractice(pending, lesson.playedSteps.map(LessonStep::id))
+        val order = lesson.playedSteps.map(LessonStep::id)
+        val action = run.toStartedAction(heldAnswers(lesson), keepsScreen = acted)
+        val place = run.place.withPendingPractice(pending, order).adding(unstarted, order)
         state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = place), started)
 
         openedAt = started
@@ -1338,6 +1380,7 @@ abstract class LessonRunViewModel(
                     }
                     val result = outcome.result.toStepResult(answerText)
                     unverdicted.remove(step.id)
+                    forgetUngraded(step.id)
                     countActivity(step)
                     if (pending.input.retryRound != null && mutableState.value?.original == null) return@launch
                     dispatch(
@@ -1377,7 +1420,7 @@ abstract class LessonRunViewModel(
                 val queue = unsaved[stepId] ?: return@withLock true
 
                 while (queue.isNotEmpty()) {
-                    val pending = queue.first()
+                    val pending = queue.first().takeIf { it.isStarted } ?: return@withLock false
                     val outcome = send(pending)
 
                     if (outcome == CheckOutcome.Failed) {
@@ -1428,10 +1471,15 @@ abstract class LessonRunViewModel(
         return pass.await() && unsaved.isEmpty()
     }
 
-    private suspend fun keepUnsent() =
+    private suspend fun keepUnsent() {
+        restoring?.join()
+        writeUnsent()
+    }
+
+    private suspend fun writeUnsent() =
         unsentLock.withLock {
             val handle = unsentAnswers() ?: return@withLock
-            val pending = unsaved.values.flatten()
+            val pending = unsaved.values.flatten() + ungraded.values
 
             if (pending.isEmpty()) {
                 handle.remove()
@@ -1446,7 +1494,36 @@ abstract class LessonRunViewModel(
             drafts.open(it, if (guestId == null) key else "guest.$guestId.$key", ListSerializer(UnsentAnswer.serializer()))
         }
 
-    private suspend fun restoreChecks(opened: PlayableLesson) {
+    /** Gives the answers kept without a run the one the lesson's start gave; true when there were any. */
+    private fun giveRun(
+        runId: UUID,
+        lesson: PlayableLesson,
+    ): Boolean {
+        forgetChanged(lesson)
+        val hasHeld = unsaved.values.flatten().any { !it.isStarted }
+        unsaved.values.forEach { checks ->
+            checks.replaceAll { if (it.isStarted) it else it.copy(input = it.input.copy(runId = runId)) }
+        }
+        return hasHeld
+    }
+
+    private fun forgetUngraded(stepId: String) {
+        if (ungraded.remove(stepId) != null) work.launch { keepUnsent() }
+    }
+
+    private fun forgetChanged(lesson: PlayableLesson) {
+        val at = Instant.fromEpochMilliseconds(now())
+        unsaved.values.forEach { checks -> checks.removeAll { !it.isStarted && !it.stillCounts(lesson, at) } }
+        unsaved.values.removeAll { it.isEmpty() }
+    }
+
+    private suspend fun restoreWork(opened: PlayableLesson) {
+        owner?.let {
+            keptPlace = places.latest(drafts, it, lessonId)
+            val order = opened.playedSteps.map(LessonStep::id)
+            val unstarted = places.unstarted(drafts, it, lessonId, opened.guestIds)
+            unstartedPlace = unstarted.fold(null as LessonPlace?) { all, place -> all.adding(place, order) }
+        }
         val kept =
             unsentAnswers()
                 ?.value
@@ -1455,22 +1532,35 @@ abstract class LessonRunViewModel(
                 .map { it.pending() }
                 .toMutableList()
         val sources =
-            opened.guestRuns.values.toSet().mapNotNull { guestId ->
+            (opened.guestRuns.values + opened.guestIds).toSet().mapNotNull { guestId ->
                 val handle = unsentAnswers(guestId) ?: return@mapNotNull null
                 val answers = handle.value.first() ?: return@mapNotNull null
                 val remaining =
                     answers.filter { answer ->
                         val check = answer.pending()
-                        val linked = opened.guestRuns[check.input.runId.toString()] == guestId
+                        val linked = !check.isStarted || opened.guestRuns[check.input.runId.toString()] == guestId
                         if (linked) kept += check
                         !linked
                     }
                 suspend { handle.replace(answers, remaining.ifEmpty { null }) }
             }
+        val written = kept.filter { !it.isStarted && it.isCorrect == null }
+        kept -= written.toSet()
+        written.filter { check -> opened.steps.any { it.id == check.stepId } }.forEach { ungraded.putIfAbsent(it.stepId, it) }
+        saved[ANSWERS] =
+            HashMap(
+                saved.get<Map<String, String>>(ANSWERS).orEmpty() +
+                    ungraded.mapNotNull { (id, check) ->
+                        savedJson(ApiJson, LessonAnswer.serializer(), check.input.answer.toLessonAnswer())?.let { id to it }
+                    },
+            )
         val queued = unsaved.values.flatten().mapTo(mutableSetOf(), PendingCheck::attemptId)
         if (sources.isNotEmpty()) kept.sortBy { it.answeredAt }
-        kept.filter { queued.add(it.attemptId) }.forEach { unsaved.getOrPut(it.stepId) { mutableListOf() } += it }
-        sendUnsent()
+        val earlier = kept.filter { queued.add(it.attemptId) }.groupBy { it.stepId }
+        earlier.forEach { (stepId, checks) -> unsaved.getOrPut(stepId) { mutableListOf() }.addAll(0, checks) }
+        if (kept.isEmpty() && written.isEmpty()) return
+        forgetChanged(opened)
+        writeUnsent()
         sources.forEach { it() }
     }
 

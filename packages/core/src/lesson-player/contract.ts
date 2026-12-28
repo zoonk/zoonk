@@ -12,7 +12,7 @@ import { completionStorySchema } from "../sessions/completion-story-contract";
 import { progressCelebrationShape } from "../sessions/progress-celebration";
 import { disputedAnswerSchema } from "../spoken-takes/spoken-grade-contract";
 import { onboardingGuideSchema } from "../view-models/onboarding/onboarding-guide-contract";
-import { lessonRunIdSchema } from "./_utils/lesson-run-id";
+import { earlyAnswerTimeSchema, lessonRunIdSchema } from "./_utils/lesson-run-id";
 import { recordingSchema } from "./_utils/performance-contract";
 import { lessonPlaceSchema } from "./lesson-place-contract";
 import { lessonPlacementOfferSchema } from "./placement-offer-contract";
@@ -37,6 +37,7 @@ export type LessonStepAnswer = z.infer<typeof lessonStepAnswerSchema>;
 export const lessonStepCheckInputSchema = z
   .object({
     answer: lessonStepAnswerSchema,
+    answeredAt: earlyAnswerTimeSchema,
     attemptId: uuidSchema()
       .optional()
       .describe("Your id for this answer: sent again with it (a retry), it's recorded once"),

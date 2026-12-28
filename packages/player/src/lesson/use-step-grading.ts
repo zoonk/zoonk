@@ -7,9 +7,10 @@ import { useAnswerAttempts } from "@zoonk/learn/_utils/use-answer-attempts";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { type Dispatch, useRef } from "react";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
-import { type UnsentAnswer } from "./_utils/unsent-answers";
+import { type UngradedAnswers } from "./_utils/ungraded-answers";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
 import { type LessonPlayerAdapters, type PlayableLibraryStep } from "./lesson-player-types";
+import { type HeldCheck } from "./use-held-answers";
 
 export type CheckContext = { answer: LessonStepAnswer; step: PlayableLibraryStep };
 
@@ -34,10 +35,11 @@ type Grading = {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
   ensureRun: () => Promise<{ runId: string } | null>;
-  hold: (check: Omit<UnsentAnswer, "runId">) => void;
+  hold: (check: HeldCheck) => void;
   keepGrade: <T>(grade: { request: Promise<T>; stepId: string }) => Promise<T>;
   resendUnsaved: () => Promise<boolean>;
   state: LessonPlayerState;
+  ungraded: UngradedAnswers;
 };
 
 function usePracticeRetry({ adapters, dispatch, ensureRun, resendUnsaved, state }: Grading) {
@@ -109,6 +111,16 @@ export function useStepGrading(options: Grading) {
     const answerText = localAnswerText ?? ("text" in answer ? answer.text : "");
     const attempt = startAttempt({ answer, key: step.id });
 
+    if (state.run.status !== "started") {
+      options.ungraded.keep({
+        answer,
+        attemptId: attempt.id,
+        durationMs,
+        stepId: step.id,
+        usedHelp,
+      });
+    }
+
     const outcome = await boundedGrade(CHECK_BOUNDS.timeoutMs.typed, () =>
       keepGrade({
         request: ensureRun().then((run) =>
@@ -129,6 +141,7 @@ export function useStepGrading(options: Grading) {
 
     if (outcome?.status === "checked") {
       attempt.confirm();
+      options.ungraded.drop(step.id);
 
       if (outcome.result.practiceStatus === "deferred") {
         dispatch({ stepId: step.id, type: "practiceDeferred" });

@@ -82,7 +82,12 @@ function LessonsToShow({ room: { classId, classSubjectId, lessons } }: { room: R
             <li key={id}>
               <SchoolLink
                 className="flex min-h-12 items-center gap-3 py-2 text-base"
-                href={getShowLessonPath({ classId, lessonId: id, subjectId: classSubjectId })}
+                href={getShowLessonPath({
+                  asking: true,
+                  classId,
+                  lessonId: id,
+                  subjectId: classSubjectId,
+                })}
               >
                 <MonitorIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
                 <span className="min-w-0 flex-1">{title}</span>

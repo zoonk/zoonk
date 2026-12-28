@@ -4,6 +4,7 @@ import {
   check,
   foreignKey,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -68,6 +69,8 @@ export const courses = pgTable(
     isTraining: boolean("is_training").default(false).notNull(),
     landingPage: jsonb("landing_page"),
     language: varchar({ length: 10 }).notNull(),
+    /** Every try at writing a missing level claims one, so a level that keeps failing stops costing. */
+    levelsAttempts: integer("levels_attempts").default(0).notNull(),
     /**
      * The course the catalog shows in this one's place, so people find one course per subject: an
      * exam's "Língua Inglesa" is listed as "Inglês". It changes what people find, never which course

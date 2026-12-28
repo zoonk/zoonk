@@ -167,7 +167,13 @@ export type LessonPlayerAction =
       place?: LessonPlace;
       type: "runStarted";
     }
-  | { answers: LessonRunAnswers; recovered?: LessonPlace[]; type: "unsentPlaced" }
+  | {
+      answers: LessonRunAnswers;
+      recovered?: LessonPlace[];
+      type: "unsentPlaced";
+      /** What an earlier visit sent to be graded and never was. */
+      ungraded?: { answer: LessonPlayerAnswer; stepId: string };
+    }
   | {
       answers: LessonRunAnswers;
       optionalStepIds?: string[];

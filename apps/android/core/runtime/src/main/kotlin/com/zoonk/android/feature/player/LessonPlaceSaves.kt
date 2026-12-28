@@ -24,6 +24,9 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
+/** What work done before the lesson's start answered is kept under, until the start gives it a run. It's never sent. */
+val NO_RUN = UUID(0, 0)
+
 /** A lesson's latest place per run, kept across navigation until the server takes it or retires the run. */
 class LessonPlaceSaves(
     private val place: suspend (AuthenticatedSession, lessonId: String, LessonPlaceInput) -> Unit,
@@ -63,8 +66,14 @@ class LessonPlaceSaves(
             val entry = ApiJson.encodeToJsonElement(input)
             lock.withLock {
                 val pending = drafts.places(session)
-                pending.save(JsonObject(pending.value.first().orEmpty() + (key to entry)))
+                val others =
+                    pending.value
+                        .first()
+                        .orEmpty()
+                        .filterKeys { !it.startsWith("$lessonId/$NO_RUN") }
+                pending.save(JsonObject(others + (key to entry)))
             }
+            if (input.runId == NO_RUN) return@launch
             val rest = sentAt?.takeIf { waits }?.let { WAIT - it.elapsedNow() }
             if (rest == null || !rest.isPositive()) {
                 send(drafts, session, lessonId, input)
@@ -105,6 +114,30 @@ class LessonPlaceSaves(
             .maxByOrNull { it.draft?.revision ?: 0 }
     }
 
+    /** The places this device kept for a lesson whose start hasn't answered, those left by a guest who became this account included. */
+    suspend fun unstarted(
+        drafts: DraftStore,
+        session: AuthenticatedSession,
+        lessonId: String,
+        guestIds: List<String> = emptyList(),
+    ): List<LessonPlace> =
+        lock.withLock {
+            val key = "$lessonId/$NO_RUN"
+            val own = drafts.places(session)
+            guestIds.forEach { guestId ->
+                val guest = drafts.places(session, guestId)
+                val left = guest.value.first().orEmpty()
+                val entry = left[key] ?: return@forEach
+                own.save(JsonObject(own.value.first().orEmpty() + ("$key/$guestId" to entry)))
+                guest.save(JsonObject(left - key))
+            }
+            own.value
+                .first()
+                .orEmpty()
+                .filterKeys { it.startsWith(key) }
+                .map { (_, entry) -> ApiJson.decodeFromJsonElement<LessonPlaceInput>(entry).place }
+        }
+
     suspend fun resend(
         drafts: DraftStore,
         session: AuthenticatedSession,
@@ -116,6 +149,7 @@ class LessonPlaceSaves(
             val lesson = key.substringBefore('/')
             if (lessonId == null || lessonId == lesson) {
                 val input = ApiJson.decodeFromJsonElement<LessonPlaceInput>(entry)
+                if (input.runId == NO_RUN) return@forEach
                 if (!send(drafts, session, lesson, input)) {
                     unsent[input.runId] = input.place
                 } else if (lessonId == null) {
@@ -149,8 +183,10 @@ class LessonPlaceSaves(
         return true
     }
 
-    private fun DraftStore.places(session: AuthenticatedSession) =
-        open(session, "player.places.${session.accountId}", JsonObject.serializer())
+    private fun DraftStore.places(
+        session: AuthenticatedSession,
+        learnerId: String = session.accountId,
+    ) = open(session, "player.places.$learnerId", JsonObject.serializer())
 
     private companion object {
         /** How long a place that can wait stays only on this device. */

@@ -6,6 +6,7 @@ import { type Dispatch, use, useEffect, useEffectEvent } from "react";
 import { isMissedTry } from "../activities/_utils/hands-on-tools";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
 import { isServerGradedAnswer } from "./_utils/lesson-steps";
+import { ungradedAnswers } from "./_utils/ungraded-answers";
 import { type LessonPlayerActions } from "./lesson-player-context";
 import {
   type LessonPlayerAction,
@@ -15,6 +16,7 @@ import {
 import {
   type LessonPlayerAdapters,
   type LessonPlayerLesson,
+  type LessonViewer,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
 import { practiceActions } from "./practice-actions";
@@ -31,10 +33,10 @@ import {
 type ActionsInput = {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
-  learnerId: string | null;
   lesson: Pick<LessonPlayerLesson, "id" | "language" | "steps">;
   state: LessonPlayerState;
   track: (event: AnalyticsEvent) => void;
+  viewer: LessonViewer;
   writeExampleLines: () => void;
 };
 
@@ -140,9 +142,10 @@ function useCompletionSave({
 }
 
 export function useLessonPlayerActions(options: ActionsInput) {
-  const { adapters, dispatch, lesson, learnerId, state, track, writeExampleLines } = options;
-  const lessonRun = useLessonRun({ adapters, dispatch, learnerId, lesson, state });
+  const { adapters, dispatch, lesson, state, track, viewer, writeExampleLines } = options;
+  const lessonRun = useLessonRun({ adapters, dispatch, lesson, state, viewer });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
+  const ungraded = ungradedAnswers({ lesson, viewer: lessonRun.viewer });
 
   const { gradeOnServer, recordInBackground, submitRetry, submitSpokenAnswer } = useStepGrading({
     ...lessonRun,
@@ -150,6 +153,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
     dispatch,
     ensureRun: lessonRun.ensureRunForAnswer,
     state,
+    ungraded,
   });
 
   useCompletionSave({ ...lessonRun, adapters, dispatch, state });
@@ -254,6 +258,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
     },
     dontKnow: (stepId) => {
       writeExampleLines();
+      ungraded.drop(stepId);
 
       void ensureRun();
 
@@ -302,7 +307,15 @@ export function useLessonPlayerActions(options: ActionsInput) {
     tryAgain: () => dispatch({ type: "tryAgain" }),
   };
 
-  return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces, submitRetry };
+  const restoreUngraded = () => {
+    for (const { answer } of ungraded.read()) {
+      dispatch({ answers: [], type: "unsentPlaced", ungraded: answer });
+    }
+  };
+
+  const { reopen, replayPlaces } = lessonRun;
+
+  return { actions, reopen, replayPlaces, restoreUngraded, submitRetry };
 }
 
 function recordingHandler(

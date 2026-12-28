@@ -99,6 +99,8 @@ data class PlayableLesson(
     val resume: List<LibraryLessonRunAnswer> = emptyList(),
     val saved: Boolean? = null,
     val guestRuns: Map<String, String> = emptyMap(),
+    /** Guests whose progress moved to the learner. */
+    val guestIds: List<String> = emptyList(),
     /** The script the learner reads [targetLanguage] in, which the screens are written in; null for a language written one way. */
     val readingScript: ReadingScript? = null,
     /** The scripts the learner can switch to from the lesson's menu; empty for a language written one way. */
@@ -140,6 +142,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     deferredPractice = lesson.deferredPractice,
                     saved = value.saved,
                     guestRuns = value.guestRuns.orEmpty().associate { it.runId.toString() to it.guestId.toString() },
+                    guestIds = value.guestIds.orEmpty().map(UUID::toString),
                     readingScript = lesson.readingScript,
                     scriptChoices = lesson.scriptChoices,
                     goalConnection = value.goalConnection,

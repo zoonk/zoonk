@@ -189,8 +189,9 @@ final class LearnerLessonVisit: LessonServices {
       invalidating: check.practiceAction == .prepare ? [] : [.lessonProgress(lessonID)]
     ) { token in
       try await api.checkStep(
-        stepId: check.stepID, answer: check.answer, attemptId: check.attemptID,
-        durationMs: check.durationMs, runId: check.runID, usedHelp: check.usedHelp,
+        stepId: check.stepID, answer: check.answer, answeredAt: check.answeredAt,
+        attemptId: check.attemptID, durationMs: check.durationMs, runId: check.runID,
+        usedHelp: check.usedHelp,
         retryRound: check.retryRound, practiceAction: check.practiceAction,
         recording: check.recording, token: token)
     }

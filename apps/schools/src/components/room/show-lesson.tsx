@@ -10,9 +10,12 @@ import { ClassSteps } from "./class-steps";
 
 export function ShowLesson({
   classSubjectId,
-  shown: { classId, className, lesson, version },
+  exit,
+  shown: { className, lesson, version },
 }: {
   classSubjectId: string;
+  /** Where they were when they picked it. */
+  exit: string;
   shown: BoardLesson;
 }) {
   const t = useExtracted();
@@ -20,7 +23,6 @@ export function ShowLesson({
   const [said, setSaid] = useState(0);
   const [isAnswered, setIsAnswered] = useState(false);
   const { steps } = lesson;
-  const exit = `/classes/${classId}/ask` as const;
   const screen = { ...lesson, steps: steps.slice(at, at + 1) };
   const step = steps[at];
   const isHeard = isHeardStep(step);
