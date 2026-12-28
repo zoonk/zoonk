@@ -292,29 +292,31 @@ export async function writeTestItems({
   workflowRunId,
   level,
 }: WriteContext & { count: number; drawing?: ItemDrawing; skillId: string; level: CourseLevel }) {
-  const skill = await db.query.skills
-    .findFirst({
-      ...ITEM_WRITING_SKILL_SELECT,
-      where: {
-        id: skillId,
-        organizationId: { isNull: true },
-        ownerId: { isNull: true },
-        visibility: "public",
-      },
-    })
-    .then(foundRow);
+  const [skill, existing] = await Promise.all([
+    db.query.skills
+      .findFirst({
+        ...ITEM_WRITING_SKILL_SELECT,
+        where: {
+          id: skillId,
+          organizationId: { isNull: true },
+          ownerId: { isNull: true },
+          visibility: "public",
+        },
+      })
+      .then(foundRow),
 
-  const existing = await db.query.items.findMany({
-    columns: { content: true },
-    where: {
-      OR: [{ field: { isNull: true } }, { heldFor: "test" }],
-      examBlueprintId: { isNull: true },
-      organizationId: { isNull: true },
-      skillId,
-      teamOnly: false,
-    },
-    with: { set: { columns: { content: true } } },
-  });
+    db.query.items.findMany({
+      columns: { content: true },
+      where: {
+        OR: [{ field: { isNull: true } }, { heldFor: "test" }],
+        examBlueprintId: { isNull: true },
+        organizationId: { isNull: true },
+        skillId,
+        teamOnly: false,
+      },
+      with: { set: { columns: { content: true } } },
+    }),
+  ]);
 
   const usedSituations = existing.flatMap((item) => getItemSituation(item) ?? []);
 

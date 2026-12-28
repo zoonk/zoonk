@@ -6,7 +6,7 @@ import {
   writeLevelTestBankPartStep,
 } from "../language/steps/level-test-bank-steps";
 
-async function saveStep(input: Parameters<typeof saveLanguageQuestions>[0]) {
+async function saveLanguageStep(input: Parameters<typeof saveLanguageQuestions>[0]) {
   "use step";
   return saveLanguageQuestions(input);
 }
@@ -67,10 +67,8 @@ export async function fillLanguageBatch(input: {
     .slice(0, batch.count);
 
   const tasks = selected.map(async ({ question, provenance }) => {
-    const part = { provenance, questions: [question] };
-
     if (batch.mode === "reading") {
-      return saveStep({ batch, part, scope });
+      return { provenance, question };
     }
 
     const { passage } = question;
@@ -84,9 +82,8 @@ export async function fillLanguageBatch(input: {
       }),
     ]);
 
-    return saveStep({ batch, part, scenario, scope });
+    return { provenance, question, scenario };
   });
 
-  const counts = await Promise.all(tasks);
-  return counts.reduce((sum, count) => sum + count, 0);
+  return saveLanguageStep({ batch, entries: await Promise.all(tasks), scope });
 }

@@ -9,8 +9,11 @@ async function handle(
   request: Request,
   context: RouteContext<"/v1/skill-tests/[skillTestId]/answers">,
 ) {
-  const { skillTestId } = await readPathParams(context, skillTestPathSchema);
-  const input = await readBody(request, itemAnswerInputSchema);
+  const [{ skillTestId }, input] = await Promise.all([
+    readPathParams(context, skillTestPathSchema),
+    readBody(request, itemAnswerInputSchema),
+  ]);
+
   return skillTestResponse(skillTestId, await answerSkillTest(skillTestId, input));
 }
 export const POST = withApiErrorBoundary("/v1/skill-tests/[skillTestId]/answers", handle);
