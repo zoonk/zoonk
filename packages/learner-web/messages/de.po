@@ -6,16 +6,6 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
-#. Over the brands, products and people the person follows.
-#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
-#. The button beside somebody the person follows. Pressing it stops that.
-#: src/brands/brand-directory.tsx
-#: src/brands/follow-button.tsx
-#: src/people/person-follow.tsx
-msgctxt "cPIKU2"
-msgid "Following"
-msgstr "Gefolgt"
-
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/brands/brand-directory.tsx
 msgctxt "bKArji"
@@ -105,6 +95,16 @@ msgstr "Du folgst {brand}"
 msgctxt "pzsUJc"
 msgid "Follow {brand}"
 msgstr "{brand} folgen"
+
+#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
+#. Over the brands, products and people the person follows.
+#. The button beside somebody the person follows. Pressing it stops that.
+#: src/brands/follow-button.tsx
+#: src/brands/followed-brands-list.tsx
+#: src/people/person-follow.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr "Gefolgt"
 
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
@@ -1473,6 +1473,11 @@ msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "Akzeptieren"
 
+#: src/components/use-load-failed.ts
+msgctxt "hjea_j"
+msgid "That didn’t load. Try again."
+msgstr "Das Laden hat nicht geklappt. Versuch es noch einmal."
+
 #: src/essay/answer-page.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -1939,7 +1944,7 @@ msgstr "Ihr seht euch auf Zoonk nicht mehr. Wir sagen der Person nichts davon."
 
 #. Keeps the reader and somebody else from seeing each other.
 #: src/people/block-dialog.tsx
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 msgctxt "Up5U7K"
 msgid "Block"
 msgstr "Blockieren"
@@ -2031,7 +2036,7 @@ msgstr "Dein Lebenslauf"
 
 #. Fills somebody's page from their CV. A button.
 #: src/people/own/cv-sheet.tsx
-#: src/people/own/own-menu.tsx
+#: src/people/own/own-menu-open.tsx
 #: src/people/own/own-profile.tsx
 msgctxt "WrXqn8"
 msgid "Add your CV"
@@ -2151,7 +2156,7 @@ msgstr "Auf der Seite von {product}"
 
 #. Over a list somebody puts in the order they want.
 #: src/people/own/order-sheet.tsx
-#: src/people/own/own-menu.tsx
+#: src/people/own/own-menu-open.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "Reihenfolge ändern"
@@ -2206,20 +2211,20 @@ msgid "What you like to read, watch and do"
 msgstr "Was du gern liest, ansiehst und machst"
 
 #. Opens the settings where somebody changes both.
-#: src/people/own/own-menu.tsx
+#: src/people/own/own-menu-open.tsx
 msgctxt "Xpyb1b"
 msgid "Name and username"
 msgstr "Name und Nutzername"
 
 #. Opens, and is over, everything on somebody's own public page.
-#: src/people/own/own-menu.tsx
+#: src/people/own/own-menu-open.tsx
 #: src/people/own/publish-sheet.tsx
 msgctxt "lfhu6B"
 msgid "What people see"
 msgstr "Was andere sehen"
 
 #. Takes somebody's own page back from others.
-#: src/people/own/own-menu.tsx
+#: src/people/own/own-menu-open.tsx
 #: src/people/own/unpublish-dialog.tsx
 msgctxt "hIbP7A"
 msgid "Make it private"
@@ -2265,7 +2270,7 @@ msgstr "Bearbeiten"
 
 #: src/people/own/own-profile.tsx
 #: src/people/own/share-sheet.tsx
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "Teilen"
@@ -2759,11 +2764,6 @@ msgctxt "KVAf3a"
 msgid "Name or job"
 msgstr "Name oder Stelle"
 
-#: src/people/people-list.tsx
-msgctxt "hjea_j"
-msgid "That didn’t load. Try again."
-msgstr "Das Laden hat nicht geklappt. Versuch es noch einmal."
-
 #. When nobody at a company has the name or the job somebody searched for.
 #: src/people/people-list.tsx
 msgctxt "9qlqHq"
@@ -2794,7 +2794,7 @@ msgid "{title} at <place>{placeName}</place>"
 msgstr "{title} bei <place>{placeName}</place>"
 
 #. A button, as on a social network: denounces somebody's page for breaking the rules.
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 #: src/people/report-sheet.tsx
 msgctxt "x5Tz6M"
 msgid "Report"
@@ -3125,7 +3125,7 @@ msgid "Calls in the language you’re learning, at your level."
 msgstr "Gespräche in der Sprache, die du lernst, passend zu deinem Level."
 
 #. [step-kind] A test-out page's title in the browser.
-#: src/test-out/test-out-page.tsx
+#: src/test-out/test-out-metadata.ts
 msgctxt "stepKinds.xu6eM8"
 msgid "Test"
 msgstr "Test"

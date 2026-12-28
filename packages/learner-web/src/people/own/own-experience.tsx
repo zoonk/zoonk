@@ -15,7 +15,8 @@ import { BrandNameLink } from "../brand-name-link";
 import { RolePictures } from "../role-pictures";
 import { useRoleWords } from "../use-role-words";
 import { useOwnPage } from "./own-page-context";
-import { type EditedRole, RoleSheet } from "./role-sheet";
+import { roleSheet } from "./own-sheets";
+import { type EditedRole } from "./role-sheet";
 
 /** Something to add, in the shape it takes once it's there. */
 function AddPlace({
@@ -29,6 +30,7 @@ function AddPlace({
 }) {
   return (
     <button
+      {...roleSheet.opener}
       className="group press focus-visible:ring-ring/50 flex w-full items-center gap-4 rounded-xl text-left outline-none [--press-scale:0.99] focus-visible:ring-[3px] sm:gap-5"
       onClick={onClick}
       type="button"
@@ -58,6 +60,7 @@ function OwnRole({
   return (
     <div className="flex flex-col gap-3">
       <button
+        {...roleSheet.opener}
         className={cn(
           // A job with a title alone is still tall enough to press, in the room under it.
           "press focus-visible:ring-ring/50 -mb-5 flex w-full items-start gap-2 rounded-lg pb-5 text-left transition-opacity outline-none [--press-scale:0.99] focus-visible:ring-[3px]",
@@ -80,6 +83,7 @@ export function OwnExperience() {
   const t = useExtracted();
   const { page } = useOwnPage();
   const [edited, setEdited] = useState<EditedRole | null>(null);
+  roleSheet.useLoadAfterPage();
 
   const addJob = t({
     description: "Over the fields of a job somebody has or had, on their own page.",
@@ -134,7 +138,7 @@ export function OwnExperience() {
         </div>
       )}
       {edited && (
-        <RoleSheet
+        <roleSheet.Sheet
           edited={edited}
           key={edited.role?.id ?? edited.kind}
           onClose={() => setEdited(null)}

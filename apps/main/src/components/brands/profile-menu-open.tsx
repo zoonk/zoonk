@@ -7,10 +7,17 @@ import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { GraduationCapIcon, Share2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type ProfileMenuProps } from "./profile-menu";
 
 /** The menu from its first press on, which opens it. */
-export function ProfileMenuOpen({ name, path, site }: ProfileMenuProps) {
+export function ProfileMenuOpen({
+  name,
+  path,
+  site,
+}: {
+  name: string;
+  path: string;
+  site: string | null;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const share = useShareLink();

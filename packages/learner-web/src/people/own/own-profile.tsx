@@ -7,29 +7,35 @@ import { Page } from "@zoonk/learn/_components/page";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { FileTextIcon, PencilIcon, ShareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PERSON_TABS } from "../person-tab-list";
 import { PersonTabs } from "../person-tabs";
-import { CvReading } from "./cv-reading";
-import { CvSheet } from "./cv-sheet";
-import { DetailsSheet } from "./details-sheet";
-import { OrderSheet } from "./order-sheet";
+import { type Opened, useOpenSection } from "./opened";
 import { OwnHeader } from "./own-header";
-import { type Opened, OwnMenu, useOpenSection } from "./own-menu";
+import { OwnMenu } from "./own-menu";
 import { OwnPageProvider, useOwnPage } from "./own-page-context";
+import {
+  cvSheet,
+  detailsSheet,
+  orderSheet,
+  photoSheet,
+  publishSheet,
+  roleSheet,
+  seenSheet,
+  shareSheet,
+  unpublishDialog,
+} from "./own-sheets";
 import { type SortedSection } from "./page-edits";
-import { PhotoSheet } from "./photo-sheet";
-import { PublishSheet, SeenSheet } from "./publish-sheet";
 import { RemovedNotice, ReviewButton } from "./removed-page";
-import { RoleSheet } from "./role-sheet";
-import { ShareSheet } from "./share-sheet";
-import { UnpublishDialog } from "./unpublish-dialog";
 import { useAskedStep } from "./use-asked-step";
 import { useCvImport } from "./use-cv-import";
 import { useFileDrop } from "./use-file-drop";
 import { useOwnAddress } from "./use-own-address";
+
+const cvReading = createOnDemand(() => import("./cv-reading"));
 
 function OwnBar({
   isEmpty,
@@ -49,6 +55,7 @@ function OwnBar({
           <ReviewButton isReviewAsked={isReviewAsked} />
         ) : (
           <EnterButton
+            {...(isEmpty ? cvSheet : publishSheet).opener}
             className="grow lg:grow-0"
             onClick={() => onOpen(isEmpty ? "cv" : "publish")}
             size="lg"
@@ -87,29 +94,29 @@ function OpenedSheet({
 
   switch (opened) {
     case "cv":
-      return <CvSheet onClose={close} onFile={onCv} />;
+      return <cvSheet.Sheet onClose={close} onFile={onCv} />;
     case "details":
-      return <DetailsSheet onClose={close} onPhoto={() => onOpen("photo")} />;
+      return <detailsSheet.Sheet onClose={close} onPhoto={() => onOpen("photo")} />;
     case "order":
-      return section && <OrderSheet onClose={close} section={section} />;
+      return section && <orderSheet.Sheet onClose={close} section={section} />;
     case "photo":
-      return <PhotoSheet onClose={close} />;
+      return <photoSheet.Sheet onClose={close} />;
     case "publish":
       return (
-        <PublishSheet
+        <publishSheet.Sheet
           onClose={close}
           onFix={() => onOpen("details")}
           onPublished={() => onOpen("share")}
         />
       );
     case "seen":
-      return <SeenSheet onClose={close} />;
+      return <seenSheet.Sheet onClose={close} />;
     case "share":
-      return share && <ShareSheet onClose={close} share={share} />;
+      return share && <shareSheet.Sheet onClose={close} share={share} />;
     case "unpublish":
-      return <UnpublishDialog onClose={close} />;
+      return <unpublishDialog.Sheet onClose={close} />;
     case "work":
-      return <RoleSheet edited={{ kind: "work", place: null, role: null }} onClose={close} />;
+      return <roleSheet.Sheet edited={{ kind: "work", place: null, role: null }} onClose={close} />;
     default:
       return opened satisfies never;
   }
@@ -137,6 +144,7 @@ function OwnActions({ hasShare, onOpen }: { hasShare: boolean; onOpen: (opened: 
   return (
     <>
       <Button
+        {...detailsSheet.opener}
         icon={<PencilIcon aria-hidden="true" />}
         onClick={() => onOpen("details")}
         size="bar"
@@ -145,7 +153,12 @@ function OwnActions({ hasShare, onOpen }: { hasShare: boolean; onOpen: (opened: 
         {t("Edit")}
       </Button>
       {hasShare && (
-        <Button icon={<ShareIcon aria-hidden="true" />} onClick={() => onOpen("share")} size="bar">
+        <Button
+          {...shareSheet.opener}
+          icon={<ShareIcon aria-hidden="true" />}
+          onClick={() => onOpen("share")}
+          size="bar"
+        >
           {t("Share")}
         </Button>
       )}
@@ -187,8 +200,19 @@ function OwnScreen({ children, share }: { children: React.ReactNode; share: OwnS
 
   const isEmpty = isUnbegun(page);
 
+  const isPrivate = page.state === "private";
+  const isReadingHere = isBusy && !section;
+  const CvReading = cvReading.useModule({ enabled: isReadingHere })?.CvReading;
+
+  cvReading.useLoadAfterPage({ enabled: isEmpty });
+  cvSheet.useLoadAfterPage({ enabled: isEmpty });
+  detailsSheet.useLoadAfterPage();
+  photoSheet.useLoadAfterPage();
+  publishSheet.useLoadAfterPage({ enabled: isPrivate && !isEmpty });
+  shareSheet.useLoadAfterPage({ enabled: !isEmpty && page.state !== "removed" });
+
   useAskedStep((step) => {
-    if (step !== "publish" || page.state === "private") {
+    if (step !== "publish" || isPrivate) {
       setOpened(step === "line" ? "details" : step);
     }
   });
@@ -222,7 +246,7 @@ function OwnScreen({ children, share }: { children: React.ReactNode; share: OwnS
           name={page.name}
           tabs={PERSON_TABS}
         />
-        {isBusy && !section ? <CvReading cv={cv} /> : children}
+        {CvReading ? <CvReading cv={cv} /> : children}
         {!isPublic && !isBusy && <OwnBar isEmpty={isEmpty} onOpen={setOpened} page={page} />}
       </Page>
       {isOver && <DropHere />}

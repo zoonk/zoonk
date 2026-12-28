@@ -13,7 +13,7 @@ import { ProfileEmpty } from "../../profile/profile-empty";
 import { PersonLink } from "../person-link";
 import { PROJECT_GRID_SIZES, ProjectGrid } from "../project-grid";
 import { useOwnPage } from "./own-page-context";
-import { ProjectSheet } from "./project-sheet";
+import { projectSheet } from "./own-sheets";
 import { RowSwitch } from "./row-switch";
 
 /** Level with a tile's title and outside its link, whatever is over them. */
@@ -30,6 +30,7 @@ export function OwnProjects() {
   const t = useExtracted();
   const { home, page } = useOwnPage();
   const [isAdding, setIsAdding] = useState(false);
+  projectSheet.useLoadAfterPage();
 
   const addProject = t({
     description: "Adds something somebody made to their page.",
@@ -38,6 +39,7 @@ export function OwnProjects() {
 
   const add = (
     <Button
+      {...projectSheet.opener}
       icon={<PlusIcon aria-hidden="true" />}
       onClick={() => setIsAdding(true)}
       variant="outline"
@@ -92,7 +94,7 @@ export function OwnProjects() {
           })}
         </ProfileEmpty>
       )}
-      {isAdding && <ProjectSheet onClose={() => setIsAdding(false)} project={null} />}
+      {isAdding && <projectSheet.Sheet onClose={() => setIsAdding(false)} project={null} />}
     </>
   );
 }

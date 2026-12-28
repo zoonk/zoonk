@@ -1,13 +1,13 @@
 "use client";
 
 import { type PersonSummary } from "@zoonk/core/people/public/contract";
-import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { Button } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { safeAsync } from "@zoonk/utils/error";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { useLoadFailed } from "../components/use-load-failed";
 import { useTypedSearch } from "../lib/use-typed-search";
 import { type PeoplePlace, loadPeopleAction, searchPeopleAction } from "./people-actions";
 import { PEOPLE_GRID_CLASS, PersonCard } from "./person-card";
@@ -66,7 +66,7 @@ export function PeopleList({
   place: PeoplePlace;
 }) {
   const t = useExtracted();
-  const loadFailed = useChangeSaveFailed(t("That didn’t load. Try again."));
+  const loadFailed = useLoadFailed();
   const [query, setQuery] = useState("");
   const [more, setMore] = useState<PersonSummary[][]>([]);
   const [isLoading, startLoading] = useTransition();
