@@ -44,6 +44,16 @@ class NumberTypesettingTest {
     }
 
     @Test
+    fun keepsSpacedFrenchMarksOnTheirLineAndAddsNoSpace() {
+        assertEquals(
+            "En haut$NBSP: «${NBSP}les gâteaux$NBSP». Oui$NBSP?",
+            keepSpacedMarks("En haut : « les gâteaux ». Oui ?"),
+        )
+        val text = "Canada: oui! À 14:00, https://zoonk.com/?q=1 ou :root. Er sagte »Hallo« und ging."
+        assertEquals(text, keepSpacedMarks(text))
+    }
+
+    @Test
     fun leavesDecimalsCodesYearsAndNumbersBeforeLongerWordsAlone() {
         val text = "1,5 mais 12345,67 no CEP 01310-100 em 2026 com 5 pessoas e ID 123456789a"
         assertEquals(

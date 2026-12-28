@@ -208,7 +208,7 @@ private fun typeset(
         if (STARTS_WITH_WORD.containsMatchIn(after)) {
             text = text.replace(NUMBER_AT_END, "\u00A0")
         }
-        segment.copy(text = text)
+        segment.copy(text = keepSpacedMarks(text))
     }
 
 private val RichSegment.isProse: Boolean

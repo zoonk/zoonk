@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -37,8 +38,11 @@ import com.zoonk.android.ui.components.missDip
 
 private const val BLANK = "[BLANK]"
 
-/** A word with the space after it, so a space is never a stop of its own. */
-private val WORD = Regex("""\S+\s*""")
+/** A word with the space after it, so a space is never a stop of its own, and any mark French writes apart from it. */
+private val WORD = Regex("""\S+(?: +[:;?!»]+(?=\s|$))*\s*""")
+
+/** The punctuation right after a blank, which never starts a line without it. */
+private val MARK_AFTER_BLANK = Regex("""^ *\p{P}+(?=\s|$)""")
 
 private val WORD_SPACE = 6.dp
 
@@ -93,7 +97,10 @@ internal fun FillBlankView(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     itemVerticalAlignment = Alignment.Bottom,
                 ) {
-                    segments.forEachIndexed { index, segment ->
+                    val marks = segments.map { MARK_AFTER_BLANK.find(it)?.value.orEmpty() }
+
+                    segments.forEachIndexed { index, whole ->
+                        val segment = if (index > 0) whole.removePrefix(marks[index]) else whole
                         if (segment.startsWith(' ') && index > 0) Spacer(Modifier.width(WORD_SPACE))
                         WORD.findAll(segment).forEach { word ->
                             // The blank's word sits 4dp up on its line, so plain words sit there too.
@@ -101,29 +108,34 @@ internal fun FillBlankView(
                         }
                         if (index < segments.lastIndex) {
                             val placed = blanks.getOrNull(index)
-                            BlankSlot(
-                                index = index,
-                                word = placed?.option(options)?.tileWord ?: placed?.word,
-                                correct =
-                                    if (checked) {
-                                        placed?.word?.equals(content.answers.getOrNull(index), ignoreCase = true)
-                                    } else {
-                                        null
+                            val mark = marks[index + 1]
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                BlankSlot(
+                                    index = index,
+                                    word = placed?.option(options)?.tileWord ?: placed?.word,
+                                    correct =
+                                        if (checked) {
+                                            placed?.word?.equals(content.answers.getOrNull(index), ignoreCase = true)
+                                        } else {
+                                            null
+                                        },
+                                    enabled = editable,
+                                    style = style,
+                                    modifier = with(focus) { Modifier.word(index) },
+                                    onRemove = {
+                                        val next = blanks.toMutableList().also { it[index] = null }
+                                        focus.removed(
+                                            nearest(next.map { it != null }, index),
+                                            usedTiles(options, blanks),
+                                            usedTiles(options, next),
+                                        )
+                                        blanks = next
+                                        if (answer != null) onAnswer(null)
                                     },
-                                enabled = editable,
-                                style = style,
-                                modifier = with(focus) { Modifier.word(index) },
-                                onRemove = {
-                                    val next = blanks.toMutableList().also { it[index] = null }
-                                    focus.removed(
-                                        nearest(next.map { it != null }, index),
-                                        usedTiles(options, blanks),
-                                        usedTiles(options, next),
-                                    )
-                                    blanks = next
-                                    if (answer != null) onAnswer(null)
-                                },
-                            )
+                                )
+                                if (mark.startsWith(' ')) Spacer(Modifier.width(WORD_SPACE))
+                                if (mark.isNotEmpty()) Text(mark.trimStart(), style = style, modifier = Modifier.padding(bottom = 4.dp))
+                            }
                         }
                     }
                 }
