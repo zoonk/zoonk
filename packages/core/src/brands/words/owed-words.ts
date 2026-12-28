@@ -1,7 +1,11 @@
 import "server-only";
-import { type Filter, type TransactionClient, asc, db, matching, sql, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, matching, sql, tables } from "@zoonk/db";
+import { lockBrandProducts } from "../../library/products/brand-lock";
+import { countOnceToday } from "../_utils/daily-count";
 import { getZoonkCourseWhere } from "../directory/_utils/zoonk-courses";
 import { getPublicBrandWhere } from "../directory/list-brands";
+import { PRODUCT_ORDER } from "../products/product-order";
+import { findBrandSubscription } from "../sites/subscription";
 
 /** After this many runs a flaw no retry fixes stops costing a call a day. */
 const MAX_ATTEMPTS = 3;
@@ -39,15 +43,41 @@ const OWED_PRODUCT = {
   wordsOwedAt: { isNotNull: true },
 } satisfies Filter<"products">;
 
+/**
+ * Past what a page needs in a day, however often its company adds and removes things. What a day has
+ * no room for waits for the next.
+ */
+const MAX_DAILY_TAKES = { paid: 40, unpaid: 6 };
+
+async function hasRoomToday(tx: TransactionClient, organizationId: string): Promise<boolean> {
+  await lockBrandProducts(tx, organizationId);
+  const subscription = await findBrandSubscription({ db: tx, organizationId });
+
+  return countOnceToday(tx, {
+    key: `brand-words:${organizationId}`,
+    limit: subscription ? MAX_DAILY_TAKES.paid : MAX_DAILY_TAKES.unpaid,
+  });
+}
+
 /** Counts a run before it calls a model, so one that's cut off counts too. Null when nothing's owed. */
 export async function takeTopics(organizationId: string): Promise<Date | null> {
-  const [taken] = await db
-    .update(tables.organizations)
-    .set({ topicAttempts: sql`${tables.organizations.topicAttempts} + 1` })
-    .where(matching.organizations({ ...OWED_TOPICS, id: organizationId }))
-    .returning({ owedAt: tables.organizations.topicsOwedAt });
+  const where = { ...OWED_TOPICS, id: organizationId } satisfies Filter<"organizations">;
 
-  return taken?.owedAt ?? null;
+  return db.transaction(async (tx) => {
+    const owes = (await tx.$count(tables.organizations, matching.organizations(where))) > 0;
+
+    if (!owes || !(await hasRoomToday(tx, organizationId))) {
+      return null;
+    }
+
+    const [taken] = await tx
+      .update(tables.organizations)
+      .set({ topicAttempts: sql`${tables.organizations.topicAttempts} + 1` })
+      .where(matching.organizations(where))
+      .returning({ owedAt: tables.organizations.topicsOwedAt });
+
+    return taken?.owedAt ?? null;
+  });
 }
 
 /** A course added while the others were put on topics is still owed one. */
@@ -64,24 +94,26 @@ export async function settleTopics(
 export type OwedProduct = { owedAt: Date; productId: string };
 
 export async function takeProducts(organizationId: string): Promise<OwedProduct[]> {
-  const owed = await db.query.products.findMany({
-    columns: { id: true },
-    limit: PRODUCTS_PER_RUN,
-    orderBy: (row) => [asc(row.position), asc(row.createdAt), asc(row.id)],
-    where: { ...OWED_PRODUCT, organizationId },
+  return db.transaction(async (tx) => {
+    const owed = await tx.query.products.findMany({
+      columns: { id: true },
+      limit: PRODUCTS_PER_RUN,
+      orderBy: PRODUCT_ORDER,
+      where: { ...OWED_PRODUCT, organizationId },
+    });
+
+    if (owed.length === 0 || !(await hasRoomToday(tx, organizationId))) {
+      return [];
+    }
+
+    const taken = await tx
+      .update(tables.products)
+      .set({ wordAttempts: sql`${tables.products.wordAttempts} + 1` })
+      .where(matching.products({ ...OWED_PRODUCT, id: { in: owed.map(({ id }) => id) } }))
+      .returning({ owedAt: tables.products.wordsOwedAt, productId: tables.products.id });
+
+    return taken.flatMap(({ owedAt, productId }) => (owedAt ? [{ owedAt, productId }] : []));
   });
-
-  if (owed.length === 0) {
-    return [];
-  }
-
-  const taken = await db
-    .update(tables.products)
-    .set({ wordAttempts: sql`${tables.products.wordAttempts} + 1` })
-    .where(matching.products({ ...OWED_PRODUCT, id: { in: owed.map(({ id }) => id) } }))
-    .returning({ owedAt: tables.products.wordsOwedAt, productId: tables.products.id });
-
-  return taken.flatMap(({ owedAt, productId }) => (owedAt ? [{ owedAt, productId }] : []));
 }
 
 export async function settleProduct({ owedAt, productId }: OwedProduct): Promise<void> {

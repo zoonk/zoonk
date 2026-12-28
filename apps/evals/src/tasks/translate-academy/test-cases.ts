@@ -12,7 +12,6 @@ export type TranslateAcademyExpected = {
 const BIKES: AcademyLine[] = [
   { kind: "page", text: "Bikes and parts for hilly places, and how to keep them rolling." },
   { kind: "example", text: "ride to work without sweating" },
-  { kind: "shelf", text: "Riders" },
   { kind: "title", text: "You're oiling a dirty chain" },
   { kind: "line", text: "Oil on a dirty chain turns into a paste that grinds it down." },
   { kind: "lesson", text: "Clean the chain before you oil it" },
@@ -31,6 +30,26 @@ const CLINIC: AcademyLine[] = [
   { kind: "line", text: "Ficar parado na mesma posição cansa mais do que a cadeira." },
   { kind: "lesson", text: "Descubra o que piora a dor" },
   { kind: "lesson", text: "Ajuste a cadeira ao seu corpo" },
+];
+
+const AUTOMATION: AcademyLine[] = [
+  {
+    kind: "product",
+    text: "Pallet systems and robots that load and unload parts on cutting machines.",
+  },
+  {
+    kind: "about",
+    text: "They work with CNC machines, which are computer-controlled machine tools, and are often run from the machine's own control. Options range from standard handling to customized systems.",
+  },
+  { kind: "use", text: "Keep the machine cutting overnight and weekends" },
+  { kind: "useLine", text: "Pallets or robots change the parts while no one is there." },
+  { kind: "use", text: "Run a robot with no programming skills" },
+  {
+    kind: "useLine",
+    text: "Software such as MATRIS or Robo2Go handles the control, matched to the machine.",
+  },
+  { kind: "use", text: "Make small batches and one-off parts" },
+  { kind: "useLine", text: "Most setups suit short runs, so you don't need mass production." },
 ];
 
 const EXPECTATIONS =
@@ -76,6 +95,15 @@ export const TEST_CASES = [
     language: "de",
     lines: BIKES,
   }),
+  ...["pt", "pl", "ja"].map((language) =>
+    toCase({
+      company: "DMG MORI",
+      id: `${language}-product-page`,
+      keeps: ["MATRIS", "Robo2Go"],
+      language,
+      lines: AUTOMATION,
+    }),
+  ),
   toCase({
     company: "Clínica Vale Claro",
     id: "en-clinic-from-portuguese",

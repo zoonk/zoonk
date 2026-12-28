@@ -158,6 +158,27 @@ describe("Putting a page's courses on topics", () => {
     await expect(organize(organizationId)).resolves.toBe(true);
   });
 
+  it("stops for the day however often a company adds courses, and keeps them owed", async () => {
+    const { organizationId, place } = await company();
+    organizer([{ courses: [0], existing: null, names: { en: "Deposits" } }]);
+    const runs: boolean[] = [];
+
+    for (let added = 0; added < 8; added += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- One course after another.
+      await place(`Course ${added}`);
+      // oxlint-disable-next-line no-await-in-loop -- Each write owes its course a topic.
+      await db.transaction((tx) => oweTopics(tx, organizationId));
+      // oxlint-disable-next-line no-await-in-loop -- Each run follows its course.
+      runs.push(await organize(organizationId));
+    }
+
+    expect(runs.filter(Boolean)).toHaveLength(6);
+
+    await expect(
+      db.query.organizations.findFirst({ where: { id: organizationId } }),
+    ).resolves.toMatchObject({ topicAttempts: 0, topicsOwedAt: expect.any(Date) });
+  });
+
   it("leaves owed a course that came while the others were read", async () => {
     const { organizationId, place } = await company();
     await place("Ask for a deposit");
