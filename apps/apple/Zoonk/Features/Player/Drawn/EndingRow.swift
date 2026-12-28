@@ -16,6 +16,8 @@ struct EndingSize {
   /// About what a picture gets, which says which of its words are big enough to read.
   let room: CGSize
   let leastPicture: CGFloat
+  /// Room for a mark beside the name.
+  let nameHeight: CGFloat
   /// Past it the rows would only grow emptier.
   let mostHeight: CGFloat?
 
@@ -23,6 +25,8 @@ struct EndingSize {
     self.isLow = isLow
     self.isWide = isWide
     let drawn = parts.compactMap(\.self)
+    let standsUnderName = isWide && drawn.count == parts.count && !drawn.areLong
+    nameHeight = standsUnderName ? 40 : isLow ? 28 : 32
 
     if drawn.count < parts.count {
       (kind, room, leastPicture, mostHeight) = (.words, .zero, 0, nil)
@@ -136,9 +140,8 @@ struct EndingRow: View {
     } else if let picture, size.isWide {
       VStack(alignment: .leading, spacing: 8) {
         nameLine { marks }
-          .frame(minHeight: 40)
         shown(picture)
-          .frame(minHeight: size.leastPicture)
+          .frame(minHeight: size.leastPicture, idealHeight: size.leastPicture)
       }
     } else if let picture {
       BesidePicture(
@@ -191,7 +194,7 @@ struct EndingRow: View {
         .fixedSize(horizontal: false, vertical: true)
       after()
     }
-    .frame(minHeight: size.isLow ? 28 : 32)
+    .frame(minHeight: size.nameHeight)
   }
 
   @ViewBuilder
