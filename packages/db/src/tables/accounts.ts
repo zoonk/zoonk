@@ -39,6 +39,8 @@ export const users = pgTable(
     isAnonymous: boolean("is_anonymous").default(false).notNull(),
     name: text().notNull(),
     role: text(),
+    /** Made by an app store to check a release: Google Play's robots, or the login we give reviewers. */
+    storeReviewer: boolean("store_reviewer").default(false).notNull(),
     stripeCustomerId: text("stripe_customer_id"),
     updatedAt: timestamp("updated_at", { precision: 3 }).notNull().$onUpdate(appNow),
     username: text(),
