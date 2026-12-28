@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
-import { refuseLiveZoonk } from "../../testing/src/live-zoonk.ts";
 import { getLocalDatabaseUrl } from "./local-database.ts";
 
 function readEnvironment(path: string): Record<string, string> {
@@ -41,7 +40,6 @@ function withRunApps(environment: TestEnvironment): TestEnvironment {
 
   return {
     ...environment,
-    ...refuseLiveZoonk(),
     ...(api && { MAIN_APP_URL: main || NO_APP_URL, NEXT_PUBLIC_API_URL: api }),
   };
 }

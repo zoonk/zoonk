@@ -18,7 +18,6 @@ const KEEP_ALIVE_TIMEOUT_MS = 3_600_000;
 export async function startLiveCallApi({ port, repository }: { port: number; repository: string }) {
   const directory = resolve(repository, "apps/api");
   const require = createRequire(resolve(directory, "package.json"));
-  const environment = { ...process.env, ...getTestEnvironment("e2e") };
 
   const child = spawn(
     process.execPath,
@@ -33,8 +32,12 @@ export async function startLiveCallApi({ port, repository }: { port: number; rep
     {
       cwd: directory,
       env: {
-        ...environment,
-        ...getStopWithLauncherEnvironment({ environment, launcherPids: [process.pid] }),
+        ...process.env,
+        ...getTestEnvironment("e2e"),
+        ...getStopWithLauncherEnvironment({
+          environment: process.env,
+          launcherPids: [process.pid],
+        }),
       },
       stdio: ["ignore", "pipe", "pipe"],
     },

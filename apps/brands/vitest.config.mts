@@ -1,6 +1,4 @@
+import "../../packages/testing/src/refuse-live-zoonk.mjs";
 import { defineConfig } from "vitest/config";
-import { refuseLiveZoonk } from "../../packages/testing/src/live-zoonk.ts";
 
-export default defineConfig({
-  test: { env: refuseLiveZoonk(), environment: "node", include: ["src/**/*.test.ts"] },
-});
+export default defineConfig({ test: { environment: "node", include: ["src/**/*.test.ts"] } });

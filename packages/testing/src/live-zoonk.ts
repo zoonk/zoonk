@@ -1,17 +1,6 @@
-/**
- * No test reaches the live product, whatever address its app was given: Node processes and browsers
- * can't look up its names. A test reads where a link or a redirect leads from the request.
- */
-const PRELOAD = `--import=${new URL("refuse-live-zoonk.ts", import.meta.url).href}`;
+import "./refuse-live-zoonk.mjs";
 
-export function refuseLiveZoonk(environment: NodeJS.ProcessEnv = process.env): {
-  NODE_OPTIONS: string;
-} {
-  const options = environment.NODE_OPTIONS ?? "";
-  return { NODE_OPTIONS: options.includes(PRELOAD) ? options : `${options} ${PRELOAD}`.trim() };
-}
-
-/** For Chromium's `launchOptions.args`. */
+/** For Chromium's `launchOptions.args`: a browser under test can't look up our live names either. */
 export const REFUSE_LIVE_ZOONK_ARG = `--host-resolver-rules=${["app", "com", "dev"]
   .flatMap((domain) => [`MAP zoonk.${domain} ~NOTFOUND`, `MAP *.zoonk.${domain} ~NOTFOUND`])
   .join(", ")}`;

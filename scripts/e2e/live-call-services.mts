@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import "../../packages/testing/src/refuse-live-zoonk.mjs";
 import { applyCommandExit, runForegroundCommand } from "../dev/process.mts";
 import { claimServicePort } from "../dev/service-port.mts";
 import { startLiveCallApi } from "./live-call-api.mts";

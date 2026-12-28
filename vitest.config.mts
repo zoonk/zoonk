@@ -1,7 +1,7 @@
+import "./packages/testing/src/refuse-live-zoonk.mjs";
 import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
 import { DATABASE_TEST_TIMEOUT_MS } from "./packages/db/src/test-environment.ts";
-import { refuseLiveZoonk } from "./packages/testing/src/live-zoonk.ts";
 
 export default defineConfig({
   assetsInclude: ["**/*.md"],
@@ -12,7 +12,6 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    env: refuseLiveZoonk(),
     environment: "node",
     globalSetup: ["./scripts/test-temp-folder.mts"],
     hookTimeout: DATABASE_TEST_TIMEOUT_MS,

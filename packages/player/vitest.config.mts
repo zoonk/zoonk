@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { assertBrowserLaunchAllowed } from "@zoonk/testing/browser-preflight";
-import { REFUSE_LIVE_ZOONK_ARG, refuseLiveZoonk } from "@zoonk/testing/live-zoonk";
+import { REFUSE_LIVE_ZOONK_ARG } from "@zoonk/testing/live-zoonk";
 import { stalledRunReporter } from "@zoonk/testing/stalled-run-reporter";
 import { type BrowserContext, type CDPSession, type Page, type Route } from "playwright";
 import { configDefaults, defineConfig } from "vitest/config";
@@ -201,7 +201,6 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    env: refuseLiveZoonk(),
     projects: [
       {
         extends: true,

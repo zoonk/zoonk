@@ -30,7 +30,6 @@ async function askedCode() {
       .returning(),
   );
 
-  // This suite has no company sites: the tests read where the page sends someone from the request.
   const site = `https://${organization.slug}.zoonk.app`;
   const claim = "/claim?method=email&name=claire";
   const callback = `${site}/auth/callback?next=${encodeURIComponent(claim)}&state=state`;
@@ -50,6 +49,14 @@ function codeField(page: Page) {
   return page.getByRole("textbox", { name: "Code from the email" });
 }
 
+/** This suite has no company sites, so where the page goes is read from the request. */
+function sentBack({ page, site }: { page: Page; site: string }) {
+  return page.waitForRequest(
+    (request) =>
+      request.isNavigationRequest() && request.url().startsWith(`${site}/auth/callback?`),
+  );
+}
+
 test.describe("Entering the code for a company's page", () => {
   test("a founder with no account signs in with it and goes straight back with the address proved", async ({
     page,
@@ -64,7 +71,7 @@ test.describe("Entering the code for a company's page", () => {
       claimUrl,
     );
 
-    const back = page.waitForRequest(`${site}/auth/callback?**`);
+    const back = sentBack({ page, site });
     await codeField(page).fill(await mailed());
 
     expect(new URL((await back).url()).searchParams.get("token")).toBeTruthy();
@@ -101,7 +108,7 @@ test.describe("Entering the code for a company's page", () => {
 
     expect(second).not.toBe(first);
 
-    const back = page.waitForRequest(`${site}/auth/callback?**`);
+    const back = sentBack({ page, site });
     await codeField(page).fill(second);
     await back;
   });

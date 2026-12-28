@@ -22,7 +22,6 @@ export function createBaseConfig(options: {
   webServerPort?: number;
 }) {
   assertBrowserLaunchAllowed();
-  const environment = getTestEnvironment("e2e");
 
   return defineConfig({
     captureGitInfo: { commit: false, diff: false },
@@ -46,8 +45,11 @@ export function createBaseConfig(options: {
     webServer: {
       command: `pnpm start:app -p ${options.webServerPort ?? 0}`,
       env: {
-        ...environment,
-        ...getStopWithLauncherEnvironment({ environment, launcherPids: [process.pid] }),
+        ...getTestEnvironment("e2e"),
+        ...getStopWithLauncherEnvironment({
+          environment: process.env,
+          launcherPids: [process.pid],
+        }),
         STRIPE_SECRET_KEY: "sk_test_fake",
         ...options.webServerEnv,
       },
