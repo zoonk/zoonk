@@ -3,9 +3,7 @@
 import { type PeopleList, type PeopleView } from "@zoonk/core/brands/people/list-brand-people";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useExtracted } from "next-intl";
-
-/** The view of who works at the company, which its public page shows too. */
-export const WORK_HERE = "team-page";
+import { WORK_HERE } from "./work-here";
 
 /** A view nobody is in yet stays out until someone is. */
 export function PeopleViews({
