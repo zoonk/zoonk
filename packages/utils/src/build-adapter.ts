@@ -20,8 +20,8 @@ function shortenPageWriterTraces(): void {
 
 /**
  * The platform's adapter, for builds that write their pages sooner. Sentry's upload of the source
- * maps runs meanwhile, where Next.js would wait for it first, and is over before the platform
- * takes the files, since it also deletes the browser's source maps.
+ * maps, which Next.js would wait for first, runs beside that and the packing. The packed files are
+ * links to the ones it still tidies up, so only the end of the build waits for it.
  */
 const adapter: NextAdapter = {
   ...platform,
@@ -45,10 +45,13 @@ const adapter: NextAdapter = {
     };
   },
   async onBuildComplete({ outputs, ...build }) {
-    await Promise.all(uploads);
     // Next.js can list the browser's source maps before the upload deletes them.
     const staticFiles = outputs.staticFiles.filter(({ filePath }) => !filePath.endsWith(".map"));
-    await platform.onBuildComplete?.({ ...build, outputs: { ...outputs, staticFiles } });
+
+    await Promise.all([
+      platform.onBuildComplete?.({ ...build, outputs: { ...outputs, staticFiles } }),
+      ...uploads,
+    ]);
   },
 };
 

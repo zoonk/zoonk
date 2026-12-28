@@ -348,7 +348,10 @@ export async function deploy(target: Target): Promise<void> {
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
   };
 
-  const builds: LabBuild[] = (["main", "main", "sites", "api", "brands"] as const).map((app) => ({ app, label: "final" }));
+  const builds: LabBuild[] = (["main", "main", "sites", "sites", "api", "api", "brands"] as const).flatMap((app) => [
+    { app, label: "r3 before", old: true },
+    { app, label: "r3 after" },
+  ]);
 
   await Promise.allSettled(
     builds.map(async ({ app, label, old }) => {
@@ -369,7 +372,7 @@ export async function deploy(target: Target): Promise<void> {
           gitSource: {
             ref: old ? "ci/build-lab-1228-before" : requiredEnv("DEPLOY_REF"),
             repoId: requiredEnv("GITHUB_REPOSITORY_ID"),
-            sha: old ? "9d32ae0e07af874b07d2510242c5e10251569777" : requiredEnv("DEPLOY_SHA"),
+            sha: old ? "eb0f917fcb5efb1dc285c11911fc6e62915e6e87" : requiredEnv("DEPLOY_SHA"),
             type: "github",
           },
           meta: { ciPreviewPr: requiredEnv("PR_NUMBER"), lab: `release ${label}` },
