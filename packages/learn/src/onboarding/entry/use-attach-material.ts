@@ -2,9 +2,8 @@
 
 import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { useReducer, useRef, useState } from "react";
-import { useLiveLimit } from "../../_components/help-limit-notice";
+import { useLiveLimit } from "../../_components/live-limit";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding-actions";
-import { useShownUploads } from "./attach-notices";
 import { type StartAttachment } from "./material-goal";
 import {
   type AttachFailure,
@@ -16,6 +15,7 @@ import {
 } from "./material-items";
 import { toPastedMaterial, withLinksCapped } from "./pasted-material";
 import { useMaterialAdding } from "./use-material-adding";
+import { useShownUploads } from "./use-shown-uploads";
 
 type Items = {
   items: readonly StartAttachment[];

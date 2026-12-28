@@ -13,6 +13,8 @@ const MAX_ATTEMPTS = 3;
 const BRANDS_PER_SWEEP = 25;
 /** Products one run writes about. A brand with more goes on the next day. */
 const PRODUCTS_PER_RUN = 8;
+/** Pictures one run draws, a whole page of most companies. A page with more goes on the next day. */
+const PICTURES_PER_RUN = 12;
 
 /** A company's own courses that have a place on its page, a hidden one too, since it can come back. */
 export const PLACED_COURSE = {
@@ -35,13 +37,31 @@ const OWED_TOPICS = {
   topicsOwedAt: { isNotNull: true },
 } satisfies Filter<"organizations">;
 
+/** Its courses are being written, pictures and all. */
+const WRITING = {
+  academyWrites: { status: { in: ["pending", "running"] } },
+} satisfies Filter<"products">;
+
 /** One whose courses are being written waits for them, since its uses say which topics teach them. */
 const OWED_PRODUCT = {
-  NOT: { academyWrites: { status: { in: ["pending", "running"] } } },
+  NOT: WRITING,
   archivedAt: { isNull: true },
   wordAttempts: { lt: MAX_ATTEMPTS },
   wordsOwedAt: { isNotNull: true },
 } satisfies Filter<"products">;
+
+/** A course on the page whose card has no picture. Every language shows its original's. */
+const OWED_PICTURE = {
+  academyCourse: {
+    hiddenAt: { isNull: true },
+    kind: { isNotNull: true },
+    originalId: { isNull: true },
+    pictureAttempts: { lt: MAX_ATTEMPTS },
+    product: { NOT: WRITING, archivedAt: { isNull: true } },
+  },
+  archivedAt: { isNull: true },
+  imageUrl: { isNull: true },
+} satisfies Filter<"courses">;
 
 /**
  * Past what a page needs in a day, however often its company adds and removes things. What a day has
@@ -49,12 +69,15 @@ const OWED_PRODUCT = {
  */
 const MAX_DAILY_TAKES = { paid: 40, unpaid: 6 };
 
-async function hasRoomToday(tx: TransactionClient, organizationId: string): Promise<boolean> {
+async function hasRoomToday(
+  tx: TransactionClient,
+  { organizationId, work }: { organizationId: string; work: "pictures" | "words" },
+): Promise<boolean> {
   await lockBrandProducts(tx, organizationId);
   const subscription = await findBrandSubscription({ db: tx, organizationId });
 
   return countOnceToday(tx, {
-    key: `brand-words:${organizationId}`,
+    key: `brand-${work}:${organizationId}`,
     limit: subscription ? MAX_DAILY_TAKES.paid : MAX_DAILY_TAKES.unpaid,
   });
 }
@@ -66,7 +89,7 @@ export async function takeTopics(organizationId: string): Promise<Date | null> {
   return db.transaction(async (tx) => {
     const owes = (await tx.$count(tables.organizations, matching.organizations(where))) > 0;
 
-    if (!owes || !(await hasRoomToday(tx, organizationId))) {
+    if (!owes || !(await hasRoomToday(tx, { organizationId, work: "words" }))) {
       return null;
     }
 
@@ -102,7 +125,7 @@ export async function takeProducts(organizationId: string): Promise<OwedProduct[
       where: { ...OWED_PRODUCT, organizationId },
     });
 
-    if (owed.length === 0 || !(await hasRoomToday(tx, organizationId))) {
+    if (owed.length === 0 || !(await hasRoomToday(tx, { organizationId, work: "words" }))) {
       return [];
     }
 
@@ -123,15 +146,41 @@ export async function settleProduct({ owedAt, productId }: OwedProduct): Promise
     .where(matching.products({ id: productId, wordsOwedAt: { eq: owedAt } }));
 }
 
+/** Counts a try before anything is drawn, so a picture that keeps failing stops costing. */
+export async function takePictures(organizationId: string): Promise<string[]> {
+  return db.transaction(async (tx) => {
+    const owed = await tx.query.courses.findMany({
+      columns: { id: true },
+      limit: PICTURES_PER_RUN,
+      orderBy: { id: "asc" },
+      where: { ...OWED_PICTURE, organizationId },
+    });
+
+    if (owed.length === 0 || !(await hasRoomToday(tx, { organizationId, work: "pictures" }))) {
+      return [];
+    }
+
+    const ids = owed.map(({ id }) => id);
+
+    await tx
+      .update(tables.academyCourses)
+      .set({ pictureAttempts: sql`${tables.academyCourses.pictureAttempts} + 1` })
+      .where(matching.academyCourses({ courseId: { in: ids } }));
+
+    return ids;
+  });
+}
+
 /**
  * Internal workflow bridge for the daily sweep: brands anyone can open, or that a company is getting
- * ready, whose page still lacks words. The ones companies run come first.
+ * ready, whose page still lacks words or a picture. The ones companies run come first.
  */
 export async function listBrandsOwedWords(): Promise<string[]> {
   const owes = {
     OR: [
       { ...OWED_TOPICS, courses: UNFILED_COURSE },
       { products: OWED_PRODUCT },
+      { courses: OWED_PICTURE },
       { domain: { isNotNull: true }, links: { isNull: true } },
     ],
   } satisfies Filter<"organizations">;

@@ -50,17 +50,16 @@ function rank({ isClaimed, isVerified }: BrandSummary): number {
   return Number(isClaimed) + Number(isVerified);
 }
 
-/**
- * Every brand with a page: the companies that subscribe, then the ones that only claimed theirs, then
- * brands Zoonk wrote about, each group by name.
- */
-export async function listBrands({ language }: { language: string }): Promise<PublicBrand[]> {
-  "use cache";
-  cacheTag(COURSE_LIST_CACHE_TAG, BRAND_LIST_CACHE_TAG);
-
+async function readBrands({
+  language,
+  which = {},
+}: {
+  language: string;
+  which?: Filter<"organizations">;
+}): Promise<PublicBrand[]> {
   const brands = await db.query.organizations.findMany({
     orderBy: (row) => [asc(row.name), asc(row.id)],
-    where: getPublicBrandWhere(language),
+    where: { AND: [getPublicBrandWhere(language), which] },
     with: {
       brandPages: {
         columns: { line: true },
@@ -97,6 +96,40 @@ export async function listBrands({ language }: { language: string }): Promise<Pu
       };
     })
     .toSorted((one, other) => rank(other) - rank(one));
+}
+
+/**
+ * Every brand with a page: the companies that subscribe, then the ones that only claimed theirs, then
+ * brands Zoonk wrote about, each group by name.
+ */
+export async function listBrands({ language }: { language: string }): Promise<PublicBrand[]> {
+  "use cache";
+  cacheTag(COURSE_LIST_CACHE_TAG, BRAND_LIST_CACHE_TAG);
+
+  return readBrands({ language });
+}
+
+/**
+ * These brands, and the ones that make these products, read now: `listBrands` is kept, so one that
+ * just got its page may not be in it yet.
+ */
+export async function readBrandsOf({
+  brandIds,
+  language,
+  productIds,
+}: {
+  brandIds: readonly string[];
+  language: string;
+  productIds: readonly string[];
+}): Promise<PublicBrand[]> {
+  return brandIds.length + productIds.length > 0
+    ? readBrands({
+        language,
+        which: {
+          OR: [{ id: { in: [...brandIds] } }, { products: { id: { in: [...productIds] } } }],
+        },
+      })
+    : [];
 }
 
 export async function searchBrands({ language, query }: { language: string; query?: string }) {

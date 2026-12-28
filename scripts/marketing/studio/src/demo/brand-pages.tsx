@@ -23,7 +23,7 @@ import {
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { STAND_INS, type StandIn } from "../../../../../apps/brands/src/lib/stand-ins";
-import { AcademyFrame, ProblemBox, SiteFrame, StepFrame } from "./brand-frame";
+import { FinderField, SiteFrame, StepFrame } from "./brand-frame";
 
 type Course = { lessonCount: number; picture: string; title: string };
 
@@ -36,25 +36,31 @@ function AcademyPage({
   company,
   courses,
   line,
+  photo,
+  typed,
 }: {
   company: StandIn;
+  /** The ones it opens on, or the ones about what's `typed`. */
   courses: readonly Course[];
   /** What the company offers. */
   line: string;
+  photo?: string;
+  typed?: string;
 }) {
   const { color } = STAND_INS[company];
 
   return (
-    <AcademyFrame company={company}>
+    <SiteFrame company={company}>
       <main className="flex flex-1 flex-col gap-6 px-4 pt-5">
         <h1 className="text-xl leading-7 font-semibold tracking-tight text-balance">{line}</h1>
+        <FinderField photo={photo} typed={typed} />
         <div className="grid gap-5">
           {courses.map((course) => (
             <CourseCard color={color} course={toCard(course)} href="/" key={course.picture} />
           ))}
         </div>
       </main>
-    </AcademyFrame>
+    </SiteFrame>
   );
 }
 
@@ -110,33 +116,20 @@ export function BookingPage() {
   );
 }
 
-/** The end of a bike shop's academy: its last courses, and the box for anything else. */
+/** A bike shop's academy, once someone typed their problem and added a photo of it. */
 export function BikesPage() {
   const t = useExtracted("brandDemo");
-  const { color } = STAND_INS.bikes;
-
-  const courses = [
-    { lessonCount: 4, picture: "bike-hill", title: t("Shift before the hill, not on it") },
-    { lessonCount: 5, picture: "bike-flat", title: t("Fix a flat without a shop") },
-    { lessonCount: 6, picture: "bike-brakes", title: t("Brakes that scream in the rain") },
-  ];
 
   return (
-    <SiteFrame company="bikes">
-      <main className="flex flex-1 flex-col gap-6 px-4 pt-2">
-        {courses.map((course) => (
-          <CourseCard color={color} course={toCard(course)} href="/" key={course.picture} />
-        ))}
-        <section className="flex flex-col gap-5 pt-6">
-          <h2 className="text-section text-center">{t("Something else in mind?")}</h2>
-          <ProblemBox
-            label={t("I want to")}
-            photo={t({ description: "A photo's file name.", message: "my-chain.jpg" })}
-            typed={t("stop my chain slipping on hills")}
-          />
-        </section>
-      </main>
-    </SiteFrame>
+    <AcademyPage
+      company="bikes"
+      courses={[
+        { lessonCount: 4, picture: "bike-hill", title: t("Shift before the hill, not on it") },
+      ]}
+      line={t("Bikes for getting around town, and how to keep them rolling.")}
+      photo={t({ description: "A photo's file name.", message: "my-chain.jpg" })}
+      typed={t("stop my chain slipping on hills")}
+    />
   );
 }
 

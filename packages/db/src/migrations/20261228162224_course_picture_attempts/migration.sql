@@ -1,0 +1,1 @@
+ALTER TABLE "academy_courses" ADD COLUMN "picture_attempts" smallint DEFAULT 0 NOT NULL;

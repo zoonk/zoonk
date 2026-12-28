@@ -1,7 +1,7 @@
 "use client";
 
 import { ComposerBox } from "@zoonk/learn/onboarding/entry/goal-box";
-import { ToolChips } from "@zoonk/learn/tools/tool-attachments";
+import { OnDemandToolChips } from "@zoonk/learn/tools/on-demand-attachments";
 import { ToolPaperclip } from "@zoonk/learn/tools/tool-paperclip";
 import { type ToolBoxState } from "@zoonk/learn/tools/use-tool-box";
 import { EnterButton } from "@zoonk/ui/components/enter-button";
@@ -57,7 +57,7 @@ export function FinderField({
         material={
           box.attached.length > 0 && (
             <div className="px-2 pb-2">
-              <ToolChips box={box} />
+              <OnDemandToolChips box={box} />
             </div>
           )
         }

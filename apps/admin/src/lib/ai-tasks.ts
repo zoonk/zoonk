@@ -43,6 +43,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "coverage-check": "Finds skills a syllabus expects and the plan misses",
   "crop-endings": "Picks the part of a drawing that shows each ending",
   "describe-brand": "Reads who a company is from its website",
+  "describe-course-pictures": "Says what to photograph for a company's courses",
   "describe-product": "Says what a company's product is and what people do with it",
   "draw-figure": "Redraws an explanation in the form a learner asked for",
   "draw-lesson": "Draws a lesson's idea as a small program",

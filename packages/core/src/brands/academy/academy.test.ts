@@ -205,7 +205,7 @@ describe("a company's academy", () => {
     ]);
   });
 
-  it("draws pictures for courses shown as cards, and none for a numbered list", async () => {
+  it("asks for a picture for every course, how-to ones too", async () => {
     const { add, name } = await academyFixture();
 
     const pictures = await add({
@@ -218,7 +218,7 @@ describe("a company's academy", () => {
       ideas: ["Arrive dry"],
     });
 
-    expect(pictures.map((courses) => courses.length)).toStrictEqual([1, 0]);
+    expect(pictures.map((courses) => courses.length)).toStrictEqual([1, 3]);
   });
 
   it("says what the page teaches by now in every language, and never over the company's words", async () => {

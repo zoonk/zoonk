@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type BrandSite, db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
@@ -32,18 +31,16 @@ export async function addCourse(
   }: Pick<Awaited<ReturnType<typeof visitedCompany>>, "organizationId" | "product">,
   {
     hiddenAt = null,
+    line = "A loose wire flickers, not the bulb.",
     title = "Hang a lamp that never flickers",
-    topic,
     topicId,
-  }: { hiddenAt?: Date | null; title?: string; topic?: string; topicId?: string } = {},
+  }: { hiddenAt?: Date | null; line?: string; title?: string; topicId?: string } = {},
 ) {
-  const onTopic = topic ? await brandTopicFixture({ organizationId, words: { en: topic } }) : null;
-
   const course = foundRow(
     await db
       .insert(tables.courses)
       .values({
-        brandTopicId: topicId ?? onTopic?.id,
+        brandTopicId: topicId,
         language: "en",
         normalizedTitle: title.toLowerCase(),
         organizationId,
@@ -61,7 +58,7 @@ export async function addCourse(
       hiddenAt,
       kind: "idea",
       language: "en",
-      line: "A loose wire flickers, not the bulb.",
+      line,
       plan: [{ does: null, title: "Find the loose wire" }],
       position: 0,
       productId: product.id,

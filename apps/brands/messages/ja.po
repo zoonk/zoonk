@@ -259,9 +259,9 @@ msgstr "利用者は課題を入力するか、写真を添付できます。ア
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "PqEqaF"
-msgid "The box at the end of a bike shop’s academy, with a photo attached."
-msgstr "自転車店のアカデミーの最後にある入力欄。写真が添付されている。"
+msgctxt "AYBytf"
+msgid "A bike shop’s academy, where someone typed their problem and added a photo."
+msgstr ""
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx

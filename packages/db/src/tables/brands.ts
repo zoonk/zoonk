@@ -1003,6 +1003,8 @@ export const academyCourses = pgTable(
     line: text().notNull(),
     /** The same course in the page's main language. Null for that one, the only one with a place. */
     originalId: uuid("original_id"),
+    /** Times someone was asked for a picture it lacks, so one that keeps failing stops costing. */
+    pictureAttempts: smallint("picture_attempts").default(0).notNull(),
     /** The lessons it promises, as `academyPlanSchema` in core. Starting the course writes these. */
     plan: jsonb().notNull(),
     position: smallint(),

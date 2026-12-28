@@ -74,7 +74,8 @@ export function ProblemIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "The box at the end of a bike shop’s academy, with a photo attached.",
+              message:
+                "A bike shop’s academy, where someone typed their problem and added a photo.",
             })}
             at={[10, 60, 330, -4]}
             cut={440}

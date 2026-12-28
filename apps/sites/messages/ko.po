@@ -34,7 +34,7 @@ msgstr "새 소식"
 #: src/components/dashboard/products/product-rows.tsx
 #: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/sources/found-products.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "제품"
@@ -115,7 +115,7 @@ msgstr "이전 변경 사항"
 #: src/app/[host]/[lang]/dashboard/settings/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/settings/settings-page.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "D3idYv"
 msgid "Settings"
 msgstr "설정"
@@ -128,7 +128,7 @@ msgstr "설정"
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/site-menu.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "코스"
@@ -474,7 +474,7 @@ msgid "Show it’s yours"
 msgstr "소유권 증명"
 
 #: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "CxfKLC"
 msgid "Pages"
 msgstr "페이지"
@@ -2359,7 +2359,7 @@ msgstr "{email} 초대 취소"
 
 #: src/components/dashboard/settings/team-list.tsx
 #: src/components/setup/edit-company.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "취소"
@@ -2502,7 +2502,7 @@ msgid "Last read"
 msgstr "마지막으로 읽은 날짜"
 
 #: src/components/dashboard/sources/document-facts.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "레슨"
@@ -3395,7 +3395,7 @@ msgid "Terms"
 msgstr "이용약관"
 
 #: src/components/site-menu.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "오늘"
@@ -3405,47 +3405,47 @@ msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "메뉴"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
 msgstr "계획"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
 msgstr "오답 노트"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "내 레슨"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "60v8Pt"
 msgid "Search or ask"
 msgstr "검색 또는 질문"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "페이지로 이동하거나 기능을 실행하거나 질문해 보세요."
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "검색하거나 물어보기…"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "BSij1a"
 msgid "close"
 msgstr "닫기"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "3ATcmQ"
 msgid "move"
 msgstr "이동"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "-9qP4Y"
 msgid "open"
 msgstr "열기"

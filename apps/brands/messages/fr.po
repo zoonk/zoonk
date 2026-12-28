@@ -259,9 +259,9 @@ msgstr "Ils décrivent un problème ou ajoutent une photo. Ton académie leur pr
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "PqEqaF"
-msgid "The box at the end of a bike shop’s academy, with a photo attached."
-msgstr "La zone de saisie à la fin de l’académie d’un magasin de vélos, avec une photo jointe."
+msgctxt "AYBytf"
+msgid "A bike shop’s academy, where someone typed their problem and added a photo."
+msgstr ""
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx

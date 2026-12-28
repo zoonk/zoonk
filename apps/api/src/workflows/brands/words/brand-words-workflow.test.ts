@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { drawBrandCoursePicture } from "@zoonk/ai/tasks/brands/brand-course-picture";
+import { describeCoursePictures } from "@zoonk/ai/tasks/brands/describe-course-pictures";
 import { describeProduct } from "@zoonk/ai/tasks/brands/describe-product";
 import { organizeAcademy } from "@zoonk/ai/tasks/brands/organize-academy";
 import { db, eq, foundRow, tables } from "@zoonk/db";
@@ -9,13 +11,28 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { TEST_IMAGE } from "../../images/_test-utils/image-results";
 import { brandWordsWorkflow } from "./brand-words-workflow";
 
+vi.mock("@zoonk/core/images/upload-image", async (original) => ({
+  ...(await original<object>()),
+  uploadImage: vi.fn(async ({ fileName }: { fileName: string }) => ({
+    data: `https://example.com/${fileName}`,
+    error: null,
+  })),
+}));
+
 vi.mock("undici", async (original) => ({ ...(await original<object>()), fetch: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/brands/brand-course-picture", () => ({ drawBrandCoursePicture: vi.fn() }));
+
+vi.mock("@zoonk/ai/tasks/brands/describe-course-pictures", () => ({
+  describeCoursePictures: vi.fn(),
+}));
+
 vi.mock("@zoonk/ai/tasks/brands/describe-product", () => ({ describeProduct: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/brands/organize-academy", () => ({ organizeAcademy: vi.fn() }));
 
-/** A page from before topics: one course, one product, and nothing written about either. */
+/** A page from before topics: one course, one product, no picture, and nothing written about either. */
 async function oldPage() {
   const { organization, product } = await brandSiteFixture();
   const organizationId = organization.id;
@@ -55,6 +72,7 @@ const readPage = (id: string) =>
       where: { id },
       with: {
         brandTopics: { with: { words: true } },
+        courses: { columns: { imageUrl: true }, where: { academyCourse: true } },
         products: { with: { uses: { with: { words: true } }, words: true } },
       },
     })
@@ -62,10 +80,21 @@ const readPage = (id: string) =>
 
 describe(brandWordsWorkflow, () => {
   beforeEach(() => {
+    vi.mocked(drawBrandCoursePicture)
+      .mockReset()
+      .mockResolvedValue({
+        ...taskResult({ image: { base64: "", mediaType: "image/png", uint8Array: TEST_IMAGE } }),
+        prompt: "",
+      });
+
     vi.mocked(fetch).mockImplementation(async () => new PageResponse("", { status: 404 }));
 
     vi.mocked(organizeAcademy).mockResolvedValue(
       taskResult({ topics: [{ courses: [0], existing: null, names: { en: "Getting paid" } }] }),
+    );
+
+    vi.mocked(describeCoursePictures).mockResolvedValue(
+      taskResult({ pictures: ["a dented bell"] }),
     );
 
     vi.mocked(describeProduct).mockImplementation(async ({ topics }) =>
@@ -82,12 +111,12 @@ describe(brandWordsWorkflow, () => {
     );
   });
 
-  it("writes an old page once: its topics, then its products on them", async () => {
+  it("gives an old page what it lacks once: topics, products on them, pictures", async () => {
     const organizationId = await oldPage();
     await brandWordsWorkflow(organizationId);
     await brandWordsWorkflow(organizationId);
 
-    const { brandTopics, links, products, topicsOwedAt } = await readPage(organizationId);
+    const { brandTopics, courses, links, products, topicsOwedAt } = await readPage(organizationId);
 
     expect(brandTopics).toMatchObject([{ words: [{ name: "Getting paid" }] }]);
 
@@ -100,6 +129,8 @@ describe(brandWordsWorkflow, () => {
     ]);
 
     expect(topicsOwedAt).toBeNull();
+    expect(courses).toStrictEqual([{ imageUrl: expect.stringContaining("companies/courses/") }]);
+    expect(drawBrandCoursePicture).toHaveBeenCalledOnce();
     // Its website doesn't answer, so nobody asks it again each day.
     expect(links).toStrictEqual([]);
     expect(organizeAcademy).toHaveBeenCalledOnce();

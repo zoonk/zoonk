@@ -86,10 +86,15 @@ test("someone follows a company and one of its products, and finds both first on
   await expect(followed.getByRole("link")).toHaveCount(2);
 
   // A search narrows what they follow and every other brand alike.
-  await page.getByRole("searchbox", { name: "Search brands" }).fill(product.name);
+  const search = page.getByRole("searchbox", { name: "Search brands" });
+  await search.fill(product.name);
 
   await expect(followed.getByRole("link", { name })).toHaveCount(2);
-  await expect(page.getByRole("region", { name: "Brands" }).getByRole("link")).toHaveCount(1);
+
+  await search.fill("no such brand");
+
+  await expect(followed).toHaveCount(0);
+  await expect(page.getByText("“no such brand” isn’t here yet.")).toBeVisible();
 });
 
 test("a visitor opens each part of a company nobody claimed, and learns whose courses they are", async ({
@@ -106,9 +111,7 @@ test("a visitor opens each part of a company nobody claimed, and learns whose co
     title: "Find a station in the dark",
   });
 
-  await page.goto("/brands");
-  await page.getByRole("searchbox", { name: "Search brands" }).fill("moss one");
-  await page.getByRole("link", { name: brand.name }).click();
+  await page.goto(`/b/${brand.slug}`);
 
   await expect(page.getByRole("link", { name: /Find a station in the dark/u })).toBeVisible();
   await expect(page.getByText("Courses by Zoonk")).toBeVisible();

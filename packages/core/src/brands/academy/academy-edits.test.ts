@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
@@ -9,6 +10,8 @@ import { publishEdits } from "../changes/publish-edits";
 import { getAcademyCourse } from "./get-academy";
 import { getBrandAcademy } from "./get-brand-academy";
 import { type ClaimedCourse } from "./keep-academy-claims";
+import { placeCourse } from "./place-course";
+import { readTeamAcademy } from "./read-team-academy";
 import { openAcademy, saveAcademyGroup } from "./save-academy";
 
 /** Someone on the team, in a company that doesn't pay unless `paid`. */
@@ -228,6 +231,41 @@ describe("a company putting its page right", () => {
     await expect(show()).resolves.toMatchObject({
       loose: ["Newer", "New"],
       topics: [["Ask for a deposit", "Say no kindly"], ["Close the month"]],
+    });
+  });
+
+  it("reorders courses that took one place while others were being written", async () => {
+    const { organizationId, page, product } = await team();
+    const { save } = await write({ organizationId, product, titles: ["Written"] });
+
+    // It goes last, where the course still being written was to go.
+    const added = await courseFixture({ isPublished: false, organizationId });
+
+    await db.transaction((tx) =>
+      placeCourse(tx, { ...added, organizationId, productId: product.id }),
+    );
+
+    await save();
+
+    const { ideas } = await readTeamAcademy({ language: "en", organizationId });
+
+    await expect(
+      publishEdits({
+        asOne: true,
+        edits: [
+          {
+            id: page.id,
+            model: "BrandPage",
+            setCourses: ideas.toReversed(),
+            was: { setCourses: ideas },
+          },
+        ],
+        organizationId,
+      }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    await expect(readTeamAcademy({ language: "en", organizationId })).resolves.toMatchObject({
+      ideas: ideas.toReversed(),
     });
   });
 

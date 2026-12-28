@@ -34,7 +34,11 @@ vi.mock("@zoonk/ai/tasks/brands/describe-brand", async (original) => ({
   describeBrand: vi.fn(),
 }));
 
-// The page's words come after, in a run of their own.
+// The page's words, and a picture it still lacks, come after, in a run of their own.
+vi.mock("@zoonk/ai/tasks/brands/describe-course-pictures", () => ({
+  describeCoursePictures: vi.fn(async () => taskResult({ pictures: [] })),
+}));
+
 vi.mock("@zoonk/ai/tasks/brands/describe-product", () => ({
   describeProduct: vi.fn(async () => taskResult({ uses: [], words: {} })),
 }));

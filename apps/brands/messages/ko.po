@@ -259,9 +259,9 @@ msgstr "고객이 문제를 입력하거나 사진을 첨부하면, 아카데미
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "PqEqaF"
-msgid "The box at the end of a bike shop’s academy, with a photo attached."
-msgstr "자전거 가게 아카데미 끝에 사진을 첨부할 수 있는 입력란."
+msgctxt "AYBytf"
+msgid "A bike shop’s academy, where someone typed their problem and added a photo."
+msgstr ""
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx

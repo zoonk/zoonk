@@ -34,6 +34,7 @@ import { courseIconTask } from "./course-icon/task";
 import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
 import { describeBrandTask } from "./describe-brand/task";
+import { describeCoursePicturesTask } from "./describe-course-pictures/task";
 import { describeProductTask } from "./describe-product/task";
 import { drawFigureTask } from "./draw-figure/task";
 import { drawLessonTask } from "./draw-lesson/task";
@@ -190,6 +191,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkAcademyLinesTask,
       checkBrandAddressTask,
       describeBrandTask,
+      describeCoursePicturesTask,
       describeProductTask,
       organizeAcademyTask,
       groupBrandTicketsTask,

@@ -2,6 +2,7 @@
 
 import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
+import { COURSES_WITH_TOPICS } from "@zoonk/learner-web/company/find-courses";
 import { SOCIAL_ICONS } from "@zoonk/ui/components/brand-icons";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -10,8 +11,6 @@ import { PaperclipIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 const COURSES_SHOWN = 6;
-/** The page shows its topics once it has this many courses, as `listCourseTopics` does. */
-const COURSES_WITH_TOPICS = 8;
 
 /** What narrows the courses: one field, then the page's topics. */
 function PreviewFinder({ courses, topics }: Pick<EditableBrandPage, "courses" | "topics">) {

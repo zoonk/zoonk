@@ -1,8 +1,10 @@
+import { describePictures } from "@zoonk/core/brands/words/describe-pictures";
 import { findBrandLinks, giveUpOnLinks } from "@zoonk/core/brands/words/find-links";
 import { organizeTopics, takeTopicWork } from "@zoonk/core/brands/words/organize-topics";
 import {
   listBrandsOwedWords,
   settleProduct,
+  takePictures,
   takeProducts,
 } from "@zoonk/core/brands/words/owed-words";
 import {
@@ -62,4 +64,14 @@ export async function translateProductWordsStep(
 export async function settleProductStep(input: Parameters<typeof settleProduct>[0]) {
   "use step";
   return settleProduct(input);
+}
+
+export async function takePicturesStep(organizationId: string) {
+  "use step";
+  return takePictures(organizationId);
+}
+
+export async function describePicturesStep(input: Parameters<typeof describePictures>[0]) {
+  "use step";
+  return describePictures(input);
 }

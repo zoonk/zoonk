@@ -62,6 +62,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/brands/answer-brand-problem": { answerBrandProblem: vi.fn() },
   "@zoonk/ai/tasks/brands/brand-course-picture": { drawBrandCoursePicture: vi.fn() },
   "@zoonk/ai/tasks/brands/check-academy-lines": { checkAcademyLines: vi.fn() },
+  "@zoonk/ai/tasks/brands/describe-course-pictures": { describeCoursePictures: vi.fn() },
   "@zoonk/ai/tasks/brands/describe-product": { describeProduct: vi.fn() },
   "@zoonk/ai/tasks/brands/find-changed-lessons": { findChangedLessons: vi.fn() },
   "@zoonk/ai/tasks/brands/organize-academy": { organizeAcademy: vi.fn() },

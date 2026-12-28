@@ -13,7 +13,7 @@ import {
   isSourceUploadContentType,
 } from "@zoonk/core/library/sources/source-limits";
 import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-status";
-import { received } from "@zoonk/learn/_components/help-limit-notice";
+import { received } from "@zoonk/learn/_components/live-limit";
 import { type AttachOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";

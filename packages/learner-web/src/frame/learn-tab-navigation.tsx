@@ -15,6 +15,7 @@ import { useSelectedLayoutSegments } from "next/navigation";
 import { Suspense, useLayoutEffect } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { useFrameLearner } from "../components/learner/learner-seed-provider";
+import { SignedInOnly } from "../components/learner/signed-in-only";
 import { VisitorLook } from "../components/learner/visitor-look";
 import { usePathname } from "../i18n/navigation";
 import { getActiveTab, getPhoneTab } from "../lib/learn/active-tab";
@@ -112,9 +113,9 @@ function SideTabs({ learner }: { learner: LearnerSummaryState }) {
         <VisitorLook>
           <VisitorSideLinks />
         </VisitorLook>
-        <div className="signed-in:contents hidden">
+        <SignedInOnly>
           <LearnerSideTabs learner={learner} />
-        </div>
+        </SignedInOnly>
       </>
     );
   }
@@ -164,9 +165,9 @@ function BottomTabs({ learner }: { learner: LearnerSummaryState }) {
 
   if (learner.status !== "ready") {
     return (
-      <div className="signed-in:contents hidden" data-signed-in-only>
+      <SignedInOnly>
         <LearnerBottomTabs learner={learner} />
-      </div>
+      </SignedInOnly>
     );
   }
 

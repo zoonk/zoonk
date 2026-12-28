@@ -2,9 +2,12 @@
 
 import { type BrandCourse, type BrandTopic } from "@zoonk/core/brands/directory/contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
+import {
+  OnDemandGoalErrorAlert,
+  loadGoalError,
+} from "@zoonk/learn/onboarding/entry/on-demand-goal-error";
 import { type GoalError, useStartError } from "@zoonk/learn/onboarding/goal-errors";
-import { ToolNotices } from "@zoonk/learn/tools/tool-attachments";
+import { OnDemandToolNotices } from "@zoonk/learn/tools/on-demand-attachments";
 import { type ToolBoxState, useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -28,7 +31,7 @@ import {
   numberSteps,
 } from "./find-courses";
 import { FinderField } from "./finder-field";
-import { useProblemBox } from "./problem-start";
+import { useProblemBox } from "./use-problem-box";
 
 type Page = {
   color: string | null;
@@ -150,7 +153,10 @@ function Finder({
           {/* Folded, it still takes focus, which opens it: a phone raises its keyboard only for a field focused by the tap itself. */}
           <div
             className={cn("min-w-0 lg:w-92 lg:shrink-0", isFolded && "max-lg:sr-only")}
-            onFocus={() => setIsOpen(true)}
+            onFocus={() => {
+              setIsOpen(true);
+              loadGoalError();
+            }}
           >
             <FinderField box={box} isAsking={isAsking} onType={setTyped} />
           </div>
@@ -181,8 +187,8 @@ function Finder({
             </div>
           )}
         </div>
-        <ToolNotices box={box} />
-        {error && <GoalErrorAlert error={error} signUpHref={signUpHref} />}
+        <OnDemandToolNotices box={box} />
+        <OnDemandGoalErrorAlert error={error} signUpHref={signUpHref} />
       </div>
       {shown.length > 0 ? (
         <CourseGrid
