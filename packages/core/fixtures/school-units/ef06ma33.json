@@ -263,90 +263,59 @@
         {
           "content": {
             "check": {
-              "kind": "interaction",
-              "explanation": "Cada linha guarda o que um aluno fazia às 10h. O que ele fez antes ou depois fica de fora, porque a ficha trata só desse momento."
+              "explanation": "A ficha guarda o que cada aluno fazia às 10h. O que ele fez antes ou depois fica de fora.",
+              "kind": "interaction"
             },
             "fields": {
-              "rows": [
+              "groups": [
+                { "id": "sheet", "label": "Vai para a ficha", "rule": "Anotado às 10h." },
+                { "id": "out", "label": "Fica de fora", "rule": "Anotado antes ou depois." }
+              ],
+              "items": [
                 {
-                  "id": "r3",
-                  "cells": {
-                    "obs": { "given": { "kind": "label", "text": "3" } },
-                    "ativ": { "cell": "c3", "chip": "p3a" }
-                  }
+                  "groupId": "out",
+                  "id": "p1b",
+                  "text": "Observação 1, 10h05: conversar",
+                  "why": "Foi cinco minutos depois das 10h."
                 },
                 {
-                  "id": "r1",
-                  "cells": {
-                    "obs": { "given": { "kind": "label", "text": "1" } },
-                    "ativ": { "cell": "c1", "chip": "p1a" }
-                  }
+                  "groupId": "sheet",
+                  "id": "p2b",
+                  "text": "Observação 2, 10h: brincar com bola",
+                  "why": "Foi anotado às 10h."
                 },
                 {
-                  "id": "r2",
-                  "cells": {
-                    "obs": { "given": { "kind": "label", "text": "2" } },
-                    "ativ": { "cell": "c2", "chip": "p2b" }
-                  }
+                  "groupId": "sheet",
+                  "id": "p3a",
+                  "text": "Observação 3, 10h: pular corda",
+                  "why": "Foi anotado às 10h."
+                },
+                {
+                  "groupId": "out",
+                  "id": "p2a",
+                  "text": "Observação 2, 9h55: assistir ao jogo",
+                  "why": "Foi cinco minutos antes das 10h."
+                },
+                {
+                  "groupId": "sheet",
+                  "id": "p1a",
+                  "text": "Observação 1, 10h: ler",
+                  "why": "Foi anotado às 10h."
                 }
-              ],
-              "chips": [
-                { "id": "p1a", "fact": "f1a" },
-                { "id": "p1b", "fact": "f1b" },
-                { "id": "p2a", "fact": "f2a" },
-                { "id": "p2b", "fact": "f2b" },
-                { "id": "p3a", "fact": "f3a" }
-              ],
-              "source": {
-                "facts": [
-                  {
-                    "id": "f1a",
-                    "label": "Observação 1, às 10h",
-                    "value": { "kind": "label", "text": "ler" }
-                  },
-                  {
-                    "id": "f1b",
-                    "label": "Observação 1, às 10h05",
-                    "value": { "kind": "label", "text": "conversar" }
-                  },
-                  {
-                    "id": "f2a",
-                    "label": "Observação 2, às 9h55",
-                    "value": { "kind": "label", "text": "assistir ao jogo" }
-                  },
-                  {
-                    "id": "f2b",
-                    "label": "Observação 2, às 10h",
-                    "value": { "kind": "label", "text": "brincar com bola" }
-                  },
-                  {
-                    "id": "f3a",
-                    "label": "Observação 3, às 10h",
-                    "value": { "kind": "label", "text": "pular corda" }
-                  }
-                ],
-                "title": "Relato inventado do recreio"
-              },
-              "columns": [
-                { "id": "obs", "header": { "given": "Observação" } },
-                { "id": "ativ", "header": { "given": "Atividade às 10h" } }
-              ],
-              "rowOrder": "fixed"
+              ]
             },
-            "prompt": "Complete a ficha das 10h",
             "practice": {
-              "hints": [
-                { "text": "Toque em um espaço vazio da ficha e depois na atividade que vai nele." },
-                {
-                  "text": "Veja o número da linha e procure esse mesmo número no relato. Depois, confira o horário da anotação."
-                }
-              ],
               "bridge": {
-                "text": "No recreio, Kauã anotou o que três alunos faziam, sem escrever nomes. Passe para a ficha a atividade de cada um às 10h.",
-                "title": "Preencher a ficha"
-              }
+                "text": "No recreio, Kauã anotou o que três alunos faziam, sem escrever nomes. A ficha guarda só o que cada um fazia às 10h.",
+                "title": "A ficha das 10h"
+              },
+              "hints": [
+                { "text": "Olhe primeiro o horário de cada anotação." },
+                { "text": "Só entra na ficha o que foi anotado às 10h." }
+              ]
             },
-            "template": "fillTable"
+            "prompt": "Separe as anotações",
+            "template": "categorize"
           },
           "contractVersion": 1,
           "kind": "activity",
