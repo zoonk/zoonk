@@ -68,14 +68,9 @@ async function startLessonWork({
   }
 
   const preparation = await listGoalPreparationStep({ goalId: input.goalId, userId: input.userId });
-  const started = new Set([...(previous?.lessonIds ?? []), ...(previous?.laterLessonIds ?? [])]);
+  const started = new Set(previous?.lessonIds);
   const lessonIds = preparation.lessonIds.filter((id) => !started.has(id));
-  const laterLessonIds = preparation.laterLessonIds.filter((id) => !started.has(id));
-
-  const manifest = await createSessionGenerationManifestStep({
-    goalId: input.goalId,
-    lessonIds: [...lessonIds, ...laterLessonIds],
-  });
+  const manifest = await createSessionGenerationManifestStep({ goalId: input.goalId, lessonIds });
 
   if (manifest.conflict) {
     return manifest;
@@ -83,11 +78,10 @@ async function startLessonWork({
 
   const planManifest = manifest.value;
   const admitted = new Set(planManifest?.targets.map((target) => target.lessonId));
-  const soon = lessonIds.filter((id) => admitted.has(id));
-  const later = laterLessonIds.filter((id) => admitted.has(id));
+  const toWrite = lessonIds.filter((id) => admitted.has(id));
 
   if (input.guest) {
-    const [next] = soon;
+    const [next] = toWrite;
 
     await startGuestLesson({ analytics, input, lessonId: next, planManifest });
   } else {
@@ -98,22 +92,18 @@ async function startLessonWork({
       planManifest,
     };
 
-    await startAll([
-      ...soon.map((lessonId) => start(lessonContentWorkflow, [{ ...content, lessonId }])),
-      ...later.map((lessonId) =>
-        start(lessonContentWorkflow, [{ ...content, lessonId, wait: "later" }]),
-      ),
-    ]);
+    await startAll(
+      toWrite.map((lessonId) => start(lessonContentWorkflow, [{ ...content, lessonId }])),
+    );
   }
 
-  const requested = new Set([...lessonIds, ...laterLessonIds]);
+  const requested = new Set(lessonIds);
 
   return {
     conflict: false,
     value: {
       ...preparation,
-      laterLessonIds: [...(previous?.laterLessonIds ?? []), ...later],
-      lessonIds: [...(previous?.lessonIds ?? []), ...soon],
+      lessonIds: [...(previous?.lessonIds ?? []), ...toWrite],
       plannedLessonIds: preparation.plannedLessonIds.filter(
         (id) => !requested.has(id) || admitted.has(id),
       ),

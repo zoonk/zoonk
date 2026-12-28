@@ -5,7 +5,7 @@ import { checkRuns } from "@/lib/comparisons/checks";
 import { acceptedReads, canAdjudicate, caseVotes } from "@/lib/comparisons/evidence";
 import {
   DEFAULT_RESERVE_READ_CAP,
-  confirmForecast,
+  checkForecast,
   forecastKeySolves,
   forecastReads,
 } from "@/lib/comparisons/forecast";
@@ -34,6 +34,7 @@ import { verifyClaims } from "@/lib/comparisons/verify";
 import { runInOrder } from "@/lib/concurrency";
 import { routeEvalCalls } from "@/lib/eval-tier";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
+import { hasSeat } from "@/lib/seats/seat-route";
 import { meterModelCalls } from "@/lib/spend-meter";
 import { getTaskById } from "@/tasks";
 import { isProcessRunning } from "@zoonk/utils/process";
@@ -50,22 +51,19 @@ const usage = `Usage: pnpm --filter evals eval:compare --task <task> --id <id> [
   --challenger <model>     Challenger: model, model@<variant hash>, model@current to generate, or sealed:<comparison id>:<incumbent|challenger>
   --incumbent <model>      Incumbent, in the same forms; omit for a single-output audit
   --case <id>              Limit to a case (repeatable)
-  --runs <n>               Runs per case (default 2)
+  --runs <n>               Runs per case (default 1)
   --reader <channel:model> A reader such as gateway:anthropic/claude-haiku-5.5 (repeatable, one per family)
-  --claude-reader <model> Full Anthropic model ID (default ${DEFAULT_CLAUDE_READER}, seat first for text packets)
-                         Set CLAUDE_CONFIG_DIR to choose the Claude login.
-                         Claude includes the subscription's account identity. Receipts record its presence and managed settings keys.
-                         If limited, wait for a reset within four hours. Otherwise, print the reason and use the gateway.
-  --gpt-reader <model>    Full OpenAI model ID (default ${DEFAULT_GPT_READER})
-                         Choose models that passed the control packets. Use --reader to choose channels.
+  --claude-reader <model>  Full Anthropic model ID (default ${DEFAULT_CLAUDE_READER})
+  --gpt-reader <model>     Full OpenAI model ID (default ${DEFAULT_GPT_READER})
+                          Choose models that passed the control packets. Claude and Astra read text on the
+                          subscriptions first, and the gateway reads the rest. Use --reader to choose a channel.
   --reserve <model|none>   Choose the third gateway reader, or skip optional reads with none
                           Claude–GPT comparisons always require a third family
   --reserve-cap <n>        Maximum optional reads across attempts (default ${DEFAULT_RESERVE_READ_CAP})
   --seal-only              Freeze and seal saved outputs for free, without generation or reads
   --bank <name>            Control bank in datasets/controls (default: the task id)
   --question <text>        The question the comparison answers
-  --limit-usd <amount>     Stop when the forecast passes this amount (default 1)
-  --confirm                Go past the forecast limit
+  --gateway                Pay the API for every run and read instead of asking the subscriptions first
   --saved-only             Use saved outputs only, never generate
   --stop-after <stage>     freeze, seal, checks, packet or reads (checks prints the table before any paid read)
   --attempt <name>         Attempt label for reads and imports (default first)
@@ -82,14 +80,13 @@ const { values: options } = parseArgs({
     case: multiple,
     challenger: string,
     "claude-reader": string,
-    confirm: flag,
     export: string,
+    gateway: flag,
     "gpt-reader": string,
     help: flag,
     id: string,
     import: string,
     incumbent: string,
-    "limit-usd": string,
     packet: string,
     question: string,
     reader: multiple,
@@ -120,12 +117,7 @@ function isSkipped(stored: Pick<Attempt, "attempt" | "passed">): boolean {
   return stored.passed || stored.attempt === attempt;
 }
 
-routeEvalCalls();
-
-const limit = z.coerce
-  .number()
-  .nonnegative()
-  .parse(options["limit-usd"] ?? 1);
+routeEvalCalls({ paid: options.gateway });
 
 const reserveCap = z.coerce.number().int().nonnegative().optional().parse(options["reserve-cap"]);
 const current = () => loadComparison(taskId, id);
@@ -161,18 +153,19 @@ const readerOptions = options.reader?.map((raw) => {
   return modelReader(channel, model);
 });
 
-function readers(image: boolean) {
-  const selected = readerOptions ?? [
-    modelReader(image ? "gateway" : "seat", claudeReader ?? DEFAULT_CLAUDE_READER),
-    modelReader("gateway", gptReader ?? DEFAULT_GPT_READER),
-  ];
+function readers() {
+  const selected =
+    readerOptions ??
+    [claudeReader ?? DEFAULT_CLAUDE_READER, gptReader ?? DEFAULT_GPT_READER].map((model) =>
+      modelReader(hasSeat(model) ? "seat" : "gateway", model),
+    );
 
   return [...selected, { channel: "owner", family: "owner", model: "owner" } as const];
 }
 
 async function exchange(manifest: Manifest) {
   const available = [
-    ...manifest.packets.filter((packet) => packet.reader.channel === "gateway"),
+    ...manifest.packets.filter((packet) => packet.reader.channel !== "owner"),
     ...ownerPackets(manifest),
   ];
 
@@ -270,7 +263,6 @@ async function readOne(packet: SealedPacket, { manifest, outputs }: Comparison) 
       passed: saved.passed,
       ...(saved.failureCodes && { failureCodes: saved.failureCodes, failures: saved.failures }),
       reader: saved.reader,
-      seatContext: saved.seatContext,
     })}\n`,
   );
 
@@ -383,20 +375,18 @@ async function getManifest() {
     bank: options.bank ?? task.id,
     caseIds: options.case ?? [],
     challenger: options.challenger ?? "",
-    confirm: Boolean(options.confirm || options["seal-only"]),
     generate: !options["saved-only"] && !options["seal-only"],
     id,
     incumbent: options.incumbent,
-    limit,
     question: options.question ?? "Which variant better serves the learner?",
-    readers: readers(task.output === "image"),
+    readers: readers(),
     reserve: options.reserve,
     reserveCap: reserveCap ?? DEFAULT_RESERVE_READ_CAP,
     runs: z.coerce
       .number()
       .int()
       .positive()
-      .parse(options.runs ?? 2),
+      .parse(options.runs ?? 1),
     sealOnly: options["seal-only"],
     stopAfterFreeze: stopAfter === "freeze",
     task,
@@ -465,19 +455,7 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     return { ...item, estimatedUsd: perPacket * left, packets: left };
   });
 
-  // Reads already started skip the command's own limit unless one is given; the shared budget
-  // still weighs what's left to read.
-  const started =
-    !options["limit-usd"] &&
-    comparison.attempts.some((record) => record.reader.channel !== "owner");
-
-  await confirmForecast({
-    answerKeys,
-    byReader,
-    confirm: Boolean(options.confirm) || started,
-    generation: 0,
-    limit,
-  });
+  checkForecast({ answerKeys, byReader, generation: 0 });
 }
 
 function checkReaderConfiguration(manifest: Manifest) {

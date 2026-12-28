@@ -108,29 +108,24 @@ describe(sessionPreparationWorkflow, () => {
     vi.useRealTimers();
   });
 
-  it("writes the current block and starts the next block's first lesson in the background", async () => {
+  it("writes the lessons of the learner's block, and none past what's ready ahead", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
-    const [plan, todayLesson, written, thirdLesson, nextBlockLesson, ...laterLessons] =
-      await Promise.all([
-        planFixture({ goalId: goal.id, inputsKey: "stages:preparation-test" }),
-        libraryLessonFixture(),
-        libraryLessonFixture({ contentStatus: "completed" }),
-        libraryLessonFixture(),
-        libraryLessonFixture(),
-        libraryLessonFixture(),
-        libraryLessonFixture(),
-      ]);
+    const [plan, ...lessons] = await Promise.all([
+      planFixture({ goalId: goal.id, inputsKey: "stages:preparation-test" }),
+      libraryLessonFixture(),
+      libraryLessonFixture({ contentStatus: "completed" }),
+      libraryLessonFixture(),
+    ]);
+
+    const [next] = lessons;
 
     await Promise.all([
-      ...[todayLesson, written, thirdLesson].map((lesson, position) =>
-        planItemFixture({ lessonId: lesson.id, planId: plan.id, position }),
+      ...lessons.map((lesson, index) =>
+        planItemFixture({ lessonId: lesson.id, planId: plan.id, position: index * 2 }),
       ),
       planItemFixture({ kind: "practice", planId: plan.id, position: 3 }),
-      ...[nextBlockLesson, ...laterLessons].map((lesson, index) =>
-        planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 4 + index }),
-      ),
     ]);
 
     const result = await sessionPreparationWorkflow({
@@ -140,40 +135,18 @@ describe(sessionPreparationWorkflow, () => {
       userId: user.id,
     });
 
-    expect(result).toStrictEqual({
-      laterLessonIds: [nextBlockLesson.id],
-      lessonIds: [todayLesson.id, thirdLesson.id],
-      status: "prepared",
-    });
-
-    const analytics = { distinctId: user.id, goalId: goal.id, platform: "ios" };
+    expect(result).toStrictEqual({ lessonIds: [next.id], status: "prepared" });
 
     expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [
       {
-        analytics,
+        analytics: { distinctId: user.id, goalId: goal.id, platform: "ios" },
         forExam: false,
-        lessonId: todayLesson.id,
+        lessonId: next.id,
         planGoalId: goal.id,
         planManifest: expect.objectContaining({
           goalId: goal.id,
-          targets: expect.arrayContaining([expect.objectContaining({ lessonId: todayLesson.id })]),
+          targets: [expect.objectContaining({ lessonId: next.id })],
         }),
-      },
-    ]);
-
-    expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [
-      {
-        analytics,
-        forExam: false,
-        lessonId: nextBlockLesson.id,
-        planGoalId: goal.id,
-        planManifest: expect.objectContaining({
-          goalId: goal.id,
-          targets: expect.arrayContaining([
-            expect.objectContaining({ lessonId: nextBlockLesson.id }),
-          ]),
-        }),
-        wait: "later",
       },
     ]);
 

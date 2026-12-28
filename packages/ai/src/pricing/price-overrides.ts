@@ -40,12 +40,34 @@ export const RELEASE_OVERRIDES: Readonly<Record<string, string>> = {
   "google/gemini-4-live": "2026-12-02",
 };
 
+/** Dollars per million tokens. */
+type GeminiTextPrice = { cached: number; input: number; output: number };
+
+function perToken({ cached, input, output }: GeminiTextPrice) {
+  return {
+    input: input / TOKENS_PER_MILLION,
+    inputCacheRead: cached / TOKENS_PER_MILLION,
+    output: output / TOKENS_PER_MILLION,
+  };
+}
+
 /** From `from` (UTC), it replaces the current price. */
 type PriceChange = { from: string; model: string; pricing: ModelPricing };
 
-/** Announced on the providers' pricing pages (checked 6 Oct 2026). */
+/** Announced on the providers' pricing pages (checked 28 Dec 2026). */
 export const PRICE_CHANGES: readonly PriceChange[] = [
-  // Google doubles its speech prices on 1 January 2027.
+  // Google doubles its prices for Gemini 3.8 Flash and for speech on 1 January 2027.
+  {
+    from: "2027-01-01T00:00:00Z",
+    model: "google/gemini-3.8-flash",
+    pricing: {
+      ...perToken({ cached: 0.15, input: 1.5, output: 7.5 }),
+      serviceTiers: {
+        flex: perToken({ cached: 0.075, input: 0.75, output: 3.75 }),
+        priority: perToken({ cached: 0.27, input: 2.7, output: 13.5 }),
+      },
+    },
+  },
   {
     from: "2027-01-01T00:00:00Z",
     model: "google/gemini-3.8-flash-lite-tts",

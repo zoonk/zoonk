@@ -20,14 +20,10 @@ export const liveConversationTask: Task<LiveConversationInput, LiveConversationO
     );
 
     return {
-      data: { seconds: usage.seconds, turns },
+      data: { seconds: usage.audioSeconds, turns },
       replyLatencyMs: latencies,
       systemPrompt: instructions,
-      usage: {
-        audioSeconds: usage.seconds,
-        inputTokens: usage.inputTokens,
-        outputTokens: usage.outputTokens,
-      },
+      usage,
       userPrompt: learnerPrompt,
     };
   },
