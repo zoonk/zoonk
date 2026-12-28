@@ -1094,9 +1094,7 @@ msgid "Here’s what we understood"
 msgstr "이렇게 이해했어요"
 
 #. Over the title of a job.
-#. One of two kinds of thing to add: somewhere they worked.
 #: src/company/job-understood.tsx
-#: src/people/own/role-sheet.tsx
 msgctxt "MEvKnW"
 msgid "Job"
 msgstr "직무"
@@ -1984,6 +1982,7 @@ msgstr "현재 이 일을 하는 사람"
 
 #. A switch: whether others see this on somebody's page.
 #: src/people/own/add-interest-sheet.tsx
+#: src/people/own/details-sheet.tsx
 #: src/people/own/interest-sheet.tsx
 #: src/people/own/own-list.tsx
 #: src/people/own/photo-sheet.tsx
@@ -2182,6 +2181,11 @@ msgctxt "viphxH"
 msgid "Get your own address"
 msgstr "나만의 주소 만들기"
 
+#: src/people/own/own-header.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr ""
+
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
 msgctxt "aRVbYX"
@@ -2374,9 +2378,9 @@ msgstr "확인"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
-msgctxt "5tHtnD"
-msgid "And which month?"
-msgstr "몇 월에 태어났나요?"
+msgctxt "draYBV"
+msgid "What month were you born?"
+msgstr ""
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
@@ -2565,6 +2569,12 @@ msgstr "학교"
 msgctxt "OjNboG"
 msgid "What you studied"
 msgstr "공부한 내용"
+
+#. One of two kinds of thing to add: somewhere they worked.
+#: src/people/own/role-sheet.tsx
+msgctxt "GcPFLS"
+msgid "Work"
+msgstr ""
 
 #. When a job or a course started.
 #: src/people/own/role-sheet.tsx

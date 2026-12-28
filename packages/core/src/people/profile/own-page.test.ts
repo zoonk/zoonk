@@ -346,6 +346,31 @@ describe("a public page", () => {
     });
   });
 
+  it("keeps a hidden city for its owner alone, and checks it before it shows", async () => {
+    const person = await personFixture({ profile: { place: "Santos, Brazil" } });
+    mockSession(person.id);
+
+    await saveOwnPageDetails({ showsPlace: false });
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({ place: null });
+    await expect(ownPage()).resolves.toMatchObject({ place: "Santos, Brazil", showsPlace: false });
+
+    await saveOwnPageDetails({ place: "Recife, Brazil" });
+
+    expect(checkPageWords).not.toHaveBeenCalled();
+
+    await saveOwnPageDetails({ showsPlace: true });
+
+    expect(checkPageWords).toHaveBeenCalledExactlyOnceWith({
+      userId: person.id,
+      words: [{ id: "place", text: "Recife, Brazil" }],
+    });
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({
+      place: "Recife, Brazil",
+    });
+  });
+
   it("never brings back what they hid while its words were being checked", async () => {
     const person = await personFixture();
     mockSession(person.id);

@@ -4,7 +4,7 @@ import { InterestVerb } from "@zoonk/db/enums";
 import { normalizeString } from "@zoonk/utils/string";
 import { getPublicBrandWhere } from "../../brands/directory/list-brands";
 import { changeOwnPage } from "./_utils/change-own-page";
-import { differs, findNextPosition, hasRoom, ownedRow } from "./_utils/page-writes";
+import { differs, findNextPosition, hasRoom, ownedRow, wordsAbout } from "./_utils/page-writes";
 import { editedWords, wordsOf } from "./_utils/shown-words";
 import { type InterestInput, type NewInterest } from "./inputs";
 
@@ -36,7 +36,7 @@ async function findSameInterest(
 }
 
 export async function addPageInterest({ id, ...input }: NewInterest) {
-  return changeOwnPage(async ({ tx, userId }) => {
+  return changeOwnPage({ about: [wordsAbout(id)], input }, async ({ tx, userId }) => {
     const words = toWords(input);
     const same = await findSameInterest(tx, { ...words, id, userId });
 
@@ -67,7 +67,7 @@ export async function addPageInterest({ id, ...input }: NewInterest) {
 }
 
 export async function savePageInterest({ id, input }: { id: string; input: InterestInput }) {
-  return changeOwnPage(async ({ tx, userId }) => {
+  return changeOwnPage({ about: [wordsAbout(id)], input }, async ({ tx, userId }) => {
     const words = toWords(input);
     const interest = await tx.query.interests.findFirst({ where: ownedRow({ id, userId }) });
 

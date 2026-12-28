@@ -121,18 +121,22 @@ export async function listOpeningPeople({
 
   const company = await findCompany(brandSlug);
 
+  if (!company) {
+    return [];
+  }
+
+  cacheTag(siteTag(company.id), getCompanyPeopleTag(company.id));
+
   const opening =
-    company?.brandSite?.claimedAt &&
+    company.brandSite?.claimedAt &&
     (await db.query.brandOpenings.findFirst({
       columns: { title: true },
       where: { organizationId: company.id, slug: openingSlug },
     }));
 
-  if (!company || !opening) {
+  if (!opening) {
     return [];
   }
-
-  cacheTag(siteTag(company.id), getCompanyPeopleTag(company.id));
 
   const people = await readListedPeople({
     company,
@@ -173,7 +177,7 @@ export async function listProductPeople({
     return [];
   }
 
-  cacheTag(siteTag(product.organizationId));
+  cacheTag(siteTag(product.organizationId), getCompanyPeopleTag(product.organizationId));
 
   const people = await readListedPeople({
     limit: PEOPLE_PAGE_SIZE,

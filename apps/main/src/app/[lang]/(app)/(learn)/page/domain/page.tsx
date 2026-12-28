@@ -1,5 +1,9 @@
 import { getActiveSubscription } from "@zoonk/core/auth/subscription";
 import { getOwnDomain } from "@zoonk/core/people/addresses/own-domain";
+import {
+  getPersonAddress,
+  getPersonSiteAddress,
+} from "@zoonk/core/people/addresses/person-addresses";
 import { type OwnPage } from "@zoonk/core/people/profile/contract";
 import { getOwnPage } from "@zoonk/core/people/profile/get-own-page";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
@@ -17,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Your address") };
 }
 
-async function Address({ addresses }: Pick<OwnPage, "addresses">) {
+async function Address({ username }: Pick<OwnPage, "username">) {
   const [t, own, subscription] = await Promise.all([
     getExtracted(),
     getOwnDomain(),
@@ -25,8 +29,9 @@ async function Address({ addresses }: Pick<OwnPage, "addresses">) {
   ]);
 
   const domain = own.status === "ready" ? own.domain : null;
-  const site = addresses?.site?.label;
-  const stays = site ?? addresses?.page.label ?? "zoonk.com";
+  // Under their own domain, the two they keep whatever happens to it.
+  const site = username ? getPersonSiteAddress(username)?.label : undefined;
+  const stays = site ?? (username ? getPersonAddress(username).label : "zoonk.com");
 
   if (!subscription && !domain) {
     return <SubscribeGate title={t("Open your page at an address of your own")} />;
@@ -56,7 +61,7 @@ async function AddressContent() {
           <PageTitle>{title}</PageTitle>
         </PageHeaderContent>
       </PageHeader>
-      <Address addresses={result.page.addresses} />
+      <Address username={result.page.username} />
     </Page>
   );
 }

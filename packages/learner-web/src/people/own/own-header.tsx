@@ -42,6 +42,9 @@ function Addresses() {
               message: "Get your own address",
             })}
         </span>
+        {addresses.siteState === "needsPlus" && (
+          <span className="shrink-0 text-xs">{t("With a subscription")}</span>
+        )}
       </Link>
     </span>
   );
@@ -67,7 +70,7 @@ export function OwnHeader({ onEdit, onPhoto }: { onEdit: () => void; onPhoto: ()
               })}
             </span>
           )}
-          {page.place && <span>{page.place}</span>}
+          {page.place && page.showsPlace && <span>{page.place}</span>}
           {page.belt && page.showsBelt && <PersonBelt belt={page.belt} />}
           {links.length > 0 && <SocialLinks links={links.map(({ url }) => url)} />}
           <Addresses />

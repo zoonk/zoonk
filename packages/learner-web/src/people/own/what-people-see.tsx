@@ -14,7 +14,6 @@ import { Switch } from "@zoonk/ui/components/switch";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getLinkName } from "@zoonk/ui/patterns/person-page/social-links";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { useBeltName } from "../person-belt";
 import { usePersonTabNames } from "../use-person-tab-names";
 import { useSkillDetail, useSkillName } from "../use-skill-words";
@@ -23,6 +22,7 @@ import { useOwnPage, usePageSave } from "./own-page-context";
 import { RefusedNote } from "./refused-note";
 import { RowSwitch } from "./row-switch";
 import { useShowPhoto } from "./use-show-photo";
+import { useShowPlace } from "./use-show-place";
 
 /** Whole words, with where it was under them, however long either is. */
 function Row({
@@ -100,15 +100,12 @@ function TopGroup({ page, refusedIds }: { page: OwnPage; refusedIds: readonly st
   const getBelt = useBeltName();
   const { save } = usePageSave();
   const showPhoto = useShowPhoto();
-  // Taking the city off erases it, so what it said stays here for whoever changes their mind.
-  const [keptPlace, setKeptPlace] = useState(page.place);
-  const place = page.place ?? keptPlace;
-
+  const showPlace = useShowPlace();
   const photo = t({ description: "A switch over what others see.", message: "Your photo" });
   const belt = t({ description: "A switch over what others see.", message: "Your belt" });
   const city = t({ description: "A switch over what others see.", message: "Where you live" });
 
-  if (page.photoState === "needsUpload" && !page.belt && !place) {
+  if (page.photoState === "needsUpload" && !page.belt && !page.place) {
     return null;
   }
 
@@ -142,25 +139,14 @@ function TopGroup({ page, refusedIds }: { page: OwnPage; refusedIds: readonly st
           />
         </Row>
       )}
-      {place && (
+      {page.place && (
         <Row
-          detail={place}
-          isOn={page.place !== null}
-          isRefused={page.place !== null && refusedIds.includes("place")}
+          detail={page.place}
+          isOn={page.showsPlace}
+          isRefused={page.showsPlace && refusedIds.includes("place")}
           title={city}
         >
-          <Switch
-            aria-label={city}
-            checked={page.place !== null}
-            onCheckedChange={(isShown) => {
-              setKeptPlace(place);
-
-              save({
-                action: () => savePageDetailsAction({ place: isShown ? place : "" }),
-                edit: (current) => ({ ...current, place: isShown ? place : null }),
-              });
-            }}
-          />
+          <Switch aria-label={city} checked={page.showsPlace} onCheckedChange={showPlace} />
         </Row>
       )}
     </Group>

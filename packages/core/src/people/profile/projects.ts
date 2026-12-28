@@ -1,7 +1,7 @@
 import "server-only";
 import { eq, tables } from "@zoonk/db";
 import { type PageWriter, changeOwnPage } from "./_utils/change-own-page";
-import { differs, findNextPosition, hasRoom, ownedRow } from "./_utils/page-writes";
+import { differs, findNextPosition, hasRoom, ownedRow, wordsAbout } from "./_utils/page-writes";
 import { editedWords, wordsOf } from "./_utils/shown-words";
 import { claimSkillRows, ownsWork, setProjectSkills } from "./_utils/skill-rows";
 import { type NewProject, type ProjectInput } from "./inputs";
@@ -13,7 +13,7 @@ async function canTie({ roleId, skillIds }: ProjectInput, { tx, userId }: PageWr
 }
 
 export async function addPageProject({ id, ...input }: NewProject) {
-  return changeOwnPage(async (writer) => {
+  return changeOwnPage({ about: [wordsAbout(id)], input }, async (writer) => {
     const { tx, userId } = writer;
     const { skillIds, ...words } = input;
     const same = await tx.query.projects.findFirst({ where: ownedRow({ id, userId }) });
@@ -48,7 +48,7 @@ export async function addPageProject({ id, ...input }: NewProject) {
 }
 
 export async function savePageProject({ id, input }: { id: string; input: ProjectInput }) {
-  return changeOwnPage(async (writer) => {
+  return changeOwnPage({ about: [wordsAbout(id)], input }, async (writer) => {
     const { tx, userId } = writer;
     const { skillIds, ...words } = input;
     const project = await tx.query.projects.findFirst({ where: ownedRow({ id, userId }) });

@@ -1,5 +1,5 @@
 import { type RefusedUsage } from "../../entitlements/contract";
-import { type RefusedWords } from "../safety/check-page";
+import { type RefusedWords } from "../safety/refused-words";
 import { type OwnPageChange } from "./contract";
 
 /** A guest has no page until they have an account. */

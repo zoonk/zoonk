@@ -1,1 +1,0 @@
-ALTER TABLE "opening_lines" ALTER COLUMN "position" DROP NOT NULL;

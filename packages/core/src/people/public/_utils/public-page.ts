@@ -21,8 +21,7 @@ import {
   toSkill,
   toSkillWork,
 } from "../../_utils/skills";
-import { findSiteAddress } from "../../addresses/find-site-address";
-import { getPersonAddress } from "../../addresses/person-addresses";
+import { findPersonAddresses } from "../../addresses/find-person-addresses";
 import {
   type PersonSummary,
   type PublicPerson,
@@ -93,13 +92,14 @@ async function toPublicPage(page: PageRows): Promise<PublicPage | null> {
   }
 
   const [products, isSubscriber] = await Promise.all([readInterestProducts(page), hasPlus(userId)]);
-  const site = isSubscriber ? await findSiteAddress({ userId, username }) : null;
+  const { siteState, ...addresses } = await findPersonAddresses({ isSubscriber, userId, username });
+  const site = siteState === "ready" ? addresses.site : null;
   const person = toPersonSummary({ ...page, profile, username });
 
   return {
     person: {
       ...person,
-      addresses: { page: getPersonAddress(username), site },
+      addresses: { page: addresses.page, site },
       belt: profile.showsBelt ? toBelt(page.progress) : null,
       contact: site ? toContact(profile.contact) : null,
       experience: groupByPlace(page.profileRoles).map((roles) => ({
@@ -110,7 +110,7 @@ async function toPublicPage(page: PageRows): Promise<PublicPage | null> {
       isSearchable: profile.isSearchable,
       language: profile.language ?? DEFAULT_LOCALE,
       links: page.profileLinks.map(({ url }) => toLink(url)),
-      place: profile.place,
+      place: profile.showsPlace ? profile.place : null,
       projects: page.projects.map((project) => toProject(project)),
       skills: page.profileSkills.map((skill) => ({
         ...toPublicSkill({ page, skill }),

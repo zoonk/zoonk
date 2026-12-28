@@ -69,6 +69,8 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   MediaAsset: ["reuseKey"],
   Milestone: ["key"],
   MindMap: ["identityKey"],
+  // A digest of a change somebody asked for on their own page.
+  PageCheck: ["key"],
   Plan: ["inputsKey"],
   Product: ["releasesHash", "unreadableReleasesHash"],
   ProfileRole: ["lookupKey"],

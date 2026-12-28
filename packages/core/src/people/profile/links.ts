@@ -2,7 +2,7 @@ import "server-only";
 import { eq, matching, tables } from "@zoonk/db";
 import { readSocialLink } from "@zoonk/utils/social-links";
 import { changeOwnPage } from "./_utils/change-own-page";
-import { findNextPosition, hasRoom, ownedRow } from "./_utils/page-writes";
+import { findNextPosition, hasRoom, ownedRow, wordsAbout } from "./_utils/page-writes";
 import { editedWords, wordsOf } from "./_utils/shown-words";
 import { type LinkInput, type NewLink } from "./inputs";
 
@@ -12,7 +12,7 @@ function toAddress(url: string): string {
 }
 
 export async function addPageLink({ id, url }: NewLink) {
-  return changeOwnPage(async ({ tx, userId }) => {
+  return changeOwnPage({ about: [wordsAbout(id)], input: url }, async ({ tx, userId }) => {
     const address = toAddress(url);
 
     const same = await tx.query.profileLinks.findFirst({
@@ -42,7 +42,7 @@ export async function addPageLink({ id, url }: NewLink) {
 }
 
 export async function savePageLink({ id, input }: { id: string; input: LinkInput }) {
-  return changeOwnPage(async ({ tx, userId }) => {
+  return changeOwnPage({ about: [wordsAbout(id)], input }, async ({ tx, userId }) => {
     const url = toAddress(input.url);
     const link = await tx.query.profileLinks.findFirst({ where: ownedRow({ id, userId }) });
 

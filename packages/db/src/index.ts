@@ -60,6 +60,7 @@ export type {
   OnboardingDraft,
   OpeningLine,
   Organization,
+  PageCheck,
   PageRequest,
   Plan,
   PlanChange,

@@ -1094,9 +1094,7 @@ msgid "Here’s what we understood"
 msgstr "So haben wir dich verstanden"
 
 #. Over the title of a job.
-#. One of two kinds of thing to add: somewhere they worked.
 #: src/company/job-understood.tsx
-#: src/people/own/role-sheet.tsx
 msgctxt "MEvKnW"
 msgid "Job"
 msgstr "Stelle"
@@ -1984,6 +1982,7 @@ msgstr "Personen in dieser Stelle"
 
 #. A switch: whether others see this on somebody's page.
 #: src/people/own/add-interest-sheet.tsx
+#: src/people/own/details-sheet.tsx
 #: src/people/own/interest-sheet.tsx
 #: src/people/own/own-list.tsx
 #: src/people/own/photo-sheet.tsx
@@ -2182,6 +2181,11 @@ msgctxt "viphxH"
 msgid "Get your own address"
 msgstr "Eigene Adresse holen"
 
+#: src/people/own/own-header.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr ""
+
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
 msgctxt "aRVbYX"
@@ -2374,9 +2378,9 @@ msgstr "Verstanden"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
-msgctxt "5tHtnD"
-msgid "And which month?"
-msgstr "Und in welchem Monat?"
+msgctxt "draYBV"
+msgid "What month were you born?"
+msgstr ""
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
@@ -2565,6 +2569,12 @@ msgstr "Schule"
 msgctxt "OjNboG"
 msgid "What you studied"
 msgstr "Was du gelernt hast"
+
+#. One of two kinds of thing to add: somewhere they worked.
+#: src/people/own/role-sheet.tsx
+msgctxt "GcPFLS"
+msgid "Work"
+msgstr ""
 
 #. When a job or a course started.
 #: src/people/own/role-sheet.tsx

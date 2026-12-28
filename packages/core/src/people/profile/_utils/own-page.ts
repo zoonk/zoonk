@@ -1,5 +1,6 @@
 import "server-only";
 import { type Certificate, type Profile, db, desc } from "@zoonk/db";
+import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { readActiveSubscription } from "../../../learner/facts/subscription";
 import {
   type RoleRow,
@@ -13,7 +14,8 @@ import { type PageRows, readInterestProducts, readPageRows } from "../../_utils/
 import { toBelt, toInterest, toLink, toProject } from "../../_utils/person-parts";
 import { type SkillRow, findSkillWork, toSkill, toSkillWork } from "../../_utils/skills";
 import { isUploadedPicture } from "../../_utils/uploaded-picture";
-import { getPersonAddress, getPersonSiteAddress } from "../../addresses/person-addresses";
+import { findPersonAddresses } from "../../addresses/find-person-addresses";
+import { readAge } from "../../publish/adult-day";
 import { type OwnPage } from "../contract";
 
 const DAY_LENGTH = 10;
@@ -82,19 +84,21 @@ function toUnchosenSkill({ certificate, page }: { certificate: Certificate; page
   };
 }
 
-function getAddresses({ hasPlus, username }: { hasPlus: boolean; username: string | null }) {
+async function getAddresses({
+  isSubscriber,
+  userId,
+  username,
+}: {
+  isSubscriber: boolean;
+  userId: string;
+  username: string | null;
+}): Promise<OwnPage["addresses"]> {
   if (!username) {
     return null;
   }
 
-  const site = getPersonSiteAddress(username);
-  const siteState = hasPlus ? ("ready" as const) : ("needsPlus" as const);
-
-  return {
-    page: getPersonAddress(username),
-    site,
-    siteState: site ? siteState : ("needsAnotherUsername" as const),
-  };
+  const { page, site, siteState } = await findPersonAddresses({ isSubscriber, userId, username });
+  return { page, site, siteState };
 }
 
 function getState(profile: Profile | null) {
@@ -138,6 +142,7 @@ const EMPTY = {
   removedReason: null,
   showsBelt: true,
   showsPhoto: false,
+  showsPlace: true,
 } satisfies Partial<Profile>;
 
 /** Everything on one's own page. `userId` is the session's. */
@@ -155,17 +160,21 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     throw new Error("A signed-in account has no row");
   }
 
-  const [products, isReviewAsked] = await Promise.all([
+  const [addresses, now, products, isReviewAsked] = await Promise.all([
+    getAddresses({ isSubscriber: subscription !== null, userId, username: page.username }),
+    getRequestInstant(),
     readInterestProducts(page),
     hasOpenReview({ profile: page.profile, userId }),
   ]);
 
   const profile = page.profile ?? EMPTY;
+  const age = readAge({ saved: profile.adultOn, today: now });
   const chosen = new Set(page.profileSkills.map(({ certificateId }) => certificateId));
 
   return {
-    addresses: getAddresses({ hasPlus: subscription !== null, username: page.username }),
-    adultOn: profile.adultOn?.toISOString().slice(0, DAY_LENGTH) ?? null,
+    addresses,
+    adultOn: age.adultOn?.toISOString().slice(0, DAY_LENGTH) ?? null,
+    ageNeeded: age.needs,
     belt: toBelt(page.progress),
     contact: profile.contact,
     cvGenerationId: profile.cvRunId,
@@ -191,6 +200,7 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     projects: page.projects.map((project) => toOwnProject({ page, project })),
     removedReason: profile.removedReason,
     showsBelt: profile.showsBelt,
+    showsPlace: profile.showsPlace,
     skills: [
       ...page.profileSkills.map((skill) => toOwnSkill({ page, skill })),
       ...certificates
