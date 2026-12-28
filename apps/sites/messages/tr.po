@@ -17,24 +17,15 @@ msgstr "{brand} ile paylaşımı durdur"
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
-#: src/components/company-home.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "İş ilanları"
 
-#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
 #: src/app/[host]/[lang]/(site)/(company)/products/[productSlug]/page.tsx
-#: src/components/company-home.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
 msgstr "Yenilikler"
-
-#. Opens the newest thing a company released, from its list of what's new.
-#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
-msgctxt "dHYx3w"
-msgid "Try the newest"
-msgstr "En yenisini dene"
 
 #: src/app/[host]/[lang]/(site)/(company)/products/page.tsx
 #: src/app/[host]/[lang]/dashboard/products/[productId]/page.tsx
@@ -136,6 +127,7 @@ msgstr "Ayarlar"
 #: src/components/dashboard/courses/course-frame.tsx
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
+#: src/components/site-menu.tsx
 #: src/components/site-palette.tsx
 msgctxt "R85gsW"
 msgid "Courses"
@@ -794,12 +786,6 @@ msgctxt "h3gBkU"
 msgid "Add a tag to your home page"
 msgstr "Ana sayfana etiket ekle"
 
-#. Under a company's courses, over a box where someone writes what they want to do instead.
-#: src/components/company-home.tsx
-msgctxt "L-7uUM"
-msgid "Something else in mind?"
-msgstr "Aklında başka bir şey mi var?"
-
 #: src/components/dashboard/asked-count.tsx
 msgctxt "11DUhG"
 msgid "about {count, plural, one {# person} other {# people}}"
@@ -1156,6 +1142,16 @@ msgctxt "Wy1Cm4"
 msgid "the request"
 msgstr "isteği"
 
+#: src/components/dashboard/courses/change-menu.tsx
+msgctxt "wmFdws"
+msgid "Move up"
+msgstr "Yukarı taşı"
+
+#: src/components/dashboard/courses/change-menu.tsx
+msgctxt "H_r5m6"
+msgid "Move down"
+msgstr "Aşağı taşı"
+
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
@@ -1432,18 +1428,6 @@ msgstr "Kursu kendi yapay zekân yazsın"
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Düzenle"
-
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/courses/topic-heading.tsx
-msgctxt "wmFdws"
-msgid "Move up"
-msgstr "Yukarı taşı"
-
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/courses/topic-heading.tsx
-msgctxt "H_r5m6"
-msgid "Move down"
-msgstr "Aşağı taşı"
 
 #. Over the topics a course on a company's page can be on.
 #: src/components/dashboard/courses/page-course-row.tsx

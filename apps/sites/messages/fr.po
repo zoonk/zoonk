@@ -17,24 +17,15 @@ msgstr "Arrêter le partage avec {brand}"
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
-#: src/components/company-home.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "Offres d’emploi"
 
-#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
 #: src/app/[host]/[lang]/(site)/(company)/products/[productSlug]/page.tsx
-#: src/components/company-home.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
 msgstr "Nouveautés"
-
-#. Opens the newest thing a company released, from its list of what's new.
-#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
-msgctxt "dHYx3w"
-msgid "Try the newest"
-msgstr "Essayer la dernière nouveauté"
 
 #: src/app/[host]/[lang]/(site)/(company)/products/page.tsx
 #: src/app/[host]/[lang]/dashboard/products/[productId]/page.tsx
@@ -136,6 +127,7 @@ msgstr "Paramètres"
 #: src/components/dashboard/courses/course-frame.tsx
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
+#: src/components/site-menu.tsx
 #: src/components/site-palette.tsx
 msgctxt "R85gsW"
 msgid "Courses"
@@ -794,12 +786,6 @@ msgctxt "h3gBkU"
 msgid "Add a tag to your home page"
 msgstr "Ajouter une balise à ta page d’accueil"
 
-#. Under a company's courses, over a box where someone writes what they want to do instead.
-#: src/components/company-home.tsx
-msgctxt "L-7uUM"
-msgid "Something else in mind?"
-msgstr "Tu pensais à autre chose ?"
-
 #: src/components/dashboard/asked-count.tsx
 msgctxt "11DUhG"
 msgid "about {count, plural, one {# person} other {# people}}"
@@ -1156,6 +1142,16 @@ msgctxt "Wy1Cm4"
 msgid "the request"
 msgstr "la demande"
 
+#: src/components/dashboard/courses/change-menu.tsx
+msgctxt "wmFdws"
+msgid "Move up"
+msgstr "Déplacer vers le haut"
+
+#: src/components/dashboard/courses/change-menu.tsx
+msgctxt "H_r5m6"
+msgid "Move down"
+msgstr "Déplacer vers le bas"
+
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
@@ -1432,18 +1428,6 @@ msgstr "Demande à ton IA de le préparer"
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Modifier"
-
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/courses/topic-heading.tsx
-msgctxt "wmFdws"
-msgid "Move up"
-msgstr "Déplacer vers le haut"
-
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/courses/topic-heading.tsx
-msgctxt "H_r5m6"
-msgid "Move down"
-msgstr "Déplacer vers le bas"
 
 #. Over the topics a course on a company's page can be on.
 #: src/components/dashboard/courses/page-course-row.tsx

@@ -445,6 +445,12 @@ msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "설정에서 마이크를 허용한 다음 녹음 버튼을 누르세요."
 
+#. The question on a brand's page. The value is the brand or something it makes, like “Lumen One”.
+#. The question on a brand's page. %1$s is the brand or something it makes, like “Lumen One”.
+msgctxt "7-jK46"
+msgid "What do you want to do with {arg1}?"
+msgstr "{arg1}(으)로 무엇을 하고 싶으세요?"
+
 msgctxt "72POJ7"
 msgid "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
 msgstr "{count, plural, other {#줄에 맞춰 쓰기}}"
@@ -1904,6 +1910,11 @@ msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "이전 주"
 
+#. Under the name of a brand whose courses Zoonk wrote on its own. “Zoonk” is our name.
+msgctxt "Z4sNSK"
+msgid "Made by Zoonk"
+msgstr "Zoonk 제작"
+
 msgctxt "Z77HOL"
 msgid "Ask {arg1} about this mock exam"
 msgstr "{arg1}에게 이 모의고사에 대해 질문하기"
@@ -2592,6 +2603,11 @@ msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
 msgstr "{arg1}에서 {arg2} 이상을 받아야 하지만, 이번 모의고사에는 이 시험이 없어요."
 
+#. Under a company's courses, over a box where someone writes what they want to do instead.
+msgctxt "k4yFjo"
+msgid "Something else in mind?"
+msgstr "다른 생각이 있으신가요?"
+
 #. Accessibility status while the course catalog loads.
 msgctxt "kC7jRA"
 msgid "Loading courses"
@@ -2911,6 +2927,12 @@ msgstr "Zoonk를 업데이트하고, <em>계속 배워요.</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "현재"
+
+#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
+#. The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”.
+msgctxt "tZGaqw"
+msgid "get started with {arg1}"
+msgstr "{arg1} 사용 시작하기"
 
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"

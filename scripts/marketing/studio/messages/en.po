@@ -335,36 +335,15 @@ msgctxt "brandDemo.UTU-oM"
 msgid "Build my plan"
 msgstr "Build my plan"
 
-#. The title of an example page: the visitor's own academy.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.8Q42cN"
-msgid "Your Academy"
-msgstr "Your Academy"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.1GvxNf"
-msgid "Brew it stronger. The ice is part of your water."
-msgstr "Brew it stronger. The ice is part of your water."
-
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.IwG5N0"
 msgid "Iced coffee that isn’t watery"
 msgstr "Iced coffee that isn’t watery"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.JIrnwP"
-msgid "Sour means it’s under-brewed. Grind finer first."
-msgstr "Sour means it’s under-brewed. Grind finer first."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.F9tk2m"
 msgid "Why today’s cup tastes sour"
 msgstr "Why today’s cup tastes sour"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.BG2-cG"
-msgid "Keep the bag shut and out of the fridge."
-msgstr "Keep the bag shut and out of the fridge."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.pYpuL8"
@@ -377,29 +356,14 @@ msgid "Fresh coffee, and how to brew it at home."
 msgstr "Fresh coffee, and how to brew it at home."
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.ettKmz"
-msgid "One tray lasts minutes. Count how many a night needs."
-msgstr "One tray lasts minutes. Count how many a night needs."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xIZJzJ"
 msgid "Keep a machine running all night"
 msgstr "Keep a machine running all night"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.1lFnf7"
-msgid "Move the base before you buy a longer arm."
-msgstr "Move the base before you buy a longer arm."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sJShii"
 msgid "The arm can’t reach the second box"
 msgstr "The arm can’t reach the second box"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.6kPtKa"
-msgid "Rubber fingers hold with less force than steel ones."
-msgstr "Rubber fingers hold with less force than steel ones."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.R_zPQe"
@@ -412,29 +376,14 @@ msgid "Robot arms for small factories, and how to put them to work."
 msgstr "Robot arms for small factories, and how to put them to work."
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.HlgEAK"
-msgid "Remind them the day before, while they can still move it."
-msgstr "Remind them the day before, while they can still move it."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Ww0nna"
 msgid "Clients who don’t show up"
 msgstr "Clients who don’t show up"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.XyrHly"
-msgid "Show your hours in their time, not yours."
-msgstr "Show your hours in their time, not yours."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.e1UrqY"
 msgid "Get booked by clients in other cities"
 msgstr "Get booked by clients in other cities"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.36rbMU"
-msgid "Block the break first, then open the rest of the day."
-msgstr "Block the break first, then open the rest of the day."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.AWnM4b"
@@ -447,29 +396,14 @@ msgid "A booking page for people who work by the hour."
 msgstr "A booking page for people who work by the hour."
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.cqG62o"
-msgid "Ease off the pedals for one turn as you shift."
-msgstr "Ease off the pedals for one turn as you shift."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.DyfdsT"
 msgid "Shift before the hill, not on it"
 msgstr "Shift before the hill, not on it"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.VEQN10"
-msgid "Find what’s in the tire first, or it goes flat again."
-msgstr "Find what’s in the tire first, or it goes flat again."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sw4MsJ"
 msgid "Fix a flat without a shop"
 msgstr "Fix a flat without a shop"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.hYmq2D"
-msgid "Clean the rim or the disc before you buy new pads."
-msgstr "Clean the rim or the disc before you buy new pads."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.W49SrD"
