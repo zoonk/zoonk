@@ -58,7 +58,7 @@ export const seeClassStages = defineSchoolRead({
   needsLessons: true,
   output: classStagesSchema.nullable(),
   run: async ({ actor, db, may, now, school }, { classId }) => {
-    const early = await readEarlyClass({ actor, classId, db, now, school });
+    const early = await readEarlyClass({ action: "see", actor, classId, db, now, school });
 
     if (!early) {
       return null;

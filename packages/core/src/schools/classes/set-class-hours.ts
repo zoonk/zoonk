@@ -55,6 +55,7 @@ export const setClassHours = defineSchoolChange({
     );
 
     const isTheirs = await readTheirSubjects({
+      action: "change",
       area: "classes",
       classId,
       db,

@@ -1,5 +1,5 @@
 import "server-only";
-import { type SchoolArea } from "../access/areas";
+import { type SchoolAction, type SchoolArea } from "../access/areas";
 import { type SchoolsDb } from "../access/in-schools";
 import { getRoleAccess } from "../access/roles";
 import { type SchoolFacts } from "../access/school-facts";
@@ -31,6 +31,7 @@ async function listOthers({
  * also teaches mathematics reads the marks of mathematics alone.
  */
 export async function readTheirSubjects({
+  action = "see",
   area,
   classId,
   db,
@@ -38,6 +39,8 @@ export async function readTheirSubjects({
   personId,
   school,
 }: {
+  /** A change asks for `change`: a job that only looks at the whole class widens nothing somebody may write. */
+  action?: SchoolAction;
   area: SchoolArea;
   classId: string;
   db: SchoolsDb;
@@ -55,9 +58,10 @@ export async function readTheirSubjects({
     },
   });
 
-  const roles = held.filter(
-    ({ role }) => getRoleAccess({ role, roles: school.settings.roles })[area] !== undefined,
-  );
+  const roles = held.filter(({ role }) => {
+    const access = getRoleAccess({ role, roles: school.settings.roles })[area];
+    return action === "change" ? access === "change" : access !== undefined;
+  });
 
   const ids = new Set(roles.map(({ classSubjectId }) => classSubjectId));
   const whole = roles.filter(({ reach }) => reach !== "classSubject");

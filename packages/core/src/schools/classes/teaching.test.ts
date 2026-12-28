@@ -145,6 +145,28 @@ describe("what one of the staff teaches", () => {
     await expect(tryBoth()).resolves.toStrictEqual(["refused", "ready"]);
   });
 
+  it("lets nobody change by one job what another only shows them", async () => {
+    const grace = await userFixture();
+
+    const school = await makeOneSchool({
+      classes: CLASSES,
+      staff: [
+        { ...teachesMath(GRACE), email: grace.email },
+        { name: GRACE, place: { inClass: "6A" }, role: "substitute" },
+      ],
+    });
+
+    await setSettings(school.schoolId, { roles: { teacher: { access: { classes: "change" } } } });
+    await signInToSchool(grace, new Date());
+
+    const setArt = await changeSchool(setClassHours, {
+      classId: school.classId("6A"),
+      hours: [{ classSubjectId: school.subjectId("6A", "art"), meets: [] }],
+    });
+
+    expect(setArt.status).toBe("refused");
+  });
+
   it("changes in one go, and takes nothing from whoever teaches it with them", async () => {
     const staff = [GRACE, THEO].map((name) => teachesMath(name));
     const school = await makeOneSchool({ classes: CLASSES, staff });
