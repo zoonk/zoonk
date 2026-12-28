@@ -54,7 +54,7 @@ import com.zoonk.api.models.LearnerSummaryCompany
 /**
  * What the page is about: the block to study, the wait for the next one, or the way on from a finished goal. A mock the
  * learner dated sits over all of them, and stands in for the wait and the finished goal until it's taken or skipped. The
- * stage's mistakes sit over its block or the wait for its lessons.
+ * day's mistakes sit over its block or the wait for its lessons.
  */
 internal fun LazyListScope.todayNext(
     model: TodayModel,

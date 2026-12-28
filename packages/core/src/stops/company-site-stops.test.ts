@@ -1,4 +1,4 @@
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -188,11 +188,9 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
     return { fixture, stopKey: `lesson:${pick(fixture.lessons, 0).id}` };
   },
   mistakes: async () => {
-    const { fight, fixture } = await reachedStageEnd();
-    await settleBefore({ fixture, position: fight.position + 1 });
-
+    const fixture = await pathGoalFixture();
     const skillId = pick(fixture.skills, 0).id;
-    const item = foundRow(await db.query.items.findFirst({ where: { skillId } }));
+    const items = await skillQuestionsFixture(skillId, 10);
 
     const session = await studySessionFixture({
       goalId: fixture.goal.id,
@@ -201,7 +199,14 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
     });
 
     await Promise.all([
-      mistakeFixture({ createdAt: daysAgo(3), itemId: item.id, skillId, userId: fixture.user.id }),
+      ...items.map((item) =>
+        mistakeFixture({
+          createdAt: daysAgo(3),
+          itemId: item.id,
+          skillId,
+          userId: fixture.user.id,
+        }),
+      ),
       studySessionBlockFixture({
         completedAt: daysAgo(1),
         kind: "learn",
@@ -211,8 +216,7 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
       }),
     ]);
 
-    const next = fixture.items.find((stop) => stop.position > fight.position);
-    return { fixture, stopKey: `mistakes:${next?.stage}` };
+    return { fixture, stopKey: `mistakes:${PATH_TODAY.toISOString().slice(0, 10)}` };
   },
   mock: async () => {
     const { blueprint, fixture } = await examGoal(FIRST_LONG_TASK);

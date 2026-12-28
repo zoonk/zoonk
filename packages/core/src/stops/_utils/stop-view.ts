@@ -193,18 +193,17 @@ export function toReviewFields({
   };
 }
 
-/** A stage's mistakes: a size only once started, since its mistakes are chosen then. */
 export function toMistakesStop({
   answered,
   block,
   key,
+  questions,
 }: {
   answered: number;
-  block: Pick<StopBlock, "id" | "payload" | "sessionId"> | null;
+  block: Pick<StopBlock, "id" | "sessionId"> | null;
   key: string;
+  questions: number;
 }): GoalStop {
-  const questions = block?.payload.mistakeIds.length || null;
-
   return {
     ...PLAIN,
     ...(block && {
