@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.brands
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -11,6 +12,9 @@ import com.zoonk.android.data.unknownValue
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.ui.testing.ShownWords
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.api.models.BrandOpening
+import com.zoonk.api.models.BrandOpeningPay
+import com.zoonk.api.models.BrandOpeningSection
 import com.zoonk.api.models.BrandRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,8 +52,36 @@ class BrandsUnknownValuesTest {
         assertFalse(appString(R.string.load_failed_try_again) in words)
     }
 
+    @Test
+    fun whatAJobSaysInWordsThisBuildDoesNotKnowIsLeftOut() {
+        assertTrue(shownFacts(knownValue("BrandOpening.workMode")).isNotEmpty())
+        assertTrue(shownFacts(knownValue("BrandOpening.employment")).isNotEmpty())
+        val new = listOf<BrandOpening>(unknownValue("BrandOpening.workMode"), unknownValue("BrandOpening.employment"))
+        assertTrue(new.all { job -> shown.isEmpty { Column { JobFacts(job) } } })
+    }
+
+    @Test
+    fun payForAPeriodThisBuildDoesNotKnowShowsTheCompanysOwnWords() {
+        val pay = unknownValue<BrandOpeningPay>("BrandOpeningPay.period").copy(words = LINE)
+
+        assertTrue(LINE in shownFacts(knownValue<BrandOpening>("BrandOpening.workMode").copy(pay = pay)))
+    }
+
+    @Test
+    fun aPartOfAPostingThisBuildDoesNotKnowIsSkipped() {
+        val known = knownValue<BrandOpeningSection>("BrandOpeningSection.kind")
+        val new = unknownValue<BrandOpeningSection>("BrandOpeningSection.kind")
+
+        assertEquals(
+            shown.of { JobSections(listOf(known), known = emptySet()) },
+            shown.of { JobSections(listOf(known, new), known = emptySet()) },
+        )
+    }
+
+    private fun shownFacts(job: BrandOpening) = shown.of { Column { JobFacts(job) } }
+
     private fun shownRequest(request: BrandRequest): List<String> {
-        val plan = CompanyPlanViewModel(SavedStateHandle()) { WriteOutcome.Obsolete }
+        val plan = CompanyPlanViewModel(SavedStateHandle()) { _, _ -> WriteOutcome.Obsolete }
         return shown.of {
             UnderstoodAsk(
                 request = request,

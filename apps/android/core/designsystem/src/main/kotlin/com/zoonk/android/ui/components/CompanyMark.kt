@@ -63,12 +63,27 @@ fun CompanyMark(
     val own = brand.color?.let(::hexColor)
     val (fill, ink) =
         when {
-            !brand.ownPage -> colors.surfaceContainerHigh to colors.onSurface
+            !brand.ownPage -> colors.surfaceContainerHigh to colors.onSurfaceVariant
             own != null -> own to inkOn(own)
             else -> colors.onSurface to colors.surface
         }
+    // A company's own color can be as dark as the page.
+    val edge =
+        if (fill == own &&
+            colors.surface.luminance() < 0.5f
+        ) {
+            Modifier.border(1.dp, Color.White.copy(alpha = DARK_EDGE_ALPHA), shape)
+        } else {
+            Modifier
+        }
     val tiny = size < TINY
-    MarkLetters(brand.initials(if (tiny) 1 else 2), size, if (tiny) TINY_LETTER_SHARE else LETTERS_SHARE, ink, tile.background(fill))
+    MarkLetters(
+        brand.initials(if (tiny || !brand.ownPage) 1 else 2),
+        size,
+        if (tiny) TINY_LETTER_SHARE else LETTERS_SHARE,
+        ink,
+        tile.background(fill).then(edge),
+    )
 }
 
 /**
@@ -107,8 +122,8 @@ fun BrandCoursePicture(
 fun ProductMark(
     name: String,
     image: String?,
+    size: Dp = companyMarkSize(),
 ) {
-    val size = companyMarkSize()
     val colors = MaterialTheme.colorScheme
     val tile =
         Modifier
@@ -168,6 +183,7 @@ private val HEX_COLOR = Regex("#[0-9a-fA-F]{6}")
 private const val OPAQUE = 0xFF000000.toInt()
 private const val LIGHT_FROM = 0.71f
 private const val EDGE_ALPHA = 0.1f
+private const val DARK_EDGE_ALPHA = 0.12f
 
 /** Main's `rounded-[22%]`. */
 private const val CORNER_SHARE = 0.22f

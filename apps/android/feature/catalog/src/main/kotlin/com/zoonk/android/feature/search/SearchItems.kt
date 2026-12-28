@@ -116,7 +116,12 @@ internal fun searchGroups(
     val searched =
         if (searching) {
             val plan = planGroup(query, sources.syllabus)
-            listOf(plan, mocksGroup(query, sources.mocks), catalogGroup(query, sources.catalog, plan.items.map { it.id }.toSet()))
+            listOf(
+                plan,
+                mocksGroup(query, sources.mocks),
+                brandsGroup(sources.catalog),
+                catalogGroup(query, sources.catalog, plan.items.map { it.id }.toSet()),
+            )
         } else {
             emptyList()
         }
@@ -544,6 +549,21 @@ private fun catalogGroup(
     )
 }
 
+/** The brands with what's typed in their name, then the products. */
+@Composable
+private fun brandsGroup(results: CatalogSearchResponse?): SearchGroup {
+    val brands =
+        results?.brands.orEmpty().map {
+            SearchItem("brand-${it.id}", it.name, SearchAction.Open(AppRoute.Brand(it.slug)), PlaceIcon.Brands.icon)
+        }
+    val products =
+        results?.products.orEmpty().map {
+            val page = AppRoute.Product(it.brandSlug, it.slug)
+            SearchItem("product-${it.id}", it.name, SearchAction.Open(page), R.drawable.ic_package_2, it.brandName)
+        }
+    return SearchGroup(BRANDS_GROUP, stringResource(R.string.navigation_brands), brands + products)
+}
+
 @Composable
 private fun fallbackGroup(
     question: String,
@@ -576,9 +596,10 @@ private fun fallbackGroup(
     )
 }
 
+private const val BRANDS_GROUP = "brands"
 private const val FALLBACK_GROUP = "fallback"
 private val PLACE_GROUPS = setOf("pages", "goals", "explanations")
-private val ASKED_GROUPS = setOf("catalog", FALLBACK_GROUP)
+private val ASKED_GROUPS = setOf(BRANDS_GROUP, "catalog", FALLBACK_GROUP)
 private val COMBINING_ACCENTS = Regex("[\\u0300-\\u036f]")
 private val SPACES = Regex("\\s+")
 private const val MAX_PLAN_SUBJECTS = 4

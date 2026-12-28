@@ -3,7 +3,6 @@ package com.zoonk.android.feature.brands
 import com.zoonk.api.models.BrandProfile
 import com.zoonk.api.models.BrandRequestCompany
 import com.zoonk.api.models.BrandSummary
-import com.zoonk.api.models.FollowableBrand
 import com.zoonk.api.models.FollowedBrand
 import com.zoonk.api.models.LearnerSummaryCompany
 import com.zoonk.api.models.NamedOpeningCompany
@@ -42,8 +41,6 @@ val BrandSummary.mark get() = BrandMark(name, logo, color, isClaimed, domain)
 val BrandProfile.mark get() = BrandMark(name, logo, color, isClaimed, domain)
 
 val FollowedBrand.mark get() = BrandMark(name, logo, color, isClaimed, domain)
-
-val FollowableBrand.mark get() = BrandMark(name, logo, color, isClaimed, domain)
 
 val LearnerSummaryCompany.mark get() = BrandMark(name, logo, color)
 

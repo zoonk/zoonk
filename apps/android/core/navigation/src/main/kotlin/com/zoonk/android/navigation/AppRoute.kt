@@ -4,6 +4,26 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
+/** The views of a brand's page, each at main's `/b/{brand}/{path}`. */
+enum class BrandTab(
+    val path: String?,
+) {
+    Courses(null),
+    Products("products"),
+    Jobs("jobs"),
+    People("people"),
+}
+
+/** The views of a product's page, each at main's `/b/{brand}/products/{product}/{path}`. */
+enum class ProductTab(
+    val path: String?,
+) {
+    About(null),
+    Updates("updates"),
+    Jobs("jobs"),
+    People("people"),
+}
+
 /**
  * Every page of main's app (`apps/main/src/app/[lang]`) as a typed route, plus the two screens
  * Android shows on their own where main draws them inside another page (a session's question
@@ -150,9 +170,19 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object Brands : AppRoute
 
+    /** [tab] and [topic], the last part of a topic's address, are what the page opens on. */
     @Serializable
     data class Brand(
         val slug: String,
+        val tab: BrandTab = BrandTab.Courses,
+        val topic: String? = null,
+    ) : AppRoute
+
+    @Serializable
+    data class Product(
+        val brandSlug: String,
+        val slug: String,
+        val tab: ProductTab = ProductTab.About,
     ) : AppRoute
 
     @Serializable
@@ -535,7 +565,7 @@ val AppRoute.presentation: Presentation
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
             is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
-            AppRoute.Brands, is AppRoute.Brand, is AppRoute.BrandCourse, is AppRoute.Job,
+            AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.BrandCourse, is AppRoute.Job,
             -> Presentation.Push
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
@@ -609,7 +639,8 @@ val AppRoute.homeTab: AppTab
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap,
-            is AppRoute.SharedMindMap, AppRoute.Brands, is AppRoute.Brand, is AppRoute.BrandCourse, is AppRoute.Job,
+            is AppRoute.SharedMindMap, AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.BrandCourse,
+            is AppRoute.Job,
             -> AppTab.Plan
 
             is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy
