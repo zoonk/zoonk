@@ -77,7 +77,7 @@ struct ChallengeScreen: View {
     }
     .task(id: session.authenticatedSession) { await read() }
     .task { await settings.preferences.load() }
-    .sheet(isPresented: $showsTopics) {
+    .presentsSheet(isPresented: $showsTopics) {
       if case .loaded(let challenge) = load, let topicsTitle {
         ChallengeTopicsSheet(title: topicsTitle, topics: challenge.topics) { showsTopics = false }
       }

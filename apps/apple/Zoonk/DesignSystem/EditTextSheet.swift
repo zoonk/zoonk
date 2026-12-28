@@ -44,7 +44,7 @@ extension View {
   /// it opened with. While it saves the sheet stays busy and can't be closed; it closes once the
   /// text saved, and otherwise keeps it and says it didn't save, to try again.
   func editTextSheet(_ editing: Binding<TextEditing?>) -> some View {
-    sheet(item: editing) { editing in
+    presentsSheet(item: editing) { editing in
       EditTextSheet(editing: editing)
         .zoonkSheet()
     }

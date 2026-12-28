@@ -22,7 +22,7 @@ struct ConversationResultView: View {
     } wayOn: {
       mainAction
     }
-    .sheet(isPresented: $showsCriteria) {
+    .presentsSheet(isPresented: $showsCriteria) {
       criteriaDetails
     }
   }

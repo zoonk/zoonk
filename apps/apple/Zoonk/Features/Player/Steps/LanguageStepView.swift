@@ -1134,7 +1134,7 @@ extension View {
   func meaningPopover(
     _ translation: String, isPresented: Binding<Bool>, arrowEdge: Edge = .top
   ) -> some View {
-    popover(isPresented: isPresented, arrowEdge: arrowEdge) {
+    presentsPopover(isPresented: isPresented, arrowEdge: arrowEdge) {
       Text(translation)
         .typeStyle(.body.weight(.semibold))
         .foregroundStyle(.primary)

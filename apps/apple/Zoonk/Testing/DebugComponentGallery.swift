@@ -13,7 +13,7 @@
 
     func body(content: Content) -> some View {
       if let section {
-        content.fullScreenCover(isPresented: .constant(true)) {
+        content.presentsCover(isPresented: .constant(true)) {
           NavigationStack {
             if section == "lessonGate" || section == "lessonGateLater" {
               DebugLessonGate(opensIn: section == "lessonGate" ? 20 : 5 * 86_400)

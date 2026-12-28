@@ -416,7 +416,7 @@ struct CheckpointResultView: View {
           menu: { beat in review(beat) }, onLeave: close)
       }
     }
-    .sheet(isPresented: $showsReview) {
+    .presentsSheet(isPresented: $showsReview) {
       if !answers.isEmpty {
         DetailsSheet(title: Text(CheckpointCopy.answers)) {
           CheckpointReviewRows(load: load, answers: answers, state: state)

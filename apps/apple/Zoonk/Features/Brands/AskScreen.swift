@@ -57,7 +57,7 @@ struct AskScreen: View {
         .closesTask()
         .barName(Text(verbatim: company?.name ?? ""))
     }
-    .sheet(isPresented: $asksConsent) {
+    .presentsSheet(isPresented: $asksConsent) {
       if let company {
         ContinueToBrandSheet(
           company: company, isStarting: work.isRunning, error: work.outcome,

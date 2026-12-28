@@ -40,7 +40,7 @@ struct MockRunnerView: View {
         try? await Task.sleep(for: .seconds(1))
       }
     }
-    .sheet(isPresented: $showsAnswerSheet) {
+    .presentsSheet(isPresented: $showsAnswerSheet) {
       answerSheet(isBeside: false).presentationDetents([.medium, .fraction(0.8)])
         .zoonkSheet()
     }
@@ -478,7 +478,7 @@ private struct UnsureButton: View {
     .buttonTone(unsure ? .warning : .neutral)
     .disabled(run.timeUp || run.pending)
     .shortcut(.unsure, isEnabled: !typesAnswer && !run.timeUp && !run.pending, perform: toggle)
-    .popover(isPresented: $showsTip, attachmentAnchor: .point(.top), arrowEdge: .bottom) {
+    .presentsPopover(isPresented: $showsTip, attachmentAnchor: .point(.top), arrowEdge: .bottom) {
       Group {
         if run.moves.canRecheck {
           Text(

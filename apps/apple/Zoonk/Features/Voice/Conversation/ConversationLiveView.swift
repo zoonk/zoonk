@@ -29,7 +29,7 @@ struct ConversationLiveView: View {
           .lonePage()
       }
     }
-    .sheet(isPresented: $isShowingPhrases) {
+    .presentsSheet(isPresented: $isShowingPhrases) {
       NavigationStack {
         ScrollView {
           CallPhrases(conversation: conversation)
@@ -108,7 +108,7 @@ struct ConversationLiveView: View {
         }
       }
     }
-    .sheet(isPresented: $isShowingGoals) {
+    .presentsSheet(isPresented: $isShowingGoals) {
       NavigationStack {
         ScrollView {
           testContent(parts)

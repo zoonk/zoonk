@@ -47,7 +47,7 @@ struct MindMapReader: View {
           .keyboardShortcut(.cancelAction)
       }
     }
-    .fullScreenCover(item: $zoomed) { map in
+    .presentsCover(item: $zoomed) { map in
       MindMapZoom(map: map, goalId: goalId)
         .zoonkStyles()
     }
