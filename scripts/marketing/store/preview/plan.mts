@@ -99,18 +99,8 @@ function learner({ t, lang }: Sample) {
   return { baseGoal, me, now, summary };
 }
 
-export function planData(data: Sample) {
-  const { t } = data;
-  const { me, summary, baseGoal, now } = learner(data);
-
-  const stage = {
-    end: { kind: "trickster", planItemId: id(430), state: "todo", stopKey: "boss:1" },
-    lessonsDone: 0,
-    lessonsTotal: 6,
-    number: 1,
-  };
-
-  const stops = [t.scale, ...t.lessons].map((title, i) => {
+function lessonStops({ t }: Sample) {
+  return [t.scale, ...t.lessons].map((title, i) => {
     const lessonId = i === 0 ? id(1) : id(50 + i);
 
     return {
@@ -137,6 +127,20 @@ export function planData(data: Sample) {
       wait: null,
     };
   });
+}
+
+export function planData(data: Sample) {
+  const { t } = data;
+  const { me, summary, baseGoal, now } = learner(data);
+
+  const stage = {
+    end: { kind: "trickster", planItemId: id(430), state: "todo", stopKey: "boss:1" },
+    lessonsDone: 0,
+    lessonsTotal: 6,
+    number: 1,
+  };
+
+  const stops = lessonStops(data);
 
   const next = {
     block: { kind: "lessons", stops, subject: null, title: t.goal },
@@ -176,7 +180,6 @@ export function planData(data: Sample) {
     generationId: null,
     goal,
     goalIds: [goalId],
-    instrument: null,
     guide: {
       aboutYouQuestions: 0,
       firstGoal: true,
@@ -190,6 +193,7 @@ export function planData(data: Sample) {
       ],
       testMinutes: null,
     },
+    instrument: null,
     languageAim: null,
     placement: null,
     planReadiness: { readingNotice: false, ready: true },

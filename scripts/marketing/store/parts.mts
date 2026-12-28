@@ -4,7 +4,7 @@ import { type Parts, type Request } from "./composition.mts";
 
 export function plan(
   { scene, market }: Request,
-  { piece, buddy }: Parts,
+  { piece, buddy, screen }: Parts,
   spanHeight: number,
   y: number,
 ) {
@@ -19,11 +19,17 @@ export function plan(
 
   const input = y + Math.max(86, (spanHeight - y) * 0.185);
   const spanWidth = Math.min(364, (spanHeight - input - 12) * 0.625);
+  const goal = screen("goal", name);
+  const ready = input + spanWidth * 0.347;
 
   return (
     row +
-    piece(`goal.${name}`, (402 - spanWidth) / 2, input, spanWidth, 0, 17) +
-    piece(`ready.${name}`, (402 - spanWidth) / 2, input + spanWidth * 0.347, spanWidth, 0, 23)
+    goal.draw(
+      (402 - spanWidth) / 2,
+      Math.min(input, ready - 14 - spanWidth * goal.ratio),
+      spanWidth,
+    ) +
+    piece(`ready.${name}`, (402 - spanWidth) / 2, ready, spanWidth, 0, 23)
   );
 }
 

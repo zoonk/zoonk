@@ -33,7 +33,7 @@ function examStep(market: Market) {
       kind: "chart",
       series: [{ name, values }],
       source: null,
-      title: name,
+      title: `${categories.at(0)} → ${categories.at(-1)}`,
       unit: null,
       valueLabel: name,
     },
