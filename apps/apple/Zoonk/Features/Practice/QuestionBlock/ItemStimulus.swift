@@ -431,7 +431,7 @@ private struct ListeningPlayerView: View {
                 if index == 0 || transcript[index - 1].speaker != turn.speaker {
                   Text(turn.speaker).typeStyle(.note.weight(.semibold))
                 }
-                Text(turn.text).typeStyle(.note)
+                Text(RichTextTypography.keepingSpacedMarks(turn.text)).typeStyle(.note)
               }
             }
           }

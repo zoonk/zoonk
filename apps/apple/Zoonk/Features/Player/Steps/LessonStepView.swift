@@ -630,14 +630,14 @@ private struct SpokenAnswerStepView: View {
   private var screen: some View {
     ClosingColumn(spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
-        Text(content.targetText)
+        Text(RichTextTypography.keepingSpacedMarks(content.targetText))
           .typeStyle(.spokenSentence)
           .accessibilityAddTraits(.isHeader)
         if let romanization = content.romanization {
           Text(romanization).foregroundStyle(.mutedForeground)
         }
         if let translation = content.translation {
-          Text(translation).foregroundStyle(.mutedForeground)
+          Text(RichTextTypography.keepingSpacedMarks(translation)).foregroundStyle(.mutedForeground)
         }
       }
       if mode == .speak, !context.isLocked {

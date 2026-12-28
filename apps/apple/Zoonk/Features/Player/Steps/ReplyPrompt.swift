@@ -130,12 +130,12 @@ struct ReplyPrompt: View {
         let line = lines[index]
         if line.speaker == .you {
           let text = sent[line.text] ?? line.text
-          LearnerBubble(words: text)
+          LearnerBubble(words: RichTextTypography.keepingSpacedMarks(text))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(line.speaker.label(text))
         } else {
           ShareRow(share: 0.85) {
-            Text(line.text)
+            Text(RichTextTypography.keepingSpacedMarks(line.text))
               .typeStyle(.body)
               .padding(.horizontal, 12)
               .padding(.vertical, 8)
@@ -216,7 +216,7 @@ struct ReplyExplanation: View {
     meaning: String?
   ) -> some View {
     let words = VStack(alignment: .leading, spacing: 2) {
-      Text(text)
+      Text(RichTextTypography.keepingSpacedMarks(text))
         .typeStyle(.reading)
         .accessibilityLabel(speaker.label(text))
       if let reading {
@@ -226,7 +226,7 @@ struct ReplyExplanation: View {
           .accessibilityHidden(true)
       }
       if let meaning, meaning != text {
-        Text(meaning)
+        Text(RichTextTypography.keepingSpacedMarks(meaning))
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
       }

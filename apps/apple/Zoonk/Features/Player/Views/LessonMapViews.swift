@@ -162,7 +162,7 @@ private struct LessonMindMap: View {
           .foregroundStyle(Color(.foreground))
           .balancedLines()
         if let what {
-          Text(what)
+          Text(RichTextTypography.keepingSpacedMarks(what))
             .typeStyle(.body)
             .foregroundStyle(.mutedForeground)
             .balancedLines()

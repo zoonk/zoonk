@@ -56,6 +56,74 @@ public enum RichTextTypography {
       }
   }
 
+  /// Main's angle quotes: words in «…» read as italics, without the marks. Code, and words already
+  /// in bold or italics, keep theirs.
+  public static func italicizingAngleQuotes(in text: AttributedString) -> AttributedString {
+    var result = AttributedString()
+    var rest = text[text.startIndex...]
+
+    while let open = rest.range(of: "«") {
+      guard let close = rest[open.upperBound...].range(of: "»") else {
+        break
+      }
+
+      let words = rest[open.upperBound..<close.lowerBound]
+      let shown = String(words.characters)
+      let isPlain = rest[open].runs.allSatisfy { $0.inlinePresentationIntent == nil }
+      let hasCode = words.runs.contains { $0.inlinePresentationIntent?.contains(.code) == true }
+
+      guard isPlain, !hasCode, !shown.contains("\n"), shown.contains(where: { !$0.isWhitespace })
+      else {
+        result += AttributedString(rest[..<open.upperBound])
+        rest = rest[open.upperBound...]
+        continue
+      }
+
+      var quoted = AttributedString(words)
+      while quoted.characters.first?.isWhitespace == true { quoted.characters.removeFirst() }
+      while quoted.characters.last?.isWhitespace == true { quoted.characters.removeLast() }
+
+      for run in quoted.runs {
+        quoted[run.range].inlinePresentationIntent =
+          (run.inlinePresentationIntent ?? []).union(.emphasized)
+      }
+
+      result += AttributedString(rest[..<open.lowerBound]) + quoted
+      rest = rest[close.upperBound...]
+    }
+
+    return result + AttributedString(rest)
+  }
+
+  /// Main's `keepSpacedMarks`, for every run but inline code.
+  public static func keepingSpacedMarks(in text: AttributedString) -> AttributedString {
+    text.runs.reduce(into: AttributedString()) { result, run in
+      guard run.inlinePresentationIntent?.contains(.code) != true else {
+        result += AttributedString(text[run.range])
+        return
+      }
+
+      result += AttributedString(
+        keepingSpacedMarks(String(text[run.range].characters)), attributes: run.attributes)
+    }
+  }
+
+  /// French writes a space before ":", ";", "?", "!" and "»" and after "«", and a plain one lets
+  /// the mark start a line alone. This keeps the spaces a text has on the mark's line and adds none.
+  public static func keepingSpacedMarks(_ text: String) -> String {
+    text
+      .replacing(spaceBeforeMark, with: "\u{00A0}")
+      .replacing(openingQuoteThenSpace) { "\($0.output.1)«\u{00A0}" }
+  }
+
+  /// "»" right before a word opens a German quote, and a mark right before one is code (" ?q").
+  nonisolated(unsafe) private static let spaceBeforeMark =
+    /[ \t]+(?=[:;?!»]+(?![\p{L}\p{N}:;?!»]))/
+
+  /// "«" right after a word closes a German quote.
+  nonisolated(unsafe) private static let openingQuoteThenSpace =
+    /(^|[^\p{L}\p{N}.,!?…])«[ \t]+/
+
   private static func groupingLongNumbers(_ text: String, locale: Locale) -> String {
     text.replacing(longNumber) { match in
       guard match.output.postalCode == nil,

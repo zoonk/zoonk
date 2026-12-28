@@ -47,7 +47,7 @@ struct CorrectionLine: View {
     var sentence = AttributedString()
 
     for segment in parts.segments {
-      var run = AttributedString(segment.text)
+      var run = AttributedString(RichTextTypography.keepingSpacedMarks(segment.text))
 
       if segment.changed {
         run.foregroundColor = isRight ? .successText : .destructiveText

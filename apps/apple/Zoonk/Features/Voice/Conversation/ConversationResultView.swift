@@ -291,13 +291,13 @@ private struct CallCorrection: View {
         HStack(spacing: 12) {
           Group {
             if expanded {
-              Text(correction.why)
+              Text(RichTextTypography.keepingSpacedMarks(correction.why))
                 .typeWeight(.medium)
             } else {
               VStack(alignment: .leading, spacing: 2) {
-                Text(example.said)
+                Text(RichTextTypography.keepingSpacedMarks(example.said))
                   .foregroundStyle(.mutedForeground)
-                Text(example.better)
+                Text(RichTextTypography.keepingSpacedMarks(example.better))
                   .typeWeight(.medium)
               }
               .typesettingLanguage(.init(identifier: language))
@@ -334,14 +334,14 @@ private struct CallCorrection: View {
           "You said", tableName: "Voice",
           comment: "[correction-label] What the learner said in the call")
       ) {
-        Text(example.said)
+        Text(RichTextTypography.keepingSpacedMarks(example.said))
           .typesettingLanguage(.init(identifier: language))
           .layoutPart(.label, text: Text(example.said))
       }
 
       labeled(Text("Better", tableName: "Voice")) {
         HStack(spacing: 12) {
-          Text(example.better)
+          Text(RichTextTypography.keepingSpacedMarks(example.better))
             .bold()
             .typesettingLanguage(.init(identifier: language))
             .layoutPart(.label, text: Text(example.better))
