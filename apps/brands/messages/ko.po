@@ -185,6 +185,60 @@ msgctxt "2wgLYl"
 msgid "How to connect your AI"
 msgstr "AI 연결 방법"
 
+#. On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.
+#: src/components/home-company-ideas.tsx
+msgctxt "LseDF-"
+msgid "Hire people who <em>already know it.</em>"
+msgstr "제품을 <em>이미 아는 사람을 채용하세요.</em>"
+
+#. Under “Hire people who already know it.”
+#: src/components/home-company-ideas.tsx
+msgctxt "YG5RuA"
+msgid "Each job gets a whole page: the work, the pay and what you ask for, with the lessons that teach it."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "suuSFv"
+msgid "A job on a company’s page: the pay, the work and what they ask for, with the lessons that teach it."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "AaZazU"
+msgid "The plan to get ready for it, ending in a practice interview."
+msgstr "모의 면접으로 마무리되는 준비 계획."
+
+#. Under what a company's job page has. A “check” is the mark beside a skill on somebody's own page.
+#: src/components/home-company-ideas.tsx
+msgctxt "Mvsh0P"
+msgid "A check on someone’s skill means they passed a test on it, on their own."
+msgstr ""
+
+#. On the companies' site: what a company's page on zoonk.com has besides courses. <em> marks the part on its own line.
+#: src/components/home-company-ideas.tsx
+msgctxt "h32LwN"
+msgid "Your products <em>and your people.</em>"
+msgstr ""
+
+#. Under “Your products and your people.”
+#: src/components/home-company-ideas.tsx
+msgctxt "tSF80v"
+msgid "Your page on Zoonk says what each product is for, who works with you, and where else to find you."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "uVxzY9"
+msgid "A booking app’s page on Zoonk: its website and links, and what each of its products is for."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "tx0jN7"
+msgid "The people who work at the booking app, with their jobs."
+msgstr ""
+
 #. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
 #: src/components/home-examples.tsx
 msgctxt "F1lAnQ"
@@ -328,30 +382,6 @@ msgstr "이름과 이메일, 각자가 하려는 일과 학습 진도."
 msgctxt "4IedOr"
 msgid "The people learning, with their emails and the lessons they finished."
 msgstr "학습 중인 사람, 이메일 주소, 완료한 레슨."
-
-#. On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "LseDF-"
-msgid "Hire people who <em>already know it.</em>"
-msgstr "제품을 <em>이미 아는 사람을 채용하세요.</em>"
-
-#. Under “Hire people who already know it.”
-#: src/components/home-ideas.tsx
-msgctxt "s3T80E"
-msgid "Each opening comes with a plan to get ready for it, so people arrive knowing your product."
-msgstr "채용 공고마다 준비 계획이 함께 제공돼요. 지원자는 제품을 미리 익히고 면접에 올 수 있어요."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "i-9K7-"
-msgid "A job opening on a company’s page."
-msgstr "기업 페이지의 채용 공고."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "AaZazU"
-msgid "The plan to get ready for it, ending in a practice interview."
-msgstr "모의 면접으로 마무리되는 준비 계획."
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
