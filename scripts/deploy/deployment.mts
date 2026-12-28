@@ -337,13 +337,6 @@ async function promote(deployments: { id: string; project: Project }[]): Promise
 
 type LabBuild = { app: Project["app"]; label: string; newCli?: boolean; old?: boolean };
 
-function pair(app: Project["app"], times: number): LabBuild[] {
-  return Array.from({ length: times }, () => [
-    { app, label: "before", old: true },
-    { app, label: "after" },
-  ]).flat();
-}
-
 /** Lab only: every version of an app, built like a release, on the same request. */
 export async function deploy(target: Target): Promise<void> {
   const [teamSlug, access] = await Promise.all([getTeamSlug(), getPreviewAccess()]);
@@ -355,7 +348,7 @@ export async function deploy(target: Target): Promise<void> {
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
   };
 
-  const builds = [...pair("main", 3), ...pair("sites", 3), ...pair("api", 2), ...pair("brands", 1)];
+  const builds: LabBuild[] = (["main", "main", "sites", "api", "brands"] as const).map((app) => ({ app, label: "final" }));
 
   await Promise.allSettled(
     builds.map(async ({ app, label, old }) => {
