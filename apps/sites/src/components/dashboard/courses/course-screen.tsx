@@ -12,7 +12,6 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { ShowOnPageBar } from "../show-on-page";
 import { AddPart, type PartPlace } from "./add-part";
 import { ChapterMapDrawer } from "./chapter-map";
@@ -24,6 +23,7 @@ import { OutlineState } from "./outline-state";
 import { PartMenu } from "./part-menu";
 import { StudyCourseBar } from "./study-course-bar";
 import { useCourseEdits } from "./use-course-edits";
+import { type SheetState, useSheets } from "./use-sheets";
 import { WaitingDot } from "./waiting-dot";
 
 type Chapter = BrandCourseDetail["chapters"][number];
@@ -132,6 +132,7 @@ function ChapterSection({
       />
       {canEdit && (
         <Button
+          aria-haspopup="dialog"
           className="text-muted-foreground self-start"
           edge="start"
           icon={<PlusIcon aria-hidden="true" />}
@@ -148,34 +149,34 @@ function ChapterSection({
 function OpenEditing({
   editing,
   edits: { course, orderChapters, orderLessons },
-  onClose,
+  sheet,
 }: {
   editing: Editing;
   edits: Pick<ReturnType<typeof useCourseEdits>, "course" | "orderChapters" | "orderLessons">;
-  onClose: () => void;
+  sheet: SheetState;
 }) {
   const t = useExtracted();
   const { chapters, id } = course;
 
   if (editing.kind === "add") {
-    return <AddPart courseId={id} onClose={onClose} place={editing.place} />;
+    return <AddPart courseId={id} place={editing.place} sheet={sheet} />;
   }
 
   if (editing.kind === "edit") {
     const part = findPart(course, editing.part);
-    return part && <EditPart onClose={onClose} part={part} />;
+    return part && <EditPart part={part} sheet={sheet} />;
   }
 
   const chapter = chapters.find((row) => row.id === editing.chapterId);
 
   if (editing.kind === "map") {
-    return chapter?.map && <ChapterMapDrawer map={chapter.map} onClose={onClose} />;
+    return chapter?.map && <ChapterMapDrawer map={chapter.map} sheet={sheet} />;
   }
 
   return (
     <OrderDrawer
       items={(chapter?.lessons ?? chapters).map((item) => ({ id: item.id, label: item.title }))}
-      onClose={onClose}
+      onClose={sheet.onDone}
       onSave={chapter ? (ids) => orderLessons(chapter.id, ids) : orderChapters}
       title={chapter ? t("Order of the lessons") : t("Order of the chapters")}
     />
@@ -194,7 +195,7 @@ export function CourseScreen({ canEdit, children, color, saved }: ScreenProps) {
   const t = useExtracted();
   const edits = useCourseEdits(saved);
   const { course, remove } = edits;
-  const [editing, setEditing] = useState<Editing | null>(null);
+  const { open, sheets } = useSheets<Editing>();
   const { chapters, id, onPage, outline, teamOnly, title } = course;
   const isReady = outline === "ready";
 
@@ -203,8 +204,8 @@ export function CourseScreen({ canEdit, children, color, saved }: ScreenProps) {
       canEdit={canEdit}
       course={course}
       onDelete={() => remove({ id, model: "Course" })}
-      onEdit={() => setEditing({ kind: "edit", part: { id, model: "Course" } })}
-      onOrder={() => setEditing({ chapterId: null, kind: "order" })}
+      onEdit={() => open({ kind: "edit", part: { id, model: "Course" } })}
+      onOrder={() => open({ chapterId: null, kind: "order" })}
     />
   );
 
@@ -219,21 +220,24 @@ export function CourseScreen({ canEdit, children, color, saved }: ScreenProps) {
             courseId={id}
             edits={edits}
             key={chapter.id}
-            onOpen={setEditing}
+            onOpen={open}
           />
         ))}
       {canEdit && isReady && (
         <Button
+          aria-haspopup="dialog"
           className="self-start"
           icon={<PlusIcon aria-hidden="true" />}
-          onClick={() => setEditing({ kind: "add", place: { kind: "chapter" } })}
+          onClick={() => open({ kind: "add", place: { kind: "chapter" } })}
           size="lg"
           variant="outline"
         >
           {t("Add a chapter")}
         </Button>
       )}
-      {editing && <OpenEditing editing={editing} edits={edits} onClose={() => setEditing(null)} />}
+      {sheets.map(({ key, state, subject }) => (
+        <OpenEditing editing={subject} edits={edits} key={key} sheet={state} />
+      ))}
       {children}
     </>
   );
