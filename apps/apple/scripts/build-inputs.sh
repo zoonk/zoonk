@@ -1,7 +1,8 @@
 #!/bin/sh
 # Names everything in the repository the app is built from: the hash of those files as committed. Two commits that print
 # the same name build the same app, so a release ships the one main compiled for it. A file the build reads that's
-# missing here would let a release ship an older version of it.
+# missing here would let a release ship an older version of it. Main compiles on a push that changes one, so apple.yml's
+# `on.push.paths` lists them too.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 

@@ -4,10 +4,14 @@ on:
   push:
     branches: [main]
     paths:
+      # What the app is built from (apps/apple/scripts/build-inputs.sh).
       - apps/apple/**
       - apps/api/contract/**
-      - packages/i18n/src/**
+      - packages/i18n/**
+      - "*/*/messages/**"
       - packages/utils/src/locale.ts
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
       - .github/workflows/apple.yml
       - .github/actions/apple-last-build/**

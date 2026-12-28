@@ -41,14 +41,47 @@ jobs:
             scripts/deploy/app-release.mts
             scripts/deploy/config.mts
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
-      - id: release
+      - &release
+        id: release
         run: node scripts/deploy/app-release.mts
 
+  # Works out the version itself instead of waiting for it, since the Mac waits for this.
+  ios-needed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: app-testing
+    outputs:
+      needed: ${{ steps.store.outputs.needed }}
+    steps:
+      - name: Check out the store scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/setup-fastlane
+            scripts/deploy
+      - *node
+      - *release
+      - name: Set up fastlane
+        uses: ./.github/actions/setup-fastlane
+      - name: Look for this build in App Store Connect
+        id: store
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          BUILD: ${{ steps.release.outputs.build }}
+          VERSION: ${{ steps.release.outputs.version }}
+        working-directory: scripts/deploy
+        run: bundle exec fastlane ios needed
+
   ios:
-    needs: version
+    needs: [version, ios-needed]
+    if: needs.ios-needed.outputs.needed == 'true'
     runs-on: xcode-27
     timeout-minutes: 90
     environment: app-testing
@@ -72,7 +105,7 @@ jobs:
             !/apps/evals/eval-results/
           sparse-checkout-cone-mode: false
 
-      # Installing it takes longer than packaging the app, and only the App Store needs it.
+      # Installing it takes longer than packaging the app, and only the upload needs it.
       - name: Set up fastlane
         id: fastlane
         background: true
@@ -140,17 +173,7 @@ jobs:
       - name: Wait for fastlane
         wait: fastlane
 
-      - name: Look for this build in App Store Connect
-        id: store
-        env:
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-        working-directory: scripts/deploy
-        run: bundle exec fastlane ios needed
-
       - name: Upload the app to TestFlight
-        if: steps.store.outputs.needed == 'true'
         env:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
@@ -167,7 +190,9 @@ jobs:
   # Mac that built it costs far more than this runner, so the wait happens here. The run passes once
   # the build can be submitted.
   ios-processed:
-    needs: [version, ios]
+    needs: [version, ios-needed, ios]
+    # A build Apple already has skips the job above, and may still be processing.
+    if: ${{ !cancelled() && needs.ios-needed.result == 'success' && needs.version.result == 'success' && needs.ios.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: app-testing

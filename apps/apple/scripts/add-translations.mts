@@ -23,7 +23,7 @@ const INPUTS = [
   "apps/apple/scripts/add-translations.mts",
   "packages/i18n/{package.json,src/{native,translations}/*.ts}",
   "packages/utils/src/locale.ts",
-  "pnpm-workspace.yaml",
+  "pnpm-{lock,workspace}.yaml",
 ];
 
 function buildSetting(name: string) {
