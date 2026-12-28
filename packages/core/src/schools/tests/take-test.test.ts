@@ -456,6 +456,32 @@ describe("a test on a screen", () => {
     });
   });
 
+  it("starts for nobody who pressed as their teacher ended it", async () => {
+    const assignmentId = await giveOnScreens(school, null);
+    await signInWithSchoolSession({ personId: school.personId(ANA), schoolId: school.schoolId });
+
+    const ending = await school.within(async (client) => {
+      await client.execute(
+        sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`,
+      );
+
+      const [holder] = (await client.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
+        .rows;
+
+      const starting = asAnotherRequest(() => changeSchool(startTest, { assignmentId }));
+      await asAnotherRequest(() => waitForBlockedStatement(holder?.pid ?? 0, /assignments|works/u));
+
+      await client
+        .update(tables.assignments)
+        .set({ dueAt: new Date(START.getTime() - 1000) })
+        .where(eq(tables.assignments.id, assignmentId));
+
+      return { starting };
+    });
+
+    await expect(ending.starting).resolves.toMatchObject({ status: "refused" });
+  });
+
   it("keeps the last answer to each question, says nothing of what's right, and is done once", async () => {
     const assignmentId = await giveOnScreens(school, null);
 

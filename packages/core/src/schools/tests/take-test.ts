@@ -11,7 +11,7 @@ import { openTry } from "../work/open-try";
 import { toJson } from "../work/to-json";
 import { findLatestTry } from "../work/work-decision";
 import { endTry } from "./end-try";
-import { readTest } from "./hold-test";
+import { keepTestFromEnding, readTest } from "./hold-test";
 import { findNextFirst, showOpen, testAnswerSchema } from "./own-questions";
 import { findOwnTest, readOwnTries, toVariant } from "./own-test";
 import {
@@ -44,6 +44,7 @@ export const startTest = defineSchoolChange({
   output: startedSchema,
   run: async (given, { assignmentId }) => {
     const { db, now } = given;
+    await keepTestFromEnding(db, assignmentId);
     const own = await findOwnTest(given, assignmentId);
 
     if (!own) {

@@ -60,6 +60,11 @@ export async function holdTest(db: SchoolsDb, assignmentId: string): Promise<Rea
   return (await readTest(db, assignmentId)) ?? refuse("notATest");
 }
 
+/** Keeps a test from ending while a student starts it. A whole class can start at once. */
+export async function keepTestFromEnding(db: SchoolsDb, assignmentId: string): Promise<void> {
+  await db.execute(sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR SHARE`);
+}
+
 /**
  * A draft begun with our lessons, once the school's plan has none: only its teacher's own questions, and never on
  * screens. One that was given stays as its class got it, and an office's questions are the office's.
