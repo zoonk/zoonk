@@ -5,8 +5,7 @@ import encodeQR from "qr";
 import { getPersonCacheTag, getUserSessionCacheTag } from "../../cache/tags";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { IS_PUBLIC_PERSON } from "../_utils/page-rows";
-import { findSiteAddress } from "../addresses/find-site-address";
-import { getPersonAddress } from "../addresses/person-addresses";
+import { findPersonAddresses } from "../addresses/find-person-addresses";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageRefusal } from "../profile/write-result";
 import { type OwnShare } from "./contract";
@@ -57,7 +56,11 @@ export async function getOwnShare(): Promise<
     return { status: "private" };
   }
 
-  const site = subscription ? await findSiteAddress({ userId, username: user.username }) : null;
-  const address = site ?? getPersonAddress(user.username);
+  const { open: address } = await findPersonAddresses({
+    isSubscriber: subscription !== null,
+    userId,
+    username: user.username,
+  });
+
   return { share: { address, code: toCode(address.url) }, status: "ready" };
 }

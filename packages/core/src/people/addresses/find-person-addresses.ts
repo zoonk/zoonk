@@ -1,22 +1,23 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { type PageAddress } from "../public/contract";
-import { getPersonSiteAddress } from "./person-addresses";
+import { type PersonAddresses, toPersonAddresses } from "./person-addresses";
 
-/** A subscriber's own address: their domain once it opens their page, and `name.zoonk.me` before. */
-export async function findSiteAddress({
+/** Where someone's page opens now. `isSubscriber`: from their own payments, not a company's. */
+export async function findPersonAddresses({
+  isSubscriber,
   userId,
   username,
 }: {
+  isSubscriber: boolean;
   userId: string;
   username: string;
-}): Promise<PageAddress | null> {
-  const domain = await db.query.siteDomains.findFirst({
-    columns: { hostname: true },
-    where: { userId, verifiedAt: { isNotNull: true } },
-  });
+}): Promise<PersonAddresses> {
+  const domain = isSubscriber
+    ? await db.query.siteDomains.findFirst({
+        columns: { hostname: true },
+        where: { userId, verifiedAt: { isNotNull: true } },
+      })
+    : null;
 
-  return domain
-    ? { label: domain.hostname, url: `https://${domain.hostname}` }
-    : getPersonSiteAddress(username);
+  return toPersonAddresses({ domain: domain?.hostname ?? null, isSubscriber, username });
 }
