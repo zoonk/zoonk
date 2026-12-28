@@ -97,6 +97,7 @@ export const profileRoles = pgTable(
     /** The company's team confirmed this title and these dates. A change to either, or of company, clears it. */
     confirmedAt: timestamp("confirmed_at", { precision: 3 }),
     confirmedById: uuid("confirmed_by_id"),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** A code sent to a work email on the domain its company proved. A change of company clears it. */
     emailProvedAt: timestamp("email_proved_at", { precision: 3 }),
     endedMonth: smallint("ended_month"),
@@ -148,6 +149,8 @@ export const projects = pgTable(
   "projects",
   {
     about: text(),
+    /** What a follower hears about is new from here. */
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
