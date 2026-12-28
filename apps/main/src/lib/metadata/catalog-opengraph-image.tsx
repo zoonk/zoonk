@@ -18,9 +18,12 @@ import { type ShareCardTitle } from "./share-card-title";
 import { SHARE_CARD_TONES, type ShareCardTone } from "./share-card-tones";
 
 const MAX_TITLE_LENGTH = 76;
-const TILE_SIZE = 440;
+
+/** With its tilt, the tile still stays 28 pixels clear of a title that fills `TITLE_WIDTH`. */
+const TILE_SIZE = 416;
+const TILE_RIGHT = 48;
+
 const CARD_INSET = 64;
-const TILE_RIGHT = 56;
 const ART_WIDTH = 500;
 const TITLE_WIDTH = SHARE_CARD_SIZE.width - CARD_INSET - ART_WIDTH;
 
