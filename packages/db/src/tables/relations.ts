@@ -170,7 +170,12 @@ export const relations = defineRelations(tables, (r) => ({
   brandOpenings: {
     course: r.one.courses({ from: r.brandOpenings.courseId, to: r.courses.id }),
     goals: r.many.goals({ from: r.brandOpenings.id, to: r.goals.brandOpeningId }),
-    lines: r.many.openingLines({ from: r.brandOpenings.id, to: r.openingLines.openingId }),
+    /** Without the ones the company took out, which nobody reads and no model is asked about. */
+    lines: r.many.openingLines({
+      from: r.brandOpenings.id,
+      to: r.openingLines.openingId,
+      where: { position: { isNotNull: true } },
+    }),
     organization: r.one.organizations({
       from: r.brandOpenings.organizationId,
       optional: false,

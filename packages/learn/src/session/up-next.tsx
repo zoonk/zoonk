@@ -28,7 +28,7 @@ type DefaultedFact = "generationId" | "lesson" | "notWritten";
 
 /**
  * The block beside Up next from a laptop up: every stop as a row, the one shown highlighted. A stop
- * from outside the block, such as a dated mock or the stage's mistakes, is listed alone, with no
+ * from outside the block, such as a dated mock or the day's mistakes, is listed alone, with no
  * block's name over it.
  */
 function useSetAside({ next, stopKey }: { next: GoalNext; stopKey: string }): TaskFrameAside {

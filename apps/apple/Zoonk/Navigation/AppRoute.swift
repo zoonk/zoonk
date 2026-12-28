@@ -15,9 +15,9 @@ enum AppRoute: Hashable, Identifiable {
   case speaking
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
-  /// The brands the learner follows, and more to follow.
   case brands
-  case brand(slug: String)
+  case brand(slug: String, tab: BrandTab = .courses)
+  case product(slug: String, brandSlug: String, tab: ProductTab = .about)
   /// One of the courses on a company's page.
   case brandCourse(slug: String, brandSlug: String)
   case job(slug: String, brandSlug: String)
@@ -110,7 +110,7 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .lessons, .speaking, .statistics, .catalog, .course, .search, .collection, .brands, .brand,
-      .brandCourse, .job:
+      .brandCourse, .product, .job:
       .push
     default:
       .task

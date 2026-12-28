@@ -46,7 +46,7 @@ function TodayStop({ stop }: { stop: GoalStop }) {
 }
 
 /**
- * A stop the goal offers outside the block, such as a mock the learner dated or the stage's
+ * A stop the goal offers outside the block, such as a mock the learner dated or the day's
  * mistakes: it isn't part of the block, so it sits above the block's name.
  */
 export function TodayOwnStop({ className, stop }: { className?: string; stop: GoalStop }) {
@@ -70,7 +70,7 @@ function SetTitle({ block: { subject, title } }: Pick<GoalNextStudy, "block">) {
 
 /**
  * What the learner studies now: the block by the name of what it teaches, and its stops with the
- * next one as the tile. A long task is the tile alone. The stage's mistakes and a lesson that came
+ * next one as the tile. A long task is the tile alone. The day's mistakes and a lesson that came
  * back are offered over the block, outside it.
  */
 export function TodaySet({ className, next }: { className?: string; next: GoalNextStudy }) {

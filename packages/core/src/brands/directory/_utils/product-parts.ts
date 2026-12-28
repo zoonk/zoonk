@@ -30,6 +30,7 @@ async function readUpdates({
     const lesson = lessons.get(release.id);
 
     return {
+      courseId: lesson?.courseId ?? null,
       courseSlug: lesson?.courseSlug ?? null,
       id: release.id,
       isMonthOnly: release.releasedMonthOnly,

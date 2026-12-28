@@ -356,6 +356,9 @@ let contractReaders: [String: ContractReader] = [
     try await BrandsAPI(clients: $0).list(language: "en", query: nil, cursor: nil)
   },
   "getBrand": { try await BrandsAPI(clients: $0).profile(slug: "1", language: "en") },
+  "getBrandProduct": {
+    try await BrandsAPI(clients: $0).product(slug: "1", brandSlug: "1", language: "en")
+  },
   "getBrandCourse": {
     try await BrandsAPI(clients: $0).course(slug: "1", brandSlug: "1", language: "en")
   },
@@ -367,7 +370,7 @@ let contractReaders: [String: ContractReader] = [
   "getFollowedBrandNews": {
     try await BrandsAPI(clients: $0).news(token: "t", language: "en") as Any
   },
-  "getBrandFollow": { try await BrandsAPI(clients: $0).follow(token: "t", brandID: "1") },
+  "getBrandFollow": { try await BrandsAPI(clients: $0).follow(token: "t", target: .brand("1")) },
   "listSharedCompanies": { try await BrandsAPI(clients: $0).sharing(token: "t") },
   "getBrandRequest": { try await BrandRequestsAPI(clients: $0).read(id: "1", token: "t") },
   "createBrandRequest": {

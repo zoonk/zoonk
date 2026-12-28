@@ -4,7 +4,8 @@ import SwiftUI
 /// when it has none. A brand nobody claimed keeps quiet letters, so it never looks like the
 /// company's own mark. Its name sits beside it, so the mark says nothing to VoiceOver.
 struct CompanyMark: View {
-  let brand: Brand
+  private let brand: Brand?
+  private let product: ProductSummary?
   /// One larger letter, where two are too small to read.
   private let isTiny: Bool
 
@@ -14,22 +15,34 @@ struct CompanyMark: View {
 
   init(_ brand: Brand, size: Double = 40) {
     self.brand = brand
+    product = nil
     isTiny = size < 24
     _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
   }
 
+  init(_ product: ProductSummary, size: Double = 40) {
+    self.product = product
+    brand = nil
+    isTiny = size < 24
+    _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+  }
+
+  private var initials: String {
+    guard let brand else { return String(product?.name.prefix(1) ?? "").uppercased() }
+    return isTiny || brand.kind == .zoonk ? String(brand.initials.prefix(1)) : brand.initials
+  }
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
 
     Group {
-      if let logo = brand.logoURL, let images {
+      if let logo = product?.imageURL ?? brand?.logoURL, let images {
         // A company's logo is public, so its request carries no session.
         ArtworkImage(loader: images, token: nil, url: logo) { phase in
           switch phase {
           case .loaded(let image):
             image
               .resizable()
-              .scaledToFit()
+              .aspectRatio(contentMode: product == nil ? .fit : .fill)
               .frame(width: size, height: size)
               .background(.white)
           case .loading where !isTiny:
@@ -51,7 +64,7 @@ struct CompanyMark: View {
   }
 
   private var letters: some View {
-    Text(verbatim: isTiny ? String(brand.initials.prefix(1)) : brand.initials)
+    Text(verbatim: initials)
       .typeStyle(
         TypeStyle(size: size * (isTiny ? 0.66 : 0.42), relativeTo: .body, weight: .semibold)
       )
@@ -63,18 +76,19 @@ struct CompanyMark: View {
   }
 
   private var fill: Color {
-    switch brand.kind {
-    case .zoonk: .muted
+    switch brand?.kind {
+    case nil, .zoonk: .muted
     case .company:
-      brand.color.map { Color(.sRGB, red: $0.red, green: $0.green, blue: $0.blue) }
+      brand?.color.map { Color(.sRGB, red: $0.red, green: $0.green, blue: $0.blue) }
         ?? Color(.foreground)
     }
   }
 
   private var ink: Color {
-    switch brand.kind {
-    case .zoonk: Color(.foreground)
-    case .company: brand.color.map { $0.takesBlackInk ? .black : .white } ?? Color(.background)
+    switch brand?.kind {
+    case nil: Color(.foreground)
+    case .zoonk: .mutedForeground
+    case .company: brand?.color.map { $0.takesBlackInk ? .black : .white } ?? Color(.background)
     }
   }
 }

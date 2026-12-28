@@ -45,7 +45,7 @@ export function toOwnSections({
   };
 }
 
-/** The posting's lines in the words the company wrote them in, in its order. */
+/** The posting's lines in the words the company wrote them in, in its order, then what it took out. */
 async function readOwnLines(
   client: TransactionClient,
   { language, openingId }: { language: string | null; openingId: string },
@@ -64,16 +64,19 @@ async function readOwnLines(
 
 /**
  * Makes `sections` say these lines. One that's still there keeps its translations and what teaches it;
- * a changed one is a new line, since neither is about its words anymore.
+ * a changed one is a new line, since neither is about its words anymore. `keepsRemoved` holds on to
+ * what's gone, so an undo brings it back whole.
  */
 export async function writeOwnLines(
   tx: TransactionClient,
   {
+    keepsRemoved = false,
     language,
     lines,
     openingId,
     sections = OPENING_SECTIONS,
   }: {
+    keepsRemoved?: boolean;
     language: string;
     lines: readonly { section: OpeningSection; text: string }[];
     openingId: string;
@@ -98,15 +101,15 @@ export async function writeOwnLines(
 
   const kept = placed.flatMap(({ id, position }) => (id ? [{ id, position }] : []));
 
-  await tx
-    .delete(tables.openingLines)
-    .where(
-      matching.openingLines({
-        id: { notIn: kept.map(({ id }) => id) },
-        openingId,
-        section: { in: [...sections] },
-      }),
-    );
+  const removed = matching.openingLines({
+    id: { notIn: kept.map(({ id }) => id) },
+    openingId,
+    section: { in: [...sections] },
+  });
+
+  await (keepsRemoved
+    ? tx.update(tables.openingLines).set({ position: null }).where(removed)
+    : tx.delete(tables.openingLines).where(removed));
 
   if (kept.length > 0) {
     // Two lines never share a place, not even while they trade it.

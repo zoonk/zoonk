@@ -152,7 +152,7 @@ extension AppRoute {
     case .statistics(let section): section?.failureScreen ?? .stats
     case .ask: .ask
     case .brands: .following
-    case .brand, .brandCourse, .job: .brand
+    case .brand, .brandCourse, .product, .job: .brand
     case .catalog, .course: .catalog
     case .search: .search
     case .session, .questionBlock: .session

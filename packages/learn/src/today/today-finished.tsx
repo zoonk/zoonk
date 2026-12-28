@@ -14,11 +14,14 @@ import { TodayStatusLine, TodayStatusSentence } from "./today-status-line";
 
 type FinishedNext = Extract<GoalNext, { status: "finished" }>;
 
-/** A lesson the learner asked to go over again, then the fights still to win, each free to start. */
+/** The day's mistakes, a lesson the learner asked to go over again, then the fights still to win. */
 function StopsLeft({ next }: { next: FinishedNext }) {
   const { actions } = useTodayScreen();
   const stageName = usePathStageName();
-  const stops = getNextStops(next).map((stop) => ({ ...stop, status: "todo" as const }));
+  // A fight that was lost or put off is as free to start as the rest.
+  const stops = getNextStops(next).map((stop) =>
+    stop.status === "skipped" ? { ...stop, status: "todo" as const } : stop,
+  );
 
   return (
     stops.length > 0 && (

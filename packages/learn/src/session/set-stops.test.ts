@@ -1,7 +1,14 @@
 import fixtures from "@zoonk/core/fixtures/goal-next.json";
 import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { assert, describe, expect, it } from "vitest";
-import { type GoalNextStudy, countSetStops, getSetLine, getSetRows, getUpNext } from "./set-stops";
+import {
+  type GoalNextStudy,
+  countSetStops,
+  getNextStops,
+  getSetLine,
+  getSetRows,
+  getUpNext,
+} from "./set-stops";
 
 function read(name: keyof typeof fixtures): GoalNextStudy {
   const next = goalNextSchema.parse(fixtures[name]);
@@ -85,7 +92,7 @@ describe(getUpNext, () => {
   });
 
   it.each(["mistakes-next", "mistakes-under-way"] as const)(
-    "starts the stage's mistakes in %s",
+    "starts the day's mistakes in %s",
     (name) => {
       const next = read(name);
 
@@ -93,12 +100,19 @@ describe(getUpNext, () => {
     },
   );
 
-  it("starts the stage's mistakes while the next lessons are prepared", () => {
+  it("starts the day's mistakes while the next lessons are prepared", () => {
     const { mistakes } = read("mistakes-next");
     const preparing = goalNextSchema.parse(fixtures.preparing);
     assert(preparing.status === "preparing");
 
     expect(getUpNext({ ...preparing, mistakes })).toStrictEqual(mistakes);
+  });
+
+  it("lists the day's mistakes on a finished plan without putting them before its way on", () => {
+    const next = goalNextSchema.parse(fixtures["mistakes-finished"]);
+
+    expect(getUpNext(next)).toBeNull();
+    expect(getNextStops(next)).toStrictEqual([next.mistakes]);
   });
 
   it("has nothing next while lessons are prepared and no mock is due", () => {

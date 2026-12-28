@@ -163,7 +163,7 @@ struct TodayGoalView: View {
       TodayPathStageSection(stage: stage, share: lessonShare)
     }
 
-    // The stage's mistakes come before its block, or before the wait for its lessons.
+    // The day's mistakes come before its block, or before the wait for its lessons.
     if let mistakes = view.next.mistakes {
       ownStop(mistakes)
     }
@@ -182,7 +182,9 @@ struct TodayGoalView: View {
       TodayFinished(next: next, busy: busy, failed: failed) { stop in
         start(stop, as: .stop(stop.key))
       }
-    case .finished, .preparing:
+    case .finished(let next, _):
+      if let mistakes = next.mistakes { ownStop(mistakes) }
+    case .preparing:
       EmptyView()
     }
   }

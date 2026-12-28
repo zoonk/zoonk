@@ -179,17 +179,19 @@ struct AskScreen: View {
       )
 
     return CompanyStepList(title: String(localized: title), company: company) {
-      CompanyBox(
-        words: $words, composer: composer,
-        example: company.map {
-          String(
-            localized: "get started with \($0.name)", table: "Brands",
-            comment:
-              "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
-          )
-        } ?? ""
-      ) { words, files in
-        send(words, files: files, replacing: request)
+      Section {
+        CompanyBox(
+          words: $words, composer: composer,
+          example: company.map {
+            String(
+              localized: "get started with \($0.name)", table: "Brands",
+              comment:
+                "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
+            )
+          } ?? ""
+        ) { words, files in
+          send(words, files: files, replacing: request)
+        }
       }
 
       if let error = work.outcome {

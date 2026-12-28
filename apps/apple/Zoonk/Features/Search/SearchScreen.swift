@@ -156,33 +156,53 @@ struct SearchScreen: View {
   @ViewBuilder
   private var catalogSection: some View {
     if let results = catalogResults {
-      Section {
-        ForEach(results.courses) { course in
-          RowLink(
-            value: CourseDestination.course(CourseReference(id: course.id, title: course.title))
-          ) {
-            Label(course.title, systemImage: "book.closed")
-          }
-        }
-
-        ForEach(results.chapters) { chapter in
-          RowLink(value: CourseDestination.chapter(ChapterReference(chapter))) {
-            Label {
-              VStack(alignment: .leading, spacing: 4) {
-                Text(withSigns: chapter.title)
-                Text(chapter.courseTitle)
-                  .typeStyle(.note)
-                  .foregroundStyle(.mutedForeground)
+      if !results.companies.isEmpty {
+        Section {
+          ForEach(results.companies) { item in
+            let route: AppRoute =
+              item.productSlug.map { .product(slug: $0, brandSlug: item.slug) }
+              ?? .brand(slug: item.slug)
+            PageLink(route: route) {
+              ListRow(item.name) {
+                RowSymbol(item.productSlug == nil ? "storefront" : "shippingbox")
+              } trailing: {
+                if let brand = item.brandName { Text(verbatim: brand) }
               }
-            } icon: {
-              Image(systemName: "rectangle.stack")
             }
           }
+        } header: {
+          SearchGroupLabel(title: Text(AppTab.brands.title))
         }
-      } header: {
-        SearchGroupLabel(
-          title: Text(
-            "In the catalog", tableName: "Search", comment: "Search results from the catalog"))
+      }
+      if !results.courses.isEmpty || !results.chapters.isEmpty {
+        Section {
+          ForEach(results.courses) { course in
+            RowLink(
+              value: CourseDestination.course(CourseReference(id: course.id, title: course.title))
+            ) {
+              Label(course.title, systemImage: "book.closed")
+            }
+          }
+
+          ForEach(results.chapters) { chapter in
+            RowLink(value: CourseDestination.chapter(ChapterReference(chapter))) {
+              Label {
+                VStack(alignment: .leading, spacing: 4) {
+                  Text(withSigns: chapter.title)
+                  Text(chapter.courseTitle)
+                    .typeStyle(.note)
+                    .foregroundStyle(.mutedForeground)
+                }
+              } icon: {
+                Image(systemName: "rectangle.stack")
+              }
+            }
+          }
+        } header: {
+          SearchGroupLabel(
+            title: Text(
+              "In the catalog", tableName: "Search", comment: "Search results from the catalog"))
+        }
       }
     }
   }

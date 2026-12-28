@@ -2,11 +2,8 @@
 
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useState } from "react";
-import { z } from "zod";
-import { getFromBrowser } from "../lib/api/browser-api";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
 
-const knownSchema = z.object({ lineIds: z.array(z.string()) });
 const NONE: ReadonlySet<string> = new Set();
 
 /** The page is the same for everyone, so what this person already knows arrives after it. */
@@ -18,16 +15,14 @@ export function useKnownLines(openingId: string): ReadonlySet<string> {
     const leaving = new AbortController();
 
     const read = async () => {
-      const response = await getFromBrowser(`/v1/me/openings/${openingId}/known-lines`);
+      // With what checks the answer, which nobody without an account downloads.
+      const { data: lineIds } = await safeAsync(async () => {
+        const { readKnownLines } = await import("./read-known-lines");
+        return readKnownLines(openingId);
+      });
 
-      const { data } = await safeAsync<unknown>(async () =>
-        response?.ok ? response.json() : null,
-      );
-
-      const lines = knownSchema.safeParse(data).data;
-
-      if (lines && !leaving.signal.aborted) {
-        setKnown({ ids: new Set(lines.lineIds), openingId });
+      if (lineIds && !leaving.signal.aborted) {
+        setKnown({ ids: new Set(lineIds), openingId });
       }
     };
 

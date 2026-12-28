@@ -15,6 +15,23 @@ enum UnknownValueScreens {
   static var fields: Set<String> { Set(checks.keys) }
 
   private static let checks: [String: @MainActor (Any) -> Bool] = [
+    "BrandOpening.employment": check(
+      Components.Schemas.NamedOpening.self, isNew: { $0.opening.employment == .unrecognized },
+      isLeftOut: { NamedJob($0).job.employment == nil }),
+    "BrandOpening.workMode": check(
+      Components.Schemas.NamedOpening.self, isNew: { $0.opening.workMode == .unrecognized },
+      isLeftOut: { NamedJob($0).job.workMode == nil }),
+    "BrandOpeningPay.period": check(
+      Components.Schemas.NamedOpening.self,
+      isNew: { $0.opening.pay?.value1.period == .unrecognized },
+      isLeftOut: { NamedJob($0).job.pay?.period == nil }),
+    "BrandOpeningSection.kind": check(
+      Components.Schemas.NamedOpening.self,
+      isNew: { $0.opening.sections.contains { $0.kind == .unrecognized } },
+      isLeftOut: { named in
+        NamedJob(named).job.sections.map(\.kind.rawValue)
+          == named.opening.sections.filter { $0.kind != .unrecognized }.map(\.kind.rawValue)
+      }),
     "BrandRequest.files.kind": check(
       BrandRequest.File.self, isNew: { !$0.isPhoto },
       isLeftOut: { String(localized: $0.label) == "Your file" }),

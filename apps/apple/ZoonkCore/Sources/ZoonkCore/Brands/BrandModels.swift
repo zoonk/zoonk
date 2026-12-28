@@ -12,6 +12,7 @@ public struct Brand: Equatable, Hashable, Identifiable, Sendable {
   public let slug: String
   public let name: String
   public let kind: Kind
+  public let isVerified: Bool
   /// What the company offers, in the app's language.
   public let line: String?
   public let logoURL: URL?
@@ -21,13 +22,15 @@ public struct Brand: Equatable, Hashable, Identifiable, Sendable {
   public let domain: String?
 
   public init(
-    id: String, slug: String, name: String, kind: Kind, line: String? = nil, logoURL: URL? = nil,
+    id: String, slug: String, name: String, kind: Kind, isVerified: Bool = false,
+    line: String? = nil, logoURL: URL? = nil,
     color: BrandColor? = nil, domain: String? = nil
   ) {
     self.id = id
     self.slug = slug
     self.name = name
     self.kind = kind
+    self.isVerified = isVerified
     self.line = line
     self.logoURL = logoURL
     self.color = color
@@ -88,46 +91,38 @@ public struct BrandColor: Equatable, Hashable, Sendable {
   }
 }
 
+public enum FollowTarget: Hashable, Sendable {
+  case brand(String)
+  case product(String)
+}
+
 public struct FollowedBrand: Equatable, Identifiable, Sendable {
-  /// Its newest course or release.
   public struct News: Equatable, Sendable {
     public let title: String
-    /// The course that teaches it; nil for a release without one.
     public let courseID: String?
-
-    public init(title: String, courseID: String?) {
+    public let openingSlug: String?
+    public init(title: String, courseID: String?, openingSlug: String? = nil) {
       self.title = title
       self.courseID = courseID
+      self.openingSlug = openingSlug
     }
   }
 
   public let brand: Brand
+  public let product: ProductSummary?
   public let productNames: [String]
   public let news: News?
-  /// `news` came out after the follow, and the person hasn't opened it.
   public internal(set) var isNew: Bool
+  public var id: FollowTarget { product.map { .product($0.id) } ?? .brand(brand.id) }
 
-  public var id: Brand.ID { brand.id }
-
-  public init(brand: Brand, productNames: [String], news: News?, isNew: Bool) {
+  public init(
+    brand: Brand, product: ProductSummary? = nil, productNames: [String], news: News?, isNew: Bool
+  ) {
     self.brand = brand
+    self.product = product
     self.productNames = productNames
     self.news = news
     self.isNew = isNew
-  }
-}
-
-public struct FollowableBrand: Equatable, Identifiable, Sendable {
-  public let brand: Brand
-  public let productNames: [String]
-  public internal(set) var follow: BrandFollow
-
-  public var id: Brand.ID { brand.id }
-
-  public init(brand: Brand, productNames: [String], needsAgreement: Bool) {
-    self.brand = brand
-    self.productNames = productNames
-    follow = BrandFollow(isFollowing: false, needsAgreement: needsAgreement)
   }
 }
 
@@ -143,49 +138,40 @@ public struct BrandFollow: Equatable, Sendable {
 }
 
 public struct FollowedBrands: Equatable, Sendable {
-  /// The newest news first.
   public internal(set) var following: [FollowedBrand]
-  /// The brands the person doesn't follow, companies that subscribe first.
-  public internal(set) var more: [FollowableBrand]
+  public let all: [Brand]
+  public let productNames: [Brand.ID: [String]]
 
-  public init(following: [FollowedBrand], more: [FollowableBrand]) {
+  public init(following: [FollowedBrand], others: [(brand: Brand, products: [String])]) {
     self.following = following
-    self.more = more
-  }
-
-  public var isEmpty: Bool { following.isEmpty && more.isEmpty }
-
-  var brands: [Brand] { following.map(\.brand) + more.map(\.brand) }
-
-  /// What each brand makes, for a search to find it by.
-  public var productNames: [Brand.ID: [String]] {
-    let named = following.map { ($0.id, $0.productNames) } + more.map { ($0.id, $0.productNames) }
-    return Dictionary(named) { first, _ in first }
-  }
-
-  func follow(of id: Brand.ID) -> BrandFollow? {
-    following.contains { $0.id == id }
-      ? BrandFollow(isFollowing: true, needsAgreement: false)
-      : more.first { $0.id == id }?.follow
+    let brands = following.filter { $0.product == nil }
+    all = (brands.map(\.brand) + others.map(\.brand)).sorted { a, b in
+      if a.isVerified != b.isVerified { return a.isVerified }
+      if a.kind != b.kind { return a.kind == .company }
+      return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
+    }
+    productNames = Dictionary(
+      brands.map { ($0.brand.id, $0.productNames) } + others.map { ($0.brand.id, $0.products) },
+      uniquingKeysWith: { first, _ in first })
   }
 }
-
-/// A course on a company's page.
 public struct BrandCourse: Equatable, Identifiable, Sendable {
   public let id: String
-  /// Its address on the company's page, which never changes.
   public let slug: String
   public let title: String
   public let line: String
-  /// Nil while its picture is being drawn.
   public let imageURL: URL?
-  /// The lessons it promises, in order.
   public let lessons: [String]
+  public let lessonCount: Int?
+  public let productID: String
   public let productName: String
-
+  public let topicID: String?
+  public let isHowTo: Bool
+  public let byZoonk: Bool
   public init(
     id: String, slug: String, title: String, line: String, imageURL: URL?, lessons: [String],
-    productName: String
+    lessonCount: Int?, productID: String, productName: String, topicID: String?, isHowTo: Bool,
+    byZoonk: Bool
   ) {
     self.id = id
     self.slug = slug
@@ -193,78 +179,111 @@ public struct BrandCourse: Equatable, Identifiable, Sendable {
     self.line = line
     self.imageURL = imageURL
     self.lessons = lessons
+    self.lessonCount = lessonCount
+    self.productID = productID
     self.productName = productName
+    self.topicID = topicID
+    self.isHowTo = isHowTo
+    self.byZoonk = byZoonk
   }
+
 }
-
-/// A company's courses on one topic.
-public struct BrandShelf: Equatable, Identifiable, Sendable {
-  /// How to use one product, its courses in the order someone needs them.
-  public struct Guide: Equatable, Identifiable, Sendable {
-    public let id: String
-    public let productName: String
-    public let courses: [BrandCourse]
-
-    public init(id: String, productName: String, courses: [BrandCourse]) {
-      self.id = id
-      self.productName = productName
-      self.courses = courses
-    }
+public struct BrandTopic: Equatable, Identifiable, Sendable {
+  public let id: String
+  public let name: String
+  public init(id: String, name: String) {
+    self.id = id
+    self.name = name
   }
 
+}
+public struct ProductSummary: Equatable, Identifiable, Sendable {
   public let id: String
-  /// The topic's name.
-  public let title: String?
-  public let courses: [BrandCourse]
-  public let guides: [Guide]
+  public let slug: String
+  public let name: String
+  public let line: String?
+  public let imageURL: URL?
+  public init(id: String, slug: String, name: String, line: String?, imageURL: URL?) {
+    self.id = id
+    self.slug = slug
+    self.name = name
+    self.line = line
+    self.imageURL = imageURL
+  }
 
-  public init(id: String, title: String?, courses: [BrandCourse], guides: [Guide]) {
+}
+public struct ProductUse: Equatable, Identifiable, Sendable {
+  public let id: String
+  public let title: String
+  public let line: String?
+  public let courses: [BrandCourse]
+  public init(id: String, title: String, line: String?, courses: [BrandCourse]) {
     self.id = id
     self.title = title
+    self.line = line
     self.courses = courses
-    self.guides = guides
   }
+
 }
-
-public struct BrandProfile: Equatable, Sendable {
-  /// A public course Zoonk wrote about something the brand makes.
-  public struct Course: Equatable, Identifiable, Sendable {
-    public let id: String
-    public let title: String
-
-    public init(id: String, title: String) {
-      self.id = id
-      self.title = title
-    }
+public struct ProductUpdate: Equatable, Identifiable, Sendable {
+  public let id: String
+  public let title: String
+  public let publishedAt: Date
+  public let isMonthOnly: Bool
+  public let courseID: String?
+  public init(id: String, title: String, publishedAt: Date, isMonthOnly: Bool, courseID: String?) {
+    self.id = id
+    self.title = title
+    self.publishedAt = publishedAt
+    self.isMonthOnly = isMonthOnly
+    self.courseID = courseID
   }
 
+}
+public struct BrandProduct: Equatable, Sendable {
+  public let summary: ProductSummary
   public let brand: Brand
-  public let productNames: [String]
-  /// The company's own courses, in its page's order; empty before it has any, or a page in the
-  /// app's language.
-  public let shelves: [BrandShelf]
-  /// The first courses of the products with too few for a guide of their own.
-  public let firstCourses: [BrandCourse]
-  public let courses: [Course]
-
+  public let website: URL?
+  public let helpURL: URL?
+  public let about: String?
+  public let uses: [ProductUse]
+  public let more: [BrandCourse]
+  public let howTo: [BrandCourse]
+  public let updates: [ProductUpdate]
   public init(
-    brand: Brand, productNames: [String], shelves: [BrandShelf],
-    firstCourses: [BrandCourse], courses: [Course]
+    summary: ProductSummary, brand: Brand, website: URL?, helpURL: URL?, about: String?,
+    uses: [ProductUse], more: [BrandCourse], howTo: [BrandCourse], updates: [ProductUpdate]
+  ) {
+    self.summary = summary
+    self.brand = brand
+    self.website = website
+    self.helpURL = helpURL
+    self.about = about
+    self.uses = uses
+    self.more = more
+    self.howTo = howTo
+    self.updates = updates
+  }
+
+}
+public struct BrandProfile: Equatable, Sendable {
+  public let brand: Brand
+  public let site: URL?
+  public let links: [URL]
+  public let products: [ProductSummary]
+  public let finder: BrandCourseFinder
+  public init(
+    brand: Brand, site: URL?, links: [URL], products: [ProductSummary], finder: BrandCourseFinder
   ) {
     self.brand = brand
-    self.productNames = productNames
-    self.shelves = shelves
-    self.firstCourses = firstCourses
-    self.courses = courses
+    self.site = site
+    self.links = links
+    self.products = products
+    self.finder = finder
   }
 
-  /// Every course on the company's page.
-  public var ownCourses: [BrandCourse] {
-    shelves.flatMap { $0.courses + $0.guides.flatMap(\.courses) } + firstCourses
-  }
 }
 
-/// What a course's address opens.
 public enum BrandCourseOpening: Equatable, Sendable {
   /// The company's page, which also draws its own wait and failure: the course left it.
   case company
@@ -273,50 +292,111 @@ public enum BrandCourseOpening: Equatable, Sendable {
   case loading
 }
 
-/// One of a company's jobs, as its list shows it.
 public struct BrandJobSummary: Equatable, Identifiable, Sendable {
   public let id: String
   public let slug: String
   public let title: String
-  /// Where the job is, as the company writes it.
-  public let place: String?
-
-  public init(id: String, slug: String, title: String, place: String?) {
+  public let places: [String]
+  public let team: String?
+  public let productIDs: [String]
+  public init(
+    id: String, slug: String, title: String, places: [String], team: String?, productIDs: [String]
+  ) {
     self.id = id
     self.slug = slug
     self.title = title
-    self.place = place
+    self.places = places
+    self.team = team
+    self.productIDs = productIDs
   }
-}
 
-public struct BrandJob: Equatable, Sendable {
+}
+public struct JobPlace: Equatable, Identifiable, Sendable {
+  public let slug: String
+  public let place: String?
+  public let applyURL: URL?
+  public init(slug: String, place: String?, applyURL: URL?) {
+    self.slug = slug
+    self.place = place
+    self.applyURL = applyURL
+  }
+  public var id: String { slug }
+}
+public struct JobLine: Equatable, Identifiable, Sendable {
+  public let id: String
+  public let text: String
+  public let lessons: Int
+  public let isListItem: Bool
+  public init(id: String, text: String, lessons: Int, isListItem: Bool) {
+    self.isListItem = isListItem
+    self.id = id
+    self.text = text
+    self.lessons = lessons
+  }
+
+}
+public struct JobSection: Equatable, Identifiable, Sendable {
+  public let kind: Kind
+  public let lines: [JobLine]
+  public init(kind: Kind, lines: [JobLine]) {
+    self.kind = kind
+    self.lines = lines
+  }
+  public enum Kind: String, Sendable { case about, does, asks, plus, offers, steps, company }
+  public var id: Kind { kind }
+}
+public struct JobPay: Equatable, Sendable {
+  public let currency: String?
+  public let minimum: Double?
+  public let maximum: Double?
+  public let period: Period?
+  public let words: String?
+  public init(
+    currency: String?, minimum: Double?, maximum: Double?, period: Period?, words: String?
+  ) {
+    self.currency = currency
+    self.minimum = minimum
+    self.maximum = maximum
+    self.period = period
+    self.words = words
+  }
+  public enum Period: String, Sendable { case hour, month, year }
+}
+public struct BrandJob: Equatable, Identifiable, Sendable {
+  public let id: String
   public let slug: String
   public let title: String
-  public let place: String?
-  public let team: String?
-  /// The company's own page to apply on.
+  public let places: [JobPlace]
   public let applyURL: URL?
-  /// What the person will do; empty until the posting's been read.
-  public let work: [String]
-  /// What the posting asks for, the same way.
-  public let asks: [String]
-  /// False once the company closed it: the plans people started from it stay.
+  public let sections: [JobSection]
+  public let language: String?
+  public let writtenIn: String?
+  public let workMode: WorkMode?
+  public let employment: Employment?
+  public let pay: JobPay?
   public let isOpen: Bool
-  /// Otherwise preparing for it takes the person's own subscription.
   public let isPaidByCompany: Bool
-
   public init(
-    slug: String, title: String, place: String?, team: String?, applyURL: URL?, work: [String],
-    asks: [String], isOpen: Bool, isPaidByCompany: Bool
+    id: String, slug: String, title: String, places: [JobPlace], applyURL: URL?,
+    sections: [JobSection], language: String?, writtenIn: String?, workMode: WorkMode?,
+    employment: Employment?, pay: JobPay?, isOpen: Bool, isPaidByCompany: Bool
   ) {
+    self.id = id
     self.slug = slug
     self.title = title
-    self.place = place
-    self.team = team
+    self.places = places
     self.applyURL = applyURL
-    self.work = work
-    self.asks = asks
+    self.sections = sections
+    self.language = language
+    self.writtenIn = writtenIn
+    self.workMode = workMode
+    self.employment = employment
+    self.pay = pay
     self.isOpen = isOpen
     self.isPaidByCompany = isPaidByCompany
+  }
+  public enum WorkMode: String, Sendable { case hybrid, onSite, remote }
+  public enum Employment: String, Sendable {
+    case contract, fullTime, internship, partTime, temporary
   }
 }

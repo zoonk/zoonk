@@ -37,8 +37,17 @@ enum AppLink: Equatable {
       query.first { $0.name == name }?.value.flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    if path.count == 3, path[0] == "b", let tab = BrandTab(rawValue: path[2]), tab != .courses {
+      return .route(.brand(slug: path[1], tab: tab))
+    }
+    if path.count == 5, path[0] == "b", path[2] == "products",
+      let tab = ProductTab(rawValue: path[4]), tab != .about
+    {
+      return .route(.product(slug: path[3], brandSlug: path[1], tab: tab))
+    }
     if path.count == 4, path[0] == "b" {
       switch path[2] {
+      case "products": return .route(.product(slug: path[3], brandSlug: path[1]))
       case "courses": return .route(.brandCourse(slug: path[3], brandSlug: path[1]))
       case "jobs": return .route(.job(slug: path[3], brandSlug: path[1]))
       default: break

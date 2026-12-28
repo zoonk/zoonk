@@ -24,19 +24,16 @@ public final class BrandsStore {
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let language: String
   @ObservationIgnored private let saves: LearnerSaves
-  @ObservationIgnored private var courses: [CourseKey: Resource<BrandCourse>] = [:]
-  @ObservationIgnored private var follows: [Brand.ID: Resource<BrandFollow>] = [:]
+  @ObservationIgnored private var products: [PageKey: Resource<BrandProduct>] = [:]
+  @ObservationIgnored private var learned: [String: Resource<Set<String>>] = [:]
+  @ObservationIgnored private var courses: [PageKey: Resource<BrandCourse>] = [:]
+  @ObservationIgnored private var follows: [FollowTarget: Resource<BrandFollow>] = [:]
   @ObservationIgnored private var jobLists: [String: Resource<[BrandJobSummary]>] = [:]
-  @ObservationIgnored private var jobs: [JobKey: Resource<BrandJob>] = [:]
+  @ObservationIgnored private var jobs: [PageKey: Resource<BrandJob>] = [:]
   @ObservationIgnored private var profiles: [String: Resource<BrandProfile>] = [:]
   @ObservationIgnored private var searches: [String: Resource<[Brand]>] = [:]
 
-  private struct CourseKey: Hashable {
-    let brandSlug: String
-    let slug: String
-  }
-
-  private struct JobKey: Hashable {
+  private struct PageKey: Hashable {
     let brandSlug: String
     let slug: String
   }
@@ -54,7 +51,7 @@ public final class BrandsStore {
     }
 
     followed = cache.resource(
-      audience: .signedIn, domains: [.followedBrands], isEmpty: \.isEmpty
+      audience: .signedIn, domains: [.followedBrands], isEmpty: \.all.isEmpty
     ) { session in
       guard let session else { return nil }
       return try await api.followed(token: session.bearerToken, language: language)
@@ -99,6 +96,24 @@ public final class BrandsStore {
     }
   }
 
+  public func product(slug: String, brandSlug: String) -> Resource<BrandProduct> {
+    products.kept(PageKey(brandSlug: brandSlug, slug: slug)) {
+      cache.resource(audience: .everyone, maxAge: Self.publicMaxAge) { [api, language] _ in
+        try await api.product(slug: slug, brandSlug: brandSlug, language: language)
+      }
+    }
+  }
+
+  public func knownLines(openingID: String) -> Resource<Set<String>> {
+    learned.kept(openingID) {
+      cache.resource(audience: .signedIn, domains: [.userProgress, .learnerModel]) {
+        [api] session in
+        guard let session else { return nil }
+        return try await api.knownLines(token: session.bearerToken, openingID: openingID)
+      }
+    }
+  }
+
   public func profile(slug: String) -> Resource<BrandProfile> {
     profiles.kept(slug) {
       cache.resource(audience: .everyone, maxAge: Self.publicMaxAge) { [api, language] _ in
@@ -114,7 +129,9 @@ public final class BrandsStore {
 
     let read = course(slug: slug, brandSlug: brandSlug)
 
-    if let course = profile.ownCourses.first(where: { $0.slug == slug }) ?? read.value {
+    if let course = profile.finder.courses.first(where: { !$0.byZoonk && $0.slug == slug })
+      ?? read.value
+    {
       return .course(course, profile.brand)
     }
 
@@ -126,14 +143,15 @@ public final class BrandsStore {
   public func reads(ofCourse slug: String, brandSlug: String) -> [any CachedResource] {
     let profile = profile(slug: brandSlug)
 
-    guard let loaded = profile.value, !loaded.ownCourses.contains(where: { $0.slug == slug })
+    guard let loaded = profile.value,
+      !loaded.finder.courses.contains(where: { !$0.byZoonk && $0.slug == slug })
     else { return [profile] }
 
     return [profile, course(slug: slug, brandSlug: brandSlug)]
   }
 
   private func course(slug: String, brandSlug: String) -> Resource<BrandCourse> {
-    let key = CourseKey(brandSlug: brandSlug, slug: slug)
+    let key = PageKey(brandSlug: brandSlug, slug: slug)
 
     return courses.kept(key) {
       cache.resource(audience: .everyone, maxAge: Self.publicMaxAge) { [api, language] _ in
@@ -151,7 +169,7 @@ public final class BrandsStore {
   }
 
   public func job(slug: String, brandSlug: String) -> Resource<BrandJob> {
-    let key = JobKey(brandSlug: brandSlug, slug: slug)
+    let key = PageKey(brandSlug: brandSlug, slug: slug)
 
     return jobs.kept(key) {
       cache.resource(audience: .everyone) { [api, language] _ in
@@ -162,7 +180,7 @@ public final class BrandsStore {
 
   /// The brand as a list already showed it, so its page opens on its name and mark.
   public func known(slug: String) -> Brand? {
-    let listed = (followed.value?.brands ?? []) + (list.value?.brands ?? [])
+    let listed = (followed.value?.all ?? []) + (list.value?.brands ?? [])
     return profile(slug: slug).value?.brand ?? listed.first { $0.slug == slug }
       ?? news.value.map(\.brand).flatMap { $0.slug == slug ? $0 : nil }
   }
@@ -172,36 +190,48 @@ public final class BrandsStore {
   public func search(_ words: String) -> Resource<[Brand]> {
     searches.kept(words) {
       cache.resource(audience: .everyone, maxAge: Self.publicMaxAge) { [api, language] _ in
-        try await api.list(language: language, query: words, cursor: nil).brands
+        var results: [Brand] = []
+        var seen = Set<Brand.ID>()
+        var cursor: String?
+        repeat {
+          try Task.checkCancellation()
+          let page = try await api.list(language: language, query: words, cursor: cursor)
+          results += page.brands.filter { seen.insert($0.id).inserted }
+          cursor = page.nextCursor
+        } while cursor != nil
+        return results
       }
     }
   }
 
-  /// Read on a brand's own page.
-  public func followState(id: Brand.ID) -> Resource<BrandFollow> {
+  /// The follow on a brand or product page.
+  public func followState(id: FollowTarget) -> Resource<BrandFollow> {
     follows.kept(id) {
       cache.resource(audience: .signedIn, domains: [.followedBrands]) { [api] session in
         guard let session else { return nil }
-        return try await api.follow(token: session.bearerToken, brandID: id)
+        return try await api.follow(token: session.bearerToken, target: id)
       }
     }
   }
 
   /// Nil until something read it: a press finds out by itself.
-  public func follow(of id: Brand.ID) -> BrandFollow? {
-    followState(id: id).value ?? followed.value?.follow(of: id)
+  public func follow(of id: FollowTarget) -> BrandFollow? {
+    if let state = followState(id: id).value { return state }
+    guard followed.value?.following.contains(where: { $0.id == id }) == true else { return nil }
+    return BrandFollow(isFollowing: true, needsAgreement: false)
   }
 
   /// `agreed` once the person accepted that the company sees their name and email.
-  public func setFollow(_ id: Brand.ID, agreed: Bool) async -> MutationResult<FollowAnswer> {
+  public func setFollow(_ id: FollowTarget, agreed: Bool) async -> MutationResult<FollowAnswer> {
     await saves.save { [self] in
       let result = await cache.mutate { identity in
-        try await api.setFollow(token: identity.bearerToken, brandID: id, agreed: agreed)
+        try await api.setFollow(token: identity.bearerToken, target: id, agreed: agreed)
       }
 
       switch result {
-      case .done(.saved): show(id) { $0 = BrandFollow(isFollowing: true, needsAgreement: false) }
-      case .done(.agreementNeeded): show(id) { $0.needsAgreement = true }
+      case .done(.saved): show(id, following: true)
+      case .done(.agreementNeeded):
+        followState(id: id).update { _ in BrandFollow(isFollowing: false, needsAgreement: true) }
       case .failed, .obsolete: break
       }
 
@@ -209,16 +239,14 @@ public final class BrandsStore {
     }
   }
 
-  public func unfollow(_ id: Brand.ID) async -> MutationResult<Void> {
+  public func unfollow(_ id: FollowTarget) async -> MutationResult<Void> {
     await saves.save { [self] in
       let result = await cache.mutate { identity in
-        try await api.unfollow(token: identity.bearerToken, brandID: id)
+        try await api.unfollow(token: identity.bearerToken, target: id)
       }
 
       if case .done = result {
-        // Unfollowing takes the agreement back, so the next follow may need it again.
-        show(id) { $0.isFollowing = false }
-        followState(id: id).invalidate()
+        show(id, following: false)
       }
 
       return result
@@ -242,10 +270,10 @@ public final class BrandsStore {
   }
 
   /// The person opened what's new from a brand. A mark that doesn't save only means its dot stays.
-  public func openNews(_ id: Brand.ID) {
+  public func openNews(_ id: FollowTarget) {
     Task {
       let result = await cache.mutate { identity in
-        try await api.markNewsSeen(token: identity.bearerToken, brandID: id)
+        try await api.markNewsSeen(token: identity.bearerToken, target: id)
       }
 
       if case .done = result {
@@ -261,25 +289,10 @@ public final class BrandsStore {
     }
   }
 
-  /// A brand followed from the list stays on its row until the list is opened again, so nothing
-  /// moves under the press.
-  private func show(_ id: Brand.ID, _ change: (inout BrandFollow) -> Void) {
-    followed.update { brands in
-      var changed = brands
-      for index in changed.more.indices where changed.more[index].id == id {
-        change(&changed.more[index].follow)
-      }
-      return changed
-    }
-    followed.invalidate(rereadsWhileShown: false)
-    sharing.invalidate()
-
-    followState(id: id).update { state in
-      var changed = state
-      change(&changed)
-      return changed
-    }
-
-    news.invalidate()
+  private func show(_ id: FollowTarget, following: Bool) {
+    let state = followState(id: id)
+    state.update { _ in BrandFollow(isFollowing: following, needsAgreement: false) }
+    // The agreement covers all of the company's pages, and ends with the last follow.
+    cache.invalidate([.followedBrands])
   }
 }

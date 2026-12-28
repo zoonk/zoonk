@@ -1,8 +1,8 @@
 import SwiftUI
 
 extension CompanyPlanStart {
-  /// What a job's bar says over its actions: what starting does, or what stopped it.
-  func note(for job: BrandJob, at company: Brand) -> BarNote? {
+  /// What a job's bar says over its actions: what stopped it.
+  var jobNote: BarNote? {
     switch stop {
     case .subscribe:
       BarNote(
@@ -15,16 +15,22 @@ extension CompanyPlanStart {
       error.companyNote
     case .closed, .gone:
       nil
-    case nil where job.isPaidByCompany:
-      BarNote(
-        LocalizedStringResource(
-          "\(company.name) pays for your lessons and will see that you’re preparing.",
-          table: "Brands",
-          comment:
-            "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. The value is its name. The company sees nothing until they press it: keep the future."
-        ), tone: .status, reports: nil)
-    case nil:
-      BarNote(
+    case nil: nil
+    }
+  }
+  func note(for job: BrandJob, at company: Brand) -> BarNote? {
+    if stop != nil { return jobNote }
+    if job.isPaidByCompany {
+      return
+        BarNote(
+          LocalizedStringResource(
+            "\(company.name) pays for your lessons and will see that you’re preparing.",
+            table: "Brands",
+            comment:
+              "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. The value is its name. The company sees nothing until they press it: keep the future."
+          ), tone: .status, reports: nil)
+    } else {
+      return BarNote(
         LocalizedStringResource(
           "\(company.name) will see that you’re preparing.", table: "Brands",
           comment:
@@ -78,7 +84,7 @@ struct OpenJobsButton: View {
   var body: some View {
     if store.jobs(brandSlug: company.slug).value?.contains(where: { $0.slug != job.slug }) == true {
       Button {
-        router.open(.brand(slug: company.slug))
+        router.open(.brand(slug: company.slug, tab: .jobs))
       } label: {
         Text(
           "See open jobs", tableName: "Brands",

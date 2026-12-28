@@ -45,6 +45,7 @@ function getSignedUpUserWhere({ search }: { search?: string }) {
   return {
     ...(search && getUserSearchWhere({ search })),
     isAnonymous: false,
+    storeReviewer: false,
   } satisfies Filter<"users">;
 }
 

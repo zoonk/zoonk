@@ -15,6 +15,7 @@ import {
 } from "@zoonk/ui/components/dropdown-menu";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { ProfileHeader } from "../profile/profile-header";
 import { CompanyMain } from "./company-main";
@@ -98,6 +99,8 @@ export function JobClient({
   const t = useExtracted();
   const { company } = useLearnerSite();
   const { busy, start, stop } = useStartPlan({ companySlug, jobSlug: job.slug });
+  /** The opening in the place someone picked, for a job in several: another try is for the same one. */
+  const [picked, setPicked] = useState(job.slug);
   const known = useKnownLines(job.id);
   const isOpen = job.isOpen && stop?.kind !== "closed";
   const hasOtherJobs = stop?.kind === "closed" ? stop.hasOpenJobs : true;
@@ -114,11 +117,21 @@ export function JobClient({
         <PlacesMenu
           places={job.places}
           render={<Button className="grow lg:grow-0" size="lg" />}
-          toItem={({ slug }) => ({ onClick: () => start(slug) })}
+          toItem={({ slug }) => ({
+            onClick: () => {
+              setPicked(slug);
+              start(slug);
+            },
+          })}
           trigger={ready}
         />
       ) : (
-        <PrepareAction busy={busy} onPrepare={start} stop={stop} upgradeHref={upgradeHref}>
+        <PrepareAction
+          busy={busy}
+          onPrepare={() => start(picked)}
+          stop={stop}
+          upgradeHref={upgradeHref}
+        >
           {ready}
         </PrepareAction>
       )}
