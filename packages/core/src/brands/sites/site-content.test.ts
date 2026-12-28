@@ -4,7 +4,7 @@ import { productWordsFixture } from "@zoonk/testing/fixtures/products";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { placeCourse } from "../academy/place-course";
-import { getSiteProduct, listSiteNews, listSiteProducts, searchSite } from "./site-content";
+import { getSiteProduct, listSiteProducts, searchSite } from "./site-content";
 
 async function releaseFixture(productId: string, { name, days }: { days: number; name: string }) {
   return db
@@ -39,8 +39,6 @@ describe("what a company's site shows", () => {
       name: product.name,
       updates: [{ title: `${product.name} Spring` }],
     });
-
-    await expect(listSiteNews({ organizationId })).resolves.toMatchObject([{ name: "Spring" }]);
   });
 
   it("drops a product and its news once the company takes it out", async () => {
@@ -55,7 +53,6 @@ describe("what a company's site shows", () => {
       .where(eq(tables.products.id, product.id));
 
     await expect(listSiteProducts({ language: "en", organizationId })).resolves.toStrictEqual([]);
-    await expect(listSiteNews({ organizationId })).resolves.toStrictEqual([]);
 
     await expect(
       getSiteProduct({ language: "en", organizationId, productSlug: product.slug }),

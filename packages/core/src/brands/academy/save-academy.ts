@@ -14,7 +14,6 @@ import { type LibraryProvenance, toProvenanceData } from "../../library/_utils/l
 import { oweTopics } from "../words/owe-words";
 import { type ClaimedAcademy, type ClaimedCourse } from "./keep-academy-claims";
 import { findLastPlace } from "./last-place";
-import { OWN_LIST_COURSES } from "./own-list";
 
 type Page = { language: string; organizationId: string };
 
@@ -152,8 +151,8 @@ async function answerQuestions(
 export type SavedCourse = { courseId: string; picture: string };
 
 /**
- * Adds one group's courses to the page, and says which of them show a picture: a product with enough
- * courses for a list of its own shows them as a list. Saved again, the group is found as it was.
+ * Adds one group's courses to the page, each with the picture it's owed. Saved again, the group is
+ * found as it was.
  */
 export async function saveAcademyGroup(
   tx: TransactionClient,
@@ -224,14 +223,5 @@ export async function saveAcademyGroup(
   await oweTopics(tx, organizationId);
   await answerQuestions(tx, { courseIds: saved.map(({ courseId }) => courseId), language });
 
-  const [first] = courses;
-  const productId = first && products.get(first.product);
-
-  const isList =
-    kind === "howTo" &&
-    productId !== undefined &&
-    (await tx.$count(tables.academyCourses, matching.academyCourses({ kind, productId }))) >=
-      OWN_LIST_COURSES;
-
-  return isList ? [] : saved;
+  return saved;
 }

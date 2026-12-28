@@ -5,7 +5,7 @@ import { normalizeString, toSlug } from "@zoonk/utils/string";
 export const START_TOPIC = "start";
 
 /** Fewer courses than this are all on screen at once, so topics would only be one more thing to read. */
-const COURSES_WITH_TOPICS = 8;
+export const COURSES_WITH_TOPICS = 8;
 
 export type CourseTopic = { id: string; name: string; slug: string };
 
