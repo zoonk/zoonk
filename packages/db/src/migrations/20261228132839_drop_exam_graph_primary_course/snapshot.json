@@ -1,0 +1,25 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "53587fb4-322a-4bd3-bad0-e0adba9e0679",
+  "prevIds": ["b14e9a7e-66a0-4460-a1ab-49e7c771e1b1"],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "localized_exam_skill_graphs", "primary_course_id"],
+      "writes": [
+        "s|col|public.localized_exam_skill_graphs.primary_course_id",
+        "n|col|public.localized_exam_skill_graphs.primary_course_id",
+        "e|col|public.localized_exam_skill_graphs.primary_course_id"
+      ],
+      "reads": ["n|tbl|public.localized_exam_skill_graphs", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"localized_exam_skill_graphs\",\"primary_course_id\"]"
+    }
+  ]
+}

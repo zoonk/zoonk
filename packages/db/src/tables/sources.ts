@@ -17,7 +17,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { courses } from "./courses";
 import {
   contentReviewStatus,
@@ -426,7 +426,6 @@ export const examSkillGraphs = pgTable(
     model: text().notNull(),
     promptVersion: text("prompt_version").notNull(),
     runId: text("run_id").notNull(),
-    ...unused({ primaryCourseId: uuid("primary_course_id") }),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
       .$defaultFn(appNow)
