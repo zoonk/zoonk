@@ -102,6 +102,8 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
+      // Next writes the pages for any other address last, and at 25 a worker most workers would sit idle.
+      staticGenerationMinPagesPerWorker: 1,
       turbopackFileSystemCacheForBuild:
         !isThrowawayBuild && !process.env.VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD,
       turbopackRustReactCompiler: true,
