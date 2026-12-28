@@ -202,7 +202,7 @@ internal fun TeacherDay(
     }
 }
 
-/** Whoever runs a school without teaching has its day on the web, which the phone can't read, so it never says nothing waits. */
+/** With no class of theirs and no day to draw, such as a school still being set up, what waits for them is on the web's Today. */
 @Composable
 private fun WholeSchool() {
     val openSchoolPage = rememberOpenSchoolPage()

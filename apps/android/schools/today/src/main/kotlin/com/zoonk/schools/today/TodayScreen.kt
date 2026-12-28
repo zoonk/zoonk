@@ -2,6 +2,8 @@ package com.zoonk.schools.today
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -11,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.ApiError
@@ -22,12 +25,14 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
+import com.zoonk.schools.api.models.SchoolAreaAction
 import com.zoonk.schools.api.models.WhoAmIOutput
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.AttendanceStore
@@ -66,6 +71,8 @@ fun TodayScreen(
     }
 }
 
+private const val ATTENDANCE = "attendance"
+
 /** A teacher's own children come under their day, from whichever school they go to. */
 @Composable
 private fun AdultDay(
@@ -86,15 +93,38 @@ private fun AdultDay(
     val hasTown =
         who.schools.any { it.kind == WhoAmIOutputSchoolsInner.Kind.NETWORK && ("classes" in it.areas || "rounds" in it.areas) }
     val town = if (hasTown) store.town.collectShown().value else null
-    // An empty day says so only once the town's own is empty too.
-    val hasMore = town != null && (town as? LoadState.Loaded)?.value?.run { schools.isEmpty() && tests.isEmpty() } != true
-    val beside = listOfNotNull(store.town.takeIf { hasTown }, store.family.takeIf { hasFamily })
+    // The day of the school their menu shows. Whoever has only some of its classes is answered with nothing.
+    val school = LocalPeopleHere.current.school?.takeIf { it.kind == WhoAmIOutputSchoolsInner.Kind.SCHOOL && ATTENDANCE in it.areas }
+    val classes = school?.let { store.school(it.id) }
+    val classesRead = classes?.collectShown()?.value
+    val hasNoClasses = classesRead == LoadState.Empty || (classesRead as? LoadState.Loaded)?.value?.classes?.isEmpty() == true
+    // An empty day says so only once the town's own and the school's are empty too.
+    val hasMore =
+        (town != null && (town as? LoadState.Loaded)?.value?.run { schools.isEmpty() && tests.isEmpty() } != true) ||
+            (classes != null && !hasNoClasses)
+    val beside = listOfNotNull(store.town.takeIf { hasTown }, classes, store.family.takeIf { hasFamily })
     val ownDay: @Composable (ListTodayOutput) -> Unit = {
         TeacherDay(it, onPhone, isOffline, howItWent, navigator, hasMore)
         when (town) {
             is LoadState.Loaded -> TownDay(town.value, navigator)
             is LoadState.Failed -> DidNotLoad(onRetry = { scope.launch { store.town.refresh() } })
             else -> Unit
+        }
+        when (classesRead) {
+            is LoadState.Loaded -> {
+                if (!hasNoClasses) ClassesToday(classesRead.value, school.areas[ATTENDANCE] == SchoolAreaAction.CHANGE, navigator)
+            }
+
+            is LoadState.Failed -> {
+                DidNotLoad(onRetry = { scope.launch { classes.refresh() } })
+            }
+
+            // Whoever teaches has their own day to look at, and may never have the school's.
+            LoadState.Idle, LoadState.Loading -> {
+                if (!it.hasClasses) Skeleton(Modifier.fillMaxWidth().height(120.dp))
+            }
+
+            else -> {}
         }
     }
     when {

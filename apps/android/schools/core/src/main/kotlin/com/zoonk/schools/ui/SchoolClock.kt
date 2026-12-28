@@ -75,21 +75,23 @@ fun showPastDay(
 }
 
 /**
- * When a test is. [last] is its day as its page says one: the only one, or the one it stays open until. Before it
- * opens, both ends show, and once it did, how long there still is.
+ * When a test is: its [day], or its first and last before it opens, and how long there still is once it did. As the web's
+ * `useTestDays`.
  */
 @Composable
 fun showTestDays(
-    last: String,
     day: LocalDate,
+    /** The day it opens, for one that stays open until [day]. */
     opensOn: LocalDate?,
     today: LocalDate,
-): String =
-    when {
+): String {
+    val last = showNearDay(day, today)
+    return when {
         opensOn == null || day <= today -> last.labelCased(currentLocale())
-        opensOn > today -> "${showComingDay(opensOn, today, currentLocale())} – $last"
+        opensOn > today -> "${showNearDay(opensOn, today)} – $last".labelCased(currentLocale())
         else -> stringResource(R.string.school_until, last)
     }
+}
 
 /** A school's `HH:mm`, as the web writes it. */
 @Composable

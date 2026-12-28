@@ -46,7 +46,7 @@ private fun ComingRow(
             ListChildrenOutputInnerComingInner.Kind.WORK -> ZoonkR.drawable.ic_menu_book
             else -> R.drawable.ic_event_busy
         },
-        showTestDays(showNearDay(day, today), day, coming.opensOn?.toJavaLocalDate(), today),
+        showTestDays(day, coming.opensOn?.toJavaLocalDate(), today),
     )
 }
 

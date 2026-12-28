@@ -1,5 +1,7 @@
 package com.zoonk.schools.data
 
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionKind
 import com.zoonk.android.feature.feedback.FeedbackApi
@@ -15,6 +17,8 @@ import com.zoonk.schools.api.models.OpenTownOutput
 import com.zoonk.schools.api.models.OpenTownSchoolInput
 import com.zoonk.schools.api.models.OpenTownSchoolOutput
 import com.zoonk.schools.api.models.SayHowItWentInput
+import com.zoonk.schools.api.models.SeeSchoolDayInput
+import com.zoonk.schools.api.models.SeeSchoolDayOutput
 import com.zoonk.schools.api.models.SendBoardPhotoInput
 import com.zoonk.schools.api.models.WhoAmIOutput
 import com.zoonk.schools.api.models.WriteToZoonkInput
@@ -79,6 +83,17 @@ class LiveTodayApi(
         session: AuthenticatedSession,
         schoolId: String,
     ): OpenTownSchoolOutput = api.ask(session) { tasks.openTownSchool(OpenTownSchoolInput(UUID.fromString(schoolId))) }.data
+
+    override suspend fun school(
+        session: AuthenticatedSession,
+        schoolId: String,
+    ): SeeSchoolDayOutput? =
+        try {
+            api.ask(session) { attendance.seeSchoolDay(SeeSchoolDayInput(UUID.fromString(schoolId))) }.data
+        } catch (e: ApiException) {
+            // Someone with only some of its classes is answered as if it weren't there.
+            if (e.error == ApiError.NotFound) null else throw e
+        }
 
     override suspend fun student(session: AuthenticatedSession): OpenMyDayOutput = api.ask(session) { tasks.openMyDay(NOTHING_SENT) }.data
 

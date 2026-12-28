@@ -24,6 +24,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.labelCased
 import com.zoonk.schools.R
@@ -51,7 +52,6 @@ import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.TopCard
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.schoolSubject
-import com.zoonk.schools.ui.showComingDay
 import com.zoonk.schools.ui.showNearDay
 import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
@@ -75,7 +75,7 @@ fun ColumnScope.StudentDay(
         item.dueOn
             ?.let(LocalDate::parse)
             ?.takeIf { it >= today }
-            ?.let { showTestDays(showComingDay(it, today, locale), it, item.opensOn?.let(LocalDate::parse), today) }
+            ?.let { showTestDays(it, item.opensOn?.let(LocalDate::parse), today) }
     }
     val first = day.top ?: day.next.firstOrNull()
     val others = if (day.top == null) day.next.drop(1) else day.next
@@ -89,7 +89,7 @@ fun ColumnScope.StudentDay(
 
     if (hasLessons || hasCard) {
         WithBuddy(hasCard) {
-            if (first != null && !isAwayFirst) ItemCard(first, day.languages, opener, today)
+            if (first != null && !isAwayFirst) ItemCard(first, day.languages, opener, days = dueDay(first))
             if (catchUp != null) {
                 val days = catchUp.joinToString { formatDate(LocalDate.parse(it.day), locale, DateStyle.Weekday, today) }
                 CatchUpCard(days, hasMissed, isFirst = isAwayFirst, onOpen = { navigator.open(CatchUpPage) })
@@ -166,23 +166,19 @@ private fun Modifier.above() =
 private val STANDING_HEIGHT = 64.dp
 private val CHEER_HEIGHT = 112.dp
 
-/** The one thing to do now. */
+/** The one thing to do now, how long it takes and how long there still is. */
 @Composable
 private fun ItemCard(
     item: DayItem,
     languages: List<String>,
     opener: ItemOpener,
-    today: LocalDate,
+    days: String?,
 ) {
-    // How long there still is matters only for a test they don't have to take today.
-    val lastDay = item.dueOn?.let(LocalDate::parse)?.takeIf { item.opensOn != null && it > today }
+    val detail = factsLine(item.minutes?.let { stringResource(R.string.school_today_minutes, it.toInt()) }, days)
     TopCard {
         SubjectLabel(schoolSubject(item.subject.key), item.subject.name.readName(currentLocale().language, languages))
         Text(item.title, style = MaterialTheme.typography.headlineSmall)
-        item.minutes?.let { DayDetail(stringResource(R.string.school_today_minutes, it.toInt())) }
-        lastDay?.let {
-            DayDetail(showTestDays(showComingDay(it, today, currentLocale()), it, item.opensOn?.let(LocalDate::parse), today))
-        }
+        if (detail.isNotEmpty()) DayDetail(detail)
         StartButton(item, opener, Modifier.padding(top = 8.dp).fillMaxWidth())
     }
 }
