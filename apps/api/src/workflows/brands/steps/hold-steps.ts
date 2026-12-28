@@ -15,6 +15,7 @@ export async function holdLessonWritingStep({
   lessonId,
 }: {
   analytics?: ContentAnalytics;
+  /** The plan it's written ahead for. */
   goalId?: string;
   lessonId: string;
 }): Promise<string | null> {
@@ -22,6 +23,7 @@ export async function holdLessonWritingStep({
 
   return holdLessonWriting({
     goalId: goalId ?? analytics?.goalId,
+    isAhead: goalId !== undefined,
     lessonId,
     userId: analytics?.distinctId,
   });

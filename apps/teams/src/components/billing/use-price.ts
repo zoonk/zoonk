@@ -2,18 +2,8 @@
 
 import { type Offer } from "@/lib/billing";
 import { useExtracted } from "next-intl";
+import { SMALLEST_TEAM } from "./count-on-plan";
 import { useMoney } from "./use-money";
-
-/** One person alone is free, and from the second on everybody counts. */
-const SMALLEST_TEAM = 2;
-
-/** Everybody the first bill is for: whoever got a yes comes in the moment the plan starts. */
-export function countOnPlan(
-  { people, waiting }: Pick<Offer, "people" | "waiting">,
-  added = 0,
-): number {
-  return Math.max(people + waiting + added, SMALLEST_TEAM);
-}
 
 function toMonth(people: number, cents: number): number {
   return people < SMALLEST_TEAM ? 0 : people * cents;

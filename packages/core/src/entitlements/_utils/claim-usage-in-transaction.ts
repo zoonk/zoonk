@@ -154,7 +154,7 @@ async function takesGuestSpend({
   );
 }
 
-/** The start a rewrite renews names its writer and who pays again, so others who want the lesson join it. */
+/** The start a rewrite renews names its writer again, so others who want the lesson join it. */
 async function recordUse({
   rewritten,
   transaction,
@@ -169,7 +169,7 @@ async function recordUse({
   if (rewritten) {
     await transaction
       .update(tables.usageRecords)
-      .set({ generated: true, sponsorOrganizationId: values.sponsorOrganizationId ?? null })
+      .set({ generated: true })
       .where(eq(tables.usageRecords.id, rewritten.id));
   }
 

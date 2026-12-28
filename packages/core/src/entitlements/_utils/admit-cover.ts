@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { type BrandHold, type TransactionClient, type UsageKind } from "@zoonk/db";
 import { LESSON_HOLD_MICROS, toWorkKey } from "../../brands/billing/_utils/bill-amounts";
 import { type HoldAsk } from "../../brands/billing/holds";
-import { type OwnLearningHold, holdOwnLearning } from "../../teams/cover/hold-own-learning";
+import { holdOwnLearning } from "../../teams/cover/hold-own-learning";
 import { type UsageDecision } from "../contract";
 import { type AdmittedSponsor, toUsageHold } from "./admit-sponsor";
 import { type EntitlementViewer } from "./entitlement-viewer";
@@ -62,7 +62,7 @@ export function findOwnHold(
     userId,
   }: OwnUse & {
     /** Only on this company's bill, for whoever worked for another one before. */
-    organizationId?: string;
+    organizationId: string;
     userId: string;
   },
 ): Promise<BrandHold | null> {
@@ -72,13 +72,33 @@ export function findOwnHold(
     .findFirst({
       orderBy: { id: "desc" },
       where: {
-        ...(organizationId && { organizationId }),
+        organizationId,
         settledAt: { isNull: true },
         userId,
         workKey: { like: `${toWorkKey(work, `${id}:`)}%` },
       },
     })
     .then((row) => row ?? null);
+}
+
+/**
+ * What companies set aside for a lesson of ours that's being written, the newest first. One request at a time is
+ * admitted for a lesson, and what it set aside ends with its writing, so an open one says who pays.
+ */
+export function listAskedLessonHolds(
+  db: TransactionClient,
+  lessonId: string,
+): Promise<Pick<BrandHold, "id">[]> {
+  return db.query.brandHolds.findMany({
+    columns: { id: true },
+    orderBy: { id: "desc" },
+    where: {
+      settledAt: { isNull: true },
+      // One nobody picked is a course a company has written, which its own work pays for.
+      userId: { isNotNull: true },
+      workKey: { like: `${toWorkKey("lesson", `${lessonId}:`)}%` },
+    },
+  });
 }
 
 /** Whether this company pays for a lesson they started, so what goes on in it is its own to finish. */
@@ -98,42 +118,6 @@ export async function isPaidStart(
     : null;
 
   return start?.sponsorOrganizationId === organizationId;
-}
-
-/** Sets money aside again for work that starts over under a claim its company already admitted. */
-export function holdOwnAgain(
-  tx: TransactionClient,
-  {
-    costMicros,
-    goalId,
-    kind,
-    lessonId,
-    now,
-    organizationId,
-    started,
-    targetId,
-    userId,
-  }: OwnUse & {
-    costMicros: number;
-    goalId?: string | null;
-    lessonId?: string | null;
-    now: Date;
-    organizationId: string;
-    /** The company admitted it before, so a full bill doesn't stop it. */
-    started: boolean;
-    userId: string;
-  },
-): Promise<OwnLearningHold> {
-  return holdOwnLearning(tx, {
-    asks: listOwnAsks({ costMicros, generated: true, kind, targetId }),
-    goalId,
-    kind,
-    lessonId,
-    now,
-    organizationId,
-    started,
-    userId,
-  });
 }
 
 /** `waits`: their own free plan answers first, and `decision` once it has nothing left. */

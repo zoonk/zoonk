@@ -1,7 +1,10 @@
 import "server-only";
 import { type Lesson, type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { inTurn } from "../../_utils/in-turn";
+import { settleHoldInWrite } from "../../brands/billing/charges";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { listAskedLessonHolds } from "../../entitlements/_utils/admit-cover";
 import { endLessonWriting } from "../../entitlements/_utils/release-unplayed-lessons";
 import { goOnWithout } from "../../teams/lessons/go-on-without";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
@@ -149,6 +152,11 @@ export async function completeLessonContent({
   return lesson?.contentStatus === "completed" && lesson.contentRunId === workflowRunId;
 }
 
+/** Nothing was made, so the next request finds the money there again, and never a hold that isn't its own. */
+async function giveBackAskedHolds(tx: TransactionClient, lessonId: string): Promise<void> {
+  await inTurn(await listAskedLessonHolds(tx, lessonId), ({ id }) => settleHoldInWrite(tx, id));
+}
+
 export async function releaseStaleLessonClaims({
   lessonId,
   setAside = false,
@@ -181,6 +189,11 @@ export async function releaseStaleLessonClaims({
     }
 
     const tags = content.rowCount ? await endLessonWriting(tx, lessonId) : [];
+
+    if (content.rowCount) {
+      await giveBackAskedHolds(tx, lessonId);
+    }
+
     return { released: Boolean(content.rowCount || spec.rowCount), tags };
   });
 
