@@ -1,11 +1,8 @@
 import "server-only";
 import { asc, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag } from "next/cache";
-import { siteTag } from "../../cache/tags";
 import { type BrandRefusal } from "../_utils/brand-actor";
-import { getBrandReader } from "../_utils/brand-reader";
-import { type TeamPage, readTeamPage } from "../_utils/team-page";
+import { type TeamPage, openTeamPage } from "../_utils/team-page";
 import { type TeamTopic, listTeamTopics } from "../academy/team-topics";
 
 type Place = Pick<TeamPage, "language" | "languages" | "pageId">;
@@ -23,15 +20,13 @@ export async function listTeamProducts({
 > {
   "use cache: private";
 
-  const reader = await getBrandReader(company);
+  const opened = await openTeamPage({ asked, company });
 
-  if (reader.status !== "ready") {
-    return reader;
+  if (opened.status !== "ready") {
+    return opened;
   }
 
-  const { organizationId } = reader;
-  cacheTag(siteTag(organizationId));
-  const { language, languages, pageId, products } = await readTeamPage({ asked, organizationId });
+  const { language, languages, pageId, products } = opened.page;
 
   const words = await db.query.productWords.findMany({
     columns: { line: true, productId: true },
@@ -94,34 +89,33 @@ export async function getTeamProduct({
 }): Promise<BrandRefusal | (TeamProduct & { status: "ready" })> {
   "use cache: private";
 
-  const reader = await getBrandReader(company);
+  const opened = await openTeamPage({ asked, company });
 
-  if (reader.status !== "ready") {
-    return reader;
+  if (opened.status !== "ready") {
+    return opened;
   }
 
-  const { organizationId } = reader;
-  cacheTag(siteTag(organizationId));
+  const {
+    organizationId,
+    page: { language, languages, pageId },
+  } = opened;
 
-  const [{ language, languages, pageId }, found] = await Promise.all([
-    readTeamPage({ asked, organizationId }),
-    isUuid(productId)
-      ? db.query.products.findFirst({
-          columns: { id: true, imageUrl: true, name: true, slug: true },
-          where: { archivedAt: { isNull: true }, id: productId, organizationId },
-          with: {
-            uses: {
-              orderBy: (row) => [asc(row.position), asc(row.id)],
-              with: { words: { orderBy: { language: "asc" } } },
-            },
-            words: {
-              columns: { about: true, language: true, line: true },
-              orderBy: { language: "asc" },
-            },
+  const found = isUuid(productId)
+    ? await db.query.products.findFirst({
+        columns: { id: true, imageUrl: true, name: true, slug: true },
+        where: { archivedAt: { isNull: true }, id: productId, organizationId },
+        with: {
+          uses: {
+            orderBy: (row) => [asc(row.position), asc(row.id)],
+            with: { words: { orderBy: { language: "asc" } } },
           },
-        })
-      : undefined,
-  ]);
+          words: {
+            columns: { about: true, language: true, line: true },
+            orderBy: { language: "asc" },
+          },
+        },
+      })
+    : undefined;
 
   if (!found) {
     return { status: "notFound" };

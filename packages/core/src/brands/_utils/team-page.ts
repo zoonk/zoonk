@@ -1,14 +1,12 @@
+import "server-only";
 import { db, foundRow } from "@zoonk/db";
+import { cacheTag } from "next/cache";
+import { siteTag } from "../../cache/tags";
 import { PRODUCT_ORDER } from "../products/product-order";
+import { type BrandRefusal } from "./brand-actor";
+import { getBrandReader } from "./brand-reader";
 
-/** A company's page in the language its team is changing, or in its main one. */
-export async function readTeamPage({
-  asked,
-  organizationId,
-}: {
-  asked?: string;
-  organizationId: string;
-}) {
+async function readPage({ asked, organizationId }: { asked?: string; organizationId: string }) {
   const { brandPages, brandSite, products } = foundRow(
     await db.query.organizations.findFirst({
       columns: {},
@@ -41,4 +39,26 @@ export async function readTeamPage({
   };
 }
 
-export type TeamPage = Awaited<ReturnType<typeof readTeamPage>>;
+export type TeamPage = Awaited<ReturnType<typeof readPage>>;
+
+/**
+ * The page someone on its team is changing, in the language they asked for or in its main one. Its
+ * caller is a private cached read, which this tags with the page.
+ */
+export async function openTeamPage({
+  asked,
+  company,
+}: {
+  asked?: string;
+  company?: string;
+}): Promise<BrandRefusal | { organizationId: string; page: TeamPage; status: "ready" }> {
+  const reader = await getBrandReader(company);
+
+  if (reader.status !== "ready") {
+    return reader;
+  }
+
+  const { organizationId } = reader;
+  cacheTag(siteTag(organizationId));
+  return { organizationId, page: await readPage({ asked, organizationId }), status: "ready" };
+}

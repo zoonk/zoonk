@@ -1,10 +1,7 @@
 import "server-only";
 import { db, matching, tables } from "@zoonk/db";
-import { cacheTag } from "next/cache";
-import { siteTag } from "../../cache/tags";
 import { type BrandRefusal } from "../_utils/brand-actor";
-import { getBrandReader } from "../_utils/brand-reader";
-import { type TeamPage, readTeamPage } from "../_utils/team-page";
+import { type TeamPage, openTeamPage } from "../_utils/team-page";
 import { type TeamAcademy, readTeamAcademy } from "./read-team-academy";
 
 export type { TeamCourse } from "./read-team-academy";
@@ -51,20 +48,16 @@ export async function getBrandAcademy({
 > {
   "use cache: private";
 
-  const reader = await getBrandReader(company);
+  const opened = await openTeamPage({ asked, company });
 
-  if (reader.status !== "ready") {
-    return reader;
+  if (opened.status !== "ready") {
+    return opened;
   }
 
-  const { organizationId } = reader;
-  cacheTag(siteTag(organizationId));
-
-  const page = await readTeamPage({ asked, organizationId });
-  const { language } = page;
+  const { organizationId, page } = opened;
 
   const [academy, waiting] = await Promise.all([
-    readTeamAcademy({ language, organizationId }),
+    readTeamAcademy({ language: page.language, organizationId }),
     findWaiting(organizationId),
   ]);
 

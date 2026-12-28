@@ -1079,10 +1079,31 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Tómate un breve descanso. Puedes volver a intentarlo en {minutes, plural, one {# minuto} other {# minutos}}."
 
+#: src/_components/sortable-groups-drag.tsx
 #: src/_components/sortable-list-drag.tsx
 msgctxt "TkDZ5b"
 msgid "Stopped moving {item}. It stays where it was."
 msgstr "Se canceló el movimiento de {item}. Se queda donde estaba."
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "a3yMk6"
+msgid "{item} dropped at position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "InmULr"
+msgid "{item} is over position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "m9PwVR"
+msgid "Picked up {item} at position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-list-drag.tsx
+msgctxt "NNTjVW"
+msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
+msgstr "Para mover un elemento, presiona la barra espaciadora o Enter, usa las flechas para moverlo y vuelve a presionar la barra espaciadora o Enter para soltarlo. Presiona Escape para cancelar."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
@@ -1098,11 +1119,6 @@ msgstr "{item} está sobre la posición {position}."
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "Levantaste {item} de la posición {position}."
-
-#: src/_components/sortable-list-drag.tsx
-msgctxt "NNTjVW"
-msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
-msgstr "Para mover un elemento, presiona la barra espaciadora o Enter, usa las flechas para moverlo y vuelve a presionar la barra espaciadora o Enter para soltarlo. Presiona Escape para cancelar."
 
 #. {date} is a month and year, like "May 2026".
 #: src/_components/sources-chip.tsx

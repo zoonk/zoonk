@@ -49,7 +49,6 @@ function HowToRows({
             <PageCourseRow
               {...look}
               course={course}
-              isAlone={courses.length === 1}
               isWaiting={waiting.includes(id)}
               moves={{
                 onDown: index < courses.length - 1 ? () => moveTo(index + 1) : undefined,
@@ -186,7 +185,6 @@ export function PageCourses({
               <PageCourseRow
                 {...look}
                 course={course}
-                isAlone={count === 1}
                 isWaiting={waiting.includes(id)}
                 moves={{
                   onDown:
