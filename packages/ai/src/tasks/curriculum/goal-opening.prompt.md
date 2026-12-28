@@ -104,7 +104,7 @@ For `skill`:
 For each lesson:
 
 - `title`: the canonical, searchable name of its topic, the way a serious learner would search for it.{{#language}} For a language, the part of the situation it teaches, such as "Greetings and farewells" or "Saying where you're from".{{/language}}
-- `description`: one plain sentence on what the lesson covers and why it's useful. Don't start with "Introduces", "Presents", "Explains" or "Covers".
+- `description`: one plain sentence on what the lesson covers and why it's useful. Don't start with "Introduces", "Presents", "Explains" or "Covers".{{#language}} Say what the learner does in the situation without naming words or phrases of {{TARGET_LANGUAGE}}: they can't read them yet, and the lesson's own are chosen when it's written.{{/language}}
 - `canDo`: what the learner can do afterwards, a short action worded in `VERB_FORM`, up to 12 words.
 - `estimatedMinutes`: 2 to 5.
 - `skills`: the 1 to 3 skills the lesson teaches, each an action worded in `VERB_FORM`, up to 8 words, named generically.

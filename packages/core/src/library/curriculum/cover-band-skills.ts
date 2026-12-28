@@ -23,7 +23,7 @@ export async function coverBandSkills({
   const asked = [...plan.skills, ...plan.extensions.map((extension) => extension.skill)];
 
   const chapters =
-    plan.isNewBand || scope.ownerId || asked.length === 0
+    plan.writesWholeBand || scope.ownerId || asked.length === 0
       ? []
       : await loadBandChapters({
           courseId,

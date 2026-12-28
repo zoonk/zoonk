@@ -3,8 +3,7 @@ import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it } from "vitest";
-import { setAiPrice } from "../_test-utils/company-learner";
+import { describe, expect, it } from "vitest";
 import { mockAccountSession } from "../_test-utils/mock-session";
 import { getActiveSubscription } from "../auth/subscription";
 import { issueCertificates } from "../certificates/_utils/issue-certificates";
@@ -191,8 +190,6 @@ async function listShown({ user }: Learner) {
 }
 
 describe("who has Plus, in every place that asks", () => {
-  beforeEach(() => setAiPrice());
-
   it("nobody without one", async () => {
     await expect(readPlaces(await makeLearner())).resolves.toStrictEqual(everywhere(() => false));
   });

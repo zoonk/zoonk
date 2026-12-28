@@ -3,6 +3,7 @@ import { loginCommand, resolveApiOrigin } from "./api-origin.ts";
 import { WHOAMI_REQUEST, parseInvocation } from "./args.ts";
 import { credentialsPath } from "./credentials.ts";
 import { runDisputedTakes } from "./disputed-takes.ts";
+import { runDrawings } from "./drawings.ts";
 import { CliError, EXIT_CODES } from "./errors.ts";
 import { HELP } from "./help.ts";
 import {
@@ -159,6 +160,16 @@ async function run(argv: string[]) {
         sendFile: (path) => sendFile({ file, origin, path }),
       }),
     );
+
+    return;
+  }
+
+  if (command.name === "drawings") {
+    await runDrawings({
+      command,
+      print: printJson,
+      send: (request) => sendJson({ file, origin, request }),
+    });
 
     return;
   }

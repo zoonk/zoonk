@@ -9,13 +9,11 @@ import { type NoteTarget, targetSpelling } from "./keyboard-fretboard-notes";
 
 export function useKeyboardListening({
   byEar,
-  onPlay,
   phase,
   target,
   unavailable,
 }: {
   byEar?: boolean;
-  onPlay: () => void;
   phase: ActivityPhase;
   target: NoteTarget;
   unavailable: boolean;
@@ -23,11 +21,10 @@ export function useKeyboardListening({
   const asksByEar = Boolean(byEar) && phase !== "explore";
   const isHeld = phase === "checked";
   const cantListen = useListeningOption({ asksByEar: asksByEar && !isHeld, unavailable });
-  const readsSound = cantListen || unavailable;
 
   return {
-    earControls: asksByEar ? { onPlay: cantListen ? null : onPlay } : null,
-    soundAsText: asksByEar && readsSound && (
+    canListen: asksByEar && !cantListen,
+    soundAsText: asksByEar && (cantListen || unavailable) && (
       <SoundAsText isHeld={isHeld} notes={targetSpelling(target)} />
     ),
   };

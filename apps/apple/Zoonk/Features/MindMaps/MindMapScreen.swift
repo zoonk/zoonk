@@ -129,7 +129,7 @@ struct MindMapOutlineView: View {
     VStack(alignment: .leading, spacing: 32) {
       VStack(alignment: .leading, spacing: 4) {
         if isTitled {
-          Text(outline.title)
+          Text(withSigns: outline.title)
             .typeStyle(.stepHeading)
             .accessibilityAddTraits(.isHeader)
         }
@@ -144,7 +144,7 @@ struct MindMapOutlineView: View {
               .typeStyle(outlineNumber)
               .foregroundStyle(.mutedForeground)
               .accessibilityHidden(true)
-            Text(branch.title)
+            Text(withSigns: branch.title)
               .typeStyle(.reading.weight(.semibold))
           }
           .accessibilityElement(children: .combine)

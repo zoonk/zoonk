@@ -39,7 +39,7 @@ private struct ReadyLessonsPresenter: ViewModifier {
   @State private var picked: String?
 
   func body(content: Content) -> some View {
-    content.sheet(isPresented: $isPresented, onDismiss: playPicked) {
+    content.presentsSheet(isPresented: $isPresented, onDismiss: playPicked) {
       ReadyLessonsSheet(goalID: tried.goalID) { lesson in
         picked = lesson.lesson.id
         isPresented = false
@@ -148,7 +148,7 @@ struct ReadyLessonRow: View {
   var body: some View {
     Button(action: play) {
       ListRow(
-        Text(verbatim: item.course.title), description: Text(verbatim: item.lesson.title)
+        Text(withSigns: item.course.title), description: Text(withSigns: item.lesson.title)
       ) {
         RowSymbol(Self.symbol(item.kind))
       } trailing: {

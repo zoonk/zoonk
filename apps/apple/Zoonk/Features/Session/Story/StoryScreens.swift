@@ -557,7 +557,7 @@ private struct StoryChapterScreen: View {
     ) {
       ChapterLine()
     } readouts: {
-      Text(chapter.title)
+      Text(withSigns: chapter.title)
         .typeStyle(.reading)
         .foregroundStyle(.mutedForeground)
         .multilineTextAlignment(.center)
@@ -676,7 +676,7 @@ private struct NextPathStageCard: View {
     HStack(spacing: 12) {
       NumberTile(number: next.number)
 
-      Text(verbatim: next.title)
+      Text(withSigns: next.title)
         .typeStyle(.sectionTitle)
         .foregroundStyle(Color(.foreground))
         .multilineTextAlignment(.leading)

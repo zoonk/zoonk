@@ -4,6 +4,7 @@ import { type Sides, pairShots } from "./media.mts";
 import { type Box, type Pixels, UNSEEN_LEVELS, offsetOf, readPixels } from "./pixels.mts";
 import { differsBy } from "./place-edges.mts";
 import { CELL, placesOf } from "./places.mts";
+import { statusBarAreas } from "./status-bar.mts";
 
 /** How many device pixels make one CSS pixel in a shot taken at this viewport. */
 function viewportScale(viewport: string): number | undefined {
@@ -33,14 +34,25 @@ function differs(first: Pixels, second: Pixels, x: number, y: number): boolean {
   return differsBy({ first, left, levels: UNSEEN_LEVELS, right, second });
 }
 
-/** Shots of different sizes compare from their top-left corner: what only one covers changed. */
+function inside(areas: Box[], x: number, y: number): boolean {
+  return areas.some(
+    (area) => x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height,
+  );
+}
+
+/**
+ * Shots of different sizes compare from their top-left corner: what only one covers changed. In a
+ * `deviceScreenshot` the system's status bar doesn't count, since its clock differs in every pair.
+ */
 export async function compareShots({
   after,
   before,
+  deviceScreenshot = false,
   scale,
 }: {
   after: Buffer | string;
   before: Buffer | string;
+  deviceScreenshot?: boolean;
   scale: number;
 }): Promise<ShotChange> {
   const [first, second] = await Promise.all([readPixels(before), readPixels(after)]);
@@ -49,6 +61,7 @@ export async function compareShots({
   const columns = Math.ceil(width / CELL);
   const rows = Math.ceil(height / CELL);
   const cells = new Uint8Array(columns * rows);
+  const ignored = deviceScreenshot ? statusBarAreas(second) : [];
 
   const covered =
     first.width * first.height +
@@ -63,7 +76,7 @@ export async function compareShots({
 
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      if (differs(first, second, x, y)) {
+      if (differs(first, second, x, y) && !inside(ignored, x, y)) {
         changed += 1;
         left = Math.min(left, x);
         top = Math.min(top, y);

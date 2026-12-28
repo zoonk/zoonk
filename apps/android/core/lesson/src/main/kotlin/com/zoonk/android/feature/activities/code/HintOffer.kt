@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.seconds
  * Main's `HINT_OFFER`: a learner who has finished [RUNS] runs without progress, or spent [WAIT] on the screen without any,
  * sees the Hint button's dot. Main's `run-progress.ts` holds the same numbers, which the test reads.
  */
-internal object HintOffer {
+object HintOffer {
     const val RUNS = 2
     val WAIT = 90.seconds
 }

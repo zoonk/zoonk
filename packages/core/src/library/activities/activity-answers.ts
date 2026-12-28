@@ -1,7 +1,6 @@
-import { exactFractionDigitsFor, fractionDigitsFor } from "@zoonk/utils/localized-number";
+import { exactFractionDigitsFor } from "@zoonk/utils/localized-number";
 import { countDecimalPlaces, isRoundedAnswer } from "@zoonk/utils/rounded-answer";
 import { type ActivityAnswer, submittedControls } from "./activity-answer-schema";
-import { type ActivityTolerance } from "./activity-schemas";
 import {
   type ActivityStepContent,
   getActivityTemplate,
@@ -12,8 +11,6 @@ import { matchActivityCredit } from "./match-attempts";
 import { matchesExpectedAnswer } from "./templates/_utils/grade-interaction";
 import { isKeyboardMelody } from "./templates/_utils/music";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
-import { onGrid } from "./templates/_utils/template-helpers";
-import { sceneResult } from "./templates/scene";
 
 /** Control-driven practices submit positions, never a claimed output. */
 export function numericSubmission(
@@ -34,15 +31,7 @@ export function numericSubmission(
     return value === null ? null : controlReading(content, value);
   }
 
-  if (answer.kind !== "numeric") {
-    return null;
-  }
-
-  if (content.practice && template === "numberLine" && !onGrid(fields, answer.value)) {
-    return null;
-  }
-
-  return answer.value;
+  return answer.kind === "numeric" ? answer.value : null;
 }
 
 /** Uses the same computed answer as publishing; numeric answers also accept rounding to the typed precision. */
@@ -56,10 +45,6 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
     );
   }
 
-  if (content.template === "scene") {
-    return answer.kind === "scene" && Boolean(sceneResult(content.fields, answer)?.isCorrect);
-  }
-
   const template = getActivityTemplate(content.template);
 
   if (check.kind === "numeric") {
@@ -69,14 +54,8 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
       return false;
     }
 
-    const tolerances = [check.tolerance, template?.minTolerance].filter(
-      (item) => item !== undefined,
-    );
-
     return (
-      tolerances.some((tolerance) =>
-        withinTolerance({ expected: check.answer, tolerance, value }),
-      ) ||
+      withinTolerance({ expected: check.answer, tolerance: check.tolerance, value }) ||
       (answer.kind === "numeric" && isRoundedAnswer({ expected: check.answer, value }))
     );
   }
@@ -101,9 +80,7 @@ export type ActivityRoundedAnswer = { places: number | null; value: number };
 
 /**
  * The coarsest rounding the check accepts: the places its hint names, used by every number written
- * for the answer. A guess placed on a scale (a template with a `minTolerance`) is never typed and
- * its check takes any place near the value, so its answer is written as its picture writes the real
- * value: 11.6 days, not the 12 a guess may land on.
+ * for the answer.
  */
 export function getActivityRoundedAnswer(
   content: ActivityStepContent,
@@ -124,11 +101,6 @@ export function getActivityRoundedAnswer(
 
   const exactPlaces = countDecimalPlaces(check.answer);
 
-  if (getActivityTemplate(content.template)?.minTolerance) {
-    const places = Math.min(exactPlaces, fractionDigitsFor(check.answer));
-    return { places, value: roundToPlaces(check.answer, places) };
-  }
-
   for (let places = 0; places < exactPlaces; places += 1) {
     const value = roundToPlaces(check.answer, places);
 
@@ -142,12 +114,13 @@ export function getActivityRoundedAnswer(
 
 /** What an app needs to grade and write a numeric answer as core does. */
 export function getActivityAnswerRules(content: ActivityStepContent): {
-  minTolerance: ActivityTolerance | null;
+  /** Installed apps read it; no activity widens its check's own tolerance. */
+  minTolerance: null;
   offersSolution: boolean;
   roundedAnswer: ActivityRoundedAnswer | null;
 } {
   return {
-    minTolerance: getActivityTemplate(content.template)?.minTolerance ?? null,
+    minTolerance: null,
     offersSolution: offersSolution(content),
     roundedAnswer: getActivityRoundedAnswer(content),
   };

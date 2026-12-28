@@ -19,12 +19,15 @@ struct CodeActivityGradingTests {
     #expect(ActivityRenderer.codeRunner.grade?(content, .output("a  b\n5050")) == false)
   }
 
-  @Test func outputDifferenceMarksTheOriginalSpansInTheFirstChangedLine() {
-    let output = "\n  🧪 First \t\r\n  two!\nOther"
-    let expected = "🧪 First\n  too!\nAnother"
-    let difference = CodeOutputDifference.comparing(output, expected: expected)
-    #expect(difference?.output == 17..<18)
-    #expect(difference?.expected == 11..<12)
+  @Test func aBeginnersQueryMistakesAreSaidPlainly() {
+    func said(_ message: String) -> String { String(QueryError.line(message).characters) }
+
+    #expect(
+      said("no such column: preco")
+        == "The query can’t find a column called preco. Check its name and FROM.")
+    #expect(said("no such table: venda") == "There’s no table called venda.")
+    #expect(said("near \"FORM\": syntax error") == "The query stops making sense at FORM.")
+    #expect(said("no such function: MEDIAN") == "no such function: MEDIAN")
   }
 
   /// Core compares output byte for byte, so "é" written as one character doesn't match "e" with
@@ -181,6 +184,37 @@ struct CodeActivityGradingTests {
     #expect(expected.difference(from: reversed)?.extra.isEmpty == true)
     let other = SQLResult(columns: ["price"], rows: result.rows)
     #expect(expected.difference(from: other) == nil)
+  }
+
+  @Test func columnsCountInAnyOrderEachWithItsOwnValues() {
+    let expected = SQLPlaygroundFields.Expected(
+      columns: ["item", "quantity"], orderMatters: true,
+      rows: [[.string("Notebook"), .number(8)], [.string("Folder"), .number(15)]])
+    let swapped: [[JSONValue]] = [
+      [.number(8), .string("Notebook")], [.number(15), .string("Folder")],
+    ]
+
+    #expect(expected.matches(SQLResult(columns: ["Quantity", "item"], rows: swapped)))
+    #expect(!expected.matches(SQLResult(columns: ["item", "quantity"], rows: swapped)))
+    #expect(!expected.matches(SQLResult(columns: ["price", "item"], rows: swapped)))
+    #expect(
+      !expected.matches(SQLResult(columns: ["quantity", "item"], rows: Array(swapped.reversed()))))
+
+    let partly = expected.difference(
+      from: SQLResult(
+        columns: ["quantity", "item"], rows: [swapped[1], [.number(3), .string("Pen")]]))
+    #expect(partly?.extra == IndexSet(integer: 1))
+    #expect(partly?.missing == IndexSet(integer: 0))
+  }
+
+  @Test func columnsThatShareAHeadingKeepTheirOrder() {
+    let expected = SQLPlaygroundFields.Expected(
+      columns: ["name", "name"], orderMatters: false, rows: [[.string("Ana"), .string("Rui")]])
+
+    #expect(expected.matches(SQLResult(columns: ["name", "name"], rows: expected.rows)))
+    #expect(
+      !expected.matches(
+        SQLResult(columns: ["name", "name"], rows: [[.string("Rui"), .string("Ana")]])))
   }
 
   @Test func rowsCompareColumnsWithoutCaseAndRowsAsAMultiset() throws {

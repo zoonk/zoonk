@@ -16,7 +16,7 @@ final class RhythmRun {
   }
 
   enum Phase: Equatable {
-    case idle, countIn, listening, tapping, done
+    case idle, countIn, listening, tapping
   }
 
   private struct Timing {
@@ -28,7 +28,6 @@ final class RhythmRun {
   }
 
   private(set) var taps: [Double] = []
-  private(set) var hasFinished = false
   private var timing: Timing?
   @ObservationIgnored private var finishTask: Task<Void, Never>?
 
@@ -39,7 +38,7 @@ final class RhythmRun {
 
   func phase(at now: TimeInterval) -> Phase {
     guard let timing else {
-      return hasFinished ? .done : .idle
+      return .idle
     }
 
     if now < timing.roundsStart {
@@ -59,18 +58,15 @@ final class RhythmRun {
     return RhythmPosition(round: elapsed / patternLength, step: elapsed % patternLength)
   }
 
-  /// `onFinish` gets the taps once the last round has rung out.
+  /// `onFinish` gets the taps, none while listening, once the last round has rung out.
   func start(
     _ kind: Kind, fields: RhythmTapperFields, audio: MusicAudio,
     onFinish: @escaping ([Double]) -> Void
   ) {
     reset()
 
-    guard let soonest = audio.soonestHeardTime() else {
-      return
-    }
-
-    let start = soonest + Self.leadIn
+    // Without sound the grid still plays to its end, so nobody waits on it.
+    let start = (audio.soonestHeardTime() ?? CACurrentMediaTime()) + Self.leadIn
     let stepSeconds = fields.stepMs / 1000
     let beatSeconds = stepSeconds * Double(fields.stepsPerBeat)
     let beats = fields.beats
@@ -101,11 +97,7 @@ final class RhythmRun {
 
       self.timing = nil
       self.finishTask = nil
-
-      if kind == .tap {
-        self.hasFinished = true
-        onFinish(self.taps)
-      }
+      onFinish(self.taps)
     }
   }
 
@@ -126,99 +118,6 @@ final class RhythmRun {
   }
 
   func reset() {
-    finishTask?.cancel()
-    finishTask = nil
-    timing = nil
-    taps = []
-    hasFinished = false
-  }
-}
-
-/// Mirrors main's `useDelayCalibration`.
-@MainActor
-@Observable
-final class RhythmCalibration {
-  enum Phase: Equatable {
-    case idle
-    case countIn
-    case tapping(click: Int)
-    case done(delayMs: Double?)
-  }
-
-  private struct Timing {
-    let measuredStart: TimeInterval
-    let end: TimeInterval
-  }
-
-  private(set) var result: Double??
-  private var timing: Timing?
-  @ObservationIgnored private var taps: [Double] = []
-  @ObservationIgnored private var finishTask: Task<Void, Never>?
-
-  private static let leadIn = 0.15
-
-  var isRunning: Bool { timing != nil }
-
-  func phase(at now: TimeInterval) -> Phase {
-    guard let timing else {
-      return result.map { .done(delayMs: $0) } ?? .idle
-    }
-
-    if now < timing.measuredStart {
-      return .countIn
-    }
-
-    let interval = Rhythm.calibrationIntervalMs / 1000
-    return .tapping(click: Int(((now - timing.measuredStart) / interval).rounded(.down)) + 1)
-  }
-
-  func start(audio: MusicAudio) {
-    cancel()
-    result = nil
-
-    guard let soonest = audio.soonestHeardTime() else {
-      return
-    }
-
-    let start = soonest + Self.leadIn
-    let interval = Rhythm.calibrationIntervalMs / 1000
-    let total = Rhythm.calibrationCountIn + Rhythm.calibrationClicks
-
-    audio.click(
-      (0..<total).map { index in
-        (index == Rhythm.calibrationCountIn ? .accent : .beat, start + Double(index) * interval)
-      })
-
-    let measuredStart = start + Double(Rhythm.calibrationCountIn) * interval
-    let end = start + Double(total) * interval
-    let clicksMs = (0..<Rhythm.calibrationClicks).map {
-      (measuredStart + Double($0) * interval) * 1000
-    }
-
-    taps = []
-    timing = Timing(measuredStart: measuredStart, end: end)
-
-    finishTask = Task { [weak self] in
-      try? await Task.sleep(for: .seconds(end - CACurrentMediaTime()))
-
-      guard let self, !Task.isCancelled else {
-        return
-      }
-
-      self.result = Rhythm.estimateDeviceDelay(
-        clicksMs: clicksMs, intervalMs: Rhythm.calibrationIntervalMs, tapsMs: self.taps)
-      self.timing = nil
-      self.finishTask = nil
-    }
-  }
-
-  func tap(at time: TimeInterval) {
-    if timing != nil {
-      taps.append(time * 1000)
-    }
-  }
-
-  func cancel() {
     finishTask?.cancel()
     finishTask = nil
     timing = nil

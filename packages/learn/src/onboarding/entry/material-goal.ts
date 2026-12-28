@@ -150,6 +150,7 @@ export function useSubmitGoal({
     understand({
       goal: draft.prompt,
       material: {
+        answersFrom: draft.id,
         materialIntent: draft.materialIntent ?? undefined,
         sourceIds: sources.map((source) => source.id),
       },

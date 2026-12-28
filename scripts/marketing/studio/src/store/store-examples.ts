@@ -19,7 +19,7 @@ export type StoreSample = {
   language: StorePlan;
   music: Prompt & { title: string };
   turns: { question: string; answer: string }[];
-  earth: { title: string; goal: string; prompt: string; labels: [string, string, string, string] };
+  earth: { title: string; goal: string; prompt: string; labels: [string, string, string] };
   chart: {
     subject: string;
     topic: string;

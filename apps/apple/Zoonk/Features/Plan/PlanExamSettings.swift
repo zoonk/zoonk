@@ -21,7 +21,6 @@ struct PlanExamSettings: View {
         choiceRow(choice)
       }
 
-      PlanPracticeRow(editor: editor, plan: plan)
       PlanReviewRow(editor: editor, plan: plan)
 
       if let mocks = plan.steering.mocks {

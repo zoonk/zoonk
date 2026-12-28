@@ -69,6 +69,7 @@ import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TrueFalseQuestion
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.TypedAnswerField
+import com.zoonk.android.feature.questions.hasSupport
 import com.zoonk.android.feature.questions.isMulti
 import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.ui.components.LocalClock
@@ -96,36 +97,37 @@ internal fun MockSupport(
     val set = question.question.set
 
     if (set != null && set.listening == null) ItemSetText(set, continued = previous?.question?.set?.id == set.id)
-    if (!question.essay) ItemSupport(question.question)
+    if (!question.essay || question.writing == null) ItemSupport(question.question)
 }
 
 /**
- * A question, or its [part] on a page of a spread: its material and the question on the screen's
- * page, what the learner answers with on the turn's. Beside its [passageBeside], it's the question
- * and the answer.
+ * A question, or its [part] on a page of a spread: what it's about on the screen's page, the question and what the
+ * learner answers with on the turn's. A question about nothing else, or an essay's whole brief, is the screen's.
  */
 @Composable
 internal fun MockQuestionCard(
     viewModel: MockRunnerViewModel,
     run: MockRun,
     question: MockQuestion,
-    passageBeside: Boolean,
     part: StepPart = StepPart.Whole,
 ) {
     val writing = question.writing.takeIf { question.essay }
     val focus = if (part.showsTurn) Modifier.focusOnShow(question.itemId) else Modifier
     Column(focus, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (part.showsScreen && !passageBeside) MockSupport(run, question)
-        if (part.showsScreen) {
-            if (writing != null) {
-                // A written test's question reads as a practice question does: its topic, then the support text and what to write.
+        if (part.showsScreen) MockSupport(run, question)
+        if (writing != null) {
+            // A written test's question reads as a practice question does: its topic, then the support text and what to write.
+            if (part.showsScreen) {
                 StepTitle(writing.title)
                 WritingQuestionBody(question.question.context, question.question.question)
-            } else {
-                if (question.question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question.question)
             }
+            AnswerInput(viewModel, run, question, part)
+        } else if (part.showsTurn || !question.question.hasSupport) {
+            // As in practice, a question about something on the screen's page goes right over its answers.
+            val asked = if (question.question.hasSupport) StepPart.Whole else part
+            if (asked.showsScreen && question.question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question.question)
+            AnswerInput(viewModel, run, question, asked)
         }
-        AnswerInput(viewModel, run, question, part)
     }
 }
 

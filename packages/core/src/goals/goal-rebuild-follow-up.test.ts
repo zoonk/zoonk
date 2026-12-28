@@ -13,7 +13,11 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
-import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../entitlements/limits";
+import {
+  NEW_ATTEMPT_COST_MICROS,
+  getDailySpendBudgetMicros,
+  getEstimatedCostMicros,
+} from "../entitlements/limits";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { getGoalGenerationAccess } from "../lookahead/goal-generation-access";
 import { loadGoalRebuild } from "./_utils/goal-country-views";
@@ -339,8 +343,8 @@ describe("a guest's rebuild before and after the plan is revealed", () => {
     await expect(loadGoalRebuild(goal)).resolves.toBe("preparing");
   });
 
-  it("covers the retry of an onboarding rebuild whose run broke before its graph", async () => {
-    const { goal } = await guestGoal();
+  it("pays for a build when an onboarding rebuild whose run broke is tried again", async () => {
+    const { goal, user } = await guestGoal();
     const first = await oweRebuildFor(goal);
 
     await expect(admitGoalRebuild(first)).resolves.toMatchObject({ graphSaved: false });
@@ -358,5 +362,16 @@ describe("a guest's rebuild before and after the plan is revealed", () => {
     await expect(
       admitGoalRebuild({ followUp: retried.goal.followUp, goalId: goal.id }),
     ).resolves.toMatchObject({ graphSaved: false });
+
+    const claims = await db.query.usageRecords.findMany({
+      columns: { costMicros: true },
+      orderBy: { costMicros: "asc" },
+      where: { kind: "assist", userId: user.id },
+    });
+
+    expect(claims.map((claim) => claim.costMicros)).toStrictEqual([
+      0,
+      NEW_ATTEMPT_COST_MICROS.build,
+    ]);
   });
 });

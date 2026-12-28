@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
+import { namesOwnMaterial } from "@zoonk/ai/tasks/goals/own-material";
 import { type GoalUnderstanding, understandGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { classifyUnsafePrompt } from "@zoonk/ai/tasks/identity/unsafe-prompt";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
@@ -383,6 +384,50 @@ describe(goalUnderstandingWorkflow, () => {
     await expect(
       db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "understood" });
+  });
+
+  it("offers to add the material the words name, and again when they're typed again", async () => {
+    mockModels();
+    vi.mocked(namesOwnMaterial).mockResolvedValue({ ownMaterial: true } as never);
+    const draft = await createDraft();
+    await goalUnderstandingWorkflow({ draftId: draft.id });
+
+    const again = await createDraft({ prompt: draft.prompt, userId: draft.userId });
+    await goalUnderstandingWorkflow({ draftId: again.id });
+
+    expect(understandGoal).toHaveBeenCalledOnce();
+
+    for (const id of [draft.id, again.id]) {
+      // oxlint-disable-next-line no-await-in-loop -- Two reads.
+      await expect(readCard(id)).resolves.toMatchObject({
+        understanding: { offersMaterial: true, status: "goals" },
+      });
+    }
+  });
+
+  it("offers no material to a goal whose plan wouldn't follow it", async () => {
+    const language: GoalUnderstanding = {
+      goals: [
+        {
+          countryDependent: false,
+          kind: "language",
+          subject: "Italian",
+          subjectIsDiscipline: false,
+          targetLanguage: "it",
+          title: "Learn Italian",
+        },
+      ],
+      route: "goals",
+    };
+
+    mockModels({ understanding: language });
+    vi.mocked(namesOwnMaterial).mockResolvedValue({ ownMaterial: true } as never);
+    const draft = await createDraft();
+    await goalUnderstandingWorkflow({ draftId: draft.id });
+
+    const { understanding } = await readCard(draft.id);
+
+    expect(understanding).not.toHaveProperty("offersMaterial");
   });
 
   it("declines what the unsafe check declines, and keeps that for the same words", async () => {

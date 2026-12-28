@@ -1,7 +1,9 @@
+import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -57,6 +59,45 @@ async function challengeSkills() {
 describe(challengeQuestionsWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generatePlacementItems).mockReset();
+  });
+
+  it("asks an exam learner its exam's kind of question, short enough for a Review", async () => {
+    const [user, blueprint, skill] = await Promise.all([
+      userFixture(),
+      examBlueprintFixture(),
+      skillFixture({ name: "Rectangle area" }),
+    ]);
+
+    const goal = await goalFixture({
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      userId: user.id,
+    });
+
+    vi.mocked(generateItems).mockResolvedValue(
+      taskResult({ items: [writtenItem([3, 4]), writtenItem([5, 6])], requests: [] }),
+    );
+
+    await expect(
+      challengeQuestionsWorkflow({
+        goalId: goal.id,
+        key: "exam-review",
+        later: true,
+        quickFormat: "multipleChoice",
+        writes: [{ questionsPerSkill: 2, skillIds: [skill.id], target: 2 }],
+      }),
+    ).resolves.toStrictEqual({ status: "written" });
+
+    expect(generateItems).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ count: 2, purpose: "review", serviceTier: "flex" }),
+    );
+
+    expect(generatePlacementItems).not.toHaveBeenCalled();
+
+    await expect(db.query.items.findMany({ where: { skillId: skill.id } })).resolves.toMatchObject([
+      { examBlueprintId: blueprint.id, mockOnly: false },
+      { examBlueprintId: blueprint.id, mockOnly: false },
+    ]);
   });
 
   it("writes what a skill lacks, skipping one that holds its share by now, in the background", async () => {

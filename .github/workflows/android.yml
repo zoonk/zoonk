@@ -30,6 +30,10 @@ permissions:
   actions: read
 
 env:
+  # Some connections to GitHub crawl for over 15 minutes. Git gives up on one that stays under 1 MB/s
+  # for 30 seconds, so actions/checkout tries again on a new one.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000000
+  GIT_HTTP_LOW_SPEED_TIME: 30
   # setup-node gives the jobs their Node, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
   # Every job builds on top of the build main saved last for it (android-last-build): Gradle skips

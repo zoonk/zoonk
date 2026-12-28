@@ -17,7 +17,7 @@ struct StepChip: View {
       if state == .played(.heard) {
         Image(systemName: "checkmark").imageScale(.small)
       } else {
-        NoteName(name: name).lineLimit(1).fixedSize()
+        Text(withSigns: name).lineLimit(1).fixedSize()
       }
     }
     .foregroundStyle(ink)

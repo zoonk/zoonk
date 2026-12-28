@@ -120,11 +120,11 @@ describe(fixLessonDraft, () => {
 
   it("keeps the explanation and summary intact when only the practice failed", async () => {
     const plan = spec(3);
-    const activity = { content: "{}", kind: "activity", template: "numberLine" } as const;
+    const activity = { content: "{}", kind: "activity", template: "formulaModel" } as const;
     const repaired = { ...activity, content: '{"prompt":"Move the point"}' };
 
     plan.screens[1] = {
-      activityTemplate: "numberLine",
+      activityTemplate: "formulaModel",
       brief: "Move the point.",
       kind: "activity",
       skills: [0],

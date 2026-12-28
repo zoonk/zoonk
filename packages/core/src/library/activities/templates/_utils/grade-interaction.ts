@@ -2,10 +2,9 @@ import { normalizeProgramOutput } from "@zoonk/utils/program-output";
 import { isSameList } from "@zoonk/utils/same-list";
 import { type ActivityAnswer } from "../../activity-answer-schema";
 import { type ActivityCell, type ActivityExpectedAnswer } from "../../activity-expected-answer";
-import { isCompleteMolecule } from "./chemistry";
+import { columnsByName } from "../../programs/columns-by-name";
 import { notesPitchClasses, rhythmTapOffsets, sortedUnique } from "./music";
 import { formulaPassesExamples, regexPassesExamples } from "./pattern-checks";
-import { characters } from "./template-helpers";
 import { timelineHits } from "./timeline";
 
 type ExpectedOf<TKind extends ActivityExpectedAnswer["kind"]> = Extract<
@@ -17,17 +16,8 @@ function sameSet(first: readonly string[], second: readonly string[]): boolean {
   return isSameList(first.toSorted(), second.toSorted());
 }
 
-function rowKeys(rows: readonly (readonly ActivityCell[])[]): string[] {
+function rowKeys(rows: readonly (readonly (ActivityCell | undefined)[])[]): string[] {
   return rows.map((row) => JSON.stringify(row));
-}
-
-function linkKeys(links: readonly { from: string; to: string }[]): string[] {
-  return links.map((link) => JSON.stringify([link.from, link.to]));
-}
-
-function cellKey(cell: string): string {
-  const trimmed = cell.trim();
-  return /^[A-Za-z]+$/u.test(trimmed) ? characters(trimmed).toSorted().join("") : trimmed;
 }
 
 function gradeAssignment(expected: ExpectedOf<"assignment">, answer: ActivityAnswer): boolean {
@@ -40,35 +30,14 @@ function gradeAssignment(expected: ExpectedOf<"assignment">, answer: ActivityAns
   );
 }
 
-function gradeCurveShift(expected: ExpectedOf<"curveShift">, answer: ActivityAnswer): boolean {
-  return (
-    answer.kind === "curveShift" &&
-    answer.curve === expected.curve &&
-    answer.direction === expected.direction
-  );
-}
-
-function gradeGrid(expected: ExpectedOf<"grid">, answer: ActivityAnswer): boolean {
-  return (
-    answer.kind === "grid" &&
-    isSameList(
-      answer.cells.map((cell) => cellKey(cell)),
-      expected.cells.map((cell) => cellKey(cell)),
-    )
-  );
-}
-
 function gradeRows(expected: ExpectedOf<"rows">, answer: ActivityAnswer): boolean {
   if (answer.kind !== "rows") {
     return false;
   }
 
-  const [expectedRows, answerRows] = [rowKeys(expected.rows), rowKeys(answer.rows)];
-
-  const sameColumns = isSameList(
-    expected.columns.map((column) => column.toLowerCase()),
-    answer.columns.map((column) => column.toLowerCase()),
-  );
+  const [target, result] = [columnsByName(expected), columnsByName(answer)];
+  const [expectedRows, answerRows] = [rowKeys(target.rows), rowKeys(result.rows)];
+  const sameColumns = isSameList(target.columns, result.columns);
 
   return expected.orderMatters
     ? sameColumns && isSameList(expectedRows, answerRows)
@@ -118,14 +87,6 @@ function gradeIds(expected: ExpectedOf<"order" | "selection">, answer: ActivityA
     : sameSet(answer.ids, expected.ids);
 }
 
-function gradeLinks(expected: ExpectedOf<"links">, answer: ActivityAnswer): boolean {
-  return answer.kind === "links" && sameSet(linkKeys(answer.links), linkKeys(expected.links));
-}
-
-function gradeMolecule(expected: ExpectedOf<"molecule">, answer: ActivityAnswer): boolean {
-  return answer.kind === "molecule" && isCompleteMolecule(answer, expected.elements);
-}
-
 function gradeOutput(expected: ExpectedOf<"output">, answer: ActivityAnswer): boolean {
   return answer.kind === "output" && normalizeProgramOutput(answer.output) === expected.output;
 }
@@ -155,17 +116,9 @@ export function matchesExpectedAnswer(
       );
     case "assignment":
       return gradeAssignment(expected, answer);
-    case "curveShift":
-      return gradeCurveShift(expected, answer);
     case "formula":
     case "regex":
       return gradePattern(expected, answer);
-    case "grid":
-      return gradeGrid(expected, answer);
-    case "links":
-      return gradeLinks(expected, answer);
-    case "molecule":
-      return gradeMolecule(expected, answer);
     case "order":
     case "selection":
       return gradeIds(expected, answer);

@@ -1,10 +1,10 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type PlanItem, db } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { loadLastAnswers } from "../../learner/_utils/answer-per-item";
-import { selectDueReviews } from "../../learner/review-load";
+import { orderReviews } from "../../learner/review-load";
 import { EXAM_LANGUAGE_LESSON_WHERE } from "../../library/_utils/exam-language-lesson";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { type ItemSetPick, listItemSetsForSkills } from "../../library/items/item-sets";
@@ -14,13 +14,15 @@ import { type BlockCapsule } from "../block-payload";
 import {
   type CapsuleItemCandidate,
   type DueSkill,
+  fillCapsules,
+  getCapsuleFormat,
   groupIntoCapsules,
-  pickCapsuleItems,
+  orderCapsuleItems,
 } from "../capsules";
 import { SESSION_ITEM_FORMATS } from "./session-items";
 
 type ReviewHorizon = {
-  /** The start of the learner's day, so skills already reviewed today wait for tomorrow. */
+  /** The start of the learner's day: what was studied since comes last. */
   todayStart: Date;
   until: Date;
 };
@@ -39,32 +41,46 @@ export function getReviewHorizon({
   };
 }
 
-async function loadDueSkills({
-  cap,
-  horizon,
+/** Skills a Review looks at: with a couple of questions each, more than enough to fill it. */
+const REVIEW_SKILLS = 20;
+
+export type ReviewSkill = { due: boolean; skillId: string };
+
+/**
+ * The skills a Review asks about, in order: what's due, then the nearest to it, then what was
+ * studied today, which is never due again before tomorrow.
+ */
+export async function loadReviewSkills({
+  horizon: { todayStart, until },
   skillIds,
   userId,
 }: {
-  cap: number;
   horizon: ReviewHorizon;
   skillIds: readonly string[];
   userId: string;
-}) {
-  const { todayStart, until } = horizon;
-
+}): Promise<ReviewSkill[]> {
   const rows = await db.query.learnerSkills.findMany({
     where: { due: { isNotNull: true }, reps: { gt: 0 }, skillId: { in: [...skillIds] }, userId },
   });
 
-  const due = selectDueReviews({
-    candidates: rows
-      .filter((row) => row.lastReviewedAt === null || row.lastReviewedAt < todayStart)
-      .map((row) => ({ memory: row, skillId: row.skillId })),
-    cap,
-    until,
-  });
+  const isEarlier = ({ lastReviewedAt }: (typeof rows)[number]) =>
+    lastReviewedAt === null || lastReviewedAt < todayStart;
 
-  return due.map((candidate) => candidate.skillId);
+  const order = (some: typeof rows) =>
+    orderReviews({ candidates: some.map((row) => ({ memory: row, skillId: row.skillId })), until });
+
+  const earlier = order(rows.filter((row) => isEarlier(row)));
+  const today = order(rows.filter((row) => !isEarlier(row)));
+
+  return [
+    ...earlier.map(({ due, skillId }) => ({ due, skillId })),
+    ...today.map(({ skillId }) => ({ due: false, skillId })),
+  ].slice(0, REVIEW_SKILLS);
+}
+
+/** How long a question rests before a Review would rather ask another. */
+export function getLatelySince(todayStart: Date): Date {
+  return new Date(todayStart.getTime() - DAYS_PER_WEEK * MS_PER_DAY);
 }
 
 export type PlanLesson = Pick<PlanItem, "skillId" | "status" | "titleSnapshot"> & {
@@ -148,7 +164,7 @@ export function pickCapsuleRecordings({
   }, []);
 }
 
-/** At most the daily review cap; listening skills require whole voiced recordings and unaskable capsules remain sealed. */
+/** As many questions as `cap` leaves room for, never more; listening skills require whole voiced recordings and unaskable capsules remain sealed. */
 export async function loadReviewCapsules({
   bank,
   cap,
@@ -160,11 +176,12 @@ export async function loadReviewCapsules({
   picks,
   planLessons,
   reserved = new Set(),
+  reviewed,
   skillIds,
   userId,
 }: {
   bank: QuestionBank;
-  /** How many skills to review at most. */
+  /** How many questions there's room for. */
   cap: number;
   /** The goal's exam: other exams' questions never come up in a review. */
   examBlueprintId: string | null;
@@ -178,29 +195,37 @@ export async function loadReviewCapsules({
   /** Prefer completed lessons when naming a capsule. */
   planLessons: readonly PlanLesson[];
   reserved?: ReadonlySet<string>;
+  /** The skills to ask about, in order. */
+  reviewed: readonly string[];
+  /** Every skill of the plan, which says whose recordings may come up. */
   skillIds: readonly string[];
   userId: string;
 }): Promise<BlockCapsule[]> {
-  const dueSkillIds = await loadDueSkills({ cap, horizon, skillIds, userId });
-
-  if (dueSkillIds.length === 0) {
+  if (cap <= 0 || reviewed.length === 0) {
     return [];
   }
 
-  const dueListeningIds = dueSkillIds.filter((skillId) => listeningSkillIds.has(skillId));
+  const listeningIds = reviewed.filter((skillId) => listeningSkillIds.has(skillId));
 
   const [sources, items, sets] = await Promise.all([
-    loadCapsuleSources({ bank, planLessons, skillIds: dueSkillIds }),
+    loadCapsuleSources({ bank, planLessons, skillIds: reviewed }),
     db.query.items.findMany({
-      columns: { content: true, field: true, format: true, id: true, skillId: true },
+      columns: {
+        content: true,
+        examBlueprintId: true,
+        field: true,
+        format: true,
+        id: true,
+        skillId: true,
+      },
       orderBy: { id: "asc" },
       where: {
         format: { in: [...SESSION_ITEM_FORMATS] },
-        skillId: { in: dueSkillIds.filter((skillId) => !listeningSkillIds.has(skillId)) },
+        skillId: { in: reviewed.filter((skillId) => !listeningSkillIds.has(skillId)) },
         ...getItemAudienceFilter({ bank, examBlueprintId, field, picks, userId }),
       },
     }),
-    dueListeningIds.length > 0
+    listeningIds.length > 0
       ? listItemSetsForSkills({
           bank,
           examBlueprintId,
@@ -211,7 +236,7 @@ export async function loadReviewCapsules({
               todayStart: horizon.todayStart,
             },
           },
-          skillIds: dueListeningIds,
+          skillIds: listeningIds,
           userId,
         })
       : [],
@@ -219,46 +244,80 @@ export async function loadReviewCapsules({
 
   const audio = sets.filter((set) => set.kind === "audio");
   const lastAnswers = await loadLastAnswers({ itemIds: items.map((item) => item.id), userId });
+  const lately = getLatelySince(horizon.todayStart);
   const isEligible = (id: string) => !reserved.has(id);
 
+  // A question already answered today would come back answered, or be asked twice in a day.
   const candidates: CapsuleItemCandidate[] = items
-    .filter((item) => isEligible(item.id))
-    .map((item) => ({
+    .map((item) => ({ item, lastAnsweredAt: lastAnswers.get(item.id) ?? null }))
+    .filter(
+      ({ item, lastAnsweredAt }) =>
+        isEligible(item.id) && (lastAnsweredAt === null || lastAnsweredAt < horizon.todayStart),
+    )
+    .map(({ item, lastAnsweredAt }) => ({
+      answeredLately: lastAnsweredAt !== null && lastAnsweredAt >= lately,
       content: item.content,
+      forGoal:
+        (field !== null && item.field === field) ||
+        (examBlueprintId !== null && item.examBlueprintId === examBlueprintId),
       format: item.format,
       id: item.id,
-      inField: field !== null && item.field === field,
-      lastAnsweredAt: lastAnswers.get(item.id) ?? null,
+      lastAnsweredAt,
       skillId: item.skillId,
     }));
 
   const groups = groupIntoCapsules(sources);
 
-  const recordings = pickCapsuleRecordings({
-    groups,
-    listeningSkillIds,
-    recordings: audio.filter((set) => set.items.every((item) => isEligible(item.id))),
+  const heard = audio.filter((set) => set.items.every((item) => isEligible(item.id)));
+  const first = pickCapsuleRecordings({ groups, listeningSkillIds, recordings: heard });
+
+  const spare = Map.groupBy(
+    heard.filter((set) => !first.includes(set)),
+    (set) =>
+      groups.find((group) =>
+        set.skillIds.some((id) => listeningSkillIds.has(id) && group.skillIds.includes(id)),
+      ),
+  );
+
+  const latelyAnswered = new Set(
+    candidates.flatMap((item) => (item.answeredLately ? [item.id] : [])),
+  );
+
+  const fillable = groups.map((group, index) => {
+    const ordered = orderCapsuleItems({ candidates, netScoring, skillIds: group.skillIds });
+    const heardSets = [...(first[index] ? [first[index]] : []), ...(spare.get(group) ?? [])];
+
+    return {
+      ...group,
+      heardSets,
+      itemIds: ordered.filter((id) => !latelyAnswered.has(id)),
+      latelyIds: ordered.filter((id) => latelyAnswered.has(id)),
+      recordings: heardSets.map((set) => set.items.map((item) => item.id)),
+    };
   });
 
-  return groups
-    .map((group, index) => {
-      const { format, itemIds } = pickCapsuleItems({
-        candidates,
-        netScoring,
-        skillIds: group.skillIds,
-      });
+  return fillCapsules({ cap, capsules: fillable }).map(
+    ({ asked, capsule: { heardSets, key, lessonId, title } }) => {
+      const askedItems = candidates.filter((item) => asked.includes(item.id));
 
-      const recording = recordings[index];
-      const asked = candidates.filter((item) => itemIds.includes(item.id));
+      const askedSets = heardSets.filter((set) =>
+        set.items.some((item) => asked.includes(item.id)),
+      );
 
       return {
-        ...group,
-        format,
-        itemIds: [...(recording?.items.map((item) => item.id) ?? []), ...itemIds],
+        format:
+          askedSets.length > 0 ? "rapidFire" : getCapsuleFormat({ asked: askedItems, netScoring }),
+        itemIds: asked,
+        key,
+        lessonId,
         skillIds: [
-          ...new Set([...(recording?.skillIds ?? []), ...asked.map((item) => item.skillId)]),
+          ...new Set([
+            ...askedSets.flatMap((set) => set.skillIds),
+            ...askedItems.map((item) => item.skillId),
+          ]),
         ],
+        title,
       };
-    })
-    .filter((capsule) => capsule.itemIds.length > 0);
+    },
+  );
 }

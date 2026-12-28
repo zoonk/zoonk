@@ -2,20 +2,17 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let sqlPlayground = ActivityRenderer(
-    template: "sqlPlayground", personalHints: true,
-    grade: SQLPlaygroundFields.grade,
+    template: "sqlPlayground", panel: false, personalHints: true, continuesAfterCheck: true,
+    endsWithResult: true, grade: SQLPlaygroundFields.grade,
     explain: { (checked: ActivityChecked, fields: SQLPlaygroundFields) in
-      AnyView(
-        SQLPlaygroundExplain(
-          fields: fields, result: try? checked.answer?.decode(as: SQLResult.self),
-          isCorrect: checked.isCorrect))
+      checked.isCorrect
+        ? nil
+        : AnyView(
+          SQLPlaygroundExplain(
+            fields: fields, result: try? checked.answer?.decode(as: SQLResult.self)))
     },
     canvas: { context, fields in
-      if context.preview {
-        ForEach(fields.tables, id: \.name) { table in SQLTableViewer(table: table) }
-      } else {
-        SQLPlaygroundCanvas(context: context, fields: fields)
-      }
+      SQLPlaygroundCanvas(context: context, fields: fields)
     }
   )
 }
@@ -26,29 +23,44 @@ struct SQLPlaygroundFields: Decodable, Sendable {
     let orderMatters: Bool
     let rows: [[JSONValue]]
 
-    /// Core's `gradeRows`: the same columns whatever their case, and the same rows, in order
-    /// when order matters.
+    /// Core's `gradeRows`: the same columns in any order, whatever their case, and the same rows,
+    /// in order when order matters.
     func matches(_ result: SQLResult) -> Bool {
       guard let difference = difference(from: result) else { return false }
       return difference.extra.isEmpty && difference.missing.isEmpty
-        && (!orderMatters || result.rows == rows)
+        && (!orderMatters
+          || Self.byName(result.columns, result.rows).rows == Self.byName(columns, rows).rows)
     }
 
     func difference(from result: SQLResult) -> (extra: IndexSet, missing: IndexSet)? {
-      guard result.columns.map({ $0.lowercased() }) == columns.map({ $0.lowercased() }) else {
-        return nil
-      }
+      let actual = Self.byName(result.columns, result.rows)
+      let target = Self.byName(columns, rows)
+      guard actual.names == target.names else { return nil }
 
-      var missing = IndexSet(rows.indices)
+      var missing = IndexSet(target.rows.indices)
       var extra = IndexSet()
-      for (index, row) in result.rows.enumerated() {
-        if let match = missing.first(where: { rows[$0] == row }) {
+      for (index, row) in actual.rows.enumerated() {
+        if let match = missing.first(where: { target.rows[$0] == row }) {
           missing.remove(match)
         } else {
           extra.insert(index)
         }
       }
       return (extra, missing)
+    }
+
+    /// Core's `columnsByName`: columns that share a heading keep the order they came in.
+    private static func byName(
+      _ columns: [String], _ rows: [[JSONValue]]
+    ) -> (names: [String], rows: [[JSONValue]]) {
+      let sorted = columns.map { $0.lowercased() }.enumerated()
+        .sorted { ($0.element, $0.offset) < ($1.element, $1.offset) }
+      return (
+        sorted.map(\.element),
+        rows.map { row in
+          sorted.map { row.indices.contains($0.offset) ? row[$0.offset] : .null }
+        }
+      )
     }
   }
 
@@ -87,16 +99,19 @@ struct SQLPlaygroundFields: Decodable, Sendable {
     return fields.expected.matches(result)
   }
 
-  /// Mirrors main's `sqlSnippets`. Keywords and tables add a space after themselves.
+  /// The words this query takes, then the tables' and columns' names: a phone types them in one
+  /// press.
   var snippets: [SnippetKey] {
-    let all =
-      ["SELECT", "FROM", "WHERE", "AND", "OR", "ORDER BY", "DESC", "GROUP BY", "COUNT(*)"].map {
-        SnippetKey(label: $0, before: $0 + " ")
+    let query =
+      " \(solution.uppercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")) "
+    let words =
+      ["SELECT", "FROM"]
+      + ["WHERE", "AND", "OR", "ORDER BY", "DESC", "GROUP BY", "COUNT(*)"].filter {
+        query.contains(" \($0)")
       }
-      + tables.flatMap {
-        [SnippetKey(label: $0.name, before: $0.name + " ")]
-          + $0.columns.map { SnippetKey(label: $0.name, before: $0.name) }
-      }
+    let all = (words + tables.flatMap { [$0.name] + $0.columns.map(\.name) }).map {
+      SnippetKey(label: $0, before: $0 + " ")
+    }
     return all.enumerated().filter { index, snippet in
       all.firstIndex { $0.label == snippet.label } == index
     }.map(\.element)
@@ -109,21 +124,21 @@ extension ActivityAnswer {
   }
 }
 
-/// The rows of the last run are the answer.
+/// Tables to ask, a query to write, and what the database answers: the right rows are the answer.
+/// Only watched (`preview`), the query is written already and runs in front of the learner.
 private struct SQLPlaygroundCanvas: View {
   let context: ActivityCanvasContext
   let fields: SQLPlaygroundFields
 
   @Environment(ActivityWork.self) private var work: ActivityWork?
   @Environment(CodeHints.self) private var hints: CodeHints?
-  @ActivityState("toggled") private var toggled = false
   @State private var runner = CodeSQLRunner()
-  @State private var opensToAnswer = true
   @ActivityState private var source: EditorSource
   @State private var selection: TextSelection?
   @FocusState private var isEditorFocused: Bool
   @ActivityState private var queryRun: SQLRun?
   @State private var activeRun: UUID?
+  @State private var runs = 0
   @ActivityState("editorRun") private var editorRun = EditorRun()
   @State private var runtime = CodeRuntimeStatus.loading
   @State private var runtimeAttempt = 0
@@ -133,20 +148,18 @@ private struct SQLPlaygroundCanvas: View {
   init(context: ActivityCanvasContext, fields: SQLPlaygroundFields) {
     self.context = context
     self.fields = fields
-    if context.phase.isChecked { _opensToAnswer = State(initialValue: false) }
     let saved = try? context.answer?.decode(as: SQLResult.self)
     _source = ActivityState(
-      wrappedValue: EditorSource(context.phase == .explore ? fields.solution : saved?.query ?? ""),
+      wrappedValue: EditorSource(
+        context.phase == .explore || context.preview ? fields.solution : saved?.query ?? ""),
       "query")
+    let seen = SQLResult(columns: fields.expected.columns, rows: fields.expected.rows)
     _queryRun = ActivityState(
-      wrappedValue: saved.map(SQLRun.done), "queryRun")
+      wrappedValue: (context.shown?.isDone == true ? seen : saved).map(SQLRun.done), "queryRun")
   }
 
-  private var revealed: Bool { context.phase.isChecked && context.answer?.kind == "revealed" }
-  private var offersSolution: Bool {
-    context.phase == .checked(isCorrect: false) && (hints != nil || revealed)
-  }
-  private var showsSolution: Bool { offersSolution && (revealed != toggled) }
+  private var isChecked: Bool { context.phase.isChecked }
+  private var revealed: Bool { isChecked && context.answer?.kind == "revealed" }
 
   private var query: String {
     get { source.text }
@@ -156,48 +169,46 @@ private struct SQLPlaygroundCanvas: View {
       hints?.change()
       source = next
       editorRun.edit(next.text)
-      settle()
+      context.setAnswer(nil)
     }
   }
 
-  private var isStale: Bool { editorRun.isStale }
+  private var isBlank: Bool {
+    query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
+
+  /// A changed query takes the last answer off the screen, so nothing there is out of date.
+  private var shown: SQLRun? { editorRun.isStale || activeRun != nil ? nil : queryRun }
 
   private var result: SQLResult? {
-    if case .done(let result) = queryRun { result } else { nil }
+    if case .done(let result) = shown { result } else { nil }
+  }
+
+  private var said: ToolInBar.Said? {
+    guard context.phase == .answering, !context.preview, let shown, shown != .unavailable,
+      result.map(fields.expected.matches) != true
+    else { return nil }
+    var said =
+      errorLine.map { ToolInBar.Said(line: $0) } ?? ToolInBar.Said(text: context.lastHint)
+    said.attempt = runs
+    return said
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      ForEach(fields.tables, id: \.name) { table in
-        SQLTableViewer(table: table)
-      }
-
-      if opensToAnswer || !query.isEmpty || revealed { editor }
-
-      if showsSolution {
-        if let result {
-          ExpectedSQLResult(expected: fields.expected, result: revealed ? nil : result)
-        }
+      if context.preview {
+        canvas
       } else {
-        if runtime == .failed {
-          RunProblem.runtimeFailed(Self.runtimeName)
-        } else if let statusLine, result == nil {
-          Text(verbatim: statusLine)
-            .typeStyle(.meta.weight(.medium))
-            .foregroundStyle(.mutedForeground)
-        } else if let errorLine, statusLine == nil {
-          RunFailure(errorLine, tone: .error)
-        }
+        canvas.activityPanel()
 
-        if let result {
-          resultView(result)
+        SandboxHints(context: context, running: activeRun != nil) {
+          CodeHintRequest.sql(query: query, run: shown)
         }
-      }
-      SandboxHints(context: context, running: activeRun != nil) {
-        CodeHintRequest.sql(query: query, run: isStale ? nil : queryRun)
       }
     }
-    .announcesStatus(errorLine.map { String($0.characters) })
+    .toolAction(context.phase == .answering && !context.preview ? action : nil, press: press)
+    .toolShown(context, action: action, isOver: result != nil, press: press)
+    .toolSaid(said)
     .announcesStatus(result.map(resultLine))
     .announcesStatus(statusLine)
     .task(id: activeRun) {
@@ -214,7 +225,7 @@ private struct SQLPlaygroundCanvas: View {
       runtime = await runner.warmUp() ? .ready : .failed
     }
     // A run still going at Check ends unseen, so the answer keeps the result it was graded on.
-    .onChange(of: context.phase.isChecked) {
+    .onChange(of: isChecked) {
       activeRun = nil
     }
     .onDisappear {
@@ -223,21 +234,69 @@ private struct SQLPlaygroundCanvas: View {
     }
   }
 
+  private var action: ToolInBar.Action {
+    .run(
+      isBusy: activeRun != nil, isDisabled: isBlank && runtime != .failed,
+      retries: runtime == .failed)
+  }
+
+  private func press() {
+    if runtime == .failed { runtimeAttempt += 1 } else { runQuery() }
+  }
+
+  private var canvas: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      SQLTables(tables: fields.tables)
+
+      // An answer saved before queries were kept has only its rows to show.
+      if !isChecked || revealed || !query.isEmpty { editor }
+
+      if context.phase == .explore {
+        SandboxRunButton(
+          hasRun: queryRun != nil, isRunning: activeRun != nil, retries: runtime == .failed,
+          run: runQuery, retry: { runtimeAttempt += 1 })
+      }
+
+      if revealed {
+        ExpectedSQLResult(expected: fields.expected, result: nil)
+      } else {
+        outcome
+      }
+    }
+  }
+
+  /// What came back from the database, or what kept it from answering.
+  @ViewBuilder
+  private var outcome: some View {
+    if let statusLine {
+      Text(verbatim: statusLine)
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+    }
+
+    if let result {
+      resultView(result)
+    }
+
+    if runtime == .failed {
+      RunProblem.runtimeFailed("SQLite")
+    }
+
+    if context.phase == .explore || context.preview, let errorLine {
+      RunFailure(errorLine, tone: .error)
+    }
+  }
+
   private var editor: some View {
     VStack(alignment: .leading, spacing: 8) {
-      editorLabel
-        .typeStyle(.meta.weight(.medium))
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
-
       // A checked query stays as it was run, in the same field, as main's does, so nothing moves.
       LabeledTextField(
         text: Binding(
-          get: { showsSolution ? fields.solution : query },
-          set: { if !context.phase.isChecked { query = $0 } }),
-        selection: $selection, prompt: Text(verbatim: "SELECT"), axis: .vertical
-      ) { editorLabel }
-      .codeColors(showsSolution ? fields.solution : query, language: "sql")
+          get: { revealed ? fields.solution : query },
+          set: { if isWritten { query = $0 } }),
+        selection: $selection, prompt: Text(verbatim: "SELECT … FROM …"), axis: .vertical
+      ) { Text("Query", tableName: "ActivitiesCode") }
+      .codeColors(revealed ? fields.solution : query, language: "sql")
       .lineLimit(1...)
       .typeStyle(.code)
       .textFieldStyle(.plain)
@@ -246,36 +305,23 @@ private struct SQLPlaygroundCanvas: View {
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
       .keyboardType(.asciiCapable)
-      .disabled(context.phase.isChecked)
+      .disabled(!isWritten)
 
-      CodeSnippetBar(
-        snippets: fields.snippets,
-        label: Text(
-          "SQL words, tables and columns", tableName: "ActivitiesCode"),
-        isEnabled: !context.phase.isChecked
-      ) { snippet in
-        snippet.insert(into: &query, selection: &selection)
+      if !context.preview {
+        CodeSnippetBar(
+          snippets: fields.snippets,
+          label: Text("SQL words, tables and columns", tableName: "ActivitiesCode"),
+          isEnabled: !isChecked
+        ) { snippet in
+          snippet.insert(into: &query, selection: &selection)
+        }
       }
-
-      runBar
     }
+    .staysOverKeyboard(isFocused: isEditorFocused)
   }
 
-  private var runBar: some View {
-    let toggle = Binding<Bool>(get: { showsSolution }, set: { toggled = revealed != $0 })
-    let startOver: (() -> Void)? = !query.isEmpty || queryRun != nil ? { reset() } : nil
-    return CodeRunBar(
-      status: runtime, hasRun: queryRun != nil,
-      isExploring: context.phase == .explore, isRunning: activeRun != nil,
-      canRun: !context.phase.isChecked
-        && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-      run: runQuery, retry: { runtimeAttempt += 1 },
-      reset: startOver, checked: context.phase.isChecked,
-      showsWorkingCode: hints != nil || revealed ? toggle : nil,
-      offersWorkingCode: offersSolution)
-  }
-
-  private static let runtimeName = "SQLite"
+  /// The learner writes it, here and now.
+  private var isWritten: Bool { !isChecked && !context.preview }
 
   private var statusLine: String? {
     guard showsPhase, activeRun != nil else {
@@ -285,51 +331,40 @@ private struct SQLPlaygroundCanvas: View {
     return CodeRunPhase.onDevice(runtime).line
   }
 
-  private var editorLabel: Text {
-    Text("Query", tableName: "ActivitiesCode")
-  }
-
-  @ViewBuilder
+  /// After a try, the rows that shouldn't have come back are marked, and what's missing is left
+  /// unsaid.
   private func resultView(_ result: SQLResult) -> some View {
     let extra =
-      context.phase.isChecked && !revealed ? fields.expected.difference(from: result)?.extra : nil
+      context.phase == .answering && !context.preview
+      ? fields.expected.difference(from: result)?.extra : nil
 
-    VStack(alignment: .leading, spacing: 6) {
-      // Main's `ActivityCanvasLabel`, as the query's own label.
-      Text(verbatim: statusLine ?? resultLine(result))
+    return VStack(alignment: .leading, spacing: 6) {
+      // Main's `ActivityCanvasLabel`.
+      Text(verbatim: resultLine(result))
         .typeStyle(.meta.weight(.medium))
         .foregroundStyle(.mutedForeground)
 
       if !result.columns.isEmpty {
         SQLRowsTable(
-          caption: Text(
-            "Your result", tableName: "ActivitiesCode"),
+          caption: Text("Your result", tableName: "ActivitiesCode"),
           columns: result.columns, rows: result.rows,
           marks: extra.map { indices in
             result.rows.indices.map { indices.contains($0) ? .extra : .plain }
           })
       }
     }
-    .opacity(isStale ? 0.6 : 1)
-
-    if isStale {
-      ActivityCaption(
-        Text(
-          "You changed the query. Run it again to see the new result.", tableName: "ActivitiesCode")
-      )
-    }
   }
 
   private var errorLine: AttributedString? {
-    guard let queryRun, !isStale else {
+    guard let shown else {
       return nil
     }
 
-    switch queryRun {
+    switch shown {
     case .done, .unavailable:
       return nil
     case .error(let message):
-      return RunFailure.code(message)
+      return QueryError.line(message)
     case .timeout:
       return AttributedString(
         localized:
@@ -364,19 +399,8 @@ private struct SQLPlaygroundCanvas: View {
       locale: .appLanguage, comment: "How many rows a query returned")
   }
 
-  private func reset() {
-    hints?.change()
-    source = EditorSource("")
-    selection = nil
-    queryRun = nil
-    editorRun = EditorRun()
-    context.setAnswer(nil)
-  }
-
   private func runQuery() {
-    guard !context.phase.isChecked, activeRun == nil,
-      !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    else {
+    guard !isChecked, activeRun == nil, !isBlank else {
       return
     }
 
@@ -395,30 +419,140 @@ private struct SQLPlaygroundCanvas: View {
       }
 
       activeRun = nil
-      if case .done(var rows) = run {
-        rows.query = sql.utf16.count <= CodeSQLRunner.maxCellLength ? sql : nil
-        queryRun = .done(rows)
-      } else {
-        queryRun = run
-      }
+      runs += 1
       editorRun.show(ran: sql, current: query)
-      if !isStale, result.map(fields.expected.matches) != true, run != .unavailable {
-        work?.progress(0, failed: true)
+
+      guard case .done(var rows) = run else {
+        queryRun = run
+        // A worker a timeout ended reloads sql.js on the next run, which can fail offline.
+        if run == .unavailable {
+          runtime = .failed
+        } else {
+          missed(error: true)
+        }
+        return
       }
-      hints?.progress.finish(error: result == nil, matches: [])
-      // A worker a timeout ended reloads sql.js on the next run, which can fail offline.
-      if run == .unavailable {
-        runtime = .failed
+
+      rows.query = sql.utf16.count <= CodeSQLRunner.maxCellLength ? sql : nil
+      queryRun = .done(rows)
+
+      guard !editorRun.isStale, context.phase == .answering, !context.preview else { return }
+      if fields.expected.matches(rows), let answer = ActivityAnswer.rows(rows) {
+        context.complete(answer)
+      } else {
+        missed(error: false)
       }
-      settle()
     }
   }
 
-  private func settle() {
-    context.setAnswer(isStale ? nil : result.flatMap { .rows($0) })
+  private func missed(error: Bool) {
+    guard context.phase == .answering, !context.preview else { return }
+    work?.progress(0, failed: true)
+    hints?.progress.finish(error: error, matches: [])
   }
 }
 
+/// Why a query didn't run, in the learner's language when it's a mistake a beginner makes, and in
+/// SQLite's own words when it isn't.
+enum QueryError {
+  static func line(_ message: String) -> AttributedString {
+    if message == "incomplete input" {
+      return AttributedString(
+        localized: "The query isn’t finished yet.", table: "ActivitiesCode", locale: .appLanguage)
+    }
+    if let name = message.firstMatch(of: /^no such column: (.+)$/)?.output.1 {
+      return AttributedString(
+        localized: "The query can’t find a column called \(String(name)). Check its name and FROM.",
+        table: "ActivitiesCode", locale: .appLanguage)
+    }
+    if let name = message.firstMatch(of: /^no such table: (.+)$/)?.output.1 {
+      return AttributedString(
+        localized: "There’s no table called \(String(name)).", table: "ActivitiesCode",
+        locale: .appLanguage)
+    }
+    if let word = message.firstMatch(of: /^near "([^"]+)": syntax error$/)?.output.1 {
+      return AttributedString(
+        localized: "The query stops making sense at \(String(word)).", table: "ActivitiesCode",
+        locale: .appLanguage)
+    }
+    return RunFailure.code(message)
+  }
+}
+
+/// Tables narrow enough to share a row do, so the query under them starts on a phone's screen.
+private struct SQLTables: View {
+  private static let gap: CGFloat = 8
+
+  let tables: [SQLPlaygroundFields.Table]
+
+  @State private var width: CGFloat = 0
+  /// The room each one's words need.
+  @State private var needed: [Int: CGFloat] = [:]
+
+  /// What's left of the row for each one once they all have their room, nil when they don't fit.
+  private var spare: CGFloat? {
+    guard tables.count > 1, needed.count == tables.count else { return nil }
+    let left = width - needed.values.reduce(0, +) - Self.gap * CGFloat(tables.count - 1)
+    return left < 0 ? nil : left / CGFloat(tables.count)
+  }
+
+  var body: some View {
+    let spare = spare
+    let layout =
+      spare == nil
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+      : AnyLayout(HStackLayout(alignment: .top, spacing: Self.gap))
+
+    layout {
+      ForEach(Array(tables.enumerated()), id: \.element.name) { index, table in
+        SQLTableViewer(table: table)
+          .frame(width: spare.map { $0 + (needed[index] ?? 0) })
+      }
+    }
+    .environment(\.sqlCells, spare != nil ? .inRow : tables.count > 1 ? .tight : .roomy)
+    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+    .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+    .background {
+      if tables.count > 1 { measured }
+    }
+  }
+
+  private var measured: some View {
+    ZStack {
+      ForEach(Array(tables.enumerated()), id: \.element.name) { index, table in
+        VStack(alignment: .leading, spacing: 0) {
+          SQLTableViewer.name(of: table).padding(.horizontal, 14)
+          SQLRowsTable(
+            caption: Text(verbatim: table.name), columns: table.columns.map(\.name),
+            rows: table.rows
+          ).grid
+        }
+        .fixedSize()
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { needed[index] = $0.rounded(.up) }
+      }
+    }
+    .environment(\.sqlCells, .tight)
+    .hidden()
+    .accessibilityHidden(true)
+  }
+}
+
+/// The room around a table's words. Several tables take less, for the query under them.
+private struct SQLCells {
+  static let roomy = Self(inset: 12, row: 8, header: 6)
+  static let tight = Self(inset: 10, row: 4, header: 4)
+  /// Beside another table they all have their room, so nothing scrolls.
+  static let inRow = Self(inset: 10, row: 4, header: 4, fits: true)
+
+  let inset, row, header: CGFloat
+  var fits = false
+}
+
+extension EnvironmentValues {
+  @Entry fileprivate var sqlCells = SQLCells.roomy
+}
+
+/// A table the learner asks things of. A long one folds, so the query stays on the screen.
 private struct SQLTableViewer: View {
   let table: SQLPlaygroundFields.Table
 
@@ -426,57 +560,52 @@ private struct SQLTableViewer: View {
 
   init(table: SQLPlaygroundFields.Table) {
     self.table = table
-    _isExpanded = ActivityState(wrappedValue: table.rows.count <= 6, "isExpanded-\(table.name)")
+    _isExpanded = ActivityState(wrappedValue: false, "isExpanded-\(table.name)")
   }
 
-  private var rowCount: Text {
-    Text(
-      "\(table.rows.count) rows", tableName: "ActivitiesCode",
-      comment: "How many rows a SQL table has")
+  private var isLong: Bool { table.rows.count > 6 }
+
+  static func name(of table: SQLPlaygroundFields.Table) -> some View {
+    Text(verbatim: table.name)
+      .typeStyle(.body.weight(.semibold).monospaced())
+      .foregroundStyle(Color(.foreground))
   }
 
   var body: some View {
-    VStack(spacing: 0) {
-      DisclosureGroup(isExpanded: $isExpanded) {
-        EmptyView()
-      } label: {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-          Image(systemName: "tablecells")
-            .foregroundStyle(.mutedForeground)
+    VStack(alignment: .leading, spacing: 0) {
+      if isLong {
+        DisclosureGroup(isExpanded: $isExpanded) {
+          EmptyView()
+        } label: {
+          HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Self.name(of: table)
 
-          Text(verbatim: table.name)
-            .typeStyle(.body.weight(.semibold).monospaced())
-            .foregroundStyle(Color(.foreground))
+            // Open, the table's own header names the columns.
+            if !isExpanded {
+              Text(verbatim: table.columns.map(\.name).joined(separator: ", "))
+                .typeStyle(.data)
+                .foregroundStyle(.mutedForeground)
+                .lineLimit(1)
+            }
 
-          if !isExpanded {
-            Text(verbatim: table.columns.map(\.name).joined(separator: ", "))
-              .typeStyle(.data)
-              .foregroundStyle(.mutedForeground)
-              .lineLimit(1)
+            Spacer(minLength: 0)
           }
-
-          Spacer(minLength: 0)
-
-          rowCount
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
+          .padding(.leading, 14)
+          .padding(.vertical, 8)
+          .frame(minHeight: 44)
+          .contentShape(.rect)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .frame(minHeight: 44)
-        .contentShape(.rect)
+        .tint(.mutedForeground)
+        .padding(.trailing, 14)
+      } else {
+        Self.name(of: table)
+          .padding(.horizontal, 14)
+          .padding(.vertical, 8)
       }
-      .accessibilityLabel(
-        Text(
-          "\(Text(verbatim: table.name)), \(rowCount)", tableName: "ActivitiesCode",
-          comment: "VoiceOver: a SQL table's name, then how many rows it has")
-      )
-      .tint(.mutedForeground)
-      .padding(.trailing, 14)
-      if isExpanded {
+
+      if isExpanded || !isLong {
         SQLRowsTable(
-          caption: Text(
-            "Table \(table.name)", tableName: "ActivitiesCode"),
+          caption: Text("Table \(table.name)", tableName: "ActivitiesCode"),
           columns: table.columns.map(\.name), rows: table.rows, isEmbedded: true)
       }
     }
@@ -496,9 +625,15 @@ private struct SQLRowsTable: View {
   var marks: [Mark]?
   var isEmbedded = false
 
+  @Environment(\.sqlCells) private var cells
+
   var body: some View {
-    let table = HorizontalScroll(keyboardScroll: true) {
-      grid
+    let table = Group {
+      if cells.fits {
+        grid.frame(maxWidth: .infinity, alignment: .leading)
+      } else {
+        HorizontalScroll(keyboardScroll: true) { grid }
+      }
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(caption)
@@ -512,7 +647,7 @@ private struct SQLRowsTable: View {
     }
   }
 
-  private var grid: some View {
+  fileprivate var grid: some View {
     let digits = columns.indices.map(columnDigits)
     return Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
@@ -520,8 +655,8 @@ private struct SQLRowsTable: View {
           SQLCellLayout {
             Text(verbatim: column).typeStyle(.data).foregroundStyle(.mutedForeground)
           }
-          .padding(.horizontal, 12)
-          .padding(.vertical, 6)
+          .padding(.horizontal, cells.inset)
+          .padding(.vertical, cells.header)
           .gridColumnAlignment(digits[index] != nil ? .trailing : .leading)
         }
       }
@@ -538,8 +673,8 @@ private struct SQLRowsTable: View {
             SQLCellLayout {
               SQLCell(value: value, digits: digits.indices.contains(column) ? digits[column] : nil)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.horizontal, cells.inset)
+            .padding(.vertical, cells.row)
           }
         }
         .anchorPreference(key: SQLRowBounds.self, value: .bounds) { [index: [$0]] }
@@ -699,24 +834,21 @@ private struct ExpectedSQLResult: View {
 private struct SQLPlaygroundExplain: View {
   let fields: SQLPlaygroundFields
   let result: SQLResult?
-  let isCorrect: Bool
 
   @State private var runner = CodeSQLRunner()
   @State private var verifiedSolution: String?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      if !isCorrect {
-        ExpectedSQLResult(expected: fields.expected, result: result)
+      ExpectedSQLResult(expected: fields.expected, result: result)
 
-        if !fields.mistakes.isEmpty {
-          ActivityExplainLines {
-            ForEach(fields.mistakes, id: \.mistake) { mistake in
-              ActivityExplainLine {
-                LessonRichText(mistake.mistake)
-              } note: {
-                LessonRichText(mistake.feedback)
-              }
+      if !fields.mistakes.isEmpty {
+        ActivityExplainLines {
+          ForEach(fields.mistakes, id: \.mistake) { mistake in
+            ActivityExplainLine {
+              LessonRichText(mistake.mistake)
+            } note: {
+              LessonRichText(mistake.feedback)
             }
           }
         }

@@ -6,14 +6,31 @@ const LEVEL_ORDER = Object.values(CourseLevel);
 export const MASTERY_LEVELS: readonly CourseLevel[] = ["beginner", "intermediate", "advanced"];
 
 /**
+ * A plan's opening chapter or one goal's few skills can start a level nobody asked for whole, and
+ * outlines ask for more chapters than this at every level on the path.
+ */
+export const MIN_LEVEL_CHAPTERS = 5;
+
+export function isLevelUnfinished({
+  chapters,
+  level,
+}: {
+  chapters: number;
+  level: CourseLevel;
+}): boolean {
+  return chapters < (MASTERY_LEVELS.includes(level) ? MIN_LEVEL_CHAPTERS : 1);
+}
+
+/**
  * The Library's shared subject and language courses lead from Beginner to Advanced. An exam's course
  * follows the exam's subjects, and a learner's private course only their material.
  */
-const PATH_FORMATS: ReadonlySet<CourseFormat> = new Set(["core", "language"]);
+export const PATH_FORMATS: readonly CourseFormat[] = ["core", "language"];
 
 /**
- * A course on the path to mastery covers every mastery level, and its chapters are written as
- * learners reach them, so a level with none yet still belongs to it.
+ * A course on the path to mastery covers every mastery level. The first outline writes what a
+ * learner needs and the background writes the rest, so a level with no chapter yet still belongs
+ * to it.
  */
 export function listCourseLevels({
   format,
@@ -23,7 +40,7 @@ export function listCourseLevels({
   written: readonly CourseLevel[];
 }): CourseLevel[] {
   const onPath =
-    PATH_FORMATS.has(format) && written.some((level) => MASTERY_LEVELS.includes(level));
+    PATH_FORMATS.includes(format) && written.some((level) => MASTERY_LEVELS.includes(level));
 
   const levels = new Set([...written, ...(onPath ? MASTERY_LEVELS : [])]);
 

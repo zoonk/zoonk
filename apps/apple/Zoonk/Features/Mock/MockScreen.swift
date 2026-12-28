@@ -25,7 +25,6 @@ struct MockScreen: View {
 
 private struct MockStage: View {
   @Environment(AppRouter.self) private var router
-  @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
   @Bindable var run: MockRun
   let sessionId: String?
@@ -42,7 +41,7 @@ private struct MockStage: View {
           closing.run {
             await run.prepareToLeave()
           } then: { _ in
-            dismiss()
+            router.leaveTask()
           }
         }
         .disabled(run.pending || closing.isRunning)
@@ -74,10 +73,8 @@ private struct MockStage: View {
           run.queue.retryNow()
         }
       }
-      .onDisappear {
-        closing.leave()
-        run.stop()
-      }
+      .onVisitEnd { closing.leave() }
+      .onDisappear { run.stop() }
   }
 
   @ViewBuilder
@@ -508,7 +505,7 @@ private struct MockSpeakingView: View {
       ToolbarItem(placement: .principal) { MockClock(deadline: current.deadline) }
     }
     .deadline(current.deadline, run: run)
-    .fullScreenCover(item: $openTask) { task in
+    .presentsCover(item: $openTask) { task in
       ConversationScreen(conversationId: task.conversationId) {
         openTask = nil
       }

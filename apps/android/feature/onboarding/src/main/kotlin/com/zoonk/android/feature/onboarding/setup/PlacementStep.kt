@@ -193,10 +193,9 @@ internal fun ColumnScope.PlacementQuestion(
         read = {
             media()
             ItemSupport(item)
-            // Across an open book's fold a statement's card stays on the page before it, as in practice.
-            if (LocalSetupPage.current?.fold != null) ask(StepPart.Screen)
+            if (LocalSetupPage.current?.splits == true) ask(StepPart.Screen)
         },
-        answer = { ask(if (LocalSetupPage.current?.fold != null) StepPart.Turn else StepPart.Whole) },
+        answer = { ask(if (LocalSetupPage.current?.splits == true) StepPart.Turn else StepPart.Whole) },
     ) {
         if (saveFailures > 0 && !pending) {
             SaveErrorText(

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -169,7 +169,10 @@ describe("admission against the database", () => {
     );
 
     await expect(
-      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ releasedAt: { isNull: true }, userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
     await expect(lessonAllowance()).resolves.toMatchObject({ remaining: 19, usedLast30Days: 1 });

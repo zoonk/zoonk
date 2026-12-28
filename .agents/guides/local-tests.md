@@ -21,5 +21,5 @@ How Vitest and E2E runs reach their databases, and what breaks them. [Which chec
 
 ## When a database or a build gets in the way
 
-- When a branch replaces its migrations (a squash), applying them stops on a worktree's own databases ("type … already exists"). Reset the one that failed (`pnpm --filter @zoonk/db db:reset` for the `_dev` copy, `db:reset:test`, `db:reset:e2e`), never the primary checkout's `zoonk`.
+- When a branch replaces its migrations (a squash), or merges a `main` that left Prisma into a worktree from before December 25, 2026, applying them stops on a worktree's own databases ("type … already exists"). Reset the one that failed (`pnpm --filter @zoonk/db db:reset` for the `_dev` copy, `db:reset:test`, `db:reset:e2e`), never the primary checkout's `zoonk`.
 - Building `apps/api` for production (`pnpm --filter api build`) clears the local workflow store at `apps/api/.next/workflow-data`, which a running API dev server from the same checkout uses: its in-flight workflow runs are lost.

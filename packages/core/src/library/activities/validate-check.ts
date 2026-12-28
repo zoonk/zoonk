@@ -64,9 +64,7 @@ function choiceIssues(
   const valued = check.options.filter((option) => option.value !== undefined);
 
   if (valued.length === 0) {
-    return template.choicesNeedValues(content.fields)
-      ? [issue("answerMismatch", "check.options", "Every option needs the value it stands for")]
-      : [];
+    return [];
   }
 
   const computed = template.computeValue(content.fields, checkTarget(check));
@@ -147,10 +145,6 @@ export function checkIssues(
     return [];
   }
 
-  if (content.template === "scene") {
-    return [];
-  }
-
   const expected = template.computeExpected(content.fields);
 
   if (!expected) {
@@ -169,10 +163,6 @@ function sentLists(expected: ActivityExpectedAnswer): readonly (readonly unknown
   switch (expected.kind) {
     case "timeline":
       return [expected.targets];
-    case "grid":
-      return [expected.cells];
-    case "links":
-      return [expected.links];
     case "order":
     case "selection":
       return [expected.ids];
@@ -183,9 +173,7 @@ function sentLists(expected: ActivityExpectedAnswer): readonly (readonly unknown
     case "rows":
       return [expected.rows, ...expected.rows];
     case "assignment":
-    case "curveShift":
     case "formula":
-    case "molecule":
     case "output":
     case "regex":
       return [];

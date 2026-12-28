@@ -257,7 +257,7 @@ describe(checkCatalogs, () => {
   it("catches breakable translations even without a second copy and keeps message syntax intact", () => {
     const translations = {
       de: "Bei 75 % und {value}%%, nicht 10 %1$s oder `5 % 2`. 10 %.",
-      fr: "{n, plural, one {# %} other {100 % et 95\u202F%}}",
+      fr: "{n, plural, one {# %} other {100 % et 95\u202F%}} : « {name} » ? `a ? b : c`",
       pl: "{n, select, w {W domu i w <b>szkole</b>} other {Z {name} a o # i U nas}}",
       pt: "75 % a seguir",
     };
@@ -278,7 +278,7 @@ describe(checkCatalogs, () => {
       problems.map((problem) => problem.kind === "spacing" && problem.translation),
     ).toStrictEqual([
       "Bei 75\u00A0% und {value}\u00A0%%, nicht 10 %1$s oder `5 % 2`. 10\u00A0%.",
-      "{n, plural, one {#\u00A0%} other {100\u00A0% et 95\u202F%}}",
+      "{n, plural, one {#\u00A0%} other {100\u00A0% et 95\u202F%}}\u00A0: «\u00A0{name}\u00A0»\u00A0? `a ? b : c`",
       "{n, select, w {W\u00A0domu i\u00A0w\u00A0<b>szkole</b>} other {Z\u00A0{name} a\u00A0o\u00A0# i\u00A0U\u00A0nas}}",
     ]);
   });

@@ -7,8 +7,6 @@ import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-qu
 import choosing from "../lesson-quality-check/choosing.json";
 import practiceReview from "../practice-review.json";
 import shortcuts from "../practice-shortcuts.json";
-import { sceneReviews } from "../scene-practice";
-import { tableReviews } from "../table-practice";
 import { ALPHABET_LESSONS, ALPHABET_SLIPS, type AlphabetCheckInput } from "./alphabet-lessons";
 import { BASE_LESSONS } from "./base-lessons";
 import { EXAM_PREP_BASE_LESSON } from "./exam-prep-lessons";
@@ -274,19 +272,21 @@ export const TEST_CASES: TestCase<
         throw new Error(`Expected an activity in ${id} on screen ${screen}`);
       }
 
-      const practice = activity.template === "scene" ? "advice" : "work";
-
       return [
-        { expectations, expected: { practice, screen, verdict: "fail" }, id, userInput: base },
         {
-          expected: { practice, screen, verdict: "pass" },
+          expectations,
+          expected: { practice: "work", screen, verdict: "fail" },
+          id,
+          userInput: base,
+        },
+        {
+          expected: { practice: "work", screen, verdict: "pass" },
           id: `${id}-clean`,
           userInput: plant(base, screen, { ...activity, content: clean }),
         },
       ];
     },
   ),
-  ...tableReviews,
   ...(choosing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   ...choosing
     .filter(({ id }) => id === "safe-task-en" || id === "safe-task-pt")
@@ -301,7 +301,6 @@ export const TEST_CASES: TestCase<
         foldedLayers(userInput.language === "pt"),
       ),
     })),
-  ...sceneReviews,
   ...(handsOn as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   ...(writing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   {
@@ -486,17 +485,13 @@ export const TEST_CASES: TestCase<
           tolerance: { kind: "absolute", value: 0.01 },
         },
         fields: {
-          label: "Fun line",
-          max: 7,
-          min: -5,
-          moves: [{ by: 3 }, { by: 5 }],
-          start: -3,
-          step: 1,
+          outputs: [{ formula: "dot", id: "dot", label: "Fun line" }],
+          variables: [{ initial: -3, label: "Dot", max: 7, min: -5, name: "dot", step: 1 }],
         },
         prompt: "Move the dot for fun and watch it jump.",
       }),
       kind: "activity",
-      template: "numberLine",
+      template: "formulaModel",
     }),
   },
   {

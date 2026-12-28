@@ -54,8 +54,7 @@ private struct GoalMenu {
     let dependencies = AppDependencies.hosted(learnerSummaryAPI: api)
     learner = dependencies.learnerSummaryStore
     await learner.summary.load()
-    window = try test.show(
-      AppTabView().appDependencies(dependencies).environment(router).zoonkStyles())
+    window = try test.showTabs(dependencies, router: router)
     self.test = test
   }
 

@@ -1,15 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { TEST_AI_PRICE, subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it } from "vitest";
-import {
-  TEST_AI_PRICE,
-  companyLesson,
-  listCharges,
-  setAiPrice,
-} from "../../_test-utils/company-learner";
+import { describe, expect, it } from "vitest";
+import { companyLesson, listCharges } from "../../_test-utils/company-learner";
 import { LESSON_HOLD_MICROS } from "../../brands/billing/_utils/bill-amounts";
 import { chargeHold, settleHold } from "../../brands/billing/charges";
 import { holdLessonWriting } from "../../brands/billing/hold-lesson-writing";
@@ -132,8 +127,6 @@ function claimCall({ seconds, userId }: { seconds: number; userId: string }) {
 }
 
 describe("who pays for what somebody learns alone", () => {
-  beforeEach(() => setAiPrice());
-
   it("the company they work for, apart from their own free plan, until they leave", async () => {
     const { db: client, organizationId, personId, user } = await coveredLearner();
     const { excel } = await ownGoals(user.id);
@@ -474,14 +467,6 @@ describe("who pays for what somebody learns alone", () => {
     expect(charges).toMatchObject([{ work: "call" }]);
     expect(Number(charges[0]?.amountMicros)).toBeCloseTo(costMicros * TEST_AI_PRICE, -1);
     await expect(readMonth(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
-  });
-
-  it("nobody, for whoever a company covers when no price of AI is set", async () => {
-    const { user } = await coveredLearner();
-    setAiPrice(null);
-    const viewer = await getEntitlementViewerFor(user.id);
-
-    expect(viewer).toStrictEqual({ isGuest: false, tier: "free", userId: user.id });
   });
 
   it("the company for a day they worked there, not for one after its plan ended", async () => {

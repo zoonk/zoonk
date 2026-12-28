@@ -1,0 +1,277 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a1ec27a3-e9a9-4659-aa72-b765af42d7d8",
+  "prevIds": ["437ab18c-1ae9-4516-b885-a5122c60ccfa"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "lesson_drawings"],
+      "writes": [
+        "s|tbl|public.lesson_drawings",
+        "n|tbl|public.lesson_drawings",
+        "e|tbl|public.lesson_drawings",
+        "n|rel|public.lesson_drawings",
+        "n|type|public.lesson_drawings",
+        "n|rel|public.lesson_drawings_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "lesson_drawings", "lesson_drawings_lesson_id_idx"],
+      "writes": [
+        "s|idx|public.lesson_drawings_lesson_id_idx",
+        "n|idx|public.lesson_drawings_lesson_id_idx",
+        "e|idx|public.lesson_drawings_lesson_id_idx",
+        "n|rel|public.lesson_drawings_lesson_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_drawings",
+        "n|sch|public",
+        "n|col|public.lesson_drawings.lesson_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "lesson_drawings"],
+      "writes": [
+        "s|fk|public.lesson_drawings.lesson_drawings_lesson_id_fkey",
+        "n|fk|public.lesson_drawings.lesson_drawings_lesson_id_fkey",
+        "e|fk|public.lesson_drawings.lesson_drawings_lesson_id_fkey",
+        "n|con|public.lesson_drawings.lesson_drawings_lesson_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_drawings",
+        "n|sch|public",
+        "n|tbl|public.library_lessons",
+        "n|sch|public",
+        "n|col|public.lesson_drawings.lesson_id",
+        "n|col|public.library_lessons.id",
+        "e|uniqueness|public.library_lessons.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "lesson_drawings",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "book",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "created_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "generated_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "icons",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "lesson_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "program",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "prompt_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "run_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "lesson_drawings_lesson_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lesson_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "lesson_drawings_lesson_id_fkey",
+        "nameExplicit": true,
+        "columns": ["lesson_id"],
+        "schemaTo": "public",
+        "tableTo": "library_lessons",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "lesson_drawings_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

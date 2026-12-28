@@ -1,6 +1,5 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { sha256 } from "@zoonk/utils/sha256";
 import z from "zod";
 import { getTestCaseLanguage } from "../case-languages";
@@ -10,12 +9,13 @@ import { LATENCY_SAMPLE, outputWait, runAtProductionTier } from "../eval-tier";
 import { captureEvalImages } from "../image-files";
 import { assertTakesNewRuns, supportsModel } from "../models";
 import { GENERATION_CONCURRENCY, generateComparisonRun } from "../output-generator";
+import { PRICES } from "../prices";
 import { isPricedFromOutputs, recordCalls } from "../spend-meter";
 import { assertPromptsCurrent } from "../stale-prompts";
 import { getTestCaseRunId, getTestCaseRunIds, pricingRuns } from "../test-case-runs";
 import { type RegisteredTask } from "../types";
 import { assertControlLanguages } from "./controls";
-import { confirmForecast, forecastKeySolves, forecastReads } from "./forecast";
+import { checkForecast, forecastKeySolves, forecastReads } from "./forecast";
 import { generationSourceHash } from "./generation-source";
 import { hashJson } from "./identity";
 import { buildPackets } from "./packets";
@@ -65,8 +65,6 @@ export type PrepareOptions = {
   runs: number;
   bank: string;
   readers: Reader[];
-  limit: number;
-  confirm: boolean;
   generate: boolean;
   question: string;
   stopAfterFreeze: boolean;
@@ -430,13 +428,7 @@ async function freeze(options: PrepareOptions) {
         forecastKeySolves({ generate, manifest: selection, outputs: blobs, slots, task }),
       ]);
 
-  await confirmForecast({
-    answerKeys,
-    byReader,
-    confirm: options.confirm,
-    generation,
-    limit: options.limit,
-  });
+  checkForecast({ answerKeys, byReader, generation });
 
   const dir = directory(task.id, options.id);
 
@@ -469,8 +461,8 @@ const runFile = (dir: string, { caseId, run }: Pick<Run, "caseId" | "run">) =>
 const runIdOf = ({ caseId, run }: Pick<Run, "caseId" | "run">) =>
   getTestCaseRunId({ runNumber: run, testCaseId: caseId });
 
-// A resume can reach runs never generated. They take the same retirement check and, unless this
-// invocation confirms, the same forecast against its own limit that a first freeze takes.
+// A resume can reach runs never generated. They take the retirement check and the forecast that a
+// first freeze takes.
 async function checkPendingGeneration({
   dir,
   frozen,
@@ -498,13 +490,14 @@ async function checkPendingGeneration({
   const saved = await source(options.task.id, `${frozen.challengerModel}@current`);
 
   const history = [
-    ...slotForecastCosts(
-      sealed.flatMap((run, index) =>
+    ...slotForecastCosts({
+      modelId: saved.model.gatewayModelId,
+      sealed: sealed.flatMap((run, index) =>
         run?.challenger && !frozen.slots[index]?.challenger
           ? [{ runId: runIdOf(run), slot: run.challenger }]
           : [],
       ),
-    ),
+    }),
     ...saved.forecastCosts,
   ];
 
@@ -523,12 +516,10 @@ async function checkPendingGeneration({
     }),
   ]);
 
-  await confirmForecast({
+  checkForecast({
     answerKeys,
     byReader,
-    confirm: options.confirm,
     generation: generationForecast({ generate: true, history, plan: frozen, slots: pending }),
-    limit: options.limit,
   });
 }
 
@@ -663,12 +654,12 @@ async function generateSlot({
 
     const costUsd = getRunCost({
       model: { gatewayModelId },
-      prices: GATEWAY_PRICES,
+      prices: PRICES,
       projection: model.kind === "generation" ? priceAtProductionTier(task.id) : undefined,
       run: entry,
     });
 
-    const spentUsd = getRunCost({ model: { gatewayModelId }, prices: GATEWAY_PRICES, run: entry });
+    const spentUsd = getRunCost({ model: { gatewayModelId }, prices: PRICES, run: entry });
 
     const produced = variantFor({
       entry,

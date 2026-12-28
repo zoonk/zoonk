@@ -1,6 +1,7 @@
 import "server-only";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { type GoalRebuildFollowUp, isGoalRebuildOwed } from "./goal-rebuild-follow-up";
 
 /**
@@ -66,6 +67,10 @@ export async function recordGoalGeneration({
   );
 }
 
+/**
+ * Once the learner has seen the plan, a failed run leaves it as it is. A goal continued at its next
+ * level starts revealed with no plan yet, so its build can still give up.
+ */
 export async function recordGoalBuildFailure({
   goalId,
   generationId,
@@ -85,13 +90,23 @@ export async function recordGoalBuildFailure({
   const planId = goal.plan.id;
 
   await writeLearnerChange({ lockPlanIds: [planId], userId: goal.userId }, async (tx) => {
+    const plan = await tx.query.plans.findFirst({
+      columns: { graph: true },
+      where: { id: planId },
+    });
+
+    const isBuilt = parsePlanGraph(plan?.graph).skills.length > 0;
+
     const updated = await tx
       .update(tables.plans)
       .set({ buildFailedAt: new Date() })
       .where(
         matching.plans({
           buildFailedAt: { isNull: true },
-          goal: { generationRunId: generationId, planRevealedAt: { isNull: true } },
+          goal: {
+            generationRunId: generationId,
+            ...(isBuilt && { planRevealedAt: { isNull: true } }),
+          },
           id: planId,
         }),
       );

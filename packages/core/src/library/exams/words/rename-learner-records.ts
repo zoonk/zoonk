@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { followUpSchema } from "../../../follow-ups/follow-up-contract";
@@ -174,35 +174,13 @@ async function renameSubjectQuestions(tx: TransactionClient, goalIds: string[], 
   }
 }
 
-/** The exam's shared course in this language keeps each chapter's area, which a new plan copies. */
-async function renameCourseAreas(
-  tx: TransactionClient,
-  { examBlueprintId, language, names }: Input,
-) {
-  const { rows: courses } = await tx.execute<{ id: string }>(sql`
-    SELECT DISTINCT primary_course_id AS id FROM localized_exam_skill_graphs
-    WHERE exam_blueprint_id=${examBlueprintId}::uuid AND language=${language} AND primary_course_id IS NOT NULL`);
-
-  const courseIds = courses.map((course) => course.id);
-
-  await Promise.all(
-    [...names].map(([before, after]) =>
-      tx
-        .update(tables.courseChapters)
-        .set({ area: after })
-        .where(matching.courseChapters({ area: before, courseId: { in: [...courseIds] } })),
-    ),
-  );
-}
-
 /**
- * What a learner's goal, questions, course and day stored under the exam's names, renamed with
- * them so a lookup by name still finds it and no old wording stays on screen.
+ * What a learner's goal, questions and day stored under the exam's names, renamed with them so a
+ * lookup by name still finds it and no old wording stays on screen.
  */
 export async function renameLearnerRecords(tx: TransactionClient, input: Input): Promise<void> {
   const goalIds = await renameGoals(tx, input);
 
   await renameWaitingMocks(tx, goalIds, input.names);
   await renameSubjectQuestions(tx, goalIds, input.names);
-  await renameCourseAreas(tx, input);
 }

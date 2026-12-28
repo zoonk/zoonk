@@ -5,7 +5,7 @@ import { generateLanguageLessonTip } from "@zoonk/ai/tasks/language/language-les
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { sha256 } from "@zoonk/utils/sha256";
-import { done, skipped } from "../lessons/_utils/lesson-activity-stages";
+import { done, skipped } from "../lessons/_utils/activities-draft";
 import { readStagedLessonVersion } from "../lessons/lesson-versions";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { type GrammarTip } from "../steps/contract/grammar-tip-schema";

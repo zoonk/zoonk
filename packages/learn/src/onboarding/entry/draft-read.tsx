@@ -22,6 +22,7 @@ import { useDraftGoals } from "./draft-goals";
 import { DraftStart, type GoalStart } from "./draft-start";
 import { DeclinedGoal, ExplainGoal, InstrumentGoal } from "./goal-outcomes";
 import { JobStep } from "./job-step";
+import { OwnMaterialStep } from "./own-material-step";
 import { getSentGoal } from "./understanding-start";
 import { type useDraftActions } from "./use-draft-actions";
 
@@ -44,6 +45,8 @@ export type DraftStepProps = {
   editing: boolean;
   goalLimit: GoalLimit | null;
   hasAccount: boolean;
+  /** Goes on without the material the learner's words name; null when there's none to offer. */
+  materialOffer: (() => void) | null;
   onBack: () => void;
   turn?: number;
   onClarify: (answer: string) => void;
@@ -93,6 +96,7 @@ export function ReadDraft({
   editing,
   goalLimit,
   hasAccount,
+  materialOffer,
   onBack,
   onCloseCard,
   turn,
@@ -102,6 +106,18 @@ export function ReadDraft({
   routes,
   understanding: current,
 }: DraftStepProps & { understanding: GoalUnderstandingView | GoalClarification }) {
+  if (materialOffer) {
+    return (
+      <OwnMaterialStep
+        attach={actions.attach}
+        canAttach={hasAccount}
+        onAdd={onReplace}
+        onSkip={materialOffer}
+        signUpHref={routes.signUp}
+      />
+    );
+  }
+
   if ("choices" in current) {
     const answered = "answer" in current ? current.answer : undefined;
 

@@ -9,7 +9,7 @@ import { readBlockPayload } from "../../sessions/block-payload";
 import { loadDeepeningPlannerLessons } from "../_utils/deepen-planner-lessons";
 import { loadExtraPlanGraph } from "../_utils/extra-plan-graph";
 import { findLessonFinishes } from "../_utils/lesson-finishes";
-import { type PlanContext } from "../_utils/plan-context";
+import { type PathContext } from "../_utils/plan-context";
 import { getLanguageDetails } from "../_utils/plan-unchanged";
 import { loadPlannerExamFacts, loadPlannerInputs } from "../_utils/planner-inputs";
 import { loadQuickBaseLessons } from "../_utils/quick-bases";
@@ -21,6 +21,7 @@ import { type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 import { withLessonSubjects } from "./lesson-subject";
+import { type SameTitleLinks, listSameTitleLessons } from "./repeated-lessons";
 
 export async function loadStartedItemIds(
   client: TransactionClient,
@@ -34,37 +35,6 @@ export async function loadStartedItemIds(
   return [
     ...new Set(blocks.flatMap((block) => readBlockPayload(block).planItemId ?? [])),
   ].toSorted();
-}
-
-/**
- * A practice an earlier release's set opened and the learner hasn't finished has no place on the
- * path, which owes it. A path saved with stages has placed it already.
- */
-async function hasOldPracticeOpen({
-  client,
-  context,
-}: {
-  client: TransactionClient;
-  context: PlanContext;
-}): Promise<boolean> {
-  if (context.items.some((item) => item.stage !== null)) {
-    return false;
-  }
-
-  const blocks = await client.query.studySessionBlocks.findMany({
-    columns: { id: true, payload: true },
-    where: {
-      kind: "practice",
-      session: { goalId: context.goal.id },
-      startedAt: { isNotNull: true },
-      status: "active",
-    },
-  });
-
-  return blocks.some((block) => {
-    const payload = readBlockPayload(block);
-    return !payload.planItemId && !payload.longTask && !payload.daily;
-  });
 }
 
 async function loadHeldLessons({
@@ -86,13 +56,43 @@ async function loadHeldLessons({
   return new Set(rows.map((lesson) => lesson.id));
 }
 
+async function loadSameTitleLinks({
+  client,
+  lessons,
+}: {
+  client: TransactionClient;
+  lessons: Parameters<typeof listSameTitleLessons>[0];
+}): Promise<SameTitleLinks> {
+  const lessonIds = listSameTitleLessons(lessons);
+
+  if (lessonIds.length === 0) {
+    return new Map();
+  }
+
+  const rows = await client.query.lessons.findMany({
+    columns: { id: true },
+    where: { id: { in: lessonIds } },
+    with: {
+      homeChapter: { columns: { homeCourseId: true } },
+      skills: { columns: { skillId: true } },
+    },
+  });
+
+  return new Map(
+    rows.map(({ homeChapter, id, skills }) => [
+      id,
+      [homeChapter?.homeCourseId ?? [], skills.map(({ skillId }) => skillId)].flat(),
+    ]),
+  );
+}
+
 export async function loadSavedPathBases({
   blueprint,
   context,
   now,
 }: {
   blueprint: LearnerExamBlueprint | null;
-  context: PlanContext;
+  context: PathContext;
   now: Date;
 }) {
   const { goal, state } = context;
@@ -147,7 +147,7 @@ export async function loadPathInputs({
   wording,
 }: {
   client?: TransactionClient;
-  context: PlanContext;
+  context: PathContext;
   known?: {
     resolved: PlanState["graph"];
     sources: NonNullable<Parameters<typeof loadPlannerInputs>[0]["sources"]>;
@@ -162,10 +162,9 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved }, startedItemIds, oldPracticeOpen, quickLessons] = await Promise.all([
+  const [{ resolved }, startedItemIds, quickLessons] = await Promise.all([
     known ?? loadExtraPlanGraph({ context, state, wording }),
     loadStartedItemIds(client, goal.id),
-    hasOldPracticeOpen({ client, context }),
     loadQuickBaseLessons({ goal, standIns: quickLessonStandIns, state }),
   ]);
 
@@ -235,21 +234,31 @@ export async function loadPathInputs({
     topicLevels: loaded.topicLevels ?? [],
   });
 
-  const heldLessonIds = await loadHeldLessons({
-    client,
-    lessonIds: [
-      ...items.flatMap((item) => item.lessonId ?? []),
-      ...inputs.lessons.map((lesson) => lesson.lessonId),
-      ...[...quickLessons.values()].map((lesson) => lesson.lessonId),
-    ],
-  });
+  const lessonRows = [...inputs.lessons, ...quickLessons.values()];
+
+  const [heldLessonIds, sameTitleLinks] = await Promise.all([
+    loadHeldLessons({
+      client,
+      lessonIds: [
+        ...items.flatMap((item) => item.lessonId ?? []),
+        ...lessonRows.map((lesson) => lesson.lessonId),
+      ],
+    }),
+    loadSameTitleLinks({
+      client,
+      lessons: [
+        ...items.flatMap(({ lessonId, titleSnapshot }) =>
+          lessonId ? [{ lessonId, title: titleSnapshot }] : [],
+        ),
+        ...lessonRows,
+      ],
+    }),
+  ]);
 
   const planned = new Set(items.map((item) => item.lessonId));
 
   const finishedLessons = await findLessonFinishes({
-    lessonIds: [...inputs.lessons, ...quickLessons.values()].flatMap(({ lessonId }) =>
-      planned.has(lessonId) ? [] : [lessonId],
-    ),
+    lessonIds: lessonRows.flatMap(({ lessonId }) => (planned.has(lessonId) ? [] : [lessonId])),
     planId: context.plan.id,
     tx: db,
   });
@@ -263,8 +272,8 @@ export async function loadPathInputs({
     heldLessonIds,
     items,
     lastStage: context.plan.lastStage,
-    oldPracticeOpen,
     quickLessons,
+    sameTitleLinks,
     settings,
     startedItemIds: new Set(startedItemIds),
     unitCallMinutes,

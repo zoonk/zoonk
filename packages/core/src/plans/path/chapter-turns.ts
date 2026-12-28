@@ -22,8 +22,15 @@ type Exam = {
   }[];
 };
 
+/** A learn goal made of subjects that don't build on each other: a block of each in turn. */
+type Mixed = {
+  kind: "mixed";
+  skills: readonly { focused: boolean; reduced: boolean; skillId: string; subject: string }[];
+};
+
 export type ChapterOrder =
   | Exam
+  | Mixed
   /** `plays`: an instrument's path, whose stages end with a piece to play instead of a fight. */
   | { kind: "learn" | "explain" | "language"; plays?: boolean };
 
@@ -72,26 +79,98 @@ function languageTurn(items: readonly ChapterLesson[]): Turn {
   };
 }
 
+type Choice<Item> = Turn & { items: Item[] };
+
+/**
+ * A subject with nothing open yet, such as an essay that builds on reading, gives its turns to the
+ * chapter that opens it, so what the exam weighs most never waits behind lighter subjects. The
+ * chapter then goes first in its own subject too.
+ */
+function lendTurns<Item extends ChapterLesson>({
+  choices,
+  findOpener,
+  toTurn,
+  waiting,
+}: {
+  choices: Choice<Item>[];
+  findOpener: (items: readonly Item[]) => Item[] | undefined;
+  toTurn: (items: readonly Item[]) => Turn;
+  waiting: readonly Item[][];
+}): Choice<Item>[] {
+  const open = new Set(choices.map((choice) => choice.area));
+  const lent = new Map<Item[], number>();
+
+  for (const items of waiting) {
+    const { area, extra, weight } = toTurn(items);
+    const opener = extra || open.has(area) ? undefined : findOpener(items);
+
+    if (opener) {
+      open.add(area);
+      lent.set(opener, (lent.get(opener) ?? 0) + weight);
+    }
+  }
+
+  return choices
+    .map((choice) => ({ ...choice, weight: choice.weight + (lent.get(choice.items) ?? 0) }))
+    .toSorted((a, b) => Number(lent.has(b.items)) - Number(lent.has(a.items)));
+}
+
+function mixedTurn({ skills }: Mixed) {
+  const bySkill = new Map(skills.map((skill) => [skill.skillId, skill]));
+
+  return (items: readonly ChapterLesson[]): Turn => {
+    const [skill] = items.flatMap((item) => bySkill.get(item.skillId ?? "") ?? []);
+
+    return {
+      area: skill?.subject ?? "",
+      extra: false,
+      focused: skill?.focused ?? false,
+      // A skipped block takes its subject's turn, or skipping a subject would bring it back sooner.
+      size: Number(items.some((item) => item.status !== "testedOut")),
+      weight: getSteerFactor(skill ?? {}),
+    };
+  };
+}
+
+function getTurn(order: ChapterOrder) {
+  if (order.kind === "exam") {
+    return examTurn(order);
+  }
+
+  return order.kind === "mixed" ? mixedTurn(order) : languageTurn;
+}
+
 export function chapterTurns(order: ChapterOrder) {
-  const turn = order.kind === "exam" ? examTurn(order) : languageTurn;
+  const turn = getTurn(order);
   const credit = new Map<string, number>();
 
   return <Item extends ChapterLesson>({
+    findOpener,
     ready,
     preferred,
+    waiting,
   }: {
+    /** The open chapter that one still waiting leads back to. */
+    findOpener: (items: readonly Item[]) => Item[] | undefined;
     ready: Item[][];
     preferred?: string | null;
+    waiting: readonly Item[][];
   }) => {
     const first = preferred
       ? ready.find((items) => items[0] && chapterKey(items[0]) === preferred)
       : undefined;
 
-    if (order.kind !== "exam" && order.kind !== "language") {
+    if (order.kind === "learn" || order.kind === "explain") {
       return first ?? ready[0];
     }
 
-    const choices = ready.map((items) => ({ items, ...turn(items) }));
+    const open = ready.map((items) => ({ items, ...turn(items) }));
+
+    const choices =
+      order.kind === "exam"
+        ? lendTurns({ choices: open, findOpener, toTurn: turn, waiting })
+        : open;
+
     const listed = choices.filter((choice) => !choice.extra);
     const available = listed.length > 0 && !first ? listed : choices;
     const areas = Map.groupBy(available, (choice) => choice.area);

@@ -35,7 +35,7 @@ final class GoalNextTests: XCTestCase {
   func testOnlyTheLessonsCoreHoldsAreHeld() throws {
     let stops = try study("lesson-held").block.stops
 
-    XCTAssertEqual(stops.map { $0.hold != nil }, [false, true, true, false])
+    XCTAssertEqual(stops.map { $0.hold != nil }, [false, true, true])
     XCTAssertEqual(stops[1].hold?.helpLimit, .limitReached(period: .total, tier: .guest))
   }
 
@@ -43,8 +43,8 @@ final class GoalNextTests: XCTestCase {
     let next = try study("review-next")
 
     XCTAssertEqual(next.next?.kind, .review)
-    XCTAssertEqual(next.stops.map(\.kind), [.lesson, .lesson, .review, .lesson, .practice])
-    XCTAssertEqual(next.block.stops.count, 4)
+    XCTAssertEqual(next.stops.map(\.kind), [.lesson, .lesson, .review, .lesson])
+    XCTAssertEqual(next.block.stops.count, 3)
   }
 
   /// A dated mock is over the block, in place of the wait for lessons and of a finished plan, and

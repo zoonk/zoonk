@@ -113,7 +113,6 @@ describe(createGoalPath, () => {
       ["lesson", true, library.skills[0]?.id],
       ["lesson", true, library.skills[0]?.id],
       ["lesson", true, library.skills[1]?.id],
-      ["practice", false, null],
       ["lesson", false, library.skills[2]?.id],
       ["boss", false, null],
     ]);
@@ -122,6 +121,61 @@ describe(createGoalPath, () => {
 
     expect(stored.graph).toMatchObject({ skills: library.graph.skills });
     expect(stored.inputsKey).toMatch(/^stages:/u);
+  });
+
+  it("keeps two courses' same-title lessons unless they teach the same skill", async () => {
+    const { goal, plan } = await setup();
+
+    const [portuguese, english, inferPortuguese, inferEnglish, connectives] = await Promise.all([
+      skillFixture({ name: `Read Portuguese ${crypto.randomUUID()}` }),
+      skillFixture({ name: `Read English ${crypto.randomUUID()}` }),
+      skillFixture({ name: `Infer in Portuguese ${crypto.randomUUID()}` }),
+      skillFixture({ name: `Infer in English ${crypto.randomUUID()}` }),
+      skillFixture({ name: `Link ideas ${crypto.randomUUID()}` }),
+    ]);
+
+    const subjects = [
+      { infer: inferPortuguese, subject: portuguese },
+      { infer: inferEnglish, subject: english },
+    ];
+
+    await Promise.all(
+      subjects.map(async ({ infer, subject }) => {
+        const course = await courseFixture();
+        const chapter = await libraryChapterFixture({ homeCourseId: course.id });
+
+        const [inference, linking] = await Promise.all([
+          libraryLessonFixture({ homeChapterId: chapter.id, title: "Textual inference" }),
+          libraryLessonFixture({ homeChapterId: chapter.id, title: "Connectives" }),
+        ]);
+
+        await Promise.all([
+          courseChapterFixture({ chapterId: chapter.id, courseId: course.id }),
+          chapterSkillFixture({ chapterId: chapter.id, skillId: subject.id }),
+          chapterLessonFixture({ chapterId: chapter.id, lessonId: inference.id, position: 0 }),
+          chapterLessonFixture({ chapterId: chapter.id, lessonId: linking.id, position: 1 }),
+          lessonSkillFixture({ lessonId: inference.id, skillId: infer.id }),
+          lessonSkillFixture({ lessonId: linking.id, skillId: connectives.id }),
+        ]);
+      }),
+    );
+
+    await createGoalPath({
+      goalId: goal.id,
+      graph: {
+        skills: plannedSkills([portuguese, english].map((skill) => ({ ...skill, lessons: 2 }))),
+      },
+    });
+
+    const items = await db.query.planItems.findMany({
+      where: { lessonId: { isNotNull: true }, planId: plan.id },
+    });
+
+    expect(items.map((item) => item.titleSnapshot).toSorted()).toStrictEqual([
+      "Connectives",
+      "Textual inference",
+      "Textual inference",
+    ]);
   });
 
   it("never shows a lesson another course made first as its own chapter next to this plan's", async () => {

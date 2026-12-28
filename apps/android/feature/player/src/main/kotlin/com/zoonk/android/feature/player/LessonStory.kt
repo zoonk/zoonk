@@ -16,7 +16,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.player.engine.LessonPlayerState
-import com.zoonk.android.feature.player.engine.screen
+import com.zoonk.android.feature.player.engine.score
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryBeat
@@ -42,7 +42,6 @@ import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -61,10 +60,7 @@ internal fun LessonStory(
     unsaved: @Composable RowScope.() -> Unit,
     waiting: WaitingGoal? = null,
 ) {
-    val segments = state.screen().segments
-    val correct = segments.count { it == TaskSegment.Right }
-    val total = correct + segments.count { it == TaskSegment.Wrong || it == TaskSegment.Almost }
-    val beats = remember(result) { result.storyBeats(lesson.id, correct, total) }
+    val beats = remember(result) { state.score().run { result.storyBeats(lesson.id, correct, answered) } }
     val testedOut = state.completion?.testedOut == true
     val offer =
         result.placementOffer?.takeUnless { viewModel.offerDismissed }?.let { placement ->

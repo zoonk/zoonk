@@ -256,7 +256,7 @@ async function toGoalsView({
     ),
   );
 
-  return { goals, status: "goals" };
+  return { goals, ...(understanding.offersMaterial && { offersMaterial: true }), status: "goals" };
 }
 
 /** `exams` is by goal: what the run found for that goal's named exam, or null; learner-supplied targets are kept. */
@@ -279,6 +279,7 @@ export async function toUnderstandingView({
     case "unclear":
       return {
         choices: understanding.choices,
+        ...(understanding.offersMaterial && { offersMaterial: true }),
         question: understanding.question,
         status: "unclear",
       };

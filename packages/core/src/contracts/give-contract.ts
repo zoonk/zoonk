@@ -10,6 +10,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { z } from "zod";
+import { fetchAiPriceMicros } from "../brands/billing/_utils/company-price";
 import { lockBill } from "../brands/billing/_utils/lock-bill";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
@@ -43,6 +44,11 @@ function toDay(day: string): Date {
   return new Date(`${day}T00:00:00Z`);
 }
 
+function isPlanOf(product: ContractProduct, plan: string): boolean {
+  const names: readonly string[] = CONTRACT_PLANS[product];
+  return names.includes(plan);
+}
+
 function toPrice({ ai, price }: ContractTerms) {
   return {
     aiInside: ai?.inside ?? null,
@@ -73,6 +79,7 @@ function findableRequest({
 }
 
 async function saveContract({
+  aiPriceMicros,
   input: { coveredIds, facts, requestId, terms },
   organizationId,
   product,
@@ -80,6 +87,7 @@ async function saveContract({
   staffId,
   tx,
 }: {
+  aiPriceMicros: number;
   input: ContractInput;
   organizationId: string;
   product: ContractProduct;
@@ -92,6 +100,7 @@ async function saveContract({
     await tx
       .insert(tables.subscriptions)
       .values({
+        aiPriceMicros,
         plan: terms.plan,
         provider: "zoonk",
         referenceId: organizationId,
@@ -206,7 +215,6 @@ export async function giveContract({
 
   const input = parsed.data;
   const { coveredIds, requestId, stops, terms } = input;
-  const names: readonly string[] = CONTRACT_PLANS[product];
   const signer = await findSigner(organizationId);
 
   if (!signer) {
@@ -214,7 +222,7 @@ export async function giveContract({
   }
 
   if (
-    !names.includes(terms.plan) ||
+    !isPlanOf(product, terms.plan) ||
     coveredIds.some((id) => organizationId !== signer.headId || !signer.memberIds.includes(id))
   ) {
     return { message: "That plan or one of the places it covers isn't theirs.", status: "invalid" };
@@ -269,6 +277,9 @@ export async function giveContract({
     return early;
   }
 
+  // Kept for the contract's life. Asked before the passkey too, since nothing can be given without it.
+  const aiPriceMicros = await fetchAiPriceMicros();
+
   const gate = await approveStaffWrite({
     approval,
     write: { input: JSON.stringify(input), kind: "giveContract", organizationId, product },
@@ -292,13 +303,18 @@ export async function giveContract({
       return refused;
     }
 
-    const plans = await readPlans(tx);
-    const { stops: stopped, takesBack } = findChanged({ asked, family: signer, plans });
+    const { stops: stopped, takesBack } = findChanged({
+      asked,
+      family: signer,
+      plans: await readPlans(tx),
+    });
+
     // A card's last day follows from this contract's first one, and needs nobody to name it.
     const replacesIds = stopped.filter(({ isCard }) => !isCard).map(({ id }) => id);
     await takeBack(tx, { plans: takesBack, staffId: gate.userId });
 
     const contractId = await saveContract({
+      aiPriceMicros,
       input,
       organizationId,
       product,

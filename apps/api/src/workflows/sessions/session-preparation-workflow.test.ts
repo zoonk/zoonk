@@ -8,6 +8,7 @@ import {
   planItemFixture,
   plannedSkills,
 } from "@zoonk/testing/fixtures/goals";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -42,17 +43,19 @@ async function sessionWithLesson() {
     userId: user.id,
   });
 
-  const [plan, session, lesson] = await Promise.all([
+  const [plan, session, chapter, lesson] = await Promise.all([
     planFixture({ goalId: goal.id, inputsKey: "stages:test" }),
     studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: user.id }),
+    libraryChapterFixture(),
     libraryLessonFixture(),
   ]);
 
-  const item = await planItemFixture({ lessonId: lesson.id, planId: plan.id });
+  const chapterId = chapter.id;
+  const item = await planItemFixture({ chapterId, lessonId: lesson.id, planId: plan.id });
 
   await studySessionBlockFixture({ lessonId: lesson.id, sessionId: session.id });
 
-  return { goal, item, lesson, plan, user };
+  return { chapterId, goal, item, lesson, plan, user };
 }
 
 describe("session preparation records admission for its children", () => {
@@ -66,16 +69,9 @@ describe("session preparation records admission for its children", () => {
     vi.useRealTimers();
   });
 
-  it("personalizes the current block's written lessons without waiting for the next block's", async () => {
-    const { goal, lesson, plan, user } = await sessionWithLesson();
-
-    const [written, nextBlock] = await Promise.all([
-      Promise.all([
-        libraryLessonFixture({ contentStatus: "completed" }),
-        libraryLessonFixture({ contentStatus: "completed" }),
-      ]),
-      Promise.all([libraryLessonFixture(), libraryLessonFixture(), libraryLessonFixture()]),
-    ]);
+  it("personalizes the next lessons at once when they're written", async () => {
+    const { chapterId, goal, lesson, plan, user } = await sessionWithLesson();
+    const written = await libraryLessonFixture({ contentStatus: "completed" });
 
     await Promise.all([
       db
@@ -86,22 +82,12 @@ describe("session preparation records admission for its children", () => {
         .update(tables.goals)
         .set({ details: { placementDeclined: true, purpose: "work", role: "ICU nurse" } })
         .where(eq(tables.goals.id, goal.id)),
-      ...written.map((later, index) =>
-        planItemFixture({ lessonId: later.id, planId: plan.id, position: index + 1 }),
-      ),
-      planItemFixture({ kind: "practice", planId: plan.id, position: 3 }),
-      ...nextBlock.map((later, index) =>
-        planItemFixture({ lessonId: later.id, planId: plan.id, position: index + 4 }),
-      ),
+      planItemFixture({ chapterId, lessonId: written.id, planId: plan.id, position: 1 }),
     ]);
 
     await expect(
       sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
-    ).resolves.toMatchObject({
-      laterLessonIds: [nextBlock[0]?.id],
-      lessonIds: [],
-      status: "prepared",
-    });
+    ).resolves.toStrictEqual({ lessonIds: [], status: "prepared" });
 
     expect(sleep).not.toHaveBeenCalled();
   });
@@ -123,7 +109,7 @@ describe("session preparation records admission for its children", () => {
   ])(
     "prepares the selected lesson after outlining (guest: $guest, lands: $lands)",
     async ({ guest, lands }) => {
-      const { goal, item, lesson, plan, user } = await sessionWithLesson();
+      const { chapterId, goal, item, lesson, plan, user } = await sessionWithLesson();
 
       const [course, skill, first, second, later] = await Promise.all([
         courseFixture(),
@@ -134,8 +120,8 @@ describe("session preparation records admission for its children", () => {
       ]);
 
       const [placeholder] = await Promise.all([
-        planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
-        planItemFixture({ lessonId: later.id, planId: plan.id, position: 3 }),
+        planItemFixture({ chapterId, planId: plan.id, position: 1, skillId: skill.id }),
+        planItemFixture({ chapterId, lessonId: later.id, planId: plan.id, position: 3 }),
         db
           .update(tables.plans)
           .set({
@@ -195,6 +181,7 @@ describe("session preparation records admission for its children", () => {
               .set({ lessonId: first.id })
               .where(eq(tables.planItems.id, placeholder.id)),
             planItemFixture({
+              chapterId,
               lessonId: second.id,
               planId: plan.id,
               position: 2,
@@ -216,14 +203,13 @@ describe("session preparation records admission for its children", () => {
         userId: user.id,
       });
 
-      const preparedIds =
-        prepared.status === "prepared" ? [...prepared.lessonIds, ...prepared.laterLessonIds] : [];
+      const next = guest
+        ? [first.id]
+        : [lesson.id, later.id, ...(lands ? [first.id, second.id] : [])];
 
-      expect(prepared.status).toBe(guest ? "guest" : "prepared");
-
-      const landed = lands ? [first.id, later.id] : [later.id];
-
-      expect(preparedIds).toStrictEqual(expect.arrayContaining(guest ? [] : landed));
+      expect(prepared).toStrictEqual(
+        guest ? { status: "guest" } : { lessonIds: next, status: "prepared" },
+      );
 
       const token = `goal-preparation:${goal.id}:${lessonsAskedAt}`;
 
@@ -240,12 +226,7 @@ describe("session preparation records admission for its children", () => {
         Array.isArray(args) ? args.map((arg: { lessonId: string }) => arg.lessonId) : [],
       );
 
-      expect(started.toSorted()).toStrictEqual(
-        (guest
-          ? [first.id]
-          : [lesson.id, ...(lands ? [first.id, second.id] : []), later.id]
-        ).toSorted(),
-      );
+      expect(started).toStrictEqual(next);
 
       await expect(
         db.query.usageRecords.findMany({

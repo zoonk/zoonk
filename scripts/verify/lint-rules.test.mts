@@ -24,6 +24,20 @@ type Fixture = {
 const FIXTURES: Fixture[] = [
   {
     bad: [
+      "const setting = Number(process.env.BRAND_AI_PRICE);",
+      'const named = process.env["STRIPE_PRICE_ID"];',
+      `const id = "${["price", "1AbCdEfGhIjKlMnO"].join("_")}";`,
+      "const line = { price_data: { currency: 'usd', unit_amount: 100 } };",
+    ],
+    good: [
+      "const key = process.env.STRIPE_SECRET_KEY;",
+      'const AI_PRICE_LOOKUP_KEY = "company_ai_usage";',
+      'const fake = { id: "price_plus" };',
+    ],
+    rule: "stripe-price-lookup-key",
+  },
+  {
+    bad: [
       'import { generateStatuteDrills as draft } from "@zoonk/ai/tasks/items/statute-drills";',
       'import { type CourseOutlineParams, streamCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";',
       'import * as tasks from "@zoonk/ai/tasks/research/find-official-sources";',

@@ -38,8 +38,7 @@ export async function classifyGoalScope({
   };
 
   if (startedCourse) {
-    const scope = getStartedCourseScope({ course: startedCourse, goal });
-    return inputs.exams.length > 0 ? { ...scope, exams: inputs.exams } : scope;
+    return getStartedCourseScope({ course: startedCourse, goal });
   }
 
   if (goal.kind === "language" && goal.targetLanguage) {

@@ -25,7 +25,6 @@ export type StopBlockPlan =
 
 export type StopInput = {
   afterWriting?: boolean;
-  asPractice?: boolean;
   facts: PathFacts;
   goal: Goal;
   now: Date;

@@ -49,7 +49,7 @@ struct FocusTestScreen: View {
       .testTask(name: Text(FocusTestCopy.name)) { dismiss() }
     }
     .loads(plan, refreshable: false)
-    .sheet(isPresented: $choosesFocus) {
+    .presentsSheet(isPresented: $choosesFocus) {
       if let read = plan.value {
         PlanFocusSheet(goal: goal, plan: read.plan, store: plans, showsTest: false)
           .zoonkSheet()

@@ -9,11 +9,10 @@ import {
   answerExplanationFixture,
   libraryStepFixture,
 } from "@zoonk/testing/fixtures/library-steps";
-import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { languageLessonFixture, lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { describe, expect, it, vi } from "vitest";
-import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
@@ -23,8 +22,8 @@ import { completeLibraryLesson } from "../lesson-player/complete-library-lesson"
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { drawActivityData } from "../library/activities/activity-data";
 import { loadLessonDataTables } from "../library/data-tables/load-data-tables";
-import { drawnIcon, drawnImage } from "../library/icons/_test-utils/icon-images";
-import { CURRENT_STEPS, deleteRetiredSteps } from "../library/lessons/lesson-versions";
+import { readSavedLessonMap } from "../library/lessons/lesson-map";
+import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { regionLiteracyChart } from "../library/quality/_test-utils/data-tables";
 import { writtenTemperatureLesson } from "../library/quality/_test-utils/written-lessons";
 import { drawWrittenVisual } from "../library/quality/_utils/drawn-visuals";
@@ -41,14 +40,11 @@ import {
   revertInAdmin,
   signInProposer,
   skilledLanguageLesson,
+  sweepFirstVersion,
 } from "./_test-utils/content-fix-steps";
 import { recordFixClip } from "./_test-utils/mock-fix-voice";
 import * as vocabulary from "./handlers/lesson-screens/vocabulary";
-import {
-  listPendingFixMedia,
-  produceFixIdeaIcon,
-  recordFixMedia,
-} from "./prepare-content-fix-media";
+import { listPendingFixMedia, saveFixIdeaIcon } from "./prepare-content-fix-media";
 import { proposeContentFix } from "./propose-content-fix";
 
 const reason = "Correct the lesson";
@@ -228,12 +224,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     expect(next[2]?.content).toMatchObject({ basis: { position: 1, quote: question.basis.quote } });
 
-    await db
-      .update(tables.steps)
-      .set({ retiredAt: new Date(0) })
-      .where(matching.steps({ lessonId: lesson.id, version: 1 }));
-
-    await deleteRetiredSteps();
+    await sweepFirstVersion(lesson.id);
 
     const inverse = proposedFix(
       await revertInAdmin({ fixId: fix.id, reason: "Restore the previous lesson" }),
@@ -694,9 +685,13 @@ describe("publishing one reviewed lesson screen version", () => {
   it("moves marks by idea identity and regenerates the closing summary from the final ideas", async () => {
     const { lesson, reading } = await publishedLesson();
     const ideas = [{ text: "One apple." }, { text: "Two apples." }, { text: "Three apples." }];
+    const [kept, drawn] = await Promise.all([lessonIconFixture(), lessonIconFixture()]);
 
     await Promise.all([
-      db.update(tables.lessons).set({ summary: { ideas } }).where(eq(tables.lessons.id, lesson.id)),
+      db
+        .update(tables.lessons)
+        .set({ summary: { ideas: [...ideas.slice(0, 2), { ...ideas[2], iconId: kept.id }] } })
+        .where(eq(tables.lessons.id, lesson.id)),
       db
         .update(tables.steps)
         .set({
@@ -710,48 +705,54 @@ describe("publishing one reviewed lesson screen version", () => {
     const fix = await proposeFix({
       changes: [
         change(lesson.id, [{ id: reading.id }, { content: { ideas }, kind: "summary" }], {
-          ideas: [{ from: 2 }, { label: "Four", text: "Four apples." }],
+          ideas: [
+            { from: 2 },
+            { label: "Four", text: "Four apples." },
+            { label: "Five", text: "Five apples." },
+          ],
         }),
       ],
       reason,
     });
 
-    const [media] = await listPendingFixMedia(fix.id);
+    const [four, five] = await listPendingFixMedia(fix.id);
 
-    if (media?.kind !== "ideaIcon") {
-      throw new Error("Expected a pending idea icon");
+    if (four?.kind !== "ideaIcon" || five?.kind !== "ideaIcon") {
+      throw new Error("Expected an icon for each new idea");
     }
 
-    storeBlobUploads();
-
-    vi.mocked(generateLessonIconImage).mockResolvedValueOnce(
-      drawnImage(await drawnIcon()) as never,
-    );
-
-    const result = await produceFixIdeaIcon({ fixId: fix.id, media });
-
-    expect(result).toMatchObject({ kind: "ideaIcon" });
-
-    await recordFixMedia({ fixId: fix.id, key: media.key, result });
-    await applyFix(fix.id);
-
-    await expect(
-      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
-    ).resolves.toMatchObject({
-      summary: {
-        ideas: [
-          { text: "Three apples." },
-          { iconId: expect.any(String), label: "Four", text: "Four apples." },
-        ],
-      },
+    expect(four).toMatchObject({
+      ideas: [
+        { iconId: kept.id, label: null, text: "Three apples." },
+        { iconId: null, label: "Four", text: "Four apples." },
+        { iconId: null, label: "Five", text: "Five apples." },
+      ],
+      index: 1,
     });
 
-    expect(generateLessonIconImage).toHaveBeenCalledOnce();
+    await saveFixIdeaIcon({ fixId: fix.id, iconId: drawn.id, need: four });
+    await saveFixIdeaIcon({ fixId: fix.id, iconId: kept.id, need: five });
+    await applyFix(fix.id);
+
+    const { summary } = await db.query.lessons
+      .findFirst({ where: { id: lesson.id } })
+      .then(foundRow);
+
+    expect(
+      readSavedLessonMap(summary)?.ideas.map(({ iconId, text }) => [text, iconId ?? null]),
+    ).toStrictEqual([
+      ["Three apples.", kept.id],
+      ["Four apples.", drawn.id],
+      ["Five apples.", null],
+    ]);
 
     const next = await current(lesson.id);
 
     expect(next[0]?.marks).toMatchObject({ ideaIndex: 0 });
-    expect(next[1]?.content).toStrictEqual({ ideas: [ideas[2], { text: "Four apples." }] });
+
+    expect(next[1]?.content).toStrictEqual({
+      ideas: [ideas[2], { text: "Four apples." }, { text: "Five apples." }],
+    });
   });
 
   it("gives an added screen the skill it names, or else the lesson's first skill", async () => {

@@ -10,6 +10,7 @@ import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sour
 import { type SourceToLookUp } from "@zoonk/core/library/sources/source-lookup-identity";
 import { readSourceLookup, recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
 import { db } from "@zoonk/db";
+import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -84,7 +85,10 @@ function lawSource() {
 }
 
 async function plannedLesson(spec: object) {
-  const chapter = await libraryChapterFixture({ title: "How vaccines train the immune system" });
+  const [chapter, table] = await Promise.all([
+    libraryChapterFixture({ title: "How vaccines train the immune system" }),
+    dataTableFixture(),
+  ]);
 
   const lesson = await recordedLessonFixture({
     homeChapterId: chapter.id,
@@ -93,7 +97,12 @@ async function plannedLesson(spec: object) {
     specStatus: "completed",
   });
 
-  await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
+  await Promise.all([
+    chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id }),
+    // An official table keeps its lesson planned screen by screen.
+    lessonDataTableFixture({ dataTableId: table.id, lessonId: lesson.id }),
+  ]);
+
   return lesson;
 }
 
@@ -214,6 +223,7 @@ describe(readLessonLaws, () => {
     const address = `https://www.planalto.gov.br/ccivil_03/${randomUUID()}.htm`;
     const holders = new Map<string, string>();
     const finished = new Set<string>();
+    const secondAsked = Promise.withResolvers<true>();
 
     vi.mocked(generateLessonLaws)
       .mockResolvedValueOnce(taskResult({ guidelines: [], laws: [law] }))
@@ -272,20 +282,19 @@ describe(readLessonLaws, () => {
     );
 
     // The first one's lookup goes on until the other asks too, however late it reads that nobody has looked yet.
-    const bothAsked = Promise.withResolvers<null>();
 
     getStartMock().mockImplementation(async (_workflow, _args, options) => {
       const token = options?.hook?.token ?? "";
       const holder = holders.get(token);
 
       if (holder) {
-        bothAsked.resolve(null);
+        secondAsked.resolve(true);
         throw new HookConflictError(token, holder);
       }
 
       const runId = `law-run-${holders.size}`;
       holders.set(token, runId);
-      await bothAsked.promise;
+      await secondAsked.promise;
       await sourceLookupWorkflow({ source: toLookup(law) });
 
       finished.add(runId);

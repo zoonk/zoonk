@@ -24,7 +24,6 @@ const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction
   },
   // Sites asks the API for what needs Stripe, so a key that moves money stays out of it.
   { apps: ["admin", "api", "main"], names: ["STRIPE_SECRET_KEY"] },
-  { apps: ["api", "main", "sites", "teams"], names: ["BRAND_AI_PRICE"] },
   { apps: ["api", "brands"], names: ["BRAND_PAGES_SECRET"] },
   // Teams starts practice calls and the API ends the ones nobody hung up.
   { apps: ["api", "teams"], names: ["OPENAI_API_KEY"], onlyProduction: true },

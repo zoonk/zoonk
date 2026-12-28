@@ -13,14 +13,21 @@ import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { z } from "zod";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
-import { type Shots, captureScenePieces, captureTools, screenJobs } from "./capture-pieces.mts";
+import {
+  type Shots,
+  captureDrawings,
+  captureScenePieces,
+  captureTools,
+  screenJobs,
+} from "./capture-pieces.mts";
 import { STILLS_ROOT, runJobs, sorted } from "./still-capture.mts";
 
 const MARKETING = join(STILLS_ROOT, "public/marketing");
 const MANIFEST = join(STILLS_ROOT, "src/lib/public/pieces.json");
 const AT_ONCE = 6;
 
-/** What `--piece` takes for the pieces captured together: the tools and the cast, and the scenes. */
+/** What `--piece` takes for the pieces captured together: the drawings, the tools and the cast, and the scenes. */
+const DRAWINGS = "drawings";
 const TOOLS = "tools";
 const SCENES = "scenes";
 
@@ -85,8 +92,16 @@ async function main() {
       ? [
           async () => {
             const { cast, tools } = await captureTools({ base, browser });
-            manifest.tools = tools;
+            manifest.tools = { ...manifest.tools, ...tools };
             await writeCast(cast);
+          },
+        ]
+      : []),
+    ...(wanted(DRAWINGS)
+      ? [
+          async () => {
+            const drawings = await captureDrawings({ base, browser });
+            manifest.tools = { ...manifest.tools, ...drawings };
           },
         ]
       : []),

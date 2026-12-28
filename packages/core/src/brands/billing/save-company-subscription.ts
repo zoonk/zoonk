@@ -13,6 +13,7 @@ import { PERSON_CENTS_KEY } from "../../teams/money/_utils/teams-plan";
 import { sitePageTags } from "../sites/get-site";
 import { readBillTerms } from "./_utils/bill-terms";
 import { openCardMonths } from "./_utils/card-months";
+import { fetchAiPriceMicros } from "./_utils/company-price";
 import { lockBill, lockPlan } from "./_utils/lock-bill";
 import { openPeriod } from "./_utils/period";
 import { getStripeId } from "./_utils/stripe-id";
@@ -193,6 +194,11 @@ async function saveRead(
     return { organizationId: null, subscription };
   }
 
+  // Kept for the plan's life, so a new price in Stripe is only for plans that start after it. Asked
+  // before the bill's lock, which learners' starts wait for.
+  const aiPriceMicros =
+    saved?.aiPriceMicros ?? (await fetchAiPriceMicros(subscription.metadata.aiPriceId));
+
   await lockBill(tx, organizationId);
   const terms = await readBillTerms(tx, organizationId);
 
@@ -207,7 +213,7 @@ async function saveRead(
   const { id: subscriptionId } = await (saved
     ? tx
         .update(tables.subscriptions)
-        .set(row)
+        .set({ ...row, aiPriceMicros })
         .where(eq(tables.subscriptions.id, saved.id))
         .returning()
         .then(foundRow)
@@ -215,6 +221,7 @@ async function saveRead(
         .insert(tables.subscriptions)
         .values({
           ...row,
+          aiPriceMicros,
           billingInterval: "month",
           pageOpenedAt: isTeams ? await findPageOpening(subscription.id) : null,
           plan: terms.planName,

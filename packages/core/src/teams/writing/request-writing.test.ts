@@ -1,7 +1,6 @@
 import { db, eq, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
-import { setAiPrice } from "../../_test-utils/company-learner";
+import { describe, expect, it } from "vitest";
 import { settleHold } from "../../brands/billing/charges";
 import { endWork } from "../_test-utils/end-work";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
@@ -63,10 +62,6 @@ function askFor({
 }
 
 describe(requestWriting, () => {
-  beforeEach(() => {
-    setAiPrice();
-  });
-
   it("puts a company's lessons on its bill, each with a hold its run carries", async () => {
     const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
     const { lessonIds, trainingId } = await makeTraining(organizationId);
@@ -201,10 +196,6 @@ describe(requestWriting, () => {
 });
 
 describe(requestCourseWriting, () => {
-  beforeEach(() => {
-    setAiPrice();
-  });
-
   it("writes one free course for somebody alone: once for the company, once for the account", async () => {
     const [first, second, user, friend] = await Promise.all([
       makeCompany(),

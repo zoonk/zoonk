@@ -17,6 +17,7 @@ const PAPERCLIP_CLASS = "text-muted-foreground me-auto shrink-0 @xl:me-0";
 export function Paperclip({
   canAttach,
   children,
+  edge,
   variant,
   size,
   full,
@@ -28,6 +29,8 @@ export function Paperclip({
 }: {
   canAttach: boolean;
   children?: React.ReactNode;
+  /** Where it opens its row, so its ink sits on the box's own edge. */
+  edge?: "start";
   variant?: "outline" | "default";
   size?: "lg" | "sm";
   full: boolean;
@@ -45,6 +48,7 @@ export function Paperclip({
       <Button
         aria-label={label}
         className={PAPERCLIP_CLASS}
+        edge={edge}
         onClick={onAsk}
         ref={ref}
         size="icon-lg"
@@ -76,6 +80,7 @@ export function Paperclip({
           : PAPERCLIP_CLASS
       }
       disabled={full}
+      edge={edge}
       multiple={multiple}
       onChange={(event) => take(event.target)}
       ref={mergeRefs(ref, take)}

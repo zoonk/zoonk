@@ -1,8 +1,5 @@
 package com.zoonk.android.feature.activities
 
-import com.zoonk.android.feature.activities.geometry.Molecule
-import com.zoonk.android.feature.activities.geometry.moleculeAnswer
-import com.zoonk.android.feature.activities.geometry.moleculeElements
 import com.zoonk.android.feature.activities.music.KeyboardFretboard
 import com.zoonk.android.feature.activities.music.notes
 import com.zoonk.android.feature.activities.music.notesAnswer
@@ -37,11 +34,7 @@ internal fun ActivityExpected?.workedAnswer(task: StepContent.Activity): Activit
         }
 
         is ActivityExpectedAnswer.ActivityExpectedRhythmValue -> {
-            return rhythmAnswer(expected.value.tapTimesMs, null)
-        }
-
-        is ActivityExpectedAnswer.ActivityExpectedMoleculeValue -> {
-            return moleculeElements?.let(Molecule::findStructure)?.let(::moleculeAnswer)
+            return rhythmAnswer(expected.value.tapTimesMs)
         }
 
         is ActivityExpectedAnswer.ActivityExpectedTimelineValue -> {

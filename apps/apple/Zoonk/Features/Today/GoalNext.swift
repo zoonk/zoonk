@@ -189,10 +189,8 @@ struct StudyNext: Decodable, Hashable, Sendable {
     stops.first { $0.key == nextKey }
   }
 
-  /// A call's practice key gives the practice it offers in its place.
   func startableStop(_ key: String?) -> GoalStop? {
-    let stop =
-      stops.first { $0.key == key } ?? stops.first { $0.practiceKey == key }?.practiceInstead
+    let stop = stops.first { $0.key == key }
     return stop?.canStart == true ? stop : nil
   }
 }
@@ -302,8 +300,6 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   var minutes: Int?
   let number: Int?
   let planItemId: String?
-  /// A call's: the key that starts a practice in its place. Finishing either one completes the stop.
-  var practiceKey: String?
   let questions: Int?
   let sessionId: String?
   /// The Trickster's fight's: the stage it ends.
@@ -329,22 +325,6 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
 
   /// A stop of its own between two blocks, as fine to skip as to start.
   var isLongTask: Bool { kind == .mock || kind == .essay || kind == .test }
-
-  /// The practice a call offers in its place: the same stop, started with its practice's key.
-  var practiceInstead: GoalStop? {
-    guard let practiceKey else { return nil }
-    var practice = self
-    practice.key = practiceKey
-    practice.kind = .practice
-    practice.practiceKey = nil
-    practice.characterName = nil
-    practice.minutes = nil
-    practice.summary = nil
-    practice.title = nil
-    // The call it stands for may have begun; the practice hasn't.
-    if practice.status == .active { practice.status = .todo }
-    return practice
-  }
 }
 
 /// Core's `NextLevelOffer`: where a finished goal can go on.

@@ -5,10 +5,6 @@ extension Locale {
 }
 
 extension ActivityNumberFormat {
-  static func guess(_ value: Double, unit: String?, digits: Int? = nil) -> String {
-    guess(value, unit: unit, digits: digits, locale: .appLanguage)
-  }
-
   static func format(
     _ value: Double,
     unit: String? = nil,

@@ -55,3 +55,20 @@ export async function listPastQuestionExamples({
   const texts = [...own, ...other].flatMap((row) => toExampleText(row.content) ?? []);
   return [...new Set(texts)].slice(0, MAX_EXAMPLES);
 }
+
+/** The skill with its exam's own questions, for a writer that asks the way the exam does. */
+export async function withPastQuestions<
+  Skill extends { exam: { blueprintId: string | null } | null; id: string },
+>(skill: Skill) {
+  const examBlueprintId = skill.exam?.blueprintId;
+
+  return examBlueprintId
+    ? {
+        ...skill,
+        exam: {
+          ...skill.exam,
+          pastQuestions: await listPastQuestionExamples({ examBlueprintId, skillIds: [skill.id] }),
+        },
+      }
+    : skill;
+}

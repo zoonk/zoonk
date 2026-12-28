@@ -266,7 +266,7 @@ msgstr "Avec une leçon"
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 msgctxt "EqVBHq"
 msgid "What do customers ask you?"
-msgstr "Quelles questions te posent tes clients ?"
+msgstr "Quelles questions te posent tes clients ?"
 
 #. Where a company's page lives, such as acme.zoonk.app.
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
@@ -294,7 +294,7 @@ msgstr "Nomme-le Zoonk, colle l’adresse et choisis OAuth."
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "8l7JAR"
 msgid "Choose “Create as a plugin”, then “I understand and want to continue”, and install it."
-msgstr "Choisis « Créer comme plugin », puis « Je comprends et je veux continuer », et installe-le."
+msgstr "Choisis « Créer comme plugin », puis « Je comprends et je veux continuer », et installe-le."
 
 #: src/app/[host]/[lang]/dashboard/settings/ai-tools/[tool]/page.tsx
 msgctxt "XcIh2I"
@@ -514,7 +514,7 @@ msgstr "Ton académie"
 #: src/app/[host]/[lang]/setup/page.tsx
 msgctxt "g8wvwI"
 msgid "What does {company} do?"
-msgstr "Que fait {company} ?"
+msgstr "Que fait {company} ?"
 
 #. Title when we don't build academies for this kind of website. {website} is like “acme.com”.
 #: src/app/[host]/[lang]/setup/page.tsx
@@ -2219,7 +2219,7 @@ msgstr "Tu perdras immédiatement l’accès à ce tableau de bord."
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "2zI7ER"
 msgid "Leave the team?"
-msgstr "Quitter l’équipe ?"
+msgstr "Quitter l’équipe ?"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "Ly4uhK"
@@ -2313,7 +2313,7 @@ msgstr "{title} figure déjà parmi tes sources."
 #: src/components/dashboard/sources/add-source.tsx
 msgctxt "BcPekr"
 msgid "Who is it for?"
-msgstr "Pour qui ?"
+msgstr "Pour qui ?"
 
 #: src/components/dashboard/sources/add-source.tsx
 msgctxt "yQ3Gm4"
@@ -2763,11 +2763,6 @@ msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "Désigne d’abord une autre personne comme propriétaire."
 
-#: src/components/dashboard/use-brand-action.ts
-msgctxt "e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "Les abonnements ne sont pas encore disponibles. Réessaie bientôt."
-
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"
 msgid "Last 7 days"
@@ -3105,7 +3100,7 @@ msgstr "{count, number} produits ou services vendus"
 #: src/components/setup/material-list.tsx
 msgctxt "rE3aWi"
 msgid "Found {products}"
-msgstr "Trouvé : {products}"
+msgstr "Trouvé : {products}"
 
 #: src/components/setup/material-list.tsx
 msgctxt "QtGX6t"
@@ -3178,7 +3173,7 @@ msgstr "Ton site suffit. Plus tu ajoutes de contenu, meilleures sont les formati
 #: src/components/setup/material-step.tsx
 msgctxt "tgdVy0"
 msgid "What else should we read?"
-msgstr "Que devons-nous lire d’autre ?"
+msgstr "Que devons-nous lire d’autre ?"
 
 #. Title while we read the website of a company that just typed its address, before we show who we think it is.
 #: src/components/setup/reading-website.tsx
@@ -3207,7 +3202,7 @@ msgstr "Quelqu’un d’autre configure {website}"
 #: src/components/setup/source-sheet.tsx
 msgctxt "NFYuQq"
 msgid "Is it yours? Show it and we’ll use it."
-msgstr "Ce site est à toi ? Prouve-le et on l’utilisera."
+msgstr "Ce site est à toi ? Prouve-le et on l’utilisera."
 
 #. Under the address of a company's help center or shop, which its website links to.
 #: src/components/setup/suggested-row.tsx

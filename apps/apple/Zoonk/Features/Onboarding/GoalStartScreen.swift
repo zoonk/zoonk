@@ -69,8 +69,6 @@ private struct NewGoalSlots: View {
 }
 
 private struct GuestGoalGate: View {
-  @Environment(AppRouter.self) private var router
-
   var body: some View {
     ZoonkList {
       StepHeader(title: .moreGoalsWithAccount)
@@ -80,17 +78,26 @@ private struct GuestGoalGate: View {
       LogInButton()
         .quietAction()
 
-      Button {
-        router.present(.signIn)
-      } label: {
-        Text(
-          "Create a free account", tableName: "Onboarding",
-          comment: "Opens sign-up; a guest's plan and progress come with them")
-      }
-      .buttonStyle(.mainAction)
-      .keyboardShortcut(.defaultAction)
+      CreateAccountMainAction()
     }
     .onboardingColumn()
+  }
+}
+
+/// A guest gate's one action, in its bar.
+struct CreateAccountMainAction: View {
+  @Environment(AppRouter.self) private var router
+
+  var body: some View {
+    Button {
+      router.present(.signIn)
+    } label: {
+      Text(
+        "Create a free account", tableName: "Onboarding",
+        comment: "Opens sign-up; a guest's plan and progress come with them")
+    }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
   }
 }
 
@@ -318,6 +325,7 @@ private struct GoalStartFlow: View {
         if path.isEmpty, goalID == nil {
           sending?.cancel()
           answering.leave()
+          visit.ownMaterial.leave()
 
           if let shown = shownDraft {
             edit(SentGoal(draft: shown, keeping: composer.items))
@@ -347,6 +355,7 @@ private struct GoalStartFlow: View {
         composer.leave()
         sending?.cancel()
         answering.leave()
+        visit.ownMaterial.leave()
       }
     }
   }
@@ -540,11 +549,13 @@ private struct GoalStartFlow: View {
     let goal = SentGoal(draft: shown, keeping: composer.items, revision: revision)
     edit(goal)
     withTransaction(\.disablesAnimations, true) { path = [.draft] }
-    send(goal.words, intent: goal.intent)
+    send(goal.words, intent: goal.intent, answersFrom: goal.answersFrom)
   }
 
-  private func send(_ goal: String, intent: MaterialIntent? = nil) {
-    let sent = SentGoal(words: goal, material: composer.items, intent: intent).sentMaterial
+  private func send(_ goal: String, intent: MaterialIntent? = nil, answersFrom: String? = nil) {
+    let sent = SentGoal(
+      words: goal, material: composer.items, intent: intent, answersFrom: answersFrom
+    ).sentMaterial
     let attempt = UUID().uuidString.lowercased()
     attemptID = attempt
     UsageAnalytics.track(
@@ -678,6 +689,10 @@ struct DraftView: View {
         readResult: { await card.reread { $0.status != .understanding } })
     case .failed:
       failed(draft)
+    case .understood where visit.asksMaterial(draft):
+      OwnMaterialStep(
+        composer: visit.ownMaterial[draft], onAdd: { onRewrite(.material($0)) },
+        onSkip: { visit.goOnWithoutMaterial(draft) })
     case .understood:
       ReadDraftView(
         card: card, visit: visit, draft: draft, creation: creation, sentHere: sentHere,

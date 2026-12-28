@@ -5,7 +5,7 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type DrawnScreen, drawScreen } from "../drawn-screens";
-import { numberLineActivity } from "./number-line-activity";
+import { temperatureActivity } from "./temperature-activity";
 
 export function drawnScreen(screen: WrittenScreen): DrawnScreen {
   return drawScreen({ screen, tables: [] }).screen;
@@ -59,7 +59,7 @@ export function temperatureSpec(): LessonSpec {
         visualKind: "none",
       },
       {
-        activityTemplate: "numberLine",
+        activityTemplate: "formulaModel",
         brief: "Move the dot from −3 °C.",
         kind: "activity",
         skills: [0],
@@ -199,7 +199,7 @@ export function writtenTemperatureLesson(): WrittenLesson {
         ),
         title: "Zero is a stop, not a wall",
       },
-      { content: JSON.stringify(numberLineActivity), kind: "activity", template: "numberLine" },
+      { content: JSON.stringify(temperatureActivity), kind: "activity", template: "formulaModel" },
       {
         basis: { quote: "First climb to zero: that takes 3 degrees.", screen: 3 },
         context: null,

@@ -1,12 +1,12 @@
 import { type GoalPreparation } from "@zoonk/core/lookahead/goal-preparation";
 import { type PlanGenerationManifest } from "@zoonk/core/lookahead/speculative-lessons";
 import { createHook } from "workflow";
-import { getRun, start } from "workflow/api";
+import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { type PlanStepOutcome, retryPlanConflicts } from "../_shared/plan-conflict-retry";
-import { claimRunToken, startOnce, waitForRun } from "../_shared/run-token";
-import { type CourseOutlineResult } from "../courses/course-outline-workflow";
+import { claimRunToken, startOnce } from "../_shared/run-token";
 import { getPreparationToken } from "../courses/outline-tokens";
+import { waitForOutline } from "../courses/wait-for-outline";
 import { listPlanOutlines, startAll, startPlanOutline } from "../goals/goal-outlines";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -68,14 +68,9 @@ async function startLessonWork({
   }
 
   const preparation = await listGoalPreparationStep({ goalId: input.goalId, userId: input.userId });
-  const started = new Set([...(previous?.lessonIds ?? []), ...(previous?.laterLessonIds ?? [])]);
+  const started = new Set(previous?.lessonIds);
   const lessonIds = preparation.lessonIds.filter((id) => !started.has(id));
-  const laterLessonIds = preparation.laterLessonIds.filter((id) => !started.has(id));
-
-  const manifest = await createSessionGenerationManifestStep({
-    goalId: input.goalId,
-    lessonIds: [...lessonIds, ...laterLessonIds],
-  });
+  const manifest = await createSessionGenerationManifestStep({ goalId: input.goalId, lessonIds });
 
   if (manifest.conflict) {
     return manifest;
@@ -83,11 +78,10 @@ async function startLessonWork({
 
   const planManifest = manifest.value;
   const admitted = new Set(planManifest?.targets.map((target) => target.lessonId));
-  const soon = lessonIds.filter((id) => admitted.has(id));
-  const later = laterLessonIds.filter((id) => admitted.has(id));
+  const toWrite = lessonIds.filter((id) => admitted.has(id));
 
   if (input.guest) {
-    const [next] = soon;
+    const [next] = toWrite;
 
     await startGuestLesson({ analytics, input, lessonId: next, planManifest });
   } else {
@@ -98,46 +92,23 @@ async function startLessonWork({
       planManifest,
     };
 
-    await startAll([
-      ...soon.map((lessonId) => start(lessonContentWorkflow, [{ ...content, lessonId }])),
-      ...later.map((lessonId) =>
-        start(lessonContentWorkflow, [{ ...content, lessonId, wait: "later" }]),
-      ),
-    ]);
+    await startAll(
+      toWrite.map((lessonId) => start(lessonContentWorkflow, [{ ...content, lessonId }])),
+    );
   }
 
-  const requested = new Set([...lessonIds, ...laterLessonIds]);
+  const requested = new Set(lessonIds);
 
   return {
     conflict: false,
     value: {
       ...preparation,
-      laterLessonIds: [...(previous?.laterLessonIds ?? []), ...later],
-      lessonIds: [...(previous?.lessonIds ?? []), ...soon],
+      lessonIds: [...(previous?.lessonIds ?? []), ...toWrite],
       plannedLessonIds: preparation.plannedLessonIds.filter(
         (id) => !requested.has(id) || admitted.has(id),
       ),
     },
   };
-}
-
-async function readNextOutlineRunStep(runId: string): Promise<string | null> {
-  "use step";
-
-  const result = await getRun<CourseOutlineResult>(runId).returnValue;
-  return "nextRunId" in result ? (result.nextRunId ?? null) : null;
-}
-
-async function waitForOutline(runId: string): Promise<void> {
-  if (!(await waitForRun(runId))) {
-    return;
-  }
-
-  const nextRunId = await readNextOutlineRunStep(runId);
-
-  if (nextRunId) {
-    await waitForOutline(nextRunId);
-  }
 }
 
 /** Null when another run is already selecting this learner's lessons. */

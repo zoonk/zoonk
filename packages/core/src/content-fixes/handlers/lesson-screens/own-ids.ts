@@ -1,10 +1,6 @@
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
-import {
-  isKeyedByPart,
-  isPartId,
-  isPartReference,
-} from "../../../library/activities/part-references";
+import { isPartId, isPartReference } from "../../../library/activities/part-references";
 
 type Json = JsonObject[string] | undefined;
 
@@ -41,11 +37,9 @@ function rename({
     return value;
   }
 
-  const isKeyed = isKeyedByPart(path);
-
   return Object.fromEntries(
     Object.entries(value).map(([key, entry]) => [
-      isKeyed ? (names.get(key) ?? key) : key,
+      key,
       rename({ names, path: [...path, key], value: entry }) ?? null,
     ]),
   );

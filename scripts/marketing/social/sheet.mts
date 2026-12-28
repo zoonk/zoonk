@@ -29,11 +29,12 @@ type Art =
   | "balance"
   | "curve"
   | "formulaModel-simulation"
-  | "geometryBoard"
-  | "moleculeBuilder"
+  | "perspective"
+  | "molecule"
   | "notationPlayer"
-  | "numberLine"
-  | "triangle"
+  | "vaccine"
+  | "waves"
+  | "scale"
   | "world";
 
 type Mood = "cheer" | "happy" | "kind" | "sleepy" | "think" | "wow";

@@ -25,7 +25,7 @@ export async function loadCoveredUsage({
     : undefined;
 }
 
-type Decided = { decision: UsageDecision; ledger: UsageLedger };
+type Decided = { decision: UsageDecision; ledger: UsageLedger; payerId?: string };
 
 /**
  * The whole bundle on the bill of the company the learner works for. With `waits` it has no room, and their own free
@@ -86,6 +86,7 @@ export async function claimCoveredBundle({
       claimed: decided.ledger.claimed,
       covered: { organizationId, totals: decided.ledger.totals },
     },
+    payerId: organizationId,
     waits: false,
   };
 }

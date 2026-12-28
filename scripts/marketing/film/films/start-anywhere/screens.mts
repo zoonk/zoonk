@@ -9,24 +9,15 @@ import { type Browser, type Page, chromium } from "@playwright/test";
 import { check } from "../../../social/lesson-steps.mts";
 import { type Lang, frame, openPhone, slots } from "../../../social/pieces.mts";
 import { pick } from "../../../store/capture-demos.mts";
-import { SLIDE, SWING } from "./moves.mts";
+import { SLIDE } from "./moves.mts";
 import { EXAM, REPLY, STORY } from "./words.mts";
 
 const SETTLE_MS = 500;
-const VERDICT_MS = 1200;
 const QUICK_MS = 60;
 const TALL = 960;
 
-const BEFORE = [0, 2, 0, 2];
-
-const TAPS = [
-  ["tip", 1],
-  ["level", 3],
-] as const;
-
-const SPLIT = 4;
-
-const SWING_MS = 500;
+/** The scale's weight, one press of the arrow at a time. */
+const WEIGHTS = ["tip", "level"] as const;
 
 type Shoot = (
   name: string,
@@ -46,28 +37,6 @@ function mark(node: Element, name: string) {
   if (node instanceof HTMLElement || node instanceof SVGElement) {
     node.dataset.film = name;
   }
-}
-
-/** Holds the scale at a moment of its swing, or lets it go. Runs in the page. */
-function hold(moment: number | null) {
-  for (const motion of document.getAnimations()) {
-    if (moment === null) {
-      motion.play();
-    } else if (motion instanceof CSSTransition && motion.transitionProperty === "transform") {
-      motion.pause();
-      motion.currentTime = moment;
-    }
-  }
-}
-
-async function swing(page: Page, take: (step: number) => Promise<void>) {
-  for (let step = 0; step <= SWING.steps; step += 1) {
-    await page.evaluate(hold, (step / SWING.steps) * SWING_MS);
-    await take(step);
-  }
-
-  await page.evaluate(hold, null);
-  await page.waitForTimeout(SETTLE_MS);
 }
 
 async function rewrite(page: Page, from: string, to: string) {
@@ -115,38 +84,26 @@ const screens: Screen[] = [
   },
   {
     async steps(page, shoot) {
-      const taps = page.locator("[data-slot=balance-controls] button");
-      const scale = { pad: 6, show: "[data-film=scale]" };
-      const keys = { show: "[data-film=keys]" };
+      const scale = { pad: 6, show: `${slots("activity-output-readouts")},[data-film=scale]` };
+
+      const keys = { pad: 4, show: "[data-film=keys]" };
 
       const canvas = page.locator("[data-slot=activity-canvas]");
+      const weight = page.locator("[data-slot=slider]").first();
       await canvas.locator("svg").first().evaluate(mark, "scale");
-      await canvas.locator("p").first().evaluate(mark, "scale");
-      await canvas.locator("[data-slot=balance-controls] > div").first().evaluate(mark, "keys");
+      await weight.evaluate(mark, "keys");
       await shoot("scale-title", { show: slots("question-title") });
-
-      for (const tap of BEFORE) {
-        await taps.nth(tap).click();
-        await page.waitForTimeout(SETTLE_MS);
-      }
-
       await shoot("scale-start", scale);
       await shoot("keys-start", keys);
-      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await weight.locator("input").focus();
 
-      for (const [name, tap] of TAPS) {
-        await taps.nth(tap).click();
-        await swing(page, (step) => shoot(`scale-${name}-${step}`, scale));
+      for (const name of WEIGHTS) {
+        await page.keyboard.press("ArrowRight");
+        await page.waitForTimeout(SETTLE_MS);
+        await shoot(`scale-${name}`, scale);
         await shoot(`keys-${name}`, keys);
       }
 
-      const split = taps.nth(SPLIT);
-      await split.evaluate(mark, "split");
-      await shoot("split", { show: "[data-film=split]" });
-      await split.click();
-      await page.waitForTimeout(VERDICT_MS);
-      await shoot("scale-solved", scale);
-      await page.locator("[data-slot=activity-numeric-check] input").first().fill("3");
       await check(page);
       await shoot("scale-verdict", verdict);
     },

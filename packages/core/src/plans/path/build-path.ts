@@ -6,7 +6,8 @@ import { LEARN_KINDS, isStandIn } from "../path/plan-item-rules";
 import { type ExistingPlanItem } from "../path/plan-items";
 import { type PlanGraph } from "../path/plan-state";
 import { type QueueUnit } from "../path/plan-units";
-import { withoutRepeatedTitles } from "../path/repeated-titles";
+import { type SameTitleLinks, withoutRepeatedLessons } from "../path/repeated-lessons";
+import { getChapterOrder } from "./chapter-order";
 import { type ChapterOrder, chapterKey } from "./chapter-turns";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
@@ -21,9 +22,8 @@ export type BuildPathInput = Omit<TeachingInput, "items"> & {
   items: readonly ExistingPlanItem[];
   /** The highest stage id the plan ever gave, so a new stage never takes an old one's. */
   lastStage?: number;
-  /** A practice an earlier release's set opened is still under way, so the path owes a practice. */
-  oldPracticeOpen?: boolean;
   quickLessons?: Parameters<typeof withBaseChoices>[0]["input"]["quickLessons"];
+  sameTitleLinks?: SameTitleLinks;
   startedItemIds?: ReadonlySet<string>;
   unitCallMinutes?: number;
 };
@@ -118,18 +118,6 @@ function toItem({
     status: previous.status,
     title,
   };
-}
-
-function getChapterOrder({
-  goal,
-  graph,
-  skills,
-}: Pick<BuildPathInput, "goal" | "graph"> & {
-  skills: Extract<ChapterOrder, { kind: "exam" }>["skills"];
-}): ChapterOrder {
-  return goal.kind === "exam"
-    ? { graph, kind: "exam", skills }
-    : { kind: goal.kind, plays: Boolean(graph.courseOutline?.instrument) };
 }
 
 function createRoundOf({
@@ -231,8 +219,9 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
     settled.filter((item) => isWorkFinished(item.status)).map((item) => item.id),
   );
 
-  const unique = withoutRepeatedTitles({
+  const unique = withoutRepeatedLessons({
     kept: input.items.filter((item) => finishedIds.has(item.id)),
+    sameTitleLinks: input.sameTitleLinks ?? new Map(),
     units: putOpeningFirst({ lessonId: startLessonId, units }),
   });
 
@@ -268,7 +257,13 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   return {
     lessons: addChosenLessons({ additions, lessons: path }),
     openingKey: startLessonId && lead?.lessonId === startLessonId ? lead.key : null,
-    order: getChapterOrder({ goal: input.goal, graph: input.graph, skills: ordered }),
+    order: getChapterOrder({
+      goal: input.goal,
+      graph: input.graph,
+      prerequisites,
+      settings: input.settings,
+      skills: ordered,
+    }),
     prerequisites,
     roundOf,
   };
@@ -345,7 +340,6 @@ export function buildPath(input: BuildPathInput): BuiltPath {
   const { items, lastStage } = placePathStages({
     ...teaching,
     lastStage: input.lastStage,
-    oldPracticeOpen: input.oldPracticeOpen,
     // Only a company's plan ends inside its course: it's one short path to one need.
     oneStage: Boolean(input.graph.courseOutline?.endChapterId),
     saved: input.goal.kind === "explain" ? saved.filter((item) => !isCloser(item)) : saved,

@@ -105,7 +105,7 @@ struct PreferencesView: View {
       homeSave.leave()
       soundsSave.leave()
     }
-    .sheet(isPresented: $isPickingHome) {
+    .presentsSheet(isPresented: $isPickingHome) {
       if let preferences = settings.preferences.value {
         CountryPickerSheet(
           title: Text(
@@ -123,7 +123,7 @@ struct PreferencesView: View {
         .zoonkSheet()
       }
     }
-    .sheet(isPresented: $isEditingBuddy) {
+    .presentsSheet(isPresented: $isEditingBuddy) {
       if let preferences = settings.preferences.value {
         BuddyEditor(choice: preferences.buddy, availableGlasses: preferences.availableGlasses) {
           choice in

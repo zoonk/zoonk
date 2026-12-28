@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let mapExplorer = ActivityRenderer(
-    template: RegionFields.template, panel: false,
+    template: RegionFields.template,
     grade: { content, answer in
       (try? content.fields(as: RegionFields.self))?.matches(answer) == true
     },
@@ -14,10 +14,16 @@ extension ActivityRenderer {
       return fields.hasPlaces
     },
     explain: { (checked: ActivityChecked, fields: MapExplorerFields) in
-      guard let target = fields.target else { return nil }
+      guard let target = fields.target, !checked.isCorrect || target.legend != nil else {
+        return nil
+      }
       return AnyView(
         RegionResult(
           baseMapId: fields.baseMapId, target: target, picked: checked.answer?.ids ?? []))
+    },
+    // The clues come first: a question about them waits until every one was read.
+    question: { fields, _, work in
+      fields.target == nil && work.value(MapExplorerFields.askedKey) != true ? .filling : .ready
     },
     canvas: { context, fields in
       if let target = fields.target {
@@ -25,7 +31,7 @@ extension ActivityRenderer {
       } else {
         MapExplorerDrawing(baseMap: context.baseMap) { map, places in
           MapExplorerCanvas(
-            fields: fields, map: map, places: places,
+            context: context, fields: fields, map: map, places: places,
             question: {
               switch context.check {
               case .choice(let question, _, _, _): return question
@@ -43,7 +49,7 @@ extension ActivityRenderer {
                 }
               return ([checkReferences] + fields.places.map(\.label)).joined(separator: " ")
             }())
-        }.activityPanel()
+        }
       }
     })
 }
@@ -81,6 +87,7 @@ private struct MapExplorerDrawing<Content: View>: View {
   @ViewBuilder let content: (BaseMapGeometry, [ActivityBaseMap.Place]) -> Content
 
   @Environment(BaseMapStore.self) private var maps: BaseMapStore?
+  @ActivityState(MapExplorerFields.askedKey) private var isAsked = false
 
   var body: some View {
     if let baseMap, let resource = maps?.map(baseMap.baseMapId) {
@@ -97,6 +104,8 @@ private struct MapExplorerDrawing<Content: View>: View {
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
+      // With no clue to read, the question can't wait for them.
+      .onAppear { isAsked = true }
     }
   }
 }
@@ -113,9 +122,13 @@ struct MapExplorerFields: Decodable, Hashable, Sendable {
   let target: RegionFields.Target?
 
   var hasPlaces: Bool { !places.isEmpty }
+
+  /// Whether every clue was read, so the question about them is asked.
+  static let askedKey = "isAsked"
 }
 
 private struct MapExplorerCanvas: View {
+  let context: ActivityCanvasContext
   let fields: MapExplorerFields
   let map: BaseMapGeometry
   let places: [ActivityBaseMap.Place]
@@ -124,6 +137,7 @@ private struct MapExplorerCanvas: View {
 
   @ActivityState("selectedId") private var selectedId: String? = nil
   @ActivityState("visited") private var visited: [String] = []
+  @ActivityState(MapExplorerFields.askedKey) private var isAsked = false
 
   private static let pinSpacing = 40.0
 
@@ -131,18 +145,6 @@ private struct MapExplorerCanvas: View {
     let selected = fields.places.firstIndex { $0.id == selectedId }
 
     VStack(alignment: .leading, spacing: 10) {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .firstTextBaseline) {
-          ActivityCaption(MapWords.name(fields.baseMapId))
-          Spacer()
-          progress
-        }
-        VStack(alignment: .leading, spacing: 4) {
-          ActivityCaption(MapWords.name(fields.baseMapId))
-          progress
-        }
-      }
-
       let layout = ExplorerMapLayout(map: map, points: points)
       layout {
         GeometryReader { proxy in
@@ -172,30 +174,31 @@ private struct MapExplorerCanvas: View {
       if let note = MapWords.note(fields.baseMapId) {
         ActivityCaption(note)
       }
-
-      if let selected {
-        let place = fields.places[selected]
-
-        VStack(alignment: .leading, spacing: 4) {
-          Text(
-            "\(selected + 1). \(place.label)", tableName: "Activities",
-            comment: "[numbered-label] A map place's number, then its name"
-          )
-          .typeStyle(.body.weight(.semibold))
-          LessonRichText(place.reveals)
-            .typeStyle(.body)
-        }
-        .accessibilityElement(children: .combine)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .activityBox(cornerRadius: Radius.xl)
-      }
     }
+    .toolAction(
+      isSearching
+        ? .init(
+          title: LocalizedStringResource("Continue", table: "Player"),
+          isDisabled: visited.count < fields.places.count) : nil
+    ) {
+      selectedId = nil
+      isAsked = true
+    }
+    .toolSaid(context.missed || context.phase.isChecked ? nil : selected.map(clue))
   }
 
-  private var progress: some View {
-    ActivityCaption(
-      Text("\(visited.count) of \(fields.places.count) clues found", tableName: "Activities"))
+  private var isSearching: Bool {
+    context.phase == .answering && !isAsked && context.answer == nil
+  }
+
+  private func clue(_ index: Int) -> ToolInBar.Said {
+    let place = fields.places[index]
+    return .init(
+      tone: .neutral,
+      word: String(
+        localized: "\(index + 1). \(place.label)", table: "Activities",
+        comment: "[numbered-label] A map place's number, then its name"),
+      text: place.reveals)
   }
 
   private var points: [CGPoint] {
@@ -261,8 +264,6 @@ private struct MapExplorerCanvas: View {
       if !isVisited {
         visited.append(place.id)
       }
-
-      announcePolitely(LessonRichText.spoken(place.reveals))
     } label: {
       Text(number, format: .number)
         .typeStyle(mapPinNumberStyle)

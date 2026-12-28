@@ -2,14 +2,15 @@
 
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next";
 import { afterFirstInput, hadFirstInput } from "@zoonk/utils/after-first-input";
+import { maskPrivateText } from "@zoonk/utils/mask-private-text";
 import { useEffect, useSyncExternalStore } from "react";
 import { useUsageDataSharing } from "./use-usage-data-sharing";
 
 let isCounting = false;
 
 /** Vercel's script stays after `<Analytics>` unmounts and still sends `track()` events, so it asks each time. */
-function keepWhileCounting(event: BeforeSendEvent): BeforeSendEvent | null {
-  return isCounting ? event : null;
+function maskWhileCounting(event: BeforeSendEvent): BeforeSendEvent | null {
+  return isCounting ? { ...event, url: maskPrivateText(event.url) } : null;
 }
 
 function subscribeToFirstInput(listener: () => void) {
@@ -45,7 +46,7 @@ export function VisitCount({ share }: { share: boolean }) {
     };
   }, [share]);
 
-  return share && touched ? <Analytics beforeSend={keepWhileCounting} debug={false} /> : null;
+  return share && touched ? <Analytics beforeSend={maskWhileCounting} debug={false} /> : null;
 }
 
 function CountedByChoice() {

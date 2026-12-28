@@ -60,8 +60,6 @@ function sortingClue(
 }
 
 function cueProblem(content: ActivityStepContent, locale: string, lines: string[]): string | null {
-  const { check } = content;
-
   if (content.template === "categorize") {
     const groups = new Map(
       content.fields.groups.map(({ id, label, rule }) => [id, [words(label), words(rule)]]),
@@ -77,25 +75,6 @@ function cueProblem(content: ActivityStepContent, locale: string, lines: string[
     }
 
     return sortingClue(content.fields, locale);
-  }
-
-  if (content.template === "stepSolver") {
-    if (check.kind === "numeric") {
-      return "practice: This tool computes its own numeric answer. Use interaction for choosing operations or a check for calculation.";
-    }
-
-    for (const step of content.fields.steps) {
-      if (
-        step.choices.some(
-          (choice) =>
-            choice.isCorrect &&
-            choice.text.includes("=") &&
-            numbers(choice.text, locale).includes(step.value),
-        )
-      ) {
-        return "practice: Offer operations without giving the calculated answer.";
-      }
-    }
   }
 
   return (

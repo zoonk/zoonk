@@ -14,11 +14,18 @@ import { languageName } from "@/lib/language-filter";
 import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
 import { Suspense } from "react";
+import { ExamPageAction } from "../exam-page-action";
 import { ExamActions } from "./exam-actions";
 import { ExamBlueprint } from "./exam-blueprint";
 import { ExamDaysLookup } from "./exam-days-lookup";
 import { ExamEditionHistory } from "./exam-edition-history";
-import { ExamChecking, ExamDetails, ExamEditionDates, ExamTotals } from "./exam-overview";
+import {
+  ExamChecking,
+  ExamDetails,
+  ExamEditionDates,
+  ExamPages,
+  ExamTotals,
+} from "./exam-overview";
 import { ExamSkillGraph } from "./exam-skill-graph";
 
 export const metadata: Metadata = { title: "Exam" };
@@ -51,12 +58,15 @@ async function ExamDetailContent({ params, searchParams }: PageProps<"/exams/[id
     <>
       <AdminDetailHeader
         actions={
-          <ExamActions
-            examId={exam.id}
-            examName={exam.name}
-            hasNotice={Boolean(exam.source)}
-            hasSkillGraph={Boolean(exam.skillGraph)}
-          />
+          <>
+            <ExamPageAction exam={exam} size="bar" />
+            <ExamActions
+              examId={exam.id}
+              examName={exam.name}
+              hasNotice={Boolean(exam.source)}
+              hasSkillGraph={Boolean(exam.skillGraph)}
+            />
+          </>
         }
         facts={[exam.board, exam.role, countryName(exam.country), languageName(exam.language)]}
         parents={EXAM_PARENTS}
@@ -73,6 +83,8 @@ async function ExamDetailContent({ params, searchParams }: PageProps<"/exams/[id
             <AdminDetailColumns
               aside={
                 <>
+                  <ExamPages exam={exam} />
+
                   <ExamChecking exam={exam} />
 
                   <ExamDaysLookup examBlueprintId={exam.id} />

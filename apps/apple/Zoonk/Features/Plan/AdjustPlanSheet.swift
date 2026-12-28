@@ -123,7 +123,7 @@ struct AdjustPlanSheet: View {
       .reportsShownFailure(.change, when: showsUndoNotice && !editor.undoRefused)
     }
     .presentationDetents([listHeight.map { .height($0) } ?? .large])
-    .sheet(isPresented: $changingBases) {
+    .presentsSheet(isPresented: $changingBases) {
       if let bases = plan.bases {
         NavigationStack {
           PlanBasesView(editor: editor, goal: goal, plan: plan, bases: bases)
@@ -132,11 +132,11 @@ struct AdjustPlanSheet: View {
         .zoonkSheet()
       }
     }
-    .sheet(item: $picker) { picker in
+    .presentsSheet(item: $picker) { picker in
       GoalPickerSheet(picker: picker, goal: goal)
         .zoonkSheet()
     }
-    .sheet(isPresented: $isPickingExamDate) {
+    .presentsSheet(isPresented: $isPickingExamDate) {
       if let examDate = plan.examDate {
         ExamDateSheet(goalId: goal.id, plan: plan, examDate: examDate, store: plans)
           .zoonkSheet()

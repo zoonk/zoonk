@@ -4,22 +4,19 @@ import {
   type PronunciationAnswerGrade,
   type PronunciationReviewsView,
 } from "@zoonk/core/language/pronunciation/pronunciation-contract";
-import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { SnailIcon, Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
 import { ItemLine } from "../../questions/item-text";
 import { HEARD_WORD_TONE, HeardWordLabel } from "../../speech/heard-word";
+import { ListenButtons, type ListenPace } from "../../speech/listen-buttons";
 import { SoundsLike } from "../../speech/sounds-like";
-import { SpeechFailedNote, SpeechStatusIcon, withoutFailure } from "../../speech/speech-parts";
+import { SpeechFailedNote } from "../../speech/speech-parts";
 import { SLOW_RATE } from "../../speech/speech-player-provider";
 import { useSpokenAudio } from "../../speech/use-spoken-audio";
 import { type Recording, useCanRecord, useVoiceRecorder } from "../../speech/use-voice-recorder";
 
 type ReviewSentence = PronunciationReviewsView["sentences"][number];
-
-type Pace = "normal" | "slow";
 
 export function useSentenceListen({
   language,
@@ -31,7 +28,7 @@ export function useSentenceListen({
   sentence: ReviewSentence | null;
 }) {
   const speech = useSpokenAudio(language);
-  const [pace, setPace] = useState<Pace>("normal");
+  const [pace, setPace] = useState<ListenPace>("normal");
   const { cancel, speak } = speech;
   const sentenceId = sentence?.id;
 
@@ -45,7 +42,7 @@ export function useSentenceListen({
   // The next sentence never opens under the last one's sound.
   useEffect(() => (sentenceId ? cancel : undefined), [cancel, sentenceId]);
 
-  const play = (next: Pace) => {
+  const play = (next: ListenPace) => {
     if (!sentence) {
       return;
     }
@@ -60,15 +57,15 @@ export function useSentenceListen({
     });
   };
 
-  const state = withoutFailure(speech.state);
+  const { state } = speech;
   const isBusy = state.status === "loading" || state.status === "playing";
 
   return {
     disabled: recording,
-    failed: speech.state.status === "failed" ? speech.state : null,
+    failed: state.status === "failed" ? state : null,
     isAvailable: speech.isAvailable,
     pace,
-    press: (next: Pace) => (isBusy && pace === next ? cancel() : play(next)),
+    press: (next: ListenPace) => (isBusy && pace === next ? cancel() : play(next)),
     retry: () => play(pace),
     state,
   };
@@ -77,11 +74,7 @@ export function useSentenceListen({
 type SentenceListen = ReturnType<typeof useSentenceListen>;
 
 function SentenceListenButtons({ language, listen }: { language: string; listen: SentenceListen }) {
-  const t = useExtracted();
-  const { disabled, failed, pace, press, state } = listen;
-
-  const iconFor = (button: Pace, idle: ReactNode) =>
-    button === pace ? <SpeechStatusIcon idle={idle} state={state} /> : idle;
+  const { disabled, failed } = listen;
 
   if (!listen.isAvailable) {
     return null;
@@ -90,28 +83,7 @@ function SentenceListenButtons({ language, listen }: { language: string; listen:
   return (
     <div className="flex flex-col items-start gap-3">
       <div className="flex flex-wrap gap-2">
-        <Button
-          aria-busy={pace === "normal" && state.status === "loading"}
-          disabled={disabled}
-          onClick={() => press("normal")}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          {iconFor("normal", <Volume2Icon aria-hidden="true" />)}
-          {t("Listen")}
-        </Button>
-        <Button
-          aria-busy={pace === "slow" && state.status === "loading"}
-          disabled={disabled}
-          onClick={() => press("slow")}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          {iconFor("slow", <SnailIcon aria-hidden="true" />)}
-          {t("Slowly")}
-        </Button>
+        <ListenButtons disabled={disabled} listen={listen} />
       </div>
 
       {failed && (

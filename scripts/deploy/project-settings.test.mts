@@ -10,7 +10,6 @@ const EVERYTHING = [
   "AZURE_SPEECH_REGION",
   "BETTER_AUTH_SECRET",
   "BLOB_STORE_ID",
-  "BRAND_AI_PRICE",
   "BRAND_DOMAINS_TOKEN",
   "BRAND_PAGES_SECRET",
   "GOOGLE_GENERATIVE_AI_API_KEY",
@@ -110,7 +109,7 @@ describe(checkProjectSettings, () => {
           "STRIPE_SECRET_KEY",
           "sites.zoonk.app",
         ],
-        "teams-project": ["BRAND_AI_PRICE"],
+        "teams-project": ["OPENAI_API_KEY"],
       },
     });
 
@@ -119,7 +118,7 @@ describe(checkProjectSettings, () => {
         "Nothing was deployed: these Vercel projects lack what production needs.",
         "zoonk-brands: BRAND_PAGES_SECRET",
         "zoonk-sites: the domain sites.zoonk.app, BETTER_AUTH_SECRET, BLOB_STORE_ID",
-        "zoonk-teams: BRAND_AI_PRICE",
+        "zoonk-teams: OPENAI_API_KEY",
       ].join("\n"),
     );
   });

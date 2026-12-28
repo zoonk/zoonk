@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
-import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { payingCompany } from "../../_test-utils/company-learner";
 import { requestCourse } from "./request-course";
 
 /** The plan alone fills this limit. */
@@ -29,8 +29,6 @@ function owedAnswers(userId: string) {
 }
 
 describe("a course a company asks to have written", () => {
-  beforeEach(() => setAiPrice());
-
   it("opens the same course however many times the problem is asked, and owes its writing", async () => {
     const { organizationId, owner } = await payingCompany();
     const problem = await ticketProblem(organizationId);

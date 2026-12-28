@@ -17,7 +17,7 @@ async function describePlan(goal: string) {
     description:
       "Describes a picture of the app for screen readers: today's lessons in a study plan.",
     message:
-      "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after.",
+      "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after.",
     values: { goal },
   });
 }

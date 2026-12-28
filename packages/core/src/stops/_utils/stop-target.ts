@@ -1,6 +1,4 @@
-import { type PathCloser } from "../../plans/path-stage-contract";
-import { type CloserKind, type PathItem, getUnitPracticeKey } from "../../plans/path/path-item";
-import { getCloserKind } from "../../plans/path/path-stages";
+import { type PathItem } from "../../plans/path/path-item";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { readReviewKeyDate } from "../goal-next-contract";
 import {
@@ -14,12 +12,7 @@ import { readMistakesKeyStage } from "./mistakes-key";
 import { type ActiveBlock, type PathFacts } from "./path-facts";
 import { type ReturningLesson, findReturningBlock, readReturningKey } from "./returning-lesson";
 
-export type PathStop = BlockPlace & {
-  active: ActiveBlock | null;
-  item: PathItem;
-  /** Whether a unit's closer opens its call or the practice in its place; null for other stops. */
-  unitMode: "call" | "practice" | null;
-};
+export type PathStop = BlockPlace & { active: ActiveBlock | null; item: PathItem };
 
 export type StopTarget =
   | { kind: "review" }
@@ -32,70 +25,11 @@ export type StopTarget =
   | { active: ActiveBlock | null; kind: "returning"; returning: ReturningLesson }
   | { kind: "changed" };
 
-function isUnitPractice({ payload }: Pick<ActiveBlock, "payload">): boolean {
-  return payload.checkpoint === null;
-}
-
 export function findActiveBlock({
   active,
   item,
-  unitMode,
-}: Pick<PathFacts, "active"> & Pick<PathStop, "item" | "unitMode">): ActiveBlock | null {
-  return (
-    active.find(
-      (block) =>
-        item.id !== null &&
-        block.payload.planItemId === item.id &&
-        (unitMode === null || isUnitPractice(block) === (unitMode === "practice")),
-    ) ?? null
-  );
-}
-
-/** How a unit's closer plays: as the block under way does, else by whether the learner has calls. */
-function getUnitMode({
-  active,
-  calls,
-  item,
-}: Pick<PathFacts, "active" | "calls"> & { item: PathItem }): PathStop["unitMode"] {
-  if (item.kind !== "checkpoint") {
-    return null;
-  }
-
-  const started = active.find(
-    (block) => item.id !== null && block.payload.planItemId === item.id && block.startedAt !== null,
-  );
-
-  if (started) {
-    return isUnitPractice(started) ? "practice" : "call";
-  }
-
-  return calls ? "call" : "practice";
-}
-
-export function getCloserPlay({
-  active,
-  calls,
-  item,
-}: Pick<PathFacts, "active" | "calls"> & { item: PathItem & { kind: CloserKind } }): {
-  kind: PathCloser["kind"];
-  unitMode: PathStop["unitMode"];
-} {
-  const unitMode = getUnitMode({ active, calls, item });
-  return { kind: unitMode ?? getCloserKind({ calls, kind: item.kind }), unitMode };
-}
-
-function matchStop({ item, stopKey }: { item: PathItem; stopKey: string }) {
-  if (item.kind !== "checkpoint") {
-    return item.key === stopKey ? { unitMode: null } : null;
-  }
-
-  if (item.key === stopKey) {
-    return { unitMode: "call" as const };
-  }
-
-  return getUnitPracticeKey(item.facts?.firstLessonKey ?? "") === stopKey
-    ? { unitMode: "practice" as const }
-    : null;
+}: Pick<PathFacts, "active"> & Pick<PathStop, "item">): ActiveBlock | null {
+  return active.find((block) => item.id !== null && block.payload.planItemId === item.id) ?? null;
 }
 
 function findPathStop({
@@ -105,20 +39,11 @@ function findPathStop({
   facts: PathFacts;
   stopKey: string;
 }): (PathStop & { kind: "path" }) | null {
-  const [found] = facts.items.flatMap((item) => {
-    const match = matchStop({ item, stopKey });
-    return match ? [{ ...match, item }] : [];
-  });
+  const item = facts.items.find(({ key }) => key === stopKey);
+  const place = item && findBlockPlace(facts.items, item.key);
 
-  const place = found && findBlockPlace(facts.items, found.item.key);
-
-  return found && place
-    ? {
-        ...place,
-        ...found,
-        active: findActiveBlock({ active: facts.active, ...found }),
-        kind: "path",
-      }
+  return item && place
+    ? { ...place, active: findActiveBlock({ active: facts.active, item }), item, kind: "path" }
     : null;
 }
 

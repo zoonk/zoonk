@@ -7,13 +7,44 @@ import { readGradedAnswer } from "../../lesson-player/_utils/graded-answer";
 import { loadVisitRuns } from "../../lesson-player/_utils/lesson-runs";
 import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
+import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
-import { visibleTable } from "../../library/activities/templates/fill-table";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
 type SnapshotAnswer = NonNullable<LessonScopeContext["answer"]>;
+
+type RecordedPlace = { mistakeId?: string; stepId: string; userId: string };
+
+async function findLatestAttempt({ mistakeId, stepId, userId }: RecordedPlace) {
+  return db.query.attempts.findFirst({
+    columns: { answer: true, isCorrect: true },
+    orderBy: { answeredAt: "desc" },
+    where: {
+      userId,
+      ...(mistakeId
+        ? { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).eq(mistakeId) }
+        : { ...NOT_MISTAKE_PRACTICE, stepId }),
+    },
+  });
+}
+
+/** Whether the grader that reads the cue accepted this reply, which code alone can't tell. */
+async function isAcceptedReply({
+  answer,
+  ...place
+}: RecordedPlace & { answer: Extract<LessonStepAnswer, { kind: "reply" }> }): Promise<boolean> {
+  const attempt = await findLatestAttempt(place);
+  const saved = lessonStepAnswerSchema.safeParse(attempt?.answer);
+
+  return (
+    attempt?.isCorrect === true &&
+    saved.success &&
+    saved.data.kind === "reply" &&
+    isDeepStrictEqual(saved.data.arrangedWords, answer.arrangedWords)
+  );
+}
 
 /** Model-graded answers must use the recorded verdict the learner actually saw. */
 async function getRecordedAnswer({
@@ -27,16 +58,7 @@ async function getRecordedAnswer({
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<SnapshotAnswer | null> {
-  const attempt = await db.query.attempts.findFirst({
-    columns: { isCorrect: true },
-    orderBy: { answeredAt: "desc" },
-    where: {
-      userId,
-      ...(mistakeId
-        ? { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).eq(mistakeId) }
-        : { ...NOT_MISTAKE_PRACTICE, stepId: step.id }),
-    },
-  });
+  const attempt = await findLatestAttempt({ mistakeId, stepId: step.id, userId });
 
   if (!attempt) {
     return null;
@@ -114,24 +136,17 @@ function checkedActivityAnswer({
     return null;
   }
 
-  const table =
-    step.kind === "activity" && step.content.template === "fillTable"
-      ? visibleTable(step.content.fields, language)
-      : undefined;
-
   const expected =
-    graded.readings?.kind === "scene"
-      ? graded.readings.outcomes.map(({ correct, fair }) => ({ correct, fair }))
-      : (graded.expected ??
-        (step.kind === "activity" && step.content.check.kind === "numeric"
-          ? step.content.check.inputs
-          : null));
+    graded.expected ??
+    (step.kind === "activity" && step.content.check.kind === "numeric"
+      ? step.content.check.inputs
+      : null);
 
   return {
     correctAnswer: expected ? JSON.stringify(expected) : null,
     feedback: graded.feedback,
     isCorrect: recorded?.isCorrect ?? graded.isCorrect,
-    selectedAnswer: JSON.stringify({ ...saved.data.answer, table }),
+    selectedAnswer: JSON.stringify(saved.data.answer),
   };
 }
 
@@ -160,5 +175,18 @@ export async function getAnswerContext({
     return getRecordedAnswer({ answer, mistakeId, step, userId });
   }
 
-  return readGradedAnswer({ answer, language, step, targetLanguage });
+  const graded = readGradedAnswer({ answer, language, step, targetLanguage });
+
+  if (!graded || graded.isCorrect) {
+    return graded;
+  }
+
+  const stored = toStoredAnswer({ answer, language: targetLanguage, step });
+
+  return {
+    ...graded,
+    isCorrect:
+      stored.kind === "reply" &&
+      (await isAcceptedReply({ answer: stored, mistakeId, stepId: step.id, userId })),
+  };
 }

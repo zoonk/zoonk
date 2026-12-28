@@ -1,6 +1,7 @@
 import { db, foundRow, tables } from "@zoonk/db";
+import { TEST_AI_PRICE } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
+import { getBillPeriod } from "../../_test-utils/company-learner";
 import { MICROS_PER_DOLLAR } from "../../brands/billing/_utils/bill-amounts";
 import { openPeriod } from "../../brands/billing/_utils/period";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
@@ -13,8 +14,6 @@ const DAYS_LEFT = 20;
 
 /** The rate is newer than any other, since every file shares the table of rates. */
 export async function setMoney(): Promise<void> {
-  setAiPrice();
-
   await db
     .insert(tables.exchangeRates)
     .values([
@@ -44,6 +43,7 @@ export async function startPaying(
     await db
       .insert(tables.subscriptions)
       .values({
+        aiPriceMicros: TEST_AI_PRICE * MICROS_PER_DOLLAR,
         periodEnd: new Date(now + DAYS_LEFT * MS_PER_DAY),
         periodStart: new Date(now - DAYS_IN * MS_PER_DAY),
         plan: TEAMS_PLAN.name,

@@ -10,7 +10,7 @@ export function useMissionName(): (mission: OnboardingMissionKey) => string {
         return t("Study tools");
       case "practice":
         return t({
-          description: "[mission] Onboarding mission's name: practice, review and the Trickster.",
+          description: "[mission] Onboarding mission's name: review, mistakes and the Trickster.",
           id: "practiceMission",
           message: "Practice",
         });

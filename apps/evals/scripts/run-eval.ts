@@ -6,7 +6,7 @@ import {
   getTestCaseLanguage,
   summarizeByLanguage,
 } from "@/lib/case-languages";
-import { assertWithinForecast } from "@/lib/comparisons/forecast";
+import { assertForecastFits } from "@/lib/comparisons/forecast";
 import { hashJson } from "@/lib/comparisons/identity";
 import { plural } from "@/lib/comparisons/words";
 import { runInOrder } from "@/lib/concurrency";
@@ -33,6 +33,7 @@ import {
   formatLatencyVerdict,
   formatMeasuredSeconds,
   formatPercent,
+  formatRunPrice,
 } from "@/lib/format";
 import { isNearLatencyBudget, meetsLatencyBudget } from "@/lib/latency";
 import {
@@ -48,6 +49,7 @@ import {
   removeModelOutputRuns,
 } from "@/lib/output-loader";
 import { setPaidScoring } from "@/lib/paid-scoring";
+import { PRICES } from "@/lib/prices";
 import { forecastTask, forecastTotal, formatForecast } from "@/lib/run-forecast";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { calculateScore, hasValidScore } from "@/lib/score-calculation";
@@ -71,7 +73,6 @@ import {
 import { RUNS_PER_TEST_CASE, TASK_GROUPS, getTaskById } from "@/tasks";
 import { checkVerdicts } from "@/tasks/check-cited-facts/task";
 import { countUncoveredSkills } from "@/tasks/course-outline/scorer";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
 import { TASK_WAITS } from "@zoonk/ai/task-waits";
 
@@ -91,16 +92,6 @@ type ReportRow = {
 
 function fail(message: string): never {
   throw new Error(message);
-}
-
-function parseLimitUsd(value: string | undefined): number {
-  const limitUsd = value === undefined ? 1 : Number(value);
-
-  if (!Number.isFinite(limitUsd) || limitUsd < 0) {
-    fail(`--limit-usd takes an amount in dollars: ${value}`);
-  }
-
-  return limitUsd;
 }
 
 function defaultRuns({ latency }: { latency: boolean }): number {
@@ -127,13 +118,12 @@ function parseCliArgs() {
   const { values } = parseArgs({
     options: {
       case: { multiple: true, type: "string" },
-      confirm: { default: false, type: "boolean" },
       failed: { default: false, type: "boolean" },
       fresh: { default: false, type: "boolean" },
+      gateway: { default: false, type: "boolean" },
       language: { multiple: true, type: "string" },
       latency: { default: false, type: "boolean" },
       limit: { type: "string" },
-      "limit-usd": { type: "string" },
       model: { multiple: true, type: "string" },
       runs: { type: "string" },
       saved: { default: false, type: "boolean" },
@@ -163,8 +153,6 @@ function parseCliArgs() {
     fail("--saved reads results without calling any model: drop --fresh, --latency and --score.");
   }
 
-  const limitUsd = parseLimitUsd(values["limit-usd"]);
-
   if (!values.saved) {
     modelIds
       .map((modelId) => getModelById(modelId))
@@ -180,13 +168,12 @@ function parseCliArgs() {
 
   return {
     caseIds: values.case ?? [],
-    confirm: values.confirm,
     failed: values.failed,
     fresh: values.fresh || (values.failed && !values.saved),
+    gateway: values.gateway,
     languages: values.language ?? [],
     latency: values.latency,
     limit: sampleLimit(values),
-    limitUsd,
     modelIds,
     paidScoring: values.score,
     runs,
@@ -197,13 +184,20 @@ function parseCliArgs() {
 
 type CaseFilters = { caseIds: string[]; languages: string[] };
 
-function matchesFilters({ caseIds, languages }: CaseFilters, testCase: TestCase): boolean {
-  const matchesLanguage =
-    languages.length === 0 || languages.includes(getTestCaseLanguage(testCase) ?? "");
+/** A case's own id names only that case. Any other text names every case whose id holds it. */
+function filterTestCases({ caseIds, languages }: CaseFilters, testCases: TestCase[]): TestCase[] {
+  const ids = new Set(testCases.map((testCase) => testCase.id));
 
-  const matchesId = caseIds.length === 0 || caseIds.some((text) => testCase.id.includes(text));
+  return testCases.filter((testCase) => {
+    const matchesLanguage =
+      languages.length === 0 || languages.includes(getTestCaseLanguage(testCase) ?? "");
 
-  return matchesLanguage && matchesId;
+    const matchesId =
+      caseIds.length === 0 ||
+      caseIds.some((text) => (ids.has(text) ? testCase.id === text : testCase.id.includes(text)));
+
+    return matchesLanguage && matchesId;
+  });
 }
 
 function sampleTestCases({
@@ -215,7 +209,7 @@ function sampleTestCases({
   limit?: number;
   testCases: TestCase[];
 }): TestCase[] {
-  const filtered = testCases.filter((testCase) => matchesFilters(filters, testCase));
+  const filtered = filterTestCases(filters, testCases);
 
   if (!limit || limit >= filtered.length) {
     return filtered;
@@ -432,7 +426,7 @@ function formatRow({
     formatAverageScore(row.summary),
     accuracy,
     formatChecks({ row, taskId }),
-    formatDollars(row.stats.costPer1000Runs),
+    formatRunPrice(row.stats),
     formatMeasuredSeconds(row.stats.latency, "p50"),
     formatMeasuredSeconds(row.stats.latency, "p95"),
     ...(hasBudget ? [formatLatencyVerdict(row)] : []),
@@ -476,7 +470,7 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
   return [
     `\n### ${task.name} (${task.id})\n`,
     HISTORICAL_ATTEMPTS_NOTE,
-    `Wait: ${TASK_WAITS[task.id]}. Estimates per 1k runs price each run's tokens at the tier production runs the model at; Spent is what this eval paid. p50 and p95 come from runs at that tier (sample them with --latency); a figure marked with another tier is that tier's wait, not the learner's.`,
+    `Wait: ${TASK_WAITS[task.id]}. Estimates per 1k runs price each run's tokens at the tier production runs the model at; Spent is what this eval paid. p50 and p95 come from runs at that tier (sample them with --latency); a figure marked with another tier is that tier's wait, not the learner's. A price at seat counts the subscription client's own tokens too, so it runs high: sample it with --latency before a price decides.`,
     "Spend includes recorded charges only. Missing historical calls and unknown audio prices are excluded.\n",
     ...(task.latencyBudget ? [`Latency budget: ${formatLatencyBudget(task.latencyBudget)}\n`] : []),
     `| ${headers.join(" | ")} |`,
@@ -632,7 +626,7 @@ async function planTasks({
   );
 }
 
-/** Prints what the run will cost before any model is called and stops past `--limit-usd`. */
+/** Prints what the run will cost before any model is called and stops one the limits don't cover. */
 async function checkForecast({
   args,
   plans,
@@ -664,19 +658,19 @@ async function checkForecast({
 
   process.stdout.write(
     [
-      `\nForecast (${args.paidScoring ? "with" : "without"} paid scoring, ${args.latency ? "a latency sample at the production tier" : "flex, standard for a call with a deadline"}):`,
+      `\nForecast (${args.paidScoring ? "with" : "without"} paid scoring, ${args.latency ? "a latency sample at the production tier" : `flex, standard for a call with a deadline${args.gateway ? "" : ", and Claude's and Astra's text calls free on the subscriptions"}`}):`,
       ...forecasts.map((item) => formatForecast(item.taskId, item.forecasts)),
-      `Total: ${total.unknown ? "at least " : ""}${formatDollars(total.usd)} (limit ${formatDollars(args.limitUsd)}).`,
+      `Total: ${total.unknown ? "at least " : ""}${formatDollars(total.usd)}.`,
       "",
     ].join("\n"),
   );
 
-  await assertWithinForecast({ confirm: args.confirm, limit: args.limitUsd, ...total });
+  assertForecastFits(total.usd);
 }
 
 async function runEvals(args: ReturnType<typeof parseCliArgs>) {
   const { caseIds, fresh, latency, paidScoring, runs, saved } = args;
-  const prices = GATEWAY_PRICES;
+  const prices = PRICES;
   const plans = await planTasks(args);
 
   if (!saved) {
@@ -772,9 +766,9 @@ async function listSavedTasks() {
 }
 
 async function main() {
-  routeEvalCalls();
-  meterModelCalls();
   const args = parseCliArgs();
+  routeEvalCalls({ paid: args.gateway });
+  meterModelCalls();
 
   if (args.tasks.length === 0) {
     await listSavedTasks();
@@ -786,7 +780,7 @@ async function main() {
   try {
     await runEvals(args);
   } catch (error) {
-    const spent = getCallsCost({ calls: getMeteredCalls(), prices: GATEWAY_PRICES });
+    const spent = getCallsCost({ calls: getMeteredCalls(), prices: PRICES });
     process.stdout.write(`\nThe run failed after ${formatDollars(spent)} of model calls.\n`);
     throw error;
   }

@@ -28,7 +28,6 @@ import {
   getLostNumberedScreens,
   getPendingKeys,
   getWaitingKeys,
-  labeledDiagramOf,
   pictureKey,
 } from "../_utils/lesson-pictures";
 import {
@@ -142,6 +141,12 @@ function useStepPicture(step: PlayableLibraryStep) {
   return getStepPicture(use(LessonPicturesContext), step);
 }
 
+/** Whether a question's `LessonStepPicture` draws anything: its picture, the wait for it, or what it would have shown. */
+export function useShowsAskedPicture(step: PlayableLibraryStep): boolean {
+  const { image } = useStepPicture(step);
+  return Boolean(image) || getImageRequest(step) !== null;
+}
+
 export function useHasStepPicture(step: PlayableLibraryStep): boolean {
   const { image, pending } = useStepPicture(step);
   return Boolean(image) || pending;
@@ -164,11 +169,6 @@ export function useIsRequiredPictureDrawing(step: PlayableLibraryStep | null): b
   }
 
   return getStepPicture(pictures, step).pending && "content" in step && asksNumberedPicture(step);
-}
-
-export function useIsExploredPictureLost(step: PlayableLibraryStep): boolean {
-  const { image, pending } = useStepPicture(step);
-  return step.kind === "explanation" && labeledDiagramOf(step) !== null && !image && !pending;
 }
 
 export function LessonPicturePending({

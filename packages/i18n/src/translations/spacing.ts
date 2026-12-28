@@ -1,14 +1,16 @@
 import { TYPE } from "@formatjs/icu-messageformat-parser";
+import { SPACED_MARK_GAP } from "@zoonk/utils/spaced-marks";
 import { type Edit, applyEdits } from "./edits.ts";
 import { tryParse, walk } from "./elements.ts";
 import { type Occurrence } from "./groups.ts";
 
 const POLISH = /(?<=^|[\s([„“«>{*"])[awziou] +(?=[^\s}])/giu;
 const PERCENT = /(?<=(?<![\p{L}\p{N}_])\d+|[}#]) *(?=%%|%(?![\w$@+#-]|\.\d))/gu;
+const GAPS: Record<string, RegExp[]> = { fr: [PERCENT, SPACED_MARK_GAP], pl: [POLISH] };
 const CODE = /`[^`]*`|<code>[\s\S]*?<\/code>/gu;
 
 export function spaced({ text, locale }: { text: string; locale: string }) {
-  const matches = [...text.matchAll(locale === "pl" ? POLISH : PERCENT)];
+  const matches = (GAPS[locale] ?? [PERCENT]).flatMap((gap) => [...text.matchAll(gap)]);
 
   if (matches.length === 0) {
     return text;

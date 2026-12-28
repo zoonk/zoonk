@@ -6,14 +6,13 @@ import { isBlackKey } from "../_utils/music-notes";
 import { useRovingFocus } from "../_utils/use-roving-focus";
 import { NoteMark, type NoteMarkKind } from "./note-mark";
 
-const OCTAVE = 12;
 const PERCENT = 100;
 const BLACK_KEY_SHARE = 0.62;
 // A white key is one and a half marks wide, so a black key's mark stays readable as the text grows.
 const NARROWEST_WHITE_KEY_REM = 2.625;
 // Seven keys fit the card on a 360 px phone.
 const TAP_WIDTH = 42;
-// A note's mark, ring included, fits inside its key, and an unmarked key's letter sits where its mark would.
+// A note's mark, ring included, fits inside its key, and an unmarked white key's name sits where its mark would.
 const MARK_BOX_CLASS = "size-[min(--spacing(7),calc(100cqw-4px))]";
 
 type PianoKey = { isBlack: boolean; midi: number; whiteIndex: number };
@@ -105,11 +104,12 @@ export function PianoKeyboard({
               })}
               className={cn(
                 "@container flex items-end justify-center pb-2 outline-none",
-                "focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:ring-inset forced-colors:focus-visible:ring-[5px]",
+                "focus-visible:ring-[3px] focus-visible:ring-inset forced-colors:focus-visible:ring-[5px]",
                 isInteractive && !disabled && "cursor-pointer",
+                // Keys keep their shade in dark mode, so each one's focus ring is in the other's shade.
                 key.isBlack
-                  ? "absolute top-0 z-10 h-[45%] rounded-b-lg bg-neutral-900 pb-1.5 dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-600 forced-colors:focus-visible:ring-white"
-                  : "relative h-full rounded-b-xl border-y border-e border-neutral-300 bg-white first:rounded-tl-lg first:border-s last:rounded-tr-lg dark:border-neutral-500 dark:bg-neutral-200 forced-colors:border-neutral-900 forced-colors:focus-visible:ring-neutral-900",
+                  ? "absolute top-0 z-10 h-[45%] rounded-b-lg bg-neutral-900 pb-1.5 focus-visible:ring-white/50 dark:bg-neutral-950 dark:not-focus-visible:ring-1 dark:not-focus-visible:ring-neutral-600 forced-colors:focus-visible:ring-white"
+                  : "relative h-full rounded-b-xl border-y border-e border-neutral-300 bg-white first:rounded-tl-lg first:border-s last:rounded-tr-lg focus-visible:ring-neutral-900/50 dark:border-neutral-500 dark:bg-neutral-200 forced-colors:border-neutral-900 forced-colors:focus-visible:ring-neutral-900",
                 isInteractive &&
                   !key.isBlack &&
                   "active:bg-neutral-100 motion-safe:transition-colors",
@@ -128,7 +128,7 @@ export function PianoKeyboard({
                   label={nameOf(key.midi)}
                 />
               )}
-              {!mark && key.midi % OCTAVE === 0 && (
+              {!mark && !key.isBlack && (
                 <span
                   aria-hidden="true"
                   className={cn(

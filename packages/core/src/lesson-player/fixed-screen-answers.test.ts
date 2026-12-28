@@ -11,6 +11,7 @@ import { answerStep } from "./_test-utils/answer-step";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { startRun } from "./_test-utils/start-run";
+import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 
@@ -60,6 +61,10 @@ async function fixScreen({
   });
 }
 
+function minutesAgo(count: number) {
+  return new Date(Date.now() - count * MS_PER_MINUTE);
+}
+
 async function languageRunFixture() {
   const [user, fixture] = await Promise.all([userFixture(), languageLessonFixture()]);
   const run = await lessonRunFixture({ lessonId: fixture.lesson.id, userId: user.id });
@@ -78,6 +83,41 @@ async function savedAnswers({ stepId, userId }: { stepId: string; userId: string
 }
 
 describe("answers to a screen fixed during the run", () => {
+  it("judges an answer given before its run by when it was given", async () => {
+    const { lesson, steps, user } = await setupPlayableLesson({ steps: ["check"] });
+    const step = stepOfKind(steps, "check");
+    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    await fixScreen({ content: movedKey, decidedAt: minutesAgo(30), step });
+
+    const answer = () =>
+      checkLessonStep({
+        input: {
+          answer: { kind: "check", optionId: "likely" },
+          answeredAt: minutesAgo(60).toISOString(),
+          durationMs: 1000,
+          runId: run.id,
+          timeZone: TIME_ZONE,
+        },
+        stepId: step.id,
+      });
+
+    await expect(answer()).resolves.toMatchObject(EXCUSED);
+
+    await lessonRunFixture({
+      endedAt: minutesAgo(20),
+      lessonId: lesson.id,
+      startedAt: minutesAgo(40),
+      userId: user.id,
+    });
+
+    await expect(answer()).resolves.toStrictEqual({ status: "runEnded" });
+
+    await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toStrictEqual({
+      attempts: 0,
+      mistakes: 0,
+    });
+  });
+
   it("excuses a choice the fix made wrong and records one right under the fix", async () => {
     const { lesson, steps, user } = await setupPlayableLesson({ steps: ["check"] });
     const step = stepOfKind(steps, "check");

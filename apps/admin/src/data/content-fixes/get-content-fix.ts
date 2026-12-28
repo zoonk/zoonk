@@ -7,6 +7,8 @@ import {
   readContentFixEffects,
 } from "@zoonk/core/content-fixes/contract";
 import { readContentFixMedia } from "@zoonk/core/content-fixes/media-schema";
+import { drawingOfScreens } from "@zoonk/core/library/drawings/drawing-of-screens";
+import { loadDrawing } from "@zoonk/core/library/drawings/load-lesson-drawing";
 import { type Filter, db, eq, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -139,7 +141,7 @@ async function loadStructureNames(changes: readonly StoredChange[]): Promise<Map
 
 /** What each changed row is, in the reviewer's terms. A row deleted since has no label. */
 async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<string, string>> {
-  const [steps, explanations, vocabulary] = await Promise.all([
+  const [steps, explanations, icons, vocabulary] = await Promise.all([
     db.query.steps.findMany({
       columns: { id: true, kind: true, position: true },
       where: { id: { in: idsOf(changes, "Step") } },
@@ -148,6 +150,10 @@ async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<stri
       columns: { id: true },
       where: { id: { in: idsOf(changes, "AnswerExplanation") } },
       with: { step: { columns: { kind: true, position: true } } },
+    }),
+    db.query.lessonIcons.findMany({
+      columns: { id: true, name: true },
+      where: { id: { in: idsOf(changes, "LessonIcon") } },
     }),
     loadVocabularyLabels(changes),
   ]);
@@ -167,6 +173,7 @@ async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<stri
         ? `Answer explanation · ${screenLabel(explanation.step)}`
         : "Answer explanation · practice question",
     ]),
+    ...icons.map((icon): [string, string] => [icon.id, `Icon “${icon.name}”`]),
     ...vocabulary,
   ]);
 }
@@ -188,15 +195,45 @@ async function loadPictures(changes: readonly StoredChange[]) {
     ),
   ];
 
-  const assets =
+  const rewordedIcons = changes.flatMap((change) =>
+    change.model === "LessonIcon" && change.op === "set" ? [change.id] : [],
+  );
+
+  const [assets, icons] = await Promise.all([
     ids.length > 0
-      ? await db.query.mediaAssets.findMany({
+      ? db.query.mediaAssets.findMany({
           columns: { alt: true, id: true, url: true },
           where: { id: { in: [...ids] } },
         })
-      : [];
+      : [],
+    rewordedIcons.length > 0
+      ? db.query.lessonIcons.findMany({
+          columns: { id: true, url: true },
+          where: { id: { in: rewordedIcons } },
+        })
+      : [],
+  ]);
 
-  return new Map(assets.map((asset) => [asset.id, asset]));
+  return new Map([
+    ...assets.map((asset) => [asset.id, asset] as const),
+    ...icons.flatMap(({ id, url }) => (url ? [[id, { alt: null, id, url }] as const] : [])),
+  ]);
+}
+
+/** The drawings a lesson's screens are taught on, before a fix and after it. */
+async function loadDrawings(changes: readonly StoredChange[]) {
+  const ids = new Set(
+    changes.flatMap((change) =>
+      change.op === "setScreens"
+        ? [change.before.screens, change.after.screens].flatMap(
+            (screens) => drawingOfScreens(screens) ?? [],
+          )
+        : [],
+    ),
+  );
+
+  const drawings = await Promise.all([...ids].map((id) => loadDrawing(id)));
+  return new Map(drawings.flatMap((drawing) => (drawing ? [[drawing.id, drawing] as const] : [])));
 }
 
 const fixInclude = {
@@ -222,11 +259,12 @@ type FixRow = Awaited<ReturnType<typeof findFixes>>[number];
 async function toDetails(fixes: readonly FixRow[]) {
   const changes = fixes.map((fix) => contentFixChangesSchema.parse(fix.changes));
 
-  const [locate, rowLabels, names, pictures] = await Promise.all([
+  const [locate, rowLabels, names, pictures, drawings] = await Promise.all([
     loadContentFixLocations(fixes),
     loadRowLabels(changes.flat()),
     loadStructureNames(changes.flat()),
     loadPictures(changes.flat()),
+    loadDrawings(changes.flat()),
   ]);
 
   const labels = new Map([...names, ...rowLabels]);
@@ -234,6 +272,7 @@ async function toDetails(fixes: readonly FixRow[]) {
   return fixes.map((fix, index) => ({
     ...fix,
     changes: changes[index] ?? [],
+    drawings,
     effects: readContentFixEffects(fix),
     location: locate(fix),
     media: readContentFixMedia(fix.media),

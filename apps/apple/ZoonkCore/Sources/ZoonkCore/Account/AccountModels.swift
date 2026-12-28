@@ -144,9 +144,18 @@ public struct EmailReauthenticationCredentials: Encodable, Sendable {
 public enum AccountDeletionResult: Equatable, Sendable {
   case deleted
   case deletedWithManualAppleRevocation
+  /// Not deleted, with nothing to say here: the session ended or changed meanwhile.
+  case dropped
   case emailReauthenticationRequired
-  case failed
+  case failed(AccountFailure)
   case signedOut
+}
+
+public enum EmailCodeDelivery: Equatable, Sendable {
+  case sent
+  /// Nothing to say here: the session ended or changed meanwhile.
+  case dropped
+  case failed(AccountFailure)
 }
 
 public enum AccountSessionState: Equatable, Sendable {
@@ -193,6 +202,7 @@ public enum AccountFailure: Equatable, Sendable {
   case network
   case rateLimited
   case signIn
+  case signOut
   case usernameTaken
   case validation
 }

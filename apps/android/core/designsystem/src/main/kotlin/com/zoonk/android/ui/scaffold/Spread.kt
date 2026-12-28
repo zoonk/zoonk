@@ -15,13 +15,12 @@ import androidx.window.core.layout.WindowSizeClass
 /**
  * Decides once for the whole screen where its two pages meet, so its frame, bars, snackbars, sheets and pages ([spreadFold]) agree
  * on every frame. A tall window splits only with something that [fillsPage] beside the turn, as a title alone would face its
- * answers across an empty half. With [spreads] false a fold still splits it; a [singlePage] question stays on one page even there.
+ * answers across an empty half. With [spreads] false a fold still splits it.
  */
 @Composable
 fun SpreadScreen(
     result: Boolean = false,
     spreads: Boolean = true,
-    singlePage: Boolean = false,
     hasPassage: Boolean = false,
     fillsPage: Boolean = false,
     content: @Composable () -> Unit,
@@ -31,7 +30,6 @@ fun SpreadScreen(
             spread(
                 acrossWindow = spreads && (fillsPage || isShortWindow()),
                 result = result,
-                singlePage = singlePage,
                 hasPassage = hasPassage,
             ),
         content = content,
@@ -101,18 +99,14 @@ fun passageFitsBeside(): Boolean {
     }
 }
 
-/**
- * Whether a question outside a [SpreadScreen], such as the setup's tests, puts what it has the learner read beside its
- * answer without a fold, where a [SpreadScreen] would.
- */
+/** Whether a question outside a [SpreadScreen], such as the setup's tests, splits without a fold, where a [SpreadScreen] would. */
 @Composable
 fun readingBeside(
     hasPassage: Boolean,
     fillsPage: Boolean,
 ): Boolean {
-    val splits = if (isShortWindow()) hasPassage && passageFitsBeside() else fillsPage
-    return windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty() &&
-        spread(acrossWindow = splits, result = false, hasPassage = hasPassage).shows
+    val spread = spread(acrossWindow = fillsPage || isShortWindow(), result = false, hasPassage = hasPassage)
+    return windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty() && spread.shows
 }
 
 internal val LocalSpread = compositionLocalOf<Spread?> { null }
@@ -121,14 +115,12 @@ internal val LocalSpread = compositionLocalOf<Spread?> { null }
 private fun spread(
     acrossWindow: Boolean,
     result: Boolean,
-    singlePage: Boolean = false,
     hasPassage: Boolean = false,
 ): Spread {
     val info = windowAdaptiveInfo()
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize
     val hinge = info.windowPosture.allVerticalHingeBounds.firstOrNull()
-    if (singlePage) return Spread(split = hinge, shows = false)
     val passage = hasPassage && acrossWindow && passageFitsBeside()
     val middle =
         Rect(window.width / 2f, 0f, window.width / 2f, window.height.toFloat())

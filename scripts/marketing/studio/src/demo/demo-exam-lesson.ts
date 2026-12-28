@@ -2,6 +2,7 @@ import "server-only";
 import { type PlayableStepImage } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
+import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type ReplyConversation } from "@zoonk/player/preview/preview-replies";
 import { getFormattingLocale } from "@zoonk/utils/locale";
@@ -33,11 +34,13 @@ export type DemoStep =
 export type DemoTutorAnswers = Record<LessonScreenSuggestion, string>;
 
 /**
+ * `drawing`: the one a lesson's screens are drawn on, already in the page's language.
  * `playedNotes`: what a guitar in the room plays once the lesson listens, as MIDI numbers.
  * `presses`: how many times a still presses Enter first, such as to show a worked example's steps.
  * `targetLanguage`: the language a language lesson teaches.
  */
 export type DemoLessonStory = {
+  drawing?: LessonDrawing;
   playedNotes?: readonly number[];
   presses?: number;
   steps: readonly DemoStep[];
@@ -242,6 +245,42 @@ export async function getExamLesson(): Promise<DemoLessonStory> {
     title: t({
       description: "An example lesson's title on a public page.",
       message: "Percent change",
+    }),
+    tutor,
+  };
+}
+
+/** What an exam asks after the lesson on averages: three numbers, one of them missing. */
+export async function getAverageQuestion(): Promise<DemoLessonStory> {
+  const [t, tutor] = await Promise.all([getExtracted("marketing"), getPercentTutor()]);
+
+  const question = {
+    feedback: [
+      t({
+        description: "Why an answer to an exam question on averages is right, on a public page.",
+        message: "Right: 3 numbers of 7 make 21, and 5 + 6 is 11. That leaves 10.",
+      }),
+      t({
+        description: "Why an answer to an exam question on averages is wrong, on a public page.",
+        message: "7 is the average. The other two are below it, so the third is above.",
+      }),
+      t({
+        description: "Why an answer to an exam question on averages is wrong, on a public page.",
+        message: "5, 6 and 8 make 19, and an average of 7 needs 21.",
+      }),
+    ],
+    options: ["10", "7", "8"],
+    question: t({
+      description: "An example exam question on averages, on a public page.",
+      message: "The average of three numbers is 7. Two of them are 5 and 6. What is the third?",
+    }),
+  } satisfies DemoQuestion;
+
+  return {
+    steps: toCheckSteps([question]),
+    title: t({
+      description: "The title of a math lesson, on a public page.",
+      message: "What an average is",
     }),
     tutor,
   };

@@ -11,11 +11,12 @@ import {
   GoalFieldText,
 } from "@zoonk/learn/onboarding/entry/goal-field";
 import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { GOAL_PARAM, getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { useSendGoal } from "@zoonk/learner-web/lib/goals/use-send-goal";
 import { useResetWhenDone } from "@zoonk/learner-web/lib/use-reset-when-done";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { fillField } from "@zoonk/ui/lib/fill-field";
+import { GOAL_PARAM } from "@zoonk/utils/typed-words-params";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useId, useRef, useTransition } from "react";
 import { PageStartMark } from "./page-start";

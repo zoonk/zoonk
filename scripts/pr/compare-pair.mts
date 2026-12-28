@@ -31,7 +31,7 @@ picture's hash. Apple's running-app capture and Android's renders inside AppShel
 screen a test renders on its own is refused.
 
   --device-screenshot  both pictures are agent-device screenshots, which nothing measures; the
-                       panel says so
+                       panel says so, and the phone's own status bar isn't compared
   --name <name>        names the files: by default the after picture's name without "after", or
                        its folder's name when nothing else is left, so today/after.png makes "today"
   --scale <n>          device pixels per point or dp, rounded to a whole number: 3 for a portrait
@@ -74,10 +74,10 @@ async function comparePair({ positionals, values }: ReturnType<typeof readArgume
     throw new Error(`--scale takes a number of device pixels per point, such as 2 or 3.`);
   }
 
-  const change = await compareShots({ after, before, scale });
+  const change = await compareShots({ after, before, deviceScreenshot, scale });
 
   if (!change.box) {
-    console.log(`${name}: nothing changed`);
+    console.log(`${name}: nothing changed${deviceScreenshot ? " outside the status bar" : ""}`);
     return;
   }
 

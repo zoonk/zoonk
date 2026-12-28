@@ -1,9 +1,13 @@
 "use client";
 
-import { Link } from "@zoonk/learner-web/i18n/navigation";
-import { type getCourseStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
+import {
+  type getCourseStartHref,
+  getGoalStartHref,
+} from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
+import { GOAL_PARAM } from "@zoonk/utils/typed-words-params";
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 
 type StartPosition = "floating" | "page";
@@ -117,6 +121,12 @@ export function PageStartDestination({ href, label }: StartDestination) {
   return null;
 }
 
+/** The words waiting in one of the page's goal boxes, which its own button would send. */
+function readTypedGoal(): string | undefined {
+  const fields = document.querySelectorAll<HTMLTextAreaElement>(`textarea[name="${GOAL_PARAM}"]`);
+  return [...fields].map((field) => field.value.trim()).find(Boolean);
+}
+
 /** The floating copy of the page's start: where the page's own goes, or a new goal when the page names none. */
 export function FloatingStartLink({
   children,
@@ -125,6 +135,7 @@ export function FloatingStartLink({
   children: ReactNode;
   className?: string;
 }) {
+  const router = useRouter();
   const destination = useSyncExternalStore(subscribe, readDestination, () => null);
 
   const isShown = useSyncExternalStore(
@@ -135,7 +146,19 @@ export function FloatingStartLink({
 
   // Hidden, it would have every visitor download the app's page and styles before they scroll.
   return (
-    <Link className={className} href={destination?.href ?? "/start"} prefetch={isShown}>
+    <Link
+      className={className}
+      href={destination?.href ?? "/start"}
+      onNavigate={(event) => {
+        const goal = destination ? undefined : readTypedGoal();
+
+        if (goal) {
+          event.preventDefault();
+          router.push(getGoalStartHref(goal));
+        }
+      }}
+      prefetch={isShown}
+    >
       {destination?.label ?? children}
     </Link>
   );

@@ -96,7 +96,6 @@ describe("a plan an earlier release saved", () => {
       [pick(lessons, 0).id, "active", active.id],
       [pick(lessons, 1).id, "todo", null],
       [pick(lessons, 2).id, "todo", null],
-      [null, "todo", null],
     ]);
 
     await expect(
@@ -118,7 +117,7 @@ describe("a plan an earlier release saved", () => {
     });
 
     expect(next).toMatchObject({
-      block: { stops: [{ status: "active" }, { status: "todo" }, { status: "todo" }, {}] },
+      block: { stops: [{ status: "active" }, { status: "todo" }, { status: "todo" }] },
       nextKey: stopKey,
     });
 
@@ -440,45 +439,6 @@ describe("fights a plan saved before stages", () => {
 
     await expect(readNext(owed.goal.id)).resolves.toMatchObject({
       nextKey: `lesson:${pick(owed.lessons, 12).id}`,
-    });
-  });
-});
-
-describe("a practice an earlier release's set opened", () => {
-  it("is owed next, before and after the path is saved", async () => {
-    freezeClock(PATH_NOW);
-
-    const { goal, lessons } = await foughtBeforeStages({
-      chapters: [{ lessons: 9, title: "How shares work" }],
-      done: 6,
-      fights: [{ after: 8, status: "todo" }],
-    });
-
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      localDate: PATH_TODAY,
-      userId: goal.userId,
-    });
-
-    await studySessionBlockFixture({
-      kind: "practice",
-      payload: { itemIds: [] },
-      position: 0,
-      sessionId: session.id,
-      startedAt: PATH_NOW,
-      status: "active",
-    });
-
-    const practiceKey = `practice:lesson:${pick(lessons, 3).id}`;
-
-    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: practiceKey });
-
-    await refreshGoalPath({ goalId: goal.id });
-
-    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: practiceKey });
-
-    await expect(startedStop({ goalId: goal.id, stopKey: practiceKey })).resolves.toMatchObject({
-      stop: { kind: "practice" },
     });
   });
 });

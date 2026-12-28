@@ -19,6 +19,11 @@ export type PlanScope = {
   /** The graph's skills outside the areas the learner removed. */
   keptSkills: readonly { courseIds?: readonly string[]; skillId: string }[];
   lessons: readonly CountedLesson[];
+  /**
+   * Every lesson its courses teach the kept skills in, past each topic's size too: what a course
+   * level certifies, however little of it a small plan asks for.
+   */
+  courseLessons: readonly CountedLesson[];
   unwritten: readonly UnwrittenLessons[];
 };
 

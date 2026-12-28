@@ -147,7 +147,7 @@ struct Story: View {
         reminding.leave()
         keepingGoing.leave()
       }
-      .sheet(item: $certificateShown) { certificate in
+      .presentsSheet(item: $certificateShown) { certificate in
         CertificateSheet(code: certificate.id)
           .zoonkSheet()
       }

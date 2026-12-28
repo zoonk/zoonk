@@ -8,14 +8,12 @@ import {
   planLibraryImageScene,
   planSceneAgain,
 } from "@zoonk/core/library/media/_utils/plan-library-image";
+import { drawWithoutFlaw } from "@zoonk/core/library/media/resolve-picture";
 import { type LessonPictureInput, TEST_CASES } from "./test-cases";
 
 const TASK_ID = "lesson-picture";
 const KEPT_SCORE = 10;
 const LOST_SCORE = 0;
-
-/** The workflow runtime's default `maxRetries`, which a redraw step code refuses spends. */
-const REDRAW_STEP_TRIES = 4;
 
 type Attempt = { imagePath: string | null; problems: string[]; scene: string; usable: boolean };
 
@@ -28,51 +26,37 @@ type Draw = { model: string; runId: string } & Pick<
 
 type DrawScene = Omit<Draw, "model" | "runId"> & {
   corrections: readonly string[];
-  /** A first drawing code refuses is drawn again told what was wrong; a redraw step's retry isn't. */
-  learnsFromFlaws: boolean;
   scene: ImageScene;
-  tries: number;
 };
 
-/** A drawing code refuses is drawn again with what was wrong, one after another, as production does. */
+/** The drawing production would keep, or what was wrong with each one it threw away. */
 async function drawUsable({
-  alt,
   category,
   corrections,
-  flaws = [],
-  language,
-  learnsFromFlaws,
-  scene,
-  tries,
-}: DrawScene & { flaws?: string[] }): Promise<{ image: Uint8Array } | { flaws: string[] }> {
-  const drawn = await drawImage({
-    alt,
-    analytics: SHARED_LIBRARY_IMAGE,
-    canvas: "landscape",
-    corrections: learnsFromFlaws ? [...corrections, ...flaws] : corrections,
-    language,
-    palette: getImagePalette(category),
-    scene,
+  ...input
+}: DrawScene): Promise<{ image: Uint8Array; scene: ImageScene } | { flaws: string[] }> {
+  const flaws: string[] = [];
+
+  const drawn = await drawWithoutFlaw({
+    corrections,
+    draw: async (known) => {
+      const drawing = await drawImage({
+        ...input,
+        analytics: SHARED_LIBRARY_IMAGE,
+        canvas: "landscape",
+        corrections: known,
+        palette: getImagePalette(category),
+      });
+
+      if ("flaw" in drawing) {
+        flaws.push(drawing.flaw);
+      }
+
+      return drawing;
+    },
   });
 
-  if (!("flaw" in drawn)) {
-    return { image: drawn.image };
-  }
-
-  const seen = [...flaws, drawn.flaw];
-
-  return seen.length < tries
-    ? drawUsable({
-        alt,
-        category,
-        corrections,
-        flaws: seen,
-        language,
-        learnsFromFlaws,
-        scene,
-        tries,
-      })
-    : { flaws: seen };
+  return drawn ?? { flaws };
 }
 
 /** The picture as production stores it, on white, so the check reads the same compressed file it reads. */
@@ -97,15 +81,14 @@ async function drawAndCheck({ model, runId, ...input }: Draw & DrawScene): Promi
     analytics: SHARED_LIBRARY_IMAGE,
     image: { data: await readEvalImage(imagePath), mediaType: "image/webp" },
     language: input.language,
-    scene: input.scene,
+    scene: drawn.scene,
   });
 
   return { imagePath, problems: review.problems, scene, usable: review.usable };
 }
 
 /**
- * Mirrors a lesson picture's life: `resolvePicture` draws the plan once more when code refuses the
- * drawing, `checkPicture` (the API's picture-check workflow) plans a rejected picture again from its
+ * Mirrors a lesson picture's life: a drawing code refuses is drawn once more, `checkPicture` (the API's picture-check workflow) plans a rejected picture again from its
  * alt and what the check found, and keeps the redraw only if it passes. `model` plans the scene;
  * every other call runs its production model.
  */
@@ -134,13 +117,7 @@ async function generate({
     useFallback,
   });
 
-  const first = await drawAndCheck({
-    ...draw,
-    corrections: [],
-    learnsFromFlaws: true,
-    scene,
-    tries: 2,
-  });
+  const first = await drawAndCheck({ ...draw, corrections: [], scene });
 
   const attempts = [first];
 
@@ -162,13 +139,7 @@ async function generate({
     useFallback,
   });
 
-  const second = await drawAndCheck({
-    ...draw,
-    corrections: first.problems,
-    learnsFromFlaws: false,
-    scene: replanned,
-    tries: REDRAW_STEP_TRIES,
-  });
+  const second = await drawAndCheck({ ...draw, corrections: first.problems, scene: replanned });
 
   attempts.push(second);
   return result({ attempts, kept: second.usable });

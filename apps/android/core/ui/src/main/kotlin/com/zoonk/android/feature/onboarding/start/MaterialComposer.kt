@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.onboarding.start
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -19,10 +20,12 @@ import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.canAttachMaterial
 import com.zoonk.android.feature.onboarding.linkHost
+import com.zoonk.android.feature.onboarding.pastedMaterial
 import com.zoonk.android.feature.onboarding.pastedTitle
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.OnboardingDraftSource
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.time.Instant
@@ -207,6 +210,24 @@ class MaterialComposer(
         }
 
     /**
+     * [paste] in a box whose [words] are the material: a paste that becomes a chip takes them with it, where it landed
+     * among them. A keyboard's paste arrives inside the field's edit, which puts the words back as it ends, so they're
+     * cleared once it has.
+     */
+    fun pasteOverWords(
+        words: TextFieldState,
+        material: PastedMaterial,
+        hasAccount: Boolean,
+        canUpload: Boolean,
+        language: String,
+    ): Boolean {
+        val before = chips.size
+        val taken = paste(words.with(material), hasAccount, canUpload && uploadsOpen, language)
+        if (chips.size > before) scope.launch(Dispatchers.Main) { words.clearText() }
+        return taken
+    }
+
+    /**
      * A picked or pasted file. Its chip shows while it's added, and leaves if it can't be; a [guest]'s file over their size
      * is caught before it's sent, and one past their bounds stays, saying so.
      */
@@ -327,7 +348,10 @@ class MaterialComposer(
         set(emptyList())
     }
 
-    fun clearFailure() = failed.clear()
+    fun clearFailure() {
+        note = null
+        failed.clear()
+    }
 
     private fun hold(chip: MaterialChip) {
         note = null
@@ -411,6 +435,18 @@ class MaterialComposer(
         }
 
     private fun newKey() = UUID.randomUUID().toString()
+}
+
+/** The words as [material] pasted among them would leave them, read again as one paste in their place. */
+private fun TextFieldState.with(material: PastedMaterial): PastedMaterial {
+    val pasted =
+        when (material) {
+            PastedMaterial.Inline -> return material
+            is PastedMaterial.Link -> material.url
+            is PastedMaterial.Text -> material.text
+        }
+    val whole = "${text.subSequence(0, selection.min)}$pasted${text.subSequence(selection.max, text.length)}"
+    return pastedMaterial(whole, selectionLength = text.length, wordsLength = text.length)
 }
 
 /** What a guest's material is past, when the API refused it whole for that. */

@@ -118,38 +118,6 @@ describe("word orders", () => {
 const CHECK_FAILED = "We couldn’t check your answer this time. Try again.";
 const WRONG_ORDER = ["pioveva", "Quando", "l'autobus", "è", "arrivato"];
 
-describe("a conversation's accepted reply", () => {
-  it("shows the reply the learner sent in Explain and on the next turn", async () => {
-    const conversation = getPreviewEntry("language-reply-conversation");
-    assert(conversation);
-
-    await atViewport({ height: 844, width: 390 }, async () => {
-      renderLessonPlayer({ lesson: previewLesson(conversation, "answering") });
-      const send = page.getByRole("button", { name: /^Send/u });
-      const sent = page.getByRole("listitem").filter({ hasText: "You say:" }).last();
-
-      await placeWords(["yes", "I", "saw", "it", "online"]);
-      await send.click();
-      await page.getByRole("button", { name: /^Continue/u }).click();
-
-      await placeWords(["near", "the", "station"]);
-      await send.click();
-      await feedback.getByRole("button", { name: "Explain" }).click();
-
-      await expect.element(page.getByText("Is it near the station?")).toBeVisible();
-      await expect.element(sent).toMatchTextContent("You say: Near the station?");
-
-      await page
-        .getByRole("dialog")
-        .getByRole("button", { name: /^Continue/u })
-        .click();
-
-      await expect.element(sent).toMatchTextContent("You say: Near the station?");
-      await expect.element(page.getByText("Is it near the station?")).not.toBeInTheDocument();
-    });
-  });
-});
-
 const TICKET_REPLY = "Solo andata, grazie.";
 const TICKET_WHY = "Solo andata is a one-way ticket.";
 
@@ -177,11 +145,14 @@ function ticketLesson() {
   return buildLesson([step], { language: "en", targetLanguage: "it" });
 }
 
-function serverVerdict(result: { checked: boolean; isCorrect: boolean }) {
+function serverVerdict(
+  result: { checked: boolean; isCorrect: boolean },
+  correctAnswer = TICKET_REPLY,
+) {
   return vi.fn<LessonPlayerAdapters["checkStep"]>(async () => ({
     result: {
       ...result,
-      correctAnswer: TICKET_REPLY,
+      correctAnswer,
       corrections: [],
       expected: null,
       feedback: result.checked ? TICKET_WHY : null,
@@ -193,6 +164,45 @@ function serverVerdict(result: { checked: boolean; isCorrect: boolean }) {
     status: "checked",
   }));
 }
+
+describe("a conversation's accepted reply", () => {
+  it("shows the reply the learner sent in Explain and on the next turn", async () => {
+    const conversation = getPreviewEntry("language-reply-conversation");
+    assert(conversation);
+
+    await atViewport({ height: 844, width: 390 }, async () => {
+      const lesson = previewLesson(conversation, "answering");
+
+      const checkStep = serverVerdict(
+        { checked: true, isCorrect: true },
+        "Is it near the station?",
+      );
+
+      renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
+      const send = page.getByRole("button", { name: /^Send/u });
+      const sent = page.getByRole("listitem").filter({ hasText: "You say:" }).last();
+
+      await placeWords(["yes", "I", "saw", "it", "online"]);
+      await send.click();
+      await page.getByRole("button", { name: /^Continue/u }).click();
+
+      await placeWords(["near", "the", "station"]);
+      await send.click();
+      await feedback.getByRole("button", { name: "Explain" }).click();
+
+      await expect.element(page.getByText("Is it near the station?")).toBeVisible();
+      await expect.element(sent).toMatchTextContent("You say: near the station");
+
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /^Continue/u })
+        .click();
+
+      await expect.element(sent).toMatchTextContent("You say: near the station");
+      await expect.element(page.getByText("Is it near the station?")).not.toBeInTheDocument();
+    });
+  });
+});
 
 describe("a conversation reply no listed answer matches", () => {
   const send = page.getByRole("button", { name: /^Send/u });

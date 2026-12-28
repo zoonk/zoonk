@@ -9,7 +9,6 @@ import { useTutorWords } from "../../questions/use-tutor-words";
 import { getLessonFocusTarget } from "../_utils/lesson-focus";
 import { type ExplainingStep } from "../_utils/lesson-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
-import { DidntGetItButton, hasDidntGetIt } from "./didnt-get-it-button";
 import { useStrugglePause } from "./use-struggle-pause";
 
 function AskBuddyOffer() {
@@ -90,12 +89,9 @@ function StrugglePauseOffer({ step }: { step: ExplainingStep }) {
   return isStuck && !screen.quickCheck ? <AskBuddyOffer /> : null;
 }
 
+/** Language lessons offer the buddy after a long pause; in any other, the header's buddy is enough. */
 export function ExplainingScreenHelp({ step }: { step: ExplainingStep }) {
   const { lesson } = useLessonPlayerConfig();
 
-  return hasDidntGetIt({ step, targetLanguage: lesson.targetLanguage }) ? (
-    <DidntGetItButton />
-  ) : (
-    <StrugglePauseOffer step={step} />
-  );
+  return lesson.targetLanguage ? <StrugglePauseOffer step={step} /> : null;
 }

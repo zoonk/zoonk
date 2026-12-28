@@ -129,7 +129,7 @@ function PageTopBar({
   return (
     <div
       className={cn(
-        "bg-background sticky top-0 z-30 -mx-(--page-gutter) border-b px-(--page-gutter) pt-3 pb-2 transition-colors motion-reduce:transition-none",
+        "bg-background keyboard-fills:relative sticky top-0 z-30 -mx-(--page-gutter) border-b px-(--page-gutter) pt-3 pb-2 transition-colors motion-reduce:transition-none",
         scrolled ? "border-border" : "border-transparent",
         className,
       )}

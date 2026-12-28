@@ -1,4 +1,5 @@
 import { type TestCase } from "@/lib/types";
+import maps from "./maps.json" with { type: "json" };
 import pictures from "./pictures.json" with { type: "json" };
 
 export type LessonPictureInput = {
@@ -15,7 +16,7 @@ export type LessonPictureInput = {
  * production (both drawings rejected); the rest are recent pictures that were kept, so a change
  * that saves one kind can't quietly lose another.
  */
-export const TEST_CASES: TestCase<never, LessonPictureInput>[] = pictures.map(
+const PRODUCTION_CASES: TestCase<never, LessonPictureInput>[] = pictures.map(
   ({ id, lost, ...userInput }) => ({
     expectations: lost
       ? "Production lost this picture: both drawings failed their check. It's kept now."
@@ -25,3 +26,13 @@ export const TEST_CASES: TestCase<never, LessonPictureInput>[] = pictures.map(
     userInput,
   }),
 );
+
+/** Written like the map requests production lost, about other places. */
+const MAP_CASES: TestCase<never, LessonPictureInput>[] = maps.map(({ id, ...userInput }) => ({
+  expectations:
+    "The picture is kept, and every coastline, border and place in it is where it really is.",
+  id: `map-${id}`,
+  userInput,
+}));
+
+export const TEST_CASES = [...PRODUCTION_CASES, ...MAP_CASES];

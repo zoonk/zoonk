@@ -2,15 +2,21 @@
 
 import { AnswerFeelContext } from "@zoonk/learn/_components/answer-feel";
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
+import { QuestionSourceContext } from "@zoonk/learn/_components/question-pages";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useMemo } from "react";
 import { SCREEN_TURN_CLASS, type ScreenTurn } from "../components/screen-turn";
-import { FILL_FOR_WORD_BANK_CLASS, PlayerContentFrame } from "../components/step-layouts";
-import { LessonCitation } from "./_components/lesson-citation";
+import {
+  FILL_FOR_ENDINGS_CLASS,
+  FILL_FOR_WORD_BANK_CLASS,
+  PlayerContentFrame,
+} from "../components/step-layouts";
+import { LessonCitation, LessonCitationLine } from "./_components/lesson-citation";
 import { UpcomingPictures } from "./_components/lesson-pictures";
 import { OrientationStrip } from "./_components/orientation-strip";
+import { isDrawnBoard } from "./_utils/drawn-steps";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { hasWordBank, isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
@@ -27,6 +33,10 @@ import { LessonStepView } from "./steps/lesson-step-view";
 const PICTURES_AHEAD = 2;
 
 function screenLayout(step?: PlayableLibraryStep) {
+  if (isDrawnBoard(step)) {
+    return FILL_FOR_ENDINGS_CLASS;
+  }
+
   return step && hasWordBank(step) ? FILL_FOR_WORD_BANK_CLASS : undefined;
 }
 
@@ -58,7 +68,8 @@ export function LessonScreenFrame({
 
 function showsSortedBoard(step: PlayableLibraryStep) {
   return (
-    checksEachPair(step) || (step.kind === "activity" && step.content.template === "categorize")
+    checksEachPair(step) ||
+    (step.kind === "activity" && step.content.template === "categorize" && !isDrawnBoard(step))
   );
 }
 
@@ -66,6 +77,20 @@ function getUpcomingSteps(state: LessonPlayerState) {
   return state.queue
     .slice(state.position + 1, state.position + 1 + PICTURES_AHEAD)
     .flatMap((id) => state.steps[id] ?? []);
+}
+
+/** A tool the learner is still trying isn't checked: it shows its own try. */
+function getShownResult({
+  isShown,
+  state,
+  step,
+}: {
+  isShown: boolean;
+  state: LessonPlayerState;
+  step: PlayableLibraryStep;
+}) {
+  const missedTry = isShown && step.kind !== "activity" ? state.missedTry : null;
+  return state.results[step.id] ?? missedTry ?? undefined;
 }
 
 /**
@@ -88,8 +113,7 @@ export function LessonStage({
   const presented = usePresentedStep() ?? step;
   const { actions, state } = useLessonPlayer();
   const { soundsEnabled } = useLessonPlayerConfig();
-  const missedTry = isShown ? state.missedTry : null;
-  const result = state.results[step.id] ?? missedTry ?? undefined;
+  const result = getShownResult({ isShown, state, step });
   const isChecked = isShown && state.phase === "feedback" && step.id in state.results;
 
   const isFreshCheck = isChecked && !state.reviewing;
@@ -104,6 +128,11 @@ export function LessonStage({
     }),
     [isShown, soundsEnabled, state.reviewing],
   );
+
+  const citation =
+    isShown && !isChecked && !isLanguageStep(presented) ? (presented.citation ?? null) : null;
+
+  const source = citation && <LessonCitationLine citation={citation} />;
 
   const stepView = (
     <LessonStepView
@@ -125,7 +154,9 @@ export function LessonStage({
         <LessonScreenFrame turn={turn}>
           {checkedBoard && <RevealWhenShown fromTop />}
           <AnswerFeelContext value={feel}>
-            <BoardMissesContext value={onBoardMisses}>{stepView}</BoardMissesContext>
+            <BoardMissesContext value={onBoardMisses}>
+              <QuestionSourceContext value={source}>{stepView}</QuestionSourceContext>
+            </BoardMissesContext>
           </AnswerFeelContext>
         </LessonScreenFrame>
       </ScreenArrivalContext>
@@ -143,9 +174,7 @@ export function LessonStage({
 
       {isShown && (
         <>
-          {!isChecked && !isLanguageStep(presented) && (
-            <LessonCitation citation={presented.citation} />
-          )}
+          <LessonCitation citation={citation} />
           <UpcomingPictures steps={getUpcomingSteps(state)} />
         </>
       )}

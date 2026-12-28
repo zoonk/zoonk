@@ -188,15 +188,8 @@ class UpNextTest {
         )
     }
 
-    private val reviewLater =
-        studyNext("mid-block-review-later").let {
-            it.copy(
-                nextKey =
-                    it.block.stops
-                        .last()
-                        .key,
-            )
-        }
+    private val test = studyNext("test-next")
+    private val mock = studyNext("mock-next")
 
     /** As on main: a run that stopped says so, and Try again starts with what there is, asking for more when that's too little. */
     @Test
@@ -215,7 +208,7 @@ class UpNextTest {
                             if (stopped.isCompleted) Generation.Status.FAILED else Generation.Status.RUNNING
                     },
             )
-        show(ShownStop(TODAY_GOAL, reviewLater, reviewLater.next!!, wait = StopWait.Questions, generationId = "run-1"), harness)
+        show(ShownStop(TODAY_GOAL, test, test.next!!, wait = StopWait.Questions, generationId = "run-1"), harness)
         rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
         stopped.complete(Unit)
@@ -249,7 +242,7 @@ class UpNextTest {
                         override suspend fun status(id: String) = Generation.Status.RUNNING
                     },
             )
-        show(ShownStop(TODAY_GOAL, reviewLater, reviewLater.next!!, wait = StopWait.Questions, generationId = "run-1"), harness)
+        show(ShownStop(TODAY_GOAL, test, test.next!!, wait = StopWait.Questions, generationId = "run-1"), harness)
 
         rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertExists()
         rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
@@ -293,7 +286,7 @@ class UpNextTest {
         harness.api.start = {
             throw StopWritingAnswer(GoalStopWriting(null, GoalStopWriting.Kind.MOCK, GoalStopWriting.Status.PREPARING))
         }
-        show(ShownStop(TODAY_GOAL, reviewLater, reviewLater.next!!, wait = StopWait.Mock), harness)
+        show(ShownStop(TODAY_GOAL, mock, mock.next!!, wait = StopWait.Mock), harness)
         after(5_000)
 
         rule.onNodeWithText(appString(R.string.session_next_stop_failed)).assertExists()

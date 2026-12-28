@@ -27,7 +27,7 @@ import { useMockScreen } from "./mock-context";
 import { MockFrame } from "./mock-frame";
 import { MockHandInDialog } from "./mock-hand-in";
 import { useMockQuestionLabel, useUnsureLabel, useWrittenPlace } from "./mock-labels";
-import { ItemClock, MovesNote } from "./mock-moves";
+import { ItemClock } from "./mock-moves";
 import { MockPaceProvider, useMockPace } from "./mock-pace-context";
 import { MockEssayCount, MockQuestionCard, MockRecording } from "./mock-question";
 import { useSectionCounts } from "./mock-section-counts";
@@ -284,9 +284,6 @@ function RunnerScreen({
       >
         <MockRecording key={question.set?.id ?? "none"} question={question} />
         <MockQuestionCard key={question.itemId} question={question} />
-        <div className="text-muted-foreground text-xs empty:hidden">
-          <MovesNote />
-        </div>
         <MockHandInDialog onOpenChange={setConfirming} open={confirming} />
       </MockFrame>
     </MockPaceProvider>

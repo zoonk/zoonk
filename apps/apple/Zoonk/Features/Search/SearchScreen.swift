@@ -169,7 +169,7 @@ struct SearchScreen: View {
           RowLink(value: CourseDestination.chapter(ChapterReference(chapter))) {
             Label {
               VStack(alignment: .leading, spacing: 4) {
-                Text(chapter.title)
+                Text(withSigns: chapter.title)
                 Text(chapter.courseTitle)
                   .typeStyle(.note)
                   .foregroundStyle(.mutedForeground)

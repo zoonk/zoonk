@@ -69,7 +69,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
@@ -91,7 +90,6 @@ import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.SpokenMode
-import com.zoonk.android.feature.player.engine.isExploredPictureLost
 import com.zoonk.android.feature.player.engine.isNumberAnswer
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.engine.spokenMode
@@ -107,8 +105,6 @@ import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.ui.characters.Buddy
-import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
@@ -134,7 +130,6 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.richtext.typesetMath
-import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -156,8 +151,6 @@ internal fun QuestionScene(
 }
 
 internal val QUESTION_SPACING = 16.dp
-
-private val BUDDY_FACE = 24.dp
 
 private val QUESTION_PART_SPACING = 12.dp
 
@@ -324,6 +317,11 @@ internal fun FactHookView(
     part: StepPart,
     marking: LessonMarking?,
 ) {
+    content.drawn?.let {
+        DrawnTitleView(it, content.content.text, part, marking)
+        return
+    }
+
     ReadScene {
         if (part.showsTurn) StepPicture(step, PictureFrame.Hero)
         if (part.showsScreen) BodyText(content.content.text)
@@ -351,17 +349,16 @@ internal fun GuessHookView(
         chip = {
             if (part.showsScreen) {
                 Column(verticalArrangement = Arrangement.spacedBy(QUESTION_SPACING)) {
-                    if (marking != null) IdeaStrip(marking.map, step.marks)
+                    IdeaStrip(marking, step.marks)
                     Eyebrow(stringResource(R.string.player_guess_chip), icon = R.drawable.ic_casino)
                 }
             }
         },
         picture = { if (part.showsScreen) StepPicture(step, PictureFrame.Question) },
-        // On a spread the question heads the learner's page, right over the answers it asks for.
         question = {
             Column(verticalArrangement = Arrangement.spacedBy(QUESTION_PART_SPACING)) {
                 if (part.showsScreen) LessonStepVisual(guess.visual, compact = true)
-                if (part.showsTurn) QuestionText(guess.question)
+                AskedQuestion(guess.question, step.hasSupport, part)
             }
         },
         options = {
@@ -425,6 +422,8 @@ private fun HookScene(
 internal fun ExplanationView(
     step: LessonStep,
     content: StepContent.Explanation,
+    /** The learner already watched the tool this screen shows at work. */
+    wasShown: Boolean,
     actions: StepActions,
     navigator: AppNavigator,
     part: StepPart,
@@ -433,9 +432,14 @@ internal fun ExplanationView(
     val explanation = content.content
     val applied = LocalAppliedFigures.current.firstOrNull { it.stepId.toString() == step.id }
     val drawing = remember(applied) { applied?.let { lessonDrawing(it.content) } }
+    val screen = content.drawn
+    if (screen != null && drawing == null) {
+        DrawnExplanationView(step, explanation.title, screen, part, marking, wasShown, actions, navigator)
+        return
+    }
 
     ReadScene {
-        if (part.showsScreen && marking != null) IdeaStrip(marking.map, step.marks)
+        if (part.showsScreen) IdeaStrip(marking, step.marks)
         if (part.showsTurn) {
             if (drawing != null && applied != null) {
                 key(applied.changeId) { LessonFigure(drawing, applied.changeId.toString(), navigator) }
@@ -460,7 +464,7 @@ internal fun ExplanationView(
         }
         if (part.showsTurn && drawing == null) {
             LessonStepVisual(explanation.visual)
-            content.explore?.takeUnless { step.isExploredPictureLost }?.let {
+            content.explore?.let {
                 ExploredActivityCanvas(
                     it,
                     actions.cantListen,
@@ -472,19 +476,7 @@ internal fun ExplanationView(
         explanation.exampleLineSlot?.takeIf { part.showsScreen }?.let { slot ->
             key(step.id) { ExampleLine(everyday = slot.line, own = actions.exampleLine(step.id)) }
         }
-        if (part.showsScreen && marking != null) DidntGetItButton()
     }
-}
-
-@Composable
-private fun DidntGetItButton() {
-    val simpler = LocalAskSimpler.current ?: return
-    GhostAction(
-        label = stringResource(R.string.player_didnt_get_it),
-        onClick = simpler.ask,
-        underline = true,
-        leading = simpler.look?.let { look -> { Buddy(look, Modifier.size(BUDDY_FACE), crop = BuddyCrop.Face) } },
-    )
 }
 
 /**
@@ -539,7 +531,7 @@ internal fun WorkedExampleView(
     // above the button that shows the next one.
     ReadScene {
         if (part.showsScreen) {
-            if (marking != null) IdeaStrip(marking.map, step.marks)
+            IdeaStrip(marking, step.marks)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Eyebrow(stringResource(R.string.player_worked_example), icon = R.drawable.ic_format_list_numbered)
                 worked.title?.let { QuestionText(it) }
@@ -600,7 +592,6 @@ internal fun WorkedExampleView(
                     }
                 }
             }
-            if (marking != null) DidntGetItButton()
         }
     }
 }
@@ -619,18 +610,20 @@ internal fun CheckView(
     val check = content.content
 
     QuestionScene {
-        if (part.showsScreen && marking != null) screen.step?.let { IdeaStrip(marking.map, it.marks) }
-        if (part.showsScreen) {
+        if (part.showsScreen) screen.step?.let { IdeaStrip(marking, it.marks) }
+        // With nothing to show, an empty column would still take its gap and set the question lower than its answers.
+        val supported = screen.step?.takeIf { it.hasSupport }
+        if (part.showsScreen && supported != null) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                screen.step?.let { StepPicture(it, PictureFrame.Question) }
+                StepPicture(supported, PictureFrame.Question)
                 ContextText(check.context)
                 LessonStepVisual(check.visual, compact = true)
             }
         }
 
+        AskedQuestion(check.question, supported != null, part)
+
         if (part.showsTurn) {
-            // On a spread the question heads the learner's page, right over the answers it asks for.
-            QuestionText(check.question)
             val pictured = screen.step?.takeIf { check.options.any { it.picture != null } }
             // A picture's name lands on it at the check and wraps there, as main's does, in main's two columns. Only a
             // learner's larger text makes one column, when a name wouldn't fit, measured from the start so the check keeps it.
@@ -711,17 +704,17 @@ internal fun TypedAnswerView(
     val text = (answer as? LessonAnswer.Typed)?.text.orEmpty()
 
     QuestionScene {
-        if (part.showsScreen && marking != null) IdeaStrip(marking.map, step.marks)
-        if (part.showsScreen) {
+        if (part.showsScreen) IdeaStrip(marking, step.marks)
+        if (part.showsScreen && (inOwnWords || step.hasSupport)) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (inOwnWords) Eyebrow(stringResource(R.string.player_in_your_own_words), icon = R.drawable.ic_edit)
                 ContextText(typed.context)
                 LessonStepVisual(typed.visual, compact = true)
-                if (!passageBeside()) QuestionText(typed.question)
             }
         }
 
-        if (part.showsTurn && passageBeside()) QuestionText(typed.question)
+        AskedQuestion(typed.question, step.hasSupport, part)
+
         val sample = state.results[step.id]?.takeIf { !it.checked && it.answerText == null }?.correctAnswer
         if (part.showsTurn && sample != null) {
             if (sample.length > StepResult.BAR_ANSWER_LENGTH) RichText(text = sample, style = MaterialTheme.zoonkType.lessonText)
@@ -1007,33 +1000,10 @@ internal fun ExplainFirstButton(
     actions: StepActions,
 ) {
     if (screen.canExplainFirst) {
-        GhostAction(R.drawable.ic_menu_book, stringResource(R.string.player_explain_first), actions::explainFirst)
-    }
-}
-
-/** Main's ghost actions line their icon up with the column's text. */
-@Composable
-internal fun GhostAction(
-    icon: Int,
-    label: String,
-    onClick: () -> Unit,
-) {
-    GhostAction(label, onClick) { Icon(painterResource(icon), contentDescription = null) }
-}
-
-@Composable
-internal fun GhostAction(
-    label: String,
-    onClick: () -> Unit,
-    underline: Boolean = false,
-    leading: (@Composable () -> Unit)?,
-) {
-    TextButton(
-        onClick = onClick,
-        edge = ButtonEdge.Start,
-    ) {
-        leading?.let { Box(Modifier.padding(end = 8.dp)) { it() } }
-        Text(label, textDecoration = if (underline) TextDecoration.Underline else null)
+        TextButton(onClick = actions::explainFirst, edge = ButtonEdge.Start) {
+            Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null, Modifier.padding(end = 8.dp))
+            Text(stringResource(R.string.player_explain_first))
+        }
     }
 }
 
@@ -1047,7 +1017,7 @@ data class ChoiceOption(
 
 /**
  * Options picked by a tap or a number key; tapping a pick again clears it. Once checked, every option
- * stays where it was, the right one and a wrong pick marked. [columns] lays them out as a grid, as picture options are, each a [stacked] card whose number
+ * stays where it was, the right one and a wrong pick marked. [missedId] is the one just tried that isn't right, while the others are still open. [columns] lays them out as a grid, as picture options are, each a [stacked] card whose number
  * and mark take its picture's top corners, since a picture has no line of words to sit on.
  */
 @Composable
@@ -1062,6 +1032,7 @@ fun ChoiceOptions(
     columns: Int = 1,
     stacked: Boolean = false,
     label: String = stringResource(R.string.player_answer_options),
+    missedId: String? = null,
     optionReadingContent: (@Composable (ChoiceOption) -> Unit)? = null,
     onReadingOverflow: (() -> Unit)? = null,
     optionContent: (@Composable (ChoiceOption) -> Unit)? = null,
@@ -1071,6 +1042,7 @@ fun ChoiceOptions(
             val picked = selectedId == option.id
             val result =
                 when {
+                    option.id == missedId -> AnswerResult.Wrong
                     !isChecked -> null
                     picked && (pickedCorrect ?: option.isCorrect) -> AnswerResult.Right
                     !picked && pickedCorrect != true && option.isCorrect -> AnswerResult.Right
@@ -1100,7 +1072,7 @@ fun ChoiceOptions(
             label = label,
             result = { shown[it].result },
             optionModifier = { optionModifier(shown[it]) },
-            onPick = { index -> onSelect(shown[index].takeUnless { it.picked }?.option?.id) },
+            onPick = { index -> onSelect(shown[index].takeUnless { it.picked && missedId == null }?.option?.id) },
         )
         return
     }

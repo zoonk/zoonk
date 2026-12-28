@@ -8,6 +8,7 @@ import {
   getRunCost,
   priceAtEvalTier,
   priceAtProductionTier,
+  priceOnApi,
 } from "./cost";
 import { loadScores, outputsToScore } from "./eval-runner";
 import { formatDollars } from "./format";
@@ -15,6 +16,7 @@ import { average, sum } from "./math";
 import { type ModelConfig } from "./models";
 import { runsToGenerate } from "./output-generator";
 import { getAllOutputsForTask } from "./output-loader";
+import { runsOnSeat } from "./seats/seat-route";
 import { getBaseTestCaseId, getTestCaseRunId, pricingRuns } from "./test-case-runs";
 import { type ModelCall, type OutputEntry, type RegisteredTask } from "./types";
 
@@ -84,12 +86,14 @@ function describeHistory({
  * billed in units no output recorded (seconds of audio, say), so its price is unknown too.
  */
 function priceRun({
+  isOnSeat = false,
   model,
   outputs,
   planned,
   prices,
   tier,
 }: {
+  isOnSeat?: boolean;
   model: ModelConfig;
   outputs: Map<string, OutputEntry[]>;
   planned: string[];
@@ -131,7 +135,8 @@ function priceRun({
             ),
           );
 
-          return cost > 0 || runs.every((run) => run.calls?.length === 0) ? cost : null;
+          const isFree = isOnSeat || runs.every((run) => run.calls?.length === 0);
+          return cost > 0 || isFree ? cost : null;
         },
       }),
     );
@@ -175,7 +180,11 @@ function priceRun({
     }),
   );
 
-  return usd ? { basis: "estimated from other models' tokens", usd } : null;
+  if (usd === null || (usd === 0 && !isOnSeat)) {
+    return null;
+  }
+
+  return { basis: "estimated from other models' tokens", usd };
 }
 
 /**
@@ -217,6 +226,31 @@ function priceJudgment({
         }),
         usd,
       };
+}
+
+/** A seat answers what it can for free, and the API the rest: a picture, a tool, a used-up limit. */
+function priceEvalRun(params: Omit<Parameters<typeof priceRun>[0], "isOnSeat" | "tier">): Price {
+  const { model, outputs } = params;
+  const onApi = priceRun({ ...params, tier: priceOnApi });
+
+  const run = {
+    modelId: model.gatewayModelId,
+    // Without a level of its own, a model runs at the task's, as its last run did.
+    reasoning: model.reasoning ?? outputs.get(model.id)?.at(-1)?.generation?.reasoning,
+  };
+
+  if (!runsOnSeat(run)) {
+    return onApi;
+  }
+
+  const onSeat = priceRun({ ...params, isOnSeat: true, tier: priceAtEvalTier(run) });
+
+  return (
+    onSeat && {
+      basis: `on the subscription, or ${onApi ? formatDollars(onApi.usd) : "an unknown price"} if the API answers`,
+      usd: onSeat.usd,
+    }
+  );
 }
 
 /** Counts the work with the same checks the run uses to decide what to generate and score. */
@@ -266,22 +300,17 @@ export async function forecastTask({
         : [...runIds];
 
       const judged = [...new Set([...generated, ...toScore.map((output) => output.testCaseId)])];
+      const next = { model, outputs, planned: generated, prices };
+
+      const priceNext = () =>
+        latency ? priceRun({ ...next, tier: priceAtProductionTier(task.id) }) : priceEvalRun(next);
 
       return {
         generate: generated.length,
         judge: paidScoring ? judged.length : 0,
         judgment: paidScoring ? priceJudgment({ attempts, planned: judged, prices }) : null,
         modelId: model.id,
-        run:
-          generated.length === 0
-            ? { basis: "nothing to generate", usd: 0 }
-            : priceRun({
-                model,
-                outputs,
-                planned: generated,
-                prices,
-                tier: latency ? priceAtProductionTier(task.id) : priceAtEvalTier,
-              }),
+        run: generated.length === 0 ? { basis: "nothing to generate", usd: 0 } : priceNext(),
       };
     }),
   );

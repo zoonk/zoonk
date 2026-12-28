@@ -50,15 +50,9 @@ enum NoteTarget: Decodable, Hashable, Sendable {
     }
   }
 
-  var name: String {
-    switch self {
-    case .chord(let root, let quality):
-      MusicLabels.chord(root: root, quality: quality)
-    case .notes(let notes):
-      String(
-        localized: "\(notes.count) notes", table: "ActivitiesMusic",
-        comment: "How many notes the target has, like “2 notes”")
-    }
+  /// The first note as written, which keeps its string; a chord names none.
+  var written: String? {
+    if case .notes(let notes) = self { notes.first } else { nil }
   }
 }
 
@@ -73,11 +67,7 @@ struct KeyboardFretboardFields: Decodable, Hashable, Sendable {
   let start: NoteTarget?
   let target: NoteTarget
 
-  var isMelody: Bool {
-    guard case .notes(let notes) = target else { return false }
-    return start == nil || notes.count > Guitar.tuning.count
-      || Set(target.pitches).count != notes.count
-  }
+  var isMelody: Bool { KeyboardFretboard.isTune(target, start: start) }
 
   var expected: [Int] {
     isMelody ? target.pitches : Array(Set(target.pitches)).sorted()
@@ -96,13 +86,20 @@ struct KeyboardFretboardFields: Decodable, Hashable, Sendable {
 /// Mirrors main's `keyboard-fretboard-notes.ts`.
 enum KeyboardFretboard {
   /// The keyboard shows one octave from middle C: every note has one key.
-  static let maximumNotes = 200
   static let keyboardFrom = 60
   static let keyboardTo = 71
 
   static let melodyGap = 0.7
   static let chordGap = 0.03
   static let strumGap = 0.04
+  /// One string after another, slow enough to see each.
+  static let shownGap = 0.3
+
+  static func isTune(_ target: NoteTarget, start: NoteTarget?) -> Bool {
+    guard case .notes(let notes) = target else { return false }
+    return start == nil || notes.count > Guitar.tuning.count
+      || Set(target.pitches).count != notes.count
+  }
 
   /// How each pitch class is spelled on screen: the way the target writes it (Eb in C minor),
   /// then the start, then the usual chord-root names.
@@ -122,31 +119,88 @@ enum KeyboardFretboard {
     }
   }
 
-  static func toggle(_ pitches: [Int], _ pitch: Int) -> [Int] {
-    pitches.contains(pitch) ? pitches.filter { $0 != pitch } : (pitches + [pitch]).sorted()
+  /// The pressed key closest to this one, going around the octave.
+  private static func closest(to pitch: Int, in pitches: [Int]) -> Int? {
+    pitches.min { distance($0, pitch) < distance($1, pitch) }
   }
 
-  static func changesOneHalfStep(start: [Int], target: [Int]) -> Bool {
-    let removed = start.filter { !target.contains($0) }
-    let added = target.filter { !start.contains($0) }
-    guard removed.count == 1, added.count == 1 else { return false }
-
-    let distance = abs(removed[0] - added[0])
-    return distance == 1 || distance == MusicNotes.octave - 1
+  private static func distance(_ first: Int, _ second: Int) -> Int {
+    let apart = abs(first - second)
+    return min(apart, MusicNotes.octave - apart)
   }
 
-  static func answeringMarks(pressed: [Int], start: [Int]) -> [Int: NoteMarkKind] {
-    var marks: [Int: NoteMarkKind] = [:]
+  /// Pressing a pressed key lets it go. Once as many are down as the sound has, a new one takes the
+  /// place of the closest, so changing a note is one press and never leaves one too many. Where the
+  /// whole change is one note, each press changes only that one: the others go back to the start.
+  static func press(_ pitch: Int, in pitches: [Int], start: [Int], target: [Int]) -> [Int] {
+    if pitches.contains(pitch) { return pitches.filter { $0 != pitch } }
 
-    for pitch in start where !pressed.contains(pitch) {
-      marks[keyboardFrom + pitch] = .removed
+    let isOneChange =
+      start.count == target.count && target.filter { !start.contains($0) }.count == 1
+    let isFull = pitches.count >= target.count
+    let from = isOneChange && isFull ? start : pitches
+    if from.contains(pitch) { return from }
+
+    let moved = isFull ? closest(to: pitch, in: from) : nil
+    return (from.filter { $0 != moved } + [pitch]).sorted()
+  }
+
+  /// As many places as the tune has notes, holding what the learner played so far.
+  static func tuneSlots(_ count: Int, _ notes: [Int]) -> [Int?] {
+    (0..<max(count, notes.count)).map { notes.indices.contains($0) ? notes[$0] : nil }
+  }
+
+  /// A note put in the first free place.
+  static func filling(_ slots: [Int?], with note: Int) -> [Int?] {
+    var next = slots
+    if let free = slots.firstIndex(of: nil) { next[free] = note }
+    return next
+  }
+
+  static func emptying(_ slots: [Int?], at index: Int) -> [Int?] {
+    var next = slots
+    next[index] = nil
+    return next
+  }
+
+  /// Whether a place holds the tune's note, in any octave.
+  static func mark(_ note: Int?, at index: Int, target: [Int], shows: Bool) -> ActivityTileMark {
+    guard shows, let note else { return .plain }
+    return target.indices.contains(index) && note % MusicNotes.octave == target[index]
+      ? .right : .wrong
+  }
+
+  /// A try that didn't work marks its notes that don't belong, never the ones that do.
+  static func answeringMarks(pressed: [Int], start: [Int], target: [Int], missed: Bool)
+    -> [Int: NoteMarkKind]
+  {
+    Dictionary(
+      pressed.map { pitch in
+        let kind: NoteMarkKind =
+          missed && !target.contains(pitch) ? .wrong : start.contains(pitch) ? .kept : .new
+        return (keyboardFrom + pitch, kind)
+      }, uniquingKeysWith: { $1 })
+  }
+
+  static func list(_ pitches: [Int], spell: (Int) -> String) -> String {
+    pitches.map { MusicLabels.display(spell($0)) }.joined(separator: ", ")
+  }
+
+  /// What a set of notes is called: its chord, or its notes where it makes none.
+  static func name(of pitches: [Int], spell: (Int) -> String) -> String {
+    if let chord = MusicNotes.nameChord(pitches) {
+      return MusicLabels.chord(root: chord.root, quality: chord.quality)
     }
+    return pitches.isEmpty
+      ? String(localized: "No notes yet", table: "ActivitiesMusic") : list(pitches, spell: spell)
+  }
 
-    for pitch in pressed {
-      marks[keyboardFrom + pitch] = start.contains(pitch) ? .kept : .new
-    }
+  static func pianoSummary(_ pitches: [Int], spell: (Int) -> String) -> String {
+    let notes = MusicLabels.spokenList(pitches.map(spell))
 
-    return marks
+    return String(
+      localized: "A piano keyboard from C to B. Pressed: \(notes).", table: "ActivitiesMusic",
+      comment: "What a piano reads to VoiceOver: the notes pressed on it")
   }
 
   static func checkedMarks(expected: [Int], pressed: [Int]) -> [Int: NoteMarkKind] {
@@ -187,6 +241,13 @@ enum KeyboardFretboard {
     return pitches.isEmpty ? nil : Guitar.voicing(bass: bass(of: pitches), pitchClasses: pitches)
   }
 
+  /// The neck with one finger on it, where a single note is played.
+  static func fret(of midi: Int?) -> GuitarVoicing {
+    midi.flatMap {
+      voicing(for: [$0 % MusicNotes.octave], single: MusicNotes.midiToNote($0))
+    } ?? Guitar.unplayed
+  }
+
   static func pitches(of voicing: GuitarVoicing) -> [Int] {
     let pitches = voicing.enumerated().compactMap { string, fret in
       fret.map { Guitar.noteMidi(string: string, fret: $0) % MusicNotes.octave }
@@ -209,21 +270,21 @@ enum KeyboardFretboard {
     return highest <= Guitar.fretboardSpan ? 1 : fretted.min() ?? 1
   }
 
-  /// Where the notes start: the learner's answer when there is one, else the start chord, else
-  /// (for a question about the target) the target itself to explore. A target found by ear stays
-  /// hidden until it's explored or answered.
-  static func initialPitches(
-    answer: ActivityAnswer?, fields: KeyboardFretboardFields, isInteraction: Bool,
-    phase: ActivityPhase
-  ) -> [Int] {
-    if let notes = answer?.notes, let answered = fields.pitches(of: notes) {
-      return answered
-    }
-
-    if phase == .explore { return fields.expected }
-    let showsTarget = !fields.isByEar && !isInteraction
-    let pitches = (fields.start ?? (showsTarget ? fields.target : nil))?.pitches ?? []
+  /// Where the learner's notes begin: what they answered, or the sound they start from.
+  static func initialPitches(answer: ActivityAnswer?, fields: KeyboardFretboardFields) -> [Int] {
+    if let notes = answer?.notes, let answered = fields.pitches(of: notes) { return answered }
+    let pitches = fields.start?.pitches ?? []
     return fields.isMelody ? pitches : Array(Set(pitches)).sorted()
+  }
+
+  /// Each note by itself, then all of them at once, so the learner hears what the sound is made of.
+  static func shownSound(_ midis: [Int]) -> [MusicSound] {
+    let gap = 0.45
+    let together = Double(midis.count) * gap + chordGap
+    return MusicSound.together(midis, gap: gap)
+      + MusicSound.together(midis, gap: chordGap).map {
+        MusicSound(at: together + $0.at, midi: $0.midi)
+      }
   }
 
   static func melody(_ midis: [Int]) -> [MusicSound] {
@@ -267,7 +328,7 @@ enum KeyboardFretboard {
 }
 
 enum NoteMarkKind: Hashable, Sendable {
-  case correct, kept, missed, new, removed, wrong
+  case correct, kept, missed, new, wrong
 }
 
 extension ActivityAnswer {

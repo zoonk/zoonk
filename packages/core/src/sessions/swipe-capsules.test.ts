@@ -50,17 +50,15 @@ describe("swipe capsules", () => {
         .set({ status: "done" })
         .where(eq(tables.planItems.id, foundRow(planItems[0]).id)),
       dueSkillFixture({ skillId, userId: user.id }),
-      ...[true, true, false].map((isTrue) =>
-        itemFixture({ content: statementContent(isTrue), format: "trueFalse", skillId }),
+      ...Array.from({ length: 10 }, (_, index) =>
+        itemFixture({ content: statementContent(index < 7), format: "trueFalse", skillId }),
       ),
     ]);
 
     mockSession(user.id);
     const { block: review, review: payload, session } = await dailyReviewFixture(goal.id);
 
-    expect(payload.capsules).toMatchObject([
-      { format: "swipe", itemIds: [expect.any(String), expect.any(String), expect.any(String)] },
-    ]);
+    expect(payload).toMatchObject({ capsules: [{ format: "swipe" }], questions: 10 });
 
     await startStudyBlock({ blockId: review?.id ?? "", input: {}, sessionId: session?.id ?? "" });
     const detail = await getStudyBlock({ blockId: review?.id ?? "", sessionId: session?.id ?? "" });
@@ -79,7 +77,7 @@ describe("swipe capsules", () => {
     await expect(
       finishStudyBlock({ blockId: review?.id ?? "", input: {}, sessionId: session?.id ?? "" }),
     ).resolves.toMatchObject({
-      completion: { correct: 2, netScore: 1, total: 3 },
+      completion: { correct: 7, netScore: 4, total: 10 },
       status: "ready",
     });
   });

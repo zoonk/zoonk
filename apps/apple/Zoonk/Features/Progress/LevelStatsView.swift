@@ -25,7 +25,7 @@ private struct LevelProgression: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 20) {
-      FlowLayout(spacing: 16) {
+      ReadoutRow {
         BigQuantity(
           String(
             localized: "\(level.level) \(String(localized: level.belt.localizedTitle))",
@@ -33,7 +33,7 @@ private struct LevelProgression: View {
             comment:
               "[belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number."
           ))
-
+      } end: {
         Text(
           "\(level.totalBrainPower.formatted(.number.locale(.appLanguage))) BP",
           tableName: "Progress",
@@ -56,13 +56,9 @@ private struct LevelProgression: View {
     NextLevel(level: level)
 
     VStack(alignment: .leading, spacing: 12) {
-      HStack(alignment: .firstTextBaseline) {
+      SectionTitle(
         Text("Belts", tableName: "Progress", comment: "Title of the belts on the Level page")
-          .typeStyle(.sectionTitle)
-          .accessibilityAddTraits(.isHeader)
-
-        Spacer(minLength: 12)
-
+      ) {
         if let next = level.nextBelt {
           Text(
             "\(String(localized: next.belt.shortTitle)) at \(next.startBrainPower.formatted(.number.locale(.appLanguage))) BP",
@@ -70,8 +66,6 @@ private struct LevelProgression: View {
             comment:
               "Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”."
           )
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
         }
       }
 
@@ -84,6 +78,16 @@ private struct LevelProgression: View {
 private struct NextLevel: View {
   let level: LevelProgress
 
+  private var title: Text {
+    if level.level == 10, let next = level.nextBelt {
+      Text(next.belt.localizedTitle)
+    } else {
+      Text(
+        "Level \(level.level + 1)", tableName: "Progress",
+        comment: "The next level to reach, on the Level page")
+    }
+  }
+
   var body: some View {
     if level.isMaxLevel {
       Label {
@@ -94,29 +98,13 @@ private struct NextLevel: View {
       .typeStyle(.rowTitle)
     } else {
       VStack(alignment: .leading, spacing: 12) {
-        HStack(alignment: .firstTextBaseline) {
-          Group {
-            if level.level == 10, let next = level.nextBelt {
-              Text(next.belt.localizedTitle)
-            } else {
-              Text(
-                "Level \(level.level + 1)", tableName: "Progress",
-                comment: "The next level to reach, on the Level page")
-            }
-          }
-          .typeStyle(.sectionTitle)
-          .accessibilityAddTraits(.isHeader)
-
-          Spacer(minLength: 12)
-
+        SectionTitle(title) {
           Text(
             "\(level.bpToNextLevel.formatted(.number.locale(.appLanguage))) BP to go",
             tableName: "Progress",
             comment:
               "How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”."
           )
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
         }
 
         Meter(value: level.share, fill: .brain, height: 8)

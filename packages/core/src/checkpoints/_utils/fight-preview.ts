@@ -5,10 +5,18 @@ import { readBlockPayload } from "../../sessions/block-payload";
 import { loadPathFacts } from "../../stops/_utils/path-facts";
 import { planStopBlock } from "../../stops/_utils/stop-blocks";
 import { findStopTarget } from "../../stops/_utils/stop-target";
+import { getPlannedQuestions } from "../checkpoint-rules";
+import { canWriteStopQuestions } from "../stop-questions";
 import { loadFightQuestions } from "./fight-questions";
 import { type OwnedChallenge } from "./owned-challenge";
 
-export type FightPreview = { itemIds: string[]; recordings: boolean; skillIds: string[] };
+export type FightPreview = {
+  itemIds: string[];
+  /** How many it will ask: Start has the missing ones written, where someone can write them. */
+  questions: number;
+  recordings: boolean;
+  skillIds: string[];
+};
 
 /** What a fight nobody started would ask now. Null for one that's over, or that isn't on the path. */
 export async function loadFightPreview({
@@ -38,5 +46,12 @@ export async function loadFightPreview({
     userId,
   });
 
-  return { ...questions, skillIds };
+  const available = questions.itemIds.length;
+  const canWrite = available === 0 || (await canWriteStopQuestions({ goal, skillIds }));
+
+  return {
+    ...questions,
+    questions: canWrite ? getPlannedQuestions(available) : available,
+    skillIds,
+  };
 }

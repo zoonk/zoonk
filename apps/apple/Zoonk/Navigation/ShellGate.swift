@@ -112,7 +112,7 @@ struct ShellGate<Content: View>: View {
       Section {
         StopsLine(
           stops: [
-            .init(.later), .init(.later, kind: .practice), .init(.later, kind: .review),
+            .init(.later), .init(.later), .init(.later, kind: .review),
             .init(.later, kind: .challenge),
           ],
           next: 0,

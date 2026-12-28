@@ -9,10 +9,7 @@ import {
 
 type Exercise = PlayableLanguageStep["exercise"];
 
-function taughtStep({
-  missed = false,
-  ...exercise
-}: Partial<Exercise> & Pick<Exercise, "kind"> & { missed?: boolean }): TaughtStep {
+function taughtStep(exercise: Partial<Exercise> & Pick<Exercise, "kind">): TaughtStep {
   const id = randomUUID();
 
   const step: PlayableLanguageStep = {
@@ -38,16 +35,15 @@ function taughtStep({
     wordHints: null,
   };
 
-  return { language: "en", lessonId: "lesson", missed, shown: step, skillId: randomUUID(), step };
+  return { language: "en", lessonId: "lesson", shown: step, skillId: randomUUID(), step };
 }
 
 function sentenceStep(
   [sentence, translation]: readonly [string, string],
-  { kind = "listening", missed = false }: { kind?: "listening" | "reading"; missed?: boolean } = {},
+  { kind = "listening" }: { kind?: "listening" | "reading" } = {},
 ) {
   return taughtStep({
     kind,
-    missed,
     sentence: {
       audioUrl: null,
       distractors: [],
@@ -138,16 +134,16 @@ describe(writeLanguageQuestions, () => {
 });
 
 describe(pickLanguageQuestions, () => {
-  it("asks what the learner missed first, and nothing twice", () => {
+  it("asks nothing twice, however many it is asked for", () => {
     const questions = writeLanguageQuestions([
       sentenceStep(["Uno", "One"]),
       sentenceStep(["Dos", "Two"]),
-      sentenceStep(["Tres", "Three"], { missed: true }),
+      sentenceStep(["Tres", "Three"]),
       sentenceStep(["Uno", "One"]),
     ]);
 
     expect(
       pickLanguageQuestions({ count: 6, questions }).map(({ question }) => question.question),
-    ).toStrictEqual(["Tres", "Uno", "Dos"]);
+    ).toStrictEqual(["Uno", "Dos", "Tres"]);
   });
 });

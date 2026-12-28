@@ -19,7 +19,7 @@ import { type SeedChapter, type SeedCourse, type SeedLesson } from "./types";
 import { writeLevelTest } from "./write-level-test";
 import { type SkillIds, skillIdOf, writeItems, writeSkills, writeVocabulary } from "./write-skills";
 
-const SEEDED_COURSES_CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
+export const SEEDED_COURSES_CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
 const POSITION_OFFSET = 1_000_000;
 
 /** A company owns its course whole. A public one's only chapter has a key that ties it to the problem it answers. */

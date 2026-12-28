@@ -4,17 +4,20 @@ import { reportFromWorkflow } from "../_shared/workflow-report";
 import { voiceClip } from "../audio/voice-clip";
 import { holdFixMediaStep } from "../brands/steps/hold-steps";
 import { underHold } from "../brands/under-hold";
+import { findOrDrawIcons } from "../marks/find-or-draw-icons";
 import {
   checkFixPictureStep,
+  drawFixIconStep,
   drawFixPictureStep,
   failFixMediaStep,
   listPendingFixMediaStep,
+  nameFixIdeaIconStep,
   planFixPictureStep,
   prepareFixClipStep,
-  produceFixIdeaIconStep,
   produceFixMarksStep,
   recordFixMediaStep,
   saveFixClipStep,
+  saveFixIdeaIconStep,
   saveFixPictureStep,
 } from "./steps/content-fix-media-steps";
 
@@ -35,20 +38,20 @@ async function drawAndCheck({
 }) {
   const scene = await planFixPictureStep({ findings, holdId, need });
   const drawn = await drawFixPictureStep({ findings, fixId, holdId, need, scene });
-  const review = await checkFixPictureStep({ drawn, holdId, need, scene });
+  const review = await checkFixPictureStep({ drawn, holdId, need });
 
   if (!review.usable) {
     await discardUnshownFileStep({ url: drawn.file.url });
   }
 
-  return { drawn, review, scene };
+  return { drawn, review };
 }
 
 /** Like a lesson's own picture, one its check rejects is drawn once more from what it found. */
 async function preparePicture({ fixId, holdId }: Work, need: PictureNeed): Promise<boolean> {
   const first = await drawAndCheck({ findings: [], fixId, holdId, need });
 
-  const { drawn, review, scene } = first.review.usable
+  const { drawn, review } = first.review.usable
     ? first
     : await drawAndCheck({ findings: first.review.problems, fixId, holdId, need });
 
@@ -57,7 +60,7 @@ async function preparePicture({ fixId, holdId }: Work, need: PictureNeed): Promi
     return false;
   }
 
-  return saveFixPictureStep({ drawn, fixId, need, scene });
+  return saveFixPictureStep({ drawn, fixId, need });
 }
 
 /** A clip no voice could read fails the fix's need, which staff see on the fix. */
@@ -81,6 +84,25 @@ async function prepareClip(
   return saveFixClipStep({ candidate: voiced.candidate, fixId, need });
 }
 
+/** A new idea gets its icon as a new lesson's does: named first, then found or drawn. */
+async function prepareIdeaIcon(
+  { fixId, holdId }: Work,
+  need: Extract<ContentFixMediaNeed, { kind: "ideaIcon" }>,
+): Promise<boolean> {
+  const { readers, request } = await nameFixIdeaIconStep({ fixId, holdId, need });
+
+  const found =
+    request &&
+    (await findOrDrawIcons({
+      ...(holdId && { analytics: { holdId } }),
+      readers,
+      requests: [request],
+      runId: `content-fix:${fixId}:${need.key}`,
+    }));
+
+  return saveFixIdeaIconStep({ fixId, iconId: found?.icons[0]?.iconId ?? null, need });
+}
+
 /** False when it couldn't be made, or its change was withdrawn and took nothing. */
 async function prepareItem({
   need,
@@ -97,8 +119,10 @@ async function prepareItem({
         return await prepareClip(work, need);
       case "picture":
         return await preparePicture(work, need);
-      case "ideaIcon": {
-        const result = await produceFixIdeaIconStep({ fixId, holdId, media: need });
+      case "ideaIcon":
+        return await prepareIdeaIcon(work, need);
+      case "icon": {
+        const result = await drawFixIconStep(need);
         return await recordFixMediaStep({ fixId, key: need.key, result });
       }
       case "marks": {

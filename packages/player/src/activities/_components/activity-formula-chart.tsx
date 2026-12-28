@@ -200,6 +200,31 @@ function LearnerPoint({ tone, x, y }: { tone?: Tone | null; x: number; y: number
   );
 }
 
+function GoalLine({ label, y: value }: { label: string; y: number }) {
+  const { x, y } = usePlotScales();
+  const [left, right] = x.range;
+  const at = y.toPixel(value);
+
+  return (
+    <g aria-hidden="true" data-slot="goal-line">
+      <path
+        className="stroke-viz-highlight fill-none"
+        d={`M${left} ${at} H${right}`}
+        strokeDasharray="6 4"
+        strokeWidth={2}
+      />
+      <text
+        className="fill-viz-highlight-text stroke-background text-xs font-semibold tabular-nums [paint-order:stroke]"
+        strokeWidth={LABEL_HALO}
+        x={left + LABEL_SPACING}
+        y={at - LABEL_SPACING * 2}
+      >
+        {label}
+      </text>
+    </g>
+  );
+}
+
 export function ActivityFormulaChart({
   baseline,
   compact = false,
@@ -209,6 +234,7 @@ export function ActivityFormulaChart({
   expected,
   axisLabels,
   formatX,
+  goal = null,
   tone,
   x,
   xDomain,
@@ -224,6 +250,8 @@ export function ActivityFormulaChart({
   expected: Mark | null;
   axisLabels: { format: (value: number) => string; ticks: number[]; left: number; right: number };
   formatX: (value: number) => string;
+  /** The value to reach, as a line across the chart. */
+  goal?: { label: string; y: number } | null;
   tone?: Tone | null;
   x: number;
   xDomain: NumericDomain;
@@ -246,6 +274,8 @@ export function ActivityFormulaChart({
       <ActivityPlotAxisX format={formatX} ticks={[xDomain[0], xDomain[1]]} />
 
       {yDomain[0] >= 0 && <ActivityPlotArea points={current.points} />}
+
+      {goal && <GoalLine {...goal} />}
 
       {baseline && (
         <ActivityPlotLine

@@ -3,7 +3,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
-import { setAiPrice } from "../../_test-utils/company-learner";
 import { makeFullWorld } from "../_test-utils/full/full-world";
 import { READS } from "../_test-utils/operations";
 import { signedInAs } from "../_test-utils/sign-in";
@@ -54,7 +53,6 @@ describe.each(["noah", "maya"] as const)(
 
     beforeAll(async () => {
       stop();
-      setAiPrice();
       signUploadPlaces();
       const world = await makeFullWorld();
       const { today } = await readToday(world.db, new Date());

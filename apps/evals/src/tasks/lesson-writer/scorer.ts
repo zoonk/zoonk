@@ -1,4 +1,5 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
+import { getCalendarYearProblem } from "@/lib/calendar-years";
 import { type TaskCodeChecks } from "@/lib/types";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
@@ -101,26 +102,19 @@ export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = asy
     }),
   ];
 
-  if (testCase.id.includes("-scene-")) {
-    const index = input.spec.screens.findIndex((screen) => screen.activityTemplate === "scene");
-    const screen = lesson.screens[index];
-    const gap = testCase.id.endsWith("-gap");
-
-    if (
-      gap
-        ? screen?.kind !== "check" || !screen.practiceGap
-        : screen?.kind !== "activity" || screen.template !== "scene"
-    ) {
-      problems.push({
-        problem: gap
-          ? "Record why the kit cannot perform this action."
-          : "Preserve the planned scene.",
-        screen: index,
-      });
-    }
+  if (testCase.expected?.inventedDates) {
+    problems.push(
+      ...findInLesson({
+        find: (value) => {
+          const problem = getCalendarYearProblem(JSON.stringify(value));
+          return problem ? [problem] : [];
+        },
+        lesson,
+      }),
+    );
   }
 
-  if (testCase.expected) {
+  if (testCase.expected?.writesProse !== undefined) {
     const index = input.spec.screens.findIndex(
       (screen) => screen.activityTemplate === "shortWriting",
     );

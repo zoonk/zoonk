@@ -358,6 +358,7 @@ msgstr "{days, plural, one {About # day left} other {About # days left}}"
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/onboarding-skeletons.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -1228,7 +1229,6 @@ msgstr "New lesson"
 
 #. [noun] Names the practice kind of study step.
 #: src/_components/stop-copy.ts
-#: src/plan/study-rows.tsx
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.KV-O0y"
 msgid "Practice"
@@ -1529,6 +1529,12 @@ msgstr "Here’s the answer"
 msgctxt "WbwDD5"
 msgid "Good guess!"
 msgstr "Good guess!"
+
+#. Once the learner has put every situation on the drawing it goes with, whatever they missed along the way.
+#: src/_components/verdict-bar.tsx
+msgctxt "xZQpJt"
+msgid "Everything’s in place"
+msgstr "Everything’s in place"
 
 #. Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 #. Marks the learner's answer as wrong.
@@ -3542,6 +3548,7 @@ msgstr "Keep official date"
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/level-test/level-test-offer.tsx
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/research/upload-request-card.tsx
@@ -6545,16 +6552,6 @@ msgid "We heard “{heard}”"
 msgstr "We heard “{heard}”"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "zhvWvI"
-msgid "Listen"
-msgstr "Listen"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "BvZ66J"
-msgid "Slowly"
-msgstr "Slowly"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "The sentence to say"
@@ -7630,7 +7627,7 @@ msgctxt "3ell_z"
 msgid "Study tools"
 msgstr "Study tools"
 
-#. [mission] Onboarding mission's name: practice, review and the Trickster.
+#. [mission] Onboarding mission's name: review, mistakes and the Trickster.
 #: src/missions/onboarding-mission-name.ts
 msgctxt "practiceMission"
 msgid "Practice"
@@ -7735,11 +7732,6 @@ msgstr "Make a mind map"
 msgctxt "M1Gs1D"
 msgid "Revisit your mistakes"
 msgstr "Revisit your mistakes"
-
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "9vENaj"
-msgid "Practice what you learned"
-msgstr "Practice what you learned"
 
 #. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
 #: src/missions/onboarding-mission-words.tsx
@@ -9015,6 +9007,7 @@ msgid "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text."
 msgstr "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text."
 
 #: src/onboarding/entry/attach-notices.tsx
+#: src/onboarding/entry/own-material-step.tsx
 msgctxt "zJMQ2A"
 msgid "Create an account to add your own material."
 msgstr "Create an account to add your own material."
@@ -9349,10 +9342,23 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Ask"
 
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/entry/paperclip.tsx
 msgctxt "OV01iJ"
 msgid "Add a file or a photo"
 msgstr "Add a file or a photo"
+
+#: src/onboarding/entry/own-material-step.tsx
+#: src/research/upload-request-card.tsx
+msgctxt "hGbX1p"
+msgid "Add your notes, slides or book"
+msgstr "Add your notes, slides or book"
+
+#: src/onboarding/entry/own-material-step.tsx
+#: src/research/upload-request-card.tsx
+msgctxt "ul-B3E"
+msgid "Your plan and lessons will follow them."
+msgstr "Your plan and lessons will follow them."
 
 #. [material] On the sheet that shows a pasted text: takes it out of the goal's material.
 #: src/onboarding/entry/pasted-text-sheet.tsx
@@ -10691,29 +10697,17 @@ msgctxt "O6zpGA"
 msgid "Plan suggestion"
 msgstr "Plan suggestion"
 
-#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.
+#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no daily review or no mock exams.
 #: src/plan/study-rows.tsx
 msgctxt "OvzONl"
 msgid "Off"
 msgstr "Off"
 
-#. [setting] The choice that keeps practice or mock exams as often as the plan normally has them.
+#. [setting] The choice that keeps mock exams as often as the plan normally has them.
 #: src/plan/study-rows.tsx
 msgctxt "1lorY8"
 msgid "Usual"
 msgstr "Usual"
-
-#. [setting] How much practice the plan has: less than usual.
-#: src/plan/study-rows.tsx
-msgctxt "mFYgAX"
-msgid "Less"
-msgstr "Less"
-
-#. [setting] How much practice the plan has: more than usual.
-#: src/plan/study-rows.tsx
-msgctxt "practiceAmountMore"
-msgid "More"
-msgstr "More"
 
 #. [setting] The choice that keeps the daily review in the plan.
 #: src/plan/study-rows.tsx
@@ -11044,86 +11038,6 @@ msgstr "{count, plural, one {You already know it. It stays in your practice.} ot
 msgctxt "psTUYu"
 msgid "{count, plural, =0 {No lessons skipped} one {# lesson skipped} other {# lessons skipped}}"
 msgstr "{count, plural, =0 {No lessons skipped} one {# lesson skipped} other {# lessons skipped}}"
-
-#: src/plan/use-study-words.ts
-msgctxt "6nDCJa"
-msgid "Take practice out of your plan until {date}?"
-msgstr "Take practice out of your plan until {date}?"
-
-#: src/plan/use-study-words.ts
-msgctxt "ordsXN"
-msgid "No practice after your lessons until {date}."
-msgstr "No practice after your lessons until {date}."
-
-#: src/plan/use-study-words.ts
-msgctxt "-8bOjX"
-msgid "Practice half as often until {date}?"
-msgstr "Practice half as often until {date}?"
-
-#: src/plan/use-study-words.ts
-msgctxt "BLGGpR"
-msgid "Practice half as often until {date}."
-msgstr "Practice half as often until {date}."
-
-#: src/plan/use-study-words.ts
-msgctxt "gGlwYH"
-msgid "Longer practice after your lessons until {date}?"
-msgstr "Longer practice after your lessons until {date}?"
-
-#: src/plan/use-study-words.ts
-msgctxt "yH9ZSp"
-msgid "Longer practice after your lessons until {date}."
-msgstr "Longer practice after your lessons until {date}."
-
-#: src/plan/use-study-words.ts
-msgctxt "leSuth"
-msgid "Back to the usual practice until {date}?"
-msgstr "Back to the usual practice until {date}?"
-
-#: src/plan/use-study-words.ts
-msgctxt "efH0Va"
-msgid "The usual practice after your lessons until {date}."
-msgstr "The usual practice after your lessons until {date}."
-
-#: src/plan/use-study-words.ts
-msgctxt "ulkDBb"
-msgid "Practice half as often?"
-msgstr "Practice half as often?"
-
-#: src/plan/use-study-words.ts
-msgctxt "0yg_67"
-msgid "Practice half as often."
-msgstr "Practice half as often."
-
-#: src/plan/use-study-words.ts
-msgctxt "BBfDz7"
-msgid "Longer practice after your lessons?"
-msgstr "Longer practice after your lessons?"
-
-#: src/plan/use-study-words.ts
-msgctxt "nIqAPs"
-msgid "Longer practice after your lessons."
-msgstr "Longer practice after your lessons."
-
-#: src/plan/use-study-words.ts
-msgctxt "ky4NbQ"
-msgid "Take practice out of your plan?"
-msgstr "Take practice out of your plan?"
-
-#: src/plan/use-study-words.ts
-msgctxt "hPk43d"
-msgid "No practice after your lessons."
-msgstr "No practice after your lessons."
-
-#: src/plan/use-study-words.ts
-msgctxt "YfJu6U"
-msgid "Back to the usual practice?"
-msgstr "Back to the usual practice?"
-
-#: src/plan/use-study-words.ts
-msgctxt "L4mste"
-msgid "The usual practice after your lessons."
-msgstr "The usual practice after your lessons."
 
 #: src/plan/use-study-words.ts
 msgctxt "SsWY_5"
@@ -12176,11 +12090,6 @@ msgid "Do the next lessons first"
 msgstr "Do the next lessons first"
 
 #: src/session/next-stop-steps.tsx
-msgctxt "48X-PR"
-msgid "Writing your practice"
-msgstr "Writing your practice"
-
-#: src/session/next-stop-steps.tsx
 msgctxt "c8Gg2P"
 msgid "Writing your test"
 msgstr "Writing your test"
@@ -12209,12 +12118,6 @@ msgstr "Your lesson is ready."
 msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "Ready to start."
-
-#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
-#: src/session/practice-instead.tsx
-msgctxt "sf5jCh"
-msgid "Practice instead"
-msgstr "Practice instead"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "KpN3WY"
@@ -12732,6 +12635,16 @@ msgstr "(not heard)"
 msgctxt "aUHSNM"
 msgid "(heard as {heard})"
 msgstr "(heard as {heard})"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "zhvWvI"
+msgid "Listen"
+msgstr "Listen"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "BvZ66J"
+msgid "Slowly"
+msgstr "Slowly"
 
 #. Stops a recording. Hints tell the learner to press it by this name.
 #: src/speech/record-button.tsx

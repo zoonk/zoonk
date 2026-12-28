@@ -38,6 +38,8 @@ function PaletteOption({
 
   return (
     <CommandItem
+      // PostHog records a clicked row's text, which here is what the person typed.
+      data-ph-no-autocapture={item.kind === "ask" || item.kind === "startGoal" || undefined}
       onClick={(event) => {
         const destination = event.currentTarget.getAttribute("href");
 

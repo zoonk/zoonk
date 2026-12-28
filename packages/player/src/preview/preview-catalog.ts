@@ -14,6 +14,7 @@ import {
   typedNumberAnswerContent,
 } from "@zoonk/testing/fixtures/playable-step-contents";
 import { chartEntries } from "./preview-charts";
+import { drawnEntries } from "./preview-drawn-lessons";
 import { type PreviewEntry, type PreviewState, entry } from "./preview-entry";
 import { grammarTipEntries } from "./preview-grammar-tips";
 import { heardListeningStep, heardSpokenSentenceStep } from "./preview-heard";
@@ -25,7 +26,6 @@ import {
   type ActivityContent,
   activityStep,
   contentStep,
-  diagramPicture,
   explanationStep,
   inlineImage,
   languageStep,
@@ -49,7 +49,7 @@ function exploreStep({
 
   return explanationStep(
     { explore: { data, fields, template }, text: prompt, title: label },
-    { id, image: diagramPicture(content) },
+    { id },
   );
 }
 
@@ -287,6 +287,7 @@ export const previewEntries: readonly PreviewEntry[] = [
   ...engineModeEntries,
   ...programInputEntries,
   ...screenEntries,
+  ...drawnEntries,
   ...pictureEntries,
   ...languageEntries,
   ...replyEntries,
@@ -305,15 +306,5 @@ export function previewLesson(
 ): PlayableLibraryLesson {
   const step = screen(state);
 
-  const table =
-    step.kind === "activity" && step.content.template === "fillTable"
-      ? step.content.practice?.bridge
-      : null;
-
-  return buildLesson([step, ...(next?.() ?? [])], {
-    id,
-    title: table?.title ?? label,
-    ...(table && { language: "pt" }),
-    ...lesson,
-  });
+  return buildLesson([step, ...(next?.() ?? [])], { id, title: label, ...lesson });
 }

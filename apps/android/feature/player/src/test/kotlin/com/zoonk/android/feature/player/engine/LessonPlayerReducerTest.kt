@@ -126,20 +126,6 @@ class LessonPlayerReducerTest {
     }
 
     @Test
-    fun aLabeledDiagramWhosePictureNeverCameIsLeftOut() {
-        val diagram =
-            ActivityFixtures
-                .step(
-                    "labeledDiagram",
-                    id = "diagram",
-                ).copy(image = null, imagePending = true, pictureWaitStartedAt = 0)
-        val opened = play(listOf(explanationStep("idea"), diagram, summaryStep("end")), started())
-
-        val waitOver = reduce(opened, LessonAction.PicturesRead(emptyList(), openedAt = 0), 300_000)
-        assertEquals(listOf("idea", "end"), waitOver.queue)
-    }
-
-    @Test
     fun aNumberedPictureQuestionWhosePictureNeverCameIsLeftOut() {
         val drawing = numberedCheckStep("parts").copy(imagePending = true, pictureWaitStartedAt = 0)
         val opened = play(listOf(explanationStep("idea"), drawing, summaryStep("end")), started())

@@ -236,6 +236,7 @@ export function LessonPracticeStep(props: Props) {
     editPractice: work.editPractice,
     engage: idle,
     explainFirst: idle,
+    finishDrawnPlay: idle,
     goBack: idle,
     hintShown: (_, count) => {
       props.onHintShown?.();

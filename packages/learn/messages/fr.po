@@ -358,6 +358,7 @@ msgstr "{days, plural, one {Encore environ # jour} other {Encore environ # jours
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/onboarding-skeletons.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -916,7 +917,7 @@ msgstr "À ces éléments"
 #: src/_components/match-misses.tsx
 msgctxt "8PETCo"
 msgid "You first matched:"
-msgstr "Tu as d’abord associé :"
+msgstr "Tu as d’abord associé :"
 
 #: src/_components/moment-readouts.tsx
 msgctxt "XjzZDx"
@@ -937,7 +938,7 @@ msgstr "{correct, plural, =0 {<number>#</number> sur {answered} sans erreur} one
 #: src/_components/movable-rows.tsx
 msgctxt "fefU-9"
 msgid "{item} dropped at {place}."
-msgstr "Élément déposé : {item}. Emplacement : {place}."
+msgstr "Élément déposé : {item}. Emplacement : {place}."
 
 #: src/_components/movable-rows.tsx
 msgctxt "tJkMxK"
@@ -947,7 +948,7 @@ msgstr "{item} se trouve au-dessus de {place}."
 #: src/_components/movable-rows.tsx
 msgctxt "eW8Xrz"
 msgid "Picked up {item}."
-msgstr "Élément saisi : {item}."
+msgstr "Élément saisi : {item}."
 
 #. A button. Drags a row of a list to another place. {item} is the row.
 #: src/_components/movable-rows.tsx
@@ -1228,7 +1229,6 @@ msgstr "Nouvelle leçon"
 
 #. [noun] Names the practice kind of study step.
 #: src/_components/stop-copy.ts
-#: src/plan/study-rows.tsx
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.KV-O0y"
 msgid "Practice"
@@ -1529,6 +1529,12 @@ msgstr "Voici la réponse"
 msgctxt "WbwDD5"
 msgid "Good guess!"
 msgstr "Bien deviné !"
+
+#. Once the learner has put every situation on the drawing it goes with, whatever they missed along the way.
+#: src/_components/verdict-bar.tsx
+msgctxt "xZQpJt"
+msgid "Everything’s in place"
+msgstr "Tout est en place"
 
 #. Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 #. Marks the learner's answer as wrong.
@@ -2196,7 +2202,7 @@ msgstr "Pour avoir posé ta première question."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "fmdwRm"
 msgid "Diamond glasses!"
-msgstr "Lunettes diamant !"
+msgstr "Lunettes diamant !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "MUXjun"
@@ -2206,7 +2212,7 @@ msgstr "Pour avoir terminé ton premier appel."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "FFnegM"
 msgid "Heart glasses!"
-msgstr "Lunettes cœur !"
+msgstr "Lunettes cœur !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "rFn-35"
@@ -2216,7 +2222,7 @@ msgstr "Pour avoir terminé ta première séance de prononciation."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "q_VJCl"
 msgid "Shutter glasses!"
-msgstr "Lunettes à persiennes !"
+msgstr "Lunettes à persiennes !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "Jki65z"
@@ -2226,7 +2232,7 @@ msgstr "Pour avoir terminé ta première tâche d’écriture."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "a3hByt"
 msgid "Half-moon glasses!"
-msgstr "Lunettes demi-lune !"
+msgstr "Lunettes demi-lune !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "DECo21"
@@ -2236,7 +2242,7 @@ msgstr "Pour avoir terminé ton premier examen blanc."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "SgRefO"
 msgid "Goggles!"
-msgstr "Lunettes de protection !"
+msgstr "Lunettes de protection !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "oOrDei"
@@ -2246,7 +2252,7 @@ msgstr "Pour avoir enregistré ta première carte mentale."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "Oj8J9e"
 msgid "Hexagon glasses!"
-msgstr "Lunettes hexagone !"
+msgstr "Lunettes hexagone !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "-haRjU"
@@ -2256,7 +2262,7 @@ msgstr "Pour avoir corrigé une ancienne erreur un autre jour."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "r8cITF"
 msgid "Flip-up glasses!"
-msgstr "Lunettes relevables !"
+msgstr "Lunettes relevables !"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "vwv1rM"
@@ -3542,6 +3548,7 @@ msgstr "Garder la date officielle"
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/level-test/level-test-offer.tsx
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/research/upload-request-card.tsx
@@ -5349,7 +5356,7 @@ msgstr "Plus de conversation : des exercices à dire à voix haute. Un abonneme
 #: src/language-aim/language-focus-words.ts
 msgctxt "YOFVSx"
 msgid "More speaking: practice you say out loud"
-msgstr "Plus d’expression orale : des phrases à dire à voix haute"
+msgstr "Plus d’expression orale : des phrases à dire à voix haute"
 
 #. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
 #: src/language-aim/language-focus-words.ts
@@ -6545,16 +6552,6 @@ msgid "We heard “{heard}”"
 msgstr "On a entendu « {heard} »"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "zhvWvI"
-msgid "Listen"
-msgstr "Écouter"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "BvZ66J"
-msgid "Slowly"
-msgstr "Lentement"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "La phrase à dire"
@@ -7630,7 +7627,7 @@ msgctxt "3ell_z"
 msgid "Study tools"
 msgstr "Outils d’étude"
 
-#. [mission] Onboarding mission's name: practice, review and the Trickster.
+#. [mission] Onboarding mission's name: review, mistakes and the Trickster.
 #: src/missions/onboarding-mission-name.ts
 msgctxt "practiceMission"
 msgid "Practice"
@@ -7735,11 +7732,6 @@ msgstr "Créer une carte mentale"
 msgctxt "M1Gs1D"
 msgid "Revisit your mistakes"
 msgstr "Revoir tes erreurs"
-
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "9vENaj"
-msgid "Practice what you learned"
-msgstr "T’entraîner sur ce que tu as appris"
 
 #. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
 #: src/missions/onboarding-mission-words.tsx
@@ -9015,6 +9007,7 @@ msgid "We can’t read this file. Try a PDF, a photo, Word, PowerPoint or text."
 msgstr "Nous ne pouvons pas lire ce fichier. Essaie un PDF, une photo, un fichier Word, PowerPoint ou texte."
 
 #: src/onboarding/entry/attach-notices.tsx
+#: src/onboarding/entry/own-material-step.tsx
 msgctxt "zJMQ2A"
 msgid "Create an account to add your own material."
 msgstr "Crée un compte pour ajouter tes propres documents."
@@ -9349,10 +9342,23 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Poser une question"
 
+#: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/entry/paperclip.tsx
 msgctxt "OV01iJ"
 msgid "Add a file or a photo"
 msgstr "Ajouter un fichier ou une photo"
+
+#: src/onboarding/entry/own-material-step.tsx
+#: src/research/upload-request-card.tsx
+msgctxt "hGbX1p"
+msgid "Add your notes, slides or book"
+msgstr "Ajoute tes notes, tes diapositives ou ton livre"
+
+#: src/onboarding/entry/own-material-step.tsx
+#: src/research/upload-request-card.tsx
+msgctxt "ul-B3E"
+msgid "Your plan and lessons will follow them."
+msgstr "Ton plan et tes leçons suivront leur contenu."
 
 #. [material] On the sheet that shows a pasted text: takes it out of the goal's material.
 #: src/onboarding/entry/pasted-text-sheet.tsx
@@ -9790,12 +9796,12 @@ msgstr "Jamais"
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "6uH5qr"
 msgid "Have you sung before?"
-msgstr "As-tu déjà chanté ?"
+msgstr "As-tu déjà chanté ?"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "SVjfhe"
 msgid "Have you played before?"
-msgstr "As-tu déjà joué ?"
+msgstr "As-tu déjà joué ?"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "BY-vT3"
@@ -10691,29 +10697,17 @@ msgctxt "O6zpGA"
 msgid "Plan suggestion"
 msgstr "Suggestion pour ton plan"
 
-#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.
+#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no daily review or no mock exams.
 #: src/plan/study-rows.tsx
 msgctxt "OvzONl"
 msgid "Off"
 msgstr "Désactivé"
 
-#. [setting] The choice that keeps practice or mock exams as often as the plan normally has them.
+#. [setting] The choice that keeps mock exams as often as the plan normally has them.
 #: src/plan/study-rows.tsx
 msgctxt "1lorY8"
 msgid "Usual"
 msgstr "Comme d’habitude"
-
-#. [setting] How much practice the plan has: less than usual.
-#: src/plan/study-rows.tsx
-msgctxt "mFYgAX"
-msgid "Less"
-msgstr "Moins"
-
-#. [setting] How much practice the plan has: more than usual.
-#: src/plan/study-rows.tsx
-msgctxt "practiceAmountMore"
-msgid "More"
-msgstr "Plus"
 
 #. [setting] The choice that keeps the daily review in the plan.
 #: src/plan/study-rows.tsx
@@ -10818,7 +10812,7 @@ msgstr "Commencer par les bases pour {subjects} ?"
 #: src/plan/use-operation-question.ts
 msgctxt "PQcUeo"
 msgid "Set your exam date to {date}?"
-msgstr "Définir la date de ton examen : {date} ?"
+msgstr "Définir la date de ton examen : {date} ?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "oACP53"
@@ -11044,86 +11038,6 @@ msgstr "{count, plural, one {Tu la connais déjà. Elle reste dans tes révision
 msgctxt "psTUYu"
 msgid "{count, plural, =0 {No lessons skipped} one {# lesson skipped} other {# lessons skipped}}"
 msgstr "{count, plural, =0 {Aucune leçon sautée} one {# leçon sautée} other {# leçons sautées}}"
-
-#: src/plan/use-study-words.ts
-msgctxt "6nDCJa"
-msgid "Take practice out of your plan until {date}?"
-msgstr "Retirer l’entraînement de ton plan jusqu’au {date} ?"
-
-#: src/plan/use-study-words.ts
-msgctxt "ordsXN"
-msgid "No practice after your lessons until {date}."
-msgstr "Pas d’entraînement après tes leçons jusqu’au {date}."
-
-#: src/plan/use-study-words.ts
-msgctxt "-8bOjX"
-msgid "Practice half as often until {date}?"
-msgstr "T’entraîner deux fois moins souvent jusqu’au {date} ?"
-
-#: src/plan/use-study-words.ts
-msgctxt "BLGGpR"
-msgid "Practice half as often until {date}."
-msgstr "T’entraîner deux fois moins souvent jusqu’au {date}."
-
-#: src/plan/use-study-words.ts
-msgctxt "gGlwYH"
-msgid "Longer practice after your lessons until {date}?"
-msgstr "Des séances d’entraînement plus longues après tes leçons jusqu’au {date} ?"
-
-#: src/plan/use-study-words.ts
-msgctxt "yH9ZSp"
-msgid "Longer practice after your lessons until {date}."
-msgstr "Des séances d’entraînement plus longues après tes leçons jusqu’au {date}."
-
-#: src/plan/use-study-words.ts
-msgctxt "leSuth"
-msgid "Back to the usual practice until {date}?"
-msgstr "Reprendre l’entraînement habituel jusqu’au {date} ?"
-
-#: src/plan/use-study-words.ts
-msgctxt "efH0Va"
-msgid "The usual practice after your lessons until {date}."
-msgstr "L’entraînement habituel après tes leçons jusqu’au {date}."
-
-#: src/plan/use-study-words.ts
-msgctxt "ulkDBb"
-msgid "Practice half as often?"
-msgstr "T’entraîner deux fois moins souvent ?"
-
-#: src/plan/use-study-words.ts
-msgctxt "0yg_67"
-msgid "Practice half as often."
-msgstr "T’entraîner deux fois moins souvent."
-
-#: src/plan/use-study-words.ts
-msgctxt "BBfDz7"
-msgid "Longer practice after your lessons?"
-msgstr "Des séances d’entraînement plus longues après tes leçons ?"
-
-#: src/plan/use-study-words.ts
-msgctxt "nIqAPs"
-msgid "Longer practice after your lessons."
-msgstr "Des séances d’entraînement plus longues après tes leçons."
-
-#: src/plan/use-study-words.ts
-msgctxt "ky4NbQ"
-msgid "Take practice out of your plan?"
-msgstr "Retirer l’entraînement de ton plan ?"
-
-#: src/plan/use-study-words.ts
-msgctxt "hPk43d"
-msgid "No practice after your lessons."
-msgstr "Pas d’entraînement après tes leçons."
-
-#: src/plan/use-study-words.ts
-msgctxt "YfJu6U"
-msgid "Back to the usual practice?"
-msgstr "Reprendre l’entraînement habituel ?"
-
-#: src/plan/use-study-words.ts
-msgctxt "L4mste"
-msgid "The usual practice after your lessons."
-msgstr "L’entraînement habituel après tes leçons."
 
 #: src/plan/use-study-words.ts
 msgctxt "SsWY_5"
@@ -11497,7 +11411,7 @@ msgstr "Retirer {tool}"
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "xdvb-E"
 msgid "Do you work or study?"
-msgstr "Tu travailles ou tu étudies ?"
+msgstr "Tu travailles ou tu étudies ?"
 
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "lxu-IX"
@@ -12176,11 +12090,6 @@ msgid "Do the next lessons first"
 msgstr "Fais d’abord les leçons suivantes"
 
 #: src/session/next-stop-steps.tsx
-msgctxt "48X-PR"
-msgid "Writing your practice"
-msgstr "Préparation de ton entraînement"
-
-#: src/session/next-stop-steps.tsx
 msgctxt "c8Gg2P"
 msgid "Writing your test"
 msgstr "Préparation de ton test"
@@ -12209,12 +12118,6 @@ msgstr "Ta leçon est prête."
 msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "Prêt à commencer."
-
-#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
-#: src/session/practice-instead.tsx
-msgctxt "sf5jCh"
-msgid "Practice instead"
-msgstr "S’entraîner à la place"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "KpN3WY"
@@ -12528,7 +12431,7 @@ msgstr "Commencer {title}"
 #: src/session/use-block-copy.ts
 msgctxt "kjsfD5"
 msgid "Practice: {subject}"
-msgstr "Entraînement : {subject}"
+msgstr "Entraînement : {subject}"
 
 #. [noun] A block of the day's practice questions, when it's the day's only one
 #: src/session/use-block-copy.ts
@@ -12732,6 +12635,16 @@ msgstr "(non entendu)"
 msgctxt "aUHSNM"
 msgid "(heard as {heard})"
 msgstr "(entendu comme {heard})"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "zhvWvI"
+msgid "Listen"
+msgstr "Écouter"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "BvZ66J"
+msgid "Slowly"
+msgstr "Lentement"
 
 #. Stops a recording. Hints tell the learner to press it by this name.
 #: src/speech/record-button.tsx

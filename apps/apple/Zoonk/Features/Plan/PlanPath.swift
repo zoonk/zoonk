@@ -36,7 +36,7 @@ struct PlanPendingRedoSection: View {
     if !plan.pendingRedos.isEmpty {
       PageSection {
         ForEach(plan.pendingRedos) { redo in
-          ListRow(Text(verbatim: redo.lessonTitle)) {
+          ListRow(Text(withSigns: redo.lessonTitle)) {
             Image(systemName: "arrow.counterclockwise")
               .foregroundStyle(Color(.foreground))
               .accessibilityLabel(Text("Redo", tableName: "Tutor"))
@@ -349,7 +349,7 @@ struct PathStageLabel: View {
         PathMark(status: mark)
       }
     } title: {
-      Text(verbatim: stage.name)
+      Text(withSigns: stage.name)
         .foregroundStyle(stage.state == .done ? Color.mutedForeground : Color(.foreground))
     } value: {
       if showsCount {
@@ -614,7 +614,7 @@ struct PlanChapterRow: View {
   }
 
   private var title: Text {
-    Text(verbatim: chapter.shownTitle)
+    Text(withSigns: chapter.shownTitle)
   }
 
   /// What its mark or its dashed cells say that no other words do; its skipped mark is spoken as

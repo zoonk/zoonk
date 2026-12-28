@@ -155,7 +155,10 @@ async function drawnPrivateMap() {
 }
 
 function countUsage({ kind, userId }: { kind: "assist" | "mindMap"; userId: string }) {
-  return db.$count(tables.usageRecords, matching.usageRecords({ kind, userId }));
+  return db.$count(
+    tables.usageRecords,
+    matching.usageRecords({ kind, releasedAt: { isNull: true }, userId }),
+  );
 }
 
 describe("standalone mind maps", () => {
@@ -447,7 +450,7 @@ describe("standalone mind maps", () => {
     });
   });
 
-  it("tries a failed map of a file again with that file under the claim it paid, and stops once the file is gone", async () => {
+  it("tries a failed map of a file again with that file without using another map, and stops once the file is gone", async () => {
     const user = await signInLearner();
     const { shared, upload } = await uploadWithSharedCopyFixture(user.id);
 

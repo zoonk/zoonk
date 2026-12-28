@@ -144,7 +144,9 @@ describe("lesson clock", () => {
         setVisibility("visible");
       }
 
-      await expect.poll(() => startLesson.mock.calls).toStrictEqual([[undefined], [{ runId }]]);
+      await expect
+        .poll(() => startLesson.mock.calls.map(([input]) => input))
+        .toStrictEqual([undefined, { runId }]);
 
       setVisibility("visible");
       globalThis.dispatchEvent(new Event("online"));

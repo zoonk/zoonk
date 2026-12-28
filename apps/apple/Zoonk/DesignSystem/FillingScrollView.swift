@@ -41,9 +41,9 @@ struct ScrollIntoView {
   fileprivate let proxy: ScrollViewProxy?
 
   @MainActor
-  func callAsFunction(_ id: some Hashable, reduceMotion: Bool) {
+  func callAsFunction(_ id: some Hashable, anchor: UnitPoint? = nil, reduceMotion: Bool) {
     withAnimation(reduceMotion ? nil : .default) {
-      proxy?.scrollTo(id)
+      proxy?.scrollTo(id, anchor: anchor)
     }
   }
 }
@@ -57,6 +57,59 @@ extension View {
   /// bottom bar.
   func scrollsIntoSightWhenShown() -> some View {
     modifier(ScrollsIntoSightWhenShown())
+  }
+
+  /// Scrolls back into sight each time what it shows changes, such as the next question over answers
+  /// a scroll below it.
+  func scrollsIntoSight(onChange value: some Equatable) -> some View {
+    modifier(ScrollsIntoSightOnChange(value: value))
+  }
+
+  /// While it's written in, all of this shows over the keyboard and the bar on top of it.
+  func staysOverKeyboard(isFocused: Bool) -> some View {
+    modifier(StaysOverKeyboard(isFocused: isFocused))
+  }
+}
+
+private struct StaysOverKeyboard: ViewModifier {
+  private static let keyboardShown = NotificationCenter.default.publisher(
+    for: UIResponder.keyboardDidShowNotification)
+
+  @Environment(\.scrollIntoView) private var scrollIntoView
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var id = UUID()
+
+  let isFocused: Bool
+
+  func body(content: Content) -> some View {
+    content
+      .background {
+        Color.clear
+          .padding(.vertical, -16)
+          .id(id)
+      }
+      .onReceive(Self.keyboardShown) { _ in
+        guard isFocused else { return }
+        // iOS brings the caret's own line up as the keyboard arrives, and would undo this before.
+        Task { @MainActor in
+          try? await Task.sleep(for: .milliseconds(350))
+          scrollIntoView(id, anchor: .bottom, reduceMotion: reduceMotion)
+        }
+      }
+  }
+}
+
+private struct ScrollsIntoSightOnChange<Value: Equatable>: ViewModifier {
+  @Environment(\.scrollIntoView) private var scrollIntoView
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var id = UUID()
+
+  let value: Value
+
+  func body(content: Content) -> some View {
+    content
+      .id(id)
+      .onChange(of: value) { scrollIntoView(id, reduceMotion: reduceMotion) }
   }
 }
 

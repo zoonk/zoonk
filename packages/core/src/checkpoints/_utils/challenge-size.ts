@@ -2,7 +2,7 @@ import "server-only";
 import { countAskableQuestions } from "../../sessions/_utils/askable-questions";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
-import { getPlannedQuestions } from "../checkpoint-rules";
+import { FIGHT_QUESTIONS } from "../checkpoint-rules";
 import { type FightPreview } from "./fight-preview";
 import { type ChallengeBlock } from "./owned-challenge";
 
@@ -22,7 +22,7 @@ async function loadCheckpointSize(block: ChallengeBlock, userId: string): Promis
           itemIds,
           userId,
         })
-      : getPlannedQuestions(itemIds.length),
+      : itemIds.length,
   );
 }
 
@@ -45,5 +45,5 @@ export async function loadChallengeSize({
     return loadCheckpointSize(block, userId);
   }
 
-  return getCheckpointSize(getPlannedQuestions(preview?.itemIds.length ?? 0));
+  return getCheckpointSize(preview?.questions ?? FIGHT_QUESTIONS);
 }

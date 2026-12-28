@@ -260,6 +260,7 @@ export function ActivityPlotLabel({
   anchor = "middle",
   children,
   className,
+  dx = 0,
   dy = 0,
   x: dataX,
   y: dataY,
@@ -267,6 +268,7 @@ export function ActivityPlotLabel({
   anchor?: "start" | "middle" | "end";
   children: React.ReactNode;
   className?: string;
+  dx?: number;
   dy?: number;
   x: number;
   y: number;
@@ -278,7 +280,7 @@ export function ActivityPlotLabel({
       aria-hidden="true"
       className={cn("fill-foreground font-semibold", className)}
       textAnchor={anchor}
-      x={x.toPixel(dataX)}
+      x={x.toPixel(dataX) + dx}
       y={y.toPixel(dataY) + dy}
     >
       {children}

@@ -3,8 +3,7 @@ import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { type Lesson, db, eq, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { taskResult } from "@zoonk/testing/task-result";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { setAiPrice } from "../../_test-utils/company-learner";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { innerOwn } from "../_test-utils/capabilities";
@@ -106,8 +105,6 @@ describe("an answer only a reader could judge", () => {
     world = await makeTeamsWorld();
     await startPaying(world);
   });
-
-  beforeEach(() => setAiPrice());
 
   it("is never read by a model in a check", async () => {
     const { start } = await answerInWords(world);

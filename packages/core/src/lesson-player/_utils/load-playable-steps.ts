@@ -7,6 +7,7 @@ import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../../library/language/sentence-or
 import { listTargetBankWords } from "../../player/contracts/build-word-bank-options";
 import { type ExerciseResources, serializeStep } from "../../player/contracts/prepare-lesson-data";
 import { type PlayableLibraryStep, type PlayableWordHints } from "../playable-lesson";
+import { countAsked } from "./drawn-board";
 import {
   type LessonPairResources,
   type PlayableStepRow,
@@ -179,6 +180,8 @@ function isOwnLanguage(lesson: ExerciseLesson) {
 }
 
 export type CompletionStep = Pick<PlayableLibraryStep, "id" | "kind"> & {
+  /** How many questions it asks, when that isn't one. */
+  asked?: number;
   dictation: boolean;
   isMatch: boolean;
   explore?: boolean;
@@ -206,6 +209,7 @@ function completionStep({
     const activity = kind === "activity" && "template" in screen.content ? screen.content : null;
 
     return {
+      ...(activity && { asked: countAsked(activity) }),
       dictation: false,
       explore: activity?.check.kind === "explore",
       id,

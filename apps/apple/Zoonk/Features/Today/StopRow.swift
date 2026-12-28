@@ -245,7 +245,7 @@ struct StopRow: View {
     RowLayout(valuePart: valuePart) {
       StopMark(stop: stop)
     } words: {
-      let title = Text(verbatim: stop.displayTitle)
+      let title = Text(withSigns: stop.displayTitle)
 
       title
         .layoutPart(.label, text: title)
@@ -309,8 +309,8 @@ struct StopTile: View {
           .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
 
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-          Text(verbatim: stop.displayTitle)
-            .layoutPart(.label, text: Text(verbatim: stop.displayTitle))
+          Text(withSigns: stop.displayTitle)
+            .layoutPart(.label, text: Text(withSigns: stop.displayTitle))
             .typeStyle(style)
             .wholeWords(stop.displayTitle, in: style)
             .foregroundStyle(Color(.foreground))

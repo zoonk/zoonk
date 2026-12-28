@@ -27,6 +27,10 @@ const lessonSelect = {
     title: true,
   },
   with: {
+    chapters: {
+      columns: {},
+      with: { chapter: { columns: {}, with: { goalSkills: { columns: { skillId: true } } } } },
+    },
     homeChapter: {
       columns: {},
       with: {
@@ -107,17 +111,26 @@ function matchesScope({
 }
 
 function matchesSkill({
+  anchor,
   row,
   skillId,
   skillName,
 }: {
+  anchor: DeepenLesson;
   row: DeepenLesson;
   skillId: string;
   skillName: string;
 }) {
-  return row.skills.some(
-    ({ skill }) =>
-      skill.id === skillId || matchesObjective({ objective: skillName, text: skill.name }),
+  const inTopicChapter = row.chapters.some(({ chapter }) =>
+    chapter.goalSkills.some((tag) => tag.skillId === skillId),
+  );
+
+  return (
+    (inTopicChapter && row.level === anchor.level) ||
+    row.skills.some(
+      ({ skill }) =>
+        skill.id === skillId || matchesObjective({ objective: skillName, text: skill.name }),
+    )
   );
 }
 
@@ -151,15 +164,22 @@ export async function findDeepenLessons({
     targetLanguage: sameAs(anchor.targetLanguage),
   } satisfies Filter<"lessons">;
 
+  // The topic's chapters hold lessons its plan had no room for, linked to it only by their chapter.
   const sameSkill = await db.query.lessons.findMany({
     ...lessonSelect,
     orderBy: { id: "asc" },
-    where: { ...eligible, id: { notIn: [...excludedIds] }, skills: { skillId } },
+    where: {
+      ...eligible,
+      AND: [
+        { OR: [{ skills: { skillId } }, { chapters: { chapter: { goalSkills: { skillId } } } }] },
+      ],
+      id: { notIn: [...excludedIds] },
+    },
   });
 
   const matches = (row: DeepenLesson) =>
     matchesScope({ anchor, row, skillId }) &&
-    matchesSkill({ row, skillId, skillName }) &&
+    matchesSkill({ anchor, row, skillId, skillName }) &&
     [row.title, row.canDo, row.description].some((text) => matchesObjective({ objective, text }));
 
   const direct = sameSkill.filter((row) => matches(row));

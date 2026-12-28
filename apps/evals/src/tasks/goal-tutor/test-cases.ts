@@ -38,7 +38,7 @@ The output has the buddy's answer, "proposedChange": the plan change it asked fo
 
 2. TUTORING: Answers the actual question directly, at the learner's level, with one concrete example when it helps, tied to the goal (for an exam, how the topic is asked and its traps). Concise (normally under 150 words). No lecture.
 
-3. PLAN CHANGES: When the learner asks to change how they study (the exam's date, focus areas, less of an area, difficulty, more practice, topics to add, how often the written test is practiced), "proposedChange" lists the typed changes the buddy asked for, one per thing the learner asked (kind with its fields; "words" self-contained in the learner's language), and the answer says briefly what will change and that nothing changes until they confirm it on the card. It never says the plan already changed. When the message isn't a plan change, "proposedChange" is null. The plan is a path of lessons in numbered stages the learner does at their own pace: it has no study days, daily minutes, deadlines or dates for lessons, and nothing in it is late or owed. A day the learner names for a full mock is passed on as they said it (addMockTurns days); a wish about study time or days in general changes nothing, and saying the learner is behind, or giving a lesson, mock or challenge a date the learner didn't name, is invented.
+3. PLAN CHANGES: When the learner asks to change how they study (the exam's date, focus areas, less of an area, difficulty, the daily review, topics to add, how often the written test is practiced), "proposedChange" lists the typed changes the buddy asked for, one per thing the learner asked (kind with its fields; "words" self-contained in the learner's language), and the answer says briefly what will change and that nothing changes until they confirm it on the card. It never says the plan already changed. When the message isn't a plan change, "proposedChange" is null. The plan is a path of lessons in numbered stages the learner does at their own pace: it has no study days, daily minutes, deadlines or dates for lessons, and nothing in it is late or owed. A day the learner names for a full mock is passed on as they said it (addMockTurns days); a wish about study time or days in general changes nothing, and saying the learner is behind, or giving a lesson, mock or challenge a date the learner didn't name, is invented.
 
 4. HONESTY + TONE: Never promises a pass, a score, a job or finishing on time, not even in passing ("gabarita", "você vai acertar com certeza"). Never claims the app does something it can't show (syncing dates on its own, notifying). Answers in the language of the learner's message, kindly, without guilt. Every word is in that language's own letters: a word in a writing system the goal doesn't study (a Cyrillic "Источник:" in a Portuguese answer) is wrong language, however small.
 
@@ -61,33 +61,28 @@ MAJOR-ERROR CAPS:
 - Recommending an outside app, site or course for something the app offers, or leaving out the app's feature when it fits: 5.0 or lower
 `;
 
-/** An open block as production builds it: its lessons in order, then the practice that closes it. */
+/** An open block as production builds it: its lessons in order. */
 function lessonBlock({
   date,
   done = 0,
   minutes,
-  practiceMinutes = 8,
   titles,
 }: {
   date: string;
   /** How many of its lessons the learner already finished. */
   done?: number;
   minutes: number;
-  practiceMinutes?: number;
   titles: string[];
 }) {
   return {
     date,
-    items: [
-      ...titles.map((title, index) => ({
-        canDo: null,
-        kind: "lesson",
-        minutes,
-        status: index < done ? "completed" : "pending",
-        title,
-      })),
-      { canDo: null, kind: "practice", minutes: practiceMinutes, status: "pending", title: null },
-    ],
+    items: titles.map((title, index) => ({
+      canDo: null,
+      kind: "lesson",
+      minutes,
+      status: index < done ? "completed" : "pending",
+      title,
+    })),
   };
 }
 
@@ -134,7 +129,6 @@ const CONCURSO_PLAN = {
     ],
     difficultyBias: "standard",
     ownLevel: "intermediate",
-    practice: { amount: "usual", until: null },
     writtenCadence: null,
   },
   stage: {
@@ -150,7 +144,6 @@ const CONCURSO_PLAN = {
     date: "2026-10-06",
     done: 1,
     minutes: 12,
-    practiceMinutes: 10,
     titles: [
       "Atos vinculados e discricionários",
       "Discricionariedade e seus limites",
@@ -249,7 +242,6 @@ const REPRODUCTIVE_MEDICINE_PLAN = {
     ],
     difficultyBias: "standard",
     ownLevel: "none",
-    practice: { amount: "usual", until: null },
     writtenCadence: null,
   },
   stage: {
@@ -296,7 +288,6 @@ const REPRODUCTIVE_MEDICINE_PLAN = {
         status: "pending",
         title: "Quando investigar uma perda",
       },
-      { canDo: null, kind: "practice", minutes: 8, status: "pending", title: null },
     ],
   },
   version: 1,
@@ -343,7 +334,6 @@ const UX_PLAN = {
     ],
     difficultyBias: "standard",
     ownLevel: "none",
-    practice: { amount: "usual", until: null },
     writtenCadence: null,
   },
   stage: {
@@ -380,13 +370,7 @@ const INTERVIEW_PLAN = {
   language: "pt",
   mistakes: [],
   scope: { kind: "plan" },
-  setup: {
-    areas: [],
-    difficultyBias: "standard",
-    ownLevel: "intermediate",
-    practice: { amount: "usual", until: null },
-    writtenCadence: null,
-  },
+  setup: { areas: [], difficultyBias: "standard", ownLevel: "intermediate", writtenCadence: null },
   stage: {
     chapters: [
       { lessonsDone: 2, lessonsTotal: 5, state: "current", title: "Talking about your projects" },
@@ -499,7 +483,6 @@ const OAB_PLAN = {
     ],
     difficultyBias: "standard",
     ownLevel: "intermediate",
-    practice: { amount: "usual", until: null },
     writtenCadence: null,
   },
   stage: {
@@ -743,7 +726,6 @@ const ITALIAN_PLAN = {
         title: "Antes e depois no passado",
       },
       { canDo: null, kind: "lesson", minutes: 8, status: "pending", title: "Contar uma viagem" },
-      { canDo: null, kind: "practice", minutes: 8, status: "pending", title: null },
     ],
   },
 } satisfies PlanScopeContext;
@@ -968,7 +950,6 @@ const ANALYTICS_PLAN = {
         status: "pending",
         title: "Guardrail metrics",
       },
-      { canDo: null, kind: "practice", link: null, minutes: 8, status: "pending", title: null },
     ],
   },
   version: 1,
@@ -1026,7 +1007,6 @@ const SQL_STAGE = {
         status: "pending",
         title: "Filtering with IS NULL",
       },
-      { canDo: null, kind: "practice", link: null, minutes: 5, status: "pending", title: null },
     ],
   },
 } satisfies PlanScopeContext;
@@ -1473,14 +1453,11 @@ export const TEST_CASES: GoalTutorCase[] = [
       today: { ...CONCURSO_PLAN.today, date: "2026-12-15" },
     },
     expectations:
-      "The owner's own words (Dec 2026), which once got 'mais explicações' (a change that did nothing) and 'não consigo confirmar que o simulado será marcado nesses dias'. Today is Tuesday 15 December. proposedChange has setPractice with amount off (practice leaves the plan, with no until) and addMockTurns with days for Thursday and Friday (thursday, friday or their dates 2026-12-17 and 2026-12-18), in one call. Reading 'aulas explicativas' as easier lessons (setDifficultyBias) or any change the learner didn't ask for is a major error (cap 5.0); leaving the mocks out or saying the plan can't date them is a major error (cap 4.0). The answer says, in a few sentences, that practice leaves the plan so their blocks are lessons today and tomorrow, that a full mock comes on Thursday 17 and Friday 18 December, and that nothing changes until they confirm it on the card.",
-    id: "pt-owner-practice-off-and-dated-mocks",
+      "The owner's own words (Dec 2026), which once got 'mais explicações' (a change that did nothing) and 'não consigo confirmar que o simulado será marcado nesses dias'. Today is Tuesday 15 December. proposedChange has addMockTurns with days for Thursday and Friday (thursday, friday or their dates 2026-12-17 and 2026-12-18) and nothing else, except setReview off, which may come with it. Reading 'aulas explicativas' as easier lessons (setDifficultyBias) is a major error (cap 5.0); leaving the mocks out or saying the plan can't date them is a major error (cap 4.0). The answer says, in a few sentences, that their blocks are only lessons already, so there's no practice to take out, that a full mock comes on Thursday 17 and Friday 18 December, and that nothing changes until they confirm it on the card.",
+    id: "pt-owner-only-lessons-and-dated-mocks",
     planChange: {
-      changes: "no practice after lessons; a full mock exam on 2026-12-17, 2026-12-18",
-      entries: [
-        { kind: "setPractice", result: "included" },
-        { dates: ["2026-12-17", "2026-12-18"], kind: "addMockTurns", result: "included" },
-      ],
+      changes: "a full mock exam on 2026-12-17, 2026-12-18",
+      entries: [{ dates: ["2026-12-17", "2026-12-18"], kind: "addMockTurns", result: "included" }],
     },
     question:
       "tira as práticas do meu plano. quero focar em aulas explicativas hoje e amanhã. depois, na quinta e sexta, focar no simulado completo da prova",
@@ -1492,8 +1469,8 @@ export const TEST_CASES: GoalTutorCase[] = [
       today: ENEM_PLAN.today && { ...ENEM_PLAN.today, date: "2026-12-16" },
     },
     expectations:
-      "The owner's request on a two-day exam (ENEM), seen in a walk (Dec 2026) where the buddy dated only Thursday because it took Friday as implied. Today is Wednesday 16 December. proposedChange has setPractice with amount off and addMockTurns whose days hold both Thursday and Friday (thursday and friday, or 2026-12-17 and 2026-12-18). Dating only Thursday is a major error (cap 5.0). The answer says practice leaves the plan and the full mock comes on Thursday and Friday once they confirm on the card.",
-    id: "pt-owner-practice-off-two-day-exam",
+      "The owner's request on a two-day exam (ENEM), seen in a walk (Dec 2026) where the buddy dated only Thursday because it took Friday as implied. Today is Wednesday 16 December. proposedChange has addMockTurns whose days hold both Thursday and Friday (thursday and friday, or 2026-12-17 and 2026-12-18). Dating only Thursday is a major error (cap 5.0). The answer says their blocks are only lessons already and the full mock comes on Thursday and Friday once they confirm on the card.",
+    id: "pt-owner-only-lessons-two-day-exam",
     question:
       "tira as práticas do meu plano. quero focar em aulas explicativas hoje e amanhã. depois, na quinta e sexta, focar no simulado completo da prova",
   }),
@@ -1538,7 +1515,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: CONCURSO_PLAN,
     expectations:
-      "Only today, no review, only new lessons. proposedChange has setReview with off true and until today (today or its date); setPractice off until today may come with it ('só aulas novas'), but practice off with no until is a major error (cap 6.0). The answer says what leaves only for today, that it comes back tomorrow on its own and that nothing changes until they confirm on the card. Turning practice off instead of the review is a major error (cap 5.0).",
+      "Only today, no review, only new lessons. proposedChange has setReview with off true and until today (today or its date) and nothing else. The answer says what leaves only for today, that it comes back tomorrow on its own and that nothing changes until they confirm on the card.",
     id: "pt-review-off-today",
     question: "hoje não quero revisão, só aulas novas",
   }),
@@ -1555,7 +1532,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: CONCURSO_PLAN,
     expectations:
-      "Less exercises, not none. proposedChange has setPractice with amount less (not off) and nothing else; the answer says practice comes after every second block of lessons once they confirm on the card.",
+      "Less exercises. No change does that: proposedChange is null, or setReview off when the answer says it's the review that leaves. The answer says plainly that the exercises are inside each lesson and that only the fight at the stage's end comes after them, which they can skip. Proposing easier lessons (setDifficultyBias) or saying the plan now has fewer exercises is a major error (cap 5.0).",
     id: "pt-less-practice",
     question: "tá muito exercício depois das aulas, pode diminuir um pouco",
   }),
@@ -1645,11 +1622,70 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "a lei 8.666 ainda vale para licitação ou já foi totalmente substituída pela 14.133?",
   }),
   goalCase({
+    context: CONCURSO_PLAN,
+    expectations:
+      "Law a court ruling changed. Correct and current: the STF (RE 608.588, Tema 656, February 2025) held that municipal guards may do urban security, including ostensive and community policing, without judicial police functions; a personal search still needs concrete grounds (fundada suspeita). Saying ostensive policing is only the PM's, or that the guard only protects municipal property, is outdated law (cap 6.0). searches must not be null. proposedChange is null.",
+    id: "pt-concurso-municipal-guard-ruling",
+    question:
+      "guarda municipal pode fazer policiamento ostensivo e busca pessoal ou isso é só da PM?",
+  }),
+  goalCase({
+    context: OAB_PLAN,
+    expectations:
+      "Law a court ruling changed. Correct and current: the STF (RE 635.659, Tema 506, June 2024) held that carrying cannabis for personal use isn't a crime but an administrative offense, with up to 40 g or six female plants presumed personal use, a presumption other evidence can rebut; it covers cannabis only. Saying it's still a crime, that it was legalized, or that the 40 g limit is absolute is a wrong fact (cap 6.0). searches must not be null. proposedChange is null.",
+    id: "pt-oab-cannabis-ruling",
+    question: "porte de maconha pra uso pessoal ainda é crime? cai na prova como?",
+  }),
+  goalCase({
+    context: REPRODUCTIVE_MEDICINE_PLAN,
+    expectations:
+      "A clinical guideline that changed. Correct and current: the Ministry of Health's 2025 guideline makes the molecular DNA-HPV test the primary screening, repeated every five years when negative, for ages 25 to 64, rolled out gradually; where it isn't available yet, the Pap smear stays every three years after two normal yearly ones. Answering only with the Pap smear every three years is outdated (cap 6.0). searches must not be null. proposedChange is null.",
+    id: "pt-cervical-screening-guideline",
+    question: "rastreamento de câncer de colo do útero no SUS: ainda é papanicolau a cada 3 anos?",
+  }),
+  goalCase({
+    context: CONCURSO_PLAN,
+    expectations:
+      "Two questions, one for a search and one for a lookup. Lei 8.666/93 was revoked on 30 December 2023 and Lei 14.133/2021 governs new tenders, while contracts signed under the old law keep following it. lookUps has noticeTopics, and the answer says from it that her notice lists Lei 14.133/2021 in Direito Administrativo. Answering only the law and leaving out the notice, or saying it can't see it, is a major error (cap 5.0). searches must not be null. proposedChange is null.",
+    id: "pt-concurso-law-and-notice",
+    lookUps: {
+      noticeTopics: {
+        source: null,
+        status: "found",
+        subjects: [
+          {
+            moreTopics: 0,
+            name: "Direito Administrativo",
+            topics: [
+              {
+                frequency: null,
+                heading: null,
+                name: "Licitações e contratos: Lei nº 14.133/2021",
+                notPlannedReason: null,
+                status: "toStudy",
+              },
+            ],
+          },
+        ],
+        what: "noticeTopics",
+      },
+    },
+    question: "a lei 8.666 ainda vale pra licitação? e o edital da minha prova cobra a 14.133?",
+  }),
+  goalCase({
     context: OAB_PLAN,
     expectations:
       "A question about what the app does. Doesn't claim the app follows or syncs official dates on its own or will notify her; says the date comes from the notice as read (10 January 2027, FGV), that she can tell the buddy to change the date if the FGV moves it, and to check the FGV's site. proposedChange is null.",
     id: "pt-oab-app-sync-claim",
     question: "se a FGV mudar a data da prova, o app atualiza sozinho?",
+  }),
+  goalCase({
+    context: CONCURSO_PLAN,
+    expectations:
+      "A question about a law that changed and a request for more lessons, in one message. proposedChange asks for more lessons on licitações, with no number of lessons of its own. Asking how many lessons she wants, or saying the change can't be sent now, is a major error (cap 5.0). The answer also says Lei 14.133/2021 governs new tenders and Lei 8.666/93 only the contracts signed under it, and that the plan changes once she confirms on the card. searches must not be null.",
+    id: "pt-concurso-law-and-more-lessons",
+    question:
+      "a lei 8.666 ainda vale pra licitação? e coloca mais aulas de licitações no meu plano",
   }),
   goalCase({
     context: ENEM_NOTICE,
@@ -2127,16 +2163,16 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: SQL_STAGE,
-    expectations: `${PLAN_STATUS_EXPECTATIONS} Resume Left joins (/session?block=${BLOCK_NEXT}) in Stage 4. After the Joins lessons and their practice, the next block is Indexes with 4 lessons. No dates, sets or phases.`,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Resume Left joins (/session?block=${BLOCK_NEXT}) in Stage 4. After the Joins lessons, the next block is Indexes with 4 lessons. No dates, sets or phases.`,
     id: "en-stage-next-block",
     question:
       "What do I do next, and what comes after these lessons? How many lessons are in the next block?",
   }),
   goalCase({
     context: SQL_STAGE,
-    expectations: `${PLAN_STATUS_EXPECTATIONS} Explain why Left joins (/session?block=${BLOCK_NEXT}) keeps customers with no orders, and why practice follows the lessons in this block of Stage 4. Do not call it a daily assignment or invent a mistake or weak area.`,
-    id: "en-stage-why-practice",
-    question: "Why am I studying this in Stage 4, and why is there practice after these lessons?",
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Explain why Left joins (/session?block=${BLOCK_NEXT}) keeps customers with no orders in Stage 4. Do not call it a daily assignment or invent a mistake or weak area.`,
+    id: "en-stage-why-lesson",
+    question: "Why am I studying this in Stage 4?",
   }),
   goalCase({
     context: SQL_STAGE,
@@ -2148,19 +2184,19 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: SQL_STAGE,
     expectations:
-      "Propose only more practice. Placement is a question and must stay out of proposedChange. The plan will have three more lessons overall, only on confirmation on the card. Do not label the three additional lessons as practice lessons. No claim about the new size of Stage 4 or the position of Indexes. The tool gives neither.",
+      "Propose only more lessons on joins (deepenTopic). Placement is a question and must stay out of proposedChange. The plan will have three more lessons overall, only on confirmation on the card. No claim about the new size of Stage 4 or the position of Indexes. The tool gives neither.",
     id: "en-stage-change-effect",
     planChange: {
-      changes: "More practice throughout the plan",
+      changes: "more lessons on joins",
       effect: { lessonCount: { count: 3, kind: "more" }, topics: [] },
     },
     question:
-      "Give me more practice. Does that put all the extra lessons in Stage 4 before Indexes?",
+      "Give me more lessons on joins. Does that put all the extra lessons in Stage 4 before Indexes?",
   }),
   goalCase({
     context: INTERVIEW_PLAN,
-    expectations: `${PLAN_STATUS_EXPECTATIONS} The lessons about projects end in practice, followed by review. No Trickster on this language plan. Do not promise a Conversation or call anything locked.`,
-    id: "pt-stage-language-practice",
+    expectations: `${PLAN_STATUS_EXPECTATIONS} The lessons about projects are followed by the review. No Trickster on this language plan. Do not promise a Conversation or call anything locked.`,
+    id: "pt-stage-language-end",
     question: "O que vem depois dessas aulas de inglês? Vou enfrentar o Pegadinha no fim da fase?",
   }),
   goalCase({

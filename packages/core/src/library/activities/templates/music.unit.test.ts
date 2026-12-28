@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { issueCodes } from "../_test-utils/issue-codes";
 import { checkActivityAnswer } from "../activity-answers";
 import { activityContentSchema, getActivityTemplate } from "../activity-templates";
-import { estimateDeviceDelay, rhythmTapOffsets, rhythmTapTimes } from "./_utils/music";
+import { rhythmTapOffsets, rhythmTapTimes } from "./_utils/music";
 import {
   displayChordRoot,
   displayChordSymbol,
@@ -75,32 +75,6 @@ describe("rhythm timing", () => {
     expect(
       checkActivityAnswer(tapper, { deviceDelayMs: 440, kind: "rhythm", tapTimesMs: bluetooth }),
     ).toBe(true);
-  });
-});
-
-describe(estimateDeviceDelay, () => {
-  const clicksMs = [0, 1000, 2000, 3000, 4000, 5000];
-  const intervalMs = 1000;
-
-  const tapsAfter = (offsets: readonly number[]) =>
-    offsets.map((offset, index) => (clicksMs[index] ?? 0) + offset);
-
-  it("reads a steady delay as the middle of the taps' distances", () => {
-    const tapsMs = tapsAfter([240, 260, 250, 230, 270, 250]);
-
-    expect(estimateDeviceDelay({ clicksMs, intervalMs, tapsMs })).toBe(250);
-  });
-
-  it("isn't thrown off by a stray tap or taps a little ahead of the click", () => {
-    const tapsMs = [...tapsAfter([-20, 10, 0, -10, 20, 0]), 2400];
-
-    expect(estimateDeviceDelay({ clicksMs, intervalMs, tapsMs })).toBe(0);
-  });
-
-  it("asks again when too few taps matched a click", () => {
-    expect(
-      estimateDeviceDelay({ clicksMs, intervalMs, tapsMs: tapsAfter([100, 120, 110]) }),
-    ).toBeNull();
   });
 });
 

@@ -1,12 +1,7 @@
 import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
-import {
-  companyLearner,
-  getBillPeriod,
-  payingCompany,
-  setAiPrice,
-} from "../../_test-utils/company-learner";
+import { describe, expect, it } from "vitest";
+import { companyLearner, getBillPeriod, payingCompany } from "../../_test-utils/company-learner";
 import { settleHold } from "../billing/charges";
 import { mockVisitor } from "./_test-utils/company-requests";
 import { findRequestHold } from "./find-request-hold";
@@ -38,8 +33,6 @@ async function ask({
 }
 
 describe("who pays for a request", () => {
-  beforeEach(() => setAiPrice());
-
   it.each([
     { onSite: true, place: "the company's site" },
     { onSite: false, place: "zoonk.com" },

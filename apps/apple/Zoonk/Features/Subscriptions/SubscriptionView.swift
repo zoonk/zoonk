@@ -165,7 +165,7 @@ struct SubscriptionView: View {
       }
     }
     // Over the offer, so signing in leads back to it with the plan still picked.
-    .sheet(isPresented: $isSigningIn) {
+    .presentsSheet(isPresented: $isSigningIn) {
       AccountSheet(signsIn: true)
         .zoonkSheet()
     }
@@ -785,7 +785,7 @@ private struct PlusIncludedRow: View {
 
 extension View {
   fileprivate func plusIncludedSheet(isPresented: Binding<Bool>) -> some View {
-    sheet(isPresented: isPresented) {
+    presentsSheet(isPresented: isPresented) {
       DetailsSheet(title: Text("What’s included", tableName: "Subscriptions")) {
         Section {
           PlusBenefits()
@@ -1089,17 +1089,10 @@ private struct PlanDateReadout: View {
       dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight, beside: .momentReadout)
     let daysLeft = max(0, Int((date.moment.timeIntervalSinceNow / 86_400).rounded(.up)))
 
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .firstTextBaseline, spacing: 16) {
-        bigDay(unitFont: unitFont)
-        Spacer(minLength: 0)
-        left(daysLeft)
-      }
-
-      VStack(alignment: .leading, spacing: 4) {
-        bigDay(unitFont: unitFont)
-        left(daysLeft)
-      }
+    ReadoutRow {
+      bigDay(unitFont: unitFont)
+    } end: {
+      left(daysLeft)
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(sentence)

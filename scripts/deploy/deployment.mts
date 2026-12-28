@@ -1,6 +1,6 @@
 import { appendFile } from "node:fs/promises";
 import { z } from "zod";
-import { getServedDeployment, getTeamSlug, github, vercel, waitFor } from "./api.mts";
+import { finishAll, getServedDeployment, getTeamSlug, github, vercel, waitFor } from "./api.mts";
 import {
   type AppUrls,
   type PreviewAccess,
@@ -10,7 +10,7 @@ import {
   getPreviewAccess,
   getProject,
 } from "./app-env.mts";
-import { BUILD_ENV, PROJECTS, requiredEnv } from "./config.mts";
+import { PROJECTS, getBuildEnv, requiredEnv } from "./config.mts";
 import { sandboxManifest } from "./sandbox-manifest.mts";
 
 /**
@@ -29,15 +29,23 @@ export function getAppUrl({
   teamSlug: string;
 }): string {
   if (target === "preview") {
-    return `https://${getPreviewAlias({ app, teamSlug })}`;
+    return `https://${getPreviewAlias({ app, prNumber: requiredEnv("PR_NUMBER"), teamSlug })}`;
   }
 
   const project = getProject(app);
   return `https://${target === "production" ? project.productionDomain : project.stagingDomain}`;
 }
 
-function getPreviewAlias({ app, teamSlug }: { app: Project["app"]; teamSlug: string }): string {
-  return `${getProject(app).name}-pr-${requiredEnv("PR_NUMBER")}-${teamSlug}.vercel.app`;
+function getPreviewAlias({
+  app,
+  prNumber,
+  teamSlug,
+}: {
+  app: Project["app"];
+  prNumber: string;
+  teamSlug: string;
+}): string {
+  return `${getProject(app).name}-pr-${prNumber}-${teamSlug}.vercel.app`;
 }
 
 /** Deleting by hostname left every alias in place, so this deletes by ID and fails if Vercel refuses. */
@@ -53,11 +61,13 @@ async function removeAlias(hostname: string): Promise<void> {
 }
 
 /** Vercel never deletes a preview deployment that keeps a custom alias, so a closed PR drops its own. */
-export async function removePreviewAliases(): Promise<void> {
+export async function removePreviewAliases(prNumber: string): Promise<void> {
   const teamSlug = await getTeamSlug();
 
   await Promise.all(
-    PROJECTS.map((project) => removeAlias(getPreviewAlias({ app: project.app, teamSlug }))),
+    PROJECTS.map((project) =>
+      removeAlias(getPreviewAlias({ app: project.app, prNumber, teamSlug })),
+    ),
   );
 }
 
@@ -138,6 +148,28 @@ export async function cancelBuilds({ runId }: { runId?: string } = {}): Promise<
   await Promise.all(PROJECTS.map((project) => cancelProject(project)));
 }
 
+/**
+ * Without a build of its own, a branch would continue from the last release's. That one is days
+ * older, which takes longer than starting over.
+ */
+async function hasPreview(project: Project): Promise<boolean> {
+  const { deployments } = z
+    .object({ deployments: z.array(z.unknown()) })
+    .parse(
+      await vercel({
+        path: "/v6/deployments",
+        query: {
+          branch: requiredEnv("DEPLOY_REF"),
+          limit: "1",
+          projectId: project.id,
+          state: "READY",
+        },
+      }),
+    );
+
+  return deployments.length > 0;
+}
+
 async function deployApp({
   access,
   project,
@@ -157,9 +189,12 @@ async function deployApp({
 
   const env = getAppEnv({ access, project, target, urls });
 
+  const saves = target === "preview" && !project.fromNothing;
+  const continues = saves && (await hasPreview(project));
+
   const response = await vercel({
     body: {
-      build: { env: { ...env, ...BUILD_ENV } },
+      build: { env: { ...env, ...getBuildEnv({ saves }) } },
       env,
       gitSource: {
         ref: requiredEnv("DEPLOY_REF"),
@@ -183,7 +218,7 @@ async function deployApp({
     },
     method: "POST",
     path: "/v13/deployments",
-    query: { forceNew: "1", ...(project.fromNothing ? {} : { withCache: "1" }) },
+    query: { forceNew: "1", ...(continues ? { withCache: "1" } : {}) },
   });
 
   const deployment = z.object({ id: z.string(), target: z.string().nullish() }).parse(response);
@@ -207,7 +242,9 @@ async function deployApp({
 
   if (target === "preview") {
     await vercel({
-      body: { alias: getPreviewAlias({ app: project.app, teamSlug }) },
+      body: {
+        alias: getPreviewAlias({ app: project.app, prNumber: requiredEnv("PR_NUMBER"), teamSlug }),
+      },
       method: "POST",
       path: `/v2/deployments/${deployment.id}/aliases`,
     });
@@ -312,25 +349,12 @@ export async function deploy(target: Target): Promise<void> {
     teamsAppUrl: getAppUrl({ app: "teams", target, teamSlug }),
   };
 
-  const results = await Promise.allSettled(
-    PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
-  );
-
-  const failures = results.filter((result) => result.status === "rejected");
-
-  if (failures.length > 0) {
-    throw new AggregateError(
-      failures.map((result) => {
-        const error: unknown = result.reason;
-        return error;
-      }),
-      `${failures.length} ${target} deployment(s) failed`,
-    );
-  }
+  const deployments = await finishAll({
+    failure: `${target} deployment(s) failed`,
+    tasks: PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
+  });
 
   if (target === "production") {
-    await promote(
-      results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : [])),
-    );
+    await promote(deployments);
   }
 }

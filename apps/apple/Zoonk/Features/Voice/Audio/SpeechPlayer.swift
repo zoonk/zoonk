@@ -20,6 +20,14 @@ final class SpeechPlayer {
     case loading
     case playing
     case failed(HelpLimit?)
+
+    var limit: HelpLimit? {
+      guard case .failed(let limit) = self else {
+        return nil
+      }
+
+      return limit
+    }
   }
 
   /// Slow enough to hear each sound, close enough to real speech to still sound like the word.

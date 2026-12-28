@@ -145,7 +145,7 @@ function savedPractice(step: DemoStep | undefined): LessonRunAnswers | undefined
 }
 
 type DemoLessonProps = {
-  answered: boolean | "selected";
+  answered: boolean;
   back: string;
   isHelp?: boolean;
   language: string;
@@ -187,6 +187,7 @@ function DemoLessonPlayer({
       canDo: null,
       chapter: null,
       description: lesson.title,
+      drawing: lesson.drawing,
       id: DEMO_LESSON_ID,
       language,
       level: "beginner",
@@ -226,7 +227,7 @@ function DemoLessonPlayer({
         tutor={lessonTutor}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
-        <PreviewAction enabled={answered === true && firstAnswer !== null} />
+        <PreviewAction enabled={firstAnswer !== null} />
         <LessonPlayerShell />
       </LessonPlayerProvider>
     </SpeechPlayerProvider>

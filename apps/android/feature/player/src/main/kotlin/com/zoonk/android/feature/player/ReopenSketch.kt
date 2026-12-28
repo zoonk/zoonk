@@ -10,6 +10,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,11 +23,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.LocalSketchUpload
 import com.zoonk.android.feature.activities.SketchCanvas
-import com.zoonk.android.feature.activities.Strokes
-import com.zoonk.android.feature.activities.inkRemaining
-import com.zoonk.android.feature.activities.sketchAnswer
+import com.zoonk.android.feature.activities.isDrawn
 import com.zoonk.android.feature.audio.checkNote
+import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.ui.components.Button
@@ -56,15 +57,14 @@ internal fun ReopenSketch(
 ) {
     val scope = rememberCoroutineScope()
     var opened by remember { mutableStateOf(false) }
-    var drawing by remember { mutableStateOf<Strokes>(emptyList()) }
+    var answer by remember { mutableStateOf<ActivityAnswer?>(null) }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var hint by remember { mutableIntStateOf(0) }
-    var photo by remember { mutableStateOf<LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue?>(null) }
     var reading by remember { mutableStateOf<com.zoonk.api.models.SketchReadings?>(null) }
     var retry by remember { mutableStateOf(false) }
     val result = reading != null
-    val attempt = remember(drawing, photo) { UUID.randomUUID() }
+    val attempt = remember(answer) { UUID.randomUUID() }
 
     val label =
         when {
@@ -84,10 +84,11 @@ internal fun ReopenSketch(
             }
 
             !busy -> {
+                val drawn = answer ?: return
                 failed = false
                 busy = true
                 scope.launch {
-                    val response = submit(photo ?: sketchAnswer(drawing), attempt, hint > 0, retry)
+                    val response = submit(drawn, attempt, hint > 0, retry)
                     reading = (response?.readings as? ActivityReadings.SketchReadingsValue)?.value
                     failed = reading == null
                     busy = false
@@ -115,27 +116,17 @@ internal fun ReopenSketch(
                     if (result) {
                         OutlinedButton(onClick = {
                             retry = true
-                            drawing = emptyList()
-                            photo = null
+                            answer = null
                             reading = null
                         }) { Text(stringResource(R.string.player_action_try_again)) }
-                    } else {
-                        if (opened) {
-                            SketchPhotoButton(photo, !busy, upload) {
-                                failed = false
-                                photo = it
-                                drawing = emptyList()
-                            }
-                        }
-                        OutlinedButton(enabled = !busy, onClick = review) {
-                            Text(stringResource(if (opened) R.string.player_not_now_action else R.string.player_review_lesson_action))
-                        }
+                    } else if (!opened) {
+                        OutlinedButton(onClick = review) { Text(stringResource(R.string.player_review_lesson_action)) }
                     }
                     Button(
                         modifier = main,
                         onClick = { press() },
                         busy = busy,
-                        enabled = !opened || result || photo != null || inkRemaining(drawing) == 0.0,
+                        enabled = !opened || result || isDrawn(answer),
                     ) { Text(stringResource(label)) }
                 }
             }
@@ -159,19 +150,19 @@ internal fun ReopenSketch(
                 lesson.map?.ideas?.let { ideas -> LessonSummaryIdeas(ideas.map { it.text }) }
             } else {
                 Text(if (result) content.fields.comparison else content.prompt, style = MaterialTheme.typography.headlineSmall)
-                SketchCanvas(
-                    step,
-                    content.fields.reference.alt,
-                    content.fields.construction.alt,
-                    false,
-                    result,
-                    reading?.strokes ?: drawing,
-                    busy,
-                    photo?.value?.pathname,
-                    reading?.thumbnail,
-                ) {
-                    failed = false
-                    drawing = it
+                CompositionLocalProvider(LocalSketchUpload provides upload) {
+                    SketchCanvas(
+                        step,
+                        content.fields.reference.alt,
+                        content.fields.construction.alt,
+                        answer,
+                        reading,
+                        result = result,
+                        locked = busy,
+                    ) {
+                        failed = false
+                        answer = it
+                    }
                 }
                 if (result) {
                     Text((content.check as ActivityCheck.ActivityCheckExploreValue).value.explanation)

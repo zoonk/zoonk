@@ -25,15 +25,16 @@ describe("a lesson built from the learner's material", () => {
 
     renderLessonPlayer({ lesson: buildLesson([fromSlide, beyondSlides, teachingStep("check")]) });
 
+    // The first copy ends the page the learner reads, which one column hides.
     await expect
-      .element(page.getByLabelText("From your material: Aula 5 - Glicolise, slide 3"))
+      .element(page.getByLabelText("From your material: Aula 5 - Glicolise, slide 3").last())
       .toBeVisible();
 
     await expect.element(page.getByText(NOT_IN_MATERIAL)).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect.element(page.getByText(NOT_IN_MATERIAL)).toBeVisible();
+    await expect.element(page.getByText(NOT_IN_MATERIAL).last()).toBeVisible();
 
     await expect.element(page.getByLabelText(/^From your material/u)).not.toBeInTheDocument();
   });

@@ -185,6 +185,7 @@ export const ContentFixUnit = {
   product: "product",
   organization: "organization",
   mindMap: "mindMap",
+  lessonIcon: "lessonIcon",
   brandPage: "brandPage",
   brandDocument: "brandDocument",
   brandOpening: "brandOpening",
@@ -319,6 +320,18 @@ export type PlanSetupTask = (typeof PlanSetupTask)[keyof typeof PlanSetupTask];
  * A waiting proposal is `replaced` when a newer change changes the same thing, so the learner
  * never answers two that contradict.
  */
+export const PageRequestKind = { course: "course", exam: "exam" } as const;
+export type PageRequestKind = (typeof PageRequestKind)[keyof typeof PageRequestKind];
+
+export const PageRequestState = {
+  making: "making",
+  ready: "ready",
+  /** No official notice was found or could be read, so the exam has nothing to show. */
+  noNotice: "noNotice",
+  failed: "failed",
+} as const;
+export type PageRequestState = (typeof PageRequestState)[keyof typeof PageRequestState];
+
 export const PlanChangeStatus = {
   proposed: "proposed",
   applied: "applied",

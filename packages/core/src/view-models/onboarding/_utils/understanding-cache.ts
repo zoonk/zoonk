@@ -52,9 +52,18 @@ const understoodGoalSchema = z.object(understoodGoalFields);
 const storedUnderstandingSchema = z.discriminatedUnion("route", [
   z.object({ question: z.string(), route: z.literal("explain") }),
   z.object({ instrument: z.string(), route: z.literal("instrument") }),
-  z.object({ choices: z.array(z.string()), question: z.string(), route: z.literal("unclear") }),
+  z.object({
+    choices: z.array(z.string()),
+    offersMaterial: z.literal(true).optional(),
+    question: z.string(),
+    route: z.literal("unclear"),
+  }),
   z.object({ route: z.literal("unsafe") }),
-  z.strictObject({ goals: z.array(understoodGoalSchema).min(1), route: z.literal("goals") }),
+  z.strictObject({
+    goals: z.array(understoodGoalSchema).min(1),
+    offersMaterial: z.literal(true).optional(),
+    route: z.literal("goals"),
+  }),
 ]) satisfies z.ZodType<GoalUnderstanding>;
 
 /**

@@ -17,10 +17,10 @@ struct AppTabView: View {
       .asksForRating()
       .environment(\.isCoveredByTask, !router.tasks.isEmpty)
       .environment(\.topTabsWidth, topTabsWidth)
-      .fullScreenCover(item: router.task(at: 0)) { route in
+      .presentsCover(item: router.task(at: 0)) { route in
         PresentedTask(route: route, depth: 0)
       }
-      .sheet(item: router.sheet(presentedBy: 0)) { sheet in
+      .presentsSheet(item: router.sheet(presentedBy: 0)) { sheet in
         AppSheetView(sheet: sheet)
           .environment(\.sidebarHasFeedback, tabBarPlacement == .sidebar)
       }

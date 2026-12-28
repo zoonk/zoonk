@@ -12,6 +12,21 @@ export function isLongReading(...texts: (string | null | undefined)[]): boolean 
   );
 }
 
+/** Whether a question comes with something to read or look at, which its title then follows. A recording is heard, not read. */
+export function questionHasSupport({
+  context,
+  image,
+  set,
+  visual,
+}: {
+  context?: string | null;
+  image?: unknown;
+  set?: { listening?: unknown } | null;
+  visual?: unknown;
+}): boolean {
+  return Boolean(context || image || visual || (set && !set.listening));
+}
+
 /**
  * Whether a question gives the learner enough to look at for a side of a tablet (`QuestionPages`):
  * what its set shares, a picture, a chart or a long text or table. A title or a short line isn't, and sits

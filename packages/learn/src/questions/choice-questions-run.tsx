@@ -114,8 +114,8 @@ function QuestionBody({
         <QuestionLead
           media={media}
           question={question}
+          title={{ tabIndex: -1 }}
           withTitle={!drawsOwnTitle(question.format)}
-          tabIndex={-1}
         >
           <QuestionInputs
             key={selected && "dontKnow" in selected ? "skipped" : "answer"}

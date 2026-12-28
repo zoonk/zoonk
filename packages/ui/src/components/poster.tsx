@@ -303,7 +303,7 @@ export function StillPoster({
         </Headline>
         <span className="st-poster-note">{note}</span>
       </div>
-      <Scene height={460} phone={380} width={387}>
+      <Scene height={410} phone={370} width={387}>
         {children}
       </Scene>
     </li>

@@ -114,8 +114,8 @@ private struct SkippedRowView: View {
     if hasItems, isOpen {
       ForEach(row.items) { item in
         SkippedLine(key: item.key, context: context) {
-          Text(verbatim: item.title)
-            .layoutPart(.label, text: Text(verbatim: item.title))
+          Text(withSigns: item.title)
+            .layoutPart(.label, text: Text(withSigns: item.title))
             .typeStyle(.rowTitle)
             .foregroundStyle(.mutedForeground)
             .padding(.leading, 20)
@@ -144,8 +144,8 @@ private struct SkippedRowView: View {
   }
 
   private var title: some View {
-    Text(verbatim: row.name)
-      .layoutPart(.label, text: Text(verbatim: row.name))
+    Text(withSigns: row.name)
+      .layoutPart(.label, text: Text(withSigns: row.name))
       .typeStyle(.rowTitle)
       .foregroundStyle(.mutedForeground)
   }

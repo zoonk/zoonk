@@ -5,7 +5,7 @@ import { settlePlanOpening } from "../../goals/_utils/plan-opening";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { keepSummaryCurrent } from "../../learner/placement/_utils/test-sitting";
 import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
-import { oweDatedPapers, settlePracticeChange } from "../../stops/_utils/study-choice-writes";
+import { oweDatedPapers } from "../../stops/_utils/study-choice-writes";
 import { markPlanWrite } from "../_utils/mark-plan-write";
 import {
   UNDOABLE_KINDS,
@@ -197,7 +197,6 @@ export async function commitPath({
     await maintainChanges({ context, keepsOpenUndo, tx });
 
     const settings = { after: computed.state.settings, before: context.state.settings };
-    await settlePracticeChange(tx, { ...settings, goal: context.goal, today: context.today });
 
     if (context.goal.kind === "exam") {
       await oweDatedPapers(tx, { ...settings, goal: context.goal });

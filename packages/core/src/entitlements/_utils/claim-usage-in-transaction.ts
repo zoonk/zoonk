@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   type TransactionClient,
   type UsageKind,
@@ -11,11 +10,12 @@ import {
 import { type UsageDecision } from "../contract";
 import { getEstimatedCostMicros } from "../limits";
 import { getCompanyCostMicros } from "./admit-sponsor";
-import { findClaimHold, findClaimPayer, toOwnTier } from "./claim-payer";
+import { findClaimPayer, findPaidHold, toOwnTier } from "./claim-payer";
 import { type EntitlementViewer, forSubject } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { type ClaimSubject } from "./find-sponsor";
 import { claimGuestSpend, findGuestSiteId } from "./guest-spend-budget";
+import { readAttempt } from "./usage-attempt";
 import { countUsage } from "./usage-counts";
 
 type UsageClaim = { decision: UsageDecision; recorded: boolean; recordId?: string };
@@ -72,14 +72,11 @@ async function reuseClaim({
   const { kind, targetId } = existing;
 
   if (kind !== "lessonStart" || preparing || existing.countedAt !== null) {
-    const holdId = await findClaimHold({
-      existing,
-      kind: usageKind,
-      now,
-      subject,
-      transaction,
-      viewer,
-    });
+    const { sponsorOrganizationId: organizationId, userId } = existing;
+
+    const holdId =
+      organizationId &&
+      (await findPaidHold(transaction, { kind: usageKind, organizationId, targetId, userId }));
 
     return { decision: toAllowed(holdId), recordId: existing.id, recorded: false };
   }
@@ -136,16 +133,6 @@ async function reuseClaim({
   return { decision: { status: "allowed" }, recordId: existing.id, recorded: true };
 }
 
-/** Retrying a partial answer spends again but does not use a second tutor message. */
-function retriesPaidMessage(existing: UsageRecord | undefined, revision?: number) {
-  return (
-    existing?.kind === "tutorMessage" &&
-    revision !== undefined &&
-    revision > 1 &&
-    revision !== existing.tutorRevision
-  );
-}
-
 /** Takes a guest's cost from the day guests share; an account's has its own allowance. */
 async function takesGuestSpend({
   costMicros,
@@ -165,6 +152,28 @@ async function takesGuestSpend({
     costMicros === 0 ||
     claimGuestSpend({ costMicros, now, organizationId: siteId, transaction })
   );
+}
+
+/** The start a rewrite renews names its writer again, so others who want the lesson join it. */
+async function recordUse({
+  rewritten,
+  transaction,
+  values,
+}: {
+  rewritten?: UsageRecord;
+  transaction: TransactionClient;
+  values: typeof tables.usageRecords.$inferInsert;
+}): Promise<string> {
+  const record = foundRow(await transaction.insert(tables.usageRecords).values(values).returning());
+
+  if (rewritten) {
+    await transaction
+      .update(tables.usageRecords)
+      .set({ generated: true })
+      .where(eq(tables.usageRecords.id, rewritten.id));
+  }
+
+  return record.id;
 }
 
 type NewUse = {
@@ -263,20 +272,24 @@ export async function claimUsageInTransaction({
     where: { kind, targetId, userId: viewer.userId },
   });
 
-  const retry = retriesPaidMessage(existing, tutorRevision);
+  const { holdTarget, recordTarget, retry, rewritten } = readAttempt({
+    existing,
+    generated,
+    targetId,
+    tutorRevision,
+  });
 
   if (existing && !retry) {
     return reuseClaim({ existing, now, preparing, subject, transaction, usageKind: kind, viewer });
   }
 
-  const recordTarget = retry ? randomUUID() : targetId;
   const siteId = await findGuestSiteId({ transaction, viewer });
 
   const { costMicros, decision, sponsorId } = await decideNewUse({
     ...use,
     required: Number(!retry),
     siteId,
-    targetId: recordTarget,
+    targetId: holdTarget,
     viewer,
   });
 
@@ -288,27 +301,26 @@ export async function claimUsageInTransaction({
     return { decision: { status: "signUpRequired" }, recorded: false };
   }
 
-  const record = foundRow(
-    await transaction
-      .insert(tables.usageRecords)
-      .values({
-        costMicros,
-        countedAt: kind === "lessonStart" && !preparing ? now : null,
-        createdAt: now,
-        expiresAt,
-        generated,
-        guestSpendMicros: viewer.isGuest ? costMicros : 0,
-        kind,
-        releasedAt: retry ? now : null,
-        seconds: seconds ?? 0,
-        signings: expiresAt ? 1 : null,
-        sponsorOrganizationId: sponsorId,
-        targetId: recordTarget,
-        tutorRevision,
-        userId: viewer.userId,
-      })
-      .returning(),
-  );
+  const recordId = await recordUse({
+    rewritten,
+    transaction,
+    values: {
+      costMicros,
+      countedAt: kind === "lessonStart" && !preparing ? now : null,
+      createdAt: now,
+      expiresAt,
+      generated,
+      guestSpendMicros: viewer.isGuest ? costMicros : 0,
+      kind,
+      releasedAt: retry ? now : null,
+      seconds: seconds ?? 0,
+      signings: expiresAt ? 1 : null,
+      sponsorOrganizationId: sponsorId,
+      targetId: recordTarget,
+      tutorRevision,
+      userId: viewer.userId,
+    },
+  });
 
-  return { decision, recordId: record.id, recorded: true };
+  return { decision, recordId, recorded: true };
 }

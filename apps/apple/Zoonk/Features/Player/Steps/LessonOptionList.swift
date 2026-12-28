@@ -29,6 +29,8 @@ struct LessonOptionList: View {
   var pickedCorrect: Bool?
   let isLocked: Bool
   var takesNumberKeys = true
+  /// A pick that wasn't it: it's marked, and every option stays open.
+  var missedId: String?
   /// A guess is never wrong: a missed pick says "Your guess".
   var isGuess = false
   /// Picture options are still being drawn: a missing picture shows its placeholder.
@@ -232,7 +234,7 @@ struct LessonOptionList: View {
   /// Main's `getOptionResult`.
   private func result(_ option: LessonOption) -> AnswerOptionResult? {
     guard isChecked else {
-      return nil
+      return option.id == missedId ? .wrong : nil
     }
 
     let picked = option.id == selectedId

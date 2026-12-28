@@ -17,7 +17,7 @@ import { finishMistakePractice } from "../../mistakes/finish-mistake-practice";
 import { getMistakePractice } from "../../mistakes/get-mistake-practice";
 import { pathGoalFixture, pick } from "../../stops/_test-utils/path-goal";
 import { loadGoalNext } from "../../stops/_utils/goal-agenda";
-import { dueSkillFixture } from "../_test-utils/session-goal";
+import { dueSkillFixture, skillQuestionsFixture } from "../_test-utils/session-goal";
 import { type MissionKind } from "./catalog";
 import { loadGoalMissions, loadMissionDocument } from "./goal-missions";
 import { settleMissions } from "./settle-missions";
@@ -59,7 +59,10 @@ async function learner() {
     status: "completed",
   });
 
-  await dueSkillFixture({ skillId: skill.id, userId: user.id });
+  await Promise.all([
+    dueSkillFixture({ skillId: skill.id, userId: user.id }),
+    skillQuestionsFixture(skill.id),
+  ]);
 
   return { ...fixture, earlier };
 }

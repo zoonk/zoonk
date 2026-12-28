@@ -2,6 +2,7 @@ package com.zoonk.android.feature.activities.code
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.zoonk.android.R
@@ -25,6 +26,13 @@ fun ComposeContentTestRule.runCode(
 ) {
     showCode(runs, content)
     onNodeWithText(appString(R.string.activities_code_run)).performClick()
+    waitForPrint()
+}
+
+/** A run's lines land one after another, all within a second, and only then is it judged. */
+fun ComposeTestRule.waitForPrint() {
+    waitForIdle()
+    mainClock.advanceTimeBy(1_500)
     waitForIdle()
 }
 

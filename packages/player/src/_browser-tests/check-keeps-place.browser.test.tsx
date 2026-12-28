@@ -1,11 +1,11 @@
 import { act } from "@testing-library/react";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { commands, page } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { DEVICE_DEFAULTS } from "../_test-utils/device-media";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
-import { type LessonPlayerAdapters, type LessonPlayerAnswer } from "../lesson/lesson-player-types";
+import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { previewAnswer } from "../preview/preview-answers";
 import { previewEntries, previewLesson } from "../preview/preview-catalog";
 import { type PreviewEntry } from "../preview/preview-entry";
@@ -25,26 +25,13 @@ const SIZES = [
   { fontSize: "200%", height: 844, name: "on a phone at 200% text", width: 390 },
 ] as const;
 
-type Size = (typeof SIZES)[number];
-
-/**
- * The rows of a board that may grow on a miss: those whose `wrong` answer, once checked, can't share
- * its line with the right one. Such a row's words take their new lines, the rows under it move down
- * by exactly what it grew, and the board's bottom by all of it.
- */
-type GrowingRows = { rows: string; wrong: string };
-
 /**
  * The places where a check moves text on purpose. Everything else on the screen holds still. With
- * `grows`, only the wrong rows that wrap change, as `GrowingRows` says. With `appends`, a part the
- * check adds at the board's end, and nothing else, moves the board's bottom.
+ * `appends`, a part the check adds at the board's end, and nothing else, moves the board's bottom.
  */
 const MOVES_ON_PURPOSE: readonly {
   appends?: string;
   entries: RegExp;
-  grows?: GrowingRows;
-  /** Set when it moves only at large text. */
-  onlyAtLargeText?: true;
   reason: string;
   within: string;
 }[] = [
@@ -59,35 +46,9 @@ const MOVES_ON_PURPOSE: readonly {
     within: "tbody td:last-child",
   },
   {
-    entries: /^activity-combinationGrid/u,
-    reason:
-      "a wrong square shows the right value where the learner's was, with theirs struck under it in a line every square holds from the start",
-    within: "[data-slot=grid-square]",
-  },
-  {
-    entries: /^activity-processOrder$/u,
-    reason: "the steps slide into the right order, in a list that keeps its size",
-    within: "[data-slides]",
-  },
-  {
-    entries: /^activity-timeline$/u,
-    reason: "the events land on their real dates on the line, which keeps its size",
-    within: "[data-slot=timeline-track]",
-  },
-  {
-    appends: '[aria-label="Your predictions"]',
-    entries: /^activity-codeTracer/u,
-    reason:
-      "predictions the learner made but never stepped past are listed under the code, so the check shows what they said",
-    within: '[aria-label="Your predictions"]',
-  },
-  {
-    entries: /^activity-labeledDiagram$/u,
-    grows: { rows: '[aria-label="Spots to label"] > li', wrong: ".line-through" },
-    onlyAtLargeText: true,
-    reason:
-      "with large text on a phone a wrong spot can't hold the struck name and the right one on its line, so its row grows to show both",
-    within: '[aria-label="Spots to label"]',
+    entries: /^drawn-board$/u,
+    reason: "on a phone the endings share the room over the bar, so none is under it once it grows",
+    within: "[data-slot=drawn-board]",
   },
 ];
 
@@ -197,58 +158,8 @@ async function settledPlaces() {
   return readPlaces();
 }
 
-function rulesFor(entry: PreviewEntry, size: Size) {
-  return MOVES_ON_PURPOSE.filter(
-    (rule) => rule.entries.test(entry.id) && (!rule.onlyAtLargeText || size.fontSize !== "100%"),
-  );
-}
-
-/** How much each of a board's rows grew with the check, counting only the wrong rows that wrap. */
-type RowGrowth = { grown: readonly number[]; rows: readonly Element[]; wraps: readonly boolean[] };
-
-function rowHeights(grows: GrowingRows) {
-  return [...document.querySelectorAll(grows.rows)].map(
-    (row) => row.getBoundingClientRect().height,
-  );
-}
-
-/** A wrong answer whose right one starts under it, not beside it. */
-function wraps(row: Element, wrong: string) {
-  const struck = row.querySelector(wrong);
-  const right = struck?.nextElementSibling;
-
-  return (
-    struck !== null &&
-    right !== null &&
-    right !== undefined &&
-    right.getBoundingClientRect().top >= struck.getBoundingClientRect().bottom - 1
-  );
-}
-
-function rowGrowth(grows: GrowingRows, before: readonly number[]): RowGrowth {
-  const rows = [...document.querySelectorAll(grows.rows)];
-  const wrapping = rows.map((row) => wraps(row, grows.wrong));
-
-  const grown = rows.map((row, index) =>
-    wrapping[index] ? Math.max(0, row.getBoundingClientRect().height - (before[index] ?? 0)) : 0,
-  );
-
-  return { grown, rows, wraps: wrapping };
-}
-
-function sum(values: readonly number[]) {
-  return values.reduce((total, value) => total + value, 0);
-}
-
-/** Text in a row that wraps takes its new line; text under it moves by exactly what grew above. */
-function isGrownInto(growth: RowGrowth, node: Node, moved: number) {
-  const index = growth.rows.findIndex((row) => row.contains(node));
-
-  if (index === -1) {
-    return false;
-  }
-
-  return growth.wraps[index] === true || Math.abs(moved - sum(growth.grown.slice(0, index))) < 1;
+function rulesFor(entry: PreviewEntry) {
+  return MOVES_ON_PURPOSE.filter((rule) => rule.entries.test(entry.id));
 }
 
 function isMovedOnPurpose({
@@ -256,13 +167,11 @@ function isMovedOnPurpose({
   growth,
   moved,
   now,
-  size,
 }: {
   entry: PreviewEntry;
-  growth: RowGrowth | null;
+  growth: number | null;
   moved: number;
   now: Place;
-  size: Size;
 }) {
   // A sort's separate debrief drops the move controls and the empty correction lines. Its
   // rows can close up, but its source stays in place and a normal check still holds every row.
@@ -277,15 +186,11 @@ function isMovedOnPurpose({
     }
   }
 
-  if (growth && now.node instanceof Element && now.node.matches(BOARD)) {
-    return moved > 0 && Math.abs(moved - sum(growth.grown)) < 1;
+  if (growth !== null && now.node instanceof Element && now.node.matches(BOARD)) {
+    return moved > 0 && Math.abs(moved - growth) < 1;
   }
 
-  return rulesFor(entry, size).some(
-    (rule) =>
-      now.node.parentElement?.closest(rule.within) &&
-      (!rule.grows || (growth !== null && isGrownInto(growth, now.node, moved))),
-  );
+  return rulesFor(entry).some((rule) => now.node.parentElement?.closest(rule.within));
 }
 
 /**
@@ -322,19 +227,17 @@ function movedText({
   before,
   entry,
   growth,
-  size,
 }: {
   after: readonly Place[];
   before: readonly Place[];
   entry: PreviewEntry;
-  growth: RowGrowth | null;
-  size: Size;
+  growth: number | null;
 }) {
   return before.flatMap((place) => {
     const now = placeAfter({ after, before, place });
     const moved = now ? now.top - place.top : 0;
 
-    if (!now || Math.abs(moved) < 1 || isMovedOnPurpose({ entry, growth, moved, now, size })) {
+    if (!now || Math.abs(moved) < 1 || isMovedOnPurpose({ entry, growth, moved, now })) {
       return [];
     }
 
@@ -360,11 +263,14 @@ function isJudged() {
   return verdict !== null || mainAction()?.textContent.startsWith("Try again") === true;
 }
 
+/** A chord or a short tune sounds to its end before it's judged. */
+const RING_LIMIT_MS = 6000;
+
 /** A board judged pair by pair has no Check: with its pairs made, its action waits as Continue. */
 async function check() {
-  await press(/^(?:Check|Continue|See answer|Send)/u);
+  await press(/^(?:Check|Continue|Play it|See answer|See result|Send|Test it)/u);
 
-  await expect.poll(isJudged, { interval: 10 }).toBe(true);
+  await expect.poll(isJudged, { interval: 10, timeout: RING_LIMIT_MS }).toBe(true);
 
   return settledPlaces();
 }
@@ -403,7 +309,7 @@ function adaptersFor(lesson: PlayableLibraryLesson, missed: boolean): LessonPlay
 }
 
 /** A part the check added at the board's end grows it by its height and the gap above it. */
-function appendedGrowth(appends: string): RowGrowth | null {
+function appendedGrowth(appends: string): number | null {
   const added = document.querySelector(appends);
   const above = added?.previousElementSibling;
 
@@ -412,38 +318,24 @@ function appendedGrowth(appends: string): RowGrowth | null {
   }
 
   const { bottom } = added.getBoundingClientRect();
-  return { grown: [bottom - above.getBoundingClientRect().bottom], rows: [added], wraps: [true] };
+  return bottom - above.getBoundingClientRect().bottom;
 }
 
 /** The text that moved when the answer on the screen was checked. */
-async function checkOnce({ entry, size }: { entry: PreviewEntry; size: Size }) {
-  const rules = rulesFor(entry, size);
-  const grows = rules.find((rule) => rule.grows)?.grows;
-  const appends = rules.find((rule) => rule.appends)?.appends;
+async function checkOnce(entry: PreviewEntry) {
+  const appends = rulesFor(entry).find((rule) => rule.appends)?.appends;
   const before = await settledPlaces();
-  const heights = grows ? rowHeights(grows) : [];
   const isAppended = appends !== undefined && document.querySelector(appends) === null;
   const after = await check();
-  const growth = grows ? rowGrowth(grows, heights) : null;
   const appended = isAppended ? appendedGrowth(appends) : null;
 
-  return movedText({ after, before, entry, growth: growth ?? appended, size });
+  return movedText({ after, before, entry, growth: appended });
 }
 
-async function checkHeldAnswer({
-  entry,
-  held,
-  missed,
-  size,
-}: {
-  entry: PreviewEntry;
-  held?: LessonPlayerAnswer;
-  missed: boolean;
-  size: Size;
-}) {
+async function checkHeldAnswer({ entry, missed }: { entry: PreviewEntry; missed: boolean }) {
   const lesson = previewLesson(entry, missed ? "missed" : "checked");
   const [first] = lesson.steps;
-  const firstAnswer = held ?? (first && previewAnswer({ missed, step: first }));
+  const firstAnswer = first && previewAnswer({ missed, step: first });
 
   const adapters = adaptersFor(lesson, missed);
 
@@ -459,7 +351,7 @@ async function checkHeldAnswer({
     });
   }
 
-  const moved = await checkOnce({ entry, size });
+  const moved = await checkOnce(entry);
 
   if (!mainAction()?.textContent.startsWith("Try again")) {
     return moved;
@@ -467,65 +359,50 @@ async function checkHeldAnswer({
 
   await press(/^Try again/u);
 
-  await expect.poll(() => mainAction()?.textContent, { interval: 10 }).toMatch(/^(?:Check|Send)/u);
+  await expect
+    .poll(() => mainAction()?.textContent, { interval: 10 })
+    .toMatch(/^(?:Check|Play it|Send)/u);
 
-  return [...moved, ...(await checkOnce({ entry, size }))];
+  return [...moved, ...(await checkOnce(entry))];
 }
-
-/**
- * Misses that show more than the preview's own: marks that need every entry in the key.
- */
-const MORE_MISSES: Readonly<Record<string, { held: LessonPlayerAnswer; try: string }>> = {
-  "activity-sourceComparison": {
-    held: { answer: { ids: ["p2", "p1b"], kind: "selection" }, kind: "activity" },
-    try: "a miss needing every key entry",
-  },
-};
 
 /** Variants whose check runs through the same code as another entry here. */
 const SAME_CHECK_AS_ANOTHER = new Set([
   "activity-formulaModel-calculator",
-  "activity-guessReveal-money",
-  "activity-guessReveal-moneyMillions",
   "activity-patternTester-spreadsheet",
   "language-listening-sound",
 ]);
 
-function casesFor(entry: PreviewEntry, size: Size) {
-  if (SAME_CHECK_AS_ANOTHER.has(entry.id)) {
+/**
+ * Tools answered by using them (a line run, a step tapped, a rhythm played), so no answer held from
+ * outside can be checked. Their own tests play them.
+ */
+const ANSWERED_BY_USE =
+  /^(?:activity|tool)-(?:codeRunner|codeTracer|processOrder|rhythmTapper|sqlPlayground|timeline)|^tool-matchPairs$|byEar(?:Choice)?$|ByEar$/u;
+
+function casesFor(entry: PreviewEntry) {
+  if (SAME_CHECK_AS_ANOTHER.has(entry.id) || ANSWERED_BY_USE.test(entry.id)) {
     return [];
   }
 
-  const more = MORE_MISSES[entry.id];
-
-  const tries: readonly {
-    held?: LessonPlayerAnswer;
-    missed: boolean;
-    state: "checked" | "missed";
-    try: string;
-  }[] = [
+  const tries: readonly { missed: boolean; state: "checked" | "missed"; try: string }[] = [
     { missed: false, state: "checked", try: "a right answer" },
     { missed: true, state: "missed", try: "a miss" },
-    ...(more ? [{ ...more, missed: true, state: "missed" as const }] : []),
   ];
 
   return tries
     .filter((item) => entry.states.includes(item.state))
-    .map((item) => ({ ...item, entry, id: entry.id, size }));
+    .map((item) => ({ ...item, entry, id: entry.id }));
 }
-
-/** A rhythm is tapped after the sound's set-up, which a learner who skipped it never sees again. */
-const DEVICE_DELAY_KEY = "zoonk:rhythm-device-delay";
 
 describe("what's on a question's screen when its answer is checked", () => {
   beforeAll(async () => {
     await commands.emulateMedia({ reducedMotion: "reduce" });
+    // The browser starts sound only once somebody has pressed something, which these checks don't do for real.
+    await userEvent.click(document.body);
   });
 
-  beforeEach(() => localStorage.setItem(DEVICE_DELAY_KEY, "skipped"));
-
   afterEach(() => {
-    localStorage.removeItem(DEVICE_DELAY_KEY);
     vi.restoreAllMocks();
   });
 
@@ -540,11 +417,11 @@ describe("what's on a question's screen when its answer is checked", () => {
       await page.viewport(size.width, size.height);
     });
 
-    it.each(previewEntries.flatMap((entry) => casesFor(entry, size)))(
+    it.each(previewEntries.flatMap((entry) => casesFor(entry)))(
       "stays where it was: $id, $try",
-      async ({ entry, held, missed }) => {
+      async ({ entry, missed }) => {
         vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
-        const moved = await checkHeldAnswer({ entry, held, missed, size });
+        const moved = await checkHeldAnswer({ entry, missed });
 
         expect(moved).toStrictEqual([]);
       },

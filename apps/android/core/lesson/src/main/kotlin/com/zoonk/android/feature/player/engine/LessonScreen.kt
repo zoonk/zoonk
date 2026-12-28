@@ -2,7 +2,11 @@ package com.zoonk.android.feature.player.engine
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.activities.PracticeTurn
+import com.zoonk.android.feature.activities.answersOnTouch
+import com.zoonk.android.feature.activities.checksItself
 import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.activities.isHandsOn
+import com.zoonk.android.feature.activities.isShownFirst
 import com.zoonk.android.feature.activities.play.PlayWork
 import com.zoonk.android.feature.activities.play.partSegments
 import com.zoonk.android.feature.activities.play.playSet
@@ -12,11 +16,12 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.feature.player.steps.renderer
+import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.TaskSegment
 
 enum class PrimaryLabel { Start, SeeResult, Check, Continue, NextStep, SeeAnswer, Send, TryAgain }
 
-/** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
+/** [words] name what pressing it does to the screen's drawing. [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
 data class PrimaryAction(
     val isCheck: Boolean,
@@ -25,6 +30,7 @@ data class PrimaryAction(
     val enabled: Boolean = true,
     val reveals: Boolean = false,
     val turn: PracticeTurn? = null,
+    val words: String? = null,
 )
 
 /**
@@ -53,11 +59,9 @@ val LessonStep.isMatchBoard: Boolean
 
 private const val MATCH_PAIRS = "matchPairs"
 
-/** Main's self-checking screens: a match board checks each pair as it's made, and a code runner the run that prints its output. */
+/** Main's self-checking screens: a match board checks each pair as it's made, a drawn board each tap, and some tools their last move. */
 private val LessonStep.checksItself: Boolean
-    get() = isMatchBoard || (content as? StepContent.Activity)?.frame?.template == CODE_RUNNER
-
-private const val CODE_RUNNER = "codeRunner"
+    get() = isMatchBoard || isDrawnBoard || (content as? StepContent.Activity)?.frame?.checksItself == true
 
 private fun LessonAnswer?.isReady(): Boolean =
     when (this) {
@@ -77,9 +81,16 @@ private fun LessonPlayerState.readLabel(step: LessonStep): PrimaryLabel {
 private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (phase == LessonPhase.Completed || run is LessonRun.Refused) return null
     if (phase == LessonPhase.Feedback) return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue)
-    if (bridge) return PrimaryAction(false, PrimaryLabel.Start)
+    val tool = step.content as? StepContent.Activity
+    if (bridge) return PrimaryAction(false, if (tool?.frame?.isHandsOn == true) PrimaryLabel.Continue else PrimaryLabel.Start)
+    // Where touching is the answer, touching again is the next try: there's nothing to press first.
+    if (missedTry != null && tool?.answersOnTouch == true) return PrimaryAction(true, PrimaryLabel.Continue, enabled = false)
     if (missedTry != null) return PrimaryAction(isCheck = false, label = PrimaryLabel.TryAgain)
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
+    if (waitsForDrawing(step)) {
+        val press = step.drawnPlay?.press
+        return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue, words = press)
+    }
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 
     if (step.practice != null) {
@@ -98,7 +109,11 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
         if (turn != null) return PrimaryAction(false, PrimaryLabel.SeeResult, enabled = !step.isRequiredPictureDrawing, turn = turn)
         return PrimaryAction(
             true,
-            if (step.exploration && !notebook) PrimaryLabel.SeeResult else PrimaryLabel.Check,
+            when {
+                step.exploration && !notebook -> PrimaryLabel.SeeResult
+                step.checksItself || (task.answersOnTouch && !notebook) -> PrimaryLabel.Continue
+                else -> PrimaryLabel.Check
+            },
             enabled = !step.isRequiredPictureDrawing && step.practiceReady(answers[step.id]),
         )
     }
@@ -162,7 +177,7 @@ private fun LessonPlayerState.segment(index: Int): TaskSegment {
     }
 }
 
-/** A practice's exercise is one segment, and a set played on an instrument one for each of its parts. */
+/** The work is one segment and its result lands on it, and a set played on an instrument one for each of its parts. */
 private fun LessonPlayerState.exerciseSegments(
     stepId: String,
     segment: TaskSegment,
@@ -173,33 +188,30 @@ private fun LessonPlayerState.exerciseSegments(
     return partSegments(parts.size, current)
 }
 
+private fun LessonPlayerState.segments(index: Int): List<TaskSegment> {
+    val id = queue[index]
+    val status = segment(index)
+    boardSegments(id, status)?.let { return it }
+    val task = steps[id]?.takeIf { it.practice != null }?.content as? StepContent.Activity
+    return when {
+        task == null || queue.indexOf(id) != index -> listOf(status)
+        !task.isShownFirst -> exerciseSegments(id, status)
+        status == TaskSegment.Ahead -> listOf(status) + exerciseSegments(id, status)
+        status == TaskSegment.Current && bridge -> listOf(status) + exerciseSegments(id, TaskSegment.Ahead)
+        else -> listOf(TaskSegment.Done) + exerciseSegments(id, status)
+    }
+}
+
+private val JUDGED = setOf(TaskSegment.Right, TaskSegment.Almost, TaskSegment.Wrong)
+
+/** How the lesson went. A drawn board asks about several things on one screen, so each of its first taps counts. */
+fun LessonPlayerState.score(): MomentScore {
+    val answered = queue.indices.flatMap { segments(it) }.filter { it in JUDGED }
+    return MomentScore(answered = answered.size, correct = answered.count { it == TaskSegment.Right })
+}
+
 private fun LessonPlayerState.segments(): List<TaskSegment> =
-    queue.indices.flatMap { index ->
-        val id = queue[index]
-        val status = segment(index)
-        when {
-            steps[id]?.practice == null || queue.indexOf(id) != index -> {
-                listOf(status)
-            }
-
-            status == TaskSegment.Ahead -> {
-                listOf(status) + exerciseSegments(id, status) + status
-            }
-
-            status == TaskSegment.Current && bridge -> {
-                listOf(status) + exerciseSegments(id, TaskSegment.Ahead) + TaskSegment.Ahead
-            }
-
-            status == TaskSegment.Current -> {
-                listOf(TaskSegment.Done) + exerciseSegments(id, status) + TaskSegment.Ahead
-            }
-
-            else -> {
-                listOf(TaskSegment.Done) + exerciseSegments(id, status) +
-                    if (index == position && phase != LessonPhase.Completed) TaskSegment.Current else TaskSegment.Done
-            }
-        }
-    } + listOfNotNull(TaskSegment.Ahead.takeIf { isMapAhead && phase != LessonPhase.Completed })
+    queue.indices.flatMap(::segments) + listOfNotNull(TaskSegment.Ahead.takeIf { isMapAhead && phase != LessonPhase.Completed })
 
 fun LessonPlayerState.screen(): LessonScreen {
     val step = if (phase == LessonPhase.Completed) null else currentStep
@@ -216,7 +228,7 @@ fun LessonPlayerState.screen(): LessonScreen {
         canGoBack = original != null || (step != null && canGoBack),
         canGoForward =
             step != null && run !is LessonRun.Refused &&
-                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && (step.isReadStep || bridge))),
+                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && (step.isReadStep || bridge) && !waitsForDrawing(step))),
         canKnowThis = isPlaying && quickCheck == null && step?.content is StepContent.Explanation && quickCheckQueue().isNotEmpty(),
         hyperdriveStreak = if (original == null && phase == LessonPhase.Feedback && step != null) hyperdriveStreak(step.id) else null,
         quickCheck = quickCheck?.let { position to queue.size },

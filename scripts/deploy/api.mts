@@ -125,3 +125,27 @@ export async function waitFor<T>({
   await setTimeout(intervalMs);
   return waitFor({ check, deadline, description, intervalMs });
 }
+
+/** Lets every task finish before one that failed throws, so it never stops the others halfway. */
+export async function finishAll<T>({
+  failure,
+  tasks,
+}: {
+  failure: string;
+  tasks: Promise<T>[];
+}): Promise<T[]> {
+  const results = await Promise.allSettled(tasks);
+  const failures = results.filter((result) => result.status === "rejected");
+
+  if (failures.length > 0) {
+    throw new AggregateError(
+      failures.map((result) => {
+        const error: unknown = result.reason;
+        return error;
+      }),
+      `${failures.length} ${failure}`,
+    );
+  }
+
+  return results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+}

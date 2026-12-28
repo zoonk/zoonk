@@ -56,15 +56,15 @@ test.describe("Journey", () => {
     ).resolves.toMatchObject({ planRevealedAt: expect.any(Date) });
   });
 
-  test("practice taken out of the plan and weekly mocks stay as the learner set them", async ({
+  test("the review taken out of the plan and weekly mocks stay as the learner set them", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
       const editor = await openEditor(page);
 
-      await editor.getByRole("combobox", { exact: true, name: "Practice" }).selectOption("Off");
+      await editor.getByRole("combobox", { exact: true, name: "Review" }).selectOption("Off");
 
-      await expect(editor.getByText("No practice after your lessons.")).toBeVisible();
+      await expect(editor.getByText("Your daily review is paused.")).toBeVisible();
 
       await editor.getByRole("combobox", { name: "Mock exams" }).selectOption("Weekly");
 
@@ -72,7 +72,7 @@ test.describe("Journey", () => {
 
       await openEditor(page);
 
-      await expect(editor.getByRole("combobox", { exact: true, name: "Practice" })).toHaveValue(
+      await expect(editor.getByRole("combobox", { exact: true, name: "Review" })).toHaveValue(
         "off",
       );
 
@@ -81,7 +81,7 @@ test.describe("Journey", () => {
       await expect(
         db.query.plans.findFirst({ where: { goalId: user.goalId } }).then(foundRow),
       ).resolves.toMatchObject({
-        settings: { mocks: { cadence: "weekly" }, practice: { amount: "off" } },
+        settings: { mocks: { cadence: "weekly" }, review: { off: true } },
       });
     });
   });

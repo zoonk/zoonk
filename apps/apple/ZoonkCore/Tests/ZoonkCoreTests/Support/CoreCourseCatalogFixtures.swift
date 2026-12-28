@@ -34,7 +34,6 @@ extension Course {
       CourseEdition(
         id: "00000000-0000-7000-8000-000000000009", language: "pt", title: "Astronomia"),
     ],
-    examplePlan: CoursePlanExample(chapterAreas: nil),
     id: CourseSummary.testFixture.id,
     imageURL: CourseSummary.testFixture.imageURL,
     landingPage: CourseLandingPage(
@@ -48,6 +47,53 @@ extension Course {
     slug: "astronomy",
     targetLanguage: nil,
     title: "Astronomy")
+}
+
+extension ExamPage {
+  static let testFixture = ExamPage(
+    board: "Testing Board",
+    examDate: "2027-03-14",
+    examDateExpected: false,
+    noticeURL: URL(string: "https://exam.example/guide.pdf"),
+    parts: [
+      Part(
+        choices: [], name: "General knowledge", questions: 20,
+        subjects: [
+          Subject(
+            name: "Reading", onlyFor: [], questions: 10, topics: ["Main ideas", "Word meaning"]),
+          Subject(name: "Logic", onlyFor: ["Accounting"], questions: 10, topics: ["Sets"]),
+        ]),
+      Part(
+        choices: [
+          Choice(
+            fewest: 1, name: "Specialty",
+            options: [
+              Subject(name: "Accounting", onlyFor: [], questions: 40, topics: ["Balance sheets"]),
+              Subject(name: "Law", onlyFor: [], questions: 40, topics: ["Contracts"]),
+            ], take: 1)
+        ], name: "Specific knowledge", questions: 40, subjects: []),
+    ])
+}
+
+extension Course {
+  /// An exam's page: it has no chapters of its own.
+  static let examTestFixture = Course(
+    categories: [.exams],
+    description: "The entrance exam, topic by topic.",
+    editions: [],
+    exam: .testFixture,
+    isExam: true,
+    id: "00000000-0000-7000-8000-000000000010",
+    imageURL: nil,
+    landingPage: nil,
+    language: "en",
+    languageFlag: nil,
+    levels: [],
+    organization: CourseOrganization(slug: "zoonk"),
+    quickTestMinutes: 2,
+    slug: "entrance-exam",
+    targetLanguage: nil,
+    title: "Entrance Exam")
 }
 
 extension CourseChapter {

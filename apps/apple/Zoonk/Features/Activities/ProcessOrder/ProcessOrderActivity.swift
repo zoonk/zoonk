@@ -2,15 +2,8 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let processOrder = ActivityRenderer(
-    template: "processOrder",
+    template: "processOrder", continuesAfterCheck: true,
     expected: { .order($0.steps.map(\.id)) },
-    explain: { (checked: ActivityChecked, fields: ProcessOrderFields) in
-      guard !checked.isCorrect || fields.steps.contains(where: { $0.why != nil }) else {
-        return nil
-      }
-
-      return AnyView(ProcessOrderExplain(fields: fields, answer: checked.answer))
-    },
     canvas: { context, fields in
       ProcessOrderCanvas(fields: fields, context: context)
     }
@@ -39,139 +32,176 @@ struct ProcessOrderFields: Decodable, Hashable, Sendable {
   let steps: [Step]
 }
 
+/// The steps of something, out of order. The learner taps what comes next: a right one goes to its
+/// place, and one that comes later says what it needs first.
 private struct ProcessOrderCanvas: View {
   let fields: ProcessOrderFields
   let context: ActivityCanvasContext
 
-  @ActivityState private var order: [String]
-  @ActivityState("selectedId") private var selectedId: String? = nil
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @ActivityState("placed") private var kept = 0
+  @State private var missedId: String?
+  @State private var misses = 0
 
-  init(fields: ProcessOrderFields, context: ActivityCanvasContext) {
-    self.fields = fields
-    self.context = context
+  private var placed: Int { context.phase == .answering ? kept : fields.steps.count }
 
+  /// Shuffled the same way on every visit.
+  private var waiting: [ProcessOrderFields.Step] {
     let prompt =
       context.payload["prompt"].flatMap { if case .string(let text) = $0 { text } else { nil } }
       ?? ""
-    _order = ActivityState(
-      wrappedValue: context.answer?.ids
-        ?? ProcessOrder.shuffled(
-          fields.steps, seed: "\(prompt):\(fields.steps.map(\.id).joined(separator: ","))"
-        )
-        .map(\.id), "order")
+    let done = Set(fields.steps.prefix(placed).map(\.id))
+    return ProcessOrder.shuffled(
+      fields.steps, seed: "\(prompt):\(fields.steps.map(\.id).joined(separator: ","))"
+    ).filter { !done.contains($0.id) }
   }
 
   var body: some View {
-    switch context.phase {
-    case .answering, .checked:
-      steps
-    case .explore:
-      explore
-    }
-  }
+    let steps = Array(fields.steps.prefix(placed)) + waiting
 
-  /// The learner's order; after the check, the right one, each step saying where the learner had it.
-  private var steps: some View {
-    let byId = Dictionary(fields.steps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    let results = Dictionary(
-      ProcessOrder.results(expected: fields.steps.map(\.id), order: context.answer?.ids ?? []).map {
-        ($0.id, OrderStepCheck(position: $0.position, had: $0.learnerPosition))
-      }, uniquingKeysWith: { first, _ in first })
-
-    return OrderSteps(
-      order: context.phase.isChecked ? fields.steps.map(\.id) : order, selectedId: $selectedId,
-      text: { byId[$0]?.text }, icon: { byId[$0]?.icon?.name },
-      checked: context.phase.isChecked ? { results[$0] } : nil,
-      onReorder: { moved in
-        order = moved
-        context.setAnswer(.order(moved))
-      })
-  }
-
-  private var explore: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      ForEach(Array(fields.steps.enumerated()), id: \.element.id) { index, step in
-        ProcessStepRow(position: index + 1, icon: step.icon?.name, mark: .plain) {
-          VStack(alignment: .leading, spacing: 4) {
-            LessonRichText(step.text)
-              .typeWeight(.medium)
-            if let why = step.why {
-              LessonRichText(why)
-                .foregroundStyle(.mutedForeground)
-            }
+    VStack(spacing: 8) {
+      ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+        if index < placed {
+          row(step, number: index + 1)
+            .accessibilityElement(children: .combine)
+        } else {
+          Button {
+            pick(step)
+          } label: {
+            row(step, number: nil)
           }
+          .buttonStyle(.plain)
+          .modifier(PickKey(index: index - placed))
+          .accessibilityLabel(
+            Text(
+              "Step \(placed + 1): \(LessonRichText.spoken(step.text))", tableName: "Activities"))
         }
-        .typeStyle(.body)
-        .padding(12)
-        .background(Color.boxBackground, in: .rect(cornerRadius: Radius.xl))
-        .accessibilityElement(children: .combine)
       }
     }
+    .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: placed)
+    .overlay {
+      if context.phase == .answering, placed == 0, missedId == nil {
+        GeometryReader { box in
+          ToolHand(through: [CGPoint(x: 0, y: 60), CGPoint(x: 0, y: 116)], isChoice: true)
+            .offset(x: box.size.width * 2 / 3, y: 28)
+        }
+      }
+    }
+    .practiceProgress(placed, failed: misses > 0)
+    .toolSaid(said)
+  }
+
+  private var said: ToolInBar.Said? {
+    guard context.phase == .answering,
+      let missed = fields.steps.first(where: { $0.id == missedId })
+    else { return nil }
+    var said = ToolInBar.Said(
+      word: String(
+        localized: "Something comes first", table: "Activities",
+        comment:
+          "Said when the learner picked a step of a process too early: other steps come before it."),
+      text: missed.why ?? context.lastHint)
+    said.attempt = misses
+    return said
+  }
+
+  private func row(_ step: ProcessOrderFields.Step, number: Int?) -> some View {
+    ProcessStepLine(
+      number: number, icon: step.icon?.name,
+      line: step.id == missedId ? .wrong : number != nil && context.phase != .explore ? .right : nil
+    ) {
+      LessonRichText(step.text)
+        .typeWeight(.medium)
+      if context.phase == .explore, let why = step.why {
+        LessonRichText(why)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+  }
+
+  private func pick(_ step: ProcessOrderFields.Step) {
+    guard step.id == fields.steps[placed].id else {
+      missedId = step.id
+      misses += 1
+      return
+    }
+
+    missedId = nil
+    // With one left, there's nothing to choose.
+    let isWhole = placed + 2 >= fields.steps.count
+    announcePolitely(
+      String(
+        localized: "\(LessonRichText.spoken(step.text)) is now step \(placed + 1).",
+        table: "Activities", locale: .appLanguage,
+        comment: "VoiceOver, after a step of a process moves"))
+    kept = isWhole ? fields.steps.count : placed + 1
+
+    if isWhole { context.complete(.order(fields.steps.map(\.id))) }
   }
 }
 
-/// Main's `ProcessOrderExplain`: each step in the right order with why it comes there, and where
-/// the learner had put it.
-private struct ProcessOrderExplain: View {
-  let fields: ProcessOrderFields
-  let answer: ActivityAnswer?
+/// A step of a process: its place once it has one, its icon and its words.
+private struct ProcessStepLine<Words: View>: View {
+  enum Line {
+    case right, wrong
+  }
+
+  @ScaledMetric(relativeTo: .subheadline) private var badge = 28.0
+
+  let number: Int?
+  let icon: String?
+  let line: Line?
+  @ViewBuilder let words: Words
 
   var body: some View {
-    let results = ProcessOrder.results(
-      expected: fields.steps.map(\.id), order: answer?.ids ?? [])
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
 
-    ActivityExplainLines(
-      label: Text(
-        "The right order", tableName: "Activities")
-    ) {
-      ForEach(Array(fields.steps.enumerated()), id: \.element.id) { index, step in
-        let had = results[index].learnerPosition
+    HStack(spacing: 12) {
+      if let number {
+        Text(number, format: .number)
+          .typeStyle(.note.weight(.semibold).monospaced())
+          .foregroundStyle(Color(.background))
+          .frame(width: badge, height: badge)
+          .background(Color(.foreground), in: .circle)
+      }
 
-        ActivityExplainLine {
-          ActivityExplainNumber(number: index + 1)
-        } title: {
-          VStack(alignment: .leading, spacing: 2) {
-            LessonRichText(step.text)
+      if let symbol = ProcessIcons.symbol(for: icon) {
+        // In one square box, as Lucide draws every icon, so a wide one (a battery) isn't wider.
+        Image(systemName: symbol)
+          .resizable()
+          .scaledToFit()
+          .foregroundStyle(.mutedForeground)
+          .frame(width: badge * 0.65, height: badge * 0.65)
+          .accessibilityHidden(true)
+      }
 
-            if let had, had != index + 1 {
-              Text(
-                "You had it at \(had)", tableName: "Activities"
-              )
-              .typeStyle(.meta)
-              .foregroundStyle(.destructiveText)
-            }
-          }
-        } note: {
-          if let why = step.why {
-            LessonRichText(why)
-          }
-        }
+      VStack(alignment: .leading, spacing: 4) { words }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(.leading)
+    }
+    .typeStyle(.body)
+    .padding(12)
+    .frame(minHeight: 52)
+    .background(line == .wrong ? Color.destructive.opacity(0.1) : .clear, in: shape)
+    .background(.boxBackground, in: shape)
+    .overlay {
+      switch line {
+      case .right: shape.strokeBorder(Color.success, lineWidth: 2)
+      case .wrong: shape.strokeBorder(Color.destructive, lineWidth: 2)
+      case nil: shape.strokeBorder(Color(.border))
       }
     }
+    .contentShape(shape)
   }
 }
 
 /// Mirrors main's `process-order-model`.
 enum ProcessOrder {
-  struct StepResult: Hashable {
-    let id: String
-    /// Where the learner put the step, 1-based, or nil when it isn't in their order.
-    let learnerPosition: Int?
-    let position: Int
-  }
-
   /// The steps as the learner first sees them: shuffled the same way on every visit, and never
   /// already in the right order, so there is always something to do.
   static func shuffled<Step: Identifiable>(_ steps: [Step], seed: String) -> [Step] {
     let shuffled = SeededShuffle.shuffled(steps, seed: seed)
     let isInOrder = zip(shuffled, steps).allSatisfy { $0.id == $1.id }
     return isInOrder ? Array(shuffled.dropFirst() + shuffled.prefix(1)) : shuffled
-  }
-
-  static func results(expected: [String], order: [String]) -> [StepResult] {
-    expected.enumerated().map { index, id in
-      StepResult(
-        id: id, learnerPosition: order.firstIndex(of: id).map { $0 + 1 }, position: index + 1)
-    }
   }
 }

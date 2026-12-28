@@ -11,20 +11,34 @@ import {
 } from "@zoonk/db";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { lockAiCeiling } from "../../teams/money/_utils/ai-ceiling";
-import { HOLD_LIFE_MS, type HoldWork, PERSON_DAY_STARTS, toWorkKey } from "./_utils/bill-amounts";
+import {
+  HOLD_LIFE_MS,
+  type HoldWork,
+  MICROS_PER_DOLLAR,
+  PERSON_DAY_STARTS,
+  toWorkKey,
+} from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { listHeld } from "./_utils/held";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
-import { type Room, getCeilingRoom, getLimitRoom, openPeriod } from "./_utils/period";
+import { type Room, getCeilingRoom, getLimitRoom, openPeriod, readAiPrice } from "./_utils/period";
 
-export type HoldAsk = {
+/** What the work is expected to cost us, or an amount the company pays as it is. */
+export type HoldAmount = { costMicros: number } | { micros: number };
+
+export type HoldAsk = HoldAmount & {
   id: string;
-  micros: number;
   /** A practice is paid as it goes, unless it's one that's written or tested before anybody has it. */
   onceMade?: boolean;
   work: HoldWork;
 };
+
+function toMicros(amount: HoldAmount, aiPriceMicros: number): number {
+  return "micros" in amount
+    ? amount.micros
+    : Math.ceil((amount.costMicros * aiPriceMicros) / MICROS_PER_DOLLAR);
+}
 
 /** What a company of Teams pays for once it's there. A company with a public page pays for each call. */
 const MADE = new Set<HoldWork>(["goal", "lesson", "map", "outline", "system"]);
@@ -89,6 +103,8 @@ type HoldInput = {
   lessonId?: string | null;
   /** A law or a date asks for it, so it starts on a full limit and is billed above it. */
   mustStart?: boolean;
+  /** What it goes on to start by itself, which the bill must have room for too. */
+  nextMicros?: number;
   now: Date;
   organizationId: string;
   /** The least the bill must have room for, when that's more than the work itself. */
@@ -100,7 +116,8 @@ type HoldInput = {
 
 /**
  * `full`: the company's limit has no room. `paused`: ours has none, until its first bill is paid. `personFull`:
- * this person started all they can today on its bill. `unpaid`: it has no open bill to put the work on.
+ * this person started all they can today on its bill. `unpaid`: it has no open bill to put the work on, or no AI
+ * price yet.
  */
 export type PlacedHolds =
   | { ids: string[]; status: "held" }
@@ -164,6 +181,7 @@ export async function placeHolds(
     goalId,
     lessonId,
     mustStart = false,
+    nextMicros = 0,
     now,
     organizationId,
     roomMicros = 0,
@@ -192,21 +210,28 @@ export async function placeHolds(
   }
 
   const period = await openPeriod(tx, { now, organizationId });
+  const aiPriceMicros = period && (await readAiPrice(tx, period));
 
-  if (!period) {
+  if (!period || aiPriceMicros === null) {
     return { status: "unpaid" };
   }
 
   // First, so what died gives its part back and what it cost is ours in the same sums.
   await releaseStaleHolds(tx, { now, organizationId });
   const terms = await readTermsToHold(tx, organizationId);
-  const held = await listHeld(tx, [organizationId]);
-  const micros = fresh.reduce((sum, ask) => sum + ask.micros, 0);
-  const asked = { held, micros: Math.max(micros, roomMicros), period, terms };
-  const stop = findStop(asked);
 
-  const goesOn = started || mustStart;
-  const refused = (goesOn ? null : stop) ?? findLastStop(asked);
+  const priced = fresh.map((ask) => ({ ...ask, micros: toMicros(ask, aiPriceMicros) }));
+  const micros = priced.reduce((sum, ask) => sum + ask.micros, nextMicros);
+
+  const asked = {
+    held: await listHeld(tx, [organizationId]),
+    micros: Math.max(micros, roomMicros),
+    period,
+    terms,
+  };
+
+  const stop = findStop(asked);
+  const refused = (started || mustStart ? null : stop) ?? findLastStop(asked);
 
   if (refused) {
     await noteBill(tx, { period, terms });
@@ -219,7 +244,7 @@ export async function placeHolds(
   const created = await tx
     .insert(tables.brandHolds)
     .values(
-      fresh.map((ask) => ({
+      priced.map((ask) => ({
         goalId,
         heldMicros: setsAside ? ask.micros : 0,
         lessonId,

@@ -61,7 +61,6 @@
     <string name="missions_step_save_lesson">Save a lesson</string>
     <string name="missions_step_upload">Add your own material</string>
     <string name="missions_step_edit_plan">Change your plan</string>
-    <string name="missions_step_practice">Practice what you learned</string>
     <!-- [mission] Instruction to review previously studied material. -->
     <string name="missions_step_review">Review</string>
     <string name="missions_step_mistakes">Revisit your mistakes</string>

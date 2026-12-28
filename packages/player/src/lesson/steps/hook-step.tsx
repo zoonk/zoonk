@@ -12,11 +12,13 @@ import {
   LessonStepPicture,
   useHasStepPicture,
   useIsRequiredPictureDrawing,
+  useShowsAskedPicture,
 } from "../_components/lesson-pictures";
 import { LessonBody, LessonContext, LessonQuestion } from "../_components/lesson-step-text";
 import { OpeningMap } from "../_components/opening-map";
 import { ScreenSupport } from "../_components/screen-support";
 import { splitQuestionData } from "../_utils/lesson-aside";
+import { DrawnOpeningView } from "../drawn/drawn-opening";
 import { useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
@@ -31,6 +33,7 @@ function HookGuess({
   const t = useExtracted();
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
   const hasPicture = useHasStepPicture(step);
+  const showsPicture = useShowsAskedPicture(step);
 
   if (step.content.variant !== "guess") {
     return null;
@@ -38,6 +41,17 @@ function HookGuess({
 
   const selectedId = answer?.kind === "hook" ? answer.optionId : null;
   const { data, question } = splitQuestionData(step.content.question);
+  const hasSupport = [showsPicture, step.content.visual, data].some(Boolean);
+
+  const chip = (
+    <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
+      {t({
+        description:
+          "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.",
+        message: "Just a guess, it doesn’t count",
+      })}
+    </Eyebrow>
+  );
 
   return (
     <PlayerChoiceScene>
@@ -45,25 +59,26 @@ function HookGuess({
         fillsPage={
           hasPicture || Boolean(step.content.visual) || isLongReading(step.content.question)
         }
-        support={
-          <>
+        question={
+          question && (
             <PlayerChoiceScenePrompt>
-              <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
-                {t({
-                  description:
-                    "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.",
-                  message: "Just a guess, it doesn’t count",
-                })}
-              </Eyebrow>
+              {!hasSupport && chip}
+              <LessonQuestion>{question}</LessonQuestion>
+            </PlayerChoiceScenePrompt>
+          )
+        }
+        recap={recap}
+        support={
+          hasSupport && (
+            <PlayerChoiceScenePrompt>
+              {chip}
               <ScreenSupport>
                 <LessonStepPicture asks priority step={step} />
                 <LessonVisual compact visual={step.content.visual} />
                 <LessonContext>{data ?? undefined}</LessonContext>
               </ScreenSupport>
-              <LessonQuestion>{question}</LessonQuestion>
             </PlayerChoiceScenePrompt>
-            {recap}
-          </>
+          )
         }
       >
         <LessonChoiceOptions
@@ -85,6 +100,10 @@ function HookScene({ step }: LessonStepViewProps<StepOf<"hook">>) {
 
   if (step.content.variant !== "text") {
     return null;
+  }
+
+  if (step.content.drawn) {
+    return <DrawnOpeningView drawn={step.content.drawn} text={step.content.text} />;
   }
 
   return (

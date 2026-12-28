@@ -1,8 +1,12 @@
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
+import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getCheckpoint } from "../checkpoints/get-checkpoint";
 import { changeGoalPath } from "../plans/change-goal-plan";
+import { dueSkillFixture, skillQuestionsFixture } from "../sessions/_test-utils/session-goal";
 import { readBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import {
@@ -13,8 +17,8 @@ import {
   pick,
   settleItems,
 } from "./_test-utils/path-goal";
-import { playBlock, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
-import { requestFightQuestionsFor } from "./fight-questions";
+import { playBlock, playLesson, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
+import { requestAheadQuestionsFor } from "./ahead-questions";
 import { startStop } from "./start-stop";
 
 async function reachedFight() {
@@ -80,6 +84,12 @@ async function readStartedFight({ goalId, stopKey }: { goalId: string; stopKey: 
 
 function readStatus(id: string) {
   return db.query.planItems.findFirst({ columns: { status: true }, where: { id } }).then(foundRow);
+}
+
+async function emptyBank(skills: readonly { id: string }[]) {
+  await db
+    .delete(tables.items)
+    .where(matching.items({ skillId: { in: skills.map(({ id }) => id) } }));
 }
 
 describe("a stage's fight", () => {
@@ -148,49 +158,12 @@ describe("a stage's fight", () => {
     ).resolves.toMatchObject({ status: "changed" });
   });
 
-  it("counts only its own answers, not the stage's practice or the fight a rematch follows", async () => {
+  it("counts only its own answers, not the ones in the fight a rematch follows", async () => {
     freezeClock(PATH_NOW);
-
-    const { goal, items } = await pathGoalFixture({
-      chapters: [{ lessons: 8, title: "How shares work" }],
-      ownQuestionsOnly: true,
-    });
-
-    const practice = pick(
-      items.filter(({ kind }) => kind === "practice"),
-      0,
-    );
-
-    const fight = pick(
-      items.filter(({ kind }) => kind === "boss"),
-      0,
-    );
-
-    const stopKey = `boss:${fight.stage}`;
-
-    await settleItems({
-      ids: items.flatMap(({ id, position }) => (position < practice.position ? [id] : [])),
-    });
-
-    const { nextKey } = await readNext(goal.id);
-    const { opening } = await startedStop({ goalId: goal.id, stopKey: nextKey ?? "" });
-
-    if (opening.kind !== "session" || !opening.blockId) {
-      throw new Error(`Expected the practice, got ${opening.kind}`);
-    }
-
-    await playBlock({ blockId: opening.blockId, right: false, sessionId: opening.sessionId });
-
-    await settleItems({
-      ids: items.flatMap(({ id, kind, position }) =>
-        kind === "lesson" && position > practice.position && position < fight.position ? [id] : [],
-      ),
-    });
-
+    const { goal, stopKey } = await reachedFight();
     const first = await readStartedFight({ goalId: goal.id, stopKey });
 
     expect(first).toMatchObject({ answeredQuestions: [], rematch: false });
-    expect(first?.questions.every(({ answered }) => answered === null)).toBe(true);
 
     await playBlock({
       blockId: first?.blockId ?? "",
@@ -256,24 +229,31 @@ describe("a stage's fight", () => {
   });
 });
 
-describe(requestFightQuestionsFor, () => {
+describe(requestAheadQuestionsFor, () => {
   it("asks once for the questions the coming fight is short of, before the learner reaches it", async () => {
     freezeClock(PATH_NOW);
     const { fight, goal, skills } = await reachedFight();
-    const ask = () => requestFightQuestionsFor({ goalId: goal.id, userId: goal.userId });
+    const ask = () => requestAheadQuestionsFor({ goalId: goal.id, userId: goal.userId });
 
     await expect(ask()).resolves.toStrictEqual({ status: "ready" });
 
-    await db
-      .delete(tables.items)
-      .where(matching.items({ skillId: { in: skills.map(({ id }) => id) } }));
+    await emptyBank(skills);
 
     const first = await ask();
 
     expect(first).toMatchObject({
-      challenges: [{ later: false, planItemId: fight.id }],
+      challenges: expect.arrayContaining([
+        expect.objectContaining({ later: false, planItemId: fight.id }),
+      ]),
       status: "start",
     });
+
+    const asked =
+      first.status === "start"
+        ? first.challenges.flatMap(({ writes }) => writes.flatMap((write) => write.skillIds))
+        : [];
+
+    expect(asked).toHaveLength(new Set(asked).size);
 
     await expect(ask()).resolves.toStrictEqual(first);
 
@@ -283,6 +263,134 @@ describe(requestFightQuestionsFor, () => {
         matching.usageRecords({ targetId: fight.id, userId: goal.userId }),
       ),
     ).resolves.toBe(1);
+  });
+
+  it("asks for the ten questions tomorrow's Review is short of, and for others once those were asked", async () => {
+    freezeClock(PATH_NOW);
+    const { chapters, goal, skills } = await pathGoalFixture();
+    const ask = () => requestAheadQuestionsFor({ goalId: goal.id, userId: goal.userId });
+    const studied = pick(skills, 0);
+
+    await emptyBank(skills);
+    const { lesson, steps } = pick(pick(chapters, 0).rows, 0);
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
+    await playLesson({ lessonId: lesson.id, steps });
+
+    // The learner may leave after one lesson, so its finish asks for the writing.
+    await expect(
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "prepareGoalLessons", userId: goal.userId }),
+      ),
+    ).resolves.toBe(1);
+
+    const [first, second] = await skillQuestionsFixture(studied.id, 2);
+
+    // A Review on a course never asks a select-all, so it doesn't count.
+    await itemFixture({ content: { ...choiceItemContent(), select: "all" }, skillId: studied.id });
+
+    await expect(ask()).resolves.toMatchObject({
+      challenges: [
+        { later: true, writes: [{ questionsPerSkill: 10, skillIds: [studied.id], target: 12 }] },
+      ],
+      status: "start",
+    });
+
+    await skillQuestionsFixture(studied.id, 8);
+
+    await expect(ask()).resolves.toStrictEqual({ status: "ready" });
+
+    // Today's Review asked two of them.
+    await Promise.all(
+      [first, second].map((item) =>
+        attemptFixture({
+          answeredAt: PATH_NOW,
+          itemId: item?.id,
+          skillId: studied.id,
+          userId: goal.userId,
+        }),
+      ),
+    );
+
+    await expect(ask()).resolves.toMatchObject({
+      challenges: [
+        { later: true, writes: [{ questionsPerSkill: 4, skillIds: [studied.id], target: 14 }] },
+      ],
+      status: "start",
+    });
+  });
+
+  it("counts for an exam only its own questions a learner reads at a glance", async () => {
+    freezeClock(PATH_NOW);
+    const { id: examBlueprintId } = await examBlueprintFixture();
+    const { goal, skills } = await pathGoalFixture({ goal: { examBlueprintId, kind: "exam" } });
+    const studied = pick(skills, 0);
+
+    await emptyBank(skills);
+    await dueSkillFixture({ skillId: studied.id, userId: goal.userId });
+    await skillQuestionsFixture(studied.id);
+
+    const own = (content: ReturnType<typeof choiceItemContent>) =>
+      itemFixture({ content, examBlueprintId, skillId: studied.id });
+
+    await Promise.all([
+      own(choiceItemContent()),
+      own({ ...choiceItemContent(), question: "A long case. ".repeat(60) }),
+    ]);
+
+    await expect(
+      requestAheadQuestionsFor({ goalId: goal.id, userId: goal.userId }),
+    ).resolves.toMatchObject({
+      challenges: [{ writes: [{ questionsPerSkill: 11, skillIds: [studied.id] }] }],
+    });
+  });
+
+  it("counts no question on a claim as supply, and never replaces the lessons already asked for", async () => {
+    freezeClock(PATH_NOW);
+    const { chapters, goal, plan, skills } = await pathGoalFixture();
+    const [studied, claimed] = [pick(skills, 0), pick(skills, 8)];
+    const { lesson, steps } = pick(pick(chapters, 0).rows, 0);
+    const lessonsAskedAt = PATH_NOW.getTime();
+
+    await emptyBank(skills);
+
+    await Promise.all([
+      skillQuestionsFixture(claimed.id),
+      dueSkillFixture({ skillId: claimed.id, userId: goal.userId }),
+      db
+        .update(tables.plans)
+        .set({ settings: { baseChoices: [{ choice: "skip", skillId: claimed.id }] } })
+        .where(eq(tables.plans.id, plan.id)),
+    ]);
+
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
+
+    const owed = () =>
+      db.query.followUps
+        .findFirst({ where: { kind: "prepareGoalLessons", userId: goal.userId } })
+        .then(foundRow);
+
+    const { id, revision } = await owed();
+
+    await db
+      .update(tables.followUps)
+      .set({ input: { goalId: goal.id, lessonsAskedAt } })
+      .where(eq(tables.followUps.id, id));
+
+    await playLesson({ lessonId: lesson.id, steps });
+
+    // A run that read the goal before the finish can't end this ask, whose revision moved on.
+    const after = await owed();
+
+    expect(after.input).toStrictEqual({ goalId: goal.id, lessonsAskedAt });
+    expect(after.revision).toBeGreaterThan(revision);
+
+    await expect(
+      requestAheadQuestionsFor({ goalId: goal.id, userId: goal.userId }),
+    ).resolves.toMatchObject({
+      challenges: [{ writes: [{ questionsPerSkill: 12, skillIds: [studied.id] }] }],
+      status: "start",
+    });
   });
 });
 

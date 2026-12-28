@@ -1,6 +1,5 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { settleHoldInWrite } from "../../brands/billing/charges";
 import { placeHolds } from "../../brands/billing/holds";
 import { type HeldLesson, type WritingPayer } from "../jobs";
@@ -123,12 +122,6 @@ export async function holdCourse(
     return { holdId: null, status: "held" };
   }
 
-  const price = readAiPrice();
-
-  if (price === null) {
-    return { status: "noPlan" };
-  }
-
   const { organizationId } = payer;
   const about = isLook ? `look:${courseId}` : courseId;
 
@@ -136,13 +129,11 @@ export async function holdCourse(
     return { status: "tooMany" };
   }
 
-  const micros = Math.ceil(COURSE_COST_MICROS * price);
-
   const placed = await placeHolds(tx, {
-    asks: [{ id: `${about}:${requestId}`, micros, work: "outline" }],
+    asks: [{ costMicros: COURSE_COST_MICROS, id: `${about}:${requestId}`, work: "outline" }],
+    nextMicros: lessons * USE_HOLDS.newLesson,
     now,
     organizationId,
-    roomMicros: micros + lessons * USE_HOLDS.newLesson,
     started,
   });
 

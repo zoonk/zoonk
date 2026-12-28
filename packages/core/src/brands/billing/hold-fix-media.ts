@@ -1,7 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
-import { readAiPrice } from "./_utils/ai-price";
 import { holdCompanyWork } from "./hold-company-work";
 
 /** A picture is planned, drawn and checked, and drawn once more when its check rejects it. */
@@ -32,12 +31,7 @@ export async function holdFixMedia(
   }
 
   // Staff's changes are Zoonk's, and one already decided makes nothing.
-  if (
-    !fix?.organizationId ||
-    !fix.mediaOwedAt ||
-    fix.status !== "proposed" ||
-    readAiPrice() === null
-  ) {
+  if (!fix?.organizationId || !fix.mediaOwedAt || fix.status !== "proposed") {
     return { holdId: null, status: "ready" };
   }
 

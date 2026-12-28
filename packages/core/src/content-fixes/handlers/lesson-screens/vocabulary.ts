@@ -154,7 +154,6 @@ function declaredWord({
     ? {
         ...(key.startsWith("ipa:") ? { ipa: key.slice("ipa:".length) } : {}),
         learnerLanguage,
-        pronunciation: entry.pronunciation ?? null,
         romanization,
         translation: entry.translation,
       }

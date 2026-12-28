@@ -9,7 +9,6 @@ import {
   companyLearner,
   companyLesson,
   payingCompany,
-  setAiPrice,
 } from "../../_test-utils/company-learner";
 import { startFollowUps } from "../../follow-ups/follow-up-starter";
 import { listCoursesBehind } from "../../library/products/course-release";
@@ -99,7 +98,6 @@ function approvedRewrite({ organizationId, owner }: Company, lessonId: string) {
 
 describe("a company's own work at a full limit", () => {
   beforeEach(() => {
-    setAiPrice();
     vi.mocked(startFollowUps).mockResolvedValue();
   });
 

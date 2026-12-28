@@ -74,6 +74,7 @@ fun CourseScreen(
         detail,
         state,
         title,
+        AppRoute.CourseStart(route.courseId),
         report,
         shareUrl = state.value?.course?.shareUrl(),
     ) { value, layout -> courseBlocks(app, navigator, value, started, layout) }
@@ -133,21 +134,32 @@ private fun courseBlocks(
             add(CatalogBlock("fit", trailing = true) { CourseFit(audience, outcomes, beside) })
         }
 
-        add(
-            CatalogBlock("outline", trailing = true) {
-                val session by app.sessions.state.collectAsStateWithLifecycle()
-                val summary by app.learnerSummary.summary.collectShown()
-                val hasSession = session is SessionState.SignedIn || session == SessionState.Restoring
-                CourseOutline(
-                    navigator,
-                    detail,
-                    lead = course.description.takeIf { it != promise },
-                    openLevel = outlineLevel(detail.chapters, courseId, hasSession, summary),
-                    goal = summary.value?.goals?.firstOrNull { it.courseId?.toString() == courseId },
-                    disclosures = layout.disclosures,
-                )
-            },
-        )
+        val exam = course.exam
+        if (exam != null && exam.parts.isNotEmpty()) {
+            add(
+                CatalogBlock("syllabus", trailing = true) {
+                    ExamSyllabus(exam, lead = course.description.takeIf { it != promise }, disclosures = layout.disclosures)
+                },
+            )
+        }
+
+        if (course.format != CourseResource.Format.EXAM) {
+            add(
+                CatalogBlock("outline", trailing = true) {
+                    val session by app.sessions.state.collectAsStateWithLifecycle()
+                    val summary by app.learnerSummary.summary.collectShown()
+                    val hasSession = session is SessionState.SignedIn || session == SessionState.Restoring
+                    CourseOutline(
+                        navigator,
+                        detail,
+                        lead = course.description.takeIf { it != promise },
+                        openLevel = outlineLevel(detail.chapters, courseId, hasSession, summary),
+                        goal = summary.value?.goals?.firstOrNull { it.courseId?.toString() == courseId },
+                        disclosures = layout.disclosures,
+                    )
+                },
+            )
+        }
 
         if (!beside && !layout.twoPages) {
             add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId) })
@@ -232,7 +244,13 @@ private fun CourseHero(
         // Two public courses can share a title: these facts tell them apart.
         val professionals = course.audience?.value == PRACTITIONER
         val country = course.contentCountry?.let { stringResource(R.string.country_content_value, it.name) }
-        if (professionals || country != null) {
+        val exam = course.exam
+        if (exam != null) {
+            if (exam.examDate != null || exam.board != null) {
+                Spacer(Modifier.size(16.dp))
+                ExamFacts(exam)
+            }
+        } else if (professionals || country != null) {
             Spacer(Modifier.size(8.dp))
             CourseDisclosure(professionals, country)
         }

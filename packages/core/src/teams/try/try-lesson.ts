@@ -63,5 +63,5 @@ export async function openTriedLesson(lessonId: string): Promise<LessonPreview |
 }
 
 export async function checkTriedAnswer(input: unknown): Promise<PreviewCheck> {
-  return checkByCode({ input, lesson: await whereOpen(), reader: READER });
+  return checkByCode({ input, lesson: await whereOpen() });
 }

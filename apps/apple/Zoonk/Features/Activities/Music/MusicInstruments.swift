@@ -59,7 +59,7 @@ struct NoteMark: View {
   var body: some View {
     let side = min(size, maxSize)
 
-    Text(label)
+    Text(withSigns: label)
       .typeStyle(.small.weight(.semibold).monospaced())
       .minimumScaleFactor(0.6)
       .lineLimit(1)
@@ -81,7 +81,7 @@ struct NoteMark: View {
     case .correct: .success
     case .new: .vizAccent
     case .kept: .primary
-    case .missed, .removed, .wrong: Color(.background)
+    case .missed, .wrong: Color(.background)
     }
   }
 
@@ -89,7 +89,6 @@ struct NoteMark: View {
     switch kind {
     case .correct, .new, .kept: Color(.background)
     case .missed: .successText
-    case .removed: .mutedForeground
     case .wrong: .destructiveText
     }
   }
@@ -97,15 +96,12 @@ struct NoteMark: View {
   private var border: Color? {
     switch kind {
     case .missed: .success
-    case .removed: .mutedForeground
     case .wrong: .destructive
     case .correct, .new, .kept: nil
     }
   }
 
-  private var isDashed: Bool {
-    kind == .missed || kind == .removed
-  }
+  private var isDashed: Bool { kind == .missed }
 }
 
 extension Color {
@@ -179,7 +175,8 @@ struct PianoKeyboard: View {
       }
     }
     .frame(height: keyboardHeight)
-    .frame(maxWidth: .infinity)
+    // The room it's given, never the width its keys had on the last one, as when a phone turns.
+    .frame(minWidth: 0, maxWidth: .infinity)
     .onGeometryChange(for: CGFloat.self) {
       $0.size.width
     } action: {
@@ -230,7 +227,7 @@ struct PianoKeyboard: View {
 
         if let mark {
           NoteMark(kind: mark, label: nameOf(midi), maxSize: markRoom - 4)
-        } else if midi % MusicNotes.octave == 0 {
+        } else if !isBlack {
           Text(nameOf(midi))
             .typeStyle(.meta.weight(.medium))
             .foregroundStyle(Color.black.opacity(0.55))
@@ -312,10 +309,37 @@ struct GuitarFretboard: View {
 
   private var frets: [Int] { Array(firstFret..<(firstFret + Guitar.fretboardSpan)) }
 
-  /// Muted and open each get a column when picking, one shared column when only showing.
-  private var leadingWidth: CGFloat { onChange == nil ? 32 : (isMelody ? 44 : 88) }
+  private var leadingWidth: CGFloat { onChange == nil ? 32 : 44 }
 
   var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      neck
+      legend
+    }
+  }
+
+  private var legend: some View {
+    FlowLayout(spacing: 16, rowSpacing: 4) {
+      Label {
+        Text("Play without pressing a fret", tableName: "ActivitiesMusic")
+      } icon: {
+        openOrMuted(0).frame(width: 14, height: 14)
+      }
+
+      if !isMelody {
+        Label {
+          Text("Don’t play this string", tableName: "ActivitiesMusic")
+        } icon: {
+          openOrMuted(nil).frame(width: 14, height: 14)
+        }
+      }
+    }
+    .typeStyle(.meta)
+    .foregroundStyle(.mutedForeground)
+    .accessibilityHidden(true)
+  }
+
+  private var neck: some View {
     VStack(spacing: 0) {
       ForEach(Guitar.tuning.indices.reversed(), id: \.self) { string in
         HStack(spacing: 0) {
@@ -365,7 +389,7 @@ struct GuitarFretboard: View {
       fret: fret, note: fret.map { spell(Guitar.noteMidi(string: string, fret: $0)) })
   }
 
-  private func openOrMuted(_ fret: Int?) -> some View {
+  private func openOrMuted(_ fret: Int?, isWrong: Bool = false) -> some View {
     ZStack {
       Color.clear
 
@@ -374,7 +398,8 @@ struct GuitarFretboard: View {
           .typeStyle(.note.weight(.semibold))
           .foregroundStyle(.mutedForeground)
       } else if fret == 0 {
-        Circle().strokeBorder(.primary, lineWidth: 2).frame(width: 14, height: 14)
+        Circle().strokeBorder(isWrong ? Color.destructive : Color(.foreground), lineWidth: 2)
+          .frame(width: 14, height: 14)
       }
     }
   }
@@ -406,36 +431,26 @@ struct GuitarFretboard: View {
     }
   }
 
+  /// Pressing a fret puts a finger there and pressing the finger lifts it, which leaves the string
+  /// loose. At the nut, a press says whether the loose string is played. VoiceOver reads a string as
+  /// one thing to adjust.
   private func chordPicker(string: Int, onChange: @escaping (Int, Int?) -> Void) -> some View {
     let current = voicing[string]
     let options: [Int?] = [nil, 0] + frets.map { Optional($0) }
 
     return HStack(spacing: 0) {
       Button {
-        onChange(string, nil)
+        onChange(string, current == 0 ? nil : 0)
       } label: {
-        Text(Self.mutedMark)
-          .typeStyle(.body.weight(.semibold))
-          .foregroundStyle(
-            current == nil
-              ? AnyShapeStyle(.primary) : AnyShapeStyle(Color(.foreground).opacity(0.2))
-          )
-          .frame(width: 44, height: rowHeight)
-          .contentShape(.rect)
-      }
-
-      Button {
-        onChange(string, 0)
-      } label: {
-        Circle()
-          .strokeBorder(
-            current == 0 ? AnyShapeStyle(.primary) : AnyShapeStyle(Color(.foreground).opacity(0.2)),
-            lineWidth: 2
-          )
-          .background(Circle().fill(current == 0 ? Color.primary.opacity(0.1) : .clear))
-          .frame(width: 14, height: 14)
-          .frame(width: 44, height: rowHeight)
-          .contentShape(.rect)
+        Group {
+          if current == nil || current == 0 {
+            openOrMuted(current, isWrong: markOf(string) == .wrong)
+          } else {
+            Color.clear
+          }
+        }
+        .frame(width: 44, height: rowHeight)
+        .contentShape(.rect)
       }
       .overlay(alignment: .trailing) {
         Rectangle()
@@ -445,7 +460,7 @@ struct GuitarFretboard: View {
 
       ForEach(frets, id: \.self) { fret in
         Button {
-          onChange(string, fret)
+          onChange(string, current == fret ? 0 : fret)
         } label: {
           fretCell(string: string, fret: fret, height: rowHeight)
             .contentShape(.rect)
@@ -453,7 +468,7 @@ struct GuitarFretboard: View {
       }
     }
     .buttonStyle(.plain)
-    .disabled(isLocked)
+    .allowsHitTesting(!isLocked)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(MusicLabels.string(string))
     .accessibilityValue(position(string: string, fret: current))

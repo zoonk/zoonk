@@ -3,6 +3,7 @@ import {
   engineModeFixtures,
   regionPractice,
 } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
@@ -146,7 +147,7 @@ describe(gradeStepAnswer, () => {
     });
   });
 
-  it("grades replies in the target language, including reviewed orders and text without spaces", () => {
+  it("accepts only the lesson's own reply by code, never an order its sentence lists, and reads text without spaces", () => {
     const step = exerciseStep("reply", {
       cue: "Say you travel tomorrow.",
       partner: "Ticket clerk",
@@ -177,7 +178,7 @@ describe(gradeStepAnswer, () => {
 
     expect(grade(["Mañana", "viajo"])).toMatchObject({
       correctAnswer: sentence.sentence,
-      isCorrect: true,
+      isCorrect: false,
     });
 
     expect(grade(["I", "travel", "tomorrow"])).toMatchObject({
@@ -308,28 +309,6 @@ describe(gradeStepAnswer, () => {
     ).toBeNull();
   });
 
-  it("grades a complete set of marks in any order and refuses partial or invented selections", () => {
-    const step = activityStep(activityContentFixtures.markText);
-
-    const grade = (ids: string[]) =>
-      gradeStepAnswer({
-        answer: { answer: { ids, kind: "selection" }, kind: "activity" },
-        language: "en",
-        step,
-      });
-
-    expect(grade(["a"])).toBeNull();
-    expect(grade(["a", "a"])).toBeNull();
-    expect(grade(["a", "missing"])).toBeNull();
-    expect(grade(["a", "c", "d"])).toBeNull();
-    expect(grade(["c", "a"])).toMatchObject({ isCorrect: true });
-
-    expect(grade(["b", "c"])).toMatchObject({
-      isCorrect: false,
-      readings: { found: ["c"], kind: "markText", missed: ["a"], wrong: ["b"] },
-    });
-  });
-
   it("gives the lamp states in words on a miss while keeping the numeric solution", () => {
     const states = [
       { label: "Off", value: 0 },
@@ -354,7 +333,7 @@ describe(gradeStepAnswer, () => {
         },
         variables: [{ initial: 0, label: "Wire", max: 1, min: 0, name: "wire", step: 1 }],
       },
-      practice: activityContentFixtures.sheet.practice,
+      practice: samplePractice,
       prompt: "Light the lamp",
       template: "formulaModel",
     });
@@ -380,13 +359,13 @@ describe(gradeStepAnswer, () => {
     const activity = activityStep(playableStepContent.activity);
 
     const right = gradeStepAnswer({
-      answer: { answer: { kind: "numeric", value: 5 }, kind: "activity" },
+      answer: { answer: { kind: "numeric", value: 3869.68 }, kind: "activity" },
       language: "en",
       step: activity,
     });
 
     const wrong = gradeStepAnswer({
-      answer: { answer: { kind: "numeric", value: 4 }, kind: "activity" },
+      answer: { answer: { kind: "numeric", value: 2653.3 }, kind: "activity" },
       language: "en",
       step: activity,
     });
@@ -394,10 +373,10 @@ describe(gradeStepAnswer, () => {
     expect(right).toMatchObject({ correctAnswer: null, isCorrect: true });
 
     expect(wrong).toStrictEqual({
-      answerText: "4 °C",
-      correctAnswer: "5 °C",
-      expected: { kind: "numeric", value: 5 },
-      feedback: "Start at −3 and go up 8: it takes 3 to reach zero, then 5 more.",
+      answerText: "$2,653",
+      correctAnswer: "$3,870",
+      expected: { kind: "numeric", value: 3869.68 },
+      feedback: "At 7% a year, $1,000 grows to $3,869.68 in 20 years.",
       isCorrect: false,
     });
 

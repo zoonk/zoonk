@@ -36,7 +36,7 @@ async function secondBlockFixture() {
   await db
     .update(tables.planItems)
     .set({ completedAt: daysAgo(12), status: "done" })
-    .where(matching.planItems({ id: { in: fixture.items.slice(0, 4).map((item) => item.id) } }));
+    .where(matching.planItems({ id: { in: fixture.items.slice(0, 3).map((item) => item.id) } }));
 
   return { ...fixture, rows: fixture.chapters.flatMap((chapter) => chapter.rows) };
 }
@@ -53,6 +53,15 @@ async function askToRedo({ lessonId, planId }: { lessonId: string; planId: strin
       },
     })
     .where(eq(tables.plans.id, planId));
+}
+
+async function listStarted(lessonId: string) {
+  const [active, claims] = await Promise.all([
+    db.query.studySessionBlocks.findMany({ where: { lessonId, status: "active" } }),
+    db.query.usageRecords.findMany({ where: { kind: "lessonStart", targetId: lessonId } }),
+  ]);
+
+  return { active, claims };
 }
 
 describe("a lesson the learner asked to redo", () => {
@@ -110,6 +119,13 @@ describe("a lesson the learner asked to redo", () => {
 
     await askToRedo({ lessonId: pick(lessons, 0).id, planId: plan.id });
     await skippedStop(start);
+
+    await expect(startStop(start)).resolves.toMatchObject({ status: "changed" });
+
+    await expect(listStarted(pick(lessons, 0).id)).resolves.toStrictEqual({
+      active: [],
+      claims: [],
+    });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ returning: null });
     await expect(openStop(start)).resolves.toMatchObject({ status: "changed" });
@@ -181,8 +197,6 @@ describe("a skill the learner keeps missing after going back to its lesson", () 
       // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner studies them.
       await playLesson({ lessonId: lesson.id, steps: pick(rows, index + 3).steps });
     }
-
-    await skippedStop({ goalId: goal.id, stopKey: `practice:lesson:${pick(lessons, 3).id}` });
 
     await expect(
       db.query.followUps.findMany({ where: { kind: "writeSecondTake", userId: user.id } }),

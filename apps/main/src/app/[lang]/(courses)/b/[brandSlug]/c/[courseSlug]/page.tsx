@@ -3,7 +3,9 @@ import { getCourseStaticParams } from "@/data/catalog/catalog-static-params";
 import { type LibraryCourseRoute, resolveCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getCourseUrl } from "@/lib/public/public-canonical";
+import { parseCourseSearchText } from "@zoonk/core/courses/course-landing-page";
 import { listCourseEditionLinks } from "@zoonk/core/courses/list-published-course-editions";
+import { getExamPage } from "@zoonk/core/exams/page/get-exam-page";
 import {
   NotFoundPage,
   getNotFoundMetadata,
@@ -44,6 +46,35 @@ async function getEditionAlternates(courseId: string): Promise<Record<string, st
   );
 }
 
+/** What people type to find the page; an exam's year with it, which candidates search by. */
+async function getSearchText(course: LibraryCourseRoute["course"], locale: string) {
+  const search = parseCourseSearchText(course.landingPage);
+
+  if (!search) {
+    return null;
+  }
+
+  const [t, exam] = await Promise.all([getExtracted({ locale }), getExamPage(course)]);
+  const year = exam?.examDate && String(new Date(exam.examDate).getUTCFullYear());
+
+  return {
+    description: t({
+      description:
+        "A course page's description in search results. {description} is one or two whole sentences on what the course teaches.",
+      message: "{description} Start free.",
+      values: { description: search.description },
+    }),
+    title: year
+      ? t({
+          description:
+            "[exam-year] An exam page's title in search results: {title} is a whole phrase such as “SAT Prep Course Online”, and {year} the next exam's, such as 2027. Put the year where people in your country type it.",
+          message: "{title} {year}",
+          values: { title: search.title, year },
+        })
+      : search.title,
+  };
+}
+
 async function getLibraryCourseMetadata({
   locale,
   params,
@@ -57,7 +88,11 @@ async function getLibraryCourseMetadata({
   const contentLocale = getContentLocale(course.language);
 
   const t = await getExtracted({ locale: contentLocale ?? locale });
-  const languages = await getEditionAlternates(course.id);
+
+  const [languages, search] = await Promise.all([
+    getEditionAlternates(course.id),
+    getSearchText(course, contentLocale ?? locale),
+  ]);
 
   return {
     alternates: { canonical: getCourseUrl({ ...params, language: course.language }), languages },
@@ -86,6 +121,7 @@ async function getLibraryCourseMetadata({
             message: "Learn {course}: online course",
             values: { course: course.title },
           }),
+    ...search,
   };
 }
 

@@ -47,10 +47,52 @@ public enum RichTextTypography {
     return groupingLongNumbers(text, locale: locale)
       .replacing(digitGroups) { $0.output.replacing(" ", with: "\u{00A0}") }
       .replacing(numberThenWord) { "\($0.output.1)\u{00A0}" }
+      .replacing(baseThenNumber) { "\($0.output.1)\u{00A0}" }
+      .replacing(numberThenEquals) { "\($0.output.1)\u{00A0}" }
+      .replacing(equalsThenNumber) { "\($0.output.1)\u{00A0}" }
       .replacing(currencyThenNumber) { match in
         let sign = String(match.output.1)
         return sign + (ActivityNumberFormat.moneySignGap(sign, locale: locale) ?? "\u{00A0}")
       }
+  }
+
+  /// Main's angle quotes: words in «…» read as italics, without the marks. Code, and words already
+  /// in bold or italics, keep theirs.
+  public static func italicizingAngleQuotes(in text: AttributedString) -> AttributedString {
+    var result = AttributedString()
+    var rest = text[text.startIndex...]
+
+    while let open = rest.range(of: "«") {
+      guard let close = rest[open.upperBound...].range(of: "»") else {
+        break
+      }
+
+      let words = rest[open.upperBound..<close.lowerBound]
+      let shown = String(words.characters)
+      let isPlain = rest[open].runs.allSatisfy { $0.inlinePresentationIntent == nil }
+      let hasCode = words.runs.contains { $0.inlinePresentationIntent?.contains(.code) == true }
+
+      guard isPlain, !hasCode, !shown.contains("\n"), shown.contains(where: { !$0.isWhitespace })
+      else {
+        result += AttributedString(rest[..<open.upperBound])
+        rest = rest[open.upperBound...]
+        continue
+      }
+
+      var quoted = AttributedString(words)
+      while quoted.characters.first?.isWhitespace == true { quoted.characters.removeFirst() }
+      while quoted.characters.last?.isWhitespace == true { quoted.characters.removeLast() }
+
+      for run in quoted.runs {
+        quoted[run.range].inlinePresentationIntent =
+          (run.inlinePresentationIntent ?? []).union(.emphasized)
+      }
+
+      result += AttributedString(rest[..<open.lowerBound]) + quoted
+      rest = rest[close.upperBound...]
+    }
+
+    return result + AttributedString(rest)
   }
 
   private static func groupingLongNumbers(_ text: String, locale: Locale) -> String {
@@ -85,6 +127,11 @@ public enum RichTextTypography {
 
   nonisolated(unsafe) private static let digitGroups = /\b[1-9][0-9]{0,2}(?: [0-9]{3})+\b/
   nonisolated(unsafe) private static let numberThenWord = /([0-9])[ \t]+(?=[\p{L}%°])/
+
+  // "log₂ 8" and "= 3" read as one thing each, so neither breaks in the middle.
+  nonisolated(unsafe) private static let baseThenNumber = /([₀-₉])[ \t]+(?=[0-9(−\-])/
+  nonisolated(unsafe) private static let numberThenEquals = /([0-9])[ \t]+(?=[=≈])/
+  nonisolated(unsafe) private static let equalsThenNumber = /([=≈])[ \t]+(?=[−\-]?[0-9])/
   nonisolated(unsafe) private static let startsWithWord = /^[\p{L}%°]/
 
   nonisolated(unsafe) private static let currencyThenNumber = /(\p{Lu}{0,2}\p{Sc}) (?=[0-9])/

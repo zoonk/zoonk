@@ -23,7 +23,7 @@ export const promptSchema = aimForCharacters(z.string().min(1), STEP_TEXT_TARGET
 export const explanationSchema = aimForCharacters(z.string().min(1), STEP_TEXT_TARGETS.explanation);
 
 /** Use English for image generation; this description is never shown to learners. */
-export const partSchema = aimForCharacters(z.string().min(1), STEP_TEXT_TARGETS.part);
+const partSchema = aimForCharacters(z.string().min(1), STEP_TEXT_TARGETS.part);
 
 export const richTextSchema = aimForCharacters(z.string().min(1), STEP_TEXT_TARGETS.richText);
 

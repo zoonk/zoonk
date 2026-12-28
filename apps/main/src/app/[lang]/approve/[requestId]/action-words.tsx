@@ -143,7 +143,6 @@ export async function getProblemWords(problem: BrandActionProblem): Promise<stri
     languageAdded: t("Your page is already in this language"),
     lastOwner: t("Make someone else an owner first"),
     tooManyAddresses: t("Too many tries. Try again in a while."),
-    unavailable: t("Subscribing isn’t open yet"),
   };
 
   return words[problem];

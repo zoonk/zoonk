@@ -1,4 +1,5 @@
 import "server-only";
+import { countLocalSpend } from "@zoonk/ai/local-spend/local-gateway";
 import {
   type LiveCallConnection,
   type LiveCallEndReason,
@@ -119,22 +120,22 @@ async function settle({
     });
 
     if (settled && current.startedAt) {
-      await saveCallInWrite(
-        transaction,
-        provider.describeUsage({
-          analytics: current.userId
-            ? {
-                contentScope: "personal",
-                distinctId: current.userId,
-                holdId: current.holdId ?? undefined,
-              }
-            : undefined,
-          costMicros: charge.costMicros,
-          purpose: getConnectionPurpose(current),
-          runId: current.id,
-          seconds: secondsBetween(current.startedAt, billedUntil),
-        }),
-      );
+      const used = provider.describeUsage({
+        analytics: current.userId
+          ? {
+              contentScope: "personal",
+              distinctId: current.userId,
+              holdId: current.holdId ?? undefined,
+            }
+          : undefined,
+        costMicros: charge.costMicros,
+        purpose: getConnectionPurpose(current),
+        runId: current.id,
+        seconds: secondsBetween(current.startedAt, billedUntil),
+      });
+
+      await saveCallInWrite(transaction, used);
+      countLocalSpend({ model: used.provenance.model, usd: used.provenance.costUsd });
     }
 
     return "settled";

@@ -24,70 +24,74 @@ export const juneBudget: SeedLesson = {
     {
       content: {
         check: {
+          answer: 1200,
           explanation: t(
-            "Every real has a job. Each extra R$50 you spend on leisure each month leaves R$300 less in savings after six months. You decide how much to enjoy now and how much to keep for later.",
-            "Cada real tem um destino. A cada R$ 50 a mais por mês para o lazer, a reserva fica R$ 300 menor em seis meses. Você decide quanto aproveitar agora e quanto guardar para depois.",
+            "With R$100 for leisure, R$200 goes into savings each month: 200 × 6 = R$1,200. Each extra R$50 for leisure leaves R$300 less after six months.",
+            "Com R$ 100 para o lazer, R$ 200 vão para a reserva por mês: 200 × 6 = R$ 1.200. Cada R$ 50 a mais para o lazer deixa a reserva R$ 300 menor em seis meses.",
           ),
-          kind: "explore",
+          inputs: [{ name: "leisure", value: 100 }],
+          kind: "numeric",
+          output: "saved",
+          question: t("How much is saved after six months?", "Quanto fica guardado em seis meses?"),
+          tolerance: { kind: "absolute", value: 0 },
+          unit: "R$",
         },
         fields: {
-          derived: [
+          outputs: [
             {
-              label: t(
-                "Savings after six months at this rate",
-                "Reserva em 6 meses se repetir a divisão",
-              ),
-              periods: 6,
-              row: "savings",
+              formula: "300 - leisure",
+              id: "monthly",
+              label: t("Savings each month", "Reserva por mês"),
+              unit: "R$",
+            },
+            {
+              formula: "(300 - leisure) * 6",
+              id: "saved",
+              label: t("After six months", "Em seis meses"),
+              unit: "R$",
             },
           ],
-          rows: [
-            { id: "essentials", initial: 1800, label: t("Essentials", "Contas essenciais") },
-            { id: "course", initial: 300, label: t("Course", "Curso") },
+          plot: { x: "leisure", y: "saved" },
+          variables: [
             {
-              edit: { max: 600, min: 0, step: 50 },
-              id: "leisure",
-              initial: 0,
-              label: t("Leisure", "Lazer"),
-            },
-            {
-              edit: { max: 600, min: 0, step: 50 },
-              id: "savings",
-              initial: 0,
-              label: t("Savings", "Reserva"),
+              initial: 300,
+              label: t("Leisure each month", "Lazer por mês"),
+              max: 300,
+              min: 0,
+              name: "leisure",
+              step: 50,
+              unit: "R$",
             },
           ],
-          total: 2400,
-          unit: "BRL",
         },
         practice: {
           bridge: {
             text: t(
-              "It’s June. You’ve covered the essentials and a course.\n\nDecide where the last R$300 goes. There’s no single right answer. See how your choice changes your savings over six months.",
-              "É junho. As contas essenciais e o curso já têm destino.\n\nVocê decide para onde vão os R$ 300 que sobram. Não existe uma única resposta certa. Veja como a sua escolha muda a reserva em seis meses.",
+              "It’s June. You’ve covered the essentials and a course. Decide where the last R$300 goes each month.",
+              "É junho. As contas essenciais e o curso já têm destino. Decida para onde vão os R$ 300 que sobram por mês.",
             ),
             title: t("Let’s plan a real budget.", "Agora vamos montar um orçamento de verdade."),
           },
           hints: [
             {
               text: t(
-                "Use + next to Leisure or Savings. The dashed part of the bar shows what’s left.",
-                "Toque em + ao lado de Lazer ou de Reserva. A parte tracejada da barra mostra quanto ainda falta.",
+                "What you don’t spend on leisure goes into savings.",
+                "O que não vai para o lazer entra na reserva.",
               ),
             },
             {
               text: t(
-                "Try setting aside R$100 for leisure. Use + or − to adjust savings until the bar is full.",
-                "Experimente separar R$ 100 para o lazer. Use + ou − para ajustar a reserva até preencher a barra.",
+                "Lower the leisure and watch the six-month total grow.",
+                "Diminua o lazer e veja o total de seis meses crescer.",
               ),
             },
           ],
         },
         prompt: t(
-          "Split the remaining R$300 between leisure and savings.",
-          "Dê um destino aos R$ 300 que sobram.",
+          "Reach R$1,200 in savings after six months.",
+          "Chegue a R$ 1.200 de reserva em seis meses.",
         ),
-        template: "sheet",
+        template: "formulaModel",
       },
       kind: "activity",
       screen: "application",

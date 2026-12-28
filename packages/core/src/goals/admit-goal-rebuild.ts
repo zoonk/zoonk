@@ -13,11 +13,12 @@ import { claimGuestSpend } from "../entitlements/_utils/guest-spend-budget";
 import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
 import { claimUsageInWrite } from "../entitlements/claim-usage";
 import { type UsageDecision, isRefusedUsage } from "../entitlements/contract";
-import { getEstimatedCostMicros } from "../entitlements/limits";
+import { NEW_ATTEMPT_COST_MICROS, getEstimatedCostMicros } from "../entitlements/limits";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import {
   type GoalRebuildFollowUp,
   getAudienceRebuildTarget,
+  getBrokenRebuildTarget,
   getCoveredRebuildTarget,
   goalRebuildGraphWasSaved,
   toRebuildRefusal,
@@ -29,8 +30,8 @@ type RebuildWork = { audience?: GoalAudienceChoice; graphSaved: boolean } | "mis
  * A rebuild owed before the plan is revealed answers a question onboarding asked while the first
  * build ran ahead, so the goal's own admission covers the first one: its marker row is released, so
  * it takes nothing from the learner's allowance, and a guest's still comes out of the day all
- * guests share. Any later rebuild of
- * the goal, such as an answer changed back and forth, is paid for like one asked from the plan.
+ * guests share. If that one breaks before its graph, the next ones pay what a build costs. Any other
+ * later rebuild, such as an answer changed back and forth, is paid for like one asked from the plan.
  */
 async function claimRebuild({
   covered,
@@ -52,15 +53,18 @@ async function claimRebuild({
 
   await lockUsageForViewer({ transaction, userId });
 
-  const coveredUsed =
-    (await transaction.$count(
-      tables.usageRecords,
-      matching.usageRecords({ kind: "assist", targetId: coveredTarget, userId }),
-    )) > 0;
+  const brokenTarget = getBrokenRebuildTarget(goalId);
 
-  if (!covered || coveredUsed) {
+  const marker = await transaction.query.usageRecords.findFirst({
+    columns: { targetId: true },
+    where: { kind: "assist", targetId: { in: [coveredTarget, brokenTarget] }, userId },
+  });
+
+  if (!covered || marker) {
+    const replacesBroken = covered && marker?.targetId === brokenTarget;
+
     const { decision } = await claimUsageInWrite({
-      costMicros,
+      costMicros: replacesBroken ? NEW_ATTEMPT_COST_MICROS.build : costMicros,
       kind: "assist",
       subject: { goalId },
       targetId: randomUUID(),

@@ -4,7 +4,14 @@ import { type ServiceTier, type TaskId } from "@zoonk/ai/provider-options";
 import { productionTier } from "./eval-tier";
 import { sum } from "./math";
 import { type ModelConfig } from "./models";
-import { type FailedRun, type ModelCall, type OutputEntry, type TokenUsage } from "./types";
+import { runsOnSeat } from "./seats/seat-route";
+import {
+  type FailedRun,
+  type ModelCall,
+  type OutputEntry,
+  SEAT_TIER,
+  type TokenUsage,
+} from "./types";
 
 const RUNS_PER_COST_ESTIMATE = 1000;
 
@@ -47,6 +54,10 @@ export function getCallCost({
     return costUsd ?? 0;
   }
 
+  if (serviceTier === SEAT_TIER) {
+    return 0;
+  }
+
   if (serviceTier === "batch") {
     return OPENAI_BATCH_PRICE_SCALE * getCallCost({ modelId, prices, usage });
   }
@@ -76,7 +87,7 @@ export function getCallCost({
  */
 export type Projection = (
   call: Pick<ModelCall, "modelId" | "serviceTier">,
-) => ServiceTier | undefined;
+) => ServiceTier | typeof SEAT_TIER | undefined;
 
 export function priceAtProductionTier(taskId: TaskId): Projection {
   return ({ modelId }) => productionTier({ modelId, taskId });
@@ -84,11 +95,25 @@ export function priceAtProductionTier(taskId: TaskId): Projection {
 
 /**
  * The eval sends a call with a deadline at standard and the rest at flex, so a saved call costs the
- * next run the tier it ran at. One that ran at priority may have had a deadline, so it's priced at
- * standard and the forecast stays above what the run pays.
+ * next run the tier it ran at. One that ran at priority or on a seat may have had a deadline, so it's
+ * priced at standard and the forecast stays above what the run pays.
  */
-export const priceAtEvalTier: Projection = ({ serviceTier }) =>
+export const priceOnApi: Projection = ({ serviceTier }) =>
   serviceTier === "flex" ? "flex" : undefined;
+
+/** `reasoning` is the level the run's own model thinks at, which decides whether a seat takes it. */
+export function priceAtEvalTier({
+  modelId,
+  reasoning,
+}: Parameters<typeof runsOnSeat>[0]): Projection {
+  return (call) =>
+    runsOnSeat({
+      modelId: call.modelId,
+      reasoning: call.modelId === modelId ? reasoning : undefined,
+    })
+      ? SEAT_TIER
+      : priceOnApi(call);
+}
 
 /**
  * A charge the gateway's credits paid holds the tokens at the served tier and any fees beside them

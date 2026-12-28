@@ -121,6 +121,8 @@ struct SentGoal {
   var intent: MaterialIntent?
   /// Carried to Start from a box that takes no material, to send from there.
   var isHeld = false
+  /// The draft the material was added to, whose answered questions still hold.
+  var answersFrom: String?
 
   /// "Ask questions" starts no goal, so only the other choices go with the material.
   var sentMaterial: SentMaterial {
@@ -137,7 +139,8 @@ struct SentGoal {
       case .questions, nil: nil
       }
 
-    return SentMaterial(sourceIDs: sources.map(\.id), intent: intent)
+    return SentMaterial(
+      sourceIDs: sources.map(\.id), intent: intent, answersFrom: answersFrom)
   }
 
   var start: GoalStart {
@@ -183,7 +186,7 @@ extension SentGoal {
   /// keeps the original files and lets the new words say what they're for.
   init(draft: OnboardingDraft, keeping shown: [BoxMaterial] = [], revision: DraftRevision? = nil) {
     if case .material(let items) = revision {
-      self.init(words: draft.prompt, material: items)
+      self.init(words: draft.prompt, material: items, answersFrom: draft.id)
       switch draft.materialIntent {
       case .exam: intent = .exam
       case .understand: intent = .understand
@@ -211,6 +214,17 @@ extension OnboardingDraft {
     SentGoal(draft: self).material.filter { $0.source?.readStatus != .unreadable }
   }
 
+  /// The words name material the learner has and didn't send with them.
+  var offersMaterial: Bool {
+    guard status == .understood else { return false }
+
+    return switch understanding?.value1 {
+    case .PathGoalUnderstandingGoals(let goals): goals.offersMaterial == true
+    case .PathGoalUnderstandingUnclear(let unclear): unclear.offersMaterial == true
+    default: false
+    }
+  }
+
   /// Main's: words sent with material that turn out to be a question are asked about that
   /// material, answered from its pages, instead of opening an explanation by themselves.
   var materialQuestion: String? {
@@ -228,6 +242,7 @@ struct SentMaterial: Equatable, Sendable {
 
   var sourceIDs: [String]?
   var intent: Intent?
+  var answersFrom: String?
 }
 
 enum GoalStart: Equatable {
@@ -324,6 +339,7 @@ struct GoalEntrySections: View {
             .controlSize(.large)
         }
       }
+      .pageStart()
       .layoutBlock(.card)
       .keepsOffFold()
       .listRowSeparator(.hidden)

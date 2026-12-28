@@ -45,7 +45,7 @@ import { readPathChangeViews } from "./path-change-view";
 import { loadPlanPathData } from "./path-items";
 import { isPathFinished, isPathLesson } from "./path-stages";
 import { toPlanStages } from "./plan-stages-view";
-import { listHiddenPractices, passHiddenPractices } from "./practice-choice";
+import { leaveOutCalls } from "./unit-calls";
 
 async function readExamDate(
   context: PlanContext,
@@ -168,14 +168,7 @@ export async function buildPathView({
       loadStartedItemIds(db, goal.id),
     ]);
 
-  const hidden = listHiddenPractices({
-    items: saved,
-    settings,
-    startedItemIds: new Set(started),
-    today: context.today,
-  });
-
-  const items = passHiddenPractices({ hidden, items: saved });
+  const { items } = leaveOutCalls({ calls, items: saved, startedItemIds: new Set(started) });
   const finished = isPathFinished(items);
   const planCourse = loadPlanCourse({ goal, items });
   const chapterIds = [...new Set(items.flatMap((item) => item.chapterId ?? []))];
@@ -264,14 +257,7 @@ export async function buildPathView({
       lessons: skipped.reduce((sum, { row }) => sum + row.lessons, 0),
       rows: skipped.map(({ row }) => row),
     },
-    stages: toPlanStages({
-      calls,
-      chapterTitles,
-      hidden,
-      isExam: goal.kind === "exam",
-      items,
-      unitCalls,
-    }),
+    stages: toPlanStages({ chapterTitles, isExam: goal.kind === "exam", items, unitCalls }),
     state: finished ? "finished" : state,
     steering: buildSteeringView({
       items,

@@ -103,8 +103,8 @@ function getKeptChapters({
     chapters: chapters.map((chapter) => ({ ...chapter, skillKeys: chapter.skillKeys ?? [] })),
     plan: {
       extensions: (params.extendSkills ?? []).map((skill) => ({ skill })),
-      isNewBand: false,
       otherChapterTitles: params.otherLevelChapters ?? [],
+      writesWholeBand: false,
     },
   });
 }

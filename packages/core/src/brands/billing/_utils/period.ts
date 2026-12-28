@@ -158,6 +158,21 @@ export async function openContractMonths(
     .onConflictDoNothing();
 }
 
+/** What the month's plan pays for a dollar of our AI, in micros. Null until Stripe was asked for it. */
+export async function readAiPrice(
+  tx: TransactionClient,
+  { subscriptionId }: Pick<BrandPeriod, "subscriptionId">,
+): Promise<number | null> {
+  const plan = foundRow(
+    await tx.query.subscriptions.findFirst({
+      columns: { aiPriceMicros: true },
+      where: { id: subscriptionId },
+    }),
+  );
+
+  return plan.aiPriceMicros;
+}
+
 /**
  * The months these contracts are in that nothing opened yet, as they'll be opened: a page read between midnight
  * and our hourly job says what it says at any other minute. Nothing was used in one, or it'd be open.

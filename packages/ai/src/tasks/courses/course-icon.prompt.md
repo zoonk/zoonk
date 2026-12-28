@@ -23,6 +23,8 @@ The icon must:
 - Be isolated on a white background
 - Square format (1:1)
 
+`TOPIC` and `CONTEXT` are written in `LANGUAGE`. Represent what the topic means in that language, even when the same word means something else in English.
+
 Choose ONE simple metaphor object that best represents the topic. If more than one object is generated, the image is incorrect.
 
 CONTENT TO REPRESENT:

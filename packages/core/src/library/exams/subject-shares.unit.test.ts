@@ -53,6 +53,46 @@ const p1OnlyThenShared = [
   { parts: ["P2"], share: 0.6 },
 ];
 
+describe("a scaled score whose notice gives one test points and the others only questions", () => {
+  it.each([
+    { grouped: false, name: "papers named like their subjects" },
+    { grouped: true, name: "subjects grouped under a paper" },
+  ])("never adds an essay's 1,000 points to 45 questions: $name", ({ grouped }) => {
+    const paper = grouped ? { group: "Paper 1" } : {};
+
+    const structure = exam({
+      method: "itemResponseTheory",
+      parts: [
+        ...(grouped ? [part("Paper 1", 90)] : [part("Languages", 45), part("Mathematics", 45)]),
+        part("Essay", null, 1000),
+      ],
+      sections: [
+        { day: 1, kind: "objective", minutes: 330, name: "Day 1", questions: 90 },
+        { day: 1, kind: "written", minutes: null, name: "Essay", questions: null },
+      ] as never,
+      subjects: [
+        subject("Languages", { questions: 45, ...paper }),
+        subject("Mathematics", { questions: 45, ...paper }),
+        subject("Essay"),
+      ],
+    });
+
+    expect(listSubjectShares(structure)).toStrictEqual([null, null, null]);
+  });
+
+  it("splits the score by questions when none has points", () => {
+    const structure = exam({
+      parts: [part("Languages", 45), part("Mathematics", 15)],
+      subjects: [
+        subject("Languages", { questions: 45 }),
+        subject("Mathematics", { questions: 15 }),
+      ],
+    });
+
+    expect(listSubjectShares(structure)).toStrictEqual([0.75, 0.25]);
+  });
+});
+
 describe("subjects tested in multiple counted parts", () => {
   it("adds both parts' shares to the subject they both test", () => {
     const structure = exam({

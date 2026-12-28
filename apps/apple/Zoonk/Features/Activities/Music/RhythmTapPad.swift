@@ -32,8 +32,11 @@ struct RhythmTapPad: View {
     .frame(maxWidth: .infinity, minHeight: 128)
     .padding()
     .accessibilityHidden(true)
-    .background(Color.muted, in: .rect(cornerRadius: Radius.xl, style: .continuous))
-    .opacity(isActive ? 1 : 0.6)
+    .background(isActive ? Color.boxBackground : .clear, in: shape)
+    .overlay {
+      shape.strokeBorder(isActive ? Color.vizAccent : Color(.border), lineWidth: isActive ? 2 : 1)
+    }
+    .opacity(isActive ? 1 : 0.5)
     .scaleEffect(isPressed && !reduceMotion ? 0.98 : 1)
     .animation(.snappy(duration: 0.1), value: isPressed)
     .overlay {
@@ -46,6 +49,10 @@ struct RhythmTapPad: View {
     .sensoryFeedback(.impact(weight: .light), trigger: isPressed) { _, pressed in
       pressed && isActive
     }
+  }
+
+  private var shape: RoundedRectangle {
+    RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
   }
 
   private var label: String {
@@ -92,6 +99,14 @@ private struct RhythmTapSurface: UIViewRepresentable {
       backgroundColor = .clear
       isMultipleTouchEnabled = true
       isAccessibilityElement = true
+      addGestureRecognizer(
+        TouchDownRecognizer { [weak self] touches in
+          guard let self, isActive else { return }
+          for touch in touches { onTap?(touch.timestamp) }
+          onPressChange?(true)
+        } onUp: { [weak self] in
+          self?.onPressChange?(false)
+        })
     }
 
     required init?(coder: NSCoder) {
@@ -99,26 +114,6 @@ private struct RhythmTapSurface: UIViewRepresentable {
     }
 
     override var canBecomeFirstResponder: Bool { true }
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-      guard isActive else {
-        return
-      }
-
-      for touch in touches {
-        onTap?(touch.timestamp)
-      }
-
-      onPressChange?(true)
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-      onPressChange?(false)
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-      onPressChange?(false)
-    }
 
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
       let spaces = presses.filter { $0.key?.keyCode == .keyboardSpacebar }
@@ -149,5 +144,43 @@ private struct RhythmTapSurface: UIViewRepresentable {
       onTap?(ProcessInfo.processInfo.systemUptime)
       return true
     }
+  }
+}
+
+/// Every finger as it lands. A scroll view holds a view's own touches back until it knows it won't
+/// scroll, and a tap quicker than that never arrives; a recognizer gets them at once.
+private final class TouchDownRecognizer: UIGestureRecognizer {
+  private let onDown: (Set<UITouch>) -> Void
+  private let onUp: () -> Void
+
+  init(onDown: @escaping (Set<UITouch>) -> Void, onUp: @escaping () -> Void) {
+    self.onDown = onDown
+    self.onUp = onUp
+    super.init(target: nil, action: nil)
+    cancelsTouchesInView = false
+  }
+
+  override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+    onDown(touches)
+  }
+
+  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+    endIfLifted(event)
+  }
+
+  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+    endIfLifted(event)
+  }
+
+  override func reset() {
+    super.reset()
+    onUp()
+  }
+
+  private func endIfLifted(_ event: UIEvent) {
+    let isDown = event.touches(for: self)?.contains {
+      $0.phase != .ended && $0.phase != .cancelled
+    }
+    if isDown != true { state = .failed }
   }
 }

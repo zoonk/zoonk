@@ -4,22 +4,12 @@ import { type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { expect } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
-import { type GuessScale, SCALE_POSITIONS, shareOfValue } from "../activities/_utils/guess-scale";
 import { type LessonRunAnswers } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { type ActivityContent, activityStep, explanationStep } from "../preview/preview-steps";
 import { buildAdapters, renderLessonPlayer, runAnswer, startedRun } from "./render-lesson-player";
 
 type ActivityTemplate = keyof typeof activityContentFixtures;
-
-/** Longer than the press guard's window: no learner reads the step's question faster. */
-const READING_MS = 500;
-
-export function readTheQuestion() {
-  return new Promise((resolve) => {
-    setTimeout(resolve, READING_MS);
-  });
-}
 
 export function openActivity({
   content,
@@ -159,20 +149,6 @@ export async function pressOnSlider(name: string, key: string, times: number) {
   await press(key, times);
 }
 
-const PAGE_STEP = 10;
-
-/** Puts the guess scale's thumb on the place nearest `value`, the way a keyboard does. */
-export async function guessOnScale(
-  { max, min, scale }: { max: number; min: number; scale: string },
-  value: number,
-) {
-  const guessScale: GuessScale = { max, min, scale: scale === "log" ? "log" : "linear" };
-  const position = Math.round(shareOfValue(guessScale, value) * SCALE_POSITIONS);
-  await pressOnSlider("Your guess", "Home", 1);
-  await press("PageUp", Math.floor(position / PAGE_STEP));
-  await press("ArrowRight", position % PAGE_STEP);
-}
-
 export async function dragOnto(
   from: Locator,
   to: Locator,
@@ -224,4 +200,25 @@ function hasVisibleBox(element: Element | null) {
 
   const box = element.getBoundingClientRect();
   return box.width > 0 && box.height > 0;
+}
+
+/** From the middle of the line to where Cleopatra belongs. */
+const CLEOPATRA_STEPS = 9;
+
+/** Puts both events of the timeline fixture at their dates, letting go of each with `drop`. */
+export async function placeTimelineEvents(drop: () => Promise<unknown>) {
+  await focusOn(page.getByRole("slider", { name: "Moon landing" }));
+  await press("End");
+  await drop();
+  await focusOn(page.getByRole("slider", { name: "Cleopatra rules Egypt" }));
+  await press("ArrowDown", CLEOPATRA_STEPS);
+  await drop();
+}
+
+export async function startTapping() {
+  await page.getByRole("button", { name: "Start tapping" }).click();
+
+  await expect
+    .element(page.getByRole("button", { name: /Get ready…|Tap here/u }))
+    .toHaveAttribute("aria-disabled", "false");
 }

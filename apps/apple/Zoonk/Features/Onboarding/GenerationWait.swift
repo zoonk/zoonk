@@ -31,7 +31,7 @@ struct GenerationWait: Equatable, Sendable {
     let label: LocalizedStringResource
     /// Shown only once one of its steps is reported: runs skip it when it doesn't apply.
     let isOptional: Bool
-    /// Runs at the same time as the phase before it, so each finishes on its own steps.
+    /// Can run at the same time as the phase before it, so each starts and finishes on its own steps.
     var runsAlongside = false
     /// Its usual duration on real runs, which weighs it in the bar.
     let seconds: Double
@@ -158,9 +158,19 @@ struct GenerationWait: Equatable, Sendable {
     }
 
     let done = shown.filter { $0.state == .done }.reduce(0) { $0 + $1.seconds }
-    let running = shown.filter { $0.state == .working }.map(\.seconds)
+    let running = runningStage.filter { $0.state != .done }.map(\.seconds)
 
     return (done / total, (done + running.reduce(0, +)) / total, running.max())
+  }
+
+  /// What runs now, with what's still to start beside it.
+  private var runningStage: [Phase] {
+    guard
+      let next = phases.firstIndex(where: { $0.state != .done && (!$0.isOptional || $0.isReported) }
+      )
+    else { return [] }
+    let stage = phases[stage(of: next)].filter { !$0.isOptional || $0.isReported }
+    return stage.contains { $0.state != .waiting } ? stage : []
   }
 
   /// How long a run usually takes, from its phases' usual durations: a phase only some runs have,
@@ -288,9 +298,8 @@ struct GenerationWait: Equatable, Sendable {
         end(earlier, at: at)
       }
 
-      start(stage, at: at)
-
       phases[index].isReported = true
+      start(stage, at: at)
 
       // A step reported again keeps its first completion's time.
       if event.status == "completed", completedSteps.insert(event.step).inserted,
@@ -313,13 +322,16 @@ struct GenerationWait: Equatable, Sendable {
     }
   }
 
-  /// A stage starts when the one before it finished, so the clocks run on from each other.
+  /// A stage starts when the one before it finished, so the clocks run on from each other. Once the
+  /// run reports a phase of it, only those it reported are at work.
   private mutating func start(_ stage: Range<Int>, at: Date?) {
     let previous = stage.lowerBound > 0 ? self.stage(of: stage.lowerBound - 1) : nil
     let startedAt = previous.flatMap { phases[$0].compactMap(\.endedAt).max() } ?? at
 
+    let isReported = phases[stage].contains(where: \.isReported)
+
     for index in stage where phases[index].state != .done {
-      phases[index].state = .working
+      phases[index].state = isReported && !phases[index].isReported ? .waiting : .working
       phases[index].startedAt = phases[index].startedAt ?? startedAt
     }
   }
@@ -545,20 +557,7 @@ struct GenerationWait: Equatable, Sendable {
           id: "plan",
           label: LocalizedStringResource(
             "Planning the lesson", table: "Player"),
-          isOptional: false, seconds: 40),
-        Phase(
-          id: "write",
-          label: LocalizedStringResource(
-            "Writing the lesson", table: "Player"),
-          isOptional: false, seconds: 50),
-        Phase(
-          id: "mark",
-          label: LocalizedStringResource(
-            "Highlighting the key ideas", table: "Player",
-            comment:
-              "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it. \"Ideas\" are the lesson map's ideas, as in \"Idea 2 of 4\"."
-          ),
-          isOptional: false, seconds: 10),
+          isOptional: false, seconds: 30),
         Phase(
           id: "draw",
           label: LocalizedStringResource(
@@ -566,7 +565,20 @@ struct GenerationWait: Equatable, Sendable {
             comment:
               "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it."
           ),
-          isOptional: false, runsAlongside: true, seconds: 45),
+          isOptional: false, seconds: 90),
+        Phase(
+          id: "write",
+          label: LocalizedStringResource(
+            "Writing the lesson", table: "Player"),
+          isOptional: false, runsAlongside: true, seconds: 60),
+        Phase(
+          id: "mark",
+          label: LocalizedStringResource(
+            "Highlighting the key ideas", table: "Player",
+            comment:
+              "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it. \"Ideas\" are the lesson map's ideas, as in \"Idea 2 of 4\"."
+          ),
+          isOptional: true, runsAlongside: true, seconds: 10),
       ]
     case .challengeQuestions:
       [

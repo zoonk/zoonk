@@ -19,12 +19,10 @@ import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
-import com.zoonk.android.feature.onboarding.pastedMaterial
 import com.zoonk.android.feature.onboarding.start.KeptChip
 import com.zoonk.android.feature.onboarding.start.MaterialComposer
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TodayUploadRequest
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -115,35 +113,7 @@ internal class UploadRequestViewModel(
         canUpload: Boolean,
     ): Boolean {
         addedOn = visit
-        val before = composer.chips.size
-        val taken =
-            composer.paste(
-                withWords(material),
-                hasAccount = true,
-                canUpload = canUpload && composer.uploadsOpen,
-                language = request.language,
-            )
-        // The chip holds the words now; left in the box, they'd come back with it taken out and repeat. A keyboard's paste
-        // arrives inside the field's edit, which puts the words back as it ends, so they're cleared once it has.
-        if (composer.chips.size > before) viewModelScope.launch(Dispatchers.Main) { words.clearText() }
-        return taken
-    }
-
-    /**
-     * The box's words are the material, so a paste that becomes a chip takes them with it: the paste where it landed
-     * among them, read again as one paste in place of the words.
-     */
-    private fun withWords(material: PastedMaterial): PastedMaterial {
-        val pasted =
-            when (material) {
-                PastedMaterial.Inline -> return material
-                is PastedMaterial.Link -> material.url
-                is PastedMaterial.Text -> material.text
-            }
-        val text = words.text
-        val at = words.selection
-        val whole = "${text.subSequence(0, at.min)}$pasted${text.subSequence(at.max, text.length)}"
-        return pastedMaterial(whole, selectionLength = text.length, wordsLength = text.length)
+        return composer.pasteOverWords(words, material, hasAccount = true, canUpload = canUpload, language = request.language)
     }
 
     fun remove(key: String) = composer.remove(key)

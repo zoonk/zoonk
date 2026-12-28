@@ -45,6 +45,20 @@ function checkForeignLanguage({
     : [`foreignLanguage is ${details.foreignLanguage}; this course needs ${wanted}.`];
 }
 
+const YEAR = /\b20\d{2}\b/u;
+
+/** Code can see what a search title must never hold; whether people would type it is for a reader. */
+function checkSearch({ landingPage: { search } }: CourseDetails): string[] {
+  if (!search?.description) {
+    return ["The search title or description is missing."];
+  }
+
+  return [
+    YEAR.test(search.title) && "The search title has a year; the page adds the exam's own.",
+    /[:：|]/u.test(search.title) && "The search title is two parts, not one phrase.",
+  ].filter((problem) => typeof problem === "string");
+}
+
 function checkText(details: CourseDetails): string[] {
   const { description, landingPage } = details;
   const allText = JSON.stringify(details);
@@ -82,6 +96,11 @@ export const COURSE_DETAILS_CRITERIA: Criterion[] = [
     id: "language",
     label: "Language and style",
   },
+  {
+    expectations: `Check the search title and description (\`landingPage.search\`, what a search engine shows for this page). The title is one natural phrase someone looking for this course would type in the course's language, with the subject's everyday name and the word people search courses by; an exam's says it's an exam prep course in its country's own term and uses the name candidates say, not the organizer's formal one. It says beginners only when the course title does, and claims nothing the page doesn't give (free, certificate, best, complete). The description is whole sentences a person would say, naming topics people search for with the subject. A title nobody would type, or one that hides what the course is, costs the page its visitors; a stiff phrase is a smaller cost.`,
+    id: "search",
+    label: "Found in search",
+  },
 ];
 
 export const checkCourseDetailsOutput: TaskCodeChecks<CourseDetailsExpected> = ({
@@ -93,6 +112,7 @@ export const checkCourseDetailsOutput: TaskCodeChecks<CourseDetailsExpected> = (
 
   const checks = [
     { criterion: "language", problems: checkText(details) },
+    { criterion: "search", problems: checkSearch(details) },
     { criterion: "audience", problems: checkList({ details, field: "audience" }) },
     { criterion: "fit", problems: checkList({ details, field: "outcomes" }) },
     {

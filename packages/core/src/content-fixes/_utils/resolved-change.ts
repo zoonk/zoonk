@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { type ContentFixUnit } from "@zoonk/db";
 import { z } from "zod";
+import { type DrawingToSave } from "../../library/drawings/save-drawing";
 import { type ContentFixEffect } from "../contract";
 import { type ContentFixMediaNeed } from "../media-schema";
 
@@ -15,11 +16,15 @@ export function toJson(value: unknown): Json {
 
 export type FixUnit = { id: string; kind: ContentFixUnit };
 
+export type ProposedDrawing = Omit<DrawingToSave, "lookedAt" | "provenance">;
+
 export type Refusal = { ok: false; problem: string };
 
 export type Resolution<Stored> =
   | Refusal
   | {
+      /** The lesson's new drawing, which its screens name before anyone has approved them. */
+      drawing?: ProposedDrawing;
       effects: ContentFixEffect[];
       media?: ContentFixMediaNeed[];
       ok: true;

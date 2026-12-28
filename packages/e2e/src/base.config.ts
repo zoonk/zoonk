@@ -1,10 +1,14 @@
 import { cpus } from "node:os";
 import { defineConfig, devices } from "@playwright/test";
 import { assertBrowserLaunchAllowed } from "@zoonk/testing/browser-preflight";
+import { REFUSE_LIVE_ZOONK_ARG } from "@zoonk/testing/live-zoonk";
 import { getStopWithLauncherEnvironment } from "../../../scripts/dev/process.mts";
 import { DATABASE_TEST_WORKERS, getTestEnvironment } from "../../db/src/test-environment";
 
-const CHROMIUM_PROJECT = { name: "chromium", use: { ...devices["Desktop Chrome"] } };
+const CHROMIUM_PROJECT = {
+  name: "chromium",
+  use: { ...devices["Desktop Chrome"], launchOptions: { args: [REFUSE_LIVE_ZOONK_ARG] } },
+};
 
 /** Fails a hung CI run with Playwright's summary before its E2E job's 15-minute limit kills it with none. */
 const CI_GLOBAL_TIMEOUT_MS = 420_000;

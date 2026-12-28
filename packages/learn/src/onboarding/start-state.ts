@@ -8,10 +8,14 @@ export type StartState =
   /** `firstQuestion`: words the learner sent with their material, asked of it as they wrote them. */
   | { firstQuestion?: string; kind: "questions" }
   | { attemptId?: string; goal: string; kind: "sending"; sentAt: number; words: string }
-  /** `editing`: the learner opened what was read of their goal, over the choice of how to start. */
+  /**
+   * `editing`: the learner opened what was read of their goal, over the choice of how to start.
+   * `withoutMaterial`: they went on without the material their words name.
+   */
   | {
       draft: OnboardingDraftView;
       editing?: boolean;
+      withoutMaterial?: boolean;
       turn?: number;
       kind: "draft";
       sentAt?: number;
@@ -19,6 +23,21 @@ export type StartState =
 
 function hasUnreadMaterial({ materialMissing, sources }: OnboardingDraftView): boolean {
   return materialMissing || sources.some((source) => source.readStatus === "unreadable");
+}
+
+/** The learner's words name material they can still add; an earlier question's screen is its own. */
+export function asksMaterial(state: StartState): boolean {
+  if (state.kind !== "draft" || state.turn !== undefined || state.withoutMaterial) {
+    return false;
+  }
+
+  const { status, understanding } = state.draft;
+
+  return (
+    status === "understood" &&
+    (understanding?.status === "goals" || understanding?.status === "unclear") &&
+    understanding.offersMaterial === true
+  );
 }
 
 /** One goal the learner can start now is started from its choice; anything else from its card. */
@@ -69,9 +88,12 @@ export function getInitialState({
 /** The draft's read goes on from the wait its send began, so its bar never starts over. */
 export function toDraftState({
   current,
+  declinedFor,
   draft,
 }: {
   current: StartState;
+  /** The goal's words the learner last went on without their material for. */
+  declinedFor: string | null;
   draft: OnboardingDraftView;
 }): StartState {
   const sentAt =
@@ -89,7 +111,9 @@ export function toDraftState({
   // An earlier question the learner went back to stays while the next one arrives.
   const turn = current.kind === "draft" && current.draft.id === draft.id ? current.turn : undefined;
 
-  return { draft, editing, kind: "draft", sentAt, turn };
+  const withoutMaterial = draft.prompt === declinedFor;
+
+  return { draft, editing, kind: "draft", sentAt, turn, withoutMaterial };
 }
 
 /** A read whose screen hasn't loaded still shows the wait. */
@@ -101,9 +125,10 @@ export function getScreenKey({
   state: StartState;
 }): string {
   if (state.kind === "draft") {
-    const shown = state.editing ? "card" : (state.turn ?? "read");
-    const read = state.draft.status === "understood" || state.turn !== undefined;
-    return readShown && read ? `${state.draft.id}:${shown}` : "wait";
+    const read = asksMaterial(state) ? "material" : (state.turn ?? "read");
+    const shown = state.editing ? "card" : read;
+    const hasScreen = state.draft.status === "understood" || state.turn !== undefined;
+    return readShown && hasScreen ? `${state.draft.id}:${shown}` : "wait";
   }
 
   return state.kind === "sending" ? "wait" : state.kind;

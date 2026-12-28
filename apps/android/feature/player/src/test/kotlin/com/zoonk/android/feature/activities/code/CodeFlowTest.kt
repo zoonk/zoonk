@@ -5,7 +5,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -80,17 +79,26 @@ class CodeFlowTest {
 
     private fun tap(text: String) = rule.onNodeWithText(text).performScrollTo().performClick()
 
-    private fun shows(text: String) = rule.waitUntilAtLeastOneExists(hasText(text, substring = true), WAIT_MS)
+    private fun run() {
+        rule.onNodeWithText(appString(R.string.activities_code_run)).performClick()
+        rule.waitForIdle()
+    }
 
-    private fun waitForCheckEnabled() =
+    /** What a run printed lands a line at a time, so the clock moves on while this looks. */
+    private fun shows(text: String) =
         rule.waitUntil(WAIT_MS) {
-            runCatching { rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled() }.isSuccess
+            rule.mainClock.advanceTimeBy(PRINT_MS)
+            rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
 
-    /** A code runner has no Check: its bar waits as Continue until a matching run checks the screen. */
     private fun lastProgram() = scripted.requests.last { it["type"]?.jsonPrimitive?.content == "runProgram" }.code
 
-    private fun continueWaits() = rule.onNodeWithText(appString(R.string.player_action_continue)).assertIsNotEnabled()
+    /** Nothing was answered: the bar still runs the program. */
+    private fun runWaits() {
+        rule.mainClock.advanceTimeBy(PRINT_MS)
+        rule.onNodeWithText(appString(R.string.activities_code_run)).assertIsEnabled()
+        assertEquals(emptyList<ActivityAnswer?>(), graded)
+    }
 
     private fun line(number: Int): SemanticsNodeInteraction =
         rule.onNode(hasContentDescription(appString(R.string.activities_code_line_yours, number)))
@@ -102,7 +110,7 @@ class CodeFlowTest {
         harness.play(listOf(ActivityFixtures.step("codeRunner")), restoration = restoration)
 
         line(2).performTextReplacement("for n in range(1, 99):")
-        tap(appString(R.string.activities_code_run))
+        run()
         shows("4950")
 
         harness.viewModel = harness.openAgain()
@@ -110,7 +118,7 @@ class CodeFlowTest {
 
         rule.onAllNodesWithText("4950").assertCountEquals(1)
         rule.onNodeWithText("range stops before its end.").assertExists()
-        continueWaits()
+        runWaits()
     }
 
     @Test
@@ -123,13 +131,13 @@ class CodeFlowTest {
             }
         }
 
-        tap(appString(R.string.activities_code_run))
+        run()
         shows(STOPPED)
         line(2).performTextReplacement("while (n < 3) { n += 1; }")
         line(2).requestFocus().performKeyInput { pressKey(Key.Enter) }
 
         shows("counted to 3")
-        continueWaits()
+        runWaits()
     }
 
     @Test
@@ -140,15 +148,15 @@ class CodeFlowTest {
         val pending = CompletableDeferred<Unit>()
         scripted.gate = pending
 
-        tap(appString(R.string.activities_code_run))
+        run()
         line(2).performTextReplacement("const doubled = numbers.map((n) => n * 2);")
         pending.complete(Unit)
 
-        shows(appString(R.string.activities_code_changed_code))
-        continueWaits()
-        assertEquals(emptyList<ActivityAnswer?>(), graded)
+        rule.waitForIdle()
+        shows(appString(R.string.activities_code_it_should_print))
+        runWaits()
         scripted.gate = null
-        tap(appString(R.string.activities_code_run))
+        run()
 
         shows(appString(R.string.player_verdict_correct))
         val runs = scripted.requests.filter { it.getValue("type").jsonPrimitive.content == "runProgram" }
@@ -163,10 +171,11 @@ class CodeFlowTest {
         }
 
         line(2).performTextReplacement("const doubled = numbers.map((n) => n + 1);")
-        tap(appString(R.string.activities_code_run))
+        run()
         shows("[ 2, 3, 4 ]")
+        runWaits()
         line(2).performTextReplacement("const doubled = numbers.map((n) => n * 2);")
-        tap(appString(R.string.activities_code_run))
+        run()
 
         val runs = { scripted.requests.filter { it.getValue("type").jsonPrimitive.content == "runProgram" } }
         rule.waitUntil(WAIT_MS) { runs().size == 2 }
@@ -189,21 +198,19 @@ class CodeFlowTest {
         return sandboxJson.encodeToJsonElement<QueryRun>(QueryRun.Done(result))
     }
 
-    /** Folding or unfolding recreates the screen: a query's last result stays, even once the query changed since. */
+    /** Folding or unfolding recreates the screen. */
     @Test
-    fun aQuerysResultStaysWhenTheScreenIsRecreatedAfterAnEdit() {
+    fun aQuerysResultStaysWhenTheScreenIsRecreated() {
         val restoration = StateRestorationTester(rule)
         harness.codeSandbox = { scope -> ScriptedSandbox(scope, ::sqlRows).sandbox }
         harness.play(listOf(ActivityFixtures.step("sqlPlayground")), restoration = restoration)
 
-        field(appString(R.string.activities_code_query)).performTextReplacement("SELECT name, pop_millions FROM countries;")
-        tap(appString(R.string.activities_code_run))
-        shows(appPlural(R.plurals.activities_code_your_result_rows, 3, 3))
-        field(appString(R.string.activities_code_query)).performTextReplacement("SELECT name FROM countries;")
+        field(appString(R.string.activities_code_query)).performTextReplacement("SELECT name, pop_millions FROM countries WHERE 1 OR 2;")
+        run()
+        shows(appPlural(R.plurals.activities_code_your_result_rows, 4, 4))
         restoration.emulateSavedInstanceStateRestore()
 
-        rule.onNodeWithText(appPlural(R.plurals.activities_code_your_result_rows, 3, 3)).assertExists()
-        rule.onNodeWithText(appString(R.string.activities_code_changed_query)).assertExists()
+        rule.onNodeWithText(appPlural(R.plurals.activities_code_your_result_rows, 4, 4)).assertExists()
     }
 
     @Test
@@ -213,16 +220,14 @@ class CodeFlowTest {
 
         field(appString(R.string.activities_code_query)).performTextReplacement("SELECT name FROM countries;")
         scripted.gate = pending
-        tap(appString(R.string.activities_code_run))
+        run()
         field(appString(R.string.activities_code_query)).performTextReplacement("SELECT name FROM countries ORDER BY name;")
         pending.complete(Unit)
 
-        shows(appString(R.string.activities_code_changed_query))
-        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
+        rule.waitForIdle()
+        runWaits()
         scripted.gate = null
-        tap(appString(R.string.activities_code_run))
-        waitForCheckEnabled()
-        harness.tap(appString(R.string.player_action_check))
+        run()
         rule.waitUntil(WAIT_MS) { graded.isNotEmpty() }
         assertEquals("SELECT name FROM countries ORDER BY name;", graded.single().query)
         assertEquals(
@@ -236,59 +241,28 @@ class CodeFlowTest {
     }
 
     @Test
-    fun startingOverClearsTheRunAndOnlyAMatchingRunChecksTheScreen() {
-        play(javaScriptRunner, javaScriptExpected, isCorrect = true) { request ->
-            ScriptedSandbox.printed(if ("n * 2" in request.code) "[ 2, 4, 6 ]\n" else "[ 1, 2, 3 ]\n")
-        }
-
-        tap(appString(R.string.activities_code_run))
-        shows("[ 1, 2, 3 ]")
-        continueWaits()
-        rule.onNode(hasContentDescription(appString(R.string.activities_code_start_over))).performScrollTo().performClick()
-        rule.onNodeWithText("[ 1, 2, 3 ]").assertDoesNotExist()
-
-        line(2).performTextReplacement("const doubled = numbers.map((n) => n * 2);")
-        line(2).requestFocus().performKeyInput { pressKey(Key.Enter) }
-        shows(appString(R.string.player_verdict_correct))
-        assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n", source = lastProgram())), graded)
-    }
-
-    @Test
-    fun aRunOnTheLearnersOwnInputShowsWhatItPrintsButOnlyTheActivitysInputAnswers() {
+    fun theProgramReadsTheExercisesOwnInput() {
         playFixture("codeRunner.input", isCorrect = true) { request ->
-            val (product, quantity) = request.getValue("input").jsonArray.map { it.jsonPrimitive.content }
+            val (product, quantity) = request.inputLines()
             val order = if ("{quantity} x {product}" in request.code) "$quantity x $product" else "$product x $quantity"
             ScriptedSandbox.printed("Product: $product\nQuantity: $quantity\n$order\n")
         }
         line(3).performTextReplacement("print(f\"{quantity} x {product}\")")
-        rule.onNode(hasContentDescription(appString(R.string.activities_code_input))).performTextReplacement("milk\n2")
-        tap(appString(R.string.activities_code_run))
-        shows("2 x milk")
-        shows(appString(R.string.activities_code_own_input))
-        continueWaits()
+        run()
 
-        tap(appString(R.string.activities_code_reset_input))
-        shows(appString(R.string.activities_code_changed_input))
-        continueWaits()
-
-        tap(appString(R.string.activities_code_run))
         shows(appString(R.string.player_verdict_correct))
-        assertEquals(
-            listOf("milk", "2"),
-            scripted.requests
-                .filter { it["type"]?.jsonPrimitive?.content == "runProgram" }
-                .first()
-                .inputLines(),
-        )
         assertEquals(listOf(outputAnswer("Product: tea\nQuantity: 3\n3 x tea\n", source = lastProgram())), graded)
     }
 
     private fun JsonObject.inputLines() = getValue("input").jsonArray.map { it.jsonPrimitive.content }
 
     private companion object {
+        const val PRINT_MS = 1_000L
         const val WAIT_MS = 5_000L
         const val TIMED_OUT = """{"error":null,"errorOutput":"","output":"","stop":"timeout"}"""
-        val STOPPED get() = appPlural(R.plurals.activities_code_stopped_after, 3, 3)
+
+        /** Prose keeps a number and its unit on one line. */
+        val STOPPED get() = appPlural(R.plurals.activities_code_stopped_after, 3, 3).replace("3 ", "3\u00A0")
 
         val javaScriptFields =
             """

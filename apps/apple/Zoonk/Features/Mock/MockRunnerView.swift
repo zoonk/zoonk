@@ -4,6 +4,7 @@ import SwiftUI
 struct MockRunnerView: View {
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.windowHeight) private var windowHeight
+  @Environment(\.barKeepsOnlyMain) private var barKeepsOnlyMain
   /// Only where the answer sheet isn't beside the question, so closing iPhone Duo never covers the
   /// question with it.
   @State private var showsAnswerSheet = false
@@ -40,7 +41,7 @@ struct MockRunnerView: View {
         try? await Task.sleep(for: .seconds(1))
       }
     }
-    .sheet(isPresented: $showsAnswerSheet) {
+    .presentsSheet(isPresented: $showsAnswerSheet) {
       answerSheet(isBeside: false).presentationDetents([.medium, .fraction(0.8)])
         .zoonkSheet()
     }
@@ -167,7 +168,7 @@ struct MockRunnerView: View {
   /// Main's `RunnerFooter`: the question map over the buttons, unless the answer sheet is beside.
   private func actionBar(showsMap: Bool) -> some View {
     VStack(spacing: 12) {
-      if showsMap, run.questions.count > 1 {
+      if showsMap, run.questions.count > 1, !barKeepsOnlyMain {
         MockQuestionMap(run: run)
       }
 
@@ -314,18 +315,25 @@ private struct MockQuestionCard: View {
     } else {
       switch (part, isPaneSplit) {
       case (.stimulus, true):
-        MockEssayPrompt(question: question)
+        MockEssayPrompt(question: question, showsQuestion: !isOverAnswer)
       case (.stimulus, false):
         VStack(alignment: .leading, spacing: 12) {
           MockEssayPrompt(question: question)
           MockEssayBox(run: run, view: view, question: question, isLocked: isLocked)
         }
       case (.response, true):
+        if isOverAnswer { QuestionTitle(text: question.question) }
         MockEssayBox(run: run, view: view, question: question, isLocked: isLocked)
       case (.response, false):
         EmptyView()
       }
     }
+  }
+
+  /// A short written question about a text goes right over its box, as every question about something
+  /// on the leading page does. A writing task's brief is itself what the learner reads.
+  private var isOverAnswer: Bool {
+    question.writing == nil && (question.context != nil || question.set != nil)
   }
 
   /// Handing in empties the run's questions while this card still draws its last one.
@@ -348,6 +356,7 @@ private struct MockQuestionCard: View {
 /// A written question reads as it does in practice: its topic, the support text, what to write.
 private struct MockEssayPrompt: View {
   let question: MockQuestion
+  var showsQuestion = true
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -364,7 +373,7 @@ private struct MockEssayPrompt: View {
           question: WritingQuestion(context: question.context, text: question.question))
       } else {
         ItemSupportView(context: question.context, image: nil, visual: nil)
-        QuestionTitle(text: question.question)
+        if showsQuestion { QuestionTitle(text: question.question) }
       }
     }
   }
@@ -478,7 +487,7 @@ private struct UnsureButton: View {
     .buttonTone(unsure ? .warning : .neutral)
     .disabled(run.timeUp || run.pending)
     .shortcut(.unsure, isEnabled: !typesAnswer && !run.timeUp && !run.pending, perform: toggle)
-    .popover(isPresented: $showsTip, attachmentAnchor: .point(.top), arrowEdge: .bottom) {
+    .presentsPopover(isPresented: $showsTip, attachmentAnchor: .point(.top), arrowEdge: .bottom) {
       Group {
         if run.moves.canRecheck {
           Text(

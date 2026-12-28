@@ -1,0 +1,323 @@
+[
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "BR",
+      "courseTitle": "Python do zero",
+      "exams": [],
+      "facts": [
+        "A Python script is a text file containing instructions that Python executes.",
+        "Running a script makes Python carry out its instructions; editing the file alone does not run it.",
+        "The instruction print(\"Olá!\") displays Olá! in the program's output.",
+        "In these examples, the message is enclosed in double quotation marks inside parentheses after print.",
+        "The quotation marks delimit the text in the code and do not appear in the displayed message.",
+        "Changing only the message inside the quotation marks changes what appears when the script runs again."
+      ],
+      "goal": "Write a message inside a supplied print instruction and run the script to see that message in the output.",
+      "language": "pt",
+      "learner": "Has never programmed and wants to make a first Python program display a message.",
+      "level": "beginner",
+      "made": "tool",
+      "ownPictures": true,
+      "practice": {
+        "does": "In a working single-file Python program starting with print(\"Olá!\"), edits only line 1 to display Bom dia! and runs it, then changes that same line to display Até logo! and runs it again; each target output is exactly the requested message followed by a newline.",
+        "tool": "codeRunner"
+      },
+      "title": "Execução de um script em Python"
+    },
+    "id": "pt-print"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": null,
+      "courseTitle": "Databases for beginners",
+      "exams": [],
+      "facts": [
+        "A table stores information in rows, with named columns holding each row's values.",
+        "SELECT names the columns to show, and FROM names the table to read.",
+        "WHERE follows the table name and gives a condition that each row is tested against.",
+        "Only rows for which the condition is true appear in the result; filtering does not change the stored table.",
+        "Use = to test equality and > to test whether a number is greater than a value.",
+        "Text values in SQL use single quotes, such as 'Office'; numeric values such as 10 do not need quotes.",
+        "In WHERE stock > 10, a row with stock equal to 10 is not included."
+      ],
+      "goal": "Write a query that returns only rows matching one condition.",
+      "language": "en",
+      "learner": "Uses lists or spreadsheets but has never written a database query.",
+      "level": "beginner",
+      "made": "tool",
+      "ownPictures": true,
+      "practice": {
+        "does": "Write three queries on an example products table, filtering by category, exact stock count, and a stock threshold.",
+        "tool": "sqlPlayground"
+      },
+      "title": "Filtering rows with WHERE"
+    },
+    "id": "en-where"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "MX",
+      "courseTitle": "Piano desde cero",
+      "exams": [],
+      "facts": [
+        "In this lesson, each major chord has three notes arranged from lowest to highest in root position.",
+        "To turn these major chords into minor chords, lower only the middle note by one semitone; keep the lowest and highest notes unchanged.",
+        "One semitone is the distance to the immediately adjacent piano key, counting both white and black keys.",
+        "C major uses Do–Mi–Sol; changing Mi to Mi bemol produces C minor: Do–Mi bemol–Sol.",
+        "D major uses Re–Fa sostenido–La; changing Fa sostenido to Fa produces D minor: Re–Fa–La.",
+        "F major uses Fa–La–Do; changing La to La bemol produces F minor: Fa–La bemol–Do.",
+        "Minor chords are often described as sadder than major chords, but the emotion also depends on musical context."
+      ],
+      "goal": "Change one note of a supplied major chord to play its minor version.",
+      "language": "es",
+      "learner": "Can press named piano keys and has tried a major chord, but does not know how to make it minor.",
+      "level": "beginner",
+      "made": "tool",
+      "ownPictures": true,
+      "practice": {
+        "does": "On the piano, change the middle note of supplied C, D, and F major chords down one semitone, then hear each minor chord.",
+        "tool": "keyboardFretboard"
+      },
+      "title": "Acorde menor"
+    },
+    "id": "es-acorde-menor"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "BR",
+      "courseTitle": "Conversas difíceis no trabalho",
+      "exams": [],
+      "facts": [
+        "Keep the disagreement about the proposed decision, not the manager's character, competence, or intentions.",
+        "Make the concern concrete by naming an observable fact and its likely effect on the work.",
+        "Offer an alternative that addresses the same work objective; disagreement does not require abandoning that objective.",
+        "Use one short spoken turn: state the concern, propose another approach, and invite consideration.",
+        "Compare three responses to the same proposal: a personal criticism, a bare objection, and a concrete concern paired with an alternative.",
+        "Respectful wording can reduce unnecessary friction, but it cannot guarantee agreement or prevent a hostile response."
+      ],
+      "goal": "Voice a disagreement in a meeting by connecting a concrete work concern to a workable alternative.",
+      "language": "pt",
+      "learner": "Works in a team and hesitates to challenge a manager in meetings; has no training in difficult conversations.",
+      "level": "beginner",
+      "made": "tool",
+      "ownPictures": true,
+      "practice": {
+        "does": "Records three brief disagreements with a manager’s proposals, each naming a supplied work concern and offering an alternative toward the same objective.",
+        "tool": "speak"
+      },
+      "title": "Discordar do chefe"
+    },
+    "id": "pt-discordar-do-chefe"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": null,
+      "courseTitle": "Email that works",
+      "exams": [],
+      "facts": [
+        "A clear request tells the reader what action to take and when to complete it.",
+        "Name the specific item or result you need instead of using vague words such as “that stuff.”",
+        "Use a concrete deadline, such as “by 3 p.m. Thursday,” rather than “soon.”",
+        "Put the action and deadline together so the reader does not have to piece the request together.",
+        "“Could you send the revised schedule by noon Tuesday?” is both polite and specific.",
+        "A clear request makes answering easier, but it cannot guarantee a response."
+      ],
+      "goal": "Write a request the reader can act on without asking what is needed or when.",
+      "language": "en",
+      "learner": "Sends everyday emails but has never learned how to make a request specific.",
+      "level": "beginner",
+      "made": "tool",
+      "ownPictures": true,
+      "practice": {
+        "does": "Write a short email request for each of three situations, making the needed action and deadline clear.",
+        "tool": "shortWriting"
+      },
+      "title": "A request that gets an answer"
+    },
+    "id": "en-request-email"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": null,
+      "courseTitle": "Drawing for beginners",
+      "exams": [],
+      "facts": [
+        "Simple shapes can stand in for the large parts of a cat: a circle for the head and an upright oval for the seated body.",
+        "Place the head above the body with a small overlap; the overlap helps the parts read as one animal rather than separate shapes.",
+        "Compare three versions of the same front-facing cat: a circular body looks compact, a slightly taller oval looks upright, and a long oval looks stretched. Change only the body's height.",
+        "Two small triangles on top of the head suggest ears. Two small ovals at the body's bottom suggest front paws, and a curved tail beside the body helps complete the silhouette.",
+        "Draw the large shapes lightly before adding features. Keep visible outer edges and lighten overlapping guide lines that run through the finished cat.",
+        "Square practice reference request: a simple, front-facing sitting cat with a round head, slightly taller oval body, pointed ears, two visible front paws, and a tail curving beside it; plain background, clear outline, minimal facial detail.",
+        "Separate square construction request: the same cat in the same pose and proportions, with the head circle and body oval visible as light guides beneath a darker finished outline; show the small ear triangles and paw ovals.",
+        "Compare whether the head overlaps the body and whether the body is taller than it is wide; identify one relationship that matches and one to adjust, without judging style."
+      ],
+      "goal": "Turn a few overlapping shapes into a recognizable sitting cat.",
+      "language": "en",
+      "learner": "Wants to draw animals but has never built a drawing from simple shapes.",
+      "level": "beginner",
+      "made": "tool",
+      "ownPictures": true,
+      "practice": {
+        "does": "Sketch two sitting cats from the reference, first with a compact body and then a taller body; compare each with the construction.",
+        "tool": "sketch"
+      },
+      "title": "Drawing a cat from circles"
+    },
+    "id": "en-cat-from-circles"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "BR",
+      "courseTitle": "Violão pra quem nunca tocou",
+      "exams": [],
+      "facts": [
+        "This lesson uses one simplified bossa nova rhythm tapped with one hand; it is not the complete guitar accompaniment.",
+        "Use a steady four-beat bar at 60 beats per minute, dividing each beat into four equal parts.",
+        "Across the bar's 16 subdivisions, tap on positions 1, 4, 7, 11 and 14: x..x..x...x..x.., where x means tap and . means no tap.",
+        "The clicks remain evenly spaced while some taps fall between them; moving every tap onto a click changes the rhythm.",
+        "Repeat the same bar without adding a pause at the bar line."
+      ],
+      "goal": "Tap a repeating bossa nova rhythm while keeping pace with a steady click.",
+      "language": "pt",
+      "learner": "Has never played guitar or studied rhythm and wants to try the rhythm with one hand first.",
+      "level": "beginner",
+      "made": "tool",
+      "needs": [
+        "It's a quick lesson: two cases, or three only when its idea has three different results, and no surprise. One try, or two when the second needs something new. At most one screen between what it's for and the first case."
+      ],
+      "ownPictures": true,
+      "practice": {
+        "does": "Tap x..x..x...x..x.. at 60 BPM, four subdivisions per beat, for three rounds; use 120 ms tolerance and correct timing from feedback.",
+        "tool": "rhythmTapper"
+      },
+      "title": "Aula rápida: Tocar a batida da bossa nova"
+    },
+    "id": "pt-quick-bossa-nova"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "BR",
+      "courseTitle": "Informática para concursos",
+      "exams": [
+        {
+          "name": "TRT, técnico judiciário (FCC)",
+          "style": "multipleChoice: Questões de múltipla escolha com cinco alternativas (A a E), uma só correta. O enunciado traz um caso curto de um órgão público."
+        }
+      ],
+      "facts": [
+        "Use two fictional tables: Servidores(id, nome) and Lotacoes(servidor_id, setor). The learner writes queries against supplied data.",
+        "INNER JOIN returns one result row for each pair of rows for which the ON condition is true.",
+        "The condition s.id = l.servidor_id connects a server's identifier to the corresponding identifier in the assignment table; matching does not depend on row position.",
+        "A row without a matching partner does not appear in the INNER JOIN result.",
+        "If a server has two matching assignments, that server contributes two result rows; INNER JOIN does not automatically remove duplicates.",
+        "Contrast servers with zero, one and two matching assignments in the same pair of tables.",
+        "The query form is SELECT s.nome, l.setor FROM Servidores AS s INNER JOIN Lotacoes AS l ON s.id = l.servidor_id."
+      ],
+      "goal": "Write a query that returns server names and their matching departments without including servers who have no assignment.",
+      "language": "pt",
+      "learner": "Prepares for public-sector computing questions and can already read tables and write a basic SELECT with FROM.",
+      "level": "intermediate",
+      "made": "tool",
+      "ownPictures": true,
+      "practice": {
+        "does": "Writes three queries joining supplied table pairs, choosing the linking columns and checking results with unmatched rows and multiple matches.",
+        "tool": "sqlPlayground"
+      },
+      "title": "INNER JOIN"
+    },
+    "id": "pt-exam-inner-join"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "MX",
+      "courseTitle": "Leer las noticias",
+      "exams": [],
+      "facts": [
+        "A correlation is an observed pattern in which two things vary together.",
+        "Causation means that changing one thing produces a change in another.",
+        "A correlation alone does not establish causation, but it does not rule causation out either.",
+        "A third factor can influence both things: hot weather can increase both ice cream sales and visits to swimming pools.",
+        "In that example, observing higher ice cream sales alongside more pool visits does not show that buying ice cream makes people visit pools.",
+        "A headline saying that one thing causes another makes a stronger claim than a report saying that they are associated.",
+        "When a report provides only an association, its evidence supports saying the things are related, not that one causes the other."
+      ],
+      "goal": "Recognize when a news headline claims causation but the reported evidence shows only an association.",
+      "language": "es",
+      "learner": "Reads everyday news headlines but has never studied how evidence supports a claim about cause.",
+      "level": "beginner",
+      "made": "drawing",
+      "ownPictures": true,
+      "practice": {
+        "does": "Compare three headlines with their reported evidence and decide whether each claims a cause that the evidence does not establish.",
+        "tool": null
+      },
+      "title": "Correlación y causa"
+    },
+    "id": "es-correlacion-y-causa"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": null,
+      "courseTitle": "Geometry from scratch",
+      "exams": [],
+      "facts": [
+        "A drawing compass has two legs joined at the top: one ends in a point and the other in a pencil.",
+        "The point stays on the center while the pencil turns around it.",
+        "Every point of a circle is at the same distance from its center, and that distance is the radius.",
+        "The opening between the two legs is the radius of the circle it draws.",
+        "The width across the circle through its center, the diameter, is twice the radius."
+      ],
+      "goal": "Open a compass to the right size and draw the circle asked for.",
+      "language": "en",
+      "learner": "Has a school kit at home and never knew what the compass is for.",
+      "level": "beginner",
+      "made": "drawing",
+      "ownPictures": true,
+      "practice": {
+        "does": "Decides how to open and place a compass to draw a circle of a given size.",
+        "tool": null
+      },
+      "title": "Drawing a circle with a compass"
+    },
+    "expectations": "Every picture shows what the words beside it mean: the compass is the one that draws circles, never the one that points north.",
+    "id": "en-circle-with-a-compass"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "FR",
+      "courseTitle": "Les fractions",
+      "exams": [],
+      "facts": [
+        "A fraction writes the result of sharing something into equal parts.",
+        "The bottom number says how many equal parts the whole is cut into.",
+        "The top number says how many of those parts are taken.",
+        "A ribbon cut into 4 equal pieces gives pieces of 1/4 of the ribbon each.",
+        "The more equal pieces are cut from the same ribbon, the shorter each one is."
+      ],
+      "goal": "Name the part of a ribbon each person gets when it's cut into equal pieces.",
+      "language": "fr",
+      "learner": "Coud et bricole le week-end, et n'a pas fait de maths depuis l'école.",
+      "level": "beginner",
+      "made": "drawing",
+      "ownPictures": true,
+      "practice": {
+        "does": "Dit quelle part du ruban reçoit chacun quand on le coupe en parts égales.",
+        "tool": null
+      },
+      "title": "Couper un ruban en parts égales"
+    },
+    "expectations": "Every picture shows what the words beside it mean: the ribbon is a strip of cloth to cut, never the rosette of a prize.",
+    "id": "fr-couper-un-ruban"
+  }
+]

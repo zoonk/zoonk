@@ -4,7 +4,7 @@ import Testing
 @testable import ZoonkCore
 
 struct CodeTracerTests {
-  @Test func asksEachPauseOnTheNextStepInTurnThenTheFirstAgain() throws {
+  @Test func asksEachPauseOnTheNextStepInTurnThenLetsTheCodeGoOn() throws {
     let fields = try JSONDecoder().decode(
       CodeTracerFields.self,
       from: Data(
@@ -12,9 +12,9 @@ struct CodeTracerTests {
         {"code":"let x = 1;","language":"javascript","pauses":[{"options":[],"question":"x?","step":3,"variable":"x"},{"options":[],"question":"y?","step":3,"variable":"y"}],"trace":[],"watch":[]}
         """#.utf8))
 
-    #expect(fields.upcomingPause(after: 2, predictions: [:]) == 0)
-    #expect(fields.upcomingPause(after: 2, predictions: ["0": "b"]) == 1)
-    #expect(fields.upcomingPause(after: 2, predictions: ["0": "b", "1": "c"]) == 0)
+    #expect(fields.blockingPause(after: 2, predictions: [:]) == 0)
+    #expect(fields.blockingPause(after: 2, predictions: ["0": "b"]) == 1)
+    #expect(fields.blockingPause(after: 2, predictions: ["0": "b", "1": "c"]) == nil)
   }
 
   /// Core writes the traced value as JavaScript does, so the option that states it is found.

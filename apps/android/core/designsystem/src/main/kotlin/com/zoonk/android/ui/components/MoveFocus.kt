@@ -17,15 +17,16 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
 
+/** Whether a screen reader is on, which touches the screen its own way. */
 @Composable
-private fun reading() = LocalContext.current.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+fun isScreenReaderOn(): Boolean = LocalContext.current.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
 
 /** The screen reader starts at the text. A keyboard keeps Enter on the action below it. */
 @Composable
-fun Modifier.focusReadingTitle(): Modifier = if (reading()) focusOnShow().focusable() else this
+fun Modifier.focusReadingTitle(): Modifier = if (isScreenReaderOn()) focusOnShow().focusable() else this
 
 @Composable
-fun Modifier.focusReadingAction(): Modifier = if (reading()) this else focusOnShow()
+fun Modifier.focusReadingAction(): Modifier = if (isScreenReaderOn()) this else focusOnShow()
 
 @Composable
 private fun rememberFocusMoves(): () -> Boolean {

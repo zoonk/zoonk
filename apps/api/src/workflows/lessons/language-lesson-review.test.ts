@@ -318,6 +318,24 @@ describe("a language lesson's review", () => {
     expect(saved.words[0]?.distractors).toStrictEqual(["the salary", "the fee", "the bill"]);
   });
 
+  it("shows the description the fixed lesson has, not the one its outline promised", async () => {
+    vi.mocked(checkLanguageLesson).mockResolvedValue(
+      review([{ problem: "The description names a phrase no screen teaches.", screen: null }]),
+    );
+
+    fixWith((lesson) => ({ ...lesson, description: "Pergunte o valor do aluguel com educação" }));
+
+    const { lessonId } = await writeLanguageLesson();
+
+    expect(checkLanguageLesson).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ lessonDescription: DRAFT.description }),
+    );
+
+    await expect(readLesson(lessonId)).resolves.toMatchObject({
+      description: "Pergunte o valor do aluguel com educação",
+    });
+  });
+
   it("has the writer spell out a number in a sentence the learner builds from tiles", async () => {
     vi.mocked(checkLanguageLesson).mockResolvedValue(review([]));
 

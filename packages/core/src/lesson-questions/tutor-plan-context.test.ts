@@ -13,9 +13,14 @@ import { askQuestion } from "./_test-utils/ask-question";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 
-async function goalWithPlan(lessons = 4) {
+async function goalWithPlan(chapters = 1) {
   const user = await userFixture();
-  const library = await planLibraryFixture({ skills: [{ area: "Physics", lessons }] });
+
+  const library = await planLibraryFixture({
+    chapterPerSkill: true,
+    skills: Array.from({ length: chapters }, () => ({ area: "Physics", lessons: 4 })),
+  });
+
   const { goal } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });
 
   await createGoalPath({ goalId: goal.id, graph: library.graph });
@@ -50,13 +55,13 @@ function readPlanSnapshot(value: unknown) {
 
 describe("the plan the buddy reads", () => {
   it("keeps stage progress and the next block when reading a saved question", async () => {
-    const { goal, user } = await goalWithPlan(8);
+    const { goal, user } = await goalWithPlan(2);
     const { snapshot } = await askAboutPlan({ goalId: goal.id, userId: user.id });
     const plan = readPlanSnapshot(snapshot);
 
     expect(plan).toMatchObject({
       stage: { lessonsDone: 0, lessonsTotal: 8 },
-      today: { following: { lessons: 4, title: "Basics chapter 1" } },
+      today: { following: { lessons: 4, title: "Skill 2 chapter 2" } },
     });
   });
 

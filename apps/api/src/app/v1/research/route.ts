@@ -1,10 +1,13 @@
 import { accessError, createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
+import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { createResearchRequestSchema } from "@/lib/openapi/schemas/research-sources";
 import { readBody } from "@/lib/request-input";
 import { startResearch } from "@/lib/research";
 import { readClientRunStatus } from "@/workflows/_shared/run-activity";
 import { startResearchUploadAnswer } from "@/workflows/research/answer-research-upload-workflow";
+import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
+import { claimNewAttempt } from "@zoonk/core/goals/claim-new-attempt";
 import { answerGoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type NextRequest, NextResponse } from "next/server";
@@ -74,9 +77,25 @@ async function createResearch(request: NextRequest) {
     return researchResponse({ ...followed, onboardingMissions });
   }
 
+  if (access.sourceIds.length === 0 && access.researchRunId) {
+    const claim = await claimNewAttempt({
+      failure: access.researchRunId,
+      goalId: access.goalId,
+      work: "research",
+    });
+
+    if (isRefusedUsage(claim)) {
+      return usageDecisionError(claim);
+    }
+
+    if (claim.status === "unauthorized") {
+      return accessError(claim.status);
+    }
+  }
+
   const runId = access.pendingUploadAnswer
     ? await startResearchUploadAnswer(access.pendingUploadAnswer)
-    : await startResearch({ goalId: access.goalId, sourceIds: access.sourceIds });
+    : await startResearch(access.goalId);
 
   return researchResponse({ onboardingMissions, runId, status: await getRun(runId).status });
 }

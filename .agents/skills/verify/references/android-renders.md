@@ -12,7 +12,7 @@ pnpm dev:persona ana                        # prints the learner's email
 pnpm android:capture /today "/plan > Adjust plan" --email <learner>@zoonk.test --out <folder>
 ```
 
-- **Sizes:** `--looks phone,tablet` by default; also `book` (an open foldable, its fold published), `tablet-portrait`, `large-text` (200%), `dark-phone` and `dark-tablet`. Check every window size, dark and large text before opening an emulator.
+- **Sizes:** `--looks phone,tablet` by default; also `book` (an open foldable, its fold published), `phone-sideways`, `tablet-portrait`, `large-text` (200%), `dark-phone` and `dark-tablet`. Check every window size, dark and large text before opening an emulator.
 - **Taps:** each text after `>` is tapped, scrolled to first, and drawn once the screen holds still. `Your answer=a cloud` types into the field that says "Your answer". A path the app doesn't open fails, and so does a text nothing says, with what the screen does say.
 - **A state no learner has** (a failure, a limit, an empty list): `--answers <file>`, whose default export answers the requests it names and leaves the rest to the API.
 - **A translated screen:** `--locale de` or `pt-rBR`.

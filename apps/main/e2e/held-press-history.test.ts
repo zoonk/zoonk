@@ -1,9 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
+import { REFUSE_LIVE_ZOONK_ARG } from "@zoonk/testing/live-zoonk";
 import { expect, test } from "./fixtures";
 
-test.use({ launchOptions: { ignoreDefaultArgs: ["--disable-back-forward-cache"] } });
+test.use({
+  launchOptions: {
+    args: [REFUSE_LIVE_ZOONK_ARG],
+    ignoreDefaultArgs: ["--disable-back-forward-cache"],
+  },
+});
 
 test("a held form press is cleared when leaving and doesn't send on going back", async ({
   page,

@@ -15,7 +15,8 @@ const guess = z
 const example = z
   .strictObject({ shown: z.int().positive(), stepId: uuidSchema() })
   .meta({
-    description: "How many lines of the worked example the learner has seen",
+    description:
+      "How many lines of the worked example the learner has seen, or 1 for a drawing or a tool they've already played on an explanation",
     id: "LessonPlaceExample",
   });
 

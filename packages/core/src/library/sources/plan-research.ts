@@ -14,6 +14,7 @@ import {
   generateSourceResearchPlan,
 } from "@zoonk/ai/tasks/research/source-research-plan";
 import { type GoalKind } from "@zoonk/db";
+import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { formatExamName } from "../../exams/exam-name";
 import { type GoalClarification } from "../../goals/goal-clarifications";
 import { type ReferenceSyllabusNeed } from "../curriculum/goal-curriculum-inputs";
@@ -69,6 +70,27 @@ export async function planExamResearch({
   });
 
   return data;
+}
+
+/** Names the exam staff ask a page for. As for a goal, its domains and queries drive no search. */
+export async function planRequestedExam({
+  analytics,
+  country,
+  language,
+  name,
+}: {
+  analytics: ResearchAnalytics;
+  country: string;
+  language: string;
+  name: string;
+}): Promise<ExamResearchPlan> {
+  const { data } = await generateExamResearchPlan({
+    analytics,
+    details: JSON.stringify({ country, language }),
+    goal: name,
+  });
+
+  return country === ANY_COUNTRY ? data : { ...data, country };
 }
 
 /**

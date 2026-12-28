@@ -187,7 +187,7 @@ private struct BuddyContent: View {
       deleteID = nil
       deletion.leave()
     }
-    .sheet(isPresented: $isListShown) {
+    .presentsSheet(isPresented: $isListShown) {
       if let goalId {
         let list = conversationList(goalId: goalId, inSheet: true)
 
@@ -201,7 +201,7 @@ private struct BuddyContent: View {
         .zoonkSheet()
       }
     }
-    .sheet(isPresented: $isEditing) {
+    .presentsSheet(isPresented: $isEditing) {
       // The collection is where its glasses go on, as main's.
       BuddyEditor(
         choice: status.choice, availableGlasses: [],

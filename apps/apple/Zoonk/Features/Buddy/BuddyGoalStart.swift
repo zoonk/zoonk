@@ -32,7 +32,7 @@ struct BuddyGoalStart<Header: View>: View {
       .scenePadding(.vertical)
     }
     .scrollDismissesKeyboard(.interactively)
-    .bottomSafeAreaBar {
+    .bottomSafeAreaBar(holdsField: true) {
       // Main's `GoalBox`, as on every screen where a goal is typed. A long paste or a lone link
       // goes to Start with the words, whole.
       let label = Text(

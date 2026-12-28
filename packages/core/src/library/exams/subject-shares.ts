@@ -13,6 +13,8 @@ type Subject = ExamStructure["subjects"][number];
 
 const PERCENT = 100;
 
+const SCALED_METHODS: ReadonlySet<string> = new Set(["itemResponseTheory", "scaled"]);
+
 export function listQualifyingParts({
   structure,
   subject,
@@ -146,10 +148,22 @@ export function listSubjectShares(
       ownWeights.reduce((sum, subject) => sum + (subject.weight ?? 0), 0),
   );
 
+  // A scaled score gives a question no fixed worth, so its papers' question counts don't add up with
+  // the points of a test that has them, such as an essay worth 1,000: then none has a share.
+  const valued = other.flatMap((subject) =>
+    (places.get(subject) ?? []).filter((place) => place.points !== null),
+  );
+
+  const mixesUnits =
+    SCALED_METHODS.has(structure.mock?.scoring.method ?? "raw") &&
+    new Set(valued.map((place) => place.unvalued)).size > 1;
+
   const points = new Map(
     scoring.map((subject) => [
       subject,
-      sumKnown(places.get(subject)?.map((place) => place.points) ?? []),
+      mixesUnits && other.includes(subject)
+        ? null
+        : sumKnown(places.get(subject)?.map((place) => place.points) ?? []),
     ]),
   );
 

@@ -1,5 +1,3 @@
-export const SWING = { steps: 14 } as const;
-
 /**
  * The slider each exam lesson moves: past the answer and back to it. The SAT has compound growth but no
  * physics, and the Enem has both, so each language gets a curve its exam would ask about.

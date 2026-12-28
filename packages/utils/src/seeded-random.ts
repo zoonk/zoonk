@@ -29,23 +29,3 @@ export function seededShuffle<T>(items: readonly T[], seedText: string): T[] {
     .toSorted((first, second) => first.key - second.key)
     .map(({ item }) => item);
 }
-
-export function standardNormal(random: Random): number {
-  const radius = Math.sqrt(-(2 * Math.log(1 - random())));
-  return radius * Math.cos(2 * Math.PI * random());
-}
-
-export function binomialCount({
-  probability,
-  random,
-  trials,
-}: {
-  probability: number;
-  random: Random;
-  trials: number;
-}): number {
-  return Array.from({ length: trials }).reduce<number>(
-    (sum) => sum + (random() < probability ? 1 : 0),
-    0,
-  );
-}

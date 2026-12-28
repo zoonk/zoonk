@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   brandMemberFixture,
   signBrandChanges,
@@ -10,7 +10,6 @@ import {
 } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
 import { companyChange } from "../../_test-utils/company-change-cases";
-import { setAiPrice } from "../../_test-utils/company-learner";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
 import { recordFixMedia } from "../../content-fixes/prepare-content-fix-media";
 import { holdFixMedia } from "../billing/hold-fix-media";
@@ -85,8 +84,6 @@ function readHolds(organizationId: string) {
 }
 
 describe("a picture an AI tool asks for", () => {
-  beforeEach(() => setAiPrice());
-
   it("costs nothing until someone who may approve asks for it, then once", async () => {
     const world = await payingWorld();
     const { organizationId, owner } = world;

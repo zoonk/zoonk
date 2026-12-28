@@ -2,8 +2,9 @@ import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-con
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { contractFixture } from "../_test-utils/contract-fixture";
+import { createFakeStripe } from "../_test-utils/fake-stripe";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor, signInStaffWithPasskey, withApproval } from "../_test-utils/staff-approval";
 import { endContract, recordContractPayment } from "./change-contract";
@@ -13,6 +14,8 @@ import { giveContract } from "./give-contract";
 import { lockPlanDays, readHeldPlans } from "./held-plans";
 import { type PlanFamily, findChanged } from "./plan-changes";
 import { readContracts } from "./read-contracts";
+
+vi.mock("@zoonk/auth/stripe/client", () => ({ stripeClient: createFakeStripe().client }));
 
 const TIME_ZONE = "America/Sao_Paulo";
 

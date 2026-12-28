@@ -3,6 +3,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
 import { type ImageGenerationQuality } from "../../provider-options";
 import { generateImageWithSafetyRetry } from "../_utils/generate-image-with-safety-retry";
+import { getPromptLanguageName } from "../_utils/prompt-language";
 import { runImageChain } from "../_utils/run-image-chain";
 import promptTemplate from "./course-icon.prompt.md";
 
@@ -18,18 +19,22 @@ function buildCourseIconPrompt({ input }: { input: string }): string {
 /** The only caller-owned part of the prompt, so a safety retry rewrites just this. */
 function formatCourseIconInput({
   description,
+  language,
   title,
-}: {
-  description: string | null | undefined;
-  title: string;
-}): string {
-  return [`TOPIC: ${title}`, description ? `CONTEXT: ${description}` : ""]
+}: Pick<CourseIconParams, "description" | "language" | "title">): string {
+  return [
+    `LANGUAGE: ${getPromptLanguageName({ language })}`,
+    `TOPIC: ${title}`,
+    description ? `CONTEXT: ${description}` : "",
+  ]
     .filter(Boolean)
     .join("\n");
 }
 
 export type CourseIconParams = {
   title: string;
+  /** The title's language: "Physique" is physics in French and a body in English. */
+  language: string;
   /** The course's description, so a broad title like "Energy" gets the right object. */
   description?: string | null;
   analytics?: AiGenerationContext;
@@ -42,12 +47,13 @@ export type CourseIconParams = {
 export async function generateCourseIcon({
   analytics,
   description,
+  language,
   model = defaultModel,
   quality = DEFAULT_QUALITY,
   title,
   useFallback = true,
 }: CourseIconParams) {
-  const input = formatCourseIconInput({ description, title });
+  const input = formatCourseIconInput({ description, language, title });
 
   const { provenance, result } = await runImageTaskGeneration({
     analytics,

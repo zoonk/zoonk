@@ -15,6 +15,8 @@ import { lockUsageForViewer } from "./_utils/usage-lock";
 import { type UsageDecision } from "./contract";
 
 type UsageClaim = {
+  /** What the work costs, when it's more than the kind's own estimate. */
+  costMicros?: number;
   tutorRevision?: number;
   generated?: boolean;
   kind: UsageKind;
@@ -24,6 +26,7 @@ type UsageClaim = {
 };
 
 async function claimAs({
+  costMicros,
   tutorRevision,
   generated = false,
   kind,
@@ -37,6 +40,7 @@ async function claimAs({
   }
 
   const decision = await claimUsageForViewer({
+    costMicros,
     generated,
     kind,
     now: new Date(),
@@ -54,7 +58,10 @@ async function claimAs({
   return decision;
 }
 
-/** Claim immediately before work and obey the decision; targetId makes retries free. */
+/**
+ * Claim immediately before work and obey the decision; targetId makes retries free, except an
+ * outline's or a map's: each one that starts again spends again, without using another slot.
+ */
 export async function claimUsage(claim: UsageClaim): Promise<UsageDecision> {
   return claimAs({ ...claim, viewer: await getEntitlementViewer() });
 }

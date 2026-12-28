@@ -17,6 +17,7 @@ export type Verdict =
   | "correct"
   | "guess"
   | "guessRight"
+  | "inPlace"
   | "incorrect"
   | "notCounted"
   | "notSure"
@@ -30,6 +31,7 @@ export const VERDICT_TONE: Readonly<Record<Verdict, VerdictTone>> = {
   correct: "right",
   guess: "neutral",
   guessRight: "right",
+  inPlace: "right",
   incorrect: "wrong",
   notCounted: "neutral",
   notSure: "neutral",
@@ -51,6 +53,11 @@ function useVerdictWord(verdict: Verdict): string {
     correct: t("Correct!"),
     guess: t("Here’s the answer"),
     guessRight: t("Good guess!"),
+    inPlace: t({
+      description:
+        "Once the learner has put every situation on the drawing it goes with, whatever they missed along the way.",
+      message: "Everything’s in place",
+    }),
     incorrect: t({
       description:
         "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.",

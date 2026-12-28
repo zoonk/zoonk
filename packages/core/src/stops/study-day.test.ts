@@ -163,10 +163,7 @@ describe("the day Today opens", () => {
 
     const edit = await changeGoalPath({
       goalId,
-      input: {
-        operations: [{ amount: "more", kind: "setPractice", until: null }],
-        timeZone: "UTC",
-      },
+      input: { operations: [{ kind: "setReview", off: true, until: null }], timeZone: "UTC" },
     });
 
     if (edit.status !== "applied") {
@@ -193,7 +190,7 @@ describe("the day Today opens", () => {
 
     await expect(
       db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
-    ).resolves.not.toMatchObject({ settings: { practice: { amount: "more" } } });
+    ).resolves.not.toMatchObject({ settings: { review: { off: true } } });
 
     await expect(
       db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),

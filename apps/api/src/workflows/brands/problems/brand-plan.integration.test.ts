@@ -324,7 +324,7 @@ describe("a company's plan", () => {
   });
 
   it("names the lessons of a problem its company asked to have answered", async () => {
-    const { organization, owner } = await brandSiteFixture();
+    const { organization, owner } = await payingCompany();
 
     const problem = foundRow(
       await db
@@ -370,7 +370,7 @@ describe("a company's plan", () => {
   });
 
   it("names the lessons of a course for the team alone, once its document is read", async () => {
-    const { organization, owner } = await brandSiteFixture();
+    const { organization, owner } = await payingCompany();
     const organizationId = organization.id;
 
     const courseId = await createTeamCourse({

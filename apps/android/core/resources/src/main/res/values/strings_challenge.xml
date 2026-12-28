@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="challenge_writing">Getting the Trickster ready</string>
-    <string name="challenge_writing_practice">Writing your practice</string>
     <string name="challenge_writing_test">Writing your test</string>
     <string name="challenge_writing_questions">Writing questions on what you studied</string>
 
@@ -28,8 +27,6 @@
     <string name="challenge_topics_asked">What it asked</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_will_ask">What it’ll ask</string>
-
-
 
     <string name="challenge_call_title">The unit’s call</string>
     <string name="challenge_call_detail">A live call where you get your point across. Speak or type.</string>

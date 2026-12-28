@@ -5,9 +5,10 @@ import {
   type ConfirmedCard,
   type OnboardingNavigation,
 } from "@zoonk/learn/onboarding/onboarding-actions";
+import { GOAL_PARAM } from "@zoonk/utils/typed-words-params";
 import { getPathname, useRouter } from "../i18n/navigation";
 import { getGoalOpensHref, getTailorHref } from "../lib/goals/goal-opens-href";
-import { GOAL_PARAM, PLAN_PARAM } from "../lib/goals/goal-start-hrefs";
+import { PLAN_PARAM } from "../lib/goals/goal-start-hrefs";
 import { renameEntry } from "./renamed-entries";
 import { DRAFT_PARAM, REVIEW_PARAM, START_AGAIN_PARAM } from "./start-params";
 

@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import { blurFocus, loadCapture, runJobs } from "../still-capture.mts";
-import { nameTwoLayers, settle } from "../store/capture-scenes.mts";
+import { nameLayers, settle } from "../store/capture-scenes.mts";
 
 export type Lang = "en" | "pt";
 
@@ -70,7 +70,7 @@ const PIECES = {
   },
   keys: { show: slots("piano-keyboard"), view: store("lesson") },
   labels: {
-    act: nameTwoLayers,
+    act: nameLayers,
     height: 810,
     pad: 8,
     show: "[data-slot=activity-canvas] ul",

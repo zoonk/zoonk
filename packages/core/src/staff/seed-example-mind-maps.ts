@@ -6,6 +6,7 @@ import {
   findPublicMindMapByKey,
   getMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
+import { EXAMPLE_MIND_MAP_VERSION } from "../mind-maps/example-mind-map";
 import { pickSlug } from "../mind-maps/standalone-map-admission";
 import { getRepairActor } from "./_utils/repair-actor";
 
@@ -44,7 +45,7 @@ function toRow({ map, now, slug }: { map: ExampleMindMap; now: Date; slug: strin
     listable: true,
     listedAt: now,
     normalizedTitle: identityKey,
-    promptVersion: "example",
+    promptVersion: EXAMPLE_MIND_MAP_VERSION,
     scope: structure.centralIdea.replaceAll(/\s+/gu, " ").trim(),
     slug,
     status: "completed" as const,

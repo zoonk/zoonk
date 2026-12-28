@@ -321,20 +321,6 @@ describe("coming back to a lesson", () => {
     expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 
-  it("shows a reopened step solver with the learner's wrong first pick", async () => {
-    const adapters = await reopenAnswered({
-      answer: {
-        answer: { kind: "assignment", pairs: { discount: "b", tax: "b" } },
-        kind: "activity",
-      },
-      isCorrect: false,
-      step: activityStep({ content: activityContentFixtures.stepSolver }),
-    });
-
-    await expect.element(page.getByText("Your first pick: Add the tax")).toBeVisible();
-    expect(adapters.checkStep).not.toHaveBeenCalled();
-  });
-
   it("reopens the saved SQL query read-only with the rows it returned", async () => {
     const query = "SELECT 7 AS answer";
     const editor = await reopenSql(query);
@@ -370,7 +356,8 @@ describe("coming back to a lesson", () => {
       step: activityStep({ content: activityContentFixtures.codeTracer }),
     });
 
-    await expect.element(page.getByText("Step 4 of 4", { exact: true })).toBeVisible();
+    await expect.element(page.getByText(/^Line \d+ ran\. .*mid is 6/u)).toBeInTheDocument();
+    await expect.element(page.getByText("What will mid be on pass 3?")).not.toBeInTheDocument();
   });
 
   it("continues a lesson left days ago, with Hyperdrive counting only this sitting's answers", async () => {

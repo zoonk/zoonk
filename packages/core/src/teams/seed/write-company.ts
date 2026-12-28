@@ -24,7 +24,7 @@ import { finishWork, startWork } from "../work/finish-work";
 import { giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";
 import { type WorkFacts } from "../work/work-facts";
-import { writeContract, writePlan } from "./write-plan";
+import { AI_PRICE_MICROS, writeContract, writePlan } from "./write-plan";
 
 type DaysAgo = number;
 
@@ -499,6 +499,7 @@ export async function writeCompany(
     : db
         .insert(tables.subscriptions)
         .values({
+          aiPriceMicros: AI_PRICE_MICROS,
           periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
           periodStart: startsOn,
           plan: "teams",

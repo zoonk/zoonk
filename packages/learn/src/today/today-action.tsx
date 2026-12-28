@@ -10,7 +10,6 @@ import { ChangeSaveError } from "../_components/save-error";
 import { isLongStop, useStopTitle } from "../_components/stop-copy";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { useStopFocus } from "../_utils/use-stop-focus";
-import { PracticeInstead } from "../session/practice-instead";
 import { getUpNext } from "../session/set-stops";
 import { type NextLevel } from "../session/story/story-next-level";
 import { useSessionAction } from "../session/use-session-action";
@@ -60,7 +59,6 @@ function StartStop({ stop }: { stop: GoalStop }) {
 
   const start = useSessionAction({
     action: "start" in open ? open.start : () => Promise.resolve(true),
-    secondary: "practice" in open ? open.practice : undefined,
   });
 
   const skip = useSessionAction({ action: () => actions.skip(stop) });
@@ -78,11 +76,8 @@ function StartStop({ stop }: { stop: GoalStop }) {
 
   return (
     <TodayBar note={note}>
-      {start.secondary ? (
-        <PracticeInstead action={start.secondary} disabled={start.primaryPending} />
-      ) : (
-        stop.canSkip &&
-        (isLongStop(stop) || start.failed) && <SkipButton disabled={start.isPending} skip={skip} />
+      {stop.canSkip && (isLongStop(stop) || stop.kind === "call" || start.failed) && (
+        <SkipButton disabled={start.isPending} skip={skip} />
       )}
 
       {"href" in open ? (
@@ -98,12 +93,12 @@ function StartStop({ stop }: { stop: GoalStop }) {
       ) : (
         <EnterButton
           aria-description={title(stop)}
-          busy={start.primaryPending}
-          disabled={skip.isPending || start.secondary?.isPending}
+          busy={start.isPending}
+          disabled={skip.isPending}
           onClick={start.run}
           ref={focus}
         >
-          {start.failed && !start.secondary ? t("Try again") : label}
+          {start.failed ? t("Try again") : label}
         </EnterButton>
       )}
     </TodayBar>

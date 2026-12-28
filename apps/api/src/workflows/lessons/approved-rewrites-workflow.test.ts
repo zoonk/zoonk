@@ -5,7 +5,6 @@ import { sleep } from "workflow";
 import {
   getBillPeriod,
   payingCompany,
-  setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockRunRecord } from "../../../mocks/workflow-runtime";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -64,7 +63,6 @@ function setLimit(organizationId: string, dollars: number) {
 
 describe(approvedRewritesWorkflow, () => {
   beforeEach(() => {
-    setAiPrice();
     getStartMock().mockResolvedValue({ runId: "writing-run" } as never);
     mockRunRecord.mockResolvedValue({ status: "completed", workflowName: "lessonContent" });
   });

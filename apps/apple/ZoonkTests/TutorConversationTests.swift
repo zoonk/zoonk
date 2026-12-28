@@ -1,4 +1,3 @@
-import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -331,40 +330,14 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertTrue(list.isInvalidated)
   }
 
-  func testAnOfferKeepsWhatTheLearnerTypedWhileTheThreadLoaded() async {
-    let api = TutorAPIStub(
-      thread: TutorThreadPage(
-        turns: [.fixture(id: "unanswered", status: .failed)], hasMore: false, nextCursor: nil))
-    let conversation = makeConversation(api: api)
-    api.beforeThread = { conversation.draft = "Why is it bigger?" }
-
-    await conversation.ask(TutorDraft(suggestion: .simpler, offer: UUID()))
-
-    XCTAssertEqual(conversation.draft, "Why is it bigger?")
-    XCTAssertTrue(api.suggestions.isEmpty)
-  }
-
-  func testAnOfferWaitsWhileAnEarlierQuestionIsUnsent() async {
-    let api = TutorAPIStub(askFailures: [APIError.network])
-    let conversation = makeConversation(api: api)
-    await conversation.thread.load()
-    conversation.draft = "Is it saved?"
-    await conversation.send()
-
-    await conversation.ask(TutorDraft(suggestion: .simpler, offer: UUID()))
-
-    XCTAssertEqual(api.requestIDs.count, 1, "the unsent question isn't sent again on its own")
-    XCTAssertTrue(conversation.hasUnsentQuestion)
-  }
-
-  func testAnOfferTheServerTurnsAwayWaitsInTheComposerWithItsSuggestion() async {
+  func testASuggestionTheServerTurnsAwayWaitsInTheComposer() async {
     let api = TutorAPIStub(askFailures: [TutorFailure.conflict], answers: [[.finish]])
     let conversation = makeConversation(api: api)
     await conversation.thread.load()
     api.thread = TutorThreadPage(
       turns: [.fixture(id: "elsewhere", status: .running)], hasMore: false, nextCursor: nil)
 
-    await conversation.ask(TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true))
+    await conversation.send(.simpler)
 
     XCTAssertEqual(conversation.turns.map(\.id), ["elsewhere"])
     XCTAssertEqual(conversation.draft, "Explain it more simply")
@@ -377,18 +350,18 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertEqual(api.suggestions, ["simpler", "simpler"])
   }
 
-  func testAnOfferTheServerTurnsAwayKeepsWhatTheLearnerTypedMeanwhile() async {
+  func testASuggestionTheServerTurnsAwayKeepsWhatTheLearnerTypedMeanwhile() async {
     let api = TutorAPIStub(askFailures: [TutorFailure.conflict])
     let conversation = makeConversation(api: api)
     await conversation.thread.load()
     api.beforeAsk = { conversation.draft = "What's a cell wall?" }
 
-    await conversation.ask(TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true))
+    await conversation.send(.simpler)
 
     XCTAssertEqual(conversation.draft, "What's a cell wall?")
   }
 
-  func testAQuestionSentWhileARefusedOfferRereadsTheThreadKeepsItsWords() async {
+  func testAQuestionSentWhileARefusedSuggestionRereadsTheThreadKeepsItsWords() async {
     let api = TutorAPIStub(askFailures: [TutorFailure.conflict, TutorFailure.conflict])
     let conversation = makeConversation(api: api)
     await conversation.thread.load()
@@ -410,54 +383,13 @@ final class TutorConversationTests: XCTestCase {
       _ = try? await waitForTestCondition("Fixture state did not arrive") { !(typed.held == nil) }
     }
 
-    await conversation.ask(TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true))
+    await conversation.send(.simpler)
     typed.held?.resume()
     await typed.send?.value
 
     XCTAssertEqual(
       api.suggestions, ["simpler", nil], "the typed question went out during the read")
     XCTAssertEqual(conversation.draft, "What's a cell wall?")
-  }
-
-  /// A lesson's Ask moves between a pane and a sheet as the window crosses the spread's width: the
-  /// panel that left asks nothing, and the one drawn in its place asks the offer, once.
-  func testAnOfferAPanelDrawnAgainTakesOverIsAskedOnce() async {
-    let api = TutorAPIStub()
-    let conversation = makeConversation(api: api)
-    let draft = TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true)
-    var left: Task<Void, Never>?
-    var drawnAgain: Task<Void, Never>?
-    api.beforeThread = {
-      api.beforeThread = nil
-      drawnAgain = Task { await conversation.ask(draft) }
-      left?.cancel()
-    }
-
-    left = Task { await conversation.ask(draft) }
-    await left?.value
-    await drawnAgain?.value
-
-    XCTAssertEqual(api.suggestions, ["simpler"])
-  }
-
-  /// Narrowed, Ask leaves the lesson's side without a sheet; widened again, it's back and asks.
-  func testAnOfferWhosePanelLeftIsAskedWhenItsPanelComesBack() async {
-    let api = TutorAPIStub()
-    let conversation = makeConversation(api: api)
-    let draft = TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true)
-    var left: Task<Void, Never>?
-    api.beforeThread = {
-      api.beforeThread = nil
-      left?.cancel()
-    }
-
-    left = Task { await conversation.ask(draft) }
-    await left?.value
-    XCTAssertTrue(api.suggestions.isEmpty, "Nothing is asked while no panel shows")
-
-    await conversation.ask(draft)
-
-    XCTAssertEqual(api.suggestions, ["simpler"])
   }
 
   func testAQuestionShowsAsSentAtOnceAndGoesBackToTheComposerIfItFails() async {
@@ -909,69 +841,6 @@ final class TutorConversationTests: XCTestCase {
   private func makeConversation(api: TutorAPIStub) -> TutorConversation {
     TutorStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
       .conversation(.plan(goalId: "goal", conversationId: "conversation"))
-  }
-}
-
-/// A lesson's Ask in a sheet keeps its view as the lesson moves to its next step, so an
-/// offer still waiting for its step's thread is dropped, never sent for the step the learner left.
-@MainActor
-final class TutorOfferStepTests: XCTestCase {
-  func testAnOfferWaitingWhenTheLearnerMovesOnIsNeverSent() async throws {
-    let api = TutorAPIStub()
-    let held = TestGate()
-    api.beforeThread = { await held.wait() }
-    let session = SessionStore.preview(account: .planTestAccount)
-    let tutor = TutorStore(api: api, cache: AppCache(session: session))
-    let step = Step(
-      scope: .plan(goalId: "step-a", conversationId: "conversation"),
-      draft: TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true))
-    let clients = APIClientFactory.live(baseURL: AppConfiguration.current.apiBaseURL)
-
-    let oldThread = tutor.conversation(step.scope).thread
-    try show(
-      StepThread(step: step)
-        .environment(tutor)
-        .environment(session)
-        .environment(
-          LearnerSummaryStore(
-            api: LearnerSummaryAPI(clients: clients), cache: AppCache(session: session))
-        )
-        .zoonkStyles())
-    try await held.waitUntilHeld()
-
-    step.scope = .plan(goalId: "step-b", conversationId: "conversation")
-    step.draft = nil
-    try await waitForTestCondition("The next step did not render") {
-      step.renderedScope == step.scope
-    }
-    held.open()
-    try await waitForTestCondition("The old thread result was not consumed") {
-      oldThread.freshValue != nil && !oldThread.isRefreshing
-    }
-
-    XCTAssertTrue(api.requestIDs.isEmpty, "Nothing is asked for the step the learner left")
-  }
-}
-
-@MainActor
-@Observable
-private final class Step {
-  var renderedScope: TutorScope?
-  var scope: TutorScope
-  var draft: TutorDraft?
-
-  init(scope: TutorScope, draft: TutorDraft?) {
-    self.scope = scope
-    self.draft = draft
-  }
-}
-
-private struct StepThread: View {
-  let step: Step
-
-  var body: some View {
-    TutorThreadView(scope: step.scope, draft: step.draft) { EmptyView() }
-      .onChange(of: step.scope, initial: true) { step.renderedScope = step.scope }
   }
 }
 

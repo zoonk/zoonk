@@ -2,6 +2,7 @@
 
 import { type SpeakingCard as SpeakingCardData } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { RichTable } from "../../_components/rich-table";
@@ -59,7 +60,7 @@ function CardText({
     >
       <h3 className="font-semibold text-balance">{text.title}</h3>
       {text.body.split(/\n\s*\n/u).map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
+        <p key={paragraph}>{keepSpacedMarks(paragraph)}</p>
       ))}
     </article>
   );
@@ -101,7 +102,7 @@ export function SpeakingCard({
       <div className="flex flex-col gap-1.5">
         {card.instructions.map((line) => (
           <p className="font-medium" key={line}>
-            {line}
+            {keepSpacedMarks(line)}
           </p>
         ))}
       </div>
@@ -125,7 +126,7 @@ export function SpeakingCard({
       {card.prompts.length > 0 && (
         <ul className="flex list-disc flex-col gap-1.5 ps-5 text-sm leading-5">
           {card.prompts.map((prompt) => (
-            <li key={prompt}>{prompt}</li>
+            <li key={prompt}>{keepSpacedMarks(prompt)}</li>
           ))}
         </ul>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { holdMicrophone } from "@zoonk/ui/lib/audio-session";
 import { takeHeldMicrophone } from "@zoonk/ui/lib/held-microphone";
 import { holdReload } from "@zoonk/utils/release";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -31,6 +32,7 @@ export type CallAudio = {
  * marked `data-held-ask="microphone"`, so this takes what that tap opened.
  */
 export async function openCallAudio(): Promise<CallAudio | MicrophoneProblem> {
+  const release = holdMicrophone();
   const asked = takeHeldMicrophone();
   const context = asked?.context ?? new AudioContext();
   void context.resume().catch(() => null);
@@ -50,11 +52,13 @@ export async function openCallAudio(): Promise<CallAudio | MicrophoneProblem> {
         }
 
         stopTracks(stream);
+        release();
         closeContext(context);
       },
       stream,
     };
   } catch (error) {
+    release();
     closeContext(context);
     return getMicrophoneProblem(error);
   }

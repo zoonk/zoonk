@@ -307,6 +307,7 @@ class OnboardingStore(
         materialIntent: GoalUnderstandingInput.MaterialIntent? = null,
         replacement: SetupReplacement? = null,
         answering: GoalClarificationAnswer? = null,
+        answersFrom: UUID? = null,
     ): WriteOutcome<PathOnboardingDraft> {
         startAsGuest()?.let { return it }
         val input =
@@ -314,6 +315,7 @@ class OnboardingStore(
                 goal = goal,
                 language = language,
                 answering = answering,
+                answersFrom = answersFrom,
                 materialIntent = materialIntent,
                 replacing = replacement,
                 sourceIds = sourceIds,

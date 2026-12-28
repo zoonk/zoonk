@@ -61,7 +61,7 @@ export function TabBar({ children, className, ...props }: React.ComponentProps<"
   return (
     <nav
       className={cn(
-        "bg-background @container/tabs sticky bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden",
+        "bg-background keyboard-fills:relative @container/tabs sticky bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden",
         PENDING_NAVIGATION_CLASS,
         className,
       )}

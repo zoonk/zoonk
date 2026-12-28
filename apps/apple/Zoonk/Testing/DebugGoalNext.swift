@@ -60,8 +60,6 @@
         share: share, wait: wait)
     }
 
-    private static let practice = stop("practice", kind: "practice", questions: 6)
-
     static let stage = PathStage(
       end: PathStageEnd(kind: .trickster, planItemId: nil, state: .todo), lessonsDone: 5,
       lessonsTotal: 12, number: 4)
@@ -69,17 +67,17 @@
     static let firstBlock = lessons([owning("todo"), price("todo"), dividends("todo")], next: "a")
 
     static let midBlock = lessons(
-      [owning("done"), price("todo"), dividends("todo"), practice], next: "b",
+      [owning("done"), price("todo"), dividends("todo")], next: "b",
       review: stop(
         "review:2026-12-10", kind: "review", status: "later", questions: 8,
         afterKey: "b"))
 
     static let underWay = lessons(
-      [owning("done"), price("known", share: 1), dividends("active", share: 0.5), practice],
+      [owning("done"), price("known", share: 1), dividends("active", share: 0.5)],
       next: "c")
 
     static let skipped = lessons(
-      [owning("skipped"), price("todo"), dividends("todo", wait: "writing"), practice], next: "b")
+      [owning("skipped"), price("todo"), dividends("todo", wait: "writing")], next: "b")
 
     static let mockNext: StudyNext = debugDecode(
       """
@@ -132,11 +130,10 @@
       debugDecode(
         """
         {"kind": "block", "id": "debug-block", "brainPower": \(skips ? 60 : 86),
-          "lessonsDone": \(skips ? 2 : 3), "nextKind": "lesson", "title": "How shares work",
+          "lessonsDone": \(skips ? 1 : 3), "nextKind": "lesson", "title": "How shares work",
           "stops": [{"kind": "lesson", "status": "done"},
             {"kind": "lesson", "status": "\(skips ? "known" : "done")"},
-            {"kind": "lesson", "status": "done"},
-            {"kind": "practice", "status": "\(skips ? "skipped" : "done")"}]}
+            {"kind": "lesson", "status": "\(skips ? "skipped" : "done")"}]}
         """)
     }
 

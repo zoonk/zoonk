@@ -75,76 +75,24 @@ object PracticeFixtures {
             """.trimIndent(),
         )
 
-    val juneBudget =
+    val email =
         ApiJson.parseToJsonElement(
             """
             {
-              "check": {
-                "explanation": "Cada real tem um destino. A cada R$ 50 a mais por mês para o lazer, a reserva fica R$ 300 menor em seis meses. Você decide quanto aproveitar agora e quanto guardar para depois.",
-                "kind": "explore"
-              },
-              "fields": {
-                "derived": [
-                  {
-                    "label": "Reserva em 6 meses se repetir a divisão",
-                    "periods": 6,
-                    "row": "savings"
-                  }
-                ],
-                "rows": [
-                  {
-                    "id": "essentials",
-                    "initial": 1800,
-                    "label": "Contas essenciais"
-                  },
-                  {
-                    "id": "course",
-                    "initial": 300,
-                    "label": "Curso"
-                  },
-                  {
-                    "edit": {
-                      "max": 600,
-                      "min": 0,
-                      "step": 50
-                    },
-                    "id": "leisure",
-                    "initial": 0,
-                    "label": "Lazer"
-                  },
-                  {
-                    "edit": {
-                      "max": 600,
-                      "min": 0,
-                      "step": 50
-                    },
-                    "id": "savings",
-                    "initial": 0,
-                    "label": "Reserva"
-                  }
-                ],
-                "total": 2400,
-                "unit": "BRL"
-              },
-              "practice": {
-                "bridge": {
-                  "text": "É junho. As contas essenciais e o curso já têm destino.\n\nVocê decide para onde vão os R$ 300 que sobram. Não existe uma única resposta certa. Veja como a sua escolha muda a reserva em seis meses.",
-                  "title": "Agora vamos montar um orçamento de verdade."
-                },
-                "hints": [
-                  {
-                    "text": "Toque em + ao lado de Lazer ou de Reserva. A parte tracejada da barra mostra quanto ainda falta."
-                  },
-                  {
-                    "text": "Experimente separar R$ 100 para o lazer. Use + ou − para ajustar a reserva até preencher a barra."
-                  }
+              "template":"shortWriting","prompt":"Rewrite the two lines.",
+              "fields":{
+                "situation":"Bea has the sales report for June. You need a copy by Friday.",
+                "parts":[
+                  {"id":"subject","label":"Subject","original":"Numbers","sample":"June sales report"},
+                  {"id":"opening","label":"First sentence","sample":"Bea, could you send me the report?"}
                 ]
               },
-              "prompt": "Dê um destino aos R$ 300 que sobram.",
-              "template": "sheet"
+              "practice":{"bridge":{"title":"Email","text":"Write to Bea."},"hints":[{"text":"Type."},{"text":"Ask."}]},
+              "check":{"kind":"explore","explanation":"A direct question tells Bea how to help."}
             }
             """.trimIndent(),
         )
+
     val ohmsLaw =
         ApiJson.parseToJsonElement(
             """

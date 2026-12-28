@@ -15,7 +15,6 @@ const PLAN_CHANGE_KINDS = [
   "addTopics",
   "deepenTopic",
   "reviseDeepening",
-  "setPractice",
   "setReview",
   "setMockCadence",
   "addMockTurns",
@@ -33,7 +32,6 @@ const PLAN_CHANGE_KINDS = [
 
 type PlanChangeKind = (typeof PLAN_CHANGE_KINDS)[number];
 
-const PRACTICE_AMOUNTS = ["off", "less", "usual", "more"] as const;
 const MOCK_CADENCES = ["usual", "weekly", "off"] as const;
 const DIFFICULTY_BIASES = ["easier", "standard", "harder"] as const;
 const LANGUAGE_AIMS = ["A2", "B1", "B2", "C1"] as const;
@@ -57,12 +55,6 @@ export const planChangeRequestSchema = z.object({
     .nullable()
     .describe("skipActivities, restoreActivities: kinds of language practice"),
   aim: z.enum(LANGUAGE_AIMS).nullable().describe("setAim: the level a language plan goes up to"),
-  amount: z
-    .enum(PRACTICE_AMOUNTS)
-    .nullable()
-    .describe(
-      "setPractice: off (no practice after blocks of lessons), less (after every second block), usual, more (ten questions)",
-    ),
   areas: z
     .array(z.string())
     .nullable()
@@ -88,14 +80,16 @@ export const planChangeRequestSchema = z.object({
     .int()
     .positive()
     .nullable()
-    .describe("deepenTopic, reviseDeepening: how many extra lessons, when the learner says"),
+    .describe(
+      "deepenTopic, reviseDeepening: how many extra lessons, only when the learner says; null otherwise, and the app picks how many",
+    ),
   mockCadence: z.enum(MOCK_CADENCES).nullable().describe("setMockCadence"),
   off: z.boolean().nullable().describe("setReview: true leaves the daily review out"),
   start: z.enum(AREA_STARTS).nullable().describe("setAreaStart"),
   until: daySchema
     .nullable()
     .describe(
-      "setPractice, setReview: the last day the choice holds, only when the learner gives one; null keeps it until changed",
+      "setReview: the last day the choice holds, only when the learner gives one; null keeps it until changed",
     ),
   words: z
     .string()

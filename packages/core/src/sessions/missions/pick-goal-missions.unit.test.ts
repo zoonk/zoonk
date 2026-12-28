@@ -50,9 +50,17 @@ function pathLesson(lessonId: string): PathItem {
 
 describe(pickGoalMissions, () => {
   it("picks three from the current block, the day's Review and what's outside the path", () => {
-    expect(kinds("first-block")).toStrictEqual(["somethingNew", "practice", "pronunciation"]);
+    expect(kinds("set-to-play-closes-the-block")).toStrictEqual([
+      "somethingNew",
+      "practice",
+      "pronunciation",
+    ]);
 
-    expect(kinds("mid-block-review-later")).toStrictEqual(["somethingNew", "review", "practice"]);
+    expect(kinds("mid-block-review-later")).toStrictEqual([
+      "somethingNew",
+      "review",
+      "pronunciation",
+    ]);
 
     expect(kinds("lesson-being-written")).toStrictEqual([
       "somethingNew",
@@ -87,7 +95,7 @@ describe(pickGoalMissions, () => {
   it("gives turns to what wasn't offered lately", () => {
     const recentPicks: MissionKind[][] = [["pronunciation"], ["weakSpot"]];
 
-    expect(kinds("first-block", { recentPicks })).toStrictEqual([
+    expect(kinds("set-to-play-closes-the-block", { recentPicks })).toStrictEqual([
       "somethingNew",
       "practice",
       "askBuddy",
@@ -109,7 +117,7 @@ describe(pickGoalMissions, () => {
   });
 
   it("never offers the block's practice and a weak topic's on the same day", () => {
-    const found = kinds("lesson-under-way", { outside: [outside("weakSpot")] });
+    const found = kinds("set-to-play-closes-the-block", { outside: [outside("weakSpot")] });
 
     expect(found).toStrictEqual(["somethingNew", "practice"]);
   });

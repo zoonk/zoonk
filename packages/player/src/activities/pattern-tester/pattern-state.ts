@@ -1,12 +1,12 @@
 import { type ActivityFormulaExample } from "@zoonk/core/library/activities/activity-expected-answer";
 import {
   type FormulaExampleResult,
+  type FormulaReading,
   readFormula,
   testFormulaExamples,
 } from "@zoonk/core/library/activities/templates/_utils/pattern-checks";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { type RegexResults, countPassing } from "./pattern-results";
-import { type PatternStatusState } from "./pattern-status";
+import { type RegexResults } from "./pattern-results";
 
 type Fields = ActivityRendererProps<"patternTester">["content"]["fields"];
 
@@ -34,45 +34,55 @@ export function formulaResults(fields: Fields, pattern: string): FormulaExampleR
   });
 }
 
-export type Summary = { passing: number; total: number };
+/** What a tested pattern got wrong: it can't be read yet, or the first example that came out other. */
+export type PatternMiss =
+  | Exclude<FormulaReading, { kind: "readable" }>
+  | { kind: "matched" | "unmatched"; sample: string }
+  | { kind: "result"; expected: number; inputs: readonly Input[]; value: number | null }
+  | { kind: "unfinished" | "unsafe" };
 
-function summarize(results: readonly { passes: boolean }[]): Summary {
-  return { passing: countPassing(results), total: results.length };
-}
+type Input = { name: string; value: number };
 
-export function passingSummary(
-  fields: Fields,
-  pattern: string,
-  regexResults: RegexResults | null,
-): Summary | null {
-  if (fields.mode === "formula") {
-    const results = formulaResults(fields, pattern);
-    return results ? summarize(results) : null;
+export function formulaMiss(fields: Fields, formula: string): PatternMiss | null {
+  if (fields.mode !== "formula") {
+    return null;
   }
 
-  return regexResults?.status === "tested"
-    ? summarize([...regexResults.shouldMatch, ...regexResults.shouldNotMatch])
-    : null;
-}
-
-export function patternState({
-  fields,
-  pattern,
-  summary,
-}: {
-  fields: Fields;
-  pattern: string;
-  summary: Summary | null;
-}): PatternStatusState {
-  if (!pattern.trim()) {
-    return { kind: "empty" };
-  }
-
-  const reading = readFormula(pattern, inputNames(fields));
+  const reading = readFormula(formula, inputNames(fields));
 
   if (reading.kind !== "readable") {
     return reading;
   }
 
-  return summary ? { kind: "passing", ...summary } : { kind: "empty" };
+  const results = formulaResults(fields, formula) ?? [];
+  const index = results.findIndex(({ passes }) => !passes);
+  const result = results[index];
+
+  return result
+    ? {
+        expected: result.expected,
+        inputs: fields.examples[index]?.inputs ?? [],
+        kind: "result",
+        value: result.value,
+      }
+    : null;
+}
+
+export function regexMiss(results: RegexResults): PatternMiss | null {
+  if (results.status === "unfinished" || results.status === "unsafe") {
+    return { kind: results.status };
+  }
+
+  if (results.status !== "tested") {
+    return null;
+  }
+
+  const unmatched = results.shouldMatch.find(({ passes }) => !passes);
+
+  if (unmatched) {
+    return { kind: "unmatched", sample: unmatched.sample };
+  }
+
+  const matched = results.shouldNotMatch.find(({ passes }) => !passes);
+  return matched ? { kind: "matched", sample: matched.sample } : null;
 }

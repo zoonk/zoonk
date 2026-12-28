@@ -1,9 +1,11 @@
 import { AdminJson } from "@/components/admin-json";
 import { screenKindLabel } from "@/components/screen-words";
 import { formatCount } from "@/lib/format";
+import { drawingOfScreens } from "@zoonk/core/library/drawings/drawing-of-screens";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { DrawnMapChange } from "./content-fix-drawn-map";
 import { ContentFixMap, readMapIdeas } from "./content-fix-map";
 import { type ReviewPictures } from "./content-fix-media-item";
 import {
@@ -16,6 +18,7 @@ import {
 } from "./content-fix-screen-row";
 import { VocabularyChanges } from "./content-fix-vocabulary";
 import {
+  type ReviewDrawings,
   type ScreenRow,
   type SnapshotScreen,
   type StoredScreens,
@@ -168,17 +171,27 @@ function countsInWords(rows: readonly ScreenRow[], total: number): string {
  */
 export function ScreenListChange({
   change,
+  drawings,
   lang,
   media,
   pictures,
 }: {
   change: StoredScreens;
+  drawings: ReviewDrawings;
   lang?: string;
   media: ScreenMedia;
   pictures: ReviewPictures;
 }) {
-  const rows = readScreenRows(change);
-  const context: ScreenContext = { change, ideas: readMapIdeas(change), lang, media, pictures };
+  const rows = readScreenRows(change, drawings);
+
+  const context: ScreenContext = {
+    change,
+    drawings,
+    ideas: readMapIdeas(change),
+    lang,
+    media,
+    pictures,
+  };
 
   return (
     <>
@@ -193,7 +206,11 @@ export function ScreenListChange({
       </li>
 
       <VocabularyChanges change={change} lang={lang} media={media} />
-      <ContentFixMap change={change} context={context} rows={rows} />
+      {drawingOfScreens(change.after.screens) ? (
+        <DrawnMapChange change={change} drawings={drawings} lang={lang} />
+      ) : (
+        <ContentFixMap change={change} context={context} rows={rows} />
+      )}
 
       <li>
         <AdminJson

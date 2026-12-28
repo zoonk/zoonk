@@ -204,7 +204,6 @@ const SECOND_STEP_WORDS: ProviderStreamPart[] = [
 const SKIP_WRITING = {
   activities: null,
   aim: null,
-  amount: null,
   areas: ["Redação"],
   bias: null,
   date: null,

@@ -26,9 +26,9 @@ const OFFERED: GoalTutorAppToolResult = {
 
 const PROPOSED: GoalTutorPlanChangeResult = {
   cautions: [],
-  changes: "no practice after lessons",
+  changes: "no daily review",
   effect: null,
-  entries: [{ kind: "setPractice", result: "included" }],
+  entries: [{ kind: "setReview", result: "included" }],
   officialExamDate: null,
   status: "proposed",
 };
@@ -37,17 +37,16 @@ const CHANGES: PlanChangeRequest[] = [
   {
     activities: null,
     aim: null,
-    amount: "off",
     areas: null,
     bias: null,
     date: null,
     days: null,
     focus: null,
     fullCourse: null,
-    kind: "setPractice",
+    kind: "setReview",
     lessons: null,
     mockCadence: null,
-    off: null,
+    off: true,
     start: null,
     until: null,
     words: null,

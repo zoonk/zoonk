@@ -47,7 +47,11 @@ export async function ContentFixOutcome({
   return (
     <AdminSection title="Decision">
       <div className="flex flex-col gap-1 text-sm">
-        <StateMark className="font-medium" state={state} tone={contentFixStatusTones[state]}>
+        <StateMark
+          className="font-medium whitespace-normal"
+          state={state}
+          tone={contentFixStatusTones[state]}
+        >
           {OUTCOMES[state]}
         </StateMark>
         <p className="text-muted-foreground">

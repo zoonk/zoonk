@@ -82,17 +82,10 @@ struct AllowanceReadout: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .lastTextBaseline) {
-          FigureLine(left)
-          Spacer(minLength: 12)
-          back.map { FigureLine($0, figure: .readout) }
-        }
-
-        VStack(alignment: .leading, spacing: 4) {
-          FigureLine(left)
-          back.map { FigureLine($0, figure: .readout) }
-        }
+      ReadoutRow {
+        FigureLine(left)
+      } end: {
+        back.map { FigureLine($0, figure: .readout) }
       }
 
       AllowanceCells(allowance: allowance, size: .screen)

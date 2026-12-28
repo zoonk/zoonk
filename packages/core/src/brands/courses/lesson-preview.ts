@@ -10,11 +10,7 @@ import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { playableStepInclude } from "../../lesson-player/_utils/lesson-rows";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
-import {
-  assignScene,
-  lessonSeed,
-  showLessonSteps,
-} from "../../lesson-player/_utils/shown-step-options";
+import { lessonSeed, showLessonSteps } from "../../lesson-player/_utils/shown-step-options";
 import {
   type LessonStepAnswer,
   type LessonStepCheckResult,
@@ -189,11 +185,9 @@ async function findWrittenExplanation({
 export async function checkByCode({
   input,
   lesson: readable,
-  reader,
 }: {
   input: unknown;
   lesson: Filter<"lessons">;
-  reader: string;
 }): Promise<PreviewCheck> {
   const parsed = previewAnswerSchema.safeParse(input);
 
@@ -214,17 +208,11 @@ export async function checkByCode({
   }
 
   const { lesson } = row;
-  const [loaded] = await loadPlayableSteps({ lesson, rows: [row] });
+  const [step] = await loadPlayableSteps({ lesson, rows: [row] });
 
-  if (!loaded) {
+  if (!step) {
     return { status: "invalid" };
   }
-
-  const step = assignScene({
-    language: lesson.language,
-    seed: `${lessonSeed(reader, lesson.id, null)}:${stepId}`,
-    step: loaded,
-  });
 
   const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false });
 
@@ -265,6 +253,5 @@ export async function checkPreviewAnswer({
   return checkByCode({
     input,
     lesson: { organizationId: actor.organizationId, ownerId: { isNull: true } },
-    reader: actor.userId,
   });
 }

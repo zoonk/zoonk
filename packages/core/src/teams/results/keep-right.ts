@@ -80,9 +80,5 @@ export async function checkLessonToKeep({
   answer,
   ...kept
 }: OfKept & { answer: unknown }): Promise<PreviewCheck> {
-  return checkByCode({
-    input: answer,
-    lesson: { id: { in: await listLessonIds(kept) } },
-    reader: kept.trainingId,
-  });
+  return checkByCode({ input: answer, lesson: { id: { in: await listLessonIds(kept) } } });
 }

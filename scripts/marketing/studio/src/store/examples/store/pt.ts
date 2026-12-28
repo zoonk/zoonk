@@ -17,7 +17,7 @@ export const pt: StoreSample = {
   },
   earth: {
     goal: "estudar a Terra",
-    labels: ["Crosta", "Manto", "Núcleo", "Atmosfera"],
+    labels: ["Crosta", "Manto", "Núcleo"],
     prompt: "Identifique as camadas da Terra.",
     title: "Por dentro da Terra",
   },
@@ -27,7 +27,7 @@ export const pt: StoreSample = {
     title: "Inglês para se locomover",
   },
   music: {
-    explanation: "O E desceu para E♭. C e G não mudaram.",
+    explanation: "O mi desceu para mi bemol. Dó e sol não mudaram.",
     prompt: "Mude uma nota para passar de dó maior a dó menor.",
     title: "Maior e menor",
   },

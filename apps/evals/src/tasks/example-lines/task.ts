@@ -4,6 +4,7 @@ import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { EXAMPLE_LINES_CRITERIA } from "./criteria";
 import { PERSONA_TEST_CASES } from "./persona-cases";
+import { PLACE_LIST_CASES } from "./place-list-cases";
 import { type ExampleLinesInput, TEST_CASES } from "./test-cases";
 
 type ExampleLinesOutput = Awaited<ReturnType<typeof generateExampleLines>>["data"];
@@ -28,5 +29,5 @@ export const exampleLinesTask: Task<ExampleLinesInput, ExampleLinesOutput> = {
     reason: "One learner's line: the cheapest model that keeps the fit and the accuracy",
     waits: "A learner waits in the request",
   },
-  testCases: [...TEST_CASES, ...PERSONA_TEST_CASES],
+  testCases: [...TEST_CASES, ...PERSONA_TEST_CASES, ...PLACE_LIST_CASES],
 };

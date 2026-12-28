@@ -3,12 +3,11 @@ import { db } from "@zoonk/db";
 import { readGoalPathContext, readStudyZone } from "../learner/facts/goal-next";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { isCloser } from "../plans/path/path-item";
-import { getCloserKey } from "../plans/path/path-stages";
+import { getCloserKind } from "../plans/path/path-stages";
 import { findCurrentBlock } from "./_utils/current-block";
 import { type PathFacts } from "./_utils/path-facts";
 import { loadReturningLesson } from "./_utils/returning-lesson";
 import { canSkipCloser, canSkipLesson, getShownBlock } from "./_utils/shown-block";
-import { getCloserPlay } from "./_utils/stop-target";
 import { type GoalStop } from "./goal-next-contract";
 
 export type TaskSkip = Pick<GoalStop, "key" | "kind">;
@@ -31,7 +30,7 @@ async function readActivePath({ goalId, timeZone }: GoalInput) {
 
 function findShownBlock(facts: PathFacts) {
   const current = findCurrentBlock(facts);
-  return current.kind === "lessons" ? getShownBlock({ block: current.block, facts }) : null;
+  return current.kind === "lessons" ? getShownBlock(current.block) : null;
 }
 
 /**
@@ -77,6 +76,5 @@ export async function getCloserSkip({
     return null;
   }
 
-  const { kind } = getCloserPlay({ ...path.facts, item });
-  return { key: getCloserKey({ item, kind }).key, kind };
+  return { key: item.key, kind: getCloserKind(item.kind) };
 }

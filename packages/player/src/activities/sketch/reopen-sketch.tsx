@@ -18,7 +18,7 @@ import { LessonStepActions, PracticeActionBar } from "../../lesson/lesson-step-a
 import { practiceReady } from "../_utils/practice-controls";
 import { HintLadder, OpenPractice } from "../speak/speak-panes";
 import { SketchCanvas } from "./sketch-activity";
-import { SketchPhotoAction } from "./sketch-photo-action";
+import { useDeferOption } from "./use-defer-option";
 
 function canSubmit(content: ActivityContentFor<"sketch">, answer: ActivityAnswer | null) {
   return Boolean(answer && practiceReady(content, answer));
@@ -49,6 +49,8 @@ export function ReopenSketch({
   const result = view === "result";
   const note = useCheckNote({ checking: busy, failed: view === "error" });
   const submitLabel = result ? t("Continue") : t("See result");
+
+  useDeferOption(view === "drawing" || view === "error" ? dismiss : null);
 
   function edit(next: ActivityAnswer | null) {
     setAnswer(next);
@@ -109,6 +111,7 @@ export function ReopenSketch({
               </LessonQuestion>
               <div inert={busy}>
                 <SketchCanvas
+                  reopened={runId}
                   step={step}
                   labelId={id}
                   content={content}
@@ -150,20 +153,9 @@ export function ReopenSketch({
                 {t("Try again")}
               </QuestionSecondAction>
             ) : (
-              <>
-                {!returning && (
-                  <SketchPhotoAction
-                    reopened={runId}
-                    stepId={step.id}
-                    remove={answer?.kind === "sketchPhoto"}
-                    disabled={busy}
-                    choose={edit}
-                  />
-                )}
-                <QuestionSecondAction disabled={busy} onClick={dismiss}>
-                  {returning ? t("Review lesson") : t("Not now")}
-                </QuestionSecondAction>
-              </>
+              returning && (
+                <QuestionSecondAction onClick={dismiss}>{t("Review lesson")}</QuestionSecondAction>
+              )
             )
           }
         >

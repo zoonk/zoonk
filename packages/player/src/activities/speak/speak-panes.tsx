@@ -5,12 +5,14 @@ import { LessonSummaryIdeas } from "@zoonk/learn/_components/lesson-summary-idea
 import { LevelTrack } from "@zoonk/learn/speech/record-cue";
 import { TakePlayer } from "@zoonk/learn/speech/recording-player";
 import { type Recording, type useVoiceRecorder } from "@zoonk/learn/speech/use-voice-recorder";
+import { Button } from "@zoonk/ui/components/button";
 import { CheckIcon, MicIcon, MicOffIcon, PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { ActivityCanvas } from "../_components/activity-canvas";
+import { MarkedWords, WritingFeedback } from "../_components/writing-feedback";
 import { HintButton } from "../_sandbox/hint-surface";
 
 const LIMIT = 30;
@@ -19,46 +21,98 @@ export type Take = Recording & { id: string };
 export type Status = "preparing" | "ready" | "sending" | "deferred" | "noSpeech" | "failed";
 export type Speak = ActivityContentFor<"speak">;
 
-export function SpeakPreview({
+const STAGE_CLASS = "grid min-h-48 place-items-center";
+
+/** The learner's voice as it comes in, inside the time left, which empties around it. */
+function LiveVoice({ recorder }: { recorder: ReturnType<typeof useVoiceRecorder> }) {
+  const remaining = Math.max(0, LIMIT - recorder.elapsedMs / SECOND);
+
+  return (
+    <div className="relative grid size-32 place-items-center">
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 size-full -rotate-90"
+        fill="none"
+        viewBox="0 0 100 100"
+      >
+        <circle className="stroke-foreground/10" cx="50" cy="50" r="47" strokeWidth="5" />
+        <circle
+          className="stroke-viz-accent"
+          cx="50"
+          cy="50"
+          pathLength="1"
+          r="47"
+          strokeDasharray={`${String(remaining / LIMIT)} 1`}
+          strokeLinecap="round"
+          strokeWidth="5"
+        />
+      </svg>
+      <div className="flex w-20">
+        <LevelTrack live readLevel={recorder.readLevel} />
+      </div>
+      <span className="sr-only" role="timer">
+        {`0:${String(Math.ceil(remaining)).padStart(2, "0")}`}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * One microphone to press, and then the learner's voice in its place. The bar's action does the
+ * same, so this one stays out of a keyboard's way.
+ */
+export function RecordingPane({
+  busy,
   labelId,
+  onPress,
   recorder,
+  status,
+  take,
 }: {
+  busy: boolean;
   labelId: string;
-  recorder?: ReturnType<typeof useVoiceRecorder>;
+  onPress: () => void;
+  recorder: ReturnType<typeof useVoiceRecorder>;
+  status: Status;
+  take?: Take;
 }) {
-  const live = recorder?.status === "recording";
-  const remaining = live ? Math.max(0, LIMIT - recorder.elapsedMs / SECOND) : LIMIT;
+  const t = useExtracted();
+  const live = recorder.status === "recording";
+
+  if (status === "deferred") {
+    return (
+      <ActivityCanvas labelId={labelId}>
+        <div className="flex min-h-48 flex-col justify-center gap-4 text-center" role="status">
+          {take && <TakePlayer take={take} />}
+          {t("Feedback is unavailable right now.")}
+        </div>
+      </ActivityCanvas>
+    );
+  }
 
   return (
     <ActivityCanvas labelId={labelId}>
-      <div className="grid min-h-60 place-items-center">
-        <div className="relative grid size-44 place-items-center">
-          <svg
-            className="absolute inset-0 size-full -rotate-90"
+      <div className={STAGE_CLASS}>
+        {live ? (
+          <LiveVoice recorder={recorder} />
+        ) : (
+          <Button
             aria-hidden="true"
-            viewBox="0 0 100 100"
-            fill="none"
+            busy={status === "sending"}
+            className="size-32 rounded-full [&_svg]:size-12!"
+            disabled={busy && status !== "sending"}
+            onClick={onPress}
+            tabIndex={-1}
+            variant="outline"
           >
-            <circle cx="50" cy="50" r="46" className="stroke-foreground/10" strokeWidth="3" />
-            <circle
-              cx="50"
-              cy="50"
-              r="46"
-              className={live ? "stroke-viz-accent" : "stroke-foreground/30"}
-              strokeWidth={live ? "4" : "2"}
-              strokeLinecap="round"
-              pathLength="1"
-              strokeDasharray={`${String(remaining / LIMIT)} 1`}
-            />
-          </svg>
-          <div className="flex w-24 flex-col items-center gap-2">
-            {live && <LevelTrack live readLevel={recorder.readLevel} />}
-            <span role="timer" className="text-3xl font-semibold tabular-nums">
-              {`0:${String(Math.ceil(remaining)).padStart(2, "0")}`}
-            </span>
-          </div>
-        </div>
+            <MicIcon />
+          </Button>
+        )}
       </div>
+      <p className="text-center text-sm empty:hidden" role="status">
+        {status === "noSpeech" && t("I didn’t hear anything")}
+        {status === "sending" && <span className="sr-only">{t("Transcribing…")}</span>}
+      </p>
     </ActivityCanvas>
   );
 }
@@ -80,38 +134,16 @@ export function SpeechResult({
     return null;
   }
 
-  const { transcript, feedback } = heard;
-  const start = feedback ? transcript.indexOf(feedback.quote) : -1;
-
   return (
     <>
       <LessonQuestion id={labelId}>{t("Your recording")}</LessonQuestion>
-      <ActivityCanvas labelId={labelId}>
-        <div className="flex flex-col gap-4">
-          {take && <TakePlayer take={take} />}
-          <p className="text-foreground text-lg font-medium wrap-anywhere empty:hidden">
-            {feedback && start >= 0 ? (
-              <>
-                {transcript.slice(0, start)}
-                <mark className="text-foreground bg-transparent underline underline-offset-2">
-                  {feedback.quote}
-                </mark>
-                {transcript.slice(start + feedback.quote.length)}
-              </>
-            ) : (
-              transcript
-            )}
-          </p>
-        </div>
+      <ActivityCanvas className="gap-4 bg-transparent p-0" labelId={labelId}>
+        {take && <TakePlayer take={take} />}
+        <p className="text-foreground text-lg font-medium wrap-anywhere empty:hidden">
+          <MarkedWords feedback={heard.feedback} text={heard.transcript} />
+        </p>
       </ActivityCanvas>
-      {feedback ? (
-        <p className="text-foreground text-lead wrap-anywhere">{feedback.explanation}</p>
-      ) : (
-        <div className="flex flex-col gap-1">
-          <span className="text-muted-foreground text-sm">{t("Example from the lesson")}</span>
-          <LessonBody>{content.fields.sample}</LessonBody>
-        </div>
-      )}
+      <WritingFeedback feedback={heard.feedback} sample={content.fields.sample} />
     </>
   );
 }
@@ -174,50 +206,5 @@ export function OpenPractice({
         <LessonSummaryIdeas ideas={lesson.summary.ideas.map((idea) => idea.text)} />
       )}
     </>
-  );
-}
-
-export function RecordingPane({
-  status,
-  recorder,
-  take,
-  labelId,
-}: {
-  status: Status;
-  recorder: ReturnType<typeof useVoiceRecorder>;
-  take?: Take;
-  labelId: string;
-}) {
-  const t = useExtracted();
-
-  if (status !== "noSpeech" && status !== "sending" && status !== "deferred") {
-    return <SpeakPreview labelId={labelId} recorder={recorder} />;
-  }
-
-  return (
-    <ActivityCanvas labelId={labelId}>
-      <div
-        role="status"
-        className="flex min-h-60 flex-col items-stretch justify-center gap-4 text-center"
-      >
-        {status === "deferred" && take && <TakePlayer take={take} />}
-        {status === "noSpeech" && (
-          <>
-            <div className="border-muted-foreground mx-auto w-40 border-t-2 border-dotted" />
-            {t("I didn’t hear anything")}
-          </>
-        )}
-        {status === "deferred" && t("Feedback is unavailable right now.")}
-        {status === "sending" && (
-          <>
-            <span
-              className="border-muted-foreground mx-auto size-6 rounded-full border-2 border-r-transparent motion-safe:animate-spin"
-              aria-hidden="true"
-            />
-            {t("Transcribing…")}
-          </>
-        )}
-      </div>
-    </ActivityCanvas>
   );
 }

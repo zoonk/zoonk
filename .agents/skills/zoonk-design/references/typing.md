@@ -1,0 +1,3 @@
+# While an answer is typed
+
+What's being typed is always in sight, with as much of its question as fits. Where the keyboard leaves less than 240px of height, as on a phone held sideways, the top bar and the bottom bar give their room to the question and its field and come back when the keyboard goes. The keyboard's ✓ checks a short answer meanwhile, and a failure still shows over the keyboard. A bar that holds the field itself, as a typed call's does, stays. With large text on an upright phone, the bar keeps only its main action over the keyboard. One piece on each platform decides it: `keyboard-fills` on the web, `keyboardFillsWindow` in both apps.

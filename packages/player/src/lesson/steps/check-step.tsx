@@ -2,13 +2,14 @@
 
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { isLongReading } from "@zoonk/learn/_utils/fills-page";
-import { PlayerChoiceScene, PlayerChoiceScenePrompt } from "../../components/player-choice-scene";
+import { PlayerChoiceScene } from "../../components/player-choice-scene";
 import { LessonChoiceOptions } from "../_components/lesson-choice-options";
 import { LessonPictureOptions } from "../_components/lesson-picture-options";
 import {
   LessonStepPicture,
   useHasStepPicture,
   useIsRequiredPictureDrawing,
+  useShowsAskedPicture,
 } from "../_components/lesson-pictures";
 import { LessonQuestionSupport } from "../_components/lesson-question-support";
 import { LessonQuestion } from "../_components/lesson-step-text";
@@ -27,6 +28,7 @@ export function CheckStepView({
   const selectedId = answer?.kind === "check" ? answer.optionId : null;
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
   const hasPicture = useHasStepPicture(step);
+  const showsPicture = useShowsAskedPicture(step);
   const hasPictureOptions = step.content.options.some((option) => option.picture);
   const { data, question } = splitQuestionData(step.content.question);
 
@@ -34,11 +36,7 @@ export function CheckStepView({
     onAnswer(optionId ? { kind: "check", optionId } : null);
   }
 
-  const support = (
-    <LessonQuestionSupport context={step.content.context} data={data} visual={step.content.visual}>
-      <LessonStepPicture asks step={step} />
-    </LessonQuestionSupport>
-  );
+  const hasSupport = [showsPicture, step.content.context, step.content.visual, data].some(Boolean);
 
   return (
     <PlayerChoiceScene>
@@ -48,14 +46,18 @@ export function CheckStepView({
           Boolean(step.content.visual) ||
           isLongReading(step.content.context, step.content.question)
         }
+        question={question && <LessonQuestion>{question}</LessonQuestion>}
+        recap={recap}
         support={
-          <>
-            <PlayerChoiceScenePrompt>
-              {support}
-              <LessonQuestion>{question}</LessonQuestion>
-            </PlayerChoiceScenePrompt>
-            {recap}
-          </>
+          hasSupport && (
+            <LessonQuestionSupport
+              context={step.content.context}
+              data={data}
+              visual={step.content.visual}
+            >
+              <LessonStepPicture asks step={step} />
+            </LessonQuestionSupport>
+          )
         }
       >
         {hasPictureOptions ? (

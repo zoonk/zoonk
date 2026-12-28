@@ -1,7 +1,8 @@
 import "server-only";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { asc, count, db, matching, tables } from "@zoonk/db";
+import { type Filter, asc, count, db, matching, tables } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 
 async function countGoals(examIds: string[]) {
   const rows = await db
@@ -15,9 +16,13 @@ async function countGoals(examIds: string[]) {
   return new Map(rows.map((row) => [row.examBlueprintId, row.total]));
 }
 
-async function cachedListExams(limit: number, offset: number) {
+async function cachedListExams(limit: number, offset: number, search?: string) {
   "use cache: private";
   await requireAdminRouteAccess();
+
+  const where = search
+    ? ({ name: { ilike: `%${escapeLike(search)}%` } } satisfies Filter<"examBlueprints">)
+    : undefined;
 
   const [exams, total] = await Promise.all([
     db.query.examBlueprints.findMany({
@@ -25,8 +30,10 @@ async function cachedListExams(limit: number, offset: number) {
       limit,
       offset,
       orderBy: (row) => [asc(row.name), asc(row.language), asc(row.id)],
+      ...(where && { where }),
+      with: { pages: { columns: { isPublished: true, language: true, slug: true } } },
     }),
-    db.$count(tables.examBlueprints),
+    db.$count(tables.examBlueprints, where && matching.examBlueprints(where)),
   ]);
 
   const goalsByExam = await countGoals(exams.map((exam) => exam.id));
@@ -39,6 +46,14 @@ async function cachedListExams(limit: number, offset: number) {
 
 export type ListedExam = Awaited<ReturnType<typeof listExams>>["exams"][number];
 
-export async function listExams({ limit, offset }: { limit: number; offset: number }) {
-  return cachedListExams(limit, offset);
+export async function listExams({
+  limit,
+  offset,
+  search,
+}: {
+  limit: number;
+  offset: number;
+  search?: string;
+}) {
+  return cachedListExams(limit, offset, search);
 }

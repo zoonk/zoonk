@@ -1,7 +1,7 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { keepLawCourses } from "@zoonk/core/staff/keep-law-courses";
 import { NextResponse } from "next/server";
-import { loginRefusal } from "../content-fixes/_utils/response";
+import { loginRefusal } from "../_utils/login-refusal";
 
 export const POST = withApiErrorBoundary("/staff/law-courses", async () => {
   const result = await keepLawCourses();
