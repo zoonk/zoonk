@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { auth } from "@zoonk/auth";
 import { NAME_MAX_LENGTH, NAME_TOO_LONG_ERROR_CODE } from "@zoonk/auth/name-rules";
 import { type User, db, eq, foundRow, tables } from "@zoonk/db";
+import { personFixture } from "@zoonk/testing/fixtures/people";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { headers } from "next/headers";
@@ -185,8 +186,40 @@ describe("current user", () => {
   });
 
   describe("a username someone let go", () => {
-    it("stays theirs to take back, and nobody else's, after they rename or close the account", async () => {
-      const [owner, other] = await Promise.all([userFixture(), userFixture()]);
+    it("goes back to everyone when nobody could have met it", async () => {
+      const [owner, minor, other] = await Promise.all([
+        userFixture(),
+        personFixture({ profile: { adultOn: new Date("2099-01-01"), publishedAt: null } }),
+        userFixture(),
+      ]);
+
+      const tried = newName("tried");
+      await signIn(owner);
+      await updateCurrentUser({ input: { username: tried } });
+      await updateCurrentUser({ input: { username: newName("kept") } });
+
+      await signIn(minor);
+      await updateCurrentUser({ input: { username: newName("minor") } });
+
+      await signIn(other);
+
+      await expect(getUsernameAvailability(tried)).resolves.toMatchObject({ isAvailable: true });
+
+      await expect(updateCurrentUser({ input: { username: tried } })).resolves.toMatchObject({
+        username: tried,
+      });
+
+      await expect(getUsernameAvailability(minor.username)).resolves.toMatchObject({
+        isAvailable: true,
+      });
+    });
+
+    it("stays theirs once their page was public, after they rename, hide it or close the account", async () => {
+      const [owner, other] = await Promise.all([
+        personFixture({ profile: { publishedAt: null } }),
+        userFixture(),
+      ]);
+
       const [first, second] = [newName("first"), newName("second")];
 
       await signIn(owner);
