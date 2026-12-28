@@ -2,7 +2,8 @@ import "server-only";
 import { getActiveSubscriptionFilter } from "@zoonk/auth/active-subscription";
 import { db } from "@zoonk/db";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
+import { PEOPLE_LIST_CACHE_TAG } from "../../cache/tags";
 import { IS_PUBLIC_PERSON } from "../_utils/page-rows";
 import { toPersonAddresses } from "../addresses/person-addresses";
 
@@ -19,6 +20,7 @@ export async function listSearchablePeople({
 }): Promise<SearchablePerson[]> {
   "use cache";
   cacheLife("days");
+  cacheTag(PEOPLE_LIST_CACHE_TAG);
 
   const [people, subscribers, domains] = await Promise.all([
     db.query.users.findMany({

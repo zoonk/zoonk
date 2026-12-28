@@ -5,11 +5,14 @@ import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { personFixture } from "@zoonk/testing/fixtures/people";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
+import { courseContentTagsSchema } from "../../cache/course-content-tags";
 import { banUserForAdmin, unbanUserForAdmin } from "../../staff/user-account-writes";
+import { reconcileStoreSubscription } from "../../subscriptions/reconcile-store-subscription";
 import { updateCurrentUser } from "../../users/current-user";
 import { addPageInterest } from "../profile/interests";
 import { addPageRole } from "../profile/roles";
@@ -413,6 +416,46 @@ describe("a page others read", () => {
     await expect(owesNotice(userId)).resolves.toBe(true);
   });
 
+  it("is told to every app when a subscription starts or ends, which moves its address", async () => {
+    const person = await personFixture();
+    const now = Date.now();
+
+    const plus = {
+      billingInterval: "month",
+      cancelAt: null,
+      cancelAtPeriodEnd: false,
+      canceledAt: null,
+      endedAt: null,
+      periodEnd: new Date(now + MS_PER_DAY),
+      periodStart: new Date(now),
+      plan: "plus",
+      provider: "apple",
+      providerEnvironment: "Production",
+      providerEventId: null,
+      providerProductId: "plus",
+      providerSignedAt: new Date(now),
+      providerSubscriptionId: randomUUID(),
+      providerTransactionId: null,
+      referenceId: person.id,
+      status: "active",
+    } as const;
+
+    await reconcileStoreSubscription(plus);
+
+    await expect(owesNotice(person.id)).resolves.toBe(true);
+
+    await forgetNotices(person.id);
+
+    await reconcileStoreSubscription({
+      ...plus,
+      endedAt: new Date(now + 1),
+      providerSignedAt: new Date(now + 1),
+      status: "canceled",
+    });
+
+    await expect(owesNotice(person.id)).resolves.toBe(true);
+  });
+
   it("loses its own address when the subscription ends, and nothing else", async () => {
     const person = await personFixture();
     const subscription = await subscriptionFixture({ referenceId: person.id, status: "active" });
@@ -469,8 +512,13 @@ describe("a page others read", () => {
 
     await expect(deliverPageNotice({ userId: person.id })).resolves.toBeUndefined();
 
-    expect(sent.find(({ host }) => host === "people.example")?.tags.toSorted()).toStrictEqual(
+    const tags = sent.find(({ host }) => host === "people.example")?.tags ?? [];
+
+    expect(courseContentTagsSchema.safeParse({ tags }).success).toBe(true);
+
+    expect(tags.toSorted()).toStrictEqual(
       [
+        "people",
         `person:${person.id}`,
         `person-name:${person.username}`,
         `person-name:${person.username}_new`,

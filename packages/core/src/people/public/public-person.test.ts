@@ -13,12 +13,18 @@ import {
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { personFixture } from "@zoonk/testing/fixtures/people";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { nextCache } from "../../_test-utils/test-boundaries";
 import { followPerson, getPersonTie } from "../following/follow-person";
 import { listFollowedPeople } from "../following/list-followed-people";
+import { getOwnPage } from "../profile/get-own-page";
+import { saveOwnPageDetails } from "../profile/save-details";
+import { setPageVisibility } from "../profile/visibility";
+import { publishOwnPage, unpublishOwnPage } from "../publish/publish-page";
 import { withoutHidden } from "../safety/hidden-people";
 import { getOwnShare } from "../share/get-own-share";
 import { getPublicPerson, getPublicProject, getPublicSkill } from "./get-public-person";
@@ -406,6 +412,113 @@ describe("what's new from someone", () => {
 
     await expect(listFollowedPeople()).resolves.toMatchObject({
       people: [{ isNew: true, news: { kind: "project", title: "New work" } }],
+    });
+  });
+});
+
+/** Whether what a read is kept under is dropped by a write, so the next read asks again. */
+async function hears({
+  read,
+  write,
+}: {
+  read: () => Promise<unknown>;
+  write: () => Promise<unknown>;
+}) {
+  nextCache.cacheTag.mockClear();
+  await read();
+  const kept = new Set(nextCache.cacheTag.mock.calls.flat());
+  nextCache.revalidateTag.mockClear();
+  await write();
+  return nextCache.revalidateTag.mock.calls.some(([tag]) => kept.has(tag));
+}
+
+async function isInSitemap(username: string) {
+  const people = await readSitemap();
+  return people.some((person) => person.username === username);
+}
+
+function readSitemap() {
+  return listSearchablePeople({ limit: 50_000 });
+}
+
+describe("a list of people", () => {
+  it("in the sitemap hears of whoever joins, leaves or says no to search engines", async () => {
+    const person = await personFixture({ profile: { publishedAt: null } });
+    mockSession(person.id);
+
+    const writes = [
+      () => publishOwnPage({ language: "en" }),
+      () => saveOwnPageDetails({ isSearchable: false }),
+      () => unpublishOwnPage(),
+    ];
+
+    for (const write of writes) {
+      // oxlint-disable-next-line no-await-in-loop -- Each starts from what the last one left.
+      await expect(hears({ read: readSitemap, write })).resolves.toBe(true);
+    }
+  });
+
+  it("on a product hears of the first person who asks to be on it", async () => {
+    const person = await personFixture();
+    const { organization, product } = await brandSiteFixture();
+
+    const { id } = await addInterest({
+      onProductPage: false,
+      productId: product.id,
+      userId: person.id,
+    });
+
+    mockSession(person.id);
+
+    const read = () =>
+      listProductPeople({ brandSlug: organization.slug, productSlug: product.slug });
+
+    await expect(
+      hears({
+        read,
+        write: () =>
+          setPageVisibility({ id, isOnProductPage: true, isShown: true, section: "interests" }),
+      }),
+    ).resolves.toBe(true);
+
+    await expect(read()).resolves.toMatchObject([{ username: person.username }]);
+  });
+});
+
+describe("where someone's page opens", () => {
+  it("is one address for Share, the sitemap and their editor", async () => {
+    const person = await personFixture();
+    const username = `_${person.username}`;
+    const hostname = `me.${randomUUID()}.com`;
+    await db.update(tables.users).set({ username }).where(eq(tables.users.id, person.id));
+    await subscriptionFixture({ referenceId: person.id });
+    mockSession(person.id);
+
+    await expect(getOwnShare()).resolves.toMatchObject({
+      share: { address: { label: `zoonk.com/@${username}` } },
+    });
+
+    await expect(isInSitemap(username)).resolves.toBe(true);
+
+    await expect(getOwnPage()).resolves.toMatchObject({
+      page: { addresses: { siteState: "needsAnotherUsername" } },
+    });
+
+    await db
+      .insert(tables.siteDomains)
+      .values({
+        challenge: randomUUID(),
+        hostname,
+        provedAt: new Date(),
+        userId: person.id,
+        verifiedAt: new Date(),
+      });
+
+    await expect(getOwnShare()).resolves.toMatchObject({ share: { address: { label: hostname } } });
+    await expect(isInSitemap(username)).resolves.toBe(false);
+
+    await expect(getOwnPage()).resolves.toMatchObject({
+      page: { addresses: { site: { label: hostname }, siteState: "ready" } },
     });
   });
 });

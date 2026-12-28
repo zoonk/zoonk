@@ -1686,6 +1686,7 @@ export const relations = defineRelations(tables, (r) => ({
     stepExampleLines: r.many.stepExampleLines({ from: r.users.id, to: r.stepExampleLines.userId }),
     studyReminder: r.one.studyReminders({ from: r.users.id, to: r.studyReminders.userId }),
     studySessions: r.many.studySessions({ from: r.users.id, to: r.studySessions.userId }),
+    siteDomain: r.one.siteDomains({ from: r.users.id, to: r.siteDomains.userId }),
     subscriptions: r.many.subscriptions({ from: r.users.id, to: r.subscriptions.userId }),
     teachingChanges: r.many.teachingChanges({ from: r.users.id, to: r.teachingChanges.userId }),
     skillTests: r.many.skillTests({ from: r.users.id, to: r.skillTests.userId }),
