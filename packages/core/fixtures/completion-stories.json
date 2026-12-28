@@ -1097,7 +1097,8 @@
           "stops": [
             { "kind": "lesson", "status": "done" },
             { "kind": "lesson", "status": "known" },
-            { "kind": "lesson", "status": "done" }
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "skipped" }
           ],
           "lessonsDone": 2,
           "brainPower": 60,

@@ -32,7 +32,7 @@ describe(getGoalNext, () => {
     expect(next).toMatchObject({
       block: { kind: "lessons", subject: null, title: "How shares work" },
       exam: null,
-      following: { lessons: 3, title: "How shares work" },
+      following: null,
       nextKey: `lesson:${lessons[0]?.id}`,
       returning: null,
       review: null,
@@ -130,7 +130,7 @@ describe(getGoalNext, () => {
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       block: { title: "Next" },
-      following: { lessons: 3, title: "Next" },
+      following: null,
       stage: { lessonsDone: 0, lessonsTotal: 9, number: 2 },
     });
   });

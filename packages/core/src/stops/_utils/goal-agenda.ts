@@ -249,7 +249,8 @@ export async function completeGoalNext(
     },
     datedMock: agenda.datedMock,
     exam,
-    following,
+    // A chapter's next set has the name of this one, which would read as the same lessons again.
+    following: following?.title === title ? null : following,
     mistakes: agenda.mistakes,
     nextKey: agenda.nextKey,
     returning,
