@@ -20,7 +20,7 @@ import { readPageOwner } from "./page-owner";
 
 const MAX_CHECKS = 3;
 
-export type SavedWrite = {
+type SavedWrite = {
   changed: boolean;
   id: string | null;
   /** The words others would now read that they couldn't before. */

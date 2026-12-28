@@ -2494,7 +2494,7 @@ msgstr "코드가 올바르지 않아요."
 #: src/people/own/role-proof.tsx
 msgctxt "ZdogJh"
 msgid "Appear on {company}’s page"
-msgstr ""
+msgstr "{company} 페이지에 표시돼요"
 
 #: src/people/own/role-proof.tsx
 msgctxt "zTpKYz"
