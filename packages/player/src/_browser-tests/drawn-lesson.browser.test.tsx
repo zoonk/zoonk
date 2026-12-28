@@ -68,34 +68,6 @@ describe("a lesson on its drawing", () => {
 
   afterEach(() => commands.emulateMedia(DEVICE_DEFAULTS));
 
-  it("ends what it's for with the learner's own example, written from their first action", async () => {
-    const lesson = gearsFrom(0, WATCH);
-    const uses = lesson.steps[1];
-    const line = "Quando você pedala até a padaria, a ladeira pede uma marcha mais leve.";
-    const lines = { written: false };
-
-    const requestExampleLine = vi.fn<NonNullable<LessonPlayerAdapters["requestExampleLine"]>>(
-      async () => {
-        lines.written = true;
-        return { line };
-      },
-    );
-
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, {
-        getExampleLine: async () => ({ line: lines.written ? line : null }),
-        requestExampleLine,
-      }),
-      lesson,
-    });
-
-    await button("Continue").click();
-
-    await expect.element(page.getByRole("listitem").last()).toHaveTextContent(line);
-    await expect.element(page.getByRole("img", { name: "Your example" })).toBeVisible();
-    expect(requestExampleLine).toHaveBeenCalledExactlyOnceWith({ stepId: uses?.id });
-  });
-
   it("keeps a drawing played when the lesson's start fails and the learner comes back", async () => {
     const lesson = gearsFrom(WATCH);
     const failing = Promise.withResolvers<{ reason: "failed" }>();

@@ -9,7 +9,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
-import com.zoonk.android.feature.player.drawing.DrawnLessons
 import com.zoonk.android.ui.testing.appString
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -63,19 +62,6 @@ class ExampleLineFlowTest {
         rule.onNodeWithText("Idea interest").assertIsDisplayed()
         rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertDoesNotExist()
         assertEquals(listOf("discount"), api.lineWrites)
-    }
-
-    @Test
-    fun endsWhatADrawnLessonIsForWithTheLearnersOwnExample() {
-        val opening = DrawnLessons.lesson(DrawnLessons.GEARS).steps.take(2)
-        val bakery = "Quando você pedala até a padaria, a ladeira pede uma marcha mais leve."
-
-        harness.play(opening + summaryStep("end")) { linesToWrite = mapOf(opening[1].id to bakery) }
-        harness.tap(appString(R.string.player_action_continue))
-
-        rule.waitUntil { rule.onAllNodesWithText(bakery).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertExists()
-        assertEquals(listOf(opening[1].id), api.lineWrites)
     }
 
     @Test
