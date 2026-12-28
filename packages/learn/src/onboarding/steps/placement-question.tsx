@@ -7,14 +7,11 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../../_components/question-actions";
-import { QuestionPages } from "../../_components/question-pages";
-import { QuestionTitle } from "../../_components/question-title";
+import { QuestionLead } from "../../_components/question-title";
 import { AnswersSaveError } from "../../_components/save-error";
-import { questionFillsPage, questionHasSupport } from "../../_utils/fills-page";
 import { useQuestionClock } from "../../_utils/use-activity-clock";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { getSentDurationMs } from "../../mistakes/drill/drill-types";
-import { ItemSupport } from "../../questions/item-text";
 import {
   QuestionInputs,
   drawsOwnTitle,
@@ -162,9 +159,6 @@ export function PlacementQuestionScreen({
     }
   };
 
-  const hasTitle = !drawsOwnTitle(question.format);
-  const hasSupport = questionHasSupport(question);
-
   return (
     <OnboardingTestQuestion
       answered={answered}
@@ -207,30 +201,12 @@ export function PlacementQuestionScreen({
         // A question's title sits as far over its options as in a session and the wait's quiz.
         className="gap-5"
       >
-        <QuestionPages
-          fillsPage={questionFillsPage(question)}
-          question={
-            hasTitle && (
-              <>
-                {!hasSupport && media}
-                <QuestionTitle {...titleProps} text={question.question} />
-              </>
-            )
-          }
-          support={
-            hasSupport && (
-              <>
-                {media}
-                <ItemSupport
-                  context={question.context}
-                  image={question.image}
-                  visual={question.visual}
-                />
-              </>
-            )
-          }
+        <QuestionLead
+          media={media}
+          question={question}
+          title={titleProps}
+          withTitle={!drawsOwnTitle(question.format)}
         >
-          {!hasSupport && !hasTitle && media}
           <QuestionInputs
             key={sent ? "submitted" : "open"}
             initial={sent}
@@ -244,7 +220,7 @@ export function PlacementQuestionScreen({
             title={titleProps}
             trueFalseLabels={trueFalseLabels}
           />
-        </QuestionPages>
+        </QuestionLead>
       </OnboardingColumn>
     </OnboardingTestQuestion>
   );

@@ -148,7 +148,7 @@ internal fun MockRunnerView(
     var span by remember { mutableStateOf<PageSpan?>(null) }
     BoxWithConstraints(Modifier.onPageSpan { span = it }) {
         // At a fold the question spreads as a practice question does, so its material and its options face each other;
-        // the answer sheet faces the question only on a wide window, as main's aside.
+        // the answer sheet faces the question only on a wide window, as main's aside, never in place of a passage's answers.
         val fold = if (passageBeside()) null else spreadFold(maxWidth, span)
         TaskScaffold(
             onClose = onClose,
@@ -176,7 +176,7 @@ internal fun MockRunnerView(
             bottomBar = { RunnerActions(viewModel, run, tip, onUnsure = toggleUnsure, onHandIn = handIn) },
             note = mockStepNote(viewModel, run),
             aside =
-                if (fold != null) {
+                if (fold != null || passageBeside()) {
                     null
                 } else {
                     TaskAside(

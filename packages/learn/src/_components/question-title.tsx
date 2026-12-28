@@ -61,7 +61,7 @@ export function QuestionLead({
   graded = false,
   media,
   question,
-  tabIndex,
+  title,
   withTitle = true,
 }: {
   children: React.ReactNode;
@@ -73,7 +73,7 @@ export function QuestionLead({
     question: string;
     set?: { listening?: unknown; text?: string | null } | null;
   };
-  tabIndex?: number;
+  title?: QuestionTitleProps;
   withTitle?: boolean;
 }) {
   const locale = question.entry?.locale;
@@ -87,12 +87,7 @@ export function QuestionLead({
         withTitle && (
           <>
             {!hasSupport && media}
-            <QuestionTitle
-              locale={locale}
-              muted={graded}
-              tabIndex={tabIndex}
-              text={question.question}
-            />
+            <QuestionTitle {...title} locale={locale} muted={graded} text={question.question} />
           </>
         )
       }

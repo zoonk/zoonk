@@ -3,7 +3,6 @@ package com.zoonk.android.feature.mock.runner
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -74,7 +73,6 @@ import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.passageFitsBeside
-import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockExamCurrent
@@ -187,12 +185,9 @@ private fun MockQuestionScreen(
     leave: () -> Unit,
 ) {
     val question = run.question ?: return
-    BoxWithConstraints {
-        val hasPassage = !question.essay && question.question.hasPassage
-        val beside = hasPassage && passageFitsBeside() && !supportingPaneBeside(maxWidth, panesTouch = true)
-        SpreadScreen(spreads = beside, hasPassage = beside) {
-            MockRunnerView(app, viewModel, run, current, app.speech, leave)
-        }
+    val beside = !question.essay && question.question.hasPassage && passageFitsBeside()
+    SpreadScreen(spreads = beside, hasPassage = beside) {
+        MockRunnerView(app, viewModel, run, current, app.speech, leave)
     }
 }
 
