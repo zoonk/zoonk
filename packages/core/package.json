@@ -642,6 +642,7 @@
     "./library/drawings/lesson-drawing": "./src/library/drawings/lesson-drawing.ts",
     "./library/drawings/lesson-run": "./src/library/drawings/lesson-run.ts",
     "./library/drawings/load-lesson-drawing": "./src/library/drawings/load-lesson-drawing.ts",
+    "./library/drawings/long-part": "./src/library/drawings/long-part.ts",
     "./library/drawings/make-drawing": "./src/library/drawings/make-drawing.ts",
     "./library/drawings/make-drawn-lesson": "./src/library/drawings/make-drawn-lesson.ts",
     "./library/drawings/next-config": "./src/library/drawings/next-config.ts",

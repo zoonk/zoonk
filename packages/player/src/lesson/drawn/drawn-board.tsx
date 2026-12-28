@@ -1,190 +1,116 @@
 "use client";
 
+import { areLong } from "@zoonk/core/library/drawings/long-part";
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
-import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
-import { Kbd } from "@zoonk/ui/components/kbd";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
-import { pickKey, shortcutKeys } from "@zoonk/ui/lib/shortcuts";
+import { getScrollBehavior } from "@zoonk/ui/lib/scroll-behavior";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
-import { XIcon } from "lucide-react";
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { PracticeWorkContext, usePracticeState } from "../../activities/_utils/use-practice-state";
-import { NotQuite } from "../../components/not-quite";
-import { InteractiveStepLayout } from "../../components/step-layouts";
-import { SmallDrawing } from "../../drawings/small-drawing";
+import { FILL_FOR_ENDINGS_CLASS, InteractiveStepLayout } from "../../components/step-layouts";
+import { type SmallBox, SmallDrawing } from "../../drawings/small-drawing";
 import { usePlayerInteractionState } from "../../player-context";
+import { LessonContext } from "../_components/lesson-step-text";
 import { type DrawnBoardStep } from "../_utils/drawn-steps";
 import { exerciseDraft } from "../_utils/lesson-place";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepViewProps } from "../steps/lesson-step-view-props";
 import { useCheckWhenAnswered } from "../use-check-when-answered";
+import { AskedSituation } from "./asked-situation";
 import {
-  type BoardProgress,
+  BOARD_WORK_KEY,
+  NOTHING_TAPPED,
   boardProgressSchema,
   reopenBoard,
   tapEnding,
 } from "./drawn-board-state";
-import { DrawnFigure } from "./drawn-figure";
-import { DrawnIcon } from "./drawn-icon";
-import { DrawnTask } from "./drawn-task";
+import { type EndingLayout, EndingRow } from "./ending-row";
+import { LandedSituations } from "./landed-situations";
+import { getSituations } from "./situation";
 import { useLessonDrawing } from "./use-lesson-drawing";
 
-/** The more endings, the lower each row, so the question and all of them fit on a phone. */
-const ROWS = {
-  few: {
-    box: { height: 124, width: 188 },
-    picture: "h-31 w-47 [@media(height<41rem)]:h-22",
-    row: "min-h-35 [@media(height<41rem)]:min-h-26",
-  },
-  many: {
-    box: { height: 74, width: 148 },
-    picture: "h-18.5 w-37 [@media(height<41rem)]:h-13",
-    row: "min-h-22.5 [@media(height<41rem)]:min-h-17",
-  },
-  three: {
-    box: { height: 96, width: 172 },
-    picture: "h-24 w-43 [@media(height<41rem)]:h-17",
-    row: "min-h-28 [@media(height<41rem)]:min-h-21",
-  },
+type BoardSize = {
+  box?: SmallBox;
+  /** Past this height the rows would only grow emptier. */
+  grid?: string;
+  layout: EndingLayout;
+  picture?: string;
 };
 
-type RowSize = (typeof ROWS)[keyof typeof ROWS];
+const TWO: BoardSize = {
+  box: { height: 128, width: 190 },
+  grid: "max-h-80 sm:grid-cols-2",
+  layout: "beside",
+  picture: "min-h-22 sm:min-h-40",
+};
 
-function getRowSize(endings: number): RowSize {
-  if (endings < 3) {
-    return ROWS.few;
+const THREE: BoardSize = {
+  box: { height: 104, width: 190 },
+  grid: "max-h-116 sm:grid-cols-3",
+  layout: "beside",
+  picture: "min-h-18 sm:min-h-28 [@media(height<41rem)]:max-sm:min-h-15",
+};
+
+const FOUR: BoardSize = {
+  box: { height: 74, width: 160 },
+  grid: "max-h-128 sm:grid-cols-2",
+  layout: "beside",
+  picture: "min-h-13 sm:min-h-28 [@media(height<41rem)]:max-sm:min-h-11",
+};
+
+const LONG: BoardSize = {
+  box: { height: 84, width: 337 },
+  grid: "max-h-105",
+  layout: "long",
+  picture: "min-h-11 sm:min-h-18 [@media(height<41rem)]:max-sm:min-h-9",
+};
+
+const WORDS: BoardSize = { layout: "words" };
+
+/** An answer with more to say takes its room from the others. */
+const SHARED_CLASS = cn(
+  FILL_FOR_ENDINGS_CLASS,
+  "*:flex-[1_1_0] sm:grid sm:max-h-none sm:auto-rows-fr",
+);
+
+function getSize(endings: DrawnBoardStep["content"]["fields"]["drawn"]["endings"]): BoardSize {
+  const parts = endings.flatMap(({ part }) => part ?? []);
+
+  if (parts.length < endings.length) {
+    return WORDS;
   }
 
-  return endings === 3 ? ROWS.three : ROWS.many;
-}
-
-const NOTHING_TAPPED: BoardProgress = { firstTaps: {}, landed: 0, tried: [] };
-
-type Situation = { groupId: string; icon: string; id: string; text: string };
-
-function getSituations({ drawn, items }: DrawnBoardStep["content"]["fields"]) {
-  return drawn.asks.flatMap(({ ask, icon, itemId }) => {
-    const item = items.find(({ id }) => id === itemId);
-    return item ? [{ ...item, ask, icon }] : [];
-  });
-}
-
-function LandedSituations({ arrives, landed }: { arrives: boolean; landed: readonly Situation[] }) {
-  return (
-    <span className="flex items-center -space-x-3">
-      {landed.map(({ icon, id, text }) => (
-        <span
-          className={cn(
-            "bg-background ring-success flex size-9 items-center justify-center rounded-full ring-[1.5px] ring-inset [@media(height<41rem)]:size-7",
-            arrives && "animate-settle",
-          )}
-          key={id}
-        >
-          <DrawnIcon className="size-6 [@media(height<41rem)]:size-5" name={icon} size={24} />
-          <span className="sr-only">{text}</span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function getTone({ hasLanded, isTried }: { hasLanded: boolean; isTried: boolean }) {
-  if (isTried) {
-    return "wrong";
+  if (areLong(parts)) {
+    return LONG;
   }
 
-  return hasLanded ? "right" : "idle";
+  if (endings.length < 3) {
+    return TWO;
+  }
+
+  return endings.length === 3 ? THREE : FOUR;
 }
 
-function EndingRow({
-  arrives,
-  children,
-  index,
-  isOpen,
-  isTried,
-  label,
-  landed,
-  onTap,
-  size,
-  why,
-}: {
-  arrives: boolean;
-  /** Its picture, left out when the pictures don't tell the endings apart. */
-  children?: React.ReactNode;
-  index: number;
-  isOpen: boolean;
-  isTried: boolean;
-  label: string;
-  landed: readonly Situation[];
-  onTap: () => void;
-  size: RowSize;
-  /** Why the tap just made was wrong, said where it was made. */
-  why?: string;
-}) {
-  const shortcut = isOpen && !isTried ? pickKey(index) : null;
+/** How long an answer stays marked right before it's an answer to the next question like the others. */
+const RIGHT_MS = 1200;
 
-  return (
-    <button
-      aria-disabled={!isOpen || isTried || undefined}
-      aria-keyshortcuts={isOpen ? shortcutKeys("pick", index) : undefined}
-      className={cn(
-        "bg-background press focus-visible:outline-ring/50 flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl p-2 text-start outline-none focus-visible:outline-3 focus-visible:outline-solid",
-        ANSWER_TONE[getTone({ hasLanded: landed.length > 0, isTried })],
-        size.row,
-        !children && "px-4",
-        arrives && why && "animate-dip",
-      )}
-      data-slot="drawn-ending"
-      onClick={onTap}
-      type="button"
-    >
-      {children && !why && (
-        <span
-          className={cn(
-            "flex max-w-full shrink-0 items-center justify-center overflow-hidden",
-            size.picture,
-            isTried && "opacity-40",
-          )}
-        >
-          {children}
-        </span>
-      )}
+type Landing = { from: DOMRect | null; groupId: string };
 
-      <span className="flex min-w-20 flex-1 flex-col items-start gap-1.5">
-        <span className="flex w-full items-start justify-between gap-2">
-          <span className="text-base leading-tight font-semibold text-balance">
-            <LessonRichText text={label} />
-          </span>
-          {isTried && (
-            <XIcon aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />
-          )}
-          {shortcut && <Kbd className="hidden shrink-0 pointer-fine:inline-flex">{shortcut}</Kbd>}
-        </span>
-        {why && (
-          <span aria-hidden="true" className="text-sm leading-snug">
-            <NotQuite reason={why} />
-          </span>
-        )}
-        {landed.length > 0 && <LandedSituations arrives={arrives} landed={landed} />}
-      </span>
-    </button>
-  );
-}
+function useLanding() {
+  const [landing, setLanding] = useState<Landing | null>(null);
 
-function SituationCard({ situation: { icon, text } }: { situation: Situation }) {
-  return (
-    <span
-      className="bg-background flex max-w-full items-center gap-2.5 rounded-xl border py-2 ps-2 pe-3.5 [@media(height<41rem)]:py-1"
-      data-slot="drawn-situation"
-    >
-      <DrawnIcon className="size-10 shrink-0" name={icon} size={40} />
-      <span className="min-w-0 text-base leading-snug font-semibold wrap-break-word">
-        <LessonRichText text={text} />
-      </span>
-    </span>
-  );
+  useEffect(() => {
+    if (!landing) {
+      return;
+    }
+
+    const timer = setTimeout(() => setLanding(null), RIGHT_MS);
+    return () => clearTimeout(timer);
+  }, [landing]);
+
+  return [landing, setLanding] as const;
 }
 
 /**
@@ -199,6 +125,9 @@ function DrawnBoard({
   step,
 }: LessonStepViewProps<DrawnBoardStep>) {
   const labelId = useId();
+  const question = useRef<HTMLDivElement>(null);
+  const askedIcon = useRef<HTMLSpanElement>(null);
+  const [landing, setLanding] = useLanding();
   const drawing = useLessonDrawing();
   const { arrives } = useAnswerFeel();
   const { soundsEnabled } = useLessonPlayerConfig();
@@ -209,7 +138,7 @@ function DrawnBoard({
   const { endings } = fields.drawn;
   const situations = getSituations(fields);
 
-  const [made, setMade] = usePracticeState("board", boardProgressSchema, NOTHING_TAPPED);
+  const [made, setMade] = usePracticeState(BOARD_WORK_KEY, boardProgressSchema, NOTHING_TAPPED);
 
   const progress = answer
     ? { ...made, landed: situations.length, tried: [] }
@@ -219,7 +148,7 @@ function DrawnBoard({
   const asked = situations[landed];
   const isOpen = asked !== undefined && !isLocked && !result;
   const missed = tried.at(-1);
-  const size = endings.every(({ part }) => part) ? getRowSize(endings.length) : ROWS.many;
+  const { box, grid, layout, picture } = getSize(endings);
 
   const tap = (groupId: string) => {
     if (!isOpen || tried.includes(groupId)) {
@@ -229,11 +158,19 @@ function DrawnBoard({
     const next = tapEnding({ groupId, progress, situation: asked });
     const isRight = next.landed > landed;
     setMade(next);
+
+    setLanding(
+      isRight ? { from: askedIcon.current?.getBoundingClientRect() ?? null, groupId } : null,
+    );
+
     playSound(isRight ? "right" : "select", { silent: !soundsEnabled });
 
     if (next.landed === situations.length) {
       checkWhenAnswered();
       onAnswer({ answer: { kind: "assignment", pairs: next.firstTaps }, kind: "activity" });
+    } else if (isRight) {
+      // With large text the answers can be a scroll below, and the next question comes in up here.
+      question.current?.scrollIntoView({ behavior: getScrollBehavior(), block: "nearest" });
     }
   };
 
@@ -245,58 +182,73 @@ function DrawnBoard({
 
   // The last one stays with its question once everything is in place.
   const shown = asked ?? situations.at(-1);
-  const ask = shown?.ask ?? prompt;
   const isSaidByAsk = situations.some((situation) => situation.ask === prompt);
 
   return (
-    <InteractiveStepLayout className="gap-5 [@media(height<41rem)]:gap-3">
-      <DrawnTask ask={ask} id={labelId} text={isSaidByAsk ? undefined : prompt} />
+    <InteractiveStepLayout
+      className={cn(
+        "gap-5 [@media(height<41rem)]:gap-3 [@media(height<41rem)]:pb-3",
+        FILL_FOR_ENDINGS_CLASS,
+      )}
+    >
+      <div
+        className="flex scroll-mt-4 flex-col gap-3 [@media(height<41rem)]:gap-1.5"
+        id={labelId}
+        ref={question}
+      >
+        {!isSaidByAsk && <LessonContext>{prompt}</LessonContext>}
+        <AskedSituation
+          arrives={landing !== null && asked !== undefined}
+          iconRef={askedIcon}
+          shownId={shown?.id}
+          situations={situations}
+        />
+      </div>
 
-      <DrawnFigure labelId={labelId}>
-        <div
-          className="mx-auto flex w-full max-w-90 flex-col gap-3 select-none [@media(height<41rem)]:gap-1.5"
-          data-slot="drawn-board"
-        >
-          <div className="flex min-h-14 items-center justify-center [@media(height<41rem)]:min-h-12">
-            {shown && <SituationCard key={shown.id} situation={shown} />}
-          </div>
+      <div
+        aria-labelledby={labelId}
+        className={cn(
+          "flex flex-col gap-2 select-none [@media(height<41rem)]:gap-1.5",
+          layout !== "words" && cn(SHARED_CLASS, grid),
+        )}
+        data-bar-anchor=""
+        data-slot="drawn-board"
+        role="group"
+      >
+        {endings.map(({ groupId, part, place }, index) => {
+          const own = situations.slice(0, landed).filter((item) => item.groupId === groupId);
 
-          <div className="flex flex-col gap-2">
-            {endings.map(({ groupId, part, place }, index) => {
-              const why = missed === groupId ? asked?.why : undefined;
-              const isTried = tried.includes(groupId);
+          return (
+            <EndingRow
+              dips={arrives}
+              index={index}
+              isOpen={isOpen}
+              isRight={landing?.groupId === groupId || (!asked && own.length > 0)}
+              isTried={tried.includes(groupId)}
+              key={groupId}
+              label={fields.groups.find(({ id }) => id === groupId)?.label ?? ""}
+              landed={
+                own.length > 0 && <LandedSituations from={landing?.from ?? null} landed={own} />
+              }
+              layout={layout}
+              onTap={() => tap(groupId)}
+              pictureClass={picture}
+              why={missed === groupId ? asked?.why : undefined}
+            >
+              {part && <SmallDrawing box={box} drawing={drawing} fills part={part} place={place} />}
+            </EndingRow>
+          );
+        })}
+      </div>
 
-              return (
-                <EndingRow
-                  arrives={arrives}
-                  index={index}
-                  isOpen={isOpen}
-                  isTried={isTried}
-                  key={groupId}
-                  label={fields.groups.find(({ id }) => id === groupId)?.label ?? ""}
-                  landed={situations.slice(0, landed).filter((item) => item.groupId === groupId)}
-                  onTap={() => tap(groupId)}
-                  size={size}
-                  why={why}
-                >
-                  {part && (
-                    <SmallDrawing box={size.box} drawing={drawing} part={part} place={place} />
-                  )}
-                </EndingRow>
-              );
-            })}
-          </div>
-
-          <p aria-live="polite" className="sr-only">
-            {missed && asked?.why}
-            {!missed && landed > 0 && asked && (
-              <>
-                <LessonRichText text={ask} /> <LessonRichText text={asked.text} />
-              </>
-            )}
-          </p>
-        </div>
-      </DrawnFigure>
+      <p aria-live="polite" className="sr-only">
+        {missed && asked?.why}
+        {!missed && landed > 0 && asked && (
+          <>
+            <LessonRichText text={asked.text} /> <LessonRichText text={asked.ask} />
+          </>
+        )}
+      </p>
     </InteractiveStepLayout>
   );
 }

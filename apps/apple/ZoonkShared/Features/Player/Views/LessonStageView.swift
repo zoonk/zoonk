@@ -225,10 +225,13 @@ struct LessonStageView: View {
         let map = store.lesson?.summary
         let teachesKnowledge = store.lesson?.targetLanguage == nil
         let isUnsupported = step.kind == .unsupported
-        // By the thumb on a phone; on a wide window, as on main, right under what it fills.
-        let bankAtBottom =
-          spread == nil && !isWide
-          && step.hasWordBank(answer: state.currentAnswer, spokenMode: spokenMode)
+        // A bank sits by the thumb on a phone, and endings share the height that's left there; on a
+        // wide window, as on main, both keep their own.
+        let fillsHeight =
+          step.drawnBoard != nil
+          ? !DrawnBoardView.isWide(windowWidth, isPaneSplit: spread != nil)
+          : spread == nil && !isWide
+            && step.hasWordBank(answer: state.currentAnswer, spokenMode: spokenMode)
 
         HStack(spacing: 0) {
           if let pages = spread {
@@ -253,7 +256,7 @@ struct LessonStageView: View {
           let practicing = step.practice != nil && state.practiceView != .bridge
           ScrollViewReader { scroll in
             LessonPage(
-              store: store, fillsHeight: bankAtBottom, centersContent: step.isHeard,
+              store: store, fillsHeight: fillsHeight, centersContent: step.isHeard,
               spacing: practicing ? 4 : 24
             ) {
               if spread == nil {

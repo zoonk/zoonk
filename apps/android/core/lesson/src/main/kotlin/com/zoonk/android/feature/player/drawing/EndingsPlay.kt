@@ -2,6 +2,7 @@ package com.zoonk.android.feature.player.drawing
 
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 /** Main's `BoardProgress`: how far a board of endings is, as the lesson keeps it with the learner's place on every platform. */
 @Immutable
@@ -19,6 +20,9 @@ data class BoardProgress(
         const val KEY = "board"
 
         val NothingTapped = BoardProgress(emptyMap(), landed = 0, tried = emptyList())
+
+        fun read(kept: String?): BoardProgress =
+            kept?.let { runCatching { Json.decodeFromString<BoardProgress>(it) }.getOrNull() } ?: NothingTapped
     }
 
     /** Left right after the last tap, before its answer was kept: only that tap is asked again. */

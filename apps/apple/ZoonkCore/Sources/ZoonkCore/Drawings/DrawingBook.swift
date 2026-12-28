@@ -98,7 +98,7 @@ public final class DrawingBook: Sendable {
   public func small(_ part: DrawingArea, of place: Int, scale: Double) -> [PaintedShape] {
     let area = CGRect(x: part.x, y: part.y, width: part.width, height: part.height)
 
-    return end(of: place).shapes.filter { shape in
+    return plain(end(of: place).shapes).filter { shape in
       guard !shape.traits.isDetail else { return false }
 
       switch shape.traits.kind {
@@ -115,4 +115,11 @@ public final class DrawingBook: Sendable {
   }
 
   private static let leastText = 10.0
+}
+
+extension [DrawingArea] {
+  /// Beside its name a picture this wide would be a sliver, so it gets a row of its own.
+  public var areLong: Bool {
+    !isEmpty && allSatisfy { $0.width / $0.height >= 2.6 }
+  }
 }
