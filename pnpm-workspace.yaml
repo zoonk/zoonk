@@ -60,7 +60,6 @@ catalog:
   p-limit: 7.3.3
   playwright: 1.66.1
   posthog-js: 1.467.13
-  raw-loader: 4.0.2
   react-dom: 19.3.1
   react: 19.3.1
   recharts: 3.11.3
@@ -73,6 +72,12 @@ catalog:
   vite: 8.4.6
   vitest: 5.1.2
   zod: 4.6.7
+
+packageExtensions:
+  # Its types import json-schema's, which it lists only for its own development.
+  "@ai-sdk/provider":
+    dependencies:
+      "@types/json-schema": 7.0.15
 
 # A --filter that matches no package fails instead of running nothing and passing.
 failIfNoMatch: true

@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
   ],
   turbopack: {
     resolveAlias: databaseUrlAlias(),
-    rules: { ...tailwindRules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
+    rules: { ...tailwindRules, "*.md": { type: "text" } },
   },
   typescript: { ignoreBuildErrors: true },
 };

@@ -135,11 +135,7 @@ export function createLearnerNextConfig({
     turbopack: {
       resolveAlias: { ...databaseUrlAlias(), ...e2eAliases },
       // Core's Server Actions reach prompts, which are Markdown files read as text.
-      rules: {
-        ...tailwindRules,
-        ...catalogs.rules,
-        "*.md": { as: "*.js", loaders: ["raw-loader"] },
-      },
+      rules: { ...tailwindRules, ...catalogs.rules, "*.md": { type: "text" } },
     },
     typedRoutes: true,
     typescript: { ignoreBuildErrors: true },

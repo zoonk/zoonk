@@ -200,7 +200,7 @@ const nextConfig: NextConfig = {
       "@zoonk/ai/_utils/no-ai-spend-gateway-fetch": "./src/lib/no-ai-spend-gateway-fetch.ts",
       ...e2eAliases,
     },
-    rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
+    rules: { ...tailwindRules, ...catalogs.rules, "*.md": { type: "text" } },
   },
   typedRoutes: true,
   typescript: { ignoreBuildErrors: true },
