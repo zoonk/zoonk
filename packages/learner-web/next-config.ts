@@ -106,7 +106,8 @@ export function createLearnerNextConfig({
         !isThrowawayBuild && !process.env.VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD,
       turbopackRustReactCompiler: true,
       // Off, each part of a screen that loads on demand brings its own copy of the code it shares.
-      turbopackServerSideNestedAsyncChunking: true,
+      turbopackServerSideNestedAsyncChunking: !String(process.env.VERCEL_LAB).includes("notnested"),
+      turbopackInputSourceMaps: !String(process.env.VERCEL_LAB).includes("inputmaps"),
       typedEnv: true,
       // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as
       // others, so one worker more than there are cores finishes sooner than Next's one fewer.

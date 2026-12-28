@@ -355,15 +355,12 @@ export async function deploy(target: Target): Promise<void> {
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
   };
 
-  const builds = [
-    ...pair("main", 5),
-    ...pair("sites", 3),
-    ...pair("api", 3),
-    ...pair("brands", 2),
-  ];
+  const builds: LabBuild[] = ["as is", "inputmaps", "reads", "inputmaps reads", "notnested"].flatMap((label) =>
+    Array.from({ length: 3 }, (): LabBuild => ({ app: "main", label })),
+  );
 
   await Promise.allSettled(
-    builds.map(async ({ app, label, newCli, old }) => {
+    builds.map(async ({ app, label, old }) => {
       const project = getProject(app);
       const env = getAppEnv({ access, project, target, urls });
 
@@ -373,7 +370,7 @@ export async function deploy(target: Target): Promise<void> {
             env: {
               ...env,
               ...getBuildEnv({ saves: false }),
-              ...(newCli ? { VERCEL_CLI_VERSION: "vercel@69.10.0" } : {}),
+              VERCEL_LAB: label,
             },
           },
           env,
