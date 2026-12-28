@@ -1,53 +1,271 @@
+import {
+  appendFileSync,
+  closeSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readSync,
+  statSync,
+} from "node:fs";
+import { homedir } from "node:os";
+import { basename, dirname, join } from "node:path";
+
 // No package imports: `pnpm ai:spend` and `exam:reread` load this file by path in plain Node.
 
 /**
- * What every contributor's machine and cloud agent may spend on models together. AI Gateway
- * enforces the monthly amount as the local AI key's budget, our own provider keys included,
- * and only the owner changes that in Vercel; commands read it to stop a run that wouldn't fit and
- * to say what's left. The daily amount only warns: spending today or tomorrow costs the same.
+ * What our own work may spend on models without the owner's word: a branch is one task, and a month
+ * covers every machine. Only the owner changes them. AI Gateway's own budgets count the calls our
+ * provider keys pay for but don't refuse them (28 Dec 2026), so each local call is checked here.
  */
-export const LOCAL_AI_BUDGET = { dailyUsd: 10, monthlyUsd: 100 } as const;
-
-/** A run this small just runs, whatever was spent. The key's own budget in Vercel still stops it. */
-const SMALL_RUN_USD = 1;
+const LOCAL_AI_BUDGET = { branchUsd: 3, monthlyUsd: 100 } as const;
 
 export const MISSING_LOCAL_KEY =
-  "A model call from a contributor's machine uses the team's local AI Gateway key, whose budget covers every machine: set AI_GATEWAY_API_KEY in this app's .env (.agents/guides/local-app.md). The Vercel login isn't used for AI here, since its spend has no budget.";
+  "A model call from a contributor's machine uses the team's local AI Gateway key: set AI_GATEWAY_API_KEY in this app's .env (.agents/guides/local-app.md). The Vercel login isn't used for AI here.";
 
 const REPORT_URL = "https://ai-gateway.vercel.sh/v1/report";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export type SpendCall = {
+  at: string;
+  branch: string;
+  /** The command that made the call, such as `eval:run`. */
+  job: string;
+  kind: "call";
+  model: string;
+  usd: number;
+};
+
+/** The owner's yes: the branch may spend up to `upToUsd`, whatever the month has left. */
+type SpendGrant = { at: string; branch: string; kind: "grant"; upToUsd: number; why: string };
+
+/** What the month's report holds beyond this machine's calls. */
+type SpendElsewhere = { at: string; kind: "elsewhere"; usd: number };
+
+type SpendEntry = SpendCall | SpendElsewhere | SpendGrant;
+
+type SpendTotals = {
+  branches: Map<string, { spentUsd: number; upToUsd: number }>;
+  bytesRead: number;
+  elsewhere: { at: number; usd: number } | null;
+  spentUsd: number;
+};
 
 export function localGatewayKey(): string | undefined {
   return process.env.AI_GATEWAY_API_KEY?.trim() || undefined;
 }
 
+/** The checkout's branch, read from `.git` without starting git on every call. */
+function readBranch(directory: string): string | null {
+  const git = join(directory, ".git");
+  const info = statSync(git, { throwIfNoEntry: false });
+
+  if (!info) {
+    const parent = dirname(directory);
+    return parent === directory ? null : readBranch(parent);
+  }
+
+  const gitDirectory = info.isFile()
+    ? readFileSync(git, "utf8")
+        .replace(/^gitdir:\s*/u, "")
+        .trim()
+    : git;
+
+  return readFileSync(join(gitDirectory, "HEAD"), "utf8")
+    .trim()
+    .replace(/^ref: refs\/heads\//u, "");
+}
+
+/** AI Gateway takes reporting tags of 1 to 64 characters. */
+const MAX_TAG = 64;
+
+const branches = new Map<string, string>();
+
+/** What a call is counted under, here and in AI Gateway's report. */
+export function localBranch(directory = process.cwd()): string {
+  const branch =
+    branches.get(directory) ?? (readBranch(directory) || basename(directory)).slice(0, MAX_TAG);
+
+  branches.set(directory, branch);
+  return branch;
+}
+
+const CENT = 0.01;
+
+export function formatUsd(usd: number): string {
+  return usd > 0 && usd < CENT ? "under $0.01" : `$${usd.toFixed(2)}`;
+}
+
+/** Days and months are UTC, as the gateway's report counts them. */
+function toDates(now: Date) {
+  const [year, month] = now.toISOString().split("-");
+  return { month: `${year}-${month}`, today: now.toISOString().slice(0, "2026-12-28".length) };
+}
+
+/** Every checkout on the machine shares it. */
+function ledgerFile(now: Date): string {
+  return join(homedir(), ".local/share/zoonk/ai-spend", `${toDates(now).month}.jsonl`);
+}
+
+function isEntry(value: unknown): value is SpendEntry {
+  return typeof value === "object" && value !== null && "kind" in value;
+}
+
+function parseEntries(text: string): SpendEntry[] {
+  return text
+    .split("\n")
+    .filter(Boolean)
+    .map((line): unknown => JSON.parse(line))
+    .filter((entry) => isEntry(entry));
+}
+
+export function readSpendCalls(now = new Date()): SpendCall[] {
+  const file = ledgerFile(now);
+  const exists = statSync(file, { throwIfNoEntry: false });
+  const entries = exists ? parseEntries(readFileSync(file, "utf8")) : [];
+
+  return entries.filter((entry) => entry.kind === "call");
+}
+
+function record(entry: SpendEntry): void {
+  const file = ledgerFile(new Date(entry.at));
+  mkdirSync(dirname(file), { recursive: true });
+  appendFileSync(file, `${JSON.stringify(entry)}\n`);
+}
+
+function branchTotals(totals: SpendTotals, branch: string) {
+  return totals.branches.get(branch) ?? { spentUsd: 0, upToUsd: 0 };
+}
+
+function count(totals: SpendTotals, entry: SpendEntry): void {
+  if (entry.kind === "elsewhere") {
+    totals.elsewhere = { at: Date.parse(entry.at), usd: entry.usd };
+    return;
+  }
+
+  const branch = branchTotals(totals, entry.branch);
+
+  if (entry.kind === "grant") {
+    totals.branches.set(entry.branch, { ...branch, upToUsd: entry.upToUsd });
+    return;
+  }
+
+  totals.branches.set(entry.branch, { ...branch, spentUsd: branch.spentUsd + entry.usd });
+  totals.spentUsd += entry.usd;
+}
+
+const totalsByFile = new Map<string, SpendTotals>();
+
+/** Reads only what was added since this process last looked, since every call asks. */
+function readTotals(now: Date): SpendTotals {
+  const file = ledgerFile(now);
+
+  const totals = totalsByFile.get(file) ?? {
+    branches: new Map(),
+    bytesRead: 0,
+    elsewhere: null,
+    spentUsd: 0,
+  };
+
+  totalsByFile.set(file, totals);
+  const added = (statSync(file, { throwIfNoEntry: false })?.size ?? 0) - totals.bytesRead;
+
+  if (added <= 0) {
+    return totals;
+  }
+
+  const bytes = Buffer.alloc(added);
+  const handle = openSync(file, "r");
+  readSync(handle, bytes, 0, added, totals.bytesRead);
+  closeSync(handle);
+  const whole = bytes.subarray(0, bytes.lastIndexOf("\n") + 1);
+  totals.bytesRead += whole.length;
+  parseEntries(whole.toString("utf8")).forEach((entry) => count(totals, entry));
+
+  return totals;
+}
+
+function monthUsd({ elsewhere, spentUsd }: SpendTotals): number {
+  return spentUsd + (elsewhere?.usd ?? 0);
+}
+
+export function describeLocalSpend({
+  branch,
+  now = new Date(),
+}: {
+  branch: string;
+  now?: Date;
+}): string {
+  const { branchUsd, monthlyUsd } = LOCAL_AI_BUDGET;
+  const totals = readTotals(now);
+  const { spentUsd, upToUsd } = branchTotals(totals, branch);
+
+  return `Paid AI: this branch has used ${formatUsd(spentUsd)} of ${formatUsd(Math.max(branchUsd, upToUsd))}, and all local work ${formatUsd(monthUsd(totals))} of ${formatUsd(monthlyUsd)} this month.`;
+}
+
+/**
+ * Why a call, or a run forecast at `needUsd`, can't be paid for, or `null` when it can. Calls
+ * already in flight finish, so a branch can end a little past its amount.
+ */
+export function refuseLocalSpend({
+  branch,
+  needUsd = 0,
+  now = new Date(),
+}: {
+  branch: string;
+  needUsd?: number;
+  now?: Date;
+}): string | null {
+  const { branchUsd, monthlyUsd } = LOCAL_AI_BUDGET;
+  const totals = readTotals(now);
+  const { spentUsd, upToUsd } = branchTotals(totals, branch);
+  const ownRoom = Math.min(branchUsd - spentUsd, monthlyUsd - monthUsd(totals));
+  const room = Math.max(ownRoom, upToUsd - spentUsd);
+
+  if (room > 0 && needUsd <= room) {
+    return null;
+  }
+
+  return [
+    `Stopped before paying${needUsd > 0 ? ` about ${formatUsd(needUsd)}` : ""}. ${describeLocalSpend({ branch, now })}`,
+    "Settle it for free first: `eval:run --saved`, code checks on saved answers, Claude's evals (they run on the subscription), a seeded persona.",
+    'When only a paid run can, ask the owner for an amount and say what it settles; after their yes, `pnpm ai:spend allow <usd> --why "<their words>"`.',
+    "Never wait for a new month or move to another branch: finish the rest and open the handoff with the check that's still open and its forecast.",
+  ].join("\n");
+}
+
+export function recordLocalCall(call: Omit<SpendCall, "at" | "kind">): void {
+  record({ ...call, at: new Date().toISOString(), kind: "call" });
+}
+
+export function allowBranchSpend({
+  branch,
+  usd,
+  why,
+}: {
+  branch: string;
+  usd: number;
+  why: string;
+}): void {
+  const now = new Date();
+  const { spentUsd } = branchTotals(readTotals(now), branch);
+  record({ at: now.toISOString(), branch, kind: "grant", upToUsd: spentUsd + usd, why });
+}
+
 export type SpendRow = { label: string; requests: number; usd: number };
 
-type ReportGroup = "day" | "model" | "tag";
-
-/** The report's days are UTC, so a day and a month here are UTC too. */
-function utcDay(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function utcMonthStart(now: Date): string {
-  return utcDay(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
-}
-
-/** A report that changed shape stops the run: reading it as $0 would let anything through. */
 function reportChanged(detail: string): Error {
-  return new Error(`AI Gateway's spend report changed shape (${detail}), so nothing was spent.`);
+  return new Error(`AI Gateway's spend report changed shape (${detail}).`);
 }
 
-function readRow(row: unknown, group: ReportGroup): SpendRow {
-  const record = typeof row === "object" && row !== null ? row : {};
-  const read = (key: string): unknown => Reflect.get(record, key);
+function readRow(row: unknown, group: string): SpendRow {
+  const cells = typeof row === "object" && row !== null ? row : {};
+  const read = (key: string): unknown => Reflect.get(cells, key);
+  const label = read(group);
   const usd = read("market_cost");
 
   if (typeof usd !== "number" || !Number.isFinite(usd) || usd < 0) {
     throw reportChanged("a row without market_cost");
   }
-
-  const label = read(group);
 
   return {
     label: typeof label === "string" ? label : "",
@@ -57,24 +275,27 @@ function readRow(row: unknown, group: ReportGroup): SpendRow {
 }
 
 /**
- * The local AI key's own spend at list price (`market_cost`), calls our provider keys paid for
- * included, from every machine that uses it. Each query costs a fraction of a cent, so commands
- * read it once before they spend, never on every call.
+ * What AI Gateway charged or passed to our provider keys this month, at list price (`market_cost`),
+ * for the whole team or this key alone. Each query costs half a cent.
  */
 export async function readSpendReport({
   group,
   key,
   now = new Date(),
+  ownKey = false,
 }: {
-  group: ReportGroup;
+  group: "api_key_name" | "day" | "model";
   key: string;
   now?: Date;
+  ownKey?: boolean;
 }): Promise<SpendRow[]> {
+  const { month, today } = toDates(now);
+
   const query = new URLSearchParams({
-    api_key_id: "self",
-    end_date: utcDay(now),
+    end_date: today,
     group_by: group,
-    start_date: utcMonthStart(now),
+    start_date: `${month}-01`,
+    ...(ownKey && { api_key_id: "self" }),
   });
 
   const response = await fetch(`${REPORT_URL}?${query}`, {
@@ -97,86 +318,22 @@ export async function readSpendReport({
   return results.map((row) => readRow(row, group));
 }
 
-export type LocalSpend = { monthUsd: number; todayUsd: number };
-
-/** A month's total and today's, from the report's rows by day. */
-export function sumDays(days: SpendRow[], now = new Date()): LocalSpend {
-  const today = utcDay(now);
-
-  return {
-    monthUsd: days.reduce((sum, day) => sum + day.usd, 0),
-    todayUsd: days.find((day) => day.label.startsWith(today))?.usd ?? 0,
-  };
-}
-
-const CENT = 0.01;
-
-export function formatUsd(usd: number): string {
-  return usd > 0 && usd < CENT ? "under $0.01" : `$${usd.toFixed(2)}`;
-}
-
-function leftThisMonth({ monthUsd }: LocalSpend): number {
-  return Math.max(0, LOCAL_AI_BUDGET.monthlyUsd - monthUsd);
-}
-
-/** The line an agent shows the owner when it asks to spend, so the month is always in view. */
-export function describeLocalSpend(spend: LocalSpend): string {
-  const { monthlyUsd } = LOCAL_AI_BUDGET;
-
-  return `Local AI (every machine): ${formatUsd(spend.monthUsd)} of ${formatUsd(monthlyUsd)} this month, ${formatUsd(leftThisMonth(spend))} left, ${formatUsd(spend.todayUsd)} today (UTC).`;
-}
-
-/** Said, never enforced, once `needUsd` more takes the day past its amount while the month has room. */
-export function dailyWarning(spend: LocalSpend, needUsd = 0): string | null {
-  const { dailyUsd } = LOCAL_AI_BUDGET;
-
-  return leftThisMonth(spend) > 0 && spend.todayUsd + needUsd > dailyUsd
-    ? `Warning: past ${formatUsd(dailyUsd)} in a day. Nothing stops, so don't wait for tomorrow: check that the task needs it and that nothing cheaper answers the same question.`
-    : null;
-}
-
-/**
- * Why `needUsd` more doesn't fit, or `null` when it does. With nothing left, even a run whose cost
- * is unknown or rounds to zero stops.
- */
-function localBudgetMessage(spend: LocalSpend, needUsd: number): string | null {
-  const left = leftThisMonth(spend);
-
-  if (left > 0 && needUsd <= left) {
-    return null;
-  }
-
-  return `Stopped before spending: this needs about ${formatUsd(needUsd)}. ${describeLocalSpend(spend)} Show the owner \`pnpm ai:spend\` with what you want to run and this forecast, and ask; \`--confirm\` passes a command's own limit, never this budget.`;
-}
-
-/**
- * Reads what every machine spent and says whether `needUsd` more fits, printing the line either
- * way. Work known to cost nothing, or no more than `SMALL_RUN_USD`, skips the paid report.
- */
-export async function checkLocalBudget({
-  needUsd,
-  unknown = false,
+/** Once a day, counts what other machines, and branches without this check, spent on the same key. */
+export async function countSpendElsewhere({
+  key,
+  now = new Date(),
 }: {
-  needUsd: number;
-  unknown?: boolean;
-}): Promise<string | null> {
-  if (needUsd === 0 && !unknown) {
-    return null;
+  key: string;
+  now?: Date;
+}): Promise<void> {
+  const { elsewhere } = readTotals(now);
+
+  if (elsewhere && now.getTime() - elsewhere.at < DAY_MS) {
+    return;
   }
 
-  const key = localGatewayKey();
-
-  if (!key) {
-    return MISSING_LOCAL_KEY;
-  }
-
-  if (!unknown && needUsd <= SMALL_RUN_USD) {
-    return null;
-  }
-
-  const spend = sumDays(await readSpendReport({ group: "day", key }));
-  const overBudget = localBudgetMessage(spend, needUsd);
-  const warning = overBudget ? null : dailyWarning(spend, needUsd);
-  process.stdout.write(`${[describeLocalSpend(spend), warning].filter(Boolean).join("\n")}\n`);
-  return overBudget;
+  const days = await readSpendReport({ group: "day", key, now, ownKey: true });
+  const total = days.reduce((sum, day) => sum + day.usd, 0);
+  const usd = Math.max(0, total - readTotals(now).spentUsd);
+  record({ at: now.toISOString(), kind: "elsewhere", usd });
 }

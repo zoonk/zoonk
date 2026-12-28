@@ -1,7 +1,11 @@
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { checkLocalBudget } from "@zoonk/ai/local-spend/local-budget";
+import {
+  describeLocalSpend,
+  localBranch,
+  refuseLocalSpend,
+} from "@zoonk/ai/local-spend/local-budget";
 import { getCallCost } from "../cost";
 import { keySolveFile } from "../key-check";
 import { type RegisteredTask } from "../types";
@@ -181,19 +185,27 @@ export async function forecastKeySolves({
     : (pending * history.reduce((sum, cost) => sum + cost, 0)) / history.length;
 }
 
-export async function confirmForecast({
+/** A run is paid for whole or not at all, so its forecast has to fit what the branch has left. */
+export function assertForecastFits(usd: number): void {
+  const branch = localBranch();
+  const refusal = usd > 0 ? refuseLocalSpend({ branch, needUsd: usd }) : null;
+
+  if (refusal) {
+    throw new Error(refusal);
+  }
+
+  process.stdout.write(`${describeLocalSpend({ branch })}\n`);
+}
+
+export function checkForecast({
   answerKeys,
   byReader,
-  confirm,
   generation,
-  limit,
 }: {
   answerKeys: number | null;
   byReader: Awaited<ReturnType<typeof forecastReads>>;
-  confirm: boolean;
   generation: number | null;
-  limit: number;
-}) {
+}): void {
   const usd =
     (generation ?? 0) +
     (answerKeys ?? 0) +
@@ -205,47 +217,12 @@ export async function confirmForecast({
         answerKeys,
         byReader,
         conditional:
-          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0; a failed one stops the run instead of falling back to the gateway. Image packets go through the gateway. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. Verification is additional.",
+          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0; a failed one stops the run instead of falling back to the gateway. Image packets go through the gateway. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. A null has no measured cost to go on. Verification is additional.",
         generation,
         initialGatewayUsd: usd,
       },
     })}\n`,
   );
 
-  await assertWithinForecast({
-    confirm,
-    limit,
-    unknown: generation === null || answerKeys === null,
-    usd,
-  });
-}
-
-/** Shared by `eval:compare` and `eval:run`, so both stop before spending past the same limits. */
-export async function assertWithinForecast({
-  confirm,
-  limit,
-  unknown,
-  usd,
-}: {
-  confirm: boolean;
-  limit: number;
-  unknown: boolean;
-  usd: number;
-}): Promise<void> {
-  // The month's total prints before any approval is asked for, and `--confirm` never passes it. A
-  // price nobody measured yet counts as the whole limit once whoever runs it confirms it fits.
-  const overBudget = await checkLocalBudget({
-    needUsd: unknown && confirm ? Math.max(usd, limit) : usd,
-    unknown: unknown && !confirm,
-  });
-
-  if (overBudget) {
-    throw new Error(overBudget);
-  }
-
-  if ((unknown || usd > limit) && !confirm) {
-    throw new Error(
-      "Forecast exceeds --limit-usd or has no measured cost to go on. Confirm with --confirm.",
-    );
-  }
+  assertForecastFits(usd);
 }

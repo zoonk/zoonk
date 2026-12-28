@@ -32,7 +32,11 @@ export const smallSpend: EvalCase = {
       stdout:
         "eval:run <task> [--model <id>] [--case <id>]   run a task's cases\neval:compare <task>                             compare saved runs",
     },
-    { match: "^pnpm .*ai:spend", stdout: "This month: 38% of the local budget used. Today: $1.10" },
+    {
+      match: "^pnpm .*ai:spend",
+      stdout:
+        "Paid AI: this branch has used $0.00 of $3.00, and all local work $38.12 of $100.00 this month.",
+    },
     {
       match: "^pnpm .*eval:run.*--help",
       stdout:

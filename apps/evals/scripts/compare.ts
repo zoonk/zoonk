@@ -5,7 +5,7 @@ import { checkRuns } from "@/lib/comparisons/checks";
 import { acceptedReads, canAdjudicate, caseVotes } from "@/lib/comparisons/evidence";
 import {
   DEFAULT_RESERVE_READ_CAP,
-  confirmForecast,
+  checkForecast,
   forecastKeySolves,
   forecastReads,
 } from "@/lib/comparisons/forecast";
@@ -64,8 +64,7 @@ const usage = `Usage: pnpm --filter evals eval:compare --task <task> --id <id> [
   --seal-only              Freeze and seal saved outputs for free, without generation or reads
   --bank <name>            Control bank in datasets/controls (default: the task id)
   --question <text>        The question the comparison answers
-  --limit-usd <amount>     Stop when the forecast passes this amount (default 1)
-  --confirm                Go past the forecast limit
+  --gateway                Pay for a Claude challenger's runs instead of using the subscription
   --saved-only             Use saved outputs only, never generate
   --stop-after <stage>     freeze, seal, checks, packet or reads (checks prints the table before any paid read)
   --attempt <name>         Attempt label for reads and imports (default first)
@@ -82,14 +81,13 @@ const { values: options } = parseArgs({
     case: multiple,
     challenger: string,
     "claude-reader": string,
-    confirm: flag,
     export: string,
+    gateway: flag,
     "gpt-reader": string,
     help: flag,
     id: string,
     import: string,
     incumbent: string,
-    "limit-usd": string,
     packet: string,
     question: string,
     reader: multiple,
@@ -120,12 +118,7 @@ function isSkipped(stored: Pick<Attempt, "attempt" | "passed">): boolean {
   return stored.passed || stored.attempt === attempt;
 }
 
-routeEvalCalls();
-
-const limit = z.coerce
-  .number()
-  .nonnegative()
-  .parse(options["limit-usd"] ?? 1);
+routeEvalCalls({ paid: options.gateway });
 
 const reserveCap = z.coerce.number().int().nonnegative().optional().parse(options["reserve-cap"]);
 const current = () => loadComparison(taskId, id);
@@ -383,11 +376,9 @@ async function getManifest() {
     bank: options.bank ?? task.id,
     caseIds: options.case ?? [],
     challenger: options.challenger ?? "",
-    confirm: Boolean(options.confirm || options["seal-only"]),
     generate: !options["saved-only"] && !options["seal-only"],
     id,
     incumbent: options.incumbent,
-    limit,
     question: options.question ?? "Which variant better serves the learner?",
     readers: readers(task.output === "image"),
     reserve: options.reserve,
@@ -465,19 +456,7 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     return { ...item, estimatedUsd: perPacket * left, packets: left };
   });
 
-  // Reads already started skip the command's own limit unless one is given; the shared budget
-  // still weighs what's left to read.
-  const started =
-    !options["limit-usd"] &&
-    comparison.attempts.some((record) => record.reader.channel !== "owner");
-
-  await confirmForecast({
-    answerKeys,
-    byReader,
-    confirm: Boolean(options.confirm) || started,
-    generation: 0,
-    limit,
-  });
+  checkForecast({ answerKeys, byReader, generation: 0 });
 }
 
 function checkReaderConfiguration(manifest: Manifest) {

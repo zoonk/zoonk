@@ -1,10 +1,28 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { GatewayInvalidRequestError } from "@ai-sdk/gateway";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkLocalBudget } from "./local-budget";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  allowBranchSpend,
+  countSpendElsewhere,
+  localBranch,
+  readSpendCalls,
+  readSpendReport,
+  refuseLocalSpend,
+} from "./local-budget";
 import { isLocalRun, withLocalGateway } from "./local-gateway";
 import { localTierMiddleware, runAtProductionTier } from "./local-tier";
 
+const answerCosting = (usd: string) =>
+  new Response(`{"text":"Hi","providerMetadata":{"gateway":{"cost":"0","marketCost":"${usd}"}}}`);
+
 describe("local AI spend", () => {
+  // The ledger lives in the home folder.
+  beforeEach(() => {
+    vi.stubEnv("HOME", mkdtempSync(join(tmpdir(), "ai-spend-")));
+  });
+
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
@@ -64,56 +82,62 @@ describe("local AI spend", () => {
     await expect(runAtProductionTier(() => tierOf("priority"))).resolves.toBe("priority");
   });
 
-  it("stops a run that doesn't fit what every machine has left this month, and only warns past a day's amount", async () => {
-    vi.stubEnv("AI_GATEWAY_API_KEY", "dev-key");
-    const today = new Date().toISOString().slice(0, 10);
-    const requests: string[] = [];
-    let body: unknown = { results: [{ day: today, market_cost: 9.5, request_count: 2 }] };
+  it("counts what each answer cost and stops the branch at its amount, until the owner allows more", async () => {
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(answerCosting("2.9"))
+      .mockResolvedValueOnce(
+        new Response('data: {"type":"text-delta"}\n\ndata: {"marketCost":"0.2"}\n\n'),
+      )
+      .mockResolvedValueOnce(answerCosting("0.1"));
 
-    vi.stubGlobal("fetch", async (input: string | URL, init?: RequestInit) => {
-      requests.push(`${String(input)} ${new Headers(init?.headers).get("authorization")}`);
-      return Response.json(body);
-    });
+    const call = async () => {
+      const answer = await withLocalGateway(send)("https://gateway", {
+        headers: { "ai-language-model-id": "openai/gpt-6-luna", authorization: "Bearer key" },
+      });
 
-    const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
-
-    // A small run just runs, without a report.
-    await expect(checkLocalBudget({ needUsd: 1 })).resolves.toBeNull();
-    expect(write).not.toHaveBeenCalled();
-
-    await expect(checkLocalBudget({ needUsd: 1.01 })).resolves.toBeNull();
-
-    expect(write).toHaveBeenLastCalledWith(
-      expect.stringMatching(/Warning: past \$10\.00 in a day/u),
-    );
-
-    await expect(checkLocalBudget({ needUsd: 90.51 })).resolves.toMatch(
-      /Stopped before spending.*pnpm ai:spend/u,
-    );
-
-    body = {
-      results: [
-        { day: "2000-01-01", market_cost: 100, request_count: 3 },
-        { day: today, market_cost: 0, request_count: 0 },
-      ],
+      await answer.text();
     };
 
-    await expect(checkLocalBudget({ needUsd: 0, unknown: true })).resolves.toMatch(/Stopped/u);
-    expect(requests[0]).toMatch(/api_key_id=self.*Bearer dev-key$/u);
+    await call();
+    await call();
+    await vi.waitFor(() => expect(readSpendCalls()).toHaveLength(2));
+
+    await expect(call()).rejects.toBeInstanceOf(GatewayInvalidRequestError);
+    expect(send).toHaveBeenCalledTimes(2);
+
+    allowBranchSpend({ branch: localBranch(), usd: 1, why: "Yes, one more run" });
+    await call();
+
+    expect(refuseLocalSpend({ branch: localBranch(), needUsd: 1.5 })).toMatch(
+      /\$3\.10 of \$4\.10/u,
+    );
+
+    expect(refuseLocalSpend({ branch: "another", needUsd: 3 })).toBeNull();
+  });
+
+  it("counts every machine in the month, and only the owner's yes goes past it", async () => {
+    const today = new Date().toISOString().slice(0, 10);
+
+    vi.stubGlobal("fetch", async () =>
+      Response.json({ results: [{ day: today, market_cost: 100, request_count: 3 }] }),
+    );
+
+    await countSpendElsewhere({ key: "dev-key" });
+
+    expect(refuseLocalSpend({ branch: "a-branch" })).toMatch(/\$100\.00 of \$100\.00 this month/u);
+
+    allowBranchSpend({ branch: "a-branch", usd: 2, why: "Yes, for the exam's reading" });
+
+    expect(refuseLocalSpend({ branch: "a-branch", needUsd: 2 })).toBeNull();
+    expect(refuseLocalSpend({ branch: "another" })).toMatch(/Stopped/u);
   });
 
   it("never reads a report that changed shape as nothing spent", async () => {
-    vi.stubEnv("AI_GATEWAY_API_KEY", "dev-key");
     vi.stubGlobal("fetch", async () => Response.json({}));
 
-    await expect(checkLocalBudget({ needUsd: 2 })).rejects.toThrow(/changed shape/u);
-  });
-
-  it("work known to cost nothing doesn't pay for a report", async () => {
-    const report = vi.fn<typeof fetch>();
-    vi.stubGlobal("fetch", report);
-
-    await expect(checkLocalBudget({ needUsd: 0 })).resolves.toBeNull();
-    expect(report).not.toHaveBeenCalled();
+    await expect(readSpendReport({ group: "day", key: "dev-key" })).rejects.toThrow(
+      /changed shape/u,
+    );
   });
 });
