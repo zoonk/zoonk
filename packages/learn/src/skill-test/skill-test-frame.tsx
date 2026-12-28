@@ -4,7 +4,6 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { ClockFace, TaskClock } from "../_components/task-clock";
 import { type TaskSegment } from "../_components/task-header";
-import { useOffline } from "../_utils/use-connection";
 import { getTestProgress } from "../questions/test-progress";
 import { TaskExitDialog } from "../shell/task-exit-dialog";
 import { TaskFrame } from "../shell/task-frame";
@@ -106,16 +105,4 @@ export function SkillTestFrame({
       progress={useSkillTestProgress(view)}
     />
   );
-}
-
-/** Said while the connection is gone and nothing has failed yet, so nobody wonders. */
-export function ConnectionNote({ kept }: { kept?: string }) {
-  const t = useExtracted();
-  const offline = useOffline();
-
-  return offline ? (
-    <p className="text-destructive-text" role="alert">
-      {[t("Connection lost"), kept].filter(Boolean).join(". ")}
-    </p>
-  ) : null;
 }

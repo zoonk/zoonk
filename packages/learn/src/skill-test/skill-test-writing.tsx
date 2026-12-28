@@ -7,10 +7,11 @@ import { QuestionActions, QuestionMainAction } from "../_components/question-act
 import { QuestionTitle } from "../_components/question-title";
 import { AnswersSaveError } from "../_components/save-error";
 import { TaskBody } from "../_components/task-layout";
+import { useOffline } from "../_utils/use-connection";
 import { useTimeLeft } from "../_utils/use-time-left";
 import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { WritingEditor } from "../writing/writing-editor";
-import { ConnectionNote, SkillTestFrame } from "./skill-test-frame";
+import { SkillTestFrame } from "./skill-test-frame";
 import { type SkillTestView } from "./skill-test-types";
 import { useTextDraft } from "./use-text-draft";
 
@@ -35,6 +36,7 @@ export function SkillTestWriting({
 }) {
   const t = useExtracted();
   const countId = useId();
+  const offline = useOffline();
   const draft = useTextDraft({ id: view.id, save: onSave, saved: writing.text });
   const [failures, setFailures] = useState(0);
   const [sending, setSending] = useState(false);
@@ -82,13 +84,14 @@ export function SkillTestWriting({
         </>
       }
       footerNote={
+        offline &&
         failures === 0 && (
-          <ConnectionNote
-            kept={t({
+          <p className="text-destructive-text" role="alert">
+            {`${t("Connection lost")}. ${t({
               description: "After “Connection lost.”, while somebody writes a text in a test.",
               message: "Your text is kept on this device.",
-            })}
-          />
+            })}`}
+          </p>
         )
       }
       headerEnd={<ReportProblemMenu label={t("Question options")} screen="skill-test" />}
