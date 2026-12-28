@@ -23,7 +23,7 @@ Install the store's own copy, never a local build: the iPhone app from TestFligh
 
 In each, with a test learner: open the app still signed in, play a lesson to its end, open Today and Plan, and try what this version changed. Then look for new crashes of that version in Sentry (`zoonk-ios`, `zoonk-android`).
 
-Learners also install the iPhone app on Apple silicon Macs, where a screen that works on an iPhone can close the app. So whichever device you tested on, open a lesson, close it and open Settings in TestFlight's copy on a Mac too.
+Learners also install the iPhone app on Apple silicon Macs, where a screen that works on an iPhone can close the app. So whichever device you tested on, open a lesson and its “…” menu, close it and open Settings in TestFlight's copy on a Mac too.
 
 A build can work on a new system and crash on an old one. So also play a language lesson and one from another subject to their end, answering every question, on the oldest system each app supports: iOS (`IPHONEOS_DEPLOYMENT_TARGET`) and Android (`MIN_SDK`). Without a phone that old, build the same tag for [a simulator](../../../apps/apple/setup.md) and [an emulator](../../../apps/android/setup.md) with that system.
 
