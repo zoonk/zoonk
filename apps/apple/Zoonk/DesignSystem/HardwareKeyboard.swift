@@ -41,6 +41,9 @@ struct TaskActionLabel: View {
           .imageScale(.small)
           .padding(4)
           .background(.foreground.opacity(0.15), in: .rect(cornerRadius: Radius.sm))
+          .overlay {
+            RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(.foreground.opacity(0.25))
+          }
           .accessibilityHidden(true)
       }
     }
