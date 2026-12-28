@@ -70,11 +70,11 @@ function firstTurn({
   return {
     images: first ? [ruled, first.ruled] : [ruled],
     role: "user",
-    text: `These are the endings of one lesson's drawing, each on a ruler in pixels, with its id under it. In the lesson's last question ${quoted(asked)} are one above the other, each cut down to one part of the panel, in a box 172 wide and 96 high, without its small words, and the learner taps the one a new situation goes with. The map at the end shows all of them the same way.
+    text: `These are the endings of one lesson's drawing, each on a ruler in pixels, with its id under it. In the lesson's last question ${quoted(asked)} are one above the other, each cut down to one part of the panel, in a box 190 wide and 104 high beside its name, without its small words, and the learner taps the one a new situation goes with. The map at the end shows all of them the same way.
 
 Which part of the panel tells these ${String(asked.length)} apart at a glance? One rectangle, the same for each of them.${rest}
 
-A part 170 wide and 95 high is seen at its real size, and one of 320 by 180 at half of it, so take the smallest that still shows the difference and lets them recognize what it is. The box is wide: a part nearly twice as wide as it is high fills it, and a tall one stays small. It may cut off what doesn't matter, such as an empty side or a long tail, but never the thing that's different. Leave out the controls, and whatever only says the difference again in another way.${askLooks(first)}
+A part 190 wide and 104 high is seen at its real size, and one of 380 by 208 at half of it, so take the smallest that still shows the difference and lets them recognize what it is. The box is wide: a part nearly twice as wide as it is high fills it, and a tall one stays small. One at least 2.6 times as wide as it is high gets the whole row under its name instead, a box 330 wide and 84 high, so when what's different is a strip, such as things along a floor, give only the strip. It may cut off what doesn't matter, such as an empty side or a long tail, but never the thing that's different. Leave out the controls, and whatever only says the difference again in another way.${askLooks(first)}
 
 Return only a json block: { "why": "a few words", "parts": { "id": [x, y, width, height], … }${first ? ', "looks": [[x, y, width, height], …]' : ""} }, with every ending in it.`,
   };
