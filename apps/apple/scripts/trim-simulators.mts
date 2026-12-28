@@ -22,7 +22,7 @@ const POSTER_STORE = path.join(
 const POSTER_STORE_LIMIT_BYTES = 1024 ** 3;
 const MAX_REUSABLE_TEST_SIMULATORS = 3;
 
-/** Idle simulators hold ~5 GB of RAM each and reboot in under a minute when needed again. */
+/** Idle simulators hold gigabytes of memory each and reboot quickly when needed again. */
 export const IDLE_SIMULATOR_MS = 30 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -237,10 +237,11 @@ function inspectOwnedDevice({
 }
 
 /**
- * Shuts down simulators nobody actively leases or claims that are Zoonk test devices left by crashed
- * runs, or that launched no app for `IDLE_SIMULATOR_MS` (including simulators whose agent-device
- * claim points at a deleted workspace, without closing that session): an idle simulator holds ~5 GB
- * that builds then page out. Deletes excess shut-down test simulators beyond the reusable pool.
+ * Shuts down simulators nobody actively leases or claims that are Zoonk test devices left by
+ * crashed runs, or that launched no app for `IDLE_SIMULATOR_MS` (including simulators whose
+ * agent-device claim points at a deleted workspace, without closing that session): an idle
+ * simulator holds memory that builds then page out. Deletes excess shut-down test simulators beyond
+ * the reusable pool.
  */
 export function reclaimOrphanedTestSimulators({
   dryRun = false,

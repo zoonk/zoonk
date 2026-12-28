@@ -17,8 +17,8 @@ import { type SpeechModelName, getSpeakingModels, speechModels } from "./speech-
 const TASK = "listening-audio";
 
 /**
- * Flash Lite was as intelligible as Flash and nearly as natural at two thirds the price (10 Oct
- * 2026). Both share voices, so a failed line keeps its speaker's voice; OpenAI's voices differ.
+ * Flash Lite is as intelligible as Flash and nearly as natural for less. Both share voices, so a
+ * failed line keeps its speaker's voice; OpenAI's voices differ.
  */
 const LISTENING_SPEECH_MODELS: readonly SpeechModelName[] = [
   speechModels.geminiFlashLite,

@@ -7,9 +7,8 @@ import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./background-placement.prompt.md";
 
 /**
- * On 24 cases × 3 runs (5 Dec 2026), Haiku 5.5 and Luna were both right on all 72, Haiku at a
- * quarter of Luna's cost ($0.05 vs $0.20 per 1k, p50 0.95s). On the first prompt, Luna and Flash
- * Lite each offered a salesperson learning statistics placement in one run of three.
+ * In its eval, Haiku 5.5 and Luna were both right on every run, Haiku for less. Luna and Flash Lite
+ * have offered a salesperson learning statistics placement.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6-luna"] as const;

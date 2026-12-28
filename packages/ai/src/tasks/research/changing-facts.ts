@@ -15,10 +15,9 @@ const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
 /**
- * On 35 cases × 3 runs (11 Dec 2026), Decider V1.3, V1.2 and Jev got all 105 labels right (EN
- * 69/69, PT 27/27) at $0.0173, $0.0176 and $0.0469 per 1k decisions; V1.3 answered in 0.31 s at the
- * median against 0.88 s for V1.2. Decider Flash V1.3 missed 3 of 30 products. On 17 Dec 2026, Jev
- * 1.16.0 also got all 105 at $0.0234, half of Jev, the fallback before.
+ * In its eval, Decider V1.3, V1.2 and both Jevs got every label right; V1.3 costs the least and
+ * answers faster than V1.2, and Jev 1.16.0 costs less than the older Jev. Decider Flash V1.3
+ * missed some products.
  */
 const DECISION_MODEL = "perplexity/pplx-decider-v1.3";
 const FALLBACK_DECISION_MODEL = "typesafe-ai/jev-1.16.0";

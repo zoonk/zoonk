@@ -11,7 +11,7 @@ const TIMING: LiveCallScript["timing"] = {
   quietHintMs: 12_000,
 };
 
-/** Measured on Gemini Live (24 Dec 2026): 6 to 9 s from the learner's last word to the goodbye's. */
+/** What Gemini Live takes from the learner's last word to the goodbye's. */
 const GOODBYE_MS = 8000;
 
 /** A practice call's last question comes before 45 s of a 1-minute call, and 30 s before longer ones end. */

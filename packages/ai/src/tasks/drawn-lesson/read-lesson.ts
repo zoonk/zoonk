@@ -6,8 +6,8 @@ import promptTemplate from "./read-drawn-lesson.prompt.md";
 import { type DrawnCallContext, runDrawnCall } from "./run-drawn-call";
 
 /**
- * Not the writer's model, so it doesn't pass over its own mistakes. With it, blind readers judged the
- * lessons as true as those of a chain that cost twice as much (18 to 19, 27 Dec 2026).
+ * Not the writer's model, so it doesn't pass over its own mistakes. With it, blind readers judged
+ * the lessons as true as those of a dearer chain.
  */
 const defaultModel = "anthropic/claude-sonnet-5.6";
 const fallbackModels = ["openai/gpt-6.1-sol"] as const;

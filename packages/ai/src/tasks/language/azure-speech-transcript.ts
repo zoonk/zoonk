@@ -14,8 +14,8 @@ const AZURE_SPEECH_MODEL = "azure/fast-transcription";
 const API_VERSION = "2025-10-15";
 
 /**
- * Fast transcription answered real learners' takes in 0.3 s at the median and 1.2 s on a fresh
- * connection (4 Dec 2026). The check is optional, so a slow answer is dropped instead of waited on.
+ * Well past what fast transcription takes, even on a fresh connection. The check is optional, so a
+ * slow answer is dropped instead of waited on.
  */
 const TIMEOUT_MS = 5000;
 
@@ -63,11 +63,10 @@ export type AzureSpeechTranscriptParams = {
 /**
  * Azure AI Speech's recognizer writes the words it hears and is never told the sentence. Unlike the
  * language models that transcribe for us, it doesn't rewrite a reading into a sentence that makes
- * more sense: on synthetic clips of 王明 said with a wrong tone and a wrong final, it wrote 汪明 and
- * 王民, where gpt-transcribe wrote the second as 王明. It reads the WebM and MP4 learners record,
- * and fast transcription keeps neither the audio nor the transcript after it answers (Microsoft
- * Learn, "Data, privacy, and security for Speech to text", 4 Dec 2026). Null when Azure isn't set
- * up or can't hear the language.
+ * more sense: 王明 said with a wrong final comes out as 王民, where gpt-transcribe writes 王明. It reads
+ * the WebM and MP4 learners record, and fast transcription keeps neither the audio nor the
+ * transcript after it answers (Microsoft Learn, "Data, privacy, and security for Speech to text").
+ * Null when Azure isn't set up or can't hear the language.
  */
 export async function transcribeWithAzureSpeech({
   analytics,

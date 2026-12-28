@@ -61,10 +61,10 @@ function download({ directory, lock }: { directory: string; lock: number }) {
 }
 
 /**
- * Checkouts with the same Package.resolved share one copy of the Swift packages, about 4 GB that
+ * Checkouts with the same Package.resolved share one copy of the Swift packages, gigabytes that
  * each build folder would otherwise download for itself. Builds read a downloaded copy in parallel
- * safely, but xcodebuild fails when several fill an empty folder at once, so one downloads it alone,
- * and the sweep removes an unused version only while holding the same lock.
+ * safely, but xcodebuild fails when several fill an empty folder at once, so one downloads it
+ * alone, and the sweep removes an unused version only while holding the same lock.
  */
 function prepareSwiftPackages(): string {
   const version = createHash("sha256").update(readFileSync(resolvedPath)).digest("hex");

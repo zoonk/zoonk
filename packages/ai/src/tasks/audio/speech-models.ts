@@ -6,9 +6,9 @@ import {
 } from "@zoonk/utils/languages";
 
 /**
- * The order from the `language-audio` eval (46 clips, 8 Nov 2026): Gemini 3.8 Flash read 45 right
- * (PT 5/5), Flash Lite 44 (PT 4/5) and MAI-Voice-2.1 Flash 29 of the 34 in languages it speaks.
- * MAI-Voice is on another provider, so an outage at Google doesn't silence its languages.
+ * In the order the `language-audio` eval ranked them: Gemini 3.8 Flash, Flash Lite, then
+ * MAI-Voice-2.1 Flash in the languages it speaks. MAI-Voice is on another provider, so an outage at
+ * Google doesn't silence its languages.
  */
 export const speechModels = {
   geminiFlash: "google/gemini-3.8-flash-tts",

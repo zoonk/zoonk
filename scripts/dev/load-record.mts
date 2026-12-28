@@ -286,8 +286,8 @@ export async function recordLoad(): Promise<void> {
 }
 
 /**
- * Starts the recorder apart from the caller unless one already runs; with its `ps` calls it costs
- * about 5% of one core. macOS only, since its single-recorder lock is macOS's.
+ * Starts the recorder apart from the caller unless one already runs. macOS only, since its
+ * single-recorder lock is macOS's.
  */
 export function startLoadRecorder(): void {
   if (process.platform !== "darwin") {

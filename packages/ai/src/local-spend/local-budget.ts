@@ -15,7 +15,7 @@ import { basename, dirname, join } from "node:path";
 /**
  * What our own work may spend on models without the owner's word: a branch is one task, and a month
  * covers every machine. Only the owner changes them. AI Gateway's own budgets count the calls our
- * provider keys pay for but don't refuse them (28 Dec 2026), so each local call is checked here.
+ * provider keys pay for but don't refuse them, so each local call is checked here.
  */
 const LOCAL_AI_BUDGET = { branchUsd: 3, monthlyUsd: 100 } as const;
 

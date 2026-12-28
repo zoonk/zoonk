@@ -15,7 +15,7 @@ import promptTemplate from "./lesson-marks.prompt.md";
 
 /**
  * In the `lesson-marks` eval, Luna at minimal reasoning scored highest for the least and wrote the
- * about lines that least gave the answer away (5 Nov 2026).
+ * about lines that least gave the answer away.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "minimal";

@@ -6,7 +6,7 @@ import { ANSWER_DEADLINE_MS } from "./answer-deadline";
 const MODEL_SILENCE_MS = 30_000;
 
 /**
- * OpenAI flags about 1 ordinary question in 100 (a bar exam's attorney fees, a drug ruling), and
+ * OpenAI now and then flags an ordinary question (a bar exam's attorney fees, a drug ruling), and
  * answers it when asked again. It says so after the response has started, where the gateway's
  * fallback models no longer apply.
  */

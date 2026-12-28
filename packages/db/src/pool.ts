@@ -7,8 +7,8 @@ const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
 
 /**
- * `attachDatabasePool` keeps a function billed while pg's idle timer runs. Two seconds spans
- * the common 1.7s gap between lesson requests without waiting through a six-second poll.
+ * `attachDatabasePool` keeps a function billed while pg's idle timer runs. This spans the usual gap
+ * between lesson requests, and is shorter than a poll's.
  */
 const IDLE_TIMEOUT_MS = 2000;
 

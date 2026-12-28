@@ -42,7 +42,7 @@ vi.mock("@zoonk/ai/tasks/brands/search-brand-site", async (original) => ({
   searchBrandSite: vi.fn(),
 }));
 
-/** A file's first run also loads the workflow bundle, up to 15 s on a busy machine. */
+/** A file's first run also loads the workflow bundle, which is slow on a busy machine. */
 const START_TIMEOUT_MS = 25_000;
 
 const SITE_TEXT = `Fernwood Kilns makes the Ember kiln for home potters. ${"Fire clay evenly at home. ".repeat(20)}`;

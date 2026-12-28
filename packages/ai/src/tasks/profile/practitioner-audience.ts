@@ -6,10 +6,7 @@ import { taskServiceTier } from "../../provider-options";
 import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./practitioner-audience.prompt.md";
 
-/**
- * On 18 cases × 3 runs (6 Dec 2026), Haiku 5.5, Luna and Flash Lite were all right on 54 of 54;
- * Haiku costs least ($0.07 per 1k runs vs Luna's $0.21 and Flash Lite's $0.49, p50 1.2s).
- */
+/** In its eval, Haiku 5.5, Luna and Flash Lite were right on every run; Haiku costs least. */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6-luna"] as const;
 

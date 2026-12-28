@@ -1,12 +1,11 @@
 export const WRITING_LINE_BREAK = /\r\n|[\r\n\u2028\u2029]/u;
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
-// Median of 38 published handwritten answers from CACD 2024–2025 and Inep’s 2020 booklet.
+// The median of published handwritten answers from CACD and Inep’s booklet.
 export const WRITING_CHARACTERS_PER_LINE = 87;
 
-// The densest hand a board read in full: every CACD 2024–2025 answer in the candidate guides fits
-// its sheet's limit at this width (the densest needs 159), so a typed answer is cut only where no
-// published hand could have fit it.
+// The densest hand a board read in full: every CACD answer in the candidate guides fits its sheet's
+// limit at this width, so a typed answer is cut only where no published hand could have fit it.
 export const WRITING_MAX_CHARACTERS_PER_LINE = 160;
 
 const SPACE = /^\p{White_Space}+$/u;

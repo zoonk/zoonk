@@ -12,7 +12,7 @@ export type Statement = { at: number; ms: number; rows: number | null; sql: stri
 
 const REPEATED = 3;
 const LARGE_RESULT = 1000;
-/** Rendered alone on a quiet machine, the heaviest seeded plans' statements stayed under it (median 2 ms). */
+/** Rendered alone on a quiet machine, the heaviest seeded plans' statements stay well under it. */
 const SLOW_MS = 100;
 const QUIET_MS = 1000;
 const QUIET_LIMIT_MS = 15_000;

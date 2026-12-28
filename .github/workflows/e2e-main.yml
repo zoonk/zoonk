@@ -21,8 +21,8 @@ concurrency:
 # On pull requests Main and Sites share one API build through turbo's remote cache. Each app
 # builds on its own runner and starts its suites as soon as the app and the API are ready.
 env:
-  # Some connections to GitHub crawl for over 15 minutes. Git gives up on one that stays under 1 MB/s
-  # for 30 seconds, so actions/checkout tries again on a new one.
+  # Some connections to GitHub crawl. Git gives up on one that stays under 1 MB/s for 30 seconds, so
+  # actions/checkout tries again on a new one.
   GIT_HTTP_LOW_SPEED_LIMIT: 1000000
   GIT_HTTP_LOW_SPEED_TIME: 30
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
@@ -36,8 +36,8 @@ env:
   NEXT_PUBLIC_API_URL: http://localhost:4000
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
-  # By default turbo drops a download after 30 seconds. A machine with a slow connection needs longer
-  # for an app's build, and would then build the app again itself, which takes two minutes.
+  # By default turbo drops a download after 30 seconds. A machine with a slow connection needs
+  # longer for an app's build, and would then build the app again itself.
   TURBO_REMOTE_CACHE_TIMEOUT: 120
 
 jobs:
@@ -225,9 +225,9 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      # `scripts/e2e/shard-tests.mts` spreads the spec files by how long each takes, so the shards end
-      # together. Each also spends about 40 seconds setting up, and other pushes share the runners, so
-      # past 9 a busy hour gets slower.
+      # `scripts/e2e/shard-tests.mts` spreads the spec files by how long each takes, so the shards
+      # end together. Each also spends time setting up, and other pushes share the runners, so more
+      # shards make a busy hour slower.
       matrix:
         shard: ["1/9", "2/9", "3/9", "4/9", "5/9", "6/9", "7/9", "8/9", "9/9"]
 
