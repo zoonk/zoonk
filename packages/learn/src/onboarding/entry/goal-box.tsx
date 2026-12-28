@@ -240,7 +240,8 @@ export function ComposerBox({
             defaultValue={defaultValue}
             id={inputId}
             maxLength={maxLength}
-            onChange={(event) => onType?.(event.target.value)}
+            // Not `onChange`, which React skips for words the box puts in itself (`replace`).
+            onInput={(event) => onType?.(event.currentTarget.value)}
             onKeyDown={(event) => {
               const undo =
                 (event.metaKey || event.ctrlKey) &&
