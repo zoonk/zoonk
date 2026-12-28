@@ -21,5 +21,7 @@ await (await chooser).setFiles(["/absolute/path/picture.png"]);
 - Never claim, raise, navigate or close a window you didn't create, and never bring yours to the front: the page there may hold the owner's or another agent's unsaved work.
 - When a call fails, list the browsers and try once more, then log where you stopped and report the error. Don't fall back to Computer Use.
 - Uploads need **Allow access to file URLs** in the extension's details on `chrome://extensions`. Only the owner turns it on.
-- Several agents can split one job when each has its own page to save, such as one store listing each. Give each its own log.
+- Several agents can split one job when no two save the same thing: a save often writes the whole page as that tab loaded it, older parts included. Have each reload before it edits, and after the first save reopen another agent's work before going on. Give each its own log.
+- Agents share the extension's clipboard, so `fill` can fail with "target token mismatch". It passes: retry, or set the field's value in the page.
+- When a site starts refusing pages, too many are open. Leave one agent and wait a minute.
 - A sign-in page, a password or a code is the owner's: stop there and say which site asked.

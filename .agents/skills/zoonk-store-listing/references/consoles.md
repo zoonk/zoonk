@@ -1,6 +1,6 @@
 # Saving the store drafts
 
-Work in [a hidden window of the owner's signed-in Chrome](../../../guides/signed-in-browser.md), and split a large set by store and listing between agents. Confirm the app, version and locale before editing. Use only draft controls. If a change would go live on save, leave it for the owner.
+Work in [a hidden window of the owner's signed-in Chrome](../../../guides/signed-in-browser.md), and split a large set between agents. In Google Play, one agent edits a listing in all its languages, because a save overwrites the listing's other languages with what its page loaded; more agents can upload files to the asset library ahead of it. In App Store Connect, two or three agents can each take their own languages of one version; six made Apple refuse pages. Confirm the app, version and locale before editing. Use only draft controls. If a change would go live on save, leave it for the owner.
 
 ## App Store Connect
 
