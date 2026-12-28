@@ -2,9 +2,16 @@
 
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect } from "@zoonk/ui/components/native-select";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+
+/** What's typed comes first: the pay goes on in its amount, not in its currency. */
+function focusField(row: HTMLFieldSetElement | null) {
+  const field = row?.querySelector("input") ?? row?.querySelector("select");
+  field?.focus();
+}
 
 /** A fact as it reads, which a press turns into its field. */
 export function FactRow({
@@ -26,6 +33,8 @@ export function FactRow({
   value: React.ReactNode;
 }) {
   const id = useId();
+  // One that's a field from the start leaves the focus where it is.
+  const startsOpen = useFirstValue(isOpen);
 
   return (
     <div className="flex flex-col gap-2">
@@ -33,6 +42,7 @@ export function FactRow({
         <fieldset
           aria-labelledby={id}
           className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-4"
+          ref={startsOpen ? undefined : focusField}
         >
           <span className="text-muted-foreground w-40 shrink-0 text-sm" id={id}>
             {name}

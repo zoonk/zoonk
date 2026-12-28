@@ -2185,7 +2185,7 @@ msgstr "나만의 주소 만들기"
 #: src/people/own/own-header.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr ""
+msgstr "구독 시"
 
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
@@ -2216,7 +2216,7 @@ msgstr "이름 및 사용자 이름"
 #: src/people/own/publish-sheet.tsx
 msgctxt "lfhu6B"
 msgid "What people see"
-msgstr ""
+msgstr "다른 사람에게 보이는 내용"
 
 #. Takes somebody's own page back from others.
 #: src/people/own/own-menu.tsx
@@ -2388,7 +2388,7 @@ msgstr "확인"
 #: src/people/own/publish-age.tsx
 msgctxt "draYBV"
 msgid "What month were you born?"
-msgstr ""
+msgstr "몇 월에 태어났어요?"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
@@ -2490,11 +2490,11 @@ msgctxt "5ZwYlU"
 msgid "That code isn’t right."
 msgstr "코드가 올바르지 않아요."
 
-#. Over how somebody proves they work at {company}: its logo then shows on their page.
+#. Over the field for a work email: once it's proved, they're among the people on {company}'s page.
 #: src/people/own/role-proof.tsx
-msgctxt "msHPod"
-msgid "Add {company}’s logo and link"
-msgstr "{company}의 로고와 링크 추가"
+msgctxt "ZdogJh"
+msgid "Appear on {company}’s page"
+msgstr "{company} 페이지에 표시돼요"
 
 #: src/people/own/role-proof.tsx
 msgctxt "zTpKYz"
@@ -2557,7 +2557,7 @@ msgstr "여기서 하는 일"
 #: src/people/own/role-sheet.tsx
 msgctxt "SQ9Wfa"
 msgid "What you did there"
-msgstr ""
+msgstr "그곳에서 한 일"
 
 #. A switch in a school's fields: the person still studies there.
 #: src/people/own/role-sheet.tsx
@@ -2588,7 +2588,7 @@ msgstr "공부한 내용"
 #: src/people/own/role-sheet.tsx
 msgctxt "GcPFLS"
 msgid "Work"
-msgstr ""
+msgstr "경력"
 
 #. When a job or a course started.
 #: src/people/own/role-sheet.tsx
@@ -2632,7 +2632,7 @@ msgstr "이 기술을 사용한 프로젝트"
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "WlVj5q"
 msgid "Where you used it"
-msgstr ""
+msgstr "이 기술을 사용한 곳"
 
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx

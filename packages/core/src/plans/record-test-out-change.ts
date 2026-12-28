@@ -95,7 +95,7 @@ export async function recordTestOutChange(input: Input): Promise<void> {
             }),
             planId: context.plan.id,
             reason: starts
-              ? "Your placement test found your starting lesson."
+              ? "A test found lessons the learner can skip until practice says otherwise."
               : "Placement or a test-out skipped lessons the learner already knows.",
             status: "applied",
           })

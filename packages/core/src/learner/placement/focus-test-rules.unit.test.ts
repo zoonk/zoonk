@@ -2,20 +2,22 @@ import { assert, double, property } from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   type FocusCandidate,
-  getSittingQuestions,
+  getFullTestQuestions,
+  getQuickTestQuestions,
   hasUnknownStreak,
   rankFocus,
 } from "./focus-test-rules";
 
 describe("a sitting's promised count", () => {
-  it("asks six questions first and ten in each further sitting", () => {
-    expect(getSittingQuestions({ kind: "first", quickSubjects: 24 })).toBe(6);
-    expect(getSittingQuestions({ kind: "continuation", quickSubjects: 24 })).toBe(10);
+  it("keeps the quick test at six questions, four when the exam has one subject", () => {
+    expect(getQuickTestQuestions(24)).toBe(6);
+    expect(getQuickTestQuestions(1)).toBe(4);
   });
 
-  it("asks at most four questions a subject when the exam has few", () => {
-    expect(getSittingQuestions({ kind: "first", quickSubjects: 1 })).toBe(4);
-    expect(getSittingQuestions({ kind: "continuation", quickSubjects: 2 })).toBe(8);
+  it("keeps the full test under half the exam's own paper, two questions a topic", () => {
+    expect(getFullTestQuestions({ paperQuestions: 180, topics: 142 })).toBe(30);
+    expect(getFullTestQuestions({ paperQuestions: 40, topics: 142 })).toBe(20);
+    expect(getFullTestQuestions({ paperQuestions: null, topics: 5 })).toBe(10);
   });
 });
 

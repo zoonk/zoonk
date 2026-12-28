@@ -4,7 +4,11 @@ import { setTimeout } from "node:timers/promises";
 import { type PageCheck, type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
-/** A check takes about a second. One this late counts as lost, so whoever waits for it runs it. */
+/**
+ * A check takes about a second. One this late counts as lost, so whoever waits for it runs it.
+ *
+ * @internal
+ */
 export const LATE_CHECK_MS = 5000;
 
 const POLL_MS = 200;
@@ -114,7 +118,7 @@ export async function askForCheck(
 }
 
 /** Whoever follows this check reads its answer here. */
-export async function answerCheck({
+async function answerCheck({
   checkId,
   refused,
   userId,

@@ -11,7 +11,7 @@ import {
 import { findHold } from "../../brands/billing/holds";
 import { type UsageDecision } from "../contract";
 import { getEstimatedCostMicros } from "../limits";
-import { admitSponsor, getCompanyCostMicros, toUsageHold } from "./admit-sponsor";
+import { admitSponsor, getCompanyCostMicros, toRunHold, toUsageHold } from "./admit-sponsor";
 import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { type ClaimSubject } from "./find-sponsor";
@@ -73,7 +73,8 @@ async function reuseClaim({
 
   if (kind !== "lessonStart" || preparing || existing.countedAt !== null) {
     const hold = existing.sponsorOrganizationId
-      ? await findHold({ db: transaction, ...toUsageHold({ kind: usageKind, targetId }) })
+      ? ((await findHold({ db: transaction, ...toRunHold({ kind: usageKind, targetId }) })) ??
+        (await findHold({ db: transaction, ...toUsageHold({ kind: usageKind, targetId }) })))
       : null;
 
     return { decision: toAllowed(hold?.id), recordId: existing.id, recorded: false };

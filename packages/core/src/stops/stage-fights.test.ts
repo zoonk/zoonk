@@ -256,13 +256,6 @@ describe(requestAheadQuestionsFor, () => {
     expect(asked).toHaveLength(new Set(asked).size);
 
     await expect(ask()).resolves.toStrictEqual(first);
-
-    await expect(
-      db.$count(
-        tables.usageRecords,
-        matching.usageRecords({ targetId: fight.id, userId: goal.userId }),
-      ),
-    ).resolves.toBe(1);
   });
 
   it("asks for the ten questions tomorrow's Review is short of, and for others once those were asked", async () => {

@@ -2185,7 +2185,7 @@ msgstr "ページのアドレスを取得"
 #: src/people/own/own-header.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr ""
+msgstr "サブスクリプションに登録すると"
 
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
@@ -2216,7 +2216,7 @@ msgstr "名前とユーザー名"
 #: src/people/own/publish-sheet.tsx
 msgctxt "lfhu6B"
 msgid "What people see"
-msgstr ""
+msgstr "公開ページで見える内容"
 
 #. Takes somebody's own page back from others.
 #: src/people/own/own-menu.tsx
@@ -2388,7 +2388,7 @@ msgstr "OK"
 #: src/people/own/publish-age.tsx
 msgctxt "draYBV"
 msgid "What month were you born?"
-msgstr ""
+msgstr "何月生まれですか？"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
@@ -2490,11 +2490,11 @@ msgctxt "5ZwYlU"
 msgid "That code isn’t right."
 msgstr "コードが正しくありません。"
 
-#. Over how somebody proves they work at {company}: its logo then shows on their page.
+#. Over the field for a work email: once it's proved, they're among the people on {company}'s page.
 #: src/people/own/role-proof.tsx
-msgctxt "msHPod"
-msgid "Add {company}’s logo and link"
-msgstr "{company}のロゴとリンクを追加"
+msgctxt "ZdogJh"
+msgid "Appear on {company}’s page"
+msgstr "{company}のページに表示"
 
 #: src/people/own/role-proof.tsx
 msgctxt "zTpKYz"
@@ -2557,7 +2557,7 @@ msgstr "ここでしていること"
 #: src/people/own/role-sheet.tsx
 msgctxt "SQ9Wfa"
 msgid "What you did there"
-msgstr ""
+msgstr "そこでの仕事内容"
 
 #. A switch in a school's fields: the person still studies there.
 #: src/people/own/role-sheet.tsx
@@ -2588,7 +2588,7 @@ msgstr "学んだ内容"
 #: src/people/own/role-sheet.tsx
 msgctxt "GcPFLS"
 msgid "Work"
-msgstr ""
+msgstr "職歴"
 
 #. When a job or a course started.
 #: src/people/own/role-sheet.tsx
@@ -2632,7 +2632,7 @@ msgstr "このスキルを使ったプロジェクト"
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "WlVj5q"
 msgid "Where you used it"
-msgstr ""
+msgstr "活用した場所"
 
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx

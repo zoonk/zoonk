@@ -37,7 +37,7 @@ describe("what a company's site shows", () => {
       getSiteProduct({ language: "en", organizationId, productSlug: product.slug }),
     ).resolves.toMatchObject({
       name: product.name,
-      updates: [{ title: `${product.name} Spring` }],
+      updates: [{ title: "Spring" }],
     });
   });
 

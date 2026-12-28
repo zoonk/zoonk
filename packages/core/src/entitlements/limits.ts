@@ -161,6 +161,12 @@ const MIND_MAP_COST_MICROS = 15_000;
 
 const OUTLINE_COST_MICROS = 150_000;
 
+/** Writing one practice question and checking its key, with its share of the call and its drawings. */
+export const QUESTION_COST_MICROS = 12_500;
+
+/** Voicing a listening recording, beside its questions. */
+export const RECORDING_COST_MICROS = 50_000;
+
 export const ESSAY_GRADE_COST_MICROS = 20_000;
 
 export const TYPED_GRADE_COST_MICROS = 5000;
@@ -179,7 +185,7 @@ const COST_MICROS: Record<Exclude<UsageKind, "codeRun" | "conversation">, number
 
 const DAILY_SPEND_BUDGET_MICROS: Record<EntitlementTier, number> = {
   free: 10_500_000,
-  guest: 2_470_000,
+  guest: 2_970_000,
   plus: 30_000_000,
 };
 

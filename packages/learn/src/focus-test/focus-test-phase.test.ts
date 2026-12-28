@@ -17,7 +17,7 @@ const QUESTION: PlacementQuestion = {
   visual: null,
 };
 
-const OFFER = { minutes: 15, questions: 15 };
+const OFFER = { length: "quick" as const, minutes: 15, questions: 15 };
 
 function sittingWith(sitting: Partial<FocusTestSitting> = {}): FocusTestSitting {
   return {
@@ -35,6 +35,7 @@ function testWith(focusTest: Partial<FocusTestView> = {}): FocusTestView {
   return {
     checkpoint: null,
     offer: null,
+    offers: [],
     sitting: null,
     subjects: [],
     suggestsFocus: true,
@@ -59,18 +60,18 @@ function ready(
 const CHECKPOINT = { focus: null, fromEarlierAnswers: false, lessonsSkipped: 3 };
 
 describe(toFocusTestPhase, () => {
-  it("invites a learner who hasn't started, with the sitting it would open", () => {
-    const focusTest = testWith({ offer: OFFER });
+  it("invites a learner who hasn't started, with the sittings it can open", () => {
+    const focusTest = testWith({ offers: [OFFER] });
 
     expect(toFocusTestPhase({ opening: true, outcome: ready(focusTest) })).toStrictEqual({
       focusTest,
       kind: "invitation",
-      next: OFFER,
+      offers: [OFFER],
     });
   });
 
   it("shows the result once the learner has answers and no sitting is open", () => {
-    const focusTest = testWith({ checkpoint: CHECKPOINT, offer: OFFER });
+    const focusTest = testWith({ checkpoint: CHECKPOINT, offers: [OFFER] });
 
     expect(toFocusTestPhase({ opening: true, outcome: ready(focusTest) })).toStrictEqual({
       focusTest,
@@ -101,7 +102,7 @@ describe(toFocusTestPhase, () => {
       sitting: answered,
     });
 
-    const fresh = ready(testWith({ offer: OFFER, sitting: sittingWith() }), QUESTION);
+    const fresh = ready(testWith({ offers: [OFFER], sitting: sittingWith() }), QUESTION);
 
     expect(toFocusTestPhase({ opening: true, outcome: fresh })).toMatchObject({
       kind: "question",

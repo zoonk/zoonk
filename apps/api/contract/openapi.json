@@ -89253,12 +89253,19 @@
           },
           "offer": {
             "nullable": true,
-            "description": "The sitting POST .../placement/sittings would open, or the open one before its first answer; null once the open sitting has an answer and when nothing is left to ask",
+            "description": "The sitting POST .../placement/sittings would open without a `length`, or the open one before its first answer; null once the open sitting has an answer and when nothing is left to ask",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FocusTestOffer"
               }
             ]
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FocusTestLengthOffer"
+            },
+            "description": "Every sitting a start can open, `offer` first: the quick test and, when it's really longer, the full one until the learner has an answer; the full one from then on. Empty when `offer` is null"
           },
           "sitting": {
             "nullable": true,
@@ -89284,6 +89291,7 @@
         "required": [
           "checkpoint",
           "offer",
+          "offers",
           "sitting",
           "subjects",
           "suggestsFocus"
@@ -89427,6 +89435,36 @@
         "required": [
           "minutes",
           "questions"
+        ],
+        "additionalProperties": false
+      },
+      "FocusTestLengthOffer": {
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "About how long its questions take"
+          },
+          "questions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "length": {
+            "description": "What a start sends as `length`. `quick`: a few questions that compare subjects. `wholeCourse`: the full test, which also finds the lessons the learner can skip",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlacementLength"
+              }
+            ]
+          }
+        },
+        "required": [
+          "minutes",
+          "questions",
+          "length"
         ],
         "additionalProperties": false
       },
