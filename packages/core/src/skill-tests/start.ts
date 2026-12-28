@@ -1,0 +1,145 @@
+import "server-only";
+import { type TransactionClient, foundRow, tables } from "@zoonk/db";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
+import { isTTSSupportedLanguage, toCanonicalLanguage } from "@zoonk/utils/languages";
+import { isValidLocale } from "@zoonk/utils/locale";
+import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { getAllowanceCacheTag } from "../cache/tags";
+import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-viewer";
+import { claimUsageInWrite } from "../entitlements/claim-usage";
+import { type RefusedUsage } from "../entitlements/contract";
+import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { levelKey, ownUser, progress } from "./levels";
+import { type BankRequest, pickBank } from "./question-bank";
+import { type SkillTestStart, passRules } from "./skill-test-contract";
+import { reserveTalk } from "./talk";
+
+const MINUTE_MS = 60_000;
+
+type StartResult =
+  | { status: "unauthorized" | "notFound" | "retryLater" | "paused" }
+  | { status: "refused"; decision: RefusedUsage }
+  | { status: "write"; request: BankRequest; userId: string }
+  | { status: "ready"; id: string };
+
+async function admitWriter(
+  tx: TransactionClient,
+  userId: string,
+  request: BankRequest,
+  attempt: number,
+): Promise<StartResult> {
+  const viewer = await getEntitlementViewerFor(userId, tx);
+
+  if (!viewer) {
+    return { status: "unauthorized" };
+  }
+
+  const targetId = getHashedUuid(`skill-test:${request.scope}:${attempt}`);
+
+  const { decision } = await claimUsageInWrite({
+    kind: "assist",
+    targetId,
+    transaction: tx,
+    viewer,
+  });
+
+  if (decision.status === "unauthorized") {
+    return decision;
+  }
+
+  return decision.status === "allowed"
+    ? { request, status: "write", userId }
+    : { decision, status: "refused" };
+}
+
+export async function startSkillTest(input: SkillTestStart): Promise<StartResult> {
+  const userId = await ownUser();
+
+  if (!userId) {
+    return { status: "unauthorized" };
+  }
+
+  const { language, target, profileSkillId } = input;
+
+  if (
+    !isValidLocale(language) ||
+    (target.kind === "languageLevel" &&
+      (!isTTSSupportedLanguage(target.targetLanguage) ||
+        target.targetLanguage !== toCanonicalLanguage(target.targetLanguage)))
+  ) {
+    return { status: "notFound" };
+  }
+
+  const key = levelKey(target);
+  const kind = target.kind;
+
+  const opened = await writeLearnerChange<StartResult>({ userId }, async (tx) => {
+    const history = await tx.query.skillTests.findMany({
+      orderBy: { startedAt: "desc" },
+      where: { key, kind, userId },
+    });
+
+    const { openId, retryAt } = progress(history, target);
+
+    if (openId) {
+      return unchanged({ id: openId, status: "ready" });
+    }
+
+    if (retryAt && Date.parse(retryAt) > Date.now()) {
+      return unchanged({ status: "retryLater" });
+    }
+
+    const bank = await pickBank(tx, input, history);
+
+    if (!bank) {
+      return unchanged({ status: "notFound" });
+    }
+
+    const { request, questions } = bank;
+
+    if (request.batches.length > 0 || request.languageBatches.length > 0) {
+      const admission = await admitWriter(tx, userId, request, history.length);
+      return admission.status === "write" ? admission : unchanged(admission);
+    }
+
+    const talk =
+      target.kind === "languageLevel"
+        ? await reserveTalk(tx, userId, language, target, questions)
+        : null;
+
+    if (talk && talk.status !== "reserved") {
+      return unchanged(talk);
+    }
+
+    const minutes = input.moreTime ? passRules.extendedMinutes : passRules.minutes;
+    const startedAt = new Date();
+    const dueAt = new Date(startedAt.getTime() + minutes * MINUTE_MS);
+
+    const sitting = foundRow(
+      await tx
+        .insert(tables.skillTests)
+        .values({
+          ...target,
+          asked: questions.length,
+          conversationId: talk?.id,
+          dueAt,
+          key,
+          language,
+          minutes,
+          profileSkillId,
+          questions,
+          startedAt,
+          userId,
+        })
+        .returning({ id: tables.skillTests.id }),
+    );
+
+    return { id: sitting.id, status: "ready" };
+  });
+
+  if (opened.status === "write" || kind === "languageLevel") {
+    revalidateCacheTags([getAllowanceCacheTag(userId)]);
+  }
+
+  return opened;
+}

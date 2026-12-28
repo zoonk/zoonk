@@ -8,6 +8,7 @@ import {
 } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import {
+  connectedTalkSeconds,
   getEndingCharge,
   getTalkEndsAt,
 } from "../../language/conversations/_utils/live-call-money";
@@ -44,10 +45,12 @@ type RequestedCall = { reconnect: boolean; seconds: number };
  * ended and other calls start over.
  */
 async function requestCall({
+  prepaid,
   conversation,
   now,
   transaction,
 }: {
+  prepaid: boolean;
   conversation: LanguageConversation;
   now: Date;
   transaction: TransactionClient;
@@ -60,6 +63,13 @@ async function requestCall({
       startedAt: { isNotNull: true },
     },
   });
+
+  if (prepaid && connected.length > 0) {
+    const seconds =
+      conversation.minutes * SECONDS_PER_MINUTE - connectedTalkSeconds(connected, now);
+
+    return seconds > 0 ? { reconnect: true, seconds } : null;
+  }
 
   const windowEndsAt = connected.reduce<number | null>(
     (endsAt, connection) =>
@@ -155,6 +165,7 @@ export async function reserveLiveCall({
 }): Promise<LiveCallReservationResult> {
   const conversation = await transaction.query.languageConversations.findFirst({
     where: { id: conversationId, userId: viewer.userId },
+    with: { skillTest: { columns: { dueAt: true, finishedAt: true, id: true } } },
   });
 
   if (!conversation) {
@@ -167,6 +178,24 @@ export async function reserveLiveCall({
 
   if (isPlusOnlyLiveCall(conversation) && viewer.tier !== "plus") {
     return { status: "plusRequired" };
+  }
+
+  const test = conversation.skillTest;
+
+  if (test) {
+    const answers = await transaction.query.attempts.findMany({
+      columns: { score: true },
+      where: { focusTestId: test.id, itemId: { isNull: true }, userId: viewer.userId },
+    });
+
+    if (
+      test.finishedAt ||
+      test.dueAt <= now ||
+      answers.length !== 1 ||
+      answers[0]?.score === null
+    ) {
+      return { status: "conversationEnded" };
+    }
   }
 
   const open = await clearOpenConnection({
@@ -192,16 +221,25 @@ export async function reserveLiveCall({
     return { period: "day", status: "connectionLimitReached" };
   }
 
-  const call = await requestCall({ conversation, now, transaction });
+  const call = await requestCall({ conversation, now, prepaid: Boolean(test), transaction });
 
   if (!call) {
     return { status: "conversationEnded" };
   }
 
-  return holdCallTime({ ...call, conversation, now, provider, transaction, viewer });
+  return holdCallTime({
+    prepaid: Boolean(test),
+    ...call,
+    conversation,
+    now,
+    provider,
+    transaction,
+    viewer,
+  });
 }
 
 async function holdCallTime({
+  prepaid,
   conversation,
   now,
   provider,
@@ -210,6 +248,7 @@ async function holdCallTime({
   transaction,
   viewer,
 }: RequestedCall & {
+  prepaid: boolean;
   conversation: LanguageConversation;
   now: Date;
   provider: LiveCallProvider;
@@ -219,20 +258,22 @@ async function holdCallTime({
   const id = await newConnectionId(transaction);
   const costMicros = getLiveCallReservationMicros(seconds);
 
-  const { decision } = await claimUsageInTransaction({
-    continuing: reconnect,
-    costMicros,
-    generated: false,
-    kind: "conversation",
-    now,
-    seconds,
-    targetId: id,
-    transaction,
-    viewer,
-  });
+  if (!prepaid) {
+    const { decision } = await claimUsageInTransaction({
+      continuing: reconnect,
+      costMicros,
+      generated: false,
+      kind: "conversation",
+      now,
+      seconds,
+      targetId: id,
+      transaction,
+      viewer,
+    });
 
-  if (decision.status !== "allowed") {
-    return decision;
+    if (decision.status !== "allowed") {
+      return decision;
+    }
   }
 
   const connection = foundRow(

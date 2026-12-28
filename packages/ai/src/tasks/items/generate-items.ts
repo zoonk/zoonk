@@ -11,6 +11,7 @@ import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { type VisualFamily } from "../visuals/visual-schema";
 import taskPrompt from "./generate-items.prompt.md";
+import testTaskPrompt from "./generate-test-tasks.prompt.md";
 import { withItemRules } from "./item-rules";
 import {
   type DrawingRequest,
@@ -114,16 +115,16 @@ export type GenerateItemsParams = {
 };
 
 /** A named exam's mock takes its difficulty from the exam, never from the lesson level. */
-function readsLevel({ examFormat, purpose }: GenerateItemsParams): boolean {
+function readsLevel({ examFormat, purpose }: PromptInput): boolean {
   return purpose !== "mock" || !examFormat;
 }
 
-function getWrongPenalty({ examFormat, purpose }: GenerateItemsParams): number | null {
+function getWrongPenalty({ examFormat, purpose }: PromptInput): number | null {
   const penalty = examFormat?.wrongPenalty ?? 0;
   return purpose === "mock" && penalty > 0 ? penalty : null;
 }
 
-function formatWrongPenalty(params: GenerateItemsParams): string {
+function formatWrongPenalty(params: PromptInput): string {
   const penalty = getWrongPenalty(params);
 
   return penalty === null
@@ -140,11 +141,13 @@ function formatDrawing(drawing: ItemDrawing | null | undefined): string {
   return `\n    DRAWING: ${drawing.family}\n    READINGS:${readings}`;
 }
 
-function getCount({ count, drawing }: GenerateItemsParams): number {
+function getCount({ count, drawing }: PromptInput): number {
   return Math.min(drawing?.readings.length ?? count ?? DEFAULT_COUNT, MAX_COUNT);
 }
 
-function buildUserPrompt(params: GenerateItemsParams): string {
+type PromptInput = Omit<GenerateItemsParams, "format"> & { format: ItemFormat | "testTask" };
+
+function buildUserPrompt(params: PromptInput): string {
   const { examFormat, field, format, skill, usedSituations } = params;
   const seed = `${getSituationSeed([{ name: skill.name, usedSituations }])}:${format}`;
   const count = getCount(params);
@@ -286,4 +289,52 @@ export async function generateItems(params: GenerateItemsParams) {
   });
 
   return { data, provenance, systemPrompt, usage, userPrompt };
+}
+
+const testTaskSchema = z.object({
+  items: z.array(
+    z.union([
+      UNDRAWN_ITEM_SCHEMAS.typed.omit({ image: true }),
+      GENERATED_ITEM_SCHEMAS.numeric,
+      GENERATED_ITEM_SCHEMAS.order,
+      GENERATED_ITEM_SCHEMAS.matchPairs,
+    ]),
+  ),
+});
+
+export async function generateTestTasks(params: Omit<GenerateItemsParams, "format">) {
+  const { language, analytics } = params;
+
+  const systemPrompt = fillPromptLanguages({
+    learnerLanguage: language,
+    learnerRegion: params.country,
+    template: withItemRules(testTaskPrompt, {
+      field: false,
+      formats: ["typed", "numeric", "order", "matchPairs"],
+      language,
+      languageGoal: false,
+      mock: true,
+      pictures: false,
+      usedSituations: Boolean(params.usedSituations?.length),
+    }),
+  });
+
+  const { provenance, result } = await runObjectTask({
+    analytics,
+    fallbackModels,
+    libraryInput: false,
+    model: examModel,
+    schema: testTaskSchema,
+    serviceTier: params.serviceTier,
+    systemPrompt,
+    task: "generate-items",
+    useFallback: params.useFallback ?? true,
+    userPrompt: buildUserPrompt({ ...params, format: "testTask" }),
+  });
+
+  const items = result.output.items.map((item) =>
+    item.format === "typed" ? { ...item, image: null, visual: null } : item,
+  );
+
+  return { items, provenance };
 }

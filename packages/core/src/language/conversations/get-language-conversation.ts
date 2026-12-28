@@ -17,10 +17,12 @@ export type OwnedConversation = {
 };
 
 export async function findOwnedConversation({
+  connecting = false,
   conversationId,
   organizationId,
   userId,
 }: {
+  connecting?: boolean;
   conversationId: string;
   organizationId?: string;
   userId: string;
@@ -30,7 +32,12 @@ export async function findOwnedConversation({
   }
 
   const found = await db.query.languageConversations.findFirst({
-    where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
+    where: {
+      ...(connecting ? {} : { skillTest: false }),
+      id: conversationId,
+      ...(organizationId && { goal: { organizationId } }),
+      userId,
+    },
     with: { chapter: { columns: { id: true, title: true } }, studyBlock: true },
   });
 

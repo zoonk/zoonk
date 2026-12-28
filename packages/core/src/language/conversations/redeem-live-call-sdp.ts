@@ -93,6 +93,7 @@ async function prepareCreation({
       }),
       transaction.query.languageConversations.findFirst({
         where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
+        with: { skillTest: { columns: { dueAt: true, finishedAt: true } } },
       }),
       readCallNote({ conversationId, now, transaction, userId }),
     ]);
@@ -104,12 +105,23 @@ async function prepareCreation({
       return unchanged({ status: "notFound" as const });
     }
 
+    const test = conversation.skillTest;
+
+    if (test && (test.dueAt <= now || test.finishedAt)) {
+      return unchanged({ status: "conversationEnded" as const });
+    }
+
     const language = conversation.targetLanguage;
     const scripts = getStoredScript(language) ? await loadReadingScripts(userId, transaction) : {};
     const readingScript = getReaderScript({ language, scripts });
 
     const getBuilder = ({ delegates }: Pick<LiveCallProvider, "delegates">) =>
-      getLiveCallBuilder({ delegates, learnerNote, readingScript, row: conversation });
+      getLiveCallBuilder({
+        delegates,
+        learnerNote: test ? undefined : learnerNote,
+        readingScript,
+        row: conversation,
+      });
 
     const chain = providers.filter((provider) => provider.isAvailable());
     const [first] = chain;
