@@ -1,6 +1,20 @@
-import { BriefcaseIcon, PackageIcon, SparklesIcon, UsersIcon } from "lucide-react";
+import { BookOpenIcon, BriefcaseIcon, PackageIcon, SparklesIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ProfileEmpty } from "../profile/profile-empty";
+
+export function NoCourses() {
+  const t = useExtracted();
+
+  return (
+    <ProfileEmpty
+      icon={BookOpenIcon}
+      title={t({
+        description: "On the page of a company that has no courses yet.",
+        message: "No courses yet",
+      })}
+    />
+  );
+}
 
 /** `name` is the company or the product someone can follow to hear of the first one. */
 export function NoJobs({ name }: { name: string }) {

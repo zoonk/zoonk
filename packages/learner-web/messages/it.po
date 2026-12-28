@@ -907,12 +907,6 @@ msgctxt "HO9CY2"
 msgid "No course on this yet."
 msgstr "Non ci sono ancora corsi su questo argomento."
 
-#. On the page of a company that has no courses yet.
-#: src/company/course-finder.tsx
-msgctxt "BDHWkf"
-msgid "No courses yet"
-msgstr "Nessun corso per ora"
-
 #. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
 #: src/company/course-finder.tsx
 msgctxt "xmtnm9"
@@ -1124,6 +1118,12 @@ msgstr "Altri corsi"
 msgctxt "TJ_eKs"
 msgid "How to use {product}"
 msgstr "Come usare {product}"
+
+#. On the page of a company that has no courses yet.
+#: src/company/profile-empties.tsx
+msgctxt "BDHWkf"
+msgid "No courses yet"
+msgstr "Nessun corso per ora"
 
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"
