@@ -57,18 +57,22 @@ import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ChooseLanguageInput
+import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.SeeAiChoiceOutput
 import com.zoonk.schools.api.models.SeeFamilyOutput
 import com.zoonk.schools.api.models.SeeFamilyOutputAdultsInner
 import com.zoonk.schools.api.models.SeeFamilyOutputAskedInner
 import com.zoonk.schools.api.models.SeeFamilyOutputContactsInner
+import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.FamilyDetails
 import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.ui.CodeEntry
 import com.zoonk.schools.ui.CodeKind
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.SchoolLine
 import com.zoonk.schools.ui.cursorHere
 import com.zoonk.schools.ui.relationName
+import com.zoonk.schools.ui.shown
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.UUID
@@ -88,12 +92,12 @@ private val RELATIONS = listOf("mother", "father", "grandmother", "grandfather",
 @Composable
 fun DetailsScreen(
     store: FamilyStore,
-    childId: UUID,
-    childName: String,
+    child: ListChildrenOutputInner,
+    school: WhoAmIOutputSchoolsInner?,
     model: DetailsViewModel,
     onBack: () -> Unit,
 ) {
-    val resource = store.details(childId)
+    val resource = store.details(UUID.fromString(child.id))
     val state by resource.collectShown()
     val scope = rememberCoroutineScope()
     var adding by rememberSaveable { mutableStateOf<Adding?>(null) }
@@ -117,9 +121,12 @@ fun DetailsScreen(
                     .padding(pagePadding()),
                 Arrangement.spacedBy(36.dp),
             ) {
-                PageTitleRow(title)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PageTitleRow(title)
+                    SchoolLine(school?.shown, child.className)
+                }
                 // What went wrong in a sheet is said there.
-                Kept(details, childName, model, model.problem.takeIf { adding == null }) {
+                Kept(details, child.name, model, model.problem.takeIf { adding == null }) {
                     model.startAdding()
                     adding = it
                 }

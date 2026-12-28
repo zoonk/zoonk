@@ -33,7 +33,6 @@
     <string name="school_family_points">%1$s of %2$s</string>
     <!-- [button] Says ahead that a child won't come to school, or comes later. -->
     <string name="school_family_away">Away or late</string>
-    <string name="school_family_away_why">Why</string>
     <!-- Why a child won't be at school. -->
     <string name="school_family_away_sick">Sick</string>
     <!-- A family said their child comes later. -->
@@ -52,7 +51,6 @@
     <string name="school_family_away_asked">The school asked you about this day. Answer their message.</string>
     <string name="school_family_away_already_known">The school already knows about that day.</string>
     <string name="school_family_away_no_classes">There’s no school on those days.</string>
-    <string name="school_family_teachers">Write to a teacher</string>
     <string name="school_family_yours">Your family</string>
     <string name="school_family_reach">How we reach you</string>
     <string name="school_family_reach_off">Messages don’t arrive here</string>

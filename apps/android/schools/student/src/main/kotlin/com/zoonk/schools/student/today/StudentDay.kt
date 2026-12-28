@@ -25,6 +25,7 @@ import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.labelCased
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AssignmentKind
 import com.zoonk.schools.api.models.DayItem
@@ -105,7 +106,9 @@ fun ColumnScope.StudentDay(
     }
 
     if (day.events.isNotEmpty()) {
-        DayRows(day.events) { DayRow(it.title, ZoonkR.drawable.ic_calendar_month, showNearDay(it.day.toJavaLocalDate(), today)) }
+        DayRows(day.events) {
+            DayRow(it.title, ZoonkR.drawable.ic_calendar_month, showNearDay(it.day.toJavaLocalDate(), today).labelCased(currentLocale()))
+        }
     }
     val due = if (isAwayFirst) listOfNotNull(first) + day.due else day.due
     DaySection(stringResource(R.string.school_today_to_do), due) { ItemRow(it, opener, end = dueDay(it), hasLetter = it.hasWords) }

@@ -777,7 +777,6 @@ msgid "No more new mind maps for now."
 msgstr "지금은 새 마인드맵을 더 만들 수 없어요."
 
 #. On a student's face. The variable is the student.
-#. Read by a screen reader on a student's face. %1$s is the student.
 msgctxt "CMfrjP"
 msgid "Write a note about {arg1}"
 msgstr "{arg1} 학생에 대한 메모 쓰기"
@@ -1336,7 +1335,6 @@ msgid "Pause another goal to start one of these."
 msgstr "이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요."
 
 #. On a class: how much of the year's curriculum was taught, such as 40%.
-#. For screen readers, on a class: how much of the year's curriculum was taught. %1$s is a share, such as 40%.
 msgctxt "NWXnui"
 msgid "{arg1} taught"
 msgstr "{arg1} 진행함"
@@ -1654,12 +1652,10 @@ msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "전체 {arg2}개 중 **{arg1}**개 남음"
 
-#. A class whose attendance nobody took yet. %1$s is the class.
 msgctxt "TLQP9p"
 msgid "Attendance not taken, {arg1}"
 msgstr "출석을 아직 안 불렀어요: {arg1}"
 
-#. A family's page, when no school asks them anything.
 msgctxt "TZ5-_r"
 msgid "Nothing to do today"
 msgstr "오늘은 하실 일이 없습니다"
@@ -2212,7 +2208,6 @@ msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plus가 아직 활성화되지 않았어요. 앱에 다시 들어오면 다시 시도할게요."
 
 #. A student's days this term.
-#. A student's days this term, read by a screen reader.
 msgctxt "bcREKg"
 msgid "{count, plural, one {# here} other {# here}}"
 msgstr "{count, plural, other {출석 #일}}"
@@ -3055,11 +3050,6 @@ msgstr "아직 레슨 마인드맵이 없어요"
 msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "녹음을 누르고 마이크 사용을 허용해 주세요."
-
-#. Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning.
-msgctxt "ttV3ZS"
-msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
-msgstr "{count, plural, other {성취기준 {arg2}개 중 {arg1}개를 알고, {arg3}개를 배우는 중}}"
 
 #. To a student who asked for a person: the one adult at school who knows now.
 msgctxt "tvhGvE"

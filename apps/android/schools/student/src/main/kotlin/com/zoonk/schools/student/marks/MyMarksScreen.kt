@@ -58,6 +58,7 @@ import com.zoonk.schools.student.study.ReadPage
 import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DaySection
 import com.zoonk.schools.ui.PageColumn
+import com.zoonk.schools.ui.ResultText
 import com.zoonk.schools.ui.TopCard
 import com.zoonk.schools.ui.YearResult
 import com.zoonk.schools.ui.readName
@@ -185,30 +186,6 @@ private fun NewestTest(
             OutlinedButton(onClick = { navigator.open(TestResultPage(test.assignmentId, test.title)) }) {
                 Text(stringResource(R.string.school_marks_see_why))
             }
-        }
-    }
-}
-
-/** A result, with the letter that stands for its number where the place has them. */
-@Composable
-private fun ResultText(
-    scale: MarkScale?,
-    value: Double?,
-) {
-    val mark = value?.let { scale?.show(it, currentLocale()) }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        val number = mark?.number
-        val label = mark?.label
-        val strong = MaterialTheme.typography.titleSmall.withTabularFigures()
-        if (number != null && label != null) {
-            Text(
-                number,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
-            )
-            Text(label, style = strong)
-        } else {
-            Text(number ?: label ?: "–", style = strong)
         }
     }
 }

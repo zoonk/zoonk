@@ -777,7 +777,6 @@ msgid "No more new mind maps for now."
 msgstr "現在、新しいマインドマップはこれ以上作成できません。"
 
 #. On a student's face. The variable is the student.
-#. Read by a screen reader on a student's face. %1$s is the student.
 msgctxt "CMfrjP"
 msgid "Write a note about {arg1}"
 msgstr "{arg1}さんについてメモを書く"
@@ -1336,7 +1335,6 @@ msgid "Pause another goal to start one of these."
 msgstr "別の目標を一時停止すると、これらの目標のいずれかを始められます。"
 
 #. On a class: how much of the year's curriculum was taught, such as 40%.
-#. For screen readers, on a class: how much of the year's curriculum was taught. %1$s is a share, such as 40%.
 msgctxt "NWXnui"
 msgid "{arg1} taught"
 msgstr "{arg1}実施済み"
@@ -1654,12 +1652,10 @@ msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "残り**{arg1}** / {arg2}"
 
-#. A class whose attendance nobody took yet. %1$s is the class.
 msgctxt "TLQP9p"
 msgid "Attendance not taken, {arg1}"
 msgstr "出席がまだです：{arg1}"
 
-#. A family's page, when no school asks them anything.
 msgctxt "TZ5-_r"
 msgid "Nothing to do today"
 msgstr "今日していただくことはありません"
@@ -2212,7 +2208,6 @@ msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plusはまだ有効になっていません。アプリに戻ったときにもう一度試します。"
 
 #. A student's days this term.
-#. A student's days this term, read by a screen reader.
 msgctxt "bcREKg"
 msgid "{count, plural, one {# here} other {# here}}"
 msgstr "{count, plural, other {出席#日}}"
@@ -3055,11 +3050,6 @@ msgstr "レッスンのマップはまだありません"
 msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "「録音する」を押して、マイクを許可してください。"
-
-#. Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning.
-msgctxt "ttV3ZS"
-msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
-msgstr "{count, plural, other {全{arg2}スキル中、習得{arg1}、学習中{arg3}}}"
 
 #. To a student who asked for a person: the one adult at school who knows now.
 msgctxt "tvhGvE"

@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -20,14 +20,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMessage
-import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.format.labelCased
 import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.schools.R
@@ -38,8 +36,11 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
-import com.zoonk.schools.ui.schoolSubject
+import com.zoonk.schools.ui.showClockTime
+import com.zoonk.schools.ui.showNearDay
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toJavaLocalDate
+import java.time.LocalDate
 import com.zoonk.android.R as ZoonkR
 
 /** A teacher's classes in one list, or a school's by grade, at the school the menu shows. */
@@ -71,15 +72,16 @@ private fun Classes(
     if (list.classes.isEmpty()) {
         return StatusMessage(ZoonkR.drawable.ic_group, stringResource(R.string.school_classes_none), description = null) {}
     }
-    val language = currentLocale().language
+    val locale = currentLocale()
     val yours = stringResource(R.string.school_classes_yours)
-    val groups = remember(list, language, yours) { list.toGroups(language, yours) }
+    val nobody = stringResource(R.string.school_classes_nobody)
+    val groups = remember(list, locale, yours, nobody) { list.toGroups(locale.language, yours, nobody) }
     PageColumn(gap = 28.dp) {
         PageTitleRow(stringResource(R.string.school_place_classes))
         groups.forEach { group ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 group.name?.let { SectionHeader(it) }
-                DayRows(group.rows) { row -> ClassLine(row, onOpen = { onOpen(ClassPage(row.classId, row.name, row.subjectId)) }) }
+                DayRows(group.rows) { row -> ClassLine(row, list.today?.toJavaLocalDate()) { onOpen(ClassPage(row.classId, row.name)) } }
             }
         }
     }
@@ -88,20 +90,24 @@ private fun Classes(
 @Composable
 private fun ClassLine(
     row: ClassRow,
+    today: LocalDate?,
     onOpen: () -> Unit,
 ) {
     val students = pluralStringResource(R.plurals.school_classes_students, row.students, row.students)
+    val next =
+        if (row.next == null || today == null) {
+            null
+        } else {
+            stringResource(
+                R.string.school_classes_next,
+                showNearDay(row.next.day.toJavaLocalDate(), today),
+                showClockTime(row.next.starts),
+            ).labelCased(currentLocale())
+        }
     ListRow(
         headline = { Text(row.name) },
         onClick = onOpen,
-        leading = row.subjectKey?.let { { SubjectGlyph(schoolSubject(it)) } },
-        supporting = { Text(factsLine(row.subjectName, students)) },
-        meta =
-            row.progress?.let { share ->
-                {
-                    val said = stringResource(R.string.school_classes_taught, formatPercent(share.toDouble(), currentLocale()))
-                    Meter(share, Modifier.width(72.dp), contentDescription = said)
-                }
-            },
+        supporting = { Text(factsLine(row.about, students)) },
+        meta = next?.let { { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) } },
     )
 }

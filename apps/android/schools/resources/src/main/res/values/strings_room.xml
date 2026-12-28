@@ -3,7 +3,10 @@
     <!-- A teacher asks the whole class at once. -->
     <string name="school_room_ask">Ask everyone</string>
     <string name="school_room_skills">Skills</string>
-    <string name="school_room_nothing">Pick a course for this class first. Its questions show up here.</string>
+    <string name="school_room_nothing">Plan this class’s first lesson, and its questions show up here.</string>
+    <string name="school_room_plans">Lesson plans</string>
+    <string name="school_room_create">Create a lesson with questions</string>
+    <string name="school_room_show_lesson">Show a lesson</string>
     <!-- [start-button] Starts asking a class questions. -->
     <string name="school_room_start">Start</string>
     <!-- Paper cards a class holds up to answer. -->

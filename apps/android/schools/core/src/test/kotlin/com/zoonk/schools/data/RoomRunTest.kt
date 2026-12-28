@@ -10,7 +10,7 @@ import kotlin.time.Instant
 private fun room(testId: String? = null): RoomToAsk =
     ApiJson.decodeFromString(
         """{"classId":"c","className":"6A","classSubjectId":"s","day":"2026-12-24","hasProjector":false,"languages":["en"],"offersCards":true,
-        "place":"US-OR","seenBy":"t","students":[],"subjects":[],"teams":[],"lessons":[],"skills":[],
+        "place":"US-OR","seenBy":"t","students":[],"subjects":[],"teams":[],"lessons":[],"skills":[],"topics":[],
         "set":{"sealed":"x","skillId":"k","title":"Ratios"${testId?.let { ",\"testId\":\"$it\"" }.orEmpty()},"questions":[${
             "abcdef".toList().joinToString {
                 """{"context":null,"image":null,"visual":null,"id":"$it","isTrueFalse":false,"language":"en","options":["one","two","three"],

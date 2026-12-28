@@ -33,7 +33,7 @@ import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.schools.R
-import com.zoonk.schools.api.models.SeeClassOutputNoteKindsInner
+import com.zoonk.schools.api.models.SeeNotesOutputKindsInner
 import com.zoonk.schools.data.NewNote
 import com.zoonk.schools.ui.shownName
 import com.zoonk.android.R as ZoonkR
@@ -68,7 +68,7 @@ internal fun SaysNotes(
 internal fun QuickNote(
     personId: String,
     name: String,
-    kinds: List<SeeClassOutputNoteKindsInner>,
+    kinds: List<SeeNotesOutputKindsInner>,
     hasFamilies: Boolean,
     model: NoteViewModel,
     onClose: () -> Unit,

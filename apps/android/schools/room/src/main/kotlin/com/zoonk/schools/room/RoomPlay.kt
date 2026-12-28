@@ -134,9 +134,10 @@ private fun QuestionView(
                 RoomQuestionView(
                     run.question,
                     isShown = asked.isShown,
-                    bars = if (asked.isShown && !run.countsTables) asked.bars(run.question) else null,
+                    // Hands nobody counted say nothing.
+                    bars = if (asked.isShown && !run.countsTables && asked.answered > 0) asked.bars(run.question) else null,
                     count =
-                        if (run.usesCards || run.isRace) {
+                        if (run.usesCards || run.isRace || asked.isShown) {
                             null
                         } else {
                             { choice ->

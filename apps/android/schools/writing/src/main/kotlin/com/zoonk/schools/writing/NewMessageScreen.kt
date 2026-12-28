@@ -37,10 +37,12 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -53,6 +55,7 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.MessageAsks
 import com.zoonk.schools.api.models.MessageAsksChoice
 import com.zoonk.schools.api.models.MessageAsksKind
+import com.zoonk.schools.api.models.SchoolAreaAction
 import com.zoonk.schools.api.models.SeeRecipientsOutput
 import com.zoonk.schools.api.models.SeeRecipientsOutputStudentsInner
 import com.zoonk.schools.app.SchoolsContainer
@@ -61,6 +64,8 @@ import com.zoonk.schools.data.WrittenTo
 import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.SentMessagePage
+import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.NobodyToWrite
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
 
@@ -79,7 +84,10 @@ internal enum class Asks(
     Choice(R.string.school_writing_asks_choice),
 }
 
-/** Writes to families. It starts with the fewest it could be for, and the whole class is one tap away. */
+/**
+ * Writes to families. From a student's page it's for that family alone, and from a class it starts with the fewest it could be for,
+ * with the whole class one tap away.
+ */
 @Composable
 internal fun NewMessageScreen(
     page: NewMessagePage,
@@ -105,7 +113,29 @@ internal fun NewMessageScreen(
         val resource = remember(classId) { app.writing.recipients(classId) }
         val state by resource.collectShown()
         val scope = rememberCoroutineScope()
-        ResourceScaffold(state, back, onRetry = { scope.launch { resource.refresh() } }, onGoHome = back) { Writing(page, it, model, back) }
+        ResourceScaffold(state, back, onRetry = { scope.launch { resource.refresh() } }, onGoHome = back) { recipients ->
+            val unreached = recipients.students.firstOrNull { it.personId == page.personId && it.adults.isEmpty() }
+            if (unreached == null) Writing(page, recipients, model, back) else Unreached(unreached.name, recipients.className, back)
+        }
+    }
+}
+
+/** In place of a box whose words would reach nobody. */
+@Composable
+private fun Unreached(
+    name: String,
+    className: String,
+    onBack: () -> Unit,
+) {
+    val canAdd =
+        LocalPeopleHere.current.school
+            ?.areas
+            ?.get("contacts") == SchoolAreaAction.CHANGE
+    PageScaffold(onBack, columnWidth = COLUMN) { bars ->
+        Column(Modifier.padding(bars).centeredColumn(COLUMN).padding(pagePadding()), Arrangement.spacedBy(28.dp)) {
+            PageHeader(name, className)
+            NobodyToWrite(canAdd)
+        }
     }
 }
 
@@ -127,7 +157,12 @@ private fun Writing(
 ) {
     val students = recipients?.students.orEmpty()
     val groups = recipients?.groups.orEmpty()
-    var who by rememberSaveable { mutableStateOf(if (page.personId != null) SOME else groups.firstOrNull()?.id ?: SOME) }
+    val reached = students.filter { it.adults.isNotEmpty() }.map { it.personId }
+    val isForOne = page.personId != null
+    var who by rememberSaveable {
+        val first = groups.firstOrNull { group -> group.personIds.any { it in reached } }
+        mutableStateOf(if (isForOne) SOME else first?.id ?: SOME)
+    }
     var picked by rememberSaveable { mutableStateOf(listOfNotNull(page.personId)) }
     var asks by rememberSaveable { mutableStateOf(Asks.Nothing) }
     var options by rememberSaveable { mutableStateOf(listOf("", "")) }
@@ -144,7 +179,8 @@ private fun Writing(
     val given = options.map { it.trim() }.filter { it.isNotEmpty() }
     val classId = page.classId
     val canSend =
-        words.text.isNotBlank() && (classId == null || chosen.isNotEmpty()) && (asks != Asks.Choice || given.size >= FEWEST_OPTIONS)
+        words.text.isNotBlank() && (classId == null || people.any { it.adults.isNotEmpty() }) &&
+            (asks != Asks.Choice || given.size >= FEWEST_OPTIONS)
     val send = {
         val to = if (classId == null) WrittenTo.School(page.schoolId) else WrittenTo.Class(classId, chosen.takeIf { who != ALL })
         model.send(
@@ -173,8 +209,13 @@ private fun Writing(
                 .padding(pagePadding()),
             Arrangement.spacedBy(28.dp),
         ) {
-            PageTitleRow(stringResource(R.string.school_writing_new))
-            if (recipients != null) {
+            val forOne = people.singleOrNull()?.takeIf { isForOne }
+            if (forOne == null) {
+                PageTitleRow(stringResource(R.string.school_writing_new))
+            } else {
+                PageHeader(formatList(forOne.adults, currentLocale()), factsLine(forOne.name, recipients?.className))
+            }
+            if (recipients != null && !isForOne) {
                 WhoFor(recipients, who, picked, onWho = { who = it }) {
                     picked = it
                     who = SOME
@@ -201,7 +242,7 @@ private fun Writing(
                 }
             }
             if (asks == Asks.Choice) OptionFields(options) { options = it }
-            Delivery(people, isPicked = who == SOME && people.isNotEmpty())
+            Delivery(people, isPicked = !isForOne && who == SOME && people.isNotEmpty())
         }
     }
 }
@@ -237,7 +278,7 @@ private fun Delivery(
 ) {
     val locale = currentLocale()
     val languages = people.flatMap { it.languages }.distinct()
-    val silent = people.filter { it.languages.isEmpty() }
+    val silent = people.filter { it.adults.isEmpty() }
     if (!isPicked && languages.size <= 1 && silent.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (isPicked) Text(formatList(people.map { it.name }, locale), style = MaterialTheme.typography.bodyMedium)

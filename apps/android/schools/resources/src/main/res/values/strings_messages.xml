@@ -4,6 +4,8 @@
     <string name="school_messages_none">No messages yet</string>
     <!-- A message nobody read yet. -->
     <string name="school_messages_new">New</string>
+    <!-- Before the last message of a conversation in a list, when the reader wrote it. -->
+    <string name="school_messages_you">You:</string>
     <!-- A message went to every family of the school. -->
     <string name="school_messages_to_school">Whole school</string>
     <!-- A message went to every family of one class. %1$s is the class, such as 7B. -->
@@ -18,6 +20,8 @@
     <string name="school_messages_kept">The school keeps these messages.</string>
     <string name="school_messages_failed">That didn’t get through. Try again.</string>
     <string name="school_messages_nobody">Nobody in this family gets messages now. The office can change that.</string>
+    <string name="school_messages_add_email">Nobody in this family gets messages yet. Add an email.</string>
+    <string name="school_messages_ask_email">Nobody in this family gets messages yet. Ask the office to add an email.</string>
     <!-- A message to a family reached nobody. -->
     <string name="school_messages_not_arrived">Didn’t arrive</string>
     <string name="school_messages_on_its_way">On its way</string>

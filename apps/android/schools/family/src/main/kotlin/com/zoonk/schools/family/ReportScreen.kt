@@ -37,21 +37,24 @@ import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.MarkScale
 import com.zoonk.schools.api.models.OpenReportOutput
-import com.zoonk.schools.api.models.PaperFactsStudentsInner
 import com.zoonk.schools.api.models.SharedPart
 import com.zoonk.schools.api.models.SharedSubject
 import com.zoonk.schools.api.models.SharedTerm
 import com.zoonk.schools.api.models.SharedTest
+import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.data.share
 import com.zoonk.schools.data.show
 import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DayRows
+import com.zoonk.schools.ui.SchoolLine
 import com.zoonk.schools.ui.YearResult
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.schoolSubject
+import com.zoonk.schools.ui.shown
 import com.zoonk.schools.ui.writtenIn
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -81,7 +84,8 @@ private fun OpenReportOutput.said(
 fun ReportScreen(
     store: FamilyStore,
     childId: UUID,
-    childName: String,
+    child: ListChildrenOutputInner,
+    school: WhoAmIOutputSchoolsInner?,
     output: AudioOutput,
     onOpenPaper: (title: String) -> Unit,
     onBack: () -> Unit,
@@ -90,10 +94,10 @@ fun ReportScreen(
     val state by resource.collectShown()
     val scope = rememberCoroutineScope()
 
-    ResourceScaffold(state, onBack, onRetry = { scope.launch { resource.refresh() } }, onGoHome = onBack) { child ->
-        val title = stringResource(R.string.school_family_report, childName)
+    ResourceScaffold(state, onBack, onRetry = { scope.launch { resource.refresh() } }, onGoHome = onBack) { details ->
+        val title = stringResource(R.string.school_family_report, child.name)
         PageScaffold(onBack = onBack, title = { Text(title) }, columnWidth = FAMILY_WIDTH) { padding ->
-            val report = child.report
+            val report = details.report
             if (report == null) {
                 NotFoundMessage(onBack, Modifier.padding(padding))
             } else {
@@ -104,7 +108,7 @@ fun ReportScreen(
                         .centeredColumn(FAMILY_WIDTH)
                         .padding(pagePadding()),
                     Arrangement.spacedBy(36.dp),
-                ) { Report(report, title, output, onOpenPaper) }
+                ) { Report(report, title, { SchoolLine(school?.shown, child.className) }, output, onOpenPaper) }
             }
         }
     }
@@ -114,16 +118,19 @@ fun ReportScreen(
 private fun Report(
     report: OpenReportOutput,
     title: String,
+    from: @Composable () -> Unit,
     output: AudioOutput,
     onOpenPaper: (title: String) -> Unit,
 ) {
     val language = currentLocale().language
     val term = report.terms.firstOrNull()
-    val student = report.paper.students.firstOrNull()
     val heard = term?.subjects.orEmpty().mapNotNull { report.said(term!!, it) }
 
-    PageTitleRow(title, verticalAlignment = Alignment.CenterVertically) {
-        heard.firstOrNull()?.let { first -> ReadAloudButton(output, first.language, heard.map { it.words }) }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        PageTitleRow(title, verticalAlignment = Alignment.CenterVertically) {
+            heard.firstOrNull()?.let { first -> ReadAloudButton(output, first.language, heard.map { it.words }) }
+        }
+        from()
     }
     YearResult(report.paper, report.scale) { subject, year ->
         ListRow(
@@ -134,7 +141,7 @@ private fun Report(
     }
     if (term != null) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (student?.saysYear == true) SectionHeader(term.name.readName(language, report.paper.languages))
+            TermHeading(report, term, saysPass = true)
             Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
                 term.subjects.forEach { SubjectReport(report, it, report.said(term, it)) }
             }
@@ -147,6 +154,7 @@ private fun Report(
             Text(home.ask, style = MaterialTheme.typography.titleMedium.writtenIn(home.language))
         }
     }
+    report.terms.drop(1).forEach { TermMarks(report, it, saysPass = false) }
     if (report.tests.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionHeader(stringResource(R.string.school_family_tests))
@@ -196,8 +204,6 @@ private fun SharedTestRow(test: SharedTest) {
         }
     }
 }
-
-private val PaperFactsStudentsInner.saysYear get() = outcome != null || subjects.any { it.year != null }
 
 @Composable
 private fun MarkText(words: String) {

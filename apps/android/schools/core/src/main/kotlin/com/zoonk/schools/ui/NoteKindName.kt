@@ -3,11 +3,11 @@ package com.zoonk.schools.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.zoonk.schools.R
-import com.zoonk.schools.api.models.SeeClassOutputNoteKindsInner
+import com.zoonk.schools.api.models.SeeNotesOutputKindsInner
 
 /** What a note says happened: the school's own words, or ours. */
 @Composable
-fun SeeClassOutputNoteKindsInner.shownName(): String =
+fun SeeNotesOutputKindsInner.shownName(): String =
     name ?: when (key) {
         "goodToKnow" -> stringResource(R.string.school_note_good_to_know)
         "helped" -> stringResource(R.string.school_note_helped)

@@ -20,7 +20,6 @@
     <string name="school_unsent_stay">Stay</string>
     <!-- Read by a screen reader after a school's name, on the button that lists a person's schools. -->
     <string name="school_menu_open">, open another school</string>
-    <string name="school_menu_have_code">I have a code</string>
     <string name="school_cancel">Cancel</string>
     <string name="school_log_out">Log out</string>
     <string name="school_log_out_everywhere">Log out everywhere</string>

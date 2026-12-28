@@ -3,10 +3,14 @@
     <string name="school_attendance_title">Who’s missing?</string>
     <!-- %1$s is a class. -->
     <string name="school_attendance_not_saved">%1$s’s attendance couldn’t be saved. Take it again.</string>
-    <!-- How many students are here, of how many in the class. -->
+    <!-- How many students are missing, of how many in the class. -->
+    <string name="school_attendance_missing">%1$d of %2$d</string>
+    <!-- How many answered or were seen, of how many. -->
     <string name="school_attendance_here">%1$d of %2$d</string>
     <!-- [button] Ends what a person was doing and closes it. -->
     <string name="school_attendance_done">Done</string>
+    <!-- Opens what everyone with these students must know, such as an allergy. -->
+    <string name="school_attendance_alerts">Health alerts</string>
     <!-- Opens the other reasons a student isn't in class. -->
     <string name="school_attendance_why">Why…</string>
     <string name="school_attendance_not_taken">Not taken yet</string>

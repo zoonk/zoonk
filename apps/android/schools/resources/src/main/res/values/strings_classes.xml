@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Over the classes someone teaches, when they also see their school's others. -->
     <string name="school_classes_yours">Your classes</string>
     <string name="school_classes_none">You don’t have a class yet</string>
@@ -7,21 +7,33 @@
         <item quantity="one">%d student</item>
         <item quantity="other">%d students</item>
     </plurals>
-    <!-- For screen readers, on a class: how much of the year's curriculum was taught. %1$s is a share, such as 40%. -->
-    <string name="school_classes_taught">%1$s taught</string>
+    <!-- A subject that has no teacher. -->
+    <string name="school_classes_nobody">Nobody yet</string>
+    <!-- [date-and-time] A day and the time a class starts, such as Thursday at 9:00. -->
+    <string name="school_classes_next">%1$s at %2$s</string>
     <string name="school_class_subjects">Subjects</string>
+    <!-- [button] A teacher gives a class something to do. -->
+    <string name="school_class_give">Give work</string>
+    <!-- [button] Starts a test for many classes at once. -->
+    <string name="school_class_new_test">New test</string>
+    <string name="school_class_give_practice">Give practice</string>
+    <!-- [button] Asks the whole class questions on a skill some students are missing. -->
+    <string name="school_class_practice_together">Practice with the class</string>
+    <string name="school_class_needs_hand">Needs a hand</string>
+    <plurals name="school_class_more_students">
+        <item quantity="one">%d more</item>
+        <item quantity="other">%d more</item>
+    </plurals>
     <!-- [school-need] A class nobody was put in yet. -->
     <string name="school_class_no_students">No students yet</string>
     <!-- What some students answered: %1$s is what they were asked and %2$s the wrong answer they all gave. -->
     <string name="school_class_they_said">%1$s They said %2$s</string>
     <string name="school_class_two_wrong">Two wrong answers in a row</string>
-    <!-- Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning. -->
-    <plurals name="school_class_knows">
-        <item quantity="one">Knows %1$d of %2$d skill, learning %3$d</item>
-        <item quantity="other">Knows %1$d of %2$d skills, learning %3$d</item>
-    </plurals>
     <string name="school_student_good_to_know">Good to know</string>
-    <string name="school_student_knows">What they know</string>
+    <!-- How many of the skills a student met in one subject they know now. -->
+    <string name="school_student_knows" tools:ignore="PluralsCandidate">Knows %1$d of %2$d skills</string>
+    <!-- Before the name of a skill a student doesn't know yet. -->
+    <string name="school_student_still_learning">Still learning:</string>
     <!-- Over how one child has learned to write so far. -->
     <string name="school_student_writing">Writing</string>
     <!-- For TalkBack: a photo of the page a child wrote on. -->
@@ -29,21 +41,12 @@
     <!-- A switch: whether a child's family can see the page they wrote, with what they can do now. -->
     <string name="school_student_family_sees">Their family can see it</string>
     <string name="school_student_days">Days at school</string>
-    <!-- A student's days this term. -->
-    <plurals name="school_student_days_away">
-        <item quantity="one">%d away</item>
-        <item quantity="other">%d away</item>
-    </plurals>
-    <!-- A student's days this term. -->
-    <plurals name="school_student_days_late">
-        <item quantity="one">%d late</item>
-        <item quantity="other">%d late</item>
-    </plurals>
-    <!-- A student's days this term, read by a screen reader. -->
-    <plurals name="school_student_days_here">
-        <item quantity="one">%d here</item>
-        <item quantity="other">%d here</item>
-    </plurals>
+    <!-- On a student's page, when they came every day of this term, and on time. -->
+    <string name="school_student_here_every_day">Here every day</string>
+    <!-- Beside a day: a student didn't come to school then. -->
+    <string name="school_student_was_away">Was away</string>
+    <!-- Shows every day a student missed. %1$d is how many. -->
+    <string name="school_student_all_days">Show all %1$d</string>
     <string name="school_student_notes">Teachers’ notes</string>
     <string name="school_student_add_note">Add a note</string>
     <string name="school_student_family">Family</string>
@@ -58,8 +61,6 @@
     <string name="school_relation_guardian">Guardian</string>
     <string name="school_relation_mother">Mother</string>
     <string name="school_relation_uncle">Uncle</string>
-    <!-- Read by a screen reader on a student's face. %1$s is the student. -->
-    <string name="school_note_about">Write a note about %1$s</string>
     <string name="school_note_what">What happened?</string>
     <string name="school_note_more">Say more</string>
     <string name="school_note_who_reads">Who can read it</string>

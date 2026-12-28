@@ -36,13 +36,14 @@ data class PilePage(
     override val isTask get() = true
 }
 
-/** Asking a whole class, with cards or by a show of hands. [testId] asks a test it was given. */
+/** Asking a whole class, with cards or by a show of hands. [testId] asks a test it was given, and [skillId] starts on one skill. */
 @Serializable
 data class RoomPage(
     val classId: String,
     val className: String,
     val classSubjectId: String? = null,
     val testId: String? = null,
+    val skillId: String? = null,
 ) : SchoolPage {
     override val isTask get() = true
 }

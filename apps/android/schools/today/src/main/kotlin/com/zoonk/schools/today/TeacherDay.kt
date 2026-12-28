@@ -2,6 +2,7 @@ package com.zoonk.schools.today
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,9 +23,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
@@ -38,14 +43,17 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.labelCased
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.ClassState
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInnerRollTaken
 import com.zoonk.schools.api.models.ListTodayOutputNext
 import com.zoonk.schools.api.models.ListTodayOutputSchoolsInner
 import com.zoonk.schools.api.models.RoundTestToGive
+import com.zoonk.schools.api.models.UntakenRoll
 import com.zoonk.schools.data.RollOnPhone
 import com.zoonk.schools.data.Waiting
 import com.zoonk.schools.data.at
@@ -54,6 +62,7 @@ import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DayRow
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaySection
 import com.zoonk.schools.ui.SavedOnPhone
 import com.zoonk.schools.ui.SchoolCrest
@@ -64,7 +73,8 @@ import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.schoolSubject
 import com.zoonk.schools.ui.showClockTime
-import com.zoonk.schools.ui.showComingDay
+import com.zoonk.schools.ui.showNearDay
+import com.zoonk.schools.ui.showPastDay
 import kotlinx.datetime.toJavaLocalDate
 import java.time.Instant
 import java.time.LocalDate
@@ -97,13 +107,21 @@ internal fun TeacherDay(
             ?.firstOrNull { it.id == id }
             ?.shown
     }
+    val dayAt = { id: String ->
+        now.atZone(ZoneId.of(today.schools.firstOrNull { it.id == id }?.timeZone ?: "UTC")).toLocalDate()
+    }
     val clocks = clockNames(today.schools, now)
     // A test an office gave them comes first, unless a class is on. Choosing how is the web's own page.
     val roundTests = today.roundTests.takeUnless { isOffline }.orEmpty()
     val firstTest = roundTests.firstOrNull().takeUnless { day.current.any { it.hasBegun(now) } }
     val waitingTests = roundTests.filter { it !== firstTest }
-    val toCheck =
-        day.untaken.size + today.newcomers.size + today.fixedTests.size + today.toCheck.size + waitingTests.size
+    // Once the day's classes are over, one that still owes its attendance takes their place.
+    val owed = day.untaken.take(if (day.current.isEmpty()) 1 else 0)
+    val shown = day.current + owed
+    val untaken =
+        (day.untaken - owed.toSet()).map { UntakenRoll(it.classId, it.className, it.day, it.schoolId, it.roll?.slot ?: 1) } + today.untaken
+    val toCheck = untaken.size + today.newcomers.size + today.fixedTests.size + today.toCheck.size + waitingTests.size
+    val nameOf = nameLessons(today.meetings, currentLocale().language)
     val next = today.next
 
     val openClass = { meeting: ListTodayOutputMeetingsInner ->
@@ -118,10 +136,17 @@ internal fun TeacherDay(
 
     firstTest?.let { RoundTestCard(it, schoolOf(it.schoolId)) }
 
-    day.current.forEach { meeting ->
+    shown.forEach { meeting ->
         ClassCard(
             meeting,
             schoolOf(meeting.schoolId),
+            isOver = meeting in owed,
+            // With none of our plans a class has its topic and its page.
+            planId =
+                meeting.plans
+                    .firstOrNull()
+                    ?.id
+                    ?.takeIf { !isOffline && today.schools.any { it.id == meeting.schoolId && it.hasLessons } },
             // Kept attendance goes by itself when there's a signal. The diary doesn't.
             step = stepOf(meeting, now).takeUnless { it == DayStep.HowItWent && isOffline },
             onAttendance = { takeAttendance(meeting) },
@@ -135,22 +160,36 @@ internal fun TeacherDay(
         HowItWentSheet(about, howItWent, takesPhotos, onClose = { aboutKey = null })
     }
 
-    if (day.current.isEmpty() && next != null) {
-        val zone = today.schools.firstOrNull { it.id == next.schoolId }?.timeZone ?: "UTC"
-        NextClassCard(next, schoolOf(next.schoolId), now.atZone(ZoneId.of(zone)).toLocalDate())
+    if (shown.isEmpty() && next != null) {
+        NextClassCard(
+            next,
+            schoolOf(next.schoolId),
+            dayAt(next.schoolId),
+            planId =
+                next.plans
+                    .firstOrNull()
+                    ?.id
+                    ?.takeIf { !isOffline && today.schools.any { it.id == next.schoolId && it.hasLessons } },
+            onOpen = { navigator.open(ClassPage(next.classId, next.className, next.classSubjectId)) }.takeUnless { isOffline },
+        )
     }
 
-    if (day.current.isEmpty() && next == null && day.later.isEmpty() && toCheck == 0 && firstTest == null && !hasMore) {
-        Text(
-            stringResource(if (today.hasClasses) R.string.school_today_no_classes else R.string.school_today_nothing_waiting),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
+    if (shown.isEmpty() && next == null && day.later.isEmpty() && toCheck == 0 && firstTest == null && !hasMore) {
+        if (today.hasClasses || isOffline) {
+            Text(
+                stringResource(R.string.school_today_no_classes),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        } else {
+            WholeSchool()
+        }
     }
 
     DaySection(stringResource(R.string.school_today_later), day.later) { meeting ->
         MeetingRow(
             meeting,
+            name = nameOf(meeting),
             clock = clocks[meeting.schoolId],
             clashes = today.meetings.any { it.key != meeting.key && overlaps(it, meeting) },
             school = schoolOf(meeting.schoolId),
@@ -158,16 +197,31 @@ internal fun TeacherDay(
         )
     }
 
-    ToCheck(today, day.untaken, waitingTests, takeAttendance)
+    ToCheck(today, untaken, waitingTests, isAlone = firstTest == null, dayAt) {
+        navigator.open(AttendancePage(it.classId, it.day.toString(), it.slot))
+    }
+}
+
+/** Whoever runs a school without teaching has its day on the web, which the phone can't read, so it never says nothing waits. */
+@Composable
+private fun WholeSchool() {
+    val openSchoolPage = rememberOpenSchoolPage()
+    DayRows(listOf(stringResource(R.string.school_today_whole_school))) {
+        DayRow(it, ZoonkR.drawable.ic_school, inBrowser = true, onOpen = { openSchoolPage("today") })
+    }
 }
 
 /** Attendance is taken here. The rest is read on the web's own pages. */
 @Composable
 private fun ToCheck(
     today: ListTodayOutput,
-    untaken: List<ListTodayOutputMeetingsInner>,
+    /** Each on its day, by its school's clock. */
+    untaken: List<UntakenRoll>,
     roundTests: List<RoundTestToGive>,
-    onAttendance: (ListTodayOutputMeetingsInner) -> Unit,
+    /** Nothing more urgent is above it. */
+    isAlone: Boolean,
+    dayAt: (schoolId: String) -> LocalDate,
+    onAttendance: (UntakenRoll) -> Unit,
 ) {
     val locale = currentLocale()
     val openSchoolPage = rememberOpenSchoolPage()
@@ -186,8 +240,9 @@ private fun ToCheck(
             untaken.map {
                 {
                     DayRow(
-                        stringResource(R.string.school_today_attendance_missing, it.className),
+                        stringResource(R.string.school_today_attendance_for, showRollDay(it.day.toJavaLocalDate(), dayAt(it.schoolId))),
                         R.drawable.ic_assignment,
+                        it.className,
                         onOpen = { onAttendance(it) },
                     )
                 }
@@ -226,8 +281,20 @@ private fun ToCheck(
                     )
                 }
             }
-    DaySection(stringResource(R.string.school_today_waiting), rows) { it() }
+    DaySection(stringResource(if (isAlone) R.string.school_today_waiting else R.string.school_today_also_waiting), rows) { it() }
 }
+
+/** "today", or "Friday 25": a class meets every week, so its weekday alone isn't enough. */
+@Composable
+private fun showRollDay(
+    day: LocalDate,
+    today: LocalDate,
+): String =
+    if (day == today) {
+        showNearDay(day, today)
+    } else {
+        "${showPastDay(day, today, currentLocale())} ${day.dayOfMonth}"
+    }
 
 /** A test many classes take, waiting for this teacher to say how. */
 @Composable
@@ -247,6 +314,9 @@ private fun RoundTestCard(
 private fun ClassCard(
     meeting: ListTodayOutputMeetingsInner,
     school: ShownSchool?,
+    /** It ended, and its attendance still waits. */
+    isOver: Boolean,
+    planId: String?,
     step: DayStep?,
     onAttendance: () -> Unit,
     onOpen: (() -> Unit)?,
@@ -256,11 +326,16 @@ private fun ClassCard(
         CardHead(
             subject = schoolSubject(meeting.subjectKey),
             subjectName = meeting.subjectName?.readName(currentLocale().language, meeting.languages),
-            time = meeting.starts?.let { showClockTime(it) },
+            time =
+                listOfNotNull(
+                    showNearDay(meeting.day.toJavaLocalDate(), meeting.day.toJavaLocalDate()).labelCased(currentLocale()).takeIf { isOver },
+                    showHours(meeting.starts, meeting.ends),
+                ).joinToString(),
             school = school,
         )
         ClassName(meeting.className)
         meeting.plans.mapNotNull { it.title }.forEach { Text(it, style = MaterialTheme.typography.titleSmall) }
+        meeting.note?.let { FromLastClass(it) }
         meeting.roll?.taken?.let { taken ->
             val attendance = stringResource(R.string.school_today_attendance)
             val count = stringResource(R.string.school_today_attendance_taken, taken.here, taken.of)
@@ -279,8 +354,11 @@ private fun ClassCard(
         }
         when (step) {
             DayStep.Attendance -> {
-                Button(onAttendance, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
-                    Text(stringResource(R.string.school_today_take_attendance))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onAttendance, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+                        Text(stringResource(R.string.school_today_take_attendance))
+                    }
+                    planId?.let { OpenPlan(it) }
                 }
             }
 
@@ -291,15 +369,66 @@ private fun ClassCard(
             }
 
             null -> {
-                if (onOpen != null) {
-                    OutlinedButton(onOpen, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
-                        Text(stringResource(R.string.school_today_open_class))
-                    }
+                when {
+                    planId != null && meeting.state == ClassState.PLANNED -> StartClass(planId)
+                    planId != null -> OpenPlan(planId)
+                    onOpen != null -> OpenClass(onOpen)
                 }
             }
         }
     }
 }
+
+@Composable
+private fun OpenClass(onOpen: () -> Unit) {
+    OutlinedButton(onOpen, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+        Text(stringResource(R.string.school_today_open_class))
+    }
+}
+
+/** A plan, and going through it with the class, are the web's own pages. */
+@Composable
+private fun OpenPlan(planId: String) {
+    val openSchoolPage = rememberOpenSchoolPage()
+    OutlinedButton(
+        { openSchoolPage("plans/$planId") },
+        Modifier.fillMaxWidth(),
+        trailingIcon = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) },
+        size = ButtonSize.Large,
+    ) { Text(stringResource(R.string.school_today_open_plan)) }
+}
+
+@Composable
+private fun StartClass(planId: String) {
+    val openSchoolPage = rememberOpenSchoolPage()
+    Button(
+        { openSchoolPage("plans/$planId/teach") },
+        Modifier.fillMaxWidth(),
+        trailingIcon = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) },
+        size = ButtonSize.Large,
+    ) { Text(stringResource(R.string.school_today_start_class)) }
+}
+
+/** What a teacher wrote at the end of the last class, for whoever gives this one. */
+@Composable
+private fun FromLastClass(note: String) {
+    val muted = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val from = stringResource(R.string.school_today_from_last)
+    Text(
+        buildAnnotatedString {
+            withStyle(muted) { append(from) }
+            append(" $note")
+        },
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+/** "9:00 – 9:50", or what's known of it. */
+@Composable
+private fun showHours(
+    starts: String?,
+    ends: String?,
+): String? = listOfNotNull(starts, ends).map { showClockTime(it) }.joinToString(" – ").ifEmpty { null }
 
 /** After the day's last class: the next one, whenever it is. */
 @Composable
@@ -307,19 +436,21 @@ private fun NextClassCard(
     next: ListTodayOutputNext,
     school: ShownSchool?,
     today: LocalDate,
+    planId: String?,
+    onOpen: (() -> Unit)?,
 ) {
-    val day = next.day.toJavaLocalDate()
     val locale = currentLocale()
-    val named = if (day == today.plusDays(1)) stringResource(R.string.school_today_tomorrow) else showComingDay(day, today, locale)
+    val named = showNearDay(next.day.toJavaLocalDate(), today).labelCased(locale)
     TopCard {
         CardHead(
             subject = schoolSubject(next.subjectKey),
             subjectName = next.subjectName?.readName(locale.language, next.languages),
-            time = listOfNotNull(named, next.starts?.let { showClockTime(it) }).joinToString(" "),
+            time = listOfNotNull(named, showHours(next.starts, next.ends)).joinToString(),
             school = school,
         )
         ClassName(next.className)
         next.plans.mapNotNull { it.title }.forEach { Text(it, style = MaterialTheme.typography.titleSmall) }
+        if (planId != null) OpenPlan(planId) else onOpen?.let { OpenClass(it) }
     }
 }
 
@@ -350,16 +481,17 @@ private fun ClassName(name: String) {
 @Composable
 private fun MeetingRow(
     meeting: ListTodayOutputMeetingsInner,
+    name: String,
     clock: String?,
     clashes: Boolean,
     school: ShownSchool?,
     onOpen: () -> Unit,
 ) {
     val topic = meeting.plans.mapNotNull { it.title }.joinToString()
-    val about = topic.ifEmpty { meeting.subjectName?.readName(currentLocale().language, meeting.languages) }
     ListRow(
-        headline = { Text(about ?: meeting.className, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        headline = { Text(name) },
         onClick = onOpen,
+        supporting = if (topic.isEmpty()) null else ({ Text(topic, maxLines = 2, overflow = TextOverflow.Ellipsis) }),
         lead = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -383,7 +515,6 @@ private fun MeetingRow(
                 }
                 if (meeting.roll?.taken != null) DoneMark()
                 clock?.let { DayDetail(it) }
-                if (about != null) DayDetail(meeting.className)
                 school?.let { SchoolCrest(it, size = 20.dp, isNamed = true) }
             }
         },
@@ -392,6 +523,22 @@ private fun MeetingRow(
 }
 
 private val ListTodayOutputMeetingsInner.key get() = "$classId:$classSubjectId:$day:$sessionSlot"
+
+/**
+ * What tells one class of a teacher's from another: its name where they have several, and its subject where they have several. With
+ * one of each, the class. As the web's `nameLessons`.
+ */
+internal fun nameLessons(
+    all: List<ListTodayOutputMeetingsInner>,
+    language: String,
+): (ListTodayOutputMeetingsInner) -> String {
+    val hasClasses = all.distinctBy { it.classId }.size > 1
+    val hasSubjects = all.mapNotNull { it.subjectKey }.distinct().size > 1
+    return { meeting ->
+        val subject = meeting.subjectName?.takeIf { hasSubjects }?.readName(language, meeting.languages)
+        factsLine(meeting.className.takeIf { hasClasses || subject == null }, subject)
+    }
+}
 
 /** The day with what this phone took since it was read, sent or not. */
 private fun ListTodayOutput.withOwn(onPhone: List<Waiting<RollOnPhone>>): ListTodayOutput {

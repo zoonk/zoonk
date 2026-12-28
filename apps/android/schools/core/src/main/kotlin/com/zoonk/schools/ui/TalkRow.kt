@@ -1,0 +1,82 @@
+package com.zoonk.schools.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatList
+import com.zoonk.schools.api.models.ListTalksOutputInner
+import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
+import com.zoonk.android.R as ZoonkR
+
+private val FACE = 40.dp
+
+/** One conversation: with whom, the last thing said, by whom and when. */
+@Composable
+fun TalkRow(
+    talk: ListTalksOutputInner,
+    school: WhoAmIOutputSchoolsInner?,
+    /** The list has more than one school, so each says its own. */
+    isSeveral: Boolean,
+    onOpen: () -> Unit,
+) {
+    val name = talk.audience?.let { audienceName(it) } ?: talk.name ?: school?.name.orEmpty()
+    val children = formatList(talk.children, currentLocale()).takeIf { talk.children.isNotEmpty() }
+    ListRow(
+        headline = { Text(listOf(name, children).factsLine(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        onClick = onOpen,
+        leading = { Who(talk, school) },
+        leadingIsGlyph = false,
+        supporting = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                LastWords(talk)
+                if (isSeveral && school != null) SchoolLine(school.shown, className = null, isInRow = true)
+            }
+        },
+        trailing = { LastWhen(talk, school?.timeZone ?: "UTC") },
+        chevron = true,
+    )
+}
+
+/** The other person, a group for a message to many, or the school when it wrote itself. */
+@Composable
+private fun Who(
+    talk: ListTalksOutputInner,
+    school: WhoAmIOutputSchoolsInner?,
+) {
+    val size = FACE * glyphScale()
+    val initials = talk.initials
+    when {
+        initials != null -> {
+            Face(initials, size = size)
+        }
+
+        talk.audience != null -> {
+            Box(
+                Modifier.size(size).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { MarkIcon(ZoonkR.drawable.ic_group, tint = MaterialTheme.colorScheme.onSurface) }
+        }
+
+        school != null -> {
+            SchoolCrest(school.shown, size = FACE)
+        }
+    }
+}
+
+val WhoAmIOutputSchoolsInner.shown get() = ShownSchool(name, color, crestUrl)

@@ -777,7 +777,6 @@ msgid "No more new mind maps for now."
 msgstr "Não é possível criar mais mapas mentais por enquanto."
 
 #. On a student's face. The variable is the student.
-#. Read by a screen reader on a student's face. %1$s is the student.
 msgctxt "CMfrjP"
 msgid "Write a note about {arg1}"
 msgstr "Escrever uma anotação sobre {arg1}"
@@ -1336,7 +1335,6 @@ msgid "Pause another goal to start one of these."
 msgstr "Pause outro objetivo para começar um destes."
 
 #. On a class: how much of the year's curriculum was taught, such as 40%.
-#. For screen readers, on a class: how much of the year's curriculum was taught. %1$s is a share, such as 40%.
 msgctxt "NWXnui"
 msgid "{arg1} taught"
 msgstr "{arg1} do conteúdo já dado"
@@ -1654,12 +1652,10 @@ msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** de {arg2} restantes"
 
-#. A class whose attendance nobody took yet. %1$s is the class.
 msgctxt "TLQP9p"
 msgid "Attendance not taken, {arg1}"
 msgstr "Chamada ainda não feita, {arg1}"
 
-#. A family's page, when no school asks them anything.
 msgctxt "TZ5-_r"
 msgid "Nothing to do today"
 msgstr "Nada para fazer hoje"
@@ -2212,7 +2208,6 @@ msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "O Plus ainda não foi ativado. Vamos tentar de novo quando você voltar."
 
 #. A student's days this term.
-#. A student's days this term, read by a screen reader.
 msgctxt "bcREKg"
 msgid "{count, plural, one {# here} other {# here}}"
 msgstr "{count, plural, one {# presença} other {# presenças}}"
@@ -3055,11 +3050,6 @@ msgstr "Ainda não há mapas de aulas"
 msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "Pressione Gravar e permita o acesso ao microfone."
-
-#. Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning.
-msgctxt "ttV3ZS"
-msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
-msgstr "{count, plural, one {Domina {arg1} de {arg2} habilidade e está aprendendo {arg3}} other {Domina {arg1} de {arg2} habilidades e está aprendendo {arg3}}}"
 
 #. To a student who asked for a person: the one adult at school who knows now.
 msgctxt "tvhGvE"

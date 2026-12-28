@@ -24,14 +24,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.ListDivider
@@ -59,18 +62,28 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnnounceAbsenceOutput
 import com.zoonk.schools.api.models.ListChildrenOutputInner
+import com.zoonk.schools.api.models.OpenReportOutput
+import com.zoonk.schools.api.models.SeeNotesOutputNotesInner
 import com.zoonk.schools.api.models.SeeShownWritingOutput
 import com.zoonk.schools.api.models.SeeTeachersOutputInner
-import com.zoonk.schools.data.ChildDetails
-import com.zoonk.schools.data.FamilyStore
+import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
+import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.data.TalksStore
+import com.zoonk.schools.ui.ComingDays
 import com.zoonk.schools.ui.DayRows
+import com.zoonk.schools.ui.DaySection
 import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.LastWhen
+import com.zoonk.schools.ui.LastWords
+import com.zoonk.schools.ui.SchoolLine
 import com.zoonk.schools.ui.StagePhoto
+import com.zoonk.schools.ui.TodayMark
 import com.zoonk.schools.ui.cursorHere
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.showDays
+import com.zoonk.schools.ui.shown
 import com.zoonk.schools.ui.shownName
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
@@ -80,38 +93,22 @@ import com.zoonk.android.R as ZoonkR
 
 private const val MAX_WORDS = 2000
 
+/** Where a tap on a child's page leads. */
+class FromChild(
+    val onOpenReport: () -> Unit,
+    val onOpenFamily: () -> Unit,
+    val onOpenTalk: (deliveryId: String) -> Unit,
+    val onSaidAway: (AnnounceAbsenceOutput.Next) -> Unit,
+)
+
 /** A family's page about one child. What Today already knew of them is drawn at once, and the rest comes in under it. */
 @Composable
-fun ChildScreen(
-    store: FamilyStore,
+internal fun ChildScreen(
     child: ListChildrenOutputInner,
-    model: ChildViewModel,
-    output: AudioOutput,
-    /** Where a page they wrote is, by its work and its name. */
-    photoUrl: (UUID, String) -> String,
+    school: WhoAmIOutputSchoolsInner?,
     onBack: () -> Unit,
-    onOpenReport: () -> Unit,
-    onOpenFamily: () -> Unit,
-    onOpenTalk: (UUID) -> Unit,
-    onSaidAway: (AnnounceAbsenceOutput.Next) -> Unit,
+    parts: @Composable () -> Unit,
 ) {
-    val resource = store.child(UUID.fromString(child.id))
-    val state by resource.collectShown()
-    val scope = rememberCoroutineScope()
-    var isSayingAway by rememberSaveable { mutableStateOf(false) }
-    var writingTo by rememberSaveable { mutableStateOf<String?>(null) }
-
-    VisitOf(model.visit)
-    ActOn(model.saidAway) {
-        isSayingAway = false
-        onSaidAway(it)
-    }
-    ActOn(model.written) {
-        writingTo = null
-        model.words.clearText()
-        onOpenTalk(it)
-    }
-
     PageScaffold(onBack = onBack, title = { Text(child.name) }, columnWidth = FAMILY_WIDTH) { padding ->
         Column(
             Modifier
@@ -123,56 +120,159 @@ fun ChildScreen(
         ) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
                 Face(child.initials, size = 48.dp * glyphScale())
-                StepTitle(child.name, Modifier.weight(1f).pageTitle())
+                Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+                    StepTitle(child.name, Modifier.pageTitle())
+                    SchoolLine(school?.shown, child.className)
+                }
+                TodayMark(child.today, school?.timeZone ?: "UTC")
             }
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        model.forgetProblem()
-                        isSayingAway = true
-                    },
-                    leadingIcon = { ButtonIcon(R.drawable.ic_event_busy) },
-                ) { Text(stringResource(R.string.school_family_away)) }
-                SaidAway(child, model)
-            }
+            if (child.coming.isNotEmpty()) ComingDays(child)
+            parts()
+        }
+    }
+}
 
-            when (val shown = state) {
-                is LoadState.Loaded -> {
-                    Details(shown.value, child, output, photoUrl) { teacher ->
-                        model.forgetProblem()
-                        writingTo = teacher.id
-                    }
-                }
+/** What a parent comes to know of one child: the days, the marks, who to write to and what the school has of them. */
+@Composable
+internal fun ChildParts(
+    app: SchoolsContainer,
+    child: ListChildrenOutputInner,
+    timeZone: String,
+    /** The questions the page asks already, over all this. */
+    asked: Set<String>,
+    model: ChildViewModel,
+    from: FromChild,
+) {
+    val resource = app.family.child(UUID.fromString(child.id))
+    val state by resource.collectShown()
+    val scope = rememberCoroutineScope()
+    val details = (state as? LoadState.Loaded)?.value
+    var isSayingAway by rememberSaveable { mutableStateOf(false) }
+    var writingTo by rememberSaveable { mutableStateOf<String?>(null) }
 
-                is LoadState.Failed -> {
-                    DidNotLoad(onRetry = { scope.launch { resource.refresh() } })
-                }
+    VisitOf(model.visit)
+    ActOn(model.saidAway) {
+        isSayingAway = false
+        from.onSaidAway(it)
+    }
+    ActOn(model.written) {
+        writingTo = null
+        model.words.clearText()
+        from.onOpenTalk(it.toString())
+    }
 
-                else -> {
-                    Skeleton(Modifier.fillMaxWidth().height(120.dp))
-                }
-            }
-            Column(Modifier.bleed(16.dp).dividedRows()) {
-                if ((state as? LoadState.Loaded)?.value?.report != null) {
-                    ListRow(
-                        headline = { Text(stringResource(R.string.school_family_report, child.name)) },
-                        onClick = onOpenReport,
-                        leading = { MarkIcon(ZoonkR.drawable.ic_bar_chart, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                    )
-                    ListDivider()
-                }
-                ListRow(
-                    headline = { Text(stringResource(R.string.school_family_yours)) },
-                    onClick = onOpenFamily,
-                    leading = { MarkIcon(ZoonkR.drawable.ic_group, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                )
+    DaysAtSchool(details?.days) {
+        OutlinedButton(
+            onClick = {
+                model.forgetProblem()
+                isSayingAway = true
+            },
+            Modifier.fillMaxWidth(),
+            leadingIcon = { ButtonIcon(R.drawable.ic_event_busy) },
+            size = ButtonSize.Large,
+        ) { Text(stringResource(R.string.school_family_away)) }
+        SaidAway(child, model)
+    }
+    when {
+        details != null -> {
+            details.report?.let { ChildMarks(it, child.name, from.onOpenReport) }
+            details.writing?.let { Writing(it, child.languages, app.sound) { workId, name -> app.workFileUrl(workId.toString(), name) } }
+            Notes(details.notes, child.today.day.toJavaLocalDate())
+            WhoToWrite(app.talks, details.teachers, child, timeZone, asked, from.onOpenTalk) {
+                model.forgetProblem()
+                writingTo = it.id
             }
         }
+
+        state is LoadState.Failed -> {
+            DidNotLoad(onRetry = { scope.launch { resource.refresh() } })
+        }
+
+        else -> {
+            Skeleton(Modifier.fillMaxWidth().height(120.dp))
+        }
+    }
+    // Last, so nothing that loads pushes it from under a finger.
+    if (details != null || state is LoadState.Failed) {
+        ListRow(
+            headline = { Text(stringResource(R.string.school_family_yours)) },
+            Modifier.bleed(16.dp),
+            onClick = from.onOpenFamily,
+            leading = { MarkIcon(ZoonkR.drawable.ic_group, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        )
     }
 
     if (isSayingAway) SayAwaySheet(model, child.name, child.today.day.toJavaLocalDate(), onClose = { isSayingAway = false })
-    val teacher = (state as? LoadState.Loaded)?.value?.teachers?.firstOrNull { it.id == writingTo }
+    val teacher = details?.teachers?.firstOrNull { it.id == writingTo }
     if (teacher != null) WriteSheet(model, teacher, onClose = { writingTo = null })
+}
+
+/** The newest term's marks, and a press away what each teacher wrote and the paper. */
+@Composable
+private fun ChildMarks(
+    report: OpenReportOutput,
+    name: String,
+    onOpenReport: () -> Unit,
+) {
+    val more: @Composable () -> Unit = {
+        ListRow(
+            headline = { Text(stringResource(R.string.school_family_report, name)) },
+            onClick = onOpenReport,
+            leading = { MarkIcon(ZoonkR.drawable.ic_bar_chart, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        )
+    }
+    val term = report.terms.firstOrNull()
+    if (term == null) Column(Modifier.bleed(16.dp)) { more() } else TermMarks(report, term, saysPass = true, more)
+}
+
+/** Everyone at this child's school the family already talks with, then each teacher they didn't write to yet. */
+@Composable
+private fun WhoToWrite(
+    store: TalksStore,
+    teachers: List<SeeTeachersOutputInner>,
+    child: ListChildrenOutputInner,
+    timeZone: String,
+    asked: Set<String>,
+    onOpenTalk: (String) -> Unit,
+    onWrite: (SeeTeachersOutputInner) -> Unit,
+) {
+    val state by store.talks.collectShown()
+    // The rows come together, so none moves under a finger.
+    if (state == LoadState.Idle || state == LoadState.Loading) return
+    val language = currentLocale().language
+    val written =
+        state.value
+            .orEmpty()
+            .filter { child.id in it.childIds && it.withId != null && it.id !in asked }
+            .distinctBy { it.withId }
+    val writtenIds = written.map { it.withId }.toSet()
+    val rows: List<@Composable () -> Unit> =
+        written.map<_, @Composable () -> Unit> { talk ->
+            {
+                val subject = teachers.firstOrNull { it.id == talk.withId }?.subject?.readName(language, child.languages)
+                ListRow(
+                    headline = { Text(factsLine(talk.name, subject), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    onClick = { onOpenTalk(talk.id) },
+                    leading = { Face(talk.initials.orEmpty()) },
+                    leadingIsGlyph = false,
+                    supporting = { LastWords(talk) },
+                    trailing = { LastWhen(talk, timeZone) },
+                    chevron = true,
+                )
+            }
+        } +
+            teachers.filter { it.id !in writtenIds }.map { teacher ->
+                {
+                    ListRow(
+                        headline = { Text(teacher.name) },
+                        onClick = { onWrite(teacher) },
+                        leading = { Face(teacher.initials) },
+                        leadingIsGlyph = false,
+                        supporting = listRowDescription(teacher.subject?.readName(language, child.languages)),
+                    )
+                }
+            }
+    DaySection(stringResource(R.string.school_messages), rows) { it() }
 }
 
 /** The days a family said their child won't come or comes later, until they pass or the family takes them back. */
@@ -208,35 +308,15 @@ private fun SaidAway(
 }
 
 @Composable
-private fun Details(
-    details: ChildDetails,
-    child: ListChildrenOutputInner,
-    output: AudioOutput,
-    photoUrl: (UUID, String) -> String,
-    onWrite: (SeeTeachersOutputInner) -> Unit,
-) {
-    val locale = currentLocale()
-    DaysAtSchool(details.days)
-    details.writing?.let { Writing(it, child.languages, output, photoUrl) }
-    if (details.notes.isNotEmpty()) {
-        val today = child.today.day.toJavaLocalDate()
-        Section(stringResource(R.string.school_student_notes), details.notes) { note ->
-            ListRow(
-                headline = { Text(note.words ?: note.kind.shownName()) },
-                supporting = listRowDescription(listOf(note.kind.shownName().takeIf { note.words != null }, note.writtenBy).factsLine()),
-                meta = { NoteDay(note.day.toJavaLocalDate(), today) },
-            )
-        }
-    }
-    Section(stringResource(R.string.school_family_teachers), details.teachers) { teacher ->
-        ListRow(
-            headline = { Text(teacher.name) },
-            onClick = { onWrite(teacher) },
-            leading = { Face(teacher.initials) },
-            leadingIsGlyph = false,
-            supporting = listRowDescription(teacher.subject?.readName(locale.language, child.languages)),
-        )
-    }
+private fun Notes(
+    notes: List<SeeNotesOutputNotesInner>,
+    today: LocalDate,
+) = Section(stringResource(R.string.school_student_notes), notes) { note ->
+    ListRow(
+        headline = { Text(note.words ?: note.kind.shownName()) },
+        supporting = listRowDescription(listOf(note.kind.shownName().takeIf { note.words != null }, note.writtenBy).factsLine()),
+        meta = { NoteDay(note.day.toJavaLocalDate(), today) },
+    )
 }
 
 /** The page they wrote and what they can do now, in plain words. */
