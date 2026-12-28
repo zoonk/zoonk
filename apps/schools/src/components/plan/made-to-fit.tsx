@@ -13,41 +13,22 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
-import { FaceStack } from "../class/face";
+import { StudentNames } from "../class/student-names";
 
 /** More names than this are read as a list, not as people. */
 const MOST_NAMED = 3;
 
 type Students = Awaited<ReturnType<typeof getItemStanding>>["behind"];
 
-/** The few it's for: their faces, their names, and how many more. */
-async function Named({
-  children,
-  students,
-}: {
-  /** What's different for them. */
-  children: React.ReactNode;
-  students: Students;
-}) {
-  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
-  const named = students.slice(0, MOST_NAMED);
-  const more = students.length - named.length;
-
-  const names = [
-    ...named.map(({ name }) => name.short),
-    ...(more > 0 ? [t("{count, plural, one {# more} other {# more}}", { count: more })] : []),
-  ];
-
+/** The few it's for by name, and what's different for them. */
+function Named({ children, students }: { children: React.ReactNode; students: Students }) {
   return (
-    <>
-      <FaceStack
-        people={named.map(({ name, personId }) => ({ initials: name.initials, key: personId }))}
-      />
-      <ListRowContent>
-        <ListRowTitle>{new Intl.ListFormat(locale).format(names)}</ListRowTitle>
-        {children}
-      </ListRowContent>
-    </>
+    <ListRowContent>
+      <ListRowTitle>
+        <StudentNames most={MOST_NAMED} students={students} />
+      </ListRowTitle>
+      {children}
+    </ListRowContent>
   );
 }
 

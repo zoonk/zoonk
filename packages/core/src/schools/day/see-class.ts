@@ -4,14 +4,16 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourses } from "../classes/name-courses";
-import { listNoteKinds } from "../notes/note-kinds";
+import { nameTeachers } from "../classes/name-teachers";
 import { isForGrownUps } from "../places/grown-ups";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { hasLessons } from "../plans/school-plan";
+import { liveRole } from "../roles/role-rules";
 import { isToolOn } from "../settings/tools";
 import { readAlerts } from "./read-alerts";
+import { isTaughtBy } from "./taught-subjects";
 import { readTheirSubjects } from "./their-subjects";
 
 export const shownNameSchema = z
@@ -47,10 +49,6 @@ const classSchema = z.object({
     writeFamilies: z.boolean(),
   }),
   name: z.string(),
-  /** What a quick note can say here. Empty for someone who writes none. */
-  noteKinds: z.array(
-    z.object({ isSerious: z.boolean(), key: z.string(), name: z.string().nullable() }),
-  ),
   schoolId: z.string(),
   students: z.array(
     z.object({
@@ -72,6 +70,18 @@ const classSchema = z.object({
       name: localizedSchema,
     }),
   ),
+  /** Every subject of the class, with whoever teaches it. */
+  taught: z.array(
+    z.object({
+      id: z.string(),
+      /** Whether the person asking teaches it. */
+      isMine: z.boolean(),
+      key: z.string(),
+      name: localizedSchema,
+      /** Null while nobody does. */
+      teachers: z.string().nullable(),
+    }),
+  ),
   yearIsClosed: z.boolean(),
 });
 export type SeenClass = z.output<typeof classSchema>;
@@ -79,19 +89,32 @@ export type SeenClass = z.output<typeof classSchema>;
 /** A class and its students today, in the order the school keeps them. */
 export const seeClass = defineSchoolRead({
   area: "classes",
-  complete: async (seen) => ({ ...seen, subjects: await nameCourses(seen.subjects) }),
+  complete: async (seen) => {
+    const [subjects, taught] = await Promise.all([
+      nameCourses(seen.subjects),
+      nameCourses(seen.taught),
+    ]);
+
+    return { ...seen, subjects, taught };
+  },
   input: z.strictObject({ classId: uuidSchema() }),
   isOnPhone: true,
   name: "seeClass",
   output: classSchema,
   run: async ({ actor, db, may, now, school }, { classId }) => {
+    const roles = { where: liveRole(now), with: { person: true } } as const;
+
     const row = foundRow(
       await db.query.schoolClasses.findFirst({
         where: { id: classId },
         with: {
+          roles,
           subjects: {
             orderBy: { id: "asc" },
-            with: { assignments: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
+            with: {
+              assignments: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } },
+              roles,
+            },
           },
           year: true,
         },
@@ -117,6 +140,10 @@ export const seeClass = defineSchoolRead({
       }),
     ]);
 
+    const inOrder = orderSubjects(row.subjects, rules);
+    const nameOf = (key: string) => names.get(key) ?? { en: key };
+    const isMe = ({ personId }: { personId: string }) => personId === actor.personId;
+
     const alerts = await readAlerts({ db, personIds: students.map(({ personId }) => personId) });
 
     return {
@@ -138,20 +165,31 @@ export const seeClass = defineSchoolRead({
         writeFamilies: !isClosed && school.keepsRecords && may("change", "messages"),
       },
       name: row.name,
-      noteKinds: !isClosed && may("change", "notes") ? listNoteKinds(school.settings) : [],
       schoolId: school.id,
       students: students.map((student) => ({
         ...student,
         alerts: alerts.get(student.personId) ?? [],
       })),
-      subjects: orderSubjects(row.subjects, rules)
+      subjects: inOrder
         .filter(({ id }) => isTheirs(id))
         .map(({ assignments, id, subjectKey }) => ({
           hasWork: assignments.length > 0,
           id,
           key: subjectKey,
-          name: names.get(subjectKey) ?? { en: subjectKey },
+          name: nameOf(subjectKey),
         })),
+      taught: inOrder.map(({ id, roles: ofSubject, subjectKey }) => ({
+        id,
+        isMine: isTaughtBy({
+          classRoles: row.roles,
+          isMe,
+          isSolo: school.kind === "solo",
+          subjectRoles: ofSubject,
+        }),
+        key: subjectKey,
+        name: nameOf(subjectKey),
+        teachers: nameTeachers({ ofClass: row.roles, ofSubject }),
+      })),
       yearIsClosed: isClosed,
     };
   },

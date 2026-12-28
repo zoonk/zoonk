@@ -86,8 +86,9 @@ msgstr "Seu certificado"
 #: src/app/[lang]/(app)/subjects/[subjectId]/page.tsx
 #: src/app/[lang]/(app)/subjects/page.tsx
 #: src/components/app/school-navigation.tsx
+#: src/components/class/class-subjects.tsx
 #: src/components/class/subject-tabs.tsx
-#: src/components/classes/class-setup.tsx
+#: src/components/classes/subjects-setup.tsx
 #: src/components/library/question-shelf.tsx
 #: src/components/room/room-start.tsx
 #: src/components/search/search-dialog.tsx
@@ -174,26 +175,6 @@ msgstr "Nada para imprimir ainda"
 msgctxt "9IrLfB"
 msgid "Class setup"
 msgstr "Configuração da turma"
-
-#. The groups of students a school teaches.
-#: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/page.tsx
-#: src/app/[lang]/(app)/classes/new/page.tsx
-#: src/app/[lang]/(app)/classes/page.tsx
-#: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
-#: src/components/app/school-navigation.tsx
-#: src/components/app/waiting-page.tsx
-#: src/components/class/class-page.tsx
-#: src/components/library/item-view.tsx
-#: src/components/library/page-skeleton.tsx
-#: src/components/results/square-view.tsx
-#: src/components/roles/use-area-names.ts
-#: src/components/rounds/given-round.tsx
-#: src/components/search/search-dialog.tsx
-#: src/components/teaching/teaching-field.tsx
-msgctxt "bl-aGA"
-msgid "Classes"
-msgstr "Turmas"
 
 #. [button] A teacher gives a class something to do.
 #: src/app/[lang]/(app)/classes/[classId]/give/page.tsx
@@ -286,6 +267,25 @@ msgctxt "nraEHM"
 msgid "Class"
 msgstr "Turma"
 
+#. The groups of students a school teaches.
+#: src/app/[lang]/(app)/classes/[classId]/page.tsx
+#: src/app/[lang]/(app)/classes/new/page.tsx
+#: src/app/[lang]/(app)/classes/page.tsx
+#: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
+#: src/components/app/school-navigation.tsx
+#: src/components/app/waiting-page.tsx
+#: src/components/class/class-page.tsx
+#: src/components/library/item-view.tsx
+#: src/components/library/page-skeleton.tsx
+#: src/components/results/square-view.tsx
+#: src/components/roles/use-area-names.ts
+#: src/components/rounds/given-round.tsx
+#: src/components/search/search-dialog.tsx
+#: src/components/teaching/teaching-field.tsx
+msgctxt "bl-aGA"
+msgid "Classes"
+msgstr "Turmas"
+
 #: src/app/[lang]/(app)/classes/[classId]/papers/page.tsx
 msgctxt "13uLrs"
 msgid "Report cards"
@@ -370,6 +370,22 @@ msgctxt "tDHouT"
 msgid "New class"
 msgstr "Nova turma"
 
+#. [date-and-time] A day and the time a class starts, such as Thursday at 9:00.
+#: src/app/[lang]/(app)/classes/page.tsx
+#: src/components/plan/pick-time.tsx
+msgctxt "glROtB"
+msgid "{day} at {time}"
+msgstr "{day} às {time}"
+
+#. A subject that has no teacher.
+#: src/app/[lang]/(app)/classes/page.tsx
+#: src/components/class/class-subjects.tsx
+#: src/components/classes/subject-sheet.tsx
+#: src/components/classes/subjects-setup.tsx
+msgctxt "u3HDMR"
+msgid "Nobody yet"
+msgstr "Ninguém ainda"
+
 #. Over the classes someone teaches, when they also see their school's others.
 #: src/app/[lang]/(app)/classes/page.tsx
 msgctxt "4ZMgSk"
@@ -409,7 +425,6 @@ msgstr "Dar boas-vindas à família"
 #: src/app/[lang]/(app)/joining/[enrollmentId]/page.tsx
 #: src/app/[lang]/(app)/settings/students/page.tsx
 #: src/components/class/class-menu.tsx
-#: src/components/classes/class-facts.tsx
 #: src/components/history/use-history-words.ts
 #: src/components/search/use-class-tasks.ts
 #: src/components/settings/use-settings-pages.ts
@@ -2893,19 +2908,17 @@ msgctxt "vGBfVh"
 msgid "No class this day"
 msgstr "Sem aula neste dia"
 
-#. How many students are here, of how many in the class.
-#. How many students answered, of how many in the class.
-#. How many students are at school today, of how many were expected.
-#: src/components/attendance/here-readout.tsx
-#: src/components/room/room-cards-screen.tsx
-#: src/components/today/class-card.tsx
-#: src/components/today/school-picture.tsx
-#: src/components/town/came-today.tsx
-#: src/components/town/school-classes.tsx
-#: src/components/town/town-schools.tsx
-msgctxt "4R2Lii"
-msgid "{here, number} of {of, number}"
-msgstr "{here, number} de {of, number}"
+#. Opens what everyone with these students must know, such as an allergy.
+#: src/components/attendance/class-alerts.tsx
+msgctxt "zHvNwK"
+msgid "Health alerts"
+msgstr "Alertas de saúde"
+
+#. How many students are missing, of how many in the class.
+#: src/components/attendance/missing-readout.tsx
+msgctxt "3npfQ_"
+msgid "{missing, number} of {of, number}"
+msgstr "{missing, number} de {of, number}"
 
 #: src/components/attendance/picked-student.tsx
 msgctxt "D1cXis"
@@ -2971,7 +2984,7 @@ msgstr "Vieram?"
 #. Puts what was typed on a list.
 #. Saves a day someone is adding to the school year.
 #: src/components/attention/add-sheet.tsx
-#: src/components/classes/class-setup.tsx
+#: src/components/classes/add-students.tsx
 #: src/components/courses/course-card.tsx
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/skill-sheet.tsx
@@ -3216,6 +3229,13 @@ msgctxt "qZ6NE7"
 msgid "Write to the families"
 msgstr "Escrever para as famílias"
 
+#: src/components/class/class-page.tsx
+#: src/components/classes/class-list.tsx
+#: src/components/town/use-student-count.ts
+msgctxt "LdbbXy"
+msgid "{count, plural, =0 {# students} one {# student} other {# students}}"
+msgstr "{count, plural, =0 {# aluno} one {# aluno} other {# alunos}}"
+
 #. What a class is going to be taught.
 #: src/components/class/class-page.tsx
 #: src/components/search/use-class-tasks.ts
@@ -3230,6 +3250,7 @@ msgid "Download the list"
 msgstr "Baixar a lista"
 
 #: src/components/class/stuck-group.tsx
+#: src/components/class/student-list.tsx
 msgctxt "p-u32v"
 msgid "Needs a hand"
 msgstr "Precisa de ajuda"
@@ -3250,32 +3271,22 @@ msgctxt "U_dC4_"
 msgid "Give practice"
 msgstr "Passar exercícios"
 
-#: src/components/class/student-list.tsx
-msgctxt "3pHM53"
-msgid "Write a note about {name}"
-msgstr "Escrever uma anotação sobre {name}"
+#. [button] Asks the whole class questions on a skill some students are missing.
+#: src/components/class/stuck-group.tsx
+msgctxt "CSquQo"
+msgid "Practice with the class"
+msgstr "Praticar com a turma"
 
-#: src/components/class/student-list.tsx
-msgctxt "Bo11MB"
-msgid "{all, plural, one {Knows {known, number} of # skill, learning {learning, number}} other {Knows {known, number} of # skills, learning {learning, number}}}"
-msgstr "{all, plural, one {Domina {known, number} de # habilidade e está aprendendo {learning, number}} other {Domina {known, number} de # habilidades e está aprendendo {learning, number}}}"
+#: src/components/class/student-names.tsx
+msgctxt "GYQ3G4"
+msgid "{count, plural, one {# more} other {# more}}"
+msgstr "{count, plural, other {# a mais}}"
 
-#: src/components/classes/class-facts.tsx
-msgctxt "KA_0MA"
-msgid "Someone else has to make you this class’s teacher."
-msgstr "Alguém precisa atribuir a você a função de professor desta turma."
-
-#. The teacher who has a class for everything.
-#: src/components/classes/class-facts.tsx
-msgctxt "P7HmfN"
-msgid "Class teacher"
-msgstr "Regente da turma"
-
-#. A class that has no teacher for everything.
-#: src/components/classes/class-facts.tsx
-msgctxt "ZPunf4"
-msgid "Nobody"
-msgstr "Ninguém"
+#: src/components/classes/add-students.tsx
+#: src/components/people/add-people.tsx
+msgctxt "DnJbWK"
+msgid "Add students"
+msgstr "Adicionar alunos"
 
 #. A setting nobody filled in yet.
 #: src/components/classes/class-facts.tsx
@@ -3293,9 +3304,9 @@ msgstr "Só lousa"
 #. [profile-or-buddy-name] What a person, a class or a role is called.
 #. [profile-or-buddy-name] Where a student writes their name.
 #: src/components/classes/class-facts.tsx
-#: src/components/classes/class-setup.tsx
 #: src/components/classes/class-sheets.tsx
 #: src/components/classes/new-class.tsx
+#: src/components/classes/subjects-setup.tsx
 #: src/components/grading/bring-curriculum.tsx
 #: src/components/history/history-search.tsx
 #: src/components/marks/column-sheets.tsx
@@ -3334,42 +3345,6 @@ msgstr "Turno"
 msgctxt "p5Uo0N"
 msgid "What the room has"
 msgstr "O que tem na sala"
-
-#: src/components/classes/class-list.tsx
-#: src/components/classes/class-setup.tsx
-#: src/components/town/use-student-count.ts
-msgctxt "LdbbXy"
-msgid "{count, plural, =0 {# students} one {# student} other {# students}}"
-msgstr "{count, plural, =0 {# aluno} one {# aluno} other {# alunos}}"
-
-#. For screen readers, on a class: how much of the year's curriculum was taught.
-#: src/components/classes/class-list.tsx
-msgctxt "ajUnbQ"
-msgid "{share} taught"
-msgstr "{share} do conteúdo já dado"
-
-#: src/components/classes/class-setup.tsx
-msgctxt "0vPBRg"
-msgid "{teacher} has {name} at that time too"
-msgstr "{teacher} também tem {name} nesse horário"
-
-#. A subject that has no teacher.
-#: src/components/classes/class-setup.tsx
-#: src/components/classes/subject-sheet.tsx
-msgctxt "u3HDMR"
-msgid "Nobody yet"
-msgstr "Ninguém ainda"
-
-#: src/components/classes/class-setup.tsx
-msgctxt "KPsV_g"
-msgid "Add a subject"
-msgstr "Adicionar matéria"
-
-#: src/components/classes/class-setup.tsx
-#: src/components/people/add-people.tsx
-msgctxt "DnJbWK"
-msgid "Add students"
-msgstr "Adicionar alunos"
 
 #: src/components/classes/class-setup.tsx
 msgctxt "wjem3L"
@@ -3521,6 +3496,33 @@ msgstr "Já tem algo planejado ou marcado nela, então ela continua."
 msgctxt "h2OFRv"
 msgid "Remove from this class"
 msgstr "Remover da turma"
+
+#. The teacher who has a class for everything.
+#: src/components/classes/subjects-setup.tsx
+msgctxt "P7HmfN"
+msgid "Class teacher"
+msgstr "Regente da turma"
+
+#. A class that has no teacher for everything.
+#: src/components/classes/subjects-setup.tsx
+msgctxt "ZPunf4"
+msgid "Nobody"
+msgstr "Ninguém"
+
+#: src/components/classes/subjects-setup.tsx
+msgctxt "0vPBRg"
+msgid "{teacher} has {name} at that time too"
+msgstr "{teacher} também tem {name} nesse horário"
+
+#: src/components/classes/subjects-setup.tsx
+msgctxt "KPsV_g"
+msgid "Add a subject"
+msgstr "Adicionar matéria"
+
+#: src/components/classes/use-teacher-why.ts
+msgctxt "KA_0MA"
+msgid "Someone else has to make you this class’s teacher."
+msgstr "Alguém precisa atribuir a você a função de professor desta turma."
 
 #: src/components/codes/answers-row.tsx
 msgctxt "2mUitd"
@@ -4444,6 +4446,7 @@ msgid "By video"
 msgstr "Por vídeo"
 
 #: src/components/family/meeting-times.tsx
+#: src/components/plan/plan-menu.tsx
 #: src/components/plan/plan-screen.tsx
 msgctxt "Y8VhkI"
 msgid "Another time"
@@ -8412,10 +8415,11 @@ msgctxt "gAnLDP"
 msgid "Right"
 msgstr "Certo"
 
-#: src/components/plan/made-to-fit.tsx
-msgctxt "GYQ3G4"
-msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, other {# a mais}}"
+#. [button] Has a lesson about a topic written, and puts it on the class's calendar.
+#: src/components/plan/create-lesson.tsx
+msgctxt "rCpmYD"
+msgid "Create this lesson"
+msgstr "Criar esta aula"
 
 #: src/components/plan/made-to-fit.tsx
 #: src/components/tests/fit-students.tsx
@@ -8547,12 +8551,6 @@ msgctxt "OCiMuU"
 msgid "Use the original"
 msgstr "Usar o original"
 
-#. [date-and-time] A day and the time a class starts, such as Thursday at 9:00.
-#: src/components/plan/pick-time.tsx
-msgctxt "glROtB"
-msgid "{day} at {time}"
-msgstr "{day} às {time}"
-
 #: src/components/plan/pick-time.tsx
 msgctxt "MIjiyV"
 msgid "Another plan"
@@ -8570,12 +8568,6 @@ msgstr "Pedir uma mudança"
 msgctxt "uHmZ4B"
 msgid "Looks good"
 msgstr "Tudo certo"
-
-#. [button] Has a lesson about a topic written, and puts it on the class's calendar.
-#: src/components/plan/plan-bar.tsx
-msgctxt "rCpmYD"
-msgid "Create this lesson"
-msgstr "Criar esta aula"
 
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
@@ -8596,6 +8588,11 @@ msgstr "Enviar para leitura"
 msgctxt "UGhvAJ"
 msgid "Start the class"
 msgstr "Começar a aula"
+
+#: src/components/plan/plan-menu.tsx
+msgctxt "Dnncnd"
+msgid "Take it off the calendar"
+msgstr "Tirar do calendário"
 
 #. Over the classes a teacher has planned.
 #: src/components/plan/plan-rows.tsx
@@ -8631,11 +8628,6 @@ msgstr "Outra atividade"
 msgctxt "ZU7ZBf"
 msgid "I only have {minutes, number} minutes"
 msgstr "Só tenho {minutes, number} min"
-
-#: src/components/plan/plan-screen.tsx
-msgctxt "Dnncnd"
-msgid "Take it off the calendar"
-msgstr "Tirar do calendário"
 
 #: src/components/plan/plan-screen.tsx
 msgctxt "yHmL6S"
@@ -9294,6 +9286,7 @@ msgid "The big screen needs the internet. Your questions don’t."
 msgstr "A tela grande precisa de internet. Suas perguntas, não."
 
 #: src/components/room/open-board.tsx
+#: src/components/work/given-work.tsx
 msgctxt "mMp7hg"
 msgid "Show on a big screen"
 msgstr "Mostrar em um telão"
@@ -9363,6 +9356,19 @@ msgstr "Ainda não responderam"
 msgctxt "_lLCta"
 msgid "See the question"
 msgstr "Ver a pergunta"
+
+#. How many students answered, of how many in the class.
+#. How many students are here, of how many in the class.
+#. How many students are at school today, of how many were expected.
+#: src/components/room/room-cards-screen.tsx
+#: src/components/today/class-card.tsx
+#: src/components/today/school-picture.tsx
+#: src/components/town/came-today.tsx
+#: src/components/town/school-classes.tsx
+#: src/components/town/town-schools.tsx
+msgctxt "4R2Lii"
+msgid "{here, number} of {of, number}"
+msgstr "{here, number} de {of, number}"
 
 #. [button] A teacher taps the answer of a student who has no card.
 #: src/components/room/room-cards-screen.tsx

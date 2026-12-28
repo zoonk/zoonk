@@ -1265,6 +1265,7 @@
               "gradeKeys": ["6"],
               "id": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
               "name": "6A",
+              "teachers": ["Grace Lin"],
               "students": 26,
               "subjects": [
                 {

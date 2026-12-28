@@ -2,7 +2,7 @@
 
 import { TextField } from "@/components/app/text-field";
 import { makeClassAction } from "@/lib/class-actions";
-import { getClassSetupPath } from "@/lib/school-paths";
+import { getClassPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -75,7 +75,7 @@ export function NewClass({
           if (takesNames) {
             router.push("/classes");
           } else {
-            router.push(getClassSetupPath(classId));
+            router.push(getClassPath(classId));
           }
         },
         why: { nameTaken: t("There’s already a class with that name.") },
