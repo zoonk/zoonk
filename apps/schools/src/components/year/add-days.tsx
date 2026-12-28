@@ -130,7 +130,7 @@ function AddDaysSheet({ onClose, year }: { onClose: () => void; year: YearView }
   );
 }
 
-export function AddDays({ year }: { year: YearView }) {
+export function AddDays({ size, year }: { size: "bar" | "sm"; year: YearView }) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
 
@@ -139,7 +139,7 @@ export function AddDays({ year }: { year: YearView }) {
       <Button
         icon={<PlusIcon aria-hidden="true" />}
         onClick={() => setOpen(true)}
-        size="bar"
+        size={size}
         variant="outline"
       >
         {t("Add a day")}

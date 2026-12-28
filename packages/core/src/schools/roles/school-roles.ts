@@ -36,6 +36,7 @@ const holderSchema = z.object({
   /** When it ends by itself. */
   lastDay: z.iso.date().nullable(),
   name: z.string(),
+  /** Whose page has their jobs, and what changes them. */
   personId: z.string(),
   studentName: z.string().nullable(),
 });

@@ -1,16 +1,16 @@
 "use client";
 
-import { useChange } from "@/lib/use-change";
+import { useSettingChange } from "@/lib/use-setting-change";
 import { type HelperSettings as Settings } from "@zoonk/core/schools/safety/helper-settings";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { SelectRow } from "@zoonk/learn/_components/select-row";
 import { Button } from "@zoonk/ui/components/button";
-import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { ArrowUpIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useOptimistic, useState } from "react";
 import { changeHelpersAction } from "./safety-actions";
+import { TypedSetting } from "./typed-setting";
 
 const FEWEST = 2;
 const MOST = 8;
@@ -21,19 +21,22 @@ const MINUTES = [2, 5, 10, 15, 30, 60];
 type Helper = Settings["helpers"][number];
 
 function HelperRow({
-  helper: { personId, place },
+  busy,
   name,
   number,
   onChange,
   onRemove,
   onUp,
+  place,
 }: {
-  helper: Helper;
+  busy: boolean;
   name: string;
   number: number;
   onChange: (place: string) => void;
-  onRemove: () => void;
+  /** Left out while there are only as many as a school needs. */
+  onRemove?: () => void;
   onUp?: () => void;
+  place: string;
 }) {
   const t = useExtracted();
 
@@ -58,6 +61,7 @@ function HelperRow({
         )}
         <Button
           aria-label={t("Remove {name}", { name })}
+          disabled={!onRemove}
           edge="end"
           icon={<XIcon aria-hidden="true" />}
           onClick={onRemove}
@@ -65,16 +69,16 @@ function HelperRow({
           variant="ghost"
         />
       </div>
-      <Input
+      <TypedSetting
         aria-label={t("Where to find {name}", { name })}
-        id={`place-${personId}`}
+        busy={busy}
         maxLength={MAX_PLACE}
-        onChange={(event) => onChange(event.target.value)}
+        onSave={onChange}
         placeholder={t({
           description: "Where a student finds this adult, such as a room.",
           message: "Where to find them",
         })}
-        value={place}
+        saved={place}
       />
     </li>
   );
@@ -83,10 +87,14 @@ function HelperRow({
 /** Who a student's "Need to talk?" reaches, in order, and how long each has before the next one hears. */
 export function HelperSettings({ schoolId, settings }: { schoolId: string; settings: Settings }) {
   const t = useExtracted();
-  const [addId, minutesId] = [useId(), useId()];
-  const [helpers, setHelpers] = useState(settings.helpers);
-  const [minutes, setMinutes] = useState(settings.minutes);
-  const { change, pending } = useChange();
+  const { change } = useSettingChange();
+  const { change: changePlace, pending } = useSettingChange();
+  const [saved, show] = useOptimistic({ helpers: settings.helpers, minutes: settings.minutes });
+  // Fewer than a school needs can't be saved, so the first one named waits here for the second.
+  const [waiting, setWaiting] = useState(settings.helpers);
+  const hasEnough = saved.helpers.length >= FEWEST;
+  const helpers = hasEnough ? saved.helpers : waiting;
+  const { minutes } = saved;
   const nameOf = new Map(settings.staff.map(({ name, personId }) => [personId, name]));
 
   const others = settings.staff.filter(
@@ -95,103 +103,106 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
 
   const choices = [...new Set<number>([...MINUTES, minutes])].toSorted((a, b) => a - b);
 
-  const save = () =>
-    change(() => changeHelpersAction({ helpers, minutes, schoolId }), {
-      onDone: () =>
-        showSuccessToast(
-          t({
-            description: "[item-status] What someone just changed was saved.",
-            message: "Saved",
-          }),
-        ),
-    });
+  const toWords = (count: number) =>
+    t("{count, plural, one {# minute} other {# minutes}}", { count });
 
-  const moveUp = (index: number) =>
-    setHelpers((earlier) => {
-      const moved = earlier[index];
-      const rest = earlier.filter((_, place) => place !== index);
-      return moved ? [...rest.slice(0, index - 1), moved, ...rest.slice(index - 1)] : earlier;
+  function save(next: { helpers?: Helper[]; minutes?: number }, send = change) {
+    const all = { helpers, minutes, ...next };
+
+    if (all.helpers.length < FEWEST) {
+      setWaiting(all.helpers);
+      return;
+    }
+
+    send(() => changeHelpersAction({ ...all, schoolId }), { show: () => show(all) });
+  }
+
+  const moveUp = (index: number) => {
+    const rest = helpers.filter((_, place) => place !== index);
+
+    save({
+      helpers: [
+        ...rest.slice(0, index - 1),
+        ...helpers.slice(index, index + 1),
+        ...rest.slice(index - 1),
+      ],
     });
+  };
 
   return (
     <div className="flex flex-col gap-7">
-      <ol className="flex flex-col gap-3">
-        {helpers.map((helper, index) => (
-          <HelperRow
-            helper={helper}
-            key={helper.personId}
-            name={nameOf.get(helper.personId) ?? ""}
-            number={index + 1}
-            onChange={(place) =>
-              setHelpers((earlier) =>
-                earlier.map((one) => (one.personId === helper.personId ? { ...one, place } : one)),
-              )
-            }
-            onRemove={() =>
-              setHelpers((earlier) => earlier.filter((one) => one.personId !== helper.personId))
-            }
-            onUp={index > 0 ? () => moveUp(index) : undefined}
-          />
-        ))}
-      </ol>
-      {others.length > 0 && helpers.length < MOST && (
-        <NativeSelect
-          aria-label={t("Add someone")}
-          id={addId}
-          onChange={({ target }) => {
-            const personId = target.value;
-
-            if (personId) {
-              setHelpers((earlier) => [...earlier, { personId, place: "" }]);
-            }
-          }}
-          value=""
-        >
-          <NativeSelectOption value="">{t("Add someone")}</NativeSelectOption>
-          {others.map(({ name, personId }) => (
-            <NativeSelectOption key={personId} value={personId}>
-              {name}
-            </NativeSelectOption>
+      <div className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-3 empty:hidden">
+          {helpers.map(({ personId, place }, index) => (
+            <HelperRow
+              busy={pending}
+              key={personId}
+              name={nameOf.get(personId) ?? ""}
+              number={index + 1}
+              onChange={(typed) =>
+                save(
+                  {
+                    helpers: helpers.map((one) =>
+                      one.personId === personId ? { ...one, place: typed } : one,
+                    ),
+                  },
+                  changePlace,
+                )
+              }
+              onRemove={
+                !hasEnough || helpers.length > FEWEST
+                  ? () => save({ helpers: helpers.filter((one) => one.personId !== personId) })
+                  : undefined
+              }
+              onUp={index > 0 ? () => moveUp(index) : undefined}
+              place={place}
+            />
           ))}
-        </NativeSelect>
-      )}
-      <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium" htmlFor={minutesId}>
-          {t({
-            description:
-              "How long the first adult has to answer a student before the next one is told.",
-            message: "If nobody answers, tell the next one after",
-          })}
-        </label>
-        <NativeSelect
-          className="w-fit"
-          id={minutesId}
-          onChange={({ target }) => setMinutes(Number(target.value))}
-          value={minutes}
-        >
-          {choices.map((count) => (
-            <NativeSelectOption key={count} value={count}>
-              {t("{count, plural, one {# minute} other {# minutes}}", { count })}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-      <div className="flex flex-col items-start gap-2">
-        <EnterButton
-          busy={pending}
-          disabled={helpers.length < FEWEST}
-          enter="off"
-          onClick={save}
-          size="lg"
-        >
-          {t("Save")}
-        </EnterButton>
-        {helpers.length < FEWEST && (
+        </ol>
+        {!hasEnough && (
           <p className="text-muted-foreground text-sm">
             {t("Name two people. Until then no student can log in.")}
           </p>
         )}
+        {others.length > 0 && helpers.length < MOST && (
+          <NativeSelect
+            aria-label={t("Add someone")}
+            onChange={({ target: { value: personId } }) => {
+              if (personId) {
+                save({ helpers: [...helpers, { personId, place: "" }] });
+              }
+            }}
+            value=""
+          >
+            <NativeSelectOption value="">{t("Add someone")}</NativeSelectOption>
+            {others.map(({ name, personId }) => (
+              <NativeSelectOption key={personId} value={personId}>
+                {name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        )}
       </div>
+      {hasEnough && (
+        <ListGroup>
+          <SelectRow
+            label={t({
+              description:
+                "How long the first adult has to answer a student before the next one is told.",
+              message: "If nobody answers, tell the next one after",
+            })}
+            onChange={(next) => save({ minutes: Number(next) })}
+            shown={toWords(minutes)}
+            value={String(minutes)}
+          >
+            {choices.map((count) => (
+              <option key={count} value={count}>
+                {toWords(count)}
+              </option>
+            ))}
+          </SelectRow>
+        </ListGroup>
+      )}
     </div>
   );
 }

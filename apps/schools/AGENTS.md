@@ -54,7 +54,7 @@ Everyone in a school. Its public pages are static; the rest is signed in.
 - **A child signs in on a device somebody else just used.** The page is replaced and never pushed, the browser's storage is cleared (`leave-device.ts`), and an adult signed in here or on Zoonk itself is asked to log out first.
 - **A new school's first hour** (`components/setup`) asks one question to a page: [open one nobody seeded](../../.agents/guides/local-schools.md#a-school-nobody-seeded).
 - **A labeled box is `TextField`,** a few fields that save together are a `FormSheet`, and a page still being read is `ListPage` or `ReadPage`.
-- **A write goes through `useChange`,** which asks for the second step when it's needed and says why a change was turned down (`run-change.ts`).
+- **A write goes through `useChange`,** which asks for the second step or says why not. Settings save at once (`useSettingChange`), but typed words.
 - **A Server Action can't read the page's language.** It returns which of our pages to open, and the router opens it.
 - **Never leave a page right after a Server Action.** One that changed something, even a cookie, draws the whole page again in its answer, and leaving meanwhile shows an error in Safari and Firefox. Getting in, joining and logging out post to `api/enter` instead ([enter-requests.ts](src/lib/enter/enter-requests.ts)), and an action that goes on to Stripe ends with `leaveFromAction`.
 - **A student's page has one thing to do now,** then what's next. It never counts what's owed, says late, ranks, scores, sells or links to zoonk.com. Every one of them reaches `/talk` from its menu: a page in the frame through the account menu, a full-screen task with `TalkMenu`.

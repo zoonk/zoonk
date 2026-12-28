@@ -49,7 +49,7 @@ function useAbout() {
       .join(" · ");
 }
 
-/** On a computer, all roles side by side. An eye sees, a pencil changes. */
+/** Where there is room, all roles side by side. An eye sees, a pencil changes. */
 function WideTable({ marks, roles }: { marks: string; roles: readonly SeenRole[] }) {
   const t = useExtracted();
   const areas = useAreaNames(marks);
@@ -57,15 +57,15 @@ function WideTable({ marks, roles }: { marks: string; roles: readonly SeenRole[]
   const about = useAbout();
 
   return (
-    <table className="hidden w-full table-fixed lg:table">
+    <table className="hidden w-full table-fixed @min-[40rem]/roles:table">
       <thead>
         <tr>
-          <th className="w-56" scope="col">
+          <th className="w-36 @min-[50rem]/roles:w-56" scope="col">
             <span className="sr-only">{t("Role")}</span>
           </th>
           {SHOWN.map((area) => (
             <th
-              className="text-muted-foreground px-1 pb-3 text-center align-bottom text-xs font-normal"
+              className="text-muted-foreground pb-3 text-center align-bottom text-xs font-normal hyphens-auto"
               key={area}
               scope="col"
             >
@@ -86,7 +86,7 @@ function WideTable({ marks, roles }: { marks: string; roles: readonly SeenRole[]
                 href={getRolePath(role.role)}
               >
                 <span className="text-sm font-medium">{role.name ?? nameRole(role.role)}</span>
-                <span className="text-muted-foreground text-xs">{about(role)}</span>
+                <span className="text-muted-foreground text-xs text-balance">{about(role)}</span>
               </LearnLink>
             </th>
             {SHOWN.map((area) => (
@@ -108,9 +108,9 @@ export function RoleTable({ marks, roles }: { marks: string; roles: readonly See
   const about = useAbout();
 
   return (
-    <>
+    <div className="@container/roles">
       <WideTable marks={marks} roles={roles} />
-      <ListGroup className="lg:hidden">
+      <ListGroup className="@min-[40rem]/roles:hidden">
         {roles.map((role) => (
           <ListRowLink href={getRolePath(role.role)} key={role.role}>
             <ListRowContent className="py-2.5">
@@ -120,6 +120,6 @@ export function RoleTable({ marks, roles }: { marks: string; roles: readonly See
           </ListRowLink>
         ))}
       </ListGroup>
-    </>
+    </div>
   );
 }

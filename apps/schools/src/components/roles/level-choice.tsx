@@ -11,7 +11,7 @@ export type Level = SchoolAction | "none";
 
 const ICONS: Record<Level, LucideIcon> = { change: PencilIcon, none: MinusIcon, see: EyeIcon };
 const ORDER: readonly Level[] = ["none", "see", "change"];
-const RANK: Record<Level, number> = { change: 2, none: 0, see: 1 };
+export const LEVEL_RANK: Record<Level, number> = { change: 2, none: 0, see: 1 };
 
 /**
  * Nothing, see or change, for one part of the records. What this reader couldn't give isn't there, unless
@@ -34,7 +34,7 @@ export function LevelChoice({
 }) {
   const t = useExtracted();
   const name = useId();
-  const highest = Math.max(RANK[most], RANK[saved]);
+  const highest = Math.max(LEVEL_RANK[most], LEVEL_RANK[saved]);
 
   const words: Record<Level, string> = {
     change: isTakenOut(area)
@@ -48,21 +48,21 @@ export function LevelChoice({
   };
 
   return (
-    <fieldset className="flex shrink-0 gap-1">
+    <fieldset className="-me-1 flex shrink-0 gap-1">
       <legend className="sr-only">{label}</legend>
       {ORDER.map((level) => {
         const Icon = level === "change" && isTakenOut(area) ? DownloadIcon : ICONS[level];
 
         // Its room stays, so each column of the page is one level from top to bottom.
-        if (RANK[level] > highest) {
+        if (LEVEL_RANK[level] > highest) {
           return <span aria-hidden="true" className="size-11" key={level} />;
         }
 
         return (
           <label
             className={cn(
-              "text-muted-foreground/70 has-focus-visible:ring-ring/50 relative flex size-11 cursor-pointer items-center justify-center rounded-lg has-focus-visible:ring-[3px]",
-              "has-checked:bg-muted has-checked:text-foreground hover:text-foreground",
+              "text-muted-foreground/70 has-focus-visible:ring-ring/50 relative isolate flex size-11 cursor-pointer items-center justify-center rounded-lg has-focus-visible:ring-[3px]",
+              "has-checked:text-foreground has-checked:before:bg-muted hover:text-foreground before:absolute before:inset-1 before:-z-10 before:rounded-md",
             )}
             key={level}
             title={words[level]}

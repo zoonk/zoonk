@@ -1,6 +1,5 @@
 "use client";
 
-import { canChangeRules, canKeepClasses, canTakeRecords } from "@/lib/can-open";
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import {
   BookOpenIcon,
@@ -18,57 +17,32 @@ import {
   ToggleRightIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { type Setting, groupSettings } from "./group-settings";
 
-type SettingsRow = { href: `/settings/${string}`; icon: LucideIcon; label: string };
+type SettingsPage = { icon: LucideIcon; label: string };
 
-/** Each page of the settings this person may open, for the settings and for the search box. */
-export function useSettingsPages({
-  areas,
-  schoolName,
-}: {
-  areas: SchoolAreas;
-  schoolName: string;
-}): SettingsRow[] {
+/** What each setting's row and its line in the search box say. The plan's own row says which one it is. */
+export function useSettingWords(
+  schoolName: string,
+): Record<Exclude<Setting, "contract">, SettingsPage> {
   const t = useExtracted();
-  const isTheirs = canChangeRules(areas);
 
-  return [
-    isTheirs && { href: "/settings/school", icon: SchoolIcon, label: schoolName },
-    isTheirs && {
-      href: "/settings/grading",
+  return {
+    ai: { icon: SparklesIcon, label: t("Artificial intelligence") },
+    data: { icon: DatabaseIcon, label: t("Students’ data") },
+    grading: {
       icon: BookOpenIcon,
       label: t({
         description: "A school's settings: the official curriculum it follows and how it marks.",
         message: "Curriculum and grading",
       }),
     },
-    canKeepClasses(areas) && {
-      href: "/settings/year",
-      icon: CalendarDaysIcon,
-      label: t({ description: "The months a school teaches in.", message: "School year" }),
+    history: {
+      icon: ClockIcon,
+      label: t({ description: "Who saw or changed what in a school.", message: "Who did what" }),
     },
-    isTheirs && {
-      href: "/settings/tools",
-      icon: ToggleRightIcon,
-      label: t({
-        description: "A school's settings: which parts of the app it uses.",
-        message: "What your school uses",
-      }),
-    },
-    isTheirs && { href: "/settings/students", icon: KeyRoundIcon, label: t("How students log in") },
-    isTheirs && {
-      href: "/settings/talk",
-      icon: HeartHandshakeIcon,
-      label: t("Who students can ask for"),
-    },
-    isTheirs &&
-      areas.messages && {
-        href: "/settings/messages",
-        icon: MessageCircleIcon,
-        label: t("Messages to families"),
-      },
-    isTheirs && {
-      href: "/settings/notes",
+    messages: { icon: MessageCircleIcon, label: t("Messages to families") },
+    notes: {
       icon: NotebookPenIcon,
       label: t({
         description:
@@ -76,17 +50,37 @@ export function useSettingsPages({
         message: "Quick notes",
       }),
     },
-    isTheirs && { href: "/settings/ai", icon: SparklesIcon, label: t("Artificial intelligence") },
-    areas.roles && { href: "/settings/roles", icon: EyeIcon, label: t("Who sees what") },
-    canTakeRecords(areas) && {
-      href: "/settings/data",
-      icon: DatabaseIcon,
-      label: t("Students’ data"),
+    roles: { icon: EyeIcon, label: t("Who sees what") },
+    school: { icon: SchoolIcon, label: schoolName },
+    students: { icon: KeyRoundIcon, label: t("How students log in") },
+    talk: { icon: HeartHandshakeIcon, label: t("Who students can ask for") },
+    tools: {
+      icon: ToggleRightIcon,
+      label: t({
+        description: "A school's settings: which parts of the app it uses.",
+        message: "What your school uses",
+      }),
     },
-    areas.history && {
-      href: "/settings/history",
-      icon: ClockIcon,
-      label: t({ description: "Who saw or changed what in a school.", message: "Who did what" }),
+    year: {
+      icon: CalendarDaysIcon,
+      label: t({ description: "The months a school teaches in.", message: "School year" }),
     },
-  ].filter((row): row is SettingsRow => Boolean(row));
+  };
+}
+
+/** Each page of the settings this person may open, for the search box, which finds the plan by itself. */
+export function useSettingsPages({
+  areas,
+  schoolName,
+}: {
+  areas: SchoolAreas;
+  schoolName: string;
+}): (SettingsPage & { href: `/settings/${string}` })[] {
+  const words = useSettingWords(schoolName);
+
+  return groupSettings(areas)
+    .flat()
+    .flatMap((setting) =>
+      setting === "contract" ? [] : [{ ...words[setting], href: `/settings/${setting}` as const }],
+    );
 }
