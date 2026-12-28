@@ -284,17 +284,23 @@ describe("one's own page", () => {
   });
 });
 
+/** A job on somebody's public page, switched off. */
+async function hiddenRoleFixture() {
+  const person = await personFixture();
+  mockSession(person.id);
+  const id = randomUUID();
+  await addPageRole({ ...JOB, id });
+  await setPageVisibility({ id, isShown: false, section: "roles" });
+  return { id, person };
+}
+
 describe("a public page", () => {
   beforeEach(() => {
     vi.mocked(checkShownWords).mockReset().mockResolvedValue({ status: "passed" });
   });
 
   it("checks only the words that would show, and saves nothing it refuses", async () => {
-    const person = await personFixture();
-    mockSession(person.id);
-    const id = randomUUID();
-    await addPageRole({ ...JOB, id });
-    await setPageVisibility({ id, isShown: false, section: "roles" });
+    const { id, person } = await hiddenRoleFixture();
     vi.mocked(checkShownWords).mockClear();
 
     await savePageRole({ id, input: { ...JOB, title: "Hidden words" } });
@@ -342,11 +348,7 @@ describe("a public page", () => {
   });
 
   it("checks words that changed while they were hidden before they show", async () => {
-    const person = await personFixture();
-    mockSession(person.id);
-    const id = randomUUID();
-    await addPageRole({ ...JOB, id });
-    await setPageVisibility({ id, isShown: false, section: "roles" });
+    const { id, person } = await hiddenRoleFixture();
 
     vi.mocked(checkShownWords)
       .mockImplementationOnce(async () => {

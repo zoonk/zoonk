@@ -3,9 +3,9 @@ import { type TransactionClient, db } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getPersonCacheTag } from "../../../cache/tags";
-import { getSession } from "../../../users/get-session";
 import { type OwnPageWriteResult } from "../write-result";
 import { loadOwnPage } from "./own-page";
+import { readPageOwner } from "./page-owner";
 import { type PageWord, checkShownWords } from "./public-edits";
 
 const MAX_CHECKS = 3;
@@ -114,17 +114,13 @@ async function writeChecked({
  * the last one left, and touching only its own columns.
  */
 export async function changeOwnPage(write: Write): Promise<OwnPageWriteResult> {
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return { status: "unauthorized" };
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  if (session.user.isAnonymous) {
-    return { status: "accountNeeded" };
-  }
-
-  const userId = session.user.id;
+  const { userId } = owner;
   const result = await writeChecked({ userId, write });
 
   if (result.status !== "saved") {

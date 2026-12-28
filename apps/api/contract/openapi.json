@@ -21764,6 +21764,3486 @@
         }
       }
     },
+    "/me/page": {
+      "get": {
+        "description": "Everything on the person's own page, shown or not, with what they learned here and never chose to show. Only they read it.",
+        "operationId": "getOwnPage",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get one's own page",
+        "tags": [
+          "People"
+        ],
+        "responses": {
+          "200": {
+            "description": "One's own page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "description": "Changes the words and switches at the top of the page. A photo from another account, such as Google's, can't be shown.",
+        "operationId": "updateOwnPage",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Change the top of one's own page",
+        "tags": [
+          "People"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageDetailsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/interest-suggestions": {
+      "get": {
+        "description": "What the person told Zoonk that could go on their page, in their own words. Nothing sensitive or still being checked is here, and nothing at all with memory off.",
+        "operationId": "listInterestSuggestions",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List interests from what the person told Zoonk",
+        "tags": [
+          "People"
+        ],
+        "responses": {
+          "200": {
+            "description": "What could be added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterestSuggestions"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/interests": {
+      "post": {
+        "description": "Adds an interest to one's own page, shown, at the end.",
+        "operationId": "addPageInterest",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Add an interest to one's own page",
+        "tags": [
+          "People"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPageInterest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/interests/{rowId}": {
+      "delete": {
+        "description": "Takes it off. What they told Zoonk stays as it was.",
+        "operationId": "removePageInterest",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Remove an interest from one's own page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rowId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The thing's id on the page"
+            },
+            "required": true,
+            "description": "The thing's id on the page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Saves its words. A new product takes them off the last one's page.",
+        "operationId": "savePageInterest",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Change an interest on one's own page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rowId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The thing's id on the page"
+            },
+            "required": true,
+            "description": "The thing's id on the page"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageInterestInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/links": {
+      "post": {
+        "description": "Adds a link to one's own page, shown, at the end.",
+        "operationId": "addPageLink",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Add a link to one's own page",
+        "tags": [
+          "People"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPageLink"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/links/{rowId}": {
+      "delete": {
+        "description": "Takes it off.",
+        "operationId": "removePageLink",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Remove a link from one's own page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rowId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The thing's id on the page"
+            },
+            "required": true,
+            "description": "The thing's id on the page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Saves its address.",
+        "operationId": "savePageLink",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Change a link on one's own page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rowId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The thing's id on the page"
+            },
+            "required": true,
+            "description": "The thing's id on the page"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageLinkInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/order": {
+      "put": {
+        "description": "Orders one part of the page. Jobs and schools have no order of their own: their dates give it.",
+        "operationId": "orderPageRows",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Order one's own page",
+        "tags": [
+          "People"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageOrderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/projects": {
+      "post": {
+        "description": "Adds a project to one's own page, shown, at the end.",
+        "operationId": "addPageProject",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Add a project to one's own page",
+        "tags": [
+          "People"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPageProject"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/projects/{rowId}": {
+      "delete": {
+        "description": "Takes it off, and out of the skills it showed.",
+        "operationId": "removePageProject",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Remove a project from one's own page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rowId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The thing's id on the page"
+            },
+            "required": true,
+            "description": "The thing's id on the page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Saves the whole project but its picture and its switch.",
+        "operationId": "savePageProject",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Change a project on one's own page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rowId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The thing's id on the page"
+            },
+            "required": true,
+            "description": "The thing's id on the page"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageProjectInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/roles": {
+      "post": {
+        "description": "Adds a job or a school to one's own page, shown, at the end.",
+        "operationId": "addPageRole",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Add a job or a school to one's own page",
+        "tags": [
+          "People"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPageRole"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/roles/{rowId}": {
+      "delete": {
+        "description": "Takes it off. The projects made there stay.",
+        "operationId": "removePageRole",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Remove a job or a school from one's own page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rowId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The thing's id on the page"
+            },
+            "required": true,
+            "description": "The thing's id on the page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Saves the whole job but its switch.",
+        "operationId": "savePageRole",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Change a job or a school on one's own page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rowId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The thing's id on the page"
+            },
+            "required": true,
+            "description": "The thing's id on the page"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageRoleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/share": {
+      "get": {
+        "description": "The address to hand someone and its QR code. Not found while the page isn't public.",
+        "operationId": "getOwnShare",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get the address of one's own page to share",
+        "tags": [
+          "People"
+        ],
+        "responses": {
+          "200": {
+            "description": "The address and its code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnShare"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/skills": {
+      "post": {
+        "description": "Adds a skill to one's own page, shown, at the end.",
+        "operationId": "addPageSkill",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Add a skill to one's own page",
+        "tags": [
+          "People"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPageSkill"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/skills/{rowId}": {
+      "delete": {
+        "description": "Takes off one they typed. One they learned here stays listed on their own page, off.",
+        "operationId": "removePageSkill",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Remove a skill from one's own page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rowId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The thing's id on the page"
+            },
+            "required": true,
+            "description": "The thing's id on the page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Saves where a skill shows, and the name of one they typed.",
+        "operationId": "savePageSkill",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Change a skill on one's own page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rowId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The thing's id on the page"
+            },
+            "required": true,
+            "description": "The thing's id on the page"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageSkillInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/page/visibility": {
+      "put": {
+        "description": "Shows one thing to others or hides it. Hiding takes effect at once. Showing a skill with a test passed here shows the test too.",
+        "operationId": "setPageVisibility",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Show or hide one thing on one's own page",
+        "tags": [
+          "People"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageVisibilityInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it changed, and the page after it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPageChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`PAGE_FULL`: the page holds no more of these",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/openings/{openingSlug}/people": {
+      "get": {
+        "description": "People the company confirmed in a job with this one's title, who show it on their page.",
+        "operationId": "listOpeningPeople",
+        "security": [],
+        "summary": "List people who do a job",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "openingSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The job's name in its address"
+            },
+            "required": true,
+            "description": "The job's name in its address"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The people, by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/People"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/people": {
+      "get": {
+        "description": "People who work at a company now, with a proved job on their public page. `now` is what they do there, once the company's team confirmed it.",
+        "operationId": "listCompanyPeople",
+        "security": [],
+        "summary": "List a company's people",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "Pagination cursor",
+              "type": "string"
+            },
+            "description": "Pagination cursor"
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "schema": {
+              "description": "Words in a name, or in a job the company confirmed",
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "Words in a name, or in a job the company confirmed"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of people, by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeoplePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/products/{productSlug}/people": {
+      "get": {
+        "description": "People who use a product and chose to be named on its page.",
+        "operationId": "listProductPeople",
+        "security": [],
+        "summary": "List people who use a product",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "productSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The product's name in its address"
+            },
+            "required": true,
+            "description": "The product's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "Pagination cursor",
+              "type": "string"
+            },
+            "description": "Pagination cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of people, by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeoplePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/people": {
+      "get": {
+        "description": "The people someone follows, the newest news first.",
+        "operationId": "listFollowedPeople",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List the people someone follows",
+        "tags": [
+          "People"
+        ],
+        "responses": {
+          "200": {
+            "description": "The people they follow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowedPeople"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/people": {
+      "get": {
+        "description": "Finds people with a public page by name, or by the start of their username.",
+        "operationId": "searchPeople",
+        "security": [],
+        "summary": "Search people",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The people found, by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/People"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/people/{username}": {
+      "get": {
+        "description": "Somebody's public page, with only what they show. A private page, a removed one and a name nobody has are all not found.",
+        "operationId": "getPerson",
+        "security": [],
+        "summary": "Get somebody's page",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Without its `@`"
+            },
+            "required": true,
+            "description": "Without its `@`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPerson"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/people/{username}/follow": {
+      "delete": {
+        "description": "Stops following somebody. Safe to repeat.",
+        "operationId": "unfollowPerson",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Unfollow somebody",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Without its `@`"
+            },
+            "required": true,
+            "description": "Without its `@`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Not followed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonFollow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "description": "Whether the person follows somebody, or the page is their own.",
+        "operationId": "getPersonFollow",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get whether somebody is followed",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Without its `@`"
+            },
+            "required": true,
+            "description": "Without its `@`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What they are to each other",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonTie"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Follows somebody. They aren't told, and don't see who follows them.",
+        "operationId": "followPerson",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Follow somebody",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Without its `@`"
+            },
+            "required": true,
+            "description": "Without its `@`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Followed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonFollow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/people/{username}/news-views": {
+      "post": {
+        "description": "Records that the person opened what's new from somebody they follow.",
+        "operationId": "createPersonNewsView",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Mark somebody's news as opened",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Without its `@`"
+            },
+            "required": true,
+            "description": "Without its `@`"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Recorded"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/people/{username}/projects/{projectId}": {
+      "get": {
+        "description": "One project somebody shows on their public page.",
+        "operationId": "getPersonProject",
+        "security": [],
+        "summary": "Get somebody's project",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Without its `@`"
+            },
+            "required": true,
+            "description": "Without its `@`"
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/people/{username}/skills/{skillId}": {
+      "get": {
+        "description": "One skill somebody shows on their public page, and where they used it.",
+        "operationId": "getPersonSkill",
+        "security": [],
+        "summary": "Get somebody's skill",
+        "tags": [
+          "People"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Without its `@`"
+            },
+            "required": true,
+            "description": "Without its `@`"
+          },
+          {
+            "in": "path",
+            "name": "skillId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The skill",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSkill"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/goals/{goalId}/saved-lessons": {
       "get": {
         "description": "The learner's saves made from this goal or for a lesson in its plan, newest save first. Unavailable lessons retain their saved titles.",
@@ -26231,96 +29711,6 @@
         }
       }
     },
-    "/brands/{brandSlug}/products/{productSlug}": {
-      "get": {
-        "description": "One of a brand's products, with what people do with it and the courses about it. Found while the brand is.",
-        "operationId": "getBrandProduct",
-        "security": [],
-        "summary": "Get a brand's product",
-        "tags": [
-          "Brands"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "brandSlug",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The company's name in its address"
-            },
-            "required": true,
-            "description": "The company's name in its address"
-          },
-          {
-            "in": "path",
-            "name": "productSlug",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The product's name in its address"
-            },
-            "required": true,
-            "description": "The product's name in its address"
-          },
-          {
-            "in": "query",
-            "name": "language",
-            "schema": {
-              "type": "string",
-              "minLength": 2,
-              "maxLength": 10,
-              "description": "The person's app language",
-              "example": "en"
-            },
-            "required": true,
-            "description": "The person's app language"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The product",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandProduct"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/me/brands": {
       "get": {
         "description": "The brands and products the person follows, newest news first, and the other brands they could.",
@@ -26922,6 +30312,96 @@
           },
           "401": {
             "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}/products/{productSlug}": {
+      "get": {
+        "description": "One of a brand's products, with what people do with it and the courses about it. Found while the brand is.",
+        "operationId": "getBrandProduct",
+        "security": [],
+        "summary": "Get a brand's product",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "productSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The product's name in its address"
+            },
+            "required": true,
+            "description": "The product's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandProduct"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -36201,6 +39681,603 @@
           "clientKey"
         ],
         "additionalProperties": false
+      },
+      "PageDetailsInput": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "description": "An email address or an https address. Empty takes it off",
+            "type": "string",
+            "maxLength": 320
+          },
+          "isSearchable": {
+            "type": "boolean"
+          },
+          "line": {
+            "description": "Empty takes it off",
+            "type": "string",
+            "maxLength": 160
+          },
+          "place": {
+            "description": "Empty takes it off",
+            "type": "string",
+            "maxLength": 80
+          },
+          "showsBelt": {
+            "type": "boolean"
+          },
+          "showsPhoto": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Only what's sent changes"
+      },
+      "NewPageInterest": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 100
+          },
+          "productId": {
+            "default": null,
+            "description": "The product they use, only for `use`",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "verb": {
+            "type": "string",
+            "enum": [
+              "read",
+              "watch",
+              "listen",
+              "play",
+              "do",
+              "use"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "An id the client makes, so sending it twice adds it once"
+          }
+        },
+        "required": [
+          "title",
+          "verb",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "PageInterestInput": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 100
+          },
+          "productId": {
+            "default": null,
+            "description": "The product they use, only for `use`",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "verb": {
+            "type": "string",
+            "enum": [
+              "read",
+              "watch",
+              "listen",
+              "play",
+              "do",
+              "use"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "verb"
+        ],
+        "additionalProperties": false
+      },
+      "NewPageLink": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "An id the client makes, so sending it twice adds it once"
+          }
+        },
+        "required": [
+          "url",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "PageLinkInput": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "PageOrderInput": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "In the new order. Any left out come after, in the order they had"
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "interests",
+              "links",
+              "projects",
+              "skills"
+            ]
+          }
+        },
+        "required": [
+          "ids",
+          "section"
+        ],
+        "additionalProperties": false
+      },
+      "NewPageProject": {
+        "type": "object",
+        "properties": {
+          "about": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "line": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 200
+          },
+          "roleId": {
+            "default": null,
+            "description": "Which of their jobs they made it at",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skillIds": {
+            "default": [],
+            "description": "Which of their skills it took",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "url": {
+            "default": null,
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "An id the client makes, so sending it twice adds it once"
+          }
+        },
+        "required": [
+          "title",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "PageProjectInput": {
+        "type": "object",
+        "properties": {
+          "about": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2000
+          },
+          "line": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 200
+          },
+          "roleId": {
+            "default": null,
+            "description": "Which of their jobs they made it at",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skillIds": {
+            "default": [],
+            "description": "Which of their skills it took",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "url": {
+            "default": null,
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "The whole project as it now reads, but its picture"
+      },
+      "NewPageRole": {
+        "type": "object",
+        "properties": {
+          "ended": {
+            "default": null,
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "month": {
+                "default": null,
+                "description": "Null when only the year is known",
+                "nullable": true,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "year": {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 2100
+              }
+            },
+            "required": [
+              "year"
+            ],
+            "additionalProperties": false
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "work",
+              "school"
+            ]
+          },
+          "line": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 400
+          },
+          "organizationId": {
+            "default": null,
+            "description": "The company, when it's one Zoonk knows",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "placeName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "started": {
+            "default": null,
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "month": {
+                "default": null,
+                "description": "Null when only the year is known",
+                "nullable": true,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "year": {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 2100
+              }
+            },
+            "required": [
+              "year"
+            ],
+            "additionalProperties": false
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "An id the client makes, so sending it twice adds it once"
+          }
+        },
+        "required": [
+          "isCurrent",
+          "kind",
+          "placeName",
+          "title",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "PageRoleInput": {
+        "type": "object",
+        "properties": {
+          "ended": {
+            "default": null,
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "month": {
+                "default": null,
+                "description": "Null when only the year is known",
+                "nullable": true,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "year": {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 2100
+              }
+            },
+            "required": [
+              "year"
+            ],
+            "additionalProperties": false
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "work",
+              "school"
+            ]
+          },
+          "line": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 400
+          },
+          "organizationId": {
+            "default": null,
+            "description": "The company, when it's one Zoonk knows",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "placeName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "started": {
+            "default": null,
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "month": {
+                "default": null,
+                "description": "Null when only the year is known",
+                "nullable": true,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "year": {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 2100
+              }
+            },
+            "required": [
+              "year"
+            ],
+            "additionalProperties": false
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "isCurrent",
+          "kind",
+          "placeName",
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "The whole job or school as it now reads. A new title, date or company takes the company's confirmation off, and a new company its email proof"
+      },
+      "NewPageSkill": {
+        "type": "object",
+        "properties": {
+          "projectIds": {
+            "default": [],
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "roleIds": {
+            "default": [],
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "An id the client makes, so sending it twice adds it once"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "PageSkillInput": {
+        "type": "object",
+        "properties": {
+          "projectIds": {
+            "default": [],
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "roleIds": {
+            "default": [],
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "name": {
+            "description": "Only for one they typed. Without it the name stays",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "additionalProperties": false,
+        "description": "Where the skill shows, and its name"
+      },
+      "PageVisibilityInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isOnProductPage": {
+            "description": "Interests: whether the product's own page names them. Without it, it stays",
+            "type": "boolean"
+          },
+          "isShown": {
+            "type": "boolean"
+          },
+          "replacesId": {
+            "description": "Skills: the one they typed that a passed test takes the place of, with its order and where it shows",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "interests",
+              "links",
+              "projects",
+              "roles",
+              "skills"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "isShown",
+          "section"
+        ],
+        "additionalProperties": false,
+        "description": "One thing's switch"
       },
       "SaveLessonInput": {
         "type": "object",
@@ -91416,6 +95493,1695 @@
         ],
         "additionalProperties": false
       },
+      "OwnPage": {
+        "type": "object",
+        "properties": {
+          "addresses": {
+            "$ref": "#/components/schemas/OwnAddresses"
+          },
+          "adultOn": {
+            "nullable": true,
+            "description": "From when they may publish. Null until they said which year they were born in, which isn't kept",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "belt": {
+            "nullable": true,
+            "description": "Null until they've learned something",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileBelt"
+              }
+            ]
+          },
+          "contact": {
+            "nullable": true,
+            "description": "An email address or an https address",
+            "type": "string"
+          },
+          "experience": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnPlace"
+            },
+            "description": "The latest first"
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnInterest"
+            }
+          },
+          "isReadingCv": {
+            "type": "boolean"
+          },
+          "isSearchable": {
+            "type": "boolean"
+          },
+          "line": {
+            "nullable": true,
+            "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnLink"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "now": {
+            "nullable": true,
+            "description": "What they do now. In a company's own list it's what they do there, and null until its team confirms it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileHeadline"
+              }
+            ]
+          },
+          "photoState": {
+            "type": "string",
+            "enum": [
+              "hidden",
+              "shown",
+              "needsUpload"
+            ],
+            "description": "`needsUpload` when there's none, or it came from another account, which others never see"
+          },
+          "photoUrl": {
+            "nullable": true,
+            "description": "Their account's picture, whether or not others see it",
+            "type": "string"
+          },
+          "place": {
+            "nullable": true,
+            "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnProject"
+            }
+          },
+          "removedReason": {
+            "nullable": true,
+            "description": "Why Zoonk took it down, when `state` is `removed`",
+            "type": "string",
+            "enum": [
+              "impersonation",
+              "offensive",
+              "spam",
+              "other"
+            ]
+          },
+          "showsBelt": {
+            "type": "boolean"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnSkill"
+            },
+            "description": "In their order, then what they learned here and never chose to show"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "private",
+              "public",
+              "removed"
+            ]
+          },
+          "username": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "addresses",
+          "adultOn",
+          "belt",
+          "contact",
+          "experience",
+          "interests",
+          "isReadingCv",
+          "isSearchable",
+          "line",
+          "links",
+          "name",
+          "now",
+          "photoState",
+          "photoUrl",
+          "place",
+          "projects",
+          "removedReason",
+          "showsBelt",
+          "skills",
+          "state",
+          "username"
+        ],
+        "additionalProperties": false,
+        "description": "Everything on one's own page, shown or not"
+      },
+      "OwnAddresses": {
+        "nullable": true,
+        "description": "Null until they choose a username",
+        "type": "object",
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/PageAddress"
+          },
+          "site": {
+            "nullable": true,
+            "description": "Their own address. Null when their username can't be one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageAddress"
+              }
+            ]
+          },
+          "siteState": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "needsPlus",
+              "needsAnotherUsername"
+            ],
+            "description": "`ready` once they subscribe, and it opens while they're public"
+          }
+        },
+        "required": [
+          "page",
+          "site",
+          "siteState"
+        ],
+        "additionalProperties": false
+      },
+      "PageAddress": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The address as people read and type it, such as `zoonk.com/@lena`"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "ProfileBelt": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string",
+            "enum": [
+              "white",
+              "yellow",
+              "orange",
+              "green",
+              "blue",
+              "purple",
+              "brown",
+              "red",
+              "gray",
+              "black"
+            ]
+          },
+          "level": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "color",
+          "level"
+        ],
+        "additionalProperties": false
+      },
+      "OwnPlace": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "nullable": true,
+            "description": "Null for a school, and for a company nothing proved yet",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileBrand"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "work",
+              "school"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnRole"
+            },
+            "description": "The latest first"
+          }
+        },
+        "required": [
+          "brand",
+          "kind",
+          "name",
+          "roles"
+        ],
+        "additionalProperties": false
+      },
+      "ProfileBrand": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "logo",
+          "name",
+          "slug"
+        ],
+        "additionalProperties": false,
+        "description": "A company someone proved they worked at, by a work email or by its team"
+      },
+      "OwnRole": {
+        "type": "object",
+        "properties": {
+          "ended": {
+            "nullable": true,
+            "description": "Null while it goes on, and when they didn't say",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileDate"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isConfirmed": {
+            "type": "boolean",
+            "description": "The company's team confirmed this title and these dates"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "line": {
+            "nullable": true,
+            "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectPicture"
+            },
+            "description": "Up to three things they made there that have a picture"
+          },
+          "started": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileDate"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "companyDomain": {
+            "nullable": true,
+            "description": "The domain a work email must be on to prove it. Null when its company hasn't proved one",
+            "type": "string"
+          },
+          "isEmailProved": {
+            "type": "boolean",
+            "description": "A work email proved they work there"
+          },
+          "isShown": {
+            "type": "boolean",
+            "description": "Whether others see it once the page is public"
+          },
+          "organizationId": {
+            "nullable": true,
+            "description": "The company they picked",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "ended",
+          "id",
+          "isConfirmed",
+          "isCurrent",
+          "line",
+          "projects",
+          "started",
+          "title",
+          "companyDomain",
+          "isEmailProved",
+          "isShown",
+          "organizationId"
+        ],
+        "additionalProperties": false
+      },
+      "ProfileDate": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "default": null,
+            "description": "Null when only the year is known",
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "year": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "month",
+          "year"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectPicture": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "imageUrl",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "OwnInterest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "line": {
+            "nullable": true,
+            "description": "Such as who wrote the book",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/InterestProduct"
+          },
+          "title": {
+            "type": "string"
+          },
+          "verb": {
+            "type": "string",
+            "enum": [
+              "read",
+              "watch",
+              "listen",
+              "play",
+              "do",
+              "use"
+            ]
+          },
+          "isOnProductPage": {
+            "type": "boolean",
+            "description": "Whether the product's own page names them too"
+          },
+          "isShown": {
+            "type": "boolean",
+            "description": "Whether others see it once the page is public"
+          },
+          "productId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "product",
+          "title",
+          "verb",
+          "isOnProductPage",
+          "isShown",
+          "productId"
+        ],
+        "additionalProperties": false
+      },
+      "InterestProduct": {
+        "nullable": true,
+        "description": "The product they use, when it has a page here",
+        "type": "object",
+        "properties": {
+          "brandSlug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "brandSlug",
+          "name",
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "OwnLink": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "nullable": true,
+            "description": "Such as `linkedin`, or null for any other site",
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isShown": {
+            "type": "boolean",
+            "description": "Whether others see it once the page is public"
+          }
+        },
+        "required": [
+          "network",
+          "url",
+          "id",
+          "isShown"
+        ],
+        "additionalProperties": false
+      },
+      "ProfileHeadline": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "nullable": true,
+            "description": "Null until it's proved",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileBrand"
+              }
+            ]
+          },
+          "placeName": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "placeName",
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "What someone does and where"
+      },
+      "OwnProject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "line": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "about": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isShown": {
+            "type": "boolean",
+            "description": "Whether others see it once the page is public"
+          },
+          "roleId": {
+            "nullable": true,
+            "description": "The job they made it at",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "url": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "imageUrl",
+          "line",
+          "title",
+          "about",
+          "isShown",
+          "roleId",
+          "skillIds",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "OwnSkill": {
+        "type": "object",
+        "properties": {
+          "courseLevel": {
+            "nullable": true,
+            "description": "The level of the course they finished or were tested on",
+            "type": "string",
+            "enum": [
+              "overview",
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessons": {
+            "$ref": "#/components/schemas/SkillLessons"
+          },
+          "level": {
+            "nullable": true,
+            "description": "For a language",
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "name": {
+            "nullable": true,
+            "description": "Null for a language, which is named from `targetLanguage`",
+            "type": "string"
+          },
+          "targetLanguage": {
+            "nullable": true,
+            "type": "string"
+          },
+          "test": {
+            "$ref": "#/components/schemas/SkillTestPassed"
+          },
+          "brands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileBrand"
+            },
+            "description": "The proved companies whose jobs it shows in"
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectPicture"
+            },
+            "description": "The projects it shows in that have a picture"
+          },
+          "isShown": {
+            "type": "boolean",
+            "description": "Whether others see it once the page is public"
+          },
+          "isTestShown": {
+            "type": "boolean",
+            "description": "Whether others see `test` too. Showing the skill shows it"
+          },
+          "isTyped": {
+            "type": "boolean",
+            "description": "They wrote its name. The others come from what they finished or passed here, and stay listed once removed"
+          },
+          "projectIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "roleIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "courseLevel",
+          "id",
+          "lessons",
+          "level",
+          "name",
+          "targetLanguage",
+          "test",
+          "brands",
+          "pictures",
+          "isShown",
+          "isTestShown",
+          "isTyped",
+          "projectIds",
+          "roleIds"
+        ],
+        "additionalProperties": false
+      },
+      "SkillLessons": {
+        "nullable": true,
+        "description": "The lessons they finished here. Null for a skill they typed or were only tested on",
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "finishedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The day they finished the last one"
+          }
+        },
+        "required": [
+          "count",
+          "finishedOn"
+        ],
+        "additionalProperties": false
+      },
+      "SkillTestPassed": {
+        "nullable": true,
+        "description": "The test they passed here alone, with no help. Null when they show none",
+        "type": "object",
+        "properties": {
+          "questions": {
+            "nullable": true,
+            "description": "How many it asked. Null when that isn't known",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "testedOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "questions",
+          "testedOn"
+        ],
+        "additionalProperties": false
+      },
+      "OwnPageChange": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "type": "boolean",
+            "description": "False when it already was that way"
+          },
+          "id": {
+            "nullable": true,
+            "description": "What it changed. Adding something that's there already answers with the one that is",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "page": {
+            "description": "The whole page after it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OwnPage"
+              }
+            ]
+          }
+        },
+        "required": [
+          "changed",
+          "id",
+          "page"
+        ],
+        "additionalProperties": false
+      },
+      "InterestSuggestions": {
+        "type": "object",
+        "properties": {
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterestSuggestion"
+            },
+            "description": "The latest they told first. Empty when memory is off"
+          }
+        },
+        "required": [
+          "suggestions"
+        ],
+        "additionalProperties": false,
+        "description": "What someone told Zoonk about themselves that could go on their page, for them alone. Adding one copies its words"
+      },
+      "InterestSuggestion": {
+        "type": "object",
+        "properties": {
+          "isOnPage": {
+            "type": "boolean",
+            "description": "Their page has the same words already, shown or not"
+          },
+          "title": {
+            "type": "string"
+          },
+          "verb": {
+            "type": "string",
+            "enum": [
+              "read",
+              "watch",
+              "listen",
+              "play",
+              "do",
+              "use"
+            ]
+          }
+        },
+        "required": [
+          "isOnPage",
+          "title",
+          "verb"
+        ],
+        "additionalProperties": false
+      },
+      "OwnShare": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "description": "Their own address while they subscribe, and otherwise their page on Zoonk",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageAddress"
+              }
+            ]
+          },
+          "code": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The QR code of `address`: a line for each row of squares, `1` for a dark one and `0` for a light one, with no margin. It still reads with up to a tenth of it covered in the middle"
+          }
+        },
+        "required": [
+          "address",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "People": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonSummary"
+            }
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "additionalProperties": false
+      },
+      "PersonSummary": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "nullable": true,
+            "description": "What they say about themselves",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "now": {
+            "nullable": true,
+            "description": "What they do now. In a company's own list it's what they do there, and null until its team confirms it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileHeadline"
+              }
+            ]
+          },
+          "photoUrl": {
+            "nullable": true,
+            "description": "Null unless they chose to have it on their page",
+            "type": "string"
+          },
+          "username": {
+            "type": "string",
+            "description": "Their page is at `/@{username}`"
+          }
+        },
+        "required": [
+          "line",
+          "name",
+          "now",
+          "photoUrl",
+          "username"
+        ],
+        "additionalProperties": false
+      },
+      "PeoplePage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonSummary"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedPeople": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowedPerson"
+            }
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedPerson": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "nullable": true,
+            "description": "What they say about themselves",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "now": {
+            "nullable": true,
+            "description": "What they do now. In a company's own list it's what they do there, and null until its team confirms it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileHeadline"
+              }
+            ]
+          },
+          "photoUrl": {
+            "nullable": true,
+            "description": "Null unless they chose to have it on their page",
+            "type": "string"
+          },
+          "username": {
+            "type": "string",
+            "description": "Their page is at `/@{username}`"
+          },
+          "isNew": {
+            "type": "boolean",
+            "description": "`news` came after the person followed them, and they haven't opened it"
+          },
+          "news": {
+            "nullable": true,
+            "description": "The newest thing on their page",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonNews"
+              }
+            ]
+          }
+        },
+        "required": [
+          "line",
+          "name",
+          "now",
+          "photoUrl",
+          "username",
+          "isNew",
+          "news"
+        ],
+        "additionalProperties": false
+      },
+      "PersonNews": {
+        "type": "object",
+        "properties": {
+          "addedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The project, the job or the skill"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "project",
+              "role",
+              "test"
+            ],
+            "description": "Something they made, a job they started, or a test they passed"
+          },
+          "targetLanguage": {
+            "nullable": true,
+            "description": "A test's language, which names it",
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "description": "Null for a language's test",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addedAt",
+          "id",
+          "kind",
+          "targetLanguage",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "PublicPerson": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "nullable": true,
+            "description": "What they say about themselves",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "now": {
+            "nullable": true,
+            "description": "What they do now. In a company's own list it's what they do there, and null until its team confirms it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileHeadline"
+              }
+            ]
+          },
+          "photoUrl": {
+            "nullable": true,
+            "description": "Null unless they chose to have it on their page",
+            "type": "string"
+          },
+          "username": {
+            "type": "string",
+            "description": "Their page is at `/@{username}`"
+          },
+          "addresses": {
+            "$ref": "#/components/schemas/PersonAddresses"
+          },
+          "belt": {
+            "nullable": true,
+            "description": "Null when they turned it off",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileBelt"
+              }
+            ]
+          },
+          "contact": {
+            "nullable": true,
+            "description": "A `mailto:` or `https:` address to reach them. Null when they gave none, and without an own address",
+            "type": "string"
+          },
+          "experience": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfilePlace"
+            },
+            "description": "The latest first"
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileInterest"
+            }
+          },
+          "isSearchable": {
+            "type": "boolean",
+            "description": "Whether they let search engines list their page"
+          },
+          "language": {
+            "type": "string",
+            "description": "The app language they published it in"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonLink"
+            }
+          },
+          "place": {
+            "nullable": true,
+            "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileProject"
+            }
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileSkill"
+            }
+          }
+        },
+        "required": [
+          "line",
+          "name",
+          "now",
+          "photoUrl",
+          "username",
+          "addresses",
+          "belt",
+          "contact",
+          "experience",
+          "interests",
+          "isSearchable",
+          "language",
+          "links",
+          "place",
+          "projects",
+          "skills"
+        ],
+        "additionalProperties": false
+      },
+      "PersonAddresses": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "description": "Their page on Zoonk",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageAddress"
+              }
+            ]
+          },
+          "site": {
+            "nullable": true,
+            "description": "Their own address, while they subscribe",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageAddress"
+              }
+            ]
+          }
+        },
+        "required": [
+          "page",
+          "site"
+        ],
+        "additionalProperties": false
+      },
+      "ProfilePlace": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "nullable": true,
+            "description": "Null for a school, and for a company nothing proved yet",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileBrand"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "work",
+              "school"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileRole"
+            },
+            "description": "The latest first"
+          }
+        },
+        "required": [
+          "brand",
+          "kind",
+          "name",
+          "roles"
+        ],
+        "additionalProperties": false,
+        "description": "A company or a school, and what they did there"
+      },
+      "ProfileRole": {
+        "type": "object",
+        "properties": {
+          "ended": {
+            "nullable": true,
+            "description": "Null while it goes on, and when they didn't say",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileDate"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isConfirmed": {
+            "type": "boolean",
+            "description": "The company's team confirmed this title and these dates"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "line": {
+            "nullable": true,
+            "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectPicture"
+            },
+            "description": "Up to three things they made there that have a picture"
+          },
+          "started": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileDate"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ended",
+          "id",
+          "isConfirmed",
+          "isCurrent",
+          "line",
+          "projects",
+          "started",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "ProfileInterest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "line": {
+            "nullable": true,
+            "description": "Such as who wrote the book",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/InterestProduct"
+          },
+          "title": {
+            "type": "string"
+          },
+          "verb": {
+            "type": "string",
+            "enum": [
+              "read",
+              "watch",
+              "listen",
+              "play",
+              "do",
+              "use"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "product",
+          "title",
+          "verb"
+        ],
+        "additionalProperties": false
+      },
+      "PersonLink": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "nullable": true,
+            "description": "Such as `linkedin`, or null for any other site",
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "network",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "ProfileProject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "line": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "imageUrl",
+          "line",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "ProfileSkill": {
+        "type": "object",
+        "properties": {
+          "courseLevel": {
+            "nullable": true,
+            "description": "The level of the course they finished or were tested on",
+            "type": "string",
+            "enum": [
+              "overview",
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessons": {
+            "$ref": "#/components/schemas/SkillLessons"
+          },
+          "level": {
+            "nullable": true,
+            "description": "For a language",
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "name": {
+            "nullable": true,
+            "description": "Null for a language, which is named from `targetLanguage`",
+            "type": "string"
+          },
+          "targetLanguage": {
+            "nullable": true,
+            "type": "string"
+          },
+          "test": {
+            "$ref": "#/components/schemas/SkillTestPassed"
+          },
+          "brands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileBrand"
+            },
+            "description": "The proved companies whose jobs it shows in"
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectPicture"
+            },
+            "description": "The projects it shows in that have a picture"
+          }
+        },
+        "required": [
+          "courseLevel",
+          "id",
+          "lessons",
+          "level",
+          "name",
+          "targetLanguage",
+          "test",
+          "brands",
+          "pictures"
+        ],
+        "additionalProperties": false
+      },
+      "PersonFollow": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "following"
+        ],
+        "additionalProperties": false
+      },
+      "PersonTie": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          },
+          "isOwn": {
+            "type": "boolean",
+            "description": "The page is the person's own"
+          }
+        },
+        "required": [
+          "following",
+          "isOwn"
+        ],
+        "additionalProperties": false
+      },
+      "PublicProject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "line": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "about": {
+            "nullable": true,
+            "type": "string"
+          },
+          "link": {
+            "nullable": true,
+            "description": "Where it can be seen",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonLink"
+              }
+            ]
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectSkill"
+            },
+            "description": "What it took, of the skills they show"
+          }
+        },
+        "required": [
+          "id",
+          "imageUrl",
+          "line",
+          "title",
+          "about",
+          "link",
+          "person",
+          "skills"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectSkill": {
+        "type": "object",
+        "properties": {
+          "courseLevel": {
+            "nullable": true,
+            "description": "The level of the course they finished or were tested on",
+            "type": "string",
+            "enum": [
+              "overview",
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessons": {
+            "$ref": "#/components/schemas/SkillLessons"
+          },
+          "level": {
+            "nullable": true,
+            "description": "For a language",
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "name": {
+            "nullable": true,
+            "description": "Null for a language, which is named from `targetLanguage`",
+            "type": "string"
+          },
+          "targetLanguage": {
+            "nullable": true,
+            "type": "string"
+          },
+          "test": {
+            "$ref": "#/components/schemas/SkillTestPassed"
+          }
+        },
+        "required": [
+          "courseLevel",
+          "id",
+          "lessons",
+          "level",
+          "name",
+          "targetLanguage",
+          "test"
+        ],
+        "additionalProperties": false
+      },
+      "PublicSkill": {
+        "type": "object",
+        "properties": {
+          "courseLevel": {
+            "nullable": true,
+            "description": "The level of the course they finished or were tested on",
+            "type": "string",
+            "enum": [
+              "overview",
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessons": {
+            "$ref": "#/components/schemas/SkillLessons"
+          },
+          "level": {
+            "nullable": true,
+            "description": "For a language",
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "name": {
+            "nullable": true,
+            "description": "Null for a language, which is named from `targetLanguage`",
+            "type": "string"
+          },
+          "targetLanguage": {
+            "nullable": true,
+            "type": "string"
+          },
+          "test": {
+            "$ref": "#/components/schemas/SkillTestPassed"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileProject"
+            },
+            "description": "The projects it shows in"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileHeadline"
+            },
+            "description": "The jobs and studies it shows in, the latest first"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the level they finished or were tested on covers"
+          }
+        },
+        "required": [
+          "courseLevel",
+          "id",
+          "lessons",
+          "level",
+          "name",
+          "targetLanguage",
+          "test",
+          "person",
+          "projects",
+          "roles",
+          "topics"
+        ],
+        "additionalProperties": false
+      },
       "SavedLessonList": {
         "type": "object",
         "properties": {
@@ -97742,163 +103508,6 @@
         ],
         "additionalProperties": false
       },
-      "BrandProduct": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "imageUrl": {
-            "nullable": true,
-            "type": "string"
-          },
-          "line": {
-            "nullable": true,
-            "description": "What it is, in the language asked for, or null until it's written",
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "about": {
-            "nullable": true,
-            "description": "A short text on what it is, or null until it's written",
-            "type": "string"
-          },
-          "brand": {
-            "$ref": "#/components/schemas/BrandSummary"
-          },
-          "courses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandCourse"
-            },
-            "description": "The brand's courses about this product, in its page's order"
-          },
-          "helpUrl": {
-            "nullable": true,
-            "description": "Its official documentation or help",
-            "type": "string"
-          },
-          "howTo": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "description": "Which of `courses` teach how to use it, in the order to take them"
-          },
-          "updates": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandProductUpdate"
-            },
-            "description": "Its releases, newest first"
-          },
-          "uses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandProductUse"
-            },
-            "description": "What people do with it"
-          },
-          "website": {
-            "type": "string",
-            "description": "Its own page on the web"
-          }
-        },
-        "required": [
-          "id",
-          "imageUrl",
-          "line",
-          "name",
-          "slug",
-          "about",
-          "brand",
-          "courses",
-          "helpUrl",
-          "howTo",
-          "updates",
-          "uses",
-          "website"
-        ],
-        "additionalProperties": false
-      },
-      "BrandProductUpdate": {
-        "type": "object",
-        "properties": {
-          "courseSlug": {
-            "nullable": true,
-            "description": "Zoonk's own course that teaches it, at `/c/{courseSlug}` under the brand, or null for none",
-            "type": "string"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "isMonthOnly": {
-            "type": "boolean",
-            "description": "Its pages say only which month, and `publishedAt` is its first day"
-          },
-          "publishedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "courseSlug",
-          "id",
-          "isMonthOnly",
-          "publishedAt",
-          "title"
-        ],
-        "additionalProperties": false
-      },
-      "BrandProductUse": {
-        "type": "object",
-        "properties": {
-          "courseIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "description": "Which of `courses` teach it, in the page's order. Empty for none"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "line": {
-            "nullable": true,
-            "type": "string"
-          },
-          "title": {
-            "type": "string",
-            "description": "Something people do with the product, such as “Get ready for an exam”"
-          }
-        },
-        "required": [
-          "courseIds",
-          "id",
-          "line",
-          "title"
-        ],
-        "additionalProperties": false
-      },
       "FollowedBrandList": {
         "type": "object",
         "properties": {
@@ -98272,6 +103881,163 @@
         "required": [
           "following",
           "needsAgreement"
+        ],
+        "additionalProperties": false
+      },
+      "BrandProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What it is, in the language asked for, or null until it's written",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "about": {
+            "nullable": true,
+            "description": "A short text on what it is, or null until it's written",
+            "type": "string"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/BrandSummary"
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandCourse"
+            },
+            "description": "The brand's courses about this product, in its page's order"
+          },
+          "helpUrl": {
+            "nullable": true,
+            "description": "Its official documentation or help",
+            "type": "string"
+          },
+          "howTo": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Which of `courses` teach how to use it, in the order to take them"
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandProductUpdate"
+            },
+            "description": "Its releases, newest first"
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandProductUse"
+            },
+            "description": "What people do with it"
+          },
+          "website": {
+            "type": "string",
+            "description": "Its own page on the web"
+          }
+        },
+        "required": [
+          "id",
+          "imageUrl",
+          "line",
+          "name",
+          "slug",
+          "about",
+          "brand",
+          "courses",
+          "helpUrl",
+          "howTo",
+          "updates",
+          "uses",
+          "website"
+        ],
+        "additionalProperties": false
+      },
+      "BrandProductUpdate": {
+        "type": "object",
+        "properties": {
+          "courseSlug": {
+            "nullable": true,
+            "description": "Zoonk's own course that teaches it, at `/c/{courseSlug}` under the brand, or null for none",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isMonthOnly": {
+            "type": "boolean",
+            "description": "Its pages say only which month, and `publishedAt` is its first day"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "courseSlug",
+          "id",
+          "isMonthOnly",
+          "publishedAt",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "BrandProductUse": {
+        "type": "object",
+        "properties": {
+          "courseIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Which of `courses` teach it, in the page's order. Empty for none"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "line": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Something people do with the product, such as “Get ready for an exam”"
+          }
+        },
+        "required": [
+          "courseIds",
+          "id",
+          "line",
+          "title"
         ],
         "additionalProperties": false
       },

@@ -51,7 +51,10 @@ export const personSummarySchema = z
         description:
           "What they do now. In a company's own list it's what they do there, and null until its team confirms it",
       }),
-    photoUrl: z.string().nullable().meta({ description: "Null when they don't show one" }),
+    photoUrl: z
+      .string()
+      .nullable()
+      .meta({ description: "Null unless they chose to have it on their page" }),
     username: z.string().meta({ description: "Their page is at `/@{username}`" }),
   })
   .meta({ id: "PersonSummary" });
@@ -122,8 +125,6 @@ export const projectShape = {
 
 const profileProjectSchema = z.object(projectShape).meta({ id: "ProfileProject" });
 
-export type ProfileProject = z.infer<typeof profileProjectSchema>;
-
 export const skillShape = {
   courseLevel: z
     .enum(CourseLevel)
@@ -175,8 +176,6 @@ const profileSkillSchema = z
   .object({ ...skillShape, ...skillWorkShape })
   .meta({ id: "ProfileSkill" });
 
-export type ProfileSkillRow = z.infer<typeof profileSkillSchema>;
-
 export const interestShape = {
   id: uuidSchema(),
   line: z.string().nullable().meta({ description: "Such as who wrote the book" }),
@@ -215,7 +214,7 @@ export const publicPersonSchema = personSummarySchema
           .meta({ description: "Their own address, while they subscribe" }),
       })
       .meta({ id: "PersonAddresses" }),
-    belt: beltSchema.nullable().meta({ description: "Null when they don't show it" }),
+    belt: beltSchema.nullable().meta({ description: "Null when they turned it off" }),
     contact: z
       .string()
       .nullable()

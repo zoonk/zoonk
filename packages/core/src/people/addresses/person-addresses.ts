@@ -1,7 +1,7 @@
 import { MAIN_URL, SITE_URL } from "@zoonk/utils/url";
 import { type PageAddress } from "../public/contract";
 
-export const PEOPLE_DOMAIN = "zoonk.me";
+const PEOPLE_DOMAIN = "zoonk.me";
 
 const PAGES_DOMAIN = "zoonk.com";
 
