@@ -167,7 +167,7 @@ describe("what closes a language unit", () => {
     },
   );
 
-  it("opens the call on its own screen once, and asks for Plus when it lapsed before it began", async () => {
+  it("opens the call on its own screen once, and moves on from it when Plus lapsed before it began", async () => {
     freezeClock(PATH_NOW);
     const { callKey, closer, goal, subscription, unit } = await studiedUnit({ plus: true });
     const start = () => startStop({ goalId: goal.id, stopKey: callKey, timeZone: PATH_ZONE });
@@ -201,7 +201,11 @@ describe("what closes a language unit", () => {
       .delete(tables.subscriptions)
       .where(eq(tables.subscriptions.id, foundRow(subscription).id));
 
-    await expect(start()).resolves.toStrictEqual({ status: "plusRequired" });
+    const next = await readNext(goal.id);
+
+    expect(next.block.stops.map((stop) => stop.key)).not.toContain(callKey);
+    expect(next.nextKey).toMatch(/^lesson:/u);
+    await expect(start()).resolves.toMatchObject({ status: "changed" });
   });
 
   it("is over once its call is finished, won or not, and stays over without Plus", async () => {

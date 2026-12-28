@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import "server-only";
+import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type Goal, db, matching, tables } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { claimUsageFor } from "../entitlements/claim-usage";
@@ -7,7 +8,9 @@ import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
 import { getGoalField, getItemAudienceFilter } from "../library/items/item-field";
 import { loadQuestionBank } from "../library/items/load-question-bank";
+import { type QuestionBank } from "../library/items/question-bank";
 import { leaveOutCompanyWritten } from "../library/lessons/company-written";
+import { loadNonObjectiveSkillIds } from "../lookahead/placement-item-skills";
 import { mistakesOf, openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
 import { type PathItem } from "../plans/path/path-item";
 import { type PlanGraph, type PlanSettings } from "../plans/path/plan-state";
@@ -25,8 +28,8 @@ import {
 } from "./checkpoint-rules";
 
 /**
- * A listening-only goal's questions are all on recordings, which nothing writes on demand, and a
- * company that wrote its own lessons is asked for no more.
+ * Nothing writes a listening question or a written exam's task on demand, and a company that wrote
+ * its own lessons is asked for no more.
  */
 async function listWrittenSkills({
   goal,
@@ -39,8 +42,8 @@ async function listWrittenSkills({
     return [];
   }
 
-  const listening = await loadListeningSkillIds(goal.id);
-  return leaveOutCompanyWritten(skillIds.filter((skillId) => !listening.has(skillId)));
+  const unwritten = await loadNonObjectiveSkillIds(goal.id);
+  return leaveOutCompanyWritten(skillIds.filter((skillId) => !unwritten.has(skillId)));
 }
 
 export async function canWriteStopQuestions(input: {
@@ -258,10 +261,16 @@ const REVIEW_QUESTIONS_PER_SKILL = 2;
  * the lesson, so a skill nobody was asked about yet has none, and one without any never comes back.
  */
 export async function planReviewQuestions({
+  bank,
   goal,
+  picks,
   skillIds,
   targetId,
-}: Pick<StopQuestions, "goal" | "skillIds" | "targetId">): Promise<ChallengeQuestionsRequest> {
+}: Pick<StopQuestions, "goal" | "skillIds" | "targetId"> & {
+  bank: QuestionBank;
+  /** The ways of answering the goal's Review asks. */
+  picks: readonly OptionSelect[];
+}): Promise<ChallengeQuestionsRequest> {
   const written = await listWrittenSkills({ goal, skillIds });
 
   if (written.length === 0) {
@@ -272,9 +281,11 @@ export async function planReviewQuestions({
     columns: { skillId: true },
     where: {
       ...getItemAudienceFilter({
-        bank: await loadQuestionBank({ goal }),
+        bank,
         examBlueprintId: goal.examBlueprintId,
         field: getGoalField(goal.details),
+        picks,
+        userId: goal.userId,
       }),
       format: { in: [...RAPID_FIRE_ITEM_FORMATS] },
       skillId: { in: written },

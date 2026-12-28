@@ -181,6 +181,30 @@ function getNonObjectiveSkillIds(
   ]);
 }
 
+async function loadPickingGoal(goalId: string) {
+  const stored = await db.query.goals.findFirst({
+    columns: {
+      details: true,
+      examBlueprintId: true,
+      id: true,
+      kind: true,
+      language: true,
+      primaryCourseId: true,
+      targetLanguage: true,
+      userId: true,
+    },
+    where: { id: goalId },
+    with: { examBlueprint: true, plan: { columns: { graph: true, settings: true } } },
+  });
+
+  return stored ? toLearnerExamGoal(stored, db, "store") : null;
+}
+
+/** The goal's listening and written-exam skills, which no question written on demand can ask. */
+export async function loadNonObjectiveSkillIds(goalId: string): Promise<Set<string>> {
+  return getNonObjectiveSkillIds(await loadPickingGoal(goalId));
+}
+
 function getUnansweredFilter({
   exceptAnswered,
   forPlacement,
@@ -206,22 +230,7 @@ async function loadPlacementPicks({
   goalId: string;
   skillIds?: string[];
 }) {
-  const stored = await db.query.goals.findFirst({
-    columns: {
-      details: true,
-      examBlueprintId: true,
-      id: true,
-      kind: true,
-      language: true,
-      primaryCourseId: true,
-      targetLanguage: true,
-      userId: true,
-    },
-    where: { id: goalId },
-    with: { examBlueprint: true, plan: { columns: { graph: true, settings: true } } },
-  });
-
-  const goal = stored ? await toLearnerExamGoal(stored, db, "store") : null;
+  const goal = await loadPickingGoal(goalId);
   const nonObjectiveSkillIds = getNonObjectiveSkillIds(goal);
 
   const course = goal?.kind === "learn" && forPlacement;

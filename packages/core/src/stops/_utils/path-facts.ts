@@ -309,7 +309,9 @@ export async function loadPathFacts({
   const { items, passedIds } = leaveOutCalls({
     calls,
     items: saved ?? [],
-    startedItemIds: new Set(active.flatMap(({ payload }) => payload.planItemId ?? [])),
+    startedItemIds: new Set(
+      active.flatMap(({ payload, startedAt }) => (startedAt && payload.planItemId) || []),
+    ),
   });
 
   return {

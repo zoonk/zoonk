@@ -68,7 +68,10 @@ export function listPathStages<Item extends Row>(items: readonly Item[]): PathSt
     return {
       blocks,
       complete: lessons.length > 0 && rows.every((item) => item.status !== "todo"),
-      end: blocks.findLast((block) => block.closer)?.closer ?? null,
+      end:
+        blocks.findLast(
+          ({ closer, lessons: own }) => closer ?? own.some((item) => isPathLesson(item)),
+        )?.closer ?? null,
       id,
       items: rows,
       lessonsDone: known + studied,

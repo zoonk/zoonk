@@ -1,4 +1,5 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
+import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getCheckpoint } from "../checkpoints/get-checkpoint";
@@ -244,6 +245,13 @@ describe(requestAheadQuestionsFor, () => {
       status: "start",
     });
 
+    const asked =
+      first.status === "start"
+        ? first.challenges.flatMap(({ writes }) => writes.flatMap((write) => write.skillIds))
+        : [];
+
+    expect(asked).toHaveLength(new Set(asked).size);
+
     await expect(ask()).resolves.toStrictEqual(first);
 
     await expect(
@@ -265,6 +273,16 @@ describe(requestAheadQuestionsFor, () => {
     await expect(ask()).resolves.toStrictEqual({ status: "ready" });
 
     await emptyBank(skills);
+
+    // A Review on a course never asks a select-all, so these leave it with nothing to ask.
+    await Promise.all(
+      Array.from({ length: 2 }, () =>
+        itemFixture({
+          content: { ...choiceItemContent(), select: "all" },
+          skillId: studied.skillId ?? "",
+        }),
+      ),
+    );
 
     await expect(ask()).resolves.toMatchObject({
       challenges: [

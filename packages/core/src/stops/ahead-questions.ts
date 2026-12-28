@@ -7,12 +7,16 @@ import {
 import { FIGHT_QUESTIONS } from "../checkpoints/checkpoint-rules";
 import { planReviewQuestions, planStopQuestions } from "../checkpoints/stop-questions";
 import { findGoalFor } from "../learner/_utils/owned-goal";
+import { loadQuestionBank } from "../library/items/load-question-bank";
 import { getLearnerTier } from "../lookahead/learner-lookahead";
+import { isReviewOff } from "../plans/path/study-choices";
+import { getPlanSkillIds } from "../sessions/_utils/review-skills";
 import { findCurrentBlock } from "./_utils/current-block";
 import { loadLessonSkillIds } from "./_utils/lesson-skills";
 import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
 import { planStopBlock } from "./_utils/stop-blocks";
 import { findStopTarget } from "./_utils/stop-target";
+import { loadQuestionFacts } from "./_utils/topic-test";
 
 type Asked = { request: ChallengeQuestionsRequest; targetId: string };
 
@@ -64,9 +68,12 @@ const STUDIED_LESSONS = 8;
 
 /** The questions the coming days' Review needs on the lessons the learner studied last. */
 async function askForReview({
+  asked,
   facts,
   goal,
 }: {
+  /** The skills the fight's writing already covers. */
+  asked: ReadonlySet<string>;
   facts: PathFacts;
   goal: Goal;
 }): Promise<Asked | null> {
@@ -77,12 +84,24 @@ async function askForReview({
 
   const targetId = studied.at(-1)?.id;
 
-  if (!targetId) {
+  if (!targetId || isReviewOff(facts)) {
     return null;
   }
 
-  const skillIds = await loadLessonSkillIds(studied.flatMap(({ lessonId }) => lessonId ?? []));
-  return { request: await planReviewQuestions({ goal, skillIds, targetId }), targetId };
+  const reviewed = new Set(getPlanSkillIds(facts));
+
+  const [taught, { picks }, bank] = await Promise.all([
+    loadLessonSkillIds(studied.flatMap(({ lessonId }) => lessonId ?? [])),
+    loadQuestionFacts({ facts, goal }),
+    loadQuestionBank({ goal, graph: facts.graph }),
+  ]);
+
+  const skillIds = taught.filter((skillId) => reviewed.has(skillId) && !asked.has(skillId));
+
+  return {
+    request: await planReviewQuestions({ bank, goal, picks, skillIds, targetId }),
+    targetId,
+  };
 }
 
 /**
@@ -111,12 +130,16 @@ export async function requestAheadQuestionsFor({
     return { status: "ready" };
   }
 
-  const asked = await Promise.all([
-    askForFight({ facts, goal, now }),
-    askForReview({ facts, goal }),
-  ]);
+  const fight = await askForFight({ facts, goal, now });
 
-  const challenges = asked.flatMap((one) =>
+  const fightSkillIds =
+    fight?.request.status === "start"
+      ? fight.request.writes.flatMap((write) => write.skillIds)
+      : [];
+
+  const review = await askForReview({ asked: new Set(fightSkillIds), facts, goal });
+
+  const challenges = [fight, review].flatMap((one) =>
     one?.request.status === "start"
       ? [{ ...one.request, later: false, planItemId: one.targetId }]
       : [],
