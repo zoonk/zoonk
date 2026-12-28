@@ -24,9 +24,9 @@ import { useExtracted } from "next-intl";
 import { getTuneTitle } from "../activities/play/play-tune";
 import { useTutorBuddy } from "../questions/tutor-buddy";
 import { useCompletionProps } from "./completion/use-completion-props";
+import { getHeaderSegments } from "./lesson-header-segments";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
-import { getHeaderSegments } from "./lesson-player-screen";
 import { LessonScreenMenu } from "./lesson-screen-menu";
 
 function LessonClose() {

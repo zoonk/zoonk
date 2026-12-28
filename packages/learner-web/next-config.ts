@@ -102,7 +102,8 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
-      turbopackFileSystemCacheForBuild: !isThrowawayBuild,
+      turbopackFileSystemCacheForBuild:
+        !isThrowawayBuild && !process.env.VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD,
       turbopackRustReactCompiler: true,
       typedEnv: true,
       // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as

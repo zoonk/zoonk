@@ -18,6 +18,6 @@ export function DrawnIcon({
   return icon ? (
     <LessonIconImage className={className} icon={icon} size={size} />
   ) : (
-    <span aria-hidden="true" className={cn("shrink-0", className)} />
+    <span aria-hidden="true" className={cn("block shrink-0", className)} />
   );
 }

@@ -424,14 +424,14 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
       return switch verdict {
       case true?: .right
-      case false?:
-        (shown?.score ?? 0) > 0 || (firstTaps(on: id)?.correct ?? 0) > 0 ? .almost : .wrong
+      case false?: (shown?.score ?? 0) > 0 ? .almost : .wrong
       case nil: .done
       }
     }
 
     let expanded = screens.enumerated().flatMap { index, segment -> [TaskSegment] in
       let id = queue[index]
+      if let situations = situationSegments(id, segment) { return situations }
       guard steps[id]?.practice != nil, queue.firstIndex(of: id) == index else { return [segment] }
       let exercise = exerciseSegments(id, segment)
       guard steps[id].map(showsPracticeFirst) == true else { return exercise }
@@ -442,6 +442,28 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       }
     }
     return endsWithMap ? expanded + [mapSegment] : expanded
+  }
+
+  /// Each situation of a drawn lesson's last question is a question of its own, so it has a segment
+  /// of its own, judged by its first tap. Nil on any other screen.
+  private func situationSegments(_ id: String, _ segment: TaskSegment) -> [TaskSegment]? {
+    guard case .activity(let content) = steps[id]?.content, let board = content.drawn,
+      let fields = try? content.fields(as: CategorizeFields.self)
+    else { return nil }
+
+    let placing = DrawnPlacing(
+      board, fields: fields, saved: drafts[id]?.work[DrawnPlacing.draftKey])
+    let sent = sentTaps(on: id)
+    let isCurrent = segment == .current
+    let taps = sent ?? (isCurrent ? placing.firstTaps : [:])
+    let landed = sent == nil ? placing.landed : placing.situations.count
+
+    return placing.situations.enumerated().map { index, situation in
+      if segment != .ahead, index < landed, let tap = taps[situation.id] {
+        return tap == situation.groupId ? .right : .wrong
+      }
+      return isCurrent && index > landed ? .ahead : segment
+    }
   }
 
   /// The work is one segment and its result lands on it, and a set played on an instrument one for
@@ -509,11 +531,16 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   private func firstTaps(on id: String) -> (correct: Int, asked: Int)? {
     guard case .activity(let content) = steps[id]?.content, content.drawn != nil,
-      case .activity(let answer) = answers[id], let pairs = answer.pairs,
+      let pairs = sentTaps(on: id),
       let fields = try? content.fields(as: CategorizeFields.self)
     else { return nil }
 
     return (fields.items.filter { pairs[$0.id] == $0.groupId }.count, fields.items.count)
+  }
+
+  private func sentTaps(on id: String) -> [String: String]? {
+    guard case .activity(let answer) = answers[id] else { return nil }
+    return answer.pairs
   }
 
   public var quickCheckProgress: (current: Int, total: Int)? {

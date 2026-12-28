@@ -1,6 +1,7 @@
 "use client";
 
 import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
+import { areLong } from "@zoonk/core/library/drawings/long-part";
 import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/lesson-map";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
@@ -16,20 +17,39 @@ type MapIdea = LessonMapData["ideas"][number];
 
 type MapCases = NonNullable<MapIdea["cases"]>;
 
+const LONG_BOX = { height: 84, width: 288 };
+
 function IdeaCases({ cases, drawing }: { cases: MapCases; drawing?: LessonDrawing }) {
+  const isLong = areLong(cases.map(({ part }) => part));
+
   return (
     <ul className="divide-border mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 divide-y">
       {cases.map(({ line, part, place, realName, word }) => (
         <li
-          className="col-span-2 grid min-h-14 grid-cols-subgrid items-center py-1.5 first:pt-0 last:pb-0"
+          className={cn(
+            "col-span-2 grid min-h-14 grid-cols-subgrid items-center first:pt-0 last:pb-0",
+            isLong ? "gap-y-1.5 py-3" : "py-1.5",
+          )}
           key={word}
         >
           {drawing && (
-            <span className="flex w-37 items-center justify-center">
-              <SmallDrawing drawing={drawing} part={part} place={place} />
+            <span
+              className={cn("flex items-center", isLong ? "col-span-2" : "w-37 justify-center")}
+            >
+              <SmallDrawing
+                box={isLong ? LONG_BOX : undefined}
+                drawing={drawing}
+                part={part}
+                place={place}
+              />
             </span>
           )}
-          <span className="col-start-2 flex min-w-0 flex-col text-sm leading-snug">
+          <span
+            className={cn(
+              "flex min-w-0 flex-col text-sm leading-snug",
+              isLong ? "col-span-2" : "col-start-2",
+            )}
+          >
             <span className="font-semibold">{word}</span>
             {realName && <span className="font-medium">{realName}</span>}
             {line && (

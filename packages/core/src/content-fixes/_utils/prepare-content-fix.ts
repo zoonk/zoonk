@@ -3,6 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
+import { findPictureIds, namedIcons } from "../../library/drawings/drawing-pictures";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getScreenReadingTexts, holdsQuote } from "../../library/steps/question-bases";
 import { type ContentFixEffect, type StoredChange, contentFixChangesSchema } from "../contract";
@@ -151,6 +152,39 @@ function screenContents(changes: readonly StoredChange[]): Map<string, Json> {
   );
 }
 
+function rewrittenScreens(change: StoredChange): { after: object[]; before: object[] } {
+  if (change.op === "setScreens") {
+    return { after: change.after.screens, before: change.before.screens };
+  }
+
+  const fields = change.model === "Step" && "fields" in change ? change.fields : [];
+
+  return {
+    after: fields.map(({ after }) => ({ content: after })),
+    before: fields.map(({ before }) => ({ content: before })),
+  };
+}
+
+/** Screens look their pictures up by name, so adding one the library lacks leaves an empty place. */
+async function missingPictureProblem(
+  db: TransactionClient,
+  changes: readonly StoredChange[],
+): Promise<string | null> {
+  const screens = changes.map((change) => rewrittenScreens(change));
+  const shown = new Set(screens.flatMap(({ before }) => before.flatMap((one) => namedIcons(one))));
+
+  const added = screens
+    .flatMap(({ after }) => after.flatMap((one) => namedIcons(one)))
+    .filter((name) => !shown.has(name));
+
+  const ids = await findPictureIds(added, db);
+  const missing = added.find((name) => !ids[name]);
+
+  return missing === undefined
+    ? null
+    : `There's no picture called “${missing}”: name one from the library.`;
+}
+
 /** Applying a screen fix deletes what our models explained about it, so the same fix can't edit one. */
 async function deletedExplanationProblem(
   db: TransactionClient,
@@ -226,6 +260,7 @@ async function unitProblem(
     (await drawnLessonProblem(db, { changes, lessonId: unit.id })) ??
     (await deletedExplanationProblem(db, changes)) ??
     (await numericScreenProblem(db, changes)) ??
+    (await missingPictureProblem(db, changes)) ??
     quoteProblem(db, { contents: screenContents(changes), lessonId: unit.id })
   );
 }
