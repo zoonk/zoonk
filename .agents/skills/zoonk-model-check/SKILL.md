@@ -28,7 +28,7 @@ Write the list of tasks you'll check and the reason for each skip in your report
 
 ## 2. Forecast before spending
 
-The comparison command prints what it will cost before it spends, and stops when that doesn't fit what the branch may still spend. A Claude model generates and reads on the subscription, for free.
+The comparison command prints what it will cost before it spends, and stops when that doesn't fit what the branch may still spend. What [a subscription answers](../../../apps/evals/running-evals.md#subscriptions-first) is free.
 
 [Buy the least evidence that settles the task](../../../apps/evals/AGENTS.md#buy-the-least-evidence-that-settles-it); add more only when it's unclear:
 
@@ -36,7 +36,7 @@ The comparison command prints what it will cost before it spends, and stops when
 - **One draft a case, on about six cases in English and Portuguese** (`--case`), for both sides on today's prompt.
 - **Free checks first.** Run with `--stop-after checks`: code checks and answer keys print in the table before any reader is paid, and a side they rule out needs no reader. Open a surprising score's outputs: a skipped search's empty list can pass.
 - **One decision per shared list.** Tasks that take their models from one list switch together, so compare the most demanding one and run only code checks on the rest.
-- **Readers that pass their controls the first time.** On long outputs the default readers fail theirs; Claude Sonnet on its seat is free and GPT-6.1 Terra costs cents.
+- **Readers that pass their controls the first time.** On long outputs the default readers fail theirs. Claude Sonnet and GPT-6.3 Astra read for free on their subscriptions (`--claude-reader`, `--gpt-reader`): on 24 packets Astra passed every control, and Luna on the API passed 21 (28 Dec 2026).
 - **A backup for outages only** needs valid outputs, right keys and no reader calling it clearly worse.
 
 ## 3. Run the comparison
@@ -53,8 +53,6 @@ Quality runs on the flex tier, so its waits aren't the learner's. A comparison o
 
 Pick readers before you seal: Claude and GPT always, and a third family when the rivals are a Claude model and a GPT model. For each, look up how that reader did on the controls in the task family's saved comparisons and control banks; use the cheapest tier that passed on packets as long as yours, and treat one that never ran there as unproven. Readers get only the packet: no tools, no repository, no model names.
 
-Use subscription seats first ([running evals](../../../apps/evals/running-evals.md) says how to pick the Claude login). When a seat runs out, the run waits if it resets within 4 hours and otherwise reads through the gateway without asking.
-
 For other rivals, the third family is a tie-breaker: it reads only the cases the others leave unresolved. It is the priciest reader, so give it a reserve cap sized from the forecast, and raise the cap only when the cases it would settle are the ones you'd decide on.
 
 Every packet carries controls (an identical pair and a known defect). A packet whose reader fails a control doesn't count; keep the attempt and read it again under a new attempt name.
@@ -70,7 +68,7 @@ You make the call, from the table and [the rule](../../../apps/evals/AGENTS.md#c
 1. **Can't be used**, a wrong answer key or a followed planted instruction: that side is out.
 2. **The newer way** (the maker's newer model, or the new prompt) wins when it ties or falls only slightly short on readers, major problems, cost and wait. It needs no gain.
 3. **Another maker's model** has to be better: more right, or as right and cheaper, then faster.
-4. **Still missing:** collect what could turn your answer around, as far as the round may spend. Past that, decide on what you have: a maker's newer model wins unless something showed it's worse, another maker's doesn't, and the report says what's missing and what it would cost.
+4. **Still missing:** collect what could turn your answer around, as far as the round may spend. Past that, learners keep what production runs, and the report opens with the smallest check that would settle it and its forecast: the next round starts there.
 
 Then:
 

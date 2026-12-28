@@ -34,6 +34,7 @@ import { verifyClaims } from "@/lib/comparisons/verify";
 import { runInOrder } from "@/lib/concurrency";
 import { routeEvalCalls } from "@/lib/eval-tier";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
+import { hasSeat } from "@/lib/seats/seat-route";
 import { meterModelCalls } from "@/lib/spend-meter";
 import { getTaskById } from "@/tasks";
 import { isProcessRunning } from "@zoonk/utils/process";
@@ -52,19 +53,17 @@ const usage = `Usage: pnpm --filter evals eval:compare --task <task> --id <id> [
   --case <id>              Limit to a case (repeatable)
   --runs <n>               Runs per case (default 1)
   --reader <channel:model> A reader such as gateway:anthropic/claude-haiku-5.5 (repeatable, one per family)
-  --claude-reader <model> Full Anthropic model ID (default ${DEFAULT_CLAUDE_READER}, seat first for text packets)
-                         Set CLAUDE_CONFIG_DIR to choose the Claude login.
-                         Claude includes the subscription's account identity. Receipts record its presence and managed settings keys.
-                         If limited, wait for a reset within four hours. Otherwise, print the reason and use the gateway.
-  --gpt-reader <model>    Full OpenAI model ID (default ${DEFAULT_GPT_READER})
-                         Choose models that passed the control packets. Use --reader to choose channels.
+  --claude-reader <model>  Full Anthropic model ID (default ${DEFAULT_CLAUDE_READER})
+  --gpt-reader <model>     Full OpenAI model ID (default ${DEFAULT_GPT_READER})
+                          Choose models that passed the control packets. Claude and Astra read text on the
+                          subscriptions first, and the gateway reads the rest. Use --reader to choose a channel.
   --reserve <model|none>   Choose the third gateway reader, or skip optional reads with none
                           Claude–GPT comparisons always require a third family
   --reserve-cap <n>        Maximum optional reads across attempts (default ${DEFAULT_RESERVE_READ_CAP})
   --seal-only              Freeze and seal saved outputs for free, without generation or reads
   --bank <name>            Control bank in datasets/controls (default: the task id)
   --question <text>        The question the comparison answers
-  --gateway                Pay for a Claude challenger's runs instead of using the subscription
+  --gateway                Pay the API for every run and read instead of asking the subscriptions first
   --saved-only             Use saved outputs only, never generate
   --stop-after <stage>     freeze, seal, checks, packet or reads (checks prints the table before any paid read)
   --attempt <name>         Attempt label for reads and imports (default first)
@@ -154,18 +153,19 @@ const readerOptions = options.reader?.map((raw) => {
   return modelReader(channel, model);
 });
 
-function readers(image: boolean) {
-  const selected = readerOptions ?? [
-    modelReader(image ? "gateway" : "seat", claudeReader ?? DEFAULT_CLAUDE_READER),
-    modelReader("gateway", gptReader ?? DEFAULT_GPT_READER),
-  ];
+function readers() {
+  const selected =
+    readerOptions ??
+    [claudeReader ?? DEFAULT_CLAUDE_READER, gptReader ?? DEFAULT_GPT_READER].map((model) =>
+      modelReader(hasSeat(model) ? "seat" : "gateway", model),
+    );
 
   return [...selected, { channel: "owner", family: "owner", model: "owner" } as const];
 }
 
 async function exchange(manifest: Manifest) {
   const available = [
-    ...manifest.packets.filter((packet) => packet.reader.channel === "gateway"),
+    ...manifest.packets.filter((packet) => packet.reader.channel !== "owner"),
     ...ownerPackets(manifest),
   ];
 
@@ -263,7 +263,6 @@ async function readOne(packet: SealedPacket, { manifest, outputs }: Comparison) 
       passed: saved.passed,
       ...(saved.failureCodes && { failureCodes: saved.failureCodes, failures: saved.failures }),
       reader: saved.reader,
-      seatContext: saved.seatContext,
     })}\n`,
   );
 
@@ -380,7 +379,7 @@ async function getManifest() {
     id,
     incumbent: options.incumbent,
     question: options.question ?? "Which variant better serves the learner?",
-    readers: readers(task.output === "image"),
+    readers: readers(),
     reserve: options.reserve,
     reserveCap: reserveCap ?? DEFAULT_RESERVE_READ_CAP,
     runs: z.coerce

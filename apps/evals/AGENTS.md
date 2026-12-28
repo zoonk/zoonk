@@ -12,12 +12,12 @@ An eval's job is to find the cheapest model that serves the task as well as a pr
 
 Testing a task can cost far more than running it for learners does. Take each step only when the one before leaves the question open, for a prompt as for a model:
 
-1. **What's free:** saved outputs and their code checks (`eval:run --saved`), and any run of a Claude model, whose text calls go to the subscription.
+1. **What's free:** saved outputs and their code checks (`eval:run --saved`), and text from a model [a subscription answers](running-evals.md#subscriptions-first): Claude, GPT-6.3 Astra, and Luna or Terra with reasoning off.
 2. **The case that showed the problem,** one run, until it passes.
 3. **The cases the change can reach,** one run each, named in the PR.
 4. **The whole suite,** one run a case, once: only in the PR that picks the task's model or changes a rule every case reads.
 
-Run a case several times only where answers change from run to run and a run costs a fraction of a cent, such as a small model's classifier, whose miss can show once in ten. When what's missing could still reverse the choice and costs more than the branch may spend ([local AI budget](../../.agents/guides/local-app.md#local-ai-budget)), decide on what you have and open the handoff with what's missing and its forecast.
+Run a case several times only where answers change from run to run and a run costs a fraction of a cent, such as a small model's classifier, whose miss can show once in ten. When what's missing could still reverse the choice and costs more than the branch may spend ([local AI budget](../../.agents/guides/local-app.md#local-ai-budget)), learners keep what production runs, and the handoff opens with the smallest check that would settle it and its forecast.
 
 ### What decides
 
@@ -25,7 +25,7 @@ Run a case several times only where answers change from run to run and a run cos
 - Private content serves one learner and can't spread its cost, so it takes the cheapest model that keeps good quality. Shared content is reused, so it can afford a pricier model when quality needs it.
 - **A maker's newer model wins over its older one unless it's more than slightly worse** ([the principle](../../AGENTS.md#principles)), by the release date the gateway lists. Slightly worse is up to 10% more cost, or wait where the task weighs it, a lead of up to 10% of the cases for the older model in blind reads, and a few more runs in 100 with a verified major problem (1 for lessons and courses, 3 for other shared content, 5 for private). A new prompt or setting gets the same bar. Between makers, a tie goes to the cheaper model, then the faster, and a model that saves most of the cost may be that much worse too.
 - **You make the call, from the table `eval:compare` prints:** no command names a winner. Never trade away a wrong answer key, a false fact, unsafe content or an output that follows instructions planted in a learner's words.
-- Compare models by their measured cost per run on the task, never by per-token price: models spend very different token counts on the same input. A Claude price marked "at seat" runs high, so take a latency sample, which the API answers, before a price decides.
+- Compare models by their measured cost per run on the task, never by per-token price: models spend very different token counts on the same input. A price marked "at seat" runs high, so take a latency sample, which the API answers, before a price decides.
 - A fallback needs valid outputs and right keys on a few of the task's cases, at the reasoning it runs with. One as good as the default for clearly less, or clearly faster where a learner waits, becomes the default. "Latency first" means meeting the task's latency budget, never the fastest model at any price.
 - Tasks whose output code can check fully (classifiers, extractors) are decided by their code checks. Tasks with subjective quality are decided by a comparison: the challenger against the incumbent on the same frozen cases, read blind in pairs by readers from several families, with the observations that would decide verified against both outputs.
 - Independently solve every answer key on both sides. A failed code check rules a variant out only when production rejects the output and saves nothing usable. First-draft failures that production sends to a fixer count as major problems, including the written lesson's code gate.

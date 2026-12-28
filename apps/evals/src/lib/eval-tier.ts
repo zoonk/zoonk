@@ -9,7 +9,7 @@ import {
 } from "@zoonk/ai/provider-options";
 import { type LanguageModelMiddleware, wrapProvider } from "ai";
 import { summarizeLatency } from "./latency";
-import { askSeat, payForClaude } from "./seat-route";
+import { payForCalls, payForEveryCall, seatMiddleware } from "./seats/seat-route";
 import { type OutputEntry, SEAT_TIER } from "./types";
 
 /**
@@ -35,9 +35,9 @@ export const LATENCY_SAMPLE = { cases: 10, runs: 1 };
 
 const latencySample = new AsyncLocalStorage<TaskId>();
 
-/** Runs `work` at the task's production tier, so its waits are the learner's. */
+/** Runs `work` on the API at the task's production tier, so its waits are the learner's. */
 export function runAtProductionTier<T>(taskId: TaskId, work: () => Promise<T>): Promise<T> {
-  return latencySample.run(taskId, () => keepProductionTier(work));
+  return latencySample.run(taskId, () => payForCalls(() => keepProductionTier(work)));
 }
 
 function chainOf(modelId: string, fallbackModels: unknown) {
@@ -72,16 +72,10 @@ const evalTierMiddleware: LanguageModelMiddleware = {
   },
 };
 
-/** The seat's wait isn't the learner's, so a latency sample asks Claude's API. */
-const seatMiddleware: LanguageModelMiddleware = {
-  wrapGenerate: async (options) =>
-    latencySample.getStore() ? options.doGenerate() : askSeat(options),
-};
-
-/** Every eval script resolves models by name through this provider. */
+/** Every eval script resolves models by name through this provider: a subscription first, then the API. */
 export function routeEvalCalls({ paid = false }: { paid?: boolean } = {}): void {
   if (paid) {
-    payForClaude();
+    payForEveryCall();
   }
 
   globalThis.AI_SDK_DEFAULT_PROVIDER = wrapProvider({

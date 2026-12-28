@@ -46,7 +46,7 @@ export async function forecastReads(
         slot.challenger.userPromptHash === slot.incumbent.userPromptHash),
   );
 
-  // A seat reads only text, so an image packet goes through the gateway and is priced there.
+  // A seat reads only text, so an image packet is priced on the gateway.
   const readsImages = [...blobs.values()].some((blob) => typeof blob !== "string");
 
   const inputTokens = matched.map((slot) => {
@@ -217,7 +217,7 @@ export function checkForecast({
         answerKeys,
         byReader,
         conditional:
-          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0; a failed one stops the run instead of falling back to the gateway. Image packets go through the gateway. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. A null has no measured cost to go on. Verification is additional.",
+          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Claude and Astra answer text on the subscriptions for $0; the gateway answers what they can't (an image, a used-up limit) at list price. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. A null has no measured cost to go on. Verification is additional.",
         generation,
         initialGatewayUsd: usd,
       },

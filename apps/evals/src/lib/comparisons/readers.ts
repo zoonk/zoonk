@@ -1,40 +1,12 @@
 import { describeStep } from "@zoonk/ai/provenance/task-provenance";
 import { Output, type UserContent, generateText } from "ai";
-import z from "zod";
-import { askClaudeSeat } from "../claude-seat";
 import { getCallCost } from "../cost";
 import { assertTakesNewRuns, getModelById } from "../models";
-import { toModelCall } from "../types";
+import { payForCalls } from "../seats/seat-route";
+import { SEAT_TIER, toModelCall } from "../types";
 import { pricesFor } from "./reader-prices";
 import { type Comparison, type PacketOutput, type Reader, blindOutputs } from "./schemas";
-
-async function readSeat<T>({
-  model,
-  packet,
-  protocol,
-  schema,
-}: {
-  model: string;
-  packet: string;
-  protocol: string;
-  schema: z.ZodType<T>;
-}) {
-  const { seatContext, structured } = await askClaudeSeat({
-    // The client's validator rejects the draft 2020-12 meta-schema URL that Zod adds.
-    jsonSchema: { ...z.toJSONSchema(schema), $schema: undefined },
-    model,
-    prompt: packet,
-    systemPrompt: protocol,
-  });
-
-  const response = schema.safeParse(structured);
-
-  if (!response.success) {
-    throw new Error("Claude returned JSON outside the response schema.");
-  }
-
-  return { channel: "seat" as const, costUsd: 0, response: response.data, seatContext };
-}
+import type z from "zod";
 
 function attached(item: PacketOutput) {
   return typeof item === "string" ? item : "See attached image.";
@@ -110,28 +82,22 @@ export async function readPacket<T>({
     assertTakesNewRuns(model);
   }
 
-  // A seat read is free, and a failed one isn't paid for again on the gateway: the run stops. Only an
-  // image packet, which the subscription client can't read, goes through the gateway as forecast.
-  if (reader.channel === "seat" && !content) {
-    return readSeat({ model: reader.model, packet, protocol, schema }).catch((error: unknown) => {
-      const reason = error instanceof Error ? error.message : "Unknown seat failure.";
-
-      throw new Error(
-        `Seat read for ${reader.model} failed: ${reason} Run the comparison again later to resume; it doesn't pay the gateway for a seat's read.`,
-        { cause: error },
-      );
-    });
-  }
-
   const prices = await pricesFor([reader.model]);
 
-  const result = await generateText({
-    instructions: protocol,
-    maxRetries: 0,
-    model: reader.model,
-    output: Output.object({ schema }),
-    ...(content ? { messages: [{ content, role: "user" as const }] } : { prompt: packet }),
-  });
+  const read = () =>
+    generateText({
+      instructions: protocol,
+      maxRetries: 0,
+      model: reader.model,
+      output: Output.object({ schema }),
+      ...(content ? { messages: [{ content, role: "user" as const }] } : { prompt: packet }),
+    });
+
+  const result = reader.channel === "gateway" ? await payForCalls(read) : await read();
+
+  if (result.finalStep.providerMetadata?.[SEAT_TIER]) {
+    return { channel: "seat" as const, costUsd: 0, response: result.output };
+  }
 
   const calls = result.steps.map((step) => toModelCall(describeStep(step)));
 
@@ -141,5 +107,5 @@ export async function readPacket<T>({
 
   const costUsd = calls.reduce((total, call) => total + getCallCost({ ...call, prices }), 0);
 
-  return { channel: "gateway" as const, costUsd, response: result.output, seatContext: undefined };
+  return { channel: "gateway" as const, costUsd, response: result.output };
 }

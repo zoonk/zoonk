@@ -658,7 +658,7 @@ async function checkForecast({
 
   process.stdout.write(
     [
-      `\nForecast (${args.paidScoring ? "with" : "without"} paid scoring, ${args.latency ? "a latency sample at the production tier" : `flex, standard for a call with a deadline${args.gateway ? "" : ", and Claude's text calls free on the subscription"}`}):`,
+      `\nForecast (${args.paidScoring ? "with" : "without"} paid scoring, ${args.latency ? "a latency sample at the production tier" : `flex, standard for a call with a deadline${args.gateway ? "" : ", and Claude's and Astra's text calls free on the subscriptions"}`}):`,
       ...forecasts.map((item) => formatForecast(item.taskId, item.forecasts)),
       `Total: ${total.unknown ? "at least " : ""}${formatDollars(total.usd)}.`,
       "",

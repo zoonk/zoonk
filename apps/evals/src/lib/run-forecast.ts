@@ -8,6 +8,7 @@ import {
   getRunCost,
   priceAtEvalTier,
   priceAtProductionTier,
+  priceOnApi,
 } from "./cost";
 import { loadScores, outputsToScore } from "./eval-runner";
 import { formatDollars } from "./format";
@@ -15,8 +16,9 @@ import { average, sum } from "./math";
 import { type ModelConfig } from "./models";
 import { runsToGenerate } from "./output-generator";
 import { getAllOutputsForTask } from "./output-loader";
+import { runsOnSeat } from "./seats/seat-route";
 import { getBaseTestCaseId, getTestCaseRunId, pricingRuns } from "./test-case-runs";
-import { type ModelCall, type OutputEntry, type RegisteredTask, SEAT_TIER } from "./types";
+import { type ModelCall, type OutputEntry, type RegisteredTask } from "./types";
 
 type Price = { basis: string; usd: number } | null;
 
@@ -97,7 +99,7 @@ function priceRun({
   tier: Projection;
 }): Price {
   const own = outputs.get(model.id) ?? [];
-  const isOnSeat = tier({ modelId: model.gatewayModelId, serviceTier: undefined }) === SEAT_TIER;
+  const isOnSeat = tier === priceAtEvalTier;
 
   if (own.length > 0 && (model.kind === "speech" || model.kind === "transcription")) {
     const usd = priceEach({
@@ -225,6 +227,19 @@ function priceJudgment({
       };
 }
 
+/** A seat answers what it can for free, and the API the rest: a picture, a tool, a used-up limit. */
+function priceSeatRun(params: Omit<Parameters<typeof priceRun>[0], "tier">): Price {
+  const onSeat = priceRun({ ...params, tier: priceAtEvalTier });
+  const onApi = priceRun({ ...params, tier: priceOnApi });
+
+  return (
+    onSeat && {
+      basis: `on the subscription, or ${onApi ? formatDollars(onApi.usd) : "an unknown price"} if the API answers`,
+      usd: onSeat.usd,
+    }
+  );
+}
+
 /** Counts the work with the same checks the run uses to decide what to generate and score. */
 export async function forecastTask({
   fresh,
@@ -272,22 +287,24 @@ export async function forecastTask({
         : [...runIds];
 
       const judged = [...new Set([...generated, ...toScore.map((output) => output.testCaseId)])];
+      const next = { model, outputs, planned: generated, prices };
+
+      const priceNext = () => {
+        if (latency) {
+          return priceRun({ ...next, tier: priceAtProductionTier(task.id) });
+        }
+
+        return runsOnSeat(model.gatewayModelId)
+          ? priceSeatRun(next)
+          : priceRun({ ...next, tier: priceOnApi });
+      };
 
       return {
         generate: generated.length,
         judge: paidScoring ? judged.length : 0,
         judgment: paidScoring ? priceJudgment({ attempts, planned: judged, prices }) : null,
         modelId: model.id,
-        run:
-          generated.length === 0
-            ? { basis: "nothing to generate", usd: 0 }
-            : priceRun({
-                model,
-                outputs,
-                planned: generated,
-                prices,
-                tier: latency ? priceAtProductionTier(task.id) : priceAtEvalTier,
-              }),
+        run: generated.length === 0 ? { basis: "nothing to generate", usd: 0 } : priceNext(),
       };
     }),
   );

@@ -4,7 +4,7 @@ import { type ServiceTier, type TaskId } from "@zoonk/ai/provider-options";
 import { productionTier } from "./eval-tier";
 import { sum } from "./math";
 import { type ModelConfig } from "./models";
-import { runsOnSeat } from "./seat-route";
+import { runsOnSeat } from "./seats/seat-route";
 import {
   type FailedRun,
   type ModelCall,
@@ -94,18 +94,15 @@ export function priceAtProductionTier(taskId: TaskId): Projection {
 }
 
 /**
- * Claude answers an eval on the subscription. The eval sends another model's call with a deadline at
- * standard and the rest at flex, so a saved call costs the next run the tier it ran at. One that ran
- * at priority may have had a deadline, so it's priced at standard and the forecast stays above what
- * the run pays.
+ * The eval sends a call with a deadline at standard and the rest at flex, so a saved call costs the
+ * next run the tier it ran at. One that ran at priority or on a seat may have had a deadline, so it's
+ * priced at standard and the forecast stays above what the run pays.
  */
-export const priceAtEvalTier: Projection = ({ modelId, serviceTier }) => {
-  if (runsOnSeat(modelId)) {
-    return SEAT_TIER;
-  }
+export const priceOnApi: Projection = ({ serviceTier }) =>
+  serviceTier === "flex" ? "flex" : undefined;
 
-  return serviceTier === "flex" ? "flex" : undefined;
-};
+export const priceAtEvalTier: Projection = (call) =>
+  runsOnSeat(call.modelId) ? SEAT_TIER : priceOnApi(call);
 
 /**
  * A charge the gateway's credits paid holds the tokens at the served tier and any fees beside them
