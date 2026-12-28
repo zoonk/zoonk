@@ -27,13 +27,13 @@ struct PagePublication: View {
   @State private var request = PageSave()
   @State private var month = 0
   @State private var year = ""
-  @State private var asksMonth = false
+  @State private var monthRequested = false
+  private var asksMonth: Bool { page.ageNeeded == .birthMonth || monthRequested }
   @State private var username = ""
   @State private var check: UsernameCheck?
   @State private var adultOn: String?
   @State private var feedback = false
   @State private var fixDetails = false
-  @State private var keptPlace: String?
   let page: OwnPage
   let published: () -> Void
 
@@ -188,12 +188,12 @@ struct PagePublication: View {
       )
       .bottomBar {
         VStack(spacing: 12) {
-          if page.adultOn == nil {
+          if page.ageNeeded != nil || asksMonth {
             AccessibilityStack(spacing: 12) {
               VStack(alignment: .leading) {
                 if asksMonth {
                   Text(
-                    "And which month?", tableName: "People",
+                    "What month were you born?", tableName: "People",
                     comment: "Month of birth if the year alone cannot establish eligibility.")
                 } else {
                   Text(
@@ -217,8 +217,9 @@ struct PagePublication: View {
           BusyButton(isBusy: request.busy, action: publish) { Text("Publish", tableName: "People") }
             .buttonStyle(.mainAction)
             .disabled(
-              page.adultOn == nil
-                && (year.count != 4 || Int(year) == nil || (asksMonth && month == 0)))
+              asksMonth
+                ? month == 0 : page.ageNeeded == .birthYear && (year.count != 4 || Int(year) == nil)
+            )
         }
       }
   }
@@ -237,8 +238,7 @@ struct PagePublication: View {
   }
 
   @ViewBuilder private var personal: some View {
-    if page.belt != nil || page.photoState != .needsUpload || page.place != nil || keptPlace != nil
-    {
+    if page.belt != nil || page.photoState != .needsUpload || page.place != nil {
       Section {
         if page.photoState != .needsUpload {
           Toggle(isOn: toggle(page.photoState == .shown) { .init(showsPhoto: $0) }) {
@@ -250,13 +250,8 @@ struct PagePublication: View {
             Text("Your belt", tableName: "People", comment: "Show your level on your page.")
           }
         }
-        if let place = page.place ?? keptPlace {
-          Toggle(
-            isOn: toggle(page.place != nil) { on in
-              keptPlace = place
-              return .init(place: on ? place : "")
-            }
-          ) {
+        if let place = page.place {
+          Toggle(isOn: toggle(page.showsPlace) { .init(showsPlace: $0) }) {
             Text("Where you live", tableName: "People")
             Text(verbatim: place)
           }
@@ -269,13 +264,14 @@ struct PagePublication: View {
 
   private func publish() {
     let input = PeopleSchema.PagePublicationInput(
-      birthMonth: asksMonth ? month : nil, birthYear: page.adultOn == nil ? Int(year) : nil,
+      birthMonth: asksMonth ? month : nil,
+      birthYear: !asksMonth && page.ageNeeded == .birthYear ? Int(year) : nil,
       language: .init(rawValue: OnboardingAPI.language) ?? .en)
     request.visit.run {
       await store.save(.publish(input))
     } then: { issue in
       switch issue {
-      case .month: asksMonth = true
+      case .month: monthRequested = true
       case .refused(let ids, _) where ids.contains("line") || ids.contains("contact"):
         fixDetails = true
       case .tooYoung(let date):

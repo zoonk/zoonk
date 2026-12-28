@@ -187,7 +187,7 @@ extension Person {
 
 extension OwnPage {
   func supported() throws -> Self {
-    guard state != .unrecognized, photoState != .unrecognized,
+    guard state != .unrecognized, photoState != .unrecognized, ageNeeded != .unrecognized,
       !experience.contains(where: { $0.kind == .unrecognized }),
       !interests.contains(where: { $0.verb == .unrecognized })
     else { throw APIError.updateNeeded }

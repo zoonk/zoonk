@@ -12,7 +12,12 @@ struct PersonScreen: View {
       let page = store.person(name)
       Group {
         switch page.state {
-        case .loaded(let person): VisitorPage(person: person, tab: tab)
+        case .loaded(let person):
+          if session.account?.user.username?.lowercased() == person.username.lowercased() {
+            OwnPageScreen(tab: tab ?? .experience, step: nil)
+          } else {
+            VisitorPage(person: person, tab: tab)
+          }
         case .failed(.notFound), .empty: MissingPerson(name: name)
         case .failed: BrandPageFailure { await page.refresh() }
         default: PageLoading()

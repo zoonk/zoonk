@@ -144,12 +144,16 @@ struct PageField: View {
   let limit: Int
   var issue: PageIssue?
   var long = false
+  var visibility: Binding<Bool>?
   var body: some View {
     Section {
       LabeledTextField(
         text: $value, prompt: Text(verbatim: ""), axis: long ? .vertical : .horizontal
       ) { title }
       .lineLimit(long ? 3...10 : 1...1)
+      if let visibility, !value.pageWords.isEmpty {
+        Toggle(isOn: visibility) { Text("On your page", tableName: "People") }
+      }
       if case .refused(_, let texts) = issue, texts.contains(value.pageWords),
         !value.pageWords.isEmpty
       {
@@ -224,6 +228,7 @@ struct PageDetailsEditor: View {
   @State private var request: PageSave
   @State private var line: String
   @State private var place: String
+  @State private var showsPlace: Bool
   @State private var contact: String
   @State private var link = ""
   @State private var linkID = UUID().uuidString.lowercased()
@@ -235,6 +240,7 @@ struct PageDetailsEditor: View {
     _request = State(initialValue: saved)
     _line = State(initialValue: page.line ?? "")
     _place = State(initialValue: page.place ?? "")
+    _showsPlace = State(initialValue: page.showsPlace)
     _contact = State(initialValue: page.contact ?? "")
   }
 
@@ -253,7 +259,7 @@ struct PageDetailsEditor: View {
         value: $line, limit: 160, issue: request.issue, long: true)
       PageField(
         title: Text("Where you live", tableName: "People", comment: "Your city or country."),
-        value: $place, limit: 80, issue: request.issue)
+        value: $place, limit: 80, issue: request.issue, visibility: $showsPlace)
       Section {
         ForEach(page.links, id: \.id) { item in
           HStack {
@@ -297,7 +303,9 @@ struct PageDetailsEditor: View {
     guard let contact = contact.pageContact else { return .failed }
     if !link.pageWords.isEmpty, let issue = await addLink() { return issue }
     return await store.save(
-      .details(.init(contact: contact, line: line.pageWords, place: place.pageWords)))
+      .details(
+        .init(
+          contact: contact, line: line.pageWords, place: place.pageWords, showsPlace: showsPlace)))
   }
 
   private func addLink() async -> PageIssue? {

@@ -104,12 +104,20 @@ struct PersonHeader: View {
             router.open(.ownDomain)
           } label: {
             Label {
-              if let site = addresses.site?.value1 {
-                Text(verbatim: site.label)
-              } else {
-                Text(
-                  "Get your own address", tableName: "People",
-                  comment: "Set up a personal site address.")
+              FlowLayout(spacing: 8, rowSpacing: 4) {
+                if let site = addresses.site?.value1 {
+                  Text(verbatim: site.label)
+                } else {
+                  Text(
+                    "Get your own address", tableName: "People",
+                    comment: "Set up a personal site address.")
+                }
+                if addresses.siteState == .needsPlus {
+                  Text(
+                    "With a subscription", tableName: "People",
+                    comment: "The second address requires a subscription."
+                  ).typeStyle(.meta)
+                }
               }
             } icon: {
               Image(systemName: "globe")

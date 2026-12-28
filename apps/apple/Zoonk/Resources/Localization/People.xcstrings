@@ -45,9 +45,6 @@
     "Add your work" : {
       "comment" : "Add a job to your page."
     },
-    "And which month?" : {
-      "comment" : "Month of birth if the year alone cannot establish eligibility."
-    },
     "Ask for a review" : {
       "comment" : "Ask staff to reconsider removing your page."
     },
@@ -538,6 +535,12 @@
     },
     "Start date" : {
       "comment" : "When you started."
+    },
+    "What month were you born?" : {
+      "comment" : "Month of birth if the year alone cannot establish eligibility."
+    },
+    "With a subscription" : {
+      "comment" : "The second address requires a subscription."
     }
   },
   "version" : "1.0"

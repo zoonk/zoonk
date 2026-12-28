@@ -21,8 +21,9 @@ struct OwnPageScreen: View {
 
 extension OwnPage {
   var unbegun: Bool {
-    state == ._private && line == nil && experience.isEmpty && interests.isEmpty && projects.isEmpty
-      && !skills.contains(where: \.isTyped)
+    state == ._private && contact == nil && line == nil && place == nil && links.isEmpty
+      && experience.isEmpty && interests.isEmpty && projects.isEmpty && photoState != .shown
+      && !skills.contains { $0.isTyped || $0.isShown }
   }
   var roles: [PeopleSchema.OwnRole] { experience.flatMap(\.roles) }
 
@@ -97,7 +98,7 @@ private struct OwnPageView: View {
         if page.state == .removed { RemovedPage(page: page) }
         PersonHeader(
           name: page.name, photo: page.photoState == .needsUpload ? nil : page.photoUrl,
-          headline: page.now?.value1, line: page.line, place: page.place,
+          headline: page.now?.value1, line: page.line, place: page.showsPlace ? page.place : nil,
           belt: page.showsBelt ? page.belt?.value1 : nil,
           links: page.links.filter(\.isShown).map(\.url), own: page
         ) { form = $0 }
