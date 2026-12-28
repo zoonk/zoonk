@@ -1,7 +1,11 @@
 import {
-  brandSummarySchema,
-  followableBrandSchema,
-  followedBrandSchema,
+  brandCourseSchema,
+  brandProductSchema as coreProductSchema,
+  brandProfileSchema as coreProfileSchema,
+  brandSummarySchema as coreSummarySchema,
+  followableBrandSchema as coreFollowableSchema,
+  followedBrandSchema as coreFollowedSchema,
+  followedProductSchema as coreFollowedProductSchema,
   sharedCompanySchema,
 } from "@zoonk/core/brands/directory/contract";
 import { brandOpeningSummarySchema } from "@zoonk/core/brands/openings/contract";
@@ -13,6 +17,77 @@ import { brandPathParamsSchema } from "./paths";
 
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_QUERY_LENGTH = 200;
+
+const STORE_APPS = "apps built from v2.16.0 read it.";
+
+/** What only apps already in the stores read. Core and the web never have it. */
+const storeSummaryFields = {
+  kind: z
+    .enum(["company", "zoonk"])
+    .meta({
+      deprecated: true,
+      description: `\`company\` when \`isClaimed\`, otherwise \`zoonk\`: ${STORE_APPS}`,
+    }),
+};
+
+const brandSummarySchema = coreSummarySchema
+  .extend(storeSummaryFields)
+  .meta({ id: "BrandSummary" });
+
+const brandGuideSchema = z.object({
+  courses: z.array(brandCourseSchema),
+  product: brandCourseSchema.shape.product,
+});
+
+const brandShelfSchema = z
+  .object({
+    courses: z.array(brandCourseSchema),
+    guides: z.array(brandGuideSchema),
+    id: uuidSchema(),
+    title: z.string().nullable(),
+  })
+  .meta({ id: "BrandShelf" });
+
+export const brandProfileSchema = coreProfileSchema
+  .extend({
+    ...storeSummaryFields,
+    courses: z
+      .array(z.object({ id: uuidSchema(), slug: z.string(), title: z.string() }))
+      .meta({
+        deprecated: true,
+        description: `The ones of \`allCourses\` that are \`byZoonk\`: ${STORE_APPS}`,
+      }),
+    example: z
+      .string()
+      .nullable()
+      .meta({ deprecated: true, description: `Always null: ${STORE_APPS}` }),
+    firstCourses: z
+      .array(brandCourseSchema)
+      .meta({ deprecated: true, description: `Always empty: ${STORE_APPS}` }),
+    shelves: z
+      .array(brandShelfSchema)
+      .meta({
+        deprecated: true,
+        description: `The company's own of \`allCourses\` in one group without a title, how to use each product in its \`guides\`: ${STORE_APPS}`,
+      }),
+  })
+  .meta({ id: "BrandProfile" });
+
+export const brandProductSchema = coreProductSchema
+  .extend({ brand: brandSummarySchema })
+  .meta({ id: "BrandProduct" });
+
+const followedBrandSchema = coreFollowedSchema
+  .extend(storeSummaryFields)
+  .meta({ id: "FollowedBrand" });
+
+const followableBrandSchema = coreFollowableSchema
+  .extend(storeSummaryFields)
+  .meta({ id: "FollowableBrand" });
+
+const followedProductSchema = coreFollowedProductSchema
+  .extend({ brand: brandSummarySchema })
+  .meta({ id: "FollowedProduct" });
 
 export const brandLanguageQuerySchema = z
   .object({
@@ -48,6 +123,16 @@ export const brandIdPathParamsSchema = z
   .object({ brandId: uuidSchema().meta({ description: "Brand ID" }) })
   .meta({ id: "BrandIdPathParams" });
 
+export const productIdPathParamsSchema = z
+  .object({ productId: uuidSchema().meta({ description: "Product ID" }) })
+  .meta({ id: "ProductIdPathParams" });
+
+export const brandProductPathParamsSchema = brandPathParamsSchema
+  .extend({
+    productSlug: z.string().min(1).meta({ description: "The product's name in its address" }),
+  })
+  .meta({ id: "BrandProductPathParams" });
+
 export const brandListSchema = z
   .object({ data: z.array(brandSummarySchema), pagination: paginationSchema })
   .meta({ id: "BrandList" });
@@ -58,6 +143,9 @@ export const followedBrandListSchema = z
     more: z
       .array(followableBrandSchema)
       .meta({ description: "Brands the person doesn't follow, companies that subscribe first" }),
+    products: z
+      .array(followedProductSchema)
+      .meta({ description: "Products the person follows, the newest news first" }),
   })
   .meta({ id: "FollowedBrandList" });
 
