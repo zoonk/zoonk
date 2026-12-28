@@ -138,17 +138,19 @@ private fun LinksField(
         }
     }
     if (page.links.size < PageLimits.LINKS) {
-        PageField(
-            typed,
-            pages,
-            PageLimits.URL,
-            spoken = stringResource(R.string.people_links),
-            placeholder = "linkedin.com/in/…",
-            value = url,
-            keyboardOptions = addressKeyboard(action = ImeAction.Done),
-            onDone = add,
-            endAction = { AddButton(isEnabled = url != null, onClick = add) },
-        )
+        AddField(isReady = url != null, isBusy = false, onAdd = add) { modifier ->
+            PageField(
+                typed,
+                pages,
+                PageLimits.URL,
+                modifier,
+                spoken = stringResource(R.string.people_links),
+                placeholder = "linkedin.com/in/…",
+                value = url,
+                keyboardOptions = addressKeyboard(action = ImeAction.Done),
+                onDone = add,
+            )
+        }
     }
 }
 

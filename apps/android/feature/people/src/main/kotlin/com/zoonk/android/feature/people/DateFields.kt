@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -29,6 +30,7 @@ import androidx.core.graphics.get
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.MenuSelect
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.readOnlyFieldState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.api.models.NewPageRoleEnded
@@ -128,8 +130,7 @@ internal fun YearField(
         modifier = modifier.semantics { contentDescription = spoken },
         placeholder = { Text(placeholder) },
         isError = isWrong,
-        maxLength = TypedDate.YEAR_LENGTH,
-        inputTransformation = OnlyDigits,
+        inputTransformation = OnlyDigits.then(InputTransformation.fitTo(TypedDate.YEAR_LENGTH)),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         lineLimits = TextFieldLineLimits.SingleLine,
     )

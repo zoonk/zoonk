@@ -1,5 +1,8 @@
 package com.zoonk.android.feature.people
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,9 +10,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -51,13 +58,13 @@ import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LinkLabel
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.SelectionChip
-import com.zoonk.android.ui.components.SelectionChips
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.BrandSummary
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.OwnPlace
@@ -129,9 +136,9 @@ internal fun RoleSheet(
         onRemove = role?.let { { pages.save(PageChange.Remove(id, PageSection.Roles), work = PageWork.Remove) } },
     ) {
         if (sheet.isNew) {
-            SelectionChips {
-                SelectionChip(stringResource(R.string.people_kind_job), !isSchool, onClick = { isSchool = false }, role = Role.RadioButton)
-                SelectionChip(stringResource(R.string.people_kind_school), isSchool, onClick = { isSchool = true }, role = Role.RadioButton)
+            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PlaceKind(R.string.people_kind_job, R.drawable.ic_work, !isSchool) { isSchool = false }
+                PlaceKind(R.string.people_kind_school, R.drawable.ic_school, isSchool) { isSchool = true }
             }
         }
         PageField(
@@ -160,6 +167,37 @@ internal fun RoleSheet(
             SwitchLine(stringResource(R.string.people_on_your_page), role.isShown) { pages.show(PageSection.Roles, id, it, typed) }
             if (!isSchool && role.organizationId == company?.id) RoleProof(place.name, role, app)
         }
+    }
+}
+
+/** One of two kinds of thing to add, half the sheet each. */
+@Composable
+private fun RowScope.PlaceKind(
+    @StringRes label: Int,
+    @DrawableRes icon: Int,
+    isPicked: Boolean,
+    onPick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(ZoonkRadius.lg)
+    val ink = if (isPicked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        Modifier
+            .weight(1f)
+            .clip(shape)
+            .then(
+                if (isPicked) {
+                    Modifier.background(MaterialTheme.zoonk.selectedTint)
+                } else {
+                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, shape)
+                },
+            ).selectable(isPicked, role = Role.RadioButton, onClick = onPick)
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MarkIcon(icon, size = 20.dp, tint = ink)
+        Text(stringResource(label), color = ink, style = MaterialTheme.typography.labelLarge)
     }
 }
 

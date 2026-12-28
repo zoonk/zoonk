@@ -43,7 +43,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.catalog.CatalogQuery
 import com.zoonk.android.ui.ActOn
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -51,7 +50,6 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowPlus
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.ProductMark
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TitledSheet
@@ -148,7 +146,7 @@ private fun InterestKind.input(
 
 /** What someone does with the thing they like: six across, each its mark over its word. */
 @Composable
-private fun KindPicker(
+internal fun KindPicker(
     picked: InterestKind?,
     onPick: (InterestKind) -> Unit,
 ) = FlowRow(Modifier.fillMaxWidth().selectableGroup(), maxItemsInEachRow = if (isLargeText()) 3 else InterestKind.entries.size) {
@@ -210,16 +208,18 @@ internal fun AddInterestSheet(
     TitledSheet(stringResource(R.string.people_add_to_page), onDismiss = pages::close) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             KindPicker(kind) { kind = it }
-            PageField(
-                typed,
-                pages,
-                PageLimits.INTEREST,
-                spoken = stringResource(kind.label),
-                placeholder = stringResource(kind.example),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                onDone = addTyped,
-                endAction = { AddButton(isEnabled = typed.words.isNotEmpty(), onClick = addTyped) },
-            )
+            AddField(isReady = typed.words.isNotEmpty(), isBusy = false, onAdd = addTyped) { modifier ->
+                PageField(
+                    typed,
+                    pages,
+                    PageLimits.INTEREST,
+                    modifier,
+                    spoken = stringResource(kind.label),
+                    placeholder = stringResource(kind.example),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    onDone = addTyped,
+                )
+            }
             if (kind == InterestKind.Use) {
                 FoundProducts(typed.words, app) { product ->
                     typed.clearText()
@@ -252,14 +252,6 @@ private fun InterestKind.added(
     isShown = true,
     productId = productId,
 )
-
-/** Adds what's typed, at its field's end. */
-@Composable
-internal fun AddButton(
-    isEnabled: Boolean,
-    isBusy: Boolean = false,
-    onClick: () -> Unit,
-) = OutlinedButton(onClick = onClick, enabled = isEnabled, busy = isBusy, size = ButtonSize.Small) { Text(stringResource(R.string.people_add)) }
 
 /** The products we know by that name, so the page of one can show who uses it. */
 @Composable

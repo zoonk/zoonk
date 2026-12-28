@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -50,6 +49,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.MoreButton
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
@@ -70,13 +70,7 @@ internal fun EditSheet(
 ) = TitledSheet(
     title,
     onDismiss = pages::close,
-    beside =
-        onRemove?.let { remove ->
-            {
-                Spacer(Modifier.weight(1f))
-                RemoveMenu(isBusy = pages.saving != null, remove)
-            }
-        },
+    menu = onRemove?.let { remove -> { RemoveMenu(isBusy = pages.saving != null, remove) } },
     footer = {
         SheetFooter(failure = pages.problem?.let { stringResource(it.words) }) {
             Button(
@@ -136,7 +130,6 @@ internal fun PageField(
     value: String? = state.words,
     keyboardOptions: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
     onDone: (() -> Unit)? = null,
-    endAction: (@Composable () -> Unit)? = null,
 ) {
     val isRefused = !value.isNullOrEmpty() && value in pages.refusedWords
     val refused = stringResource(R.string.people_words_refused)
@@ -159,7 +152,6 @@ internal fun PageField(
         keyboardOptions = keyboardOptions,
         onKeyboardAction = onDone?.let { { _ -> it() } },
         lineLimits = if (minLines == 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = minLines),
-        endAction = endAction,
     )
 }
 
@@ -168,6 +160,18 @@ internal fun addressKeyboard(
     type: KeyboardType = KeyboardType.Uri,
     action: ImeAction = ImeAction.Default,
 ) = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = type, imeAction = action)
+
+/** A field for one thing at a time, with the way to add what's typed beside it. */
+@Composable
+internal fun AddField(
+    isReady: Boolean,
+    isBusy: Boolean,
+    onAdd: () -> Unit,
+    field: @Composable (Modifier) -> Unit,
+) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    field(Modifier.weight(1f))
+    OutlinedButton(onClick = onAdd, enabled = isReady, busy = isBusy) { Text(stringResource(R.string.people_add)) }
+}
 
 /** What a group of fields or choices is about, as a field's own label reads. */
 @Composable

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -86,8 +85,10 @@ fun TitledSheet(
     footer: (@Composable () -> Unit)? = null,
     mark: (@Composable () -> Unit)? = null,
     line: String? = null,
-    /** After the title: what marks it, or a menu at the sheet's end. */
-    beside: (@Composable RowScope.() -> Unit)? = null,
+    /** Right after the title: what marks it. */
+    beside: (@Composable () -> Unit)? = null,
+    /** What else there is to do with what's open, at the sheet's end. */
+    menu: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -100,8 +101,11 @@ fun TitledSheet(
             mark?.let { Box(Modifier.padding(horizontal = SHEET_MARGIN)) { it() } }
             Column(Modifier.padding(horizontal = SHEET_MARGIN), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.weight(1f, fill = false).semantics { heading() })
-                    beside?.invoke(this)
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.weight(1f, fill = false).semantics { heading() })
+                        beside?.invoke()
+                    }
+                    menu?.invoke()
                 }
                 line?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
             }

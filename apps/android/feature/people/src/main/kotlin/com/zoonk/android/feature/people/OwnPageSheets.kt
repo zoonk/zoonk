@@ -130,6 +130,8 @@ internal fun OwnProjectScreen(
             actions = {
                 OutlinedButton(
                     onClick = { pages.open(PageSheet.Project(id.toString(), isNew = false)) },
+                    // Nothing after it in the bar, so its line ends on the page's edge.
+                    modifier = Modifier.padding(end = 12.dp),
                     size = ButtonSize.Small,
                     leadingIcon = { ButtonIcon(R.drawable.ic_edit) },
                 ) { Text(stringResource(R.string.people_edit)) }
