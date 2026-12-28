@@ -20,7 +20,7 @@
     <string name="school_enter_another_class">Another class</string>
     <string name="school_enter_class_code_title">What’s your class’s code?</string>
     <string name="school_enter_class_code">Your class’s code</string>
-    <string name="school_enter_class_code_wrong">That code isn’t right. Look at the board again.</string>
+    <string name="school_enter_class_code_wrong">That code isn’t right. Check the board or your card.</string>
     <string name="school_enter_failed">That didn’t work. Try again.</string>
     <string name="school_enter_number_title">What’s your number?</string>
     <string name="school_enter_card_code_title">What’s the code on your card?</string>
