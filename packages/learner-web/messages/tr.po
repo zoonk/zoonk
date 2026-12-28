@@ -1713,6 +1713,7 @@ msgid "Lesson skipped"
 msgstr "Ders atlandı"
 
 #: src/lib/session/use-stop-taps.ts
+#: src/people/person-blocked.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Geri al"
@@ -1945,6 +1946,24 @@ msgctxt "Up5U7K"
 msgid "Block"
 msgstr ""
 
+#. Lets the reader and somebody they blocked see each other again.
+#: src/people/blocked-people-section.tsx
+msgctxt "DWm9JM"
+msgid "Unblock {name}"
+msgstr ""
+
+#. Lets the reader and somebody they blocked see each other again. A button.
+#: src/people/blocked-people-section.tsx
+msgctxt "nDejmx"
+msgid "Unblock"
+msgstr ""
+
+#. Over the people the reader blocked, in Settings, Privacy.
+#: src/people/blocked-people-section.tsx
+msgctxt "aQIYnF"
+msgid "Blocked people"
+msgstr ""
+
 #. The newest thing about somebody the person follows: a test they passed. {skill} is what it was on.
 #: src/people/followed-person-card.tsx
 msgctxt "KqokXw"
@@ -1961,42 +1980,6 @@ msgstr ""
 #: src/people/opening-people.tsx
 msgctxt "5YFs0H"
 msgid "People who do it"
-msgstr ""
-
-#. In the empty field for something somebody does for fun.
-#: src/people/own/add-interest-sheet.tsx
-msgctxt "ujwUYm"
-msgid "A sport or a hobby"
-msgstr ""
-
-#. In the empty field for something somebody listens to.
-#: src/people/own/add-interest-sheet.tsx
-msgctxt "kOU9Ee"
-msgid "An artist or a podcast"
-msgstr ""
-
-#. In the empty field for something somebody plays.
-#: src/people/own/add-interest-sheet.tsx
-msgctxt "dtiG6N"
-msgid "A game or an instrument"
-msgstr ""
-
-#. In the empty field for something somebody reads.
-#: src/people/own/add-interest-sheet.tsx
-msgctxt "GWPG04"
-msgid "A book or a writer"
-msgstr ""
-
-#. In the empty field for something somebody uses.
-#: src/people/own/add-interest-sheet.tsx
-msgctxt "KKjD9f"
-msgid "An app or a tool"
-msgstr ""
-
-#. In the empty field for something somebody watches.
-#: src/people/own/add-interest-sheet.tsx
-msgctxt "7IKSTq"
-msgid "A show or a film"
 msgstr ""
 
 #. A switch: whether others see this on somebody's page.
@@ -2021,12 +2004,6 @@ msgstr ""
 #: src/people/own/own-project.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
-msgstr ""
-
-#: src/people/own/add-interest-sheet.tsx
-#: src/people/own/details-sheet.tsx
-msgctxt "2_2yg-"
-msgid "Add"
 msgstr ""
 
 #. Over the ways to add an interest to one's own page.
@@ -2071,6 +2048,12 @@ msgstr ""
 #: src/people/own/what-people-see.tsx
 msgctxt "qCcwo3"
 msgid "Links"
+msgstr ""
+
+#: src/people/own/details-sheet.tsx
+#: src/people/own/typed-interest.tsx
+msgctxt "2_2yg-"
+msgid "Add"
 msgstr ""
 
 #. Over what's at the top of one's own page.
@@ -2371,6 +2354,12 @@ msgctxt "sdj_yX"
 msgid "Public pages are for people 18 and over. You can publish yours from this day."
 msgstr ""
 
+#. Under the day somebody can publish their page from: it opens a message that says they gave the wrong year of birth.
+#: src/people/own/publish-age.tsx
+msgctxt "OG95yJ"
+msgid "Wrong year?"
+msgstr ""
+
 #: src/people/own/publish-age.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
@@ -2404,6 +2393,12 @@ msgstr ""
 #: src/people/own/publish-sheet.tsx
 msgctxt "OW1ysV"
 msgid "What people will see"
+msgstr ""
+
+#. Under words somebody wrote for their public page, such as an insult, that break the rules.
+#: src/people/own/refused-note.tsx
+msgctxt "4nN9co"
+msgid "These words can’t go on a public page."
 msgstr ""
 
 #. On one's own page, after Zoonk hid it from others for breaking a rule.
@@ -2612,6 +2607,42 @@ msgctxt "xsrj8z"
 msgid "Edit skill"
 msgstr ""
 
+#. In the empty field for something somebody does for fun.
+#: src/people/own/typed-interest.tsx
+msgctxt "ujwUYm"
+msgid "A sport or a hobby"
+msgstr ""
+
+#. In the empty field for something somebody listens to.
+#: src/people/own/typed-interest.tsx
+msgctxt "kOU9Ee"
+msgid "An artist or a podcast"
+msgstr ""
+
+#. In the empty field for something somebody plays.
+#: src/people/own/typed-interest.tsx
+msgctxt "dtiG6N"
+msgid "A game or an instrument"
+msgstr ""
+
+#. In the empty field for something somebody reads.
+#: src/people/own/typed-interest.tsx
+msgctxt "GWPG04"
+msgid "A book or a writer"
+msgstr ""
+
+#. In the empty field for something somebody uses.
+#: src/people/own/typed-interest.tsx
+msgctxt "KKjD9f"
+msgid "An app or a tool"
+msgstr ""
+
+#. In the empty field for something somebody watches.
+#: src/people/own/typed-interest.tsx
+msgctxt "7IKSTq"
+msgid "A show or a film"
+msgstr ""
+
 #. Asked before somebody takes their own page back from others.
 #: src/people/own/unpublish-dialog.tsx
 msgctxt "716lLy"
@@ -2709,6 +2740,12 @@ msgstr ""
 #: src/people/person-belt.tsx
 msgctxt "64x-Qy"
 msgid "{color, select, white {White {level}} yellow {Yellow {level}} orange {Orange {level}} green {Green {level}} blue {Blue {level}} purple {Purple {level}} brown {Brown {level}} red {Red {level}} gray {Gray {level}} black {Black {level}} other {{level}}}"
+msgstr ""
+
+#. In the place of the page of somebody the reader blocked.
+#: src/people/person-blocked.tsx
+msgctxt "oohpkh"
+msgid "You blocked {name}"
 msgstr ""
 
 #. Under somebody's name: their job and where. “Application engineer at Harbor Machines”.

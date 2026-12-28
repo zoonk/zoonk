@@ -157,7 +157,13 @@ function OpenedSheet({
     case "photo":
       return <PhotoSheet onClose={close} />;
     case "publish":
-      return <PublishSheet onClose={close} onPublished={() => onOpen("share")} />;
+      return (
+        <PublishSheet
+          onClose={close}
+          onFix={() => onOpen("details")}
+          onPublished={() => onOpen("share")}
+        />
+      );
     case "share":
       return share && <ShareSheet onClose={close} share={share} />;
     case "unpublish":

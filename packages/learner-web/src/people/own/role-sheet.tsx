@@ -180,11 +180,11 @@ function RoleFields({
 
   return (
     <>
-      <LabeledField label={words.title}>
+      <LabeledField value={draft.title} label={words.title}>
         {(field) => (
           <Input
             autoComplete="off"
-            id={field}
+            {...field}
             maxLength={PAGE_TEXT_LIMITS.roleTitle}
             onChange={(event) => change({ title: event.target.value })}
             value={draft.title}
@@ -200,11 +200,11 @@ function RoleFields({
           picked={draft.company.picked}
         />
       ) : (
-        <LabeledField label={words.place}>
+        <LabeledField value={draft.company.name} label={words.place}>
           {(field) => (
             <Input
               autoComplete="off"
-              id={field}
+              {...field}
               maxLength={PAGE_TEXT_LIMITS.placeName}
               onChange={(event) => change({ company: { name: event.target.value, picked: null } })}
               value={draft.company.name}
@@ -245,11 +245,11 @@ function RoleFields({
           onChange={(isCurrent) => change({ isCurrent })}
         />
       </div>
-      <LabeledField label={words.line}>
+      <LabeledField value={draft.line} label={words.line}>
         {(field) => (
           <Textarea
             className="min-h-20"
-            id={field}
+            {...field}
             maxLength={PAGE_TEXT_LIMITS.roleLine}
             onChange={(event) => change({ line: event.target.value })}
             value={draft.line}
@@ -277,7 +277,6 @@ export function RoleSheet({ edited, onClose }: { edited: EditedRole; onClose: ()
   const [kind, setKind] = useState(edited.kind);
   const words = useWords(kind);
   const { page } = useOwnPage();
-  const { isPending, save } = usePageSave();
   const id = useRowId(role?.id);
   // The sheet stays open while its switch and its proof change what the page has.
   const current =
@@ -287,6 +286,8 @@ export function RoleSheet({ edited, onClose }: { edited: EditedRole; onClose: ()
 
   const change = (next: Partial<Draft>) => setDraft((before) => ({ ...before, ...next }));
   const row = toRole({ draft, id, kind });
+  const typed = [draft.title.trim(), draft.company.name.trim(), draft.line.trim()];
+  const { isPending, save } = usePageSave();
   const isBackwards = endsBeforeStart(row);
   const isReady = Boolean(row?.title && row.placeName) && !isBackwards;
 
@@ -306,7 +307,8 @@ export function RoleSheet({ edited, onClose }: { edited: EditedRole; onClose: ()
           : undefined
       }
       onSave={() =>
-        row && save({ action: () => savePageRoleAction({ isNew: !role, row }), onSaved: onClose })
+        row &&
+        save({ action: () => savePageRoleAction({ isNew: !role, row }), onSaved: onClose, typed })
       }
       title={role ? words.edit : words.add}
     >
@@ -314,7 +316,7 @@ export function RoleSheet({ edited, onClose }: { edited: EditedRole; onClose: ()
       <RoleFields draft={draft} isBackwards={isBackwards} kind={kind} onChange={change} />
       {current && place && (
         <>
-          <ShownRow id={id} isShown={current.isShown} section="roles" />
+          <ShownRow id={id} isShown={current.isShown} section="roles" typed={typed} />
           <RoleProof company={place.name} role={current} />
         </>
       )}

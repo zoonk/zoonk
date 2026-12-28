@@ -4,6 +4,7 @@ import { getPublicProject } from "@zoonk/core/people/public/get-public-person";
 import { Page } from "@zoonk/learn/_components/page";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { OwnProject } from "@zoonk/learner-web/people/own/own-project";
+import { PersonBlocked } from "@zoonk/learner-web/people/person-blocked";
 import { PersonMenu } from "@zoonk/learner-web/people/person-menu";
 import { PersonProjectPage } from "@zoonk/learner-web/people/project-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -35,6 +36,10 @@ async function ReaderProject({ params }: Pick<Props, "params">) {
     ) : (
       <PersonMissing />
     );
+  }
+
+  if (profile.kind === "blocked") {
+    return <PersonBlocked name={profile.name} username={username} />;
   }
 
   const project =

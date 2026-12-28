@@ -47,7 +47,6 @@ export function ProjectSheet({
   const t = useExtracted();
   const showPictureOutcome = useShowPictureOutcome();
   const { page } = useOwnPage();
-  const { isPending, save } = usePageSave();
   const [isSending, startSending] = useTransition();
   const id = useRowId(project?.id);
   const { file, preview, setFile } = usePickedFile();
@@ -60,6 +59,8 @@ export function ProjectSheet({
   const change = (next: Partial<ProjectDraft>) => setDraft((current) => ({ ...current, ...next }));
 
   const url = toWebAddress(draft.url);
+  const typed = [draft.title.trim(), draft.line.trim(), draft.about.trim(), url];
+  const { isPending, save } = usePageSave();
   const isWrongLink = Boolean(draft.url.trim()) && !url;
 
   const sendFile = () => {
@@ -119,6 +120,7 @@ export function ProjectSheet({
               },
             }),
           onSaved: sendFile,
+          typed,
         })
       }
       title={
@@ -144,6 +146,7 @@ export function ProjectSheet({
           id={id}
           isShown={page.projects.find((row) => row.id === id)?.isShown ?? project.isShown}
           section="projects"
+          typed={typed}
         />
       )}
     </EditSheet>

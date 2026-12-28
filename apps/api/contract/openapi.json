@@ -21941,7 +21941,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22191,7 +22191,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22325,7 +22325,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22467,7 +22467,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22597,7 +22597,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22731,7 +22731,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -22873,7 +22873,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23116,7 +23116,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23246,7 +23246,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23380,7 +23380,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23522,7 +23522,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23652,7 +23652,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23786,7 +23786,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -23928,7 +23928,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -24128,7 +24128,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -24262,7 +24262,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -24404,7 +24404,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -24534,7 +24534,7 @@
             }
           },
           "422": {
-            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`. Nothing is saved",
+            "description": "`WORDS_REFUSED`: words others would see can't be on a public page. `details.ids` names the things they're in, or `line`, `place` or `contact`, and `details.texts` has the words as they were sent. Nothing is saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -25266,7 +25266,7 @@
             }
           },
           "422": {
-            "description": "`BIRTH_YEAR_REQUIRED`, `BIRTH_MONTH_REQUIRED` or `USERNAME_REQUIRED`: what's still missing. `WORDS_REFUSED`: `details.ids` names the things whose words can't be on a public page, or `name`, `username`, `line`, `place` or `contact`",
+            "description": "`BIRTH_YEAR_REQUIRED`, `BIRTH_MONTH_REQUIRED` or `USERNAME_REQUIRED`: what's still missing. `WORDS_REFUSED`: `details.ids` names the things whose words can't be on a public page, or `name`, `username`, `line`, `place` or `contact`, and `details.texts` has the words",
             "content": {
               "application/json": {
                 "schema": {
@@ -98841,7 +98841,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The QR code of `address`: a line for each row of squares, `1` for a dark one and `0` for a light one, with no margin. It still reads with up to a tenth of it covered in the middle"
+            "description": "The QR code of `address`: a line for each row of squares, `1` for a dark one and `0` for a light one, with no margin. It still reads with a fifth of its side covered in the middle"
           }
         },
         "required": [
@@ -98974,6 +98974,11 @@
                 "name": {
                   "type": "string"
                 },
+                "photoUrl": {
+                  "nullable": true,
+                  "description": "Null unless they chose to have it on their page",
+                  "type": "string"
+                },
                 "username": {
                   "type": "string",
                   "description": "Their page is at `/@{username}`"
@@ -98981,6 +98986,7 @@
               },
               "required": [
                 "name",
+                "photoUrl",
                 "username"
               ],
               "additionalProperties": false

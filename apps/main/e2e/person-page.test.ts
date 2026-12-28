@@ -54,10 +54,13 @@ test("someone fills their page, keeps one job to themselves, and only the rest i
 
   const opened = await visitor.goto(address);
 
-  await expect(visitor.getByText("Night nurse")).toBeVisible();
+  await expect(visitor.getByRole("heading", { name: "Night nurse" })).toBeVisible();
   expect(await opened?.text()).not.toContain("Weekend baker");
 
+  // Closing it goes on to the page's own address, which draws the screen again.
   await owner.getByRole("button", { name: "Close" }).click();
+  await owner.waitForURL(`**${address}`);
+
   await owner.getByRole("button", { name: "Screen options" }).click();
   await owner.getByRole("menuitem", { name: "Make it private" }).click();
   await owner.getByRole("button", { name: "Make it private" }).click();
@@ -66,7 +69,9 @@ test("someone fills their page, keeps one job to themselves, and only the rest i
   expect((await visitor.goto(address))?.status()).toBe(404);
 });
 
-test("whoever blocks a person no longer finds their page", async ({ authenticatedPage: page }) => {
+test("whoever blocks a person no longer sees their page, until they undo it", async ({
+  authenticatedPage: page,
+}) => {
   const person = await personFixture();
 
   await page.goto(`/@${person.username}`);
@@ -80,9 +85,16 @@ test("whoever blocks a person no longer finds their page", async ({ authenticate
   await page.getByRole("menuitem", { name: "Block" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Block" }).click();
 
-  await expect(page.getByRole("alertdialog")).toBeHidden();
+  const blocked = page.getByRole("heading", { level: 1, name: `You blocked ${person.name}` });
+
+  await expect(blocked).toBeVisible();
 
   await page.goto(`/@${person.username}`);
 
-  await expect(page.getByRole("heading", { level: 1, name: person.name })).toBeHidden();
+  await expect(blocked).toBeVisible();
+  await expect(follow).toBeHidden();
+
+  await page.getByRole("button", { name: "Undo" }).click();
+
+  await expect(follow).toBeVisible();
 });

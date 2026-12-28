@@ -5,6 +5,7 @@ import { followMovedPerson } from "@/lib/people/read-person";
 import { readProfile } from "@/lib/people/read-profile";
 import { getOwnShare } from "@zoonk/core/people/share/get-own-share";
 import { OwnProfile } from "@zoonk/learner-web/people/own/own-profile";
+import { PersonBlocked } from "@zoonk/learner-web/people/person-blocked";
 import { PersonProfile } from "@zoonk/learner-web/people/person-profile";
 import { Suspense } from "react";
 
@@ -43,6 +44,12 @@ async function ReadProfile({ children, params }: Props) {
         <PersonProfile isFollowing={profile.isFollowing} person={profile.person}>
           {children}
         </PersonProfile>
+      );
+    case "blocked":
+      return (
+        <WithoutPage page={children}>
+          <PersonBlocked name={profile.name} username={username} />
+        </WithoutPage>
       );
     case "gate":
       return (

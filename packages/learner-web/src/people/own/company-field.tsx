@@ -37,8 +37,8 @@ export function CompanyField({
   const { brands } = useFoundBrands(isTyping && !picked ? name : "");
 
   return (
-    <LabeledField label={label}>
-      {(id) => (
+    <LabeledField label={label} value={name}>
+      {(field) => (
         <>
           <InputGroup>
             {picked?.mark && (
@@ -48,7 +48,7 @@ export function CompanyField({
             )}
             <InputGroupInput
               autoComplete="off"
-              id={id}
+              {...field}
               maxLength={limit}
               onChange={(event) => {
                 setIsTyping(true);

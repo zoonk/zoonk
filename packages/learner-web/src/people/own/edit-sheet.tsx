@@ -16,6 +16,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+import { RefusedNote, useIsRefused } from "./refused-note";
 
 function RemoveMenu({ isBusy, onRemove }: { isBusy: boolean; onRemove: () => void }) {
   const t = useExtracted();
@@ -77,7 +78,7 @@ export function EditSheet({
               {onRemove && <RemoveMenu isBusy={isBusy} onRemove={onRemove} />}
             </div>
           </SheetHeader>
-          <DrawerContent className="flex flex-col gap-5 pt-2">{children}</DrawerContent>
+          <DrawerContent className="flex flex-col gap-6 pt-2">{children}</DrawerContent>
           <DrawerFooter>
             <Button busy={isBusy} disabled={!isReady} size="lg" type="submit">
               {saveLabel ?? t("Save")}
@@ -89,21 +90,39 @@ export function EditSheet({
   );
 }
 
+/** What a control takes from its field: its name, and whether what it says can't be saved. */
+type Control = { "aria-describedby"?: string; "aria-invalid"?: true; id: string };
+
+/** `value`: the words in it, which are marked here when they can't go on a public page. */
 export function LabeledField({
   children,
   className,
+  isInvalid = false,
   label,
+  value,
 }: {
-  children: (id: string) => React.ReactNode;
+  children: (control: Control) => React.ReactNode;
   className?: string;
+  isInvalid?: boolean;
   label: string;
+  value?: string | null;
 }) {
   const id = useId();
+  const note = useId();
+  const isRefused = useIsRefused(value);
 
   return (
     <Field className={cn("gap-2", className)}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {children(id)}
+      {children({
+        "aria-describedby": isRefused ? note : undefined,
+        "aria-invalid": isRefused || isInvalid || undefined,
+        id,
+      })}
+      {isRefused && (
+        // It fits between two fields, so the ones under it stay where they are.
+        <RefusedNote className="-mt-1 -mb-5" id={note} />
+      )}
     </Field>
   );
 }

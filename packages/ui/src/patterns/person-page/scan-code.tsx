@@ -2,7 +2,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 
 const FINDER = 7;
 
-/** How much of the code's side the empty middle takes, for whose page it is. High correction makes up for it. */
+/** How much of the code's side the empty middle takes, for whose page it is. The code's correction makes up for it. */
 const MIDDLE_SHARE = 0.2;
 
 /** The quiet zone a phone's camera needs. */

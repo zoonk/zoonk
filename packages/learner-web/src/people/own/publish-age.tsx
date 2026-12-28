@@ -2,6 +2,7 @@
 
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useContentFeedback } from "@zoonk/learn/feedback/feedback-context";
 import { Button } from "@zoonk/ui/components/button";
 import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { DrawerContent, DrawerFooter, DrawerTitle } from "@zoonk/ui/components/drawer";
@@ -19,6 +20,17 @@ const ANOTHER_YEAR = "2000-01-01";
 export function NotYet({ adultOn, onClose }: { adultOn: string; onClose: () => void }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const feedback = useContentFeedback();
+
+  // The first year they give stands, so a slip is ours to clear. The form takes the sheet's place.
+  const sayItsWrong = () => {
+    onClose();
+
+    feedback?.openFeedbackForm({
+      context: { reportType: "birthYear", screen: "page-publish" },
+      isReport: true,
+    });
+  };
 
   return (
     <>
@@ -32,14 +44,25 @@ export function NotYet({ adultOn, onClose }: { adultOn: string; onClose: () => v
       </SheetHeader>
       <DrawerContent className="flex items-center gap-5 pt-3">
         <DateLeaf isoDate={adultOn} locale={locale} size="page" today={ANOTHER_YEAR} />
-        <p className="text-base leading-6 text-pretty">
-          {t({
-            description:
-              "To somebody under 18 who tried to make their page public. The day is drawn beside it.",
-            message:
-              "Public pages are for people 18 and over. You can publish yours from this day.",
-          })}
-        </p>
+        <div className="flex flex-col items-start gap-1">
+          <p className="text-base leading-6 text-pretty">
+            {t({
+              description:
+                "To somebody under 18 who tried to make their page public. The day is drawn beside it.",
+              message:
+                "Public pages are for people 18 and over. You can publish yours from this day.",
+            })}
+          </p>
+          {feedback && (
+            <Button className="text-muted-foreground px-0" onClick={sayItsWrong} variant="ghost">
+              {t({
+                description:
+                  "Under the day somebody can publish their page from: it opens a message that says they gave the wrong year of birth.",
+                message: "Wrong year?",
+              })}
+            </Button>
+          )}
+        </div>
       </DrawerContent>
       <DrawerFooter>
         <Button onClick={onClose} size="lg">

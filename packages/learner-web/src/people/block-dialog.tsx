@@ -13,7 +13,6 @@ import {
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
 import { useExtracted } from "next-intl";
-import { useRouter } from "../i18n/navigation";
 import { blockPersonAction } from "./block-person-action";
 
 export function BlockDialog({
@@ -26,23 +25,19 @@ export function BlockDialog({
   username: string;
 }) {
   const t = useExtracted();
-  const router = useRouter();
   const saveFailed = useChangeSaveFailed();
   const { isPending, save } = useSave();
 
   const block = () =>
-    save(
-      async () => {
-        const isBlocked = await blockPersonAction(username);
+    save(async () => {
+      const isBlocked = await blockPersonAction(username);
 
-        if (!isBlocked) {
-          saveFailed();
-        }
+      if (!isBlocked) {
+        saveFailed();
+      }
 
-        return isBlocked;
-      },
-      () => router.replace("/today"),
-    );
+      return isBlocked;
+    }, onClose);
 
   return (
     <AlertDialog onOpenChange={(open) => !open && !isPending && onClose()} open>

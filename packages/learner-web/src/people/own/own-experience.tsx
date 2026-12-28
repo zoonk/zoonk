@@ -59,7 +59,8 @@ function OwnRole({
     <div className="flex flex-col gap-3">
       <button
         className={cn(
-          "press focus-visible:ring-ring/50 flex w-full items-start gap-2 rounded-lg text-left transition-opacity outline-none [--press-scale:0.99] focus-visible:ring-[3px]",
+          // A job with a title alone is still tall enough to press, in the room under it.
+          "press focus-visible:ring-ring/50 -mb-5 flex w-full items-start gap-2 rounded-lg pb-5 text-left transition-opacity outline-none [--press-scale:0.99] focus-visible:ring-[3px]",
           !role.isShown && "opacity-50",
         )}
         onClick={onOpen}

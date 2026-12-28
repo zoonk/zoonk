@@ -110,7 +110,7 @@ export const ownPagePublicationPaths = {
         ),
         "409": errorResponse(`\`${codes.pageRemoved}\`: Zoonk took the page down`),
         "422": errorResponse(
-          `\`${codes.birthYearNeeded}\`, \`${codes.birthMonthNeeded}\` or \`${codes.usernameNeeded}\`: what's still missing. \`${codes.wordsRefused}\`: \`details.ids\` names the things whose words can't be on a public page, or \`name\`, \`username\`, \`line\`, \`place\` or \`contact\``,
+          `\`${codes.birthYearNeeded}\`, \`${codes.birthMonthNeeded}\` or \`${codes.usernameNeeded}\`: what's still missing. \`${codes.wordsRefused}\`: \`details.ids\` names the things whose words can't be on a public page, or \`name\`, \`username\`, \`line\`, \`place\` or \`contact\`, and \`details.texts\` has the words`,
         ),
       },
       summary: "Publish one's own page",

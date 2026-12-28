@@ -4,12 +4,14 @@ import { type OwnPage } from "@zoonk/core/people/profile/contract";
 import { getOwnPage } from "@zoonk/core/people/profile/get-own-page";
 import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { getPublicPerson } from "@zoonk/core/people/public/get-public-person";
+import { listBlockedPeople } from "@zoonk/core/people/safety/block";
 import { OWN_PAGE_PATH, getPersonHref } from "@zoonk/learner-web/people/person-href";
 import { OWN_PAGE_KEY } from "./person-path";
 
 export type ReadProfile =
   | { home: string; kind: "own"; page: OwnPage }
   | { isFollowing: boolean | null; kind: "person"; person: PublicPerson }
+  | { kind: "blocked"; name: string }
   | { kind: "gate" | "notFound" };
 
 async function readOwn(): Promise<ReadProfile> {
@@ -33,6 +35,18 @@ export async function readProfile(username: string): Promise<ReadProfile> {
   }
 
   const tie = await getPersonTie(username);
+
+  // Their page is gone for whoever blocked them too, so this is where they find that out.
+  if (tie.status === "notFound") {
+    const blocked = await listBlockedPeople();
+
+    const person =
+      blocked.status === "ready" && blocked.people.find((other) => other.username === username);
+
+    if (person) {
+      return { kind: "blocked", name: person.name };
+    }
+  }
 
   if (tie.status === "unauthorized" || (tie.status === "ready" && !tie.isOwn)) {
     const person = await getPublicPerson(username);

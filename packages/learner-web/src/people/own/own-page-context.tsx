@@ -22,6 +22,9 @@ type OwnPageState = {
   /** Where the page is: `/@name`, or `/page` until there's a username. */
   home: string;
   page: OwnPage;
+  /** Marks these words wherever they are in a field, until they're changed. */
+  refuse: (texts: readonly string[]) => void;
+  refused: readonly string[];
 };
 
 const OwnPageContext = createContext<OwnPageState | null>(null);
@@ -36,6 +39,7 @@ export function OwnPageProvider({
   home: string;
   page: OwnPage;
 }) {
+  const [refused, setRefused] = useState<readonly string[]>([]);
   const [held, setHeld] = useState<readonly HeldEdit[]>([]);
 
   // A page read since has them saved already.
@@ -53,7 +57,11 @@ export function OwnPageProvider({
     return () => setHeld((current) => current.filter((item) => item !== added));
   };
 
-  return <OwnPageContext value={{ edit, hold, home, page }}>{children}</OwnPageContext>;
+  return (
+    <OwnPageContext value={{ edit, hold, home, page, refuse: setRefused, refused }}>
+      {children}
+    </OwnPageContext>
+  );
 }
 
 function useOwnPageState(): OwnPageState {
@@ -66,7 +74,7 @@ function useOwnPageState(): OwnPageState {
   return state;
 }
 
-export function useOwnPage(): Pick<OwnPageState, "home" | "page"> {
+export function useOwnPage(): Pick<OwnPageState, "home" | "page" | "refuse" | "refused"> {
   return useOwnPageState();
 }
 
@@ -118,21 +126,38 @@ export function useShowOutcome() {
 
 /**
  * Saves a change to the page. With `edit` it shows at once and goes back if it didn't save;
- * `onSaved` runs once it did, such as to close the sheet that waited for it.
+ * `onSaved` runs once it did, such as to close the sheet that waited for it. `typed` is what the
+ * fields on screen say: when it's refused, the field says so, and a toast says the rest.
  */
 export function usePageSave() {
-  const { edit, hold } = useOwnPageState();
-  const showOutcome = useShowOutcome();
+  const { edit, hold, refuse } = useOwnPageState();
+  const showToast = useShowOutcome();
   const [isPending, startTransition] = useTransition();
+
+  const showOutcome = (outcome: OwnPageOutcome, typed: readonly (string | null)[]) => {
+    if (outcome.status === "refused") {
+      refuse(outcome.texts);
+
+      if (outcome.texts.some((text) => typed.includes(text))) {
+        return;
+      }
+    }
+
+    showToast(outcome);
+  };
 
   const save = ({
     action,
     edit: change,
+    onRefused,
     onSaved,
+    typed = [],
   }: {
     action: () => Promise<OwnPageOutcome>;
     edit?: PageEdit;
+    onRefused?: () => void;
     onSaved?: () => void;
+    typed?: readonly (string | null)[];
   }) => {
     startTransition(async () => {
       if (change) {
@@ -147,7 +172,7 @@ export function usePageSave() {
         const drop = change && hold(change);
 
         void safeAsync(() => request).then(({ data: late }) => {
-          showOutcome(late ?? FAILED);
+          showOutcome(late ?? FAILED, typed);
 
           if (late?.status !== "saved") {
             drop?.();
@@ -158,10 +183,12 @@ export function usePageSave() {
       }
 
       const outcome = data ?? FAILED;
-      showOutcome(outcome);
+      showOutcome(outcome, typed);
 
       if (outcome.status === "saved") {
         onSaved?.();
+      } else if (outcome.status === "refused") {
+        onRefused?.();
       }
     });
   };
