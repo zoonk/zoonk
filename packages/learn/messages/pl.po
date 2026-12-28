@@ -1079,10 +1079,31 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Zrób krótką przerwę. Spróbuj ponownie za {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty} }."
 
+#: src/_components/sortable-groups-drag.tsx
 #: src/_components/sortable-list-drag.tsx
 msgctxt "TkDZ5b"
 msgid "Stopped moving {item}. It stays where it was."
 msgstr "Anulowano przenoszenie: {item}. Element zostaje na swoim miejscu."
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "a3yMk6"
+msgid "{item} dropped at position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "InmULr"
+msgid "{item} is over position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "m9PwVR"
+msgid "Picked up {item} at position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-list-drag.tsx
+msgctxt "NNTjVW"
+msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
+msgstr "Aby przenieść element, naciśnij spację lub Enter, przesuń go klawiszami strzałek, a następnie ponownie naciśnij spację lub Enter, aby go upuścić. Naciśnij Escape, aby anulować."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
@@ -1098,11 +1119,6 @@ msgstr "{item}: nad pozycją {position}."
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "{item}: podniesiono z pozycji {position}."
-
-#: src/_components/sortable-list-drag.tsx
-msgctxt "NNTjVW"
-msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
-msgstr "Aby przenieść element, naciśnij spację lub Enter, przesuń go klawiszami strzałek, a następnie ponownie naciśnij spację lub Enter, aby go upuścić. Naciśnij Escape, aby anulować."
 
 #. {date} is a month and year, like "May 2026".
 #: src/_components/sources-chip.tsx

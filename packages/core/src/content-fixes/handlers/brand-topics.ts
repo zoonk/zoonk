@@ -102,15 +102,44 @@ export const brandTopicSet = sharedRowHandler({
   },
 });
 
+const placedSchema = z.object({ id: idSchema, topicId: idSchema.nullable() });
+
+/** Puts courses on the topics they were on, or on none. */
+async function placeOnTopics(
+  tx: TransactionClient,
+  {
+    courses,
+    organizationId,
+  }: { courses: readonly z.infer<typeof placedSchema>[]; organizationId: string },
+): Promise<void> {
+  const topics = await tx.query.brandTopics.findMany({
+    columns: { id: true },
+    where: { organizationId },
+  });
+
+  for (const [topicId, placed] of Map.groupBy(courses, (course) => course.topicId)) {
+    const isThere = topics.some(({ id }) => id === topicId);
+
+    // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
+    await tx
+      .update(tables.courses)
+      .set({ brandTopicId: isThere ? topicId : null })
+      .where(matching.courses({ id: { in: placed.map(({ id }) => id) }, organizationId }));
+  }
+}
+
 const stateSchema = z.object({
   /** The courses that were on it, which have no topic while it's gone. */
   courseIds: z.array(idSchema),
+  /** Where the ones that came with it were before, once what added it is undone. */
+  former: z.array(placedSchema).default([]),
   organizationId: idSchema,
   position: z.int(),
   useIds: z.array(idSchema),
 });
 
 export const brandTopicRemoval = pageRowRemoval({
+  kept: ({ former }) => ({ former }),
   load: async (db, id) => {
     const topic = await db.query.brandTopics.findFirst({
       where: { id },
@@ -126,6 +155,7 @@ export const brandTopicRemoval = pageRowRemoval({
         fields: readNames(topic.words),
         state: {
           courseIds: topic.courses.map((course) => course.id),
+          former: [],
           organizationId: topic.organizationId,
           position: topic.position,
           useIds: topic.uses.map((use) => use.id),
@@ -153,7 +183,13 @@ export const brandTopicRemoval = pageRowRemoval({
       .set({ topicId: id })
       .where(matching.productUses({ id: { in: useIds }, topicId: { isNull: true } }));
   },
-  remove: async (tx, id) => {
+  remove: async (tx, { id, state: { courseIds, former, organizationId } }) => {
+    // One moved to another topic since stays there.
+    await placeOnTopics(tx, {
+      courses: former.filter((course) => courseIds.includes(course.id)),
+      organizationId,
+    });
+
     foundRow(
       await tx
         .delete(tables.brandTopics)
@@ -166,26 +202,61 @@ export const brandTopicRemoval = pageRowRemoval({
   table: TABLE,
 });
 
-const newTopicFields = z.strictObject({
-  names: namesSchema.refine((names) => Object.keys(names).length > 0, {
-    error: "Name it in one language at least",
-  }),
+const names = namesSchema.refine((said) => Object.keys(said).length > 0, {
+  error: "Name it in one language at least",
 });
+
+const newTopicFields = z.strictObject({
+  courseIds: z
+    .array(idSchema)
+    .default([])
+    .meta({ description: "placeIds from get_academy of the ideas to put on it" }),
+  names,
+});
+
+/** The courses a new topic takes, each with the topic it was on. */
+async function findTaken(
+  db: TransactionClient,
+  { courseIds, organizationId }: { courseIds: readonly string[]; organizationId: string },
+): Promise<{ courses: z.infer<typeof placedSchema>[] } | { problem: string }> {
+  const found = await db.query.courses.findMany({
+    columns: { brandTopicId: true, id: true },
+    orderBy: { id: "asc" },
+    where: {
+      academyCourse: { kind: "idea", originalId: { isNull: true } },
+      id: { in: [...courseIds] },
+      organizationId,
+    },
+  });
+
+  const missing = courseIds.find((id) => !found.some((course) => course.id === id));
+
+  return missing
+    ? { problem: `No course with placeId ${missing} among the page's ideas.` }
+    : { courses: found.map(({ brandTopicId, id }) => ({ id, topicId: brandTopicId })) };
+}
 
 export const brandTopicCreate = createHandler({
   example: { names: { en: "Getting paid" } },
   fields: newTopicFields,
   model: MODEL,
-  prepare: async (db, { fields, id, organizationId }) => {
-    const problem = await nameProblem(db, { id, names: fields.names, organizationId });
-    return problem ? { problem } : { row: fields };
+  prepare: async (db, { fields: { courseIds, names: said }, id, organizationId }) => {
+    const problem = await nameProblem(db, { id, names: said, organizationId });
+
+    if (problem) {
+      return { problem };
+    }
+
+    const taken = await findTaken(db, { courseIds, organizationId });
+    return "problem" in taken ? taken : { row: { ...taken, names: said } };
   },
-  row: newTopicFields,
+  row: z.strictObject({ courses: z.array(placedSchema), names }),
   rules:
-    "create: { names } adds a topic, last on the page, with its name by language. People see it once a course is on it, which AcademyCourse.set does.",
+    "create: { names, courseIds? } adds a topic, last on the page, with its name by language and the courses to put on it. People see it once it has one.",
   table: TABLE,
-  toFields: (row) => row,
-  undo: brandTopicRemoval.undoCreate,
+  toFields: ({ courses, names: said }) => ({ courseIds: courses.map(({ id }) => id), names: said }),
+  undo: (db, id, _scope, { courses }) =>
+    brandTopicRemoval.undoCreate(db, { id, kept: { former: courses } }),
   unit: (_id, _row, { db, organizationId }) => toPageUnit(db, organizationId),
   write: async (tx, { id, organizationId, row }) => {
     const [last] = await tx
@@ -198,5 +269,10 @@ export const brandTopicCreate = createHandler({
       .values({ id, organizationId, position: (last?.position ?? -1) + 1 });
 
     await saveNames(tx, { names: row.names, topicId: id });
+
+    await placeOnTopics(tx, {
+      courses: row.courses.map((course) => ({ ...course, topicId: id })),
+      organizationId,
+    });
   },
 });

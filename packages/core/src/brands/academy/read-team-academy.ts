@@ -1,7 +1,7 @@
 import "server-only";
 import { type Filter, db } from "@zoonk/db";
 import { type AcademyCourse, getAcademy } from "./get-academy";
-import { topicsIn } from "./page-topics";
+import { type TeamTopic, listTeamTopics } from "./team-topics";
 
 export type TeamCourse = Pick<
   AcademyCourse,
@@ -13,12 +13,14 @@ export type TeamCourse = Pick<
 
 export type TeamAcademy = {
   hidden: TeamCourse[];
+  /** The `placeId` of every course on the page that isn't how to use a product, in the page's one order. */
+  ideas: string[];
   /** How to use each product, in the page's order. Each list trades places on its own. */
   howTo: { courses: TeamCourse[]; product: AcademyCourse["product"] }[];
   /** On no topic. They trade places with every topic's courses, as the page's one list of ideas. */
   loose: TeamCourse[];
-  /** Every topic, one nobody sees yet included. The name is null until it's written in this language. */
-  topics: { courses: TeamCourse[]; id: string; name: string | null }[];
+  /** Every topic, one nobody sees yet included. */
+  topics: ({ courses: TeamCourse[] } & TeamTopic)[];
 };
 
 const PLACE = {
@@ -92,12 +94,10 @@ export async function readTeamAcademy(place: {
   language: string;
   organizationId: string;
 }): Promise<TeamAcademy> {
-  const { language, organizationId } = place;
-
   const [academy, hidden, topics] = await Promise.all([
     getAcademy(place),
     readHidden(place),
-    db.query.brandTopics.findMany({ ...topicsIn(language), where: { organizationId } }),
+    listTeamTopics(place),
   ]);
 
   const placeIds = await readPlaceIds(academy.courses);
@@ -121,11 +121,11 @@ export async function readTeamAcademy(place: {
     howTo: [...Map.groupBy(howTo, ({ product }) => product.id).values()].flatMap((courses) =>
       courses[0] ? [{ courses: toTeam(courses), product: courses[0].product }] : [],
     ),
+    ideas: toTeam(ideas).map(({ placeId }) => placeId),
     loose: toTeam(ideas.filter(({ topicId }) => topicId === null)),
-    topics: topics.map(({ id, words: [words] }) => ({
-      courses: toTeam(ideas.filter(({ topicId }) => topicId === id)),
-      id,
-      name: words?.name ?? null,
+    topics: topics.map((topic) => ({
+      ...topic,
+      courses: toTeam(ideas.filter(({ topicId }) => topicId === topic.id)),
     })),
   };
 }

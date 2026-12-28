@@ -92,9 +92,9 @@ describe("a company's page as its team edits it", () => {
     await signInAs(owner);
 
     // Both opened the form before either published.
-    const was = { color: "#2f6f4f", example: "get paid by my customers on time", line: null };
+    const was = { color: "#2f6f4f", line: null, name: "Papertrail Ledger" };
 
-    const publish = (set: { color?: string; example?: string; line?: string }) =>
+    const publish = (set: { color?: string; line?: string; name?: string }) =>
       publishBrandPage({ edit: { language: "en", set, was }, organizationId });
 
     await expect(publish({ line: "Get paid on time." })).resolves.toMatchObject({
@@ -106,19 +106,16 @@ describe("a company's page as its team edits it", () => {
     });
 
     await expect(
-      publish({ color: "#123456", example: "chase a late bill", line: "Chase late bills." }),
+      publish({ color: "#123456", line: "Chase late bills.", name: "Papertrail" }),
     ).resolves.toMatchObject({ kept: ["line"], status: "published" });
 
     await expect(getBrandPage({ language: "en", organizationId })).resolves.toMatchObject({
-      company: { color: "#123456" },
-      page: { example: "chase a late bill", line: "Get paid on time." },
+      company: { color: "#123456", name: "Papertrail" },
+      page: { line: "Get paid on time." },
     });
 
     await expect(
-      publishBrandPage({
-        edit: { language: "en", set: { example: "x" }, was: {} },
-        organizationId,
-      }),
+      publishBrandPage({ edit: { language: "en", set: { line: "x" }, was: {} }, organizationId }),
     ).resolves.toStrictEqual({ status: "invalid" });
   });
 
@@ -187,37 +184,36 @@ describe("a company's page as its team edits it", () => {
     ).resolves.toStrictEqual({ status: "unreadable" });
   });
 
-  it("renames two topics, and keeps the name a colleague gave one of them", async () => {
-    const { academy, organizationId, owner } = await companyWorld();
+  it("takes a company's own pages on social networks, one on each, and nothing else", async () => {
+    const { organizationId, owner } = await companyWorld();
     await signInAs(owner);
-    const { first, second } = academy.topics;
-    const was = { [first.id]: "Freelancers", [second.id]: "Accountants" };
 
-    await db
-      .update(tables.brandTopicWords)
-      .set({ name: "Bookkeepers" })
-      .where(eq(tables.brandTopicWords.topicId, second.id));
+    const publish = (links: string[], was: string[] | null) =>
+      publishBrandPage({
+        edit: { language: "en", set: { links }, was: { links: was } },
+        organizationId,
+      });
+
+    const linkedin = "https://www.linkedin.com/company/papertrail";
 
     await expect(
-      publishBrandPage({
-        edit: {
-          language: "en",
-          set: { [first.id]: "People who work alone", [second.id]: "Tax people" },
-          was,
-        },
-        organizationId,
-      }),
-    ).resolves.toMatchObject({ kept: [second.id], status: "published" });
+      publish([`${linkedin}?trk=share`, "http://x.com/papertrail"], null),
+    ).resolves.toMatchObject({ status: "published" });
 
-    const topics = await db.query.brandTopics.findMany({
-      orderBy: { position: "asc" },
-      where: { organizationId },
-      with: { words: true },
-    });
+    const links = [linkedin, "https://x.com/papertrail"];
 
-    expect(topics.flatMap(({ words }) => words.map(({ name }) => name))).toStrictEqual([
-      "People who work alone",
-      "Bookkeepers",
-    ]);
+    await expect(getBrandPage({ organizationId })).resolves.toMatchObject({ links });
+
+    const refused = await Promise.all(
+      [
+        ["https://twitter.com/other", ...links],
+        ["https://www.instagram.com/"],
+        ["https://x.com.elsewhere.example/papertrail"],
+      ].map((wrong) => publish(wrong, links)),
+    );
+
+    expect(refused).toStrictEqual(refused.map(() => ({ status: "invalid" })));
+    await expect(publish([], null)).resolves.toStrictEqual({ status: "changed" });
+    await expect(getBrandPage({ organizationId })).resolves.toMatchObject({ links });
   });
 });

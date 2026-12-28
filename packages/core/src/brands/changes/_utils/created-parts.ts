@@ -19,7 +19,10 @@ const ownIds = {
 /** Strict, so a field added to one of these fails here until the approver sees it. */
 const createdParts = {
   AnswerExplanation: z.strictObject({ ...ownIds, answer: z.string(), explanation: z.string() }),
-  BrandTopic: z.strictObject({ names: z.record(z.string(), z.string()) }),
+  BrandTopic: z.strictObject({
+    courses: z.array(z.object({ id: z.string() })),
+    names: z.record(z.string(), z.string()),
+  }),
   Item: z.strictObject({
     content: z.json(),
     lessonId: z.string(),
@@ -48,11 +51,12 @@ export function createdPart(
       return [{ change: "created", kind: "presence" }, said(answer), said(explanation)];
     }
     case "BrandTopic": {
-      const { names: topic } = createdParts.BrandTopic.parse(change.row);
+      const { courses, names: topic } = createdParts.BrandTopic.parse(change.row);
 
       return [
         { change: "created", kind: "presence" },
         ...Object.values(topic).map((name) => said(name, "brandTopic")),
+        ...courses.map(({ id }) => said(names.titles.get(id) ?? "", "course")),
       ];
     }
     case "ProductUse": {

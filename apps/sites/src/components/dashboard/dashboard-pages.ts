@@ -7,6 +7,7 @@ import {
   LibraryIcon,
   type LucideIcon,
   MessageCircleQuestionIcon,
+  PackageIcon,
   SettingsIcon,
   UsersIcon,
 } from "lucide-react";
@@ -32,6 +33,7 @@ export function useDashboardPages(): DashboardPage[] {
       tab: true,
     },
     { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
+    { href: "/dashboard/products", icon: PackageIcon, label: t("Products"), tab: false },
     {
       href: "/dashboard/sources",
       icon: LibraryIcon,

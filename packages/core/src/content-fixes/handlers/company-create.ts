@@ -56,7 +56,12 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   rules: string;
   table: string;
   toFields: (row: Row) => Fields;
-  undo: (db: TransactionClient, id: string, scope: FixScope) => Promise<Resolution<unknown>>;
+  undo: (
+    db: TransactionClient,
+    id: string,
+    scope: FixScope,
+    row: Row,
+  ) => Promise<Resolution<unknown>>;
   /** What people read of it that others can change, so undoing it never takes their words along. */
   writes?: readonly string[];
   unit: (
@@ -153,7 +158,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
         })),
     },
     resolve,
-    revert: (db, stored, _context, scope) => spec.undo(db, stored.id, scope),
+    revert: (db, stored, _context, scope) => spec.undo(db, stored.id, scope, stored.row),
     stored: z.object({
       id: idSchema,
       model: z.literal(spec.model),

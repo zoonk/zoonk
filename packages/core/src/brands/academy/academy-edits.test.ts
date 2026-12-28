@@ -34,7 +34,7 @@ function own({ organizationId, page }: CompanyWorld) {
       organizationId,
     });
 
-  const undo = (published: Awaited<ReturnType<typeof change>>) =>
+  const undo = (published: object) =>
     undoBrandChanges({
       input: { batchId: "batchId" in published ? published.batchId : randomUUID() },
       organizationId,
@@ -157,6 +157,64 @@ describe("a company putting its page right", () => {
       loose: ["New"],
       topics: [["Say no kindly", "Raise your price", "Ask for a deposit"], ["Close the month"]],
     });
+  });
+
+  it("moves a course to another topic and its place there whole, or not at all", async () => {
+    const { academy, organizationId, page, show, undo } = await team();
+    const { last, lead, other } = academy.courses;
+    const { first, second } = academy.topics;
+    const before = await show();
+
+    /** The first course to the end of the second topic, from the order someone saw. */
+    const move = (seen: readonly string[]) =>
+      publishEdits({
+        asOne: true,
+        edits: [
+          {
+            id: lead.id,
+            model: "AcademyCourse",
+            set: { topicId: second.id },
+            was: { topicId: first.id },
+          },
+          {
+            id: page.id,
+            model: "BrandPage",
+            setCourses: [...seen.filter((id) => id !== lead.id), lead.id],
+            was: { setCourses: seen },
+          },
+        ],
+        organizationId,
+      });
+
+    await expect(move([last.id, lead.id, other.id])).resolves.toStrictEqual({ status: "changed" });
+    await expect(show()).resolves.toStrictEqual(before);
+
+    const moved = await move([lead.id, last.id, other.id]);
+
+    await expect(show()).resolves.toMatchObject({
+      topics: [["Say no kindly"], ["Close the month", "Ask for a deposit"]],
+    });
+
+    await expect(undo(moved)).resolves.toMatchObject({ status: "published" });
+    await expect(show()).resolves.toStrictEqual(before);
+  });
+
+  it("puts courses back on the topics they were on when a new topic is undone", async () => {
+    const { academy, change, show, undo } = await team();
+    const { lead, other } = academy.courses;
+    const before = await show();
+
+    const added = await change({
+      create: { courseIds: [lead.id, other.id], names: { en: "Cash" } },
+      model: "BrandTopic",
+    });
+
+    await expect(show()).resolves.toMatchObject({
+      topics: [["Say no kindly"], [], ["Ask for a deposit", "Close the month"]],
+    });
+
+    await expect(undo(added)).resolves.toMatchObject({ status: "published" });
+    await expect(show()).resolves.toStrictEqual(before);
   });
 
   it("keeps each course once, in the company's order, when a group is saved again", async () => {
