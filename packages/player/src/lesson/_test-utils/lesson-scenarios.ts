@@ -1,7 +1,8 @@
 import { expect } from "vitest";
 import { showAttemptInView } from "../_utils/lesson-attempts";
+import { getHeaderSegments } from "../lesson-header-segments";
 import { lessonPlayerReducer } from "../lesson-player-reducer";
-import { getHeaderSegments, getLessonScreen } from "../lesson-player-screen";
+import { getLessonScreen } from "../lesson-player-screen";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,

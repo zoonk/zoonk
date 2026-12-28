@@ -65,14 +65,15 @@ describe(claimLessonIcons, () => {
     { readers: { ownerId: null, teamId: randomUUID() }, whose: "a team's" },
     { readers: onlyLearner(randomUUID()), whose: "a learner's own" },
   ])(
-    "adds no name from $whose lesson to the library everyone shares, and still lends it one",
+    "adds no name of $whose lesson's own to the library everyone shares, and still lends it one or draws it one every lesson is offered",
     async ({ readers }) => {
       const [unknown, known] = [needFor(`${randomWord()} slip`), needFor(`${randomWord()} clock`)];
+      const offered = needFor("drawing compass");
       const { id } = await lessonIconFixture({ name: known.name });
 
       await expect(
-        claimLessonIcons({ needs: [unknown, known], readers, runId: randomUUID() }),
-      ).resolves.toStrictEqual([{ claimed: false, iconId: id, need: known }]);
+        claimLessonIcons({ needs: [unknown, known, offered], readers, runId: randomUUID() }),
+      ).resolves.toMatchObject([{ claimed: false, iconId: id, need: known }, { need: offered }]);
 
       await expect(
         db.$count(tables.lessonIcons, eq(tables.lessonIcons.name, unknown.name)),

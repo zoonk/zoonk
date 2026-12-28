@@ -123,7 +123,7 @@ class DrawnLessonTest {
                 .count { it == board.id },
         )
         val state = harness.viewModel.state.value!!
-        assertEquals(TaskSegment.Almost, state.screen().segments.first())
+        assertEquals(listOf(TaskSegment.Wrong) + fields.items.drop(1).map { TaskSegment.Right } + MAP, state.screen().segments)
         assertEquals(MomentScore(answered = fields.items.size, correct = fields.items.size - 1), state.score())
     }
 
@@ -138,6 +138,12 @@ class DrawnLessonTest {
         val miss = fields.groups.first { it.id != second.groupId }
         rule.onNodeWithText(miss.label).performScrollTo().performClick()
         assertEquals(
+            listOf(TaskSegment.Wrong, TaskSegment.Current) + rest.map { TaskSegment.Ahead } + MAP,
+            harness.viewModel.state.value!!
+                .screen()
+                .segments,
+        )
+        assertEquals(
             """{"firstTaps":{"${opener.id}":"${wrong.id}","${second.id}":"${miss.id}"},"landed":1,"tried":["${miss.id}"]}""",
             harness.viewModel.state.value!!
                 .localPlace
@@ -151,6 +157,21 @@ class DrawnLessonTest {
         assertEquals(
             fields.items.associate { it.id to it.groupId } + (opener.id to wrong.id) + (second.id to miss.id),
             sent,
+        )
+    }
+
+    @Test
+    fun aBoardWhoseAnswerWasNeverKeptShowsOnlyItsLastSituationStillToDo() {
+        val taps = fields.items.joinToString(",") { """"${it.id}":"${it.groupId}"""" }
+        val made = """{"firstTaps":{$taps},"landed":${fields.items.size},"tried":[]}"""
+        val place = kept(board, LessonPlace.View.EXERCISE).copy(draft = PracticeDraft(null, 2, 0, mapOf("board" to made)))
+        harness.play(lesson.copy(steps = listOf(board), place = place)) { runPlace = place }
+
+        assertEquals(
+            fields.items.drop(1).map { TaskSegment.Right } + TaskSegment.Current + MAP,
+            harness.viewModel.state.value!!
+                .screen()
+                .segments,
         )
     }
 
@@ -186,5 +207,8 @@ class DrawnLessonTest {
 
     private companion object {
         const val FILM = 10_000L
+
+        /** The lesson's map comes after its last question. */
+        val MAP = TaskSegment.Ahead
     }
 }

@@ -239,6 +239,22 @@ describe("a lesson on its drawing", () => {
     );
   });
 
+  it("counts each situation in the lesson's progress as it lands", async () => {
+    const { lesson } = boardLesson();
+    renderLessonPlayer({ lesson });
+    const progress = page.getByRole("progressbar", { name: "Lesson progress" });
+
+    await expect.element(progress).toHaveAttribute("aria-valuenow", "0");
+
+    await ending("Subida pesada").click();
+
+    await expect.element(progress).toHaveAttribute("aria-valuenow", "0");
+
+    await ending("Rende").click();
+
+    await expect.element(progress).toHaveAttribute("aria-valuenow", "25");
+  });
+
   it("opens on the same situation after leaving halfway, with the first miss still counted", async () => {
     const { checkStep, lesson } = boardLesson();
 
@@ -281,6 +297,10 @@ describe("a lesson on its drawing", () => {
         view: "exercise",
       }),
     });
+
+    await expect
+      .element(page.getByRole("progressbar", { name: "Lesson progress" }))
+      .toHaveAttribute("aria-valuenow", "75");
 
     await ending("Subida leve").click();
 

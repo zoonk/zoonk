@@ -18,7 +18,7 @@ const words = z
     error: "Lowercase English words, four at most",
   });
 
-const iconFields = { name: words, tags: z.array(words).max(MAX_TAGS) };
+const iconFields = { tags: z.array(words).max(MAX_TAGS) };
 
 async function loadIcon(db: TransactionClient, id: string) {
   const row = await db.query.lessonIcons.findFirst({ where: { id } });
@@ -44,22 +44,14 @@ export const lessonIconSet = sharedRowHandler({
 
     return {
       problem: icon.problem,
-      row: { name: icon.name ?? null, tags: icon.tags ?? [] },
+      row: { tags: icon.tags ?? [] },
       unit: { id, kind: "lessonIcon" },
     };
   },
   model: MODEL,
   rules:
-    "An icon every lesson shares: name says what it shows, and tags are up to 5 other words for the same thing, which say which one is meant. Rename one whose picture is right but whose name says less, such as a hot-air balloon named balloon. Lessons that show it keep it, and the old name is drawn anew when a lesson next asks for it.",
+    "An icon every lesson shares: tags are up to 5 other words for what its picture shows, which say which thing its name means. Set them when the picture is right and they say something else, such as a photo camera whose words say camcorder. Its name never changes, since lessons look it up by name.",
   table: TABLE,
-  validate: async (_row, next, { db, id }) => {
-    const holder = await db.query.lessonIcons.findFirst({
-      columns: { id: true },
-      where: { id: { ne: id }, name: z.string().parse(next.name) },
-    });
-
-    return holder ? `Another icon has this name: ${holder.id}.` : null;
-  },
   write: (tx, id, values) =>
     tx
       .update(tables.lessonIcons)
@@ -69,7 +61,7 @@ export const lessonIconSet = sharedRowHandler({
       .then(foundRow),
 });
 
-type Redraw = { before: IconDrawing; id: string; model: typeof MODEL; name: string; op: "redraw" };
+type Redraw = { before: IconDrawing; id: string; model: typeof MODEL; op: "redraw" };
 
 type Restored = Omit<Redraw, "op"> & { after: IconDrawing; op: "restoreDrawing" };
 
@@ -113,24 +105,19 @@ async function resolveRedraw(
     effects: [],
     media: [{ key: iconMediaKey(id), kind: "icon", need: { name, searchWords: tags } }],
     ok: true,
-    stored: { before: drawing, id, model: MODEL, name, op: "redraw" },
+    stored: { before: drawing, id, model: MODEL, op: "redraw" },
     unit: { id, kind: "lessonIcon" },
   };
 }
 
-/** A drawing shows the name it was drawn from, so it goes back only onto that name. */
 async function resolveRestore(
   db: TransactionClient,
-  { drawing, id, name }: { drawing: IconDrawing; id: string; name: string },
+  { drawing, id }: { drawing: IconDrawing; id: string },
 ): Promise<Resolution<Restored>> {
   const icon = await loadIcon(db, id);
 
   if (icon.problem !== undefined) {
     return refuse(icon.problem);
-  }
-
-  if (icon.name !== name) {
-    return refuse(`This icon was renamed since, so its old drawing no longer shows its name.`);
   }
 
   if (isDeepStrictEqual(icon.drawing, drawing)) {
@@ -140,12 +127,12 @@ async function resolveRestore(
   return {
     effects: [],
     ok: true,
-    stored: { after: drawing, before: icon.drawing, id, model: MODEL, name, op: "restoreDrawing" },
+    stored: { after: drawing, before: icon.drawing, id, model: MODEL, op: "restoreDrawing" },
     unit: { id, kind: "lessonIcon" },
   };
 }
 
-/** A drawing is made from the name and tags, so no other change of its fix or batch sets them. */
+/** A drawing is made from the tags too, so no other change of its fix or batch sets them. */
 function drawingTargets({ id }: { id: string }) {
   return ["drawing", ...Object.keys(iconFields)].map((part) => ({ id, model: MODEL, part }));
 }
@@ -164,17 +151,15 @@ export const lessonIconRedraw = defineFixHandler({
   op: "redraw",
   proposal: {
     rules:
-      "{ redraw: true } draws an icon again from its name and tags, when its picture shows something else. It's drawn before it can be approved, and the approver sees both. Lessons that show it get the new one. A revert puts the old one back. A name or tags that mislead the drawing are set and approved first, in a fix of their own.",
+      "{ redraw: true } draws an icon again from its name and tags, when its picture shows something else. It's drawn before it can be approved, and the approver sees both. Lessons that show it get the new one. A revert puts the old one back. Tags that mislead the drawing are set and approved first, in a fix of their own.",
     schema: z.strictObject({ id: idSchema, model: z.literal(MODEL), redraw: z.literal(true) }),
   },
   resolve: (db, proposed) => resolveRedraw(db, proposed),
-  revert: (db, stored) =>
-    resolveRestore(db, { drawing: stored.before, id: stored.id, name: stored.name }),
+  revert: (db, stored) => resolveRestore(db, { drawing: stored.before, id: stored.id }),
   stored: z.object({
     before: iconDrawingSchema,
     id: idSchema,
     model: z.literal(MODEL),
-    name: z.string(),
     op: z.literal("redraw"),
   }),
   table: TABLE,
@@ -188,19 +173,16 @@ export const lessonIconRestoreDrawing = defineFixHandler({
     writeDrawing(tx, { context, drawing: stored.after, id: stored.id }),
   model: MODEL,
   op: "restoreDrawing",
-  resolve: (db, proposed: { drawing: IconDrawing; id: string; name: string }) =>
-    resolveRestore(db, proposed),
-  revert: (db, stored) =>
-    resolveRestore(db, { drawing: stored.before, id: stored.id, name: stored.name }),
+  resolve: (db, proposed: { drawing: IconDrawing; id: string }) => resolveRestore(db, proposed),
+  revert: (db, stored) => resolveRestore(db, { drawing: stored.before, id: stored.id }),
   stored: z.object({
     after: iconDrawingSchema,
     before: iconDrawingSchema,
     id: idSchema,
     model: z.literal(MODEL),
-    name: z.string(),
     op: z.literal("restoreDrawing"),
   }),
   table: TABLE,
   targets: drawingTargets,
-  toProposed: ({ after, id, name }) => ({ drawing: after, id, name }),
+  toProposed: ({ after, id }) => ({ drawing: after, id }),
 });

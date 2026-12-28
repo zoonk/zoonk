@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
+import { z } from "zod";
 import { getPluginFiles } from "./plugin-files.ts";
 
 const APP = join(import.meta.dirname, "../..");
@@ -29,6 +30,10 @@ async function readFiles(): Promise<Record<string, string>> {
 async function readPublished(to: string, path: string): Promise<string | null> {
   const file = join(to, path);
   return existsSync(file) ? readFile(file, "utf8") : null;
+}
+
+function versionOf(manifest = "{}"): string | undefined {
+  return z.object({ version: z.string().optional() }).parse(JSON.parse(manifest)).version;
 }
 
 /** The files an earlier version wrote there, never one outside the folder. */
@@ -62,7 +67,9 @@ export async function writePlugin(to: string): Promise<void> {
 
   const gone = written.filter((path) => !Object.hasOwn(files, path));
 
-  if (manifest === files["plugin.json"] && (published.includes(false) || gone.length > 0)) {
+  const isPublished = manifest !== null && versionOf(manifest) === versionOf(files["plugin.json"]);
+
+  if (isPublished && (published.includes(false) || gone.length > 0)) {
     throw new Error(
       "Raise VERSION in plugin-files.ts: tools keep the copy they have until it does.",
     );
