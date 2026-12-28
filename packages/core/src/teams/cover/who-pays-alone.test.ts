@@ -17,7 +17,10 @@ import { claimUsageFor } from "../../entitlements/claim-usage";
 import { holdHelp } from "../../entitlements/hold-help";
 import { goalCallFixture } from "../../language/conversations/_test-utils/live-call-fixture";
 import { getLanguageCallOwner } from "../../language/conversations/_utils/language-call-owner";
-import { releaseStaleLessonClaims } from "../../library/generation/lesson-generation-state";
+import {
+  completeLessonContent,
+  releaseStaleLessonClaims,
+} from "../../library/generation/lesson-generation-state";
 import { geminiLive } from "../../live-calls/_utils/gemini-live-provider";
 import { reserveLiveCall } from "../../live-calls/_utils/reserve-live-call";
 import { endLiveCall } from "../../live-calls/end-live-call";
@@ -453,6 +456,33 @@ describe("who pays for what somebody learns alone", () => {
     const holdId = await holdLessonWriting({ ...forPlan, lessonId: ahead.id });
 
     await expect(findOwnHolds(user.id)).resolves.toMatchObject([{ id: holdId, organizationId }]);
+
+    // Asked for while it's written ahead, it's on the bill once, and nothing stays set aside.
+    const workflowRunId = randomUUID();
+    await requestLessonGenerationFor({ lessonId: ahead.id, userId: user.id });
+
+    await db.transaction((tx) =>
+      chargeHold(tx, {
+        holdId: holdId ?? "",
+        kind: "ai",
+        micros: 400_000,
+        occurredAt: new Date(),
+        sourceKey: randomUUID(),
+      }),
+    );
+
+    await db
+      .update(tables.lessons)
+      .set({ contentRunId: workflowRunId, contentStatus: "running" })
+      .where(eq(tables.lessons.id, ahead.id));
+
+    await completeLessonContent({ lessonId: ahead.id, workflowRunId });
+    await settleHold(holdId ?? "", { isMade: true });
+
+    await expect(readMonth(organizationId)).resolves.toMatchObject({
+      reservedMicros: 0n,
+      settledMicros: 400_000n,
+    });
   });
 
   it("nobody, for a lesson that failed at one job and is asked for again after it", async () => {

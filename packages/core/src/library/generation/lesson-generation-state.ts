@@ -132,14 +132,22 @@ export async function completeLessonContent({
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
-  const { rowCount } = await db
-    .update(tables.lessons)
-    .set({ contentStatus: "completed" })
-    .where(
-      matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),
-    );
+  const isWritten = await db.transaction(async (tx) => {
+    const { rowCount } = await tx
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(
+        matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),
+      );
 
-  if (rowCount) {
+    if (rowCount) {
+      await giveBackAskedHolds(tx, { isWritten: true, lessonId });
+    }
+
+    return Boolean(rowCount);
+  });
+
+  if (isWritten) {
     revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
     return true;
   }
@@ -152,9 +160,20 @@ export async function completeLessonContent({
   return lesson?.contentStatus === "completed" && lesson.contentRunId === workflowRunId;
 }
 
-/** Nothing was made, so the next request finds the money there again, and never a hold that isn't its own. */
-async function giveBackAskedHolds(tx: TransactionClient, lessonId: string): Promise<void> {
-  await inTurn(await listAskedLessonHolds(tx, lessonId), ({ id }) => settleHoldInWrite(tx, id));
+/**
+ * What was set aside for a lesson ends with its writing, or nobody could use that money until tomorrow. Once it's
+ * written, its own run still settles the hold its calls are on, and whatever else was asked for meanwhile goes back.
+ */
+async function giveBackAskedHolds(
+  tx: TransactionClient,
+  { isWritten = false, lessonId }: { isWritten?: boolean; lessonId: string },
+): Promise<void> {
+  const holds = await listAskedLessonHolds(tx, lessonId);
+
+  await inTurn(
+    holds.filter(({ settledMicros }) => !isWritten || settledMicros === null),
+    ({ id }) => settleHoldInWrite(tx, id),
+  );
 }
 
 export async function releaseStaleLessonClaims({
@@ -191,7 +210,7 @@ export async function releaseStaleLessonClaims({
     const tags = content.rowCount ? await endLessonWriting(tx, lessonId) : [];
 
     if (content.rowCount) {
-      await giveBackAskedHolds(tx, lessonId);
+      await giveBackAskedHolds(tx, { lessonId });
     }
 
     return { released: Boolean(content.rowCount || spec.rowCount), tags };
