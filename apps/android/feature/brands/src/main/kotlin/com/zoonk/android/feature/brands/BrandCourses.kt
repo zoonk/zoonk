@@ -51,8 +51,11 @@ internal fun BrandCourses(
 
     val (howTo, ideas) = brand.ownCourses.partition { it.isHowTo }
     val topics =
-        (brand.topics.map { topic -> topic.name to ideas.filter { it.topicId == topic.id } } + (null to ideas.filter { it.topicId == null }))
-            .filter { (_, courses) -> courses.isNotEmpty() }
+        (
+            brand.topics.map { topic ->
+                topic.name to ideas.filter { it.topicId == topic.id }
+            } + (null to ideas.filter { it.topicId == null })
+        ).filter { (_, courses) -> courses.isNotEmpty() }
     val (guides, few) = howTo.groupBy { it.product }.toList().partition { (_, courses) -> courses.size >= OWN_LIST_COURSES }
 
     topics.forEach { (name, courses) ->
