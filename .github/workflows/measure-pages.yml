@@ -48,8 +48,10 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          lfs: true
+
+      # After the checkout, so .lfsconfig keeps the files no page shows out of the download.
+      - name: Download the sites' pictures
+        run: git lfs pull
 
       - name: Start Postgres
         uses: ./.github/actions/start-postgres
@@ -60,7 +62,10 @@ jobs:
         with:
           ref: ${{ env.BASE }}
           path: base
-          lfs: true
+
+      - name: Download the base's pictures
+        if: env.BASE != ''
+        run: git -C base lfs pull
 
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace

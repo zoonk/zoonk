@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, test } from "vitest";
 import { type MarketingSlug } from "../apps/main/src/lib/public/marketing-pages.ts";
+import { STORE_FRAMES } from "./marketing/store/frames.mts";
 
 const PAGES = [
   "exam-prep",
@@ -69,6 +70,22 @@ describe.each(locales(APPLE))("%s", (folder) => {
     const keywords = field(join(page, "keywords")).split(",");
 
     expect(pool).toStrictEqual(expect.arrayContaining(keywords));
+  });
+
+  it("has every App Store picture, in the page’s order", () => {
+    const pictures = join(folder, "pictures");
+
+    const frames = STORE_FRAMES.default.map(
+      (frame, index) => `${String(index + 1).padStart(2, "0")}-${frame}.png`,
+    );
+
+    expect(readdirSync(pictures).toSorted()).toStrictEqual(
+      ["duo", "header.png", "ipad", "iphone", "search.png"].toSorted(),
+    );
+
+    for (const device of ["duo", "ipad", "iphone"]) {
+      expect(readdirSync(join(pictures, device)).toSorted()).toStrictEqual(frames);
+    }
   });
 
   it("discloses Plus in the mock exam promotion", () => {
