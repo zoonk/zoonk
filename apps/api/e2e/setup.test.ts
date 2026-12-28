@@ -11,6 +11,14 @@ import { clickWithConnectionDown } from "./helpers/server-actions";
 
 const REDIRECT_URL = `${MAIN_URL}/test`;
 
+/** The app the learner goes back to isn't running, so its request is as far as a test sees. */
+function waitForHandoff(page: Page) {
+  return page.waitForRequest((request) => {
+    const url = request.url();
+    return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
+  });
+}
+
 async function signInToSetup({
   email,
   page,
@@ -53,10 +61,7 @@ test.describe("Profile Setup Flow", () => {
       .insert(tables.users)
       .values({ email: `other-${email}`, emailVerified: true, name: "Other", username: prefix });
 
-    const handoff = page.waitForRequest((req) => {
-      const url = req.url();
-      return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
-    });
+    const handoff = waitForHandoff(page);
 
     await page.getByRole("textbox", { exact: true, name: "Name" }).fill("Early Learner");
     const submit = page.getByRole("button", { name: /^continue$/iu });
@@ -109,10 +114,7 @@ test.describe("Profile Setup Flow", () => {
     await expect(page.getByText("We couldn’t save your profile. Try again.")).toBeVisible();
     await expect(name).toHaveValue("Named Learner");
 
-    const handoff = page.waitForRequest((req) => {
-      const url = req.url();
-      return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
-    });
+    const handoff = waitForHandoff(page);
 
     await submit.click();
     await skipPasskey(page);
@@ -157,10 +159,7 @@ test.describe("Profile Setup Flow", () => {
 
     await expect(page.getByText(tooLong)).toBeHidden();
 
-    const handoff = page.waitForRequest((req) => {
-      const url = req.url();
-      return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
-    });
+    const handoff = waitForHandoff(page);
 
     await page.getByRole("button", { name: /^\[continue\]/iu }).click();
     await skipPasskey(page);
@@ -175,20 +174,20 @@ test.describe("Profile Setup Flow", () => {
   }) => {
     const email = `e2epasskey${Date.now()}@zoonk.test`;
     const login = `/auth/en/login?redirectTo=${encodeURIComponent(REDIRECT_URL)}`;
-    const opensApp = () => page.waitForURL((url) => url.searchParams.has("token"));
     const lastUsed = page.getByText("Last used").filter({ visible: true });
 
-    await page.route(`${REDIRECT_URL}**`, (route) => route.fulfill({ body: "App" }));
     await signInToSetup({ email, page });
     await page.getByRole("textbox", { exact: true, name: "Name" }).fill("Passkey Learner");
     await page.getByRole("button", { name: /^continue$/iu }).click();
+    const signedUp = waitForHandoff(page);
     await page.getByRole("button", { name: "Create passkey" }).click();
-    await opensApp();
+    await signedUp;
 
     // This device picks the suggested passkey as soon as the page offers it.
     await context.clearCookies({ name: /session/u });
+    const loggedIn = waitForHandoff(page);
     await page.goto(login);
-    await opensApp();
+    await loggedIn;
 
     const user = foundRow(await db.query.users.findFirst({ where: { email } }));
     await db.delete(tables.passkeys).where(eq(tables.passkeys.userId, user.id));
