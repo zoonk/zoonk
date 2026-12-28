@@ -1,5 +1,4 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import "server-only";
 import {
   type GenerateItemsParams,
   type ItemDrawing,
@@ -10,6 +9,8 @@ import {
   type PlacementSkillItems,
   generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
+import "server-only";
+import { type CourseLevel, db, foundRow } from "@zoonk/db";
 import { type MockWritingSkill } from "../../exams/mocks/prepare-mock-questions";
 import { type PlacementQuickFormat } from "../../learner/placement/placement-quick-format";
 import { type PlacementItemPick, isTapWorthStoring } from "../../lookahead/placement-item-skills";
@@ -19,8 +20,9 @@ import { type WritingPick, getExam } from "./exam-format-pick";
 import { FIELD_ITEMS_PER_SKILL, type FieldItemTarget } from "./field-items";
 import { type ItemGuideline } from "./item-guideline";
 import { drawGeneratedItems } from "./item-visuals";
-import { type ItemWritingSkill } from "./item-writing-skill";
+import { ITEM_WRITING_SKILL_SELECT, type ItemWritingSkill } from "./item-writing-skill";
 import { type PlacementSkillWrite } from "./placement-item-batches";
+import { getItemSituation } from "./used-situations";
 
 async function writeSkillItems({
   analytics,
@@ -280,4 +282,58 @@ export async function writePlacementDrawing({
   });
 
   return { items, provenance };
+}
+
+export async function writeTestItems({
+  count,
+  drawing,
+  skillId,
+  analytics,
+  workflowRunId,
+  level,
+}: WriteContext & { count: number; drawing?: ItemDrawing; skillId: string; level: CourseLevel }) {
+  const skill = await db.query.skills
+    .findFirst({
+      ...ITEM_WRITING_SKILL_SELECT,
+      where: {
+        id: skillId,
+        organizationId: { isNull: true },
+        ownerId: { isNull: true },
+        visibility: "public",
+      },
+    })
+    .then(foundRow);
+
+  const existing = await db.query.items.findMany({
+    columns: { content: true },
+    where: {
+      OR: [{ field: { isNull: true } }, { heldFor: "test" }],
+      examBlueprintId: { isNull: true },
+      organizationId: { isNull: true },
+      skillId,
+      teamOnly: false,
+    },
+    with: { set: { columns: { content: true } } },
+  });
+
+  const usedSituations = existing.flatMap((item) => getItemSituation(item) ?? []);
+
+  const written = await writeSkillItems({
+    analytics,
+    count,
+    drawing,
+    format: "multipleChoice",
+    level,
+    purpose: "mock",
+    skill,
+    usedSituations,
+    workflowRunId,
+  });
+
+  return {
+    items: written.items.filter((item) => item.format === "multipleChoice" && !item.image),
+    language: skill.language,
+    provenance: written.provenance,
+    requests: written.requests,
+  };
 }

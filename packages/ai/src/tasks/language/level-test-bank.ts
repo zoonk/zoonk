@@ -29,6 +29,7 @@ import {
   type LevelTestSkill,
   type TestLevel,
 } from "./level-test-levels";
+import writing from "./level-test-message.prompt.md";
 
 /**
  * A placement only sets where a learner starts, so the cheapest writer whose keys hold wins. The
@@ -44,7 +45,7 @@ const WRONG_OPTIONS = 3;
 const OPTIONS_PER_QUESTION = WRONG_OPTIONS + 1;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what the question tests comes first, then the text, its question, the evidence for the answer, how a learner one level below would misread it, and the right option before the wrong ones. */
-function createQuestionsSchema(level: TestLevel) {
+function createQuestionsSchema(level: TestLevel, includeMessage: boolean) {
   const questionSchema = z.object({
     tests: z.enum(QUESTION_TESTS[level]),
     passage: z.string(),
@@ -53,6 +54,7 @@ function createQuestionsSchema(level: TestLevel) {
     lowerLevelMistake: z.string(),
     correctOption: z.string(),
     wrongOptions: z.array(z.string()),
+    ...(includeMessage ? { writingPrompt: z.string().min(1) } : {}),
   });
 
   return z.object({ questions: z.array(questionSchema) });
@@ -68,6 +70,7 @@ export type LevelTestQuestion = {
   question: string;
   options: string[];
   answerIndex: number;
+  writingPrompt?: string;
 };
 
 export type GenerateLevelTestBankSchema = {
@@ -101,6 +104,9 @@ function toTestQuestion({
     options: wrongOptions.slice(0, WRONG_OPTIONS).toSpliced(answerIndex, 0, correctOption),
     passage,
     question: question.question,
+    ...(typeof question.writingPrompt === "string"
+      ? { writingPrompt: question.writingPrompt }
+      : {}),
     skill,
   };
 }
@@ -126,15 +132,35 @@ ${situations.map((situation, index) => `- ${index + 1}: ${situation}`).join("\n"
 }
 
 async function writeQuestions({
-  part: { count, offset, skill },
+  part: { count, offset, skill, independent },
   ...params
 }: GenerateLevelTestBankParams & {
   level: TestLevel;
   part: Exclude<LevelTestBankPart, "confirmations">;
 }) {
   const { analytics, level, model = defaultModel, reasoning, useFallback = true } = params;
-  const situations = QUESTION_SITUATIONS[level][skill].slice(offset, offset + count);
-  const systemPrompt = withLevelTestRules({ ...params, template });
+  const pool = QUESTION_SITUATIONS[level][skill];
+
+  const situations = Array.from({ length: count }, (_, index) => {
+    const position = offset + index;
+    const situation = pool[position % pool.length] ?? pool[0];
+
+    if (position < pool.length) {
+      return situation;
+    }
+
+    return position < pool.length * 2
+      ? `${situation}, a surprising change outdoors at a local event`
+      : `${situation}, a new resident helping a neighbor`;
+  });
+
+  const includeMessage = Boolean(independent && skill === "reading");
+
+  const systemPrompt = withLevelTestRules({
+    ...params,
+    template: includeMessage ? `${template}\n${writing}` : template,
+  });
+
   const userPrompt = buildQuestionsPrompt({ ...params, situations, skill });
 
   const { provenance, result } = await runObjectTask({
@@ -143,7 +169,7 @@ async function writeQuestions({
     libraryInput: true,
     model,
     reasoning,
-    schema: createQuestionsSchema(level),
+    schema: createQuestionsSchema(level, includeMessage),
     serviceTier: params.serviceTier,
     systemPrompt,
     task: "level-test-bank",

@@ -9,6 +9,7 @@ import { settleHoldStep } from "../brands/steps/hold-steps";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { prepareFocusTestItems, preparePlacementItems } from "../goals/placement-items";
+import { startTestBank } from "../goals/start-test-bank";
 import {
   listLessonFieldItemTargetsStep,
   prepareSkillFieldItems,
@@ -201,6 +202,10 @@ async function prepareLessons({
 
   if (!preparation) {
     return { status: "alreadyRunning" };
+  }
+
+  if (preparation.testBank) {
+    await startTestBank(preparation.testBank, input.userId);
   }
 
   if (preparation.mockAhead) {
