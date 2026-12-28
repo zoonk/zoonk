@@ -53,7 +53,7 @@ msgid "All brands"
 msgstr "All brands"
 
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
-#: src/brands/brand-row.tsx
+#: src/brands/brand-newness.tsx
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
 msgid "New"

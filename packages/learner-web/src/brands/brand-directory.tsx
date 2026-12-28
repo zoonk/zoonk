@@ -20,7 +20,7 @@ import { PROFILE_CARD_LINK_CLASS, PROFILE_CARD_TITLE_CLASS } from "../company/co
 import { Link } from "../i18n/navigation";
 import { VerifiedMark } from "../profile/verified-mark";
 import { BrandMark } from "./brand-mark";
-import { NewMark, getNewsHref } from "./brand-row";
+import { NewMark, getNewsHref } from "./brand-newness";
 import { type FollowTarget, sendNewsSeen } from "./follow-request";
 
 type ListedBrand = BrandSummary & { productNames: string[] };
