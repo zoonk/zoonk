@@ -14,6 +14,7 @@ function appleSubscription({
   trialEnd?: Date | null;
 }): Subscription {
   return {
+    aiPriceMicros: null,
     billingInterval: "month",
     cancelAt: null,
     cancelAtPeriodEnd: false,

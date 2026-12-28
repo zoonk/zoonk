@@ -7,6 +7,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { deleteBuddyConversation } from "../lesson-questions/delete-buddy-conversation";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
+import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
 import { decidePathChange } from "./path/decide-path-change";
@@ -279,5 +280,26 @@ describe("undoing an applied content suggestion", () => {
     await expect(
       db.query.planChanges.findFirst({ where: { id: retired.id } }),
     ).resolves.toMatchObject({ status: "replaced" });
+  });
+});
+
+describe("answering a suggestion saved before its operation was retired", () => {
+  it("answers a declined practice change", async () => {
+    const { goal } = await setup();
+    const changeId = await proposeSkipBiology(goal.id);
+
+    await db
+      .update(tables.planChanges)
+      .set({
+        payload: toPlanChangePayload({
+          operations: [{ amount: "less", kind: "setPractice", until: null }],
+          source: "memory",
+        }),
+      })
+      .where(eq(tables.planChanges.id, changeId));
+
+    await expect(
+      decidePathChange({ changeId, decision: { status: "declined" }, goalId: goal.id }),
+    ).resolves.toMatchObject({ change: { operations: [], status: "declined" }, status: "updated" });
   });
 });

@@ -1,6 +1,5 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { readAiPrice } from "./_utils/ai-price";
 import { holdCompanyWork } from "./hold-company-work";
 
 /** Naming an answer's lessons, their order and what each covers. */
@@ -16,7 +15,7 @@ export async function holdAnswerWork(
   const course = await db.query.courses.findFirst({ where: { id: courseId } });
   const organizationId = course?.organizationId;
 
-  if (!organizationId || readAiPrice() === null) {
+  if (!organizationId) {
     return { holdId: null, status: "ready" };
   }
 

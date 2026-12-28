@@ -49,6 +49,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 - **An app's proxy (`proxy.ts`) reads only the request** (URL, headers, cookies): no database, cache or service calls; a page answers its own 404 or redirect. Instrumentation's `register()` loads only what every server needs at once.
 - **A render, a prefetch or a read endpoint makes no unnecessary write**; the learner's POST does ([what a GET may write](packages/core/AGENTS.md#reads-caching-and-invalidation)).
 - **What a client sends is a claim.** Every entry point gets the same request twice, concurrently, forged and after a partial failure. A decision that spends, publishes, grants, cancels or limits reads facts the server wrote, and a limit or a "once" is claimed atomically before the work ([admission](packages/core/AGENTS.md#admission)).
+- **A price is in Stripe, found by its lookup key,** never in an environment variable or by its ID ([prices](.agents/guides/company-billing.md#prices)).
 - **A limit or budget never interrupts or shortens what a learner already started,** such as a call or a lesson: it refuses the next start.
 
 ## Verification
@@ -65,7 +66,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 
 ## Where to read
 
-Skills (`.agents/skills/<name>/SKILL.md`) hold procedures; your harness lists them, or list that folder. Guides and scoped `AGENTS.md` files hold conventions: read the `AGENTS.md` nearest the files you change. This index is not a reading list for every edit.
+Skills (`.agents/skills/<name>/SKILL.md`) hold procedures; your harness lists them, or list that folder. Guides and scoped `AGENTS.md` files hold conventions: read the `AGENTS.md` nearest the files you change.
 
 When you're:
 
@@ -76,7 +77,7 @@ When you're:
 - **Changing copy a person reads, or translating it:** [Translations](.agents/guides/translations.md); a new language: [adding a language](.agents/guides/adding-a-language.md)
 - **Writing a social post, or making its images or demo clip:** [zoonk-social-post](.agents/skills/zoonk-social-post/SKILL.md)
 - **Making a launch film, a promo video or a numbers card:** [zoonk-video](.agents/skills/zoonk-video/SKILL.md)
-- **Making a narrated explainer for a YouTube playlist, or a playlist's style:** [zoonk-explainer](.agents/skills/zoonk-explainer/SKILL.md)
+- **Making a narrated explainer, or a playlist's style:** [zoonk-explainer](.agents/skills/zoonk-explainer/SKILL.md)
 - **Sending the apps to the stores, or retiring old app versions:** [zoonk-app-release](.agents/skills/zoonk-app-release/SKILL.md)
 - **Changing the App Store or Google Play listing:** [zoonk-store-listing](.agents/skills/zoonk-store-listing/SKILL.md)
 - **Querying the database:** [Drizzle queries](.agents/guides/drizzle.md)
@@ -94,7 +95,6 @@ When you're:
 - **Working in the Android app:** [Android app](apps/android/AGENTS.md)
 - **Changing Turborepo configuration:** the installed `turbo` package's `docs/README.md`, which matches its version
 - **Making something faster, cheaper or more reliable, or about to state a cause, a limit or a saving:** [Evidence before a decision](.agents/guides/evidence.md)
-- **Choosing which checks to run:** [Checks for a change](.agents/guides/checks.md)
 - **Starting the app, signing in, setting up databases:** [Running the app locally](.agents/guides/local-app.md)
 - **Querying the local database:** `pnpm db:query "<sql>"`; the `.env` files are closed to agents
 - **Cropping, enlarging or joining pictures:** `pnpm picture`; Pillow and ImageMagick aren't installed

@@ -25,9 +25,9 @@ permissions:
   contents: read
 
 env:
-  # Git waits forever on a connection that goes silent. This fails it after 30 seconds, so
-  # actions/checkout tries again.
-  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  # Some connections to GitHub crawl for over 15 minutes. Git gives up on one that stays under 1 MB/s
+  # for 30 seconds, so actions/checkout tries again on a new one.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000000
   GIT_HTTP_LOW_SPEED_TIME: 30
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
@@ -48,8 +48,10 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          lfs: true
+
+      # After the checkout, so .lfsconfig keeps the files no page shows out of the download.
+      - name: Download the sites' pictures
+        run: git lfs pull
 
       - name: Start Postgres
         uses: ./.github/actions/start-postgres
@@ -60,7 +62,10 @@ jobs:
         with:
           ref: ${{ env.BASE }}
           path: base
-          lfs: true
+
+      - name: Download the base's pictures
+        if: env.BASE != ''
+        run: git -C base lfs pull
 
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace

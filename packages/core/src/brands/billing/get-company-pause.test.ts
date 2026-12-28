@@ -1,12 +1,7 @@
 import { db, eq, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  companyLearner,
-  companyLesson,
-  payingCompany,
-  setAiPrice,
-} from "../../_test-utils/company-learner";
+import { describe, expect, it, vi } from "vitest";
+import { companyLearner, companyLesson, payingCompany } from "../../_test-utils/company-learner";
 import { mockSiteSession } from "../../_test-utils/mock-session";
 import { FREE_LESSON_LIMIT } from "../../entitlements/limits";
 import { getCompanyPause } from "./get-company-pause";
@@ -26,8 +21,6 @@ async function visit({ consented, limit }: { consented?: boolean; limit?: number
 }
 
 describe(getCompanyPause, () => {
-  beforeEach(() => setAiPrice());
-
   it("says when the company pays again, and what the person's own plan has once little is left", async () => {
     const { subscription, userId } = await visit({ limit: 49.35 });
     const backAt = subscription.periodEnd;

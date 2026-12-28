@@ -1,6 +1,13 @@
 import { join } from "node:path";
 import Stripe from "stripe";
-import { COMPANY_PLAN, SUBSCRIPTION_CENTS } from "../src/brands/billing/_utils/company-plan";
+import {
+  AI_PRICE_LOOKUP_KEY,
+  COMPANY_PLAN,
+  SUBSCRIPTION_CENTS,
+} from "../src/brands/billing/_utils/company-plan";
+
+/** Invented. The live one is private, so it's never here or in what this prints. */
+const TEST_AI_CENTS = 200;
 
 const isLive = process.argv.includes("--live");
 
@@ -14,16 +21,27 @@ if (!key.startsWith(isLive ? "sk_live_" : "sk_test_")) {
   throw new Error(
     isLive
       ? "--live needs a live STRIPE_SECRET_KEY in the environment."
-      : "STRIPE_SECRET_KEY isn't a test key. Pass --live to make the live price.",
+      : "STRIPE_SECRET_KEY isn't a test key. Pass --live to make the live prices.",
   );
 }
 
 const stripe = new Stripe(key);
 
-const { data } = await stripe.prices.list({ active: true, lookup_keys: [COMPANY_PLAN.lookupKey] });
+async function findPrice(lookupKey: string): Promise<Stripe.Price | undefined> {
+  const { data } = await stripe.prices.list({ active: true, lookup_keys: [lookupKey] });
+  return data[0];
+}
 
-const price =
-  data[0] ??
+function report(price: Stripe.Price, found: boolean): void {
+  process.stdout.write(
+    `${found ? "Found" : "Made"} ${price.id} (${price.lookup_key}) in ${isLive ? "live" : "test"} mode\n`,
+  );
+}
+
+const foundPlan = await findPrice(COMPANY_PLAN.lookupKey);
+
+const plan =
+  foundPlan ??
   (await stripe.prices.create(
     {
       currency: "usd",
@@ -35,10 +53,30 @@ const price =
     { idempotencyKey: `price-${COMPANY_PLAN.lookupKey}` },
   ));
 
-if (price.unit_amount !== SUBSCRIPTION_CENTS || price.currency !== "usd") {
-  throw new Error(`${price.id} already uses ${COMPANY_PLAN.lookupKey} with another amount.`);
+if (plan.unit_amount !== SUBSCRIPTION_CENTS || plan.currency !== "usd") {
+  throw new Error(`${plan.id} already uses ${COMPANY_PLAN.lookupKey} with another amount.`);
 }
 
-process.stdout.write(
-  `${data[0] ? "Found" : "Made"} ${price.id} in ${isLive ? "live" : "test"} mode\n`,
-);
+report(plan, Boolean(foundPlan));
+
+const foundAi = await findPrice(AI_PRICE_LOOKUP_KEY);
+
+if (isLive && !foundAi) {
+  throw new Error(
+    `The live AI price is private, so make it in Stripe's dashboard: a one-off price in dollars, with the lookup key ${AI_PRICE_LOOKUP_KEY}, of what a company pays for one dollar of our AI.`,
+  );
+}
+
+const ai =
+  foundAi ??
+  (await stripe.prices.create(
+    {
+      currency: "usd",
+      lookup_key: AI_PRICE_LOOKUP_KEY,
+      product_data: { name: "Zoonk for Brands: one dollar of AI usage" },
+      unit_amount: TEST_AI_CENTS,
+    },
+    { idempotencyKey: `price-${AI_PRICE_LOOKUP_KEY}` },
+  ));
+
+report(ai, Boolean(foundAi));

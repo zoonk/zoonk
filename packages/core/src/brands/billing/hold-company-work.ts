@@ -1,14 +1,13 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { readAiPrice } from "./_utils/ai-price";
 import { NEW_LESSON_MICROS } from "./_utils/bill-amounts";
-import { placeHolds } from "./holds";
+import { type HoldAmount, placeHolds } from "./holds";
 
 export type CompanyWork =
   | { holdId: string; status: "held" }
   /** The limit is full: the work waits for a higher limit or the next month. */
   | { status: "full" }
-  /** The company has no plan, or this deployment has no price. */
+  /** The company has no plan, or Stripe hasn't said yet what it pays for AI. */
   | { status: "unpaid" };
 
 /**
@@ -18,26 +17,13 @@ export type CompanyWork =
  * for a new lesson, so whatever the owners were told about the limit holds for this work too.
  */
 export async function holdCompanyWork({
-  costMicros,
-  id,
   lessonId,
   organizationId,
-}: {
-  /** What the work is expected to cost us. */
-  costMicros: number;
-  id: string;
-  lessonId?: string;
-  organizationId: string;
-}): Promise<CompanyWork> {
-  const price = readAiPrice();
-
-  if (price === null) {
-    return { status: "unpaid" };
-  }
-
+  ...ask
+}: HoldAmount & { id: string; lessonId?: string; organizationId: string }): Promise<CompanyWork> {
   const placed = await db.transaction((tx) =>
     placeHolds(tx, {
-      asks: [{ id, micros: Math.ceil(costMicros * price), work: "system" }],
+      asks: [{ ...ask, work: "system" }],
       lessonId,
       now: new Date(),
       organizationId,

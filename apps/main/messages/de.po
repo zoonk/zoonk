@@ -1638,11 +1638,6 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Du wurdest abgemeldet. Lade diese Seite neu, um dich anzumelden."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "Ein Abo abzuschließen ist noch nicht möglich. Versuch es bald noch einmal."
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
 msgstr "Mit Passkey bestätigen"
@@ -1818,11 +1813,6 @@ msgstr "Mach zuerst jemand anderen zum Inhaber"
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Zu viele Versuche. Versuch es später noch einmal."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5qNla7"
-msgid "Subscribing isn’t open yet"
-msgstr "Abos sind noch nicht verfügbar"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"

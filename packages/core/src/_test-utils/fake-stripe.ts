@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type Stripe from "stripe";
+import Stripe from "stripe";
 
 type Row = Record<string, unknown> & { id: string; metadata: Record<string, string> };
 type Options = { idempotencyKey?: string };
@@ -9,8 +9,17 @@ const MONTH = 2_592_000;
 const COMPANY_PRICE = {
   currency: "usd",
   id: "price_company",
+  lookup_key: "company_monthly",
   recurring: { interval: "month", interval_count: 1 },
   unit_amount: 4900,
+};
+
+/** Two dollars for each dollar of our AI. */
+const AI_PRICE = {
+  currency: "usd",
+  id: "price_ai",
+  lookup_key: "company_ai_usage",
+  unit_amount_decimal: Stripe.Decimal.from("200"),
 };
 
 /** A payment of an invoice that just succeeded. */
@@ -33,6 +42,49 @@ function page<T>(data: T[]) {
   return Object.assign(Promise.resolve({ data }), { autoPagingToArray: async () => data });
 }
 
+type Plan = {
+  /** What its checkout named; one from before checkouts did has none. */
+  aiPriceId?: string;
+  customer: string;
+  organizationId: string;
+  startsAt: Date;
+};
+
+type FakePrice = Pick<Stripe.Price, "currency" | "id" | "lookup_key"> &
+  Partial<Pick<Stripe.Price, "unit_amount" | "unit_amount_decimal">>;
+
+/** Every price there ever was, since one that lost its lookup key can still be read by its ID. */
+function createPrices() {
+  const all: FakePrice[] = [{ ...COMPANY_PRICE }, { ...AI_PRICE }];
+
+  return {
+    client: {
+      list: async ({ lookup_keys: keys }: { lookup_keys: string[] }) => ({
+        data: all.filter(({ lookup_key: key }) => key !== null && keys.includes(key)),
+      }),
+      retrieve: async (id: string) => all.find((price) => price.id === id),
+    },
+    /** Moves the AI price's lookup key to a new price, or off every price. */
+    sellAiAt(cents: string | null) {
+      for (const price of all.filter((entry) => entry.lookup_key === AI_PRICE.lookup_key)) {
+        price.lookup_key = null;
+      }
+
+      if (cents !== null) {
+        all.push({
+          ...AI_PRICE,
+          id: `price_${randomUUID()}`,
+          unit_amount_decimal: Stripe.Decimal.from(cents),
+        });
+      }
+    },
+  };
+}
+
+function ofCustomer(list: Row[], customer?: string) {
+  return structuredClone(list.filter((row) => !customer || row.customer === customer));
+}
+
 /** Stripe's side of company billing: what it accepted stays, and a repeated key gets the same answer. */
 export function createFakeStripe() {
   const rows = {
@@ -44,6 +96,7 @@ export function createFakeStripe() {
     subscriptions: [] as Row[],
   };
 
+  const prices = createPrices();
   const answers = new Map<string, Row>();
   const periodEnds = new Map<string, number>();
 
@@ -78,9 +131,6 @@ export function createFakeStripe() {
     Object.assign(list.find((entry) => entry.id === id) ?? {}, data);
     return get(list, id);
   }
-
-  const ofCustomer = (list: Row[], customer?: string) =>
-    structuredClone(list.filter((row) => !customer || row.customer === customer));
 
   const client = {
     checkout: {
@@ -126,7 +176,7 @@ export function createFakeStripe() {
         latest_charge: { amount_refunded: sumRefunds(rows.refunds, id) },
       }),
     },
-    prices: { list: async () => ({ data: [COMPANY_PRICE] }) },
+    prices: prices.client,
     refunds: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.refunds, input, options),
@@ -155,15 +205,7 @@ export function createFakeStripe() {
   }
 
   return {
-    addSubscription({
-      customer,
-      organizationId,
-      startsAt,
-    }: {
-      customer: string;
-      organizationId: string;
-      startsAt: Date;
-    }) {
+    addSubscription({ aiPriceId, customer, organizationId, startsAt }: Plan) {
       const start = Math.floor(startsAt.getTime() / 1000);
 
       const subscription = insert(rows.subscriptions, {
@@ -174,7 +216,7 @@ export function createFakeStripe() {
         ended_at: null,
         items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
         latest_invoice: addInvoice(customer, "subscription_create").id,
-        metadata: { kind: "company", organizationId },
+        metadata: { kind: "company", organizationId, ...(aiPriceId && { aiPriceId }) },
         status: "active",
       });
 
@@ -183,6 +225,7 @@ export function createFakeStripe() {
     },
     client,
     forgetKeys: () => answers.clear(),
+    prices,
     /** The month turns: a new period and the renewal's draft, as Stripe leaves them for an hour. */
     renew(id: string) {
       const start = periodEnds.get(id) ?? 0;

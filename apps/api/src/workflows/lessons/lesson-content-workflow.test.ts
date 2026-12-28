@@ -32,7 +32,6 @@ import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-g
 import {
   companyLearner,
   payingCompany,
-  setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { toolLesson } from "../../../../../packages/core/src/library/tool-lessons/_test-utils/tool-lesson";
 import { mockHookConflict } from "../../../mocks/workflow";
@@ -197,8 +196,6 @@ describe(lessonContentWorkflow, () => {
   });
 
   it("puts a company's lesson on its hold, and a rewrite nobody asked for on nobody's", async () => {
-    setAiPrice();
-
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });
