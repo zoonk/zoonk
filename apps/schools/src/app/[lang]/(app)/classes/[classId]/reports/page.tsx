@@ -1,7 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
 import { ReportsScreen } from "@/components/marks/reports-screen";
-import { getMarkedSubject } from "@/lib/marked-subject";
+import { getMarkedSubjects } from "@/lib/marked-subject";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getReportsPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
@@ -31,7 +31,7 @@ async function Reports({ params, searchParams }: Props) {
   }
 
   const seen = readyOrMissing(answer);
-  const subject = getMarkedSubject(seen, query.subject);
+  const { marked, subject } = getMarkedSubjects(seen, query.subject);
 
   const reports = readyOrMissing(
     await getReports({
@@ -48,7 +48,7 @@ async function Reports({ params, searchParams }: Props) {
       key={`${subject.id}:${reports.termKey}`}
       reports={reports}
       title={
-        seen.subjects.length > 1 ? (
+        marked.length > 1 ? (
           <>
             {name(reports.subjectName)}{" "}
             <span className="text-muted-foreground inline-block">{name(reports.termName)}</span>

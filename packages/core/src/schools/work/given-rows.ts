@@ -6,7 +6,7 @@ import { getSchoolDay } from "../access/school-day";
 import { keepsResults } from "../tests/keeps-results";
 import { isTryOver } from "../tests/test-clock";
 import { listGivenQuestions } from "./given-questions";
-import { findLatestTry, readWorkDecision } from "./work-decision";
+import { findLatestTry, findReadTry, readWorkDecision } from "./work-decision";
 
 /** The school's own day for a moment, as a page shows it. */
 export function toSchoolDay(date: Date, timeZone: string): string {
@@ -57,7 +57,7 @@ export function findWorkState({
   now: Date;
   tries: readonly Tried[];
 }): WorkState {
-  const latest = findLatestTry(tries);
+  const latest = asked.kind === "test" ? findLatestTry(tries) : findReadTry(tries);
 
   if (!latest) {
     return "notYet";

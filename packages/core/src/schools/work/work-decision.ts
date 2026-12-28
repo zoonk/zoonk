@@ -34,8 +34,19 @@ export function hasReply(work: {
 
 type Tried = { decision: unknown; state: string; try: number };
 
+const isOpen = ({ state }: Pick<Tried, "state">) => state === "started";
+
 export function findLatestTry<Try extends Pick<Tried, "try">>(tries: readonly Try[]): Try | null {
   return tries.toSorted((a, b) => b.try - a.try)[0] ?? null;
+}
+
+/**
+ * The try a teacher reads of work that isn't a test: the latest one, or the one before it while a student has another
+ * go by themselves. Nobody asked for that one, so until it ends it takes nothing back.
+ */
+export function findReadTry<Try extends Tried>(tries: readonly Try[]): Try | null {
+  const latest = findLatestTry(tries);
+  return isWorkDone(tries) ? findLatestTry(tries.filter((one) => !isOpen(one))) : latest;
 }
 
 /**
@@ -43,6 +54,6 @@ export function findLatestTry<Try extends Pick<Tried, "try">>(tries: readonly Tr
  * start again by themselves is their own business, and never takes back what they did.
  */
 export function isWorkDone(tries: readonly Tried[]): boolean {
-  const ended = findLatestTry(tries.filter(({ state }) => state !== "started"));
+  const ended = findLatestTry(tries.filter((one) => !isOpen(one)));
   return ended !== null && !readWorkDecision(ended)?.again;
 }

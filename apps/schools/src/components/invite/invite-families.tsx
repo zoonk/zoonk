@@ -31,21 +31,20 @@ import { useSaySent } from "./use-say-sent";
 /** Everyone nobody invited yet, in one press: by email, and on paper for whoever the school can't email. */
 function InviteAll({
   adults,
-  classId,
+  isEmailing,
   isPrinting,
+  onEmail,
   onPrint,
 }: {
   adults: readonly Adult[];
-  classId: string;
+  isEmailing: boolean;
   isPrinting: boolean;
+  onEmail: (adults: readonly Adult[]) => void;
   onPrint: (adults: readonly Adult[]) => void;
 }) {
   const t = useExtracted();
-  const saySent = useSaySent();
-  const { change, pending } = useChange();
   const toEmail = adults.filter(({ hasEmail }) => hasEmail);
   const toPrint = adults.filter(({ hasEmail }) => !hasEmail);
-  const personIds = toEmail.map(({ personId }) => personId);
 
   return (
     <BottomBar>
@@ -65,13 +64,7 @@ function InviteAll({
           </Button>
         )}
         {toEmail.length > 0 && (
-          <EnterButton
-            busy={pending}
-            onClick={() =>
-              change(() => emailFamiliesAction({ classId, personIds }), { onDone: saySent })
-            }
-            size="lg"
-          >
+          <EnterButton busy={isEmailing} onClick={() => onEmail(toEmail)} size="lg">
             {t({
               description:
                 "[button] Sends the parents of a class their invitations. {count} is how many get one.",
@@ -98,7 +91,9 @@ export function InviteFamilies({
   students: readonly Student[];
 }) {
   const t = useExtracted();
+  const saySent = useSaySent();
   const { change, pending } = useChange();
+  const { change: send, pending: isEmailing } = useChange();
   const locale = useAppLocale();
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
 
@@ -114,6 +109,12 @@ export function InviteFamilies({
   const toTakeHome = out.filter(({ goesHome, isStaff, until }) => goesHome && !isStaff && !until);
   const toHandOver = out.filter(({ goesHome, isStaff, until }) => !goesHome && !isStaff && !until);
   const invited = out.filter(({ until }) => until);
+
+  const email = (people: readonly Adult[]) =>
+    send(
+      () => emailFamiliesAction({ classId, personIds: people.map(({ personId }) => personId) }),
+      { onDone: saySent },
+    );
 
   const print = (people: readonly Adult[], inPerson = false) =>
     change(
@@ -181,15 +182,17 @@ export function InviteFamilies({
       {invited.length > 0 && (
         <Invited
           adults={invited}
-          disabled={pending}
+          disabled={pending || isEmailing}
+          onEmail={(adult) => email([adult])}
           onPrint={(adult) => print([adult], !adult.goesHome)}
         />
       )}
       {toTakeHome.length > 0 && (
         <InviteAll
           adults={toTakeHome}
-          classId={classId}
+          isEmailing={isEmailing}
           isPrinting={pending}
+          onEmail={email}
           onPrint={(adults) => print(adults)}
         />
       )}

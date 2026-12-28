@@ -32,6 +32,7 @@ export function useChange(
 
   const everywhere: Why = {
     someoneAbove: t("Only whoever leads the school can change this now."),
+    studentEmail: t("That’s the student’s own email. Write their family’s."),
     tooManyEmails: t(
       "You can email 200 people until we’ve checked who runs your school. Print the codes for the rest.",
     ),

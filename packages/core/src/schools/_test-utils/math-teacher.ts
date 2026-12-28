@@ -22,6 +22,9 @@ export const toMathTeacher = (email: string) =>
   }) as const;
 
 /** A teacher signed in, with one math class on Mondays, Wednesdays and Fridays at 9:00 that follows three items. */
+/** When her class has it. */
+export const HOURS = [classAt(1), classAt(3), classAt(FRIDAY)];
+
 export async function makeMathTeacher() {
   const teacher = await userFixture({ name: "Grace Lin" });
   const items = await writeItems();
@@ -40,10 +43,7 @@ export async function makeMathTeacher() {
   await school.within((db) =>
     db
       .update(tables.classSubjects)
-      .set({
-        grades: [{ curriculum: items.curriculum, grade: "6" }],
-        meets: [classAt(1), classAt(3), classAt(FRIDAY)],
-      })
+      .set({ grades: [{ curriculum: items.curriculum, grade: "6" }], meets: HOURS })
       .where(eq(tables.classSubjects.id, classSubjectId))
       .returning()
       .then(foundRow),

@@ -1,6 +1,9 @@
 import { CutCards } from "../documents/cut-cards";
 import { KOREA_SCHOOL, type Sample } from "./schools";
 
+/** Its labels are among the longest any language has, and a first name can take two lines. */
+const LONG_NAMES = ["Maria Antonieta", "Zé"];
+
 const NAMES_IN_KOREAN = [
   "김하늘",
   "이서윤",
@@ -35,6 +38,33 @@ export const cards: Sample = {
         />
       ),
       id: "cards",
+    },
+    {
+      content: (
+        <CutCards
+          cards={LONG_NAMES.map((name, index) => ({
+            address: "schools.zoonk.com/student",
+            name,
+            scans: `https://schools.example.com/pt/card#${"k".repeat(60)}${index}`,
+            steps: [
+              { label: "Código da turma", value: "WMW-MWM" },
+              { label: "Seu número", value: String(index + 1) },
+              { label: "Código do cartão", value: "MWM-WMW" },
+            ],
+          }))}
+          id="cards-long"
+          lang="pt"
+          paper="a4"
+          school={{
+            ...KOREA_SCHOOL,
+            color: "#ca8a04",
+            initials: "EM",
+            name: "Escola Municipal Professora Maria das Dores",
+          }}
+          title="7º B"
+        />
+      ),
+      id: "cards-long",
     },
   ],
   lang: "ko",

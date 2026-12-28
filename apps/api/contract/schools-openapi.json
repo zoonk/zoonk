@@ -6751,6 +6751,75 @@
         }
       }
     },
+    "/schools/seeSchoolDay": {
+      "post": {
+        "operationId": "seeSchoolDay",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See school day",
+        "tags": [
+          "attendance"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeSchoolDayInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeSchoolDayOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeSentMessage": {
       "post": {
         "operationId": "seeSentMessage",
@@ -20277,6 +20346,12 @@
             "name": {
               "type": "string"
             },
+            "nextClassDay": {
+              "nullable": true,
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
             "saidAway": {
               "type": "array",
               "items": {
@@ -20351,6 +20426,7 @@
             "initials",
             "languages",
             "name",
+            "nextClassDay",
             "saidAway",
             "schoolId",
             "today"
@@ -37936,6 +38012,12 @@
                 "key": {
                   "type": "string"
                 },
+                "mayGiveWork": {
+                  "type": "boolean"
+                },
+                "maySeeMarks": {
+                  "type": "boolean"
+                },
                 "name": {
                   "type": "object",
                   "additionalProperties": {
@@ -37948,6 +38030,8 @@
                 "hasWork",
                 "id",
                 "key",
+                "mayGiveWork",
+                "maySeeMarks",
                 "name"
               ],
               "additionalProperties": false
@@ -40369,6 +40453,160 @@
           "takenBy",
           "today",
           "yearStarts"
+        ],
+        "additionalProperties": false
+      },
+      "SeeSchoolDayInput": {
+        "type": "object",
+        "properties": {
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeSchoolDayOutput": {
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "came": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "here": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "of": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "here",
+              "of"
+            ],
+            "additionalProperties": false
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "came": {
+                  "nullable": true,
+                  "type": "object",
+                  "properties": {
+                    "here": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "of": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "here",
+                    "of"
+                  ],
+                  "additionalProperties": false
+                },
+                "id": {
+                  "type": "string"
+                },
+                "missing": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "name": {
+                  "type": "string"
+                },
+                "untaken": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "lateAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "slot": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "teacher": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "lateAt",
+                      "slot",
+                      "teacher"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "came",
+                "id",
+                "missing",
+                "name",
+                "untaken"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "day": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "asOf",
+          "came",
+          "classes",
+          "day",
+          "today"
         ],
         "additionalProperties": false
       },

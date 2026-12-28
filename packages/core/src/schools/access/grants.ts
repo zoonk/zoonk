@@ -135,7 +135,8 @@ async function readRows({
               AND (other.ends_at IS NULL OR other.ends_at > ${now}::timestamp)
               AND NOT EXISTS (
                 SELECT 1 FROM school_roles own WHERE own.class_subject_id = of_class.id
-                  AND own.person_id = role.person_id AND own.starts_at <= ${now}::timestamp
+                  AND own.role = 'teacher' AND own.person_id = role.person_id
+                  AND own.starts_at <= ${now}::timestamp
                   AND (own.ends_at IS NULL OR own.ends_at > ${now}::timestamp))
           ), '[]') ELSE '[]' END
         ) ORDER BY role.id)

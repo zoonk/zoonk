@@ -3520,6 +3520,12 @@ msgid "The school’s"
 msgstr "学校と同じ"
 
 #: src/components/classes/subject-sheet.tsx
+#: src/components/marks/closed-mark-sheet.tsx
+msgctxt "SnN6HK"
+msgid "Someone else just changed it. Open it again."
+msgstr "ほかの人が今、変更しました。もう一度開いてください。"
+
+#: src/components/classes/subject-sheet.tsx
 msgctxt "nP26i8"
 msgid "Who teaches it"
 msgstr "担当の先生"
@@ -3629,6 +3635,11 @@ msgstr "時刻"
 msgctxt "RdGReZ"
 msgid "Week {number, number}"
 msgstr "第{number, number}週"
+
+#: src/components/classes/timetable.tsx
+msgctxt "tBNRFd"
+msgid "Someone else just changed these hours. The table shows theirs."
+msgstr "ほかの人がこの時間割を変更しました。表は変更後のものです。"
 
 #. [button] One more line in a class's timetable.
 #: src/components/classes/timetable.tsx
@@ -6281,6 +6292,11 @@ msgctxt "e6M1Ti"
 msgid "until {day}"
 msgstr "{day}まで"
 
+#: src/components/invite/family-rows.tsx
+msgctxt "lJ1RyC"
+msgid "Email {name} again"
+msgstr "{name}さんにもう一度メールを送る"
+
 #: src/components/invite/invite-again.tsx
 #: src/components/people/people-list.tsx
 #: src/components/roles/role-people.tsx
@@ -6932,11 +6948,6 @@ msgstr "成績を公開する時刻"
 msgctxt "6bo6PT"
 msgid "Changed. Both grades are kept."
 msgstr "変更しました。前の成績も残ります。"
-
-#: src/components/marks/closed-mark-sheet.tsx
-msgctxt "SnN6HK"
-msgid "Someone else just changed it. Open it again."
-msgstr "ほかの人が今、変更しました。もう一度開いてください。"
 
 #: src/components/marks/closed-mark-sheet.tsx
 #: src/components/marks/reports-screen.tsx
@@ -8487,11 +8498,6 @@ msgstr "その番号は、ほかの人が使っています。"
 msgctxt "pP0_4a"
 msgid "The student logs in with that adult’s email. Change one of the two first."
 msgstr "生徒がその大人のメールアドレスでログインしています。まず、どちらかのメールアドレスを変更してください。"
-
-#: src/components/people/use-person-reasons.ts
-msgctxt "TryBa0"
-msgid "That’s the student’s own email. Write their family’s."
-msgstr "それは生徒本人のメールアドレスです。保護者のメールアドレスを入力してください。"
 
 #: src/components/people/use-person-reasons.ts
 msgctxt "mwVFSz"
@@ -15044,6 +15050,11 @@ msgstr "テスト"
 msgctxt "vOCAcb"
 msgid "Only whoever leads the school can change this now."
 msgstr "現在、変更できるのは学校の責任者だけです。"
+
+#: src/lib/use-change.ts
+msgctxt "TryBa0"
+msgid "That’s the student’s own email. Write their family’s."
+msgstr "それは生徒本人のメールアドレスです。保護者のメールアドレスを入力してください。"
 
 #: src/lib/use-change.ts
 msgctxt "HGDRYF"

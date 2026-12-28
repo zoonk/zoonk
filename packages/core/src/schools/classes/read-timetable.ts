@@ -1,3 +1,4 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { normalizeString } from "@zoonk/utils/string";
 import { toClock, toMinutes } from "../day/clock-time";
 import { type Cycle } from "../places/place-schema";
@@ -20,9 +21,11 @@ const MOST_ENDING = 2;
 const SHORTEST_WORD = 3;
 /** "Matemática - Ana", "Matemática (Ana)" and a second line under it: the subject comes first. */
 const AFTER_SUBJECT = /\n|\s[-–—]\s|[(/:|]/u;
-/** "7:30" and "7h30", and not the 1 of "1ª aula". */
-const SAYS_TIME = /\d\s?[:.h時시]/iu;
+/** "7:30" and "7h30", and not the 1 of "1ª aula" or "1時間目". */
+const SAYS_TIME = /\d\s?(?:[:.h시]|時(?!間))/iu;
 const FEWEST_DAYS = 2;
+/** Written across the week as one cell, a break comes out as a single word, and is shorter than any lesson. */
+const LONGEST_BREAK_MINUTES = 30;
 /** A title or two may come before the row that names the days. */
 const MOST_LINES_BEFORE = 4;
 
@@ -157,10 +160,39 @@ function findDays(cells: readonly string[][], told: Told) {
   return at === -1 ? null : { at, days: lines[at]?.days ?? [] };
 }
 
-/** A break says one thing all week, and it's no subject. */
-function isBreak(said: readonly string[], subjects: readonly Subject[]): boolean {
+/** How long a row's own first cell says it lasts. Null when it doesn't. */
+function readLength(head: readonly string[], told: Told): number | null {
+  const [starts, ends] = readHourTokens({ ...told, text: head.join(" ") }).flatMap((token) =>
+    token.kind === "time" ? [token.minutes] : [],
+  );
+
+  return starts !== undefined && ends !== undefined && ends > starts ? ends - starts : null;
+}
+
+/**
+ * A break says one thing on several days, and it's no subject. Said on one day it's more likely a lesson this class
+ * doesn't have here, and a row with a number is always a lesson: left out, every one after it would come too early.
+ */
+function isBreak({
+  head,
+  said,
+  subjects,
+  told,
+}: {
+  /** What the row says before its first day. */
+  head: readonly string[];
+  said: readonly string[];
+  subjects: readonly Subject[];
+  told: Told;
+}): boolean {
+  if (head.some((cell) => /\d/u.test(cell) && !SAYS_TIME.test(cell))) {
+    return false;
+  }
+
   const words = new Set(said.map((cell) => toWords(cell).join(" ")));
-  return words.size <= 1 && said.every((cell) => readCell(cell, subjects) === null);
+  const isNoSubject = said.every((cell) => readCell(cell, subjects) === null);
+  const length = said.length === 1 ? readLength(head, told) : 0;
+  return isNoSubject && words.size <= 1 && length !== null && length <= LONGEST_BREAK_MINUTES;
 }
 
 /**
@@ -173,11 +205,14 @@ export function readTimetable({
   language,
   subjects,
   text,
+  week,
 }: Told & {
   /** The times the table on the screen has, for one that numbers its lessons instead. */
   bells: readonly Bell[];
   subjects: readonly Subject[];
   text: string;
+  /** Which of the cycle's weeks it's for, from 1. */
+  week: number;
 }): ReadTimetable | null {
   const told = { cycle, language };
   const typed = toCells(text);
@@ -190,10 +225,12 @@ export function readTimetable({
   }
 
   const unread = new Set<string>();
+  const firstColumn = days[0]?.column;
+  const before = cycle.by === "week" ? (week - 1) * DAYS_PER_WEEK : 0;
 
   const lines = cells.slice(at + 1).filter((line) => {
     const said = days.flatMap(({ column }) => line[column] || []);
-    return !isBreak(said, subjects);
+    return !isBreak({ head: line.slice(0, firstColumn), said, subjects, told });
   });
 
   const rows: TimetableRow[] = [];
@@ -201,10 +238,9 @@ export function readTimetable({
   for (const line of lines) {
     const next = bells[rows.length] ?? getNextBell(rows);
     const minutes = toMinutes(next.ends) - toMinutes(next.starts);
-    const [first] = days;
 
     const time = line
-      .slice(0, first?.column)
+      .slice(0, firstColumn)
       .map((cell) => readBell({ cell, minutes, told }))
       .find((bell) => bell !== null);
 
@@ -216,7 +252,7 @@ export function readTimetable({
         unread.add(cell);
       }
 
-      return subject ? [[day, subject.id] as const] : [];
+      return subject ? [[before + day, subject.id] as const] : [];
     });
 
     rows.push({ ...(time ?? next), subjects: Object.fromEntries(has) });

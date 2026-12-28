@@ -3520,6 +3520,12 @@ msgid "The school’s"
 msgstr "The school’s"
 
 #: src/components/classes/subject-sheet.tsx
+#: src/components/marks/closed-mark-sheet.tsx
+msgctxt "SnN6HK"
+msgid "Someone else just changed it. Open it again."
+msgstr "Someone else just changed it. Open it again."
+
+#: src/components/classes/subject-sheet.tsx
 msgctxt "nP26i8"
 msgid "Who teaches it"
 msgstr "Who teaches it"
@@ -3629,6 +3635,11 @@ msgstr "Time"
 msgctxt "RdGReZ"
 msgid "Week {number, number}"
 msgstr "Week {number, number}"
+
+#: src/components/classes/timetable.tsx
+msgctxt "tBNRFd"
+msgid "Someone else just changed these hours. The table shows theirs."
+msgstr "Someone else just changed these hours. The table shows theirs."
 
 #. [button] One more line in a class's timetable.
 #: src/components/classes/timetable.tsx
@@ -6281,6 +6292,11 @@ msgctxt "e6M1Ti"
 msgid "until {day}"
 msgstr "until {day}"
 
+#: src/components/invite/family-rows.tsx
+msgctxt "lJ1RyC"
+msgid "Email {name} again"
+msgstr "Email {name} again"
+
 #: src/components/invite/invite-again.tsx
 #: src/components/people/people-list.tsx
 #: src/components/roles/role-people.tsx
@@ -6932,11 +6948,6 @@ msgstr "When results come out"
 msgctxt "6bo6PT"
 msgid "Changed. Both grades are kept."
 msgstr "Changed. Both grades are kept."
-
-#: src/components/marks/closed-mark-sheet.tsx
-msgctxt "SnN6HK"
-msgid "Someone else just changed it. Open it again."
-msgstr "Someone else just changed it. Open it again."
 
 #: src/components/marks/closed-mark-sheet.tsx
 #: src/components/marks/reports-screen.tsx
@@ -8487,11 +8498,6 @@ msgstr "Someone here already has that number."
 msgctxt "pP0_4a"
 msgid "The student logs in with that adult’s email. Change one of the two first."
 msgstr "The student logs in with that adult’s email. Change one of the two first."
-
-#: src/components/people/use-person-reasons.ts
-msgctxt "TryBa0"
-msgid "That’s the student’s own email. Write their family’s."
-msgstr "That’s the student’s own email. Write their family’s."
 
 #: src/components/people/use-person-reasons.ts
 msgctxt "mwVFSz"
@@ -15044,6 +15050,11 @@ msgstr "Test"
 msgctxt "vOCAcb"
 msgid "Only whoever leads the school can change this now."
 msgstr "Only whoever leads the school can change this now."
+
+#: src/lib/use-change.ts
+msgctxt "TryBa0"
+msgid "That’s the student’s own email. Write their family’s."
+msgstr "That’s the student’s own email. Write their family’s."
 
 #: src/lib/use-change.ts
 msgctxt "HGDRYF"

@@ -25,7 +25,7 @@ import { findStuck } from "./find-stuck";
 import { WORK_STATE_FIELDS, findWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
 import { readHandInTask } from "./hand-in-task";
 import { nameLessons } from "./name-lessons";
-import { findLatestTry } from "./work-decision";
+import { findLatestTry, findReadTry } from "./work-decision";
 
 /** Newest first, more than a class gets in a month. */
 const MOST_WORK = 60;
@@ -292,7 +292,7 @@ export const seeAssignment = defineSchoolRead({
         .filter(({ enrollmentId }) => owers?.has(enrollmentId) ?? true)
         .map(({ enrollmentId, name, personId }) => {
           const tries = works.filter((work) => work.enrollmentId === enrollmentId);
-          const latest = findLatestTry(tries);
+          const latest = row.kind === "test" ? findLatestTry(tries) : findReadTry(tries);
           const state = findWorkState({ asked: row, now, tries });
 
           const count = (verdict: string) =>

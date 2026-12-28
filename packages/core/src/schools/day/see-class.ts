@@ -15,7 +15,7 @@ import { hasFamilies } from "../schools/has-families";
 import { isToolOn } from "../settings/tools";
 import { readAlerts } from "./read-alerts";
 import { isTaughtBy } from "./taught-subjects";
-import { readTheirSubjects } from "./their-subjects";
+import { readTheirAreas } from "./their-subjects";
 
 export const shownNameSchema = z
   .object({
@@ -62,13 +62,15 @@ const classSchema = z.object({
       personId: z.string(),
     }),
   ),
-  /** The subjects this person teaches here, or all of them. */
+  /** The subjects this person teaches here, or all of them. Somebody with two jobs may do more in one than in another. */
   subjects: z.array(
     z.object({
       /** Whether the class was given any work in it, so there may be something to see. */
       hasWork: z.boolean(),
       id: z.string(),
       key: z.string(),
+      mayGiveWork: z.boolean(),
+      maySeeMarks: z.boolean(),
       name: localizedSchema,
     }),
   ),
@@ -126,15 +128,11 @@ export const seeClass = defineSchoolRead({
     const rules = yearRulesSchema.parse(row.year.rules);
     const { languages, subjects } = rules;
     const names = new Map(subjects.map(({ key, name }) => [key, name]));
-    const asked = { classId, db, now, personId: actor.personId, school };
     const isClosed = row.year.state === "closed";
 
-    const seeMarks = may("see", "marks") && isToolOn({ settings: school.settings, tool: "marks" });
-
     // None needs another, so they share a trip.
-    const [isTheirs, marksAre, students] = await Promise.all([
-      readTheirSubjects({ ...asked, area: "classes" }),
-      readTheirSubjects({ ...asked, area: "marks" }),
+    const [theirs, students] = await Promise.all([
+      readTheirAreas({ classId, db, now, personId: actor.personId, school }),
       listClassmates({
         db,
         school,
@@ -142,8 +140,26 @@ export const seeClass = defineSchoolRead({
       }),
     ]);
 
+    const hasMarks = isToolOn({ settings: school.settings, tool: "marks" });
+    const [isTheirs, isMarked] = [theirs({ area: "classes" }), theirs({ area: "marks" })];
+    const isGiven = theirs({ action: "change", area: "work" });
+    const isTaught = theirs({ action: "change", area: "teaching" });
+
     const inOrder = orderSubjects(row.subjects, rules);
     const nameOf = (key: string) => names.get(key) ?? { en: key };
+
+    const own = inOrder
+      .filter(({ id }) => isTheirs(id))
+      .map(({ assignments, id, subjectKey }) => ({
+        hasWork: assignments.length > 0,
+        id,
+        key: subjectKey,
+        mayGiveWork: !isClosed && may("change", "work") && isGiven(id),
+        maySeeMarks: hasMarks && may("see", "marks") && isMarked(id),
+        name: nameOf(subjectKey),
+      }));
+
+    const seeMarks = own.some(({ maySeeMarks }) => maySeeMarks);
     const isMe = ({ personId }: { personId: string }) => personId === actor.personId;
 
     const alerts = await readAlerts({ db, personIds: students.map(({ personId }) => personId) });
@@ -164,16 +180,16 @@ export const seeClass = defineSchoolRead({
             db,
             gradeKeys: row.gradeKeys,
             rules,
-            subjects: inOrder.filter(({ id }) => isTheirs(id)),
+            subjects: inOrder.filter(({ id }) => isTaught(id)),
           })),
         changeClass: !isClosed && may("change", "classes"),
-        giveWork: !isClosed && may("change", "work"),
+        giveWork: own.some(({ mayGiveWork }) => mayGiveWork),
         plan: !isClosed && may("change", "teaching"),
         seeAttendance: may("see", "attendance"),
         seeKeys: !isClosed && may("see", "keys"),
         seeLearning: hasLessons(school.plan) && may("see", "learning"),
         seeMarks,
-        seePapers: seeMarks && marksAre(""),
+        seePapers: seeMarks && isMarked(""),
         seeWork: may("see", "work"),
         writeFamilies: !isClosed && school.keepsRecords && may("change", "messages"),
       },
@@ -183,14 +199,7 @@ export const seeClass = defineSchoolRead({
         ...student,
         alerts: alerts.get(student.personId) ?? [],
       })),
-      subjects: inOrder
-        .filter(({ id }) => isTheirs(id))
-        .map(({ assignments, id, subjectKey }) => ({
-          hasWork: assignments.length > 0,
-          id,
-          key: subjectKey,
-          name: nameOf(subjectKey),
-        })),
+      subjects: own,
       taught: inOrder.map(({ id, roles: ofSubject, subjectKey }) => ({
         id,
         isMine: isTaughtBy({

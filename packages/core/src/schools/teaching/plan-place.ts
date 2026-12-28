@@ -44,6 +44,14 @@ export async function readPlannedClass({
   };
 }
 
+/**
+ * Keeps a class's hours as they are until what's planned on them is saved. Before any of its plans is held, as a
+ * change of its hours does, so neither waits for the other.
+ */
+export async function holdHours(db: SchoolsDb, classSubjectId: string): Promise<void> {
+  await db.execute(sql`SELECT id FROM class_subjects WHERE id = ${classSubjectId}::uuid FOR SHARE`);
+}
+
 /** Whether the class meets then. A holiday, or a time that isn't its own, takes no plan. */
 export function meetsAt({
   classDays: { calendar, rules },

@@ -5,6 +5,7 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { seeClass } from "../day/see-class";
 import { seeGrades } from "../marks/see-grades";
 import { seePerson } from "../people/see-person";
 import { giveRole, leaveStaff } from "../roles/staff-roles";
@@ -53,6 +54,40 @@ async function readTaught(school: School, name: readonly [string, string]) {
 }
 
 describe("what one of the staff teaches", () => {
+  it("says which subjects are theirs to teach, for whoever only looks at the rest", async () => {
+    const nadia = await userFixture();
+    const name = ["Nadia", "Yoon"] as const;
+
+    const school = await makeOneSchool({
+      classes: CLASSES,
+      staff: [
+        { email: nadia.email, name, place: { inClass: "6A", subject: "art" }, role: "teacher" },
+      ],
+    });
+
+    // The whole school is hers as its counselor, whose job sees every class and grades none.
+    await school.within((db) =>
+      db
+        .insert(tables.schoolRoles)
+        .values({ personId: school.personId(name), reach: "school", role: "counselor" })
+        .returning()
+        .then(foundRow),
+    );
+
+    await signInToSchool(nadia, new Date());
+
+    await expect(askSchool(seeClass, { classId: school.classId("6A") })).resolves.toMatchObject({
+      data: {
+        may: { giveWork: true, seeMarks: true },
+        subjects: [
+          { key: "math", mayGiveWork: false, maySeeMarks: false },
+          { key: "art", mayGiveWork: true, maySeeMarks: true },
+        ],
+      },
+      status: "ready",
+    });
+  });
+
   it("leaves a subject to the teacher named for it, for whoever has the rest of the class", async () => {
     const theo = await userFixture();
 
@@ -75,6 +110,20 @@ describe("what one of the staff teaches", () => {
 
       return [math?.status, art?.status];
     };
+
+    await expect(openGrades()).resolves.toStrictEqual(["notFound", "ready"]);
+
+    // Standing in for its teacher gives what that job does, which is no grades.
+    await school.signInAgain();
+
+    await expect(
+      changeSchool(giveRole, {
+        places: [{ classId: school.classId("6A"), classSubjectId: school.subjectId("6A", "math") }],
+        role: "substitute",
+        schoolId: school.schoolId,
+        who: { personId: school.personId(THEO) },
+      }),
+    ).resolves.toMatchObject({ status: "ready" });
 
     await expect(openGrades()).resolves.toStrictEqual(["notFound", "ready"]);
 
@@ -128,6 +177,7 @@ describe("what one of the staff teaches", () => {
               {
                 classSubjectId: school.subjectId("6A", subject),
                 meets: [{ day: 1, ends: "09:50", starts: "09:00" }],
+                was: [],
               },
             ],
           });
@@ -161,7 +211,7 @@ describe("what one of the staff teaches", () => {
 
     const setArt = await changeSchool(setClassHours, {
       classId: school.classId("6A"),
-      hours: [{ classSubjectId: school.subjectId("6A", "art"), meets: [] }],
+      hours: [{ classSubjectId: school.subjectId("6A", "art"), meets: [], was: [] }],
     });
 
     expect(setArt.status).toBe("refused");

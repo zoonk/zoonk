@@ -73,6 +73,7 @@ function Days({
 
 /** "She won't come tomorrow", said before anybody has to ask: by a family, or by whoever answered its call. */
 export function TellAbsence({
+  firstDay,
   here = null,
   isStaff = false,
   name,
@@ -80,6 +81,8 @@ export function TellAbsence({
   startsOpen = false,
   today,
 }: {
+  /** The day it's most likely about. Today when it's left out. */
+  firstDay?: string;
   here?: HereToday | null;
   isStaff?: boolean;
   name: string;
@@ -91,8 +94,8 @@ export function TellAbsence({
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(startsOpen);
   const [reason, setReason] = useState<"later" | "other" | "sick">("sick");
-  const [startsOn, setStartsOn] = useState(today);
-  const [endsOn, setEndsOn] = useState(today);
+  const [startsOn, setStartsOn] = useState(firstDay ?? today);
+  const [endsOn, setEndsOn] = useState(firstDay ?? today);
   const [said, setSaid] = useState("");
 
   const router = useRouter();

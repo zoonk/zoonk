@@ -191,14 +191,14 @@ describe("classes", () => {
 
     await changeSchool(setClassHours, {
       classId: first.classId("6A"),
-      hours: [{ classSubjectId: first.subjectId("6A", "math"), meets: nine }],
+      hours: [{ classSubjectId: first.subjectId("6A", "math"), meets: nine, was: [] }],
     });
 
     const second = await makeOneSchool({ classes: CLASSES, staff });
 
     await changeSchool(setClassHours, {
       classId: second.classId("6A"),
-      hours: [{ classSubjectId: second.subjectId("6A", "math"), meets: nine }],
+      hours: [{ classSubjectId: second.subjectId("6A", "math"), meets: nine, was: [] }],
     });
 
     const setup = await askSchool(seeClassSetup, { classId: second.classId("6A") });

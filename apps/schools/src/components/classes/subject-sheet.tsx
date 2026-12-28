@@ -4,7 +4,9 @@ import { FormSheet } from "@/components/app/form-sheet";
 import { removeSubjectAction, saveSubjectAction } from "@/lib/class-actions";
 import { useChange } from "@/lib/use-change";
 import { getUsualMinutes, readHours, writeHours } from "@zoonk/core/schools/classes/class-hours";
+import { isSameHours } from "@zoonk/core/schools/classes/class-timetable";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
@@ -77,7 +79,20 @@ export function SubjectSheet({
   const locale = useAppLocale();
   const teacherId = useId();
   const teacherWhy = useTeacherWhy();
-  const { change, pending } = useChange();
+  const router = useRouter();
+
+  const { change, pending } = useChange(
+    {},
+    {
+      onRefused: {
+        changedMeanwhile: () => {
+          onClose();
+          router.refresh();
+        },
+      },
+    },
+  );
+
   const { change: remove, pending: removing } = useChange();
   const [teacher, setTeacher] = useState(subject.teacher?.id ?? NOBODY);
 
@@ -108,7 +123,7 @@ export function SubjectSheet({
   const isTaught = subject.teacher !== null;
 
   function save() {
-    const hasNewHours = JSON.stringify(read.meets) !== JSON.stringify(subject.meets);
+    const hasNewHours = !isSameHours(read.meets, subject.meets);
     const hasNewTeacher = teacher !== (subject.teacher?.id ?? NOBODY);
     const classSubjectId = subject.id;
 
@@ -121,7 +136,9 @@ export function SubjectSheet({
 
     return saveSubjectAction({
       curricula: followed,
-      hours: hasNewHours ? { classId, hours: [{ classSubjectId, meets: read.meets }] } : undefined,
+      hours: hasNewHours
+        ? { classId, hours: [{ classSubjectId, meets: read.meets, was: subject.meets }] }
+        : undefined,
       teacher: hasNewTeacher ? { classSubjectId, personId: teacher || null } : undefined,
     });
   }
@@ -131,7 +148,15 @@ export function SubjectSheet({
       busy={pending}
       canSave={read.unread.length === 0}
       onClose={onClose}
-      onSubmit={() => change(save, { onDone: onClose, why: teacherWhy })}
+      onSubmit={() =>
+        change(save, {
+          onDone: onClose,
+          why: {
+            ...teacherWhy,
+            changedMeanwhile: t("Someone else just changed it. Open it again."),
+          },
+        })
+      }
       title={subject.name}
     >
       <HoursField cycle={cycle} onChange={setText} read={read} text={text} />

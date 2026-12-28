@@ -7,6 +7,7 @@ import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { NAME_PARTS, getFullName } from "../day/shown-name";
 import { pickLanguage } from "../messages/read-message";
+import { isChildsEmail } from "../people/student-emails";
 import { JOB_COLUMNS, jobSchema, nameJobs } from "../roles/jobs";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
@@ -14,7 +15,7 @@ import { findSchoolPlace } from "../schools/school-place";
 import { claimEmails } from "./claim-emails";
 import { findEmail } from "./find-email";
 import { keepEmail } from "./keep-email";
-import { invitedSchema, listOpenInvitations, makeInvitations } from "./make-invitations";
+import { invitedSchema, isUnsent, listOpenInvitations, makeInvitations } from "./make-invitations";
 import { listHandedOver } from "./may-go-home";
 
 /** A large school's whole staff at once. */
@@ -60,7 +61,7 @@ type NotIn = Parameters<typeof getFullName>[0] & { id: string };
 
 /** What's said of anybody who can't sign in yet. */
 function toInvite(person: NotIn, keys: Awaited<ReturnType<typeof listOpenInvitations>>) {
-  const endsAt = keys.find(({ personId }) => personId === person.id)?.endsAt;
+  const endsAt = keys.find((key) => key.personId === person.id && !isUnsent(key))?.endsAt;
   return { name: getFullName(person), personId: person.id, until: endsAt?.toISOString() ?? null };
 }
 
@@ -142,16 +143,17 @@ export const inviteStaff = defineSchoolChange({
     // Whoever holds the code gets everything that person's roles open.
     mustHaveTheirRoles({ may, people, school });
 
-    if (toEmail.length > 0 && !school.isConfirmed) {
-      await claimEmails(db, { count: toEmail.length, personId: actor.personId });
-    }
-
     for (const { contacts, id } of toEmail) {
-      const email = emails[id] ?? null;
+      const email = emails[id] ?? "";
 
       // It's how to reach them from now on, in place of one that didn't.
       if (!contacts.some(({ address }) => address === email)) {
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        if (await isChildsEmail(db, { address: email, adultId: id })) {
+          return refuse("studentEmail");
+        }
+
+        // oxlint-disable-next-line no-await-in-loop -- See above.
         await keepEmail({ db, email, personId: id });
       }
     }
@@ -166,6 +168,13 @@ export const inviteStaff = defineSchoolChange({
         name: getFullName(person),
         roles: person.roles.map(({ role }) => role),
       })),
+    });
+
+    await claimEmails({
+      count: invited.filter(({ isOnItsWay, personId }) => emails[personId] && !isOnItsWay).length,
+      db,
+      personId: actor.personId,
+      school,
     });
 
     return {
@@ -254,10 +263,6 @@ export const inviteFamilies = defineSchoolChange({
       return isAsked && (email || !byEmail) ? [{ ...person, email }] : [];
     });
 
-    if (byEmail && people.length > 0 && !school.isConfirmed) {
-      await claimEmails(db, { count: people.length, personId: actor.personId });
-    }
-
     const invited = await makeInvitations({
       db,
       isNew,
@@ -268,6 +273,13 @@ export const inviteFamilies = defineSchoolChange({
         name: getFullName(person),
         roles: [],
       })),
+    });
+
+    await claimEmails({
+      count: byEmail ? invited.filter(({ isOnItsWay }) => !isOnItsWay).length : 0,
+      db,
+      personId: actor.personId,
+      school,
     });
 
     return {

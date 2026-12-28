@@ -9,7 +9,7 @@ import { byClassName } from "../classes/class-order";
 import { getFullName } from "../day/shown-name";
 import { liveRole } from "../roles/role-rules";
 import { findEmail } from "./find-email";
-import { listOpenInvitations } from "./make-invitations";
+import { isUnsent, listOpenInvitations } from "./make-invitations";
 import { listHandedOver } from "./may-go-home";
 
 const adultSchema = z.object({
@@ -90,7 +90,11 @@ export const seeClassFamilies = defineSchoolRead({
     ];
 
     const keys = await listOpenInvitations({ db, now, personIds: out.map(({ id }) => id) });
-    const untilOf = new Map(keys.map(({ endsAt, personId }) => [personId, endsAt]));
+
+    const untilOf = new Map(
+      keys.filter((key) => !isUnsent(key)).map(({ endsAt, personId }) => [personId, endsAt]),
+    );
+
     const handedOver = await listHandedOver(db, out);
 
     return students.map(({ name, wholeId }) => ({

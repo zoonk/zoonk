@@ -139,14 +139,16 @@ async function Conversations({ child, shown = NONE, timeZone }: ChildProps) {
 /** What a parent comes to know of one child: the days, the marks, who to write to and what the school has of them. */
 export async function ChildParts({ child, shown, timeZone }: ChildProps) {
   const t = await getExtracted();
-  const { id, name, saidAway, today } = child;
+  const { id, name, nextClassDay, saidAway, today } = child;
 
   return (
     <>
       <StudentDays personId={id}>
-        <div className="flex flex-col sm:items-start">
-          <TellAbsence name={name} personId={id} today={today.day} />
-        </div>
+        {nextClassDay && (
+          <div className="flex flex-col sm:items-start">
+            <TellAbsence firstDay={nextClassDay} name={name} personId={id} today={today.day} />
+          </div>
+        )}
         {saidAway.length > 0 && <SaidAway days={saidAway} personId={id} today={today.day} />}
       </StudentDays>
       <Marks child={child} />

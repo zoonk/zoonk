@@ -41,21 +41,17 @@ function Crest({ color, crest, initials }: CutCardsProps["school"]) {
   );
 }
 
-function Typed({ card }: { card: CutCard }) {
-  return "steps" in card ? (
+/** What's typed, side by side under everything else, as on a boarding pass. */
+function Steps({ steps }: { steps: readonly { label: string; value: string }[] }) {
+  return (
     <dl>
-      {card.steps.map(({ label, value }) => (
+      {steps.map(({ label, value }) => (
         <div key={label}>
           <dt>{label}</dt>
           <dd>{value}</dd>
         </div>
       ))}
     </dl>
-  ) : (
-    <p>
-      {card.detail && <em>{card.detail}</em>}
-      <b>{card.code}</b>
-    </p>
   );
 }
 
@@ -73,9 +69,15 @@ function Card({ card, school }: { card: CutCard; school: CutCardsProps["school"]
         <strong>{name}</strong>
         <div>
           {address && <small>{address}</small>}
-          <Typed card={card} />
+          {"code" in card && (
+            <p>
+              {card.detail && <em>{card.detail}</em>}
+              <b>{card.code}</b>
+            </p>
+          )}
         </div>
       </div>
+      {"steps" in card && <Steps steps={card.steps} />}
     </li>
   );
 }

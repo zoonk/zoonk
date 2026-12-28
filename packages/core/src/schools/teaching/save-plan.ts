@@ -17,6 +17,7 @@ import {
   type PlanPlace,
   aboutPlan,
   gradeKeySchema,
+  holdHours,
   holdSession,
   lockPlan,
   meetsAt,
@@ -95,6 +96,7 @@ export const savePlans = defineSchoolChange({
   /** `revisions`: the count each one's next change names, in the same order. */
   output: z.object({ revisions: z.array(z.int()), sessionIds: z.array(uuidSchema()) }),
   run: async ({ actor, db, loaded, now }, { classSubjectId, gradeKey, plans }) => {
+    await holdHours(db, classSubjectId);
     const { classDays, gradeKeys, subject } = await readPlannedClass({ classSubjectId, db });
     const grades = gradeKey === null ? gradeKeys : [gradeKey];
 
@@ -219,7 +221,12 @@ export const movePlan = defineSchoolChange({
   name: "movePlan",
   output: z.object({}),
   run: async ({ db, now, school }, { itemId, sessionId, to }) => {
-    const { classSubjectId, day, gradeKey, slot } = await lockItem({ db, itemId, sessionId });
+    const { classSubjectId } = await db.query.classSessions
+      .findFirst({ columns: { classSubjectId: true }, where: { id: sessionId } })
+      .then(foundRow);
+
+    await holdHours(db, classSubjectId);
+    const { day, gradeKey, slot } = await lockItem({ db, itemId, sessionId });
     const { classDays, subject } = await readPlannedClass({ classSubjectId, db });
     const from: PlanPlace = { day: toIsoDay(day), slot };
 

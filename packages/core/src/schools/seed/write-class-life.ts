@@ -83,10 +83,11 @@ async function writeAttendance({
 
   // Once a day or in every lesson, as its place asks.
   const rolls = days.flatMap((day) =>
-    listRollSlots({ calendar, date: day, grade, rules, subjects }).map(({ slot }) => ({
+    listRollSlots({ calendar, date: day, grade, rules, subjects }).map((roll) => ({
+      classSubjectId: roll.classSubjectId,
       day,
-      id: seededId(key, "roll", name, day, String(slot)),
-      slot,
+      id: seededId(key, "roll", name, day, String(roll.slot)),
+      slot: roll.slot,
     })),
   );
 
@@ -97,8 +98,9 @@ async function writeAttendance({
     await db
       .insert(tables.attendanceRolls)
       .values(
-        rolls.map(({ day, id, slot }) => ({
+        rolls.map(({ classSubjectId, day, id, slot }) => ({
           classId,
+          classSubjectId,
           day: new Date(day),
           expected,
           id,

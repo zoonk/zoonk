@@ -143,7 +143,7 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   })),
   setClassHours: everywhere(CLASS_KEEPERS, ({ classId, classSubjectId }) => ({
     classId,
-    hours: [{ classSubjectId, meets: [{ day: 1, ends: "09:50", starts: "09:00" }] }],
+    hours: [{ classSubjectId, meets: [], was: [] }],
   })),
   setClassTeacher: everywhere(CLASS_KEEPERS, ({ classId }, { home, staffId }) => ({
     classId,

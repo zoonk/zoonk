@@ -2,6 +2,7 @@ import "server-only";
 import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb, besideSchools } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 
 /**
  * More than the staff of a large school. Anybody can open one, so until our team knows who answers for it this is all
@@ -13,10 +14,21 @@ const MOST_UNCONFIRMED = 200;
  * Counts emails before they go, for a school nobody confirmed. The others of whoever sends count too, so opening many
  * schools sends no more than one does.
  */
-export async function claimEmails(
-  db: SchoolsDb,
-  { count, personId }: { count: number; personId: string },
-): Promise<void> {
+export async function claimEmails({
+  count,
+  db,
+  personId,
+  school,
+}: {
+  count: number;
+  db: SchoolsDb;
+  personId: string;
+  school: Pick<SchoolFacts, "isConfirmed">;
+}): Promise<void> {
+  if (count === 0 || school.isConfirmed) {
+    return;
+  }
+
   await besideSchools(db, async (tx) => {
     const { schoolId, userId } = foundRow(
       await tx.query.schoolLogins.findFirst({

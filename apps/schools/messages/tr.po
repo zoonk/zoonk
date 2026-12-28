@@ -3520,6 +3520,12 @@ msgid "The school’s"
 msgstr "Okulunki"
 
 #: src/components/classes/subject-sheet.tsx
+#: src/components/marks/closed-mark-sheet.tsx
+msgctxt "SnN6HK"
+msgid "Someone else just changed it. Open it again."
+msgstr "Az önce başka biri değiştirdi. Yeniden açın."
+
+#: src/components/classes/subject-sheet.tsx
 msgctxt "nP26i8"
 msgid "Who teaches it"
 msgstr "Dersi kim veriyor"
@@ -3629,6 +3635,11 @@ msgstr "Saat"
 msgctxt "RdGReZ"
 msgid "Week {number, number}"
 msgstr "{number, number}. hafta"
+
+#: src/components/classes/timetable.tsx
+msgctxt "tBNRFd"
+msgid "Someone else just changed these hours. The table shows theirs."
+msgstr "Bu saatleri az önce başka biri değiştirdi. Tablo onunkileri gösteriyor."
 
 #. [button] One more line in a class's timetable.
 #: src/components/classes/timetable.tsx
@@ -6281,6 +6292,11 @@ msgctxt "e6M1Ti"
 msgid "until {day}"
 msgstr "son gün {day}"
 
+#: src/components/invite/family-rows.tsx
+msgctxt "lJ1RyC"
+msgid "Email {name} again"
+msgstr "{name} kişisine yeniden e-posta gönder"
+
 #: src/components/invite/invite-again.tsx
 #: src/components/people/people-list.tsx
 #: src/components/roles/role-people.tsx
@@ -6932,11 +6948,6 @@ msgstr "Sonuçlar ne zaman açıklanır"
 msgctxt "6bo6PT"
 msgid "Changed. Both grades are kept."
 msgstr "Değiştirildi. İki not da saklanıyor."
-
-#: src/components/marks/closed-mark-sheet.tsx
-msgctxt "SnN6HK"
-msgid "Someone else just changed it. Open it again."
-msgstr "Az önce başka biri değiştirdi. Yeniden açın."
 
 #: src/components/marks/closed-mark-sheet.tsx
 #: src/components/marks/reports-screen.tsx
@@ -8487,11 +8498,6 @@ msgstr "Bu numara burada başka birinde var."
 msgctxt "pP0_4a"
 msgid "The student logs in with that adult’s email. Change one of the two first."
 msgstr "Öğrenci bu yetişkinin e-posta adresiyle giriş yapıyor. Önce bu iki adresten birini değiştirin."
-
-#: src/components/people/use-person-reasons.ts
-msgctxt "TryBa0"
-msgid "That’s the student’s own email. Write their family’s."
-msgstr "Bu, öğrencinin kendi e-posta adresi. Ailesinin adresini yazın."
 
 #: src/components/people/use-person-reasons.ts
 msgctxt "mwVFSz"
@@ -15044,6 +15050,11 @@ msgstr "Sınav"
 msgctxt "vOCAcb"
 msgid "Only whoever leads the school can change this now."
 msgstr "Bunu artık yalnızca okulu yöneten kişi değiştirebilir."
+
+#: src/lib/use-change.ts
+msgctxt "TryBa0"
+msgid "That’s the student’s own email. Write their family’s."
+msgstr "Bu, öğrencinin kendi e-posta adresi. Ailesinin adresini yazın."
 
 #: src/lib/use-change.ts
 msgctxt "HGDRYF"

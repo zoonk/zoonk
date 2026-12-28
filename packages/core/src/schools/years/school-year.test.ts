@@ -163,7 +163,7 @@ describe("a school's year", () => {
     await expect(
       changeSchool(setClassHours, {
         classId: school.classId("Ring 7"),
-        hours: [{ classSubjectId: school.subjectId("Ring 7", "sea"), meets: [] }],
+        hours: [{ classSubjectId: school.subjectId("Ring 7", "sea"), meets: [], was: [] }],
       }),
     ).resolves.toStrictEqual({ reason: "yearClosed", status: "refused" });
 
@@ -683,7 +683,7 @@ describe("a school's year", () => {
     const setHours = (day: number) =>
       changeSchool(setClassHours, {
         classId: school.classId("6A"),
-        hours: [{ classSubjectId, meets: [{ day, ...nine }] }],
+        hours: [{ classSubjectId, meets: [{ day, ...nine }], was: [] }],
       });
 
     await ready(setHours(1));

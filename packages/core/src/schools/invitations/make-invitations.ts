@@ -1,6 +1,6 @@
 import "server-only";
-import { type SchoolKey, eq, tables } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type SchoolKey, eq, matching, tables } from "@zoonk/db";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { deriveCode, makeKeyLink } from "../keys/derive-key";
@@ -9,13 +9,19 @@ import { listCodeWays } from "./holder-code";
 import { type Offers, readOffers } from "./offers";
 
 const INVITATION_DAYS = 14;
+/** Pressed again this soon, it's the same press: a lost answer, or two people at once. */
+const SAME_PRESS_MS = 2 * MS_PER_MINUTE;
 
 export const invitedSchema = z.object({
   code: z.string(),
+  /** It was just emailed to the same address, so it isn't sent again. */
+  isOnItsWay: z.boolean(),
   link: z.string(),
   name: z.string(),
   personId: z.string(),
   until: z.iso.datetime(),
+  /** This very code went by email before, whenever that was. */
+  wasEmailed: z.boolean(),
 });
 
 export type Invited = z.infer<typeof invitedSchema>;
@@ -28,6 +34,11 @@ type Invitee = {
   /** The jobs they have here. */
   roles: readonly string[];
 };
+
+/** Made to go by email, and it didn't: whoever it's for has nothing yet, so they're still to invite. */
+export function isUnsent({ emailedAt, offers }: Pick<SchoolKey, "emailedAt" | "offers">): boolean {
+  return readOffers(offers).emailedTo !== null && emailedAt === null;
+}
 
 /** Live codes that still open. One made for a phone or address that stopped since is over. */
 export async function listOpenInvitations({
@@ -112,6 +123,42 @@ async function addressKeys({
   }
 }
 
+/** Claims each email before it goes, so one press sent twice, or by two people at once, is one email. */
+async function claimSending({
+  db,
+  keys,
+  now,
+  people,
+}: {
+  db: SchoolsDb;
+  keys: readonly SchoolKey[];
+  now: Date;
+  people: readonly Invitee[];
+}): Promise<Set<string>> {
+  const asked = new Set(people.flatMap(({ email, id }) => (email ? [id] : [])));
+  const ids = keys.flatMap(({ id, personId }) => (personId && asked.has(personId) ? [id] : []));
+
+  if (ids.length === 0) {
+    return new Set();
+  }
+
+  const claimed = await db
+    .update(tables.schoolKeys)
+    .set({ emailedAt: now })
+    .where(
+      matching.schoolKeys({
+        OR: [
+          { emailedAt: { isNull: true } },
+          { emailedAt: { lt: new Date(now.getTime() - SAME_PRESS_MS) } },
+        ],
+        id: { in: ids },
+      }),
+    )
+    .returning({ id: tables.schoolKeys.id });
+
+  return new Set(claimed.map(({ id }) => id));
+}
+
 /** The same code while it lasts, so a page printed twice is one page. */
 export async function makeInvitations({
   db,
@@ -149,18 +196,21 @@ export async function makeInvitations({
   await ensureKeys({ db, endsAt, kind: "invitation", now, owners });
   const keys = await listLiveKeys({ db, kind: "invitation", now, owners });
   await addressKeys({ db, keys, people });
+  const sending = await claimSending({ db, keys, now, people });
 
-  return people.flatMap(({ id, name }) => {
+  return people.flatMap(({ email, id, name }) => {
     const key = keys.find(({ personId }) => personId === id);
 
     return key?.endsAt
       ? [
           {
             code: deriveCode(key),
+            isOnItsWay: Boolean(email) && !sending.has(key.id),
             link: makeKeyLink(key),
             name,
             personId: id,
             until: key.endsAt.toISOString(),
+            wasEmailed: key.emailedAt !== null,
           },
         ]
       : [];

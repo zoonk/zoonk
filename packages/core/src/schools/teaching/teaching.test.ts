@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { WEDNESDAY, classAt, makeMathTeacher } from "../_test-utils/math-teacher";
+import { HOURS, WEDNESDAY, classAt, makeMathTeacher } from "../_test-utils/math-teacher";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { setSettings } from "../_test-utils/set-settings";
 import { ready } from "../_test-utils/test-school";
@@ -106,6 +106,30 @@ describe("a teacher's plans", () => {
     vi.useRealTimers();
   });
 
+  it("keep their order when only the first one has to move", async () => {
+    const { classSubjectId, items, plan, planOne, school, signInTeacher } = await makeMathTeacher();
+    await planOne(MONDAY);
+    await ready(plan(WEDNESDAY, items.second, null));
+    await school.signInAgain();
+
+    // Mondays are gone, and what was on one takes Wednesday from what comes after it.
+    await ready(
+      changeSchool(setClassHours, {
+        classId: school.classId("6A"),
+        hours: [{ classSubjectId, meets: [classAt(3), classAt(5)], was: HOURS }],
+      }),
+    );
+
+    await signInTeacher();
+    const { classes } = await readWeek({ day: MONDAY, firstWeekday: 1 });
+
+    expect(
+      classes
+        .filter(({ planned }) => planned !== null)
+        .map(({ itemIds, time }) => [time.day, ...itemIds].join(" ")),
+    ).toStrictEqual([`${WEDNESDAY} ${items.first}`, `${FRIDAY} ${items.second}`]);
+  });
+
   it("go with the class to its new hours, in their order, and leave what was taught where it was", async () => {
     const { classSubjectId, items, plan, planOne, school, signInTeacher } = await makeMathTeacher();
     await planOne(MONDAY);
@@ -128,7 +152,7 @@ describe("a teacher's plans", () => {
     await ready(
       changeSchool(setClassHours, {
         classId: school.classId("6A"),
-        hours: [{ classSubjectId, meets: [classAt(2), classAt(4)] }],
+        hours: [{ classSubjectId, meets: [classAt(2), classAt(4)], was: HOURS }],
       }),
     );
 

@@ -7,6 +7,8 @@ import { useChange } from "@/lib/use-change";
 import {
   type TimetableRow,
   getNextBell,
+  isSameHours,
+  joinTimetables,
   listTimetableDays,
   makeEmptyTimetable,
   toSubjectMeets,
@@ -65,33 +67,44 @@ export function Timetable({ schoolClass }: { schoolClass: ClassView }) {
   const t = useExtracted();
   const language = useAppLocale();
   const router = useRouter();
-  const { change, pending } = useChange();
   const { bells, cycle, id: classId, name, subjects, week: weekDays } = schoolClass;
   const [week, setWeek] = useState(1);
   const [unread, setUnread] = useState<string[]>([]);
+  /** Null until something is changed, so it's always what's saved until then. */
+  const [edited, setEdited] = useState(() => unsaved.get(classId) ?? null);
 
-  const saved = toTimetable(subjects);
-  const subjectIds = subjects.map(({ id }) => id);
-
-  const [rows, setRows] = useState(
-    () => unsaved.get(classId) ?? (saved.length > 0 ? saved : makeEmptyTimetable(bells)),
+  const { change, pending } = useChange(
+    { changedMeanwhile: t("Someone else just changed these hours. The table shows theirs.") },
+    {
+      onRefused: {
+        changedMeanwhile: () => {
+          unsaved.delete(classId);
+          setEdited(null);
+          router.refresh();
+        },
+      },
+    },
   );
 
-  const before = toSubjectMeets({ rows: saved, subjectIds });
+  const saved = toTimetable(subjects);
+  const rows = edited ?? (saved.length > 0 ? saved : makeEmptyTimetable(bells));
 
-  const hours = toSubjectMeets({ rows, subjectIds }).filter(
-    ({ meets }, index) => JSON.stringify(meets) !== JSON.stringify(before[index]?.meets),
+  const hours = toSubjectMeets({ rows, subjectIds: subjects.map(({ id }) => id) }).flatMap(
+    ({ classSubjectId, meets }) => {
+      const was = subjects.find(({ id }) => id === classSubjectId)?.meets ?? [];
+      return isSameHours(meets, was) ? [] : [{ classSubjectId, meets, was }];
+    },
   );
 
   const days = listTimetableDays({ cycle, language, rows, week, weekDays });
-  const isEmpty = rows.every((row) => Object.values(row.subjects).every((one) => !one));
+  const isEmpty = rows.every((row) => days.every(({ day }) => !row.subjects[day]));
   const hasWrongTime = rows.some(({ ends, starts }) => ends <= starts);
 
   useAskBeforeLeaving(() => hours.length > 0 && !pending);
 
   const put = (next: TimetableRow[]) => {
     unsaved.set(classId, next);
-    setRows(next);
+    setEdited(next);
   };
 
   const save = () =>
@@ -110,10 +123,11 @@ export function Timetable({ schoolClass }: { schoolClass: ClassView }) {
             dayNames={days.map((day) => day.name)}
             onRead={(read) => {
               setUnread(read.unread);
-              put(read.rows);
+              put(joinTimetables(rows, read.rows));
             }}
             rows={rows}
             schoolClass={schoolClass}
+            week={week}
           />
         )}
         {unread.length > 0 && (

@@ -71,13 +71,15 @@ async function listGivePaths({
 }): Promise<Map<string, GivePath>> {
   const seen = await getClass({ classId });
 
-  if (seen.status !== "ready" || !seen.data.may.giveWork) {
+  if (seen.status !== "ready") {
     return new Map();
   }
 
   const paths = await Promise.all(
     subjects.map(async ({ key, toLearn }) => {
-      const classSubjectId = seen.data.subjects.find((subject) => subject.key === key)?.id;
+      const classSubjectId = seen.data.subjects.find(
+        (subject) => subject.key === key && subject.mayGiveWork,
+      )?.id;
 
       if (!classSubjectId || toLearn.length === 0) {
         return [];

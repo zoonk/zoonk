@@ -107,15 +107,13 @@ async function Give({ params, searchParams }: Props) {
     return <SignInGate next={getGivePath({ classId })} />;
   }
 
-  const { hasLessons, may, name, subjects } = readyOrMissing(seen);
+  const { hasLessons, name, ...schoolClass } = readyOrMissing(seen);
+  const subjects = schoolClass.subjects.filter(({ mayGiveWork }) => mayGiveWork);
   const asked = readId(query.subject);
-  const subject = subjects.find(({ id }) => id === asked) ?? subjects[0];
 
-  if (!may.giveWork || !subject) {
-    notFound();
-  }
+  const { id: classSubjectId } =
+    subjects.find(({ id }) => id === asked) ?? subjects[0] ?? notFound();
 
-  const classSubjectId = subject.id;
   const [lessonId, skillId] = [readId(query.lesson), readId(query.skill)];
   const textId = readId(query.text);
   const taskId = readId(query.task);

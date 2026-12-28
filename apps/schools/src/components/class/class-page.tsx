@@ -139,7 +139,10 @@ export async function ClassPage({
           {may.seeMarks && words && (
             <PageTab
               current={tab === "grades"}
-              href={getGradesPath({ classId: id, subjectId: subjects[0]?.id })}
+              href={getGradesPath({
+                classId: id,
+                subjectId: subjects.find(({ maySeeMarks }) => maySeeMarks)?.id,
+              })}
             >
               {words.marks}
             </PageTab>

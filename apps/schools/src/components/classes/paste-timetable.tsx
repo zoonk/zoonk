@@ -17,11 +17,14 @@ export function PasteTimetable({
   onRead,
   rows,
   schoolClass: { cycle, subjects },
+  week,
 }: {
   dayNames: readonly string[];
   onRead: (read: ReadTimetable) => void;
   rows: readonly TimetableRow[];
   schoolClass: Pick<ClassView, "cycle" | "subjects">;
+  /** Which of the cycle's weeks is on the screen. */
+  week: number;
 }) {
   const t = useExtracted();
   const language = useAppLocale();
@@ -42,7 +45,7 @@ export function PasteTimetable({
   ];
 
   function read(typed: string) {
-    const found = readTimetable({ bells: rows, cycle, language, subjects, text: typed });
+    const found = readTimetable({ bells: rows, cycle, language, subjects, text: typed, week });
 
     if (found && found.rows.length > 0) {
       onRead(found);

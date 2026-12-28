@@ -1027,34 +1027,47 @@
     letter-spacing: 0.4mm;
   }
 
-  small:has(+ dl) {
-    margin-bottom: 2mm;
-    text-align: start;
+  li:has(dl) {
+    flex-wrap: wrap;
+    align-content: space-between;
+    row-gap: 0;
+
+    [data-slot="qr-code"] {
+      width: 27mm;
+      height: 27mm;
+    }
+
+    > div {
+      height: 27mm;
+      padding-block: 1mm;
+    }
+
+    small {
+      margin: 0;
+      text-align: start;
+    }
   }
 
   dl {
-    display: grid;
-    gap: 0.8mm;
-    margin: 0;
-  }
-
-  dl > div {
     display: flex;
-    align-items: baseline;
+    flex: 1 0 100%;
     justify-content: space-between;
-    gap: 2mm;
+    gap: 3mm;
+    margin: 0;
   }
 
   dt {
-    font-size: 7.5pt;
+    font-size: 7pt;
   }
 
   dd {
-    margin: 0;
+    margin: 0.6mm 0 0;
     font-family: var(--print-mono);
-    font-size: 10.5pt;
-    line-height: 1.1;
-    letter-spacing: 0.4mm;
+    font-size: 12pt;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.3mm;
+    white-space: nowrap;
   }
 }
 

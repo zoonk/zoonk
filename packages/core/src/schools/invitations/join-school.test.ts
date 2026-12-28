@@ -3,10 +3,13 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { addPerson } from "../_test-utils/add-person";
+import { makeOneSchool } from "../_test-utils/one-school";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { type Account, signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
+import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { saveStudentEmails } from "../people/student-emails";
 import { saveRole, seeRoles } from "../roles/school-roles";
 import { giveRole } from "../roles/staff-roles";
 import { seeClassFamilies } from "./class-families";
@@ -350,6 +353,32 @@ describe("an invitation", () => {
     });
 
     await expect(world.as("principal", invite)).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("never goes to the email a child logs in with, for a parent who works there", async () => {
+    const theo = ["Theo", "Park"] as const;
+    const ava = ["Ava", "Park"] as const;
+
+    const school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [ava], subjects: ["math"] }],
+      families: [{ children: [{ maySee: true, name: ava }], name: theo, relation: "father" }],
+      staff: [{ name: theo, place: { inClass: "6A" }, role: "teacher" }],
+    });
+
+    const email = `ava-${school.schoolId}@example.com`;
+
+    await ready(changeSchool(saveStudentEmails, { emails: email, personId: school.personId(ava) }));
+
+    await school.signInAgain();
+
+    await expect(
+      changeSchool(inviteStaff, {
+        emails: { [school.personId(theo)]: email },
+        isNew: false,
+        personIds: [school.personId(theo)],
+        schoolId: school.schoolId,
+      }),
+    ).resolves.toStrictEqual({ reason: "studentEmail", status: "refused" });
   });
 
   it("typed wrong too often in a day opens nothing for that account, right or not", async () => {

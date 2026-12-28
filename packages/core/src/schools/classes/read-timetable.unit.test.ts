@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Cycle } from "../places/place-schema";
-import { makeEmptyTimetable, toSubjectMeets, toTimetable } from "./class-timetable";
+import { joinTimetables, makeEmptyTimetable, toSubjectMeets, toTimetable } from "./class-timetable";
 import { readTimetable } from "./read-timetable";
 
 const WEEKLY: Cycle = { by: "week", weeks: 1 };
@@ -21,11 +21,13 @@ const read = ({
   language = "pt",
   lines,
   subjects = BRAZIL,
+  week = 1,
 }: {
   cycle?: Cycle;
   language?: string;
   lines: string[];
   subjects?: typeof BRAZIL;
+  week?: number;
 }) => {
   const found = readTimetable({
     bells: makeEmptyTimetable([]),
@@ -33,6 +35,7 @@ const read = ({
     language,
     subjects,
     text: lines.join("\n"),
+    week,
   });
 
   return (
@@ -83,6 +86,52 @@ describe("a class's week pasted from a school's own spreadsheet", () => {
       rows: ["07:30-08:20, 1 Matemática", "08:20-09:10, 1 Ciências, 2 História"],
       unread: ["Robótica"],
     });
+  });
+
+  it("keeps the place of a numbered lesson nobody has, or that this class doesn't know", () => {
+    expect(
+      read({ lines: ["\tSegunda\tTerça", "1\tRobótica\t", "2\t\t", "3\tMatemática\tCiências"] }),
+    ).toStrictEqual({
+      rows: ["07:30-08:20", "08:20-09:10", "09:10-10:00, 1 Matemática, 2 Ciências"],
+      unread: ["Robótica"],
+    });
+  });
+
+  it("leaves out a break written once across the week, and says what else it didn't get", () => {
+    expect(
+      read({
+        lines: [
+          "\tSegunda\tTerça",
+          "7h30 às 8h20\tMat\tMat",
+          "8h20 às 8h40\tIntervalo\t",
+          "8h40 às 9h30\tRobótica\t",
+        ],
+      }),
+    ).toStrictEqual({
+      rows: ["07:30-08:20, 1 Matemática, 2 Matemática", "08:40-09:30"],
+      unread: ["Robótica"],
+    });
+  });
+
+  it("puts what's pasted in the week that's on the screen, beside what the other one has", () => {
+    const cycle: Cycle = { by: "week", weeks: 2 };
+
+    expect(read({ cycle, lines: ["\tSegunda\tTerça", "8h\tMat\tHist"], week: 2 })).toStrictEqual({
+      rows: ["08:00-08:50, 8 Matemática, 9 História"],
+      unread: [],
+    });
+
+    const eight = { ends: "08:50", starts: "08:00" };
+
+    expect(
+      joinTimetables(
+        [
+          { ...eight, subjects: { 1: "art" } },
+          { ends: "09:40", starts: "08:50", subjects: {} },
+        ],
+        [{ ...eight, subjects: { 8: "math" } }],
+      ),
+    ).toStrictEqual([{ ...eight, subjects: { 1: "art", 8: "math" } }]);
   });
 
   it("turns a table with the days down and the times across", () => {

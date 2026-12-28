@@ -16,7 +16,7 @@ import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { PlusIcon, PrinterIcon } from "lucide-react";
+import { MailIcon, PlusIcon, PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 
@@ -170,14 +170,16 @@ export function HandOver({
   );
 }
 
-/** Whoever has a code and didn't use it yet, which prints again as it was. */
+/** Whoever has a code and didn't use it yet, which goes again as it was: by email where the school has one, or on paper. */
 export function Invited({
   adults,
   disabled,
+  onEmail,
   onPrint,
 }: {
   adults: readonly Adult[];
   disabled: boolean;
+  onEmail: (adult: Adult) => void;
   onPrint: (adult: Adult) => void;
 }) {
   const t = useExtracted();
@@ -202,6 +204,17 @@ export function Invited({
                   values: { day: formatDay(adult.until) },
                 })}
               </ListRowTrailing>
+            )}
+            {!adult.isStaff && adult.hasEmail && adult.goesHome && (
+              <Button
+                aria-label={t("Email {name} again", { name: adult.name })}
+                disabled={disabled}
+                onClick={() => onEmail(adult)}
+                size="icon-lg"
+                variant="ghost"
+              >
+                <MailIcon aria-hidden="true" />
+              </Button>
             )}
             {!adult.isStaff && (
               <PrintOne adult={adult} disabled={disabled} onPrint={() => onPrint(adult)} />

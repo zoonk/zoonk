@@ -48,27 +48,39 @@ async function listDeadEnds(request: APIRequestContext) {
   return { dead, opened: kinds.size };
 }
 
+const inClass = { inClass: "6A" };
+
 const PEOPLE = [
-  { job: { role: "principal" }, name: ["Paula", "Reis"] },
-  { job: { role: "office" }, name: ["Rita", "Nunes"] },
-  { job: { role: "coordinator" }, name: ["Cora", "Bell"] },
-  { job: { role: "counselor" }, name: ["Nadia", "Yoon"] },
-  { job: { place: { inClass: "6A", subject: "math" }, role: "teacher" }, name: ["June", "Alder"] },
-  { job: { place: { inClass: "6A" }, role: "substitute" }, name: ["Sam", "Ortiz"] },
+  { is: "a principal", jobs: [{ role: "principal" }], name: ["Paula", "Reis"] },
+  { is: "the office", jobs: [{ role: "office" }], name: ["Rita", "Nunes"] },
+  { is: "a coordinator", jobs: [{ role: "coordinator" }], name: ["Cora", "Bell"] },
+  { is: "a counselor", jobs: [{ role: "counselor" }], name: ["Nadia", "Yoon"] },
+  {
+    is: "a teacher of one subject",
+    jobs: [{ place: { ...inClass, subject: "math" }, role: "teacher" }],
+    name: ["June", "Alder"],
+  },
+  {
+    // Sees every subject by one job, and teaches only the second one by the other.
+    is: "a counselor who teaches art",
+    jobs: [{ role: "counselor" }, { place: { ...inClass, subject: "art" }, role: "teacher" }],
+    name: ["Olga", "Prado"],
+  },
+  { is: "a substitute", jobs: [{ place: inClass, role: "substitute" }], name: ["Sam", "Ortiz"] },
 ] as const;
 
-for (const { job, name } of PEOPLE) {
+for (const { is, jobs, name } of PEOPLE) {
   // A new school has the most still to do, which is when one page sends people to another.
-  test(`every page a ${job.role} is offered in a new school opens for them`, async ({
+  test(`every page ${is} is offered in a new school opens for them`, async ({
     baseURL,
     context,
   }) => {
     const { email } = await signInNewPerson({ baseURL, context, name: name.join(" ") });
 
     await makeSchool({
-      classes: [SIXTH_GRADE],
+      classes: [{ ...SIXTH_GRADE, subjects: ["math", "art"] }],
       name: "Fernway School",
-      staff: [{ ...job, email, name }],
+      staff: jobs.map((job) => ({ ...job, email, name })),
     });
 
     const { dead, opened } = await listDeadEnds(context.request);

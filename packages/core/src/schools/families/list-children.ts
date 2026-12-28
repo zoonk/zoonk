@@ -35,6 +35,8 @@ const childSchema = z.object({
   initials: z.string(),
   languages: z.array(z.string()),
   name: z.string(),
+  /** Today, or the first day after it with classes. Null once their school year has none left. */
+  nextClassDay: z.iso.date().nullable(),
   saidAway: saidAwaySchema,
   schoolId: z.string(),
   /**
@@ -227,6 +229,7 @@ export const listChildren = defineSchoolList({
           initials: getInitials(person),
           languages: rules.languages,
           name: person.calledName ?? person.givenName,
+          nextClassDay: calendar.find((one) => one.date >= today && hasClasses(one))?.date ?? null,
           saidAway: readSaidAway({ days: saidAway, isCounted: seen.state === "away", today }),
           schoolId,
           today: { day: today, ...seen },

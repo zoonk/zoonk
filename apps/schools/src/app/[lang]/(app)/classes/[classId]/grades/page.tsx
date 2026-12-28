@@ -3,7 +3,7 @@ import { WaitingPage } from "@/components/app/waiting-page";
 import { ClassPage } from "@/components/class/class-page";
 import { SubjectTabs } from "@/components/class/subject-tabs";
 import { GradeSheet } from "@/components/marks/grade-sheet";
-import { getMarkedSubject } from "@/lib/marked-subject";
+import { getMarkedSubjects } from "@/lib/marked-subject";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getGradesPath, getPapersPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
@@ -43,7 +43,7 @@ async function Grades({ params, searchParams }: Props) {
   }
 
   const seen = readyOrMissing(answer);
-  const subject = getMarkedSubject(seen, query.subject);
+  const { marked, subject } = getMarkedSubjects(seen, query.subject);
 
   const [grades, words] = await Promise.all([
     query.subject === subject.id && asked ? asked : getGrades({ classSubjectId: subject.id }),
@@ -82,11 +82,11 @@ async function Grades({ params, searchParams }: Props) {
       seen={seen}
       tab="grades"
     >
-      {seen.subjects.length > 1 && (
+      {marked.length > 1 && (
         <SubjectTabs
           current={subject.id}
           languages={seen.languages}
-          subjects={seen.subjects}
+          subjects={marked}
           toPath={(subjectId) => getGradesPath({ classId, subjectId })}
         />
       )}

@@ -137,6 +137,7 @@ function listTimes({
 export const seeSchoolDay = defineSchoolRead({
   area: "attendance",
   input: z.strictObject({ schoolId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeSchoolDay",
   output: schoolDaySchema,
   run: async ({ db, now, school: { timeZone } }) => {

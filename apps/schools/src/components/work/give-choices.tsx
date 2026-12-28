@@ -124,6 +124,16 @@ export function WhoChoices({
   const format = useFormatter();
   const t = useExtracted();
 
+  const nameThem = (enrollmentIds: readonly string[]) =>
+    format.list(
+      students
+        .filter(({ enrollmentId }) => enrollmentIds.includes(enrollmentId))
+        .map(({ name }) => name.short),
+    );
+
+  // One student is their name, and needs no line that says it again.
+  const isOne = these.length === 1;
+
   return (
     <>
       <Choices label={t("Who")}>
@@ -134,7 +144,7 @@ export function WhoChoices({
             size="lg"
             variant="outline"
           >
-            {t("These {count, number}", { count: these.length })}
+            {isOne ? nameThem(these) : t("These {count, number}", { count: these.length })}
           </Toggle>
         )}
         <Toggle
@@ -166,13 +176,9 @@ export function WhoChoices({
           }))}
         />
       </Choices>
-      {kind !== "all" && (
+      {(kind === "picked" || (kind === "these" && !isOne)) && (
         <p className="text-sm" role="status">
-          {format.list(
-            students
-              .filter(({ enrollmentId }) => ids.includes(enrollmentId))
-              .map(({ name }) => name.short),
-          )}
+          {nameThem(ids)}
         </p>
       )}
     </>

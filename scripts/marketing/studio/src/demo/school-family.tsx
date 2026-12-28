@@ -104,6 +104,7 @@ export async function FamilyToday() {
 
   const shared = {
     languages: [language],
+    nextClassDay: null,
     saidAway: [],
     today: { at: `${TODAY}T09:06:00.000Z`, day: TODAY },
   };

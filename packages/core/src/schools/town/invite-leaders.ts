@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, matching, tables } from "@zoonk/db";
+import { eq, tables } from "@zoonk/db";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -24,13 +24,7 @@ export const inviteTownLeader = defineSchoolChange({
   area: "schools",
   input: leaderSchema.extend({ schoolId: uuidSchema() }),
   name: "inviteTownLeader",
-  output: z.object({
-    invitation: invitedSchema,
-    language: z.string(),
-    school: schoolMarkSchema,
-    /** This very code was emailed already. */
-    wasEmailed: z.boolean(),
-  }),
+  output: z.object({ invitation: invitedSchema, language: z.string(), school: schoolMarkSchema }),
   run: async ({ db, mayUntil, now, school }, { email, name }) => {
     // Whoever is only in the office for a while gives nobody a role that lasts.
     if (!mayUntil(null)("change", "schools")) {
@@ -56,16 +50,6 @@ export const inviteTownLeader = defineSchoolChange({
       return refuse("isRun");
     }
 
-    const emailed = await db.$count(
-      tables.schoolKeys,
-      matching.schoolKeys({
-        emailedAt: { isNotNull: true },
-        kind: "invitation",
-        personId: made.personId,
-        stoppedAt: { isNull: true },
-      }),
-    );
-
     // Whoever asked to get in has the town's answer.
     await besideSchools(db, (tx) =>
       tx
@@ -77,12 +61,7 @@ export const inviteTownLeader = defineSchoolChange({
     return {
       after: { name: made.invitation.name, role: made.role },
       before: null,
-      output: {
-        invitation: made.invitation,
-        language: made.language,
-        school,
-        wasEmailed: emailed > 0,
-      },
+      output: { invitation: made.invitation, language: made.language, school },
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
@@ -126,8 +105,8 @@ export async function inviteTownLeaders(
     const answer = await changeSchool(inviteTownLeader, leader);
 
     if (answer.status === "ready") {
-      const { wasEmailed, ...made } = answer.data;
-      const email = wasEmailed && !isAgain ? null : leader.email;
+      const made = answer.data;
+      const email = made.invitation.wasEmailed && !isAgain ? null : leader.email;
       // oxlint-disable-next-line no-await-in-loop -- An email follows its own school's save.
       const sent = await sendLeader({ app: getBaseUrl(), by, email, made });
 

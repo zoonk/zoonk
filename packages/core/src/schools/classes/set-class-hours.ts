@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -9,13 +9,15 @@ import { classMeetsSchema } from "../day/class-meets";
 import { readTheirSubjects } from "../day/their-subjects";
 import { followTimetable } from "../teaching/follow-timetable";
 import { readYear } from "../years/saved-year";
+import { isSameHours } from "./class-timetable";
 
 /** More than any class has. */
 const MOST_SUBJECTS = 60;
 
 /**
  * When a class has each of these subjects, by the day of the school's cycle. The ones left out stay as they are, and
- * what was planned goes to the new hours.
+ * what was planned goes to the new hours. Each comes with the hours its page showed, so nobody takes back what
+ * somebody else changed since.
  */
 export const setClassHours = defineSchoolChange({
   alsoChanges: ["attendance", "teaching"],
@@ -23,13 +25,23 @@ export const setClassHours = defineSchoolChange({
   input: z.strictObject({
     classId: uuidSchema(),
     hours: z
-      .array(z.strictObject({ classSubjectId: uuidSchema(), meets: classMeetsSchema }))
+      .array(
+        z.strictObject({
+          classSubjectId: uuidSchema(),
+          meets: classMeetsSchema,
+          was: classMeetsSchema,
+        }),
+      )
       .min(1)
       .max(MOST_SUBJECTS),
   }),
   name: "setClassHours",
   output: z.object({}),
   run: async ({ actor, db, now, school }, { classId, hours }) => {
+    // Held before any of their plans, as whoever plans holds them: the plan is made on these hours or on the new ones.
+    await db.execute(sql`
+      SELECT id FROM class_subjects WHERE class_id = ${classId}::uuid ORDER BY id FOR UPDATE`);
+
     const { subjects, yearId } = foundRow(
       await db.query.schoolClasses.findFirst({
         columns: { yearId: true },
@@ -72,6 +84,14 @@ export const setClassHours = defineSchoolChange({
       return refuse("notTheirs");
     }
 
+    const isAsShown = before.every(({ classSubjectId, meets }) =>
+      hours.some((one) => one.classSubjectId === classSubjectId && isSameHours(meets, one.was)),
+    );
+
+    if (!isAsShown) {
+      return refuse("changedMeanwhile");
+    }
+
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
     // One transaction has one connection.
@@ -86,7 +106,8 @@ export const setClassHours = defineSchoolChange({
       await followTimetable({ classSubjectId, db, today });
     }
 
-    return { after: { hours }, before: { hours: before }, output: {} };
+    const after = hours.map(({ classSubjectId, meets }) => ({ classSubjectId, meets }));
+    return { after: { hours: after }, before: { hours: before }, output: {} };
   },
   target: ({ classId }) => ({ class: classId }),
 });

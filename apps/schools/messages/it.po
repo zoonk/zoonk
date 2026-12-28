@@ -3520,6 +3520,12 @@ msgid "The school’s"
 msgstr "Quello della scuola"
 
 #: src/components/classes/subject-sheet.tsx
+#: src/components/marks/closed-mark-sheet.tsx
+msgctxt "SnN6HK"
+msgid "Someone else just changed it. Open it again."
+msgstr "Qualcuno l’ha appena modificato. Aprilo di nuovo."
+
+#: src/components/classes/subject-sheet.tsx
 msgctxt "nP26i8"
 msgid "Who teaches it"
 msgstr "Chi la insegna"
@@ -3629,6 +3635,11 @@ msgstr "Orario"
 msgctxt "RdGReZ"
 msgid "Week {number, number}"
 msgstr "Settimana {number, number}"
+
+#: src/components/classes/timetable.tsx
+msgctxt "tBNRFd"
+msgid "Someone else just changed these hours. The table shows theirs."
+msgstr "Qualcun altro ha appena cambiato questi orari. La tabella mostra i suoi."
 
 #. [button] One more line in a class's timetable.
 #: src/components/classes/timetable.tsx
@@ -6281,6 +6292,11 @@ msgctxt "e6M1Ti"
 msgid "until {day}"
 msgstr "fino al {day}"
 
+#: src/components/invite/family-rows.tsx
+msgctxt "lJ1RyC"
+msgid "Email {name} again"
+msgstr "Invia di nuovo l’email a {name}"
+
 #: src/components/invite/invite-again.tsx
 #: src/components/people/people-list.tsx
 #: src/components/roles/role-people.tsx
@@ -6932,11 +6948,6 @@ msgstr "Quando escono i risultati"
 msgctxt "6bo6PT"
 msgid "Changed. Both grades are kept."
 msgstr "Modificato. Restano entrambi i voti."
-
-#: src/components/marks/closed-mark-sheet.tsx
-msgctxt "SnN6HK"
-msgid "Someone else just changed it. Open it again."
-msgstr "Qualcuno l’ha appena modificato. Aprilo di nuovo."
 
 #: src/components/marks/closed-mark-sheet.tsx
 #: src/components/marks/reports-screen.tsx
@@ -8487,11 +8498,6 @@ msgstr "Qui qualcuno ha già quel numero."
 msgctxt "pP0_4a"
 msgid "The student logs in with that adult’s email. Change one of the two first."
 msgstr "Lo studente accede con l’indirizzo email di questo adulto. Prima, cambia uno dei due indirizzi."
-
-#: src/components/people/use-person-reasons.ts
-msgctxt "TryBa0"
-msgid "That’s the student’s own email. Write their family’s."
-msgstr "È l’indirizzo email personale dello studente. Inserisci quello della famiglia."
 
 #: src/components/people/use-person-reasons.ts
 msgctxt "mwVFSz"
@@ -15044,6 +15050,11 @@ msgstr "Verifica"
 msgctxt "vOCAcb"
 msgid "Only whoever leads the school can change this now."
 msgstr "Ora può cambiarlo solo la dirigenza."
+
+#: src/lib/use-change.ts
+msgctxt "TryBa0"
+msgid "That’s the student’s own email. Write their family’s."
+msgstr "È l’indirizzo email personale dello studente. Inserisci quello della famiglia."
 
 #: src/lib/use-change.ts
 msgctxt "HGDRYF"

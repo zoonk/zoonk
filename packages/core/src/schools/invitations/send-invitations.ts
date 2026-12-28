@@ -30,13 +30,13 @@ export function getInvitationUrl({
   return url.toString();
 }
 
-/** Whose email went, apart from how long their code opens: one that failed is sent again, and one that didn't isn't. */
-async function keepSent(schoolId: string, personIds: readonly string[]): Promise<void> {
+/** Each was claimed before it went. One that didn't go is still to send. */
+async function giveBack(schoolId: string, personIds: readonly string[]): Promise<void> {
   if (personIds.length > 0) {
     await workInSchool(schoolId, ({ db }) =>
       db
         .update(tables.schoolKeys)
-        .set({ emailedAt: new Date() })
+        .set({ emailedAt: null })
         .where(
           matching.schoolKeys({
             kind: "invitation",
@@ -50,7 +50,10 @@ async function keepSent(schoolId: string, personIds: readonly string[]): Promise
 }
 
 /** One invitation on its way: whom it's for, and the letter's address, language and link. */
-type Letter = { email: string; language: string; link: string; name: string; personId: string };
+type Letter = { email: string; language: string } & Pick<
+  Invited,
+  "isOnItsWay" | "link" | "name" | "personId"
+>;
 
 /**
  * Sends each person their own invitation, and answers with the names whose didn't go. The codes stay as they
@@ -70,7 +73,11 @@ export async function sendLetters({
 }): Promise<{ sent: number; unsent: string[] }> {
   const results = await Promise.all(
     letters.map(async (letter) => {
-      const { name, personId } = letter;
+      const { isOnItsWay, name, personId } = letter;
+
+      if (isOnItsWay) {
+        return { isSent: true, name, personId };
+      }
 
       const { error } = await safeAsync(() =>
         send({ ...letter, url: getInvitationUrl({ app, ...letter }) }),
@@ -84,13 +91,14 @@ export async function sendLetters({
     }),
   );
 
-  await keepSent(
+  const failed = results.filter(({ isSent }) => !isSent);
+
+  await giveBack(
     schoolId,
-    results.flatMap(({ isSent, personId }) => (isSent ? [personId] : [])),
+    failed.map(({ personId }) => personId),
   );
 
-  const unsent = results.flatMap(({ isSent, name }) => (isSent ? [] : [name]));
-  return { sent: results.length - unsent.length, unsent };
+  return { sent: results.length - failed.length, unsent: failed.map(({ name }) => name) };
 }
 
 /** Emails each of the staff their invitation. */
@@ -116,13 +124,7 @@ export function sendInvitations({
 }): Promise<{ sent: number; unsent: string[] }> {
   return sendLetters({
     app,
-    letters: invited.map(({ link, name, personId }) => ({
-      email: emails.get(personId) ?? "",
-      language,
-      link,
-      name,
-      personId,
-    })),
+    letters: invited.map((one) => ({ ...one, email: emails.get(one.personId) ?? "", language })),
     schoolId,
     send: ({ email, url }) =>
       sendSchoolInvitation({

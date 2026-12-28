@@ -54,18 +54,21 @@ export function toInvitationCard({
   };
 }
 
-/** Their invitation is out, so there's no address to type until somebody asks to send it again. */
+/** Once their invitation is out, there's no address to type until somebody asks to send it again. */
 function StaffRow({
   email,
+  isAgain,
+  onAgain,
   onEmail,
   person: { jobs, name, personId, until },
 }: {
   email: string;
+  isAgain: boolean;
+  onAgain: () => void;
   onEmail: (email: string) => void;
   person: Staff;
 }) {
   const t = useExtracted();
-  const [isAgain, setIsAgain] = useState(false);
   const nameJobs = useJobWords();
   const formatDay = useFormatMomentDate();
 
@@ -83,7 +86,7 @@ function StaffRow({
         <Button
           className="self-start sm:self-center"
           edge="start"
-          onClick={() => setIsAgain(true)}
+          onClick={onAgain}
           type="button"
           variant="ghost"
         >
@@ -127,13 +130,23 @@ export function InviteStaff({
   const [typed, setTyped] = useState<Partial<Record<string, string>>>({});
   const getEmail = ({ emails, personId }: Staff) => typed[personId] ?? emails[0] ?? "";
 
+  /** Who was invited and is written to once more, because somebody pressed for it. */
+  const [again, setAgain] = useState<readonly string[]>([]);
+
   const toEmail = staff.flatMap((person) => {
+    const { personId, until } = person;
     const email = getEmail(person).trim();
-    return EMAIL.test(email) ? [{ email, personId: person.personId }] : [];
+    const isAsked = !until || again.includes(personId);
+    return isAsked && EMAIL.test(email) ? [{ email, personId }] : [];
   });
 
   const send = () =>
-    change(() => emailInvitationsAction({ people: toEmail, schoolId }), { onDone: saySent });
+    change(() => emailInvitationsAction({ people: toEmail, schoolId }), {
+      onDone: (sent) => {
+        setAgain([]);
+        saySent(sent);
+      },
+    });
 
   const print = () =>
     change(
@@ -156,7 +169,9 @@ export function InviteStaff({
         {staff.map((person) => (
           <StaffRow
             email={getEmail(person)}
+            isAgain={again.includes(person.personId)}
             key={person.personId}
+            onAgain={() => setAgain([...again, person.personId])}
             onEmail={(email) => setTyped({ ...typed, [person.personId]: email })}
             person={person}
           />

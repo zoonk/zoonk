@@ -43,6 +43,48 @@ export function toTimetable(subjects: readonly TimetableSubject[]): TimetableRow
   return rows.toSorted(byTime);
 }
 
+/** What was just read, with what the table has in its other weeks. A line with nothing in it gives way. */
+export function joinTimetables(
+  rows: readonly TimetableRow[],
+  read: readonly TimetableRow[],
+): TimetableRow[] {
+  const joined = rows
+    .filter(({ subjects }) => Object.values(subjects).some(Boolean))
+    .map((row) => ({ ...row, subjects: { ...row.subjects } }));
+
+  for (const row of read) {
+    const free = joined.find(
+      ({ ends, starts, subjects }) =>
+        starts === row.starts &&
+        ends === row.ends &&
+        Object.keys(row.subjects).every((day) => !subjects[Number(day)]),
+    );
+
+    if (free) {
+      Object.assign(free.subjects, row.subjects);
+    } else {
+      joined.push(row);
+    }
+  }
+
+  return joined.toSorted(byTime);
+}
+
+const inOrder = (meets: ClassMeets) => meets.toSorted((a, b) => a.day - b.day || byTime(a, b));
+
+/** Whether two lists say the same hours, in whatever order they were kept. */
+export function isSameHours(a: ClassMeets, b: ClassMeets): boolean {
+  const others = inOrder(b);
+
+  return (
+    a.length === b.length &&
+    inOrder(a).every(({ day, ends, starts }, index) => {
+      const other = others[index];
+      return other?.day === day && other.ends === ends && other.starts === starts;
+    })
+  );
+}
+
 /** When each subject meets, by a table of all of them. A subject that's nowhere in it meets at no time. */
 export function toSubjectMeets({
   rows,
@@ -53,13 +95,13 @@ export function toSubjectMeets({
 }): { classSubjectId: string; meets: ClassMeets }[] {
   return subjectIds.map((classSubjectId) => ({
     classSubjectId,
-    meets: rows
-      .flatMap(({ ends, starts, subjects }) =>
+    meets: inOrder(
+      rows.flatMap(({ ends, starts, subjects }) =>
         Object.entries(subjects)
           .filter(([, id]) => id === classSubjectId)
           .map(([day]) => ({ day: Number(day), ends, starts })),
-      )
-      .toSorted((a, b) => a.day - b.day || byTime(a, b)),
+      ),
+    ),
   }));
 }
 
