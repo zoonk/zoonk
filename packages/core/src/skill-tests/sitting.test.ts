@@ -124,7 +124,7 @@ describe("skill tests", () => {
     ]);
   });
 
-  it("retires a reported question only when the reporter received it", async () => {
+  it("keeps the shared bank available when one learner reports questions", async () => {
     const { input, fill } = await setup();
     const items = await fill();
     const id = await open(input);
@@ -145,7 +145,11 @@ describe("skill tests", () => {
       where: { retiredAt: { isNotNull: true }, skillId: outside.skillId },
     });
 
-    expect(retired).toStrictEqual([{ id: question.itemId }]);
+    expect(retired).toStrictEqual([]);
+
+    mockSession((await userFixture()).id);
+
+    await expect(startSkillTest(input)).resolves.toMatchObject({ status: "ready" });
   });
 
   it("starts once across two devices, grades the shown order and keeps the result separate from lesson credit", async () => {
