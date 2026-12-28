@@ -6,10 +6,13 @@ import { personFixture } from "@zoonk/testing/fixtures/people";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { mockSession } from "../../_test-utils/mock-session";
+import { finishLookup, takeLookup } from "../brands/matches";
+import { savePageRole } from "../profile/roles";
 import { getPublicPerson } from "../public/get-public-person";
 import { answerClaimedJob, listClaimedJobs } from "./company-answers";
 import { proveWorkEmail, requestWorkEmailCode } from "./work-email";
 
+vi.mock("../../follow-ups/follow-up-starter", () => ({ startFollowUps: vi.fn() }));
 vi.mock("@zoonk/auth/brand-claim-emails", () => ({ sendWorkEmailCode: vi.fn() }));
 
 type Company = Awaited<ReturnType<typeof brandSiteFixture>>;
@@ -271,6 +274,39 @@ describe("a job its company answers", () => {
     });
 
     await expect(listClaimedJobs({ organizationId })).resolves.toMatchObject({ jobs: [] });
+
+    mockSession(person.id);
+
+    const input = {
+      ...ANSWER,
+      kind: "work" as const,
+      line: null,
+      organizationId,
+      placeName: role.placeName,
+    };
+
+    const id = role.id;
+    await savePageRole({ id, input: { ...input, organizationId: null, placeName: randomUUID() } });
+    const lookup = { key: foundRow((await readRole(id)).lookupKey), runId: randomUUID() };
+    await takeLookup({ ...lookup, userId: person.id });
+    await finishLookup({ ...lookup, organizationId });
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({
+      experience: [{ brand: null }],
+    });
+
+    await savePageRole({ id, input });
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({
+      experience: [{ brand: null }],
+    });
+
+    const sent = await sendCode({ email: addressAt(company), roleId: id });
+    await proveWorkEmail({ ...sent, code: lastCode() });
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({
+      experience: [{ brand: { slug: company.organization.slug }, roles: [{ isConfirmed: false }] }],
+    });
   });
 
   it("can't be answered by another company, or for a job nobody shows", async () => {

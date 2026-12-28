@@ -136,6 +136,8 @@ export const profileRoles = pgTable(
     organizationId: uuid("organization_id"),
     /** What they call the place, kept when its company goes. */
     placeName: text("place_name").notNull(),
+    /** These companies remain available for work email proof but are never linked publicly. */
+    refusedOrganizationIds: uuid("refused_organization_ids").array().notNull().default([]),
     /** Months are 1 to 12, and null when only the year is known. */
     startedMonth: smallint("started_month"),
     startedYear: smallint("started_year"),

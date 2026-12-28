@@ -7,7 +7,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { brandTeamTag, siteTag } from "../../cache/tags";
 import { getRoleDates } from "../_utils/experience";
-import { IS_PUBLIC_PERSON, ROLE_COMPANY } from "../_utils/page-rows";
+import { IS_PUBLIC_PERSON, ROLE_COMPANY, linkedTo } from "../_utils/page-rows";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
 import { expirePage, owePageNotice } from "../publish/page-notice";
 import { findHiddenIds } from "../safety/hidden-people";
@@ -24,7 +24,7 @@ function waitingAt(organizationId: string) {
     confirmedAt: { isNull: true },
     isShown: true,
     kind: "work",
-    organizationId,
+    ...linkedTo(organizationId),
     user: IS_PUBLIC_PERSON,
   } as const;
 }
@@ -153,7 +153,11 @@ export async function answerClaimedJob({
       .set(
         answer.didIt
           ? { confirmedAt: new Date(), confirmedById: actor.userId }
-          : { emailProvedAt: null, lookupKey: null, organizationId: null },
+          : {
+              emailProvedAt: null,
+              lookupKey: null,
+              refusedOrganizationIds: [...role.refusedOrganizationIds, actor.organizationId],
+            },
       )
       .where(eq(tables.profileRoles.id, id));
 

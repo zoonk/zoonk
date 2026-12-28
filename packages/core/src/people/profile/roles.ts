@@ -16,6 +16,7 @@ type RoleWords = Omit<
   | "id"
   | "isShown"
   | "lookupKey"
+  | "refusedOrganizationIds"
   | "userId"
 >;
 
