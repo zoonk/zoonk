@@ -14,7 +14,7 @@ Most lessons teach one idea on one moving drawing made for them. The learner loo
 - **The last question brings new situations to the lesson's own endings**, one at a time, put right as they're tapped. The owner approved this design by playing it (27 December 2026):
   - **Only an answer is a box.** What's asked about sits on the page, its picture beside it, over the question, so the facts are read first. No panel: it would put boxes in a box.
   - **Each ending's picture is as large as fits.** One at least 2.6 times as wide as it's high gets the whole row under its name (on a laptop, the end of the row), on the map too. Any other sits beside its name on a phone and under it on a laptop, where the endings are side by side. On a phone the rows share the height that's left, so none is cut off.
-  - **Nothing moves.** A name stays at the row's top start in every state, and each situation keeps its room. A miss says why in the row that was tapped, where the picture was.
+  - **Nothing moves.** On a phone a name stays at the row's top start in every state, and each situation keeps its room on every screen. A miss says why in the row that was tapped, where the picture was.
   - **Every question starts clean.** A right answer is marked for a moment, the situation's picture travels to it and stays as a small mark, and the row is an answer like the others again. It never plays the ending's film: in most lessons its picture goes blank or half drawn on the way.
   - **Each situation has its own segment in the top bar**, judged by its first tap. The score counts first taps, and nothing is asked twice.
 - **Nothing under an explanation but its button.** "I didn't get this" is gone from every lesson: the buddy's button is always there.

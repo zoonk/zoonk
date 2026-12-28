@@ -19,7 +19,7 @@ const NAME_LINE_CLASS = "min-h-8 items-center [@media(height<41rem)]:min-h-7";
 
 const NAME_CLASS: Record<EndingLayout, string> = {
   beside:
-    "min-w-min flex-1 grow-999 flex-col justify-between pt-1 sm:min-h-10 sm:w-full sm:flex-none sm:flex-row sm:items-center sm:justify-start sm:pt-0",
+    "min-w-min flex-1 grow-999 flex-col justify-between pt-1.5 sm:min-h-10 sm:w-full sm:flex-none sm:flex-row sm:items-center sm:justify-start sm:pt-0",
   long: cn(NAME_LINE_CLASS, "sm:flex-1"),
   words: NAME_LINE_CLASS,
 };
@@ -36,6 +36,12 @@ function getTone({ isRight, isTried }: { isRight: boolean; isTried: boolean }) {
   }
 
   return isRight ? ANSWER_TONE.right : ANSWER_TONE.idle;
+}
+
+function MissMark({ className }: { className?: string }) {
+  return (
+    <XIcon aria-hidden="true" className={cn("text-destructive-text size-4 shrink-0", className)} />
+  );
 }
 
 export function EndingRow({
@@ -86,30 +92,31 @@ export function EndingRow({
       <span
         className={cn(
           "flex min-w-0 gap-2",
-          why ? cn(NAME_LINE_CLASS, "w-full") : NAME_CLASS[layout],
+          why
+            ? cn(NAME_LINE_CLASS, "w-full", layout === "beside" && "sm:min-h-10")
+            : NAME_CLASS[layout],
         )}
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          {!why && (
-            <Kbd
-              aria-hidden="true"
-              className={cn("hidden shrink-0 pointer-fine:inline-flex", !canPress && "invisible")}
-            >
+          <span className="hidden shrink-0 place-items-center *:col-start-1 *:row-start-1 pointer-fine:grid">
+            {why && <MissMark />}
+            <Kbd aria-hidden="true" className={cn(!canPress && "invisible")}>
               {pickKey(index)}
             </Kbd>
-          )}
+          </span>
           <span className="text-base leading-tight font-semibold text-balance">
             <LessonRichText text={label} />
           </span>
         </span>
         {landed}
-        {why && (
-          <XIcon aria-hidden="true" className="text-destructive-text ms-auto size-4 shrink-0" />
-        )}
+        {why && <MissMark className="ms-auto pointer-fine:hidden" />}
       </span>
 
       {why && (
-        <span aria-hidden="true" className="text-sm leading-snug">
+        <span
+          aria-hidden="true"
+          className={cn("text-sm leading-snug", layout !== "beside" && "pointer-fine:ps-7.5")}
+        >
           <NotQuite reason={why} />
         </span>
       )}
