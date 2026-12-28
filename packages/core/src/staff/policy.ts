@@ -46,7 +46,8 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   ],
   BrandCharge: ["sourceKey"],
   BrandHold: ["workKey"],
-  BrandOpening: ["sourceHash"],
+  // Hashes of a posting's text.
+  BrandOpening: ["linesSourceHash", "sourceHash"],
   BrandProblem: ["identityKey"],
   BrandSite: ["jobsHash"],
   Certificate: ["key", "code"],
