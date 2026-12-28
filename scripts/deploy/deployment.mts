@@ -355,9 +355,7 @@ export async function deploy(target: Target): Promise<void> {
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
   };
 
-  const builds: LabBuild[] = ["as is 2", "inputmaps 2", "reads 2", "inputmaps reads 2"].flatMap((label) =>
-    Array.from({ length: 6 }, (): LabBuild => ({ app: "main", label })),
-  );
+  const builds = [...pair("main", 3), ...pair("sites", 3), ...pair("api", 2), ...pair("brands", 1)];
 
   await Promise.allSettled(
     builds.map(async ({ app, label, old }) => {
@@ -370,17 +368,18 @@ export async function deploy(target: Target): Promise<void> {
             env: {
               ...env,
               ...getBuildEnv({ saves: false }),
-              VERCEL_LAB: label,
+              SENTRY_AUTH_TOKEN: "sntrys_lab",
+              SENTRY_URL: "http://127.0.0.1:9100",
             },
           },
           env,
           gitSource: {
-            ref: old ? "main" : requiredEnv("DEPLOY_REF"),
+            ref: old ? "ci/build-lab-1228-before" : requiredEnv("DEPLOY_REF"),
             repoId: requiredEnv("GITHUB_REPOSITORY_ID"),
             sha: old ? "90ebd0156f45c38b618e59aec1e17131d6f12921" : requiredEnv("DEPLOY_SHA"),
             type: "github",
           },
-          meta: { ciPreviewPr: requiredEnv("PR_NUMBER"), lab: label },
+          meta: { ciPreviewPr: requiredEnv("PR_NUMBER"), lab: `release ${label}` },
           name: project.name,
           project: project.id,
         },

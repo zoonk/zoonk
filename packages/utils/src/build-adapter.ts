@@ -28,7 +28,6 @@ const adapter: NextAdapter = {
   async modifyConfig(config, context) {
     const modified = (await platform.modifyConfig?.(config, context)) ?? config;
     const afterCompile = modified.compiler?.runAfterProductionCompile;
-    if (String(process.env.VERCEL_LAB).includes("reads")) process.env.TURBO_ENGINE_READ_CONCURRENCY = "64";
 
     return {
       ...modified,
