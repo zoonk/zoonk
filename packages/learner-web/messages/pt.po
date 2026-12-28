@@ -2494,7 +2494,7 @@ msgstr "Esse código não está certo."
 #: src/people/own/role-proof.tsx
 msgctxt "ZdogJh"
 msgid "Appear on {company}’s page"
-msgstr ""
+msgstr "Apareça na página de {company}"
 
 #: src/people/own/role-proof.tsx
 msgctxt "zTpKYz"
