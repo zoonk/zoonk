@@ -25,7 +25,8 @@ Run commands from this directory:
 | `make api-client`    | Sync or regenerate the cached `ZoonkAPI` Swift client.              |
 | `make build`         | Build the iPhone and iPad app in Debug configuration.               |
 | `make build-ios`     | Build the iPhone and iPad app in Debug configuration.               |
-| `make archive`       | Archive the store build, unsigned unless given a profile.           |
+| `make store-app`     | Compile the app as the stores get it, without a version.            |
+| `make archive`       | Package that app as one release's, unsigned unless given a profile. |
 | `make test`          | Run the hosted unit tests on a free iPhone simulator.               |
 | `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test`.             |
 | `make test-mac`      | Run the Mac-compatible hosted unit tests without a simulator.       |
@@ -37,7 +38,7 @@ Run commands from this directory:
 
 From the repository root, add `-C apps/apple`, for example `make -C apps/apple check`. The local command `pnpm apple:check` also validates translations.
 
-To check a Release build, run `make build CONFIGURATION=Release`.
+To check a Release build, run `make store-app`.
 
 `make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`, on CI too. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize) and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable non-essential background daemons (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
 
@@ -57,7 +58,7 @@ A Swift Testing test's identifier ends in `()`. Without it, no test runs and the
 
 ## CI build reuse
 
-Main's Apple jobs build on top of the build main saved last (`.github/actions/apple-last-build`), so Xcode compiles only what changed since. Xcode reuses a restored file only when its modification time is exactly the one it recorded, which `scripts/reuse-build.mts` and the saved archive's format (`tar --format=pax`) take care of.
+Main's Apple jobs build on top of the build main saved last (`.github/actions/apple-last-build`), so Xcode compiles only what changed since: the `build` job the app the stores get, the `test` job a Debug app for the Mac. Xcode reuses a restored file only when its modification time is exactly the one it recorded, which `scripts/reuse-build.mts` and the saved archive's format (`tar --format=pax`) take care of.
 
 Each job's summary says how many files Xcode compiled on top of the restored build. When a small change compiles everything, ask Xcode why before changing anything else: after `defaults write com.apple.dt.XCBuild EnableBuildDebugging -bool YES` (and the same for `org.swift.swift-build`), a build writes `completed-build.trace` under `DerivedData/Make/Build/Intermediates.noindex/XCBuildData/buildDebugging-*`. Its `rule-needs-to-run` lines give each task's reason: `invalid-value` for a file that looks changed, `signature-changed` for a command that changed. For the Swift compiler's own reasons, add `-driver-show-incremental` to the target's `OTHER_SWIFT_FLAGS`.
 
@@ -125,7 +126,18 @@ Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sent
 
 ## Store builds
 
-[apps-build.yml](../../.github/workflows/apps-build.yml) archives a release's app, uploads its debug symbols to Sentry, so crash reports show our code instead of memory addresses, and puts it in TestFlight. [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone. It runs `make archive ipa` with the release's version and build number and the store profile's UUID. `make archive CONFIGURATION=Release VERSION=2.14.0 BUILD=2014000` makes the same archive unsigned, to check that it builds.
+A store build is compiled once, on main, and only packaged at a release:
+
+1. After a merge that changes the app, [apple.yml](../../.github/workflows/apple.yml) runs `make store-app store-sources`. It compiles the app with no version and no signature, and saves it with its debug symbols and the source Sentry shows beside a crash.
+2. [apps-build.yml](../../.github/workflows/apps-build.yml) runs on the release's tag. It takes the app main compiled from exactly the same files (`scripts/build-inputs.sh`) with the same Xcode, or compiles what changed since main's last build when there's none. `make archive ipa` then puts the release's numbers in, signs it and exports it, and the job sends the symbols to Sentry and the app to TestFlight.
+
+[zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone.
+
+- **A file the build starts reading goes in `scripts/build-inputs.sh`,** or a release can ship an app made from an older version of it.
+- **The app and its API client compile file by file** (`Configuration/Store.xcconfig`), so a small change compiles little. Compiled as one unit, any change to either compiles all of it again. The other packages, which rarely change, stay whole.
+- **`StorePackage.xcodeproj` only copies the compiled app in,** for Xcode to sign and archive with a release's settings. `Zoonk.xcodeproj` can't: `xcodebuild archive` compiles every file again, even on top of a finished build.
+
+`make store-app archive VERSION=2.14.0 BUILD=2014000` makes the same archive unsigned.
 
 ## Asking for an update
 
