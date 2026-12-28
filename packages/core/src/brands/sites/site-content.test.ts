@@ -1,5 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { productWordsFixture } from "@zoonk/testing/fixtures/products";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { placeCourse } from "../academy/place-course";
@@ -33,8 +34,11 @@ describe("what a company's site shows", () => {
     ]);
 
     await expect(
-      getSiteProduct({ organizationId, productSlug: product.slug }),
-    ).resolves.toMatchObject({ name: product.name, releases: [{ name: "Spring" }] });
+      getSiteProduct({ language: "en", organizationId, productSlug: product.slug }),
+    ).resolves.toMatchObject({
+      name: product.name,
+      updates: [{ title: `${product.name} Spring` }],
+    });
 
     await expect(listSiteNews({ organizationId })).resolves.toMatchObject([{ name: "Spring" }]);
   });
@@ -53,11 +57,13 @@ describe("what a company's site shows", () => {
     await expect(listSiteProducts({ language: "en", organizationId })).resolves.toStrictEqual([]);
     await expect(listSiteNews({ organizationId })).resolves.toStrictEqual([]);
 
-    await expect(getSiteProduct({ organizationId, productSlug: product.slug })).resolves.toBeNull();
+    await expect(
+      getSiteProduct({ language: "en", organizationId, productSlug: product.slug }),
+    ).resolves.toBeNull();
   });
 
   it("lists a large catalog whole, in the page's order, so its newest product is never lost", async () => {
-    const { organization, page, product } = await brandSiteFixture();
+    const { organization, product } = await brandSiteFixture();
     const organizationId = organization.id;
     const place = { language: "en", organizationId };
 
@@ -81,16 +87,19 @@ describe("what a company's site shows", () => {
 
     const newest = added.at(-1);
 
-    await db
-      .update(tables.brandPages)
-      .set({ productLines: [{ line: "Out this week.", productId: newest?.id }] })
-      .where(eq(tables.brandPages.id, page.id));
+    await Promise.all([
+      db
+        .update(tables.products)
+        .set({ position: 0 })
+        .where(eq(tables.products.id, newest?.id ?? "")),
+      productWordsFixture({ line: "Out this week.", productId: newest?.id ?? "" }),
+    ]);
 
     const listed = await listSiteProducts(place);
 
     expect(listed).toHaveLength(121);
     expect(listed[0]).toMatchObject({ id: newest?.id, line: "Out this week." });
-    expect(listed[1]).toMatchObject({ id: product.id, line: null });
+    expect(listed[1]).toMatchObject({ id: product.id });
 
     await expect(searchSite({ ...place, query: "item 118" })).resolves.toMatchObject({
       products: [{ name: "Item 118" }],

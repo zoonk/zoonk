@@ -7,6 +7,7 @@ import { BRAND_LIST_CACHE_TAG, COURSE_LIST_CACHE_TAG } from "../../cache/tags";
 import { PRODUCT_ORDER } from "../products/product-order";
 import { NOT_PRIVATE } from "../sites/private-site";
 import { findSubscribedBrands } from "../sites/subscription";
+import { offersLanguage, productWordsIn } from "./_utils/offered-language";
 import { getPageLine } from "./_utils/page-line";
 import { getZoonkCourseWhere } from "./_utils/zoonk-courses";
 import { getBrandWords } from "./brand-words";
@@ -61,13 +62,16 @@ export async function listBrands({ language }: { language: string }): Promise<Pu
     orderBy: (row) => [asc(row.name), asc(row.id)],
     where: getPublicBrandWhere(language),
     with: {
-      brandPages: { columns: { line: true }, where: { language } },
+      brandPages: {
+        columns: { line: true },
+        where: { language, organization: offersLanguage(language) },
+      },
       brandSite: true,
       products: {
         columns: { id: true, imageUrl: true, name: true, slug: true },
         orderBy: PRODUCT_ORDER,
         where: { archivedAt: { isNull: true } },
-        with: { words: { columns: { line: true }, where: { language } } },
+        with: { words: productWordsIn(language) },
       },
     },
   });

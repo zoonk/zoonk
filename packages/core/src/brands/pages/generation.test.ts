@@ -9,6 +9,7 @@ import { signInAs } from "../../_test-utils/brand-member";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { BRAND_LIST_CACHE_TAG } from "../../cache/tags";
 import { getSitePage } from "../sites/get-site";
+import { listSiteProducts } from "../sites/site-content";
 import { type PageToPublish, assessPage, beginPage, publishPage } from "./generation";
 import { removeBrandPage, setBrandLanguage } from "./manage";
 import { readBrandSite } from "./read-brand-site";
@@ -78,11 +79,11 @@ describe("Making a company page", () => {
       customersKnow: "They have a microphone.",
     });
 
-    await expect(getSitePage(first)).resolves.toMatchObject({
-      example: "",
-      line: null,
-      productLines: [{ line: "Grave seu podcast.", productId: product?.id }],
-    });
+    await expect(getSitePage(first)).resolves.toMatchObject({ example: "", line: null });
+
+    await expect(listSiteProducts(first)).resolves.toMatchObject([
+      { id: product?.id, line: "Grave seu podcast." },
+    ]);
 
     const owner = await userFixture();
     await signInAs(owner);
@@ -119,9 +120,9 @@ describe("Making a company page", () => {
 
     await publishTranslatedPage({ ...next, translated });
 
-    await expect(getSitePage(next)).resolves.toMatchObject({
-      productLines: [{ line: "EN Grave seu podcast.", productId: product?.id }],
-    });
+    await expect(listSiteProducts(next)).resolves.toMatchObject([
+      { id: product?.id, line: "EN Grave seu podcast." },
+    ]);
 
     await expect(
       db.$count(

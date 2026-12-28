@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -9,6 +9,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import {
   brandFixture,
+  followFixture,
   productFixture,
   productReleaseFixture,
 } from "@zoonk/testing/fixtures/products";
@@ -19,10 +20,14 @@ import { daysAgo } from "../../_test-utils/days-ago";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { whatsNewKey } from "../../library/products/whats-new-key";
 import { getLearnerSession } from "../../users/get-session";
-import { followBrand, getBrandFollow, markBrandNewsSeen, unfollowBrand } from "./follow-brand";
+import { stopSharingWithCompany } from "./company-sharing";
+import { type FollowTarget, follow, getFollow, markNewsSeen, unfollow } from "./follow";
 import { getTodayBrandNews, listFollowedBrands } from "./list-followed-brands";
 
 const language = "en";
+
+const brandOf = (id: string): FollowTarget => ({ id, kind: "brand" });
+const productOf = (id: string): FollowTarget => ({ id, kind: "product" });
 
 async function signIn({ isGuest = false } = {}) {
   const user = await userFixture();
@@ -48,14 +53,17 @@ async function subscribedCompany() {
 async function zoonkBrand({ days = 30 }: { days?: number } = {}) {
   const brand = await brandFixture({ name: `Alder Paper ${randomUUID()}` });
 
+  const product = await productFixture({ name: "Alder Pads", organizationId: brand.id });
+
   const course = await courseFixture({
     createdAt: daysAgo(days),
     isPublished: true,
     language,
     organizationId: brand.id,
+    productId: product.id,
   });
 
-  return { brand, course };
+  return { brand, course, product };
 }
 
 function readPerson({ brandId, userId }: { brandId: string; userId: string }) {
@@ -71,9 +79,7 @@ async function followedSince({
   days: number;
   userId: string;
 }) {
-  await db
-    .insert(tables.brandPeople)
-    .values({ followedAt: daysAgo(days), organizationId: brandId, userId });
+  await followFixture({ followedAt: daysAgo(days), organizationId: brandId, userId });
 }
 
 async function readFollowed(brandId: string) {
@@ -81,45 +87,41 @@ async function readFollowed(brandId: string) {
   return result.status === "ready" ? result.following.find(({ id }) => id === brandId) : null;
 }
 
-describe(followBrand, () => {
+describe(follow, () => {
   it("shares a name and an email only once the person agrees, and never their progress", async () => {
     const [user, company] = await Promise.all([signIn(), subscribedCompany()]);
     const tie = { brandId: company.id, userId: user.id };
 
-    await expect(getBrandFollow({ brandId: company.id })).resolves.toStrictEqual({
+    await expect(getFollow(brandOf(company.id))).resolves.toStrictEqual({
       following: false,
       needsAgreement: true,
       status: "ready",
     });
 
-    await expect(followBrand({ brandId: company.id })).resolves.toStrictEqual({
+    await expect(follow({ target: brandOf(company.id) })).resolves.toStrictEqual({
       status: "agreementNeeded",
     });
 
     await expect(readPerson(tie)).resolves.toBeUndefined();
 
-    await expect(followBrand({ agreed: true, brandId: company.id })).resolves.toStrictEqual({
+    await expect(follow({ agreed: true, target: brandOf(company.id) })).resolves.toStrictEqual({
       status: "ready",
     });
 
     await expect(readPerson(tie)).resolves.toMatchObject({
       consentedAt: null,
       followAgreedAt: expect.any(Date),
-      followedAt: expect.any(Date),
     });
 
-    await expect(getBrandFollow({ brandId: company.id })).resolves.toStrictEqual({
+    await expect(getFollow(brandOf(company.id))).resolves.toStrictEqual({
       following: true,
       needsAgreement: false,
       status: "ready",
     });
 
-    await unfollowBrand({ brandId: company.id });
+    await unfollow(brandOf(company.id));
 
-    await expect(readPerson(tie)).resolves.toMatchObject({
-      followAgreedAt: null,
-      followedAt: null,
-    });
+    await expect(readPerson(tie)).resolves.toMatchObject({ followAgreedAt: null });
   });
 
   it("asks nothing for a brand Zoonk wrote about, for a guest, or after the company's own notice", async () => {
@@ -127,23 +129,77 @@ describe(followBrand, () => {
 
     const user = await signIn();
 
-    await expect(followBrand({ brandId: brand.id })).resolves.toStrictEqual({ status: "ready" });
+    await expect(follow({ target: brandOf(brand.id) })).resolves.toStrictEqual({ status: "ready" });
 
     await db
       .insert(tables.brandPeople)
       .values({ consentedAt: new Date(), organizationId: company.id, userId: user.id });
 
-    await expect(followBrand({ brandId: company.id })).resolves.toStrictEqual({ status: "ready" });
-
-    const guest = await signIn({ isGuest: true });
-
-    await expect(followBrand({ agreed: true, brandId: company.id })).resolves.toStrictEqual({
+    await expect(follow({ target: brandOf(company.id) })).resolves.toStrictEqual({
       status: "ready",
     });
 
-    await expect(readPerson({ brandId: company.id, userId: guest.id })).resolves.toMatchObject({
-      followAgreedAt: null,
-      followedAt: expect.any(Date),
+    const guest = await signIn({ isGuest: true });
+
+    await expect(follow({ agreed: true, target: brandOf(company.id) })).resolves.toStrictEqual({
+      status: "ready",
+    });
+
+    await expect(readPerson({ brandId: company.id, userId: guest.id })).resolves.toBeUndefined();
+
+    await expect(getFollow(brandOf(company.id))).resolves.toMatchObject({ following: true });
+  });
+
+  it("takes one yes for a company and its products, and ends it with the last of them", async () => {
+    const [user, company] = await Promise.all([signIn(), subscribedCompany()]);
+    const product = await productFixture({ organizationId: company.id });
+    const tie = { brandId: company.id, userId: user.id };
+    const targets = [brandOf(company.id), productOf(product.id)];
+
+    await expect(follow({ target: productOf(product.id) })).resolves.toStrictEqual({
+      status: "agreementNeeded",
+    });
+
+    await follow({ agreed: true, target: productOf(product.id) });
+    await follow({ target: brandOf(company.id) });
+
+    await expect(Promise.all(targets.map((target) => getFollow(target)))).resolves.toStrictEqual([
+      { following: true, needsAgreement: false, status: "ready" },
+      { following: true, needsAgreement: false, status: "ready" },
+    ]);
+
+    await unfollow(brandOf(company.id));
+
+    await expect(readPerson(tie)).resolves.toMatchObject({ followAgreedAt: expect.any(Date) });
+
+    await unfollow(productOf(product.id));
+
+    await expect(readPerson(tie)).resolves.toMatchObject({ followAgreedAt: null });
+
+    await follow({ agreed: true, target: productOf(product.id) });
+    await stopSharingWithCompany({ brandId: company.id });
+
+    await expect(getFollow(productOf(product.id))).resolves.toStrictEqual({
+      following: false,
+      needsAgreement: true,
+      status: "ready",
+    });
+  });
+
+  it("finds no product its company took out, and no person", async () => {
+    const [user, { product }] = await Promise.all([signIn(), brandSiteFixture()]);
+
+    await db
+      .update(tables.products)
+      .set({ archivedAt: new Date() })
+      .where(eq(tables.products.id, product.id));
+
+    await expect(follow({ target: productOf(product.id) })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await expect(follow({ target: { id: user.id, kind: "person" } })).resolves.toStrictEqual({
+      status: "notFound",
     });
   });
 
@@ -156,7 +212,7 @@ describe(followBrand, () => {
 
     const user = await signIn();
 
-    await expect(followBrand({ brandId: preview.organization.id })).resolves.toStrictEqual({
+    await expect(follow({ target: brandOf(preview.organization.id) })).resolves.toStrictEqual({
       status: "notFound",
     });
 
@@ -166,52 +222,81 @@ describe(followBrand, () => {
       user: { email: user.email, id: user.id, isAnonymous: false, name: user.name },
     });
 
-    await expect(followBrand({ brandId: brand.id })).resolves.toStrictEqual({ status: "notFound" });
+    await expect(follow({ target: brandOf(brand.id) })).resolves.toStrictEqual({
+      status: "notFound",
+    });
   });
 });
 
 describe(listFollowedBrands, () => {
-  it("keeps a followed company whether or not it subscribes, and offers it to others only then", async () => {
-    const [user, { organization }] = await Promise.all([signIn(), brandSiteFixture()]);
-    const product = await productFixture({ organizationId: organization.id });
-    await followBrand({ brandId: organization.id });
+  it("keeps what someone follows for as long as its page is up", async () => {
+    const [, { organization, product }] = await Promise.all([signIn(), brandSiteFixture()]);
+    await follow({ target: brandOf(organization.id) });
+    await follow({ target: productOf(product.id) });
 
-    const isOffered = async () => {
+    const readAll = async () => {
       const result = await listFollowedBrands({ language });
-      return result.status === "ready" && result.more.some(({ id }) => id === organization.id);
+
+      return result.status === "ready"
+        ? {
+            brands: result.following.map(({ id }) => id),
+            isOffered: result.more.some(({ id }) => id === organization.id),
+            products: result.products.map(({ brand, id }) => [brand.id, id]),
+          }
+        : null;
     };
 
     await expect(readFollowed(organization.id)).resolves.toMatchObject({
-      kind: "company",
-      productNames: expect.arrayContaining([product.name]),
+      isClaimed: true,
+      isVerified: false,
+      productNames: [product.name],
     });
 
-    const subscription = await subscriptionFixture({ plan: "brand", referenceId: organization.id });
+    await expect(readAll()).resolves.toStrictEqual({
+      brands: [organization.id],
+      isOffered: false,
+      products: [[organization.id, product.id]],
+    });
 
-    await expect(readFollowed(organization.id)).resolves.toMatchObject({ id: organization.id });
+    await unfollow(brandOf(organization.id));
 
-    await db
-      .update(tables.subscriptions)
-      .set({ endedAt: new Date(), status: "canceled" })
-      .where(eq(tables.subscriptions.id, subscription.id));
-
-    await expect(readFollowed(organization.id)).resolves.toMatchObject({ id: organization.id });
-
-    await unfollowBrand({ brandId: organization.id });
-
-    await expect(isOffered()).resolves.toBe(false);
-
-    await db
-      .update(tables.brandPeople)
-      .set({ followedAt: new Date() })
-      .where(matching.brandPeople({ organizationId: organization.id, userId: user.id }));
+    await expect(readAll()).resolves.toMatchObject({ brands: [], isOffered: true });
 
     await db
       .update(tables.brandSites)
       .set({ removedAt: new Date() })
       .where(eq(tables.brandSites.organizationId, organization.id));
 
-    await expect(readFollowed(organization.id)).resolves.toBeUndefined();
+    await expect(readAll()).resolves.toStrictEqual({ brands: [], isOffered: false, products: [] });
+  });
+
+  it("tells news of a product apart from its brand's", async () => {
+    const [user, { brand, product }] = await Promise.all([signIn(), zoonkBrand()]);
+    const other = await productFixture({ name: "Alder Pens", organizationId: brand.id });
+
+    await Promise.all([
+      followFixture({ followedAt: daysAgo(5), productId: product.id, userId: user.id }),
+      productReleaseFixture({ name: "Pads 2", productId: product.id, releasedAt: daysAgo(3) }),
+      productReleaseFixture({ name: "Pens 9", productId: other.id, releasedAt: daysAgo(1) }),
+    ]);
+
+    const read = async () => {
+      const result = await listFollowedBrands({ language });
+      return result.status === "ready" ? result.products : [];
+    };
+
+    await expect(read()).resolves.toMatchObject([
+      {
+        brand: { id: brand.id },
+        id: product.id,
+        isNew: true,
+        news: { title: "Alder Pads Pads 2" },
+      },
+    ]);
+
+    await markNewsSeen(productOf(product.id));
+
+    await expect(read()).resolves.toMatchObject([{ isNew: false }]);
   });
 
   it("marks what came out after the follow as new until it's opened", async () => {
@@ -223,7 +308,7 @@ describe(listFollowedBrands, () => {
       news: { courseId: course.id, title: course.title },
     });
 
-    await markBrandNewsSeen({ brandId: brand.id });
+    await markNewsSeen(brandOf(brand.id));
 
     await expect(readFollowed(brand.id)).resolves.toMatchObject({ isNew: false });
   });
@@ -290,7 +375,7 @@ describe(getTodayBrandNews, () => {
 
     await expect(getTodayBrandNews({ language })).resolves.toMatchObject({ id: recent.brand.id });
 
-    await markBrandNewsSeen({ brandId: recent.brand.id });
+    await markNewsSeen(brandOf(recent.brand.id));
 
     await expect(getTodayBrandNews({ language })).resolves.toBeNull();
   });

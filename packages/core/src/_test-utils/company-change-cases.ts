@@ -30,19 +30,13 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
   "AcademyCourse set": ({ academy }) => ({
     id: academy.courses.last.id,
     model: "AcademyCourse",
-    set: { line: "Give them a name to call instead.", title: "Turn down a job" },
+    set: {
+      line: "Give them a name to call instead.",
+      title: "Turn down a job",
+      topicId: academy.topics.second.id,
+    },
   }),
   "AcademyCourse show": ({ courseId }) => ({ id: courseId, model: "AcademyCourse", show: true }),
-  "AcademyShelf set": ({ academy }) => ({
-    id: academy.shelves.first.id,
-    model: "AcademyShelf",
-    set: { en: "People who work alone" },
-  }),
-  "AcademyShelf setCourses": ({ academy }) => ({
-    id: academy.shelves.first.id,
-    model: "AcademyShelf",
-    setCourses: [academy.courses.last.id, academy.courses.lead.id],
-  }),
   "AnswerExplanation create": ({ screens }) => ({
     create: { answer: "never", explanation: "They pay once you ask.", stepId: screens.check.id },
     model: "AnswerExplanation",
@@ -98,13 +92,25 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       status: "closed",
     },
   }),
-  "BrandPage set": ({ page, product }) => ({
+  "BrandPage set": ({ page }) => ({
     id: page.id,
     model: "BrandPage",
-    set: {
-      line: "Get paid without asking twice.",
-      productLines: [{ line: "Chases late payers for you.", productId: product.id }],
-    },
+    set: { line: "Get paid without asking twice." },
+  }),
+  "BrandPage setCourses": ({ academy, page }) => ({
+    id: page.id,
+    model: "BrandPage",
+    setCourses: [academy.courses.last.id, academy.courses.lead.id],
+  }),
+  "BrandPage setProducts": ({ page, product, secondProduct }) => ({
+    id: page.id,
+    model: "BrandPage",
+    setProducts: [secondProduct.id, product.id],
+  }),
+  "BrandPage setTopics": ({ academy, page }) => ({
+    id: page.id,
+    model: "BrandPage",
+    setTopics: [academy.topics.second.id, academy.topics.first.id],
   }),
   "BrandProblem set": ({ otherProblem, problem }) => ({
     id: otherProblem.id,
@@ -115,6 +121,20 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     id: site.id,
     model: "BrandSite",
     set: { color: "#1a5fb4", languages: ["en", "pt"] },
+  }),
+  "BrandTopic create": () => ({
+    create: { names: { en: "Prices", pt: "Preços" } },
+    model: "BrandTopic",
+  }),
+  "BrandTopic remove": ({ academy }) => ({
+    id: academy.topics.first.id,
+    model: "BrandTopic",
+    remove: true,
+  }),
+  "BrandTopic set": ({ academy }) => ({
+    id: academy.topics.first.id,
+    model: "BrandTopic",
+    set: { en: "Getting paid", pt: "Receber em dia" },
   }),
   "Chapter archive": ({ chapterId }) => ({ archive: true, id: chapterId, model: "Chapter" }),
   "Chapter create": ({ courseId }) => ({
@@ -202,7 +222,11 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
   "Organization set": ({ organization, organizationId }) => ({
     id: organizationId,
     model: "Organization",
-    set: { name: "Papertrail", website: `https://${organization.domain ?? ""}/home` },
+    set: {
+      links: ["https://www.linkedin.com/company/papertrail", "https://x.com/papertrail"],
+      name: "Papertrail",
+      website: `https://${organization.domain ?? ""}/home`,
+    },
   }),
   "Product archive": ({ product }) => ({ archive: true, id: product.id, model: "Product" }),
   "Product create": ({ organization }) => ({
@@ -217,6 +241,41 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     id: product.id,
     model: "Product",
     set: { name: "Papertrail Billing", website: product.website.replace(/\/?$/u, "/billing") },
+  }),
+  "Product setUses": ({ academy: { uses }, product }) => ({
+    id: product.id,
+    model: "Product",
+    setUses: [uses.second.id, uses.first.id],
+  }),
+  "ProductUse create": ({ academy, product }) => ({
+    create: {
+      productId: product.id,
+      topicId: academy.topics.second.id,
+      words: { en: { line: null, title: "Close the month" } },
+    },
+    model: "ProductUse",
+  }),
+  "ProductUse remove": ({ academy: { uses } }) => ({
+    id: uses.first.id,
+    model: "ProductUse",
+    remove: true,
+  }),
+  "ProductUse set": ({ academy: { topics, uses } }) => ({
+    id: uses.first.id,
+    model: "ProductUse",
+    set: {
+      en: { title: "Get paid without asking" },
+      pt: { line: "Ele cobra por você.", title: "Receber sem cobrar" },
+      topicId: topics.second.id,
+    },
+  }),
+  "ProductWord set": ({ product }) => ({
+    id: product.id,
+    model: "ProductWord",
+    set: {
+      en: { about: "It chases late payers, so you don't.", line: "Chases late payers for you." },
+      pt: { line: "Cobra quem atrasa." },
+    },
   }),
   "Skill set": ({ skillId }) => ({ id: skillId, model: "Skill", set: { name: "Kind reminders" } }),
   "Step detachPicture": ({ screens }) => ({

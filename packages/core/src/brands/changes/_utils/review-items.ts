@@ -335,6 +335,7 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
     if (field.field === "topicId") {
       const nameOf = (id: unknown) =>
         typeof id === "string" ? (names.titles.get(id) ?? "") : null;
+
       return toFieldItem("brandTopic", nameOf(field.before), nameOf(field.after));
     }
 
