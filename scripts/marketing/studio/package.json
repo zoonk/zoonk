@@ -12,8 +12,7 @@
     "film:sound": "node ../film/make-sound.mts",
     "film:watch": "node ../film/watch.mts",
     "social:posts": "node ../capture-social-posts.mts",
-    "store:fixtures": "tsx --conditions=react-server --import ../../dev/register-core-imports.mts ../store/preview/server.mts",
-    "store:preview": "node ../store/preview/compose.mts",
+    "store:fixtures": "tsx --conditions=react-server --import ../../dev/register-core-imports.mts ../store/fixtures/server.mts",
     "store:screenshots": "node ../capture-store-screenshots.mts",
     "marketing:brand-stills": "node ../capture-brand-stills.mts",
     "marketing:stills": "node ../capture-stills.mts"

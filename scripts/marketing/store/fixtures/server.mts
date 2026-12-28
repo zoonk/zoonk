@@ -2,17 +2,18 @@
 import { createServer } from "node:http";
 import { json } from "node:stream/consumers";
 import sharp from "sharp";
+import { z } from "zod";
 import { toAllowance } from "../../../../packages/core/src/entitlements/_utils/allowance-view.ts";
 import { lessonStepCheckInputSchema } from "../../../../packages/core/src/lesson-player/contract.ts";
 import { gradeStepAnswer } from "../../../../packages/core/src/lesson-player/grade-step-answer.ts";
-import { marketSchema } from "./layout.mts";
+import { STORE_MARKETS } from "../../studio/src/store/store-frames.ts";
+import { learnerData } from "./learner.mts";
 import { goalId, id, lessonData, sample } from "./lessons.mts";
-import { planData } from "./plan.mts";
 
-const market = marketSchema.parse(process.argv[2]);
+const market = z.enum([...STORE_MARKETS.apple, ...STORE_MARKETS.play]).parse(process.argv[2]);
 const data = sample(market);
-const { t, lang, lessons } = data;
-const { me, summary, next, onboarding, plan } = planData(data);
+const { lang, lessons } = data;
+const { me, summary, next } = learnerData(data);
 
 const earth = await sharp(`${import.meta.dirname}/../../studio/public/marketing/store/earth.svg`)
   .png()
@@ -22,14 +23,11 @@ const slits = await sharp(`${import.meta.dirname}/../../studio/public/marketing/
   .png()
   .toBuffer();
 
-const date = new Date().toISOString();
-
 const responses = new Map<string, unknown>([
-  ["/sessions/email-code", { token: "local-preview" }],
+  ["/sessions/email-code", { token: "local-fixture" }],
   ["/me", me],
   ["/me/summary", { summary }],
   ["/me/onboarding-resume", { resume: null }],
-  ["/onboarding/material", { revision: null, sources: [] }],
   [
     "/me/allowance",
     toAllowance({
@@ -45,20 +43,14 @@ const responses = new Map<string, unknown>([
     }),
   ],
   [`/checkpoints/${id(10)}/language-call`, { status: "notLanguage" }],
-  [`/goals/${goalId}/onboarding`, onboarding],
   [`/goals/${goalId}/next`, next],
-  [`/goals/${goalId}/plan`, plan],
 ]);
 
-const routes: Record<string, string> = {
-  duel: `/checkpoint/${id(10)}`,
-  mock: `/mock/${id(11)}`,
-  plan: `/start/${goalId}`,
-};
+const routes: Record<string, string> = { duel: `/checkpoint/${id(10)}`, mock: `/mock/${id(11)}` };
 
 await Promise.all(
   lessons.map(async (lesson) => {
-    const { name, lessonId, step } = lesson;
+    const { name, lessonId } = lesson;
     routes[name] = `/learn/${lessonId}`;
     responses.set(`/library/lessons/${lessonId}`, await lessonData(lesson, lang));
 
@@ -67,24 +59,7 @@ await Promise.all(
       id: id(201),
       lessonId,
       nextCursor: null,
-      questions:
-        name === "balance"
-          ? [
-              {
-                answer: t.explain,
-                context: { kind: "step", stepId: step.id, stepNumber: 1 },
-                createdAt: date,
-                figure: null,
-                id: id(202),
-                planChange: null,
-                question: t.why,
-                status: "completed",
-                teachingChange: null,
-                toolOffer: null,
-                updatedAt: date,
-              },
-            ]
-          : [],
+      questions: [],
     });
   }),
 );
@@ -185,5 +160,5 @@ createServer(async (req, res) => {
     return;
   }
 
-  send({ error: { code: "NOT_FOUND", message: "No preview fixture" } }, 404);
+  send({ error: { code: "NOT_FOUND", message: "No fixture" } }, 404);
 }).listen(47_638, "127.0.0.1", () => process.stdout.write(`${JSON.stringify(routes, null, 2)}\n`));
