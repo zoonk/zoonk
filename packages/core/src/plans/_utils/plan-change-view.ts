@@ -61,7 +61,9 @@ export function toPlanChangeView({
     kind: change.kind,
     lessonsKnown: payload.lessonsSkipped ?? 0,
     officialDate: payload.officialDate,
-    operations: payload.operations.filter((operation) => isPathOperation(operation, goal.kind)),
+    operations: payload.operations.filter(
+      (operation) => isPathOperation(operation, goal.kind) && operation.kind !== "setPractice",
+    ),
     quote: getPathQuote(payload.pathEffect),
     reason: LEARNER_FACING_SOURCES.has(payload.source) || !change.reason ? null : change.reason,
     source: payload.source,

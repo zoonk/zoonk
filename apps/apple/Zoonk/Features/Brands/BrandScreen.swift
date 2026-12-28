@@ -178,11 +178,10 @@ private struct BrandPage: View {
   }
 
   private var example: String {
-    profile.example
-      ?? String(
-        localized: "get started with \(subject)", table: "Brands",
-        comment:
-          "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
-      )
+    String(
+      localized: "get started with \(subject)", table: "Brands",
+      comment:
+        "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
+    )
   }
 }

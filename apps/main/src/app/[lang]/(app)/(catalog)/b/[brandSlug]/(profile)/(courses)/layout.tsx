@@ -17,7 +17,7 @@ export default async function BrandCoursesLayout({
         <CourseFinder
           color={brand.color}
           companySlug={brand.isClaimed ? brand.slug : undefined}
-          courses={brand.courses}
+          courses={brand.allCourses}
           home={`/b/${brand.slug}`}
           isFieldFolded
           topics={brand.topics}

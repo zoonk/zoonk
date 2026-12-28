@@ -18,7 +18,7 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
   const language = await getAppLocale();
   const place = { language, organizationId: site.organizationId };
 
-  const [name, page, { courses, links, topics, writing }, progress] = await Promise.all([
+  const [name, page, { allCourses: courses, links, topics, writing }, progress] = await Promise.all([
     getAcademyName({ company: site.name, locale: language }),
     getSitePage(place),
     getSiteProfile(place),

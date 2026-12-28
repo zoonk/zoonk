@@ -4,9 +4,6 @@ public struct Brand: Equatable, Hashable, Identifiable, Sendable {
   public enum Kind: Hashable, Sendable {
     /// It runs its own page.
     case company
-    /// Added after this version came out: a brand like any other, with nobody named as who made its
-    /// page.
-    case unrecognized
     /// Zoonk wrote courses about its products; the brand has no part in them.
     case zoonk
   }
@@ -19,8 +16,8 @@ public struct Brand: Equatable, Hashable, Identifiable, Sendable {
   public let line: String?
   public let logoURL: URL?
   public let color: BrandColor?
-  /// The website the company proved is its own, shown wherever a person decides to trust it, since
-  /// a company writes its own name. Nil for a brand Zoonk wrote about, which proved nothing.
+  /// Its website. A company proved it's its own, so it's shown wherever a person decides to trust it,
+  /// since a company writes its own name.
   public let domain: String?
 
   public init(
@@ -200,7 +197,7 @@ public struct BrandCourse: Equatable, Identifiable, Sendable {
   }
 }
 
-/// A company's courses for one kind of customer.
+/// A company's courses on one topic.
 public struct BrandShelf: Equatable, Identifiable, Sendable {
   /// How to use one product, its courses in the order someone needs them.
   public struct Guide: Equatable, Identifiable, Sendable {
@@ -216,7 +213,7 @@ public struct BrandShelf: Equatable, Identifiable, Sendable {
   }
 
   public let id: String
-  /// Who the courses are for.
+  /// The topic's name.
   public let title: String?
   public let courses: [BrandCourse]
   public let guides: [Guide]
@@ -242,8 +239,6 @@ public struct BrandProfile: Equatable, Sendable {
   }
 
   public let brand: Brand
-  /// The rest of a sentence that starts with "I want to".
-  public let example: String?
   public let productNames: [String]
   /// The company's own courses, in its page's order; empty before it has any, or a page in the
   /// app's language.
@@ -253,11 +248,10 @@ public struct BrandProfile: Equatable, Sendable {
   public let courses: [Course]
 
   public init(
-    brand: Brand, example: String?, productNames: [String], shelves: [BrandShelf],
+    brand: Brand, productNames: [String], shelves: [BrandShelf],
     firstCourses: [BrandCourse], courses: [Course]
   ) {
     self.brand = brand
-    self.example = example
     self.productNames = productNames
     self.shelves = shelves
     self.firstCourses = firstCourses

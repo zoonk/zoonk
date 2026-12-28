@@ -32,9 +32,7 @@ export function toPathChangeView({
           .map((item) => item.titleSnapshot)
       : [];
 
-  const operations = payload.operations.filter((operation) =>
-    isPathOperation(operation, goal.kind),
-  );
+  const { operations, reason } = toPlanChangeView({ change, goal, planVersion });
 
   return {
     canApply:
@@ -56,7 +54,7 @@ export function toPathChangeView({
     officialDate: goal.kind === "exam" ? payload.officialDate : null,
     operations,
     quote: getPathQuote(payload.pathEffect),
-    reason: toPlanChangeView({ change, goal, planVersion }).reason,
+    reason,
     source: payload.source,
     status: change.status,
   };
@@ -71,7 +69,9 @@ export function isVisiblePathChange(change: PlanChangeRow, context: PlanContext)
   }
 
   return operations.length > 0
-    ? operations.some((operation) => isPathOperation(operation, goalKind))
+    ? operations.some(
+        (operation) => operation.kind !== "setPractice" && isPathOperation(operation, goalKind),
+      )
     : ["testedOut", "relearn", "coverageChanged", "noticeChanged"].includes(change.kind);
 }
 

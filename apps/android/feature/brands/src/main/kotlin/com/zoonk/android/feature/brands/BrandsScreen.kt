@@ -88,10 +88,10 @@ internal data class BrandRow(
     val isByZoonk: Boolean = false,
 )
 
-internal fun BrandSummary.row() = BrandRow(id, slug, mark, line, follow = null, isByZoonk = kind.isByZoonk)
+internal fun BrandSummary.row() = BrandRow(id, slug, mark, line, follow = null, isByZoonk = !isClaimed)
 
 internal fun BrandToFollow.row() =
-    with(brand) { BrandRow(id, slug, mark, line, Follow(followed, needsAgreement), productNames, kind.isByZoonk) }
+    with(brand) { BrandRow(id, slug, mark, line, Follow(followed, needsAgreement), productNames, !isClaimed) }
 
 /** What the page lists: the brands the learner follows, then the rest. */
 internal data class BrandRows(

@@ -1,13 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import {
-  type AcademyCourseKind,
-  type TransactionClient,
-  eq,
-  foundRow,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type AcademyCourseKind, type TransactionClient, matching, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";

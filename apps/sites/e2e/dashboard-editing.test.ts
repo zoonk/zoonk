@@ -117,10 +117,6 @@ test("puts a course first by dragging and hides another, with the keyboard alone
   const organizationId = organization.id;
   await db.delete(tables.subscriptions).where(eq(tables.subscriptions.referenceId, organizationId));
 
-  const shelf = foundRow(
-    await db.insert(tables.academyShelves).values({ organizationId, position: 0 }).returning(),
-  );
-
   const titles = ["Ask for a deposit", "Say no kindly", "Close the month"];
 
   await Promise.all(
@@ -149,7 +145,6 @@ test("puts a course first by dragging and hides another, with the keyboard alone
           plan: [{ does: null, title: "Start" }],
           position,
           productId: product.id,
-          shelfId: shelf.id,
         });
     }),
   );
@@ -197,7 +192,7 @@ test("puts a course first by dragging and hides another, with the keyboard alone
       db.query.academyCourses.findMany({
         columns: { hiddenAt: true },
         orderBy: { position: "asc" },
-        where: { shelfId: shelf.id },
+        where: { course: { organizationId }, position: { isNotNull: true } },
         with: { course: { columns: { title: true } } },
       }),
     )

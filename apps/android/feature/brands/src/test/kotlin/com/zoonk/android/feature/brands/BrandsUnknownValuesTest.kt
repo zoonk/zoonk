@@ -27,54 +27,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** A brand of a kind this build doesn't know is listed, followed and opened as any other, and nobody is named as who made it. */
+/** What a person brought to a company stays readable when it has a kind or a status this build doesn't know. */
 @RunWith(AndroidJUnit4::class)
 class BrandsUnknownValuesTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val shown by lazy { ShownWords(compose) }
-
-    @Test
-    fun aVisitorSeesABrandOfANewKind() {
-        val company = knownValue<BrandSummary>("BrandSummary.kind").copy(line = LINE)
-        val words = shownList(BrandRows(more = listOf(unknownValue<BrandSummary>("BrandSummary.kind").copy(line = LINE).row())))
-
-        assertEquals(shownList(BrandRows(more = listOf(company.row()))), words)
-        assertTrue(words.containsAll(listOf(company.name, LINE)))
-        assertTrue(
-            appString(R.string.brands_made_by_zoonk) in shownList(BrandRows(more = listOf(company.copy(kind = BrandKind.ZOONK).row()))),
-        )
-    }
-
-    @Test
-    fun aBrandOfANewKindCanBeFollowed() {
-        val company = knownValue<FollowableBrand>("FollowableBrand.kind").copy(line = LINE)
-        val new = unknownValue<FollowableBrand>("FollowableBrand.kind").copy(line = LINE)
-        val words = shownList(BrandRows(more = listOf(BrandToFollow(new).row())))
-
-        assertEquals(shownList(BrandRows(more = listOf(BrandToFollow(company).row()))), words)
-        assertTrue(appString(R.string.brands_follow_named, new.name) in words)
-    }
-
-    @Test
-    fun aFollowedBrandOfANewKindStaysListed() {
-        val company = knownValue<FollowedBrand>("FollowedBrand.kind")
-        val new = unknownValue<FollowedBrand>("FollowedBrand.kind")
-        val words = shownList(BrandRows(following = listOf(new), more = emptyList()))
-
-        assertEquals(shownList(BrandRows(following = listOf(company), more = emptyList())), words)
-        assertTrue(new.name in words)
-    }
-
-    @Test
-    fun thePageOfABrandOfANewKindOpensAndNamesNobodyAsWhoMadeIt() {
-        val company = knownValue<BrandProfile>("BrandProfile.kind")
-        val new = unknownValue<BrandProfile>("BrandProfile.kind")
-
-        assertEquals(shownPage(company), shownPage(new))
-        assertTrue(appString(R.string.brands_not_made_by, company.name) in shownPage(company.copy(kind = BrandKind.ZOONK)))
-    }
 
     @Test
     fun aFileOfANewKindIsCalledAFile() {

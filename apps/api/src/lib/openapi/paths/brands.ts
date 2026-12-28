@@ -1,8 +1,4 @@
-import {
-  brandCourseSchema,
-  brandProfileSchema,
-  followBrandInputSchema,
-} from "@zoonk/core/brands/directory/contract";
+import { brandCourseSchema, followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
 import { brandOpeningSchema } from "@zoonk/core/brands/openings/contract";
 import {
   academyCoursePathParamsSchema,
@@ -17,6 +13,7 @@ import {
   brandNewsItemSchema,
   brandOpeningListSchema,
   brandOpeningPathParamsSchema,
+  brandProfileSchema,
   followedBrandListSchema,
   openingPlanInputSchema,
   sharedCompanyListSchema,
@@ -40,7 +37,7 @@ export const brandPaths = {
   "/brands": {
     get: {
       description:
-        "Companies that subscribe, then brands with a public course Zoonk wrote about their products, each group by name.",
+        "Every brand with a public page: companies that subscribe, then the others that run theirs, then brands with a public course Zoonk wrote about their products, each group by name.",
       operationId: "listBrands",
       requestParams: { query: brandListQuerySchema },
       responses: {
@@ -155,7 +152,8 @@ export const brandPaths = {
   },
   "/me/brands": {
     get: {
-      description: "The brands the person follows, newest news first, and the others they could.",
+      description:
+        "The brands and products the person follows, newest news first, and the other brands they could.",
       operationId: "listFollowedBrands",
       requestParams: { query: brandLanguageQuerySchema },
       responses: {
@@ -192,7 +190,7 @@ export const brandPaths = {
   "/me/brands/{brandId}/follow": {
     delete: {
       description:
-        "Stops following. A company that saw the person only as a follower no longer sees them.",
+        "Stops following. A company that saw the person only as a follower no longer sees them, unless they follow one of its products.",
       operationId: "unfollowBrand",
       requestParams: { path: brandIdPathParamsSchema },
       responses: {
@@ -237,7 +235,7 @@ export const brandPaths = {
   "/me/brands/{brandId}/sharing": {
     delete: {
       description:
-        "Takes back everything the person agreed to with this company: it stops seeing them at once, they stop following it, and they're logged out of its own address. Their plans stay. Safe to repeat. Not available on a company's site.",
+        "Takes back everything the person agreed to with this company: it stops seeing them at once, they stop following it and its products, and they're logged out of its own address. Their plans stay. Safe to repeat. Not available on a company's site.",
       operationId: "stopSharingWithCompany",
       requestParams: { path: brandIdPathParamsSchema },
       responses: { "204": { description: "No longer shared" }, ...authenticatedErrors },

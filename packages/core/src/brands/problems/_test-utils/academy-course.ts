@@ -12,6 +12,7 @@ export async function academyCourseFixture({
   organizationId,
   originalId,
   productId,
+  topicId = null,
   title = "Stop your chain from skipping",
 }: {
   kind?: AcademyCourseKind;
@@ -21,17 +22,15 @@ export async function academyCourseFixture({
   originalId?: string;
   productId: string;
   title?: string;
+  topicId?: string | null;
 }) {
-  const shelf = foundRow(
-    await db.insert(tables.academyShelves).values({ organizationId, position: 0 }).returning(),
-  );
-
-  const place = originalId ? { originalId } : { kind, position: 0, productId, shelfId: shelf.id };
+  const place = originalId ? { originalId } : { kind, position: 0, productId };
 
   const course = foundRow(
     await db
       .insert(tables.courses)
       .values({
+        brandTopicId: topicId,
         isPublished: false,
         language,
         normalizedTitle: normalizeString(title),

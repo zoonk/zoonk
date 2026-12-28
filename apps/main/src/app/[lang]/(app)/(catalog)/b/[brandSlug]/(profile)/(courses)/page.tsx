@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         { brand: brand.name },
       ),
     href: `/b/${brand.slug}`,
-    isIndexed: brand.courses.length > 0 || brand.line !== null,
+    isIndexed: brand.allCourses.length > 0 || brand.line !== null,
     language,
     title: t({
       description: "A search result's title for a brand's page. {brand} is its name.",

@@ -68,9 +68,9 @@ export const academyCourseSet = sharedRowHandler({
     );
   },
   model: MODEL,
+  named: ({ topicId }) => topicId,
   rules:
     "A course on the company's page, by its course id: its title and the line under it, in its own language, and the topic it's on, which the course in the page's main language decides for every one. Its address never changes, so a printed link keeps working. Its lessons change with Chapter and Lesson.",
-  named: ({ topicId }) => topicId,
   table: "courses",
   validate: async (row, next, { db, id }) =>
     changesField({ next, row }, "topicId")
