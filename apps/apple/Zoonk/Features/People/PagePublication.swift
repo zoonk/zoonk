@@ -155,7 +155,7 @@ struct PagePublication: View {
         let rows = page.rows(tab)
         if !rows.isEmpty {
           Section {
-            ForEach(rows) { row in choice(row) }
+            ForEach(rows) { row in PageSwitch(row: row, request: request) }
           } header: {
             tab.title
           }
@@ -164,7 +164,9 @@ struct PagePublication: View {
       if !page.links.isEmpty {
         Section {
           ForEach(page.links, id: \.id) { link in
-            choice(.init(id: link.id, title: link.url, shown: link.isShown, section: .links))
+            PageSwitch(
+              row: .init(id: link.id, title: link.url, shown: link.isShown, section: .links),
+              request: request)
           }
         } header: {
           Text("Links", tableName: "People")
@@ -236,17 +238,13 @@ struct PagePublication: View {
     }
   }
 
-  @ViewBuilder private func choice(_ row: PageRow) -> some View {
-    PageSwitch(row: row, request: request)
-    if case .refused(let ids, _) = request.issue, ids.contains(row.id), row.shown {
-      PageIssueNote(issue: .refused(ids: ids, texts: []))
-    }
-  }
-
-  private func toggle(_ value: Bool, change: @escaping (Bool) -> PeopleSchema.PageDetailsInput)
+  private func toggle(
+    _ value: Bool, id: String? = nil, change: @escaping (Bool) -> PeopleSchema.PageDetailsInput
+  )
     -> Binding<Bool>
   {
-    Binding(get: { value }, set: { on in request.run { await store.save(.details(change(on))) } })
+    Binding(
+      get: { value }, set: { on in request.toggle(id) { await store.save(.details(change(on))) } })
   }
 
   @ViewBuilder private var personal: some View {
@@ -257,15 +255,19 @@ struct PagePublication: View {
             Text("Your photo", tableName: "People")
           }
         }
-        if page.belt != nil {
+        if let belt = page.belt?.value1, let color = ProgressBelt(rawValue: belt.color.rawValue) {
           Toggle(isOn: toggle(page.showsBelt) { .init(showsBelt: $0) }) {
             Text("Your belt", tableName: "People", comment: "Show your level on your page.")
+            Text(verbatim: "\(String(localized: color.shortTitle)) \(belt.level)")
           }
         }
         if let place = page.place {
-          Toggle(isOn: toggle(page.showsPlace) { .init(showsPlace: $0) }) {
+          Toggle(isOn: toggle(page.showsPlace, id: "place") { .init(showsPlace: $0) }) {
             Text("Where you live", tableName: "People")
             Text(verbatim: place)
+            if request.refusedRows.contains("place") {
+              PageIssueNote(issue: .refused(ids: ["place"], texts: []))
+            }
           }
         }
       } header: {
@@ -282,6 +284,7 @@ struct PagePublication: View {
     request.visit.run {
       await store.save(.publish(input))
     } then: { issue in
+      if case .refused(let ids, _) = issue { request.refusedRows = Set(ids) }
       switch issue {
       case .month: monthRequested = true
       case .refused(let ids, _) where ids.contains("line") || ids.contains("contact"):

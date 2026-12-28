@@ -176,12 +176,7 @@ private struct VisitorPage: View {
         } label: {
           HStack {
             PersonSkillLabel(value)
-            ForEach(value.pictures.prefix(2), id: \.id) { picture in
-              ProjectImage(url: picture.imageUrl).frame(width: 36, height: 36)
-            }
-            if value.pictures.isEmpty, let company = value.brands.first {
-              CompanyMark(company.mark, size: 32)
-            }
+            SkillWork(pictures: value.pictures, brands: value.brands)
           }.disclosureChevron()
         }.tint(.primary)
       }

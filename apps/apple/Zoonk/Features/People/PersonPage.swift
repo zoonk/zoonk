@@ -343,34 +343,27 @@ func personSkillLevel(_ level: String?, _ course: String?) -> String? {
   level ?? course.flatMap(CourseLevel.init(rawValue:)).map { String(localized: $0.localizedTitle) }
 }
 
-struct PersonSkillLabel: View {
-  init(_ skill: some PageSkill) {
-    name = personSkillName(skill.name, skill.targetLanguage)
-    level = personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue)
-    test = skill.test
-    lessons = skill.lessons
-  }
-
-  let name: String
-  let level: String?
-  let test: PeopleSchema.SkillTestPassed?
-  let lessons: PeopleSchema.SkillLessons?
+struct SkillWork: View {
+  let pictures: [PeopleSchema.ProjectPicture]
+  let brands: [PeopleSchema.ProfileBrand]
 
   var body: some View {
-    HStack(spacing: 10) {
-      if test != nil {
-        Image(systemName: "checkmark").foregroundStyle(.success).accessibilityHidden(true)
+    let shown = pictures.prefix(3)
+    HStack(spacing: 6) {
+      ForEach(shown, id: \.id) { picture in
+        ProjectImage(url: picture.imageUrl).frame(width: 48, height: 32)
       }
-      VStack(alignment: .leading, spacing: 4) {
-        Text(verbatim: name).typeStyle(.rowTitle)
-        if !facts.isEmpty { FactSegments(facts).typeStyle(.meta).foregroundStyle(.mutedForeground) }
+      ForEach(brands.prefix(3 - shown.count), id: \.slug) { brand in
+        CompanyMark(brand.mark, size: 32)
       }
-    }.frame(maxWidth: .infinity, alignment: .leading)
+    }.accessibilityHidden(true)
   }
+}
 
-  private var facts: [String] {
+extension PageSkill {
+  var skillFacts: [String] {
     var result = [String]()
-    if let level { result.append(level) }
+    if let level = personSkillLevel(level?.rawValue, courseLevel?.rawValue) { result.append(level) }
     if test != nil {
       result.append(
         String(localized: "Tested", table: "People", comment: "A skill backed by a passed test."))
@@ -382,6 +375,31 @@ struct PersonSkillLabel: View {
     }
     return result
   }
+}
+
+struct PersonSkillLabel: View {
+  init(_ skill: some PageSkill) {
+    name = personSkillName(skill.name, skill.targetLanguage)
+    tested = skill.test != nil
+    facts = skill.skillFacts
+  }
+
+  let name: String
+  let tested: Bool
+  let facts: [String]
+
+  var body: some View {
+    HStack(spacing: 10) {
+      if tested {
+        Image(systemName: "checkmark").foregroundStyle(.success).accessibilityHidden(true)
+      }
+      VStack(alignment: .leading, spacing: 4) {
+        Text(verbatim: name).typeStyle(.rowTitle)
+        if !facts.isEmpty { FactSegments(facts).typeStyle(.meta).foregroundStyle(.mutedForeground) }
+      }
+    }.frame(maxWidth: .infinity, alignment: .leading)
+  }
+
 }
 
 enum InterestKind: String, CaseIterable {

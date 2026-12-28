@@ -67,6 +67,18 @@ struct PageEditor: View {
   let visit = VisitRequest<PageIssue>()
   var issue: PageIssue? { visit.outcome }
   var busy: Bool { visit.isRunning }
+  var refusedRows = Set<String>()
+
+  func toggle(_ id: String?, work: @escaping @MainActor () async -> PageIssue?) {
+    guard !busy else { return }
+    if let id { refusedRows.remove(id) }
+    visit.run(work) { issue in
+      if let id, case .refused = issue {
+        self.refusedRows.insert(id)
+        self.visit.outcome = nil
+      }
+    }
+  }
 
   func run(
     _ work: @escaping @MainActor () async -> PageIssue?, then: @escaping @MainActor () -> Void = {}
@@ -196,15 +208,19 @@ struct PageSwitch: View {
       isOn: Binding(
         get: { row.shown },
         set: { on in
-          request.run {
+          request.toggle(row.id) {
             await store.save(.visibility(.init(id: row.id, isShown: on, section: row.section)))
           }
         })
     ) {
       VStack(alignment: .leading, spacing: 4) {
         Text(verbatim: row.title).typeStyle(.rowTitle)
+          .foregroundStyle(row.shown ? Color.primary : Color.mutedForeground)
         if let detail = row.detail {
           Text(verbatim: detail).typeStyle(.meta).foregroundStyle(.mutedForeground)
+        }
+        if request.refusedRows.contains(row.id) {
+          PageIssueNote(issue: .refused(ids: [row.id], texts: []))
         }
       }.fixedSize(horizontal: false, vertical: true)
     }.disabled(request.busy)

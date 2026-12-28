@@ -141,7 +141,9 @@ struct RoleEditor: View {
       PageField(
         title: school
           ? Text("More about it", tableName: "People", comment: "Additional details.")
-          : Text("What you do there", tableName: "People", comment: "What your work involves."),
+          : current
+            ? Text("What you do there", tableName: "People", comment: "What your work involves.")
+            : Text("What you did there", tableName: "People", comment: "What a past job involved."),
         value: $line, limit: 400, issue: request.issue, long: true)
       if let role {
         PageSwitch(role.id, shown: role.isShown, section: .roles, request: request)

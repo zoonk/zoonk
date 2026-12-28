@@ -58,10 +58,20 @@ struct SkillTestOffer: View {
         ProgressView()
       }
       Button(action: edit) {
-        Label {
-          Text("Show where you used it", tableName: "SkillTest")
-        } icon: {
-          Image(systemName: "plus")
+        if skill.projectIds.isEmpty && skill.roleIds.isEmpty {
+          ListRow(Text("Show where you used it", tableName: "SkillTest")) {
+            RowSymbol("photo")
+          }.disclosurePlus()
+        } else {
+          ListRow(
+            Text(
+              "Where you used it", tableName: "People",
+              comment: "Jobs and schools that show a skill.")
+          ) {
+            RowSymbol("photo")
+          } trailing: {
+            SkillWork(pictures: skill.pictures, brands: skill.brands)
+          }.disclosureChevron()
         }
       }.tint(.primary)
     } footer: {

@@ -186,9 +186,6 @@
     "It looks like spam." : {
       "comment" : "Reason for a review."
     },
-    "Jobs you used it in" : {
-      "comment" : "Jobs that show a skill."
-    },
     "Just for you, for now" : {
       "comment" : "Your page stays private until you turn 18."
     },
@@ -544,6 +541,12 @@
     },
     "With a subscription" : {
       "comment" : "The second address requires a subscription."
+    },
+    "What you did there" : {
+      "comment" : "What a past job involved."
+    },
+    "Where you used it" : {
+      "comment" : "Jobs and schools that show a skill."
     }
   },
   "version" : "1.0"

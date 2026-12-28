@@ -43,9 +43,10 @@ extension OwnPage {
       projects.map { PageRow(id: $0.id, title: $0.title, shown: $0.isShown, section: .projects) }
     case .skills:
       skills.map {
-        PageRow(
+        let facts = $0.skillFacts
+        return PageRow(
           id: $0.id, title: personSkillName($0.name, $0.targetLanguage),
-          detail: personSkillLevel($0.level?.rawValue, $0.courseLevel?.rawValue),
+          detail: facts.isEmpty ? nil : facts.joinedFacts(),
           shown: $0.isShown, section: .skills)
       }
     case .interests:
