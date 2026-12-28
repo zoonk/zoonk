@@ -43,7 +43,7 @@ export async function listUsers(params: {
 
 function getSignedUpUserWhere({ search }: { search?: string }) {
   return {
-    ...(search && getUserSearchWhere({ search })),
+    ...(search ? getUserSearchWhere({ search }) : { storeReviewer: false }),
     isAnonymous: false,
   } satisfies Filter<"users">;
 }
