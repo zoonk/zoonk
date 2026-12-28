@@ -32,7 +32,7 @@ async function createGoalGeneration(
 
   const access = await getGoalGenerationAccess({
     goalId: path.goalId,
-    withResearch: Boolean(query.researchId),
+    researchId: query.researchId,
   });
 
   if (isRefusedUsage(access)) {

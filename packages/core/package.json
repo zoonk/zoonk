@@ -283,6 +283,7 @@
     "./entitlements/get-allowance": "./src/entitlements/get-allowance.ts",
     "./entitlements/limits": "./src/entitlements/limits.ts",
     "./entitlements/plan-limits": "./src/entitlements/plan-limits.ts",
+    "./entitlements/question-writing": "./src/entitlements/question-writing.ts",
     "./evaluation-runs/purge-evaluation-runs": "./src/evaluation-runs/purge-evaluation-runs.ts",
     "./exams/choices/choose-exam-option": "./src/exams/choices/choose-exam-option.ts",
     "./exams/choices/exam-choice-contract": "./src/exams/choices/exam-choice-contract.ts",

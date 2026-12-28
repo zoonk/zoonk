@@ -120,6 +120,7 @@
     "ExamView.stage",
     "Explanation.status",
     "FocusTestFocus.state",
+    "FocusTestLengthOffer.length",
     "FocusTestSubject.state",
     "FocusTestSummary.state",
     "FreshnessCommand.status",

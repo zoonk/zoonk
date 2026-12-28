@@ -9,5 +9,3 @@
 .vitest-attachments/
 __screenshots__/
 .next-docs/
-# Main's pictures, which only the seed's invented people use.
-apps/people/public/

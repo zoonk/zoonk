@@ -1,5 +1,5 @@
 import {
-  type FocusTestOffer,
+  type FocusTestLengthOffer,
   type FocusTestSitting,
   type FocusTestView,
 } from "@zoonk/core/learner/placement/focus-test-contract";
@@ -32,7 +32,7 @@ export type FocusTestPhase =
       buildFailed?: boolean;
       startFailed?: true;
     })
-  | { focusTest: FocusTestView; kind: "invitation"; next: FocusTestOffer }
+  | { focusTest: FocusTestView; kind: "invitation"; offers: FocusTestLengthOffer[] }
   | { focusTest: FocusTestView; kind: "checkpoint" };
 
 /** Null when there's no result to show and nothing to offer. */
@@ -41,7 +41,9 @@ function toRestingPhase(focusTest: FocusTestView): FocusTestPhase | null {
     return { focusTest, kind: "checkpoint" };
   }
 
-  return focusTest.offer && { focusTest, kind: "invitation", next: focusTest.offer };
+  return focusTest.offers.length > 0
+    ? { focusTest, kind: "invitation", offers: focusTest.offers }
+    : null;
 }
 
 /**

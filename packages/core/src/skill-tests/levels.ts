@@ -5,6 +5,13 @@ import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { isTTSSupportedLanguage, toCanonicalLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
+import { cacheTag } from "next/cache";
+import {
+  getAllowanceCacheTag,
+  getCertificatesCacheTag,
+  getLearningProfileCacheTag,
+  getPersonCacheTag,
+} from "../cache/tags";
 import { getSession } from "../users/get-session";
 import {
   type SkillTestOptions,
@@ -236,6 +243,24 @@ export async function listSkillTests({
     })),
     passRules,
   };
+}
+
+/** For the sheet of one's own skill, which a browser reads ahead so it opens on the tap. */
+export async function getSkillTests(query: SkillTestQuery): Promise<SkillTestOptions | null> {
+  "use cache: private";
+
+  const userId = await ownUser();
+
+  if (userId) {
+    cacheTag(
+      getAllowanceCacheTag(userId),
+      getCertificatesCacheTag(userId),
+      getLearningProfileCacheTag(userId),
+      getPersonCacheTag(userId),
+    );
+  }
+
+  return listSkillTests(query);
 }
 
 export type Topic = SkillTestResult["topics"][number];

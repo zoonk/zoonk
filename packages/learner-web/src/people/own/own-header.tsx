@@ -12,6 +12,7 @@ import { PersonBelt } from "../person-belt";
 import { PERSON_MARK_CLASS } from "../person-header";
 import { PersonHeadline } from "../person-headline";
 import { useOwnPage } from "./own-page-context";
+import { detailsSheet, photoSheet } from "./own-sheets";
 
 const ADDRESS_CLASS =
   "hover:text-foreground focus-visible:ring-ring/50 hit-area relative flex min-w-0 items-center gap-1.5 rounded-sm transition-colors outline-none focus-visible:ring-[3px]";
@@ -80,6 +81,7 @@ export function OwnHeader({ onEdit, onPhoto }: { onEdit: () => void; onPhoto: ()
       line={
         page.line ?? (
           <button
+            {...detailsSheet.opener}
             className="hover:text-foreground focus-visible:ring-ring/50 hit-area relative rounded-sm transition-colors outline-none focus-visible:ring-[3px]"
             onClick={onEdit}
             type="button"
@@ -93,6 +95,7 @@ export function OwnHeader({ onEdit, onPhoto }: { onEdit: () => void; onPhoto: ()
       }
       mark={
         <button
+          {...photoSheet.opener}
           className="press focus-visible:ring-ring/50 relative block rounded-full outline-none focus-visible:ring-[3px]"
           onClick={onPhoto}
           type="button"

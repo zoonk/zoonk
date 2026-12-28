@@ -12,7 +12,6 @@ import {
   type StoredExam,
   type StoredExamSearch,
   type UnderstandingRunDraft,
-  type UnderstoodLanguagePair,
   type UnderstoodWords,
   completeUnderstandingDraft,
   decideStoredExam,
@@ -137,10 +136,10 @@ export async function completeUnderstandingStep(input: {
   exams: (FoundExam | null)[];
   understanding: GoalUnderstanding;
   platform?: AnalyticsPlatform | null;
-}): Promise<UnderstoodLanguagePair[]> {
+}): Promise<void> {
   "use step";
 
-  return completeUnderstandingDraft(input);
+  await completeUnderstandingDraft(input);
 }
 
 export async function failUnderstandingStep(draftId: string): Promise<void> {

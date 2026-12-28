@@ -121,6 +121,7 @@ extension AppRoute {
       SpeakingScreen()
     case .statistics(let section):
       StatisticsScreen(section: section)
+    case .skillTest(let route): SkillTestScreen(route: route)
     case .ownPage(let tab, let step, let skill): OwnPageScreen(tab: tab, step: step, skill: skill)
     case .ownProject(let id): OwnProjectScreen(id: id)
     case .person(let name, let tab): PersonScreen(name: name, tab: tab)
@@ -129,8 +130,8 @@ extension AppRoute {
     case .ownDomain: PersonDomainScreen()
     case .brands:
       BrandsScreen()
-    case .brand(let slug, let tab):
-      BrandScreen(slug: slug, tab: tab)
+    case .brand(let slug, let tab, let topic):
+      BrandScreen(slug: slug, tab: tab, topic: topic)
     case .product(let slug, let brandSlug, let tab):
       ProductScreen(slug: slug, brandSlug: brandSlug, tab: tab)
     case .brandCourse(let slug, let brandSlug):

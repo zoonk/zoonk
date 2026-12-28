@@ -9,6 +9,19 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 
+/* What `scroll-fade-x` animates. It sits here, since every sheet that generates classes imports `theme.css` and would repeat it. */
+@property --scroll-fade-s {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-e {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* What each token means and where it goes: `apps/playground/src/design-system/color.ts`. */
 :root {
   --radius: 0.625rem;

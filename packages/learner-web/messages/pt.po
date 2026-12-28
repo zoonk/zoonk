@@ -6,16 +6,6 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
-#. Over the brands, products and people the person follows.
-#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
-#. The button beside somebody the person follows. Pressing it stops that.
-#: src/brands/brand-directory.tsx
-#: src/brands/follow-button.tsx
-#: src/people/person-follow.tsx
-msgctxt "cPIKU2"
-msgid "Following"
-msgstr "Seguindo"
-
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/brands/brand-directory.tsx
 msgctxt "bKArji"
@@ -105,6 +95,16 @@ msgstr "Seguindo {brand}"
 msgctxt "pzsUJc"
 msgid "Follow {brand}"
 msgstr "Seguir {brand}"
+
+#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
+#. Over the brands, products and people the person follows.
+#. The button beside somebody the person follows. Pressing it stops that.
+#: src/brands/follow-button.tsx
+#: src/brands/followed-brands-list.tsx
+#: src/people/person-follow.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr "Seguindo"
 
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
@@ -907,12 +907,6 @@ msgctxt "HO9CY2"
 msgid "No course on this yet."
 msgstr "Ainda não temos cursos sobre isso."
 
-#. On the page of a company that has no courses yet.
-#: src/company/course-finder.tsx
-msgctxt "BDHWkf"
-msgid "No courses yet"
-msgstr "Ainda não há cursos"
-
 #. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
 #: src/company/course-finder.tsx
 msgctxt "xmtnm9"
@@ -1124,6 +1118,12 @@ msgstr "Mais cursos"
 msgctxt "TJ_eKs"
 msgid "How to use {product}"
 msgstr "Como usar {product}"
+
+#. On the page of a company that has no courses yet.
+#: src/company/profile-empties.tsx
+msgctxt "BDHWkf"
+msgid "No courses yet"
+msgstr "Ainda não há cursos"
 
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"
@@ -1472,6 +1472,11 @@ msgstr "Recusar"
 msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "Aceitar"
+
+#: src/components/use-load-failed.ts
+msgctxt "hjea_j"
+msgid "That didn’t load. Try again."
+msgstr "Não deu para carregar. Tente de novo."
 
 #: src/essay/answer-page.tsx
 msgctxt "1nJY2_"
@@ -1939,7 +1944,7 @@ msgstr "Vocês não vão mais se ver no Zoonk. A pessoa não será avisada."
 
 #. Keeps the reader and somebody else from seeing each other.
 #: src/people/block-dialog.tsx
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 msgctxt "Up5U7K"
 msgid "Block"
 msgstr "Bloquear"
@@ -2031,6 +2036,7 @@ msgstr "Seu currículo"
 
 #. Fills somebody's page from their CV. A button.
 #: src/people/own/cv-sheet.tsx
+#: src/people/own/own-menu-open.tsx
 #: src/people/own/own-profile.tsx
 msgctxt "WrXqn8"
 msgid "Add your CV"
@@ -2150,7 +2156,7 @@ msgstr "Na página de {product}"
 
 #. Over a list somebody puts in the order they want.
 #: src/people/own/order-sheet.tsx
-#: src/people/own/own-profile.tsx
+#: src/people/own/own-menu-open.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "Alterar a ordem"
@@ -2184,7 +2190,7 @@ msgstr "Tenha seu próprio endereço"
 #: src/people/own/own-header.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr ""
+msgstr "Com uma assinatura"
 
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
@@ -2204,6 +2210,26 @@ msgctxt "pnfMtJ"
 msgid "What you like to read, watch and do"
 msgstr "O que você gosta de ler, assistir e fazer"
 
+#. Opens the settings where somebody changes both.
+#: src/people/own/own-menu-open.tsx
+msgctxt "Xpyb1b"
+msgid "Name and username"
+msgstr "Nome e nome de usuário"
+
+#. Opens, and is over, everything on somebody's own public page.
+#: src/people/own/own-menu-open.tsx
+#: src/people/own/publish-sheet.tsx
+msgctxt "lfhu6B"
+msgid "What people see"
+msgstr "O que as pessoas veem"
+
+#. Takes somebody's own page back from others.
+#: src/people/own/own-menu-open.tsx
+#: src/people/own/unpublish-dialog.tsx
+msgctxt "hIbP7A"
+msgid "Make it private"
+msgstr "Tornar privada"
+
 #. When words somebody wrote for their public page break the rules, such as an insult.
 #: src/people/own/own-page-context.tsx
 msgctxt "RdcLnI"
@@ -2222,19 +2248,6 @@ msgstr "Sua página está cheia. Remova alguma coisa primeiro."
 msgctxt "lpJH5Z"
 msgid "That’s a lot of changes for one day. Try again tomorrow."
 msgstr "Você fez muitas mudanças em um dia. Tente de novo amanhã."
-
-#. Opens the settings where somebody changes both.
-#: src/people/own/own-profile.tsx
-msgctxt "Xpyb1b"
-msgid "Name and username"
-msgstr "Nome e nome de usuário"
-
-#. Takes somebody's own page back from others.
-#: src/people/own/own-profile.tsx
-#: src/people/own/unpublish-dialog.tsx
-msgctxt "hIbP7A"
-msgid "Make it private"
-msgstr "Tornar privada"
 
 #. Makes somebody's own page public. A button.
 #: src/people/own/own-profile.tsx
@@ -2257,7 +2270,7 @@ msgstr "Editar"
 
 #: src/people/own/own-profile.tsx
 #: src/people/own/share-sheet.tsx
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "Compartilhar"
@@ -2380,7 +2393,7 @@ msgstr "Entendi"
 #: src/people/own/publish-age.tsx
 msgctxt "draYBV"
 msgid "What month were you born?"
-msgstr ""
+msgstr "Em que mês você nasceu?"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
@@ -2482,11 +2495,11 @@ msgctxt "5ZwYlU"
 msgid "That code isn’t right."
 msgstr "Esse código não está certo."
 
-#. Over how somebody proves they work at {company}: its logo then shows on their page.
+#. Over the field for a work email: once it's proved, they're among the people on {company}'s page.
 #: src/people/own/role-proof.tsx
-msgctxt "msHPod"
-msgid "Add {company}’s logo and link"
-msgstr "Adicione o logo e o link de {company}"
+msgctxt "ZdogJh"
+msgid "Appear on {company}’s page"
+msgstr "Apareça na página de {company}"
 
 #: src/people/own/role-proof.tsx
 msgctxt "zTpKYz"
@@ -2545,6 +2558,12 @@ msgctxt "cgZ1SZ"
 msgid "What you do there"
 msgstr "O que você faz lá"
 
+#. The field for the one line of a job somebody left, on one's own page.
+#: src/people/own/role-sheet.tsx
+msgctxt "SQ9Wfa"
+msgid "What you did there"
+msgstr "O que você fazia lá"
+
 #. A switch in a school's fields: the person still studies there.
 #: src/people/own/role-sheet.tsx
 msgctxt "bFIPof"
@@ -2574,7 +2593,7 @@ msgstr "O que você estudou"
 #: src/people/own/role-sheet.tsx
 msgctxt "GcPFLS"
 msgid "Work"
-msgstr ""
+msgstr "Trabalho"
 
 #. When a job or a course started.
 #: src/people/own/role-sheet.tsx
@@ -2612,11 +2631,13 @@ msgctxt "T9hImB"
 msgid "Projects you used it in"
 msgstr "Projetos em que você usou"
 
-#. Over somebody's jobs, to pick the ones a skill was used in.
+#. Over somebody's jobs and schools, to pick the ones a skill was used in.
+#. On somebody's own skill: the jobs, schools and projects it's tied to.
 #: src/people/own/skill-sheets.tsx
-msgctxt "Tz9t87"
-msgid "Jobs you used it in"
-msgstr "Empregos em que você usou"
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "WlVj5q"
+msgid "Where you used it"
+msgstr "Onde você usou"
 
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx
@@ -2743,11 +2764,6 @@ msgctxt "KVAf3a"
 msgid "Name or job"
 msgstr "Nome ou cargo"
 
-#: src/people/people-list.tsx
-msgctxt "hjea_j"
-msgid "That didn’t load. Try again."
-msgstr "Não deu para carregar. Tente de novo."
-
 #. When nobody at a company has the name or the job somebody searched for.
 #: src/people/people-list.tsx
 msgctxt "9qlqHq"
@@ -2778,7 +2794,7 @@ msgid "{title} at <place>{placeName}</place>"
 msgstr "{title} em <place>{placeName}</place>"
 
 #. A button, as on a social network: denounces somebody's page for breaking the rules.
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 #: src/people/report-sheet.tsx
 msgctxt "x5Tz6M"
 msgid "Report"
@@ -3109,7 +3125,7 @@ msgid "Calls in the language you’re learning, at your level."
 msgstr "Conversas no idioma que você está aprendendo, no seu nível."
 
 #. [step-kind] A test-out page's title in the browser.
-#: src/test-out/test-out-page.tsx
+#: src/test-out/test-out-metadata.ts
 msgctxt "stepKinds.xu6eM8"
 msgid "Test"
 msgstr "Teste"

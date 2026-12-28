@@ -8,8 +8,8 @@ import { PersonLink } from "../person-link";
 import { useSkillDetail, useSkillName } from "../use-skill-words";
 import { AddRow, OnYourPage, ROW_BUTTON_CLASS } from "./own-list";
 import { useOwnPage } from "./own-page-context";
+import { addSkillSheet } from "./own-sheets";
 import { RowSwitch } from "./row-switch";
-import { AddSkillSheet } from "./skill-sheets";
 
 export function OwnSkills() {
   const t = useExtracted();
@@ -17,6 +17,7 @@ export function OwnSkills() {
   const getDetail = useSkillDetail();
   const getName = useSkillName();
   const [isAdding, setIsAdding] = useState(false);
+  addSkillSheet.useLoadAfterPage();
 
   return (
     <div className="max-w-form flex w-full flex-col">
@@ -41,11 +42,11 @@ export function OwnSkills() {
             />
           </div>
         ))}
-        <AddRow onClick={() => setIsAdding(true)}>
+        <AddRow {...addSkillSheet.opener} onClick={() => setIsAdding(true)}>
           {t({ description: "Adds something somebody can do.", message: "Add a skill" })}
         </AddRow>
       </ListGroup>
-      {isAdding && <AddSkillSheet onClose={() => setIsAdding(false)} />}
+      {isAdding && <addSkillSheet.Sheet onClose={() => setIsAdding(false)} />}
     </div>
   );
 }

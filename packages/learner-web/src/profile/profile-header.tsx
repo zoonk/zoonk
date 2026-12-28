@@ -31,7 +31,10 @@ export function ProfileHeader({
     <header
       className={cn(
         "grid items-center gap-y-3 pt-2 sm:items-start sm:gap-y-1",
-        mark ? "grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-5" : "grid-cols-1",
+        // The second row takes what's left of a tall mark, so few words still sit close to the name.
+        mark
+          ? "grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:grid-rows-[auto_1fr] sm:gap-x-5"
+          : "grid-cols-1",
       )}
     >
       {mark && <div className="sm:row-span-2">{mark}</div>}

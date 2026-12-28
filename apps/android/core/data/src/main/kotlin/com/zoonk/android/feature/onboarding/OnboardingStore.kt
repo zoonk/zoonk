@@ -48,6 +48,7 @@ import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
+import com.zoonk.api.models.PlacementLength
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.ReleaseConfirmedSetupInput
@@ -687,9 +688,12 @@ class OnboardingStore(
      * Opens an exam's Focus test sitting, whose questions turn on in sessions as the plan and Today say, or a course's
      * test taken from the plan.
      */
-    suspend fun startPlacementSitting(goalId: String): WriteOutcome<Placement> =
+    suspend fun startPlacementSitting(
+        goalId: String,
+        length: PlacementLength? = null,
+    ): WriteOutcome<Placement> =
         request(setOf(DataDomain.Goals), replacing = { listOf(placements[goalId].replacing(it)) }) {
-            api.startPlacementSitting(it, goalId)
+            api.startPlacementSitting(it, goalId, length)
         }
 
     /**

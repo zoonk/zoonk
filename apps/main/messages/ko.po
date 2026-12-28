@@ -2537,11 +2537,6 @@ msgctxt "SRKiHC"
 msgid "Go to its own site"
 msgstr "자체 사이트로 이동"
 
-#: src/components/brands/profile-menu.tsx
-msgctxt "iy5gGp"
-msgid "We couldn’t open this menu. Try again."
-msgstr "메뉴를 열지 못했어요. 다시 시도해 보세요."
-
 #: src/components/brands/profile-page.tsx
 msgctxt "9AcATF"
 msgid "Jobs"

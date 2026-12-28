@@ -361,6 +361,7 @@ msgstr "続ける"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
+#: src/focus-test/focus-test-plan-rows.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/mistakes/drill/drill-intro.tsx
 #: src/mock/mock-chooser-page.tsx
@@ -1301,6 +1302,7 @@ msgid "Then: {title}"
 msgstr "次は：{title}"
 
 #: src/_components/stop-row.tsx
+#: src/focus-test/focus-test-result.tsx
 #: src/questions/test-out-aside.tsx
 #: src/session/story/story-stage-won.tsx
 #: src/skill-test/skill-test-end.tsx
@@ -4423,17 +4425,6 @@ msgctxt "B2dH8u"
 msgid "Your plan’s focus"
 msgstr "学習計画の重点科目"
 
-#: src/focus-test/focus-test-plan-rows.tsx
-msgctxt "Ko5v76"
-msgid "More questions"
-msgstr "追加の問題"
-
-#. Button on the Focus test's result: continues the test with more questions.
-#: src/focus-test/focus-test-plan-rows.tsx
-msgctxt "X1M8Kl"
-msgid "Answer more questions"
-msgstr "続けて問題に答える"
-
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-result.tsx
 #: src/focus-test/focus-test-screens.tsx
@@ -4461,10 +4452,11 @@ msgctxt "HiQp9v"
 msgid "We used your earlier answers, so you don’t need to take this test."
 msgstr "これまでの回答を使ったため、このテストを受ける必要はありません。"
 
+#. On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”.
 #: src/focus-test/focus-test-result.tsx
-msgctxt "qI81MQ"
-msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
-msgstr "{count, plural, other {学習計画では、すでに知っている内容の#レッスンもスキップします。}}"
+msgctxt "xozkVs"
+msgid "Your plan skips"
+msgstr "学習計画からスキップ"
 
 #: src/focus-test/focus-test-screens.tsx
 #: src/onboarding/steps/placement-screens.tsx
@@ -4515,6 +4507,24 @@ msgstr "重点的に学ぶ内容を見つける"
 msgctxt "YSXaxI"
 msgid "Already know some of this?"
 msgstr "すでに知っていることはありますか？"
+
+#. The shorter of the Focus test's two lengths, on the card that offers it.
+#: src/focus-test/use-focus-test-texts.ts
+msgctxt "mleMdh"
+msgid "Quick test"
+msgstr "クイック診断"
+
+#. The longer of the Focus test's two lengths, on the card or row that offers it.
+#: src/focus-test/use-focus-test-texts.ts
+msgctxt "MVOTf7"
+msgid "Full test"
+msgstr "全体診断"
+
+#. What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name.
+#: src/focus-test/use-focus-test-texts.ts
+msgctxt "VZpqzB"
+msgid "Also finds lessons you can skip"
+msgstr "スキップできるレッスンも見つけます"
 
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "EZeMmG"
@@ -12673,6 +12683,12 @@ msgctxt "-ClKsa"
 msgid "Finish here"
 msgstr "ここで提出"
 
+#. While a language test's text and call are being graded.
+#: src/skill-test/skill-test-checking.tsx
+msgctxt "FpyV6E"
+msgid "Checking your writing and speaking"
+msgstr "ライティングとスピーキングを採点しています"
+
 #. On somebody's skill: they passed its test on Zoonk.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "4SfHYA"
@@ -12721,12 +12737,6 @@ msgstr "残り{count}トピック"
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
 msgstr "残り{count}スキル"
-
-#. While a language test's text and call are being graded.
-#: src/skill-test/skill-test-finish.tsx
-msgctxt "FpyV6E"
-msgid "Checking your writing and speaking"
-msgstr "ライティングとスピーキングを採点しています"
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx

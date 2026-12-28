@@ -12,7 +12,12 @@ struct PersonScreen: View {
       let page = store.person(name)
       Group {
         switch page.state {
-        case .loaded(let person): VisitorPage(person: person, tab: tab)
+        case .loaded(let person):
+          if session.account?.user.username?.lowercased() == person.username.lowercased() {
+            OwnPageScreen(tab: tab ?? .experience, step: nil)
+          } else {
+            VisitorPage(person: person, tab: tab)
+          }
         case .failed(.notFound), .empty: MissingPerson(name: name)
         case .failed: BrandPageFailure { await page.refresh() }
         default: PageLoading()
@@ -60,7 +65,7 @@ private struct VisitorPage: View {
         if tabs.count > 1 {
           ProfileTabs(name: person.name, tab: Binding(get: { tab }, set: { selected = $0 })) {
             ForEach(tabs, id: \.self) { item in item.title.tag(item) }
-          }
+          }.rowInsets(.top, 24)
         }
         if blocking.outcome == false || following.outcome == false { PageIssueNote(issue: .failed) }
         if tie.lastReadFailed { MoreFailure { await tie.refresh() } }
@@ -151,11 +156,8 @@ private struct VisitorPage: View {
       ForEach(person.experience, id: \.roles.first?.id) { place in
         PlaceRows(name: place.name, brand: place.brand?.value1, school: place.kind == .school) {
           ForEach(place.roles, id: \.id) { role in
-            PersonRole(
-              title: role.title, line: role.line, start: role.started?.value1.year,
-              end: role.ended?.value1.year, current: role.isCurrent, confirmed: role.isConfirmed,
-              shown: true, pictures: role.projects, editable: false
-            ) { picture in
+            PersonRole(role, start: role.started?.value1.year, end: role.ended?.value1.year) {
+              picture in
               if let picture { router.open(.personProject(.init(name: name, id: picture))) }
             }
           }
@@ -173,16 +175,8 @@ private struct VisitorPage: View {
           skill = .init(name: name, id: value.id)
         } label: {
           HStack {
-            PersonSkillLabel(
-              name: personSkillName(value.name, value.targetLanguage),
-              level: personSkillLevel(value.level?.rawValue, value.courseLevel?.rawValue),
-              test: value.test, lessons: value.lessons)
-            ForEach(value.pictures.prefix(2), id: \.id) { picture in
-              ProjectImage(url: picture.imageUrl).frame(width: 36, height: 36)
-            }
-            if value.pictures.isEmpty, let company = value.brands.first {
-              CompanyMark(company.mark, size: 32)
-            }
+            PersonSkillLabel(value)
+            SkillWork(pictures: value.pictures, brands: value.brands)
           }.disclosureChevron()
         }.tint(.primary)
       }
@@ -207,9 +201,14 @@ private struct MissingPerson: View {
   var body: some View {
     Group {
       if let person = store.blocked.value?.people.first(where: { $0.username == name }) {
-        ContentUnavailableView {
-          Text(
-            "You blocked \(person.name)", tableName: "People", comment: "You blocked this person.")
+        StateMessage {
+          Label {
+            Text(
+              "You blocked \(person.name)", tableName: "People", comment: "You blocked this person."
+            )
+          } icon: {
+            Image(systemName: "person.slash")
+          }
         } description: {
           if request.outcome == false { PageIssueNote(issue: .failed) }
         } actions: {

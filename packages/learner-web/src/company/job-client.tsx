@@ -18,7 +18,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { ProfileHeader } from "../profile/profile-header";
-import { CompanyMain } from "./company-main";
+import { COMPANY_BAR_CLASS, CompanyMain } from "./company-main";
 import { JobFacts } from "./job-facts";
 import { ClosedJobNote, JobNote, OpenJobsLink, PrepareAction, useStartPlan } from "./job-plan";
 import { JobSections } from "./job-sections";
@@ -147,7 +147,10 @@ export function JobClient({
     <CompanyMain
       bar={
         actions && (
-          <BottomBar note={isOpen && stop && <JobNote stop={stop} />}>
+          <BottomBar
+            className={isInApp ? undefined : COMPANY_BAR_CLASS}
+            note={isOpen && stop && <JobNote stop={stop} />}
+          >
             <BottomBarActions>{actions}</BottomBarActions>
           </BottomBar>
         )

@@ -1,4 +1,5 @@
 import { normalizeString } from "@zoonk/utils/string";
+import { getMarkColor } from "../../brands/logo/mark-color";
 import { ROLE_PROJECTS } from "../profile/page-limits";
 import {
   type ProfileBrand,
@@ -34,7 +35,7 @@ export function toLinkedBrand({
   }
 
   const { brandSite, logo, logoColor, name, slug } = organization;
-  return { color: brandSite?.color ?? logoColor, logo, name, slug };
+  return { color: getMarkColor({ brandSite, logoColor }), logo, name, slug };
 }
 
 function toDate(year: number | null, month: number | null): ProfileDate | null {

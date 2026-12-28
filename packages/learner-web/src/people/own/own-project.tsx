@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useRouter } from "../../i18n/navigation";
 import { ProjectDetails } from "../project-page";
 import { OwnPageProvider, useOwnPage } from "./own-page-context";
-import { ProjectSheet } from "./project-sheet";
+import { projectSheet } from "./own-sheets";
 
 type Link = React.ComponentProps<typeof ProjectDetails>["project"]["link"];
 
@@ -19,6 +19,7 @@ function OwnProjectScreen({ link, projectId }: { link: Link; projectId: string }
   const router = useRouter();
   const { home, page } = useOwnPage();
   const [isEditing, setIsEditing] = useState(false);
+  projectSheet.useLoadAfterPage();
   const project = page.projects.find(({ id }) => id === projectId);
   const list = `${home}/projects`;
 
@@ -30,6 +31,7 @@ function OwnProjectScreen({ link, projectId }: { link: Link; projectId: string }
     <>
       <LearnPageBar back={{ href: list, label: page.name }} title={project.title}>
         <Button
+          {...projectSheet.opener}
           icon={<PencilIcon aria-hidden="true" />}
           onClick={() => setIsEditing(true)}
           size="bar"
@@ -59,7 +61,7 @@ function OwnProjectScreen({ link, projectId }: { link: Link; projectId: string }
         />
       </Page>
       {isEditing && (
-        <ProjectSheet
+        <projectSheet.Sheet
           onClose={() => setIsEditing(false)}
           onRemoved={() => router.replace(list)}
           project={project}

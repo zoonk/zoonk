@@ -26,6 +26,7 @@ export async function claimRequest({
   viewer: EntitlementViewer;
 }): Promise<ClaimedRequest> {
   const usage = await claimAssistInWrite({
+    costMicros: REQUEST_MICROS,
     runCostMicros: REQUEST_MICROS,
     transaction,
     viewer: { ...viewer, organizationId },

@@ -2,6 +2,7 @@ import "server-only";
 import { db, getAddressWhere } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG, companyNameTag, siteTag } from "../../cache/tags";
+import { getMarkColor } from "../logo/mark-color";
 import { siteUrl } from "../sites/site-url";
 import { findBrandSubscription } from "../sites/subscription";
 import { getPageLine, pageFactsIn } from "./_utils/page-line";
@@ -46,7 +47,7 @@ export async function getBrandProfile({
 
   return {
     ...parts,
-    color: brandSite?.color ?? brand.logoColor,
+    color: getMarkColor(brand),
     domain,
     hasJobs: isClaimed && brandOpenings.length > 0,
     id,

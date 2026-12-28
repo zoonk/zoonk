@@ -1,5 +1,5 @@
+import { isWebUrl } from "@zoonk/utils/is-web-url";
 import { isJsonObject } from "@zoonk/utils/json";
-import { isWebUrl } from "@zoonk/utils/web-url";
 import { hasUnsafeTag } from "./html-addresses";
 
 /** A field that holds an address goes by one of these names, whoever adds the next one. */

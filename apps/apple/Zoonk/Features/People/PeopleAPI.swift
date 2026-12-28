@@ -137,14 +137,40 @@ struct PeopleAPI {
     try await clients.perform(token: token) { client in
       switch try await client.getPersonSkill(path: .init(username: name, skillId: id)) {
       case .ok(let response):
-        var skill = try response.body.json
-        if skill.courseLevel == .unrecognized { skill.courseLevel = nil }
-        if skill.level == .unrecognized { skill.level = nil }
-        return skill
+        return try response.body.json.supportedLevels()
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
       }
     }
+  }
+}
+
+protocol PageSkill {
+  associatedtype Course: RawRepresentable where Course.RawValue == String
+  associatedtype Language: RawRepresentable where Language.RawValue == String
+  var courseLevel: Course? { get set }
+  var level: Language? { get set }
+  var name: String? { get }
+  var targetLanguage: String? { get }
+  var test: PeopleSchema.SkillTestPassed? { get }
+  var lessons: PeopleSchema.SkillLessons? { get }
+}
+
+extension PeopleSchema.ProfileSkill: PageSkill {}
+extension PeopleSchema.OwnSkill: PageSkill {}
+extension PeopleSchema.ProjectSkill: PageSkill {}
+extension PeopleSchema.PublicSkill: PageSkill {}
+
+extension PageSkill {
+  func supportedLevels() -> Self {
+    var skill = self
+    if level?.rawValue == PeopleSchema.OwnSkill.LevelPayload.unrecognized.rawValue {
+      skill.level = nil
+    }
+    if courseLevel?.rawValue == PeopleSchema.OwnSkill.CourseLevelPayload.unrecognized.rawValue {
+      skill.courseLevel = nil
+    }
+    return skill
   }
 }
 
@@ -154,17 +180,14 @@ extension Person {
     if belt?.value1.color == .unrecognized { page.belt = nil }
     page.experience.removeAll { $0.kind == .unrecognized }
     page.interests.removeAll { $0.verb == .unrecognized }
-    for index in skills.indices {
-      if skills[index].courseLevel == .unrecognized { page.skills[index].courseLevel = nil }
-      if skills[index].level == .unrecognized { page.skills[index].level = nil }
-    }
+    page.skills = skills.map { $0.supportedLevels() }
     return page
   }
 }
 
 extension OwnPage {
   func supported() throws -> Self {
-    guard state != .unrecognized, photoState != .unrecognized,
+    guard state != .unrecognized, photoState != .unrecognized, ageNeeded != .unrecognized,
       !experience.contains(where: { $0.kind == .unrecognized }),
       !interests.contains(where: { $0.verb == .unrecognized })
     else { throw APIError.updateNeeded }
@@ -172,10 +195,7 @@ extension OwnPage {
     if removedReason == .unrecognized { page.removedReason = nil }
     if belt?.value1.color == .unrecognized { page.belt = nil }
     if addresses?.siteState == .unrecognized { page.addresses = nil }
-    for index in skills.indices {
-      if skills[index].courseLevel == .unrecognized { page.skills[index].courseLevel = nil }
-      if skills[index].level == .unrecognized { page.skills[index].level = nil }
-    }
+    page.skills = skills.map { $0.supportedLevels() }
     return page
   }
 }

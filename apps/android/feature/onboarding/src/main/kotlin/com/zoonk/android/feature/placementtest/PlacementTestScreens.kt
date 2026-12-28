@@ -87,7 +87,7 @@ internal fun testCard(
 )
 
 /**
- * Main's `TestOffer`, one piece for every test: a title, one sentence, and each way to start as a card. With two
+ * Main's `TestOffer`, one piece for every test: a title, at most one sentence, and each way to start as a card. With two
  * cards [initial] comes picked and the main action starts the picked one; a test offered alone is its card and the way
  * in. [onNotNow] is the Plan's way out; onboarding has none, since its first lesson is the way to decline. [test] says
  * the offer was shown, once per time it shows.
@@ -95,7 +95,7 @@ internal fun testCard(
 @Composable
 internal fun ColumnScope.TestOffer(
     title: String,
-    sentence: String,
+    sentence: String?,
     cards: List<OfferCard>,
     initial: TestRow,
     pressed: Pressed?,

@@ -36,7 +36,7 @@ struct FocusTestCheckpoint: View {
     }
     .presentsSheet(item: $sheet, onDismiss: leaveSheet, content: sheetContent)
     // The answer's buttons leave with it, so VoiceOver says what it did.
-    .announcesStatus(decision.map(Self.answerLine))
+    .announcesStatus(saidDecision.map(Self.answerLine))
     .testTop(.open)
     .onDisappear {
       proposalSave.leave()
@@ -44,7 +44,24 @@ struct FocusTestCheckpoint: View {
     }
   }
 
-  private var focus: FocusTest.Focus? { focusTest.checkpoint?.focus }
+  /// Once the learner says no, as the next read will say it: the plan didn't take it.
+  private var focus: FocusTest.Focus? {
+    guard let focus = focusTest.checkpoint?.focus, decision == .declined || decision == .undone
+    else {
+      return focusTest.checkpoint?.focus
+    }
+
+    return FocusTest.Focus(
+      currentSubjects: focus.currentSubjects, rows: focus.rows,
+      state: focus.currentSubjects?.isEmpty == false ? .handPicked : .declined,
+      proposal: focus.proposal)
+  }
+
+  /// "Your plan stays as it was" would deny the lessons it just skipped.
+  private var saidDecision: PlanChangeDecision? {
+    let skips = (focusTest.checkpoint?.lessonsSkipped ?? 0) > 0
+    return decision == .declined && skips ? nil : decision
+  }
 
   /// The focus the test proposes for a plan that's already there, until the learner answers it.
   private var waitingProposal: TodayView.PlanChange? {
@@ -103,8 +120,8 @@ struct FocusTestCheckpoint: View {
             supporting: decision == nil ? earlierAnswersLine : nil
           )
 
-          if let decision {
-            answerLead(decision)
+          if let saidDecision {
+            answerLead(saidDecision)
           }
         }
       }
@@ -113,15 +130,15 @@ struct FocusTestCheckpoint: View {
         focusList
 
         if lessonsSkipped > 0 {
-          Section {
-            Text(
-              "Your plan also skips \(lessonsSkipped) lessons you already know.",
-              tableName: "FocusTest",
-              comment: "Under the Focus test's suggested subjects, when its answers skip lessons"
-            )
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-          }
+          FocusFact(
+            label: Text(
+              "Your plan skips", tableName: "FocusTest",
+              comment:
+                "On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”."
+            ),
+            fact: Text(
+              "\(lessonsSkipped) lessons", tableName: "FocusTest",
+              comment: "Under “Your plan skips”: how many lessons the test's answers took out"))
         }
       }
 
@@ -186,13 +203,10 @@ struct FocusTestCheckpoint: View {
   private var focusList: some View {
     FocusSubjectRows(rows: focusTest.focusRows, subjects: focusTest.subjects)
     if decision != .applied, let names = focus?.currentSubjects, !names.isEmpty {
-      Section {
-        Text(verbatim: names.formatted(.list(type: .and)))
-      } header: {
-        Text("Your plan’s focus", tableName: "FocusTest")
-      }
+      FocusFact(
+        label: Text("Your plan’s focus", tableName: "FocusTest"),
+        fact: Text(verbatim: names.formatted(.list(type: .and))))
     }
-
   }
 
   /// The result is the headline: the subjects to focus on, or where the plan starts.
@@ -295,20 +309,16 @@ struct FocusTestCheckpoint: View {
         }
       }
 
-      if focusTest.offer != nil {
+      if let offer = focusTest.offers.first {
         ExamSheetRow(
-          title: Self.moreQuestions, systemImage: "text.badge.plus",
-          trailing: focusTest.offer.map { Text(verbatim: TestCopy.about(minutes: $0.minutes)) }
+          title: Text(FocusTestCopy.name(of: .wholeCourse)), systemImage: "timer",
+          trailing: Text(verbatim: TestCopy.about(minutes: offer.minutes))
         ) {
-          sheet = .questions
+          sheet = .fullTest
         }
       }
     }
   }
-
-  private static let moreQuestions = Text(
-    "More questions", tableName: "FocusTest",
-    comment: "A row on the Focus test's result: more of the test's questions")
 
   private var focusTitle: Text {
     focus?.currentSubjects?.isEmpty == false
@@ -322,7 +332,7 @@ struct FocusTestCheckpoint: View {
 
   private enum Sheet: Identifiable {
     case focus
-    case questions
+    case fullTest
 
     var id: Self { self }
   }
@@ -352,19 +362,17 @@ struct FocusTestCheckpoint: View {
           .listRowSeparator(.hidden)
         }
       }
-    case .questions:
-      let offered = focusTest.offer?.questions ?? 0
-      DetailsSheet(title: Self.moreQuestions) {
+    case .fullTest:
+      DetailsSheet(title: Text(FocusTestCopy.name(of: .wholeCourse))) {
         Section {
-          if offered > 0 { Text(verbatim: TestCopy.upToQuestions(offered)) }
+          Text(FocusTestCopy.fullLine)
+            .foregroundStyle(.mutedForeground)
+
           Button {
-            leave(to: .moreQuestions)
+            leave(to: .fullTest)
           } label: {
-            Text(
-              "Answer more questions", tableName: "FocusTest",
-              comment: "Opens another Focus test sitting from its result on the plan"
-            )
-            .frame(maxWidth: .infinity)
+            Text(TestCopy.start)
+              .frame(maxWidth: .infinity)
           }
           .buttonStyle(.outline)
           .controlSize(.large)
@@ -376,7 +384,7 @@ struct FocusTestCheckpoint: View {
 
   private enum SheetExit {
     case changeFocus
-    case moreQuestions
+    case fullTest
   }
 
   private func leave(to exit: SheetExit) {
@@ -391,7 +399,7 @@ struct FocusTestCheckpoint: View {
     switch exit {
     case .changeFocus:
       changeFocus?()
-    case .moreQuestions:
+    case .fullTest:
       onContinueTest()
     case nil:
       break
@@ -419,6 +427,26 @@ struct FocusTestCheckpoint: View {
       return true
     } then: { _ in
       deciding = nil
+    }
+  }
+}
+
+/// What the plan does, under its small label.
+private struct FocusFact: View {
+  let label: Text
+  let fact: Text
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 4) {
+        label
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+
+        fact
+          .typeStyle(.rowTitle)
+      }
+      .accessibilityElement(children: .combine)
     }
   }
 }

@@ -55,6 +55,7 @@ final class AppNavigationTests: XCTestCase {
       ("https://zoonk.com/page/skills/s", .route(.ownPage(tab: .skills, skill: "s"))),
       ("https://zoonk.com/page?do=work", .route(.ownPage(step: .work))),
       ("https://zoonk.com/b/zoonk", .route(.brand(slug: "zoonk"))),
+      ("https://zoonk.com/b/zoonk/topics/start-2", .route(.brand(slug: "zoonk", topic: "start-2"))),
       ("https://www.zoonk.com/stats", .route(.statistics())),
       ("https://www.zoonk.com/plan?focus=choose", .sheet(.chooseFocus(goalId: nil))),
       ("https://www.zoonk.com/plan?focus=choose&goal=g", .sheet(.chooseFocus(goalId: "g"))),
@@ -83,6 +84,15 @@ final class AppNavigationTests: XCTestCase {
         "https://www.zoonk.com/mistakes/practice?blockId=b1", .route(.mistakePractice(.block("b1")))
       ),
       ("https://www.zoonk.com/mistakes/practice?mockId=m1", .route(.mistakePractice(.mock("m1")))),
+      ("https://zoonk.com/skill-test/t1", .route(.skillTest(.sitting("t1")))),
+      (
+        "https://zoonk.com/de/skill-test?language=es&level=B2&run=writing",
+        .route(.skillTest(.start(.language("es"), level: "B2", generation: "writing")))
+      ),
+      (
+        "https://zoonk.com/skill-test?course=c&level=advanced&skill=s",
+        .route(.skillTest(.start(.course("c"), level: "advanced", replacing: "s")))
+      ),
       ("https://www.zoonk.com/test-out/t1", .route(.testOut(.sitting(id: "t1")))),
       ("https://www.zoonk.com/start/course/c1", .route(.courseStart(courseId: "c1"))),
       (

@@ -1,6 +1,6 @@
 import { readProfile } from "@/lib/people/read-profile";
 import { getPublicSkill } from "@zoonk/core/people/public/get-public-person";
-import { listSkillTests } from "@zoonk/core/skill-tests/levels";
+import { getSkillTests } from "@zoonk/core/skill-tests/levels";
 import { skillTestQuerySchema } from "@zoonk/core/skill-tests/skill-test-contract";
 import { OwnSkill } from "@zoonk/learner-web/people/own/own-skill";
 import { getPersonHref } from "@zoonk/learner-web/people/person-href";
@@ -17,7 +17,7 @@ async function ReaderSkill({ params }: Pick<Props, "params">) {
 
   if (profile.kind === "own") {
     const query = skillTestQuerySchema.safeParse({ language, skillId });
-    const tests = query.success ? await listSkillTests(query.data) : null;
+    const tests = query.success ? await getSkillTests(query.data) : null;
     return <OwnSkill key={skillId} skillId={skillId} tests={tests} />;
   }
 

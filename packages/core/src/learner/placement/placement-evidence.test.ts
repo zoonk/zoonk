@@ -81,12 +81,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
 
     expect(continued.complete).toBe(true);
     expect(continued.next).toBeNull();
-
-    const after = readFocusTestRecord(
-      foundRow(await db.query.goals.findFirst({ where: { id: goal.id } })),
-    );
-
-    expect(after?.summary).toMatchObject({ asked: 1 });
+    expect(continued.focusTest?.subjects).toMatchObject([{ asked: 5 }]);
   });
 });
 

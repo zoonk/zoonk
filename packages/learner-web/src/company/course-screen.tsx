@@ -10,7 +10,10 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageTitle } from "@zoonk/learn/_components/page";
 import { LogInLink, SignUpLinks, SignUpMainLink } from "@zoonk/learn/_components/subscribe-gate";
-import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
+import {
+  OnDemandGoalErrorMessage,
+  loadGoalError,
+} from "@zoonk/learn/onboarding/entry/on-demand-goal-error";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -68,7 +71,7 @@ export function CourseScreen({
     message: "Start",
   });
 
-  const problem = error && <GoalErrorMessage error={error} />;
+  const problem = error && <OnDemandGoalErrorMessage error={error} />;
 
   const drawAction = (className: string, inBar: boolean) => {
     if (tryHref) {
@@ -91,7 +94,15 @@ export function CourseScreen({
     }
 
     return (
-      <Button busy={busy} className={className} onClick={start} size="lg">
+      <Button
+        busy={busy}
+        className={className}
+        onClick={() => {
+          loadGoalError();
+          start();
+        }}
+        size="lg"
+      >
         {words}
       </Button>
     );

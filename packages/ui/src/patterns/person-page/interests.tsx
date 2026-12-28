@@ -38,7 +38,7 @@ const ONLY_PICKED_CLASS = cn(
 );
 
 const KIND_CLASS =
-  "border-input text-muted-foreground hover:text-foreground has-checked:bg-selected-tint has-checked:text-foreground has-focus-visible:ring-ring/50 contrast-more:has-checked:border-input hit-area relative flex h-9 shrink-0 cursor-pointer items-center rounded-lg border px-2.5 text-sm font-medium transition-colors has-checked:border-transparent has-focus-visible:ring-[3px]";
+  "border-input text-muted-foreground hover:text-foreground has-checked:bg-muted has-checked:text-foreground has-focus-visible:ring-ring/50 contrast-more:has-checked:border-input hit-area relative flex h-9 shrink-0 cursor-pointer items-center rounded-lg border px-2.5 text-sm font-medium transition-colors has-checked:border-transparent has-focus-visible:ring-[3px]";
 
 function Kind({ children, value }: { children: React.ReactNode; value: string }) {
   return (
@@ -79,7 +79,7 @@ export function InterestList({
         <fieldset className="min-w-0">
           <legend className="sr-only">{names.legend}</legend>
           {/* A fieldset grows with what it holds, so what scrolls is inside it. */}
-          <div className="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto px-4 py-1">
+          <div className="scroll-fade-x -mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto px-4 py-1">
             <Kind value={ALL}>{names.all}</Kind>
             {kinds.map((kind) => (
               <Kind key={kind} value={kind}>

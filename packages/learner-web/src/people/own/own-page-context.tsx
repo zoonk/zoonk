@@ -139,18 +139,25 @@ export function useShowOutcome() {
 /**
  * Saves a change to the page. With `edit` it shows at once and goes back if it didn't save;
  * `onSaved` runs once it did, such as to close the sheet that waited for it. `typed` is what the
- * fields on screen say: when it's refused, the field says so, and a toast says the rest.
+ * fields on screen say and `rows` the things that mark themselves: when one of them is refused it
+ * says so, and a toast says the rest.
  */
 export function usePageSave() {
   const { edit, hold, refuse } = useOwnPageState();
   const showToast = useShowOutcome();
   const [isPending, startTransition] = useTransition();
 
-  const showOutcome = (outcome: OwnPageOutcome, typed: readonly (string | null)[]) => {
+  const showOutcome = (
+    outcome: OwnPageOutcome,
+    { rows, typed }: { rows: readonly string[]; typed: readonly (string | null)[] },
+  ) => {
     if (outcome.status === "refused") {
       refuse(outcome.texts);
 
-      if (outcome.texts.some((text) => typed.includes(text))) {
+      if (
+        outcome.texts.some((text) => typed.includes(text)) ||
+        outcome.ids.some((id) => rows.includes(id))
+      ) {
         return;
       }
     }
@@ -163,12 +170,14 @@ export function usePageSave() {
     edit: change,
     onRefused,
     onSaved,
+    rows = [],
     typed = [],
   }: {
     action: () => Promise<OwnPageOutcome>;
     edit?: PageEdit;
     onRefused?: () => void;
     onSaved?: () => void;
+    rows?: readonly string[];
     typed?: readonly (string | null)[];
   }) => {
     startTransition(async () => {
@@ -184,7 +193,7 @@ export function usePageSave() {
         const drop = change && hold(change);
 
         void safeAsync(() => request).then(({ data: late }) => {
-          showOutcome(late ?? FAILED, typed);
+          showOutcome(late ?? FAILED, { rows, typed });
 
           if (late?.status !== "saved") {
             drop?.();
@@ -195,7 +204,7 @@ export function usePageSave() {
       }
 
       const outcome = data ?? FAILED;
-      showOutcome(outcome, typed);
+      showOutcome(outcome, { rows, typed });
 
       if (outcome.status === "saved") {
         onSaved?.();

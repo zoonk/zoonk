@@ -59,12 +59,12 @@ struct RoleEditor: View {
   @State private var organization: String?
   @State private var rowID = UUID().uuidString.lowercased()
   let page: OwnPage
-  let school: Bool
+  @State private var school: Bool
   let id: String?
   private var role: PeopleSchema.OwnRole? { page.roles.first { $0.id == id } }
   init(page: OwnPage, school: Bool, id: String?) {
     self.page = page
-    self.school = school
+    _school = State(initialValue: school)
     self.id = id
     let role = page.roles.first { $0.id == id }
     let company = id.flatMap(page.rolePlace)
@@ -94,7 +94,7 @@ struct RoleEditor: View {
         : Text("Edit school", tableName: "People", comment: "Change your education.")
     }
     return id == nil
-      ? Text("Add a job", tableName: "People")
+      ? Text("Add your work", tableName: "People")
       : Text("Edit job", tableName: "People", comment: "Change a job on your page.")
   }
 
@@ -103,6 +103,17 @@ struct RoleEditor: View {
       title: heading, request: request, ready: ready, removal: id.map(PageEdit.removeRole),
       save: save
     ) {
+      if id == nil {
+        Picker(selection: $school) {
+          Text(
+            "Work", tableName: "People",
+            comment: "One of two kinds of thing to add: somewhere they worked."
+          ).tag(false)
+          Text("School", tableName: "People").tag(true)
+        } label: {
+          Text("Experience", tableName: "People")
+        }.pickerStyle(.segmented)
+      }
       PageField(
         title: school
           ? Text("What you studied", tableName: "People", comment: "A course or degree.")
@@ -110,10 +121,10 @@ struct RoleEditor: View {
         limit: 100, issue: request.issue)
       company
       RoleDateField(
-        title: Text("Start", tableName: "People", comment: "When you started."), date: $start)
+        title: Text("Start date", tableName: "People", comment: "When you started."), date: $start)
       if !current {
         RoleDateField(
-          title: Text("End", tableName: "People", comment: "When you finished."), date: $end)
+          title: Text("End date", tableName: "People", comment: "When you finished."), date: $end)
       }
       if reversed {
         Text(
@@ -130,7 +141,9 @@ struct RoleEditor: View {
       PageField(
         title: school
           ? Text("More about it", tableName: "People", comment: "Additional details.")
-          : Text("What you do there", tableName: "People", comment: "What your work involves."),
+          : current
+            ? Text("What you do there", tableName: "People", comment: "What your work involves.")
+            : Text("What you did there", tableName: "People", comment: "What a past job involved."),
         value: $line, limit: 400, issue: request.issue, long: true)
       if let role {
         PageSwitch(role.id, shown: role.isShown, section: .roles, request: request)
@@ -163,13 +176,13 @@ struct RoleEditor: View {
           }
         }
       } else {
-        TextField(
+        LabeledTextField(
           text: Binding(
             get: { place },
             set: {
               place = $0
               organization = nil
-            })
+            }), prompt: Text(verbatim: "")
         ) { placeLabel }
         .task(id: place.pageWords) {
           let words = place.pageWords
@@ -209,25 +222,17 @@ struct RoleEditor: View {
   }
 
   private func save() async -> PageIssue? {
-    if let id {
-      return await store.save(
-        .saveRole(
-          id,
-          .init(
-            ended: current ? nil : end.number.map { .init(month: end.selectedMonth, year: $0) },
-            isCurrent: current, kind: school ? .school : .work, line: line.pageWords,
-            organizationId: organization, placeName: place.pageWords,
-            started: start.number.map { .init(month: start.selectedMonth, year: $0) },
-            title: title.pageWords)))
+    let role = PeopleSchema.NewPageRole(
+      ended: current ? nil : end.number.map { .init(month: end.selectedMonth, year: $0) },
+      isCurrent: current, kind: school ? .school : .work, line: line.pageWords,
+      organizationId: organization, placeName: place.pageWords,
+      started: start.number.map { .init(month: start.selectedMonth, year: $0) },
+      title: title.pageWords, id: rowID)
+    guard let id else { return await store.save(.addRole(role)) }
+    guard let changes = try? PracticeJSON.recode(role, as: PeopleSchema.PageRoleInput.self) else {
+      return .failed
     }
-    return await store.save(
-      .addRole(
-        .init(
-          ended: current ? nil : end.number.map { .init(month: end.selectedMonth, year: $0) },
-          isCurrent: current, kind: school ? .school : .work, line: line.pageWords,
-          organizationId: organization, placeName: place.pageWords,
-          started: start.number.map { .init(month: start.selectedMonth, year: $0) },
-          title: title.pageWords, id: rowID)))
+    return await store.save(.saveRole(id, changes))
   }
 }
 
@@ -256,6 +261,11 @@ private struct WorkProof: View {
           comment: "A work email confirmed this job.")
       }
       if !role.isConfirmed && !role.isEmailProved, let domain = role.companyDomain {
+        Text(
+          "Appear on \(company)’s page", tableName: "People",
+          comment: "A work email lets someone appear on the company’s page."
+        )
+        .typeStyle(.rowTitle)
         if let sent {
           Text(
             "Enter the code we sent to \(email)", tableName: "People",
@@ -266,13 +276,17 @@ private struct WorkProof: View {
           .keyboardType(.numberPad).textContentType(.oneTimeCode)
           .onChange(of: code) {
             if code.count == 6 {
-              request.run {
-                await store.save(.prove(role.id, .init(code: code, email: email, id: sent)))
+              request.visit.run {
+                await store.save(
+                  .prove(role.id, .init(code: code, email: email.pageWords, id: sent)))
+              } then: { issue in
+                if issue != nil { code = "" }
               }
             }
           }
           Button {
             self.sent = nil
+            request.visit.outcome = nil
             code = ""
           } label: {
             Text("Use another address", tableName: "People", comment: "Change the work email.")

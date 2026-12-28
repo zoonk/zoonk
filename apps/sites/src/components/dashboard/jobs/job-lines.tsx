@@ -18,6 +18,16 @@ import { useExtracted } from "next-intl";
 const MAX_LINE = 4000;
 const MAX_LINES = 60;
 
+const LIST_MARK = /^(?:[•·▪◦‣●○■□*–—-]|\d{1,2}[.)])\s+/u;
+
+/** A list copied from another posting: its lines, without the marks they were listed with. */
+function toPastedLines(text: string): string[] {
+  return text
+    .split("\n")
+    .map((line) => line.trim().replace(LIST_MARK, ""))
+    .filter(Boolean);
+}
+
 const LINE_BUTTON_CLASS =
   "focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-[3px]";
 
@@ -26,6 +36,7 @@ function OpenLine({
   label,
   onChange,
   onDone,
+  onPasteList,
   onRemove,
   value,
 }: {
@@ -34,6 +45,8 @@ function OpenLine({
   onChange: (value: string) => void;
   /** Goes on to a new line, as Enter does in a list. */
   onDone: () => void;
+  /** None in a paragraph, which keeps its line breaks. */
+  onPasteList?: (lines: string[]) => void;
   onRemove: () => void;
   value: string;
 }) {
@@ -52,6 +65,14 @@ function OpenLine({
             if (event.key === "Enter" && !event.nativeEvent.isComposing) {
               event.preventDefault();
               onDone();
+            }
+          }}
+          onPaste={(event) => {
+            const pasted = toPastedLines(event.clipboardData.getData("text/plain"));
+
+            if (onPasteList && pasted.length > 1) {
+              event.preventDefault();
+              onPasteList(pasted);
             }
           }}
           rows={1}
@@ -157,6 +178,13 @@ export function JobLines({
     onOpen(place);
   };
 
+  const pasteAfter = (index: number, pasted: string[]) => {
+    const before = lines.slice(0, index + 1).filter((line) => line.trim() !== "");
+    const next = [...before, ...pasted, ...lines.slice(index + 1)].slice(0, MAX_LINES);
+    onChange(next);
+    onOpen(Math.min(before.length + pasted.length, next.length) - 1);
+  };
+
   return (
     <PageSection className="gap-1">
       <PageSectionTitle>{title}</PageSectionTitle>
@@ -177,6 +205,7 @@ export function JobLines({
                   label={title}
                   onChange={(value) => replace(index, value)}
                   onDone={() => addAfter(index)}
+                  onPasteList={isParagraph ? undefined : (pasted) => pasteAfter(index, pasted)}
                   onRemove={() => {
                     onChange(lines.filter((_line, at) => at !== index));
                     onOpen(null);

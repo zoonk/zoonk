@@ -373,6 +373,8 @@ let contractReaders: [String: ContractReader] = [
   "importPageCv": {
     [try await PeopleAPI(clients: $0).importCV(path: "file.pdf", token: "t").get()]
   },
+  "listSkillTests": { try await $0.skillTestOptions(.course("1"), token: "t") },
+  "getSkillTest": { try await $0.skillTest("1", token: "t") },
   "getOwnPage": { try await PeopleAPI(clients: $0).page(token: "t") },
   "getOwnDomain": { try await PeopleAPI(clients: $0).domain(token: "t") },
   "listInterestSuggestions": { try await PeopleAPI(clients: $0).interests(token: "t") },

@@ -28,10 +28,8 @@ internal sealed interface FocusTestPhase {
     /** The start the learner asked for didn't go through: the wait's failure, whose Try again starts it again. */
     data object StartFailed : FocusTestPhase
 
-    /** [minutes]: about how long the sitting it starts takes. */
     data class Offer(
         val test: FocusTest,
-        val minutes: Int,
     ) : FocusTestPhase
 
     data class Question(
@@ -53,7 +51,7 @@ internal sealed interface FocusTestPhase {
 /** The test's result, or else what it offers; null when there's neither. */
 private fun resting(test: FocusTest): FocusTestPhase? {
     if (test.checkpoint != null) return FocusTestPhase.Checkpoint(test)
-    return test.offer?.let { FocusTestPhase.Offer(test, it.minutes.toInt()) }
+    return FocusTestPhase.Offer(test).takeIf { test.offers.isNotEmpty() }
 }
 
 /**

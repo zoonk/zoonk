@@ -15,6 +15,7 @@ enum AppRoute: Hashable, Identifiable {
   case speaking
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
+  case skillTest(SkillTestRoute)
   case ownPage(tab: PersonTab = .experience, step: PageStep? = nil, skill: String? = nil)
   case ownProject(String)
   case person(String, tab: PersonTab? = nil)
@@ -22,7 +23,7 @@ enum AppRoute: Hashable, Identifiable {
   case personSkill(PeopleStore.Item)
   case ownDomain
   case brands
-  case brand(slug: String, tab: BrandTab = .courses)
+  case brand(slug: String, tab: BrandTab = .courses, topic: String? = nil)
   case product(slug: String, brandSlug: String, tab: ProductTab = .about)
   /// One of the courses on a company's page.
   case brandCourse(slug: String, brandSlug: String)
@@ -135,7 +136,8 @@ enum AppRoute: Hashable, Identifiable {
     case .subject, .exam, .mockChooser, .speaking:
       .followedGoal
     // Every learner makes maps of their own, whatever their goal.
-    case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap, .ownPage,
+    case .skillTest, .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap,
+      .ownPage,
       .ownProject,
       .ownDomain:
       .account

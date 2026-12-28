@@ -1,9 +1,5 @@
 import { db, foundRow } from "@zoonk/db";
-import {
-  findReleaseLessons,
-  listReleaseNews,
-  toReleaseTitle,
-} from "../../../library/products/release-news";
+import { findReleaseLessons, listReleaseNews } from "../../../library/products/release-news";
 import { type BrandProduct } from "../contract";
 import { offersLanguage, productWordsIn } from "./offered-language";
 import { type PageParts } from "./page-parts";
@@ -35,7 +31,7 @@ async function readUpdates({
       id: release.id,
       isMonthOnly: release.releasedMonthOnly,
       publishedAt: release.releasedAt.toISOString(),
-      title: lesson?.title ?? toReleaseTitle(release),
+      title: lesson?.title ?? release.name,
     };
   });
 }

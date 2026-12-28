@@ -31,8 +31,17 @@ struct CertificateFacts: OmittableAPIContent, Hashable, Identifiable, Sendable {
   let minutes: Int?
   /// Earned without Plus: no picture, link, code or share until the learner subscribes.
   let locked: Bool
+  var courseId: String?
+  var testedAt: Date?
 
   var id: String { code }
+
+  var skillTest: SkillTestRoute? {
+    guard testedAt == nil, let courseId, let courseLevel, courseLevel != .overview else {
+      return nil
+    }
+    return .start(.course(courseId), level: courseLevel.rawValue)
+  }
 }
 
 /// One of the learner's certificates. The public read refuses a locked one, so screens read the

@@ -6,11 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. Number of questions on a test.
-msgctxt "-2GvQl"
-msgid "Questions"
-msgstr "Pytania"
-
 #. VoiceOver: the meter while a mind map is read, written and drawn
 msgctxt "-SL0T2"
 msgid "Making your mind map"
@@ -38,11 +33,6 @@ msgstr "przygotować się do matury"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Twój plan pomija podstawy tych przedmiotów. Krótki test określa twój poziom z pozostałych."
-
-#. What you watch.
-msgctxt "-sdBzn"
-msgid "Watch"
-msgstr "Oglądanie"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -98,6 +88,11 @@ msgctxt "0coplJ"
 msgid "Account unavailable"
 msgstr "Konto niedostępne"
 
+#. [under-its-number] The count is already shown above this label.
+msgctxt "0f07OL"
+msgid "topics to go"
+msgstr "tematy do przerobienia"
+
 #. Accessibility status while the next course page loads.
 msgctxt "0hVy1i"
 msgid "Loading more courses"
@@ -115,6 +110,11 @@ msgstr "{count, plural, one {Najpierw przygotujemy {arg1} lekcję i wliczymy j�
 msgctxt "0pjBaX"
 msgid "{count, plural, one {Review: you can change # more answer.} other {Review: you can change # more answers.}}"
 msgstr "{count, plural, one {Przegląd: możesz zmienić jeszcze # odpowiedź.} few {Przegląd: możesz zmienić jeszcze # odpowiedzi.} many {Przegląd: możesz zmienić jeszcze # odpowiedzi.} other {Przegląd: możesz zmienić jeszcze # odpowiedzi.}}"
+
+#. [under-its-number] The count is already shown above this label.
+msgctxt "0qO9GT"
+msgid "topic to go"
+msgstr "temat do przerobienia"
 
 #. On Today's row of free lessons, beside their cells: how many are left, as in "2 left".
 msgctxt "0sGlTF"
@@ -186,11 +186,6 @@ msgstr "Nuty"
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "Rozmowy do ćwiczenia mówienia, ale mniej niż w pakiecie Plus"
-
-#. What you listen to.
-msgctxt "2K56W2"
-msgid "Listen"
-msgstr "Słuchanie"
 
 msgctxt "2L0HS4"
 msgid "Go to today’s practice"
@@ -268,16 +263,6 @@ msgstr "{count, plural, one {{arg1} odpowiedź} few {{arg1} odpowiedzi} many {{a
 msgctxt "3P12tP"
 msgid "{count, plural, one {{arg1} with # place to explore.} other {{arg1} with # places to explore.}}"
 msgstr "{count, plural, one {{arg1}: # miejsce do poznania.} few {{arg1}: # miejsca do poznania.} many {{arg1}: # miejsc do poznania.} other {{arg1}: # miejsca do poznania.}}"
-
-#. When you started.
-msgctxt "3WEN88"
-msgid "Start"
-msgstr "Początek"
-
-#. Remove a row from your page.
-msgctxt "3X1NJt"
-msgid "Remove"
-msgstr "Usuń"
 
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
@@ -465,11 +450,6 @@ msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "Zapytaj o ten rozdział. Odpowie {arg1}"
 
-#. Current job title and company or school.
-msgctxt "6iK2Ko"
-msgid "{arg1} at {arg2}"
-msgstr "{arg1} w {arg2}"
-
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
 msgid "Upload the notice"
@@ -525,11 +505,6 @@ msgstr "Rozdział niedostępny"
 msgctxt "7HhnE6"
 msgid "Your example: {arg1}"
 msgstr "Twój przykład: {arg1}"
-
-#. Some days at home.
-msgctxt "7UwaHv"
-msgid "Hybrid"
-msgstr "Hybrydowa"
 
 #. Spoken value of the misses meter in a quiz duel: misses given of the misses that lose
 msgctxt "7WEHZt"
@@ -603,11 +578,6 @@ msgstr "{count, plural, few {# do poprawy} many {# do poprawy} one {# do poprawy
 msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
 msgstr "**{arg1}** z **{arg2}** poprawnie"
-
-#. What you play.
-msgctxt "8lVYI0"
-msgid "Play"
-msgstr "Granie"
 
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
@@ -740,11 +710,6 @@ msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "To mi mówi, które sytuacje ćwiczyć najpierw."
 
-#. Name of an interest.
-msgctxt "AZ6-H_"
-msgid "Name"
-msgstr "Nazwa"
-
 msgctxt "A_3CZc"
 msgid "Start free"
 msgstr "Zacznij za darmo"
@@ -772,11 +737,6 @@ msgstr "{count, plural, one {Zacznij za darmo od # lekcji bez zakładania konta.
 msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Uzyskaj pomoc"
-
-#. A type of job.
-msgctxt "BIBiTH"
-msgid "Internship"
-msgstr "Staż"
 
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
@@ -993,11 +953,6 @@ msgctxt "GxmihP"
 msgid "Your plan already works that way."
 msgstr "Twój plan już tak działa."
 
-#. Job hours.
-msgctxt "H1Gd8F"
-msgid "Full time"
-msgstr "Pełny etat"
-
 #. Tab of the mind maps the learner made or saved, with how many
 msgctxt "H2wL8h"
 msgid "Yours {arg1}"
@@ -1106,11 +1061,6 @@ msgstr "Prześlij oficjalny informator"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "Nauka od podstaw: {arg1}."
-
-#. Work from home.
-msgctxt "J0fg6t"
-msgid "Remote"
-msgstr "Zdalnie"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1331,11 +1281,6 @@ msgctxt "MslKIM"
 msgid "Checking…"
 msgstr "Sprawdzamy…"
 
-#. Work at the company’s place.
-msgctxt "Mvclwi"
-msgid "On site"
-msgstr "Stacjonarnie"
-
 #. How many lessons a chapter has, and how long
 msgctxt "N0UoAg"
 msgid "{count, plural, one {# lesson} other {# lessons}} · {arg1}"
@@ -1513,11 +1458,6 @@ msgctxt "Q0aJ_u"
 msgid "{arg1} needs {arg2} of its points and isn’t in this mock exam."
 msgstr "{arg1}: wymagane minimum to {arg2} punktów. Tego testu nie ma w tym egzaminie próbnym."
 
-#. Things you use.
-msgctxt "QHu03i"
-msgid "Use"
-msgstr "Używanie"
-
 #. Says one subject starts from its basics
 #. %1$s is one subject.
 msgctxt "QJr9-x"
@@ -1661,7 +1601,6 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "Do zwykłej nauki — tak. Lekcje, cele i kumpel do nauki z AI mają limity, które powstrzymują boty i automatyczne narzędzia. Rozmowy ćwiczące mówienie mają dzienne i miesięczne limity, wyższe niż w pakiecie Free."
 
-#. A product’s help site.
 #. A link on a product's page to its maker's help.
 msgctxt "Sj6ID3"
 msgid "Help"
@@ -1699,11 +1638,6 @@ msgstr "Przesuń na wcześniejsze miejsce"
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Brak odpowiedzi"
-
-#. A job that ends.
-msgctxt "Tk6TIA"
-msgid "Temporary"
-msgstr "Tymczasowa"
 
 #. %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT).
 msgctxt "TqsqNN"
@@ -1803,7 +1737,6 @@ msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Sprawdź połączenie z internetem."
 
-#. All courses, before the topics.
 #. The first in a row of topics over a company's courses: shows every course.
 msgctxt "UtD7AG"
 msgid "All"
@@ -2006,11 +1939,6 @@ msgctxt "YimScf"
 msgid "Counts toward a mission"
 msgstr "Liczy się do misji"
 
-#. Job hours.
-msgctxt "Ykh2ce"
-msgid "Part time"
-msgstr "Niepełny etat"
-
 #. VoiceOver: how many more characters a text field takes, near its limit
 #. What TalkBack reads with a text field near its length limit: how many more characters the learner can type.
 msgctxt "Yt-2KP"
@@ -2095,11 +2023,6 @@ msgstr "Nie udało się wczytać strony Dziś"
 msgctxt "_-o6Pb"
 msgid "You picked {arg1} on “{arg2}”"
 msgstr "Wybrano {arg1} w odpowiedzi na „{arg2}”"
-
-#. Month of birth if the year alone cannot establish eligibility.
-msgctxt "_16toK"
-msgid "And which month?"
-msgstr "A który miesiąc?"
 
 #. A quick explanation failed to load
 msgctxt "_1_EUu"
@@ -2455,6 +2378,11 @@ msgctxt "dqUF6i"
 msgid "Open the mind map of {arg1}"
 msgstr "Otwórz mapę myśli rozdziału: {arg1}"
 
+#. [under-its-number] The count is already shown above this label.
+msgctxt "duX4Ih"
+msgid "skills to go"
+msgstr "umiejętności do opanowania"
+
 msgctxt "dwtLfl"
 msgid "Your Zoonk data was deleted, but Apple couldn’t confirm that Zoonk was removed from your Apple ID. Remove Zoonk from Sign in with Apple to finish."
 msgstr "Twoje dane w Zoonku zostały usunięte, ale Apple nie mogło potwierdzić usunięcia Zoonka z twojego Apple ID. Aby dokończyć, usuń Zoonka z usługi Sign in with Apple."
@@ -2466,11 +2394,6 @@ msgstr "{arg1} BPM"
 msgctxt "eABUAE"
 msgid "Loading more courses…"
 msgstr "Wczytujemy kolejne kursy…"
-
-#. Activities you do.
-msgctxt "eDJVHv"
-msgid "Do"
-msgstr "Aktywności"
 
 #. [schedule-label] The day's next block
 msgctxt "eKPC8K"
@@ -2582,6 +2505,10 @@ msgstr "Wszystko posortowane. Wybierz kartę, aby ją przenieść."
 msgctxt "g64lG1"
 msgid "Upload the official notice so your plan follows the real exam."
 msgstr "Prześlij oficjalne ogłoszenie, żeby dopasować plan do wymagań egzaminu."
+
+msgctxt "gI-mxF"
+msgid "Pass for a ✓ on your page"
+msgstr "Zdaj, aby zdobyć ✓ na swojej stronie"
 
 #. On one exam's plan. The names are the learner's other exams that test some of the same topics
 msgctxt "gKK_ze"
@@ -3168,6 +3095,11 @@ msgctxt "uVhi0X"
 msgid "You say: {arg1}"
 msgstr "Mówisz: {arg1}"
 
+#. [under-its-number] The count is already shown above this label.
+msgctxt "uWY0vd"
+msgid "skill to go"
+msgstr "umiejętność do opanowania"
+
 #. %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link.
 msgctxt "uYthMf"
 msgid "By continuing, you agree to the Zoonk {arg1} and {arg2}."
@@ -3196,12 +3128,6 @@ msgstr "{count, plural, few {# zadania nie są ukończone, więc nie oszacujemy 
 msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
 msgstr "Prześlij oficjalny informator, żeby twój plan był zgodny z wymaganiami egzaminu."
-
-#. Menu for a brand or product page.
-#. More page actions.
-msgctxt "uw8ZKR"
-msgid "More"
-msgstr "Więcej"
 
 #. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
 msgctxt "v1zYPT"
@@ -3420,6 +3346,11 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "Przywróć zakupy"
 
+#. Words written and the number needed.
+msgctxt "xm12eY"
+msgid "{arg1} of {arg2} words"
+msgstr "{arg1} z {arg2} słów"
+
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3503,11 +3434,6 @@ msgstr "W planie zostaje twoja data, chyba że wybierzesz najbliższy termin."
 msgctxt "z15rKo"
 msgid "Couldn’t load your plan"
 msgstr "Nie udało się wczytać twojego planu"
-
-#. A job for a freelancer.
-msgctxt "z2UAzV"
-msgid "Contract"
-msgstr "Kontrakt"
 
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"

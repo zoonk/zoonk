@@ -1,5 +1,5 @@
+import { isWebUrl } from "./is-web-url";
 import { type SocialNetwork, getSocialNetwork } from "./social-networks";
-import { isWebUrl } from "./web-url";
 
 /** Facebook names some pages by a number in the query. Anything else there only tracks a click. */
 const PAGE_PARAMETER = "id";

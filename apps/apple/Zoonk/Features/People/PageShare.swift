@@ -21,36 +21,13 @@ struct PageShare: View {
           .accessibilityLabel(
             Text(
               "Code for \(address)", tableName: "People", comment: "Scanning opens this address."))
-          let info = VStack(spacing: 14) {
-            Text(verbatim: page.name).typeStyle(.sectionTitle)
+          let info = VStack(spacing: 4) {
+            Text(verbatim: page.name).typeStyle(.section)
             if let headline = page.now?.value1 {
               PersonHeadline(value: headline, hasLink: false).foregroundStyle(.mutedForeground)
             }
           }
-          let actions = VStack(spacing: 12) {
-            Text(verbatim: address).typeStyle(.rowTitle).textSelection(.enabled)
-            ShareLink(item: url, subject: Text(verbatim: page.name)) {
-              Label {
-                Text("Share", tableName: "People")
-              } icon: {
-                Image(systemName: "square.and.arrow.up")
-              }
-            }.buttonStyle(.mainAction)
-            Button {
-              UIPasteboard.general.url = url
-              copied = true
-            } label: {
-              Label {
-                if copied {
-                  Text("Copied", tableName: "People", comment: "The address is on the clipboard.")
-                } else {
-                  Text("Copy", tableName: "People", comment: "Copy this address.")
-                }
-              } icon: {
-                Image(systemName: copied ? "checkmark" : "doc.on.doc")
-              }
-            }.buttonStyle(.outline)
-          }
+          let location = Text(verbatim: address).typeStyle(.rowTitle).textSelection(.enabled)
           GeometryReader { geometry in
             if geometry.size.width > geometry.size.height {
               HStack(spacing: 24) {
@@ -58,20 +35,43 @@ struct PageShare: View {
                 ScrollView {
                   VStack(spacing: 20) {
                     info
-                    actions
+                    location
                   }
                 }.frame(maxWidth: .infinity)
               }.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
               ScrollView {
-                VStack(spacing: 18) {
+                VStack(spacing: 16) {
                   info
-                  code.frame(maxWidth: min(geometry.size.width, geometry.size.height * 0.65))
-                  actions
-                }.frame(maxWidth: .infinity)
-              }
+                  code.frame(maxWidth: min(geometry.size.width, geometry.size.height * 0.72))
+                  location
+                }.frame(maxWidth: .infinity, minHeight: geometry.size.height)
+              }.scrollBounceBehavior(.basedOnSize)
             }
           }.padding().multilineTextAlignment(.center)
+            .bottomBar {
+              ShareLink(item: url, subject: Text(verbatim: page.name)) {
+                Label {
+                  Text("Share", tableName: "People")
+                } icon: {
+                  Image(systemName: "square.and.arrow.up")
+                }
+              }.buttonStyle(.mainAction).barMainAction()
+              Button {
+                UIPasteboard.general.url = url
+                copied = true
+              } label: {
+                Label {
+                  if copied {
+                    Text("Copied", tableName: "People", comment: "The address is on the clipboard.")
+                  } else {
+                    Text("Copy", tableName: "People", comment: "Copy this address.")
+                  }
+                } icon: {
+                  Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                }
+              }.buttonStyle(.outline)
+            }
             .background(CodeBrightness(active: phase == .active))
         } else if store.share.lastReadFailed {
           BrandPageFailure { await store.share.refresh() }
@@ -79,7 +79,7 @@ struct PageShare: View {
           PageLoading()
         }
       }.sheetClose { dismiss() }.toolbarTitleDisplayMode(.inline)
-    }.loads(store.share, refreshable: false)
+    }.zoonkSheet().loads(store.share, refreshable: false)
       .onChange(of: store.own.value?.state) { if store.own.value?.state != ._public { dismiss() } }
   }
 }

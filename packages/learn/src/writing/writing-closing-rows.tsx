@@ -4,9 +4,8 @@ import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays
 import { estimateWritingLines } from "@zoonk/core/exams/essays/writing-lines";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { useExtracted } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Disclosure } from "../_components/disclosure";
 import {
   ListRowContent,
@@ -26,9 +25,7 @@ function QuestionRow({ prompt, question }: { prompt: WritingPrompt; question: An
   const [asked, setAsked] = useState(false);
   const Body = questionBody.useModule({ enabled: asked })?.WritingQuestionBody;
 
-  useEffect(() => {
-    void afterPageLoad().then(() => questionBody.load());
-  }, []);
+  questionBody.useLoadAfterPage();
 
   const toggle = async (open: boolean) => {
     setAsked(open);

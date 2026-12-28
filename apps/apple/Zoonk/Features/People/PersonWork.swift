@@ -59,10 +59,7 @@ struct PersonProjectScreen: View {
       skills: project.skills.map { skill in
         .init(
           id: skill.id, route: .personSkill(.init(name: item.name, id: skill.id)),
-          label: PersonSkillLabel(
-            name: personSkillName(skill.name, skill.targetLanguage),
-            level: personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue),
-            test: skill.test, lessons: skill.lessons))
+          label: PersonSkillLabel(skill))
       }, person: project.person
     ).bottomBar { LearnThis(goal: goal) }
       .toolbar {
@@ -150,7 +147,9 @@ struct PersonSkillScreen: View {
               LabeledContent {
                 Text(questions, format: .number)
               } label: {
-                Text("Questions", tableName: "People", comment: "Number of questions on a test.")
+                Text(
+                  "Questions", tableName: "People",
+                  comment: "[count-label] Number of questions on a test.")
               }
               LabeledContent {
                 Text(verbatim: "0")
@@ -258,10 +257,7 @@ struct OwnProjectScreen: View {
             skills: page.skills.filter { project.skillIds.contains($0.id) }.map { skill in
               .init(
                 id: skill.id, route: .ownPage(tab: .skills, skill: skill.id),
-                label: PersonSkillLabel(
-                  name: personSkillName(skill.name, skill.targetLanguage),
-                  level: personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue),
-                  test: skill.test, lessons: skill.lessons))
+                label: PersonSkillLabel(skill))
             }, hidden: !project.isShown
           )
           .toolbar {

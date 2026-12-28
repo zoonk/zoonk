@@ -16,6 +16,23 @@ async function addJob(page: Page, { company, title }: { company: string; title: 
   await expect(sheet).toBeHidden();
 }
 
+async function isInSitemap(page: Page, address: string) {
+  const response = await page.request.get("/sitemaps/people/sitemap/0.xml");
+  return (await response.text()).includes(`${address}<`);
+}
+
+async function openAndCloseSkill(page: Page, name: string) {
+  await page.getByRole("link", { name }).click();
+  const sheet = page.getByRole("dialog", { name });
+
+  await expect(sheet).toBeVisible();
+
+  await sheet.getByRole("button", { name: "Close" }).click();
+
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL(/\/skills$/u);
+}
+
 test("someone fills their page, keeps one job to themselves, and only the rest is ever public", async ({
   browser,
 }) => {
@@ -40,6 +57,14 @@ test("someone fills their page, keeps one job to themselves, and only the rest i
   await job.getByRole("switch", { name: "On your page" }).click();
   await job.getByRole("button", { name: "Close" }).click();
 
+  await owner.getByRole("link", { exact: true, name: "Skills" }).click();
+  await owner.getByRole("button", { exact: true, name: "Add a skill" }).click();
+  await owner.getByLabel("What you can do").fill("Wound care");
+  await owner.getByRole("button", { name: "Save" }).click();
+  await openAndCloseSkill(owner, "Wound care");
+  await openAndCloseSkill(owner, "Wound care");
+  await owner.getByRole("link", { exact: true, name: "Experience" }).click();
+
   expect((await visitor.goto(address))?.status()).toBe(404);
 
   await owner.getByRole("button", { exact: true, name: "Publish" }).click();
@@ -60,6 +85,21 @@ test("someone fills their page, keeps one job to themselves, and only the rest i
   // Closing it goes on to the page's own address, which draws the screen again.
   await owner.getByRole("button", { name: "Close" }).click();
   await owner.waitForURL(`**${address}`);
+
+  await owner.getByRole("button", { name: "Screen options" }).click();
+  await owner.getByRole("menuitem", { name: "What people see" }).click();
+
+  await expect.poll(() => isInSitemap(visitor, address)).toBe(true);
+
+  await owner.getByRole("switch", { name: "On Google and other searches" }).click();
+
+  await expect.poll(() => isInSitemap(visitor, address)).toBe(false);
+
+  await visitor.goto(address);
+
+  await expect(visitor.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/u);
+
+  await owner.getByRole("button", { name: "Close" }).click();
 
   await owner.getByRole("button", { name: "Screen options" }).click();
   await owner.getByRole("menuitem", { name: "Make it private" }).click();

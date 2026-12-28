@@ -6,16 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. Over the brands, products and people the person follows.
-#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
-#. The button beside somebody the person follows. Pressing it stops that.
-#: src/brands/brand-directory.tsx
-#: src/brands/follow-button.tsx
-#: src/people/person-follow.tsx
-msgctxt "cPIKU2"
-msgid "Following"
-msgstr "팔로우 중"
-
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/brands/brand-directory.tsx
 msgctxt "bKArji"
@@ -105,6 +95,16 @@ msgstr "{brand} 팔로우 중"
 msgctxt "pzsUJc"
 msgid "Follow {brand}"
 msgstr "{brand} 팔로우"
+
+#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
+#. Over the brands, products and people the person follows.
+#. The button beside somebody the person follows. Pressing it stops that.
+#: src/brands/follow-button.tsx
+#: src/brands/followed-brands-list.tsx
+#: src/people/person-follow.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr "팔로우 중"
 
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
@@ -907,12 +907,6 @@ msgctxt "HO9CY2"
 msgid "No course on this yet."
 msgstr "아직 이 주제에 관한 코스가 없어요."
 
-#. On the page of a company that has no courses yet.
-#: src/company/course-finder.tsx
-msgctxt "BDHWkf"
-msgid "No courses yet"
-msgstr "아직 코스가 없어요"
-
 #. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
 #: src/company/course-finder.tsx
 msgctxt "xmtnm9"
@@ -1124,6 +1118,12 @@ msgstr "더 많은 코스"
 msgctxt "TJ_eKs"
 msgid "How to use {product}"
 msgstr "{product} 사용 방법"
+
+#. On the page of a company that has no courses yet.
+#: src/company/profile-empties.tsx
+msgctxt "BDHWkf"
+msgid "No courses yet"
+msgstr "아직 코스가 없어요"
 
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"
@@ -1472,6 +1472,11 @@ msgstr "거부"
 msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "동의"
+
+#: src/components/use-load-failed.ts
+msgctxt "hjea_j"
+msgid "That didn’t load. Try again."
+msgstr "불러오지 못했어요. 다시 시도해 보세요."
 
 #: src/essay/answer-page.tsx
 msgctxt "1nJY2_"
@@ -1939,7 +1944,7 @@ msgstr "서로 Zoonk에서 볼 수 없게 돼요. 상대에게 알리지 않아�
 
 #. Keeps the reader and somebody else from seeing each other.
 #: src/people/block-dialog.tsx
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 msgctxt "Up5U7K"
 msgid "Block"
 msgstr "차단"
@@ -2031,6 +2036,7 @@ msgstr "내 이력서"
 
 #. Fills somebody's page from their CV. A button.
 #: src/people/own/cv-sheet.tsx
+#: src/people/own/own-menu-open.tsx
 #: src/people/own/own-profile.tsx
 msgctxt "WrXqn8"
 msgid "Add your CV"
@@ -2150,7 +2156,7 @@ msgstr "{product} 페이지에 표시"
 
 #. Over a list somebody puts in the order they want.
 #: src/people/own/order-sheet.tsx
-#: src/people/own/own-profile.tsx
+#: src/people/own/own-menu-open.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "순서 변경"
@@ -2184,7 +2190,7 @@ msgstr "나만의 주소 만들기"
 #: src/people/own/own-header.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr ""
+msgstr "구독 시"
 
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
@@ -2204,6 +2210,26 @@ msgctxt "pnfMtJ"
 msgid "What you like to read, watch and do"
 msgstr "좋아하는 책, 영상, 활동"
 
+#. Opens the settings where somebody changes both.
+#: src/people/own/own-menu-open.tsx
+msgctxt "Xpyb1b"
+msgid "Name and username"
+msgstr "이름 및 사용자 이름"
+
+#. Opens, and is over, everything on somebody's own public page.
+#: src/people/own/own-menu-open.tsx
+#: src/people/own/publish-sheet.tsx
+msgctxt "lfhu6B"
+msgid "What people see"
+msgstr "다른 사람에게 보이는 내용"
+
+#. Takes somebody's own page back from others.
+#: src/people/own/own-menu-open.tsx
+#: src/people/own/unpublish-dialog.tsx
+msgctxt "hIbP7A"
+msgid "Make it private"
+msgstr "비공개로 전환"
+
 #. When words somebody wrote for their public page break the rules, such as an insult.
 #: src/people/own/own-page-context.tsx
 msgctxt "RdcLnI"
@@ -2222,19 +2248,6 @@ msgstr "페이지가 가득 찼어요. 먼저 항목을 삭제해 주세요."
 msgctxt "lpJH5Z"
 msgid "That’s a lot of changes for one day. Try again tomorrow."
 msgstr "하루에 변경이 너무 많아요. 내일 다시 시도해 보세요."
-
-#. Opens the settings where somebody changes both.
-#: src/people/own/own-profile.tsx
-msgctxt "Xpyb1b"
-msgid "Name and username"
-msgstr "이름 및 사용자 이름"
-
-#. Takes somebody's own page back from others.
-#: src/people/own/own-profile.tsx
-#: src/people/own/unpublish-dialog.tsx
-msgctxt "hIbP7A"
-msgid "Make it private"
-msgstr "비공개로 전환"
 
 #. Makes somebody's own page public. A button.
 #: src/people/own/own-profile.tsx
@@ -2257,7 +2270,7 @@ msgstr "수정"
 
 #: src/people/own/own-profile.tsx
 #: src/people/own/share-sheet.tsx
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "공유"
@@ -2380,7 +2393,7 @@ msgstr "확인"
 #: src/people/own/publish-age.tsx
 msgctxt "draYBV"
 msgid "What month were you born?"
-msgstr ""
+msgstr "몇 월에 태어났어요?"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
@@ -2482,11 +2495,11 @@ msgctxt "5ZwYlU"
 msgid "That code isn’t right."
 msgstr "코드가 올바르지 않아요."
 
-#. Over how somebody proves they work at {company}: its logo then shows on their page.
+#. Over the field for a work email: once it's proved, they're among the people on {company}'s page.
 #: src/people/own/role-proof.tsx
-msgctxt "msHPod"
-msgid "Add {company}’s logo and link"
-msgstr "{company}의 로고와 링크 추가"
+msgctxt "ZdogJh"
+msgid "Appear on {company}’s page"
+msgstr "{company} 페이지에 표시돼요"
 
 #: src/people/own/role-proof.tsx
 msgctxt "zTpKYz"
@@ -2545,6 +2558,12 @@ msgctxt "cgZ1SZ"
 msgid "What you do there"
 msgstr "여기서 하는 일"
 
+#. The field for the one line of a job somebody left, on one's own page.
+#: src/people/own/role-sheet.tsx
+msgctxt "SQ9Wfa"
+msgid "What you did there"
+msgstr "그곳에서 한 일"
+
 #. A switch in a school's fields: the person still studies there.
 #: src/people/own/role-sheet.tsx
 msgctxt "bFIPof"
@@ -2574,7 +2593,7 @@ msgstr "공부한 내용"
 #: src/people/own/role-sheet.tsx
 msgctxt "GcPFLS"
 msgid "Work"
-msgstr ""
+msgstr "경력"
 
 #. When a job or a course started.
 #: src/people/own/role-sheet.tsx
@@ -2612,11 +2631,13 @@ msgctxt "T9hImB"
 msgid "Projects you used it in"
 msgstr "이 기술을 사용한 프로젝트"
 
-#. Over somebody's jobs, to pick the ones a skill was used in.
+#. Over somebody's jobs and schools, to pick the ones a skill was used in.
+#. On somebody's own skill: the jobs, schools and projects it's tied to.
 #: src/people/own/skill-sheets.tsx
-msgctxt "Tz9t87"
-msgid "Jobs you used it in"
-msgstr "이 기술을 사용한 직장"
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "WlVj5q"
+msgid "Where you used it"
+msgstr "이 기술을 사용한 곳"
 
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx
@@ -2743,11 +2764,6 @@ msgctxt "KVAf3a"
 msgid "Name or job"
 msgstr "이름 또는 직무"
 
-#: src/people/people-list.tsx
-msgctxt "hjea_j"
-msgid "That didn’t load. Try again."
-msgstr "불러오지 못했어요. 다시 시도해 보세요."
-
 #. When nobody at a company has the name or the job somebody searched for.
 #: src/people/people-list.tsx
 msgctxt "9qlqHq"
@@ -2778,7 +2794,7 @@ msgid "{title} at <place>{placeName}</place>"
 msgstr "<place>{placeName}</place>의 {title}"
 
 #. A button, as on a social network: denounces somebody's page for breaking the rules.
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 #: src/people/report-sheet.tsx
 msgctxt "x5Tz6M"
 msgid "Report"
@@ -3109,7 +3125,7 @@ msgid "Calls in the language you’re learning, at your level."
 msgstr "배우는 언어로 수준에 맞게 대화해요."
 
 #. [step-kind] A test-out page's title in the browser.
-#: src/test-out/test-out-page.tsx
+#: src/test-out/test-out-metadata.ts
 msgctxt "stepKinds.xu6eM8"
 msgid "Test"
 msgstr "테스트"

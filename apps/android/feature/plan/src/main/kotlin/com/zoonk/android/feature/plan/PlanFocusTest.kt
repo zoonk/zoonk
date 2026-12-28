@@ -8,28 +8,22 @@ import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.FocusTestSummary
 import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.PlanPlacementTestLanguage
 import com.zoonk.api.models.PlanPlacementTestLearn
 
-/** The test's one line on the plan: what it's for and what it costs, where the learner is, or where its result is. */
+/** The test's one line on the plan: what it's for, where the learner is, or where its result is. */
 @Composable
-internal fun focusTestLine(summary: FocusTestSummary): String {
-    val minutes = summary.offer?.minutes?.let { stringResource(R.string.placementtest_about, formatMinutes(it.toInt(), currentLocale())) }
-    return when (summary.state) {
+internal fun focusTestLine(summary: FocusTestSummary): String =
+    when (summary.state) {
         FocusTestSummary.State.UNKNOWN_DEFAULT_OPEN_API -> {
             ""
         }
 
         FocusTestSummary.State.NOT_STARTED -> {
-            factsLine(
-                stringResource(if (summary.suggestsFocus) R.string.focustest_find_focus else R.string.focustest_find_start),
-                minutes,
-            )
+            stringResource(if (summary.suggestsFocus) R.string.focustest_find_focus else R.string.focustest_find_start)
         }
 
         FocusTestSummary.State.SITTING -> {
@@ -40,7 +34,6 @@ internal fun focusTestLine(summary: FocusTestSummary): String {
             stringResource(R.string.focustest_see_your_result)
         }
     }
-}
 
 @Composable
 internal fun PlanFocusTestRow(

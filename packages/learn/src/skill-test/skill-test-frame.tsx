@@ -13,17 +13,15 @@ import { type SkillTestView } from "./skill-test-types";
 
 const LANGUAGE_PARTS = 2;
 
-/** Where the learner is, and nothing about how they're doing. */
-export function useSkillTestProgress({ answered, stage, target, total }: SkillTestView): {
-  groups?: number[];
-  label: string;
-  segments: TaskSegment[];
-  value: number;
-} {
+/** Where the learner is, and nothing about how they're doing. `answered` counts only the questions. */
+export function useSkillTestProgress(
+  { answered, stage, target, total }: SkillTestView,
+  { isComplete = false }: { isComplete?: boolean } = {},
+): { groups?: number[]; label: string; segments: TaskSegment[]; value: number } {
   const t = useExtracted();
   const isLanguage = target.kind === "languageLevel";
   const parts = isLanguage ? total + LANGUAGE_PARTS : total;
-  const at = answered + (stage === "speaking" ? 1 : 0);
+  const at = isComplete ? parts : answered + (stage === "speaking" ? 1 : 0);
   const current = Math.min(at + 1, parts);
 
   return {

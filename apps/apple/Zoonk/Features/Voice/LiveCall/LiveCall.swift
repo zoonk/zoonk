@@ -763,8 +763,9 @@ extension CallReservation {
 extension LiveCallClient {
   /// Every request runs under the session that started the call.
   @MainActor
-  static func live(conversationId: String, voice: VoiceServices, api: LiveCallAPI) -> LiveCallClient
-  {
+  static func live(
+    conversationId: String, voice: VoiceServices, api: LiveCallAPI, skillTest: Bool = false
+  ) -> LiveCallClient {
     let owner = voice.cache.session.authenticatedSession
 
     return LiveCallClient(
@@ -792,7 +793,8 @@ extension LiveCallClient {
         let answer = await voice.cache.mutate { identity in
           guard identity == owner else { throw APIError.unavailable }
           return try await api.redeemSdp(
-            conversationId: conversationId, connectionId: connectionId, offer: offer, turns: turns,
+            conversationId: conversationId, connectionId: connectionId, offer: offer,
+            turns: skillTest ? [] : turns,
             token: identity.bearerToken)
         }
 
@@ -800,6 +802,7 @@ extension LiveCallClient {
           throw APIError.unavailable
         }
 
+        guard !skillTest || answered._protocol == .gptLive else { throw APIError.unavailable }
         return answered
       },
       end: { connectionId in

@@ -10,18 +10,6 @@
   initial-value: 0px;
 }
 
-@property --scroll-fade-s {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --scroll-fade-e {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0px;
-}
-
 /* How much of the page the pinned bottom bar and a task's pinned header cover (`usePageCover`). */
 @property --bottom-bar-cover {
   syntax: "<length>";
