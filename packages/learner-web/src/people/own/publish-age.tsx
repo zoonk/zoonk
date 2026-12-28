@@ -73,7 +73,7 @@ export function NotYet({ adultOn, onClose }: { adultOn: string; onClose: () => v
   );
 }
 
-/** Their year, and the month for the one year that alone doesn't say. */
+/** Their year, or the month for the one year that alone doesn't say, which they may be asked on another day. */
 export function BirthFields({
   asksMonth,
   month,
@@ -97,7 +97,7 @@ export function BirthFields({
           {asksMonth
             ? t({
                 description: "Asked once before somebody's page is public, to know they're 18.",
-                message: "And which month?",
+                message: "What month were you born?",
               })
             : t({
                 description: "Asked once before somebody's page is public, to know they're 18.",

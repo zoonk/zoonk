@@ -2380,9 +2380,9 @@ msgstr "Entendi"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
-msgctxt "5tHtnD"
-msgid "And which month?"
-msgstr "E o mês?"
+msgctxt "draYBV"
+msgid "What month were you born?"
+msgstr ""
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
