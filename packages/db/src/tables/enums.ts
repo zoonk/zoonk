@@ -31,6 +31,7 @@ import {
   GoalAudienceChoice,
   GoalKind,
   GoalStatus,
+  InterestVerb,
   ItemFormat,
   ItemSetKind,
   LanguageConversationKind,
@@ -69,8 +70,11 @@ import {
   PlanSetupTask,
   ProfileAnswerOutcome,
   ProfileQuestion,
+  ProfileRoleKind,
   PushPlatform,
   ReadingScript,
+  ReportOutcome,
+  ReportReason,
   ResearchUploadReason,
   SavedMindMapKind,
   SayingSource,
@@ -335,3 +339,7 @@ export const buddyGlasses = namedEnum("BuddyGlasses", BuddyGlasses, {
   halfMoon: "half_moon",
 });
 export const readingScript = pgEnum("ReadingScript", ReadingScript);
+export const profileRoleKind = pgEnum("ProfileRoleKind", ProfileRoleKind);
+export const interestVerb = pgEnum("InterestVerb", InterestVerb);
+export const reportReason = pgEnum("ReportReason", ReportReason);
+export const reportOutcome = pgEnum("ReportOutcome", ReportOutcome);

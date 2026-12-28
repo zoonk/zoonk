@@ -724,6 +724,7 @@ describe("a certificate as anyone sees it", () => {
       "minutes",
       "recipientName",
       "targetLanguage",
+      "testedAt",
       "title",
       "topics",
     ]);

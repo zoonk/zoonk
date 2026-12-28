@@ -10,14 +10,14 @@ import { findBrandSubscription } from "../sites/subscription";
 import { lockTeam } from "../team/lock-team";
 import { LIVE_FOLLOW, endAgreementWithoutFollows } from "./_utils/follows-of";
 
-/** What someone follows. A person has no page to follow yet. */
-export type FollowTarget = { id: string; kind: "brand" | "person" | "product" };
+/** A person is followed through `people/following`: they share nothing with whoever they follow. */
+export type FollowTarget = { id: string; kind: "brand" | "product" };
 
 export type FollowResult = { status: "agreementNeeded" | "notFound" | "ready" | "unauthorized" };
 
 /** The company a target is, or belongs to. */
 async function findCompany({ id, kind }: FollowTarget): Promise<string | null> {
-  if (kind === "person" || !isUuid(id)) {
+  if (!isUuid(id)) {
     return null;
   }
 

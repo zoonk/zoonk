@@ -28,9 +28,19 @@ export async function markCertificateShown(code: string): Promise<CertificateSho
     await tx
       .update(tables.certificates)
       .set({ shownAt: new Date() })
-      .where(matching.certificates({ code: normalized, shownAt: { isNull: true }, userId }));
+      .where(
+        matching.certificates({
+          code: normalized,
+          completedOn: { isNotNull: true },
+          shownAt: { isNull: true },
+          userId,
+        }),
+      );
 
-    return tx.$count(tables.certificates, matching.certificates({ code: normalized, userId }));
+    return tx.$count(
+      tables.certificates,
+      matching.certificates({ code: normalized, completedOn: { isNotNull: true }, userId }),
+    );
   });
 
   return { status: found > 0 ? "ready" : "notFound" };

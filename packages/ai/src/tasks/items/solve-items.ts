@@ -30,7 +30,7 @@ export type ItemSolution =
   | { format: "trueFalse"; isTrue: boolean | null; work: string };
 
 export type SolveItemsParams = {
-  mockOnly?: boolean;
+  heldFor?: "mock" | "test" | null;
   items: readonly SolvableItem[];
   select?: OptionSelect;
   /** What every item is about: a passage, a case, a chart's data, a recording's script or a law's articles. */
@@ -148,7 +148,7 @@ export async function solveItems(params: SolveItemsParams) {
   const { provenance, result } = await runObjectTask({
     analytics,
     fallbackModels,
-    libraryInput: !params.mockOnly,
+    libraryInput: !params.heldFor,
     model,
     reasoning,
     schema,

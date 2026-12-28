@@ -132,7 +132,7 @@ describe("browser Google sign-up", () => {
     vi.restoreAllMocks();
   });
 
-  it("gives a new learner the email's name that another learner renamed away from", async () => {
+  it("never gives a new learner a name another learner renamed away from", async () => {
     const prefix = uniquePrefix();
     const first = await signUpWithGoogleInBrowser(`${prefix}@example.test`);
 
@@ -151,6 +151,6 @@ describe("browser Google sign-up", () => {
       db.query.users
         .findFirst({ columns: { username: true }, where: { email: `${prefix}@other.test` } })
         .then(foundRow),
-    ).resolves.toStrictEqual({ username: prefix });
+    ).resolves.toStrictEqual({ username: expect.stringMatching(`^${prefix}_\\d+$`) });
   });
 });

@@ -7,7 +7,7 @@ import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
-import { getUserSessionCacheTag } from "../cache/tags";
+import { getPersonCacheTag, getPersonNameCacheTag, getUserSessionCacheTag } from "../cache/tags";
 import { getSession } from "./get-session";
 
 async function findCurrentUser(userId: string) {
@@ -97,7 +97,11 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
     return null;
   }
 
-  revalidateCacheTags([getUserSessionCacheTag(user.id)]);
+  revalidateCacheTags([
+    getUserSessionCacheTag(user.id),
+    getPersonCacheTag(user.id),
+    ...(user.username ? [getPersonNameCacheTag(user.username)] : []),
+  ]);
 
   return user;
 }
@@ -106,7 +110,10 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
 export async function getUsernameAvailability(username: string) {
   const normalizedUsername = normalizeUsername(username);
 
-  const result = await auth.api.isUsernameAvailable({ body: { username: normalizedUsername } });
+  const result = await auth.api.isUsernameAvailable({
+    body: { username: normalizedUsername },
+    headers: await headers(),
+  });
 
   return { isAvailable: result.available, username: normalizedUsername };
 }

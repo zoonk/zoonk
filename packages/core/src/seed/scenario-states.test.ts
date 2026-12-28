@@ -137,7 +137,7 @@ describe("a persona's copy on a path in a named scenario state", () => {
 
     const drawable = {
       examBlueprintId,
-      mockOnly: true,
+      heldFor: "mock",
       retiredAt: { isNull: true },
     } satisfies Filter<"items">;
 

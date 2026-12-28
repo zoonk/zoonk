@@ -1,0 +1,184 @@
+import { InterestVerb, ReportReason } from "@zoonk/db/enums";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import {
+  beltSchema,
+  interestShape,
+  pageAddressSchema,
+  personLinkShape,
+  personSummarySchema,
+  profilePlaceShape,
+  profileRoleShape,
+  projectShape,
+  skillShape,
+  skillWorkShape,
+} from "../public/contract";
+
+const isShown = z.boolean().meta({ description: "Whether others see it once the page is public" });
+
+const ownRoleSchema = z
+  .object({
+    ...profileRoleShape,
+    companyDomain: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "The domain a work email must be on to prove it. Null when its company hasn't proved one",
+      }),
+    isEmailProved: z.boolean().meta({ description: "A work email proved they work there" }),
+    isShown,
+    organizationId: uuidSchema().nullable().meta({ description: "The company they picked" }),
+  })
+  .meta({ id: "OwnRole" });
+
+const ownPlaceSchema = z
+  .object({
+    ...profilePlaceShape,
+    roles: z.array(ownRoleSchema).meta({ description: "The latest first" }),
+  })
+  .meta({ id: "OwnPlace" });
+
+const ownProjectSchema = z
+  .object({
+    ...projectShape,
+    about: z.string().nullable(),
+    isShown,
+    roleId: uuidSchema().nullable().meta({ description: "The job they made it at" }),
+    skillIds: z.array(uuidSchema()),
+    url: z.string().nullable(),
+  })
+  .meta({ id: "OwnProject" });
+
+const ownSkillSchema = z
+  .object({
+    ...skillShape,
+    ...skillWorkShape,
+    isShown,
+    isTestShown: z
+      .boolean()
+      .meta({ description: "Whether others see `test` too. Showing the skill shows it" }),
+    isTyped: z
+      .boolean()
+      .meta({
+        description:
+          "They wrote its name. The others come from what they finished or passed here, and stay listed once removed",
+      }),
+    projectIds: z.array(uuidSchema()),
+    roleIds: z.array(uuidSchema()),
+  })
+  .meta({ id: "OwnSkill" });
+
+const ownInterestSchema = z
+  .object({
+    ...interestShape,
+    isOnProductPage: z
+      .boolean()
+      .meta({ description: "Whether the product's own page names them too" }),
+    isShown,
+    productId: uuidSchema().nullable(),
+  })
+  .meta({ id: "OwnInterest" });
+
+const ownLinkSchema = z
+  .object({ ...personLinkShape, id: uuidSchema(), isShown })
+  .meta({ id: "OwnLink" });
+
+const OWN_SITE_STATES = ["ready", "needsPlus", "needsAnotherUsername"] as const;
+
+export const ownPageSchema = z
+  .object({
+    addresses: z
+      .object({
+        page: pageAddressSchema,
+        site: pageAddressSchema
+          .nullable()
+          .meta({ description: "Their own address. Null when their username can't be one" }),
+        siteState: z
+          .enum(OWN_SITE_STATES)
+          .meta({ description: "`ready` once they subscribe, and it opens while they're public" }),
+      })
+      .nullable()
+      .meta({ description: "Null until they choose a username", id: "OwnAddresses" }),
+    adultOn: z.iso
+      .date()
+      .nullable()
+      .meta({
+        description:
+          "From when they may publish. Null until they said which year they were born in, which isn't kept",
+      }),
+    belt: beltSchema.nullable().meta({ description: "Null until they've learned something" }),
+    contact: z.string().nullable().meta({ description: "An email address or an https address" }),
+    experience: z.array(ownPlaceSchema).meta({ description: "The latest first" }),
+    interests: z.array(ownInterestSchema),
+    isReadingCv: z.boolean(),
+    isSearchable: z.boolean(),
+    line: z.string().nullable(),
+    links: z.array(ownLinkSchema),
+    name: z.string(),
+    now: personSummarySchema.shape.now,
+    photoState: z
+      .enum(["hidden", "shown", "needsUpload"])
+      .meta({
+        description:
+          "`needsUpload` when there's none, or it came from another account, which others never see",
+      }),
+    photoUrl: z
+      .string()
+      .nullable()
+      .meta({ description: "Their account's picture, whether or not others see it" }),
+    place: z.string().nullable(),
+    projects: z.array(ownProjectSchema),
+    removedReason: z
+      .enum(ReportReason)
+      .nullable()
+      .meta({ description: "Why Zoonk took it down, when `state` is `removed`" }),
+    showsBelt: z.boolean(),
+    skills: z
+      .array(ownSkillSchema)
+      .meta({ description: "In their order, then what they learned here and never chose to show" }),
+    state: z.enum(["private", "public", "removed"]),
+    username: z.string().nullable(),
+  })
+  .meta({ description: "Everything on one's own page, shown or not", id: "OwnPage" });
+
+export type OwnPage = z.infer<typeof ownPageSchema>;
+
+export const ownPageChangeSchema = z
+  .object({
+    changed: z.boolean().meta({ description: "False when it already was that way" }),
+    id: uuidSchema()
+      .nullable()
+      .meta({
+        description:
+          "What it changed. Adding something that's there already answers with the one that is",
+      }),
+    page: ownPageSchema.meta({ description: "The whole page after it" }),
+  })
+  .meta({ id: "OwnPageChange" });
+
+export type OwnPageChange = z.infer<typeof ownPageChangeSchema>;
+
+export const interestSuggestionsSchema = z
+  .object({
+    suggestions: z
+      .array(
+        z
+          .object({
+            isOnPage: z
+              .boolean()
+              .meta({ description: "Their page has the same words already, shown or not" }),
+            title: z.string(),
+            verb: z.enum(InterestVerb),
+          })
+          .meta({ id: "InterestSuggestion" }),
+      )
+      .meta({ description: "The latest they told first. Empty when memory is off" }),
+  })
+  .meta({
+    description:
+      "What someone told Zoonk about themselves that could go on their page, for them alone. Adding one copies its words",
+    id: "InterestSuggestions",
+  });
+
+export type InterestSuggestions = z.infer<typeof interestSuggestionsSchema>;

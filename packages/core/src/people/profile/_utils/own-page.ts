@@ -1,0 +1,181 @@
+import "server-only";
+import { type Certificate, type Profile, db, desc } from "@zoonk/db";
+import { readActiveSubscription } from "../../../learner/facts/subscription";
+import {
+  type RoleRow,
+  findNow,
+  groupByPlace,
+  isOpenCompany,
+  toPlace,
+  toRole,
+} from "../../_utils/experience";
+import { type PageRows, readInterestProducts, readPageRows } from "../../_utils/page-rows";
+import { toBelt, toInterest, toLink, toProject } from "../../_utils/person-parts";
+import { type SkillRow, findSkillWork, toSkill, toSkillWork } from "../../_utils/skills";
+import { isUploadedPicture } from "../../_utils/uploaded-picture";
+import { getPersonAddress, getPersonSiteAddress } from "../../addresses/person-addresses";
+import { type OwnPage } from "../contract";
+
+const DAY_LENGTH = 10;
+
+function toOwnRole({ page, role }: { page: PageRows; role: RoleRow }) {
+  return {
+    ...toRole({ projects: page.projects, role }),
+    companyDomain: isOpenCompany(role.organization) ? role.organization.domain : null,
+    isEmailProved: isOpenCompany(role.organization) && role.emailProvedAt !== null,
+    isShown: role.isShown,
+    organizationId: role.organizationId,
+  };
+}
+
+function toOwnProject({
+  page,
+  project,
+}: {
+  page: PageRows;
+  project: PageRows["projects"][number];
+}) {
+  const { about, id, isShown, roleId, url } = project;
+
+  return {
+    ...toProject(project),
+    about,
+    isShown,
+    roleId,
+    skillIds: page.profileSkills
+      .filter(({ uses }) => uses.some(({ projectId }) => projectId === id))
+      .map((skill) => skill.id),
+    url,
+  };
+}
+
+function toOwnSkill({ page, skill }: { page: PageRows; skill: SkillRow }) {
+  const { certificate, id, isShown, name, showsTest } = skill;
+  const work = findSkillWork({ page, skill });
+  const facts = toSkill({ certificate, id, name, tests: page.skillTests });
+
+  return {
+    ...facts,
+    ...toSkillWork(work),
+    isShown,
+    isTestShown: isShown && showsTest && facts.test !== null,
+    isTyped: certificate === null,
+    projectIds: work.projects.map((project) => project.id),
+    roleIds: work.roles.map((role) => role.id),
+  };
+}
+
+/** Something they learned here and never chose to show. Its row, once there's one, has the same id. */
+function toUnchosenSkill({ certificate, page }: { certificate: Certificate; page: PageRows }) {
+  return {
+    ...toSkill({ certificate, id: certificate.id, name: null, tests: page.skillTests }),
+    brands: [],
+    isShown: false,
+    isTestShown: false,
+    isTyped: false,
+    pictures: [],
+    projectIds: [],
+    roleIds: [],
+  };
+}
+
+function getAddresses({ hasPlus, username }: { hasPlus: boolean; username: string | null }) {
+  if (!username) {
+    return null;
+  }
+
+  const site = getPersonSiteAddress(username);
+  const siteState = hasPlus ? ("ready" as const) : ("needsPlus" as const);
+
+  return {
+    page: getPersonAddress(username),
+    site,
+    siteState: site ? siteState : ("needsAnotherUsername" as const),
+  };
+}
+
+function getState(profile: Profile | null) {
+  if (profile?.removedAt) {
+    return "removed";
+  }
+
+  return profile?.publishedAt ? "public" : "private";
+}
+
+function getPhotoState({ image, showsPhoto }: { image: string | null; showsPhoto: boolean }) {
+  if (!isUploadedPicture(image)) {
+    return "needsUpload";
+  }
+
+  return showsPhoto ? "shown" : "hidden";
+}
+
+/** What someone's page says when they never wrote on it. */
+const EMPTY = {
+  adultOn: null,
+  contact: null,
+  cvRunId: null,
+  isSearchable: true,
+  line: null,
+  place: null,
+  removedReason: null,
+  showsBelt: true,
+  showsPhoto: false,
+} satisfies Partial<Profile>;
+
+/** Everything on one's own page. `userId` is the session's. */
+export async function loadOwnPage(userId: string): Promise<OwnPage> {
+  const [page, certificates, subscription] = await Promise.all([
+    readPageRows({ rows: "all", where: { id: userId } }),
+    db.query.certificates.findMany({
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      where: { userId },
+    }),
+    readActiveSubscription(userId),
+  ]);
+
+  if (!page) {
+    throw new Error("A signed-in account has no row");
+  }
+
+  const products = await readInterestProducts(page);
+  const profile = page.profile ?? EMPTY;
+  const chosen = new Set(page.profileSkills.map(({ certificateId }) => certificateId));
+
+  return {
+    addresses: getAddresses({ hasPlus: subscription !== null, username: page.username }),
+    adultOn: profile.adultOn?.toISOString().slice(0, DAY_LENGTH) ?? null,
+    belt: toBelt(page.progress),
+    contact: profile.contact,
+    experience: groupByPlace(page.profileRoles).map((roles) => ({
+      ...toPlace(roles),
+      roles: roles.map((role) => toOwnRole({ page, role })),
+    })),
+    interests: page.interests.map((interest) => ({
+      ...toInterest({ interest, products }),
+      isOnProductPage: interest.onProductPage,
+      isShown: interest.isShown,
+      productId: interest.productId,
+    })),
+    isReadingCv: profile.cvRunId !== null,
+    isSearchable: profile.isSearchable,
+    line: profile.line,
+    links: page.profileLinks.map(({ id, isShown, url }) => ({ ...toLink(url), id, isShown })),
+    name: page.name,
+    now: findNow(page.profileRoles),
+    photoState: getPhotoState({ image: page.image, showsPhoto: profile.showsPhoto }),
+    photoUrl: page.image,
+    place: profile.place,
+    projects: page.projects.map((project) => toOwnProject({ page, project })),
+    removedReason: profile.removedReason,
+    showsBelt: profile.showsBelt,
+    skills: [
+      ...page.profileSkills.map((skill) => toOwnSkill({ page, skill })),
+      ...certificates
+        .filter(({ id }) => !chosen.has(id))
+        .map((certificate) => toUnchosenSkill({ certificate, page })),
+    ],
+    state: getState(page.profile),
+    username: page.username,
+  };
+}

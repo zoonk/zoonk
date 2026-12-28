@@ -16,7 +16,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import {
   cefrLevel,
   contentAudience,
@@ -201,7 +201,8 @@ export const items = pgTable(
       .primaryKey(),
     language: varchar({ length: 10 }).notNull(),
     mediaAssetId: uuid("media_asset_id"),
-    mockOnly: boolean("mock_only").default(false).notNull(),
+    heldFor: text("held_for", { enum: ["mock", "test"] }),
+    ...unused({ mockOnly: boolean("mock_only").default(false).notNull() }),
     model: text().notNull(),
     /** The company whose course it was written for: only its courses ask it. Null for Zoonk's library. */
     organizationId: uuid("organization_id"),
@@ -300,7 +301,8 @@ export const itemSets = pgTable(
     kind: itemSetKind().notNull(),
     language: varchar({ length: 10 }).notNull(),
     mediaAssetId: uuid("media_asset_id"),
-    mockOnly: boolean("mock_only").default(false).notNull(),
+    heldFor: text("held_for", { enum: ["mock", "test"] }),
+    ...unused({ mockOnly: boolean("mock_only").default(false).notNull() }),
     model: text().notNull(),
     promptVersion: text("prompt_version").notNull(),
     runId: text("run_id").notNull(),
