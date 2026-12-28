@@ -35,6 +35,14 @@ async function signInToSetup({
   await page.waitForURL(/\/auth\/en\/setup/u);
 }
 
+/** The app the person came from, opened with the token that signs them in there. */
+function waitForHandoff(page: Page) {
+  return page.waitForRequest((req) => {
+    const url = req.url();
+    return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
+  });
+}
+
 test.describe("Profile Setup Flow", () => {
   test("a name typed and sent before the page loaded is saved with a free username when another learner took the email's one meanwhile", async ({
     page,
@@ -51,10 +59,7 @@ test.describe("Profile Setup Flow", () => {
       .insert(tables.users)
       .values({ email: `other-${email}`, emailVerified: true, name: "Other", username: prefix });
 
-    const handoff = page.waitForRequest((req) => {
-      const url = req.url();
-      return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
-    });
+    const handoff = waitForHandoff(page);
 
     await page.getByRole("textbox", { exact: true, name: "Name" }).fill("Early Learner");
     const submit = page.getByRole("button", { name: /^continue$/iu });
@@ -106,10 +111,7 @@ test.describe("Profile Setup Flow", () => {
     await expect(page.getByText("We couldn’t save your profile. Try again.")).toBeVisible();
     await expect(name).toHaveValue("Named Learner");
 
-    const handoff = page.waitForRequest((req) => {
-      const url = req.url();
-      return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
-    });
+    const handoff = waitForHandoff(page);
 
     await submit.click();
     await handoff;
@@ -161,10 +163,7 @@ test.describe("Profile Setup Flow", () => {
 
     await expect(page.getByText(`${prefix.replaceAll("_", "-")}-ana.zoonk.me`)).toBeVisible();
 
-    const handoff = page.waitForRequest((req) => {
-      const url = req.url();
-      return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
-    });
+    const handoff = waitForHandoff(page);
 
     await submit.click();
     await handoff;
@@ -197,10 +196,7 @@ test.describe("Profile Setup Flow", () => {
 
     await expect(page.getByText(tooLong)).toBeHidden();
 
-    const handoff = page.waitForRequest((req) => {
-      const url = req.url();
-      return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
-    });
+    const handoff = waitForHandoff(page);
 
     await page.getByRole("button", { name: /^\[continue\]/iu }).click();
     await handoff;

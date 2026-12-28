@@ -1,5 +1,6 @@
 "use client";
 
+// copied-on-purpose: these pages load only their own words, and the learn kit's would bring its screens.
 import {
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
@@ -36,6 +37,7 @@ export function SetupUsername({
   status: UsernameStatus;
   username: string;
 }) {
+  // copied-on-purpose: the words above are these pages' own, and this only hands them on.
   const t = useExtracted();
   const message = useMessage({ status, username });
   const isOwn = username === savedUsername && isUsernameSyntaxValid(username);
