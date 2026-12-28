@@ -1,6 +1,7 @@
 import "server-only";
 import { type SkillTest, type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getCertificatesCacheTag } from "../cache/tags";
@@ -14,6 +15,7 @@ import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
 import { type StudyAnswerInput } from "../sessions/contract";
 import { type Saved, changeSitting } from "./change-sitting";
 import { ownUser, targetOf } from "./levels";
+import { timeLeftMs } from "./resume-clock";
 import { type Ungraded, claimGrading, gradeAndSettle, settle } from "./settle-sitting";
 import { getResult } from "./sitting-result";
 import { type State, answerRow, loadState } from "./sitting-state";
@@ -94,25 +96,29 @@ export async function getSkillTest(id: string) {
 
   const { stage, sitting, answered } = state;
 
+  // What's next stays unseen until they go on, or a stopped clock would be time to think.
+  const isPaused = sitting.pausedAt !== null && stage !== "finish" && stage !== "finished";
+
   const [question, title, result, conversation, writing] = await Promise.all([
-    loadQuestion(db, state),
+    isPaused ? null : loadQuestion(db, state),
     readTitle(sitting),
     getResult(state),
-    stage === "speaking" ? readTalk(sitting) : null,
-    stage === "writing" ? readWriting(state) : null,
+    stage === "speaking" && !isPaused ? readTalk(sitting) : null,
+    stage === "writing" && !isPaused ? readWriting(state) : null,
   ]);
 
   return {
     sitting: {
       answered,
       conversation,
-      dueAt: sitting.dueAt?.toISOString() ?? null,
+      dueAt: isPaused ? null : sitting.dueAt.toISOString(),
       id,
       next: question && { ...question.view, set: question.set },
       now: new Date().toISOString(),
       profileSkillId: sitting.profileSkillId,
       result,
-      stage,
+      secondsLeft: isPaused ? Math.round(timeLeftMs(sitting) / MS_PER_SECOND) : null,
+      stage: isPaused ? ("paused" as const) : stage,
       target: targetOf(sitting),
       title,
       total: sitting.asked,
@@ -147,6 +153,11 @@ export async function answerSkillTest(id: string, input: Input): Promise<Saved> 
 
     return { status: "ready" };
   });
+}
+
+/** Goes on after something of ours failed, with the time that was left. */
+export async function resumeSkillTest(id: string): Promise<Saved> {
+  return changeSitting(id, async () => ({ status: "ready" }));
 }
 
 /**

@@ -6,12 +6,12 @@ import { useOnReturn } from "../_utils/use-on-return";
 import { useTimeLeft } from "../_utils/use-time-left";
 import { SkillTestEnd } from "./skill-test-end";
 import { SkillTestChecking, SkillTestTimeUp } from "./skill-test-finish";
+import { SkillTestPaused } from "./skill-test-paused";
 import { SkillTestQuestion } from "./skill-test-question";
 import { SkillTestTalkScreen } from "./skill-test-talk";
 import {
   type SkillTestActions,
   type SkillTestPerson,
-  type SkillTestTalk,
   type SkillTestView,
 } from "./skill-test-types";
 import { SkillTestWriting } from "./skill-test-writing";
@@ -44,7 +44,7 @@ function quietly<Result>(request: Promise<Result | null>): Promise<Result | null
   return request.catch(() => null);
 }
 
-/** The server's deadline on this device's clock, whatever that one says; null once it stopped. */
+/** The server's deadline on this device's clock, whatever that one says; null while it's stopped. */
 function toDeadline({ dueAt, now }: SkillTestView) {
   return dueAt === null ? null : Date.now() + Date.parse(dueAt) - Date.parse(now);
 }
@@ -52,7 +52,7 @@ function toDeadline({ dueAt, now }: SkillTestView) {
 function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial: SkillTestView }) {
   const [view, setView] = useState(initial);
   const [deadline, setDeadline] = useState(() => toDeadline(initial));
-  const [talk, setTalk] = useState<SkillTestTalk | null>(null);
+  const [hasTalked, setHasTalked] = useState(false);
   const [isTalking, setIsTalking] = useState(false);
   const [isSilent, setIsSilent] = useState(false);
   const [isTimeUp, setIsTimeUp] = useState(false);
@@ -63,11 +63,11 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
   /** False when it didn't go through. */
   const keep = (next: SkillTestView | null) => {
     if (next) {
-      setView(next);
+      // The call that stopped the clock is still on screen, to be made again.
+      setView({ ...next, conversation: next.conversation ?? view.conversation });
 
-      // Something of ours failed, so nothing here ends with the time anymore.
-      if (next.dueAt === null) {
-        setDeadline(null);
+      if (next.dueAt !== view.dueAt) {
+        setDeadline(toDeadline(next));
         setIsTimeUp(false);
       }
     }
@@ -82,10 +82,10 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     setFailures((count) => (isFinished ? 0 : count + 1));
   };
 
-  const sendTalk = async (said: SkillTestTalk) => {
-    setTalk(said);
+  const sendTalk = async () => {
+    setHasTalked(true);
     setFinishing(true);
-    const next = await quietly(actions.sendTalk(said));
+    const next = await quietly(actions.sendTalk());
 
     if (!next) {
       setFinishing(false);
@@ -93,10 +93,11 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
       return;
     }
 
-    setTalk(null);
+    setHasTalked(false);
 
-    if (next.stage === "speaking") {
-      setIsSilent(true);
+    if (next.stage === "speaking" || next.stage === "paused") {
+      keep(next);
+      setIsSilent(next.stage === "speaking");
       setFinishing(false);
       return;
     }
@@ -121,15 +122,17 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
       return keep(isLast ? ((await quietly(finishSitting(actions))) ?? next) : next);
     },
     deadline,
-    endTalk: async (said: SkillTestTalk | null) => {
+    endTalk: async (wasLive: boolean) => {
       setIsTalking(false);
-      await (said ? sendTalk(said) : quietly(actions.read()).then(keep));
+      await (wasLive ? sendTalk() : quietly(actions.read()).then(keep));
     },
     failures,
     finish,
     finishing,
+    hasTalked,
     isOver,
     isSilent,
+    isTalking,
     isTimeUp,
     onOver: () => setIsTimeUp(true),
     onTalk: () => {
@@ -137,7 +140,8 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
       setIsTalking(true);
     },
     readAgain,
-    retryFinish: () => void (talk ? sendTalk(talk) : finish()),
+    resume: async () => keep(await quietly(actions.resume())),
+    retryFinish: () => void (hasTalked ? sendTalk() : finish()),
     sendText: async (text: string) => {
       const next = await quietly(actions.sendText(text));
 
@@ -147,7 +151,6 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
 
       return keep(next);
     },
-    talk,
     view,
     /** The time is up and nothing on screen still has something to send. */
     waitsForResult:
@@ -192,7 +195,7 @@ export function SkillTestRun({
     );
   }
 
-  if (test.talk || (isLanguage && finishing)) {
+  if (test.hasTalked || (isLanguage && finishing)) {
     return <SkillTestChecking exitHref={exitHref} failures={failures} onRetry={test.retryFinish} />;
   }
 
@@ -209,6 +212,10 @@ export function SkillTestRun({
     );
   }
 
+  if (view.stage === "paused" && !test.isTalking) {
+    return <SkillTestPaused exitHref={exitHref} onResume={test.resume} view={view} />;
+  }
+
   if (view.stage === "writing" && view.writing) {
     return (
       <SkillTestWriting
@@ -220,7 +227,7 @@ export function SkillTestRun({
     );
   }
 
-  if (view.stage === "speaking" && view.conversation) {
+  if ((view.stage === "speaking" || test.isTalking) && view.conversation) {
     return (
       <SkillTestTalkScreen
         actions={actions.call}
@@ -228,10 +235,10 @@ export function SkillTestRun({
         deadline={deadline}
         exitHref={exitHref}
         isSilent={test.isSilent}
-        onEnded={(said) => void test.endTalk(said)}
+        onEnded={(wasLive) => void test.endTalk(wasLive)}
         onStart={test.onTalk}
         onStopped={test.readAgain}
-        view={view}
+        view={{ ...view, stage: "speaking" }}
       />
     );
   }

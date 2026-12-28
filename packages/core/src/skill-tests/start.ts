@@ -8,7 +8,7 @@ import { getAllowanceCacheTag } from "../cache/tags";
 import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
-import { areLiveCallsAvailable } from "../language/conversations/_utils/live-call-providers";
+import { areTestCallsAvailable } from "../language/conversations/_utils/live-call-providers";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { findTestLanguage, levelKey, ownUser, progress } from "./levels";
 import { type BankRequest, pickBank } from "./question-bank";
@@ -92,7 +92,7 @@ export async function startSkillTest(asked: SkillTestStart): Promise<StartResult
     }
 
     // Before anything is written or held for a test they couldn't take.
-    if (kind === "languageLevel" && !areLiveCallsAvailable()) {
+    if (kind === "languageLevel" && !areTestCallsAvailable()) {
       return unchanged({ status: "paused" });
     }
 

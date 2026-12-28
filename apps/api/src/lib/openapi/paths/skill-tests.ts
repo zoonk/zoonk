@@ -1,4 +1,3 @@
-import { languageConversationCompletionInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import {
   skillTestAnswerSchema,
   skillTestOptionsSchema,
@@ -117,12 +116,21 @@ export const skillTestPaths = {
   [`${sitting}/talks`]: {
     post: {
       description:
-        "Hands in the sitting's call. No verdict. `stage` stays `speaking` when nothing was said and there's time to call again.",
+        "Hands in the sitting's call once it's over, as our server heard it: the app sends nothing of what was said. No verdict. `stage` stays `speaking` when nothing was said and there's time to call again. It can take a few seconds, while the call's last words come in.",
       operationId: "submitSkillTestTalk",
-      requestBody: jsonBody(languageConversationCompletionInputSchema),
       requestParams,
       responses,
       summary: "Submit the spoken part",
+    },
+  },
+  [`${sitting}/resumptions`]: {
+    post: {
+      description:
+        "Goes on with a `paused` test: its clock starts again with `secondsLeft`, and the next part comes back. Changes nothing while the clock runs.",
+      operationId: "resumeSkillTest",
+      requestParams,
+      responses,
+      summary: "Go on with a skill test",
     },
   },
   [`${sitting}/completions`]: {

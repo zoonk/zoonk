@@ -1,4 +1,5 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
+import { hearCall } from "@/lib/hear-call";
 import { conversationRefusalError } from "@/lib/language-errors";
 import { languageConversationConnectionPathParamsSchema } from "@/lib/openapi/schemas/language";
 import { readBody, readPathParams } from "@/lib/request-input";
@@ -18,7 +19,7 @@ async function redeemSdp(
     readPathParams(context, languageConversationConnectionPathParamsSchema),
   ]);
 
-  const result = await redeemLiveCallSdp({ ...path, input: body });
+  const result = await redeemLiveCallSdp({ ...path, hearCall, input: body });
 
   if (result.status !== "ready") {
     return conversationRefusalError(result);
