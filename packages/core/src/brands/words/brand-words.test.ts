@@ -464,4 +464,38 @@ describe(listBrandsOwedWords, () => {
 
     await expect(isListed(organizationId)).resolves.toBe(false);
   });
+
+  it("lists a page whose topics lack a name in a language it's in, and no page that lacks none", async () => {
+    const { organizationId, place, product } = await company({ site: { languages: ["en", "pt"] } });
+    const words = { en: "Getting paid" };
+    const topic = await brandTopicFixture({ organizationId, words });
+    const courseId = await place("Collect a deposit", { brandTopicId: topic.id });
+
+    await Promise.all([
+      db
+        .update(tables.courses)
+        .set({ imageUrl: "https://example.org/cover.png" })
+        .where(eq(tables.courses.id, courseId)),
+      db
+        .update(tables.organizations)
+        .set({ links: [] })
+        .where(eq(tables.organizations.id, organizationId)),
+      db
+        .update(tables.products)
+        .set({ wordsOwedAt: null })
+        .where(eq(tables.products.id, product.id)),
+    ]);
+
+    vi.mocked(organizeAcademy).mockRejectedValueOnce(new Error("busy"));
+
+    await expect(organize(organizationId)).rejects.toThrow("busy");
+    await expect(isListed(organizationId)).resolves.toBe(true);
+
+    await db
+      .insert(tables.brandTopicWords)
+      .values({ language: "pt", name: "Receber", topicId: topic.id });
+
+    await expect(organize(organizationId)).resolves.toBe(false);
+    await expect(isListed(organizationId)).resolves.toBe(false);
+  });
 });

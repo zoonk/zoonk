@@ -32,7 +32,9 @@ export const UNFILED_COURSE = {
   brandTopicId: { isNull: true },
 } satisfies Filter<"courses">;
 
+/** A course to put on one, or a topic that may lack its name in a language the page got. */
 const OWED_TOPICS = {
+  OR: [{ courses: UNFILED_COURSE }, { brandTopics: true }],
   topicAttempts: { lt: MAX_ATTEMPTS },
   topicsOwedAt: { isNotNull: true },
 } satisfies Filter<"organizations">;
@@ -178,7 +180,7 @@ export async function takePictures(organizationId: string): Promise<string[]> {
 export async function listBrandsOwedWords(): Promise<string[]> {
   const owes = {
     OR: [
-      { ...OWED_TOPICS, courses: UNFILED_COURSE },
+      OWED_TOPICS,
       { products: OWED_PRODUCT },
       { courses: OWED_PICTURE },
       { domain: { isNotNull: true }, links: { isNull: true } },

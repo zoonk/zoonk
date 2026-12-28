@@ -197,9 +197,28 @@ async function findWork(organizationId: string) {
   return page.courses.length > 0 || lacksName ? { languages, page } : null;
 }
 
-/** Internal workflow bridge. Counts a run that has something to do. Null when there's nothing. */
+/**
+ * Internal workflow bridge. Counts a run that has something to do. Null when there's nothing, which
+ * then stops being owed, so what waits for the topics goes on.
+ */
 export async function takeTopicWork(organizationId: string): Promise<Date | null> {
-  return (await findWork(organizationId)) && takeTopics(organizationId);
+  // Read first, so a course added meanwhile is still owed a topic.
+  const { topicsOwedAt } = foundRow(
+    await db.query.organizations.findFirst({
+      columns: { topicsOwedAt: true },
+      where: { id: organizationId },
+    }),
+  );
+
+  if (await findWork(organizationId)) {
+    return takeTopics(organizationId);
+  }
+
+  if (topicsOwedAt) {
+    await settleTopics(db, { organizationId, owedAt: topicsOwedAt });
+  }
+
+  return null;
 }
 
 /**
