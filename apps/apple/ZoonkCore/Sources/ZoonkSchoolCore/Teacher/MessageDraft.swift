@@ -17,12 +17,17 @@ public struct MessageDraft: Hashable, Sendable {
   public struct Student: Hashable, Identifiable, Sendable {
     public let id: String
     public let name: String
-    /// What their adults who get messages read. None is nobody to tell.
+    /// Their adults who get messages. None is nobody to tell.
+    public let adults: [String]
+    /// What those adults read.
     public let languages: [String]
 
-    public init(id: String, name: String, languages: [String]) {
+    public var isReached: Bool { !adults.isEmpty }
+
+    public init(id: String, name: String, adults: [String], languages: [String]) {
       self.id = id
       self.name = name
+      self.adults = adults
       self.languages = languages
     }
   }
@@ -74,14 +79,16 @@ public struct MessageDraft: Hashable, Sendable {
   /// What a family picks one of, as typed.
   public var answers = ["", ""]
 
-  /// It starts with the fewest it could be for: one student, the first group the records suggest, or
-  /// nobody yet. `recipients` is nil for every family of a school.
+  /// It starts with the fewest it could be for: one student, the first group the records suggest that
+  /// somebody would get it in, or nobody yet. `recipients` is nil for every family of a school.
   public init(to recipients: Recipients?, about studentID: String? = nil) {
     if let studentID {
       pickedIDs = [studentID]
       who = .picked
     } else if let recipients {
-      who = recipients.groups.first.map { .group($0.id) } ?? .picked
+      let reached = Set(recipients.students.filter(\.isReached).map(\.id))
+      let first = recipients.groups.first { !reached.isDisjoint(with: $0.studentIDs) }
+      who = first.map { .group($0.id) } ?? .picked
     } else {
       who = .everyone
     }
@@ -110,13 +117,13 @@ public struct MessageDraft: Hashable, Sendable {
     if case .group(let id) = who { !recipients.groups.contains { $0.id == id } } else { false }
   }
 
-  /// Nil while there's something left to write or to pick.
+  /// Nil while there's something left to write or to pick, or nobody would get it.
   public func message(to recipients: Recipients?) -> Message? {
     let words = words.trimmed
     let answers = asks == .choice ? answers.map(\.trimmed).filter { !$0.isEmpty } : []
     let chosen = recipients.map { chosen(from: $0) }
 
-    guard !words.isEmpty, chosen?.isEmpty != true,
+    guard !words.isEmpty, chosen?.contains(where: \.isReached) != false,
       asks != .choice || answers.count >= Self.fewestAnswers
     else {
       return nil

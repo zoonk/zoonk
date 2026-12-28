@@ -89,7 +89,6 @@
     "At school" : {},
     "Attendance" : {},
     "Attendance not taken" : {},
-    "Attendance not taken, %@" : {},
     "Call %@" : {
       "comment" : "[phone] Opens the phone's own dialer on a principal's number."
     },
@@ -177,7 +176,6 @@
     "Nothing coming up" : {
       "comment" : "On a student's Today when no test or school event is near."
     },
-    "Nothing to do today" : {},
     "Nothing waiting for you" : {},
     "Open" : {
       "comment" : "[open-action] Opens what waits for someone."
@@ -207,7 +205,6 @@
     "To look at" : {
       "comment" : "Only the schools that need something from their town's office."
     },
-    "Tomorrow" : {},
     "Try again" : {
       "comment" : "Opens the day's next step again"
     },
@@ -227,7 +224,23 @@
     },
     "We had class" : {},
     "With your teacher" : {},
-    "You’re not in a school yet" : {}
+    "You’re not in a school yet" : {},
+    "Also waiting" : {},
+    "Attendance for %@" : {
+      "comment" : "Attendance nobody took yet. The variable is written for the middle of a line, such as “today” or “Friday 25”."
+    },
+    "From last class:" : {
+      "comment" : "Before what a teacher wrote at the end of the last class, for whoever gives this one."
+    },
+    "Open the plan" : {
+      "comment" : "[button] Opens the plan of a class."
+    },
+    "Start the class" : {
+      "comment" : "[button] A teacher starts giving a class."
+    },
+    "Week" : {
+      "comment" : "A teacher's classes of one week."
+    }
   },
   "version" : "1.0"
 }

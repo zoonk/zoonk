@@ -16,6 +16,32 @@ enum SchoolDay {
     day == today ? String(localized: "Today", table: "School") : coming(day, today: today)
   }
 
+  /// "today", "tomorrow", or its name, written for the middle of a line.
+  static func inLine(_ day: String, today: String) -> String {
+    let days = PlanDate.days(from: today, to: day)
+    guard days == 0 || days == 1 else { return coming(day, today: today) }
+    let words = RelativeDateTimeFormatter()
+    words.locale = .appLanguage
+    words.dateTimeStyle = .named
+    return words.localizedString(from: DateComponents(day: days))
+  }
+
+  /// "Friday 25" for the last few days, and with its month before that.
+  static func past(_ day: String, today: String) -> String {
+    guard PlanDate.days(from: day, to: today) <= daysANameIsEnough else {
+      return PlanDate.format(day, .row, today: today, weekday: true, year: .never)
+    }
+    let number = day.split(separator: "-").last.flatMap { Int($0) } ?? 0
+    return "\(PlanDate.weekdayName(day)) \(number)"
+  }
+
+  /// "tomorrow at 9:00", from the school's `HH:mm`.
+  static func dayAndTime(_ day: String, at starts: String, today: String) -> String {
+    String(
+      localized: "\(inLine(day, today: today)) at \(time(starts))", table: "School",
+      comment: "[date-and-time] A day and the time a class starts, such as Thursday at 9:00.")
+  }
+
   /// When a test is. `last` is its day as its page says one: the only one, or the one it stays open
   /// until. Before it opens, both ends show, and once it did, how long there still is.
   static func test(_ last: String, on day: String, opensOn: String?, today: String) -> String {

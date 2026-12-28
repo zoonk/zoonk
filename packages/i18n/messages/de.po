@@ -776,11 +776,6 @@ msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "Im Moment können keine weiteren Mindmaps erstellt werden."
 
-#. On a student's face. The variable is the student.
-msgctxt "CMfrjP"
-msgid "Write a note about {arg1}"
-msgstr "Notiz zu {arg1} schreiben"
-
 #. After the learner dismissed Today's suggestion of the Focus test
 msgctxt "CPZuVz"
 msgid "You can take the test from your plan."
@@ -972,11 +967,6 @@ msgstr "Dieses Abo bei Google Play gehört zu einem anderen Zoonk-Konto. Meld di
 msgctxt "HW0G5P"
 msgid "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
 msgstr "Ein Rhythmus mit {count, plural, one {# Schritt} other {# Schritten}} und einem Schlag alle {arg1} Schritte. Tippe bei den Schritten {arg2} mit, während bei jedem Schlag ein Klick ertönt."
-
-#. A student's days this term.
-msgctxt "HWOZo3"
-msgid "{count, plural, one {# away} other {# away}}"
-msgstr "{count, plural, one {# Fehltag} other {# Fehltage}}"
 
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
@@ -1334,11 +1324,6 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "Pausiere ein anderes Ziel, um eines davon zu starten."
 
-#. On a class: how much of the year's curriculum was taught, such as 40%.
-msgctxt "NWXnui"
-msgid "{arg1} taught"
-msgstr "{arg1} unterrichtet"
-
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
 msgctxt "NcrnJd"
@@ -1507,10 +1492,6 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "Übersprungen"
 
-msgctxt "QcJRai"
-msgid "Write to a teacher"
-msgstr "An eine Lehrkraft schreiben"
-
 #. An answer with no language errors
 msgctxt "QhYiRa"
 msgid "0 errors"
@@ -1651,14 +1632,6 @@ msgstr "Ich habe gerade {arg1} auf Zoonk abgeschlossen: {arg2}."
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** von {arg2} übrig"
-
-msgctxt "TLQP9p"
-msgid "Attendance not taken, {arg1}"
-msgstr "Anwesenheit nicht erfasst, {arg1}"
-
-msgctxt "TZ5-_r"
-msgid "Nothing to do today"
-msgstr "Heute gibt es nichts zu tun"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
@@ -1867,11 +1840,6 @@ msgstr "Datei auswählen"
 msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "Das zählt nicht als Fehler."
-
-#. A student's days this term.
-msgctxt "X7lzVw"
-msgid "{count, plural, one {# late} other {# late}}"
-msgstr "{count, plural, one {# Verspätung} other {# Verspätungen}}"
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -2083,11 +2051,6 @@ msgctxt "_NjlIP"
 msgid "Matched with {arg1}"
 msgstr "Zugeordnet zu {arg1}"
 
-#. About one student.
-msgctxt "_Qtifn"
-msgid "Knows {arg1} of {count, plural, one {# skill} other {# skills}}, learning {arg2}"
-msgstr "{count, plural, one {Kann {arg1} von # Kompetenz, lernt gerade {arg2}} other {Kann {arg1} von # Kompetenzen, lernt gerade {arg2}}}"
-
 msgctxt "_Rsg3E"
 msgid "Unanswered"
 msgstr "Unbeantwortet"
@@ -2206,11 +2169,6 @@ msgstr "Zum Trickser"
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plus ist noch nicht aktiv. Wir versuchen es noch einmal, wenn du zurückkommst."
-
-#. A student's days this term.
-msgctxt "bcREKg"
-msgid "{count, plural, one {# here} other {# here}}"
-msgstr "{count, plural, one {# Tag anwesend} other {# Tage anwesend}}"
 
 #. The free plan's limits failed to load on the Plus screen
 msgctxt "bdIG3R"
@@ -2829,10 +2787,6 @@ msgstr "Sobald du deinen Plan zusammengestellt hast, erstellen wir die Lektionen
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Zoonk schickt dir eine Erinnerung pro Tag, wenn du noch nicht gelernt hast."
-
-msgctxt "o9CVcM"
-msgid "Pick a course for this class first. Its questions show up here."
-msgstr "Bitte zuerst einen Kurs für diese Klasse auswählen. Seine Fragen stehen dann hier."
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"

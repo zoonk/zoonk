@@ -122,7 +122,7 @@ extension MessageDraft.Recipients {
   init(_ read: MessageRecipients) {
     self.init(
       students: read.students.map {
-        .init(id: $0.personId, name: $0.name, languages: $0.languages)
+        .init(id: $0.personId, name: $0.name, adults: $0.adults, languages: $0.languages)
       }, groups: read.groups.map { .init(id: $0.id, studentIDs: $0.personIds) })
   }
 }

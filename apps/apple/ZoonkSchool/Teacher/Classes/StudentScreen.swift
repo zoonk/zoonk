@@ -27,8 +27,7 @@ private struct StudentScreen: View {
       switch read.state {
       case .loaded(let person):
         StudentParts(
-          student: person.student, page: page, notes: notes,
-          seesWork: seesWork(at: person.schoolId))
+          person: person, page: page, notes: notes, seesWork: seesWork(at: person.schoolId))
       case .failed, .empty: PageNotRead(read)
       case .idle, .loading:
         // Who it is needs no answer: the list they came from had it.
@@ -40,7 +39,8 @@ private struct StudentScreen: View {
     .barTitleAfterHero(page.name)
     .toolbar {
       if let person = read.value, let schoolClass = person.student.classes.first,
-        mayWrite(at: person.schoolId)
+        // Only where somebody gets it. Without that, the page says what's missing.
+        mayWrite(at: person.schoolId), person.student.hears?.isEmpty == false
       {
         ToolbarItem(placement: .topBarTrailing) {
           Button {
@@ -78,17 +78,26 @@ private struct StudentScreen: View {
 private struct StudentName: View {
   let name: String
   let initials: String
+  /// Their classes, once they're known.
+  var classes: [String] = []
 
   var body: some View {
-    PageHeader(name, mark: Face(initials: initials, size: 48))
-      .listBlock()
+    TitleBlock {
+      PageHeader(name, mark: Face(initials: initials, size: 48))
+    } about: {
+      if !classes.isEmpty {
+        Text(verbatim: classes.joined(separator: ", "))
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
   }
 }
 
 private struct StudentParts: View {
   @Environment(SchoolDependencies.self) private var dependencies
 
-  let student: SeenPerson.StudentPayload
+  let person: SeenPerson
   let page: StudentPage
   let notes: NoteWriting
   /// Their teachers and whoever leads the school, where there are lessons to do.
@@ -96,16 +105,21 @@ private struct StudentParts: View {
 
   var body: some View {
     let store = dependencies.teacher.classes
+    let student = person.student
     let may = student.may
     let knows = may.seeLearning ? store.knows[page.personID] : nil
     let road = seesWork ? store.roads[page.personID] : nil
     let days = may.seeAttendance ? store.days[page.personID] : nil
     let written = may.seeNotes ? store.notes[page.personID] : nil
     let family = may.seeFamily ? store.families[page.personID] : nil
-    let reads: [(any CachedResource)?] = [knows, road, days, written, family]
+    let talks = student.hears == nil ? nil : dependencies.talks.talks
+    let reads: [(any CachedResource)?] = [knows, road, days, talks, written, family]
 
     ZoonkList {
-      Section { StudentName(name: page.name, initials: student.name.initials) }
+      Section {
+        StudentName(
+          name: page.name, initials: student.name.initials, classes: student.classes.map(\.name))
+      }
 
       if !student.alerts.isEmpty {
         Section {
@@ -120,12 +134,17 @@ private struct StudentParts: View {
         StudentPart(read: road, title: Self.roadTitle) { WritingRoadView(road: $0) }
       }
       if let days { StudentPart(read: days, title: Self.daysTitle) { DaysAtSchool(read: $0) } }
+      if student.hears != nil { Talks(person: person) }
       if let written {
         StudentPart(read: written, title: Self.notesTitle) {
           Notes(read: $0, page: page, canWrite: may.writeNotes, notes: notes)
         }
       }
-      if let family { StudentPart(read: family, title: Self.familyTitle) { Family(family: $0) } }
+      if let family {
+        StudentPart(read: family, title: Self.familyTitle) {
+          Family(family: $0, person: person)
+        }
+      }
     }
     .loads(reads.compactMap(\.self), refreshable: false)
   }
@@ -158,38 +177,60 @@ private struct StudentPart<Value: Equatable & Sendable, Content: View>: View {
   }
 }
 
-/// How much of what they met in each subject they know now.
+/// By subject, how many of the skills they met they know, and the ones they don't know yet by name.
 private struct Knows: View {
-  @Environment(\.stacksContent) private var isStacked
-  @ScaledMetric(relativeTo: .body) private var nameWidth = 112.0
-
   let learning: StudentLearning
 
   var body: some View {
-    if !learning.subjects.isEmpty {
+    ForEach(learning.subjects, id: \.key) { subject in
       Section {
-        VStack(spacing: 16) {
-          ForEach(learning.subjects, id: \.key) { subject in
-            let share = Double(subject.known) / Double(max(subject.met, 1))
-
-            AccessibilityStack(spacing: 16, stackedSpacing: 8) {
-              Text(
-                verbatim: SchoolSubject.name(
-                  subject.name.additionalProperties, in: learning.languages)
-              )
-              .typeStyle(.body)
-              .frame(width: isStacked ? nil : nameWidth, alignment: .leading)
-              Meter(value: share).accessibilityHidden(true)
-              DayDetail(
-                words: share.formatted(
-                  .share()))
-            }
-            .accessibilityElement(children: .combine)
+        ForEach(subject.toLearn, id: \.id) { skill in
+          ListRow(Text(withSigns: skill.name), titleStyle: .body) {
+            RowSymbol("circle.dashed")
           }
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(
+            Text(
+              "\(Text("Still learning:", tableName: "Teacher", comment: "Before the name of a skill a student doesn't know yet.")) \(Text(withSigns: skill.name))"
+            ))
         }
-        .listBlock()
       } header: {
-        SectionTitle(Text(StudentParts.knowsTitle))
+        SectionTitle(
+          Text(
+            verbatim: SchoolSubject.name(
+              subject.name.additionalProperties, in: learning.languages))
+        ) {
+          HStack(spacing: 6) {
+            if subject.known == subject.met { DoneMark() }
+            Text(
+              "Knows \(subject.known) of \(subject.met) skills", tableName: "Teacher",
+              comment: "How many of the skills a student met in one subject they know now.")
+          }
+          .typeStyle(.meta)
+        }
+      }
+    }
+  }
+}
+
+/// What whoever is reading already wrote with this student's family.
+private struct Talks: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolSessions.self) private var sessions
+
+  let person: SeenPerson
+
+  var body: some View {
+    let own = (dependencies.talks.talks.value ?? []).filter { $0.childIds.contains(person.id) }
+    let school = sessions.current?.who.schools.first { $0.id == person.schoolId }
+
+    if !own.isEmpty {
+      Section {
+        ForEach(own, id: \.id) { talk in
+          TalkLink(talk: talk, about: talk.children, school: school)
+        }
+      } header: {
+        SectionTitle(Text("Messages", tableName: "Teacher"))
       }
     }
   }
@@ -255,10 +296,15 @@ private struct Notes: View {
 /// Who takes care of them, and who may pick them up.
 private struct Family: View {
   let family: StudentFamily
+  let person: SeenPerson
 
   var body: some View {
-    if !family.isEmpty {
+    let isSilent = person.student.hears?.isEmpty == true
+
+    if !family.isEmpty || isSilent {
       Section {
+        if isSilent { NobodyInFamily(schoolID: person.schoolId).listBlock() }
+
         ForEach(family, id: \.id) { one in
           ListRow(one.name.full, description: Text(verbatim: words(one))) {
             Face(initials: one.name.initials)

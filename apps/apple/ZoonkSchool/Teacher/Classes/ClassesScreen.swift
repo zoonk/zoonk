@@ -47,14 +47,13 @@ private struct ClassList: View {
     let yours = String(
       localized: "Your classes", table: "Teacher",
       comment: "Over the classes someone teaches, when they also see their school's others.")
+    let nobody = String(
+      localized: "Nobody yet", table: "Teacher", comment: "A subject that has no teacher.")
 
-    return ForEach(list.groups(yours: yours)) { group in
+    return ForEach(list.groups(yours: yours, nobody: nobody)) { group in
       Section {
         ForEach(group.lines) { line in
-          RowLink(
-            value: AnySchoolPage(
-              ClassPage(classID: line.classID, name: line.name, subjectID: line.subjectID))
-          ) {
+          RowLink(value: AnySchoolPage(ClassPage(classID: line.id, name: line.name))) {
             row(line)
           }
         }
@@ -67,22 +66,12 @@ private struct ClassList: View {
   private func row(_ line: ClassLine) -> some View {
     ListRow(
       line.name,
-      descriptionFacts: [
-        line.subjectName, String(localized: "\(line.students) students", table: "Teacher"),
-      ].compactMap(\.self), valuePart: .declared
+      descriptionFacts: [line.about, students(line.students)].compactMap(\.self),
+      valuePart: .declared
     ) {
-      if let key = line.subjectKey { SubjectGlyph(subject: SchoolSubject.color(of: key)) }
+      EmptyView()
     } trailing: {
-      if let progress = line.progress {
-        Meter(value: progress)
-          .frame(width: 72)
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel(
-            Text(
-              "\(progress.formatted(.share())) taught",
-              tableName: "Teacher",
-              comment: "On a class: how much of the year's curriculum was taught, such as 40%."))
-      }
+      if let next = line.next { DayDetail(words: next.labelCased(.appLanguage), style: .meta) }
     }
   }
 }

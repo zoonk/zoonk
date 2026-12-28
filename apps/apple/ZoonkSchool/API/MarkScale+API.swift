@@ -19,6 +19,20 @@ extension MarkScale {
   }
 }
 
+extension ZoonkSchoolsAPI.Components.Schemas.MarkScale {
+  /// What the place asks to pass, as it writes a mark. Nil where nothing is asked or measured.
+  var passMark: String? {
+    let pass: MarkValue? =
+      switch self {
+      case .MarkScaleNumber(let numbers): numbers.pass.map(MarkValue.number)
+      case .MarkScaleLevels(let levels): levels.pass.map(MarkValue.level)
+      case .MarkScaleComment, .MarkScaleUnknown: nil
+      }
+
+    return pass.flatMap { MarkScale(self).show($0, locale: .appLanguage) }
+  }
+}
+
 extension MarkValue {
   init?(_ value: ZoonkSchoolsAPI.Components.Schemas.MarkCell.ValuePayload) {
     if let number = value.value1 {

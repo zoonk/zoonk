@@ -776,11 +776,6 @@ msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "Tu ne peux plus créer de cartes mentales pour le moment."
 
-#. On a student's face. The variable is the student.
-msgctxt "CMfrjP"
-msgid "Write a note about {arg1}"
-msgstr "Écrire une remarque sur {arg1}"
-
 #. After the learner dismissed Today's suggestion of the Focus test
 msgctxt "CPZuVz"
 msgid "You can take the test from your plan."
@@ -972,11 +967,6 @@ msgstr "Cet abonnement Google Play appartient à un autre compte Zoonk. Connecte
 msgctxt "HW0G5P"
 msgid "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
 msgstr "Un rythme de {count, plural, other {# pas}} avec une pulsation tous les {arg1} pas. Appuie sur les pas {arg2}, avec un clic à chaque pulsation."
-
-#. A student's days this term.
-msgctxt "HWOZo3"
-msgid "{count, plural, one {# away} other {# away}}"
-msgstr "{count, plural, one {# absence} other {# absences}}"
 
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
@@ -1334,11 +1324,6 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "Mets un autre objectif en pause pour commencer l’un de ceux-ci."
 
-#. On a class: how much of the year's curriculum was taught, such as 40%.
-msgctxt "NWXnui"
-msgid "{arg1} taught"
-msgstr "{arg1} du programme enseigné"
-
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
 msgctxt "NcrnJd"
@@ -1507,10 +1492,6 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "Sautée"
 
-msgctxt "QcJRai"
-msgid "Write to a teacher"
-msgstr "Écrire à un enseignant"
-
 #. An answer with no language errors
 msgctxt "QhYiRa"
 msgid "0 errors"
@@ -1651,14 +1632,6 @@ msgstr "Je viens de terminer {arg1} sur Zoonk : {arg2}."
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "Encore **{arg1}** sur {arg2}"
-
-msgctxt "TLQP9p"
-msgid "Attendance not taken, {arg1}"
-msgstr "Appel non fait, {arg1}"
-
-msgctxt "TZ5-_r"
-msgid "Nothing to do today"
-msgstr "Rien à faire aujourd’hui"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
@@ -1867,11 +1840,6 @@ msgstr "Choisir un fichier"
 msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "Ça ne comptera pas contre toi."
-
-#. A student's days this term.
-msgctxt "X7lzVw"
-msgid "{count, plural, one {# late} other {# late}}"
-msgstr "{count, plural, one {# retard} other {# retards}}"
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -2083,11 +2051,6 @@ msgctxt "_NjlIP"
 msgid "Matched with {arg1}"
 msgstr "Associé à {arg1}"
 
-#. About one student.
-msgctxt "_Qtifn"
-msgid "Knows {arg1} of {count, plural, one {# skill} other {# skills}}, learning {arg2}"
-msgstr "{count, plural, one {{arg1} compétence acquise sur #, {arg2} en cours} other {{arg1} compétences acquises sur #, {arg2} en cours}}"
-
 msgctxt "_Rsg3E"
 msgid "Unanswered"
 msgstr "Sans réponse"
@@ -2206,11 +2169,6 @@ msgstr "Aller voir le Farceur"
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plus n’est pas encore activé. On réessaiera quand tu reviendras."
-
-#. A student's days this term.
-msgctxt "bcREKg"
-msgid "{count, plural, one {# here} other {# here}}"
-msgstr "{count, plural, one {# présence} other {# présences}}"
 
 #. The free plan's limits failed to load on the Plus screen
 msgctxt "bdIG3R"
@@ -2829,10 +2787,6 @@ msgstr "Une fois ton plan créé, nous préparons les leçons de ce cours en par
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Zoonk t’envoie un rappel par jour si tu n’as pas encore étudié."
-
-msgctxt "o9CVcM"
-msgid "Pick a course for this class first. Its questions show up here."
-msgstr "Choisissez d’abord un cours pour cette classe. Ses questions s’afficheront ici."
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"

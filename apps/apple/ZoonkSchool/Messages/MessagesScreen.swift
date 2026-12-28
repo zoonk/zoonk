@@ -4,7 +4,6 @@ import ZoonkSchoolsAPI
 /// Everyone this person is writing with, the last one first. A dot is something they haven't read.
 struct MessagesScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolRouter.self) private var router
 
   let person: SchoolPerson
 
@@ -19,20 +18,9 @@ struct MessagesScreen: View {
         PlacePage(.messages, action: { StartWriting() }) {
           Section {
             ForEach(talks, id: \.id) { talk in
-              Button {
-                if talk.audience == nil {
-                  router.open(TalkPage(deliveryID: talk.id))
-                } else {
-                  router.open(SentMessagePage(deliveryID: talk.id))
-                }
-              } label: {
-                TalkRow(
-                  talk: talk, school: person.schools.first { $0.id == talk.schoolId },
-                  isSeveral: isSeveral
-                )
-                .disclosureChevron()
-              }
-              .tint(.primary)
+              TalkLink(
+                talk: talk, about: talk.children,
+                school: person.schools.first { $0.id == talk.schoolId }, saysSchool: isSeveral)
             }
           }
         }
@@ -60,15 +48,43 @@ struct MessagesScreen: View {
   private var title: String { String(localized: SchoolPlace.messages.title) }
 }
 
+/// One talk, and the way into it.
+struct TalkLink: View {
+  @Environment(SchoolRouter.self) private var router
+
+  let talk: ListedTalk
+  /// After who it's with: the children, or on a child's page what they teach.
+  let about: [String]
+  let school: SchoolHere?
+  /// Whose school it is, where the list has several.
+  var saysSchool = false
+
+  var body: some View {
+    Button {
+      if talk.audience == nil {
+        router.open(TalkPage(deliveryID: talk.id))
+      } else {
+        router.open(SentMessagePage(deliveryID: talk.id))
+      }
+    } label: {
+      TalkRow(talk: talk, about: about, school: school, saysSchool: saysSchool)
+        .disclosureChevron()
+    }
+    .tint(.primary)
+  }
+}
+
+/// With whom, about what, and the last thing said in it.
 private struct TalkRow: View {
   @Environment(\.stacksContent) private var isStacked
 
   let talk: ListedTalk
+  let about: [String]
   let school: SchoolHere?
-  let isSeveral: Bool
+  let saysSchool: Bool
 
   var body: some View {
-    HStack(spacing: 12) {
+    AccessibilityStack(spacing: 12, stackedSpacing: 8) {
       Who(talk: talk, school: school)
 
       VStack(alignment: .leading, spacing: 2) {
@@ -77,38 +93,25 @@ private struct TalkRow: View {
           .foregroundStyle(Color(.foreground))
           .lineLimit(isStacked ? nil : 2)
 
-        Text(verbatim: talk.words)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-          .lineLimit(1)
-          .writtenIn(talk.language)
+        LastWords(talk: talk)
 
-        if isSeveral, talk.name != nil, let school {
-          SchoolCrest(school, size: 18, isNamed: true)
-        }
+        if saysSchool, talk.name != nil { SchoolLine(school: school, isInRow: true) }
       }
       .multilineTextAlignment(.leading)
       .frame(maxWidth: .infinity, alignment: .leading)
 
-      if talk.isNew {
-        Circle()
-          .fill(Color(.foreground))
-          .frame(width: 10, height: 10)
-          .accessibilityLabel(
-            Text("New", tableName: "Messages", comment: "A message nobody read yet."))
-      }
+      LastWhen(talk: talk, timeZone: school?.timeZone ?? "UTC")
     }
   }
 
   private var title: Text {
     let name = talk.audience.map { audience($0.value1) } ?? talk.name ?? school?.name ?? ""
-    let children = talk.children.formatted(.list(type: .and).locale(.appLanguage))
     var words = AttributedString(name)
 
-    if !talk.children.isEmpty {
-      var about = AttributedString(" · \(children)")
-      about.foregroundColor = Color.mutedForeground
-      words += about
+    if !about.isEmpty {
+      var after = AttributedString(" · \(about.formatted(.list(type: .and).locale(.appLanguage)))")
+      after.foregroundColor = Color.mutedForeground
+      words += after
     }
 
     return Text(words)

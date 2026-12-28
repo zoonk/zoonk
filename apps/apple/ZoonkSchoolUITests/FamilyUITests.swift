@@ -36,14 +36,25 @@ struct FamilyUITests {
   }
 
   @Test func aWordToATeacherOpensItsTalk() throws {
-    try start("family")
+    // Before they ever wrote to each other: a talk there is opens instead.
+    let written = try answers(of: "family").filter {
+      $0["operation"] as? String == "listTalks" && $0["after"] != nil
+    }
+    try start(
+      "family", with: written + [["operation": "listTalks", "body": ["data": [Any]()]]])
     defer { app.terminate() }
     try openAva()
+    // Under the days she missed and her marks.
+    try find("Days at school")
+    app.swipeUp()
     try press("Grace Lin")
     let field = app.textViews["Your message"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
     // The cursor is there already.
     field.typeText("Ava left her jacket in the classroom.")
+    // On a busy machine the keyboard comes up after the words, and lifts the button away from a tap.
+    _ = app.keyboards.firstMatch.waitForExistence(timeout: 10)
+    waitUntilStill(app.buttons["Send"].firstMatch)
     try press("Send")
     try find("The school keeps these messages.")
     try find("Ava left her jacket in the classroom.")
@@ -124,7 +135,9 @@ struct FamilyUITests {
       "choice": NSNull(), "papers": ["paper-0.pdf"], "mayOpenPapers": true,
     ]
     data["messages"] = said
-    data["other"] = ["initials": "MM", "name": "Maya Moss"]
+    data["other"] = [
+      "id": "0b6f1c1e-6d0a-7a55-9a10-000000000001", "initials": "MM", "name": "Maya Moss",
+    ]
     body["data"] = data
     talk["body"] = body
 
@@ -179,6 +192,14 @@ struct FamilyUITests {
     try #require(child.waitForExistence(timeout: 30))
     if !child.isHittable { app.swipeUp() }
     child.tap()
+  }
+
+  private func waitUntilStill(_ element: XCUIElement) {
+    var last = CGRect.null
+    for _ in 0..<20 where element.frame != last {
+      last = element.frame
+      Thread.sleep(forTimeInterval: 0.5)
+    }
   }
 
   private func text(_ words: String) -> XCUIElement {

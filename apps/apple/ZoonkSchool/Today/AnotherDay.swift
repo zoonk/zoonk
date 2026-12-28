@@ -30,7 +30,7 @@ struct FamilyUnderDay: View {
 
     switch family.state {
     case .loaded(let day) where !isAnotherDays:
-      FamilyDay(day: day, schools: schools, isOnly: false)
+      FamilyDay(day: day, schools: schools)
     case .empty:
       EmptyView()
     case .loaded, .failed, .idle, .loading:

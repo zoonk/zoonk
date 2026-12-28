@@ -776,11 +776,6 @@ msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "지금은 새 마인드맵을 더 만들 수 없어요."
 
-#. On a student's face. The variable is the student.
-msgctxt "CMfrjP"
-msgid "Write a note about {arg1}"
-msgstr "{arg1} 학생에 대한 메모 쓰기"
-
 #. After the learner dismissed Today's suggestion of the Focus test
 msgctxt "CPZuVz"
 msgid "You can take the test from your plan."
@@ -972,11 +967,6 @@ msgstr "이 Google Play 구독은 다른 Zoonk 계정에 연결되어 있어요.
 msgctxt "HW0G5P"
 msgid "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
 msgstr "{count, plural, other {#칸}}으로 된 리듬이며 {arg1}칸마다 박자가 있어요. 박자마다 들리는 클릭 소리에 맞춰 {arg2}번 칸을 누르세요."
-
-#. A student's days this term.
-msgctxt "HWOZo3"
-msgid "{count, plural, one {# away} other {# away}}"
-msgstr "{count, plural, other {결석 #일}}"
 
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
@@ -1334,11 +1324,6 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요."
 
-#. On a class: how much of the year's curriculum was taught, such as 40%.
-msgctxt "NWXnui"
-msgid "{arg1} taught"
-msgstr "{arg1} 진행함"
-
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
 msgctxt "NcrnJd"
@@ -1507,10 +1492,6 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "건너뜀"
 
-msgctxt "QcJRai"
-msgid "Write to a teacher"
-msgstr "선생님께 메시지 쓰기"
-
 #. An answer with no language errors
 msgctxt "QhYiRa"
 msgid "0 errors"
@@ -1651,14 +1632,6 @@ msgstr "Zoonk에서 {arg1} 학습을 막 마쳤어요({arg2})."
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "전체 {arg2}개 중 **{arg1}**개 남음"
-
-msgctxt "TLQP9p"
-msgid "Attendance not taken, {arg1}"
-msgstr "출석을 아직 안 불렀어요: {arg1}"
-
-msgctxt "TZ5-_r"
-msgid "Nothing to do today"
-msgstr "오늘은 하실 일이 없습니다"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
@@ -1867,11 +1840,6 @@ msgstr "파일 선택"
 msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "건너뛰어도 불이익은 없어요."
-
-#. A student's days this term.
-msgctxt "X7lzVw"
-msgid "{count, plural, one {# late} other {# late}}"
-msgstr "{count, plural, other {지각 #회}}"
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -2083,11 +2051,6 @@ msgctxt "_NjlIP"
 msgid "Matched with {arg1}"
 msgstr "{arg1}에 연결됨"
 
-#. About one student.
-msgctxt "_Qtifn"
-msgid "Knows {arg1} of {count, plural, one {# skill} other {# skills}}, learning {arg2}"
-msgstr "{count, plural, other {성취기준 #개 중 {arg1}개를 알고, {arg2}개를 배우는 중}}"
-
 msgctxt "_Rsg3E"
 msgid "Unanswered"
 msgstr "안 푼 문제"
@@ -2206,11 +2169,6 @@ msgstr "트릭스터에게 가기"
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plus가 아직 활성화되지 않았어요. 앱에 다시 들어오면 다시 시도할게요."
-
-#. A student's days this term.
-msgctxt "bcREKg"
-msgid "{count, plural, one {# here} other {# here}}"
-msgstr "{count, plural, other {출석 #일}}"
 
 #. The free plan's limits failed to load on the Plus screen
 msgctxt "bdIG3R"
@@ -2829,10 +2787,6 @@ msgstr "계획을 세우면 이미 아는 내용부터 이 코스의 레슨을 �
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "아직 학습하지 않았다면 Zoonk가 하루 한 번 알림을 보내요."
-
-msgctxt "o9CVcM"
-msgid "Pick a course for this class first. Its questions show up here."
-msgstr "먼저 이 반의 코스를 고르세요. 그 코스의 문제가 여기에 나와요."
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"

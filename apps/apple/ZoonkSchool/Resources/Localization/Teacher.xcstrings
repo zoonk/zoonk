@@ -12,9 +12,6 @@
         }
       }
     },
-    "%@ taught" : {
-      "comment" : "On a class: how much of the year's curriculum was taught, such as 40%."
-    },
     "%@: %@, as they said" : {
       "localizations" : {
         "en" : {
@@ -95,7 +92,7 @@
       }
     },
     "%lld of %lld" : {
-      "comment" : "How many students are here, of how many in the class.\nWhich question a class is on, of how many.",
+      "comment" : "How many students are here, of how many in the class.\nHow many students are missing, of how many in the class.\nHow many students got a question right, of how many answered.\nWhich question a class is on, of how many.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -271,39 +268,6 @@
       "comment" : "The variable is a choice's letter, such as B."
     },
     "It’s already on its way" : {},
-    "Knows %lld of %lld skills, learning %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Knows %1$lld of %2$#@count@, learning %3$lld"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg skill"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg skills"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "comment" : "About one student."
-    },
     "Left it blank" : {
       "comment" : "A student who was there and answered nothing."
     },
@@ -349,7 +313,6 @@
       }
     },
     "Paste the video’s link" : {},
-    "Pick a course for this class first. Its questions show up here." : {},
     "Pick one" : {
       "comment" : "What a message to families asks back."
     },
@@ -507,9 +470,6 @@
     "Write" : {
       "comment" : "On the page of messages: writes to families."
     },
-    "Write a note about %@" : {
-      "comment" : "On a student's face. The variable is the student."
-    },
     "Write to the families" : {},
     "Write to their family" : {
       "comment" : "[button] Writes a message to one student's family."
@@ -537,6 +497,81 @@
     },
     "Their family can see it" : {
       "comment" : "A switch: whether a child's family can see the page they wrote, with what they can do now."
+    },
+    "%lld more" : {
+      "comment" : "After some students' names: how many others there are.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld more"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Class setup" : {
+      "comment" : "The page that sets up one class."
+    },
+    "Create a lesson with questions" : {},
+    "Give practice" : {},
+    "Give work" : {
+      "comment" : "[button] A teacher gives a class something to do."
+    },
+    "Grades" : {
+      "comment" : "The marks students got."
+    },
+    "Health alerts" : {
+      "comment" : "Opens what everyone with these students must know, such as an allergy."
+    },
+    "How students log in" : {},
+    "Knows %lld of %lld skills" : {
+      "comment" : "How many of the skills a student met in one subject they know now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Knows %1$lld of %2$lld skills"
+          }
+        }
+      }
+    },
+    "Lesson plans" : {},
+    "Messages" : {},
+    "Needs a hand" : {},
+    "New test" : {
+      "comment" : "[button] Starts a test for many classes at once."
+    },
+    "Nobody in this family gets messages yet. Add an email." : {},
+    "Nobody in this family gets messages yet. Ask the office to add an email." : {},
+    "Nobody yet" : {
+      "comment" : "A subject that has no teacher."
+    },
+    "Plan this class’s first lesson, and its questions show up here." : {},
+    "Planning" : {
+      "comment" : "What a class is going to be taught."
+    },
+    "Practice with the class" : {
+      "comment" : "[button] Asks the whole class questions on a skill some students are missing."
+    },
+    "Show a lesson" : {},
+    "Still learning:" : {
+      "comment" : "Before the name of a skill a student doesn't know yet."
+    },
+    "Tests" : {},
+    "Work" : {
+      "comment" : "What a class was given to do."
     }
   },
   "version" : "1.0"

@@ -4,6 +4,7 @@ import ZoonkSchoolsAPI
 
 typealias TeacherToday = ZoonkSchoolsAPI.Components.Schemas.ListTodayOutput
 typealias TeacherMeeting = TeacherToday.MeetingsPayloadPayload
+typealias UntakenRoll = ZoonkSchoolsAPI.Components.Schemas.UntakenRoll
 typealias RoundTest = ZoonkSchoolsAPI.Components.Schemas.RoundTestToGive
 typealias TownToday = ZoonkSchoolsAPI.Components.Schemas.OpenTownOutput
 typealias SeenTownSchool = ZoonkSchoolsAPI.Components.Schemas.OpenTownSchoolOutput
@@ -137,6 +138,10 @@ final class TodayStore {
         {
           today.meetings[index].roll?.taken = .init(here: here, of: of)
         }
+      }
+
+      today.untaken.removeAll {
+        $0.classId == input.classID && $0.day == input.day && $0.slot == input.slot
       }
 
       return today

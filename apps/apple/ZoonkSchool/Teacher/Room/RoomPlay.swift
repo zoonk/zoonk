@@ -67,7 +67,9 @@ private struct AskedView: View {
       Section {
         QuestionInRoom(
           question: run.question, isShown: asked.isShown,
-          bars: asked.isShown && !run.countsTables ? asked.bars(run.question) : nil,
+          // Asked out loud, with nobody's hands counted, there's nothing to draw.
+          bars: asked.isShown && !run.countsTables && asked.answered > 0
+            ? asked.bars(run.question) : nil,
           hands: run.usesCards || run.isRace || asked.isShown ? nil : asked.hands
         ) { counting = Counting(id: $0, most: run.room.here.count) }
         .listBlock()

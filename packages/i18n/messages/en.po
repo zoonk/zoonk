@@ -776,11 +776,6 @@ msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "No more new mind maps for now."
 
-#. On a student's face. The variable is the student.
-msgctxt "CMfrjP"
-msgid "Write a note about {arg1}"
-msgstr "Write a note about {arg1}"
-
 #. After the learner dismissed Today's suggestion of the Focus test
 msgctxt "CPZuVz"
 msgid "You can take the test from your plan."
@@ -972,11 +967,6 @@ msgstr "This Google Play subscription belongs to another Zoonk account. Log in t
 msgctxt "HW0G5P"
 msgid "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
 msgstr "A rhythm of {count, plural, one {# step} other {# steps}} with a beat every {arg1}. Tap on steps {arg2}, over a click on every beat."
-
-#. A student's days this term.
-msgctxt "HWOZo3"
-msgid "{count, plural, one {# away} other {# away}}"
-msgstr "{count, plural, one {# away} other {# away}}"
 
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
@@ -1334,11 +1324,6 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "Pause another goal to start one of these."
 
-#. On a class: how much of the year's curriculum was taught, such as 40%.
-msgctxt "NWXnui"
-msgid "{arg1} taught"
-msgstr "{arg1} taught"
-
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
 msgctxt "NcrnJd"
@@ -1507,10 +1492,6 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "Skipped"
 
-msgctxt "QcJRai"
-msgid "Write to a teacher"
-msgstr "Write to a teacher"
-
 #. An answer with no language errors
 msgctxt "QhYiRa"
 msgid "0 errors"
@@ -1651,14 +1632,6 @@ msgstr "I just finished {arg1} on Zoonk: {arg2}."
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** of {arg2} left"
-
-msgctxt "TLQP9p"
-msgid "Attendance not taken, {arg1}"
-msgstr "Attendance not taken, {arg1}"
-
-msgctxt "TZ5-_r"
-msgid "Nothing to do today"
-msgstr "Nothing to do today"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
@@ -1867,11 +1840,6 @@ msgstr "Choose File"
 msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "It won’t count against you."
-
-#. A student's days this term.
-msgctxt "X7lzVw"
-msgid "{count, plural, one {# late} other {# late}}"
-msgstr "{count, plural, one {# late} other {# late}}"
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -2083,11 +2051,6 @@ msgctxt "_NjlIP"
 msgid "Matched with {arg1}"
 msgstr "Matched with {arg1}"
 
-#. About one student.
-msgctxt "_Qtifn"
-msgid "Knows {arg1} of {count, plural, one {# skill} other {# skills}}, learning {arg2}"
-msgstr "Knows {arg1} of {count, plural, one {# skill} other {# skills}}, learning {arg2}"
-
 msgctxt "_Rsg3E"
 msgid "Unanswered"
 msgstr "Unanswered"
@@ -2206,11 +2169,6 @@ msgstr "Go to the Trickster"
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
 msgstr "Plus isn’t on yet. We’ll try again when you come back."
-
-#. A student's days this term.
-msgctxt "bcREKg"
-msgid "{count, plural, one {# here} other {# here}}"
-msgstr "{count, plural, one {# here} other {# here}}"
 
 #. The free plan's limits failed to load on the Plus screen
 msgctxt "bdIG3R"
@@ -2829,10 +2787,6 @@ msgstr "Once you build your plan, we prepare this course’s lessons, starting f
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Zoonk sends one reminder a day, if you haven’t studied yet."
-
-msgctxt "o9CVcM"
-msgid "Pick a course for this class first. Its questions show up here."
-msgstr "Pick a course for this class first. Its questions show up here."
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"

@@ -105,4 +105,8 @@ public struct SchoolHere: Codable, Hashable, Identifiable, Sendable {
     self.timeZone = timeZone
     self.areas = areas
   }
+
+  /// A class's list goes by each student's number, so it says them. It's the place's `rollOrder`,
+  /// which the contract doesn't carry.
+  public var listsByNumber: Bool { place == "BR" }
 }

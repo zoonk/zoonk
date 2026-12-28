@@ -1,7 +1,7 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// Writing to families: of one class, starting with `personID`'s, or of a whole school.
+/// Writing to families: of one class, of a whole school, or `personID`'s alone.
 struct NewMessagePage: SchoolPage {
   let to: MessageTo
   var personID: String?
@@ -28,7 +28,6 @@ private struct NewMessageScreen: View {
         case .schoolClass(let id): toClass(dependencies.teacher.writing.recipients[id])
         }
       }
-      .barTitleAfterHero(String(localized: NewMessagePage.title))
       .taskClose { CloseButton { dismiss() } }
     }
   }
@@ -36,12 +35,58 @@ private struct NewMessageScreen: View {
   private func toClass(_ read: Resource<MessageRecipients>) -> some View {
     Group {
       switch read.state {
-      case .loaded(let recipients): Writing(page: page, recipients: recipients)
+      case .loaded(let recipients):
+        let one = page.personID.map { id in recipients.students.first { $0.personId == id } }
+
+        switch one {
+        // Somebody who left the class since has their family's talk, and nothing new to get from it.
+        case .some(nil): PageNotFound()
+        case .some(let student?) where student.adults.isEmpty:
+          NobodyToWrite(student: student, recipients: recipients)
+        case .some, nil: Writing(page: page, recipients: recipients)
+        }
       case .failed, .empty: PageNotRead(read)
       case .idle, .loading: PageLoading()
       }
     }
     .loads(read, refreshable: false)
+  }
+}
+
+/// In place of a box whose words would reach nobody: what's missing, and who adds it.
+struct NobodyInFamily: View {
+  @Environment(SchoolSessions.self) private var sessions
+
+  let schoolID: String
+
+  var body: some View {
+    let canAdd =
+      sessions.current?.who.schools.first { $0.id == schoolID }?.areas["contacts"] == .change
+
+    FactLine(symbol: "exclamationmark.triangle", color: .warning) {
+      canAdd
+        ? Text(
+          "Nobody in this family gets messages yet. Add an email.", tableName: "Teacher")
+        : Text(
+          "Nobody in this family gets messages yet. Ask the office to add an email.",
+          tableName: "Teacher")
+    }
+    .typeStyle(.body)
+  }
+}
+
+private struct NobodyToWrite: View {
+  let student: MessageRecipients.StudentsPayloadPayload
+  let recipients: MessageRecipients
+
+  var body: some View {
+    ZoonkList {
+      Section {
+        PageHeader(student.name, supporting: Text(verbatim: recipients.className)).listBlock()
+        NobodyInFamily(schoolID: recipients.schoolId).listBlock()
+      }
+    }
+    .barTitleAfterHero(student.name)
   }
 }
 
@@ -55,6 +100,15 @@ private struct Writing: View {
 
   let page: NewMessagePage
   let recipients: MessageRecipients?
+
+  /// The one whose family it's for, when it's for no other.
+  private var student: MessageRecipients.StudentsPayloadPayload? {
+    recipients?.students.first { $0.personId == page.personID }
+  }
+
+  private var title: String {
+    student.map { $0.adults.asList } ?? String(localized: NewMessagePage.title)
+  }
 
   init(page: NewMessagePage, recipients: MessageRecipients?) {
     self.page = page
@@ -71,11 +125,16 @@ private struct Writing: View {
 
     ZoonkList {
       Section {
-        PageHeader(NewMessagePage.title)
-          .listBlock()
+        PageHeader(
+          title,
+          supporting: student.map {
+            Text(verbatim: [$0.name, recipients?.className].compactMap(\.self).joinedFacts())
+          }
+        )
+        .listBlock()
       }
 
-      if let recipients {
+      if let recipients, student == nil {
         Section {
           ChipChoices(title: Text("Who needs this?", tableName: "Teacher")) {
             ForEach(recipients.groups, id: \.id) { group in
@@ -125,8 +184,12 @@ private struct Writing: View {
         .listBlock()
       }
 
-      if let to { Delivery(people: draft.chosen(from: to), isPicked: draft.who == .picked) }
+      if let to {
+        Delivery(
+          people: draft.chosen(from: to), isPicked: draft.who == .picked && student == nil)
+      }
     }
+    .barTitleAfterHero(title)
     .bottomBar(note: note(to: to).map { BarNote($0) }) {
       BusyButton(isBusy: sending.running != nil) {
         if let message { send(message) }
@@ -304,7 +367,7 @@ private struct Delivery: View {
   var body: some View {
     var seen: Set<String> = []
     let languages = people.flatMap(\.languages).filter { seen.insert($0).inserted }
-    let unreached = people.filter(\.languages.isEmpty)
+    let unreached = people.filter { !$0.isReached }
     let isNamed = isPicked && !people.isEmpty
 
     if isNamed || languages.count > 1 || !unreached.isEmpty {
