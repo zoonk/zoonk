@@ -1,11 +1,11 @@
 ---
 name: zoonk-app-release
-description: Use when sending the Zoonk iPhone and Android apps to the App Store and Google Play (the weekly run, an urgent app fix, a build a store refused), or when retiring old app versions by raising `oldest`.
+description: Use when sending the Zoonk iPhone and Android apps to the App Store and Google Play (a release the user asked for, an urgent app fix, a build a store refused), or when retiring old app versions by raising `oldest`.
 ---
 
 # App releases
 
-The web and API go out several times a day, the apps about once a week. You pick a stable release ([zoonk-release](../zoonk-release/SKILL.md)) and build both apps from it, which puts them in TestFlight and Play's internal testing ([apps-build.yml](../../../.github/workflows/apps-build.yml)). Then you test both builds and write what's new. Then [apps-submit.yml](../../../.github/workflows/apps-submit.yml) sends those exact builds to review once the owner approves, and each goes live for everyone when its store approves it. Nothing is built again and the store listings aren't touched.
+The web and API go out several times a day, the apps only when the owner asks: nothing schedules an app release, so never add a task that starts one. You pick a stable release ([zoonk-release](../zoonk-release/SKILL.md)) and build both apps from it, which puts them in TestFlight and Play's internal testing ([apps-build.yml](../../../.github/workflows/apps-build.yml)). Then you test both builds and write what's new. Then [apps-submit.yml](../../../.github/workflows/apps-submit.yml) sends those exact builds to review once the owner approves, and each goes live for everyone when its store approves it. Nothing is built again and the store listings aren't touched.
 
 The approval is the owner's click. Never approve, refuse or work around it, whoever's login you use: the command guard blocks the calls it knows, and the rule covers the rest.
 
@@ -22,6 +22,8 @@ Build it with `gh workflow run apps-build.yml --ref <tag>`. No release builds th
 Install the store's own copy, never a local build: the iPhone app from TestFlight (an iPhone, or an Apple silicon Mac), the Android app from Play's internal testing (a phone, or an emulator with Google Play). Check that the version and build are the ones you picked. Install over the version learners have now, so you see what updating does to them.
 
 In each, with a test learner: open the app still signed in, play a lesson to its end, open Today and Plan, and try what this version changed. Then look for new crashes of that version in Sentry (`zoonk-ios`, `zoonk-android`).
+
+Learners also install the iPhone app on Apple silicon Macs, where a screen that works on an iPhone can close the app. So whichever device you tested on, open a lesson and its “…” menu, close it and open Settings in TestFlight's copy on a Mac too.
 
 A build can work on a new system and crash on an old one. So also play a language lesson and one from another subject to their end, answering every question, on the oldest system each app supports: iOS (`IPHONEOS_DEPLOYMENT_TARGET`) and Android (`MIN_SDK`). Without a phone that old, build the same tag for [a simulator](../../../apps/apple/setup.md) and [an emulator](../../../apps/android/setup.md) with that system.
 

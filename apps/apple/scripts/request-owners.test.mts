@@ -39,6 +39,14 @@ const OWNERS: Record<string, string> = {
     "held by the window's LinkedMessage, which a layout change keeps",
   "Family/ReportCardScreen.swift: reading":
     "a paper nobody waits for anymore, which the next visit reads again",
+  "Features/Account/AccountDeletionView.swift: request":
+    "A page of the account sheet's stack, as the profile is; the session store finishes a deletion it leaves.",
+  "Features/Account/AccountSheet.swift: signingOut":
+    "The account sheet, which holds the PaneBeside its settings list is in.",
+  "Features/Account/EmailLoginView.swift: request":
+    "A page of the account sheet's stack, as the profile is; the session store finishes a sign-in it leaves.",
+  "Features/Account/LoginView.swift: signingIn":
+    "A page of the account sheet's stack, or its root; the session store finishes a sign-in it leaves.",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Play/PlayBlock.swift: finishing, set":

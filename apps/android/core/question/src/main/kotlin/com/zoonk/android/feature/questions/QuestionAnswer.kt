@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.focusOnShow
-import com.zoonk.android.ui.scaffold.passageBeside
 
 /** A checked answer: what was sent, the right one when the server says it, and the verdict. */
 data class AnswerCheck(
@@ -19,8 +18,8 @@ data class AnswerCheck(
 /**
  * The answer controls for any format (main's `QuestionView`). [onAnswer] gets the answer as it's
  * made, null until it's complete; [onSubmit] gets one Done sends from a typed or numeric box, or a learning match its
- * last pair sends. A title or statement card leads a spread, except on a short phone where
- * the passage has the first page to itself and the prompt stays with the controls.
+ * last pair sends. On a spread a question about something on the page before the fold goes with its controls,
+ * right over them, so a tall text or chart never pushes it out of sight; with nothing to face, it leads.
  */
 @Composable
 fun QuestionAnswer(
@@ -36,9 +35,8 @@ fun QuestionAnswer(
     part: StepPart = StepPart.Whole,
     focusAnswer: Boolean = true,
 ) {
-    val beside = passageBeside()
-    if (beside && !part.showsTurn) return
-    val prompt = if (beside) StepPart.Whole else part
+    if (question.hasSupport && !part.showsTurn) return
+    val prompt = if (question.hasSupport) StepPart.Whole else part
     if (question.format != QuestionFormat.TrueFalse) {
         if (prompt.showsScreen) QuestionTitle(question.question, graded = check != null)
         if (!prompt.showsTurn) return

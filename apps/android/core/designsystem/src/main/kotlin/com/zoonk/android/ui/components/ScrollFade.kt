@@ -3,6 +3,7 @@ package com.zoonk.android.ui.components
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -27,6 +28,7 @@ import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -155,10 +157,21 @@ private fun Modifier.verticalFade(
         }
 
 private const val FADE_SHARE = 0.12f
-private val FADE_WIDTH = 40.dp
+val FADE_WIDTH = 40.dp
 
 /** Main's `--scroll-fade-reveal`: a fade is whole within the last 16 dp of scroll toward its edge. */
 private val REVEAL = 16.dp
+
+/** Fades the edges of a lazy [row] past which it goes on. What must stay readable is scrolled [fade] clear of them. */
+fun Modifier.fadeCutEdges(
+    row: LazyListState,
+    fade: Dp = FADE_WIDTH,
+): Modifier =
+    horizontalFade {
+        val start = if (row.canScrollBackward) fade.toPx() else 0f
+        val end = if (row.canScrollForward) fade.toPx() else 0f
+        start to end
+    }.layoutScrollSign()
 
 internal fun Modifier.horizontalFade(
     leftInset: () -> Float = { 0f },

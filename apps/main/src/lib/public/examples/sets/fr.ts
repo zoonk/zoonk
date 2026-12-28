@@ -1,4 +1,4 @@
-import { type ExampleSet } from "../example-set";
+import { type ExampleSet } from "../example-set.ts";
 
 export const fr: ExampleSet = {
   career: {

@@ -23,7 +23,7 @@ msgstr "Message envoyé ! Nous te répondrons bientôt."
 #. Spoken for the dashed slot of the shared plan that doesn't fit
 msgctxt "-TFI-h"
 msgid "This plan: {arg1}"
-msgstr "Ce plan : {arg1}"
+msgstr "Ce plan : {arg1}"
 
 #. Under a duel's meter of shield plates and miss rings, before it starts: how many wrong answers lose against the Trickster. The second part of challenge_win_line.
 msgctxt "-Yqoej"
@@ -321,7 +321,7 @@ msgstr "{arg1} jours d’étude sur les {arg2} derniers mois"
 #. VoiceOver: a checked step of a process the learner put in its right place
 msgctxt "4zdIq7"
 msgid "Step {arg1}, where you had it: {arg2}"
-msgstr "Étape {arg1}, là où tu l’avais mise : {arg2}"
+msgstr "Étape {arg1}, là où tu l’avais mise : {arg2}"
 
 #. The goal box's paperclip menu: the three ways to add material.
 msgctxt "58QROS"
@@ -793,7 +793,7 @@ msgstr "Répondre à l’école"
 
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
-msgstr "Dans tes examens blancs : {arg1} bonnes réponses sur {arg2} quand tu étais sûr de ta réponse, {arg3} bonnes réponses sur {arg4} quand tu as répondu « J’hésite »."
+msgstr "Dans tes examens blancs : {arg1} bonnes réponses sur {arg2} quand tu étais sûr de ta réponse, {arg3} bonnes réponses sur {arg4} quand tu as répondu « J’hésite »."
 
 #. Takes a map out of the learner's saved maps
 #. Takes a lesson out of the saved lessons, from its row's menu or swipe
@@ -1109,7 +1109,7 @@ msgstr "L’appareil photo est désactivé ici. Active-le, ou utilise le code de
 #. %1$s is a class.
 msgctxt "Jx2x0r"
 msgid "A test from {arg1} wasn’t saved. Read it again."
-msgstr "{arg1} : une copie n’a pas été enregistrée. Relisez-la."
+msgstr "{arg1} : une copie n’a pas été enregistrée. Relisez-la."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -1145,6 +1145,7 @@ msgctxt "KYWfFz"
 msgid "**{arg1}** done"
 msgstr "**{arg1}** terminé"
 
+#. Under the settings after logging out failed
 msgctxt "KY_YgF"
 msgid "We couldn’t log you out. Check your connection and try again."
 msgstr "Impossible de te déconnecter. Vérifie ta connexion et réessaie."
@@ -2948,7 +2949,7 @@ msgstr "Commencer par ce chapitre"
 #. How far one table got in a race. %2$s is a share, such as 40%.
 msgctxt "sRE4RD"
 msgid "Table {arg1}: {arg2}"
-msgstr "Table {arg1} : {arg2}"
+msgstr "Table {arg1} : {arg2}"
 
 #. Describes how often essay practice comes in the learner's plan.
 msgctxt "sY5rHa"
@@ -3245,7 +3246,7 @@ msgstr "{count, plural, one {{arg1} sur {arg2} réponse} many {{arg1} sur {arg2}
 #. VoiceOver: a checked step of a process that had to move, with the place the learner gave it
 msgctxt "wqIR3U"
 msgid "Step {arg1}, you had it at {arg2}: {arg3}"
-msgstr "Étape {arg1}, tu l’avais mise en {arg2} : {arg3}"
+msgstr "Étape {arg1}, tu l’avais mise en {arg2} : {arg3}"
 
 #. Beside the cells of new mind maps a free learner has left today, as in "2 left today".
 msgctxt "wteAOi"
@@ -3271,7 +3272,7 @@ msgstr "Choisir une date"
 #. The map's summary, after its label in bold
 msgctxt "x83-eQ"
 msgid "**In short:** {arg1}"
-msgstr "**En bref :** {arg1}"
+msgstr "**En bref :** {arg1}"
 
 msgctxt "xCtZxO"
 msgid "Enter a number."

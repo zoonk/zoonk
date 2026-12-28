@@ -46,7 +46,6 @@ data class PathStop(
     val sessionId: UUID? = null,
     val lessonId: UUID? = null,
     val planItemId: UUID? = null,
-    val practiceKey: String? = null,
     /** A call's: who the learner talks to, once its situation is written. */
     val characterName: String? = null,
     /** The Trickster's fight's: the stage it ends. */
@@ -277,7 +276,6 @@ fun GoalStop.toPathStop(): PathStop? {
         sessionId = sessionId,
         lessonId = lessonId,
         planItemId = planItemId,
-        practiceKey = practiceKey.takeIf { kind == GoalStopKind.CALL },
         characterName = characterName.takeIf { kind == GoalStopKind.CALL },
         stage = stage?.toInt(),
     )

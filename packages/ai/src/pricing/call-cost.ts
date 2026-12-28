@@ -38,6 +38,14 @@ function getModelPricing({ at, model }: { at: Date; model: string }): ModelPrici
   return change?.pricing ?? GATEWAY_PRICES.models[model];
 }
 
+export function listPricesAt(at: Date): typeof GATEWAY_PRICES {
+  const models = Object.entries(GATEWAY_PRICES.models).map(
+    ([model, listed]) => [model, getModelPricing({ at, model }) ?? listed] as const,
+  );
+
+  return { ...GATEWAY_PRICES, models: Object.fromEntries(models) };
+}
+
 /**
  * From the gateway's own listing, not a provider's announced price, which can name a tier the
  * gateway's route for the model doesn't serve.

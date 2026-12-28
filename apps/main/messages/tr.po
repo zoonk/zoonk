@@ -1638,11 +1638,6 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Oturumun kapatıldı. Giriş yapmak için bu sayfayı yeniden yükle."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "Abonelik henüz kullanıma açılmadı. Yakında tekrar dene."
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
 msgstr "Geçiş anahtarıyla onayla"
@@ -1818,11 +1813,6 @@ msgstr "Önce başka birini sahip yap"
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Çok fazla deneme yaptın. Biraz sonra tekrar dene."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5qNla7"
-msgid "Subscribing isn’t open yet"
-msgstr "Abonelik henüz kullanıma açık değil"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"
@@ -3717,9 +3707,9 @@ msgid "Your goal becomes short lessons, a few at a time, starting from what you 
 msgstr "Hedefin, zaten bildiklerinden başlayarak azar azar ilerleyen kısa derslere dönüşür."
 
 #: src/components/marketing/home-posters.tsx
-msgctxt "marketing.gGmx3G"
-msgid "A study plan ready to start: its first three lessons, then a practice."
-msgstr "Başlamaya hazır bir çalışma planı: ilk üç dersi, ardından bir alıştırma."
+msgctxt "marketing.qDcwXb"
+msgid "A study plan ready to start: its first three lessons."
+msgstr "Başlamaya hazır bir çalışma planı: ilk üç dersi."
 
 #. The home page, over examples of goals. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -5468,9 +5458,9 @@ msgstr "Aralıklı tekrar: öğrendiklerini hatırla | Zoonk"
 
 #. Describes a picture of the app for screen readers: today's lessons in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.tvQsHE"
-msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after."
-msgstr "{goal} planında bugün: aşamanın ne kadar ilerlediği, ardından dersleri; tamamlanmış bir ders, sıradaki hazır ders, aralarında bir tekrar ve bir alıştırma, sonra da devamında ne olduğu."
+msgctxt "marketing.Z_5JOq"
+msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after."
+msgstr "Bugün {goal} hedefi için hazırlanan planda: aşamadaki ilerleme, dersler; biri tamamlanmış, sıradaki hazır, arada bir tekrar dersi var ve sonrasında ne geliyor."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx

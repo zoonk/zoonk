@@ -20,7 +20,7 @@ const schema = z.object({
   lines: z.array(z.object({ line: z.string().nullable(), screen: z.number().int() })),
 });
 
-/** `line` is the everyday example a personal one would replace; older lessons have only an `idea`. */
+/** `line` is the everyday example a personal one would replace. A screen that lists places has the lesson's `idea` instead. */
 type ExampleLineScreen = { text: string; idea?: string; line?: string };
 
 export type GenerateExampleLinesParams = {

@@ -1638,11 +1638,6 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "ログアウトしました。ログインするには、このページを再読み込みしてください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "サブスクリプションの登録はまだ始まっていません。しばらくしてからもう一度お試しください。"
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
 msgstr "パスキーで確認する"
@@ -1818,11 +1813,6 @@ msgstr "先にほかの人をオーナーにしてください"
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "試行回数が多すぎます。しばらくしてからもう一度お試しください。"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5qNla7"
-msgid "Subscribing isn’t open yet"
-msgstr "サブスクリプションの登録はまだできません"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"
@@ -3717,9 +3707,9 @@ msgid "Your goal becomes short lessons, a few at a time, starting from what you 
 msgstr "目標に合わせて、今知っていることから少しずつ短いレッスンに取り組めます。"
 
 #: src/components/marketing/home-posters.tsx
-msgctxt "marketing.gGmx3G"
-msgid "A study plan ready to start: its first three lessons, then a practice."
-msgstr "すぐに始められる学習計画：最初の3レッスンと練習。"
+msgctxt "marketing.qDcwXb"
+msgid "A study plan ready to start: its first three lessons."
+msgstr "すぐに始められる学習計画：最初の3レッスン。"
 
 #. The home page, over examples of goals. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -5468,9 +5458,9 @@ msgstr "間隔を空けた復習で、学んだことを覚えておく | Zoonk"
 
 #. Describes a picture of the app for screen readers: today's lessons in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.tvQsHE"
-msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after."
-msgstr "{goal}に向けた学習計画の今日の画面。フェーズの進み具合やレッスンが表示され、完了したレッスン、次のレッスン、復習、練習、さらにその先の内容も見えます。"
+msgctxt "marketing.Z_5JOq"
+msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after."
+msgstr "「{goal}」の学習計画の今日の内容。フェーズの進み具合、完了したレッスン、次に取り組めるレッスン、復習、そしてその後の内容。"
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx

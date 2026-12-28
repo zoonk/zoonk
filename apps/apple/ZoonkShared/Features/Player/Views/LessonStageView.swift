@@ -537,7 +537,8 @@ private struct LessonStepNotes: View {
   let isChecked: Bool
 
   var body: some View {
-    if let slot = step.exampleLineSlot {
+    // A drawn screen has it in its list.
+    if let slot = step.exampleLineSlot, step.drawnExplanation == nil {
       LessonExampleLine(everyday: slot.line, own: store.exampleLines[step.id])
     }
 

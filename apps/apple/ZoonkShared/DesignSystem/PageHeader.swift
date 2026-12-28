@@ -163,7 +163,7 @@ extension Text: PageTitleSource {
 }
 
 extension String: PageTitleSource {
-  var pageTitleText: Text { Text(verbatim: self) }
+  var pageTitleText: Text { Text(withSigns: self) }
   var pageTitleWords: String? { self }
 }
 

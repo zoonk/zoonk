@@ -1,5 +1,6 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
@@ -39,7 +40,7 @@ describe(skipStop, () => {
     ).resolves.toMatchObject({ status: "skipped" });
   });
 
-  it("ends a block skipped whole with no practice to ask and no story to tell", async () => {
+  it("goes on past a block skipped whole with no story to tell", async () => {
     freezeClock(PATH_NOW);
     const { goal, lessons, plan } = await pathGoalFixture();
 
@@ -62,14 +63,12 @@ describe(skipStop, () => {
 
     const before = await readRows();
 
-    expect(before.filter(([, kind]) => kind === "practice")).toHaveLength(1);
-
     await refreshGoalPath({ goalId: goal.id });
 
     await expect(readRows()).resolves.toStrictEqual(before);
   });
 
-  it("goes on to the next stage with no challenge once only one block of this one was studied", async () => {
+  it("keeps the stage's challenge once only one block of it was studied", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
@@ -79,26 +78,26 @@ describe(skipStop, () => {
       })),
     });
 
-    const [first, practice, ...later] = items;
+    const [first, ...later] = items;
     const skipped = later.filter(({ kind, stage }) => kind === "lesson" && stage === first?.stage);
 
-    await settleItems({ ids: [foundRow(first).id, foundRow(practice).id] });
+    await settleItems({ ids: [foundRow(first).id] });
 
     for (const { lessonId } of skipped) {
       // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       await skippedStop({ goalId: goal.id, stopKey: `lesson:${lessonId}` });
     }
 
-    const nextStage = { nextKey: expect.stringMatching(/^lesson:/u), stage: { number: 2 } };
+    const fight = { nextKey: `boss:${foundRow(first).stage}`, stage: { number: 1 } };
 
-    await expect(readNext(goal.id)).resolves.toMatchObject(nextStage);
+    await expect(readNext(goal.id)).resolves.toMatchObject(fight);
 
     await refreshGoalPath({ goalId: goal.id });
 
-    await expect(readNext(goal.id)).resolves.toMatchObject(nextStage);
+    await expect(readNext(goal.id)).resolves.toMatchObject(fight);
   });
 
-  it("keeps the next unit's practice when a whole language unit is skipped", async () => {
+  it("keeps the next unit's call when a whole language unit is skipped", async () => {
     freezeClock(PATH_NOW);
 
     const { chapters, goal, lessons } = await pathGoalFixture({
@@ -109,6 +108,8 @@ describe(skipStop, () => {
       goal: { kind: "language", targetLanguage: "es" },
     });
 
+    await subscriptionFixture({ referenceId: goal.userId });
+
     for (const lesson of lessons.slice(0, 2)) {
       // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       await skippedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
@@ -116,11 +117,7 @@ describe(skipStop, () => {
 
     const train = await readNext(goal.id);
 
-    expect(train.block.stops.map((stop) => stop.kind)).toStrictEqual([
-      "lesson",
-      "lesson",
-      "practice",
-    ]);
+    expect(train.block.stops.map((stop) => stop.kind)).toStrictEqual(["lesson", "lesson", "call"]);
 
     const playOnPath = async ({ lesson, steps }: (typeof chapters)[number]["rows"][number]) => {
       const { opening } = await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
@@ -133,13 +130,13 @@ describe(skipStop, () => {
       await playOnPath(row);
     }
 
-    const practiceKey = train.block.stops.at(-1)?.key;
+    const callKey = train.block.stops.at(-1)?.key;
 
-    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: practiceKey });
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: callKey });
 
     await refreshGoalPath({ goalId: goal.id });
 
-    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: practiceKey });
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: callKey });
   });
 
   it("names the next exam block by the subject it teaches once a whole subject is skipped", async () => {
@@ -219,24 +216,6 @@ describe(skipStop, () => {
     await expect(
       skipStop({ goalId: goal.id, stopKey, timeZone: PATH_ZONE }),
     ).resolves.toMatchObject({ next: { nextKey: stopKey }, status: "changed" });
-  });
-
-  it("passes over a practice, whose block then says what was studied in it", async () => {
-    freezeClock(PATH_NOW);
-    const { goal, items, lessons } = await pathGoalFixture();
-
-    await settleItems({ ids: items.slice(0, 3).map(({ id }) => id) });
-
-    const stopKey = `practice:lesson:${lessons[0]?.id}`;
-
-    await expect(skippedStop({ goalId: goal.id, stopKey })).resolves.toMatchObject({
-      next: { nextKey: `lesson:${lessons[3]?.id}` },
-      story: { beats: [{ kind: "block", lessonsDone: 3, title: "How shares work" }] },
-    });
-
-    await refreshGoalPath({ goalId: goal.id });
-
-    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: `lesson:${lessons[3]?.id}` });
   });
 
   it("passes over a lesson that's under way with its stop, once however often it's sent", async () => {

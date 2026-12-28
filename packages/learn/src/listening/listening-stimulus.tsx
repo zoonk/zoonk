@@ -3,6 +3,7 @@
 import { type ListeningSetView } from "@zoonk/core/library/listening/listening-set-view";
 import { Button } from "@zoonk/ui/components/button";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { ListeningPlayer, type ServedPlays } from "./listening-player";
@@ -39,7 +40,7 @@ function ListeningTranscript({
               {transcript[index - 1]?.speaker !== turn.speaker && (
                 <span className="font-medium">{turn.speaker}</span>
               )}
-              <p>{turn.text}</p>
+              <p>{keepSpacedMarks(turn.text)}</p>
             </li>
           ))}
         </ol>

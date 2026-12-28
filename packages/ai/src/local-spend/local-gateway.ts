@@ -1,8 +1,17 @@
-import { readFileSync, statSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename } from "node:path";
 import { GatewayInvalidRequestError } from "@ai-sdk/gateway";
+import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { MISSING_LOCAL_KEY } from "./local-budget";
+import { isTestEnvironment } from "../_utils/is-test-environment";
+import {
+  MISSING_LOCAL_KEY,
+  type SpendCall,
+  countSpendElsewhere,
+  localBranch,
+  localGatewayKey,
+  recordLocalCall,
+  refuseLocalSpend,
+} from "./local-budget";
 
 /**
  * Production and preview deployments run on Vercel. Everything else (an eval, a re-read, a dev
@@ -13,64 +22,48 @@ export function isLocalRun(): boolean {
   return !process.env.VERCEL || process.env.VERCEL_ENV === "development";
 }
 
-/** AI Gateway takes tags of 1 to 64 characters. */
-const MAX_TAG = 64;
+let otherSpend: Promise<void> | undefined;
 
-/** The checkout's branch, read from `.git` without starting git on every call. */
-function readBranch(start: string): string {
-  let directory = start;
+/** Asked before every call, since a server can run for days. After a failure it isn't asked again. */
+async function countOtherSpend(): Promise<void> {
+  const key = localGatewayKey();
+  const { error } = key ? await safeAsync(() => countSpendElsewhere({ key })) : { error: null };
 
-  while (true) {
-    const git = join(directory, ".git");
-    const info = statSync(git, { throwIfNoEntry: false });
+  if (error) {
+    logWarning("Couldn't count what other machines spent on models", { error });
+    return;
+  }
 
-    if (info) {
-      const gitDirectory = info.isFile()
-        ? readFileSync(git, "utf8")
-            .replace(/^gitdir:\s*/u, "")
-            .trim()
-        : git;
+  otherSpend = undefined;
+}
 
-      const head = readFileSync(join(gitDirectory, "HEAD"), "utf8").trim();
-      return head.replace(/^ref: refs\/heads\//u, "") || basename(directory);
-    }
+/** The Gateway SDK retries unknown failures, so a refusal is an error it never retries. */
+async function assertRoomToSpend(): Promise<void> {
+  await (otherSpend ??= countOtherSpend());
+  const refusal = refuseLocalSpend({ branch: localBranch() });
 
-    const parent = dirname(directory);
-
-    if (parent === directory) {
-      return basename(start);
-    }
-
-    directory = parent;
+  if (refusal) {
+    throw new GatewayInvalidRequestError({ message: refusal });
   }
 }
 
-let branchTag: string | undefined;
-
-/** `pnpm ai:spend` groups the month's spend by this tag, so each branch's work shows apart. */
-function localSpendTag(): string {
-  if (branchTag === undefined) {
-    try {
-      branchTag = readBranch(process.cwd());
-    } catch (error) {
-      logWarning("Couldn't read the checkout's branch for the spend tag; using its folder", {
-        error,
-      });
-
-      branchTag = basename(process.cwd());
-    }
-
-    branchTag = branchTag.slice(0, MAX_TAG) || "unknown";
+/** Before a call that reaches its provider without `withLocalGateway`: a live call or Azure Speech. */
+export async function assertLocalSpend(): Promise<void> {
+  if (isLocalRun() && !isTestEnvironment()) {
+    await assertRoomToSpend();
   }
+}
 
-  return branchTag;
+/** After a call `assertLocalSpend` let through. */
+export function countLocalSpend(cost: { model: string; usd: number | undefined }): void {
+  if (isLocalRun() && !isTestEnvironment()) {
+    void countCost(async () => ({ ...cost, direct: true }));
+  }
 }
 
 /**
- * Every gateway call from a contributor's machine carries these headers. It goes out only with the
- * local AI key, whose budget AI Gateway enforces across machines (a Vercel login's spend has
- * none), and carries its branch as a reporting tag. A stop is a non-retryable error, since the
- * Gateway SDK retries unknown fetch failures.
+ * Every gateway call from a contributor's machine carries these headers. It goes out only with an AI
+ * Gateway key, and carries its branch as a reporting tag.
  */
 export function toLocalGatewayHeaders(init?: HeadersInit): Headers {
   const headers = new Headers(init);
@@ -79,11 +72,47 @@ export function toLocalGatewayHeaders(init?: HeadersInit): Headers {
     throw new GatewayInvalidRequestError({ message: MISSING_LOCAL_KEY });
   }
 
-  headers.set("ai-reporting-tags", localSpendTag());
+  headers.set("ai-reporting-tags", localBranch());
   return headers;
 }
 
+/** The list price, reported whoever's key paid; a stream carries it in its last event. */
+const LIST_PRICE = /"marketCost":\s*"?(?<usd>[\d.]+(?:e-?\d+)?)/giu;
+
+async function countCost(
+  readCost: () => Promise<Pick<SpendCall, "direct" | "model"> & { usd: number | undefined }>,
+) {
+  const { error } = await safeAsync(async () => {
+    const { usd, ...call } = await readCost();
+
+    if (usd) {
+      recordLocalCall({
+        ...call,
+        branch: localBranch(),
+        job: process.env.npm_lifecycle_event ?? basename(process.argv[1] ?? "node"),
+        usd,
+      });
+    }
+  });
+
+  if (error) {
+    logWarning("Couldn't count what a model call cost", { error });
+  }
+}
+
+/** Refuses a call the owner's limits don't cover, and counts what each answer cost. */
 export function withLocalGateway(send: typeof fetch = globalThis.fetch): typeof fetch {
-  return async (input, init) =>
-    send(input, { ...init, headers: toLocalGatewayHeaders(init?.headers) });
+  return async (input, init) => {
+    const headers = toLocalGatewayHeaders(init?.headers);
+    await assertRoomToSpend();
+    const response = await send(input, { ...init, headers });
+    const answer = response.clone();
+
+    void countCost(async () => ({
+      model: headers.get("ai-language-model-id") ?? headers.get("ai-model-id") ?? "unknown",
+      usd: Number([...(await answer.text()).matchAll(LIST_PRICE)].at(-1)?.groups?.usd),
+    }));
+
+    return response;
+  };
 }

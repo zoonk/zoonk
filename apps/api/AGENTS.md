@@ -12,7 +12,7 @@
 
 ## Apps in the stores
 
-Web and the API ship several times a day, the apps about weekly. `pnpm check` compares this version with every supported build, and so does `production.yml` before it migrates. The builds are the tags `ios-v*` and `android-v*` on origin, from each platform's `oldest` in `apps/store-builds.json` up.
+Web and the API ship several times a day, the apps when the owner asks. `pnpm check` compares this version with every supported build, and so does `production.yml` before it migrates. Builds are the tags `ios-v*` and `android-v*` on origin, from each platform's `oldest` in `apps/store-builds.json` up.
 
 - Keep every operation, field, value and page they use. A removed feature answers "nothing" in the shape they know (`null` or an empty list), with no mapping layer or version switch. A field may be typed `null` only when they already read `null` there, an operation or request value may go once nothing leads to it (recorded in `handled`), and a page may redirect.
 - **Mark a field or an operation `deprecated`** (`.meta({ deprecated: true })`, or `deprecated: true` on the operation) when only older builds still read it. Keep it required, so the API can't stop sending it. No new build learns it, since `projectContract` leaves it out, and the check lets it go once the last build that reads it is gone.

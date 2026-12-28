@@ -68,7 +68,6 @@ import com.zoonk.android.feature.player.steps.hasPassage
 import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
-import com.zoonk.android.feature.player.steps.standaloneCheck
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.IdeasAskButton
@@ -274,7 +273,6 @@ internal fun MistakeLessonQuestion(
         place = state.place,
         onClose = viewModel::leave,
         mainAction = actions::runPrimary,
-        singlePage = !ideas && task.step.standaloneCheck,
         spreads = ideas || task.step.drawsTurn,
         progress = { MistakeSegments(state) },
         note =

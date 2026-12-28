@@ -207,7 +207,7 @@ export async function completeGoalNext(
   }
 
   const { current } = agenda;
-  const stage = toPathStage({ calls: facts.calls, stage: current.stage });
+  const stage = toPathStage(current.stage);
 
   if (agenda.status === "preparing") {
     const writing = await isNextOutlinePending({
@@ -249,7 +249,8 @@ export async function completeGoalNext(
     },
     datedMock: agenda.datedMock,
     exam,
-    following,
+    // A chapter's next set has the name of this one, which would read as the same lessons again.
+    following: following?.title === title ? null : following,
     mistakes: agenda.mistakes,
     nextKey: agenda.nextKey,
     returning,

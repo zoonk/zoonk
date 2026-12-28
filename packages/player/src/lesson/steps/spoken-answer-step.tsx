@@ -12,6 +12,7 @@ import {
   useVoiceRecorder,
 } from "@zoonk/learn/speech/use-voice-recorder";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -32,10 +33,12 @@ function TargetText({ step }: { step: StepOf<"spokenAnswer"> }) {
   return (
     <div className="flex flex-col gap-1">
       <h2 className="text-spoken" lang={step.content.language}>
-        {targetText}
+        {keepSpacedMarks(targetText)}
       </h2>
       {romanization && <p className="text-muted-foreground text-sm">{romanization}</p>}
-      {showsTranslation && <p className="text-muted-foreground text-sm">{translation}</p>}
+      {showsTranslation && (
+        <p className="text-muted-foreground text-sm">{keepSpacedMarks(translation)}</p>
+      )}
     </div>
   );
 }

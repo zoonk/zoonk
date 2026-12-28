@@ -16,7 +16,6 @@ import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanSteering
 import com.zoonk.api.models.PlanSteeringMocks.Cadence
-import com.zoonk.api.models.PlanSteeringPractice.Amount
 import com.zoonk.api.models.WrittenPractice
 
 internal val planActivities =
@@ -58,29 +57,6 @@ internal fun PlanActivities(
         }
         if (edits.hasFailed(PlanPart.Activities)) SaveFailedText()
     }
-}
-
-@Composable
-internal fun PlanPractice(
-    page: PlanEditorState,
-    edits: PlanEdits,
-) {
-    val practice = page.plan.steering.practice
-    val asked = edits.asked(PlanPart.Practice).filterIsInstance<PlanOp.Practice>().firstOrNull()
-    val amount = asked?.amount ?: practice.amount.value
-    SelectRow(
-        icon = LearnKind.Practice.icon,
-        label = stringResource(R.string.plan_practice),
-        shown = studyLabel(amount),
-        options = Amount.entries.filterNot { it == Amount.UNKNOWN_DEFAULT_OPEN_API },
-        optionLabel = { studyLabel(it.value) },
-        onPick = {
-            if (it.value != amount || practice.until != null) {
-                edits.change(PlanPart.Practice, listOf(PlanOp.Practice(it.value)), null)
-            }
-        },
-        pending = edits.isPending(PlanPart.Practice),
-    )
 }
 
 @Composable
@@ -133,8 +109,6 @@ private fun studyLabel(value: String) =
     stringResource(
         when (value) {
             "off" -> R.string.plan_off
-            "less" -> R.string.plan_less
-            "more" -> R.string.plan_practice_more
             "weekly" -> R.string.plan_weekly
             else -> R.string.plan_usual
         },

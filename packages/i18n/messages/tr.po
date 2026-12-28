@@ -1095,7 +1095,7 @@ msgstr "{arg1} yeniden planında: bu konuyla ilgili bir soruyu yanlış cevaplad
 #. Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”. %1$s is the number.
 msgctxt "JjOjyA"
 msgid "{count, plural, one {Practice {arg1} mistake} other {Practice {arg1} mistakes}}"
-msgstr "{count, plural, one {{arg1} hatayı tekrar et} other {{arg1} hata üzerinde çalış}}"
+msgstr "{count, plural, one {{arg1} yanlış üzerinde çalış} other {{arg1} yanlış üzerinde çalış}}"
 
 msgctxt "Jjcds_"
 msgid "Manage in App Store"
@@ -1145,6 +1145,7 @@ msgctxt "KYWfFz"
 msgid "**{arg1}** done"
 msgstr "**{arg1}** tamamlandı"
 
+#. Under the settings after logging out failed
 msgctxt "KY_YgF"
 msgid "We couldn’t log you out. Check your connection and try again."
 msgstr "Çıkış yapılamadı. Bağlantını kontrol et ve tekrar dene."

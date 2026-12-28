@@ -85,7 +85,7 @@ private struct TutorConversationView<Header: View>: View {
         let canSend = conversation.canSendDraft
 
         messages
-          .bottomSafeAreaBar {
+          .bottomSafeAreaBar(holdsField: true) {
             if canTalk {
               VStack(spacing: 0) {
                 if let failure = conversation.askFailure, !failure.isLimit {

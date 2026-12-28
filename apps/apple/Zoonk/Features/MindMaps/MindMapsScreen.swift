@@ -707,7 +707,7 @@ private struct LessonGroupRow: View {
           goalId: goalId, tab: .lessons, start: MindMapPosition(chapterId: item.group.chapterId)))
     } label: {
       // Main's row has no square: a lesson map has no picture to show in one.
-      ListRow(Text(item.chapter.title), descriptionFacts: facts)
+      ListRow(Text(withSigns: item.chapter.title), descriptionFacts: facts)
         .accessibilityElement(children: .combine)
         .disclosureChevron()
     }

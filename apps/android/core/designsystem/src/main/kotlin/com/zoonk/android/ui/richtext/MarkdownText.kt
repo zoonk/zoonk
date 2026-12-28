@@ -579,7 +579,7 @@ private class InlineWriter(
     private fun inline(node: Node) {
         when (node) {
             is TextNode -> {
-                text(node.literal)
+                text(keepSpacedMarks(node.literal))
             }
 
             is SoftLineBreak -> {

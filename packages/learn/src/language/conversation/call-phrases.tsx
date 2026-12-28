@@ -2,6 +2,7 @@
 
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { ListGroup } from "../../_components/list-group";
@@ -37,11 +38,11 @@ export function Phrases({
           >
             <span className="flex min-w-0 flex-col gap-1 wrap-anywhere">
               <span data-slot="list-row-title" lang={conversation.targetLanguage}>
-                {hint}
+                {keepSpacedMarks(hint)}
               </span>
               {conversation.hintMeanings?.[index] && (
                 <span className="text-muted-foreground text-sm">
-                  {conversation.hintMeanings[index]}
+                  {keepSpacedMarks(conversation.hintMeanings[index])}
                 </span>
               )}
             </span>

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.scaffold.BAR_GAP
 import com.zoonk.android.ui.scaffold.LocalBarRoom
+import com.zoonk.android.ui.scaffold.barKeepsOnlyMain
 import com.zoonk.android.ui.scaffold.isOnBookPage
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.spreadShows
@@ -70,6 +71,7 @@ fun TaskActions(
     content: @Composable (main: Modifier) -> Unit,
 ) {
     val quietLift = LocalBarRoom.current
+    val onlyMain = barKeepsOnlyMain()
     CompositionLocalProvider(LocalInTaskActions provides true) {
         Layout(
             content = {
@@ -81,15 +83,15 @@ fun TaskActions(
             measurePolicy =
                 when {
                     isWideBar() -> {
-                        BarActionsPolicy(BarLayout.Wide)
+                        BarActionsPolicy(BarLayout.Wide, onlyMain = onlyMain)
                     }
 
                     LocalStackedTaskActions.current -> {
-                        BarActionsPolicy(BarLayout.Stacked, quietLift)
+                        BarActionsPolicy(BarLayout.Stacked, quietLift, onlyMain)
                     }
 
                     else -> {
-                        BarActionsPolicy(BarLayout.Compact, quietLift)
+                        BarActionsPolicy(BarLayout.Compact, quietLift, onlyMain)
                     }
                 },
         )
@@ -144,14 +146,16 @@ private enum class BarLayout { Compact, Stacked, Wide }
 private data class BarActionsPolicy(
     val arrangement: BarLayout,
     val quietLift: Dp = 0.dp,
+    val onlyMain: Boolean = false,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
         constraints: Constraints,
     ): MeasureResult {
+        val main = measurables.filter { BarRole.Main in (it.parentData as? Set<*>).orEmpty() }
         // A buddy that isn't offered here draws nothing, so it takes no room and no gap.
         val shown =
-            measurables.filter { measurable ->
+            main.takeIf { onlyMain && it.isNotEmpty() } ?: measurables.filter { measurable ->
                 BarRole.Ask !in (measurable.parentData as? Set<*>).orEmpty() || measurable.maxIntrinsicWidth(Constraints.Infinity) > 0
             }
         val width = constraints.maxWidth

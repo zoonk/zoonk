@@ -413,7 +413,7 @@ private struct SketchPhotoButton: View {
       selected = nil
       add { try? await item.loadTransferable(type: PickedImage.self)?.image }
     }
-    .fullScreenCover(isPresented: $camera) {
+    .presentsCover(isPresented: $camera) {
       CameraPicker { image in add { image } }.ignoresSafeArea()
     }
     .alert(

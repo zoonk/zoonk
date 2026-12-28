@@ -26772,7 +26772,6 @@
                 "saveLesson",
                 "upload",
                 "editPlan",
-                "pathPractice",
                 "review",
                 "mistakes",
                 "challenge",
@@ -26786,7 +26785,8 @@
                 "examGoal",
                 "focus",
                 "mock",
-                "essay"
+                "essay",
+                "pathPractice"
               ]
             },
             "required": true
@@ -34148,40 +34148,6 @@
           {
             "type": "object",
             "properties": {
-              "amount": {
-                "type": "string",
-                "enum": [
-                  "off",
-                  "less",
-                  "usual",
-                  "more"
-                ],
-                "description": "The practice that closes the learner's blocks of lessons: off (none), less (every second block), usual (every block) or more (every block, at ten questions). What ends a stage (the Trickster's fight, a unit's call) always stays"
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "setPractice"
-                ]
-              },
-              "until": {
-                "nullable": true,
-                "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              }
-            },
-            "required": [
-              "amount",
-              "kind",
-              "until"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
               "kind": {
                 "type": "string",
                 "enum": [
@@ -34531,6 +34497,41 @@
             ],
             "additionalProperties": false,
             "description": "Sets the optional exam skills the learner chose. New skills must be offered by the current plan."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "less",
+                  "usual",
+                  "more"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "setPractice"
+                ]
+              },
+              "until": {
+                "nullable": true,
+                "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "amount",
+              "kind",
+              "until"
+            ],
+            "additionalProperties": false,
+            "deprecated": true,
+            "description": "Changes nothing: apps built from v2.13.0 send it."
           },
           {
             "type": "object",
@@ -37020,7 +37021,6 @@
                 "saveLesson",
                 "upload",
                 "editPlan",
-                "pathPractice",
                 "review",
                 "mistakes",
                 "challenge",
@@ -37034,7 +37034,8 @@
                 "examGoal",
                 "focus",
                 "mock",
-                "essay"
+                "essay",
+                "pathPractice"
               ]
             },
             "description": "Mission or step keys to skip. Every mission key skips them all. Skipping a skipped or done key changes nothing"
@@ -40021,7 +40022,6 @@
                   "saveLesson",
                   "upload",
                   "editPlan",
-                  "pathPractice",
                   "review",
                   "mistakes",
                   "challenge",
@@ -40131,7 +40131,6 @@
               "saveLesson",
               "upload",
               "editPlan",
-              "pathPractice",
               "review",
               "mistakes",
               "challenge",
@@ -48688,40 +48687,6 @@
           {
             "type": "object",
             "properties": {
-              "amount": {
-                "type": "string",
-                "enum": [
-                  "off",
-                  "less",
-                  "usual",
-                  "more"
-                ],
-                "description": "The practice that closes the learner's blocks of lessons: off (none), less (every second block), usual (every block) or more (every block, at ten questions). What ends a stage (the Trickster's fight, a unit's call) always stays"
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "setPractice"
-                ]
-              },
-              "until": {
-                "nullable": true,
-                "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              }
-            },
-            "required": [
-              "amount",
-              "kind",
-              "until"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
               "kind": {
                 "type": "string",
                 "enum": [
@@ -54342,7 +54307,7 @@
           "review",
           "mistakes"
         ],
-        "description": "`practice`: questions on what the block taught. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: the goal's own mistakes from earlier days, ten at most, asked again as a stage starts"
+        "description": "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: the goal's own mistakes from earlier days, ten at most, asked again as a stage starts"
       },
       "StudyStoryStop": {
         "type": "object",
@@ -77042,7 +77007,7 @@
               "call",
               "practice"
             ],
-            "description": "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: questions on the lessons it closes"
+            "description": "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: an instrument's set to play"
           },
           "planItemId": {
             "nullable": true,
@@ -77058,7 +77023,7 @@
               "done",
               "skipped"
             ],
-            "description": "`done`: the fight is won, or the call or the practice finished. `skipped`: the learner passed it over or lost the fight, and it can still be played"
+            "description": "`done`: the fight is won, or the call or the set to play finished. `skipped`: the learner passed it over or lost the fight, and it can still be played"
           },
           "stopKey": {
             "type": "string",
@@ -77849,9 +77814,13 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "practiceKey": {
+            "type": "string",
             "nullable": true,
-            "description": "A call's: the `key` that starts a practice in its place. Finishing either one completes the stop. Null for every other stop",
-            "type": "string"
+            "enum": [
+              null
+            ],
+            "deprecated": true,
+            "description": "Always null: apps built from v2.13.0 read it."
           },
           "questions": {
             "nullable": true,
@@ -78109,9 +78078,13 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "practiceKey": {
+            "type": "string",
             "nullable": true,
-            "description": "A call's: the `key` that starts a practice in its place. Finishing either one completes the stop. Null for every other stop",
-            "type": "string"
+            "enum": [
+              null
+            ],
+            "deprecated": true,
+            "description": "Always null: apps built from v2.13.0 read it."
           },
           "questions": {
             "nullable": true,
@@ -86787,18 +86760,15 @@
                   "amount": {
                     "type": "string",
                     "enum": [
-                      "off",
-                      "less",
-                      "usual",
-                      "more"
+                      "usual"
                     ]
                   },
                   "until": {
-                    "nullable": true,
-                    "description": "The last learner-local day it holds; null until changed",
                     "type": "string",
-                    "format": "date",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
                   }
                 },
                 "required": [
@@ -86806,7 +86776,8 @@
                   "until"
                 ],
                 "additionalProperties": false,
-                "description": "The practice that closes the learner's blocks today (`setPractice`): off, less (every second block), usual or more (ten questions)"
+                "deprecated": true,
+                "description": "Always `usual`: apps built from v2.13.0 read it."
               },
               "review": {
                 "type": "object",
@@ -87528,7 +87499,7 @@
               "call",
               "practice"
             ],
-            "description": "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: questions on the lessons it closes"
+            "description": "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: an instrument's set to play"
           },
           "planItemId": {
             "nullable": true,
@@ -87544,7 +87515,7 @@
               "done",
               "skipped"
             ],
-            "description": "`done`: the fight is won, or the call or the practice finished. `skipped`: the learner passed it over or lost the fight, and it can still be played"
+            "description": "`done`: the fight is won, or the call or the set to play finished. `skipped`: the learner passed it over or lost the fight, and it can still be played"
           },
           "stopKey": {
             "type": "string",

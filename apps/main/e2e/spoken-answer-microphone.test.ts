@@ -1,10 +1,17 @@
 import { type Request } from "@playwright/test";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { REFUSE_LIVE_ZOONK_ARG } from "@zoonk/testing/live-zoonk";
 import { type Page, expect, test } from "./fixtures";
 
 /** Chromium's fake microphone records without a device or a permission prompt. */
 test.use({
-  launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
+  launchOptions: {
+    args: [
+      REFUSE_LIVE_ZOONK_ARG,
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+    ],
+  },
 });
 
 const SPOKEN_ANSWERS_URL = "**/v1/steps/*/spoken-answers";

@@ -39,7 +39,7 @@ function BottomBar({
 }) {
   return (
     <BottomBarFrame
-      className="bg-background not-data-tone:scroll-hairline-bar without-aside:has-[[data-enter]~*]:[--bottom-bar-corner:19.5rem] @container/bottom-bar sticky bottom-(--page-dock) z-20 -mx-(--page-gutter) mt-(--page-cover-over) -mb-(--page-bottom) grid grid-cols-1 border-t transition-colors outline-none [--bottom-bar-corner:13rem] has-[>[data-slot=bottom-bar-row]:empty]:hidden"
+      className="bg-background not-data-tone:scroll-hairline-bar without-aside:has-[[data-enter]~*]:[--bottom-bar-corner:19.5rem] keyboard-fills:relative keyboard-fills:bottom-auto @container/bottom-bar sticky bottom-(--page-dock) z-20 -mx-(--page-gutter) mt-(--page-cover-over) -mb-(--page-bottom) grid grid-cols-1 border-t transition-colors outline-none [--bottom-bar-corner:13rem] has-[>[data-slot=bottom-bar-row]:empty]:hidden"
       tone={tone}
       {...props}
     >

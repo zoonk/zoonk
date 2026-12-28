@@ -1563,7 +1563,7 @@ msgstr "Un sujet d’écriture. <em>Prêt à donner.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "Am9YUq"
 msgid "A story, a letter, news or a poem: what to ask, what to read first and a sheet to print."
-msgstr "Une histoire, une lettre, un article ou un poème : quoi demander, quoi lire d’abord et une fiche à imprimer."
+msgstr "Une histoire, une lettre, un article ou un poème : quoi demander, quoi lire d’abord et une fiche à imprimer."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1593,7 +1593,7 @@ msgstr "Votre cours est prêt. <em>Les exercices aussi.</em>"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "vYbJGy"
 msgid "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and none for students until the school turns it on."
-msgstr "Comment Zoonk pour les écoles protège les élèves et leurs données : pas de publicité, rien n’est vendu, aucune IA entraînée sur leur travail, et pas d’IA pour les élèves tant que l’école ne l’active pas."
+msgstr "Comment Zoonk pour les écoles protège les élèves et leurs données : pas de publicité, rien n’est vendu, aucune IA entraînée sur leur travail, et pas d’IA pour les élèves tant que l’école ne l’active pas."
 
 #. The title of the page on how students and their data are protected, in search results and the browser tab.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1709,7 +1709,7 @@ msgstr "L’IA lit-elle nos messages aux familles ?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "1obkFY"
 msgid "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class and whoever leads the school. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work."
-msgstr "Seulement ce que quelqu’un choisit de garder : la photo qu’un élève prend de sa propre page, ou celle qu’un enseignant prend du tableau, qui ne s’ouvre que pour cette classe et pour la direction de l’école. Les réponses sur papier sont lues sur le téléphone de l’enseignant. Quand un contrôle demande d’écrire, seul ce que l’élève a écrit est gardé, comme son travail."
+msgstr "Seulement ce que quelqu’un choisit de garder : la photo qu’un élève prend de sa propre page, ou celle qu’un enseignant prend du tableau, qui ne s’ouvre que pour cette classe et pour la direction de l’école. Les réponses sur papier sont lues sur le téléphone de l’enseignant. Quand un contrôle demande d’écrire, seul ce que l’élève a écrit est gardé, comme son travail."
 
 #. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1745,13 +1745,13 @@ msgstr "Et si un élève a besoin d’aide ?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "i7t7bS"
 msgid "If anyone gets to them who shouldn’t, we tell your school as soon as we know: what happened, whose records, and what we’re doing about it."
-msgstr "Si quelqu’un y accède sans en avoir le droit, nous prévenons votre école dès que nous le savons : ce qui s’est passé, quels dossiers sont concernés et ce que nous faisons."
+msgstr "Si quelqu’un y accède sans en avoir le droit, nous prévenons votre école dès que nous le savons : ce qui s’est passé, quels dossiers sont concernés et ce que nous faisons."
 
 #. A school asks what happens if somebody gets to its students' records.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "Zv5ukB"
 msgid "What if something goes wrong with our records?"
-msgstr "Et en cas de problème avec nos données ?"
+msgstr "Et en cas de problème avec nos données ?"
 
 #. Answers “Can we take our data with us?”
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1853,7 +1853,7 @@ msgstr "Nos écoles ont peu d’ordinateurs."
 #: src/components/site/pricing-page.tsx
 msgctxt "MTpE2f"
 msgid "Need a contract? <em>Talk to us.</em>"
-msgstr "Besoin d’un contrat ? <em>Parlons-en.</em>"
+msgstr "Besoin d’un contrat ? <em>Parlons-en.</em>"
 
 #. A field on the page for towns: who the schools belong to.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -2449,7 +2449,7 @@ msgstr "Tout n’est pas encore envoyé"
 #: src/components/app/use-leaving.tsx
 msgctxt "Xwq0HQ"
 msgid "What you did with {names} is only on this device. Log in here again within two days and it’s sent."
-msgstr "Ce que vous avez fait n’est que sur cet appareil : {names}. Reconnectez-vous ici dans les deux jours et ce sera envoyé."
+msgstr "Ce que vous avez fait n’est que sur cet appareil : {names}. Reconnectez-vous ici dans les deux jours et ce sera envoyé."
 
 #: src/components/app/use-leaving.tsx
 msgctxt "r5QD8t"
@@ -2477,7 +2477,7 @@ msgstr "Quelle a été l’assiduité chaque mois ?"
 #: src/components/ask/ask-screen.tsx
 msgctxt "KL2Jl9"
 msgid "How many students are in each class?"
-msgstr "Combien d’élèves y a-t-il par classe ?"
+msgstr "Combien d’élèves y a-t-il par classe ?"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "ynWMp2"
@@ -3982,12 +3982,12 @@ msgstr "Ta session se ferme ce soir"
 #: src/components/enter/email-sign-in.tsx
 msgctxt "w2fLQS"
 msgid "Which school?"
-msgstr "Dans quelle école ?"
+msgstr "Dans quelle école ?"
 
 #: src/components/enter/email-sign-in.tsx
 msgctxt "Gx65yO"
 msgid "What’s your email?"
-msgstr "Quelle est ton adresse e-mail ?"
+msgstr "Quelle est ton adresse e-mail ?"
 
 #: src/components/enter/enter-rows.tsx
 msgctxt "DCEJYB"
@@ -6232,7 +6232,7 @@ msgstr "Non, c’est quelqu’un d’autre"
 #: src/components/invite/invite-who-asked.tsx
 msgctxt "V75O_O"
 msgid "Which email do you have for {name}?"
-msgstr "Quelle adresse e-mail avez-vous pour {name} ?"
+msgstr "Quelle adresse e-mail avez-vous pour {name} ?"
 
 #. Under the email the office types for {name}, who is on its list, when it's the address of whoever asked to join.
 #: src/components/invite/invite-who-asked.tsx
@@ -8947,7 +8947,7 @@ msgstr "Apprendre à écrire"
 #: src/components/results/writing-points.tsx
 msgctxt "pgm8ni"
 msgid "Step {step, number} of {all, number}: {share}"
-msgstr "Étape {step, number} sur {all, number} : {share}"
+msgstr "Étape {step, number} sur {all, number} : {share}"
 
 #: src/components/roles/give-role.tsx
 msgctxt "Z_t_BM"
@@ -11116,7 +11116,7 @@ msgstr "Juste mes élèves et moi"
 #: src/components/setup/kind-step.tsx
 msgctxt "8ekMID"
 msgid "Who’s going to use Zoonk?"
-msgstr "Qui va utiliser Zoonk ?"
+msgstr "Qui va utiliser Zoonk ?"
 
 #: src/components/setup/name-step.tsx
 msgctxt "2Di06q"
@@ -11127,7 +11127,7 @@ msgstr "Nom de votre école"
 #: src/components/setup/name-step.tsx
 msgctxt "vSnvKp"
 msgid "Not here? Type the town too."
-msgstr "Elle n’y est pas ? Tapez aussi la commune."
+msgstr "Elle n’y est pas ? Tapez aussi la commune."
 
 #. The name a teacher alone starts with in place of a school's. They can change it.
 #: src/components/setup/new-school.tsx
@@ -11597,7 +11597,7 @@ msgstr "8, c’est 4 fois 2, donc il faut 4 fois 3 : 12 pots."
 #: src/components/site/lesson-idea.tsx
 msgctxt "Gw337b"
 msgid "A lesson for a child who doesn’t read yet: a voice asks, and they tap a picture."
-msgstr "Une leçon pour un enfant qui ne sait pas encore lire : une voix pose une question et l’enfant appuie sur une image."
+msgstr "Une leçon pour un enfant qui ne sait pas encore lire : une voix pose une question et l’enfant appuie sur une image."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/lesson-idea.tsx
@@ -11768,7 +11768,7 @@ msgstr "Non. La formule « École et leçons » inclut tout, sans limite et sa
 #: src/components/site/pricing-page.tsx
 msgctxt "Qqe0H-"
 msgid "Is AI extra?"
-msgstr "L’IA est-elle en supplément ?"
+msgstr "L’IA est-elle en supplément ?"
 
 #. Answers “Do we pay for teachers and families?” on the prices page.
 #: src/components/site/pricing-page.tsx
@@ -11823,7 +11823,7 @@ msgstr "Ils ne coûtent rien jusqu’à la facture du mois suivant, qui compte l
 #: src/components/site/pricing-page.tsx
 msgctxt "YquiUZ"
 msgid "What if students arrive or leave?"
-msgstr "Que se passe-t-il si des élèves arrivent ou partent ?"
+msgstr "Que se passe-t-il si des élèves arrivent ou partent ?"
 
 #. Answers “Can a university use it?” on the prices page.
 #: src/components/site/pricing-page.tsx
@@ -11834,7 +11834,7 @@ msgstr "Oui, et un établissement d’enseignement supérieur aussi. Vous choisi
 #: src/components/site/pricing-page.tsx
 msgctxt "-oXTpb"
 msgid "Can a university use it?"
-msgstr "Mon université peut-elle l’utiliser ?"
+msgstr "Mon université peut-elle l’utiliser ?"
 
 #. Answers “We already have a records system. Can we keep it?” on the prices page.
 #: src/components/site/pricing-page.tsx
@@ -13116,7 +13116,7 @@ msgstr "Demande envoyée le {day}"
 #: src/components/town/invite-leaders.tsx
 msgctxt "bu212g"
 msgid "{count, plural, one {We couldn’t tell which school this is for: {lines}} other {We couldn’t tell which schools these # are for: {lines}}}"
-msgstr "{count, plural, =1 {Impossible de savoir de quelle école relève cette ligne : {lines}} one {Impossible de savoir à quelle école correspondent ces # lignes : {lines}} many {Impossible de savoir à quelles écoles correspondent ces # lignes : {lines}} other {Impossible de savoir à quelles écoles correspondent ces # lignes : {lines}}}"
+msgstr "{count, plural, =1 {Impossible de savoir de quelle école relève cette ligne : {lines}} one {Impossible de savoir à quelle école correspondent ces # lignes : {lines}} many {Impossible de savoir à quelles écoles correspondent ces # lignes : {lines}} other {Impossible de savoir à quelles écoles correspondent ces # lignes : {lines}}}"
 
 #: src/components/town/invite-leaders.tsx
 #: src/components/town/pick-schools.tsx

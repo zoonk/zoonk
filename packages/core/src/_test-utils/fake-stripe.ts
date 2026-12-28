@@ -1,18 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { type FindPrice, type SubscriptionPreview, createPrices, toAmount } from "./fake-prices";
+import {
+  COMPANY_PRICE,
+  type FindPrice,
+  type SubscriptionPreview,
+  createPrices,
+  toAmount,
+} from "./fake-prices";
 import type Stripe from "stripe";
 
 type Row = Record<string, unknown> & { id: string; metadata: Record<string, string> };
 type Options = { idempotencyKey?: string };
 
 const MONTH = 2_592_000;
-
-const COMPANY_PRICE = {
-  currency: "usd",
-  id: "price_company",
-  recurring: { interval: "month", interval_count: 1 },
-  unit_amount: 4900,
-};
 
 /** A payment of an invoice that just succeeded. */
 export function paidNow(amount = COMPANY_PRICE.unit_amount) {
@@ -58,15 +57,14 @@ type SchoolCheckout = Row & {
   subscription_data: { metadata: Record<string, string>; trial_end?: number };
 };
 
-function toCompanyPlan({
-  customer,
-  organizationId,
-  start,
-}: {
+type Plan = {
+  /** What its checkout named; one from before checkouts did has none. */
+  aiPriceId?: string;
   customer: string;
   organizationId: string;
-  start: number;
-}) {
+};
+
+function toCompanyPlan({ aiPriceId, customer, organizationId, start }: Plan & { start: number }) {
   return {
     cancel_at: null,
     cancel_at_period_end: false,
@@ -74,7 +72,7 @@ function toCompanyPlan({
     customer,
     ended_at: null,
     items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
-    metadata: { kind: "company", organizationId },
+    metadata: { kind: "company", organizationId, ...(aiPriceId && { aiPriceId }) },
     status: "active",
   };
 }
@@ -239,12 +237,7 @@ export function createFakeStripe() {
         latest_charge: { amount_refunded: sumRefunds(rows.refunds, id) },
       }),
     },
-    prices: {
-      list: async ({ lookup_keys: keys }: { lookup_keys: string[] }) => {
-        const own = prices.list(keys);
-        return { data: own.length > 0 ? own : [COMPANY_PRICE] };
-      },
-    },
+    prices: prices.client,
     products: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.products, input, options),
@@ -283,20 +276,12 @@ export function createFakeStripe() {
   }
 
   return {
-    addSubscription({
-      customer,
-      organizationId,
-      startsAt,
-    }: {
-      customer: string;
-      organizationId: string;
-      startsAt: Date;
-    }) {
+    addSubscription({ startsAt, ...plan }: Plan & { startsAt: Date }) {
       const start = Math.floor(startsAt.getTime() / 1000);
 
       const subscription = insert(rows.subscriptions, {
-        ...toCompanyPlan({ customer, organizationId, start }),
-        latest_invoice: addInvoice(customer, "subscription_create").id,
+        ...toCompanyPlan({ ...plan, start }),
+        latest_invoice: addInvoice(plan.customer, "subscription_create").id,
       });
 
       periodEnds.set(subscription.id, start + MONTH);
@@ -312,6 +297,7 @@ export function createFakeStripe() {
       change(rows.checkouts, id, { status: "complete", subscription: made.id });
       return made.id;
     },
+    prices,
     /** The month turns: a new period and the renewal's draft, as Stripe leaves them for an hour. */
     renew(id: string) {
       const start = periodEnds.get(id) ?? 0;
@@ -328,7 +314,6 @@ export function createFakeStripe() {
       return invoice;
     },
     rows,
-    sell: prices.sell,
     set: (list: keyof typeof rows, id: string, data: Record<string, unknown>) =>
       change(rows[list], id, data),
   };

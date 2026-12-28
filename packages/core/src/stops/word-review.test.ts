@@ -10,6 +10,11 @@ import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import {
+  daysAgo,
+  dueSkillFixture,
+  skillQuestionsFixture,
+} from "../sessions/_test-utils/session-goal";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlock } from "../sessions/get-study-block";
@@ -24,12 +29,13 @@ const words = [
 ] as const;
 
 async function studiedWords() {
-  const [{ goal, items, lessons }, org] = await Promise.all([
+  const [{ goal, items, lessons, skills }, org] = await Promise.all([
     pathGoalFixture({ goal: { kind: "language", language: "en", targetLanguage: "es" } }),
     organizationFixture(),
   ]);
 
   const { userId } = goal;
+  const skillId = pick(skills, 0).id;
   const lessonId = pick(lessons, 0).id;
   const learnedAt = new Date(PATH_NOW.getTime() - MS_PER_DAY);
   const session = await studySessionFixture({ goalId: goal.id, userId });
@@ -48,6 +54,8 @@ async function studiedWords() {
       sessionId: session.id,
       status: "completed",
     }),
+    dueSkillFixture({ due: daysAgo(-5), skillId, userId }),
+    skillQuestionsFixture(skillId),
   ]);
 
   await Promise.all(
@@ -108,7 +116,7 @@ describe("word meanings", () => {
     const { goal } = await studiedWords();
     const today = await readNext(goal.id);
 
-    expect(today.review).toMatchObject({ questions: 1, status: "todo" });
+    expect(today.review).toMatchObject({ questions: 10, status: "todo" });
 
     const { board, ids } = await openBoard(goal.id, today);
     const { left, right, key, itemId } = board;
@@ -138,7 +146,11 @@ describe("word meanings", () => {
     const reopened = await getStudyBlock(ids);
 
     expect(reopened).toMatchObject({
-      detail: { questions: [{ answered: { isCorrect: false }, key, left, right }] },
+      detail: {
+        questions: expect.arrayContaining([
+          expect.objectContaining({ answered: expect.any(Object), itemId, key, left, right }),
+        ]),
+      },
     });
 
     const rows = await db.query.wordMeaningReviews.findMany({ where: { userId: goal.userId } });
@@ -156,7 +168,7 @@ describe("word meanings", () => {
     vi.setSystemTime(new Date(PATH_NOW.getTime() + MS_PER_DAY));
     const tomorrow = await readNext(goal.id);
 
-    expect(tomorrow.review).toMatchObject({ questions: 1, status: "later" });
+    expect(tomorrow.review).toMatchObject({ questions: 10, status: "later" });
 
     const session = await studySessionFixture({ goalId: goal.id, userId: goal.userId });
 

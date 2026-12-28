@@ -176,7 +176,7 @@ struct QuestionBlockView: View {
     .onChange(of: run.needsRefresh) { _, needsRefresh in
       if needsRefresh { onRefresh() }
     }
-    .sheet(isPresented: $isExplaining) {
+    .presentsSheet(isPresented: $isExplaining) {
       if let checked = checked(phase), case .feedback(let answer, let feedback) = phase {
         PracticeExplainSheet(close: { isExplaining = false }) {
           PracticeExplainView(checked: checked) {

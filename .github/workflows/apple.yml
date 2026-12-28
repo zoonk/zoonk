@@ -45,6 +45,10 @@ permissions:
   contents: read
 
 env:
+  # Some connections to GitHub crawl for over 15 minutes. Git gives up on one that stays under 1 MB/s
+  # for 30 seconds, so actions/checkout tries again on a new one.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000000
+  GIT_HTTP_LOW_SPEED_TIME: 30
   DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
 
 jobs:

@@ -103,14 +103,11 @@ export function toProposal(change: {
   };
 }
 
-/** A change to longer practice, as the buddy proposes it: it fits any goal's path. */
-export function proposeMorePractice(planId: string) {
+/** A change that leaves the daily review out, as the buddy proposes it: it fits any goal's path. */
+export function proposeNoReview(planId: string) {
   return planChangeFixture({
     kind: "edited",
-    payload: {
-      operations: [{ amount: "more", kind: "setPractice", until: null }],
-      source: "planEdit",
-    },
+    payload: { operations: [{ kind: "setReview", off: true, until: null }], source: "planEdit" },
     planId,
     status: "proposed",
   });

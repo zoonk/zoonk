@@ -319,24 +319,6 @@ final class StudyAPITests: XCTestCase {
       transport.sent.value.map { $0.json["afterWriting"] as? Bool }, [true, nil])
   }
 
-  func testACallsPracticeStartsWithThePracticeKeyCoreSent() async throws {
-    let generated = try JSONDecoder().decode(
-      [String: Components.Schemas.GoalNext].self, from: StudyFixtures.data("goal-next"))
-    let next = try XCTUnwrap(GoalNext(XCTUnwrap(generated["call-closes-the-unit"])).open)
-    let call = try XCTUnwrap(next.stops.first { $0.kind == .call })
-    let practice = try XCTUnwrap(next.startableStop(call.practiceKey))
-    let transport = StudyRecordingTransport()
-    let api = StudyAPI(clients: .test(transport))
-
-    _ = try? await api.startStop(
-      token: "token", request: StopPlace(practice, goalID: Self.stop.goalID), afterWriting: false)
-
-    XCTAssertEqual(practice.kind, .practice)
-    XCTAssertEqual(
-      transport.sent.value.first?.json["stopKey"] as? String,
-      "practice:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f510b")
-  }
-
   func testAFinishedBlockSaysWhatComesNextWithoutTheOldDaysFields() throws {
     var finished = try XCTUnwrap(
       (JSONSerialization.jsonObject(with: StudyFixtures.data("completion-stories"))

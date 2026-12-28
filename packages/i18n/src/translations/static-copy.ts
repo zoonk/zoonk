@@ -1,12 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { en } from "../../../../apps/main/src/lib/public/examples/sets/en.ts";
+import { fr } from "../../../../apps/main/src/lib/public/examples/sets/fr.ts";
 import { pl } from "../../../../apps/main/src/lib/public/examples/sets/pl.ts";
 import englishEmails from "../../../auth/src/translations/en.json" with { type: "json" };
+import frenchEmails from "../../../auth/src/translations/fr.json" with { type: "json" };
 import polishEmails from "../../../auth/src/translations/pl.json" with { type: "json" };
 import { hasStraightApostrophe } from "./english-copy.ts";
 import { spaced } from "./spacing.ts";
 
-type Locale = "en" | "pl";
+type Locale = "en" | "fr" | "pl";
+
+const EMAILS = { en: englishEmails, fr: frenchEmails, pl: polishEmails };
+const EXAMPLES = { en, fr, pl };
 
 function checkValues(locale: Locale, value: unknown, path: string): string[] {
   if (typeof value === "string") {
@@ -42,12 +47,8 @@ export async function checkStaticCopy(locale: Locale) {
   ]);
 
   return [
-    ...checkValues(
-      locale,
-      locale === "en" ? englishEmails : polishEmails,
-      `auth/translations/${locale}.json`,
-    ),
-    ...checkValues(locale, locale === "en" ? en : pl, `examples/sets/${locale}.ts`),
+    ...checkValues(locale, EMAILS[locale], `auth/translations/${locale}.json`),
+    ...checkValues(locale, EXAMPLES[locale], `examples/sets/${locale}.ts`),
     ...privacy,
     ...terms,
   ];

@@ -42,6 +42,10 @@ permissions:
   contents: read
 
 env:
+  # Some connections to GitHub crawl for over 15 minutes. Git gives up on one that stays under 1 MB/s
+  # for 30 seconds, so actions/checkout tries again on a new one.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000000
+  GIT_HTTP_LOW_SPEED_TIME: 30
   # setup-node gives this job Node 26 already, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
   TURBO_LOG_ORDER: stream

@@ -45,7 +45,6 @@ export const STEP_ICON: Readonly<Record<OnboardingStepKey, LucideIcon>> = {
   mindMap: getKindIcon("mindMap"),
   mistakes: getKindIcon("mistakes"),
   mock: getKindIcon("mock"),
-  pathPractice: getKindIcon("practice"),
   personalize: SlidersHorizontalIcon,
   placement: GaugeIcon,
   plan: MapIcon,
@@ -78,7 +77,6 @@ export function useStepName(buddy: LearnBuddy | null): (step: OnboardingStepKey)
     mindMap: t("Make a mind map"),
     mistakes: t("Revisit your mistakes"),
     mock: t("Take a mock exam"),
-    pathPractice: t("Practice what you learned"),
     personalize: t({
       description:
         "[mission-step] The step of the first mission that asks the optional questions shaping the plan.",

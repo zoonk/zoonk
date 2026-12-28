@@ -653,7 +653,7 @@ msgctxt "marketing.SiOybn"
 msgid "Mexico City"
 msgstr "Mexico"
 
-#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat.
+#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat. Use the feminine form where the language has one.
 #: src/demo/demo-call-story.ts
 msgctxt "marketing.B3hjRR"
 msgid "Landlord"
@@ -667,15 +667,15 @@ msgstr "Tu as su faire durer la discussion et poser des questions claires."
 
 #. Why a phrasing is better, after an example practice call on a public page.
 #: src/demo/demo-call-story.ts
-msgctxt "marketing.Q_KuRT"
-msgid "A full question sounds more natural, and “please” is polite with a stranger."
-msgstr "Une question complète sonne plus naturel, et dire « s’il vous plaît » est poli avec une personne qu’on ne connaît pas."
+msgctxt "marketing.Ecp7fP"
+msgid "Asking this way sounds softer, and “please” is polite with a stranger."
+msgstr "Formulé ainsi, ça paraît plus doux, et « s’il vous plaît » est poli avec une personne qu’on ne connaît pas."
 
-#. The situation of an example practice call on a public page.
+#. The situation of an example practice call on a public page. The landlord is a woman (Emma or Lucía): use the feminine form where the language has one.
 #: src/demo/demo-call-story.ts
 msgctxt "marketing.EsN4gR"
 msgid "You’re calling the landlord about a flat for rent."
-msgstr "Tu appelles le propriétaire pour un appartement à louer."
+msgstr "Tu appelles la propriétaire au sujet d’un appartement à louer."
 
 #. The title of an example practice call on a public page.
 #: src/demo/demo-call-story.ts

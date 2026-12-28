@@ -653,7 +653,7 @@ msgctxt "marketing.SiOybn"
 msgid "Mexico City"
 msgstr "メキシコシティ"
 
-#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat.
+#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat. Use the feminine form where the language has one.
 #: src/demo/demo-call-story.ts
 msgctxt "marketing.B3hjRR"
 msgid "Landlord"
@@ -667,11 +667,11 @@ msgstr "会話を続け、はっきりと質問できました。"
 
 #. Why a phrasing is better, after an example practice call on a public page.
 #: src/demo/demo-call-story.ts
-msgctxt "marketing.Q_KuRT"
-msgid "A full question sounds more natural, and “please” is polite with a stranger."
-msgstr "質問を最後まで言うと、より自然です。初対面の人には「お願いします」を添えると丁寧です。"
+msgctxt "marketing.Ecp7fP"
+msgid "Asking this way sounds softer, and “please” is polite with a stranger."
+msgstr "この聞き方のほうがやわらかく聞こえますし、知らない人には「お願いします」と添えると丁寧です。"
 
-#. The situation of an example practice call on a public page.
+#. The situation of an example practice call on a public page. The landlord is a woman (Emma or Lucía): use the feminine form where the language has one.
 #: src/demo/demo-call-story.ts
 msgctxt "marketing.EsN4gR"
 msgid "You’re calling the landlord about a flat for rent."

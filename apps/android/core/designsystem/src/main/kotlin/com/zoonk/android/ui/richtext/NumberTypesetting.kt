@@ -68,6 +68,20 @@ internal fun moneySignGap(
 }
 
 /**
+ * "»" right before a word opens a German quote, a mark right before one is code (" ?q"), and "«" right after a word
+ * closes a German quote.
+ */
+private val SPACE_BEFORE_MARK = Regex("[ \t]+(?=[:;?!»]+(?![\\p{L}\\p{N}:;?!»]))")
+private val OPENING_QUOTE_THEN_SPACE = Regex("(^|[^\\p{L}\\p{N}.,!?…])«[ \t]+")
+
+/**
+ * Main's `keepSpacedMarks`: French writes a space before ":", ";", "?", "!" and "»" and after "«", and a plain one can
+ * leave the mark on another line than its words. This keeps the spaces a text has on the mark's line and adds none.
+ */
+internal fun keepSpacedMarks(text: String): String =
+    text.replace(SPACE_BEFORE_MARK, NBSP).replace(OPENING_QUOTE_THEN_SPACE) { "${it.groupValues[1]}«$NBSP" }
+
+/**
  * AI-written numbers set the way the learner's language prints them, so they match the readouts
  * and answers beside them, and a number never wraps away from the word, unit or currency beside it.
  */

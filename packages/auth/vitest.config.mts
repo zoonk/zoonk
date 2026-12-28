@@ -1,3 +1,4 @@
+import "../testing/src/refuse-live-zoonk.mjs";
 import { defineConfig } from "vitest/config";
 import {
   DATABASE_TEST_TIMEOUT_MS,

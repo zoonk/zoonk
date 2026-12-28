@@ -14,7 +14,14 @@ import { startStudyBlock } from "./start-study-block";
 
 async function setup() {
   const user = await userFixture();
-  const fixture = await sessionGoalFixture({ fightsDone: true, lessons: 2, userId: user.id });
+
+  const fixture = await sessionGoalFixture({
+    fightsDone: true,
+    itemsPerSkill: 10,
+    lessons: 2,
+    userId: user.id,
+  });
+
   const [firstSkill] = fixture.skills;
 
   await Promise.all([

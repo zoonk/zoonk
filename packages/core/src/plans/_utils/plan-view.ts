@@ -2,7 +2,7 @@ import { db } from "@zoonk/db";
 import { getExamAreaColor } from "../../exams/exam-area-colors";
 import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
-import { isReviewOff, readPracticeAmount } from "../path/study-choices";
+import { isReviewOff } from "../path/study-choices";
 import { type PlanView } from "../plan-view-contract";
 import { listPlanAreaNames } from "./plan-area-order";
 import { type PlanReadContext } from "./plan-read-projection";
@@ -57,7 +57,6 @@ export function buildSteeringView({
   /** The learner's day, as a UTC-midnight label, for choices that hold until a day. */
   today: Date;
 }): PlanView["steering"] {
-  const amount = readPracticeAmount({ settings, today });
   const reviewOff = isReviewOff({ settings, today });
 
   return {
@@ -71,7 +70,7 @@ export function buildSteeringView({
           ),
         }
       : null,
-    practice: { amount, until: amount === "usual" ? null : settings.practice.until },
+    practice: { amount: "usual", until: null },
     review: { off: reviewOff, until: reviewOff ? settings.review.until : null },
     skippedActivities: settings.skippedActivities,
   };

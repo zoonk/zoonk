@@ -73,7 +73,8 @@ struct MeterParts: View {
 
           if rect.width >= Self.room(for: name) * textScale {
             context.draw(
-              Text(note: name, points: 16 * textScale, weight: .semibold, legibility: legibility)
+              Text(withSigns: name)
+                .font(TypeStyle.drawn(16 * textScale, .semibold, legibility: legibility))
                 .foregroundStyle(Color(.foreground)),
               at: CGPoint(x: rect.midX, y: rect.midY))
           }

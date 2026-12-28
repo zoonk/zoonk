@@ -17,17 +17,12 @@ export type StopWritingKind =
   | Extract<GenerationKind, "challengeQuestions" | "mockPaper">
   | "writingPrompt";
 
-/** A practice and a test wait for questions as a fight does, each under its own name. */
+/** A test waits for questions as a fight does, under its own name. */
 function useQuestionsName() {
   const t = useExtracted();
 
-  return (stopKind: LearnKind): string => {
-    if (stopKind === "practice") {
-      return t("Writing your practice");
-    }
-
-    return stopKind === "test" ? t("Writing your test") : t("Getting the Trickster ready");
-  };
+  return (stopKind: LearnKind): string =>
+    stopKind === "test" ? t("Writing your test") : t("Getting the Trickster ready");
 }
 
 /**

@@ -11,8 +11,6 @@ import { getLearnerTier } from "../../lookahead/learner-lookahead";
 import { type PracticeMistake } from "../../mistakes/mistake-practice-eligibility";
 import { type PathItem } from "../../plans/path/path-item";
 import { loadPathItems } from "../../plans/path/path-items";
-import { parsePlanSettings } from "../../plans/path/plan-state";
-import { readPracticeAmount } from "../../plans/path/study-choices";
 import { type loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { type GoalAgenda } from "../../stops/goal-next-contract";
 import { type Mission } from "../missions";
@@ -143,27 +141,11 @@ async function loadOutsideCandidates({
   return [...open, ...done.filter((pick) => !open.some(({ kind }) => kind === pick.kind))];
 }
 
-/** A learner who took practice out of their plan isn't sent to practise by a mission either. */
-async function hasPracticeOff({ goal, now }: Pick<GoalMissionInput, "goal" | "now">) {
-  const plan = await db.query.plans.findFirst({
-    columns: { settings: true },
-    where: { goalId: goal.id },
-  });
-
-  return Boolean(
-    plan &&
-    readPracticeAmount({
-      settings: parsePlanSettings(plan.settings),
-      today: getActivityDay({ finishedAt: now, goal }),
-    }) === "off",
-  );
-}
-
 async function pickMissions(
   facts: GoalMissionFacts,
   input: Pick<GoalMissionInput, "goal" | "now" | "readPreparation">,
 ): Promise<MissionPick[]> {
-  if (input.goal.kind === "language" || (await hasPracticeOff(input))) {
+  if (input.goal.kind === "language") {
     return pickGoalMissions(facts);
   }
 
@@ -263,13 +245,7 @@ export async function loadGoalMissionPicks(input: GoalMissionInput): Promise<Day
   }
 
   const activity = await loadDayActivity({ goal, localDate, picks });
-  const counted = picks.map((pick) => ({ done: countMissionDone({ activity, pick }), pick }));
-  const owed = counted.some(({ done, pick }) => pick.kind === "weakSpot" && done < pick.total);
-
-  // A practice mission picked before the learner took practice out goes, unless it's done.
-  return owed && (await hasPracticeOff(input))
-    ? counted.filter(({ done, pick }) => pick.kind !== "weakSpot" || done >= pick.total)
-    : counted;
+  return picks.map((pick) => ({ done: countMissionDone({ activity, pick }), pick }));
 }
 
 /** The picks as missions, opened from the stops in `next`. */

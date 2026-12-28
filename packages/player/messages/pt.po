@@ -2310,6 +2310,12 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Entendi"
 
+#: src/lesson/drawn/drawn-explanation.tsx
+#: src/lesson/steps/example-line.tsx
+msgctxt "ziwOEf"
+msgid "Your example"
+msgstr "Seu exemplo"
+
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
 msgid "Why that answer misses"
@@ -2588,11 +2594,6 @@ msgstr "Eu já sei isso"
 msgctxt "m3JTpF"
 msgid "In practice"
 msgstr "Na prática"
-
-#: src/lesson/steps/example-line.tsx
-msgctxt "ziwOEf"
-msgid "Your example"
-msgstr "Seu exemplo"
 
 #: src/lesson/steps/example-line.tsx
 msgctxt "gybrDm"

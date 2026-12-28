@@ -93,7 +93,7 @@ export async function stopProcessesInRemovedDirectories(directories: string[]): 
 
 /**
  * A removed worktree's databases go at once unless a setup marked them since. A copy without the
- * mark, such as one a Prisma command made before setup could, is marked without a worktree once no
+ * mark, such as one a command made before setup could, is marked without a worktree once no
  * registered worktree has its name, and goes after a week in which no client connected to it:
  * autovacuum moves the commit and row counts of databases nobody uses, so those can't tell.
  */

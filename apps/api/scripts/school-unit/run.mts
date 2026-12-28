@@ -53,7 +53,7 @@ function readArguments() {
 const values = readArguments();
 
 if (values) {
-  process.exitCode = await runWithModels({
+  process.exitCode = runWithModels({
     env: {
       MODEL_CALLS_FILE: join(values.out, "calls.jsonl"),
       SCHOOL_UNIT_BY_HAND: values.byHand,

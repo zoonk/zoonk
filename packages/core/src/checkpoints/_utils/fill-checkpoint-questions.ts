@@ -12,7 +12,7 @@ import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
-import { FIGHT_QUESTIONS, MIN_FIGHT_QUESTIONS, getPassMark } from "../checkpoint-rules";
+import { MIN_FIGHT_QUESTIONS, getPassMark } from "../checkpoint-rules";
 import { loadFightQuestions } from "./fight-questions";
 
 function asksCheckpointQuestions({
@@ -31,17 +31,17 @@ function asksCheckpointQuestions({
   );
 }
 
-/** `afterWriting` permits the minimum playable size after generation ends; otherwise wait for all planned questions. */
+/** False, with nothing saved, while there are fewer than `minQuestions` to ask. */
 export async function fillCheckpointQuestions({
-  afterWriting = false,
   block,
   goal,
+  minQuestions,
   tx = db,
   userId,
 }: {
-  afterWriting?: boolean;
   block: Pick<StudySessionBlock, "id" | "payload" | "startedAt">;
   goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "primaryCourseId" | "userId"> | null;
+  minQuestions: number;
   tx?: TransactionClient;
   userId: string;
 }): Promise<boolean> {
@@ -67,7 +67,7 @@ export async function fillCheckpointQuestions({
     userId,
   });
 
-  if (itemIds.length < (afterWriting ? MIN_FIGHT_QUESTIONS : FIGHT_QUESTIONS)) {
+  if (itemIds.length < minQuestions) {
     return false;
   }
 

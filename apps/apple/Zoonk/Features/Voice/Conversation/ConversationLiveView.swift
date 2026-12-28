@@ -29,7 +29,7 @@ struct ConversationLiveView: View {
           .lonePage()
       }
     }
-    .sheet(isPresented: $isShowingPhrases) {
+    .presentsSheet(isPresented: $isShowingPhrases) {
       NavigationStack {
         ScrollView {
           CallPhrases(conversation: conversation)
@@ -108,7 +108,7 @@ struct ConversationLiveView: View {
         }
       }
     }
-    .sheet(isPresented: $isShowingGoals) {
+    .presentsSheet(isPresented: $isShowingGoals) {
       NavigationStack {
         ScrollView {
           testContent(parts)
@@ -136,7 +136,7 @@ struct ConversationLiveView: View {
     CallTranscript(call: call, conversation: conversation)
       // The controls belong to the call's column, so they stay beside the aside rather than under
       // it, and one column moves them off iPhone Duo's fold.
-      .bottomSafeAreaBar {
+      .bottomSafeAreaBar(holdsField: true) {
         VStack(spacing: 12) {
           if call.phase == .ended || saving != nil {
             CallEndedStatus(

@@ -20,7 +20,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { customerFixture } from "../../_test-utils/brand-tool";
 import { companyAcademy } from "../../_test-utils/company-academy";
-import { actorOf, setAiPrice } from "../../_test-utils/company-learner";
+import { actorOf } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
@@ -178,7 +178,6 @@ function invoicesFor(customer: string) {
 
 describe("a page given to someone else", () => {
   beforeEach(() => {
-    setAiPrice();
     fake = createFakeStripe();
     stripe.client = fake.client;
     vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });

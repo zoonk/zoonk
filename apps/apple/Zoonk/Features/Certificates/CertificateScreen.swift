@@ -123,10 +123,10 @@ private struct CertificateDetail: View {
       CertificateCovered(facts: certificate.facts)
     }
     .barTitleAfterHero(certificate.facts.rowName)
-    .fullScreenCover(isPresented: $isZoomed) {
+    .presentsCover(isPresented: $isZoomed) {
       CertificateZoom(certificate: certificate)
     }
-    .sheet(isPresented: $isLinkedInShown) {
+    .presentsSheet(isPresented: $isLinkedInShown) {
       CertificateLinkedInSheet(certificate: certificate)
         .zoonkSheet()
     }

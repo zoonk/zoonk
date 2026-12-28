@@ -15,7 +15,7 @@ import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { awardMilestonesIn, trackAwardedMilestones } from "../milestones/award-milestones";
 import { exemptKnownClosers } from "../plans/path/known-closers";
-import { hasMoreToAsk, isOnlyPathLesson } from "../plans/path/path-stages";
+import { isAllSkipped, isOnlyPathLesson } from "../plans/path/path-stages";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
@@ -23,8 +23,9 @@ import { type CompletionStory } from "../sessions/completion-story-contract";
 import { type MissionDocument } from "../sessions/missions/catalog";
 import { withTurn } from "./_utils/dated-mocks";
 import { ensureDayRecord, loadNewDayMissions } from "./_utils/day-record";
-import { type FinishFacts, owePreparation, settleFinishedStop } from "./_utils/finish-facts";
+import { type FinishFacts, settleFinishedStop } from "./_utils/finish-facts";
 import { loadGoalNext } from "./_utils/goal-agenda";
+import { owePreparation } from "./_utils/owe-preparation";
 import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
 import { loadSavedFacts } from "./_utils/save-path";
 import { type SkipOffer, toMistakesSkipOffer, toSkipOffer } from "./_utils/skip-offer";
@@ -174,13 +175,13 @@ function listEmptyClosers({
   const fight = stage.end?.kind === "boss" ? stage.end : null;
 
   return [...new Set([block.closer, fight])].flatMap((closer) => {
-    const covered = (closer?.kind === "boss" ? stage.blocks : [block]).map(({ lessons }) =>
+    const covered = (closer?.kind === "boss" ? stage.blocks : [block]).flatMap(({ lessons }) =>
       lessons.map((row) => (row.id === item.id ? { ...row, status: "skipped" as const } : row)),
     );
 
     return closer?.id &&
       closer.status === "todo" &&
-      !hasMoreToAsk(covered) &&
+      isAllSkipped(covered) &&
       !started.has(closer.id)
       ? [closer.id]
       : [];

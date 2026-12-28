@@ -1638,11 +1638,6 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Du wurdest abgemeldet. Lade diese Seite neu, um dich anzumelden."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "Ein Abo abzuschließen ist noch nicht möglich. Versuch es bald noch einmal."
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
 msgstr "Mit Passkey bestätigen"
@@ -1818,11 +1813,6 @@ msgstr "Mach zuerst jemand anderen zum Inhaber"
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Zu viele Versuche. Versuch es später noch einmal."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5qNla7"
-msgid "Subscribing isn’t open yet"
-msgstr "Abos sind noch nicht verfügbar"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"
@@ -3717,9 +3707,9 @@ msgid "Your goal becomes short lessons, a few at a time, starting from what you 
 msgstr "Aus deinem Ziel werden kurze Lektionen, immer nur ein paar auf einmal. Los geht’s mit dem, was du schon weißt."
 
 #: src/components/marketing/home-posters.tsx
-msgctxt "marketing.gGmx3G"
-msgid "A study plan ready to start: its first three lessons, then a practice."
-msgstr "Ein startklarer Lernplan: die ersten drei Lektionen und danach eine Übung."
+msgctxt "marketing.qDcwXb"
+msgid "A study plan ready to start: its first three lessons."
+msgstr "Ein startbereiter Lernplan mit den ersten drei Lektionen."
 
 #. The home page, over examples of goals. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -5468,9 +5458,9 @@ msgstr "Verteilte Wiederholung: Gelerntes behalten | Zoonk"
 
 #. Describes a picture of the app for screen readers: today's lessons in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.tvQsHE"
-msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after."
-msgstr "Heute in einem Plan für {goal}: wie weit die Phase fortgeschritten ist, dann die Lektionen, eine abgeschlossen, die nächste bereit, darunter eine Wiederholung und eine Übung, und was danach kommt."
+msgctxt "marketing.Z_5JOq"
+msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after."
+msgstr "Heute im Plan für {goal}: der Fortschritt in der Phase, die Lektionen, eine davon abgeschlossen, die nächste bereit, dazwischen eine Wiederholung und was danach kommt."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx

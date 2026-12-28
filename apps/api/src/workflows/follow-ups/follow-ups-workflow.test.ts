@@ -20,10 +20,7 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { HookConflictError } from "workflow/errors";
-import {
-  payingCompany,
-  setAiPrice,
-} from "../../../../../packages/core/src/_test-utils/company-learner";
+import { payingCompany } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { MISTAKE_CAUSE } from "../../../../../packages/testing/src/fixtures/mistake-causes";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -172,8 +169,6 @@ describe(followUpsWorkflow, () => {
   });
 
   it("keeps a company's pictures owed while its limit is full, and starts them once there's room", async () => {
-    setAiPrice();
-
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });

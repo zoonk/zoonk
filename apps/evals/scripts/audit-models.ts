@@ -4,7 +4,7 @@ import { hashJson } from "@/lib/comparisons/identity";
 import { manifestSchema } from "@/lib/comparisons/schemas";
 import { directory, listComparisons, readOptional } from "@/lib/comparisons/storage";
 import { getTaskResults, loadExistingScoredResults } from "@/lib/eval-runner";
-import { formatDollars, formatMeasuredSeconds } from "@/lib/format";
+import { formatMeasuredSeconds, formatRunPrice } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
 import {
   AI_TASKS_DIR,
@@ -17,14 +17,12 @@ import { getModelById, onlyClassifies } from "@/lib/models";
 import { isAtMostSlight, isNewerModel, missesSlightlyMore } from "@/lib/newer-model";
 import { type NamedModel, findNamedModels, readModelFiles } from "@/lib/newer-model-gaps";
 import { getAllOutputsForTask } from "@/lib/output-loader";
+import { PRICES } from "@/lib/prices";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { type TaskStats, getStatsFromResults } from "@/lib/stats";
 import { getBaseTestCaseId, getTestCaseRunIds } from "@/lib/test-case-runs";
 import { type EvalResult, type RegisteredTask } from "@/lib/types";
 import { TASK_GROUPS } from "@/tasks";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
-
-const FAMILIES = ["openai", "anthropic", "google"] as const;
 
 /** Enough to count every saved run: comparisons run each case a few times. */
 const MAX_RUNS_READ = 10;
@@ -179,7 +177,7 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
           runsPerCase,
           stats: getStatsFromResults({
             evalResults: { ...saved, outputs: currentOutputs, results, taskId: task.id },
-            prices: GATEWAY_PRICES,
+            prices: PRICES,
           }),
         },
       ];
@@ -221,11 +219,11 @@ function countCheckedRight(results: EvalResult[]): ModelRuns["checked"] {
 }
 
 function describe(entry: ModelRuns): string {
-  const { costPer1000Runs, latency } = entry.stats;
+  const { latency } = entry.stats;
   const { right, total } = entry.checked;
   const quality = total > 0 ? `${right}/${total} right` : `${entry.runs} runs`;
 
-  return `${entry.modelId} (${entry.reasoning}): ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatMeasuredSeconds(latency, "p50")} p50`;
+  return `${entry.modelId} (${entry.reasoning}): ${quality}, ${formatRunPrice(entry.stats)}/1k, ${formatMeasuredSeconds(latency, "p50")} p50`;
 }
 
 /** Only waits measured at the production tier compare one model's speed with another's. */
@@ -237,7 +235,10 @@ function rightShare({ right, total }: ModelRuns["checked"]): number {
   return total > 0 ? right / total : 0;
 }
 
-/** As right, cheap and fast as the other model, or worse by no more than a newer model may be. */
+/**
+ * As right, cheap and fast as the other model, or worse by no more than a newer model may be. A
+ * price from the seat runs high, so it's held only against another from the seat.
+ */
 function isAtMostSlightlyWorse({
   model,
   rival,
@@ -255,7 +256,8 @@ function isAtMostSlightlyWorse({
 
   return (
     missesSlightlyMore({ distribution: task.priorities.distribution, share: missesMore }) &&
-    isAtMostSlight(cost - rivalCost, rivalCost) &&
+    (model.stats.pricedOnSeat !== rival.stats.pricedOnSeat ||
+      isAtMostSlight(cost - rivalCost, rivalCost)) &&
     ((!task.latencyBudget && task.priorities.first !== "latency") ||
       wait === null ||
       rivalWait === null ||
@@ -311,8 +313,8 @@ function isWorthALook({
 }
 
 /**
- * A rival of the same kind that code checked at least twice per case, so its misses can be counted
- * against the default's. Tasks read by people have no such count, so they get no such lead.
+ * A rival of the same kind that code checked on every case, so its misses can be counted against the
+ * default's. Tasks read by people have no such count, so they get no such lead.
  */
 function isLead({
   defaultModel,
@@ -326,7 +328,7 @@ function isLead({
   const comparable =
     defaultModel.checked.total > 0 &&
     rival.kind === defaultModel.kind &&
-    task.testCases.every((testCase) => (rival.runsPerCase.get(testCase.id) ?? 0) >= 2);
+    task.testCases.every((testCase) => rival.runsPerCase.has(testCase.id));
 
   return comparable && isWorthALook({ ours: defaultModel, task, theirs: rival });
 }
@@ -339,7 +341,7 @@ function auditChain({
   chain: Chain;
   evidence: Evidence;
   task: RegisteredTask;
-}): { findings: string[]; oneRunDefault: boolean } {
+}): string[] {
   const { compared, ran, saved } = evidence;
 
   const current = new Set([
@@ -386,10 +388,6 @@ function auditChain({
       ? [`every model in the chain is from ${[...providers].join("")}: an outage stops the task`]
       : [];
 
-  const missingFamilies = task.output
-    ? []
-    : FAMILIES.filter((family) => ![...current].some((model) => model.startsWith(`${family}/`)));
-
   const [defaultEntry] = chain.models;
   const defaultModel = defaultEntry ? findVariant(ran, defaultEntry) : undefined;
 
@@ -407,18 +405,7 @@ function auditChain({
         })
     : [];
 
-  return {
-    findings: [
-      ...oneProvider,
-      ...unevaluated,
-      ...(missingFamilies.length > 0 ? [`no current runs from ${missingFamilies.join(", ")}`] : []),
-      ...leads,
-    ],
-    oneRunDefault: Boolean(
-      defaultModel &&
-      task.testCases.some((testCase) => (defaultModel.runsPerCase.get(testCase.id) ?? 0) < 2),
-    ),
-  };
+  return [...oneProvider, ...unevaluated, ...leads];
 }
 
 /**
@@ -446,7 +433,6 @@ async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
     return {
       aiTasks: [],
       auditedElsewhere: imported.map((chain) => path.basename(chain.aiTask)),
-      oneRunDefault: false,
       report: null,
       taskId: task.id,
       unread: imported.length === 0,
@@ -454,10 +440,11 @@ async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
   }
 
   const evidence = await readEvidence(task);
-  const audits = chains.map((chain) => ({ chain, ...auditChain({ chain, evidence, task }) }));
 
-  const findings = audits.flatMap(({ chain, findings: chainFindings }) =>
-    chainFindings.map((finding) => `  - ${chains.length > 1 ? `${chain.aiTask}: ` : ""}${finding}`),
+  const findings = chains.flatMap((chain) =>
+    auditChain({ chain, evidence, task }).map(
+      (finding) => `  - ${chains.length > 1 ? `${chain.aiTask}: ` : ""}${finding}`,
+    ),
   );
 
   const header = `- ${task.id} (${chains.map((chain) => chain.models.map((model) => model.model).join(" → ")).join("; ")})`;
@@ -465,7 +452,6 @@ async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
   return {
     aiTasks: chains.map((chain) => chain.aiTask),
     auditedElsewhere: [],
-    oneRunDefault: audits.some((audit) => audit.oneRunDefault),
     report: findings.length > 0 ? [header, ...findings].join("\n") : null,
     taskId: task.id,
     unread: false,
@@ -566,8 +552,6 @@ async function main() {
 
   const unread = audits.filter((audit) => audit.unread).map((audit) => audit.taskId);
 
-  const oneRun = audits.filter((audit) => audit.oneRunDefault).map((audit) => audit.taskId);
-
   process.stdout.write(
     [
       "Leads, not verdicts: settle each with a model check (.agents/skills/zoonk-model-check).",
@@ -577,7 +561,6 @@ async function main() {
       "Newer models from the same maker, for about the same price or less, not yet checked where the older one runs:",
       ...(newerModelGaps.length > 0 ? newerModelGaps : ["none"]),
       "",
-      `Defaults with fewer than two runs per case, so a miss that comes and goes can hide: ${oneRun.join(", ") || "none"}.`,
       `Evals whose production models this couldn't read, so nothing above covers them: ${unread.join(", ") || "none"}.`,
       `Evals of a production task another eval covers, so look there for its models: ${elsewhere.join(", ") || "none"}.`,
       `AI tasks with a model chain that no eval calls: ${unevaluated.join(", ") || "none"}.`,

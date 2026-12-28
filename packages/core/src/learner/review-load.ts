@@ -27,18 +27,15 @@ function compareReviewPriority({
   return (a.memory.due?.getTime() ?? 0) - (b.memory.due?.getTime() ?? 0);
 }
 
-/** Never exceeds cap; until is normally the end of the learner-local day. */
-export function selectDueReviews({
+/** What's due first, then the rest, the most forgotten of each first; until is normally the end of the learner-local day. */
+export function orderReviews({
   candidates,
-  cap,
   until,
 }: {
   candidates: readonly ReviewCandidate[];
-  cap: number;
   until: Date;
-}): ReviewCandidate[] {
+}): (ReviewCandidate & { due: boolean })[] {
   return candidates
-    .filter((candidate) => isDueBy(candidate, until))
-    .toSorted((a, b) => compareReviewPriority({ a, b, until }))
-    .slice(0, cap);
+    .map((candidate) => ({ ...candidate, due: isDueBy(candidate, until) }))
+    .toSorted((a, b) => Number(b.due) - Number(a.due) || compareReviewPriority({ a, b, until }));
 }

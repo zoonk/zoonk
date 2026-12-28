@@ -4,6 +4,7 @@ import { z } from "zod";
 import { withAiLock } from "../../_utils/ai-exit";
 import { isTestEnvironment } from "../../_utils/is-test-environment";
 import { isAiSpendDisabled } from "../../_utils/no-ai-spend";
+import { assertLocalSpend, countLocalSpend } from "../../local-spend/local-gateway";
 import { computeCallCostUsd } from "../../pricing/call-cost";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { startTaskRun } from "../../provenance/run-task-generation";
@@ -84,6 +85,8 @@ export async function transcribeWithAzureSpeech({
     return null;
   }
 
+  await assertLocalSpend();
+
   const run = startTaskRun({
     analytics,
     promptVersion: CALL_VERSION,
@@ -123,6 +126,8 @@ export async function transcribeWithAzureSpeech({
     requestedModel: AZURE_SPEECH_MODEL,
     usage,
   }));
+
+  countLocalSpend({ model: AZURE_SPEECH_MODEL, usd: provenance.costUsd });
 
   const text = result.combinedPhrases
     .map((phrase) => phrase.text)

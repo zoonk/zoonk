@@ -1,9 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
-import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, followRun } from "./generation-run";
 import { confirmLessonWriter } from "./lesson-writer";
@@ -16,14 +14,14 @@ import {
   waitForLessonStart,
   writeStudyLesson,
 } from "./study-flow";
-import { createStudySet, findTodayStart, seedPracticeStop } from "./study-set";
+import { createStudySet, findTodayStart, seedAnsweredReview } from "./study-set";
 
 function stageHeading(page: Page, lessonsDone: number) {
   return page.getByRole("heading", { name: `Stage 1, ${lessonsDone} of 9 lessons` });
 }
 
 test.describe("A block of lessons", () => {
-  test("starts and resumes a lesson from Today, then its practice closes the block and opens the next one", async ({
+  test("starts and resumes a lesson from Today, then its last lesson opens the next block", async ({
     browser,
   }) => {
     const { lesson, user } = await createStudySet();
@@ -65,18 +63,6 @@ test.describe("A block of lessons", () => {
 
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await playStudyLesson(page);
-    await goOnTo(page, "Percentages");
-    const practice = page.getByRole("button", { name: "More options for Practice" });
-
-    await expect(practice).toBeVisible();
-
-    await page.reload();
-    await practice.click();
-    await page.getByRole("menuitem", { name: "Skip this practice" }).click();
-
-    await expect(storyTitle(page, "Percentages")).toBeVisible();
-    await expect(page.getByRole("img", { name: "3 of 3 done" })).toBeVisible();
-
     await goOnTo(page, "Reading a ratio");
     await page.getByRole("link", { name: "Leave" }).click();
 
@@ -85,56 +71,12 @@ test.describe("A block of lessons", () => {
     await expect(page.getByRole("link", { exact: true, name: "Reading a ratio" })).toBeVisible();
   });
 
-  test("a reload keeps an answered practice waiting for Finish", async ({ browser }) => {
-    const { goal, user } = await createStudySet();
-    await seedPracticeStop(goal.id);
+  test("a reload keeps an answered review waiting for Finish", async ({ browser }) => {
+    const { chapters, goal, user } = await createStudySet();
+    const block = await seedAnsweredReview({ chapters, goalId: goal.id, userId: user.id });
     const page = await openAs(browser, user);
-    await page.goto("/session");
+    await page.goto(`/session?session=${block.sessionId}&block=${block.id}`);
 
-    await expect(storyTitle(page, "Ratios")).toBeVisible();
-
-    await page.getByRole("button", { exact: true, name: "Start" }).click();
-    await page.waitForURL((url) => url.searchParams.has("block"));
-
-    const blockWhere = {
-      kind: "practice",
-      session: { goalId: goal.id },
-    } satisfies Filter<"studySessionBlocks">;
-
-    await expect
-      .poll(() => db.$count(tables.studySessionBlocks, matching.studySessionBlocks(blockWhere)))
-      .toBe(1);
-
-    const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: blockWhere }));
-    const rawIds = isJsonObject(block.payload) ? block.payload.itemIds : null;
-    const itemIds = Array.isArray(rawIds) ? rawIds.filter((id) => typeof id === "string") : [];
-
-    expect(itemIds.length).toBeGreaterThan(0);
-
-    const answers = await Promise.all(
-      itemIds.map(async (itemId) => {
-        const attempt = await attemptFixture({
-          itemId,
-          studySessionId: block.sessionId,
-          userId: user.id,
-        });
-
-        return { attemptId: attempt.id, itemId };
-      }),
-    );
-
-    // A block's closing practice counts only the answers it recorded.
-    await db
-      .update(tables.studySessionBlocks)
-      .set({
-        payload: {
-          ...(isJsonObject(block.payload) ? block.payload : {}),
-          checkpointAnswers: answers,
-        },
-      })
-      .where(eq(tables.studySessionBlocks.id, block.id));
-
-    await page.reload();
     const finish = page.getByRole("button", { exact: true, name: "Finish" });
 
     await expect(finish).toBeVisible();
@@ -152,10 +94,9 @@ test.describe("A block of lessons", () => {
     await finish.click();
 
     await expect.poll(readStatus).toBe("completed");
-    await expect(storyTitle(page, "Practice complete")).toBeVisible();
+    await expect(storyTitle(page, "Review complete")).toBeVisible();
 
-    await goOnTo(page, "Ratios");
-    await goOnTo(page, "Finding the average");
+    await goOnTo(page, "Discounts in your head");
   });
 
   test("Undo brings a skipped lesson back to the path", async ({ browser }) => {

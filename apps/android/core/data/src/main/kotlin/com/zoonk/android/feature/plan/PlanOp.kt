@@ -12,7 +12,6 @@ import com.zoonk.api.models.PathPlanOperationSetBaseChoicesChoicesInner
 import com.zoonk.api.models.PathPlanOperationSetFullCourse
 import com.zoonk.api.models.PathPlanOperationSetLanguageFocus
 import com.zoonk.api.models.PathPlanOperationSetMockCadence
-import com.zoonk.api.models.PathPlanOperationSetPractice
 import com.zoonk.api.models.PathPlanOperationSetReview
 import com.zoonk.api.models.PathPlanOperationSetTargetDate
 import com.zoonk.api.models.PathPlanOperationSetWrittenCadence
@@ -68,11 +67,6 @@ sealed interface PlanOp {
 
     data class RestoreActivities(
         val activities: List<String>,
-    ) : PlanOp
-
-    data class Practice(
-        val amount: String,
-        val until: LocalDate? = null,
     ) : PlanOp
 
     data class Review(
@@ -211,10 +205,6 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
             PlanOp.RestoreActivities(json.strings("activities"))
         }
 
-        "setPractice" -> {
-            PlanOp.Practice(json.string("amount").orEmpty(), json.string("until")?.let(LocalDate::parse))
-        }
-
         "setReview" -> {
             PlanOp.Review(json.boolean("off"), json.string("until")?.let(LocalDate::parse))
         }
@@ -314,16 +304,6 @@ fun PlanOp.toOperation(): PathPlanOperation? =
                         contractEnum(it)
                     },
                     PathPlanOperationRestoreActivities.Kind.RESTORE_ACTIVITIES,
-                ),
-            )
-        }
-
-        is PlanOp.Practice -> {
-            PathPlanOperation.PathPlanOperationSetPracticeValue(
-                PathPlanOperationSetPractice(
-                    contractEnum(amount),
-                    PathPlanOperationSetPractice.Kind.SET_PRACTICE,
-                    until?.toKotlinLocalDate(),
                 ),
             )
         }

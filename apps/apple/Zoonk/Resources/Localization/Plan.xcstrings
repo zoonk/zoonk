@@ -958,12 +958,6 @@
     "Back to the usual difficulty?" : {
       "comment" : "Asks to go back to lessons at the usual difficulty"
     },
-    "Back to the usual practice until %@?" : {
-      "comment" : "Asks to go back to the usual practice after lessons through a day such as \"December 17\""
-    },
-    "Back to the usual practice?" : {
-      "comment" : "Asks to go back to the usual practice after lessons"
-    },
     "Balanced" : {
       "comment" : "A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly."
     },
@@ -1351,9 +1345,6 @@
     "Learning" : {
       "comment" : "[skill-status] A skill being learned"
     },
-    "Less" : {
-      "comment" : "[setting] The plan's Practice setting: less practice after lessons than usual"
-    },
     "Lesson level" : {
       "comment" : "The level of the lessons in the plan"
     },
@@ -1388,18 +1379,6 @@
     },
     "Longer calls need a subscription" : {
       "comment" : "A free learner picked a practice call length their plan doesn’t include"
-    },
-    "Longer practice after your lessons until %@?" : {
-      "comment" : "Asks for more practice questions after each block of lessons, through a day such as \"December 17\""
-    },
-    "Longer practice after your lessons until %@." : {
-      "comment" : "Says each block of lessons ends with more practice questions through a day such as \"December 17\""
-    },
-    "Longer practice after your lessons?" : {
-      "comment" : "Asks for more practice questions after each block of lessons"
-    },
-    "Longer practice after your lessons." : {
-      "comment" : "Says each block of lessons ends with more practice questions"
     },
     "Mastered" : {
       "comment" : "A skill mastered"
@@ -1480,12 +1459,6 @@
     "No mock exams on their own." : {
       "comment" : "Says mock exams no longer come up by themselves between lessons; the learner can still take one"
     },
-    "No practice after your lessons until %@." : {
-      "comment" : "Says no practice follows the lessons through a day such as \"December 17\""
-    },
-    "No practice after your lessons." : {
-      "comment" : "Says no practice follows the lessons"
-    },
     "No preference" : {
       "comment" : "The language goal's choice of no country, as lessons teach it"
     },
@@ -1531,7 +1504,7 @@
     },
     "Objective test" : {},
     "Off" : {
-      "comment" : "[setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams."
+      "comment" : "[setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no daily review or no mock exams."
     },
     "On" : {
       "comment" : "[setting] The plan's Review setting: the daily review comes"
@@ -1640,18 +1613,6 @@
     "Practice estimates" : {
       "comment" : "Language skill estimates"
     },
-    "Practice half as often until %@?" : {
-      "comment" : "Asks to practice half as often, after every second block of lessons, through a day such as \"December 17\""
-    },
-    "Practice half as often until %@." : {
-      "comment" : "Says practice follows every second block of lessons through a day such as \"December 17\""
-    },
-    "Practice half as often?" : {
-      "comment" : "Asks to practice half as often: after every second block of lessons"
-    },
-    "Practice half as often." : {
-      "comment" : "Says practice follows every second block of lessons"
-    },
     "Practice reading, listening, writing and speaking evenly?" : {
       "comment" : "Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly."
     },
@@ -1660,30 +1621,6 @@
     },
     "Practice this chapter" : {
       "comment" : "Adds practice on the chapter"
-    },
-    "practiceAmountMore" : {
-      "comment" : "[setting] The plan's Practice setting: more practice after lessons than usual",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "More"
-          }
-        }
-      }
-    },
-    "practiceSetting" : {
-      "comment" : "[noun] The plan's setting for how much practice comes after lessons",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Practice"
-          }
-        }
-      }
     },
     "Prerequisites" : {
       "comment" : "Section of the plan's prerequisites\nTitle of the prerequisites"
@@ -1934,12 +1871,6 @@
       "comment" : "Asks to leave these subjects out of the plan"
     },
     "Take exam strategy out of your plan?" : {},
-    "Take practice out of your plan until %@?" : {
-      "comment" : "Asks to leave out the practice after lessons through a day, such as \"December 17\""
-    },
-    "Take practice out of your plan?" : {
-      "comment" : "Asks to leave out the practice after lessons"
-    },
     "That change doesn’t fit your plan." : {
       "comment" : "Says the API refused a plan change"
     },
@@ -1958,12 +1889,6 @@
     },
     "The subjects you pick come first." : {
       "comment" : "Under 'Where to focus', over the exam's subjects to pick from: the plan studies the picked ones before the others"
-    },
-    "The usual practice after your lessons until %@." : {
-      "comment" : "Says the practice after lessons is the usual one through a day such as \"December 17\""
-    },
-    "The usual practice after your lessons." : {
-      "comment" : "Says the practice after each block of lessons is back to the usual"
     },
     "This chapter isn’t in your plan" : {
       "comment" : "Shown for a chapter that isn't in the learner's plan"
@@ -2065,7 +1990,7 @@
       "comment" : "Takes the notice's day as the date"
     },
     "Usual" : {
-      "comment" : "[setting] The plan's Practice or Mock exams setting: as much as usual"
+      "comment" : "[setting] The plan's Mock exams setting: as often as usual"
     },
     "View" : {
       "comment" : "Opens the Plan's suggestion in full"

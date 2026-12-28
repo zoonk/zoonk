@@ -7,6 +7,7 @@ import { SpeechFailedNote } from "@zoonk/learn/speech/speech-parts";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { AudioLinesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
@@ -134,7 +135,7 @@ export function LessonSpokenWords({
         <>
           <p className="text-muted-foreground text-sm font-medium">{t("What we heard")}</p>
           <p className="text-lg leading-relaxed" lang={language}>
-            {heard.transcript}
+            {keepSpacedMarks(heard.transcript)}
           </p>
         </>
       )}

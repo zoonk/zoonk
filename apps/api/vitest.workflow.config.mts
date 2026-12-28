@@ -1,3 +1,4 @@
+import "../../packages/testing/src/refuse-live-zoonk.mjs";
 import { resolve } from "node:path";
 import { workflowTransformPlugin } from "@workflow/rollup";
 import { defineConfig } from "vitest/config";

@@ -21,7 +21,7 @@
           if let email = debugLaunchValue("ZOONK_DEBUG_SIGN_IN_EMAIL"),
             let code = debugLaunchValue("ZOONK_DEBUG_SIGN_IN_CODE")
           {
-            await session.signInWithEmailCode(email: email, code: code)
+            _ = await session.signInWithEmailCode(email: email, code: code)
           }
 
           signInFinished = true

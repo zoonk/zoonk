@@ -183,7 +183,7 @@ struct MaterialBox<Send: View>: View {
         voiceOver = .words
       }
     }
-    .sheet(item: opened) { item in
+    .presentsSheet(item: opened) { item in
       MaterialTextSheet(item: item, fits: fits(item)) {
         let separator = words.isEmpty ? "" : " "
         // Set from outside, the words put the caret after the text put back.
@@ -663,7 +663,7 @@ struct MaterialPicker<Content: View>: View {
           }
         }
       }
-      .fullScreenCover(isPresented: isChoosing(.camera)) {
+      .presentsCover(isPresented: isChoosing(.camera)) {
         CameraPicker { image in
           addPhoto(named: "Photo.jpg") { PickedImage(image: image) }
         }

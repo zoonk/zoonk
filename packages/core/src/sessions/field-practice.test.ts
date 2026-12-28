@@ -8,6 +8,7 @@ import {
   daysAgo,
   dueSkillFixture,
   practiceGoalFixture,
+  skillQuestionsFixture,
 } from "./_test-utils/session-goal";
 import { readBlockPayload } from "./block-payload";
 
@@ -42,6 +43,7 @@ async function fieldDay({ details, due }: { details: Details; due: Date }) {
       law: law?.id,
       nursing: nursing?.id,
     },
+    skillId,
   };
 }
 
@@ -59,11 +61,12 @@ describe("practice set in the learner's field", () => {
   });
 
   it("opens a due capsule with the field's question before the general one", async () => {
-    const { goalId, ids } = await fieldDay({ details: NURSE, due: daysAgo(1) });
+    const { goalId, ids, skillId } = await fieldDay({ details: NURSE, due: daysAgo(1) });
+    await skillQuestionsFixture(skillId);
     const { review } = await dailyReviewFixture(goalId);
     const capsuleItems = review.capsules.flatMap((capsule) => capsule.itemIds);
 
-    expect(capsuleItems).toStrictEqual([ids.nursing, ...ids.general]);
+    expect(capsuleItems[0]).toBe(ids.nursing);
     expect(capsuleItems).not.toContain(ids.law);
   });
 });

@@ -36,6 +36,8 @@ export type ItemRulesScope = {
   languageGoal: boolean;
   mock?: boolean;
   numericEntry?: boolean;
+  /** Exam questions short enough to answer in about a minute, instead of the exam's own length. */
+  oneMinute?: boolean;
   /** By default when their formats can. A set's questions share the set's stimulus instead. */
   pictures?: boolean;
   severalPicks?: boolean;
@@ -126,6 +128,7 @@ function buildItemRules({
   languageGoal,
   mock = false,
   numericEntry = false,
+  oneMinute = false,
   pictures,
   severalPicks = false,
   sources = false,
@@ -146,11 +149,15 @@ function buildItemRules({
     variants: {
       data,
       drawn: Boolean(drawing),
+      everydaySetup: !mock && !oneMinute,
+      examSetup: mock || oneMinute,
+      fullLength: !oneMinute,
       languageGoal,
       mock,
       noData: !data,
       noSources: !sources,
       numericEntry,
+      oneMinute,
       onePick: !severalPicks,
       practice: !mock,
       requests: !drawing,

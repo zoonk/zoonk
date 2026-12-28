@@ -351,7 +351,7 @@ struct UpNextScreen: View {
   private static let unfinishedStop = String(
     localized: "We couldn’t get this ready", table: "Session",
     comment:
-      "A practice, a test or a fight whose questions couldn't be written, offered again with Try again"
+      "A test or a fight whose questions couldn't be written, offered again with Try again"
   )
 
   private func failedLine(_ stop: GoalStop) -> String {
@@ -372,10 +372,7 @@ struct UpNextScreen: View {
   {
     if limit == nil, readiness == .ready || readiness == .failed, !isHeld {
       UpNextActions(
-        stop: stop, back: story?.back, isBusy: isStarting(stop), failed: readiness == .failed,
-        instead: stop.practiceInstead.map { practice in
-          (isStarting(practice), { start(practice) })
-        }
+        stop: stop, back: story?.back, isBusy: isStarting(stop), failed: readiness == .failed
       ) {
         start(stop)
       }
@@ -705,10 +702,6 @@ extension GoalStop.Kind {
   /// A stop that isn't a lesson, while its questions are written: each under its own name.
   fileprivate var writingName: LocalizedStringResource {
     switch self {
-    case .practice:
-      LocalizedStringResource(
-        "Writing your practice", table: "Session",
-        comment: "Up next, while a practice's questions are being written")
     case .test:
       LocalizedStringResource(
         "Writing your test", table: "Session",

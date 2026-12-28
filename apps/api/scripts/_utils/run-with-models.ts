@@ -2,41 +2,41 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  checkLocalBudget,
-  formatUsd,
+  describeLocalSpend,
+  localBranch,
+  refuseLocalSpend,
 } from "../../../../packages/ai/src/local-spend/local-budget.ts";
 
 const API_FOLDER = resolve(import.meta.dirname, "../..");
 
 /**
- * Runs a folder's `.reread.ts` with real models and answers its exit code. One the budget stops
- * halfway has paid for nothing it can show, so the budget is checked first.
+ * Runs a folder's `.reread.ts` with real models and answers its exit code. One stopped halfway has
+ * paid for nothing it can show, so what's left to spend is checked first.
  */
-export async function runWithModels({
+export function runWithModels({
   env,
   folder,
   forecastUsd,
-  usually = "",
 }: {
   env: Record<string, string>;
   folder: string;
   forecastUsd: number;
-  /** What most runs cost, where that's far from the forecast. */
-  usually?: string;
-}): Promise<number> {
+}): number {
   const envFile = resolve(API_FOLDER, ".env");
 
   if (existsSync(envFile)) {
     process.loadEnvFile(envFile);
   }
 
-  process.stdout.write(`Forecast: up to ${formatUsd(forecastUsd)}${usually}.\n`);
-  const overBudget = await checkLocalBudget({ needUsd: forecastUsd });
+  const branch = localBranch();
+  const refusal = refuseLocalSpend({ branch, needUsd: forecastUsd });
 
-  if (overBudget) {
-    process.stderr.write(`${overBudget}\n`);
+  if (refusal) {
+    process.stderr.write(`${refusal}\n`);
     return 1;
   }
+
+  process.stdout.write(`${describeLocalSpend({ branch })}\n`);
 
   const { status } = spawnSync(
     "pnpm",

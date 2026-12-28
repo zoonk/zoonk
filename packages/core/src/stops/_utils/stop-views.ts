@@ -2,10 +2,9 @@ import "server-only";
 import { getAnswerTargets } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { readPlanUnitCalls } from "../../plans/_utils/plan-unit-call-view";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
-import { type PathBlock, type PathStageRows } from "../../plans/path/path-stages";
+import { type PathBlock, type PathStageRows, getCloserKind } from "../../plans/path/path-stages";
 import { getBlockItemIds } from "../../sessions/block-payload";
 import { type GoalStop } from "../goal-next-contract";
-import { buildTopicTest } from "./block-practice";
 import { type CurrentLongTask } from "./current-block";
 import { canDeferTurn, findShownTurn, getDatedMockKey } from "./dated-mocks";
 import { loadEssayTask } from "./essay-block";
@@ -16,7 +15,7 @@ import { loadLessonHolds } from "./next-hold";
 import { type ActiveBlock, type StopClient } from "./path-facts";
 import { type ReturningStop } from "./returning-lesson";
 import { canSkipLesson, getShownBlock } from "./shown-block";
-import { findActiveBlock, getCloserPlay } from "./stop-target";
+import { findActiveBlock } from "./stop-target";
 import {
   type StopLesson,
   type StopProgress,
@@ -24,6 +23,7 @@ import {
   toLessonStop,
   toLongTaskStop,
 } from "./stop-view";
+import { buildTopicTest } from "./topic-test";
 
 const NO_PROGRESS: StopProgress = { answered: 0, screens: null };
 
@@ -90,7 +90,7 @@ async function loadProgress({
 
 function findLessonBlock(active: readonly ActiveBlock[], item: PathItem): ActiveBlock | null {
   return (
-    findActiveBlock({ active: [...active], item, unitMode: null }) ??
+    findActiveBlock({ active: [...active], item }) ??
     active.find(
       (block) =>
         block.kind === "learn" && block.lessonId === item.lessonId && !block.payload.returning,
@@ -109,8 +109,8 @@ export async function toCloserStopView({
   }
 
   const { active, calls } = context.facts;
-  const { kind, unitMode } = getCloserPlay({ active, calls, item });
-  const block = findActiveBlock({ active, item, unitMode });
+  const kind = getCloserKind(item.kind);
+  const block = findActiveBlock({ active, item });
 
   const [progress, unitCalls] = await Promise.all([
     loadProgress({ ...context, block }),
@@ -170,7 +170,7 @@ export async function toPathStops({
   stage,
   ...context
 }: Progress & { block: PathBlock<PathItem>; stage: PathStageRows<PathItem> }): Promise<GoalStop[]> {
-  const { closer, lessons } = getShownBlock({ block, facts: context.facts });
+  const { closer, lessons } = getShownBlock(block);
 
   const [stops, closing] = await Promise.all([
     toLessonStops({ ...context, lessons }),

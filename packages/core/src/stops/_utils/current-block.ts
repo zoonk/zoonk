@@ -125,8 +125,10 @@ export function findFollowingBlock({
   const first = listBlockItems(block)[0]?.key;
   const index = blocks.findIndex((other) => listBlockItems(other)[0]?.key === first);
 
-  return (
-    blocks.slice(index + 1).find(({ lessons }) => lessons.some((item) => item.status === "todo")) ??
-    null
-  );
+  const following = blocks
+    .slice(index + 1)
+    .find((other) => listBlockItems(other).some((item) => item.status === "todo"));
+
+  // Lessons past a fight still to come aren't what's next.
+  return following?.lessons.some((item) => item.status === "todo") ? following : null;
 }

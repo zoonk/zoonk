@@ -287,8 +287,7 @@
           "stops": [
             { "kind": "lesson", "status": "done" },
             { "kind": "lesson", "status": "done" },
-            { "kind": "lesson", "status": "done" },
-            { "kind": "practice", "status": "done" }
+            { "kind": "lesson", "status": "done" }
           ],
           "title": "Waves"
         }
@@ -713,29 +712,6 @@
             "summary": "A company that earns more than it can use well sends part of it to its owners.",
             "title": "Why companies pay dividends",
             "wait": null
-          },
-          {
-            "answeredShare": 0,
-            "blockId": null,
-            "canSkip": true,
-            "characterName": null,
-            "closes": "block",
-            "fullPaper": false,
-            "hold": null,
-            "key": "practice:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
-            "kind": "practice",
-            "lessonId": null,
-            "minutes": 4,
-            "number": null,
-            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5302",
-            "practiceKey": null,
-            "questions": null,
-            "sessionId": null,
-            "stage": null,
-            "status": "todo",
-            "summary": null,
-            "title": null,
-            "wait": null
           }
         ],
         "subject": null,
@@ -908,29 +884,6 @@
             "summary": "A company that earns more than it can use well sends part of it to its owners.",
             "title": "Why companies pay dividends",
             "wait": null
-          },
-          {
-            "answeredShare": 0,
-            "blockId": null,
-            "canSkip": true,
-            "characterName": null,
-            "closes": "block",
-            "fullPaper": false,
-            "hold": null,
-            "key": "practice:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
-            "kind": "practice",
-            "lessonId": null,
-            "minutes": null,
-            "number": null,
-            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5302",
-            "practiceKey": null,
-            "questions": null,
-            "sessionId": null,
-            "stage": null,
-            "status": "todo",
-            "summary": null,
-            "title": null,
-            "wait": null
           }
         ],
         "subject": null,
@@ -997,8 +950,7 @@
           "stops": [
             { "kind": "lesson", "status": "done" },
             { "kind": "lesson", "status": "done" },
-            { "kind": "lesson", "status": "done" },
-            { "kind": "practice", "status": "done" }
+            { "kind": "lesson", "status": "done" }
           ],
           "lessonsDone": 3,
           "brainPower": 86,
@@ -1079,29 +1031,6 @@
             "summary": "A company that earns more than it can use well sends part of it to its owners.",
             "title": "Why companies pay dividends",
             "wait": null
-          },
-          {
-            "answeredShare": 0,
-            "blockId": null,
-            "canSkip": true,
-            "characterName": null,
-            "closes": "block",
-            "fullPaper": false,
-            "hold": null,
-            "key": "practice:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
-            "kind": "practice",
-            "lessonId": null,
-            "minutes": null,
-            "number": null,
-            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5302",
-            "practiceKey": null,
-            "questions": null,
-            "sessionId": null,
-            "stage": null,
-            "status": "todo",
-            "summary": null,
-            "title": null,
-            "wait": null
           }
         ],
         "subject": null,
@@ -1169,7 +1098,7 @@
             { "kind": "lesson", "status": "done" },
             { "kind": "lesson", "status": "known" },
             { "kind": "lesson", "status": "done" },
-            { "kind": "practice", "status": "skipped" }
+            { "kind": "lesson", "status": "skipped" }
           ],
           "lessonsDone": 2,
           "brainPower": 60,

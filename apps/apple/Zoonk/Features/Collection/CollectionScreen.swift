@@ -141,7 +141,7 @@ private struct CollectionContent: View {
         }
       }
     }
-    .sheet(item: $previewing, onDismiss: openPending) { previewed in
+    .presentsSheet(item: $previewing, onDismiss: openPending) { previewed in
       if let item = pairs.first(where: { $0.pair == previewed.pair })?.item {
         GlassesPreviewSheet(look: look, buddy: name, pair: previewed.pair, item: item) { opens in
           pendingOpen = opens
@@ -149,7 +149,7 @@ private struct CollectionContent: View {
         }
       }
     }
-    .sheet(isPresented: $isTrophyOpen) {
+    .presentsSheet(isPresented: $isTrophyOpen) {
       if let trophy = collection.trophy?.value1 {
         TrophySheet(trophy: trophy)
       }

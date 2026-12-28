@@ -12,8 +12,14 @@ import { createSetUpGoalPlan } from "../plans/_test-utils/set-up-plan";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { getGoalPath } from "../plans/get-goal-plan";
 import { dailyReviewFixture } from "../sessions/_test-utils/block-questions";
+import {
+  daysAgo,
+  dueSkillFixture,
+  skillQuestionsFixture,
+} from "../sessions/_test-utils/session-goal";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
+import { pick } from "./_test-utils/path-goal";
 
 const NOW = new Date("2026-09-30T12:00:00Z");
 const ZONE = "UTC";
@@ -39,6 +45,7 @@ async function passedOverBasics() {
   });
 
   const [grammar, vocabulary] = library.skills as [Skill, Skill];
+  const law = pick(library.skills, 4);
 
   const { goal, plan } = await unplannedGoalFixture({
     settings: { startDate: "2026-09-30" },
@@ -48,6 +55,8 @@ async function passedOverBasics() {
 
   await Promise.all([
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
+    dueSkillFixture({ due: daysAgo(-5), skillId: law.id, userId: user.id }),
+    skillQuestionsFixture(law.id),
     ...[grammar, vocabulary].flatMap((skill) =>
       [0, 1, 2].map(() => itemFixture({ content: choiceItemContent(), skillId: skill.id })),
     ),

@@ -29,7 +29,6 @@ import { practiceSetView } from "./_utils/practice-sets";
 import { toSessionQuestion } from "./_utils/session-items";
 import { type StudyBlockView, toSayItLessonView, toStudyBlockView } from "./_utils/session-view";
 import { type OwnedStudyBlock, findOwnedStudyBlock } from "./_utils/study-session-access";
-import { withoutReviewedSkills } from "./_utils/without-reviewed-skills";
 import { OWN_WORDS_KEY } from "./_utils/word-board";
 import { getBlueprintWritingTasks } from "./_utils/writing-block-tasks";
 import {
@@ -237,15 +236,7 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
     loadSayItAnswer({ payload: storedPayload, userId: owned.userId }),
   ]);
 
-  const block = await withoutReviewedSkills({
-    answeredItemIds: new Set(storedAnswers.map((answer) => answer.itemId)),
-    block: owned.block,
-    items: rows,
-    now,
-    session: owned.session,
-    timeZone: getAnswerTimeZone({ goal: owned.session.goal }),
-  });
-
+  const { block } = owned;
   const payload = readBlockPayload(block);
   const itemIds = getBlockItemIds(payload);
 

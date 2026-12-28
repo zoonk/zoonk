@@ -262,16 +262,6 @@ describe("a stage's mistakes", () => {
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: { key } });
 
-    // A practice the learner passes over doesn't touch the stage.
-    const practice = pick(
-      stageItems.filter((item) => item.kind === "practice"),
-      0,
-    );
-
-    await settleItems({ ids: [practice.id], status: "skipped" });
-
-    await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: { key } });
-
     const first = pick(stageItems, 0);
     await settleItems({ ids: [first.id] });
 

@@ -240,6 +240,9 @@
     },
     "We couldn’t save your profile. Try again." : {
       "comment" : "The learner's name or username wasn't saved"
+    },
+    "We couldn’t log you out. Check your connection and try again." : {
+      "comment" : "Under the settings after logging out failed"
     }
   },
   "version" : "1.0"

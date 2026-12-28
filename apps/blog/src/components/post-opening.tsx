@@ -67,7 +67,7 @@ export function PostOpening({ post }: { post: Post }) {
           <div className="blog-byline">
             <p className="st-note">{getPostNote({ post, year: "always" })}</p>
             {author && (
-              <div className="flex items-center">
+              <div className="blog-author">
                 <p className="st-note">{author.name}</p>
                 {author.social.map((link) => (
                   <SocialLink key={link.label} link={link} />

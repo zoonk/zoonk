@@ -36,7 +36,7 @@ async function secondBlockFixture() {
   await db
     .update(tables.planItems)
     .set({ completedAt: daysAgo(12), status: "done" })
-    .where(matching.planItems({ id: { in: fixture.items.slice(0, 4).map((item) => item.id) } }));
+    .where(matching.planItems({ id: { in: fixture.items.slice(0, 3).map((item) => item.id) } }));
 
   return { ...fixture, rows: fixture.chapters.flatMap((chapter) => chapter.rows) };
 }
@@ -197,8 +197,6 @@ describe("a skill the learner keeps missing after going back to its lesson", () 
       // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner studies them.
       await playLesson({ lessonId: lesson.id, steps: pick(rows, index + 3).steps });
     }
-
-    await skippedStop({ goalId: goal.id, stopKey: `practice:lesson:${pick(lessons, 3).id}` });
 
     await expect(
       db.query.followUps.findMany({ where: { kind: "writeSecondTake", userId: user.id } }),

@@ -1,4 +1,46 @@
 import { randomUUID } from "node:crypto";
+import Stripe from "stripe";
+
+type CompanyPrice = Pick<Stripe.Price, "currency" | "id" | "lookup_key"> &
+  Partial<Pick<Stripe.Price, "unit_amount" | "unit_amount_decimal">>;
+
+export const COMPANY_PRICE = {
+  currency: "usd",
+  id: "price_company",
+  lookup_key: "company_monthly",
+  recurring: { interval: "month", interval_count: 1 },
+  unit_amount: 4900,
+};
+
+/** Two dollars for each dollar of our AI. */
+const AI_PRICE = {
+  currency: "usd",
+  id: "price_ai",
+  lookup_key: "company_ai_usage",
+  unit_amount_decimal: Stripe.Decimal.from("200"),
+};
+
+/** Every price companies ever had, since one that lost its lookup key can still be read by its ID. */
+function createCompanyPrices() {
+  const all: CompanyPrice[] = [{ ...COMPANY_PRICE }, { ...AI_PRICE }];
+
+  /** Moves the AI price's lookup key to a new price, or off every price. */
+  const sellAiAt = (cents: string | null) => {
+    for (const price of all.filter((entry) => entry.lookup_key === AI_PRICE.lookup_key)) {
+      price.lookup_key = null;
+    }
+
+    if (cents !== null) {
+      all.push({
+        ...AI_PRICE,
+        id: `price_${randomUUID()}`,
+        unit_amount_decimal: Stripe.Decimal.from(cents),
+      });
+    }
+  };
+
+  return { all, sellAiAt };
+}
 
 export type Price = {
   currency: string;
@@ -23,9 +65,10 @@ export type SubscriptionPreview = {
 
 type PlanRow = { currency: string; items: { data: [{ price: Price; quantity: number }] } };
 
-/** The prices schools pay, which somebody can change in Stripe's dashboard. */
+/** What companies and schools pay, which somebody can change in Stripe's dashboard. */
 export function createPrices() {
   const prices: Price[] = [];
+  const company = createCompanyPrices();
 
   /** A new price takes its key over, and the old one stays for whoever pays it. */
   function sell(
@@ -60,8 +103,14 @@ export function createPrices() {
     return structuredClone(price);
   };
 
-  const list = (keys: readonly string[]) =>
-    structuredClone(prices.filter(({ lookup_key: key }) => key !== null && keys.includes(key)));
+  const client = {
+    list: async ({ lookup_keys: keys }: { lookup_keys: string[] }) => ({
+      data: [...prices.map((price) => structuredClone(price)), ...company.all].filter(
+        ({ lookup_key: key }) => key !== null && keys.includes(key),
+      ),
+    }),
+    retrieve: async (id: string) => [...prices, ...company.all].find((price) => price.id === id),
+  };
 
   /** What changing to another line costs on the month's first day. */
   function compare(
@@ -76,7 +125,7 @@ export function createPrices() {
     return next - toAmount({ currency, ...now });
   }
 
-  return { compare, get, list, sell };
+  return { client, compare, get, sell, sellAiAt: company.sellAiAt };
 }
 
 /** What a line of this price comes to, in a currency it has. */

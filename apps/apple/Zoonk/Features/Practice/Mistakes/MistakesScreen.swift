@@ -198,7 +198,7 @@ private struct MistakesTally: View {
     let total = fixed + open
 
     VStack(alignment: .leading, spacing: 12) {
-      HStack(alignment: .lastTextBaseline, spacing: 12) {
+      ReadoutRow {
         BigQuantity(
           open == 0
             ? fixedCount
@@ -207,12 +207,10 @@ private struct MistakesTally: View {
               comment:
                 "The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”."
             ))
-
-        Spacer(minLength: 0)
-
+      } end: {
         if open > 0 && fixed > 0 {
           Text(fixedCount)
-            .typeStyle(.data)
+            .typeStyle(.body.monospaced())
             .foregroundStyle(.mutedForeground)
         }
       }

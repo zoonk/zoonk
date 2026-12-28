@@ -59,7 +59,7 @@ struct NoteMark: View {
   var body: some View {
     let side = min(size, maxSize)
 
-    Text(label)
+    Text(withSigns: label)
       .typeStyle(.small.weight(.semibold).monospaced())
       .minimumScaleFactor(0.6)
       .lineLimit(1)

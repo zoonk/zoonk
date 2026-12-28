@@ -1,5 +1,6 @@
 import { db, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
+import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -167,16 +168,22 @@ test.describe("Today", () => {
       throw new Error("Review needs a skill from this plan");
     }
 
-    await learnerSkillFixture({
-      difficulty: 5,
-      due: new Date(Date.now() - MS_PER_DAY),
-      lastReviewedAt: new Date(Date.now() - 3 * MS_PER_DAY),
-      reps: 2,
-      skillId: skill.id,
-      stability: 3,
-      state: "learning",
-      userId: user.id,
-    });
+    await Promise.all([
+      learnerSkillFixture({
+        difficulty: 5,
+        due: new Date(Date.now() - MS_PER_DAY),
+        lastReviewedAt: new Date(Date.now() - 3 * MS_PER_DAY),
+        reps: 2,
+        skillId: skill.id,
+        stability: 3,
+        state: "learning",
+        userId: user.id,
+      }),
+      // A Review comes only with its ten questions.
+      ...Array.from({ length: 10 }, () =>
+        itemFixture({ content: choiceItemContent(), skillId: skill.id }),
+      ),
+    ]);
 
     const page = await openAs(browser, user);
     await page.goto("/today");

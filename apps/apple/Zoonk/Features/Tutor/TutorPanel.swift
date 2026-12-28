@@ -5,6 +5,7 @@ import SwiftUI
 struct TutorPanel: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
   @Environment(\.stacksContent) private var isStacked
   @Environment(LearnerSummaryStore.self) private var summary
@@ -105,7 +106,8 @@ struct TutorPanel: View {
     func response(_ value: RichInline) -> RichInline {
       var result = value
       result.text.foregroundColor = Color(.foreground)
-      result.text.font = TypeStyle.note.weight(.medium).runFont(legibility: legibilityWeight)
+      result.text.font = TypeStyle.note.weight(.medium).runFont(
+        dynamicTypeSize, legibility: legibilityWeight)
       return result
     }
 

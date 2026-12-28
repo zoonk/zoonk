@@ -1,3 +1,4 @@
+import "../../packages/testing/src/refuse-live-zoonk.mjs";
 import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";

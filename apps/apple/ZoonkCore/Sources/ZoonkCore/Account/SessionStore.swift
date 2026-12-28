@@ -26,6 +26,7 @@ public struct AuthenticatedSession: Hashable, Sendable {
 @MainActor
 @Observable
 public final class SessionStore {
+  /// Why the saved account didn't load. How a request ended is its answer, for the page that asked.
   public private(set) var failure: AccountFailure?
   public private(set) var isWorking = false
   public private(set) var state = AccountSessionState.restoring {
@@ -154,7 +155,6 @@ public final class SessionStore {
     }
 
     markInteractiveOperationStarted()
-    failure = nil
     _ = clearLocalSession(sessionEnded: true)
   }
 
@@ -250,54 +250,41 @@ public final class SessionStore {
     return account
   }
 
-  public func sendEmailCode(email: String) async -> Bool {
+  public func sendEmailCode(email: String) async -> AccountFailure? {
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()
-    failure = nil
     defer { finishWorkingOperation(workingRevision) }
 
     do {
       try await api.sendEmailCode(email: email)
-      return true
+      return nil
     } catch {
-      failure = getFailure(error, fallback: .emailCodeDelivery)
-      return false
+      return getFailure(error, fallback: .emailCodeDelivery)
     }
   }
 
-  public func sendAccountDeletionEmailCode() async -> Bool {
-    guard let authenticatedSession, let account else { return false }
+  public func sendAccountDeletionEmailCode() async -> EmailCodeDelivery {
+    guard let authenticatedSession, let account else { return .dropped }
 
     markInteractiveOperationStarted()
     let revision = interactiveOperationRevision
     let workingRevision = startWorkingOperation()
-    failure = nil
     defer { finishWorkingOperation(workingRevision) }
 
     do {
       try await api.sendEmailCode(email: account.user.email)
-      return isCurrentAccountSession(authenticatedSession)
+      return isCurrentAccountSession(authenticatedSession) ? .sent : .dropped
     } catch {
       guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return false
+        return .dropped
       }
-      failure = getFailure(error, fallback: .emailCodeDelivery)
-      return false
+      return .failed(getFailure(error, fallback: .emailCodeDelivery))
     }
   }
 
-  public func signInWithEmailCode(email: String, code: String) async {
-    markInteractiveOperationStarted()
-    let workingRevision = startWorkingOperation()
-    failure = nil
-    defer { finishWorkingOperation(workingRevision) }
-
-    do {
-      let token = try await api.signInWithEmailCode(
-        email: email, code: code, guestToken: self.token)
-      try await completeSignIn(token: token)
-    } catch {
-      failure = getFailure(error)
+  public func signInWithEmailCode(email: String, code: String) async -> AccountFailure? {
+    await signIn { [api] guestToken in
+      try await api.signInWithEmailCode(email: email, code: code, guestToken: guestToken)
     }
   }
 
@@ -310,7 +297,6 @@ public final class SessionStore {
 
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()
-    failure = nil
     defer { finishWorkingOperation(workingRevision) }
 
     do {
@@ -327,44 +313,51 @@ public final class SessionStore {
 
       try credentialStore.save(token)
       self.token = token
+      failure = nil
       state = .signedIn(account)
       return true
     } catch {
-      failure = getFailure(error)
       return false
     }
   }
 
-  public func signInWithApple(_ credentials: AppleSignInCredentials) async {
-    markInteractiveOperationStarted()
-    let workingRevision = startWorkingOperation()
-    failure = nil
-    defer { finishWorkingOperation(workingRevision) }
-
-    do {
-      let token = try await api.signInWithApple(credentials, guestToken: self.token)
-      try await completeSignIn(token: token)
-    } catch {
-      failure = getFailure(error)
+  public func signInWithApple(_ credentials: AppleSignInCredentials) async -> AccountFailure? {
+    await signIn { [api] guestToken in
+      try await api.signInWithApple(credentials, guestToken: guestToken)
     }
   }
 
-  public func signInWithGoogle(acquireToken: @MainActor () async throws -> String) async {
+  public func signInWithGoogle(
+    acquireToken: @escaping @MainActor () async throws -> String
+  ) async -> AccountFailure? {
+    await signIn { [api] guestToken in
+      let identityToken = try await acquireToken()
+      return try await api.signInWithGoogle(idToken: identityToken, guestToken: guestToken)
+    }
+  }
+
+  /// Nil once they're signed in, or after a cancel. It finishes even when the page that asked goes
+  /// away: the server may have moved a guest's plan to the account already.
+  private func signIn(
+    _ requestToken: @escaping @MainActor (_ guestToken: String?) async throws -> String
+  ) async -> AccountFailure? {
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()
-    failure = nil
-    defer { finishWorkingOperation(workingRevision) }
+    let guestToken = token
 
-    do {
-      let identityToken = try await acquireToken()
-      let token = try await api.signInWithGoogle(idToken: identityToken, guestToken: self.token)
-      try await completeSignIn(token: token)
-    } catch GoogleAuthenticationError.canceled {
-      failure = nil
-    } catch {
-      googleAuthentication.signOut()
-      failure = getFailure(error)
-    }
+    return await Task {
+      defer { finishWorkingOperation(workingRevision) }
+
+      do {
+        try await completeSignIn(token: requestToken(guestToken))
+        return nil
+      } catch GoogleAuthenticationError.canceled {
+        return nil
+      } catch {
+        googleAuthentication.signOut()
+        return getFailure(error)
+      }
+    }.value
   }
 
   public func handleGoogleSignInURL(_ url: URL) {
@@ -493,29 +486,35 @@ public final class SessionStore {
   }
 
   /// Revokes the bearer session before clearing local state, so a failed request can be retried and
-  /// no other device keeps an unrevoked credential.
-  public func signOut() async {
+  /// no other device keeps an unrevoked credential. Finishes even when the page that asked goes away.
+  public func signOut() async -> AccountFailure? {
     guard let token else {
       _ = clearLocalSession(sessionEnded: false)
-      return
+      return nil
     }
 
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()
-    failure = nil
+
+    return await Task {
+      await revokeSession(token: token, workingRevision: workingRevision)
+    }.value
+  }
+
+  private func revokeSession(token: String, workingRevision: UUID) async -> AccountFailure? {
     defer { finishWorkingOperation(workingRevision) }
 
     do {
       try await api.signOut(token: token)
     } catch AccountAPIError.unauthorized {
       _ = clearLocalSession(sessionEnded: false)
-      return
+      return nil
     } catch {
-      failure = getFailure(error)
-      return
+      return getFailure(error, fallback: .signOut)
     }
 
     _ = clearLocalSession(sessionEnded: false)
+    return nil
   }
 
   public func deleteAccount() async -> AccountDeletionResult {
@@ -537,18 +536,31 @@ public final class SessionStore {
     await delete(emailCredentials: EmailReauthenticationCredentials(email: email, otp: code))
   }
 
+  /// Finishes even when the page that asked goes away. The account is the one signed in when the
+  /// learner confirmed: another may be by the time the work starts.
   private func delete(
     appleCredentials: AppleSignInCredentials? = nil,
     emailCredentials: EmailReauthenticationCredentials? = nil
   ) async -> AccountDeletionResult {
     guard let authenticatedSession else {
-      return .failed
+      return .dropped
     }
 
+    return await Task {
+      await requestDeletion(
+        of: authenticatedSession, appleCredentials: appleCredentials,
+        emailCredentials: emailCredentials)
+    }.value
+  }
+
+  private func requestDeletion(
+    of authenticatedSession: AuthenticatedSession,
+    appleCredentials: AppleSignInCredentials?,
+    emailCredentials: EmailReauthenticationCredentials?
+  ) async -> AccountDeletionResult {
     markInteractiveOperationStarted()
     let revision = interactiveOperationRevision
     let workingRevision = startWorkingOperation()
-    failure = nil
     defer { finishWorkingOperation(workingRevision) }
 
     do {
@@ -557,12 +569,12 @@ public final class SessionStore {
         appleCredentials: appleCredentials,
         emailCredentials: emailCredentials)
       guard isCurrentAccountSession(authenticatedSession) else {
-        return .failed
+        return .dropped
       }
       return completeAccountDeletion(response)
     } catch {
       guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
-        return .failed
+        return .dropped
       }
 
       switch error as? AccountAPIError {
@@ -571,7 +583,7 @@ public final class SessionStore {
       case .reauthenticationRequired where emailCredentials == nil:
         return .emailReauthenticationRequired
       case .unauthorized:
-        return clearLocalSession(sessionEnded: false) ? .signedOut : .failed
+        return clearLocalSession(sessionEnded: false) ? .signedOut : .dropped
       default:
         break
       }
@@ -582,7 +594,7 @@ public final class SessionStore {
       guard
         isCurrentAccountOperation(authenticatedSession, revision: revision)
           || reconciliation == .signedOut
-      else { return .failed }
+      else { return .dropped }
 
       switch reconciliation {
       case .accountExists where appleCredentials != nil:
@@ -593,18 +605,8 @@ public final class SessionStore {
         break
       }
 
-      failure = getFailure(error, fallback: .accountDeletion)
-      return .failed
+      return .failed(getFailure(error, fallback: .accountDeletion))
     }
-  }
-
-  public func reportSignInFailure(_ failure: AccountFailure = .signIn) {
-    markInteractiveOperationStarted()
-    self.failure = failure
-  }
-
-  public func clearFailure() {
-    failure = nil
   }
 
   /// Validates before persisting, so the app never restores a token that can't load its account.
@@ -612,6 +614,7 @@ public final class SessionStore {
     let account = try await api.getCurrentAccount(token: token)
     try credentialStore.save(token)
     self.token = token
+    failure = nil
     state = .signedIn(account)
   }
 
@@ -631,6 +634,7 @@ public final class SessionStore {
     }
 
     markInteractiveOperationStarted()
+    failure = nil
     token = nil
     buddyTabMemory?.clear()
     state = .signedOut(sessionEnded: sessionEnded)
@@ -641,10 +645,9 @@ public final class SessionStore {
     -> AccountDeletionResult
   {
     guard clearLocalSession(sessionEnded: false) else {
-      return .failed
+      return .dropped
     }
 
-    failure = nil
     return response.appleAuthorizationRevoked == false
       ? .deletedWithManualAppleRevocation
       : .deleted
@@ -685,7 +688,6 @@ public final class SessionStore {
   private func loadLatestCredential() async -> Bool {
     do {
       guard let storedToken = try credentialStore.read() else {
-        failure = nil
         // Coming back to the app checks the Keychain again, which an ended session already emptied.
         return clearLocalSession(
           sessionEnded: state == .signedOut(sessionEnded: true), credentialIsMissing: true)
@@ -745,9 +747,7 @@ public final class SessionStore {
       failure = nil
       state = .signedIn(account)
     case .unauthorized:
-      if clearLocalSession(sessionEnded: true) {
-        failure = nil
-      }
+      _ = clearLocalSession(sessionEnded: true)
     case .unavailable:
       failure = .network
 

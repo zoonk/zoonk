@@ -505,7 +505,7 @@ private struct MockSpeakingView: View {
       ToolbarItem(placement: .principal) { MockClock(deadline: current.deadline) }
     }
     .deadline(current.deadline, run: run)
-    .fullScreenCover(item: $openTask) { task in
+    .presentsCover(item: $openTask) { task in
       ConversationScreen(conversationId: task.conversationId) {
         openTask = nil
       }

@@ -16,6 +16,7 @@ import {
 } from "@zoonk/ui/components/collapsible";
 import { useEscapeCancel } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { LessonIconImage } from "./lesson-icon";
@@ -70,7 +71,7 @@ function OpeningMapIdea({
       </CollapsibleTrigger>
       <CollapsibleContent>
         <p className="text-muted-foreground pb-4 text-sm wrap-anywhere @[16rem]/ideas:ps-11">
-          {idea.about}
+          {idea.about && keepSpacedMarks(idea.about)}
         </p>
       </CollapsibleContent>
     </Collapsible>

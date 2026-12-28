@@ -56,6 +56,45 @@ public enum RichTextTypography {
       }
   }
 
+  /// Main's angle quotes: words in «…» read as italics, without the marks. Code, and words already
+  /// in bold or italics, keep theirs.
+  public static func italicizingAngleQuotes(in text: AttributedString) -> AttributedString {
+    var result = AttributedString()
+    var rest = text[text.startIndex...]
+
+    while let open = rest.range(of: "«") {
+      guard let close = rest[open.upperBound...].range(of: "»") else {
+        break
+      }
+
+      let words = rest[open.upperBound..<close.lowerBound]
+      let shown = String(words.characters)
+      let isPlain = rest[open].runs.allSatisfy { $0.inlinePresentationIntent == nil }
+      let hasCode = words.runs.contains { $0.inlinePresentationIntent?.contains(.code) == true }
+
+      guard isPlain, !hasCode, !shown.contains("\n"), shown.contains(where: { !$0.isWhitespace })
+      else {
+        result += AttributedString(rest[..<open.upperBound])
+        rest = rest[open.upperBound...]
+        continue
+      }
+
+      var quoted = AttributedString(words)
+      while quoted.characters.first?.isWhitespace == true { quoted.characters.removeFirst() }
+      while quoted.characters.last?.isWhitespace == true { quoted.characters.removeLast() }
+
+      for run in quoted.runs {
+        quoted[run.range].inlinePresentationIntent =
+          (run.inlinePresentationIntent ?? []).union(.emphasized)
+      }
+
+      result += AttributedString(rest[..<open.lowerBound]) + quoted
+      rest = rest[close.upperBound...]
+    }
+
+    return result + AttributedString(rest)
+  }
+
   private static func groupingLongNumbers(_ text: String, locale: Locale) -> String {
     text.replacing(longNumber) { match in
       guard match.output.postalCode == nil,

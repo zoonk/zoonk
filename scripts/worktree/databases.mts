@@ -1,5 +1,6 @@
+import { glob } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { type DatabaseMode, isLinkedWorktree } from "../../packages/db/src/local-database-names.ts";
 import { getPnpmCommand } from "../dev/process.mts";
 import { localSource, ownDevelopmentDatabaseUrl } from "./environment.mts";
@@ -10,6 +11,7 @@ import {
   postgresEnvironment,
   query,
   run,
+  runStatements,
   sqlLiteral,
   withDatabaseLock,
   worktreeLock,
@@ -156,6 +158,40 @@ export function migrateDatabase({
   worktree: string;
 }): Promise<string> {
   return runDatabaseScript({ env: urlEnvironment(database), script: "src/migrate.ts", worktree });
+}
+
+async function readAppliedMigrations(source: URL): Promise<string[]> {
+  const read = (statement: string) =>
+    runStatements({ database: databaseName({ url: source }), source, statements: [statement] });
+
+  const table = await read("SELECT to_regclass('drizzle.__drizzle_migrations')");
+  return table ? (await read(`SELECT name FROM ${table}`)).split("\n").filter(Boolean) : [];
+}
+
+/**
+ * A branch older than `zoonk` can't use a copy of it: its seed and app don't know the newer
+ * migrations' columns and constraints, and a migration can't be taken back.
+ */
+export async function canCopy({
+  source,
+  worktree,
+}: {
+  source: URL;
+  worktree: string;
+}): Promise<boolean> {
+  if (!(await hasDatabase(source))) {
+    return false;
+  }
+
+  const [applied, known] = await Promise.all([
+    readAppliedMigrations(source),
+    Array.fromAsync(
+      glob("*/migration.sql", { cwd: join(worktree, "packages/db/src/migrations") }),
+      (file) => dirname(file),
+    ),
+  ]);
+
+  return applied.every((name) => known.includes(name));
 }
 
 /** The regular seed, then core's seed of Library courses and personas, whose plans need core's planner. */

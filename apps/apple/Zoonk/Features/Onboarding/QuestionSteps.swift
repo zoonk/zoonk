@@ -478,7 +478,7 @@ private struct CountryQuestion: View {
             .contentShape(.rect)
         }
         // On the row itself: a modifier on the Section reaches each of its rows, one sheet each.
-        .sheet(isPresented: $isPickingAnother) {
+        .presentsSheet(isPresented: $isPickingAnother) {
           if pickedInSheet {
             pickedInSheet = false
             focusedCountry = picked?.code

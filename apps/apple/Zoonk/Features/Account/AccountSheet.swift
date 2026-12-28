@@ -94,6 +94,7 @@ struct AccountSheet: View {
   @State private var path = [AccountDestination]()
   @State private var isBeside = false
   @State private var opensAt: AccountDestination?
+  @State private var signingOut = VisitRequest<AccountFailure>()
 
   /// `page` opens over the hub as if picked there, so back leads to the hub.
   init(signsIn: Bool = false, page: AccountPage? = nil, onSignedIn: (() -> Void)? = nil) {
@@ -144,7 +145,13 @@ struct AccountSheet: View {
     .onChange(of: session.state) { previous, state in
       reconcileNavigation(from: previous, to: state)
     }
+    .onVisitEnd { signingOut.leave() }
     .onChange(of: path) { previous, path in
+      // Alone, a page covers the settings list and its line.
+      if !isBeside, !path.isEmpty {
+        signingOut.leave()
+      }
+
       // Closing a deletion's result leaves nothing of the deleted account to show.
       if session.account == nil, previous.contains(where: \.isDeletion),
         !path.contains(where: \.isDeletion), previous.starts(with: path)
@@ -346,6 +353,7 @@ struct AccountSheet: View {
     SettingsHubView(
       account: account,
       sectionOpen: sectionOpen,
+      signingOut: signingOut,
       showHelp: { isFeedbackPresented = true },
       sendFeedback: { isPlainFeedbackPresented = true }
     )
@@ -439,6 +447,7 @@ private struct SettingsHubView: View {
 
   let account: CurrentAccount?
   let sectionOpen: AccountSectionOpen?
+  let signingOut: VisitRequest<AccountFailure>
   let showHelp: () -> Void
   let sendFeedback: () -> Void
 
@@ -589,9 +598,7 @@ private struct SettingsHubView: View {
       if account != nil, !isGuest {
         Section {
           BusyButton(isBusy: session.isWorking, isRow: true) {
-            Task {
-              await session.signOut()
-            }
+            signingOut.run { [session] in await session.signOut() }
           } label: {
             ListRow(
               LocalizedStringResource(
@@ -606,9 +613,9 @@ private struct SettingsHubView: View {
         }
       }
 
-      if session.failure != nil {
+      if let failure = signingOut.outcome ?? session.failure {
         Section {
-          AccountFailureMessage(failure: session.failure)
+          AccountFailureMessage(failure: failure, alignment: .leading)
         }
       }
     }

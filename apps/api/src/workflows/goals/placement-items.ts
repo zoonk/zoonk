@@ -11,6 +11,7 @@ import { settle } from "../_shared/workflow-report";
 import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { writeRequestedDrawings } from "./item-drawings";
 import { readItemGuideline } from "./read-item-guideline";
+import { prepareSkillExamFormatItems } from "./steps/exam-format-items-step";
 import { checkItemKeysStep } from "./steps/item-keys-step";
 import {
   type CheckedSkillItems,
@@ -182,10 +183,48 @@ async function preparePlacementBatch(
   });
 }
 
+/** The same writer a mock uses, so a Review asks the way the learner's exam does. */
+async function prepareExamBatch({
+  analytics,
+  quickFormat,
+  skills,
+  wait,
+  workflowRunId,
+}: PlacementBatch & { wait: CallWait }): Promise<string[]> {
+  const written = await Promise.all(
+    skills.map(async (skill) => {
+      const count = await prepareSkillExamFormatItems({
+        analytics,
+        count: skill.quickCount,
+        pick: {
+          answerFormat:
+            quickFormat === "trueFalse"
+              ? { entry: null, format: "trueFalse", options: null, select: null }
+              : { entry: null, format: "multipleChoice", options: null, select: 1 },
+          skill,
+          style: null,
+        },
+        review: true,
+        wait,
+        workflowRunId,
+      });
+
+      return count > 0 ? [skill.id] : [];
+    }),
+  );
+
+  return written.flat();
+}
+
+/** An exam's questions are the library's, so a company's own go to the writer that stores them as its. */
+function isExamBatch(skills: PlacementBatch["skills"]): boolean {
+  return skills.every((skill) => skill.exam?.blueprintId && !skill.contentOwner.organizationId);
+}
+
 export async function preparePlacementItems(
   request: PlacementItemsRequest,
 ): Promise<PlacementItemsWritten> {
-  const { analytics, later = false, workflowRunId } = request;
+  const { analytics, later = false, review = false, workflowRunId } = request;
   await ensureExamWords({ goalId: request.goalId });
   const { batches, prioritySkillIds, quickFormat } = await pickPlacementBatchesStep(request);
 
@@ -198,15 +237,17 @@ export async function preparePlacementItems(
 
   const results = await settle(
     "placementBatches",
-    batches.map((skills) =>
-      preparePlacementBatch({
+    batches.map((skills) => {
+      const batch = {
         analytics,
         quickFormat,
         skills,
         wait: getBatchWait({ batch: skills, later, priority }),
         workflowRunId,
-      }),
-    ),
+      };
+
+      return review && isExamBatch(skills) ? prepareExamBatch(batch) : preparePlacementBatch(batch);
+    }),
   );
 
   return countWritten({ batches, results });

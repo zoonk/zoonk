@@ -6,7 +6,7 @@ import { REAL_VOICE_CASES, REAL_VOICE_DIR } from "@/tasks/assess-pronunciation/r
 import { STUDENT_TRANSCRIBER } from "@zoonk/ai/_utils/ai-exit";
 // oxlint-disable-next-line eslint/no-restricted-imports -- Public recordings, sent the way a student's voice is: only to a provider that keeps nothing.
 import { runWithAiOpen } from "@zoonk/ai/ai-lock";
-import { checkLocalBudget } from "@zoonk/ai/local-spend/local-budget";
+import { localBranch, refuseLocalSpend } from "@zoonk/ai/local-spend/local-budget";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { followReading, listTextWords } from "@zoonk/core/schools/reading/follow-reading";
 import { chunk } from "@zoonk/utils/chunk";
@@ -52,10 +52,13 @@ async function hear({ file, language }: (typeof cases)[number]): Promise<string>
 }
 
 if (!values["dry-run"]) {
-  const overBudget = await checkLocalBudget({ needUsd: missing.length * USD_A_RECORDING });
+  const refusal = refuseLocalSpend({
+    branch: localBranch(),
+    needUsd: missing.length * USD_A_RECORDING,
+  });
 
-  if (overBudget) {
-    throw new Error(overBudget);
+  if (refusal) {
+    throw new Error(refusal);
   }
 
   await mkdir(path.dirname(values.heard), { recursive: true });

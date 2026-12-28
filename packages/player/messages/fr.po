@@ -534,7 +534,7 @@ msgstr "La ligne de sortie {line} devrait être vide, mais contient `{actual}`."
 #: src/activities/code-runner/use-run-words.tsx
 msgctxt "PC2VPH"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number with a decimal point: print it as a whole number."
-msgstr "La ligne de sortie {line} contient `{actual}`, mais `{expected}` est attendu. C’est le même nombre avec une virgule décimale : affiche-le sans décimales."
+msgstr "La ligne de sortie {line} contient `{actual}`, mais `{expected}` est attendu. C’est le même nombre avec une virgule décimale : affiche-le sans décimales."
 
 #: src/activities/code-runner/use-run-words.tsx
 msgctxt "2DoZH5"
@@ -2310,6 +2310,12 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Compris"
 
+#: src/lesson/drawn/drawn-explanation.tsx
+#: src/lesson/steps/example-line.tsx
+msgctxt "ziwOEf"
+msgid "Your example"
+msgstr "Ton exemple"
+
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
 msgid "Why that answer misses"
@@ -2588,11 +2594,6 @@ msgstr "Je sais déjà ça"
 msgctxt "m3JTpF"
 msgid "In practice"
 msgstr "En pratique"
-
-#: src/lesson/steps/example-line.tsx
-msgctxt "ziwOEf"
-msgid "Your example"
-msgstr "Ton exemple"
 
 #: src/lesson/steps/example-line.tsx
 msgctxt "gybrDm"

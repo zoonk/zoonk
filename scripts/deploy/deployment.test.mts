@@ -462,7 +462,7 @@ describe("preview course cache access", () => {
       .parse(sites);
 
     for (const env of [api, main, admin, sites]) {
-      expect(env).toMatchObject({ ...signedIn, BRAND_AI_PRICE: "2" });
+      expect(env).toMatchObject(signedIn);
     }
 
     expect(brands).toStrictEqual({
@@ -498,7 +498,6 @@ describe("preview course cache access", () => {
         expect(call.body.env).not.toHaveProperty("APP_CACHE_SECRET");
         expect(call.body.env).not.toHaveProperty("APP_FOLLOW_UP_SECRET");
         expect(call.body.env).not.toHaveProperty("BETTER_AUTH_SECRET");
-        expect(call.body.env).not.toHaveProperty("BRAND_AI_PRICE");
       }
     },
   );

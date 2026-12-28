@@ -5,10 +5,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  payingCompany,
-  setAiPrice,
-} from "../../../../../../packages/core/src/_test-utils/company-learner";
+import { payingCompany } from "../../../../../../packages/core/src/_test-utils/company-learner";
 import { openingsWorkflow } from "./openings-workflow";
 
 vi.mock(import("undici"), async (importOriginal) => ({
@@ -57,7 +54,6 @@ describe(openingsWorkflow, () => {
   const holds: (string | undefined)[] = [];
 
   beforeEach(() => {
-    setAiPrice();
     holds.length = 0;
 
     vi.mocked(readJobPosting).mockImplementation(async () => {

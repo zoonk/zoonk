@@ -102,8 +102,8 @@ describe(getGoalPath, () => {
       ],
     });
 
-    await settleItems({ ids: items.slice(0, 5).map((item) => item.id) });
-    await settleItems({ ids: [pick(items, 5).id], status: "skipped" });
+    await settleItems({ ids: items.slice(0, 4).map((item) => item.id) });
+    await settleItems({ ids: [pick(items, 4).id], status: "skipped" });
 
     const result = await getGoalPath(goal.id);
 
@@ -156,7 +156,7 @@ describe(getGoalPath, () => {
 
     expect(result.plan.skipped).toMatchObject({
       lessons: 1,
-      rows: [{ key: `lesson:${pick(items, 5).lessonId}`, kind: "lesson", lessons: 1 }],
+      rows: [{ key: `lesson:${pick(items, 4).lessonId}`, kind: "lesson", lessons: 1 }],
     });
   });
 
@@ -210,11 +210,12 @@ describe(getGoalPath, () => {
       "todo",
       "todo",
       "todo",
-      "writing",
     ]);
+
+    expect(first?.chapters[1]).toMatchObject({ far: true, lessonsTotal: 1, writing: true });
   });
 
-  it("marks one place: a chapter while its practice is due, then the fight that ends the stage", async () => {
+  it("marks one place: the chapter with a lesson left, then the fight that ends the stage", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, plan } = await pathGoalFixture({ chapters: [{ lessons: 9, title: "Stocks" }] });
@@ -228,11 +229,11 @@ describe(getGoalPath, () => {
       return { chapters: stage?.chapters.map(({ state }) => state), end: stage?.end?.state };
     };
 
-    await settleItems({ ids: idsOf("lesson") });
+    await settleItems({ ids: idsOf("lesson").slice(1) });
 
     await expect(readPlaces()).resolves.toStrictEqual({ chapters: ["current"], end: "todo" });
 
-    await settleItems({ ids: idsOf("practice") });
+    await settleItems({ ids: idsOf("lesson") });
 
     await expect(readPlaces()).resolves.toStrictEqual({ chapters: ["done"], end: "todo" });
   });

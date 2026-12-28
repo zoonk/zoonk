@@ -1,16 +1,10 @@
 import { chunk } from "@zoonk/utils/chunk";
 import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
-import {
-  type CutPathStage,
-  type LessonBlock,
-  isReached,
-  keepStages,
-  savedBlocks,
-} from "./keep-stages";
+import { type CutPathStage, type LessonBlock, isReached, keepStages } from "./keep-stages";
 import { type Slice, lessonBlocks, runsOf } from "./lesson-blocks";
 import { type Closer, type SavedStop, listOpeningChapters } from "./opening-chapters";
 import { orderStageChapters } from "./order-stage-chapters";
-import { hasMoreToAsk } from "./path-stages";
+import { isAllSkipped } from "./path-stages";
 
 const BLOCKS_PER_STAGE = 3;
 
@@ -70,7 +64,7 @@ function closerFor({
   stage,
 }: {
   block: LessonBlock<ChapterLesson>;
-  covered: readonly (readonly ChapterLesson[])[];
+  covered: readonly ChapterLesson[];
   kind: Closer["kind"];
   saved: Closer | undefined;
   stage: number;
@@ -78,7 +72,7 @@ function closerFor({
   const first = block.items[0];
   const keep = saved && (saved.started || saved.status !== "todo");
 
-  if (!first || (!hasMoreToAsk(covered) && !keep)) {
+  if (!first || (isAllSkipped(covered) && !keep)) {
     return null;
   }
 
@@ -88,7 +82,7 @@ function closerFor({
     firstLessonKey,
     key: kind === "boss" ? `boss:${stage}` : `${kind}:${firstLessonKey}`,
     kind,
-    status: closerStatus({ kind, lessons: covered.flat(), saved }),
+    status: closerStatus({ kind, lessons: covered, saved }),
   };
 }
 
@@ -160,36 +154,16 @@ type StageInput<Item> = {
 
 /**
  * Its lessons can come after someone started the first, so they join that stage instead of making
- * one more with a fight of its own. Only a practice already begun keeps its place.
+ * one more with a fight of its own.
  */
 function cutOneStage<Item extends ChapterLesson>({
   id,
   items,
-  saved,
 }: {
   id: number | null;
   items: readonly Slice<Item>[];
-  saved: readonly SavedStop[];
 }): CutPathStage<Item>[] {
-  const practices = new Map(
-    savedBlocks(saved).flatMap((block) =>
-      block.saved?.kind === "practice" && isReached(block.saved)
-        ? [[block.items.at(-1)?.key, block.saved] as const]
-        : [],
-    ),
-  );
-
-  const ends = items.flatMap((item, index) => (practices.has(item.key) ? [index + 1] : []));
-
-  const blocks = [...ends, items.length].flatMap((end, index) => {
-    const own = lessonBlocks(items.slice(ends[index - 1] ?? 0, end));
-
-    return own.map((lessons, place) => ({
-      items: lessons,
-      saved: place === own.length - 1 ? practices.get(lessons.at(-1)?.key) : undefined,
-    }));
-  });
-
+  const blocks = lessonBlocks(items).map((lessons) => ({ items: lessons }));
   return blocks.length > 0 ? [{ blocks, id }] : [];
 }
 
@@ -269,7 +243,7 @@ function buildStages<Item extends ChapterLesson>({
   });
 
   if (oneStage) {
-    return cutOneStage({ id: [...fixed][0] ?? null, items: ordered, saved });
+    return cutOneStage({ id: [...fixed][0] ?? null, items: ordered });
   }
 
   const levels = (rows: readonly Item[]) => runsOf(rows, (item) => item.courseLevel);
@@ -295,8 +269,36 @@ function buildStages<Item extends ChapterLesson>({
   );
 }
 
-function endsInFight(order: ChapterOrder): boolean {
-  return order.kind === "learn" ? !order.plays : order.kind === "exam" || order.kind === "mixed";
+/**
+ * What closes a block: the stage's fight, a unit's call, or an instrument's set to play. Any other
+ * block just ends, since its lessons are practice already.
+ */
+function getCloserKind({
+  isStageEnd,
+  isUnitEnd,
+  order,
+}: {
+  isStageEnd: boolean;
+  isUnitEnd: boolean;
+  order: ChapterOrder;
+}): Closer["kind"] | null {
+  switch (order.kind) {
+    case "exam":
+    case "mixed":
+      return isStageEnd ? "boss" : null;
+    case "language":
+      return isUnitEnd ? "checkpoint" : null;
+    case "learn":
+      if (order.plays) {
+        return "practice";
+      }
+
+      return isStageEnd ? "boss" : null;
+    case "explain":
+      return null;
+    default:
+      return order satisfies never;
+  }
 }
 
 export function cutPathStages<Item extends ChapterLesson>({
@@ -342,13 +344,23 @@ export function cutPathStages<Item extends ChapterLesson>({
 
     for (const block of blocks) {
       const first = block.items[0];
-      const unitEnd = first && last.get(chapterKey(first)) === block;
-      const fight = endsInFight(order) && block === blocks.at(-1);
-      const unitCloser = order.kind === "language" && unitEnd ? "checkpoint" : "practice";
-      const kind = fight ? "boss" : unitCloser;
-      const covered = fight ? blocks.map((own) => own.items) : [block.items];
-      const savedCloser = findSavedCloser({ block, fights, kind, stage: id });
-      const closer = closerFor({ block, covered, kind, saved: savedCloser, stage });
+
+      const kind = getCloserKind({
+        isStageEnd: block === blocks.at(-1),
+        isUnitEnd: first !== undefined && last.get(chapterKey(first)) === block,
+        order,
+      });
+
+      const closer =
+        kind &&
+        closerFor({
+          block,
+          covered: kind === "boss" ? blocks.flatMap((own) => own.items) : block.items,
+          kind,
+          saved: findSavedCloser({ block, fights, kind, stage: id }),
+          stage,
+        });
+
       result.blocks.push({ closer, items: block.items, number: index + 1, stage });
     }
   }

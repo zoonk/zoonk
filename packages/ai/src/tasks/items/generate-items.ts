@@ -38,9 +38,10 @@ const defaultModel = "openai/gpt-6.1-terra";
 
 /**
  * A mock must be as hard as the board's released questions: in the `generate-mock-items` eval (20
- * Nov 2026), Sol rated as hard as them in 11 of 12 runs and Terra in 5.
+ * Nov 2026), Sol rated as hard as them in 11 of 12 runs and Terra in 5. A Review's short exam questions
+ * use it too: a blind reader preferred its set to Terra's on all four topics (28 Dec 2026).
  */
-const mockModel = "openai/gpt-6.2-sol";
+const examModel = "openai/gpt-6.2-sol";
 
 /**
  * Typed, numeric, essay and spoken items skip the key solve, so their keys reach learners as
@@ -50,7 +51,7 @@ const mockModel = "openai/gpt-6.2-sol";
 const fallbackModels = ["google/gemini-helium"] as const;
 
 const DEFAULT_COUNT = 4;
-const MAX_COUNT = 10;
+const MAX_COUNT = 12;
 const DEFAULT_OPTION_COUNT = 4;
 
 export type ItemExamFormat = {
@@ -77,7 +78,8 @@ function describeEntry(entry: NumericEntry | null | undefined): string | null {
   return entry.kind === "decimals" ? `decimals: ${entry.places ?? 0}` : entry.kind;
 }
 
-type ItemPurpose = "practice" | "mock";
+/** A `review` of an exam asks its kind of question in about a minute; a mock asks it at full length. */
+type ItemPurpose = "practice" | "mock" | "review";
 
 /** The questions a first call asked to show with a drawing of one family, written in a second call. */
 export type ItemDrawing = { family: VisualFamily; readings: readonly string[] };
@@ -223,7 +225,7 @@ export async function generateItems(params: GenerateItemsParams) {
   const {
     analytics,
     format,
-    model = params.purpose === "mock" ? mockModel : defaultModel,
+    model = params.purpose === "mock" || params.purpose === "review" ? examModel : defaultModel,
     reasoning,
     serviceTier,
     useFallback = true,
@@ -260,6 +262,7 @@ export async function generateItems(params: GenerateItemsParams) {
       languageGoal: Boolean(params.targetLanguage),
       mock,
       numericEntry: format === "numeric" && describeEntry(params.examFormat?.entry) !== null,
+      oneMinute: params.purpose === "review" && Boolean(params.examFormat),
       severalPicks: format === "multipleChoice" && picksSeveral(params.examFormat),
       sources: Boolean(params.sources),
       usedSituations,

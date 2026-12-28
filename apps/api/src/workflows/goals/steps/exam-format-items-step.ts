@@ -90,12 +90,13 @@ export async function prepareSkillExamFormatItems({
   count = EXAM_FORMAT_ITEMS_PER_SKILL,
   pick,
   mock,
+  review,
   wait = "later",
   workflowRunId,
 }: Omit<ExamFormatWrite, "guideline"> & { count?: number; wait?: CallWait }): Promise<number> {
   const { skill } = pick;
   const guideline = await readItemGuideline({ analytics, skills: [skill], wait, workflowRunId });
-  const write = { analytics, guideline, mock, pick, wait, workflowRunId };
+  const write = { analytics, guideline, mock, pick, review, wait, workflowRunId };
   const first = await writeExamFormatItemsStep({ ...write, count });
 
   const written = await writeItemsWithDrawings({

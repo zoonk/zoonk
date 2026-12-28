@@ -26,6 +26,7 @@ struct AccountDeletionView: View {
   @State private var isPerformingDeletion = false
   @State private var pendingDeletion: PendingAccountDeletion?
   @State private var phase = AccountDeletionPhase.ready
+  @State private var request = VisitRequest<AccountFailure>()
 
   let email: String
   let hasAppleAccount: Bool
@@ -46,9 +47,7 @@ struct AccountDeletionView: View {
         titleVisibility: .visible
       ) {
         Button(role: .destructive) {
-          Task {
-            await performConfirmedDeletion()
-          }
+          request.run { await performConfirmedDeletion() }
         } label: {
           Text(
             "Delete account",
@@ -68,9 +67,7 @@ struct AccountDeletionView: View {
             .joined(separator: "\n\n"))
       }
       .loads(settings.webPlus, refreshable: false)
-      .onAppear {
-        session.clearFailure()
-      }
+      .onVisitEnd { request.leave() }
       .onChange(of: session.account?.user.id) { _, accountId in
         dismissStaleDeletion(accountId: accountId)
       }
@@ -96,9 +93,9 @@ struct AccountDeletionView: View {
       deletedData
       deletionActionSection
 
-      if session.failure != nil {
+      if let failure = request.outcome {
         Section {
-          AccountFailureMessage(failure: session.failure)
+          AccountFailureMessage(failure: failure, alignment: .leading)
         }
       }
     }
@@ -109,7 +106,7 @@ struct AccountDeletionView: View {
       deletedData
       emailReauthenticationSection
     } buttons: {
-      AccountFailureMessage(failure: code.displayedFailure(session.failure))
+      AccountFailureMessage(failure: code.displayedFailure(request.outcome))
       emailReauthenticationButtons
     }
     .onChange(of: code.normalized) {
@@ -249,9 +246,7 @@ struct AccountDeletionView: View {
         }
 
         BusyButton(isBusy: session.isWorking && !isPerformingDeletion) {
-          Task {
-            await sendEmailCode()
-          }
+          request.run { await sendEmailCode() }
         } label: {
           Text(
             "Send a new code",
@@ -262,9 +257,7 @@ struct AccountDeletionView: View {
         .disabled(isPerformingDeletion)
       } else {
         BusyButton(isBusy: session.isWorking) {
-          Task {
-            await sendEmailCode()
-          }
+          request.run { await sendEmailCode() }
         } label: {
           Text(
             "Send verification code",
@@ -425,14 +418,14 @@ struct AccountDeletionView: View {
   }
 
   private func showEmailReauthentication() {
-    session.clearFailure()
+    request.outcome = nil
     pendingDeletion = nil
     phase = .emailReauthentication
   }
 
-  private func performConfirmedDeletion() async {
+  private func performConfirmedDeletion() async -> AccountFailure? {
     guard let pendingDeletion, !isPerformingDeletion else {
-      return
+      return nil
     }
 
     isPerformingDeletion = true
@@ -450,7 +443,7 @@ struct AccountDeletionView: View {
       result = await session.deleteAccount()
     case .email:
       guard code.canSubmit, !session.isWorking else {
-        return
+        return nil
       }
 
       let submittedCode = code.normalized
@@ -458,32 +451,35 @@ struct AccountDeletionView: View {
         reauthorizedEmail: normalizedEmail,
         code: submittedCode)
 
-      if result == .failed {
-        code.recordFailure(session.failure, for: submittedCode)
+      if case .failed(let failure) = result {
+        code.recordFailure(failure, for: submittedCode)
       }
     }
 
-    apply(result)
+    return apply(result)
   }
 
-  private func sendEmailCode() async {
+  private func sendEmailCode() async -> AccountFailure? {
     guard
       session.account?.user.email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         == normalizedEmail
-    else { return }
+    else { return nil }
 
-    let didSendCode = await session.sendAccountDeletionEmailCode()
-
-    guard didSendCode else {
-      return
+    switch await session.sendAccountDeletionEmailCode() {
+    case .sent:
+      code = EmailVerificationCode()
+      hasSentCode = true
+      isCodeFocused = true
+    case .dropped:
+      break
+    case .failed(let failure):
+      return failure
     }
 
-    code = EmailVerificationCode()
-    hasSentCode = true
-    isCodeFocused = true
+    return nil
   }
 
-  private func apply(_ result: AccountDeletionResult) {
+  private func apply(_ result: AccountDeletionResult) -> AccountFailure? {
     switch result {
     case .deleted:
       phase = .deleted
@@ -491,10 +487,14 @@ struct AccountDeletionView: View {
       phase = .deletedWithManualAppleRevocation
     case .emailReauthenticationRequired:
       phase = .emailReauthentication
-    case .failed:
+    case .dropped:
       break
+    case .failed(let failure):
+      return failure
     case .signedOut:
       dismiss()
     }
+
+    return nil
   }
 }

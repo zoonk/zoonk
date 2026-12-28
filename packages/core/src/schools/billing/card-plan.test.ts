@@ -576,7 +576,7 @@ describe("a school that pays by card", () => {
   it("keeps the price it subscribed at when Stripe's changes, and a new school pays the new one", async () => {
     const before = await makeSchool({ place: "BR-SC" });
     const subscriptionId = await pay(before.schoolId, "school");
-    fake.sell("schools_school_monthly", { brl: 900, usd: 500 });
+    fake.prices.sell("schools_school_monthly", { brl: 900, usd: 500 });
     const after = await makeSchool({ place: "BR-SC" });
     await pay(after.schoolId, "school");
 
@@ -595,7 +595,7 @@ describe("a school that pays by card", () => {
   it("adds lessons at what they cost now, in the money it already pays", async () => {
     const { schoolId } = await makeSchool({ place: "BR-SC" });
     await pay(schoolId, "school");
-    fake.sell("schools_lessons_monthly", { brl: 1500, usd: 800 });
+    fake.prices.sell("schools_lessons_monthly", { brl: 1500, usd: 800 });
 
     await expect(readBill(schoolId)).resolves.toMatchObject({
       running: { amount: 800, upgrade: { dueNow: 2200, monthly: 3000 } },

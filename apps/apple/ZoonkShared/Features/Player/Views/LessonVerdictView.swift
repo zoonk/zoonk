@@ -891,7 +891,7 @@ private struct PracticeVerdictView: View {
       }
       VerdictExplainRow { explaining = true }
     }
-    .sheet(isPresented: $explaining) {
+    .presentsSheet(isPresented: $explaining) {
       VerdictExplainSheet(close: { explaining = false }) {
         LessonQuestionText(text: content.prompt)
         ForEach(assessment.points.indices, id: \.self) { index in

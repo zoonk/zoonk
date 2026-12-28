@@ -56,9 +56,10 @@ export const hookContentSchema = z.discriminatedUnion("variant", [
 ]);
 
 /**
- * Where an explanation shows its idea in daily life. `line` is the shared sentence every learner
- * reads unless one from their own life is ready. Lessons written before it have only `idea`, a hint
- * for the personal line that no learner reads.
+ * Where an explanation has room for a sentence from the learner's own life. `line` is the shared
+ * one every learner reads until theirs is ready; with only `idea`, what the sentence is about,
+ * nothing shows until then. A lesson taught on a drawing or a tool stores none: core gives its "what
+ * it's for" one as the lesson is read (`getExampleLineSlot`).
  */
 const exampleLineSlotSchema = z
   .object({ idea: explanationSchema.optional(), line: explanationSchema.optional() })

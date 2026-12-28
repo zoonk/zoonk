@@ -12,9 +12,6 @@ export type PreviewAccess = {
   followUpSecret: string;
 };
 
-/** Invented: what companies really pay is set in each project. Without one nobody can subscribe. */
-const PREVIEW_AI_PRICE = "2";
-
 /** One value every app of a preview works out alike, and no other preview has. */
 function previewSecret(use: string): string {
   return createHmac("sha256", requiredEnv("DATABASE_URL")).update(use).digest("hex");
@@ -104,11 +101,7 @@ export function getAppEnv({
   return {
     ...shared,
     ...(access
-      ? {
-          APP_FOLLOW_UP_SECRET: access.followUpSecret,
-          BETTER_AUTH_SECRET: access.authSecret,
-          BRAND_AI_PRICE: PREVIEW_AI_PRICE,
-        }
+      ? { APP_FOLLOW_UP_SECRET: access.followUpSecret, BETTER_AUTH_SECRET: access.authSecret }
       : {}),
     DATABASE_URL: withVerifiedCertificate(requiredEnv("DATABASE_URL")),
     DATABASE_URL_UNPOOLED: requiredEnv("DATABASE_URL_UNPOOLED"),

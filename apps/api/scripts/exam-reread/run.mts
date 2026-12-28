@@ -9,13 +9,13 @@ code and real models, on a copy of what production stores (read with your staff 
 included, and lists every stored fact each re-read would change, the levels and conventions it adds,
 the graph areas whose skills it changes and the asked subjects the graph still doesn't teach. A
 re-read costs about as much as one in production: around $1 to $2, and about $7 for one with long
-scanned PDFs.
+scanned PDFs, which a branch's own amount of paid AI doesn't cover.
 `;
 
 const MAX_RUNS = 5;
 
-/** A re-read with long scanned PDFs, the usage's costliest, since the launcher can't tell which. */
-const RUN_FORECAST_USD = 7;
+/** What most re-reads cost at most: the launcher can't tell which exam has long scanned PDFs. */
+const RUN_FORECAST_USD = 2;
 const USAGE_ERROR = 2;
 
 function readArguments() {
@@ -40,7 +40,7 @@ function readArguments() {
 const input = readArguments();
 
 if (input) {
-  process.exitCode = await runWithModels({
+  process.exitCode = runWithModels({
     env: {
       EXAM_REREAD_ID: input.examBlueprintId,
       EXAM_REREAD_OUT: input.out ? resolve(input.out) : "",
@@ -48,7 +48,6 @@ if (input) {
     },
     folder: "scripts/exam-reread",
     forecastUsd: RUN_FORECAST_USD * input.runs,
-    usually: " (most re-reads cost $1 to $2; long scanned PDFs about $7)",
   });
 } else {
   process.stderr.write(USAGE);

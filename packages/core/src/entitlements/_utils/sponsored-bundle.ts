@@ -1,6 +1,5 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { placeHolds } from "../../brands/billing/holds";
 import { listHoldAsks } from "./admit-sponsor";
 import { type EntitlementViewer } from "./entitlement-viewer";
@@ -27,7 +26,7 @@ export async function loadSponsoredUsage({
 }): Promise<SponsoredUsage | undefined> {
   const { isGuest, organizationId, userId } = viewer;
 
-  if (isGuest || readAiPrice() === null) {
+  if (isGuest) {
     return undefined;
   }
 
