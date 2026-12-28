@@ -285,6 +285,8 @@ extension NextLevelOffer {
 struct TodayActions: View {
   let next: GoalNext
   let busy: TodayGoalView.Tap?
+  /// Opening the next stop failed, so it can be tried again or skipped.
+  let failed: Bool
   let tap: (TodayGoalView.Tap) -> Void
 
   var body: some View {
@@ -308,7 +310,7 @@ struct TodayActions: View {
         .keyboardShortcut(.defaultAction)
         .disabled(busy != nil)
     } else {
-      if stop.isLongTask || stop.kind == .call, stop.canSkip {
+      if stop.isLongTask || stop.kind == .call || failed, stop.canSkip {
         button(.skip) {
           Text(
             "Skip", tableName: "Today",
@@ -320,7 +322,9 @@ struct TodayActions: View {
       }
 
       button(.main) {
-        if stop.status == .active {
+        if failed {
+          Text("Try again", tableName: "Today", comment: "Opens the day's next step again")
+        } else if stop.status == .active {
           Text("Continue", tableName: "Today", comment: "Continues today's session")
         } else {
           Text("Start", tableName: "Today", comment: "[start-button] Starts today's session")

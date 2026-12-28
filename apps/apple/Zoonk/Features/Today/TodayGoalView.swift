@@ -245,7 +245,7 @@ struct TodayGoalView: View {
         pressed: examOver.pressed, archive: { answerAfterExam(.archive) },
         keepStudying: { answerAfterExam(.keepStudying) })
     } else {
-      TodayActions(next: view.next, busy: busy, tap: act)
+      TodayActions(next: view.next, busy: busy, failed: failed == .main, tap: act)
     }
   }
 

@@ -14,6 +14,7 @@ import com.zoonk.android.feature.session.LessonLimitAction
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.OpeningWaitLine
 import com.zoonk.android.feature.session.PathStop
+import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.WaitState
 import com.zoonk.android.feature.session.isLong

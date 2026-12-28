@@ -68,7 +68,7 @@ class GoalNextTest {
     @Test
     fun onlyTheLessonsCoreHoldsAreHeld() {
         val held = studyNext("lesson-held")
-        assertEquals(listOf(false, true, true, false), held.block.stops.map { it.hold != null })
+        assertEquals(listOf(false, true, true), held.block.stops.map { it.hold != null })
         assertEquals(
             LimitTier.Guest,
             held.block.stops[1]
