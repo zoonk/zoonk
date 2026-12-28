@@ -773,6 +773,11 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Hilfe erhalten"
 
+#. Jobs that show a skill.
+msgctxt "BCQkf-"
+msgid "Jobs you used it in"
+msgstr "Jobs, in denen du es eingesetzt hast"
+
 #. A type of job.
 msgctxt "BIBiTH"
 msgid "Internship"

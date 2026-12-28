@@ -773,6 +773,11 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "도움 받기"
 
+#. Jobs that show a skill.
+msgctxt "BCQkf-"
+msgid "Jobs you used it in"
+msgstr "이 기술을 사용한 직장"
+
 #. A type of job.
 msgctxt "BIBiTH"
 msgid "Internship"
