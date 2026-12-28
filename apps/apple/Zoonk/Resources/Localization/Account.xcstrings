@@ -246,6 +246,9 @@
     },
     "Your page is public. Choose another name for it." : {
       "comment" : "This name can’t appear on a public page."
+    },
+    "Turn off Guided Access to continue with Google." : {
+      "comment" : "Tells the learner what to do when Google’s page can’t open because Guided Access, the iOS setting that keeps one app open, is on. Use Apple’s own name for it (Turkish: Denetimli Erişim)"
     }
   },
   "version" : "1.0"

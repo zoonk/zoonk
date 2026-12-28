@@ -96,11 +96,11 @@ function OwnMenu({ onOpen }: { onOpen: (opened: Opened) => void }) {
 function OwnBar({
   isEmpty,
   onOpen,
-  state,
+  page: { isReviewAsked, state },
 }: {
   isEmpty: boolean;
   onOpen: (opened: Opened) => void;
-  state: OwnPage["state"];
+  page: Pick<OwnPage, "isReviewAsked" | "state">;
 }) {
   const t = useExtracted();
 
@@ -108,7 +108,7 @@ function OwnBar({
     <BottomBar>
       <BottomBarActions>
         {state === "removed" ? (
-          <ReviewButton />
+          <ReviewButton isReviewAsked={isReviewAsked} />
         ) : (
           <EnterButton
             className="grow lg:grow-0"
@@ -271,7 +271,7 @@ function OwnScreen({ children, share }: { children: React.ReactNode; share: OwnS
           tabs={PERSON_TABS}
         />
         {isBusy && !section ? <CvReading cv={cv} /> : children}
-        {!isPublic && !isBusy && <OwnBar isEmpty={isEmpty} onOpen={setOpened} state={page.state} />}
+        {!isPublic && !isBusy && <OwnBar isEmpty={isEmpty} onOpen={setOpened} page={page} />}
       </Page>
       {isOver && <DropHere />}
       {opened && (

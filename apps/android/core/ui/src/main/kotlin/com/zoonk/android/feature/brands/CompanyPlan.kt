@@ -54,8 +54,11 @@ sealed interface CompanyPlanStop {
 @OptIn(SavedStateHandleSaveableApi::class)
 class CompanyPlanViewModel(
     handle: SavedStateHandle,
-    private val request: suspend (agreed: Boolean) -> WriteOutcome<CompanyPlanStart>,
+    private val request: suspend (agreed: Boolean, place: String?) -> WriteOutcome<CompanyPlanStart>,
 ) : ViewModel() {
+    /** The opening picked for a job in several places, kept while the learner is asked to accept what the company sees. */
+    private var place by handle.saveable(key = "place") { mutableStateOf<String?>(null) }
+
     /** The learner is asked to accept what the company sees. */
     var asksConsent by handle.saveable(key = "asksConsent") { mutableStateOf(false) }
         private set
@@ -71,13 +74,17 @@ class CompanyPlanViewModel(
     var isStarting by mutableStateOf(false)
         private set
 
-    fun start(agreed: Boolean = false) {
+    fun start(
+        agreed: Boolean = false,
+        place: String? = this.place,
+    ) {
         if (isStarting) return
         isStarting = true
+        this.place = place
         stopped.clear()
         val visited = visit.number
         viewModelScope.launch {
-            val outcome = request(agreed)
+            val outcome = request(agreed, place)
             isStarting = false
             when (outcome) {
                 is WriteOutcome.Done -> {

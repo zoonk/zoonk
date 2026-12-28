@@ -119,7 +119,7 @@ private fun Ask(
 ) {
     val id = request.id.toString()
     val ask = viewModel { AskViewModel(id, app.brandRequests, app.onboarding.generations, createSavedStateHandle()) }
-    val plan = viewModel { CompanyPlanViewModel(createSavedStateHandle()) { agreed -> app.brandRequests.start(id, agreed) } }
+    val plan = viewModel { CompanyPlanViewModel(createSavedStateHandle()) { agreed, _ -> app.brandRequests.start(id, agreed) } }
     val run by ask.run.collectAsStateWithLifecycle()
     LaunchedEffect(request.status, request.generationId) { ask.follow(request) }
     VisitOf(ask.visit)
@@ -132,15 +132,9 @@ private fun Ask(
             company = request.company.mark,
             onClose = navigator::closeTask,
         ) {
-            CompanyBox(
-                request.company.slug,
-                stringResource(R.string.brands_example, request.company.name),
-                app,
-                navigator,
-                sent = request,
-            ) { sent ->
+            ChangeRequestBox(request, app, navigator) { sent ->
                 navigator.closeTask()
-                navigator.open(AppRoute.Ask(sent))
+                navigator.open(sent)
             }
         }
         return

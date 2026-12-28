@@ -240,6 +240,9 @@ enum class DateStyle(
     /** "November", and "November 2025" once it isn't this year's: a month that heads a list of its days. */
     MonthName("LLLL", yearWhenAnotherYear = true),
 
+    /** "Nov", and "Nov 2025" once it isn't this year's. */
+    MonthShortName("LLL", yearWhenAnotherYear = true),
+
     MonthShort("yMMM"),
 
     Short("yMMMd"),

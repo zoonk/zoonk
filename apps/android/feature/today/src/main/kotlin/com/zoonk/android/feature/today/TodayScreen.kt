@@ -51,6 +51,7 @@ import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorWelcome
+import com.zoonk.android.feature.brands.FollowTarget
 import com.zoonk.android.feature.brands.route
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.onboarding.GoalError
@@ -316,7 +317,7 @@ private fun TodayRead(
                                 .collectShown()
                                 .value.value,
                         onOpenNews = { brand ->
-                            scope.launch { app.brands.openNews(brand.id) }
+                            scope.launch { app.brands.openNews(FollowTarget(brand.id, FollowTarget.Kind.Brand)) }
                             navigator.open(brand.route)
                         },
                     )

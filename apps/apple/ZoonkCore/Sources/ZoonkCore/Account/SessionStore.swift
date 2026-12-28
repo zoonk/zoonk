@@ -341,6 +341,8 @@ public final class SessionStore {
         return nil
       } catch GoogleAuthenticationError.canceled {
         return nil
+      } catch GoogleAuthenticationError.guidedAccess {
+        return .guidedAccess
       } catch {
         googleAuthentication.signOut()
         return getFailure(error)

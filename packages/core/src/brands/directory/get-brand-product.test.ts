@@ -58,7 +58,7 @@ describe(getBrandProduct, () => {
       courses: [{ id: course.id }, { id: guide.id }],
       howTo: [guide.id],
       line: "Sends an invoice in a minute.",
-      updates: [{ courseSlug: null, title: expect.stringContaining("Spring") }],
+      updates: [{ courseId: null, courseSlug: null, title: expect.stringContaining("Spring") }],
       uses: [
         { courseIds: [course.id], line: "Before it skips.", title: "Fix a chain" },
         { courseIds: [], line: null, title: "Ride quietly" },

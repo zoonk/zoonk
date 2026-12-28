@@ -134,9 +134,11 @@ class CatalogStore(
         }
 
     val search: KeyedResources<CatalogQuery, CatalogSearchResponse> =
-        cache.keyed(Audience.Everyone, maxAge = CATALOG_MAX_AGE, isEmpty = { it.courses.isEmpty() && it.chapters.isEmpty() }) { _, query ->
-            api.search(query.language, query.query)
-        }
+        cache.keyed(
+            Audience.Everyone,
+            maxAge = CATALOG_MAX_AGE,
+            isEmpty = { listOf(it.brands, it.products, it.courses, it.chapters).all(List<*>::isEmpty) },
+        ) { _, query -> api.search(query.language, query.query) }
 
     /** Appends the list's next page, as [appendNext] does. */
     suspend fun loadMore(list: CourseList): Boolean =

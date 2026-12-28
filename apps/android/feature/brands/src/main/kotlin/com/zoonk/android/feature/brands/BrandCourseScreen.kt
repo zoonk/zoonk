@@ -30,6 +30,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -96,7 +97,7 @@ private fun StartableCourse(
 ) {
     val plan =
         viewModel(key = "brand-course-${course.id}") {
-            CompanyPlanViewModel(createSavedStateHandle()) { agreed ->
+            CompanyPlanViewModel(createSavedStateHandle()) { agreed, _ ->
                 app.brandRequests.startCourse(brand.slug, course.id, agreed, link.language).also {
                     if (it is WriteOutcome.Done && it.value == CompanyPlanStart.CourseGone) app.brands.refreshCourse(link)
                 }
@@ -169,3 +170,6 @@ private fun Lessons(lessons: List<String>) =
             )
         }
     }
+
+@Composable
+internal fun RowNumber(index: Int) = Text(formatNumber((index + 1).toDouble(), currentLocale()), style = MaterialTheme.zoonkType.data)
