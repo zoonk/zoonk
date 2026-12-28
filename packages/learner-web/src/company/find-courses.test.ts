@@ -1,4 +1,5 @@
 import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { describe, expect, it } from "vitest";
 import { findCourses, indexCourses, listCourseTopics } from "./find-courses";
 
@@ -58,7 +59,9 @@ const COURSES = [
 ];
 
 const index = indexCourses({ courses: COURSES, topics: TOPICS });
-const find = (words: string) => findCourses({ index, words }).map(({ title }) => title);
+
+const find = (words: string) =>
+  findCourses({ index, language: "en", words }).map(({ title }) => title);
 
 describe(findCourses, () => {
   it("answers a whole sentence with the course about it, not with every course that says “your”", () => {
@@ -89,25 +92,55 @@ describe(findCourses, () => {
       topics: [],
     });
 
-    const titles = (words: string) => findCourses({ index: own, words }).map(({ title }) => title);
+    const titles = (words: string, language: SupportedLocale) =>
+      findCourses({ index: own, language, words }).map(({ title }) => title);
 
-    expect(titles("値段")).toStrictEqual(["値段の決め方"]);
-    expect(titles("nao preciso")).toStrictEqual(["Cobre sem vergonha"]);
+    expect(titles("値段", "ja")).toStrictEqual(["値段の決め方"]);
+    expect(titles("nao preciso", "pt")).toStrictEqual(["Cobre sem vergonha"]);
   });
 
-  it.each([
-    ["why does my lamp flicker", "Stop a lamp that flickers", "Hang a lamp from a hook"],
-    ["pulire il paralume", "Pulisci i paralumi di stoffa", "Appendi il lampadario"],
-    ["cartões para comprar", "Compre sem usar o cartão", "Guarde para viajar"],
-    ["복도가 어두워요", "밤에 복도를 밝히기", "전구를 갈기"],
-    ["wymiana żarówek", "Wymieniaj żarówki raz na lata", "Powieś żyrandol"],
-  ])("finds “%s” under other endings", (words, title, other) => {
+  it.each<[SupportedLocale, string, string, string]>([
+    ["en", "why does my lamp flicker", "Stop a lamp that flickers", "Hang a lamp from a hook"],
+    ["it", "pulire il paralume", "Pulisci i paralumi di stoffa", "Appendi il lampadario"],
+    ["pt", "cartões para comprar", "Compre sem usar o cartão", "Guarde para viajar"],
+    ["ko", "복도가 어두워요", "밤에 복도를 밝히기", "전구를 갈기"],
+    ["pl", "wymiana żarówek", "Wymieniaj żarówki raz na lata", "Powieś żyrandol"],
+  ])("in %s, finds “%s” under other endings", (language, words, title, other) => {
     const own = indexCourses({
       courses: [other, title].map((name) => course({ title: name })),
       topics: [],
     });
 
-    expect(findCourses({ index: own, words })[0]).toMatchObject({ title });
+    expect(findCourses({ index: own, language, words })[0]).toMatchObject({ title });
+  });
+
+  it.each<[SupportedLocale, string, string]>([
+    ["en", "AI", "Write with AI"],
+    ["en", "Go", "Build servers in Go"],
+    ["en", "car", "Repair a car"],
+    ["fr", "car", "Louer un car"],
+    ["fr", "C++", "Les pointeurs en C++"],
+    ["en", "learn C#", "Classes in C#"],
+  ])("in %s, finds a course about “%s”", (language, words, title) => {
+    const own = indexCourses({
+      courses: ["How to sing", "Drawing in C", title].map((name) => course({ title: name })),
+      topics: [],
+    });
+
+    expect(findCourses({ index: own, language, words }).map((found) => found.title)).toStrictEqual([
+      title,
+    ]);
+  });
+
+  it("finds a word inside a sentence's small words only where it's whole", () => {
+    const own = indexCourses({
+      courses: [course({ title: "Rest after a run" }), course({ title: "Aftercare for tattoos" })],
+      topics: [],
+    });
+
+    expect(
+      findCourses({ index: own, language: "en", words: "aftercare" }).map(({ title }) => title),
+    ).toStrictEqual(["Aftercare for tattoos"]);
   });
 
   it("still finds what most of a page is about", () => {
@@ -118,8 +151,11 @@ describe(findCourses, () => {
       topics: [],
     });
 
-    expect(findCourses({ index: own, words: "my gym" })).toHaveLength(4);
-    expect(findCourses({ index: own, words: "learn to play the guitar" })).toStrictEqual([]);
+    expect(findCourses({ index: own, language: "en", words: "my gym" })).toHaveLength(4);
+
+    expect(
+      findCourses({ index: own, language: "en", words: "learn to play the guitar" }),
+    ).toStrictEqual([]);
   });
 });
 

@@ -1,4 +1,5 @@
 import { type BrandCourse, type BrandTopic } from "@zoonk/core/brands/directory/contract";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { FILLER_WORDS } from "./filler-words";
 
@@ -78,13 +79,23 @@ const HANGUL = /^\p{Script=Hangul}/u;
 
 const wordSegmenter = new Intl.Segmenter(undefined, { granularity: "word" });
 
-/** The words that say what a text is about, or all of them when none does. */
+/** "C++" and "C#" are one word each, and neither is "C". */
+function joinSymbols(text: string): string {
+  return text.replaceAll(/(?<=[\p{L}\p{N}])[#+]+(?![\p{L}\p{N}])/gu, (symbols) =>
+    symbols.replaceAll("+", "plus").replaceAll("#", "sharp"),
+  );
+}
+
 function toWords(text: string): string[] {
-  const words = [...wordSegmenter.segment(normalizeString(text))]
+  return [...wordSegmenter.segment(joinSymbols(normalizeString(text)))]
     .filter(({ isWordLike }) => isWordLike)
     .map(({ segment }) => segment);
+}
 
-  const telling = words.filter((word) => !FILLER_WORDS.has(word));
+/** The words of a sentence that say what it's about, or all of them when none does. */
+function toTellingWords(text: string, fillers: ReadonlySet<string>): string[] {
+  const words = toWords(text);
+  const telling = words.filter((word) => !fillers.has(word));
   return telling.length > 0 ? telling : words;
 }
 
@@ -101,18 +112,25 @@ function countShared(one: string, other: string): number {
 
 /**
  * "pri" finds "price" while it's typed, "cakes" finds "cake", and "cartões" finds "cartão". A short
- * word that's finished, such as "sol", finds only itself, never the start of "solution".
+ * word that's finished, such as "sol", finds only itself, never the start of "solution". A filler is
+ * found only as it's written, so "aftercare" isn't in every course that says "after".
  */
 function isSameWord({
+  fillers,
   isFinished,
   typed,
   written,
 }: {
+  fillers: ReadonlySet<string>;
   isFinished: boolean;
   typed: string;
   written: string;
 }): boolean {
-  if (written === typed || (!isFinished && written.startsWith(typed))) {
+  if (written === typed || fillers.has(written)) {
+    return written === typed;
+  }
+
+  if (!isFinished && written.startsWith(typed)) {
     return true;
   }
 
@@ -148,16 +166,20 @@ const TITLE_WEIGHT = 2;
  */
 export function findCourses({
   index,
+  language,
   words,
 }: {
   index: readonly IndexedCourse[];
+  /** The one the page is read in. */
+  language: SupportedLocale;
   words: string;
 }): BrandCourse[] {
-  const typed = [...new Set(toWords(words))];
+  const fillers = FILLER_WORDS[language];
+  const typed = [...new Set(toTellingWords(words, fillers))];
 
   const has = (written: readonly string[], word: string, place: number) =>
     written.some((entry) =>
-      isSameWord({ isFinished: place < typed.length - 1, typed: word, written: entry }),
+      isSameWord({ fillers, isFinished: place < typed.length - 1, typed: word, written: entry }),
     );
 
   const weights = typed.map((word, place) => {
