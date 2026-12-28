@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "2f3c4283-b7af-4f15-b315-389b1e93e2ac",
+  "id": "495010aa-5c3a-48ed-8015-195aa7791d2a",
   "prevIds": [
     "b14e9a7e-66a0-4460-a1ab-49e7c771e1b1"
   ],
@@ -676,9 +676,9 @@
         "name": "links",
         "type": "text",
         "typeSchema": null,
-        "notNull": true,
+        "notNull": false,
         "dimensions": 1,
-        "default": "'{}'",
+        "default": null,
         "generated": null,
         "identity": null,
         "entityType": "columns"

@@ -45,7 +45,7 @@ CREATE TABLE "product_words" (
 );
 ALTER TABLE "academy_courses" DROP CONSTRAINT "academy_courses_shelf_id_fkey";
 DROP INDEX "academy_courses_shelf_id_position_idx";
-ALTER TABLE "organizations" ADD COLUMN "links" text[] DEFAULT '{}'::text[] NOT NULL;
+ALTER TABLE "organizations" ADD COLUMN "links" text[];
 ALTER TABLE "courses" ADD COLUMN "brand_topic_id" uuid;
 ALTER TABLE "products" ADD COLUMN "position" smallint;
 CREATE INDEX "brand_topics_organization_id_position_idx" ON "brand_topics" ("organization_id","position");
@@ -129,3 +129,81 @@ INSERT INTO follows (user_id, organization_id, followed_at, seen_at)
 SELECT kept.user_id, handover.hidden_id, kept.followed_at, kept.news_seen_at
 FROM brand_handover_agreements kept JOIN brand_handovers handover ON handover.id = kept.handover_id
 WHERE kept.followed_at IS NOT NULL;
+
+-- The page's history says the same in the new shapes, so an old change can still be read and undone.
+UPDATE content_fixes fix SET changes = moved.changes
+FROM (
+  SELECT stored.id, jsonb_agg(part.change ORDER BY listed.place, part.rank, part.change ->> 'id') AS changes
+  FROM content_fixes stored
+  CROSS JOIN LATERAL jsonb_array_elements(stored.changes) WITH ORDINALITY listed (change, place)
+  LEFT JOIN brand_pages page
+    ON listed.change ->> 'model' = 'BrandPage' AND page.id::text = listed.change ->> 'id'
+  CROSS JOIN LATERAL (
+    SELECT field IS NOT NULL AS found, field -> 'before' AS before, field -> 'after' AS after
+    FROM (SELECT 1) one
+    LEFT JOIN LATERAL jsonb_array_elements(
+      CASE WHEN listed.change ->> 'model' = 'BrandPage' THEN listed.change -> 'fields' ELSE '[]' END
+    ) field ON field ->> 'field' = 'productLines'
+  ) lines
+  CROSS JOIN LATERAL (
+    -- What isn't about products, under its new name.
+    SELECT 0 AS rank, CASE
+      WHEN listed.change ->> 'model' = 'AcademyShelf' AND listed.change ->> 'op' = 'setCourses'
+        THEN listed.change || jsonb_build_object('model', 'BrandPage', 'id', stored.unit_id)
+      WHEN listed.change ->> 'model' = 'AcademyShelf'
+        THEN listed.change || jsonb_build_object('model', 'BrandTopic')
+      WHEN lines.found THEN jsonb_set(listed.change, '{fields}', (
+        SELECT COALESCE(jsonb_agg(field), '[]') FROM jsonb_array_elements(listed.change -> 'fields') field
+        WHERE field ->> 'field' <> 'productLines'
+      ))
+      ELSE listed.change
+    END AS change
+    UNION ALL
+    SELECT 1, jsonb_build_object(
+      'model', 'ProductWord', 'op', 'set', 'id', product.id, 'roots', '{}'::jsonb,
+      'fields', jsonb_build_array(jsonb_build_object(
+        'field', page.language,
+        'before', CASE WHEN product.was IS NOT NULL
+          THEN jsonb_build_object('about', NULL, 'line', product.was) END,
+        'after', CASE WHEN product.said IS NOT NULL
+          THEN jsonb_build_object('about', NULL, 'line', product.said) END
+      ))
+    )
+    FROM (
+      SELECT COALESCE(was.entry ->> 'productId', said.entry ->> 'productId') AS id,
+        was.entry ->> 'line' AS was, said.entry ->> 'line' AS said
+      FROM jsonb_array_elements(CASE WHEN lines.found THEN lines.before ELSE '[]' END) was (entry)
+      FULL JOIN jsonb_array_elements(CASE WHEN lines.found THEN lines.after ELSE '[]' END) said (entry)
+        ON was.entry ->> 'productId' = said.entry ->> 'productId'
+    ) product
+    WHERE page.id IS NOT NULL AND product.was IS DISTINCT FROM product.said
+    UNION ALL
+    SELECT 2, jsonb_build_object(
+      'model', 'BrandPage', 'op', 'setProducts', 'id', page.id, 'roots', '{}'::jsonb,
+      'fields', jsonb_build_array(jsonb_build_object(
+        'field', 'setProducts', 'before', kept.before, 'after', kept.after
+      ))
+    )
+    FROM (
+      SELECT jsonb_agg(was.entry -> 'productId' ORDER BY was.place) AS before,
+        jsonb_agg(was.entry -> 'productId' ORDER BY said.place) AS after
+      FROM jsonb_array_elements(CASE WHEN lines.found THEN lines.before ELSE '[]' END)
+        WITH ORDINALITY was (entry, place)
+      JOIN jsonb_array_elements(CASE WHEN lines.found THEN lines.after ELSE '[]' END)
+        WITH ORDINALITY said (entry, place)
+        ON was.entry ->> 'productId' = said.entry ->> 'productId'
+    ) kept
+    WHERE page.id IS NOT NULL AND kept.before <> kept.after
+  ) part
+  WHERE EXISTS (
+    SELECT 1 FROM jsonb_array_elements(stored.changes) named (change)
+    WHERE named.change ->> 'model' = 'AcademyShelf' OR (
+      named.change ->> 'model' = 'BrandPage'
+      AND named.change -> 'fields' @> '[{"field": "productLines"}]'
+    )
+  )
+  -- A change of nothing but the products' lines is only told by them.
+  AND part.change -> 'fields' IS DISTINCT FROM '[]'::jsonb
+  GROUP BY stored.id
+) moved
+WHERE moved.id = fix.id;
