@@ -138,7 +138,15 @@ export const seeRoom = defineSchoolRead({
     const subjects = await db.query.classSubjects.findMany({
       orderBy: { id: "asc" },
       where: { classId },
-      with: { assignments: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } },
+      with: {
+        assignments: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } },
+        sessions: {
+          columns: { id: true },
+          limit: 1,
+          orderBy: { id: "asc" },
+          where: { state: "taught" },
+        },
+      },
     });
 
     const own = orderSubjects(subjects, given.rules).filter(({ id }) => isTheirs(id));
@@ -155,7 +163,8 @@ export const seeRoom = defineSchoolRead({
 
     const subject =
       own.find(({ id }) => id === asked) ??
-      following.find(({ assignments }) => assignments.length > 0) ??
+      // Then one the class has begun.
+      following.find(({ assignments, sessions }) => assignments.length + sessions.length > 0) ??
       following[0] ??
       own[0];
 

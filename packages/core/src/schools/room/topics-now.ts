@@ -14,8 +14,8 @@ function listOfficialTopics({ curriculum, gradeKey, subjectKey }: OfficialCourse
 }
 
 /**
- * The official topics a class is at, the one it had last and then the next ones. With nothing taught or planned
- * yet, it's at the first.
+ * The official topics of a class, from the one it had last to the next ones, and then back through the ones before.
+ * With nothing taught or planned yet, it's at the first.
  */
 export async function listTopicsNow({
   courses,
@@ -35,7 +35,7 @@ export async function listTopicsNow({
       0,
     );
 
-    return topics.slice(at, at + MOST_LOOKED_AT);
+    return [...topics.slice(at), ...topics.slice(0, at).toReversed()].slice(0, MOST_LOOKED_AT);
   });
 }
 

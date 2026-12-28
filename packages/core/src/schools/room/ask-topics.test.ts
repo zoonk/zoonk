@@ -20,20 +20,8 @@ describe("asking a class nobody gave a course", () => {
     const classSubjectId = await followCurriculum(school, { curriculum });
     const [first = "", second = "", third = ""] = itemIds;
 
-    await changeSharedLibrary((db) =>
-      db
-        .insert(tables.curriculumItemSkills)
-        .values({ itemId: first, linkedBy: "test", share: 1, skillId: school.skillId })
-        .returning(),
-    );
-
     await signInToSchool(teacher);
     const open = () => ready(getRoom({ classId: school.classId("6A"), classSubjectId }));
-
-    await expect(open()).resolves.toMatchObject({
-      set: { questions: expect.any(Array) as unknown[], skillId: school.skillId },
-      topics: [],
-    });
 
     await school.within((db) =>
       db
@@ -48,10 +36,22 @@ describe("asking a class nobody gave a course", () => {
         .returning(),
     );
 
-    // The class went past it, and nobody has written a question about what it's at.
+    // With no question yet about any of them, each is a lesson to have written.
     await expect(open()).resolves.toMatchObject({
       set: null,
-      topics: [{ id: second }, { id: third }],
+      topics: [{ id: second }, { id: third }, { id: first }],
+    });
+
+    await changeSharedLibrary((db) =>
+      db
+        .insert(tables.curriculumItemSkills)
+        .values({ itemId: first, linkedBy: "test", share: 1, skillId: school.skillId })
+        .returning(),
+    );
+
+    await expect(open()).resolves.toMatchObject({
+      set: { questions: expect.any(Array) as unknown[], skillId: school.skillId },
+      topics: [],
     });
   });
 });
