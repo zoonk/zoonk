@@ -11,6 +11,7 @@ import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storedAt, toGetResult } from "../../_test-utils/blob-uploads";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { removePageRow } from "../profile/remove";
 import { getPublicPerson } from "../public/get-public-person";
 import { type PictureTarget, removePagePicture, savePagePicture } from "./save-picture";
 
@@ -189,6 +190,20 @@ describe(savePagePicture, () => {
 
     await expect(readImage(person.id)).resolves.not.toBeNull();
     await expect(getPublicPerson(person.username)).resolves.toMatchObject({ photoUrl: null });
+  });
+
+  it("deletes a project's picture with the project", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    const { id } = await projectFixture({ userId: person.id });
+    const pathname = await sendPicture(person.id);
+    await savePagePicture({ pathname, target: { id, kind: "project" } });
+
+    expect(publicFiles.size).toBe(1);
+
+    await removePageRow({ id, section: "projects" });
+
+    expect(publicFiles.size).toBe(0);
   });
 
   it("deletes a picture its owner takes off", async () => {

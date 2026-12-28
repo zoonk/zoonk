@@ -1,6 +1,5 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { deletePagePictures } from "@zoonk/auth/user-blobs";
 import {
   type Filter,
   type Report,
@@ -201,8 +200,8 @@ async function dropPictureAddresses(tx: TransactionClient, userId: string): Prom
 }
 
 /**
- * Takes someone's whole page away from everyone but them, and deletes its pictures, whose addresses
- * people may have kept. They read why, and can ask staff to look again.
+ * Takes someone's whole page away from everyone but them. The notice it owes deletes its pictures,
+ * whose addresses people may have kept. They read why, and can ask staff to look again.
  */
 export async function takeDownPersonPage({
   approval,
@@ -252,7 +251,6 @@ export async function takeDownPersonPage({
 
   revalidateCacheTags([getUserSessionCacheTag(personId)]);
   await expirePage({ userId: personId });
-  await deletePagePictures(personId);
   return { status: "done" };
 }
 

@@ -12,6 +12,7 @@ import { followPerson, getPersonTie } from "../following/follow-person";
 import { listFollowedPeople } from "../following/list-followed-people";
 import { getOwnPage } from "../profile/get-own-page";
 import { getPublicPerson } from "../public/get-public-person";
+import { deliverPageNotice } from "../publish/page-notice";
 import { blockPerson, listBlockedPeople, unblockPerson } from "./block";
 import { withoutHidden } from "./hidden-people";
 import { type ReportTarget, askForPageReview, reportPage } from "./report";
@@ -117,6 +118,36 @@ describe(blockPerson, () => {
   });
 });
 
+function stored({ uploadedAt, url }: { uploadedAt: Date; url: string }) {
+  return { downloadUrl: url, etag: "", pathname: url, size: 1, uploadedAt, url };
+}
+
+/** The notice the takedown owes, as the API delivers it. A picture its owner added since stays. */
+async function expectOldPicturesDeleted({ personId, photo }: { personId: string; photo: string }) {
+  vi.stubEnv("APP_CACHE_SECRET", "secret");
+  vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(null, { status: 200 })),
+  );
+
+  vi.mocked(list).mockResolvedValue({
+    blobs: [
+      stored({ uploadedAt: new Date("2026-01-01"), url: photo }),
+      stored({ uploadedAt: new Date("2099-01-01"), url: `${photo}?added-later` }),
+    ],
+    hasMore: false,
+  });
+
+  await deliverPageNotice(personId);
+
+  expect(del).toHaveBeenCalledExactlyOnceWith([photo]);
+
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+}
+
 describe("what staff do about a page", () => {
   it("takes it down with its pictures, tells its owner why, and puts it back when they ask", async () => {
     const person = await personFixture({ profile: { showsPhoto: true } });
@@ -126,20 +157,6 @@ describe("what staff do about a page", () => {
 
     mockSession(null);
     await report({ kind: "project", projectId: project.id, username: person.username });
-
-    vi.mocked(list).mockResolvedValue({
-      blobs: [
-        {
-          downloadUrl: photo,
-          etag: "",
-          pathname: photo,
-          size: 1,
-          uploadedAt: new Date(),
-          url: photo,
-        },
-      ],
-      hasMore: false,
-    });
 
     const { key, user: staff } = await signInStaffWithPasskey();
     const personId = person.id;
@@ -155,7 +172,8 @@ describe("what staff do about a page", () => {
     );
 
     await expect(getPublicPerson(person.username)).resolves.toBeNull();
-    expect(del).toHaveBeenCalledWith([photo]);
+
+    await expectOldPicturesDeleted({ personId, photo });
 
     await expect(
       db.query.reports.findFirst({ where: { projectId: project.id } }),

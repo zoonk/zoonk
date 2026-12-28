@@ -21,7 +21,10 @@ vi.mock("./providers/apple-revocation", () => ({
   revokeStoredAppleAuthorization: mocks.revokeStoredAppleAuthorization,
 }));
 
-vi.mock("@vercel/blob", () => ({ del: vi.fn(), list: vi.fn() }));
+vi.mock("@vercel/blob", () => ({
+  del: vi.fn(),
+  list: vi.fn(async () => ({ blobs: [], hasMore: false })),
+}));
 
 vi.mock("./stripe/client", () => ({
   stripeClient: { subscriptions: { cancel: mocks.cancelStripeSubscription } },

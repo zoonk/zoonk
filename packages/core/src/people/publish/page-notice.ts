@@ -1,4 +1,5 @@
 import "server-only";
+import { deletePagePictures } from "@zoonk/auth/user-blobs";
 import { type TransactionClient, db } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { notifyPersonTags } from "../../cache/revalidate-course-content";
@@ -69,9 +70,24 @@ export async function expirePage({ userId }: { userId: string }): Promise<void> 
   revalidateCacheTags(await readPageTags(userId));
 }
 
-/** Internal, for the follow-ups workflow. Throws until every app answers. */
+/** The pictures a page had when staff took it down. Its owner may add others, which stay. */
+async function deleteRemovedPictures(userId: string): Promise<void> {
+  const profile = await db.query.profiles.findFirst({
+    columns: { removedAt: true },
+    where: { removedAt: { isNotNull: true }, userId },
+  });
+
+  if (profile?.removedAt) {
+    await deletePagePictures(userId, { before: profile.removedAt });
+  }
+}
+
+/**
+ * Internal, for the follow-ups workflow, which only the API runs: it alone reaches the pictures'
+ * store. Throws until the pictures are gone and every app answers.
+ */
 export async function deliverPageNotice(userId: string): Promise<void> {
   const tags = await readPageTags(userId);
   revalidateCacheTags(tags);
-  await notifyPersonTags(tags);
+  await Promise.all([notifyPersonTags(tags), deleteRemovedPictures(userId)]);
 }
