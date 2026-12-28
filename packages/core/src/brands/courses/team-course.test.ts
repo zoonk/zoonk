@@ -89,6 +89,7 @@ const NO_TEAM_WORDS: Record<string, readonly string[]> = {
     "learning_events.content_ids",
     "learning_events.place",
     "memory_facts.source_ref",
+    "skill_tests.questions",
     "sources.reuse_policy",
   ],
   "What they wrote, answered or uploaded": [
