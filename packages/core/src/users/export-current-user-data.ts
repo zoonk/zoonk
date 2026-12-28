@@ -52,6 +52,7 @@ function loadLearnerModel(userId: string) {
     db.query.mistakePracticeRounds.findMany({ orderBy: byCreation, where: { userId } }),
     db.query.milestones.findMany({ orderBy: { earnedAt: "asc" }, where: { userId } }),
     db.query.certificates.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.skillTests.findMany({ orderBy: { startedAt: "asc" }, where: { userId } }),
   ]);
 }
 
@@ -71,7 +72,7 @@ export async function exportCurrentUserData() {
     goals,
     [progress, dailyProgress, learningEvents],
     attempts,
-    [skills, mistakes, mistakePracticeRounds, milestones, certificates],
+    [skills, mistakes, mistakePracticeRounds, milestones, certificates, skillTests],
     memory,
     feedbackMessages,
     buddy,
@@ -152,7 +153,7 @@ export async function exportCurrentUserData() {
     feedback: { messages: feedbackMessages },
     goals,
     language,
-    learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skills },
+    learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skillTests, skills },
     memory,
     newsletter: newsletter ?? null,
     profile,

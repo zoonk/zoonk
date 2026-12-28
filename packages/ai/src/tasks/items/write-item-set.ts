@@ -55,7 +55,7 @@ export type WriteItemSetParams = {
   skills: ItemSetSkill[];
   format: ItemSetFormat;
   questionCount: number;
-  mockOnly?: boolean;
+  heldFor?: "mock" | "test" | null;
   language: string;
   /** The country the skills are set in; null is the language's own. */
   country: string | null;
@@ -237,7 +237,7 @@ export async function writeItemSet(params: WriteItemSetParams) {
   const { provenance, result } = await runObjectTask<SetOutput>({
     analytics,
     fallbackModels,
-    libraryInput: !params.mockOnly,
+    libraryInput: !params.heldFor,
     model,
     reasoning,
     schema: buildSchema(params),

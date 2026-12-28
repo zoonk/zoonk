@@ -34,6 +34,7 @@ export * from "./progress";
 export * from "./saved-lessons";
 export * from "./saved-mind-maps";
 export * from "./skills";
+export * from "./skill-tests";
 export * from "./sources";
 export * from "./staff-jobs";
 export * from "./stats";

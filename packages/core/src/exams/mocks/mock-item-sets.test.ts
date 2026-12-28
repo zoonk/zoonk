@@ -49,7 +49,7 @@ async function setsSetup() {
   const set = await itemSetFixture({
     content: { source: "A town paper.", text: PASSAGE, title: "Sunday openings" },
     examBlueprintId: blueprint.id,
-    mockOnly: true,
+    heldFor: "mock",
   });
 
   const inSet = await Promise.all(
@@ -57,7 +57,7 @@ async function setsSetup() {
       itemFixture({
         content: choiceItemContent(`On the text, question ${setPosition + 1}?`),
         examBlueprintId: blueprint.id,
-        mockOnly: true,
+        heldFor: "mock",
         setId: set.id,
         setPosition,
         skillId: skill.id,

@@ -145,6 +145,7 @@ const MODEL_NAMES = {
   sharedGrades: "SharedGrade",
   skillOutlineAsks: "SkillOutlineAsk",
   skillPrerequisites: "SkillPrerequisite",
+  skillTests: "SkillTest",
   skills: "Skill",
   sourceChangeNotices: "SourceChangeNotice",
   sourceLookups: "SourceLookup",

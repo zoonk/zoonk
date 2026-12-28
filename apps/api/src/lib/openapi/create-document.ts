@@ -85,6 +85,7 @@ import { reviewFlagPaths } from "./paths/review-flags";
 import { savedLessonPaths } from "./paths/saved-lessons";
 import { sessionPaths } from "./paths/sessions";
 import { skillOutlinePaths } from "./paths/skill-outlines";
+import { skillTestPaths } from "./paths/skill-tests";
 import { speechClipPaths } from "./paths/speech-clips";
 import { spokenTakePaths } from "./paths/spoken-takes";
 import { staffPaths } from "./paths/staff";
@@ -207,6 +208,7 @@ const paths = withOperationDefaultsForPaths({
   ...tagPaths("Subscriptions", subscriptionPaths),
   ...learnViewPaths,
   ...tagPaths("Learner", placementPaths),
+  ...tagPaths("Learner", skillTestPaths),
   ...tagPaths("Learner", testOutPaths),
   ...tagPaths("Goals", goalPaths),
   ...goalMapPaths,

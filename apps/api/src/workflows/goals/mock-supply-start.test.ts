@@ -38,7 +38,7 @@ async function writeRequestedPaper(goalId: string, userId: string) {
     .mockImplementation(async ({ count = 0, pick }) => {
       await Promise.all(
         Array.from({ length: count }, () =>
-          itemFixture({ examBlueprintId, mockOnly: true, skillId: pick.skill.id }),
+          itemFixture({ examBlueprintId, heldFor: "mock", skillId: pick.skill.id }),
         ),
       );
 
@@ -73,7 +73,7 @@ describe("mock supply", () => {
 
     const where = {
       examBlueprintId: sameAs(examBlueprintId),
-      mockOnly: true,
+      heldFor: "mock",
     } satisfies Filter<"items">;
 
     const items = await db.query.items.findMany({ where });
@@ -114,7 +114,7 @@ describe("mock supply", () => {
 
     const where = {
       examBlueprintId: sameAs(goal.examBlueprintId),
-      mockOnly: true,
+      heldFor: "mock",
     } satisfies Filter<"items">;
 
     const items = await db.query.items.findMany({ where });
