@@ -26,7 +26,11 @@ function RemoveMenu({ isBusy, onRemove }: { isBusy: boolean; onRemove: () => voi
       <TaskHeaderMenu>
         <DropdownMenuItem disabled={isBusy} onClick={onRemove} variant="destructive">
           <Trash2Icon aria-hidden="true" />
-          {t("Remove")}
+          {t({
+            description: "[page-content] Takes something off somebody's own page.",
+            id: "removePageContent",
+            message: "Remove",
+          })}
         </DropdownMenuItem>
       </TaskHeaderMenu>
     </div>

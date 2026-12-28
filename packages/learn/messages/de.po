@@ -4843,7 +4843,7 @@ msgstr "Lebenslauf wird gelesen"
 #: src/generation/use-generation-copy.ts
 msgctxt "St3-lo"
 msgid "Filling your page"
-msgstr "Seite wird ausgefüllt"
+msgstr "Wir füllen deine Seite"
 
 #. While somebody's CV is read to fill their page.
 #: src/generation/use-generation-copy.ts
@@ -12781,11 +12781,6 @@ msgctxt "nZaq1K"
 msgid "Allow the microphone. The test ends with a call."
 msgstr "Erlaube den Zugriff auf das Mikrofon. Der Test endet mit einem Gespräch."
 
-#: src/skill-test/skill-test-start.tsx
-msgctxt "UIUcbm"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# Frage} other {# Fragen}}"
-
 #. Beside “24 questions”, before a test: how many right answers pass it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "j7BpRM"
@@ -12802,11 +12797,11 @@ msgctxt "zEYkgY"
 msgid "Talk"
 msgstr "Sprechen"
 
-#. Under a test's name, before it starts: nobody and nothing helps, and its time doesn't pause.
+#. Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "qakqev"
 msgid "On your own. Once you start, the clock runs."
-msgstr "Allein. Sobald du startest, läuft die Zeit."
+msgstr "Ohne Hilfe. Sobald du startest, läuft die Zeit."
 
 #. A switch before a test: doubles its time, for who needs it.
 #: src/skill-test/skill-test-start.tsx

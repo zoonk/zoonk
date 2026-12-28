@@ -32,7 +32,8 @@ export function CourseTopics({
     href: home || "/",
     id: null,
     name: t({
-      description: "The first in a row of topics over a company's courses: shows every course.",
+      description:
+        "[catalog-filter] The first in a row of topics over a company's courses: shows every course.",
       message: "All",
     }),
   };

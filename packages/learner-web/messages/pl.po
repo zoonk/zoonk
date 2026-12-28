@@ -213,8 +213,10 @@ msgstr "Podtytuł"
 
 #. [item-name] The name of a company or something it has.
 #. [item-name] A DNS record's name.
+#. [item-name] What somebody likes.
 #: src/brands/review-words.ts
 #: src/own-domain/record-card.tsx
+#: src/people/own/interest-sheet.tsx
 msgctxt "itemName"
 msgid "Name"
 msgstr "Nazwa"
@@ -366,7 +368,7 @@ msgstr "Zagadnienia w tej lekcji"
 #: src/company/job-sections.tsx
 msgctxt "xvKlMX"
 msgid "About the job"
-msgstr "O stanowisku"
+msgstr "O stanowisku"
 
 #. [job-asks-company] Over what a company asks of whoever takes its job, read by the company.
 #: src/brands/review-words.ts
@@ -384,7 +386,7 @@ msgstr "Rozdziały"
 #: src/company/job-sections.tsx
 msgctxt "44aBGX"
 msgid "About the company"
-msgstr "O firmie"
+msgstr "O firmie"
 
 #. Names a company's list of courses.
 #: src/brands/review-words.ts
@@ -456,7 +458,7 @@ msgstr "Tematy"
 #: src/brands/review-words.ts
 msgctxt "85shNN"
 msgid "What people do with it"
-msgstr "Co można z tym zrobić"
+msgstr "Co można z tym zrobić"
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
@@ -925,16 +927,14 @@ msgstr "Szukaj"
 
 #. [start-button] Starts a course from its page.
 #. [start-button] Button that starts a learning activity.
-#. When a job or a course started.
 #: src/company/course-screen.tsx
 #: src/lesson/lesson-stage.tsx
 #: src/lesson/wait-lesson-player.tsx
-#: src/people/own/role-sheet.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Zacznij"
 
-#. The first in a row of topics over a company's courses: shows every course.
+#. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #. [catalog-filter] A filter's first choice: interests of every kind.
 #: src/company/course-topics.tsx
 #: src/people/person-tab-content.tsx
@@ -1136,7 +1136,7 @@ msgstr "Nie ma tu jeszcze ofert pracy"
 #: src/company/profile-empties.tsx
 msgctxt "NRW35v"
 msgid "Follow {name} to hear about the next one."
-msgstr "Obserwuj {name}, aby dowiedzieć się o kolejnej."
+msgstr "Obserwuj {name}, aby dowiedzieć się o kolejnej."
 
 #. On a product's page, when its maker hasn't released anything we know of.
 #: src/company/profile-empties.tsx
@@ -1166,19 +1166,19 @@ msgstr "Na razie nikogo tu nie ma"
 #: src/company/profile-empties.tsx
 msgctxt "wRgfjf"
 msgid "People who use {product} show up once they add it to their page."
-msgstr "Osoby korzystające z {product} pojawią się tutaj, gdy dodadzą go do swojej strony."
+msgstr "Osoby korzystające z {product} pojawią się tutaj, gdy dodadzą go do swojej strony."
 
 #. Under “Nobody here yet”, on a company's page. {name} is the company's name.
 #: src/company/profile-empties.tsx
 msgctxt "IxOeC6"
 msgid "People at {name} show up once they prove they work here."
-msgstr "Osoby pracujące w {name} pojawią się tutaj, gdy potwierdzą, że tu pracują."
+msgstr "Osoby pracujące w {name} pojawią się tutaj, gdy potwierdzą, że tu pracują."
 
 #. Under “Nobody here yet”, on the page of a company nobody runs yet.
 #: src/company/profile-empties.tsx
 msgctxt "dHiIW_"
 msgid "People at {name} show up once they add it to their page."
-msgstr "Osoby pracujące w {name} pojawią się tutaj, gdy dodadzą tę firmę do swojej strony."
+msgstr "Osoby pracujące w {name} pojawią się tutaj, gdy dodadzą tę firmę do swojej strony."
 
 #: src/company/request-actions.tsx
 msgctxt "-JBw-b"
@@ -1907,7 +1907,7 @@ msgstr "Inna strona używa już tego adresu."
 #: src/own-domain/domain-steps.tsx
 msgctxt "ZsyLbG"
 msgid "We can’t see it yet. It can take an hour to show."
-msgstr "Jeszcze go nie widzimy. Może pojawić się w ciągu godziny."
+msgstr "Jeszcze go nie widzimy. Może pojawić się w ciągu godziny."
 
 #. Looks for the DNS record somebody added.
 #: src/own-domain/domain-steps.tsx
@@ -1937,7 +1937,7 @@ msgstr "Zablokować {name}?"
 #: src/people/block-dialog.tsx
 msgctxt "tSW6WT"
 msgid "You won’t see each other on Zoonk. We don’t tell them."
-msgstr "Nie będziecie się widzieć na Zoonku. Nie powiemy o tym tej osobie."
+msgstr "Nie będziecie się widzieć na Zoonku. Nie powiemy o tym tej osobie."
 
 #. Keeps the reader and somebody else from seeing each other.
 #: src/people/block-dialog.tsx
@@ -1996,7 +1996,7 @@ msgstr "Na twojej stronie"
 #: src/people/own/add-interest-sheet.tsx
 msgctxt "dXRodb"
 msgid "From what you told Zoonk"
-msgstr "Z tego, co opowiadasz Zoonkowi"
+msgstr "Z tego, co opowiadasz Zoonkowi"
 
 #. Beside something on one's own page that nobody else can see.
 #: src/people/own/add-interest-sheet.tsx
@@ -2091,7 +2091,7 @@ msgstr "Zmień zdjęcie"
 #: src/people/own/details-sheet.tsx
 msgctxt "KAfWsI"
 msgid "A line about you"
-msgstr "Kilka słów o sobie"
+msgstr "Kilka słów o sobie"
 
 #. The field for somebody's city.
 #. A switch over what others see.
@@ -2119,9 +2119,10 @@ msgctxt "USttKt"
 msgid "Email or web address"
 msgstr "Adres e-mail lub strona internetowa"
 
+#. [page-content] Takes something off somebody's own page.
 #: src/people/own/edit-sheet.tsx
 #: src/people/own/photo-sheet.tsx
-msgctxt "G_yZLu"
+msgctxt "removePageContent"
 msgid "Remove"
 msgstr "Usuń"
 
@@ -2135,12 +2136,6 @@ msgstr "Zapisz"
 msgctxt "tQaVgD"
 msgid "Edit interest"
 msgstr "Edytuj zainteresowanie"
-
-#. The field for what somebody likes.
-#: src/people/own/interest-sheet.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "Nazwa"
 
 #. The field for who wrote, made or sings something somebody likes.
 #: src/people/own/interest-sheet.tsx
@@ -2161,12 +2156,12 @@ msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "Zmień kolejność"
 
-#. Over the fields of a job, on one's own page.
+#. Over the fields of a job somebody has or had, on their own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/role-sheet.tsx
-msgctxt "vXYeQn"
-msgid "Add a job"
-msgstr "Dodaj ofertę pracy"
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr "Dodaj swoje doświadczenie zawodowe"
 
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/own-experience.tsx
@@ -2191,7 +2186,7 @@ msgstr "Zdobądź własny adres"
 #: src/people/own/own-header.tsx
 msgctxt "aRVbYX"
 msgid "Add a line about you"
-msgstr "Dodaj kilka słów o sobie"
+msgstr "Dodaj kilka słów o sobie"
 
 #. Adds something somebody likes to their page.
 #: src/people/own/own-interests.tsx
@@ -2203,7 +2198,7 @@ msgstr "Dodaj zainteresowanie"
 #: src/people/own/own-interests.tsx
 msgctxt "pnfMtJ"
 msgid "What you like to read, watch and do"
-msgstr "Co lubisz czytać, oglądać i robić"
+msgstr "Co lubisz czytać, oglądać i robić"
 
 #. When words somebody wrote for their public page break the rules, such as an insult.
 #: src/people/own/own-page-context.tsx
@@ -2228,7 +2223,7 @@ msgstr "To sporo zmian jak na jeden dzień. Spróbuj ponownie jutro."
 #: src/people/own/own-profile.tsx
 msgctxt "Xpyb1b"
 msgid "Name and username"
-msgstr "Imię i nazwa użytkownika"
+msgstr "Imię i nazwa użytkownika"
 
 #. Takes somebody's own page back from others.
 #: src/people/own/own-profile.tsx
@@ -2280,7 +2275,7 @@ msgstr "Coś, co udało ci się stworzyć lub zrobić"
 #: src/people/own/own-projects.tsx
 msgctxt "PjlkNK"
 msgid "A photo and a sentence are enough."
-msgstr "Wystarczy zdjęcie i jedno zdanie."
+msgstr "Wystarczy zdjęcie i jedno zdanie."
 
 #. Adds something somebody can do.
 #: src/people/own/own-skills.tsx
@@ -2313,7 +2308,7 @@ msgstr "{title}, {place}"
 #: src/people/own/project-fields.tsx
 msgctxt "2zOwGP"
 msgid "In one line"
-msgstr "W jednym zdaniu"
+msgstr "W jednym zdaniu"
 
 #. The field for the whole story of a project.
 #. The field for one line about what somebody studied.
@@ -2333,7 +2328,7 @@ msgstr "Link"
 #: src/people/own/project-fields.tsx
 msgctxt "vp3G_f"
 msgid "Made at"
-msgstr "W ramach pracy"
+msgstr "W ramach pracy"
 
 #. Over the skills somebody used in a project of theirs.
 #: src/people/own/project-fields.tsx
@@ -2381,13 +2376,13 @@ msgstr "Rozumiem"
 #: src/people/own/publish-age.tsx
 msgctxt "5tHtnD"
 msgid "And which month?"
-msgstr "A który miesiąc?"
+msgstr "A który miesiąc?"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
 msgctxt "wqPXuM"
 msgid "What year were you born?"
-msgstr "W którym roku się urodziłeś(-aś)?"
+msgstr "W którym roku się urodziłeś(-aś)?"
 
 #. Under the question for somebody's birth year: nobody sees the answer.
 #: src/people/own/publish-age.tsx
@@ -2453,19 +2448,19 @@ msgstr "Dziękujemy. Przyjrzymy się temu ponownie."
 #: src/people/own/removed-page.tsx
 msgctxt "H2IP9u"
 msgid "Asked for a review"
-msgstr "Poproszono o ponowne sprawdzenie"
+msgstr "Poproszono o ponowne sprawdzenie"
 
 #. Asks Zoonk to look again at a page it took down. A button.
 #: src/people/own/removed-page.tsx
 msgctxt "SQsxV5"
 msgid "Ask for a review"
-msgstr "Poproś o ponowne sprawdzenie"
+msgstr "Poproś o ponowne sprawdzenie"
 
 #. Under a work email that isn't at the company's own domain.
 #: src/people/own/role-proof.tsx
 msgctxt "vSHSLB"
 msgid "Use your own address at {domain}."
-msgstr "Użyj własnego adresu w domenie {domain}."
+msgstr "Użyj własnego adresu w domenie {domain}."
 
 #: src/people/own/role-proof.tsx
 msgctxt "pmnIjP"
@@ -2487,7 +2482,7 @@ msgstr "Ten kod jest nieprawidłowy."
 #: src/people/own/role-proof.tsx
 msgctxt "msHPod"
 msgid "Add {company}’s logo and link"
-msgstr "Dodaj logo {company} i link"
+msgstr "Dodaj logo {company} i link"
 
 #: src/people/own/role-proof.tsx
 msgctxt "zTpKYz"
@@ -2571,6 +2566,12 @@ msgctxt "OjNboG"
 msgid "What you studied"
 msgstr "Kierunek lub wykształcenie"
 
+#. When a job or a course started.
+#: src/people/own/role-sheet.tsx
+msgctxt "n5QvJy"
+msgid "Start date"
+msgstr "Data rozpoczęcia"
+
 #. In the place of a job's end, while somebody still has it.
 #: src/people/own/role-sheet.tsx
 msgctxt "tgvES0"
@@ -2579,9 +2580,9 @@ msgstr "Teraz"
 
 #. When a job or a course ended.
 #: src/people/own/role-sheet.tsx
-msgctxt "3JVa6k"
-msgid "End"
-msgstr "Zakończ"
+msgctxt "Humfno"
+msgid "End date"
+msgstr "Data zakończenia"
 
 #. Under the dates of a job, when its end is earlier than its start.
 #: src/people/own/role-sheet.tsx
@@ -2599,13 +2600,13 @@ msgstr "Kod dla {address}"
 #: src/people/own/skill-sheets.tsx
 msgctxt "T9hImB"
 msgid "Projects you used it in"
-msgstr "Projekty, w których użyto tej umiejętności"
+msgstr "Projekty, w których użyto tej umiejętności"
 
 #. Over somebody's jobs, to pick the ones a skill was used in.
 #: src/people/own/skill-sheets.tsx
 msgctxt "Tz9t87"
 msgid "Jobs you used it in"
-msgstr "Prace, w których użyto tej umiejętności"
+msgstr "Prace, w których użyto tej umiejętności"
 
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx
@@ -2671,7 +2672,7 @@ msgstr "Nikt inny jej nie zobaczy. Wszystko na niej zostanie tutaj dla ciebie."
 #: src/people/own/use-cv-import.ts
 msgctxt "auYlZI"
 msgid "We couldn’t find your jobs in that file. Try another one, or add them here."
-msgstr "Nie udało nam się znaleźć twoich stanowisk w tym pliku. Spróbuj z innym albo dodaj je tutaj."
+msgstr "Nie udało nam się znaleźć twoich stanowisk w tym pliku. Spróbuj z innym albo dodaj je tutaj."
 
 #. When somebody gave too many CVs to read today.
 #: src/people/own/use-cv-import.ts
@@ -2683,13 +2684,13 @@ msgstr "To dużo plików jak na jeden dzień. Spróbuj ponownie jutro."
 #: src/people/own/use-picture-outcome.ts
 msgctxt "AtLBJ6"
 msgid "That picture can’t go on a public page. Try another one."
-msgstr "To zdjęcie nie może pojawić się na publicznej stronie. Spróbuj z innym."
+msgstr "To zdjęcie nie może pojawić się na publicznej stronie. Spróbuj z innym."
 
 #. When a file somebody chose as a picture isn't one we can open.
 #: src/people/own/use-picture-outcome.ts
 msgctxt "E-828k"
 msgid "We couldn’t open that file. Use a JPEG, PNG or WebP picture."
-msgstr "Nie udało nam się otworzyć tego pliku. Użyj zdjęcia w formacie JPEG, PNG lub WebP."
+msgstr "Nie udało nam się otworzyć tego pliku. Użyj zdjęcia w formacie JPEG, PNG lub WebP."
 
 #: src/people/own/username-step.tsx
 msgctxt "R76cpj"
@@ -2718,7 +2719,7 @@ msgstr "Obok twojego imienia"
 #: src/people/own/what-people-see.tsx
 msgctxt "a1xT35"
 msgid "On Google and other searches"
-msgstr "W Google i innych wyszukiwarkach"
+msgstr "W Google i innych wyszukiwarkach"
 
 #. Over the switch for whether search engines may list somebody's page.
 #: src/people/own/what-people-see.tsx
@@ -2741,7 +2742,7 @@ msgstr "Nie udało się wczytać. Spróbuj ponownie."
 #: src/people/people-list.tsx
 msgctxt "9qlqHq"
 msgid "Nobody by that name or job."
-msgstr "Nie ma nikogo o takim imieniu ani na takim stanowisku."
+msgstr "Nie ma nikogo o takim imieniu ani na takim stanowisku."
 
 #: src/people/people-list.tsx
 msgctxt "aWpBzj"
@@ -2760,13 +2761,13 @@ msgctxt "oohpkh"
 msgid "You blocked {name}"
 msgstr "Zablokowano: {name}"
 
-#. Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
+#. [job-at-company] Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
 #: src/people/person-headline.tsx
 msgctxt "CG-pY-"
 msgid "{title} at <place>{placeName}</place>"
-msgstr "{title} w <place>{placeName}</place>"
+msgstr "{title} w <place>{placeName}</place>"
 
-#. Tells Zoonk that somebody's page breaks the rules.
+#. A button, as on a social network: denounces somebody's page for breaking the rules.
 #: src/people/person-menu.tsx
 #: src/people/report-sheet.tsx
 msgctxt "x5Tz6M"
@@ -3067,7 +3068,7 @@ msgstr "Test: {skill}"
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "7e1aYM"
 msgid "Pass for a <check></check> on your page"
-msgstr "Zaliczenie za <check></check> w twoim profilu"
+msgstr "Zaliczenie na swojej stronie za <check></check>"
 
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "17e32E"

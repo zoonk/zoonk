@@ -4325,7 +4325,7 @@ msgstr "Pose une question, signale un problème ou partage une idée. Nous te r�
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.97o2lG"
 msgid "I gave the wrong birth year. Can you clear it?"
-msgstr "J’ai indiqué une mauvaise année de naissance. Tu peux la corriger ?"
+msgstr "J’ai indiqué une mauvaise année de naissance. Tu peux la corriger ?"
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.fnywnK"
@@ -4843,7 +4843,7 @@ msgstr "Lecture de ton CV"
 #: src/generation/use-generation-copy.ts
 msgctxt "St3-lo"
 msgid "Filling your page"
-msgstr "Remplissage de ta page"
+msgstr "Ta page se remplit"
 
 #. While somebody's CV is read to fill their page.
 #: src/generation/use-generation-copy.ts
@@ -12781,11 +12781,6 @@ msgctxt "nZaq1K"
 msgid "Allow the microphone. The test ends with a call."
 msgstr "Autorise le micro. Le test se termine par un appel."
 
-#: src/skill-test/skill-test-start.tsx
-msgctxt "UIUcbm"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# question} other {# questions}}"
-
 #. Beside “24 questions”, before a test: how many right answers pass it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "j7BpRM"
@@ -12802,11 +12797,11 @@ msgctxt "zEYkgY"
 msgid "Talk"
 msgstr "Parler"
 
-#. Under a test's name, before it starts: nobody and nothing helps, and its time doesn't pause.
+#. Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "qakqev"
 msgid "On your own. Once you start, the clock runs."
-msgstr "En autonomie. Une fois le test commencé, le temps continue de s’écouler."
+msgstr "Sans aide. Dès que tu commences, le chrono tourne."
 
 #. A switch before a test: doubles its time, for who needs it.
 #: src/skill-test/skill-test-start.tsx

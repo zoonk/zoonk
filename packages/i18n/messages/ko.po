@@ -274,6 +274,11 @@ msgctxt "3WEN88"
 msgid "Start"
 msgstr "시작 시점"
 
+#. Remove a row from your page.
+msgctxt "3X1NJt"
+msgid "Remove"
+msgstr "제거"
+
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you take a mock exam."
@@ -459,6 +464,11 @@ msgstr "최근에 본 짧은 모의고사 {arg1}회에서"
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "{arg1}에게 이 챕터에 대해 질문하기"
+
+#. Current job title and company or school.
+msgctxt "6iK2Ko"
+msgid "{arg1} at {arg2}"
+msgstr "{arg2}의 {arg1}"
 
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
@@ -729,6 +739,11 @@ msgstr "{arg1}에 들어가요"
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "어떤 상황부터 연습할지 정하는 데 필요한 내용이에요."
+
+#. Name of an interest.
+msgctxt "AZ6-H_"
+msgid "Name"
+msgstr "이름"
 
 msgctxt "A_3CZc"
 msgid "Start free"
@@ -1787,6 +1802,12 @@ msgstr "오늘은 새 목표를 더 추가할 수 없어요. 내일 다시 추�
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "인터넷 연결을 확인해 보세요."
+
+#. All courses, before the topics.
+#. The first in a row of topics over a company's courses: shows every course.
+msgctxt "UtD7AG"
+msgid "All"
+msgstr "전체"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.

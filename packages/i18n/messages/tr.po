@@ -274,6 +274,11 @@ msgctxt "3WEN88"
 msgid "Start"
 msgstr "Başlangıç"
 
+#. Remove a row from your page.
+msgctxt "3X1NJt"
+msgid "Remove"
+msgstr "Kaldır"
+
 #. %1$s is a share, such as "75%".
 msgctxt "3gV4oQ"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you take a mock exam."
@@ -459,6 +464,11 @@ msgstr "Son {arg1} daha kısa deneme sınavından"
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "{arg1} ile bu ünite hakkında konuş"
+
+#. Current job title and company or school.
+msgctxt "6iK2Ko"
+msgid "{arg1} at {arg2}"
+msgstr "{arg2} şirketinde {arg1}"
 
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
@@ -729,6 +739,11 @@ msgstr "{arg1} grubuna ait"
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "Bu, önce hangi durumlarda pratik yapmam gerektiğini gösteriyor."
+
+#. Name of an interest.
+msgctxt "AZ6-H_"
+msgid "Name"
+msgstr "Ad"
 
 msgctxt "A_3CZc"
 msgid "Start free"
@@ -1787,6 +1802,12 @@ msgstr "Bugünkü yeni hedef sınırına ulaştın. Yarın yenilerini ekleyebili
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Bağlantını kontrol et."
+
+#. All courses, before the topics.
+#. The first in a row of topics over a company's courses: shows every course.
+msgctxt "UtD7AG"
+msgid "All"
+msgstr "Tümü"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.

@@ -86,7 +86,11 @@ export function PhotoSheet({ onClose }: { onClose: () => void }) {
               size="lg"
               variant="outline"
             >
-              {t("Remove")}
+              {t({
+                description: "[page-content] Takes something off somebody's own page.",
+                id: "removePageContent",
+                message: "Remove",
+              })}
             </Button>
           )}
           <Button

@@ -1093,17 +1093,17 @@ msgstr "Anulowano przenoszenie: {item}. Element zostaje na swoim miejscu."
 #: src/_components/sortable-groups-drag.tsx
 msgctxt "a3yMk6"
 msgid "{item} dropped at position {position} of {group}."
-msgstr "{item} upuszczono na pozycji {position} w grupie {group}."
+msgstr "{item} upuszczono na pozycji {position} w grupie {group}."
 
 #: src/_components/sortable-groups-drag.tsx
 msgctxt "InmULr"
 msgid "{item} is over position {position} of {group}."
-msgstr "{item} znajduje się nad pozycją {position} w grupie {group}."
+msgstr "{item} znajduje się nad pozycją {position} w grupie {group}."
 
 #: src/_components/sortable-groups-drag.tsx
 msgctxt "m9PwVR"
 msgid "Picked up {item} at position {position} of {group}."
-msgstr "Podniesiono {item} z pozycji {position} w grupie {group}."
+msgstr "Podniesiono {item} z pozycji {position} w grupie {group}."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
@@ -1791,7 +1791,7 @@ msgstr "Nazwa {username} jest już zajęta"
 #: src/account/username-field.tsx
 msgctxt "dJOFyo"
 msgid "3–30 characters. Letters a–z, numbers, and underscores only."
-msgstr "Od 3 do 30 znaków. Tylko litery a–z, cyfry i podkreślenia."
+msgstr "Od 3 do 30 znaków. Tylko litery a–z, cyfry i podkreślenia."
 
 #: src/account/username-field.tsx
 msgctxt "9N4_rz"
@@ -1811,7 +1811,7 @@ msgstr "Ta nazwa użytkownika nie może być adresem internetowym"
 #: src/account/username-field.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr "Z subskrypcją"
+msgstr "Z subskrypcją"
 
 #: src/appearance/appearance-screen.tsx
 msgctxt "DPBZhR"
@@ -2351,7 +2351,7 @@ msgstr "Data ukończenia"
 #: src/certificates/certificate-details.tsx
 msgctxt "gqZWKx"
 msgid "Test passed"
-msgstr "Test zdany"
+msgstr "Test zaliczony"
 
 #: src/certificates/certificate-details.tsx
 #: src/journey/preparation/use-preparation-parts.ts
@@ -2506,7 +2506,7 @@ msgstr "Nie porównujemy imienia i nazwiska z dokumentem tożsamości."
 #: src/certificates/certificate-meaning.tsx
 msgctxt "p2Sy_z"
 msgid "And for passing its test alone, with a time limit and no hints."
-msgstr "A także za samodzielne zdanie testu, bez podpowiedzi i w określonym czasie."
+msgstr "A także za samodzielne zdanie testu, bez podpowiedzi i w określonym czasie."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "s94wjH"
@@ -4849,7 +4849,7 @@ msgstr "Uzupełniamy twoją stronę"
 #: src/generation/use-generation-copy.ts
 msgctxt "85xXh-"
 msgid "Finding your jobs and schools"
-msgstr "Szukamy informacji o twojej pracy i szkołach"
+msgstr "Szukamy informacji o twojej pracy i szkołach"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "xwzlmV"
@@ -5660,7 +5660,7 @@ msgstr "Sprawdź, czy mikrofon jest podłączony i czy nie korzysta z niego in
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "F_Geut"
 msgid "Check that a microphone is connected and no other app is using it."
-msgstr "Sprawdź, czy mikrofon jest podłączony i czy nie używa go inna aplikacja."
+msgstr "Sprawdź, czy mikrofon jest podłączony i czy nie używa go inna aplikacja."
 
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
@@ -5676,7 +5676,7 @@ msgstr "Zezwól Zoonkowi na dostęp do mikrofonu w ustawieniach przeglądarki l
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "1UOdGe"
 msgid "Allow the microphone for Zoonk in your browser settings."
-msgstr "Zezwól Zoonkowi na dostęp do mikrofonu w ustawieniach przeglądarki."
+msgstr "Zezwól Zoonkowi na dostęp do mikrofonu w ustawieniach przeglądarki."
 
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "lLV_X_"
@@ -12654,7 +12654,7 @@ msgstr "Koniec czasu na rozmowę"
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "JBFMwv"
 msgid "Check your microphone, then call again."
-msgstr "Sprawdź mikrofon, a potem zadzwoń ponownie."
+msgstr "Sprawdź mikrofon, a potem zadzwoń ponownie."
 
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "mvdYIm"
@@ -12665,7 +12665,7 @@ msgstr "Nie słyszymy cię"
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "NVDBks"
 msgid "Call again to go on from where you were."
-msgstr "Zadzwoń ponownie, żeby kontynuować od miejsca, w którym przerwano."
+msgstr "Zadzwoń ponownie, żeby kontynuować od miejsca, w którym przerwano."
 
 #. After a speaking test's call dropped: hands in what was said so far instead of calling again. A button.
 #: src/skill-test/skill-test-call-stopped.tsx
@@ -12726,7 +12726,7 @@ msgstr "{count, plural, one {# umiejętność do opanowania} few {# umiejętnoś
 #: src/skill-test/skill-test-finish.tsx
 msgctxt "FpyV6E"
 msgid "Checking your writing and speaking"
-msgstr "Sprawdzamy twoje pisanie i mówienie"
+msgstr "Sprawdzamy twoje pisanie i mówienie"
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx
@@ -12737,7 +12737,7 @@ msgstr "To już wszystko"
 #: src/skill-test/skill-test-frame.tsx
 msgctxt "9XajMx"
 msgid "Part {current, number} of {total, number}"
-msgstr "Część {current, number} z {total, number}"
+msgstr "Część {current, number} z {total, number}"
 
 #. Under “Leave the test?”. The test has a time limit that doesn't pause.
 #: src/skill-test/skill-test-frame.tsx
@@ -12755,7 +12755,7 @@ msgstr "Zakończyć rozmowę teraz?"
 #: src/skill-test/skill-test-live-footer.tsx
 msgctxt "v_V1M6"
 msgid "You can’t call again, and there’s still time to talk."
-msgstr "Nie będzie można zadzwonić ponownie, a czas na rozmowę jeszcze się nie skończył."
+msgstr "Nie będzie można zadzwonić ponownie, a czas na rozmowę jeszcze się nie skończył."
 
 #. Stays in the call of a speaking test. A button.
 #: src/skill-test/skill-test-live-footer.tsx
@@ -12781,11 +12781,6 @@ msgctxt "nZaq1K"
 msgid "Allow the microphone. The test ends with a call."
 msgstr "Zezwól na dostęp do mikrofonu. Test kończy się rozmową."
 
-#: src/skill-test/skill-test-start.tsx
-msgctxt "UIUcbm"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}"
-
 #. Beside “24 questions”, before a test: how many right answers pass it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "j7BpRM"
@@ -12795,18 +12790,18 @@ msgstr "{count, number} do zaliczenia"
 #: src/skill-test/skill-test-start.tsx
 msgctxt "eF6aGp"
 msgid "Read and listen"
-msgstr "Czytaj i słuchaj"
+msgstr "Czytaj i słuchaj"
 
 #: src/skill-test/skill-test-start.tsx
 msgctxt "zEYkgY"
 msgid "Talk"
 msgstr "Mów"
 
-#. Under a test's name, before it starts: nobody and nothing helps, and its time doesn't pause.
+#. Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "qakqev"
 msgid "On your own. Once you start, the clock runs."
-msgstr "Samodzielnie. Gdy zaczniesz, czas zacznie płynąć."
+msgstr "Bez pomocy. Po rozpoczęciu testu czas będzie płynąć."
 
 #. A switch before a test: doubles its time, for who needs it.
 #: src/skill-test/skill-test-start.tsx
@@ -12824,7 +12819,7 @@ msgstr "Twój tekst jest zapisany na tym urządzeniu."
 #: src/skill-test/skill-test-writing.tsx
 msgctxt "P4LysG"
 msgid "{count, number} of {total, plural, one {# word} other {# words}}"
-msgstr "{count, number} z {total, plural, one {# słowa} few {# słów} many {# słów} other {# słowa}}"
+msgstr "{count, number} z {total, plural, one {# słowa} few {# słów} many {# słów} other {# słowa}}"
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"

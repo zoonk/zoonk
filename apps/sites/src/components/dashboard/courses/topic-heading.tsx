@@ -40,7 +40,11 @@ export function TopicHeading({
         <MoveItems onDown={onDown} onUp={onUp} />
         <DropdownMenuItem onClick={onRemove}>
           <Trash2Icon aria-hidden="true" />
-          {t({ description: "Takes something off a company's page.", message: "Remove" })}
+          {t({
+            description: "[company-content] Takes something off a company's page.",
+            id: "removeCompanyContent",
+            message: "Remove",
+          })}
         </DropdownMenuItem>
       </ChangeMenu>
     </PageSectionHeader>

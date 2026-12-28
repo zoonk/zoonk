@@ -81,7 +81,11 @@ export function InterestSheet({
       <VerbPicker onChange={setVerb} value={verb} />
       <LabeledField
         value={title}
-        label={t({ description: "The field for what somebody likes.", message: "Name" })}
+        label={t({
+          description: "[item-name] What somebody likes.",
+          id: "itemName",
+          message: "Name",
+        })}
       >
         {(field) => (
           <Input
