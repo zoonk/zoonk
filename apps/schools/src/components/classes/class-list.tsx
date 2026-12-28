@@ -1,35 +1,31 @@
-import { getSchoolSubject } from "@/lib/school-subject";
 import {
   ListGroup,
   ListRowContent,
   ListRowDescription,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
+  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { NamesSkeleton } from "../student-app/list-skeleton";
 
-/** One row: a class, or for a teacher one subject of it. */
 export type ClassRow = {
+  /** What a teacher has there, or for whoever runs the school, who teaches it. */
+  about: string | null;
   href: string;
   id: string;
-  /** How far through its year the subject is, from 0 to 1. Null where nobody counts it. */
-  progress: number | null;
   name: string;
+  /** When its teacher has it next. */
+  next: string | null;
   students: number;
-  subject: { key: string; name: string } | null;
 };
 
 export type ClassGroup = { key: string; name: string | null; rows: ClassRow[] };
 
-function ClassLink({ row: { href, name, progress, students, subject } }: { row: ClassRow }) {
+function ClassLink({ row: { about, href, name, next, students } }: { row: ClassRow }) {
   const t = useExtracted();
-  const format = useFormatter();
 
   const size = t("{count, plural, =0 {# students} one {# student} other {# students}}", {
     count: students,
@@ -37,29 +33,14 @@ function ClassLink({ row: { href, name, progress, students, subject } }: { row: 
 
   return (
     <ListRowLink href={href}>
-      {subject && (
-        <ListRowLeading>
-          <SubjectGlyph subject={getSchoolSubject(subject.key)} />
-        </ListRowLeading>
-      )}
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
-        <ListRowDescription>{subject ? `${subject.name} · ${size}` : size}</ListRowDescription>
+        <ListRowDescription>{[about, size].filter(Boolean).join(" · ")}</ListRowDescription>
       </ListRowContent>
-      {progress !== null && (
-        <span className="flex w-20 shrink-0 items-center sm:w-64">
-          <Meter as="span" className="w-full">
-            <MeterFill as="span" className="bg-success" share={progress} />
-          </Meter>
-          <span className="sr-only">
-            {t({
-              description:
-                "For screen readers, on a class: how much of the year's curriculum was taught.",
-              message: "{share} taught",
-              values: { share: format.number(progress, { style: "percent" }) },
-            })}
-          </span>
-        </span>
+      {next && (
+        <ListRowTrailing className="font-sans">
+          <span className="block first-letter:uppercase">{next}</span>
+        </ListRowTrailing>
       )}
     </ListRowLink>
   );

@@ -776,6 +776,12 @@ msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "Por ahora, no puedes crear más mapas mentales."
 
+#. On a student's face. The variable is the student.
+#. Read by a screen reader on a student's face. %1$s is the student.
+msgctxt "CMfrjP"
+msgid "Write a note about {arg1}"
+msgstr "Escribir una anotación sobre {arg1}"
+
 #. After the learner dismissed Today's suggestion of the Focus test
 msgctxt "CPZuVz"
 msgid "You can take the test from your plan."
@@ -1329,6 +1335,12 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "Pausa otro objetivo para empezar uno de estos."
 
+#. On a class: how much of the year's curriculum was taught, such as 40%.
+#. For screen readers, on a class: how much of the year's curriculum was taught. %1$s is a share, such as 40%.
+msgctxt "NWXnui"
+msgid "{arg1} taught"
+msgstr "{arg1} enseñado"
+
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
 msgctxt "NcrnJd"
@@ -1543,6 +1555,10 @@ msgstr "Pausar {arg1}"
 msgctxt "Rc43vK"
 msgid "Alphabet: {arg1}"
 msgstr "Alfabeto: {arg1}"
+
+msgctxt "Rk1lxz"
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr "{count, plural, one {# habilidad} other {# habilidades}}"
 
 #. For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:".
 msgctxt "Rlze0X"
@@ -2060,6 +2076,11 @@ msgstr "{arg1}. {arg2}"
 msgctxt "_NjlIP"
 msgid "Matched with {arg1}"
 msgstr "Relacionado con {arg1}"
+
+#. About one student.
+msgctxt "_Qtifn"
+msgid "Knows {arg1} of {count, plural, one {# skill} other {# skills}}, learning {arg2}"
+msgstr "{count, plural, one {Domina {arg1} de # habilidad y está aprendiendo {arg2}} other {Domina {arg1} de # habilidades y está aprendiendo {arg2}}}"
 
 msgctxt "_Rsg3E"
 msgid "Unanswered"
@@ -2803,6 +2824,10 @@ msgstr "Cuando crees tu plan, prepararemos las lecciones de este curso a partir 
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Zoonk te envía un recordatorio al día si aún no estudiaste."
+
+msgctxt "o9CVcM"
+msgid "Pick a course for this class first. Its questions show up here."
+msgstr "Primero elige un curso para este grupo. Sus preguntas aparecen aquí."
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"

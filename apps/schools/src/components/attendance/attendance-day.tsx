@@ -2,11 +2,9 @@
 
 import { getRollPath } from "@/lib/school-paths";
 import { type Roll } from "@zoonk/core/schools/attendance/see-roll";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
-import { formatIsoDate } from "@zoonk/utils/date-format";
 import { CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
@@ -19,11 +17,9 @@ export function AttendanceDay({
   yearStarts,
 }: Pick<Roll, "classId" | "day" | "today" | "yearStarts">) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const router = useRouter();
   const ref = useRef<HTMLInputElement>(null);
   const kept = useKeptTyping({ value: day });
-  const isToday = day === today;
 
   return (
     <span className="relative">
@@ -44,14 +40,12 @@ export function AttendanceDay({
         {...kept}
       />
       <Button
-        aria-label={isToday ? t("Another day") : undefined}
+        aria-label={t("Another day")}
         icon={<CalendarDaysIcon aria-hidden="true" />}
         onClick={() => ref.current?.showPicker()}
-        size={isToday ? "icon-bar" : "bar"}
+        size="icon-bar"
         variant="outline"
-      >
-        {!isToday && formatIsoDate({ isoDate: day, locale, today, weekday: true })}
-      </Button>
+      />
     </span>
   );
 }

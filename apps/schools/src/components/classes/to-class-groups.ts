@@ -1,12 +1,14 @@
 import "server-only";
+import { showNearDay } from "@/lib/school-clock";
 import { getSubjectCourse } from "@zoonk/core/schools/classes/class-shape";
 import { type getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { readName } from "@zoonk/core/schools/places/read-name";
+import { formatClockTime } from "@zoonk/utils/date-format";
+import { nameSome } from "../today/name-some";
 import { type ClassGroup, type ClassRow } from "./class-list";
 
 type Answer = Awaited<ReturnType<typeof getClasses>>;
 export type Classes = Extract<Answer, { data: unknown }>["data"];
-type Listed = Classes["classes"][number];
 
 const WHOLE_CLASS = 3;
 
@@ -29,46 +31,52 @@ export function nameSubject({
   return (course && titles[course]) || (name ? readName({ language, languages, name }) : key);
 }
 
-function toRow({ id, name, students }: Listed): ClassRow {
-  return { href: `/classes/${id}`, id, name, progress: null, students, subject: null };
+/** What somebody teaches in a class. Whoever teaches it nearly everything has the class, and no list of subjects. */
+export function nameTaught(names: readonly string[]): string | null {
+  return names.length > 0 && names.length < WHOLE_CLASS ? names.join(", ") : null;
 }
 
-/** How much of the year's curriculum was taught, over one subject or a class's every one. */
-function toProgress(subjects: Listed["subjects"]): number | null {
-  const items = subjects.reduce((sum, one) => sum + one.items, 0);
-  const taught = subjects.reduce((sum, one) => sum + Math.min(one.taught, one.items), 0);
-  return items > 0 ? taught / items : null;
-}
-
-/** A teacher sees each subject they teach. Everyone else sees every class, under its grade. */
+/** A teacher sees their classes with what they teach there. Everyone else sees every class, under its grade. */
 export function toClassGroups({
-  data: { classes, grades, languages, subjects, titles },
+  data: { classes, grades, languages, subjects, titles, today },
   language,
+  nameTime,
+  nobody,
   yours,
 }: {
   data: Classes;
   language: string;
+  /** A day and an hour, such as "today at 9:00". */
+  nameTime: (time: { day: string; time: string }) => string;
+  /** What a class with no teacher says. */
+  nobody: string;
   /** Over someone's own classes, when the school's others are under them. */
   yours: string;
 }): ClassGroup[] {
   const mine = classes.flatMap((one): ClassRow[] => {
-    const inClass = one.subjects.filter(({ isMine }) => isMine);
+    const { id, name, next, students } = one;
+    const own = one.subjects.filter(({ isMine }) => isMine);
 
-    // Whoever teaches a class nearly everything has one class, not one for each subject.
-    if (inClass.length >= WHOLE_CLASS) {
-      return [{ ...toRow(one), progress: toProgress(inClass) }];
-    }
-
-    return inClass.map((subject) => ({
-      ...toRow(one),
-      href: `/classes/${one.id}?subject=${subject.id}`,
-      id: subject.id,
-      progress: toProgress([subject]),
-      subject: {
-        key: subject.key,
-        name: nameSubject({ key: subject.key, language, languages, subjects, titles }),
-      },
-    }));
+    return own.length === 0
+      ? []
+      : [
+          {
+            about: nameTaught(
+              own.map(({ key }) => nameSubject({ key, language, languages, subjects, titles })),
+            ),
+            href: `/classes/${id}`,
+            id,
+            name,
+            next:
+              next &&
+              today &&
+              nameTime({
+                day: showNearDay({ day: next.day, locale: language, today }),
+                time: formatClockTime({ locale: language, time: next.starts }),
+              }),
+            students,
+          },
+        ];
   });
 
   const others = classes.filter((one) => !one.subjects.some(({ isMine }) => isMine));
@@ -82,7 +90,14 @@ export function toClassGroups({
         .map(({ name }) => readName({ language, languages, name }))
         .join(" · "),
       order: grades.findIndex((grade) => inGrade[0]?.gradeKeys.includes(grade.key)),
-      rows: inGrade.map((one) => toRow(one)),
+      rows: inGrade.map(({ id, name, students, teachers }) => ({
+        about: nameSome(teachers) || nobody,
+        href: `/classes/${id}`,
+        id,
+        name,
+        next: null,
+        students,
+      })),
     }))
     .toSorted((a, b) => a.order - b.order);
 

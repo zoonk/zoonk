@@ -80,7 +80,6 @@ export default async function NextYearPage({
         label: t({ description: "The months a school teaches in.", message: "School year" }),
       }}
       title={t("Next year")}
-      wide
     >
       <Suspense fallback={<NextYearSkeleton />}>
         <SchoolOnly can={canKeepClasses} next="/settings/year">

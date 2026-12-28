@@ -32,15 +32,30 @@ async function Classes({ canAdd, schoolId }: { canAdd: boolean; schoolId: string
 
   const data = readyOrMissing(answer);
 
-  const yours = t({
-    description: "Over the classes someone teaches, when they also see their school's others.",
-    message: "Your classes",
-  });
+  if (data.classes.length === 0) {
+    return <NoClasses canAdd={canAdd} />;
+  }
 
-  return data.classes.length > 0 ? (
-    <ClassList groups={toClassGroups({ data, language, yours })} />
-  ) : (
-    <NoClasses canAdd={canAdd} />
+  return (
+    <ClassList
+      groups={toClassGroups({
+        data,
+        language,
+        nameTime: (values) =>
+          t({
+            description:
+              "[date-and-time] A day and the time a class starts, such as Thursday at 9:00.",
+            message: "{day} at {time}",
+            values,
+          }),
+        nobody: t({ description: "A subject that has no teacher.", message: "Nobody yet" }),
+        yours: t({
+          description:
+            "Over the classes someone teaches, when they also see their school's others.",
+          message: "Your classes",
+        }),
+      })}
+    />
   );
 }
 

@@ -6,6 +6,8 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { isToolForGrades } from "../ai/may-use-ai";
 import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { nameCourse } from "../classes/name-courses";
+import { findCourseIds } from "../courses/find-course";
+import { followedCourseSchema } from "../courses/followed-course";
 import { shownNameSchema } from "../day/see-class";
 import { listOwnLessonIds } from "../library/own-lessons";
 import { buildCalendar } from "../places/calendar";
@@ -23,8 +25,8 @@ const toGiveSchema = z.object({
   /** The school lets students of a grade in this class be heard reading aloud. */
   canListen: z.boolean(),
   className: z.string(),
-  /** The course each grade of the class follows, with how old its students are. */
-  courses: z.array(z.object({ age: z.int(), courseId: z.string(), gradeKey: z.string() })),
+  /** The course each grade of the class follows, with how old its students are. It has no id before it's written. */
+  courses: z.array(followedCourseSchema.extend({ age: z.int(), gradeKey: z.string() })),
   dueDays: z.array(z.iso.date()),
   gradeKeys: z.array(z.string()),
   /** The year's first test was given here already. */
@@ -36,6 +38,8 @@ const toGiveSchema = z.object({
   lastDay: z.iso.date(),
   /** Lessons the class was given or taught. */
   lessonIds: z.array(z.string()),
+  /** Its students may open lessons the class hasn't reached. */
+  mayGoAhead: z.boolean(),
   /** Those since the last test. */
   newLessonIds: z.array(z.string()),
   /** The school's own lessons for this subject in this class's grades. */
@@ -74,7 +78,8 @@ function isGiven({ givenById }: { givenById: string | null }): boolean {
 /** What's needed to pick what to give a class in one subject, to whom and by when. */
 export const seeToGive = defineSchoolRead({
   area: "work",
-  complete: async (seen) => seen && nameCourse(seen),
+  complete: async (seen) =>
+    seen && { ...(await nameCourse(seen)), courses: await findCourseIds(seen.courses) },
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   name: "seeToGive",
   output: toGiveSchema.nullable(),
@@ -93,7 +98,7 @@ export const seeToGive = defineSchoolRead({
       return null;
     }
 
-    const { subjectKey } = foundRow(
+    const { mayGoAhead, subjectKey } = foundRow(
       await db.query.classSubjects.findFirst({ where: { id: classSubjectId } }),
     );
 
@@ -103,7 +108,11 @@ export const seeToGive = defineSchoolRead({
       where: await readInClassNow({ classId, db, now, school }),
     });
 
-    const courses = await listClassCourses({ classSubjectId, db, given: { ageOf, schoolClass } });
+    const courses = await listClassCourses({
+      classSubjectId,
+      db,
+      given: { ageOf, rules, schoolClass },
+    });
 
     const tests = await db.query.assignments.findMany({
       columns: {
@@ -135,6 +144,7 @@ export const seeToGive = defineSchoolRead({
       languages: rules.languages,
       lastDay: rules.ends,
       lessonIds: await listClassLessons({ classSubjectId, db }),
+      mayGoAhead,
       newLessonIds: await listClassLessons({ classSubjectId, db, since: last?.createdAt }),
       ownLessonIds: await listOwnLessonIds({ db, gradeKeys: schoolClass.gradeKeys, subjectKey }),
       place: school.place,

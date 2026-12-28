@@ -10,15 +10,16 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { formatClockTime } from "@zoonk/utils/date-format";
+import { formatClockTime, formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { FaceGrid } from "../class/face-grid";
 import { AttendanceBar, CardsBar } from "./attendance-bar";
 import { AttendanceFace } from "./attendance-face";
+import { ClassAlerts } from "./class-alerts";
 import { FoundStudents } from "./found-students";
-import { HereReadout } from "./here-readout";
+import { MissingReadout } from "./missing-readout";
 import { RollActions } from "./roll-actions";
 import {
   NO_TAPS,
@@ -107,6 +108,21 @@ function useSlotName({ every, languages }: Pick<Roll, "every" | "languages">) {
   };
 }
 
+/** Which class it is, on what day and, where it has one, at what time. */
+function useRollPlace({ every, languages }: Pick<Roll, "every" | "languages">) {
+  const locale = useAppLocale();
+  const nameOfSlot = useSlotName({ every, languages });
+
+  return ({ className, day, slot, slots, today }: Roll) =>
+    [
+      className,
+      formatIsoDate({ isoDate: day, locale, today, weekday: true }),
+      slots.length === 1 && slot && every === "lesson" && nameOfSlot(slot),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+}
+
 function RollSlots({ roll }: { roll: Roll }) {
   const nameOf = useSlotName(roll);
   const { classId, className, day, slot, slots } = roll;
@@ -144,7 +160,7 @@ export function AttendanceScreen({
   roll: Roll;
 }) {
   const t = useExtracted();
-  const nameOfSlot = useSlotName(roll);
+  const namePlace = useRollPlace(roll);
   const base = useRollBase(roll);
   const [taps, setTaps] = useState(NO_TAPS);
   const [pickedId, setPickedId] = useState<string | null>(null);
@@ -223,11 +239,6 @@ export function AttendanceScreen({
     onDone();
   };
 
-  const place = [
-    className,
-    slots.length === 1 && slot && roll.every === "lesson" && nameOfSlot(slot),
-  ].filter(Boolean);
-
   return (
     <PlaceChildPage
       actions={
@@ -255,8 +266,8 @@ export function AttendanceScreen({
         ))
       }
       className="gap-5"
-      readout={isOpen && <HereReadout here={here} of={students.length} />}
-      subtitle={place.join(" · ")}
+      readout={isOpen && <MissingReadout missing={students.length - here} of={students.length} />}
+      subtitle={namePlace(roll)}
       title={t("Who’s missing?")}
     >
       {slots.length > 1 && <RollSlots roll={roll} />}
@@ -268,6 +279,7 @@ export function AttendanceScreen({
           return found?.words && meaning && meaning !== "late" && meaning !== "present";
         })}
       />
+      {isOpen && <ClassAlerts students={students} />}
       {isOpen ? (
         <FaceGrid label={t("Who’s missing?")}>
           {students.map((student) => {

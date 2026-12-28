@@ -19,18 +19,21 @@ export function RoomTally({
           <span className="text-base leading-snug" lang={language}>
             <ItemLine locale={language} text={text} />
           </span>
-          <span className="flex items-center gap-3">
-            <Meter className="h-2 flex-1">
-              <MeterFill className="bg-success" share={right / Math.max(of, 1)} />
-            </Meter>
-            <span className="text-sm font-medium tabular-nums">
-              {t({
-                description: "How many students got a question right, of how many answered.",
-                message: "{got, number} of {of, number}",
-                values: { got: right, of },
-              })}
+          {/* Asked out loud, with nobody's hands counted, there's nothing to say of it. */}
+          {of > 0 && (
+            <span className="flex items-center gap-3">
+              <Meter className="h-2 flex-1">
+                <MeterFill className="bg-success" share={right / of} />
+              </Meter>
+              <span className="text-sm font-medium tabular-nums">
+                {t({
+                  description: "How many students got a question right, of how many answered.",
+                  message: "{got, number} of {of, number}",
+                  values: { got: right, of },
+                })}
+              </span>
             </span>
-          </span>
+          )}
         </li>
       ))}
     </ol>

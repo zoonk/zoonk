@@ -37,7 +37,7 @@ export async function DataView({
   const { holds, keeps } = readyOrMissing(answer);
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-9">
       <PageSection>
         <PageSectionTitle>{t("Take your records")}</PageSectionTitle>
         <ListGroup>
@@ -80,7 +80,7 @@ export async function DataView({
 
 export function DataViewSkeleton() {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-10">
+    <div aria-hidden="true" className="flex flex-col gap-9">
       {["w-28", "w-32"].map((width) => (
         <div className="flex flex-col gap-6" key={width}>
           <Skeleton className={`${width} h-4 rounded-sm`} />

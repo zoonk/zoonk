@@ -9,7 +9,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { readInClassNow } from "../attendance/expected-students";
 import { findKeptSkills } from "../tests/kept-skills";
 import { listRunningTries } from "../tests/list-running-tries";
-import { type LatestAnswer, type StuckGroup, findStuckGroups } from "./find-groups";
+import { type LatestAnswer, findNeeds, findStuckGroups } from "./find-groups";
 import { type GivenChoice, readGivenChoice } from "./read-given-choice";
 
 /** The class's latest work stands for the unit it's in. */
@@ -17,8 +17,6 @@ const UNIT_DAYS = 45;
 const UNIT_WORK = 20;
 const STUCK_DAYS = 14;
 const MOST_SKILLS = 12;
-
-const skillStateSchema = z.enum(["full", "half", "empty"]).meta({ id: "SkillState" });
 
 const learningSchema = z.object({
   /** One at a time: the largest group nobody has given new practice since. */
@@ -32,11 +30,10 @@ const learningSchema = z.object({
       skillId: z.string(),
     })
     .nullable(),
-  /** The unit's skills, in the order the class met them. */
-  /** The skills of the unit the class is in. */
+  /** By person, the skills they need a hand with. Nobody else is here. */
+  needs: z.record(z.string(), z.array(z.string())),
+  /** The skills of the unit the class is in, in the order it met them. */
   skills: z.array(z.object({ id: z.string(), name: z.string() })),
-  /** By person, one for each skill: knows it, is learning it, or nothing yet. */
-  students: z.record(z.string(), z.array(skillStateSchema)),
 });
 
 async function listUnitSkills({
@@ -113,24 +110,18 @@ async function listLatestAnswers({
   }));
 }
 
-/** Leaves out who has been given practice since the answers that put them there. */
-async function findNextGroup({
+/** Whether each of these has been given practice since the answers that say they need it. */
+async function readHelped({
   classSubjectId,
   db,
   enrollmentOf,
-  groups,
   since,
 }: {
   classSubjectId: string;
   db: SchoolsDb;
   enrollmentOf: ReadonlyMap<string, string>;
-  groups: readonly StuckGroup[];
   since: Date;
-}): Promise<StuckGroup | null> {
-  if (groups.length === 0) {
-    return null;
-  }
-
+}): Promise<(needs: { answeredAt: Date; personIds: readonly string[] }) => boolean> {
   const given = await db.query.assignments.findMany({
     columns: { createdAt: true, enrollmentIds: true },
     where: {
@@ -141,19 +132,15 @@ async function findNextGroup({
     },
   });
 
-  return (
-    groups.find(
-      ({ answeredAt, personIds }) =>
-        !given.some(
-          ({ createdAt, enrollmentIds }) =>
-            createdAt > answeredAt &&
-            personIds.every((id) => enrollmentIds.includes(enrollmentOf.get(id) ?? "")),
-        ),
-    ) ?? null
-  );
+  return ({ answeredAt, personIds }) =>
+    given.some(
+      ({ createdAt, enrollmentIds }) =>
+        createdAt > answeredAt &&
+        personIds.every((id) => enrollmentIds.includes(enrollmentOf.get(id) ?? "")),
+    );
 }
 
-/** What each student of a class knows of the unit it's in, and who needs a hand with the same thing. */
+/** Who in a class needs a hand, with what, and who needs it with the same thing. */
 export const seeClassLearning = defineSchoolRead({
   area: "learning",
   complete: async ({ skills, ...learning }) => {
@@ -192,23 +179,10 @@ export const seeClassLearning = defineSchoolRead({
     const personIds = enrollments.map(({ personId }) => personId);
 
     if (skillIds.length === 0 || personIds.length === 0) {
-      return { group: null, skills: [], students: {} };
+      return { group: null, needs: {}, skills: [] };
     }
 
-    const masteries = await db.query.masteries.findMany({
-      columns: { personId: true, skillId: true, state: true },
-      where: { personId: { in: [...personIds] }, skillId: { in: [...skillIds] } },
-    });
-
-    const isKept = await findKeptSkills({ db, now, personIds, school, teaches });
-
-    const stateOf = new Map(
-      masteries
-        .filter((mastery) => !isKept(mastery))
-        .map(({ personId, skillId, state }) => [`${personId}:${skillId}`, state]),
-    );
-
-    const answers = await listLatestAnswers({
+    const latest = await listLatestAnswers({
       assignmentIds,
       db,
       now,
@@ -219,13 +193,26 @@ export const seeClassLearning = defineSchoolRead({
       teaches,
     });
 
-    const group = await findNextGroup({
+    // A test this person may not read yet says something newer, so what came before it says nothing.
+    const isKept = await findKeptSkills({ db, now, personIds, school, teaches });
+    const answers = latest.filter((answer) => !isKept(answer));
+
+    const isHelped = await readHelped({
       classSubjectId,
       db,
       enrollmentOf: new Map(enrollments.map(({ id, personId }) => [personId, id])),
-      groups: findStuckGroups({ answers, students: personIds.length }),
       since: sinceDays(STUCK_DAYS),
     });
+
+    const groups = findStuckGroups({ answers, students: personIds.length }).filter(
+      (one) => !isHelped(one),
+    );
+
+    const [group = null] = groups;
+
+    const needs = findNeeds({ answers, groups }).filter(
+      ({ answeredAt, personId }) => !isHelped({ answeredAt, personIds: [personId] }),
+    );
 
     const choice: GivenChoice | null = group?.choice
       ? await readGivenChoice({ choice: group.choice, db })
@@ -233,21 +220,13 @@ export const seeClassLearning = defineSchoolRead({
 
     return {
       group: group && { choice, personIds: group.personIds, skillId: group.skillId },
-      skills: skillIds.map((id) => ({ id, name: "" })),
-      students: Object.fromEntries(
-        personIds.map((personId) => [
+      needs: Object.fromEntries(
+        [...Map.groupBy(needs, ({ personId }) => personId)].map(([personId, own]) => [
           personId,
-          skillIds.map((skillId) => {
-            const state = stateOf.get(`${personId}:${skillId}`) ?? "new";
-
-            if (state === "mastered" || state === "solid") {
-              return "full" as const;
-            }
-
-            return state === "learning" ? ("half" as const) : ("empty" as const);
-          }),
+          own.map(({ skillId }) => skillId),
         ]),
       ),
+      skills: skillIds.map((id) => ({ id, name: "" })),
     };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),

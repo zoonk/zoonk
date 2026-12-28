@@ -776,6 +776,12 @@ msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "지금은 새 마인드맵을 더 만들 수 없어요."
 
+#. On a student's face. The variable is the student.
+#. Read by a screen reader on a student's face. %1$s is the student.
+msgctxt "CMfrjP"
+msgid "Write a note about {arg1}"
+msgstr "{arg1} 학생에 대한 메모 쓰기"
+
 #. After the learner dismissed Today's suggestion of the Focus test
 msgctxt "CPZuVz"
 msgid "You can take the test from your plan."
@@ -1329,6 +1335,12 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요."
 
+#. On a class: how much of the year's curriculum was taught, such as 40%.
+#. For screen readers, on a class: how much of the year's curriculum was taught. %1$s is a share, such as 40%.
+msgctxt "NWXnui"
+msgid "{arg1} taught"
+msgstr "{arg1} 진행함"
+
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
 msgctxt "NcrnJd"
@@ -1543,6 +1555,10 @@ msgstr "{arg1} 목표 일시 정지"
 msgctxt "Rc43vK"
 msgid "Alphabet: {arg1}"
 msgstr "알파벳: {arg1}"
+
+msgctxt "Rk1lxz"
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr "{count, plural, other {성취기준 #개}}"
 
 #. For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:".
 msgctxt "Rlze0X"
@@ -2060,6 +2076,11 @@ msgstr "{arg1}. {arg2}"
 msgctxt "_NjlIP"
 msgid "Matched with {arg1}"
 msgstr "{arg1}에 연결됨"
+
+#. About one student.
+msgctxt "_Qtifn"
+msgid "Knows {arg1} of {count, plural, one {# skill} other {# skills}}, learning {arg2}"
+msgstr "{count, plural, other {성취기준 #개 중 {arg1}개를 알고, {arg2}개를 배우는 중}}"
 
 msgctxt "_Rsg3E"
 msgid "Unanswered"
@@ -2803,6 +2824,10 @@ msgstr "계획을 세우면 이미 아는 내용부터 이 코스의 레슨을 �
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "아직 학습하지 않았다면 Zoonk가 하루 한 번 알림을 보내요."
+
+msgctxt "o9CVcM"
+msgid "Pick a course for this class first. Its questions show up here."
+msgstr "먼저 이 반의 코스를 고르세요. 그 코스의 문제가 여기에 나와요."
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"

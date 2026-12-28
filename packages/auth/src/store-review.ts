@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { db, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { getString } from "@zoonk/utils/json";
@@ -60,7 +60,7 @@ export function reviewIdentifierStorage() {
   };
 }
 
-export async function grantStoreReviewPlus({
+export async function setUpStoreReviewLogin({
   context,
   userId,
 }: {
@@ -84,6 +84,11 @@ export async function grantStoreReviewPlus({
     if (!user?.emailVerified || user.isAnonymous || user.email !== email) {
       return false;
     }
+
+    await tx
+      .update(tables.users)
+      .set({ analyticsDisabled: true, storeReviewer: true })
+      .where(eq(tables.users.id, userId));
 
     const now = new Date();
 

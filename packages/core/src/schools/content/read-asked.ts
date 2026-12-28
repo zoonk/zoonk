@@ -1,34 +1,24 @@
 import "server-only";
-import { type ContentStage, eq, tables } from "@zoonk/db";
+import { eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readSharedLibrary } from "../access/shared-library";
-import { subjectGradesSchema } from "../classes/class-shape";
+import { type OfficialCourse, getOfficialCourse } from "../courses/followed-course";
 import { classMeetsSchema, listMeetings } from "../day/class-meets";
 import { toMinutes } from "../day/clock-time";
 import { type ClassDays } from "../day/read-class";
-import { findCurriculum } from "../places/curricula-for";
 import { readPlannedClass } from "../teaching/plan-place";
-import { getTeachingLanguage } from "../teaching/teaching-days";
-import { pickStage } from "../work/old-enough";
 
 /** One grade of one class's subject, as somebody who writes for it needs it. Nothing here says whose class it is. */
-export type AskedTrack = {
-  /** The publisher's id of the curriculum it follows. */
-  curriculum: string;
-  gradeKey: string;
-  language: string;
+export type AskedTrack = OfficialCourse & {
   /** How long one class lasts. */
   minutes: number;
   /** When it meets from today on, once for each class. */
   nextDays: string[];
-  stage: ContentStage | null;
   /** What it planned, was taught, or got a lesson of. */
   startedIds: string[];
-  subjectKey: string;
-  wantsCourse: boolean;
 };
 
 const USUAL_MINUTES = 50;
@@ -109,43 +99,25 @@ async function readTracks({
     where: { classSubjectId, lessonId: { isNotNull: true } },
   });
 
-  const own = subjectGradesSchema.parse(subject.grades);
-  const grades = rules.stages.flatMap((stage) => stage.grades);
   const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
 
   const tracks = gradeKeys.flatMap((gradeKey): AskedTrack[] => {
-    const choice = own.find(({ grade }) => grade === gradeKey);
-    const age = grades.find(({ key }) => key === gradeKey)?.age;
-    const stage = age === undefined ? undefined : pickStage(age);
+    const official = getOfficialCourse({ gradeKey, rules, subject });
 
-    const curriculum =
-      choice?.curriculum ??
-      findCurriculum({
-        day: rules.starts,
-        grade: gradeKey,
-        place: rules,
-        subject: subject.subjectKey,
-      });
-
-    return stage === undefined || !curriculum
-      ? []
-      : [
+    return official
+      ? [
           {
-            curriculum,
-            gradeKey,
-            language: getTeachingLanguage(rules.languages),
+            ...official,
             minutes: getMinutes(subject.meets),
             nextDays: listNextDays({ classDays, meets: subject.meets, today }),
-            stage,
             startedIds: sessions
               .filter((one) => one.gradeKey === null || one.gradeKey === gradeKey)
               .flatMap(({ itemIds, state, taughtItemIds }) =>
                 state === "skipped" ? taughtItemIds : [...itemIds, ...taughtItemIds],
               ),
-            subjectKey: subject.subjectKey,
-            wantsCourse: choice?.wantsCourse === true,
           },
-        ];
+        ]
+      : [];
   });
 
   return { givenLessonIds: given.flatMap(({ lessonId }) => lessonId ?? []), tracks };

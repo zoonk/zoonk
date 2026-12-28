@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type LatestAnswer, findStuckGroups } from "./find-groups";
+import { type LatestAnswer, findNeeds, findStuckGroups } from "./find-groups";
 
 const at = (day: number) => new Date(Date.UTC(2026, 9, day));
 
@@ -62,5 +62,27 @@ describe(findStuckGroups, () => {
 
     expect(findStuckGroups({ answers, students: 26 })).toStrictEqual([]);
     expect(findStuckGroups({ answers, students: 8 })).toHaveLength(1);
+  });
+});
+
+describe(findNeeds, () => {
+  it("names who missed a skill twice in a row or made a group's mistake, and nobody who missed it once", () => {
+    const answers = [
+      ...["ana", "ben", "caio"].map((id) => answer(id, 1, { picked: 2 })),
+      answer("dora", 1, { questionKey: "q2" }),
+      answer("dora", 2, { questionKey: "q3" }),
+      answer("eva", 1, { picked: 1 }),
+      answer("fay", 1, { questionKey: "q2" }),
+      answer("fay", 2, { isRight: true, questionKey: "q3" }),
+    ];
+
+    const needs = findNeeds({ answers, groups: findStuckGroups({ answers, students: 26 }) });
+
+    expect(needs.map(({ personId, skillId }) => [personId, skillId])).toStrictEqual([
+      ["ana", "ratios"],
+      ["ben", "ratios"],
+      ["caio", "ratios"],
+      ["dora", "ratios"],
+    ]);
   });
 });

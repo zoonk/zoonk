@@ -2,6 +2,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import { DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
+import { BUILD_ADAPTER_PATH, SENTRY_BUILD_OPTIONS } from "@zoonk/utils/build-options";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { type NextConfig } from "next";
 import { writeSiteSheetSources } from "./site-sheet";
@@ -11,6 +12,7 @@ const learner = createLearnerNextConfig({ app: "schools", camera: true });
 
 const nextConfig: NextConfig = {
   ...learner.nextConfig,
+  adapterPath: BUILD_ADAPTER_PATH,
   cacheLife: appCatalogCacheLife,
   experimental: {
     ...learner.nextConfig.experimental,
@@ -36,12 +38,8 @@ const nextConfig: NextConfig = {
 };
 
 const config = withSentryConfig(learner.withNextIntl(nextConfig), {
-  bundleSizeOptimizations: { excludeDebugStatements: true },
-  deterministicPrerenders: true,
-  org: "zoonk",
+  ...SENTRY_BUILD_OPTIONS,
   project: "zoonk-schools",
-  silent: true,
-  widenClientFileUpload: true,
 });
 
 export default learner.withSiteSheet(config, writeSiteSheetSources);

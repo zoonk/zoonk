@@ -1,0 +1,39 @@
+name: App Store Pictures
+
+run-name: Upload the App Store pictures of ${{ github.ref_name }}
+
+# Puts a release's new App Store pictures on the next version's page, once the owner approves:
+# `gh workflow run apps-pictures.yml --ref v2.17.0`. It submits nothing: the next app release shows
+# them, and none waits for this.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+
+permissions: {}
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    # The one environment whose key can change the App Store page.
+    environment: app-stores
+    permissions:
+      contents: read
+    env:
+      GIT_HTTP_LOW_SPEED_LIMIT: 1000000
+      GIT_HTTP_LOW_SPEED_TIME: 30
+    steps:
+      # The credentials stay for `git lfs pull`, which downloads only what Apple doesn't have.
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Set up fastlane
+        uses: ./.github/actions/setup-fastlane
+      - name: Upload the new pictures
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+        working-directory: scripts/deploy
+        run: bundle exec fastlane ios pictures
