@@ -1,10 +1,9 @@
 import { db, foundRow } from "@zoonk/db";
 import { getAcademy } from "../../academy/get-academy";
 import { groupByTopic, topicsIn } from "../../academy/page-topics";
-import { PRODUCT_ORDER } from "../../products/product-order";
 import { type BrandProfile } from "../contract";
 import { toBrandCourse } from "./brand-course";
-import { productWordsIn } from "./offered-language";
+import { productsIn, toListedProduct } from "./listed-products";
 import { toZoonkCourse, zoonkCoursesIn } from "./zoonk-courses";
 
 export type PageParts = Pick<BrandProfile, "allCourses" | "links" | "products" | "topics">;
@@ -29,15 +28,7 @@ export async function readPageParts({
       .findFirst({
         columns: { links: true },
         where: { id: organizationId },
-        with: {
-          brandTopics: topicsIn(language),
-          products: {
-            columns: { id: true, imageUrl: true, name: true, slug: true },
-            orderBy: PRODUCT_ORDER,
-            where: { archivedAt: { isNull: true } },
-            with: { words: productWordsIn(language) },
-          },
-        },
+        with: { brandTopics: topicsIn(language), products: productsIn(language) },
       })
       .then(foundRow),
     company ? getAcademy(place) : null,
@@ -55,10 +46,7 @@ export async function readPageParts({
   return {
     allCourses: grouped.courses,
     links: links ?? [],
-    products: products.map(({ words: [words], ...product }) => ({
-      ...product,
-      line: words?.line ?? null,
-    })),
+    products: products.map((product) => toListedProduct(product)),
     topics: grouped.topics,
   };
 }
