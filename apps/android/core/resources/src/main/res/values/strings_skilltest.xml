@@ -2,7 +2,7 @@
 <resources>
     <!-- Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause. -->
     <string name="skilltest_rule">On your own. Once you start, the clock runs.</string>
-    <!-- How many questions a test has. -->
+    <!-- [assessment-count] How many questions a test has. -->
     <plurals name="skilltest_questions">
         <item quantity="one">%1$d question</item>
         <item quantity="other">%1$d questions</item>

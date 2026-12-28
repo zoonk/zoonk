@@ -2903,11 +2903,6 @@ msgctxt "pJ5ocS"
 msgid "{count, plural, one {# lesson skipped} other {# lessons skipped}}"
 msgstr "{count, plural, other {#レッスンをスキップ}}"
 
-#. How many questions a test has.
-msgctxt "pUf_yM"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, other {#問}}"
-
 #. A plan change: topics came back after missed questions; their names
 msgctxt "pYMkF4"
 msgid "{arg1} are back in your plan: you missed questions on them."
