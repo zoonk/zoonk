@@ -4,11 +4,11 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { translatePage } from "@zoonk/e2e/page-translation";
+import { MAIN_URL } from "@zoonk/utils/url";
 import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
-import { E2E_MAIN_APP_URL } from "./main-app-url";
 
-const REDIRECT_URL = `${E2E_MAIN_APP_URL}/test`;
+const REDIRECT_URL = `${MAIN_URL}/test`;
 
 async function signInToSetup({
   email,

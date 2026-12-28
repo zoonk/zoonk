@@ -1733,11 +1733,6 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "You’ve been logged out. Reload this page to log in."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "Subscribing isn’t open yet. Try again soon."
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
 msgstr "Confirm with passkey"
@@ -1913,11 +1908,6 @@ msgstr "Make someone else an owner first"
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Too many tries. Try again in a while."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5qNla7"
-msgid "Subscribing isn’t open yet"
-msgstr "Subscribing isn’t open yet"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"

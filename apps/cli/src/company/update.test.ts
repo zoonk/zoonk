@@ -58,6 +58,7 @@ async function installedIn(folder: string, { latest, works = true }: Options) {
       const child = spawn(process.execPath, [file, command], {
         env: {
           HOME: home,
+          NODE_OPTIONS: process.env.NODE_OPTIONS,
           PATH: [join(home, "tools"), process.env.PATH].join(delimiter),
           npm_config_registry: `http://127.0.0.1:${port}`,
         },

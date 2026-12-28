@@ -43,6 +43,7 @@ import quietOtherAction from "./rules/quiet-other-action.js";
 import shortcutKeys from "./rules/shortcut-keys.js";
 import staticFailureOperation from "./rules/static-failure-operation.js";
 import storyNotDialog from "./rules/story-not-dialog.js";
+import stripePriceLookupKey from "./rules/stripe-price-lookup-key.js";
 import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
 import uncheckedActionInput from "./rules/unchecked-action-input.js";
 import uniqueSiblingKeys from "./rules/unique-sibling-keys.js";
@@ -96,6 +97,7 @@ export default eslintCompatPlugin({
     "shortcut-keys": shortcutKeys,
     "static-failure-operation": staticFailureOperation,
     "story-not-dialog": storyNotDialog,
+    "stripe-price-lookup-key": stripePriceLookupKey,
     "tailwind-canonical-classes": tailwindCanonicalClasses,
     "unchecked-action-input": uncheckedActionInput,
     "unique-sibling-keys": uniqueSiblingKeys,

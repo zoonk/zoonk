@@ -289,6 +289,8 @@ export type Invitation = typeof invitations.$inferSelect;
 export const subscriptions = pgTable(
   "subscriptions",
   {
+    /** What a company's plan pays for a dollar of our AI, in micros, from when it was first saved. Null on a person's plan. */
+    aiPriceMicros: integer("ai_price_micros"),
     billingInterval: text("billing_interval"),
     cancelAt: timestamp("cancel_at", { precision: 3 }),
     cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false),

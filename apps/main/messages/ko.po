@@ -1733,11 +1733,6 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "로그아웃되었어요. 로그인하려면 이 페이지를 새로고침하세요."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "아직 구독을 시작할 수 없어요. 잠시 후 다시 시도해 보세요."
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
 msgstr "패스키로 확인"
@@ -1913,11 +1908,6 @@ msgstr "먼저 다른 사람을 소유자로 지정해 주세요"
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "시도 횟수가 너무 많아요. 잠시 후에 다시 시도해 주세요."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5qNla7"
-msgid "Subscribing isn’t open yet"
-msgstr "아직 구독을 시작할 수 없어요"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"

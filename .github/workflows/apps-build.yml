@@ -19,9 +19,9 @@ permissions:
   contents: read
 
 env:
-  # Git waits forever on a connection that goes silent. This fails it after 30 seconds, so
-  # actions/checkout tries again.
-  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  # Some connections to GitHub crawl for over 15 minutes. Git gives up on one that stays under 1 MB/s
+  # for 30 seconds, so actions/checkout tries again on a new one.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000000
   GIT_HTTP_LOW_SPEED_TIME: 30
 
 jobs:
@@ -136,6 +136,33 @@ jobs:
       - name: Remove the store certificate and profile
         if: always()
         run: sh apps/apple/scripts/store-signing.sh remove
+
+  # Apple takes minutes to an hour to process an upload, and refuses to review one before that. The Mac that built it
+  # costs ten times this runner, so the wait happens here. The run passes once the build can be submitted.
+  ios-processed:
+    needs: [version, ios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: app-testing
+    permissions:
+      contents: read
+    env:
+      BUILD: ${{ needs.version.outputs.build }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up fastlane
+        uses: ./.github/actions/setup-fastlane
+      - name: Wait until Apple has processed the build
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+        working-directory: scripts/deploy
+        run: bundle exec fastlane ios processed
 
   android:
     needs: version

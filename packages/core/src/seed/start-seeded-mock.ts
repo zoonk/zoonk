@@ -200,6 +200,9 @@ export async function draftOwnPrompts({
   return prompts.flat();
 }
 
+/** For a write of a whole paper's questions: hundreds of rows, which a busy machine's disk can hold up. */
+export const PAPER_TIMEOUT = { timeoutMs: 60_000 };
+
 /**
  * Sits a mock from questions, and prompts for its written tasks, written for one copy alone.
  * They're written, drawn by `start` and retired in the caller's transaction, so no other

@@ -47,6 +47,7 @@ export function namedEnum<Name extends string>(
 /**
  * Columns no code uses anymore, which the release still running reads until the next one is live. The
  * migration tool sees them, so it doesn't drop them; queries never name them.
+ * @public
  */
 export function unused<Columns extends object>(columns: Columns): object {
   return isWritingMigration ? columns : {};

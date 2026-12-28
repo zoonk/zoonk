@@ -1,6 +1,5 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { readAiPrice } from "./_utils/ai-price";
 import { LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
 import { holdCompanyWork } from "./hold-company-work";
 
@@ -26,9 +25,9 @@ export async function holdLessonUpkeep({
   }
 
   const work = await holdCompanyWork({
-    costMicros: Math.ceil(LESSON_HOLD_MICROS / (readAiPrice() ?? 1)),
     id: `upkeep:${lessonId}:${runId}`,
     lessonId,
+    micros: LESSON_HOLD_MICROS,
     organizationId: lesson.organizationId,
   });
 

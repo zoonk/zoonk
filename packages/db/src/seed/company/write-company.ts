@@ -93,6 +93,8 @@ async function writeSubscription({
   const id = companyId("subscription");
 
   const data = {
+    // Invented, as every price in the seed.
+    aiPriceMicros: 2_000_000,
     periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
     periodStart: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
     plan: "company",

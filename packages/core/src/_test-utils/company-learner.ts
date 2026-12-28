@@ -6,15 +6,9 @@ import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { vi } from "vitest";
 import { MICROS_PER_DOLLAR } from "../brands/billing/_utils/bill-amounts";
 
-export const TEST_AI_PRICE = 2;
 const DAYS_LEFT = 20;
-
-export function setAiPrice(price: number | null = TEST_AI_PRICE): void {
-  vi.stubEnv("BRAND_AI_PRICE", price === null ? "" : String(price));
-}
 
 export function actorOf(organization: Pick<Organization, "id" | "slug">, user: Pick<User, "id">) {
   return {

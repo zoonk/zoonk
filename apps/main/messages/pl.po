@@ -1733,11 +1733,6 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Wylogowano cię. Odśwież tę stronę, aby się zalogować."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "Subskrypcja nie jest jeszcze dostępna. Spróbuj ponownie wkrótce."
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.gvrTnc"
 msgid "Confirm with passkey"
 msgstr "Potwierdź kluczem dostępu"
@@ -1913,11 +1908,6 @@ msgstr "Najpierw wyznacz kogoś innego na właściciela"
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Za dużo prób. Spróbuj ponownie za jakiś czas."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5qNla7"
-msgid "Subscribing isn’t open yet"
-msgstr "Subskrypcja nie jest jeszcze dostępna"
 
 #: src/app/[lang]/approve/[requestId]/page.tsx
 msgctxt "xeS9wb"

@@ -15,7 +15,6 @@ import { type AuthLoginError } from "@zoonk/utils/origin";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withWorkflow } from "workflow/next";
-import { E2E_MAIN_APP_URL } from "./e2e/main-app-url";
 import { AUTH_BASE_PATH } from "./src/lib/auth-base-path";
 
 /**
@@ -145,13 +144,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: appCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",
-  env: {
-    NEXT_PUBLIC_AUTH_BASE_PATH: AUTH_BASE_PATH,
-    ZOONK_APP: "api",
-    // Prerendered auth pages link to the main app as the build knew it, so the API's own E2E build
-    // names the address its server runs with, as deployments and Main's E2E do.
-    ...(isE2E && !process.env.MAIN_APP_URL ? { MAIN_APP_URL: E2E_MAIN_APP_URL } : {}),
-  },
+  env: { NEXT_PUBLIC_AUTH_BASE_PATH: AUTH_BASE_PATH, ZOONK_APP: "api" },
   experimental: {
     agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.

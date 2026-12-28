@@ -29,8 +29,9 @@ const strippedFields: Readonly<Record<string, readonly string[]>> = {
   // The record somebody publishes to prove an address is their own.
   SiteDomain: ["challenge"],
   StudyReminder: ["pushToken"],
-  // Google Play stores its purchase token in this shared provider field.
-  Subscription: ["providerSubscriptionId"],
+  // Google Play stores its purchase token in the shared provider field. What a company pays for a
+  // dollar of our AI is private, and agents paste what they read here into threads and reports.
+  Subscription: ["providerSubscriptionId", "aiPriceMicros"],
 };
 
 const reviewedFields: Readonly<Record<string, readonly string[]>> = {

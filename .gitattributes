@@ -2,7 +2,6 @@
 pnpm-lock.yaml linguist-generated=true
 skills-lock.json linguist-generated=true
 Package.resolved linguist-generated=true
-packages/db/src/prisma/migrations/migration_lock.toml linguist-generated=true
 
 # Saved eval results are Git LFS files that clones keep as pointers until an eval command pulls
 # them (.lfsconfig). Their notes stay plain text.
@@ -12,6 +11,9 @@ apps/evals/eval-results/**/*.md !filter !diff !merge !text !linguist-generated
 # The public sites' product pictures. Each redesign replaces most of them, so Git keeps pointers.
 apps/brands/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
 apps/main/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
+
+# The App Store's pictures. A release places them by the hash in their pointer, without downloading them.
+apps/apple/store-listing/*/pictures/** filter=lfs diff=lfs merge=lfs -text
 
 # Web catalogs extracted by next-intl and translated by Eloqnt.
 apps/*/messages/*.po linguist-generated=true

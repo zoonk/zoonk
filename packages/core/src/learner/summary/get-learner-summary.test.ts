@@ -20,12 +20,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
-import {
-  companyLearner,
-  companyLesson,
-  payingCompany,
-  setAiPrice,
-} from "../../_test-utils/company-learner";
+import { companyLearner, companyLesson, payingCompany } from "../../_test-utils/company-learner";
 import { mockAccountSession } from "../../_test-utils/mock-session";
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
@@ -131,8 +126,6 @@ describe(getLearnerSummary, () => {
   });
 
   it("names the company a goal was started with, and when its lessons are back", async () => {
-    setAiPrice();
-
     const [open, full] = await Promise.all([payingCompany(), payingCompany({ limit: 49.35 })]);
     const lesson = await companyLesson({ organizationId: full.organizationId });
 

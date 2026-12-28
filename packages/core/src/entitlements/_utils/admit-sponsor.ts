@@ -1,6 +1,5 @@
 import "server-only";
 import { type TransactionClient, type UsageKind } from "@zoonk/db";
-import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import {
   FINISHED_LESSON_MICROS,
   type HoldWork,
@@ -62,12 +61,23 @@ export function getCompanyCostMicros({
     : getEstimatedCostMicros({ generated, kind });
 }
 
-function getAiMicros({ generated, kind }: { generated: boolean; kind: UsageKind }): number {
+function listAiAsks({
+  generated,
+  kind,
+  targetId,
+}: {
+  generated: boolean;
+  kind: UsageKind;
+  targetId: string;
+}): HoldAsk[] {
+  const hold = toUsageHold({ kind, targetId });
+
   if (kind === "lessonStart") {
-    return generated ? LESSON_HOLD_MICROS : 0;
+    return generated ? [{ ...hold, micros: LESSON_HOLD_MICROS }] : [];
   }
 
-  return Math.ceil(getCompanyCostMicros({ generated, kind }) * (readAiPrice() ?? 0));
+  const costMicros = getCompanyCostMicros({ generated, kind });
+  return costMicros > 0 ? [{ ...hold, costMicros }] : [];
 }
 
 type SponsoredClaim = {
@@ -96,7 +106,7 @@ function findClaimSponsor({
 >): Promise<Sponsor | null> {
   const { isGuest, organizationId, userId } = viewer;
 
-  if (isGuest || kind === "conversation" || readAiPrice() === null) {
+  if (isGuest || kind === "conversation") {
     return Promise.resolve(null);
   }
 
@@ -128,14 +138,11 @@ export function listHoldAsks({
   userId: string;
 }): HoldAsk[] {
   if (runCostMicros !== undefined) {
-    const micros = Math.ceil(runCostMicros * (readAiPrice() ?? 0));
-    return [{ id: `${kind}:${targetId}`, micros, work: "system" }];
+    return [{ costMicros: runCostMicros, id: `${kind}:${targetId}`, work: "system" }];
   }
 
-  const micros = getAiMicros({ generated, kind });
-
   return [
-    ...(micros > 0 ? [{ ...toUsageHold({ kind, targetId }), micros }] : []),
+    ...listAiAsks({ generated, kind, targetId }),
     ...(kind === "lessonStart" && !preparing && sponsor.billsFinish
       ? [
           {
