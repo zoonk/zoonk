@@ -15,7 +15,7 @@ import {
   type ProposalAnswer,
   useProposalAnswer,
 } from "./focus-test-proposal";
-import { FocusComparison, OtherSubjects, PlanFact } from "./focus-test-subjects";
+import { FocusComparison, FocusFact, OtherSubjects } from "./focus-test-subjects";
 import { useResultWords } from "./use-result-line";
 
 export type FocusTestHost = "onboarding" | "plan";
@@ -118,7 +118,7 @@ function FocusTestResult({
         />
       )}
       {focus && lessonsSkipped > 0 && (
-        <PlanFact
+        <FocusFact
           label={t({
             description:
               "On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”.",
@@ -126,7 +126,7 @@ function FocusTestResult({
           })}
         >
           {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonsSkipped })}
-        </PlanFact>
+        </FocusFact>
       )}
 
       <OtherSubjects

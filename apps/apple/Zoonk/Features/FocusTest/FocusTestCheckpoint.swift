@@ -130,17 +130,15 @@ struct FocusTestCheckpoint: View {
         focusList
 
         if lessonsSkipped > 0 {
-          Section {
-            Text(
-              "\(lessonsSkipped) lessons", tableName: "FocusTest",
-              comment: "Under “Your plan skips”: how many lessons the test's answers took out")
-          } header: {
-            Text(
+          FocusFact(
+            label: Text(
               "Your plan skips", tableName: "FocusTest",
               comment:
                 "On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”."
-            )
-          }
+            ),
+            fact: Text(
+              "\(lessonsSkipped) lessons", tableName: "FocusTest",
+              comment: "Under “Your plan skips”: how many lessons the test's answers took out"))
         }
       }
 
@@ -205,13 +203,10 @@ struct FocusTestCheckpoint: View {
   private var focusList: some View {
     FocusSubjectRows(rows: focusTest.focusRows, subjects: focusTest.subjects)
     if decision != .applied, let names = focus?.currentSubjects, !names.isEmpty {
-      Section {
-        Text(verbatim: names.formatted(.list(type: .and)))
-      } header: {
-        Text("Your plan’s focus", tableName: "FocusTest")
-      }
+      FocusFact(
+        label: Text("Your plan’s focus", tableName: "FocusTest"),
+        fact: Text(verbatim: names.formatted(.list(type: .and))))
     }
-
   }
 
   /// The result is the headline: the subjects to focus on, or where the plan starts.
@@ -432,6 +427,26 @@ struct FocusTestCheckpoint: View {
       return true
     } then: { _ in
       deciding = nil
+    }
+  }
+}
+
+/// What the plan does, under its small label.
+private struct FocusFact: View {
+  let label: Text
+  let fact: Text
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 4) {
+        label
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+
+        fact
+          .typeStyle(.rowTitle)
+      }
+      .accessibilityElement(children: .combine)
     }
   }
 }

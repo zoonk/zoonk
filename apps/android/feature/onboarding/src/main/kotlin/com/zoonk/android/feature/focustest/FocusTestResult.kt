@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.focustest
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.setup.FinishFailed
 import com.zoonk.android.feature.onboarding.setup.SetupContent
@@ -81,7 +84,10 @@ internal fun ColumnScope.FocusTestCheckpoint(
         if (focus != null) {
             FocusComparison(focus, test.subjects, applied = answer?.status == PathPlanChangeDecisionInput.Status.APPLIED)
             if (lessons > 0) {
-                PlanFact(stringResource(R.string.focustest_plan_skips), pluralStringResource(R.plurals.focustest_lessons, lessons, lessons))
+                FocusFact(
+                    stringResource(R.string.focustest_plan_skips),
+                    pluralStringResource(R.plurals.focustest_lessons, lessons, lessons),
+                )
             }
         }
         OtherSubjects(focus?.rows?.map { it.subject.key }.orEmpty(), test.subjects)
@@ -115,12 +121,14 @@ private fun FocusTestFocus.afterAnswer(answer: ProposalAnswer?): FocusTestFocus 
 
 /** What the plan does, under its small label. */
 @Composable
-private fun PlanFact(
+private fun FocusFact(
     label: String,
     fact: String,
 ) {
-    MutedText(label)
-    Text(fact)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        MutedText(label)
+        Text(fact, fontWeight = FontWeight.Medium)
+    }
 }
 
 /** Main's `useResultWords().title`: the headline is the result; a plan that doesn't follow the focus only hears the test's suggestion. */
@@ -185,7 +193,7 @@ private fun ColumnScope.FocusComparison(
 ) {
     FocusSubjects(focus.rows, subjects)
     if (!applied && !focus.currentSubjects.isNullOrEmpty()) {
-        PlanFact(stringResource(R.string.focustest_plan_focus), formatList(focus.currentSubjects.orEmpty(), currentLocale()))
+        FocusFact(stringResource(R.string.focustest_plan_focus), formatList(focus.currentSubjects.orEmpty(), currentLocale()))
     }
 }
 
