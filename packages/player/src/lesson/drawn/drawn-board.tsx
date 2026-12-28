@@ -4,6 +4,7 @@ import { areLong } from "@zoonk/core/library/drawings/long-part";
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
+import { getScrollBehavior } from "@zoonk/ui/lib/scroll-behavior";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useEffect, useId, useRef, useState } from "react";
@@ -20,7 +21,7 @@ import { useCheckWhenAnswered } from "../use-check-when-answered";
 import { AskedSituation } from "./asked-situation";
 import {
   BOARD_WORK_KEY,
-  type BoardProgress,
+  NOTHING_TAPPED,
   boardProgressSchema,
   reopenBoard,
   tapEnding,
@@ -92,8 +93,6 @@ function getSize(endings: DrawnBoardStep["content"]["fields"]["drawn"]["endings"
   return endings.length === 3 ? THREE : FOUR;
 }
 
-const NOTHING_TAPPED: BoardProgress = { firstTaps: {}, landed: 0, tried: [] };
-
 /** How long an answer stays marked right before it's an answer to the next question like the others. */
 const RIGHT_MS = 1200;
 
@@ -126,6 +125,7 @@ function DrawnBoard({
   step,
 }: LessonStepViewProps<DrawnBoardStep>) {
   const labelId = useId();
+  const question = useRef<HTMLDivElement>(null);
   const askedIcon = useRef<HTMLSpanElement>(null);
   const [landing, setLanding] = useLanding();
   const drawing = useLessonDrawing();
@@ -168,6 +168,9 @@ function DrawnBoard({
     if (next.landed === situations.length) {
       checkWhenAnswered();
       onAnswer({ answer: { kind: "assignment", pairs: next.firstTaps }, kind: "activity" });
+    } else if (isRight) {
+      // With large text the answers can be a scroll below, and the next question comes in up here.
+      question.current?.scrollIntoView({ behavior: getScrollBehavior(), block: "nearest" });
     }
   };
 
@@ -188,7 +191,11 @@ function DrawnBoard({
         FILL_FOR_ENDINGS_CLASS,
       )}
     >
-      <div className="flex flex-col gap-3 [@media(height<41rem)]:gap-1.5" id={labelId}>
+      <div
+        className="flex scroll-mt-4 flex-col gap-3 [@media(height<41rem)]:gap-1.5"
+        id={labelId}
+        ref={question}
+      >
         {!isSaidByAsk && <LessonContext>{prompt}</LessonContext>}
         <AskedSituation
           arrives={landing !== null && asked !== undefined}

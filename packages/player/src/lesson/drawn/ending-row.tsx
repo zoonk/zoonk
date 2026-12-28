@@ -19,7 +19,7 @@ const NAME_LINE_CLASS = "min-h-8 items-center [@media(height<41rem)]:min-h-7";
 
 const NAME_CLASS: Record<EndingLayout, string> = {
   beside:
-    "min-w-min flex-1 grow-999 flex-col justify-between pt-1.5 sm:min-h-10 sm:w-full sm:flex-none sm:flex-row sm:items-center sm:justify-start sm:pt-0",
+    "min-w-auto max-w-full flex-1 grow-999 flex-col justify-between pt-1.5 sm:min-h-10 sm:min-w-0 sm:w-full sm:flex-none sm:flex-row sm:items-center sm:justify-start sm:pt-0",
   long: cn(NAME_LINE_CLASS, "sm:flex-1"),
   words: NAME_LINE_CLASS,
 };
@@ -104,7 +104,7 @@ export function EndingRow({
               {pickKey(index)}
             </Kbd>
           </span>
-          <span className="text-base leading-tight font-semibold text-balance">
+          <span className="min-w-0 text-base leading-tight font-semibold text-balance wrap-break-word">
             <LessonRichText text={label} />
           </span>
         </span>

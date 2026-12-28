@@ -44,7 +44,7 @@ function LandedMark({
 }) {
   return (
     <span
-      className="bg-background ring-success relative z-10 flex size-8 items-center justify-center rounded-full ring-[1.5px] ring-inset [@media(height<41rem)]:size-7"
+      className="bg-background ring-success pointer-events-none relative z-10 flex size-8 items-center justify-center rounded-full ring-[1.5px] ring-inset [@media(height<41rem)]:size-7"
       ref={useTravel(from)}
     >
       <DrawnIcon className="size-5.5 [@media(height<41rem)]:size-5" name={icon} size={22} />

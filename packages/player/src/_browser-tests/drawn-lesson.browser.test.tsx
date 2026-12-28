@@ -298,6 +298,10 @@ describe("a lesson on its drawing", () => {
       }),
     });
 
+    await expect
+      .element(page.getByRole("progressbar", { name: "Lesson progress" }))
+      .toHaveAttribute("aria-valuenow", "75");
+
     await ending("Subida leve").click();
 
     await expect

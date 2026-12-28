@@ -3,11 +3,16 @@ import { parseJsonOrNull } from "@zoonk/utils/json";
 import { type DrawnBoardStep } from "../_utils/drawn-steps";
 import { exerciseDraft } from "../_utils/lesson-place";
 import { type LessonPlayerState } from "../lesson-player-state";
-import { BOARD_WORK_KEY, boardProgressSchema } from "./drawn-board-state";
+import {
+  BOARD_WORK_KEY,
+  NOTHING_TAPPED,
+  boardProgressSchema,
+  reopenBoard,
+} from "./drawn-board-state";
 
 function getMade(state: LessonPlayerState, stepId: string) {
   const work = exerciseDraft(state, stepId)?.work?.[BOARD_WORK_KEY];
-  return boardProgressSchema.safeParse(parseJsonOrNull(work ?? "null")).data;
+  return boardProgressSchema.safeParse(parseJsonOrNull(work ?? "null")).data ?? NOTHING_TAPPED;
 }
 
 function getSentTaps(state: LessonPlayerState, stepId: string) {
@@ -29,10 +34,13 @@ export function getBoardSegments({
   step: DrawnBoardStep;
 }): TaskSegment[] {
   const { drawn, items } = step.content.fields;
-  const made = getMade(state, step.id);
   const isCurrent = segment === "current";
-  const landed = isCurrent ? (made?.landed ?? 0) : drawn.asks.length;
-  const taps = isCurrent ? made?.firstTaps : getSentTaps(state, step.id);
+  const sent = getSentTaps(state, step.id);
+
+  const made = isCurrent && !sent ? reopenBoard(getMade(state, step.id), drawn.asks.length) : null;
+
+  const landed = made?.landed ?? drawn.asks.length;
+  const taps = sent ?? made?.firstTaps;
 
   return drawn.asks.map(({ itemId }, index) => {
     if (segment === "ahead" || !taps || index >= landed) {
