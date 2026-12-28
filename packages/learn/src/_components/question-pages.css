@@ -32,6 +32,7 @@
     :is(
       [data-slot="task-header-progress"],
       [data-slot="task-header-segments"],
+      [data-slot="mock-meta"],
       [data-slot="player-read-scene"]:not(:has(.question-pages)),
       [data-slot="lesson-stage"]
         > [data-slot="player-content-frame"]:not(:has([data-slot="lesson-spoken-words"]))
