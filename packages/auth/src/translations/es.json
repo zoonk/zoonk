@@ -53,7 +53,7 @@
   "schoolFirstPaymentIntro": "{school}: la prueba está por terminar. El {day}, tu tarjeta paga {amount} por los {students} estudiantes de hoy, y después cada mes.",
   "schoolFirstPaymentSubject": "{school}: el primer pago es el {day}",
   "schoolFamilyIntro": "{school}: mira cómo le va a {child} en la escuela y escribe a sus docentes.",
-  "schoolFamilySubject": "{school}: {child}",
+  "schoolFamilySubject": "{school}: mira cómo le va a {child}",
   "schoolInvitationAction": "Unirte",
   "schoolInvitationExpiry": "Esta invitación es solo para ti y sirve durante 14 días.",
   "schoolInvitationIntro": "{school}: {person} te invitó a Zoonk para escuelas.",

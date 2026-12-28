@@ -53,7 +53,7 @@
   "schoolFirstPaymentIntro": "{school}: Deneme süresi bitiyor. {day} tarihinde kartınızdan bugünkü öğrenci sayısı ({students}) için {amount} ödenir, sonra her ay devam eder.",
   "schoolFirstPaymentSubject": "{school}: İlk ödeme {day} tarihinde",
   "schoolFamilyIntro": "{school}: {child} – okulda nasıl gittiğini görün ve öğretmenlere yazın.",
-  "schoolFamilySubject": "{school}: {child}",
+  "schoolFamilySubject": "{school}: {child} – okulda nasıl gidiyor?",
   "schoolInvitationAction": "Katıl",
   "schoolInvitationExpiry": "Bu davet yalnızca sizin içindir ve 14 gün geçerlidir.",
   "schoolInvitationIntro": "{school}: {person} sizi Okullar için Zoonk’a davet etti.",

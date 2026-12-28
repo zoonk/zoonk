@@ -115,7 +115,9 @@ async function writeAttendance({
     expected.flatMap((enrollmentId, index) => {
       const turn = dayIndex * expected.length + index + 1;
       const isAway = turn % AWAY_EVERY === 0;
-      const meaning = isAway ? ("unexcused" as const) : ("late" as const);
+      // Whoever is away today was explained: one nobody explained is a case of its own, with its messages.
+      const away = day === today ? ("excused" as const) : ("unexcused" as const);
+      const meaning = isAway ? away : ("late" as const);
       const code = codeFor(meaning);
 
       return code && (isAway || turn % LATE_EVERY === 0)

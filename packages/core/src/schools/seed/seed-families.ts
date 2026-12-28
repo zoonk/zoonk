@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, matching, tables } from "@zoonk/db";
+import { eq, tables } from "@zoonk/db";
 import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { startCase } from "../absences/hold-absence";
@@ -35,29 +35,28 @@ const TRIP = {
 const SIGNED = { answer: { choice: "signed", file: null, voice: null, words: null } };
 const MEETING = { ends: "19:00", minutes: 10, starts: "18:00" };
 
-/** The class said who's away, which is why anybody asks. */
-async function callRoll({
-  away,
+/** The attendance of that day, taken now if nobody did. */
+async function takeRolls({
   classId,
   day,
   db,
   key,
   takenAt,
   teacher,
-}: Pick<Place, "away" | "teacher"> & {
+}: Pick<Place, "teacher"> & {
   classId: string;
   day: Date;
   db: SchoolsDb;
   key: string;
   takenAt: Date;
-}): Promise<void> {
-  const taken = await db.$count(
-    tables.attendanceRolls,
-    matching.attendanceRolls({ classId, day: { eq: day } }),
-  );
+}): Promise<string[]> {
+  const taken = await db.query.attendanceRolls.findMany({
+    columns: { id: true },
+    where: { classId, day: { eq: day } },
+  });
 
-  if (taken > 0) {
-    return;
+  if (taken.length > 0) {
+    return taken.map(({ id }) => id);
   }
 
   const enrolled = await db.query.enrollments.findMany({
@@ -65,29 +64,41 @@ async function callRoll({
     where: { classId },
   });
 
-  const rollId = seededId(key, "roll", "absence");
+  const id = seededId(key, "roll", "absence");
 
   await db
     .insert(tables.attendanceRolls)
     .values({
       classId,
       day,
-      expected: enrolled.map(({ id }) => id),
-      id: rollId,
+      expected: enrolled.map((enrollment) => enrollment.id),
+      id,
       takenAt,
       takenById: seededPersonId(key, teacher),
     })
     .onConflictDoNothing();
 
-  await db
+  return [id];
+}
+
+/** The class said who's away, which is why anybody asks. */
+async function callRoll({
+  away,
+  ...roll
+}: Pick<Place, "away"> & Parameters<typeof takeRolls>[0]): Promise<void> {
+  const rollIds = await takeRolls(roll);
+
+  await roll.db
     .insert(tables.attendanceMarks)
-    .values({
-      classId,
-      code: "unexcused",
-      enrollmentId: seededEnrollmentId(key, away),
-      meaning: "unexcused",
-      rollId,
-    })
+    .values(
+      rollIds.map((rollId) => ({
+        classId: roll.classId,
+        code: "unexcused",
+        enrollmentId: seededEnrollmentId(roll.key, away),
+        meaning: "unexcused" as const,
+        rollId,
+      })),
+    )
     .onConflictDoNothing();
 }
 
