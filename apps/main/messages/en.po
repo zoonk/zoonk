@@ -3730,9 +3730,9 @@ msgid "Your goal becomes short lessons, a few at a time, starting from what you 
 msgstr "Your goal becomes short lessons, a few at a time, starting from what you already know."
 
 #: src/components/marketing/home-posters.tsx
-msgctxt "marketing.gGmx3G"
-msgid "A study plan ready to start: its first three lessons, then a practice."
-msgstr "A study plan ready to start: its first three lessons, then a practice."
+msgctxt "marketing.qDcwXb"
+msgid "A study plan ready to start: its first three lessons."
+msgstr "A study plan ready to start: its first three lessons."
 
 #. The home page, over examples of goals. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -5481,9 +5481,9 @@ msgstr "Spaced review: remember what you learn | Zoonk"
 
 #. Describes a picture of the app for screen readers: today's lessons in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.tvQsHE"
-msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after."
-msgstr "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after."
+msgctxt "marketing.Z_5JOq"
+msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after."
+msgstr "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx

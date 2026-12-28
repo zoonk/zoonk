@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Main's coming stops: a plan's lessons and a practice still to come, as a picture and not a
+/// Main's coming stops: a plan's lessons still to come, as a picture and not a
 /// choice, on the choice's tailor card and on the Plan of a goal in setup. Each stop sits in the
 /// middle of its quarter, so the line reaches back until the first one starts on the column's edge,
 /// and its fade runs on from the last stop.
@@ -8,7 +8,7 @@ struct ComingPlanLine: View {
   var body: some View {
     ReachBack {
       StopsLine(
-        stops: [.init(.later), .init(.later), .init(.later, kind: .practice), .init(.later)],
+        stops: [.init(.later), .init(.later), .init(.later), .init(.later)],
         next: nil, runsOn: true, label: Text(verbatim: "")
       )
     }

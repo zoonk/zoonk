@@ -118,7 +118,7 @@ async function teachLanguage({
 
 type LessonEnd = "done" | "skipped";
 
-/** A language learner whose first block has every lesson over, studied or skipped, and its practice next. */
+/** A language learner with these lessons taught, the first ones studied or skipped. */
 export async function languageBlockFixture({
   contents,
   ends,

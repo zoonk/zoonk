@@ -30,7 +30,7 @@ describe("practice picks", () => {
     const { onePick, skill, user } = await bankFixture();
 
     const practice = await loadLibraryPractice({
-      includeUnstudied: true,
+      everySkill: true,
       maxMinutes: 30,
       now: NOW,
       picks: getPracticePicks({ goal: LEARN_GOAL, structure: null }),
@@ -59,7 +59,7 @@ describe("practice picks", () => {
     };
 
     const practice = await loadLibraryPractice({
-      includeUnstudied: true,
+      everySkill: true,
       maxMinutes: 30,
       now: NOW,
       picks: getPracticePicks({ goal: { details: null, kind: "exam" }, structure }),
@@ -87,7 +87,7 @@ describe("practice picks", () => {
     ]);
 
     const practice = await loadLibraryPractice({
-      includeUnstudied: true,
+      everySkill: true,
       maxMinutes: 30,
       now: NOW,
       picks: getPracticePicks({ goal: LEARN_GOAL, structure: null }),

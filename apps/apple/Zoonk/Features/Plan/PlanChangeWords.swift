@@ -25,7 +25,6 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   let kind: String
   var activities: [String]?
   /// `off`, `less`, `usual` or `more`.
-  var amount: String?
   var aim: String?
   var audience: String?
   var anchorLessonId: String?
@@ -262,11 +261,9 @@ enum PlanChangeWords {
     }
   }
 
-  /// What comes between lessons: practice, the daily review and mock exams.
+  /// What comes between lessons: the daily review and mock exams.
   private static func studyQuestion(_ operation: PlanChangeOperation) -> String? {
     switch operation.kind {
-    case "setPractice":
-      return practiceQuestion(operation)
     case "setReview":
       return reviewQuestion(operation)
     case "setMockCadence":
@@ -300,50 +297,6 @@ enum PlanChangeWords {
       )
     default:
       return nil
-    }
-  }
-
-  private static func practiceQuestion(_ operation: PlanChangeOperation) -> String {
-    switch (operation.amount, untilDate(operation)) {
-    case ("off", let date?):
-      String(
-        localized: "Take practice out of your plan until \(date)?", table: "Plan",
-        comment:
-          "Asks to leave out the practice after lessons through a day, such as \"December 17\"")
-    case ("off", nil):
-      String(
-        localized: "Take practice out of your plan?", table: "Plan",
-        comment: "Asks to leave out the practice after lessons")
-    case ("less", let date?):
-      String(
-        localized: "Practice half as often until \(date)?", table: "Plan",
-        comment:
-          "Asks to practice half as often, after every second block of lessons, through a day such as \"December 17\""
-      )
-    case ("less", nil):
-      String(
-        localized: "Practice half as often?", table: "Plan",
-        comment: "Asks to practice half as often: after every second block of lessons")
-    case ("more", let date?):
-      String(
-        localized: "Longer practice after your lessons until \(date)?", table: "Plan",
-        comment:
-          "Asks for more practice questions after each block of lessons, through a day such as \"December 17\""
-      )
-    case ("more", nil):
-      String(
-        localized: "Longer practice after your lessons?", table: "Plan",
-        comment: "Asks for more practice questions after each block of lessons")
-    case (_, let date?):
-      String(
-        localized: "Back to the usual practice until \(date)?", table: "Plan",
-        comment:
-          "Asks to go back to the usual practice after lessons through a day such as \"December 17\""
-      )
-    default:
-      String(
-        localized: "Back to the usual practice?", table: "Plan",
-        comment: "Asks to go back to the usual practice after lessons")
     }
   }
 
@@ -499,8 +452,6 @@ enum PlanChangeWords {
         localized:
           "\((operation.activities ?? []).map(planActivityName).formatted(.list(type: .and))) back in your lessons.",
         table: "Plan", comment: "Says practice activities are back in the lessons")
-    case "setPractice":
-      return practiceStatement(operation)
     case "setReview":
       return reviewStatement(operation)
     case "setMockCadence":
@@ -561,48 +512,6 @@ enum PlanChangeWords {
     default:
       return String(
         localized: "Your plan changed.", table: "Plan", comment: "A plan change, applied")
-    }
-  }
-
-  private static func practiceStatement(_ operation: PlanChangeOperation) -> String {
-    switch (operation.amount, untilDate(operation)) {
-    case ("off", let date?):
-      String(
-        localized: "No practice after your lessons until \(date).", table: "Plan",
-        comment: "Says no practice follows the lessons through a day such as \"December 17\"")
-    case ("off", nil):
-      String(
-        localized: "No practice after your lessons.", table: "Plan",
-        comment: "Says no practice follows the lessons")
-    case ("less", let date?):
-      String(
-        localized: "Practice half as often until \(date).", table: "Plan",
-        comment:
-          "Says practice follows every second block of lessons through a day such as \"December 17\""
-      )
-    case ("less", nil):
-      String(
-        localized: "Practice half as often.", table: "Plan",
-        comment: "Says practice follows every second block of lessons")
-    case ("more", let date?):
-      String(
-        localized: "Longer practice after your lessons until \(date).", table: "Plan",
-        comment:
-          "Says each block of lessons ends with more practice questions through a day such as \"December 17\""
-      )
-    case ("more", nil):
-      String(
-        localized: "Longer practice after your lessons.", table: "Plan",
-        comment: "Says each block of lessons ends with more practice questions")
-    case (_, let date?):
-      String(
-        localized: "The usual practice after your lessons until \(date).", table: "Plan",
-        comment:
-          "Says the practice after lessons is the usual one through a day such as \"December 17\"")
-    default:
-      String(
-        localized: "The usual practice after your lessons.", table: "Plan",
-        comment: "Says the practice after each block of lessons is back to the usual")
     }
   }
 

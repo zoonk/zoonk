@@ -1,12 +1,14 @@
 import { type PlanItem, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
+import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionPlanFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { mockSession } from "../../_test-utils/mock-session";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { finishFightsFixture } from "../../plans/_test-utils/finish-fights";
+import { QUESTION_CAP } from "../question-cap";
 
 export const SESSION_NOW = new Date("2026-09-30T12:00:00Z");
 export const SESSION_TODAY = new Date("2026-09-30T00:00:00Z");
@@ -81,6 +83,13 @@ export function dueSkillFixture({
     state: "learning",
     userId,
   });
+}
+
+/** Questions on a skill, enough by default to fill a Review alone. */
+export function skillQuestionsFixture(skillId: string, count = QUESTION_CAP) {
+  return Promise.all(
+    Array.from({ length: count }, () => itemFixture({ content: choiceItemContent(), skillId })),
+  );
 }
 
 export function checkpointItemFixture({

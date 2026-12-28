@@ -12,7 +12,6 @@ import {
   BASE_CHOICES,
   DIFFICULTY_BIASES,
   MOCK_CADENCES,
-  PRACTICE_AMOUNTS,
   WRITTEN_CADENCES,
 } from "./path/plan-state";
 
@@ -121,16 +120,12 @@ export const contentOperationSchemas = [
   z.object({ activities: activitiesSchema, kind: z.literal("restoreActivities") }).strict(),
   z
     .object({
-      amount: z
-        .enum(PRACTICE_AMOUNTS)
-        .meta({
-          description:
-            "The practice that closes the learner's blocks of lessons: off (none), less (every second block), usual (every block) or more (every block, at ten questions). What ends a stage (the Trickster's fight, a unit's call) always stays",
-        }),
+      amount: z.enum(["off", "less", "usual", "more"]),
       kind: z.literal("setPractice"),
       until: untilSchema,
     })
-    .strict(),
+    .strict()
+    .meta({ deprecated: true, description: "Changes nothing: apps built from v2.13.0 send it." }),
   z
     .object({
       kind: z.literal("setReview"),

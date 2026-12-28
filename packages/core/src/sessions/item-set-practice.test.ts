@@ -1,5 +1,5 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningGoalFixture, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import {
@@ -13,7 +13,6 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickItemInBlock } from "../_test-utils/shown-choice";
@@ -123,24 +122,6 @@ describe("question sets in practice", () => {
         return [itemId, position === -1 ? null : [passage.text, position, setItems.length]];
       }),
     );
-  });
-
-  it("asks a passage whole, after the other questions, while one of its questions was answered in the last day", async () => {
-    const { alone, goal, setItems, skillId, user } = await passageFixture();
-
-    await attemptFixture({
-      answeredAt: new Date(SESSION_NOW.getTime() - 2 * MS_PER_HOUR),
-      itemId: setItems[1],
-      skillId,
-      userId: user.id,
-    });
-
-    const block = await loadPracticeBlock({ goalId: goal.id, userId: user.id });
-
-    const { itemIds } = readBlockPayload(block);
-
-    expect(new Set(itemIds.slice(0, alone.length))).toStrictEqual(new Set(alone));
-    expect(itemIds.slice(alone.length)).toStrictEqual(setItems);
   });
 
   it("asks a group longer than a set's practice when it's all there is to ask", async () => {

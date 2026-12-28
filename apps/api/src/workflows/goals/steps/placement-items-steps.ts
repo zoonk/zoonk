@@ -4,6 +4,7 @@ import { type PlacementQuickFormat } from "@zoonk/core/learner/placement/placeme
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
+import { withPastQuestions } from "@zoonk/core/library/items/past-question-examples";
 import { toPlacementItemBatches } from "@zoonk/core/library/items/placement-item-batches";
 import {
   type PlacementProvenance,
@@ -146,6 +147,8 @@ export type PlacementItemsRequest = WriteContext & {
   later?: boolean;
   quickCount?: number;
   quickNeeded?: number;
+  /** For a Review or a fight, which ask an exam's kind of question in about a minute. */
+  review?: boolean;
   skillIds?: string[];
 };
 
@@ -157,6 +160,7 @@ export async function pickPlacementBatchesStep({
   goalId,
   quickCount = DEFAULT_QUICK_COUNT,
   quickNeeded,
+  review = false,
   skillIds,
 }: PlacementItemsRequest): Promise<{
   batches: PlacementSkillBatch[];
@@ -175,7 +179,12 @@ export async function pickPlacementBatchesStep({
     skillIds,
   });
 
-  return { batches: toPlacementItemBatches({ quickCount, skills }), prioritySkillIds, quickFormat };
+  const batches = toPlacementItemBatches({
+    quickCount,
+    skills: review ? await Promise.all(skills.map((skill) => withPastQuestions(skill))) : skills,
+  });
+
+  return { batches, prioritySkillIds, quickFormat };
 }
 
 export async function writePlacementBatchStep(input: Parameters<typeof writePlacementBatch>[0]) {

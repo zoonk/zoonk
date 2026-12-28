@@ -3730,9 +3730,9 @@ msgid "Your goal becomes short lessons, a few at a time, starting from what you 
 msgstr "Twój cel zmienia się w krótkie lekcje, po kilka naraz, zaczynając od tego, co już wiesz."
 
 #: src/components/marketing/home-posters.tsx
-msgctxt "marketing.gGmx3G"
-msgid "A study plan ready to start: its first three lessons, then a practice."
-msgstr "Plan nauki gotowy do rozpoczęcia: pierwsze trzy lekcje, a potem ćwiczenie."
+msgctxt "marketing.qDcwXb"
+msgid "A study plan ready to start: its first three lessons."
+msgstr "Plan nauki gotowy do rozpoczęcia: pierwsze trzy lekcje."
 
 #. The home page, over examples of goals. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -5481,9 +5481,9 @@ msgstr "Powtórki: zapamiętuj to, czego się uczysz | Zoonk"
 
 #. Describes a picture of the app for screen readers: today's lessons in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.tvQsHE"
-msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after."
-msgstr "Dzisiejszy widok planu na {goal}: postęp w etapie, a potem lekcje, jedna ukończona, kolejna gotowa, powtórka i ćwiczenie, a także dalsza część planu."
+msgctxt "marketing.Z_5JOq"
+msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after."
+msgstr "Dziś w planie nauki do celu {goal}: postęp w bieżącym etapie, lekcje (jedna ukończona, następna gotowa i powtórka) oraz to, co dalej."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx

@@ -1,5 +1,5 @@
 import { type ChapterLesson, chapterKey } from "./chapter-turns";
-import { type Slice, lessonBlocks, runsOf } from "./lesson-blocks";
+import { type Slice, lessonBlocks, listRowBlocks, runsOf } from "./lesson-blocks";
 import { type Closer, type SavedStop } from "./opening-chapters";
 import { orderGroups } from "./order-stage-chapters";
 
@@ -7,12 +7,12 @@ export type LessonBlock<Item> = { items: Slice<Item>[]; saved?: Closer };
 
 export type CutPathStage<Item> = { id: number | null; blocks: LessonBlock<Item>[] };
 
-export function savedBlocks(stops: readonly SavedStop[]) {
+function savedBlocks(stops: readonly SavedStop[]) {
   const blocks: LessonBlock<ChapterLesson>[] = [];
   const open: ChapterLesson[] = [];
 
   function close() {
-    blocks.push(...lessonBlocks(open.splice(0)).map((items) => ({ items })));
+    blocks.push(...listRowBlocks(open.splice(0)).map((items) => ({ items })));
   }
 
   for (const stop of stops) {

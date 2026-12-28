@@ -17,7 +17,6 @@ struct TodayGoalView: View {
     case keepGoing
     case main
     case mission(StudyMission.Kind)
-    case practiceInstead
     case prepare
     case skip
     case stop(String)
@@ -246,7 +245,7 @@ struct TodayGoalView: View {
         pressed: examOver.pressed, archive: { answerAfterExam(.archive) },
         keepStudying: { answerAfterExam(.keepStudying) })
     } else {
-      TodayActions(next: view.next, busy: busy, tap: act)
+      TodayActions(next: view.next, busy: busy, failed: failed == .main, tap: act)
     }
   }
 
@@ -256,7 +255,7 @@ struct TodayGoalView: View {
     }
 
     switch failed {
-    case .main, .practiceInstead:
+    case .main:
       return BarNote(
         LocalizedStringResource(
           "We couldn’t open the next step. Try again.", table: "Today",
@@ -526,8 +525,6 @@ struct TodayGoalView: View {
       save(tap) { await offer.accept(plans: plans, learner: learner) }
     case .main:
       if let stop = view.next.upNext { start(stop, as: tap) }
-    case .practiceInstead:
-      if let practice = view.next.upNext?.practiceInstead { start(practice, as: tap) }
     case .prepare:
       save(tap) {
         if case .failed = await store.prepareNext(goalID: view.goal.id) { false } else { true }

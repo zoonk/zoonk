@@ -16,9 +16,9 @@ type ChallengeAnalytics = {
 };
 
 type ChallengeQuestionsWrite = {
+  analytics: ChallengeAnalytics;
   key: string;
-  later: boolean;
-  planItemId: string;
+  quickFormat: PlacementQuickFormat;
   writes: ChallengeQuestionWrite[];
 };
 
@@ -31,20 +31,13 @@ export type ChallengeQuestionsRequest =
   | Refused
   | { status: "plusRequired" }
   | { status: "ready" }
-  | (Omit<ChallengeQuestionsWrite, "later" | "planItemId"> & {
-      analytics: ChallengeAnalytics;
-      quickFormat: PlacementQuickFormat;
-      status: "start";
-    });
+  | (ChallengeQuestionsWrite & { status: "start" });
 
 export type UpcomingChallengeQuestionsRequest =
   | NotOwned
-  | Refused
   | { status: "ready" }
   | {
-      analytics: ChallengeAnalytics;
-      challenges: ChallengeQuestionsWrite[];
-      quickFormat: PlacementQuickFormat;
+      challenges: (ChallengeQuestionsWrite & { later: boolean; planItemId: string })[];
       status: "start";
     };
 

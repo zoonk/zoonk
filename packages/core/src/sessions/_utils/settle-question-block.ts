@@ -7,6 +7,7 @@ import { getAnswerTimeMs } from "../../stats/_utils/settle-answered-activity";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { type ProgressChange } from "../../stats/credit-activity";
 import { settleFinishedStop } from "../../stops/_utils/finish-facts";
+import { oweAnotherPreparation } from "../../stops/_utils/owe-preparation";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 import { type BlockOutcome, getOutcomeBonus, isTricksterDuel } from "../brain-power";
 import { type MissionCompletionSource } from "../missions/settle-missions";
@@ -177,6 +178,11 @@ async function settleLockedQuestionBlock(
   });
 
   await oweBlockCompletion(tx, { block, source, timeZone, userId });
+
+  // The next Review asks other questions than the ones this one just did.
+  if (payload.daily && session.goalId) {
+    await oweAnotherPreparation(tx, { id: session.goalId, userId });
+  }
 
   const duel = checkpoint !== null && isTricksterDuel(checkpoint);
   const won = duel && checkpoint.passed;

@@ -42,7 +42,6 @@ export type NextStopView = {
   lessonId: string | null;
   line: string | null;
   minutes: number | null;
-  practice?: () => Promise<boolean>;
   /** Passes over it, offered beside "Try again" once it couldn't be written. */
   skip?: () => Promise<void>;
   start: () => Promise<boolean>;
@@ -154,7 +153,7 @@ function openingBody({
   kind: LearnKind;
   starting: ReturnType<typeof useNextStopStart>;
 }) {
-  const opening = starting.practice?.isPending ? "practice" : starting.busy && kind;
+  const opening = starting.busy && kind;
 
   if (!isReady || (opening !== "lesson" && opening !== "review" && opening !== "practice")) {
     return null;

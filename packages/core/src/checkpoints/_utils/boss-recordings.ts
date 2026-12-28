@@ -49,7 +49,6 @@ async function listRecordingSets({
   }));
 }
 
-/** Returns no items until whole voiced recordings can make a boss. */
 export async function loadBossRecordingItems({
   bank,
   examBlueprintId,

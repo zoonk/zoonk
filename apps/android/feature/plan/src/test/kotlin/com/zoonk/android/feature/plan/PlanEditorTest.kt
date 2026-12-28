@@ -46,7 +46,7 @@ class PlanEditorTest {
     @Test
     fun aSaveKeepsTheSettingsInPlaceAndUndoInReach() {
         show()
-        val row = compose.onNodeWithText(appString(R.string.plan_practice))
+        val row = compose.onNodeWithText(appString(R.string.session_block_review))
         val before = row.fetchSemanticsNode().boundsInRoot
         compose.runOnIdle { latest = EditorChange(planChange()) }
         assertEquals(before, row.fetchSemanticsNode().boundsInRoot)

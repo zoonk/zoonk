@@ -14,7 +14,7 @@ For each surface the change reaches, walk the main path and the unhappy paths th
 
 - Day one, then the next morning, then back after three days away: the same Today, with nothing owed.
 - Leaves midway and comes back; studies on the phone after starting on the laptop.
-- Lessons not ready yet; a last lesson followed by practice through a reload, then the next block; a mock or a test next, skipped; one 5-minute lesson and nothing else that day.
+- Lessons not ready yet; a block's last lesson through a reload, then the next block; a mock or a test next, skipped; one 5-minute lesson and nothing else that day.
 - A device in a different time zone from the goal's.
 
 ## Lessons and practice

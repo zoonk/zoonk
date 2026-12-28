@@ -11,8 +11,6 @@ const MIN_WRONG_SENTENCES = 2;
 export type TaughtStep = {
   language: string;
   lessonId: string;
-  /** The learner's first try at this screen in its lesson was wrong. */
-  missed: boolean;
   /** The screen in the script the learner reads. */
   shown: PlayableLanguageStep;
   skillId: string;
@@ -23,7 +21,6 @@ export type TaughtStep = {
 export type LanguageQuestion = {
   kind: "blank" | "letter" | "sentence" | "word";
   lessonId: string;
-  missed: boolean;
   question: LessonQuestion;
   wordId: string | null;
 };
@@ -62,7 +59,6 @@ function toQuestion({
   return {
     kind,
     lessonId: taught.lessonId,
-    missed: taught.missed,
     question: {
       explanation,
       id: randomUUID(),
@@ -282,8 +278,8 @@ export function writeLanguageQuestions(steps: readonly TaughtStep[]): LanguageQu
 const KINDS = ["sentence", "blank", "word", "letter"] as const satisfies LanguageQuestion["kind"][];
 
 /**
- * Takes the questions the learner missed in their lessons first, then one from the lesson asked
- * about least, then of the kind asked least, so a short practice touches every lesson and varies.
+ * Takes one from the lesson asked about least, then of the kind asked least, so a Review touches
+ * every lesson and varies.
  */
 export function pickLanguageQuestions({
   asked = [],
@@ -299,7 +295,6 @@ export function pickLanguageQuestions({
   }
 
   const rank = (candidate: LanguageQuestion) => [
-    candidate.missed ? 0 : 1,
     asked.filter((other) => other.lessonId === candidate.lessonId).length,
     asked.filter((other) => other.kind === candidate.kind).length,
     KINDS.indexOf(candidate.kind),

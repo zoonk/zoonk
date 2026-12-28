@@ -1,7 +1,7 @@
 "use client";
 
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
-import { DumbbellIcon, RotateCcwIcon, TimerIcon } from "lucide-react";
+import { RotateCcwIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SelectRow } from "../_components/select-row";
 import { usePlanScreen } from "./plan-context";
@@ -9,10 +9,8 @@ import { usePlanChange } from "./use-plan-change";
 import { useTappedChoice } from "./use-tapped-choice";
 
 type Steering = PlanPathView["steering"];
-type PracticeAmount = Steering["practice"]["amount"];
 type MockCadence = NonNullable<Steering["mocks"]>["cadence"];
 
-const AMOUNTS = ["off", "less", "usual", "more"] as const satisfies PracticeAmount[];
 const CADENCES = ["usual", "weekly", "off"] as const satisfies MockCadence[];
 
 function useOffWord() {
@@ -20,7 +18,7 @@ function useOffWord() {
 
   return t({
     description:
-      "[setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.",
+      "[setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no daily review or no mock exams.",
     message: "Off",
   });
 }
@@ -30,57 +28,9 @@ function useUsualWord() {
 
   return t({
     description:
-      "[setting] The choice that keeps practice or mock exams as often as the plan normally has them.",
+      "[setting] The choice that keeps mock exams as often as the plan normally has them.",
     message: "Usual",
   });
-}
-
-export function PracticeAmountRow() {
-  const t = useExtracted();
-  const tStop = useExtracted("stepKinds");
-  const { amount } = usePlanScreen().plan.steering.practice;
-  const { change, isPending } = usePlanChange();
-  const choice = useTappedChoice<PracticeAmount>(amount);
-
-  const names: Record<PracticeAmount, string> = {
-    less: t({
-      description: "[setting] How much practice the plan has: less than usual.",
-      message: "Less",
-    }),
-    more: t({
-      description: "[setting] How much practice the plan has: more than usual.",
-      id: "practiceAmountMore",
-      message: "More",
-    }),
-    off: useOffWord(),
-    usual: useUsualWord(),
-  };
-
-  return (
-    <SelectRow
-      icon={<DumbbellIcon />}
-      label={tStop({
-        description: "[noun] Names the practice kind of study step.",
-        message: "Practice",
-      })}
-      onChange={(value) => {
-        const picked = AMOUNTS.find((option) => option === value);
-
-        if (picked) {
-          change([{ amount: picked, kind: "setPractice", until: null }], choice.pick(picked));
-        }
-      }}
-      pending={isPending}
-      shown={names[choice.shown]}
-      value={choice.shown}
-    >
-      {AMOUNTS.map((option) => (
-        <option key={option} value={option}>
-          {names[option]}
-        </option>
-      ))}
-    </SelectRow>
-  );
 }
 
 export function ReviewRow() {

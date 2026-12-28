@@ -1,13 +1,16 @@
 import { type PlanItemStatus } from "@zoonk/db";
 import { countLessonProgress } from "../_utils/work-progress";
 import { type PathCloser, type PathStage } from "../path-stage-contract";
-import { runsOf } from "./lesson-blocks";
-import { type CloserKind, type PathItem, getUnitPracticeKey, isCloser } from "./path-item";
+import { listRowBlocks, runsOf } from "./lesson-blocks";
+import { type CloserKind, type PathItem, isCloser } from "./path-item";
 import { LEARN_KINDS } from "./plan-item-rules";
 
-type Row = Pick<PathItem, "facts" | "id" | "key" | "kind" | "lessons" | "stage" | "status">;
+type Row = Pick<
+  PathItem,
+  "chapterId" | "facts" | "id" | "key" | "kind" | "lessons" | "skillId" | "stage" | "status"
+>;
 
-/** What Today shows at once: a run of lessons, the skipped ones included, up to what closes it. */
+/** What Today shows at once: a set of lessons, the skipped ones included, and what closes it. */
 export type PathBlock<Item> = { closer: Item | null; lessons: Item[] };
 
 export type PathStageRows<Item> = {
@@ -27,22 +30,26 @@ export function isPathLesson(item: Pick<PathItem, "kind" | "status">): boolean {
   return LEARN_KINDS.has(item.kind) && item.status !== "skipped";
 }
 
+function toBlocks<Item extends Row>(lessons: readonly Item[]): PathBlock<Item>[] {
+  const sets = lessons[0]?.stage === null ? [[...lessons]] : listRowBlocks(lessons);
+  return sets.map((set) => ({ closer: null, lessons: set }));
+}
+
 export function listPathBlocks<Item extends Row>(items: readonly Item[]): PathBlock<Item>[] {
   return runsOf(items, (item) => item.stage).flatMap((rows) => {
-    const blocks: PathBlock<Item>[] = [{ closer: null, lessons: [] }];
+    const blocks: PathBlock<Item>[] = [];
+    const open: Item[] = [];
 
     for (const item of rows) {
-      const open = blocks.at(-1);
-
-      if (open && isCloser(item)) {
-        open.closer = item;
-        blocks.push({ closer: null, lessons: [] });
+      if (isCloser(item)) {
+        const own = toBlocks(open.splice(0));
+        blocks.push(...own.slice(0, -1), { closer: item, lessons: own.at(-1)?.lessons ?? [] });
       } else {
-        open?.lessons.push(item);
+        open.push(item);
       }
     }
 
-    return blocks.filter((block) => block.closer || block.lessons.length > 0);
+    return open.length > 0 ? [...blocks, ...toBlocks(open)] : blocks;
   });
 }
 
@@ -61,7 +68,10 @@ export function listPathStages<Item extends Row>(items: readonly Item[]): PathSt
     return {
       blocks,
       complete: lessons.length > 0 && rows.every((item) => item.status !== "todo"),
-      end: blocks.findLast((block) => block.closer)?.closer ?? null,
+      end:
+        blocks.findLast(
+          ({ closer, lessons: own }) => closer ?? own.some((item) => isPathLesson(item)),
+        )?.closer ?? null,
       id,
       items: rows,
       lessonsDone: known + studied,
@@ -79,13 +89,9 @@ export function findNextItem<Item extends Pick<PathItem, "status">>(
   return items.find((item) => item.status === "todo");
 }
 
-/**
- * What closes these blocks asks about what the last one taught, or about several together. With the
- * last one skipped whole and one other kept, that one's own practice already asks about it.
- */
-export function hasMoreToAsk(blocks: readonly (readonly Pick<PathItem, "status">[])[]): boolean {
-  const kept = blocks.filter((lessons) => lessons.some((lesson) => lesson.status !== "skipped"));
-  return kept.length > 1 || (kept.length === 1 && kept[0] === blocks.at(-1));
+/** With every lesson it covers skipped, a stop that closes them has nothing to ask about. */
+export function isAllSkipped(lessons: readonly Pick<PathItem, "status">[]): boolean {
+  return lessons.every((lesson) => lesson.status === "skipped");
 }
 
 /** A plan keeps at least one lesson, so its only one left can't be skipped. */
@@ -111,68 +117,37 @@ const CLOSER_STATES: Record<PlanItemStatus, PathCloser["state"]> = {
   todo: "todo",
 };
 
-/** A unit's closer is its call for a learner who has calls, and a practice for everyone else. */
-export function getCloserKind({
-  calls,
-  kind,
-}: {
-  calls: boolean;
-  kind: CloserKind;
-}): PathCloser["kind"] {
-  if (kind === "boss") {
-    return "trickster";
-  }
+const CLOSER_VIEWS: Record<CloserKind, PathCloser["kind"]> = {
+  boss: "trickster",
+  checkpoint: "call",
+  practice: "practice",
+};
 
-  return kind === "checkpoint" && calls ? "call" : "practice";
+export function getCloserKind(kind: CloserKind): PathCloser["kind"] {
+  return CLOSER_VIEWS[kind];
 }
 
-/** A unit's closer has a key for its call and one for its practice, so neither tap opens the other. */
-export function getCloserKey({
-  item,
-  kind,
-}: {
-  item: Pick<PathItem, "facts" | "key" | "kind">;
-  kind: PathCloser["kind"];
-}): { key: string; practiceKey: string | null } {
-  if (item.kind !== "checkpoint") {
-    return { key: item.key, practiceKey: null };
-  }
-
-  const practiceKey = getUnitPracticeKey(item.facts?.firstLessonKey ?? "");
-  return kind === "call" ? { key: item.key, practiceKey } : { key: practiceKey, practiceKey: null };
-}
-
-export function toCloserView({
-  calls,
-  item,
-}: {
-  calls: boolean;
-  item: Pick<PathItem, "facts" | "id" | "key" | "status"> & { kind: CloserKind };
-}): PathCloser {
-  const kind = getCloserKind({ calls, kind: item.kind });
-
+export function toCloserView(
+  item: Pick<PathItem, "id" | "key" | "status"> & { kind: CloserKind },
+): PathCloser {
   return {
-    kind,
+    kind: getCloserKind(item.kind),
     planItemId: item.id,
     state: CLOSER_STATES[item.status],
-    stopKey: getCloserKey({ item, kind }).key,
+    stopKey: item.key,
   };
 }
 
 export function toPathStage({
-  calls,
-  stage: { end, lessonsDone, lessonsTotal, number },
-}: {
-  calls: boolean;
-  stage: PathStageRows<Row>;
-}): PathStage | null {
+  end,
+  lessonsDone,
+  lessonsTotal,
+  number,
+}: PathStageRows<Row>): PathStage | null {
   return number === null
     ? null
     : {
-        end:
-          end && isCloser(end) && end.status !== "testedOut"
-            ? toCloserView({ calls, item: end })
-            : null,
+        end: end && isCloser(end) && end.status !== "testedOut" ? toCloserView(end) : null,
         lessonsDone,
         lessonsTotal,
         number,

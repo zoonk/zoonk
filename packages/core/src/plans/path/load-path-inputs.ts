@@ -37,37 +37,6 @@ export async function loadStartedItemIds(
   ].toSorted();
 }
 
-/**
- * A practice an earlier release's set opened and the learner hasn't finished has no place on the
- * path, which owes it. A path saved with stages has placed it already.
- */
-async function hasOldPracticeOpen({
-  client,
-  context,
-}: {
-  client: TransactionClient;
-  context: PathContext;
-}): Promise<boolean> {
-  if (context.items.some((item) => item.stage !== null)) {
-    return false;
-  }
-
-  const blocks = await client.query.studySessionBlocks.findMany({
-    columns: { id: true, payload: true },
-    where: {
-      kind: "practice",
-      session: { goalId: context.goal.id },
-      startedAt: { isNotNull: true },
-      status: "active",
-    },
-  });
-
-  return blocks.some((block) => {
-    const payload = readBlockPayload(block);
-    return !payload.planItemId && !payload.longTask && !payload.daily;
-  });
-}
-
 async function loadHeldLessons({
   client,
   lessonIds,
@@ -193,10 +162,9 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved }, startedItemIds, oldPracticeOpen, quickLessons] = await Promise.all([
+  const [{ resolved }, startedItemIds, quickLessons] = await Promise.all([
     known ?? loadExtraPlanGraph({ context, state, wording }),
     loadStartedItemIds(client, goal.id),
-    hasOldPracticeOpen({ client, context }),
     loadQuickBaseLessons({ goal, standIns: quickLessonStandIns, state }),
   ]);
 
@@ -304,7 +272,6 @@ export async function loadPathInputs({
     heldLessonIds,
     items,
     lastStage: context.plan.lastStage,
-    oldPracticeOpen,
     quickLessons,
     sameTitleLinks,
     settings,

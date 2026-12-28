@@ -7,7 +7,7 @@ const closerStateSchema = z
   .enum(["todo", "done", "skipped"])
   .meta({
     description:
-      "`done`: the fight is won, or the call or the practice finished. `skipped`: the learner passed it over or lost the fight, and it can still be played",
+      "`done`: the fight is won, or the call or the set to play finished. `skipped`: the learner passed it over or lost the fight, and it can still be played",
   });
 
 const closerFields = {
@@ -15,7 +15,7 @@ const closerFields = {
     .enum(["trickster", "call", "practice"])
     .meta({
       description:
-        "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: questions on the lessons it closes",
+        "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: an instrument's set to play",
     }),
   planItemId: uuidSchema()
     .nullable()

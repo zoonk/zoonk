@@ -8,7 +8,7 @@ export const stopKindSchema = z
   .enum(["lesson", "practice", "trickster", "call", "mock", "essay", "test", "review", "mistakes"])
   .meta({
     description:
-      "`practice`: questions on what the block taught. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: the goal's own mistakes from earlier days, ten at most, asked again as a stage starts",
+      "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: the goal's own mistakes from earlier days, ten at most, asked again as a stage starts",
     id: "GoalStopKind",
   });
 
@@ -90,12 +90,8 @@ export const stopSchema = z
           "The plan item it stands for. Null for a stop the plan doesn't hold as an item",
       }),
     practiceKey: z
-      .string()
-      .nullable()
-      .meta({
-        description:
-          "A call's: the `key` that starts a practice in its place. Finishing either one completes the stop. Null for every other stop",
-      }),
+      .null()
+      .meta({ deprecated: true, description: "Always null: apps built from v2.13.0 read it." }),
     questions: z
       .int()
       .positive()

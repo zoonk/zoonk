@@ -8,7 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
-import { proposeMorePractice, stubBuddy, toProposal } from "./tutor-answer";
+import { proposeNoReview, stubBuddy, toProposal } from "./tutor-answer";
 
 const REPRICED = "Your plan changed since you saw this. Here’s what it does now.";
 
@@ -25,17 +25,17 @@ async function applyAndUndo(card: Locator, changeId: string) {
   await card.getByRole("button", { name: "Change my plan" }).click();
 
   await expect(card.getByText(REPRICED)).toBeVisible();
-  await expect(card).toHaveAccessibleName("Longer practice after your lessons?");
+  await expect(card).toHaveAccessibleName("Pause your daily review?");
   expect(await readChangeStatus(changeId)).toBe("proposed");
 
   await card.getByRole("button", { name: "Change my plan" }).click();
 
-  await expect(card).toHaveAccessibleName("Longer practice after your lessons.");
+  await expect(card).toHaveAccessibleName("Your daily review is paused.");
   await expect.poll(() => readChangeStatus(changeId)).toBe("applied");
 
   await card.getByRole("button", { name: "Undo" }).click();
 
-  await expect(card).toHaveAccessibleName("Longer practice after your lessons?");
+  await expect(card).toHaveAccessibleName("Pause your daily review?");
   await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
   await expect.poll(() => readChangeStatus(changeId)).toBe("proposed");
 }
@@ -100,7 +100,7 @@ test.describe("Buddy tab", () => {
       ]);
 
       const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: user.goalId } }));
-      const change = await proposeMorePractice(plan.id);
+      const change = await proposeNoReview(plan.id);
 
       await db
         .update(tables.lessonQuestions)
@@ -170,7 +170,7 @@ test.describe("Buddy tab", () => {
       await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
 
       await page.goto("/plan");
-      const card = page.getByRole("region", { name: /practice/u });
+      const card = page.getByRole("region", { name: /daily review/u });
       const failure = card.getByRole("alert");
 
       await page.route("**/plan", (route) =>
@@ -616,13 +616,13 @@ test.describe("Buddy tab", () => {
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
       const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: user.goalId } }));
-      const change = await proposeMorePractice(plan.id);
-      const question = "Longer practice after your lessons?";
+      const change = await proposeNoReview(plan.id);
+      const question = "Pause your daily review?";
 
       const asked = await stubBuddy({
         answers: [
           {
-            answer: "Done: I prepared it. Tap Change my plan for more practice.",
+            answer: "Done: I prepared it. Tap Change my plan to pause it.",
             planChange: toProposal(change),
           },
         ],
@@ -634,18 +634,18 @@ test.describe("Buddy tab", () => {
       const conversation = page.getByRole("region", { name: "Conversation with Otto" });
       const composer = conversation.getByRole("textbox", { name: "Message Otto" });
 
-      await composer.fill("I want more practice");
+      await composer.fill("I don’t want reviews");
 
       await expect(conversation.getByRole("button", { name: "Send" })).toBeEnabled();
 
       await composer.press("Enter");
 
       // The card's title is the question while proposed and the statement once applied.
-      const card = conversation.getByRole("region", { name: /practice/u });
+      const card = conversation.getByRole("region", { name: /daily review/u });
 
       await expect(card).toHaveAccessibleName(question);
       await expect(card.getByRole("button", { name: "Change my plan" })).toBeVisible();
-      expect(asked).toStrictEqual([{ question: "I want more practice" }]);
+      expect(asked).toStrictEqual([{ question: "I don’t want reviews" }]);
       expect(await readChangeStatus(change.id)).toBe("proposed");
 
       await applyAndUndo(card, change.id);
@@ -657,7 +657,7 @@ test.describe("Buddy tab", () => {
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
       const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: user.goalId } }));
-      const change = await proposeMorePractice(plan.id);
+      const change = await proposeNoReview(plan.id);
 
       const thread = foundRow(
         await db
@@ -669,12 +669,12 @@ test.describe("Buddy tab", () => {
       await db
         .insert(tables.lessonQuestions)
         .values({
-          answer: "Tap Change my plan for more practice.",
+          answer: "Tap Change my plan to pause it.",
           contextKind: "plan",
           contextSnapshot: {},
           goalId: user.goalId,
           planChangeId: change.id,
-          question: "I want more practice",
+          question: "I don’t want reviews",
           requestFingerprint: randomUUID(),
           requestId: randomUUID(),
           status: "completed",
@@ -684,7 +684,7 @@ test.describe("Buddy tab", () => {
       const release = await holdScripts(page);
       await page.goto("/buddy", { waitUntil: "domcontentloaded" });
 
-      const card = page.getByRole("region", { name: "Longer practice after your lessons?" });
+      const card = page.getByRole("region", { name: "Pause your daily review?" });
       await card.getByRole("button", { name: "Not now" }).click();
       await release();
 

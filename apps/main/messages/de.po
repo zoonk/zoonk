@@ -3730,9 +3730,9 @@ msgid "Your goal becomes short lessons, a few at a time, starting from what you 
 msgstr "Aus deinem Ziel werden kurze Lektionen, immer nur ein paar auf einmal. Los geht’s mit dem, was du schon weißt."
 
 #: src/components/marketing/home-posters.tsx
-msgctxt "marketing.gGmx3G"
-msgid "A study plan ready to start: its first three lessons, then a practice."
-msgstr "Ein startklarer Lernplan: die ersten drei Lektionen und danach eine Übung."
+msgctxt "marketing.qDcwXb"
+msgid "A study plan ready to start: its first three lessons."
+msgstr "Ein startbereiter Lernplan mit den ersten drei Lektionen."
 
 #. The home page, over examples of goals. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -5481,9 +5481,9 @@ msgstr "Verteilte Wiederholung: Gelerntes behalten | Zoonk"
 
 #. Describes a picture of the app for screen readers: today's lessons in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.tvQsHE"
-msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after."
-msgstr "Heute in einem Plan für {goal}: wie weit die Phase fortgeschritten ist, dann die Lektionen, eine abgeschlossen, die nächste bereit, darunter eine Wiederholung und eine Übung, und was danach kommt."
+msgctxt "marketing.Z_5JOq"
+msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after."
+msgstr "Heute im Plan für {goal}: der Fortschritt in der Phase, die Lektionen, eine davon abgeschlossen, die nächste bereit, dazwischen eine Wiederholung und was danach kommt."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
