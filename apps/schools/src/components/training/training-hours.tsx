@@ -1,3 +1,4 @@
+import { getCertificateUrl } from "@/lib/training/certificate-url";
 import { getTrainingHours } from "@zoonk/core/schools/training/get-training";
 import {
   ListGroup,
@@ -51,10 +52,12 @@ export async function TrainingHours({ schoolId }: { schoolId: string }) {
   const { finished, isTown, schools } = answer.data;
   const minutes = schools.reduce((sum, school) => sum + school.minutes, 0);
 
+  const withHours = schools.filter((school) => school.minutes > 0);
+
   const say = (count: number) =>
     formatDuration({ locale, totalSeconds: count * SECONDS_PER_MINUTE });
 
-  if (!isTown && minutes === 0) {
+  if (minutes === 0) {
     return null;
   }
 
@@ -72,7 +75,7 @@ export async function TrainingHours({ schoolId }: { schoolId: string }) {
       {(isTown || finished.length > 0) && (
         <ListGroup as="ul">
           {isTown
-            ? schools.map((school) => (
+            ? withHours.map((school) => (
                 <li key={school.id}>
                   <SchoolRow hours={say(school.minutes)} name={school.name} />
                 </li>
@@ -80,8 +83,8 @@ export async function TrainingHours({ schoolId }: { schoolId: string }) {
             : finished.map((one) => (
                 <li key={one.code}>
                   <CertificateRow
-                    code={one.code}
                     detail={one.title}
+                    href={getCertificateUrl(one.code)}
                     minutes={one.minutes}
                     title={one.name}
                   />

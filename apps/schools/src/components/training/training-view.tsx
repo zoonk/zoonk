@@ -89,7 +89,12 @@ function CourseRow({ course }: { course: CourseToTake }) {
 }
 
 /** What a teacher takes for themselves: what they began, what else there is, and what they finished. */
-export function TrainingView({ certificates, courses }: Training) {
+export function TrainingView({
+  certificates,
+  courses,
+}: Pick<Training, "courses"> & {
+  certificates: readonly (Training["certificates"][number] & { href: string })[];
+}) {
   const t = useExtracted();
   const begun = courses.filter(({ isBegun }) => isBegun);
   const others = courses.filter(({ isBegun }) => !isBegun);
@@ -122,9 +127,9 @@ export function TrainingView({ certificates, courses }: Training) {
         <PageSection>
           <PageSectionTitle>{t("Certificates")}</PageSectionTitle>
           <ListGroup as="ul">
-            {certificates.map(({ code, minutes, title }) => (
+            {certificates.map(({ code, href, minutes, title }) => (
               <li key={code}>
-                <CertificateRow code={code} minutes={minutes} title={title} />
+                <CertificateRow href={href} minutes={minutes} title={title} />
               </li>
             ))}
           </ListGroup>

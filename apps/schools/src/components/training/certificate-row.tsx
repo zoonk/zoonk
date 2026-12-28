@@ -1,6 +1,5 @@
 "use client";
 
-import { getCertificateUrl } from "@/lib/training/certificate-url";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListRowBody,
@@ -16,25 +15,21 @@ import { AwardIcon } from "lucide-react";
 
 /** Opens where anyone checks it, which is where it's printed too. */
 export function CertificateRow({
-  code,
   detail,
+  href,
   minutes,
   title,
 }: {
-  code: string;
   detail?: string;
+  /** From the server, which alone knows where the main app is. */
+  href: string;
   minutes: number;
   title: string;
 }) {
   const formatDuration = useFormatDuration();
 
   return (
-    <a
-      className={LIST_ROW_INTERACTIVE_CLASS}
-      href={getCertificateUrl(code)}
-      rel="noreferrer"
-      target="_blank"
-    >
+    <a className={LIST_ROW_INTERACTIVE_CLASS} href={href} rel="noreferrer" target="_blank">
       <ListRowIcon>
         <AwardIcon />
       </ListRowIcon>
