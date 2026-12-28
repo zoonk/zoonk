@@ -4,6 +4,8 @@ export type SeededName = readonly [given: string, family: string];
 
 export type SeededClass = {
   grade: string;
+  /** When its subjects meet, for one with days behind it. Any other gets its hours with what it was taught. */
+  hours?: Readonly<Record<string, readonly { day: number; ends: string; starts: string }[]>>;
   name: string;
   /** What it has besides a board. */
   room?: readonly ("phone" | "projector" | "tablets")[];

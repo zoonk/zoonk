@@ -216,7 +216,14 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
     throw new Error(`${seeded.name}'s year doesn't open: ${opened.issues.join(", ")}`);
   }
 
-  const days = (seeded.makeUpDays ?? []).map((date) => ({ date, kind: "make-up" as const }));
+  const seededOn = getIsoDay({ now: new Date(), timeZone: seeded.timeZone });
+  const off = new Set(opened.rules.holidays.map(({ date }) => date));
+
+  // It's a school day the day it's seeded, whichever that is, and no school gives class on the holidays after.
+  const days = (seeded.makeUpDays ?? [])
+    .filter((date) => date === seededOn || !off.has(date))
+    .map((date) => ({ date, kind: "make-up" as const }));
+
   const rules = { ...opened.rules, days };
 
   await workInSchool(id, async ({ db: client, school }) => {
@@ -263,10 +270,11 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
         )
         .onConflictDoNothing();
 
-      const taught = classes.flatMap(({ name, subjects }) =>
+      const taught = classes.flatMap(({ hours, name, subjects }) =>
         subjects.map((subject) => ({
           classId: seededClassId(key, name),
           id: seededSubjectId(key, { name, subject }),
+          meets: hours?.[subject] ? [...hours[subject]] : [],
           subjectKey: subject,
         })),
       );

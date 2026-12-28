@@ -1,7 +1,10 @@
 import "server-only";
 import { tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
+import { seal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
+import { DAYS_TO_HELP } from "../attention/see-to-talk";
+import { TALK } from "../attention/talk-reasons";
 import { toJson } from "../work/to-json";
 import { type SeededName, seededClassId, seededId, seededPersonId } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
@@ -82,6 +85,40 @@ export async function seedTalks(
       .values(written.map(({ copy }) => ({ ...copy, id: seededId(key, "copy", copy.messageId) })))
       .onConflictDoNothing();
   });
+}
+
+/** What the school's team agreed to do about a student, and whose it is. */
+export async function seedSteps(
+  { key }: SeededSchool,
+  steps: readonly {
+    about: SeededName;
+    by: SeededName;
+    /** Null while it's still to do. After two weeks the team says whether it helped. */
+    daysSince: number | null;
+    /** Why the team talked about them. */
+    said: string;
+    step: string;
+  }[],
+): Promise<void> {
+  const now = Date.now();
+
+  await workInSchool(seededId(key, "school"), ({ db }) =>
+    db
+      .insert(tables.concerns)
+      .values(
+        steps.map(({ about, by, daysSince, said, step }) => ({
+          id: seededId(key, "step", ...about),
+          lookAgainOn:
+            daysSince === null ? null : new Date(now + (DAYS_TO_HELP - daysSince) * MS_PER_DAY),
+          nextStep: step,
+          ownerId: seededPersonId(key, by),
+          personId: seededPersonId(key, about),
+          seen: toJson([{ byId: seededPersonId(key, by), is: "said", words: seal(said) }]),
+          why: TALK,
+        })),
+      )
+      .onConflictDoNothing(),
+  );
 }
 
 /** Who joined each school and with what job, which is where every school's history begins: our team asks the first in. */

@@ -1,8 +1,11 @@
 import "server-only";
-import { tables } from "@zoonk/db";
+import { foundRow, tables } from "@zoonk/db";
 import { addIsoDays, getWeekday } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { seal } from "../access/seal";
+import { listRollSlots } from "../attendance/roll-slots";
+import { getMainGrade } from "../day/read-class";
+import { buildCalendar } from "../places/calendar";
 import { type YearRules } from "../places/year-schema";
 import {
   type SeededClass,
@@ -71,20 +74,35 @@ async function writeAttendance({
     upTo: addIsoDays({ day: today, days: ahead }),
   });
 
-  const rollId = (day: string) => seededId(key, "roll", name, day);
+  const { gradeKeys, subjects } = await db.query.schoolClasses
+    .findFirst({ where: { id: classId }, with: { subjects: { orderBy: { id: "asc" } } } })
+    .then(foundRow);
+
+  const grade = getMainGrade({ gradeKeys });
+  const calendar = buildCalendar({ grade, rules });
+
+  // Once a day or in every lesson, as its place asks.
+  const rolls = days.flatMap((day) =>
+    listRollSlots({ calendar, date: day, grade, rules, subjects }).map(({ slot }) => ({
+      day,
+      id: seededId(key, "roll", name, day, String(slot)),
+      slot,
+    })),
+  );
 
   const codeFor = (meaning: string) =>
     rules.attendance.codes.find((code) => code.meaning === meaning)?.key;
 
-  if (days.length > 0) {
+  if (rolls.length > 0) {
     await db
       .insert(tables.attendanceRolls)
       .values(
-        days.map((day) => ({
+        rolls.map(({ day, id, slot }) => ({
           classId,
           day: new Date(day),
           expected,
-          id: rollId(day),
+          id,
+          slot,
           takenAt: new Date(`${day}T14:10:00Z`),
         })),
       )
@@ -99,7 +117,9 @@ async function writeAttendance({
       const code = codeFor(meaning);
 
       return code && (isAway || turn % LATE_EVERY === 0)
-        ? [{ classId, code, enrollmentId, meaning, rollId: rollId(day) }]
+        ? rolls
+            .filter((roll) => roll.day === day)
+            .map(({ id: rollId }) => ({ classId, code, enrollmentId, meaning, rollId }))
         : [];
     }),
   );

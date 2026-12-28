@@ -1,9 +1,9 @@
 import "server-only";
-import { eq, tables } from "@zoonk/db";
+import { tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import { findPlace } from "../places/find-place";
 import { startUniversity } from "../places/university";
-import { seededId, seededPersonId, seededSubjectId } from "./seeded-ids";
+import { seededId, seededPersonId } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
 
 const PLACE = "US";
@@ -12,11 +12,19 @@ const PROGRAMMING = "own-programming";
 
 const at = (name: string) => `${name.toLowerCase()}@zoonk.test`;
 
+const MONDAY = 1;
+const TUESDAY = 2;
+const WEDNESDAY = 3;
+const THURSDAY = 4;
+
 /** A college, as "It's a university or a college" opens one: no grades and no families, and its own subjects. */
 export const LARKFIELD: SeededSchool = {
   classes: [
     {
       grade: "university",
+      hours: {
+        [CALCULUS]: [MONDAY, WEDNESDAY].map((day) => ({ day, ends: "10:50", starts: "09:30" })),
+      },
       name: "Calculus 1, A",
       room: ["projector"],
       students: [
@@ -32,6 +40,9 @@ export const LARKFIELD: SeededSchool = {
     },
     {
       grade: "university",
+      hours: {
+        [PROGRAMMING]: [TUESDAY, THURSDAY].map((day) => ({ day, ends: "20:20", starts: "19:00" })),
+      },
       name: "Programming, evening",
       students: [
         ["Anneke", "Visser"],
@@ -80,37 +91,11 @@ export const LARKFIELD: SeededSchool = {
   year: 2026,
 };
 
-const MONDAY = 1;
-const TUESDAY = 2;
-const WEDNESDAY = 3;
-const THURSDAY = 4;
-
-const HOURS = [
-  {
-    meets: [MONDAY, WEDNESDAY].map((day) => ({ day, ends: "10:50", starts: "09:30" })),
-    name: "Calculus 1, A",
-    subject: CALCULUS,
-  },
-  {
-    meets: [TUESDAY, THURSDAY].map((day) => ({ day, ends: "20:20", starts: "19:00" })),
-    name: "Programming, evening",
-    subject: PROGRAMMING,
-  },
-];
-
-/** When its classes meet, and the email each student logs in with: their first name, like everybody else's. */
+/** The email each student logs in with: their first name, like everybody else's. */
 export async function seedUniversity(): Promise<void> {
   const { classes, key } = LARKFIELD;
 
   await workInSchool(seededId(key, "school"), async ({ db }) => {
-    for (const { meets, ...taught } of HOURS) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db
-        .update(tables.classSubjects)
-        .set({ meets })
-        .where(eq(tables.classSubjects.id, seededSubjectId(key, taught)));
-    }
-
     await db
       .insert(tables.studentEmails)
       .values(

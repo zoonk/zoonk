@@ -22,7 +22,7 @@ import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
 import { seedGradedTexts } from "./seed-graded-texts";
 import { seedHeardLessons } from "./seed-heard-lessons";
-import { type SeededTalk, seedHistory, seedTalks } from "./seed-office";
+import { type SeededTalk, seedHistory, seedSteps, seedTalks } from "./seed-office";
 import { type SeededRound, seedRound } from "./seed-rounds";
 import { listTownClasses, seedTown, tallySeeded } from "./seed-town";
 import { seedTownList } from "./seed-town-list";
@@ -37,7 +37,17 @@ import {
   type SeededSchool,
   writeSchool,
 } from "./write-school";
-import { type SeededTeaching, followCourse, seedCurricula, writeTeaching } from "./write-teaching";
+import {
+  type SeededTeaching,
+  followCourse,
+  leaveClasses,
+  seedCurricula,
+  writeTeaching,
+} from "./write-teaching";
+
+const at9 = (day: number) => ({ day, ends: "09:50", starts: "09:00" });
+const at11 = (day: number) => ({ day, ends: "11:20", starts: "10:30" });
+const MATH_AT_JARDIM = [at9(1), at9(2), at11(4)];
 
 const SPRING_YEAR = 2026;
 const AUTUMN_YEAR = 2026;
@@ -218,6 +228,7 @@ const JARDIM: SeededSchool = {
   classes: [
     {
       grade: "6",
+      hours: { math: MATH_AT_JARDIM },
       name: "6º A",
       room: ["phone"],
       students: [
@@ -334,6 +345,8 @@ const JARDIM: SeededSchool = {
       hasMarks: false,
       subject: "math",
     },
+    { className: "9º A", hasMarks: false, subject: "math" },
+    { className: "3ª série A", hasMarks: false, subject: "math" },
   ],
   name: "Escola Jardim das Águas",
   place: "BR",
@@ -873,9 +886,6 @@ const HARBOR: SeededSchool = {
   year: AUTUMN_YEAR,
 };
 
-const at9 = (day: number) => ({ day, ends: "09:50", starts: "09:00" });
-const at11 = (day: number) => ({ day, ends: "11:20", starts: "10:30" });
-
 const TEACHING: { school: SeededSchool; teaching: SeededTeaching[] }[] = [
   {
     school: RIVERBEND,
@@ -890,7 +900,7 @@ const TEACHING: { school: SeededSchool; teaching: SeededTeaching[] }[] = [
   },
   {
     school: JARDIM,
-    teaching: [{ meets: [at9(1), at9(2), at11(4)], name: "6º A", subject: "math", taught: 21 }],
+    teaching: [{ meets: MATH_AT_JARDIM, name: "6º A", subject: "math", taught: 21 }],
   },
   {
     school: RIO_MANSO,
@@ -1136,6 +1146,37 @@ function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | Seed
   return [...staff, ...families];
 }
 
+/** What its teachers and its team left for each other: Grace for whoever stands in, and Nadia's own steps. */
+async function seedRiverbendTeam(): Promise<void> {
+  // What Sam finds when he stands in for Grace.
+  await leaveClasses({
+    by: ["Grace", "Lin"],
+    className: "6A",
+    codes: ["6.RP.A.3.a", "6.RP.A.3.b"],
+    key: RIVERBEND.key,
+    note: "We stopped at the table on page 48.",
+    subject: "math",
+    timeZone: RIVERBEND.timeZone,
+  });
+
+  await seedSteps(RIVERBEND, [
+    {
+      about: AVA,
+      by: ["Nadia", "Yoon"],
+      daysSince: null,
+      said: "Nervous about the science fair.",
+      step: "Find her at lunch on Wednesday",
+    },
+    {
+      about: ["Gus", "Nolan"],
+      by: ["Nadia", "Yoon"],
+      daysSince: 14,
+      said: "He came late four times this month.",
+      step: "Meet with his parents about the bus",
+    },
+  ]);
+}
+
 /**
  * Invented schools in five countries, one of them a town with six. Marina works in two of them and has a
  * daughter in a third. The sign-ins are in the local app guide.
@@ -1249,6 +1290,7 @@ export async function seedSchools(): Promise<void> {
     },
   ]);
 
+  await seedRiverbendTeam();
   await seedUniversity();
   await seedClassYear(YEAR_AT_JARDIM);
   await seedClassYear({ className: "6.º A", school: ACACIAS });

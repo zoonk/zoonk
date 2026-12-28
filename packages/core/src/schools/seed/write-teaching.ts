@@ -3,18 +3,19 @@ import { createReadStream } from "node:fs";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { eq, foundRow, tables } from "@zoonk/db";
-import { addIsoDays, getIsoDay, getWeekday } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { type z } from "zod";
 import { readSharedLibrary } from "../access/shared-library";
 import { workInSchool } from "../access/work-in-school";
 import { loadCurriculum } from "../curricula/load-curriculum";
 import { loadOfficialCurricula } from "../curricula/official-curricula";
-import { type classMeetsSchema } from "../day/class-meets";
+import { type classMeetsSchema, listMeetings } from "../day/class-meets";
+import { buildCalendar } from "../places/calendar";
 import { findCurriculum } from "../places/curricula-for";
 import { loadReadingTexts } from "../reading/load-reading-texts";
 import { readYear } from "../years/saved-year";
 import { PLACE_CURRICULA } from "./place-curricula";
-import { seededId, seededSubjectId } from "./seeded-ids";
+import { type SeededName, seededId, seededPersonId, seededSubjectId } from "./seeded-ids";
 
 const TEXAS_SAMPLE = resolve(import.meta.dirname, "../../../fixtures/learning-commons-sample");
 
@@ -132,11 +133,11 @@ export async function writeTeaching({
       });
 
       const done = items.slice(0, taught);
-      const weekdays = new Set(meets.map(({ day }) => day));
+      const calendar = buildCalendar({ grade, rules });
 
       const days = Array.from({ length: 200 }, (_, index) =>
         addIsoDays({ day: today, days: -index - 1 }),
-      ).filter((day) => day >= rules.starts && weekdays.has(getWeekday(day)));
+      ).filter((date) => listMeetings({ calendar, date, meets, rules }).length > 0);
 
       const sessions = done.flatMap((item, index) => {
         const day = days[index];
@@ -157,6 +158,90 @@ export async function writeTeaching({
         // oxlint-disable-next-line no-await-in-loop -- See above.
         await db.insert(tables.classSessions).values(sessions).onConflictDoNothing();
       }
+    }
+  });
+}
+
+/** What a teacher who will be away left for whoever stands in: their next classes planned, and where they stopped. */
+export async function leaveClasses({
+  by,
+  className,
+  codes,
+  key,
+  note,
+  subject,
+  timeZone,
+}: {
+  by: SeededName;
+  className: string;
+  /** The official codes of the next classes, in order. */
+  codes: readonly string[];
+  key: string;
+  note: string;
+  subject: string;
+  timeZone: string;
+}): Promise<void> {
+  const today = getIsoDay({ now: new Date(), timeZone });
+  const classSubjectId = seededSubjectId(key, { name: className, subject });
+
+  const plans = await readSharedLibrary((db) =>
+    db.query.teachingPlans.findMany({ columns: { id: true, itemIds: true } }),
+  );
+
+  await workInSchool(seededId(key, "school"), async ({ db }) => {
+    const { rules } = await readYear(db, seededId(key, "year"));
+
+    const { meets, schoolClass } = await db.query.classSubjects
+      .findFirst({ where: { id: classSubjectId }, with: { schoolClass: true } })
+      .then(foundRow);
+
+    const calendar = buildCalendar({ grade: schoolClass.gradeKeys[0] ?? "", rules });
+
+    const days = Array.from({ length: 28 }, (_, index) =>
+      addIsoDays({ day: today, days: index }),
+    ).filter((date) => listMeetings({ calendar, date, meets, rules }).length > 0);
+
+    const items = await db.query.curriculumItems.findMany({
+      columns: { code: true, id: true },
+      where: { code: { in: [...codes] } },
+    });
+
+    const planned = codes.flatMap((code, index) => {
+      const item = items.find((one) => one.code === code);
+      const planId = plans.find(({ itemIds }) => item && itemIds.includes(item.id))?.id ?? null;
+      const day = days[index];
+
+      return item && day
+        ? [
+            {
+              classSubjectId,
+              day: new Date(day),
+              itemIds: [item.id],
+              planId,
+              plannedById: seededPersonId(key, by),
+              seenPlanId: planId,
+            },
+          ]
+        : [];
+    });
+
+    const last = await db.query.classSessions.findFirst({
+      columns: { id: true },
+      orderBy: { day: "desc" },
+      where: { classSubjectId, state: "taught" },
+    });
+
+    if (planned.length > 0) {
+      await db.insert(tables.classSessions).values(planned).onConflictDoNothing();
+    }
+
+    if (last) {
+      await db
+        .update(tables.classSessions)
+        .set({ note })
+        .where(eq(tables.classSessions.id, last.id))
+        .returning({ id: tables.classSessions.id })
+        .then(foundRow);
     }
   });
 }
