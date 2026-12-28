@@ -20,14 +20,13 @@ export function CreatePasskey({ redirectTo }: { redirectTo: string | null }) {
     setStatus("pending");
     const { data: added, error } = await safeAsync(addPasskey);
 
-    if (added?.status === "cancelled") {
-      setStatus("idle");
-    } else if (!added || added.status === "failed") {
-      reportFailure("Passkey setup failed", { error });
-      setStatus("failed");
-    } else {
-      // Added, or this login is too old to add one: settings can, any time.
+    if (added?.status === "added") {
       openApp();
+    } else if (added?.status === "cancelled") {
+      setStatus("idle");
+    } else {
+      reportFailure("Passkey setup failed", { error, key: added?.status });
+      setStatus("failed");
     }
   };
 
@@ -40,7 +39,8 @@ export function CreatePasskey({ redirectTo }: { redirectTo: string | null }) {
         {t("Skip")}
       </Button>
       <AuthStatus className="mt-0 text-center">
-        {status === "failed" && t("That didn’t work. Try again.")}
+        {status === "failed" &&
+          t("That didn’t work. Try again, or add one later in your settings.")}
       </AuthStatus>
     </div>
   );

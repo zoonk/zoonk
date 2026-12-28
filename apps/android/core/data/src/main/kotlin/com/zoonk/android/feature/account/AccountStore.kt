@@ -45,7 +45,7 @@ class AccountStore(
         code: String,
     ): SignInResult = sessions.signIn(method = LoginMethod.Email) { current -> api.emailSession(email, code, current) }
 
-    suspend fun signInWithGoogle(idToken: String): SignInResult = 
+    suspend fun signInWithGoogle(idToken: String): SignInResult =
         sessions.signIn(method = LoginMethod.Google) { current -> api.google(idToken, current) }
 
     suspend fun usernameSuggestion(): String? =

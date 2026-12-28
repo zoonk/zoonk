@@ -66,9 +66,14 @@ async function hasFreshLogin(owner: Owner): Promise<boolean> {
   return logins > 0;
 }
 
-/** Whether this session may add a passkey as it is, with nothing more to confirm. */
-export async function mayAddPasskey(owner: Owner): Promise<boolean> {
-  return (await hasFreshLogin(owner)) && (await freshLoginConfirms(owner.userId));
+/** Whether this session may make the account's first passkey with nothing more to confirm. */
+export async function mayAddFirstPasskey(owner: Owner): Promise<boolean> {
+  const [passkeys, isFresh] = await Promise.all([
+    db.$count(tables.passkeys, eq(tables.passkeys.userId, owner.userId)),
+    hasFreshLogin(owner),
+  ]);
+
+  return isFresh && passkeys === 0;
 }
 
 /**
@@ -152,8 +157,10 @@ export async function rememberFreshLogin(owner: Owner): Promise<void> {
 
 /**
  * Whether `userId` may take `step` now. A session isn't enough, since whatever drives the signed-in
- * browser could add its own passkey and log in or approve with it: the step spends a confirmation,
- * and starting a registration leaves one for finishing it.
+ * browser could add its own passkey and log in or approve with it: the step spends a confirmation.
+ * One an existing passkey signed for starting a registration leaves another for finishing it. A
+ * fresh login is spent only as a passkey is saved or deleted, so closing the device's prompt and
+ * trying again works.
  */
 export async function spendPasskeyConfirmation({
   step,
@@ -161,19 +168,20 @@ export async function spendPasskeyConfirmation({
 }: Owner & { step: ConfirmedStep }): Promise<boolean> {
   const signed = await takeSingleUseValue(confirmationKey(owner, step));
 
-  const confirmed =
-    signed ??
-    (step === "register" ? null : await takeSingleUseValue(confirmationKey(owner, FRESH_LOGIN)));
-
-  if (!confirmed || (confirmed === FRESH_LOGIN && !(await freshLoginConfirms(owner.userId)))) {
-    return false;
+  if (!signed) {
+    return (
+      (await freshLoginConfirms(owner.userId)) &&
+      (step === "add"
+        ? await hasFreshLogin(owner)
+        : (await takeSingleUseValue(confirmationKey(owner, FRESH_LOGIN))) !== null)
+    );
   }
 
   if (step === "add") {
     await storeSingleUseValue({
       identifier: confirmationKey(owner, "register"),
       ttlMs: CONFIRMATION_MS,
-      value: confirmed,
+      value: signed,
     });
   }
 

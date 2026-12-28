@@ -30,8 +30,8 @@ function openApp() {
 }
 
 /**
- * Anyone with a passkey finds it among the email field's suggestions. The button is for a browser
- * that made or used one, since pressing it with none opens a prompt that leads nowhere.
+ * Someone with a passkey on this device finds it among the email field's suggestions. The button is
+ * for one elsewhere, such as on their phone or a security key, or a browser that suggests none.
  */
 export function PasskeyLogin() {
   const t = useExtracted();
@@ -81,7 +81,7 @@ export function PasskeyLogin() {
   }, []);
 
   return (
-    <div className="hidden in-data-passkey:block">
+    <div className="hidden in-data-passkeys:block">
       <LastUsed method="passkey">
         <LoginWithProvider icon={KeyRoundIcon} isLoading={isPending} onClick={press}>
           {t("Continue with passkey")}

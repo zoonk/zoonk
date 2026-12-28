@@ -378,6 +378,9 @@ describe("passkey changes", () => {
 
     await learner.enterCode();
 
+    // They close the device's prompt, then press again.
+    await learner.request("/passkey/generate-register-options");
+
     await expect(learner.register(makeRestoreKey())).resolves.toMatchObject({ status: 200 });
 
     const deletion = { id: lost?.id };

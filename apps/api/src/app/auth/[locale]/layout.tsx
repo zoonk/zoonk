@@ -36,7 +36,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/auth/[local
   const [t, appLocale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
 
   return (
-    <html className={FONT_VARIABLES} lang={appLocale}>
+    <html className={FONT_VARIABLES} lang={appLocale} suppressHydrationWarning>
       <head>
         <KeepTypingScript />
         <HeldPressScript />

@@ -17,7 +17,7 @@ export async function addAuthenticator(page: Page) {
   });
 }
 
-/** The last step of signing up, which the browsers here all offer. */
+/** The last step of signing up in a browser with an authenticator (`addAuthenticator`). */
 export async function skipPasskey(page: Page) {
   await page.waitForURL(/\/auth\/[a-z]{2}\/passkey/u);
   await page.getByRole("button", { exact: true, name: "Skip" }).click();

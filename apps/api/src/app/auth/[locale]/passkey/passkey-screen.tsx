@@ -39,9 +39,11 @@ export async function PasskeyScreen({
   const redirectTo = searchParams.then((params) => readRedirectTo(params.redirectTo));
 
   return (
-    <AuthFrame {...frame} appUrl={redirectTo.then(getReturnAppUrl)}>
-      <ScanFaceIcon aria-hidden="true" className="size-16" strokeWidth={1.25} />
-
+    <AuthFrame
+      appName={frame?.appName}
+      appUrl={redirectTo.then(getReturnAppUrl)}
+      logo={frame?.logo ?? <ScanFaceIcon aria-hidden="true" className="size-12" />}
+    >
       <AuthHeader>
         <AuthTitle>
           {t({

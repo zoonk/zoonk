@@ -242,9 +242,9 @@ msgid "Skip"
 msgstr "Skip"
 
 #: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "IlMuZH"
-msgid "That didn’t work. Try again."
-msgstr "That didn’t work. Try again."
+msgctxt "CCbD4T"
+msgid "That didn’t work. Try again, or add one later in your settings."
+msgstr "That didn’t work. Try again, or add one later in your settings."
 
 #. A title that invites the learner, right after signing up, to set up a passkey.
 #: src/app/auth/[locale]/passkey/passkey-screen.tsx

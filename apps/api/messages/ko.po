@@ -242,9 +242,9 @@ msgid "Skip"
 msgstr "건너뛰기"
 
 #: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "IlMuZH"
-msgid "That didn’t work. Try again."
-msgstr "문제가 생겼어요. 다시 시도해 보세요."
+msgctxt "CCbD4T"
+msgid "That didn’t work. Try again, or add one later in your settings."
+msgstr "잘되지 않았어요. 다시 시도해 보거나 나중에 설정에서 추가해 보세요."
 
 #. A title that invites the learner, right after signing up, to set up a passkey.
 #: src/app/auth/[locale]/passkey/passkey-screen.tsx

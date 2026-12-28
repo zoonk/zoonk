@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { holdScripts } from "@zoonk/e2e/hydration";
-import { skipPasskey } from "@zoonk/e2e/passkeys";
+import { addAuthenticator, skipPasskey } from "@zoonk/e2e/passkeys";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
@@ -17,6 +17,7 @@ test.describe("Login Page", () => {
     const emailField = page.getByLabel(/email/iu);
     const sendCode = page.getByRole("button", { name: /^continue$/iu });
 
+    await addAuthenticator(page);
     const loadScripts = await holdScripts(page);
     await page.goto("/auth/login", { waitUntil: "domcontentloaded" });
     await emailField.fill("a@b");

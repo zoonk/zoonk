@@ -242,9 +242,9 @@ msgid "Skip"
 msgstr "Atla"
 
 #: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "IlMuZH"
-msgid "That didn’t work. Try again."
-msgstr "İşlem başarısız oldu. Tekrar dene."
+msgctxt "CCbD4T"
+msgid "That didn’t work. Try again, or add one later in your settings."
+msgstr "Bu olmadı. Tekrar dene ya da daha sonra ayarlarından bir tane ekle."
 
 #. A title that invites the learner, right after signing up, to set up a passkey.
 #: src/app/auth/[locale]/passkey/passkey-screen.tsx

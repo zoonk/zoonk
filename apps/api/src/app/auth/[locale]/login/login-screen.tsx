@@ -66,8 +66,8 @@ export async function LoginScreen({
         </AuthHeader>
 
         <LoginSocial>
-          <PasskeyLogin />
           <SocialLogin />
+          <PasskeyLogin />
         </LoginSocial>
 
         <LoginDivider>{t("Or")}</LoginDivider>

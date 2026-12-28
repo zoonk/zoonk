@@ -34,7 +34,8 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
       DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
       E2E_TESTING: "true"
-      NEXT_PUBLIC_APP_DOMAIN: localhost:4000
+      # Empty, so the server goes by the port it listens on: a passkey is bound to that address.
+      NEXT_PUBLIC_APP_DOMAIN: ""
       NEXT_PUBLIC_API_URL: http://localhost:4000
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}

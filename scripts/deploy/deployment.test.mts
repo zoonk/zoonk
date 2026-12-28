@@ -437,6 +437,7 @@ describe("preview course cache access", () => {
     expect(api).toHaveProperty("NEWSLETTER_SIGNUP_SECRET", "run-secret");
     expect(main).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");
     expect(main).toHaveProperty("NEXT_PUBLIC_APP_DOMAIN", "zoonk-pr-42-zoonk.vercel.app");
+    expect(api).toHaveProperty("NEXT_PUBLIC_APP_DOMAIN", "zoonk-api-pr-42-zoonk.vercel.app");
 
     expect(sites).toMatchObject({
       NEXT_PUBLIC_APP_DOMAIN: "",

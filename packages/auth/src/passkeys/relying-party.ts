@@ -21,9 +21,6 @@ const ownUrl = new URL(getBaseUrl());
 
 export const PASSKEY_RP_ID = toRelyingPartyId(ownUrl.hostname);
 
-/** Every app's host reads a cookie set for this domain. None where an app has its passkeys alone. */
-export const PASSKEY_COOKIE_DOMAIN = PASSKEY_RP_ID === ownUrl.hostname ? undefined : PASSKEY_RP_ID;
-
 /** Each app registers passkeys, and logs in with them, only from its own pages. */
 export const PASSKEY_REGISTRATION_ORIGIN = ownUrl.origin;
 

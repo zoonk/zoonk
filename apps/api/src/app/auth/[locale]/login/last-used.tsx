@@ -1,4 +1,4 @@
-import { type LoginMethod } from "@zoonk/auth/login-hints";
+import { type LoginMethod } from "@zoonk/auth/last-login";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 

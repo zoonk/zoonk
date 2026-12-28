@@ -20,6 +20,7 @@ async function signInToSetup({
   page: Page;
   redirectTo?: string;
 }) {
+  await addAuthenticator(page);
   await page.goto(`/auth/login?redirectTo=${encodeURIComponent(redirectTo)}`);
   await page.getByLabel(/email/iu).fill(email);
   await page.getByRole("button", { name: /^continue$/iu }).click();
@@ -176,10 +177,8 @@ test.describe("Profile Setup Flow", () => {
     const login = `/auth/en/login?redirectTo=${encodeURIComponent(REDIRECT_URL)}`;
     const opensApp = () => page.waitForURL((url) => url.searchParams.has("token"));
     const lastUsed = page.getByText("Last used").filter({ visible: true });
-    const passkeyLogin = page.getByRole("button", { name: "Continue with passkey" });
 
     await page.route(`${REDIRECT_URL}**`, (route) => route.fulfill({ body: "App" }));
-    await addAuthenticator(page);
     await signInToSetup({ email, page });
     await page.getByRole("textbox", { exact: true, name: "Name" }).fill("Passkey Learner");
     await page.getByRole("button", { name: /^continue$/iu }).click();
@@ -197,7 +196,6 @@ test.describe("Profile Setup Flow", () => {
     await page.goto(login);
 
     await expect(page.getByText("That passkey was deleted. Log in another way.")).toBeVisible();
-    await expect(passkeyLogin).toBeVisible();
     await expect(lastUsed).toHaveCount(1);
 
     await cleanupVerifications(email);

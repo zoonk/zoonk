@@ -1,7 +1,7 @@
 import "server-only";
-import { mayAddPasskey } from "@zoonk/auth/passkeys/passkey-change";
-import { asc, db, eq, tables } from "@zoonk/db";
-import { cacheTag } from "next/cache";
+import { mayAddFirstPasskey } from "@zoonk/auth/passkeys/passkey-change";
+import { asc, db } from "@zoonk/db";
+import { cacheTag, io } from "next/cache";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getPasskeysCacheTag } from "../cache/tags";
 import { getSession } from "./get-session";
@@ -50,12 +50,6 @@ export async function mayOfferPasskey(): Promise<boolean> {
     return false;
   }
 
-  const userId = session.user.id;
-
-  const [mayAdd, passkeys] = await Promise.all([
-    mayAddPasskey({ sessionId: session.session.id, userId }),
-    db.$count(tables.passkeys, eq(tables.passkeys.userId, userId)),
-  ]);
-
-  return mayAdd && passkeys === 0;
+  await io();
+  return mayAddFirstPasskey({ sessionId: session.session.id, userId: session.user.id });
 }

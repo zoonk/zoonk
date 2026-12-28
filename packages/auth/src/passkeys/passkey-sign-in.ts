@@ -31,12 +31,12 @@ const requests = { latest: 0 };
 export async function signInWithPasskey({
   autofill = false,
 }: { autofill?: boolean } = {}): Promise<PasskeySignIn> {
+  requests.latest += 1;
+  const request = requests.latest;
+
   if (autofill && !(await browserSupportsWebAuthnAutofill())) {
     return "unavailable";
   }
-
-  requests.latest += 1;
-  const request = requests.latest;
 
   const { data: started, error: lost } = await safeAsync(() =>
     client.passkey.generateAuthenticateOptions(),
