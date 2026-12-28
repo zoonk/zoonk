@@ -27,7 +27,7 @@ struct TodayPathStageSection: View {
 }
 
 /// Main's `TodayOwnStop`: a stop the goal offers outside the block, such as a mock the learner
-/// dated or the stage's mistakes, over the block, since it isn't part of it.
+/// dated or the day's mistakes, over the block, since it isn't part of it.
 struct TodayOwnStopSection: View {
   let stop: GoalStop
   let isNext: Bool

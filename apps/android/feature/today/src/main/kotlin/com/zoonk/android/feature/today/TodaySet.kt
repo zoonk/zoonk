@@ -54,7 +54,7 @@ import com.zoonk.api.models.LearnerSummaryCompany
 /**
  * What the page is about: the block to study, the wait for the next one, or the way on from a finished goal. A mock the
  * learner dated sits over all of them, and stands in for the wait and the finished goal until it's taken or skipped. The
- * stage's mistakes sit over its block or the wait for its lessons.
+ * day's mistakes sit over its block or the wait for its lessons.
  */
 internal fun LazyListScope.todayNext(
     model: TodayModel,
@@ -64,6 +64,11 @@ internal fun LazyListScope.todayNext(
 ) {
     val next = model.read.next
     val offer = (next as? GoalNextView.Finished)?.offer
+
+    fun mistakesStop(stop: PathStop) =
+        item(key = "mistakes", contentType = "stops") {
+            TodayStops(model, listOf(stop), viewModel, actions, Modifier.pageRow().padding(top = 28.dp))
+        }
 
     item(key = "heading", contentType = "heading") { TodayHeading(model, Modifier.pageItem()) }
 
@@ -75,7 +80,10 @@ internal fun LazyListScope.todayNext(
         item(key = "datedMock", contentType = "stops") {
             TodayStops(model, listOf(mock), viewModel, actions, Modifier.pageRow().padding(top = 20.dp))
         }
-        if (next is GoalNextView.Finished) return
+        if (next is GoalNextView.Finished) {
+            next.left.find { it.kind == StopKind.Mistakes }?.let { mistakesStop(it) }
+            return
+        }
     }
 
     if (offer != null) {
@@ -94,11 +102,7 @@ internal fun LazyListScope.todayNext(
         }
     }
 
-    next.mistakes?.let { mistakes ->
-        item(key = "mistakes", contentType = "stops") {
-            TodayStops(model, listOf(mistakes), viewModel, actions, Modifier.pageRow().padding(top = 28.dp))
-        }
-    }
+    next.mistakes?.let { mistakesStop(it) }
 
     when (next) {
         is GoalNextView.Study -> {

@@ -76,7 +76,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
         }),
         id: "later",
         lead: t(
-          "Miss a question and it comes back when you start the next part of your plan, so you know the fix stuck.",
+          "Once ten are waiting, your plan asks them again, never more than ten a day, so you know the fix stuck.",
         ),
         scene: (
           <Scene height={820} phone={560}>

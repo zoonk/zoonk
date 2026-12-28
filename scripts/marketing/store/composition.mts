@@ -123,7 +123,7 @@ function background(scene: Artwork): Ground {
   return ["balance", "duel", "work", "reply", "motion"].includes(scene) ? "purple" : "blue";
 }
 
-export function palette(scene: Artwork) {
+function palette(scene: Artwork) {
   return GROUNDS[background(scene)];
 }
 

@@ -53,8 +53,8 @@ function getLessonsBefore(end: DemoSetEnd | undefined): number {
  * with this example's lessons in it: the stage it sits in, the first lesson done, the second next,
  * the third after it. `end` puts a unit's call after them, the block that ends the stage, or serves
  * a mock or an essay alone, as Today does a long task. `stageEnd` is what ends
- * the stage: a language plan's ends with a call. `mistakes` shows the stage's start instead (core's
- * `mistakes-next`): nothing done yet, the goal's mistakes from earlier days first.
+ * the stage: a language plan's ends with a call. `mistakes` shows a stage's start instead (core's
+ * `mistakes-next`): nothing done yet, the day's ten mistakes first.
  */
 export function toToday(
   { goal, lessons }: DemoPlan,
