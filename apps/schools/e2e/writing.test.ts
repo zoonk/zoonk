@@ -76,7 +76,13 @@ test("a text is read point by point, and the student sees what their teacher sen
 
   await expect(page.getByText("All checked")).toBeVisible();
 
-  await student.goto("/today");
+  // "All checked" shows at the press, a moment before it's saved.
+  await expect(async () => {
+    await student.goto("/today");
+
+    await expect(student.getByRole("link", { name: "Two plants" })).toBeVisible({ timeout: 3000 });
+  }).toPass();
+
   await student.getByRole("link", { name: "Two plants" }).click();
 
   await expect(student.getByText("Says what, not yet why")).toBeVisible();
