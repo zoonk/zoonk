@@ -47,11 +47,17 @@ export const takeCertificate = defineSchoolChange({
     const { personId } = actor;
     const found = await findSelfInClass(given);
 
-    const follows =
-      found && (await findClassCourse({ classSubjectId, db, gradeKey: found.student.gradeKey }));
+    const followed =
+      found &&
+      (await findClassCourse({
+        classSubjectId,
+        db,
+        gradeKey: found.student.gradeKey,
+        rules: found.rules,
+      }));
 
     // Without the school's name it would prove nothing, so it waits until our team knows the school.
-    if (!found || !course?.isWhole || follows !== courseId || !school.isConfirmed) {
+    if (!found || !course?.isWhole || followed?.courseId !== courseId || !school.isConfirmed) {
       return refuse("notFinished");
     }
 

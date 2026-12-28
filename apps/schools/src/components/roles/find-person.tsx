@@ -81,16 +81,18 @@ export function FindPerson({
         })}
         value={query}
       />
-      <ListGroup>
-        {found.map((person) => (
-          <ListRowButton chevron={false} key={person.id} onClick={() => onPick(person)}>
-            <ListRowContent>
-              <ListRowTitle>{person.name}</ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing>{person.about.map(nameRole).join(", ")}</ListRowTrailing>
-          </ListRowButton>
-        ))}
-      </ListGroup>
+      {found.length > 0 && (
+        <ListGroup>
+          {found.map((person) => (
+            <ListRowButton chevron={false} key={person.id} onClick={() => onPick(person)}>
+              <ListRowContent>
+                <ListRowTitle>{person.name}</ListRowTitle>
+              </ListRowContent>
+              <ListRowTrailing>{person.about.map(nameRole).join(", ")}</ListRowTrailing>
+            </ListRowButton>
+          ))}
+        </ListGroup>
+      )}
     </div>
   );
 }

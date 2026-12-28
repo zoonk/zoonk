@@ -174,7 +174,7 @@ private struct SkillLine: View {
   }
 
   private var name: Text {
-    got.skill.map { Text(verbatim: $0.value1.name) }
+    got.skill.map { Text(withSigns: $0.value1.name) }
       ?? Text(
         "Other questions", tableName: "Study",
         comment: "Over a test's questions that don't belong to any skill.")
@@ -260,7 +260,7 @@ private struct SubjectReport: View {
 
       ForEach(levels, id: \.id) { level in
         AccessibilityStack(alignment: .firstTextBaseline, spacing: 16) {
-          Text(verbatim: level.title)
+          Text(withSigns: level.title)
             .typeStyle(.body)
             .frame(maxWidth: .infinity, alignment: .leading)
           if let mark = level.mark { MarkText(words: mark) }

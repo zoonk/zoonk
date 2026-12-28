@@ -71,7 +71,7 @@ private struct WritesNotes: ViewModifier {
   func body(content: Content) -> some View {
     content
       .bottomBar(note: note) {}
-      .sheet(item: $notes.about) { QuickNote(about: $0, notes: notes) }
+      .presentsSheet(item: $notes.about) { QuickNote(about: $0, notes: notes) }
       .task(id: notes.saved) {
         guard notes.saved != nil, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
         if notes.removing.running == nil { notes.saved = nil }

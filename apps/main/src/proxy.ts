@@ -1,25 +1,17 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
+import { createLocaleProxy } from "@zoonk/learner-web/i18n/locale-proxy";
 import { rewriteTo } from "@zoonk/learner-web/i18n/rewrite-to";
-import { routing } from "@zoonk/learner-web/i18n/routing";
 import { proxyApiRequest } from "@zoonk/learner-web/lib/api/api-proxy";
 import { MARKDOWN_TYPE, hasMarkdown } from "@zoonk/page-markdown/site";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { SITE_URL } from "@zoonk/utils/url";
-import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { getBillingCurrency } from "./lib/billing-currency";
 import { getCourseCopyPathname } from "./lib/course-copy-path";
 import { MARKDOWN_SITE } from "./lib/public/markdown-site";
 
-const localizedMiddleware = createMiddleware(routing);
-
-const explicitMiddleware = createMiddleware({
-  ...routing,
-  alternateLinks: false,
-  localeCookie: false,
-  localePrefix: "always",
-});
+const localize = createLocaleProxy({ alternateLinks: true });
 
 const DEFAULT_PREFIX = `/${DEFAULT_LOCALE}`;
 const HOME_PATH = new RegExp(`^/(?:${SUPPORTED_LOCALES.join("|")})?$`, "u");
@@ -28,15 +20,6 @@ const CATALOG_PATH = new RegExp(
   `^/(?:(?:${SUPPORTED_LOCALES.join("|")})/)?b/[^/]+/c/[^/]+(?:/|$)`,
   "u",
 );
-
-/**
- * next-intl's middleware would save the language whenever a page opens in another one; only
- * `rememberLocale` may. It's the only cookie the middleware sets, so its cookie headers go.
- */
-function dropLocaleCookie(response: NextResponse) {
-  response.headers.delete("set-cookie");
-  response.headers.delete("x-middleware-set-cookie");
-}
 
 const PRICING_PATH = new RegExp(`^/(?<locale>${SUPPORTED_LOCALES.join("|")})/pricing/?$`, "u");
 
@@ -76,9 +59,7 @@ export default async function proxy(request: NextRequest) {
   }
 
   const { pathname } = request.nextUrl;
-  const explicit = pathname === DEFAULT_PREFIX || pathname.startsWith(`${DEFAULT_PREFIX}/`);
-  const response = explicit ? explicitMiddleware(request) : localizedMiddleware(request);
-  dropLocaleCookie(response);
+  const { isExplicit, response } = localize(request);
 
   // The cookie is only a routing hint; Today checks the session itself.
   if (HOME_PATH.test(request.nextUrl.pathname) && hasSessionCookie(request.cookies)) {
@@ -89,13 +70,13 @@ export default async function proxy(request: NextRequest) {
     );
 
     const prefix = resolvedUrl.pathname.replace(/\/$/u, "");
-    resolvedUrl.pathname = `${!explicit && prefix === DEFAULT_PREFIX ? "" : prefix}/today`;
+    resolvedUrl.pathname = `${!isExplicit && prefix === DEFAULT_PREFIX ? "" : prefix}/today`;
     return NextResponse.redirect(resolvedUrl);
   }
 
   if (namesItsOwnLinks(request)) {
     response.headers.delete("link");
-  } else if (explicit && !pathname.startsWith(`${DEFAULT_PREFIX}/map/`)) {
+  } else if (isExplicit && !pathname.startsWith(`${DEFAULT_PREFIX}/map/`)) {
     // Courses, published maps and pricing variants name their own canonical in the page.
     const path = pathname.slice(DEFAULT_PREFIX.length) || "/";
     response.headers.set("link", `<${SITE_URL}${path}>; rel="canonical"`);

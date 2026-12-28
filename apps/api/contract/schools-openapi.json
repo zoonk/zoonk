@@ -20397,6 +20397,25 @@
                 "name": {
                   "type": "string"
                 },
+                "next": {
+                  "nullable": true,
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "starts": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "starts"
+                  ],
+                  "additionalProperties": false
+                },
                 "students": {
                   "type": "number"
                 },
@@ -20405,50 +20424,28 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "follows": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "curriculum": {
-                              "type": "string"
-                            },
-                            "grade": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "curriculum",
-                            "grade"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
                       "id": {
                         "type": "string"
                       },
                       "isMine": {
                         "type": "boolean"
                       },
-                      "items": {
-                        "type": "number"
-                      },
                       "key": {
                         "type": "string"
-                      },
-                      "taught": {
-                        "type": "number"
                       }
                     },
                     "required": [
-                      "follows",
                       "id",
                       "isMine",
-                      "items",
-                      "key",
-                      "taught"
+                      "key"
                     ],
                     "additionalProperties": false
+                  }
+                },
+                "teachers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
                   }
                 }
               },
@@ -20456,8 +20453,10 @@
                 "gradeKeys",
                 "id",
                 "name",
+                "next",
                 "students",
-                "subjects"
+                "subjects",
+                "teachers"
               ],
               "additionalProperties": false
             }
@@ -20491,45 +20490,6 @@
               "type": "string"
             }
           },
-          "own": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "counts": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "grade": {
-                        "type": "string"
-                      },
-                      "items": {
-                        "type": "number"
-                      },
-                      "subject": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "grade",
-                      "items",
-                      "subject"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "publisherId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "counts",
-                "publisherId"
-              ],
-              "additionalProperties": false
-            }
-          },
           "subjects": {
             "type": "array",
             "items": {
@@ -20558,6 +20518,12 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "today": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
           "year": {
             "nullable": true,
@@ -20590,9 +20556,9 @@
           "classes",
           "grades",
           "languages",
-          "own",
           "subjects",
           "titles",
+          "today",
           "year"
         ],
         "additionalProperties": false
@@ -21928,6 +21894,40 @@
         "required": [
           "asked",
           "times"
+        ],
+        "additionalProperties": false
+      },
+      "OfficialCourse": {
+        "type": "object",
+        "properties": {
+          "curriculum": {
+            "type": "string"
+          },
+          "gradeKey": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "stage": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "children",
+              "firstReaders",
+              "youngTeens"
+            ]
+          },
+          "subjectKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "curriculum",
+          "gradeKey",
+          "language",
+          "stage",
+          "subjectKey"
         ],
         "additionalProperties": false
       },
@@ -37097,6 +37097,25 @@
               ],
               "additionalProperties": false
             }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -37114,7 +37133,8 @@
           "teams",
           "lessons",
           "set",
-          "skills"
+          "skills",
+          "topics"
         ],
         "additionalProperties": false
       },
@@ -37737,6 +37757,15 @@
             ],
             "additionalProperties": false
           },
+          "needs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
           "skills": {
             "type": "array",
             "items": {
@@ -37755,21 +37784,12 @@
               ],
               "additionalProperties": false
             }
-          },
-          "students": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/SkillState"
-              }
-            }
           }
         },
         "required": [
           "group",
-          "skills",
-          "students"
+          "needs",
+          "skills"
         ],
         "additionalProperties": false
       },
@@ -37846,30 +37866,6 @@
           "name": {
             "type": "string"
           },
-          "noteKinds": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "isSerious": {
-                  "type": "boolean"
-                },
-                "key": {
-                  "type": "string"
-                },
-                "name": {
-                  "nullable": true,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "isSerious",
-                "key",
-                "name"
-              ],
-              "additionalProperties": false
-            }
-          },
           "schoolId": {
             "type": "string"
           },
@@ -37941,6 +37937,42 @@
               "additionalProperties": false
             }
           },
+          "taught": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "isMine": {
+                  "type": "boolean"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "teachers": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "isMine",
+                "key",
+                "name",
+                "teachers"
+              ],
+              "additionalProperties": false
+            }
+          },
           "yearIsClosed": {
             "type": "boolean"
           }
@@ -37952,10 +37984,10 @@
           "languages",
           "may",
           "name",
-          "noteKinds",
           "schoolId",
           "students",
           "subjects",
+          "taught",
           "yearIsClosed"
         ],
         "additionalProperties": false
@@ -37997,17 +38029,11 @@
             "items": {
               "type": "object",
               "properties": {
-                "hasCourse": {
-                  "type": "boolean"
-                },
                 "id": {
                   "type": "string"
                 },
                 "key": {
                   "type": "string"
-                },
-                "mayGoAhead": {
-                  "type": "boolean"
                 },
                 "name": {
                   "type": "object",
@@ -38018,10 +38044,8 @@
                 }
               },
               "required": [
-                "hasCourse",
                 "id",
                 "key",
-                "mayGoAhead",
                 "name"
               ],
               "additionalProperties": false
@@ -38379,13 +38403,21 @@
       "SeeGivenWorkOutput": {
         "type": "object",
         "properties": {
-          "classSubjectId": {
+          "courseId": {
+            "nullable": true,
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "courseId": {
+          "official": {
             "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OfficialCourse"
+              }
+            ]
+          },
+          "classSubjectId": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -38414,8 +38446,9 @@
           }
         },
         "required": [
-          "classSubjectId",
           "courseId",
+          "official",
+          "classSubjectId",
           "lesson"
         ],
         "additionalProperties": false
@@ -42535,14 +42568,6 @@
           "skill"
         ],
         "additionalProperties": false
-      },
-      "SkillState": {
-        "type": "string",
-        "enum": [
-          "full",
-          "half",
-          "empty"
-        ]
       },
       "StartLessonInput": {
         "type": "object",

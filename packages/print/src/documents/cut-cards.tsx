@@ -6,6 +6,8 @@ import { type School } from "../school-header";
 const CARDS_A_PAGE = 10;
 
 type CutCard = {
+  /** Where the code is typed, for whoever has no camera at hand. */
+  address?: string;
   code: string;
   /** What tells them apart from someone of the same name, such as their number in the class. */
   detail?: string;
@@ -33,7 +35,7 @@ function Crest({ color, crest, initials }: CutCardsProps["school"]) {
 }
 
 function Card({
-  card: { code, detail, name, scans },
+  card: { address, code, detail, name, scans },
   school,
 }: {
   card: CutCard;
@@ -48,10 +50,13 @@ function Card({
           <span>{school.name}</span>
         </p>
         <strong>{name}</strong>
-        <p>
-          {detail && <em>{detail}</em>}
-          <b>{code}</b>
-        </p>
+        <div>
+          {address && <small>{address}</small>}
+          <p>
+            {detail && <em>{detail}</em>}
+            <b>{code}</b>
+          </p>
+        </div>
       </div>
     </li>
   );

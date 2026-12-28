@@ -1,8 +1,13 @@
-import { getOwnTownPath } from "@/lib/town-paths";
 import { getSeenTown } from "@zoonk/core/schools/town/get-town";
-import { ListRowIconLink } from "@zoonk/learn/_components/list-group";
+import {
+  ListRowContent,
+  ListRowIcon,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
 import { LandmarkIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { SettingLink } from "./setting-link";
 
 /** The town a school is in or was asked by. Most schools have none, and no row. */
 export async function TownRow({ schoolId }: { schoolId: string }) {
@@ -13,12 +18,17 @@ export async function TownRow({ schoolId }: { schoolId: string }) {
 
   return (
     name && (
-      <ListRowIconLink
-        href={getOwnTownPath()}
-        icon={<LandmarkIcon />}
-        title={t({ description: "The town or the group a school is in.", message: "Town" })}
-        value={<span className="font-sans">{name}</span>}
-      />
+      <SettingLink setting="town">
+        <ListRowIcon>
+          <LandmarkIcon aria-hidden="true" />
+        </ListRowIcon>
+        <ListRowContent>
+          <ListRowTitle>
+            {t({ description: "The town or the group a school is in.", message: "Town" })}
+          </ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing className="font-sans">{name}</ListRowTrailing>
+      </SettingLink>
     )
   );
 }

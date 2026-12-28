@@ -1,15 +1,9 @@
 "use client";
 
 import { switchToolAction } from "@/lib/settings-actions";
-import { useChange } from "@/lib/use-change";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { Switch } from "@zoonk/ui/components/switch";
+import { useSettingChange } from "@/lib/use-setting-change";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import {
   ClipboardCheckIcon,
   FileTextIcon,
@@ -45,7 +39,7 @@ export function ToolSwitches({
   tools: { on: boolean; tool: Tool }[];
 }) {
   const words = useToolWords(marks);
-  const { change } = useChange();
+  const { change } = useSettingChange();
 
   const [shown, show] = useOptimistic(tools, (all, next: { on: boolean; tool: Tool }) =>
     all.map((one) => (one.tool === next.tool ? next : one)),
@@ -57,23 +51,17 @@ export function ToolSwitches({
         const { icon: Icon, name } = words[tool];
 
         return (
-          <ListRow className="items-center" key={tool}>
-            <ListRowIcon>
-              <Icon aria-hidden="true" />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{name}</ListRowTitle>
-            </ListRowContent>
-            <Switch
-              aria-label={name}
-              checked={on}
-              onCheckedChange={(next) =>
-                change(() => switchToolAction({ on: next, schoolId, tool }), {
-                  show: () => show({ on: next, tool }),
-                })
-              }
-            />
-          </ListRow>
+          <SwitchSettingRow
+            checked={on}
+            key={tool}
+            label={name}
+            leading={<Icon aria-hidden="true" />}
+            onCheckedChange={(next) =>
+              change(() => switchToolAction({ on: next, schoolId, tool }), {
+                show: () => show({ on: next, tool }),
+              })
+            }
+          />
         );
       })}
     </ListGroup>

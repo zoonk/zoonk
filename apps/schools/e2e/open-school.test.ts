@@ -55,7 +55,8 @@ test("a principal opens a school no list has, brings its people, and takes them 
   await expect(page.getByText(/Moss|Reyes/u)).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Families" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: "Add students" }).click();
+  await page.getByRole("menuitem", { name: "Take the last list back" }).click();
   await page.getByRole("button", { name: "Take it back" }).click();
 
   await expect(page.getByRole("heading", { name: "Nobody’s here yet" })).toBeVisible();

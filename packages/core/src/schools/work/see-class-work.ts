@@ -1,9 +1,10 @@
 import "server-only";
-import { type Assignment, foundRow } from "@zoonk/db";
+import { type Assignment, type SchoolYear, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
 import { AWAY_MEANINGS } from "../attendance/away";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourse, nameCourses } from "../classes/name-courses";
@@ -12,13 +13,13 @@ import { readWorkColumns } from "../marks/work-columns";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { hasLessons } from "../plans/school-plan";
+import { type May } from "../roles/role-rules";
 import { countHands, tallyRoom } from "../room/tally-room";
 import { listRoundTakers } from "../rounds/round-takers";
 import { mayReadResults } from "../tests/may-read-results";
 import { findOpensOn } from "../tests/opens-on";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
-import { readSubjectGrades } from "./class-course";
 import { assignmentSchema, classWorkSchema } from "./class-work-schema";
 import { findStuck } from "./find-stuck";
 import { WORK_STATE_FIELDS, findWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
@@ -95,11 +96,9 @@ export const seeClassWork = defineSchoolRead({
       hasLessons: hasLessons(school.plan),
       languages: rules.languages,
       mayGive: may("change", "work") && year.state === "open",
-      subjects: own.map(({ grades, id, mayGoAhead, subjectKey }) => ({
-        hasCourse: [...readSubjectGrades(grades).values()].some((course) => course !== null),
+      subjects: own.map(({ id, subjectKey }) => ({
         id,
         key: subjectKey,
-        mayGoAhead,
         name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
       })),
       today: toSchoolDay(now, school.timeZone),
@@ -184,6 +183,23 @@ function findOwers({
   return enrollmentIds.length > 0 ? new Set(enrollmentIds) : null;
 }
 
+/** A lesson for the whole class, which it can also go through on its board. */
+function mayGoTogether({
+  may,
+  row: { enrollmentIds, lessonId },
+  school,
+  year,
+}: {
+  may: May;
+  row: Pick<Assignment, "enrollmentIds" | "lessonId">;
+  school: Pick<SchoolFacts, "plan">;
+  year: Pick<SchoolYear, "state">;
+}): boolean {
+  const isForAll = lessonId !== null && enrollmentIds.length === 0;
+  const isOpen = year.state === "open" && hasLessons(school.plan);
+  return isForAll && isOpen && may("change", "teaching");
+}
+
 /** One thing that was given: who did it, where they got stuck and what waits to be read. */
 export const seeAssignment = defineSchoolRead({
   area: "work",
@@ -266,6 +282,7 @@ export const seeAssignment = defineSchoolRead({
       lessonId: row.lessonId,
       mayCheck,
       mayHandInFor: mayCheck && task !== null,
+      mayShow: mayGoTogether({ may, row, school, year }),
       prompt: task?.prompt ?? null,
       stuck: findStuck({ texts, works }),
       students: inClass

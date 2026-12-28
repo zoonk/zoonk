@@ -14,22 +14,14 @@ export const roomThingSchema = z.enum(ROOM_THINGS).meta({ id: "RoomThing" });
 export const roomSchema = z.object({ has: z.array(roomThingSchema).optional() });
 
 /**
- * What one subject follows in each grade of its class. A grade that isn't here follows the year's own
- * choice, and `course` is a plain id.
+ * What was picked for one subject in each grade of its class. A grade that isn't here follows the year's own
+ * choice, and learns from the course its curriculum has.
  */
-/** What one grade of a subject learns from. */
-const heldCourseSchema = z.strictObject({
-  course: uuidSchema().optional(),
-  wantsCourse: z.literal(true).optional().describe("It was given before anybody wrote it"),
-});
-
 export const subjectGradesSchema = z.array(
-  heldCourseSchema.extend({
+  z.strictObject({
+    course: uuidSchema().optional().describe("One of Zoonk's own courses, as a plain id"),
     curriculum: z.string().optional().describe("The publisher's id of an official curriculum"),
-    /** The press that gave it what it has, and what it had before. The next change of it writes over this. */
-    gift: z
-      .strictObject({ id: uuidSchema(), isNewSubject: z.boolean(), was: heldCourseSchema })
-      .optional(),
+    gift: uuidSchema().optional().describe("The press that added the course, which Undo names"),
     grade: z.string(),
   }),
 );

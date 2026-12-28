@@ -7,7 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type RoleAccess } from "../access/roles";
 import { NAME_PARTS, getFullName } from "../day/shown-name";
 import { type SchoolSettings, roleAccessSchema } from "../schools/school-settings";
-import { ROLE_CLASS, getClassName } from "./role-class";
+import { JOB_COLUMNS, jobSchema, nameJobs } from "./jobs";
 import {
   ROLE_REACHES,
   type RoleSchool,
@@ -29,15 +29,16 @@ const MAX_NAME = 60;
 const MOST_ROLES = 40;
 
 const holderSchema = z.object({
-  className: z.string().nullable(),
   hasLogin: z.boolean(),
-  /** The role's own row, which ends. */
-  id: z.string(),
-  /** When it ends by itself. */
+  /** Their classes and subjects in it, when it's for some. */
+  jobs: z.array(jobSchema),
+  /** The day the last of it ends by itself. */
   lastDay: z.iso.date().nullable(),
   name: z.string(),
+  /** Whose page has their jobs, and what changes them. */
   personId: z.string(),
-  studentName: z.string().nullable(),
+  /** Whom they help with it, one by one. */
+  students: z.array(z.string()),
 });
 
 const roleSchema = z.object({
@@ -63,15 +64,37 @@ export const seeRoles = defineSchoolRead({
   }),
   run: async ({ db, may, now, school }) => {
     const held = await db.query.schoolRoles.findMany({
+      columns: { ...JOB_COLUMNS.columns, endsAt: true },
       // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
       orderBy: { person: { searchName: "asc" }, createdAt: "asc" },
       where: liveRole(now),
       with: {
-        ...ROLE_CLASS,
+        ...JOB_COLUMNS.with,
         person: { ...NAME_PARTS, with: { logins: { columns: { id: true } } } },
         student: NAME_PARTS,
       },
     });
+
+    /** Each person once, however many classes they have it in. */
+    const listHolders = (role: string) => {
+      const rows = held.filter((row) => row.role === role);
+      const jobs = nameJobs(rows, school);
+
+      return [...Map.groupBy(rows, ({ personId }) => personId)].map(([personId, own]) => {
+        const { person } = foundRow(own[0]);
+        const ends = own.flatMap(({ endsAt }) => endsAt?.getTime() ?? []);
+        const endsAt = ends.length === own.length ? new Date(Math.max(...ends)) : null;
+
+        return {
+          hasLogin: person.logins.length > 0,
+          jobs: jobs.get(personId) ?? [],
+          lastDay: endsAt && toLastDay({ endsAt, timeZone: school.timeZone }),
+          name: getFullName(person),
+          personId,
+          students: own.flatMap(({ student }) => (student ? [getFullName(student)] : [])),
+        };
+      });
+    };
 
     return {
       canChange: may("change", "roles"),
@@ -80,17 +103,7 @@ export const seeRoles = defineSchoolRead({
         ...shape,
         isChanged: shape.role in school.settings.roles,
         isOurs: isReadyRole({ kind: school.kind, role: shape.role }),
-        people: held
-          .filter(({ role }) => role === shape.role)
-          .map(({ endsAt, id, person, personId, student, ...role }) => ({
-            className: getClassName(role),
-            hasLogin: person.logins.length > 0,
-            id,
-            lastDay: endsAt && toLastDay({ endsAt, timeZone: school.timeZone }),
-            name: getFullName(person),
-            personId,
-            studentName: student && getFullName(student),
-          })),
+        people: listHolders(shape.role),
       })),
     };
   },

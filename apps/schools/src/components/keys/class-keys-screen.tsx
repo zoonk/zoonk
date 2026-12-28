@@ -19,6 +19,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { type CardToPrint } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -49,14 +50,17 @@ const EMAIL_ADDRESS = `${new URL(SCHOOLS_URL).host}/email`;
 
 type MadeCard = { code: string; link: string; name: string; number: number | null };
 
-function toCard({ code, link, name, number }: MadeCard): CardToPrint {
-  return {
+function useToCard() {
+  const locale = useAppLocale();
+
+  return ({ code, link, name, number }: MadeCard): CardToPrint => ({
     code: showCode(code),
     detail: number === null ? undefined : String(number),
     name,
-    // After the `#`, so no server ever writes down what opens a child's account.
-    scans: `${location.origin}/card#${link}`,
-  };
+    // After the `#`, so no server ever writes down what opens a child's account. In the language it's printed in,
+    // whatever the phone that scans it speaks.
+    scans: `${location.origin}/${locale}/card#${link}`,
+  });
 }
 
 /** What goes on the board. The first time, one press makes it. */
@@ -202,7 +206,9 @@ function StudentRow({
 export function ClassKeysScreen({ classId, keys }: { classId: string; keys: SeenClassKeys }) {
   const t = useExtracted();
   const router = useRouter();
-  const { change, pending } = useChange();
+  const toCard = useToCard();
+  const { change: makeCards, pending: isMakingCards } = useChange();
+  const { change: findPictures, pending: isFindingPictures } = useChange();
   const [openedId, setOpenedId] = useState<string | null>(null);
   const [pictures, setPictures] = useState<ClassPictures>([]);
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
@@ -220,7 +226,7 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
   );
 
   const printAll = () =>
-    change(() => makeClassCardsAction({ classId }), {
+    makeCards(() => makeClassCardsAction({ classId }), {
       onDone: ({ cards }) =>
         setPrinting(
           cards
@@ -230,7 +236,7 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
     });
 
   const showPictures = () =>
-    change(() => openClassPicturesAction({ classId }), {
+    findPictures(() => openClassPicturesAction({ classId }), {
       onDone: (data) => setPictures(data.students),
     });
 
@@ -263,7 +269,7 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
               hasPictures && (
                 <Button
                   aria-pressed={pictures.length > 0}
-                  disabled={pending}
+                  busy={isFindingPictures}
                   icon={
                     pictures.length > 0 ? (
                       <EyeOffIcon aria-hidden="true" />
@@ -282,7 +288,7 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
             }
           >
             <Button
-              busy={pending}
+              busy={isMakingCards}
               icon={<PrinterIcon aria-hidden="true" />}
               onClick={printAll}
               size="lg"

@@ -10,41 +10,50 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
+import { useJobWords } from "../people/use-job-words";
 import { type SeenRole } from "./role-table";
 
-/** Who has the role now. What each of them does is changed on their own page. */
-export function RolePeople({ role: { people } }: { role: SeenRole }) {
+/** Who has the role now. A job is given and taken away on each person's own page. */
+export function RolePeople({ people }: { people: SeenRole["people"] }) {
   const t = useExtracted();
   const formatDay = useFormatIsoDate();
+  const nameJobs = useJobWords();
+
+  if (people.length === 0) {
+    return null;
+  }
 
   return (
-    people.length > 0 && (
-      <PageSection>
-        <PageSectionTitle>{t("Who has it")}</PageSectionTitle>
-        <ListGroup>
-          {people.map(({ className, hasLogin, id, lastDay, name, personId, studentName }) => {
-            const about = [
-              className ?? studentName,
-              lastDay &&
-                t({
-                  description: "The last day someone has a role at a school.",
-                  message: "Until {day}",
-                  values: { day: formatDay(lastDay) },
-                }),
-              !hasLogin && t("Hasn’t joined yet"),
-            ].filter(Boolean);
+    <PageSection>
+      <PageSectionTitle>{t("Who has it")}</PageSectionTitle>
+      <ListGroup>
+        {people.map(({ hasLogin, jobs, lastDay, name, personId, students }) => {
+          const inClasses = jobs.filter((job) => job.class !== null);
 
-            return (
-              <ListRowLink href={`/people/${personId}`} key={id}>
-                <ListRowContent className={about.length > 0 ? "py-2.5" : undefined}>
-                  <ListRowTitle>{name}</ListRowTitle>
-                  {about.length > 0 && <ListRowDescription>{about.join(" · ")}</ListRowDescription>}
-                </ListRowContent>
-              </ListRowLink>
-            );
-          })}
-        </ListGroup>
-      </PageSection>
-    )
+          const about = [
+            ...nameJobs(inClasses),
+            students.join(", "),
+            lastDay &&
+              t({
+                description: "The last day someone has a role at a school.",
+                message: "Until {day}",
+                values: { day: formatDay(lastDay) },
+              }),
+            !hasLogin && t("Hasn’t joined yet"),
+          ].flatMap((words) => words || []);
+
+          return (
+            <ListRowLink href={`/people/${personId}`} key={personId}>
+              <ListRowContent>
+                <ListRowTitle>{name}</ListRowTitle>
+                {about.map((words) => (
+                  <ListRowDescription key={words}>{words}</ListRowDescription>
+                ))}
+              </ListRowContent>
+            </ListRowLink>
+          );
+        })}
+      </ListGroup>
+    </PageSection>
   );
 }

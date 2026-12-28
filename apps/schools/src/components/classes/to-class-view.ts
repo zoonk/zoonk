@@ -16,14 +16,10 @@ function nameTeachers(teacher: SavedPerson | null, others: readonly SavedPerson[
 
 /** A class's setup in the reader's language, which is all the screen draws. */
 export function toClassView({
-  isAlone,
   language,
-  seesKeys,
   setup,
 }: {
-  isAlone: boolean;
   language: string;
-  seesKeys: boolean;
   setup: SavedSetup;
 }): ClassView {
   const {
@@ -54,8 +50,6 @@ export function toClassView({
       publisherId,
     })),
     grades: grades.map((grade) => read(grade)),
-    isAlone,
-    seesKeys,
     subjects: subjects.map(({ others: beside, teacher: theirs, ...subject }) => ({
       ...subject,
       name: nameSubject({ key: subject.key, language, languages, subjects: year.subjects, titles }),

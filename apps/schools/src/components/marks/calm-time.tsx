@@ -1,18 +1,19 @@
 "use client";
 
 import { changeCalmTimeAction } from "@/lib/marks-actions";
-import { useChange } from "@/lib/use-change";
+import { useSettingChange } from "@/lib/use-setting-change";
 import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { SelectRow } from "@zoonk/learn/_components/select-row";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { MoonStarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -34,53 +35,47 @@ export function CalmTime({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const { change } = useChange();
+  const { change } = useSettingChange();
   const [shown, show] = useOptimistic(calmTime);
 
   const say = (time: string) => formatTimeOfDay({ locale, time });
 
   const label = t("Students see them at");
+  const families = hasFamilies ? t("Families, two hours later") : undefined;
 
   return (
     <PageSection>
       <PageSectionTitle>{t("When results come out")}</PageSectionTitle>
       <ListGroup>
-        <ListRow className="items-center">
-          <ListRowIcon>
-            <MoonStarIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{label}</ListRowTitle>
-          </ListRowContent>
-          <ListRowTrailing className="font-sans">
-            {canChange ? (
-              <NativeSelect
-                aria-label={label}
-                onChange={({ target: { value } }) =>
-                  change(() => changeCalmTimeAction({ calmTime: value, schoolId }), {
-                    show: () => show(value),
-                  })
-                }
-                size="sm"
-                value={shown}
-              >
-                {HOURS.map((hour) => (
-                  <NativeSelectOption key={hour} value={hour}>
-                    {say(hour)}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            ) : (
-              say(shown)
-            )}
-          </ListRowTrailing>
-        </ListRow>
-        {hasFamilies && (
+        {canChange ? (
+          <SelectRow
+            description={families}
+            icon={<MoonStarIcon aria-hidden="true" />}
+            label={label}
+            onChange={(hour) =>
+              change(() => changeCalmTimeAction({ calmTime: hour, schoolId }), {
+                show: () => show(hour),
+              })
+            }
+            shown={say(shown)}
+            value={shown}
+          >
+            {HOURS.map((hour) => (
+              <option key={hour} value={hour}>
+                {say(hour)}
+              </option>
+            ))}
+          </SelectRow>
+        ) : (
           <ListRow className="items-center">
-            <ListRowIcon />
+            <ListRowIcon>
+              <MoonStarIcon aria-hidden="true" />
+            </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>{t("Families, two hours later")}</ListRowTitle>
+              <ListRowTitle>{label}</ListRowTitle>
+              {families && <ListRowDescription>{families}</ListRowDescription>}
             </ListRowContent>
+            <ListRowTrailing className="font-sans">{say(shown)}</ListRowTrailing>
           </ListRow>
         )}
       </ListGroup>

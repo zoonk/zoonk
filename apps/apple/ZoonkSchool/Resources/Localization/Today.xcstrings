@@ -208,7 +208,9 @@
       "comment" : "Only the schools that need something from their town's office."
     },
     "Tomorrow" : {},
-    "Try again" : {},
+    "Try again" : {
+      "comment" : "Opens the day's next step again"
+    },
     "Waiting for you" : {},
     "We corrected a question in “%@”, %@" : {
       "localizations" : {

@@ -5,7 +5,13 @@ import { localizedSchema } from "../places/place-schema";
 import { findSchoolPlace } from "../schools/school-place";
 import { getSchoolRole } from "./role-list";
 
-const OF_CLASS = { columns: { id: true, name: true } } as const;
+const OF_CLASS = {
+  columns: { id: true, name: true },
+  with: { year: { columns: { state: true } } },
+} as const;
+
+/** A class goes by the same name every year. What somebody does is said for the first of these they have a job in. */
+const YEARS = ["open", "draft", "closed"] as const;
 
 /** What a job's row is read with, to say what it's for. */
 export const JOB_COLUMNS = {
@@ -16,7 +22,7 @@ export const JOB_COLUMNS = {
   },
 } as const;
 
-type InClass = { id: string; name: string };
+type InClass = { id: string; name: string; year: { state: (typeof YEARS)[number] } };
 
 type JobRow = {
   classSubject: { id: string; schoolClass: InClass; subjectKey: string } | null;
@@ -40,6 +46,15 @@ export const jobSchema = z
   .meta({ id: "SchoolJob" });
 export type SchoolJob = z.output<typeof jobSchema>;
 
+const getClass = ({ classSubject, schoolClass }: JobRow) =>
+  schoolClass ?? classSubject?.schoolClass ?? null;
+
+function keepOneYear(rows: readonly JobRow[]): JobRow[] {
+  const states = rows.map((row) => getClass(row)?.year.state);
+  const shown = YEARS.find((state) => states.includes(state));
+  return rows.filter((_, at) => states[at] === undefined || states[at] === shown);
+}
+
 /** What each of these people does at the school, with its class and subject by name. */
 export function nameJobs(
   rows: readonly JobRow[],
@@ -47,12 +62,13 @@ export function nameJobs(
 ): Map<string, SchoolJob[]> {
   const { subjects } = findSchoolPlace(school);
 
-  const toJob = ({ classSubject, id, role, schoolClass }: JobRow): SchoolJob => {
-    const ofClass = schoolClass ?? classSubject?.schoolClass ?? null;
+  const toJob = (row: JobRow): SchoolJob => {
+    const { classSubject, id, role } = row;
+    const ofClass = getClass(row);
     const name = subjects.find(({ key }) => key === classSubject?.subjectKey)?.name;
 
     return {
-      class: ofClass,
+      class: ofClass && { id: ofClass.id, name: ofClass.name },
       id,
       name: getSchoolRole({ role, school }).name,
       role,
@@ -64,5 +80,6 @@ export function nameJobs(
   };
 
   const byPerson = Map.groupBy(rows, ({ personId }) => personId);
-  return new Map([...byPerson].map(([id, own]) => [id, own.map((row) => toJob(row))]));
+
+  return new Map([...byPerson].map(([id, own]) => [id, keepOneYear(own).map((row) => toJob(row))]));
 }

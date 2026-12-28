@@ -13,7 +13,7 @@ private struct AsksWhichIsRight: ViewModifier {
   @State private var shown: UUID?
 
   func body(content: Content) -> some View {
-    content.sheet(item: asked) { asked in
+    content.presentsSheet(item: asked) { asked in
       Question(asked: asked.waiting)
         .onAppear { shown = asked.id }
     }

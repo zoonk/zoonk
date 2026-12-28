@@ -285,7 +285,7 @@ export async function ContractView({ bill, contract, schoolId }: PlanProps) {
   const currency = contract.contract?.currency;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-9">
       <PlanNow bill={bill} contract={contract} schoolId={schoolId} />
       {contract.offers && !bill?.running && (
         <PlanOffers
@@ -317,7 +317,7 @@ export async function ContractView({ bill, contract, schoolId }: PlanProps) {
 
 export function ContractViewSkeleton() {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-8">
+    <div aria-hidden="true" className="flex flex-col gap-9">
       <div className="flex flex-col gap-3">
         <Skeleton className="h-10 w-56 rounded-md" />
         <Skeleton className="h-4 w-48 rounded-sm" />

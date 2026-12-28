@@ -1,4 +1,4 @@
-import { getAttendancePath, getClassSetupPath, getGradesPath } from "@/lib/school-paths";
+import { getAttendancePath, getClassPath, getGradesPath } from "@/lib/school-paths";
 import { WHOLE_YEAR } from "@zoonk/core/schools/diary/whole-year";
 import { type ClassPapers } from "@zoonk/core/schools/marks/get-marks";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
@@ -69,7 +69,7 @@ export function YearLeft({ papers, words }: { papers: ClassPapers; words: Words 
           </ListRowLink>
         ))}
         {unused.length > 0 && (
-          <ListRowLink href={getClassSetupPath(classId)}>
+          <ListRowLink href={getClassPath(classId)}>
             <ListRowContent>
               <ListRowTitle>{t("Take out what nobody taught")}</ListRowTitle>
               <ListRowDescription>

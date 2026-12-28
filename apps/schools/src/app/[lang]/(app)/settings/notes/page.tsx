@@ -1,14 +1,12 @@
-import { SignInGate } from "@/components/app/sign-in-gate";
+import { SchoolOnly } from "@/components/app/school-only";
 import { NoteSettings } from "@/components/settings/note-settings";
+import { SettingsPage } from "@/components/settings/settings-page";
 import { ListSkeleton } from "@/components/student-app/list-skeleton";
-import { getCurrentSchool } from "@/lib/current-school";
+import { canChangeRules } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getSignedInPerson } from "@/lib/signed-in-person";
 import { getNoteSettings } from "@zoonk/core/schools/schools/get-safety-settings";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,18 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function Notes() {
-  const [person, current] = await Promise.all([getSignedInPerson(), getCurrentSchool()]);
-
-  if (!person) {
-    return <SignInGate next="/settings/notes" />;
-  }
-
-  if (current?.areas.settings !== "change") {
-    notFound();
-  }
-
-  const schoolId = current.school.id;
+async function Notes({ schoolId }: { schoolId: string }) {
   const settings = readyOrMissing(await getNoteSettings({ schoolId }));
   return <NoteSettings key={schoolId} schoolId={schoolId} settings={settings} />;
 }
@@ -42,10 +29,7 @@ export default async function NoteSettingsPage() {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: "/settings", label: t("Settings") }}
-      className="gap-9"
-      measure="column"
+    <SettingsPage
       title={t({
         description:
           "A school's settings: the few choices of a note a teacher writes with one tap.",
@@ -53,8 +37,10 @@ export default async function NoteSettingsPage() {
       })}
     >
       <Suspense fallback={<ListSkeleton />}>
-        <Notes />
+        <SchoolOnly can={canChangeRules} next="/settings/notes">
+          {({ school }) => <Notes schoolId={school.id} />}
+        </SchoolOnly>
       </Suspense>
-    </PlaceChildPage>
+    </SettingsPage>
   );
 }

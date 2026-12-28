@@ -1,7 +1,7 @@
 /* oxlint-disable no-magic-numbers -- Where each box, pan and weight sits on the drawing. */
 import { activityStep } from "@zoonk/player/preview/preview-steps";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import samples from "../../../store/preview/samples.json" with { type: "json" };
+import samples from "../../../store/fixtures/samples.json" with { type: "json" };
 import { type StoreExamples } from "./store-examples";
 
 /** The pins on the picture, each matched to its layer's name. */

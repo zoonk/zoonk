@@ -36,6 +36,7 @@ const math: MyWork["subjects"][number] = {
   key: "math",
   mayGoAhead: false,
   name: { en: "Math" },
+  official: null,
   taught: [],
 };
 

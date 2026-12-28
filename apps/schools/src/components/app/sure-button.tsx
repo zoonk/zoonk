@@ -1,18 +1,8 @@
 "use client";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@zoonk/ui/components/alert-dialog";
 import { Button } from "@zoonk/ui/components/button";
-import { useExtracted } from "next-intl";
 import { type ComponentProps, useState } from "react";
+import { SureDialog } from "./sure-dialog";
 
 /** Something that can't simply be put back, done once whoever pressed it has read what it does. */
 export function SureButton({
@@ -30,7 +20,6 @@ export function SureButton({
   onSure: (close: () => void) => void;
   title: string;
 }) {
-  const t = useExtracted();
   const [isAsking, setIsAsking] = useState(false);
 
   return (
@@ -38,24 +27,15 @@ export function SureButton({
       <Button {...button} onClick={() => setIsAsking(true)} type="button">
         {children}
       </Button>
-      <AlertDialog onOpenChange={setIsAsking} open={isAsking}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{title}</AlertDialogTitle>
-            <AlertDialogDescription>{description}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              busy={busy}
-              enter="off"
-              onClick={() => onSure(() => setIsAsking(false))}
-            >
-              {children}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <SureDialog
+        action={children}
+        busy={busy}
+        description={description}
+        onClose={() => setIsAsking(false)}
+        onSure={() => onSure(() => setIsAsking(false))}
+        open={isAsking}
+        title={title}
+      />
     </>
   );
 }

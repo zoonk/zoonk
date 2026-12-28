@@ -173,7 +173,7 @@ export async function captureMotion({
   }
 }
 
-export async function savePoses(page: Page, out: string) {
+async function savePoses(page: Page, out: string) {
   await page.locator("[data-art] svg").first().waitFor();
 
   const poses = await page.locator("[data-art]").evaluateAll((nodes) =>

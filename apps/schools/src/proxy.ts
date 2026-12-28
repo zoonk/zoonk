@@ -1,25 +1,17 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { SCHOOL_SESSION_COOKIE } from "@zoonk/core/schools/sessions/school-session-token";
+import { createLocaleProxy } from "@zoonk/learner-web/i18n/locale-proxy";
 import { rewriteTo } from "@zoonk/learner-web/i18n/rewrite-to";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { proxyApiRequest } from "@zoonk/learner-web/lib/api/api-proxy";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
-import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { DEVICE_CLASSES_COOKIE } from "./lib/device-classes-cookie";
 import { getVisitorCurrency } from "./lib/price-currency";
 
-/** Each public page names its own alternates, and only `rememberLocale` saves a language. */
-const localize = createMiddleware({ ...routing, alternateLinks: false, localeCookie: false });
-
-/** `/en/…` stays as it's written, so a reader who picked English isn't sent to their browser's language. */
-const localizeExplicit = createMiddleware({
-  ...routing,
-  alternateLinks: false,
-  localeCookie: false,
-  localePrefix: "always",
-});
+/** Each public page names its own alternates. */
+const localize = createLocaleProxy();
 
 const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
 const HOME_PATH = new RegExp(`^/(?:${SUPPORTED_LOCALES.join("|")})?$`, "u");
@@ -56,8 +48,7 @@ export default async function proxy(request: NextRequest) {
     return proxyApiRequest(request);
   }
 
-  const explicit = pathname === DEFAULT_PREFIX || pathname.startsWith(`${DEFAULT_PREFIX}/`);
-  const response = (explicit ? localizeExplicit : localize)(request);
+  const { isExplicit, response } = localize(request);
 
   // Each cookie is only a hint, and the page it leads to checks for itself.
   const opens = HOME_PATH.test(pathname) && getOwnPage(request.cookies);
@@ -70,7 +61,7 @@ export default async function proxy(request: NextRequest) {
     );
 
     const prefix = url.pathname.replace(/\/$/u, "");
-    url.pathname = `${!explicit && prefix === DEFAULT_PREFIX ? "" : prefix}${opens}`;
+    url.pathname = `${!isExplicit && prefix === DEFAULT_PREFIX ? "" : prefix}${opens}`;
     return NextResponse.redirect(url);
   }
 

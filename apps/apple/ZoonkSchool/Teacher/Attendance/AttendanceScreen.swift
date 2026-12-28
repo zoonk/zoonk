@@ -155,7 +155,7 @@ private struct RollView: View {
     .onChange(of: RollPlace(classID: roll.classID, day: roll.day, slot: roll.slot?.slot)) {
       model.forgetTaps()
     }
-    .sheet(isPresented: $isPickingDay) {
+    .presentsSheet(isPresented: $isPickingDay) {
       PickDaySheet(
         title: Text("Another day", tableName: "Teacher"), day: roll.day,
         days: roll.daysSoFar
@@ -163,12 +163,12 @@ private struct RollView: View {
         if day != roll.day { model.open(day: day) }
       }
     }
-    .fullScreenCover(isPresented: $isReadingCards) {
+    .presentsCover(isPresented: $isReadingCards) {
       RollCards(roll: roll) { model.keepCards($0, over: base) }
         .zoonkStyles()
         .presentationBackground(Color(.background))
     }
-    .sheet(isPresented: $isSayingWhy) {
+    .presentsSheet(isPresented: $isSayingWhy) {
       if let picked {
         WhySheet(roll: roll, student: picked, code: roll.codes.of(marks[picked.id])) {
           model.mark(picked.id, as: $0, over: base)

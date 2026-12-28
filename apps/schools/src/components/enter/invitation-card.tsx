@@ -55,7 +55,7 @@ export function InvitationCard({
         return;
       }
 
-      const { data: answer } = await safeAsync(() => sendInvitation({ code, proof }));
+      const { data: answer } = await safeAsync(() => sendInvitation({ code, locale, proof }));
 
       if (answer?.status === "ready") {
         location.replace(getPathname({ href: "/today", locale }));
@@ -131,21 +131,25 @@ export function InvitationCard({
               ? t("Log in to join")
               : t({ description: "Joins the school named on this screen.", message: "Join" })}
           </EnterButton>
-          <Button disabled={pending} onClick={onLeave} size="lg" type="button" variant="ghost">
-            {t({ description: "The invitation is for someone else.", message: "That’s not me" })}
-          </Button>
+          {person && (
+            <Button disabled={pending} onClick={onLeave} size="lg" type="button" variant="ghost">
+              {t({ description: "The invitation is for someone else.", message: "That’s not me" })}
+            </Button>
+          )}
         </>
       }
       school={school}
     >
-      <div className="flex flex-col gap-1">
-        <p className="text-lg font-medium text-balance wrap-anywhere">{person}</p>
-        {facts.map((words) => (
-          <p className="text-muted-foreground text-sm" key={words}>
-            {words}
-          </p>
-        ))}
-      </div>
+      {person && (
+        <div className="flex flex-col gap-1">
+          <p className="text-lg font-medium text-balance wrap-anywhere">{person}</p>
+          {facts.map((words) => (
+            <p className="text-muted-foreground text-sm" key={words}>
+              {words}
+            </p>
+          ))}
+        </div>
+      )}
     </SchoolDoor>
   );
 }

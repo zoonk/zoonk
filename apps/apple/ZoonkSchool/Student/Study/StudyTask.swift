@@ -18,8 +18,8 @@ struct StudyTask<Content: View>: View {
         .background(Color(.background).ignoresSafeArea())
         .taskTitle(
           title.map {
-            Text(verbatim: $0).accessibilityLabel(Text(verbatim: titleName ?? $0))
-          }, name: Text(verbatim: titleName ?? title ?? ""), style: titleStyle,
+            Text(withSigns: $0).accessibilityLabel(Text(verbatim: titleName ?? $0))
+          }, name: Text(withSigns: titleName ?? title ?? ""), style: titleStyle,
           reservesActions: true
         )
         .taskClose {

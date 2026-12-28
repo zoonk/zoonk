@@ -29,7 +29,7 @@ private struct PileScreen: View {
         case .idle, .loading: PageLoading()
         }
       }
-      .taskTitle(Text(verbatim: page.title))
+      .taskTitle(Text(withSigns: page.title))
       .taskClose { CloseButton { dismiss() } }
     }
     // What this device kept is on the screen before the school answers.

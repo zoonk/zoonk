@@ -44,3 +44,8 @@ export function isToSend({ schoolClass, seen }: Pick<PlanView, "schoolClass" | "
     (seen.review === null || (seen.review.state === "asked" && seen.review.changedSince))
   );
 }
+
+/** A class about to be planned whose lesson nobody has written: its one action has it written. */
+export function isToCreate({ draft, page }: Pick<PlanView, "draft" | "page">): boolean {
+  return draft !== null && !page.content && page.wait?.kind === "notWritten";
+}

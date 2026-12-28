@@ -121,13 +121,13 @@ sealed interface GoalNextView {
     /** A full mock the learner dated, shown over what's next until it's taken or skipped. */
     val datedMock: PathStop?
 
-    /** The goal's mistakes from earlier days, offered as its stage starts, over the block or the wait for its lessons. */
+    /** Ten of the goal's mistakes from earlier days, over the block or the wait for its lessons. */
     val mistakes: PathStop? get() = null
 
     /** Every stop the learner can take now, in the order they're listed. */
     val rows: List<PathStop> get() = listOfNotNull(datedMock, mistakes)
 
-    /** The stop that comes next: without a block to study, a dated mock, then the stage's mistakes. */
+    /** The stop that comes next: without a block to study, a dated mock, then the day's mistakes. */
     val next: PathStop? get() = datedMock ?: mistakes
 
     /** The stage the next stop is in; null for a goal with no stages. */
@@ -148,7 +148,7 @@ sealed interface GoalNextView {
         override val mistakes: PathStop? = null,
     ) : GoalNextView {
         /**
-         * A dated mock, the stage's mistakes, the block's stops with the day's Review in its place among them, then the
+         * A dated mock, the day's mistakes, the block's stops with the day's Review in its place among them, then the
          * lesson that came back.
          */
         override val rows: List<PathStop> =
@@ -178,7 +178,7 @@ sealed interface GoalNextView {
         override val mistakes: PathStop? = null,
     ) : GoalNextView
 
-    /** [left] holds a lesson the learner asked to go over again, then the Trickster's fights still to win. */
+    /** [left] holds the day's mistakes, a lesson the learner asked to go over again, then the Trickster's fights still to win. */
     data class Finished(
         val offer: NextLevel?,
         val left: List<PathStop> = emptyList(),
@@ -209,7 +209,7 @@ fun GoalNext.toView(): GoalNextView? =
         is GoalNext.GoalNextFinishedValue -> {
             GoalNextView.Finished(
                 offer = value.offer?.toNextLevel(),
-                left = (listOfNotNull(value.returning) + value.fights).mapNotNull { it.toPathStop() },
+                left = (listOfNotNull(value.mistakes, value.returning) + value.fights).mapNotNull { it.toPathStop() },
                 exam = value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
                 datedMock = value.datedMock?.toPathStop(),
             )

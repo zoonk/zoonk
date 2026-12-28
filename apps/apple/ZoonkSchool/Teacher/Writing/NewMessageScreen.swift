@@ -136,7 +136,7 @@ private struct Writing: View {
       .buttonStyle(.mainAction)
       .disabled(message == nil)
     }
-    .sheet(isPresented: $isPicking) {
+    .presentsSheet(isPresented: $isPicking) {
       PickStudents(students: to?.students ?? [], picked: draft.pickedIDs) { draft.pick($0) }
     }
     .onVisitEnd { sending.leave() }

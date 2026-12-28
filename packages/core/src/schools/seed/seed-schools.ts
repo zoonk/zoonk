@@ -37,13 +37,7 @@ import {
   type SeededSchool,
   writeSchool,
 } from "./write-school";
-import {
-  type SeededTeaching,
-  followCourse,
-  leaveClasses,
-  seedCurricula,
-  writeTeaching,
-} from "./write-teaching";
+import { type SeededTeaching, leaveClasses, seedCurricula, writeTeaching } from "./write-teaching";
 
 const at9 = (day: number) => ({ day, ends: "09:50", starts: "09:00" });
 const at11 = (day: number) => ({ day, ends: "11:20", starts: "10:30" });
@@ -1259,8 +1253,7 @@ export async function seedSchools(): Promise<void> {
   ]);
 
   await seedClassTest({ ...math, ...practice });
-  const { courseId: brazilCourseId } = await seedUnits({ courseId, lessonId });
-  await followCourse({ className: "6º A", courseId: brazilCourseId, grade: "6", key: JARDIM.key });
+  await seedUnits({ courseId, lessonId });
 
   await seedHeardLessons([
     {

@@ -10,8 +10,11 @@ import { stylesFor } from "./stylesheet";
 /** The room a lesson gives its drawing on a phone. */
 export const PANEL = { height: 230, width: 329 } as const;
 
-/** Every app sits two folders below the root. */
-const CORE_DIR = join(process.cwd(), "../../packages/core/src");
+/**
+ * Every app sits two folders below the root. `DRAWING_FILES` brings the fonts: traced from here, all
+ * of core's source would ship with the API.
+ */
+const CORE_DIR = join(/* turbopackIgnore: true */ process.cwd(), "../../packages/core/src");
 
 /** No such site exists: the page asks it for what `serve` has, and gets nothing from anywhere else. */
 const ORIGIN = "https://drawing.invalid";

@@ -3,6 +3,7 @@ import { NewRole } from "@/components/roles/new-role";
 import { RoleTable } from "@/components/roles/role-table";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { TableSkeleton } from "@/components/settings/table-skeleton";
+import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getRoles } from "@zoonk/core/schools/roles/get-access";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
@@ -27,25 +28,27 @@ async function Roles({ school }: { school: MySchool }) {
     getRoles({ schoolId: school.id }),
   ]);
 
-  const { canChange, roles } = readyOrMissing(answer);
+  return <RoleTable marks={words?.marks ?? ""} roles={readyOrMissing(answer).roles} />;
+}
 
-  return (
-    <div className="flex flex-col gap-6">
-      {canChange && (
-        <div className="flex">
-          <NewRole schoolId={school.id} />
-        </div>
-      )}
-      <RoleTable marks={words?.marks ?? ""} roles={roles} />
-    </div>
-  );
+async function NewRoleAction({ size }: { size: "bar" | "sm" }) {
+  const current = await getCurrentSchool();
+  return current?.areas.roles === "change" && <NewRole size={size} schoolId={current.school.id} />;
 }
 
 export default async function RolesPage() {
   const t = await getExtracted();
 
   return (
-    <SettingsPage title={t("Who sees what")} wide>
+    <SettingsPage
+      renderAction={(size) => (
+        <Suspense fallback={null}>
+          <NewRoleAction size={size} />
+        </Suspense>
+      )}
+      title={t("Who sees what")}
+      wide
+    >
       <Suspense fallback={<TableSkeleton rows={ROWS} />}>
         <SchoolOnly can={({ roles }) => roles !== undefined} next="/settings/roles">
           {({ school }) => <Roles school={school} />}

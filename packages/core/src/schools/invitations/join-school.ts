@@ -6,7 +6,6 @@ import { beginTrialOnEntry } from "../billing/start-trial";
 import { NAME_PARTS, getFirstName, getFullName } from "../day/shown-name";
 import { JOB_COLUMNS, type SchoolJob, nameJobs } from "../roles/jobs";
 import { liveRole } from "../roles/role-rules";
-import { findSchoolPlace } from "../schools/school-place";
 import { enterMailbox, keepOwner } from "./enter-mailbox";
 import {
   type Invitation,
@@ -35,7 +34,8 @@ export type SeenInvitation = {
   isIn: boolean;
   /** Nothing says whose account joins: nobody is signed in, and it wasn't opened from the email it went in. */
   needsLogin: boolean;
-  person: string;
+  /** Null for a link somebody joined with before: until they're back in, it says whose school it is and no more. */
+  person: string | null;
   jobs: SchoolJob[];
   school: { color: string | null; crestUrl: string | null; name: string };
 };
@@ -89,17 +89,25 @@ export async function seeInvitation(
       }),
     );
 
-    return {
-      children: person.children.map(({ child, relation }) => ({
-        name: getFirstName(child),
-        relation,
-      })),
-      isIn: adult?.places.some((place) => place.personId === personId) ?? false,
-      jobs: nameJobs(person.roles, school).get(personId) ?? [],
+    const isIn = adult?.places.some((place) => place.personId === personId) ?? false;
+
+    const about = {
+      isIn,
       needsLogin: adult === null && mailbox === null,
-      person: getFullName(person),
       school: { color: school.color, crestUrl: school.crestUrl, name: school.name },
     };
+
+    return found.isUsed && !isIn
+      ? { ...about, children: [], jobs: [], person: null }
+      : {
+          ...about,
+          children: person.children.map(({ child, relation }) => ({
+            name: getFirstName(child),
+            relation,
+          })),
+          jobs: nameJobs(person.roles, school).get(personId) ?? [],
+          person: getFullName(person),
+        };
   });
 
   return typeof invitation === "object" && invitation
@@ -158,12 +166,7 @@ export async function joinSchool(
   code: string | null = null,
 ): Promise<
   | Extract<HolderAnswer, { status: "codeGone" | "codeNeeded" | "codeWrong" }>
-  | {
-      /** What the school writes in. */
-      language: string;
-      schoolId: string;
-      status: "ready";
-    }
+  | { schoolId: string; status: "ready" }
   | { status: NotOpen }
 > {
   const opened = await openInvitation(proof);
@@ -202,15 +205,15 @@ export async function joinSchool(
 
   const isProven = holder.status === "proven" || mailbox !== null;
 
-  const done = await workInSchool(schoolId, async ({ db, school }) => ({
-    language: findSchoolPlace(school).languages[0] ?? "en",
-    taken: isUsed
-      ? ("ready" as const)
-      : await takeInvitation({ adult, db, invitation: found, isProven }),
-  }));
+  // A used one is their way back in, so there's nothing left to take.
+  const taken = isUsed
+    ? "ready"
+    : await workInSchool(schoolId, ({ db }) =>
+        takeInvitation({ adult, db, invitation: found, isProven }),
+      );
 
-  if (done?.taken !== "ready") {
-    return { status: done?.taken ?? "notFound" };
+  if (taken !== "ready") {
+    return { status: taken ?? "notFound" };
   }
 
   await beginTrialOnEntry({ schoolId, userId: adult.userId });
@@ -220,5 +223,5 @@ export async function joinSchool(
     await nameNewAccount({ personId, schoolId });
   }
 
-  return { language: done.language, schoolId, status: "ready" };
+  return { schoolId, status: "ready" };
 }

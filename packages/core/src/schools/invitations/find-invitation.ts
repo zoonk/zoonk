@@ -108,11 +108,15 @@ export async function findInvitation({
   const isUsed = key.usedAt !== null;
   const invitation = { isUsed, keyId, mailbox, personId, schoolId, ...readOffers(key.offers) };
 
+  if (key.stoppedAt) {
+    return "ended";
+  }
+
   if (isUsed) {
     return mailbox && (await hasJoined({ mailbox, personId, schoolId })) ? invitation : "used";
   }
 
-  if (key.stoppedAt || !key.endsAt || key.endsAt <= new Date()) {
+  if (!key.endsAt || key.endsAt <= new Date()) {
     return "ended";
   }
 

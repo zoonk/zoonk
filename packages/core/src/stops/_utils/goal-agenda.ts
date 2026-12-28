@@ -15,11 +15,11 @@ import { type PathBlock, listPathStages, toPathStage } from "../../plans/path/pa
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../goal-next-contract";
 import { findShownLesson, loadBlockTitle } from "./block-title";
 import { type CurrentBlock, findCurrentBlock, findFollowingBlock } from "./current-block";
+import { loadDailyMistakes } from "./daily-mistakes";
 import { type DailyReview } from "./daily-review";
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
 import { loadReturningLesson } from "./returning-lesson";
 import { loadDayReview, placeReview } from "./review-stop";
-import { loadMistakesStop } from "./stage-mistakes";
 import {
   toCloserStopView,
   toDatedMockStopView,
@@ -97,7 +97,7 @@ type DatedMock = GoalStop | null;
 
 type PathAgenda =
   | (Extract<GoalAgenda, { status: "study" }> & { current: StudyBlock })
-  | { datedMock: DatedMock; status: "finished" }
+  | { datedMock: DatedMock; mistakes: GoalStop | null; status: "finished" }
   | {
       current: Extract<CurrentBlock, { kind: "preparing" }>;
       datedMock: DatedMock;
@@ -106,8 +106,8 @@ type PathAgenda =
     };
 
 /**
- * What's under way goes on first; otherwise the mock the learner dated, then the stage's mistakes,
- * then the day's Review once it's due, before the rest.
+ * What's under way goes on first; otherwise the mock the learner dated, then the day's
+ * mistakes, then its Review once it's due, before the rest.
  */
 function pickNextKey({
   datedMock,
@@ -133,16 +133,14 @@ export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> 
   const { facts, readReviewPlan } = context;
   const current = findCurrentBlock(facts);
   const dated = toDatedMockStopView(context);
+  const mistakes = loadDailyMistakes({ ...context, readPlan: readReviewPlan });
 
-  if (current.kind === "finished") {
-    return { datedMock: await dated, status: "finished" };
-  }
-
-  const mistakes = loadMistakesStop({ ...context, current, readPlan: readReviewPlan });
-
-  if (current.kind === "preparing") {
+  if (current.kind === "finished" || current.kind === "preparing") {
     const [datedMock, shown] = await Promise.all([dated, mistakes]);
-    return { current, datedMock, mistakes: shown, status: "preparing" };
+
+    return current.kind === "finished"
+      ? { datedMock, mistakes: shown, status: "finished" }
+      : { current, datedMock, mistakes: shown, status: "preparing" };
   }
 
   const [stops, datedMock, shown, dayReview] = await Promise.all([
@@ -203,7 +201,15 @@ export async function completeGoalNext(
       loadReturningStop(context),
     ]);
 
-    return { datedMock: agenda.datedMock, exam, fights, offer, returning, status: "finished" };
+    return {
+      datedMock: agenda.datedMock,
+      exam,
+      fights,
+      mistakes: agenda.mistakes,
+      offer,
+      returning,
+      status: "finished",
+    };
   }
 
   const { current } = agenda;

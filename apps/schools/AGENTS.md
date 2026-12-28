@@ -41,7 +41,7 @@ Everyone in a school. Its public pages are static; the rest is signed in.
 - **Say what a school gets, never how it's made,** such as content written on demand.
 - **The pages' pictures** are the studio's `school-*` screens, listed in `src/lib/pieces.ts`. After changing one, or translating its words, run `pnpm --filter studio studio` and `pnpm --filter studio marketing:site-stills --site schools --base http://127.0.0.1:5199`.
 - **Read the session inside a `Suspense`,** never in a layout or at a page's top. A page nobody signed in to shows `SignInGate` under its title. A cookie, header or parameter a page reads is named in the root layout's `instant` sample.
-- **A class as faces, skills or days is drawn once,** in `components/class`: `FaceGrid` (faces to tap, by thumb or by typing a name), `SkillCells`, `DayCells`, `Face`.
+- **A class as faces or days is drawn once,** in `components/class`: `FaceGrid` (tap or type), `DayCells`, `Face`. Students are named (`StudentNames`), not initials.
 - **A device keeps four things for later,** sealed and two days at most: attendance, a class's questions, tests read from paper and a student's own test ([what it keeps](src/offline/AGENTS.md)). A change that joins them goes to a route, never a Server Action.
 - **The camera is `src/camera`** for whatever a phone reads, cards and paper, and nothing keeps, draws or sends a frame ([the camera](src/camera/AGENTS.md)).
 - **A test's sheet is printed and read by `getSheetPages`** (`src/lib/tests`). Its measures never change: old sheets still get read.
@@ -54,7 +54,7 @@ Everyone in a school. Its public pages are static; the rest is signed in.
 - **A child signs in on a device somebody else just used.** The page is replaced and never pushed, the browser's storage is cleared (`leave-device.ts`), and an adult signed in here or on Zoonk itself is asked to log out first.
 - **A new school's first hour** (`components/setup`) asks one question to a page: [open one nobody seeded](../../.agents/guides/local-schools.md#a-school-nobody-seeded).
 - **A labeled box is `TextField`,** a few fields that save together are a `FormSheet`, and a page still being read is `ListPage` or `ReadPage`.
-- **A write goes through `useChange`,** which asks for the second step when it's needed and says why a change was turned down (`run-change.ts`).
+- **A write goes through `useChange`,** which asks for the second step or says why not. Settings save at once (`useSettingChange`), but typed words.
 - **A Server Action can't read the page's language.** It returns which of our pages to open, and the router opens it.
 - **Never leave a page right after a Server Action.** One that changed something, even a cookie, draws the whole page again in its answer, and leaving meanwhile shows an error in Safari and Firefox. Getting in, joining and logging out post to `api/enter` instead ([enter-requests.ts](src/lib/enter/enter-requests.ts)), and an action that goes on to Stripe ends with `leaveFromAction`.
 - **A student's page has one thing to do now,** then what's next. It never counts what's owed, says late, ranks, scores, sells or links to zoonk.com. Every one of them reaches `/talk` from its menu: a page in the frame through the account menu, a full-screen task with `TalkMenu`.

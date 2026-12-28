@@ -47,3 +47,31 @@ export async function refuseClosedYear({
     refuse("yearClosed");
   }
 }
+
+/**
+ * The same, for classes named in what was sent, since the change itself is about the school. Asked first too, so it
+ * waits in the same order.
+ */
+export async function refuseClosedClasses({
+  classIds,
+  db,
+}: {
+  classIds: readonly string[];
+  db: SchoolsDb;
+}): Promise<void> {
+  await db.execute(sql`
+    SELECT pg_advisory_xact_lock_shared(${toLock(sql`year_id::text`)})::text
+    FROM (
+      SELECT DISTINCT year_id FROM school_classes WHERE id = ANY (${sql.param([...classIds])}::uuid[])
+      ORDER BY year_id
+    ) years`);
+
+  const closed = await db.query.schoolClasses.findFirst({
+    columns: { id: true },
+    where: { id: { in: [...classIds] }, year: { state: "closed" } },
+  });
+
+  if (closed) {
+    refuse("yearClosed");
+  }
+}

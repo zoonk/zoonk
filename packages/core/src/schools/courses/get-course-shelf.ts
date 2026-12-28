@@ -1,53 +1,44 @@
 import "server-only";
-import { DEFAULT_LOCALE, getContentLocale } from "@zoonk/utils/locale";
-import {
-  type OtherCourse,
-  listOfficialCourses,
-  listOtherCourses,
-  readsWholeCatalog,
-} from "../../courses/school-courses";
+import { type OtherCourse, listOtherCourses } from "../../courses/school-courses";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { toCourseSubject } from "../classes/class-shape";
-import { getSharedCurricula } from "../curricula/shared-curricula";
+import { toCategory } from "../content/subject-category";
 import { type Localized } from "../places/place-schema";
+import { getTeachingLanguage } from "../teaching/teaching-days";
 import { type ShelfClass, listCourseGrades } from "./course-shelf";
 
-type Named = { key: string; name: Localized };
-
-type Shelf = {
-  classes: { id: string; name: string }[];
-  /** Null for someone with no classes yet. */
-  grade: string | null;
-  grades: Named[];
-  languages: string[];
-  official: (Named & { classes: HasCourse[]; courseId: string | null; items: number })[];
-  others: (OtherCourse & { classes: HasCourse[] })[];
-};
-
 type HasCourse = { classId: string; has: boolean };
+
+export type Shelf = {
+  classes: { id: string; name: string }[];
+  courses: (OtherCourse & { classes: HasCourse[] })[];
+  /** Null when no grade of theirs is old enough for one. */
+  grade: string | null;
+  grades: { key: string; name: Localized }[];
+  languages: string[];
+};
 
 function listHas({
   classes,
   courseId,
   grade,
-  subjectKey,
 }: {
   classes: readonly ShelfClass[];
-  /** Null for one nobody wrote yet, which a class has once it asked for it. */
-  courseId: string | null;
+  courseId: string;
   grade: string;
-  subjectKey: string;
 }): HasCourse[] {
-  return classes.map(({ id, subjects }) => {
-    const subject = subjects.find(({ key }) => key === subjectKey);
-    const given = subject?.grades.find((one) => one.grade === grade);
-    const hasIt = courseId !== null && given?.course === courseId;
-    return { classId: id, has: hasIt || given?.wantsCourse === true };
-  });
+  return classes.map(({ id, subjects }) => ({
+    classId: id,
+    has: subjects.some(({ grades }) =>
+      grades.some((one) => one.grade === grade && one.course === courseId),
+    ),
+  }));
 }
 
-/** The courses that fit one grade: the ones its official curriculum asks for, then Zoonk's own. */
+/**
+ * Zoonk's own courses that one grade could have beside what it's taught, those on the subjects this person teaches
+ * first. What a class is taught has its course already, so it isn't here.
+ */
 export async function getCourseShelf({
   grade,
   schoolId,
@@ -63,78 +54,38 @@ export async function getCourseShelf({
     return answer;
   }
 
-  const { classes, grades, languages, writesLessons } = answer.data;
+  const { classes, grades, languages } = answer.data;
   const shown = grades.find(({ key }) => key === grade) ?? grades[0];
-  const language = getContentLocale(languages[0] ?? "") ?? DEFAULT_LOCALE;
 
   if (!shown) {
     return {
-      data: { classes: [], grade: null, grades: [], languages, official: [], others: [] },
-      status: answer.status,
+      data: { classes: [], courses: [], grade: null, grades: [], languages },
+      status: "ready",
     };
   }
 
-  const followed = [...new Set(shown.subjects.flatMap(({ curriculum }) => curriculum ?? []))];
-  const curricula = await getSharedCurricula(followed.toSorted());
-
-  const [written, others] = await Promise.all([
-    listOfficialCourses({
-      curriculumIds: curricula.map(({ id }) => id).toSorted(),
-      gradeKey: shown.key,
-      language,
-    }),
-    readsWholeCatalog(shown.age) ? listOtherCourses(language) : [],
-  ]);
-
   const inGrade = classes.filter(({ gradeKeys }) => gradeKeys.includes(shown.key));
 
-  const official = shown.subjects.flatMap((subject) => {
-    const curriculum = curricula.find(({ publisherId }) => publisherId === subject.curriculum);
+  const taught = new Set<string>(
+    inGrade.flatMap(({ subjects }) => subjects.map(({ key }) => toCategory(key))),
+  );
 
-    const items = curriculum?.counts.find(
-      (count) => count.grade === shown.key && count.subject === subject.key,
-    )?.items;
-
-    const course = written.find(
-      ({ curriculumId, subjectKey }) =>
-        curriculumId === curriculum?.id && subjectKey === subject.key,
-    );
-
-    return items && (course || writesLessons)
-      ? [
-          {
-            classes: listHas({
-              classes: inGrade,
-              courseId: course?.id ?? null,
-              grade: shown.key,
-              subjectKey: subject.key,
-            }),
-            courseId: course?.id ?? null,
-            items,
-            key: subject.key,
-            name: subject.name,
-          },
-        ]
-      : [];
-  });
+  const isTheirs = ({ categories }: OtherCourse) => categories.some((one) => taught.has(one));
+  const courses = await listOtherCourses(getTeachingLanguage(languages));
 
   return {
     data: {
       classes: inGrade.map(({ id, name }) => ({ id, name })),
+      courses: courses
+        .toSorted((a, b) => Number(isTheirs(b)) - Number(isTheirs(a)))
+        .map((course) => ({
+          ...course,
+          classes: listHas({ classes: inGrade, courseId: course.id, grade: shown.key }),
+        })),
       grade: shown.key,
-      grades: grades.map(({ key, name }) => ({ key, name })),
+      grades,
       languages,
-      official,
-      others: others.map((course) => ({
-        ...course,
-        classes: listHas({
-          classes: inGrade,
-          courseId: course.id,
-          grade: shown.key,
-          subjectKey: toCourseSubject(course.id),
-        }),
-      })),
     },
-    status: answer.status,
+    status: "ready",
   };
 }

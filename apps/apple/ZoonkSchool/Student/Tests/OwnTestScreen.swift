@@ -130,7 +130,7 @@ private struct StartTest: View {
     StudyTask {
       FillingScrollView(fillsHeight: true, centersContent: true) {
         VStack(alignment: .leading, spacing: 12) {
-          Text(verbatim: test.title)
+          Text(withSigns: test.title)
             .typeStyle(.heroTitle)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)

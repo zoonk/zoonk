@@ -260,7 +260,7 @@ export async function seedHeardLessons(classes: readonly HeardClass[]): Promise<
     // oxlint-disable-next-line no-await-in-loop -- See above.
     await giveSeedLesson({
       className,
-      courseId,
+      ...(!curriculum && { courseId }),
       grade: GRADE,
       lessonId,
       name: `heard lesson ${className}`,

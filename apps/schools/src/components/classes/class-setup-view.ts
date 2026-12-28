@@ -19,6 +19,7 @@ export type ClassView = Pick<
   | "cycle"
   | "gradeKeys"
   | "id"
+  | "isAlone"
   | "name"
   | "namesSubjects"
   | "room"
@@ -30,9 +31,6 @@ export type ClassView = Pick<
   canAdd: Named[];
   curricula: { counts: { grade: string; subject: string }[]; name: string; publisherId: string }[];
   grades: Named[];
-  isAlone: boolean;
-  /** Whether this person also gives out the ways to sign in. */
-  seesKeys: boolean;
   subjects: SubjectView[];
   taughtBy: string;
   teacher: Person | null;
