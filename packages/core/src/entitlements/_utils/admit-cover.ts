@@ -88,9 +88,9 @@ export function findOwnHold(
 export function listAskedLessonHolds(
   db: TransactionClient,
   lessonId: string,
-): Promise<Pick<BrandHold, "id" | "settledMicros">[]> {
+): Promise<Pick<BrandHold, "id">[]> {
   return db.query.brandHolds.findMany({
-    columns: { id: true, settledMicros: true },
+    columns: { id: true },
     orderBy: { id: "desc" },
     where: {
       settledAt: { isNull: true },

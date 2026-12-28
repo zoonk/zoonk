@@ -323,7 +323,7 @@ async function openLesson({
     await (isMarked ? drawMarkedLesson : markAndDraw)({ analytics, imageScope, lessonId, wait });
   }
 
-  return completeLessonContentStep({ lessonId, workflowRunId });
+  return completeLessonContentStep({ holdId: analytics?.holdId, lessonId, workflowRunId });
 }
 
 async function writeAndPublish({

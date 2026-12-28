@@ -126,9 +126,12 @@ export async function isLessonSpecSavedByRun({
 
 /** Internal workflow bridge: true once the run's lesson is ready, also when it already was. */
 export async function completeLessonContent({
+  holdId,
   lessonId,
   workflowRunId,
 }: {
+  /** What its calls are on, when a company pays for it. */
+  holdId?: string;
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
@@ -141,7 +144,7 @@ export async function completeLessonContent({
       );
 
     if (rowCount) {
-      await giveBackAskedHolds(tx, { isWritten: true, lessonId });
+      await giveBackAskedHolds(tx, { lessonId, ownId: holdId });
     }
 
     return Boolean(rowCount);
@@ -161,17 +164,17 @@ export async function completeLessonContent({
 }
 
 /**
- * What was set aside for a lesson ends with its writing, or nobody could use that money until tomorrow. Once it's
- * written, its own run still settles the hold its calls are on, and whatever else was asked for meanwhile goes back.
+ * What was set aside for a lesson ends with its writing, or nobody could use that money until tomorrow. `ownId` is
+ * the hold a run that wrote it settles by itself, once whatever it started has ended too.
  */
 async function giveBackAskedHolds(
   tx: TransactionClient,
-  { isWritten = false, lessonId }: { isWritten?: boolean; lessonId: string },
+  { lessonId, ownId }: { lessonId: string; ownId?: string },
 ): Promise<void> {
   const holds = await listAskedLessonHolds(tx, lessonId);
 
   await inTurn(
-    holds.filter(({ settledMicros }) => !isWritten || settledMicros === null),
+    holds.filter(({ id }) => id !== ownId),
     ({ id }) => settleHoldInWrite(tx, id),
   );
 }

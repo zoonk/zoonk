@@ -461,6 +461,14 @@ describe("who pays for what somebody learns alone", () => {
     const workflowRunId = randomUUID();
     await requestLessonGenerationFor({ lessonId: ahead.id, userId: user.id });
 
+    await db
+      .update(tables.lessons)
+      .set({ contentRunId: workflowRunId, contentStatus: "running" })
+      .where(eq(tables.lessons.id, ahead.id));
+
+    await completeLessonContent({ holdId: holdId ?? "", lessonId: ahead.id, workflowRunId });
+
+    // Its review is a call too, after it's open.
     await db.transaction((tx) =>
       chargeHold(tx, {
         holdId: holdId ?? "",
@@ -471,12 +479,6 @@ describe("who pays for what somebody learns alone", () => {
       }),
     );
 
-    await db
-      .update(tables.lessons)
-      .set({ contentRunId: workflowRunId, contentStatus: "running" })
-      .where(eq(tables.lessons.id, ahead.id));
-
-    await completeLessonContent({ lessonId: ahead.id, workflowRunId });
     await settleHold(holdId ?? "", { isMade: true });
 
     await expect(readMonth(organizationId)).resolves.toMatchObject({
