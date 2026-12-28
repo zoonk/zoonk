@@ -36,6 +36,7 @@
       "ZOONK_NO_AI_SPEND"
     ],
     "passThroughEnv": [
+      "LAB_*",
       "ANDROID_*",
       "APP_CACHE_SECRET",
       "APP_FOLLOW_UP_SECRET",

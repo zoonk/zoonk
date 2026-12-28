@@ -51,6 +51,7 @@ const nextConfig: NextConfig = {
   },
   pageExtensions: ["ts", "tsx"],
   redirects: async () => accountRedirects,
+  ...JSON.parse(process.env.LAB_TOP ?? "{}"),
 };
 
 export default withSentryConfig(learner.withNextIntl(nextConfig), {

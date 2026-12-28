@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,
     serverActions: { bodySizeLimit: "10mb" },
-    turbopackFileSystemCacheForBuild: true,
+    turbopackFileSystemCacheForBuild: process.env.LAB_FS !== "0",
     turbopackRustReactCompiler: true,
     typedEnv: true,
     ...localNextBuildExperimental(),

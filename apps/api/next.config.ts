@@ -163,7 +163,7 @@ const nextConfig: NextConfig = {
     instantInsights: { validationLevel: "manual-warning" },
     prerenderEarlyExit: false,
     requestInsights: true,
-    turbopackFileSystemCacheForBuild: true,
+    turbopackFileSystemCacheForBuild: process.env.LAB_FS !== "0",
     turbopackRustReactCompiler: true,
     typedEnv: true,
     ...localNextBuildExperimental(),

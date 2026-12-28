@@ -148,13 +148,33 @@ export async function cancelBuilds({ runId }: { runId?: string } = {}): Promise<
   await Promise.all(PROJECTS.map((project) => cancelProject(project)));
 }
 
+type LabVariant = { app: string; cache: boolean; env: Record<string, string>; label: string };
+
+const NOTHING = { LAB_FS: "0", LAB_MODE: "full", VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD: "1" };
+const both = (app: string): LabVariant[] => [
+  { app, cache: true, env: { LAB_MODE: "today" }, label: "today" },
+  { app, cache: false, env: NOTHING, label: "nothing" },
+];
+
+const LAB: LabVariant[] = [
+  { app: "sites", cache: false, env: { LAB_FS: "0", LAB_MODE: "today" }, label: "core" },
+  { app: "sites", cache: true, env: { LAB_MODE: "today" }, label: "today" },
+  { app: "sites", cache: false, env: NOTHING, label: "nothing-1" },
+  { app: "sites", cache: false, env: NOTHING, label: "nothing-2" },
+  { app: "sites", cache: false, env: { ...NOTHING, LAB_TOP: '{"productionBrowserSourceMaps":true}' }, label: "nothing-release-maps" },
+  { app: "sites", cache: false, env: { ...NOTHING, LAB_EXP: '{"turbopackSourceMaps":false}', LAB_TOP: '{"enablePrerenderSourceMaps":false}' }, label: "nothing-no-maps" },
+  { app: "sites", cache: false, env: { ...NOTHING, LAB_EXP: '{"cpus":4}' }, label: "nothing-4-workers" },
+  ...["main", "api", "admin", "brands"].flatMap(both),
+];
+
 async function deployApp({
   access,
+  lab,
   project,
   target,
-  teamSlug,
   urls,
 }: {
+  lab: LabVariant;
   access: PreviewAccess | null;
   project: Project;
   target: Target;
@@ -169,7 +189,7 @@ async function deployApp({
 
   const response = await vercel({
     body: {
-      build: { env: { ...env, ...BUILD_ENV } },
+      build: { env: { ...env, ...BUILD_ENV, ...lab.env } },
       env,
       gitSource: {
         ref: requiredEnv("DEPLOY_REF"),
@@ -178,6 +198,7 @@ async function deployApp({
         type: "github",
       },
       meta: {
+        labVariant: lab.label,
         ciCommitSha: requiredEnv("DEPLOY_SHA"),
         ...(project.app === "api"
           ? { ciSandboxManifest: sandboxManifest(requiredEnv("DEPLOY_SHA")) }
@@ -193,7 +214,7 @@ async function deployApp({
     },
     method: "POST",
     path: "/v13/deployments",
-    query: { forceNew: "1", withCache: "1" },
+    query: { forceNew: "1", ...(lab.cache ? { withCache: "1" } : {}) },
   });
 
   const deployment = z.object({ id: z.string(), target: z.string().nullish() }).parse(response);
@@ -214,16 +235,6 @@ async function deployApp({
     onDomain: target === "staging",
     target,
   });
-
-  if (target === "preview") {
-    await vercel({
-      body: {
-        alias: getPreviewAlias({ app: project.app, prNumber: requiredEnv("PR_NUMBER"), teamSlug }),
-      },
-      method: "POST",
-      path: `/v2/deployments/${deployment.id}/aliases`,
-    });
-  }
 
   return { id: deployment.id, project };
 }
@@ -325,7 +336,7 @@ export async function deploy(target: Target): Promise<void> {
 
   const deployments = await finishAll({
     failure: `${target} deployment(s) failed`,
-    tasks: PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
+    tasks: LAB.map((lab) => deployApp({ access, lab, project: PROJECTS.find(({ app }) => app === lab.app) ?? PROJECTS[0], target, urls })),
   });
 
   if (target === "production") {

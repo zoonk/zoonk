@@ -102,7 +102,7 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
-      turbopackFileSystemCacheForBuild: !isThrowawayBuild,
+      turbopackFileSystemCacheForBuild: process.env.LAB_FS !== "0",
       turbopackRustReactCompiler: true,
       typedEnv: true,
       // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as
@@ -111,6 +111,7 @@ export function createLearnerNextConfig({
       // Left unset otherwise, since `true` also publishes the browser's source maps.
       ...(isThrowawayBuild ? { turbopackSourceMaps: false } : {}),
       ...localNextBuildExperimental(),
+      ...JSON.parse(process.env.LAB_EXP ?? "{}"),
     },
     headers: getPublicAppSecurityHeaders,
     images: {
