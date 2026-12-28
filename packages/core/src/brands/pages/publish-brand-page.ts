@@ -8,13 +8,7 @@ import { publishEdits } from "../changes/publish-edits";
 const words = z.string().nullable();
 
 const fieldsSchema = z
-  .strictObject({
-    color: words,
-    example: words,
-    line: words,
-    links: z.array(z.string()).nullable(),
-    name: words,
-  })
+  .strictObject({ color: words, line: words, links: z.array(z.string()).nullable(), name: words })
   .partial();
 
 /** The change engine checks each value; this only keeps out what isn't one of the page's fields. */
@@ -68,7 +62,6 @@ export async function publishBrandPage({
 
   const rows = {
     color: { id: site.id, model: "BrandSite" },
-    example: { id: page?.id ?? id, model: "BrandPage" },
     line: { id: page?.id ?? id, model: "BrandPage" },
     links: { id, model: "Organization" },
     name: { id, model: "Organization" },

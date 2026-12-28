@@ -72,16 +72,16 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   page,
   visitSite,
 }) => {
-  const { cookie, host, page: words } = await ownCompany();
+  const { cookie, host, organization, page: words } = await ownCompany();
   const origin = await visitSite({ cookie, host });
   await page.goto(`${origin}/dashboard/settings/page`);
 
   const line = page.getByRole("textbox", { name: "Line under your name" });
-  const example = page.getByRole("textbox", { name: "Example answer" });
+  const name = page.getByRole("textbox", { name: "Name" });
   const publish = page.getByRole("button", { name: "Publish" });
 
   await line.fill("Which bill is late?");
-  await example.fill("chase a late bill");
+  await name.fill("Papertrail Books");
 
   await db
     .update(tables.brandPages)
@@ -92,7 +92,7 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   await publish.click();
 
   await expect(line).toBeDisabled();
-  await expect(example).toBeDisabled();
+  await expect(name).toBeDisabled();
 
   letGo();
 
@@ -101,7 +101,11 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
 
   await expect
     .poll(() => db.query.brandPages.findFirst({ where: { id: words.id } }).then(foundRow))
-    .toMatchObject({ example: "chase a late bill", line: "Who owes you money?" });
+    .toMatchObject({ line: "Who owes you money?" });
+
+  await expect
+    .poll(() => db.query.organizations.findFirst({ where: { id: organization.id } }))
+    .toMatchObject({ name: "Papertrail Books" });
 
   await publish.click();
 

@@ -92,9 +92,9 @@ describe("a company's page as its team edits it", () => {
     await signInAs(owner);
 
     // Both opened the form before either published.
-    const was = { color: "#2f6f4f", example: "get paid by my customers on time", line: null };
+    const was = { color: "#2f6f4f", line: null, name: "Papertrail Ledger" };
 
-    const publish = (set: { color?: string; example?: string; line?: string }) =>
+    const publish = (set: { color?: string; line?: string; name?: string }) =>
       publishBrandPage({ edit: { language: "en", set, was }, organizationId });
 
     await expect(publish({ line: "Get paid on time." })).resolves.toMatchObject({
@@ -106,19 +106,16 @@ describe("a company's page as its team edits it", () => {
     });
 
     await expect(
-      publish({ color: "#123456", example: "chase a late bill", line: "Chase late bills." }),
+      publish({ color: "#123456", line: "Chase late bills.", name: "Papertrail" }),
     ).resolves.toMatchObject({ kept: ["line"], status: "published" });
 
     await expect(getBrandPage({ language: "en", organizationId })).resolves.toMatchObject({
-      company: { color: "#123456" },
-      page: { example: "chase a late bill", line: "Get paid on time." },
+      company: { color: "#123456", name: "Papertrail" },
+      page: { line: "Get paid on time." },
     });
 
     await expect(
-      publishBrandPage({
-        edit: { language: "en", set: { example: "x" }, was: {} },
-        organizationId,
-      }),
+      publishBrandPage({ edit: { language: "en", set: { line: "x" }, was: {} }, organizationId }),
     ).resolves.toStrictEqual({ status: "invalid" });
   });
 

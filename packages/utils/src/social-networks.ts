@@ -19,13 +19,16 @@ const BY_HOST = new Map<string, SocialNetwork>(
   ),
 );
 
+/** `linkedin.com`, without what comes before it. */
+const HOST_PARTS = 2;
+
 /** The network a page is on, at its own address or one of its languages' (`de.linkedin.com`). */
 export function getSocialNetwork(url: string): { label: string; name: SocialNetwork } | null {
   if (!URL.canParse(url)) {
     return null;
   }
 
-  const host = new URL(url).hostname.split(".").slice(-2).join(".");
-  const name = BY_HOST.get(host);
+  const { hostname } = new URL(url);
+  const name = BY_HOST.get(hostname.split(".").slice(-HOST_PARTS).join("."));
   return name ? { label: NETWORKS[name].label, name } : null;
 }

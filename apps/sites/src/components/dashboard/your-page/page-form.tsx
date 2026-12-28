@@ -16,18 +16,12 @@ import { LogoField } from "./logo-field";
 import { PageLanguages } from "./page-languages";
 import { useLinks } from "./use-links";
 
-type Words = {
-  color: string | null;
-  example: string;
-  line: string | null;
-  links: string[] | null;
-  name: string;
-};
+type Words = { color: string | null; line: string | null; links: string[] | null; name: string };
 
 const trim = (value: string | null) => value?.trim() ?? null;
 
-function clean({ color, example, line, links, name }: Words) {
-  return { color, example: trim(example), line: trim(line), links, name: trim(name) };
+function clean({ color, line, links, name }: Words) {
+  return { color, line: trim(line), links, name: trim(name) };
 }
 
 /** The company's page in small beside what makes it, which changes it as the person types. */
@@ -52,13 +46,7 @@ export function PageForm({
 
   const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({
     clean,
-    saved: {
-      color: company.color,
-      example: page.example,
-      line: page.line,
-      links: savedLinks,
-      name: company.name,
-    },
+    saved: { color: company.color, line: page.line, links: savedLinks, name: company.name },
   });
 
   const links = useLinks({
@@ -70,7 +58,7 @@ export function PageForm({
   // One the page never had stays empty until it's written; nothing with words can lose them.
   const isComplete = Object.keys(set).every((field) => field === "color" || set[field]);
 
-  const toTheirs = (field: "example" | "line" | "name", saved: string | null) =>
+  const toTheirs = (field: "line" | "name", saved: string | null) =>
     isTheirs(field) && { onTake: () => takeTheirs(field), words: saved };
 
   return (
@@ -139,13 +127,6 @@ export function PageForm({
             theirs={toTheirs("line", page.line)}
             value={words.line ?? ""}
           />
-          <TextField
-            label={t("Example answer")}
-            maxLength={PAGE_LIMITS.line}
-            onChange={(example) => edit({ example })}
-            theirs={toTheirs("example", page.example)}
-            value={words.example}
-          />
           {canManage && (
             <LinksField {...links.field}>
               {isTheirs("links") && <TheirChange onTake={() => takeTheirs("links")} />}
@@ -166,7 +147,6 @@ export function PageForm({
         <PagePreview
           color={words.color}
           courses={courses}
-          example={words.example}
           line={words.line}
           links={words.links ?? []}
           logo={company.logo}

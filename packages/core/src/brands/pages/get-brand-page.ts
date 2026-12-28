@@ -8,7 +8,6 @@ import { type Academy, getAcademy } from "../academy/get-academy";
 import { type BrandRole } from "../team/roles";
 
 type BrandPageWords = {
-  example: string;
   language: string;
   /** Under the page's name; null until it's written. */
   line: string | null;
@@ -51,7 +50,7 @@ export async function getBrandPage({
       columns: { links: true, logo: true, name: true },
       where: { id: reader.organizationId },
       with: {
-        brandPages: { columns: { example: true, language: true, line: true } },
+        brandPages: { columns: { language: true, line: true } },
         brandSite: { columns: { color: true, languages: true } },
       },
     }),
