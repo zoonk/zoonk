@@ -28,7 +28,7 @@ export function YearScreen({
 
   return (
     calendar && (
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-9">
         <YearStep canClose={canClose} year={year} />
         <div className="flex flex-col gap-7">
           <GradeTabs

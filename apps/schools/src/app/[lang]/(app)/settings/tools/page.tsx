@@ -15,7 +15,13 @@ import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("What does your school use?") };
+
+  return {
+    title: t({
+      description: "A school's settings: which parts of the app it uses.",
+      message: "What your school uses",
+    }),
+  };
 }
 
 async function Tools({ schoolId }: { schoolId: string }) {
@@ -41,7 +47,12 @@ export default async function ToolsPage() {
   const t = await getExtracted();
 
   return (
-    <SettingsPage title={t("What does your school use?")}>
+    <SettingsPage
+      title={t({
+        description: "A school's settings: which parts of the app it uses.",
+        message: "What your school uses",
+      })}
+    >
       <Suspense
         fallback={
           <ListSkeleton

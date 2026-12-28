@@ -31,15 +31,15 @@ export default async function ContractPage() {
 
   return (
     <SettingsPage
-      actions={
-        <LearnLink className={buttonVariants({ size: "bar", variant: "outline" })} href="/help">
+      renderAction={(size) => (
+        <LearnLink className={buttonVariants({ size, variant: "outline" })} href="/help">
           <MessageCircleIcon aria-hidden="true" data-icon="inline-start" />
           {t({
             description: "Opens a conversation with the company behind the product.",
             message: "Talk to Zoonk",
           })}
         </LearnLink>
-      }
+      )}
       title={t("Plan and billing")}
     >
       <Suspense fallback={<ContractViewSkeleton />}>

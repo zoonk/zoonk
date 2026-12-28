@@ -69,6 +69,7 @@ export function PlaceChildPage({
   actions,
   back,
   bar,
+  besideParent = false,
   children,
   header,
   readout,
@@ -82,6 +83,8 @@ export function PlaceChildPage({
   back: { href: string; label: string };
   /** The page's main action, in a `BottomBar`. */
   bar?: React.ReactNode;
+  /** From `lg` the page it goes back to is beside it, so the title takes the bar's row. */
+  besideParent?: boolean;
   /** Draws the page's title itself, such as beside a picture. */
   header?: React.ReactNode;
   /** The page's one number, at the end of its title's row. */
@@ -91,7 +94,11 @@ export function PlaceChildPage({
 }) {
   return (
     <>
-      <PageTopBar actions={actions} back={<PlaceBack {...back} />} />
+      <PageTopBar
+        actions={actions}
+        back={<PlaceBack {...back} />}
+        className={besideParent ? NO_WAY_BACK.computer.bare : undefined}
+      />
       <Page {...page}>
         {header ?? (
           <PageHeader>

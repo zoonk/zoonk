@@ -3,7 +3,7 @@ import { CurriculumList } from "@/components/grading/curriculum-list";
 import { GradingScreen, GradingScreenSkeleton } from "@/components/grading/grading-screen";
 import { readCurrentYearId } from "@/components/grading/read-grading";
 import { CalmTime } from "@/components/marks/calm-time";
-import { SettingsPage } from "@/components/settings/settings-page";
+import { SettingsPage, SettingsSections } from "@/components/settings/settings-page";
 import { canChangeRules } from "@/lib/can-open";
 import { nameGrades } from "@/lib/name-grades";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -62,7 +62,7 @@ async function Grading({ hasFamilies, schoolId }: { hasFamilies: boolean; school
   });
 
   return (
-    <>
+    <SettingsSections>
       <CurriculumList canChange={canChange} followed={rows} />
       <GradingScreen
         canChange={canChange}
@@ -80,7 +80,7 @@ async function Grading({ hasFamilies, schoolId }: { hasFamilies: boolean; school
         hasFamilies={hasFamilies}
         schoolId={schoolId}
       />
-    </>
+    </SettingsSections>
   );
 }
 
@@ -89,7 +89,6 @@ export default async function GradingPage() {
 
   return (
     <SettingsPage
-      className="gap-9"
       title={t({
         description: "A school's settings: the official curriculum it follows and how it marks.",
         message: "Curriculum and grading",

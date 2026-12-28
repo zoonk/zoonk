@@ -839,21 +839,6 @@ msgctxt "5qPAxv"
 msgid "Artificial intelligence"
 msgstr "Sztuczna inteligencja"
 
-#: src/app/[lang]/(app)/settings/ai/page.tsx
-#: src/app/[lang]/(app)/settings/messages/page.tsx
-#: src/app/[lang]/(app)/settings/notes/page.tsx
-#: src/app/[lang]/(app)/settings/page.tsx
-#: src/app/[lang]/(app)/settings/school/page.tsx
-#: src/app/[lang]/(app)/settings/talk/page.tsx
-#: src/app/[lang]/(app)/settings/town/page.tsx
-#: src/components/app/settings-link.tsx
-#: src/components/roles/use-area-names.ts
-#: src/components/search/use-page-tasks.ts
-#: src/components/settings/settings-page.tsx
-msgctxt "D3idYv"
-msgid "Settings"
-msgstr "Ustawienia"
-
 #: src/app/[lang]/(app)/settings/contract/page.tsx
 #: src/components/search/use-page-tasks.ts
 #: src/components/settings/contract-row.tsx
@@ -934,6 +919,16 @@ msgctxt "0AmuRl"
 msgid "Earlier"
 msgstr "Wcześniejsze"
 
+#: src/app/[lang]/(app)/settings/layout.tsx
+#: src/app/[lang]/(app)/settings/page.tsx
+#: src/components/app/settings-link.tsx
+#: src/components/roles/use-area-names.ts
+#: src/components/search/use-page-tasks.ts
+#: src/components/settings/settings-page.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "Ustawienia"
+
 #: src/app/[lang]/(app)/settings/messages/page.tsx
 #: src/components/data/how-long.tsx
 #: src/components/history/use-family-history-words.ts
@@ -974,10 +969,13 @@ msgctxt "FOLqGg"
 msgid "Who students can ask for"
 msgstr "Do kogo uczniowie mogą się zwrócić"
 
+#. A school's settings: which parts of the app it uses.
 #: src/app/[lang]/(app)/settings/tools/page.tsx
-msgctxt "LuYJtx"
-msgid "What does your school use?"
-msgstr "Z czego korzysta twoja szkoła?"
+#: src/components/history/use-history-words.ts
+#: src/components/settings/use-settings-pages.ts
+msgctxt "kJqAqk"
+msgid "What your school uses"
+msgstr "Z czego korzysta twoja szkoła"
 
 #. The town or the group a school is in.
 #: src/app/[lang]/(app)/settings/town/page.tsx
@@ -2330,7 +2328,7 @@ msgid "On every phone and computer, this one too."
 msgstr "Na wszystkich telefonach i komputerach, także na tym."
 
 #: src/components/app/account-rows.tsx
-#: src/components/app/sure-button.tsx
+#: src/components/app/sure-dialog.tsx
 #: src/components/attendance/attendance-bar.tsx
 #: src/components/data/family-asks.tsx
 #: src/components/grading/curriculum-choices.tsx
@@ -2359,12 +2357,8 @@ msgstr "Usuń konto"
 #: src/components/marks/reports-screen.tsx
 #: src/components/notes/quick-note.tsx
 #: src/components/people/person-ai.tsx
-#: src/components/roles/role-screen.tsx
 #: src/components/settings/ai-settings.tsx
-#: src/components/settings/helper-settings.tsx
-#: src/components/settings/look-form.tsx
-#: src/components/settings/note-settings.tsx
-#: src/components/settings/student-sign-in-form.tsx
+#: src/components/settings/typed-setting.tsx
 #: src/components/setup/row-doubts.tsx
 #: src/components/today/how-it-went.tsx
 msgctxt "jvo0vs"
@@ -4093,6 +4087,7 @@ msgstr "Kod z zaproszenia"
 #: src/components/setup/text-step.tsx
 #: src/components/student-app/start-item.tsx
 #: src/components/training/training-view.tsx
+#: src/components/year/year-choices.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Kontynuuj"
@@ -4350,11 +4345,7 @@ msgstr "Język wiadomości do Państwa"
 #: src/components/family/family-details.tsx
 #: src/components/grading/use-grading-change.tsx
 #: src/components/notes/quick-note.tsx
-#: src/components/roles/role-screen.tsx
-#: src/components/settings/helper-settings.tsx
-#: src/components/settings/look-form.tsx
-#: src/components/settings/note-settings.tsx
-#: src/components/settings/student-sign-in-form.tsx
+#: src/lib/use-setting-change.ts
 msgctxt "fsB_4p"
 msgid "Saved"
 msgstr "Zapisano"
@@ -5815,13 +5806,6 @@ msgctxt "wTkpkP"
 msgid "Two students’ tests swapped"
 msgstr "Zamieniono sprawdziany dwóch uczniów"
 
-#. A school's settings: which parts of the app it uses.
-#: src/components/history/use-history-words.ts
-#: src/components/settings/use-settings-pages.ts
-msgctxt "kJqAqk"
-msgid "What your school uses"
-msgstr "Z czego korzysta twoja szkoła"
-
 #: src/components/history/use-history-words.ts
 msgctxt "8eXaw6"
 msgid "Work taken back"
@@ -6764,14 +6748,14 @@ msgid "Students see them at"
 msgstr "Uczniowie widzą je o"
 
 #: src/components/marks/calm-time.tsx
-msgctxt "MyVHeF"
-msgid "When results come out"
-msgstr "Kiedy pojawiają się wyniki"
-
-#: src/components/marks/calm-time.tsx
 msgctxt "VIcWBX"
 msgid "Families, two hours later"
 msgstr "Rodziny dwie godziny później"
+
+#: src/components/marks/calm-time.tsx
+msgctxt "MyVHeF"
+msgid "When results come out"
+msgstr "Kiedy pojawiają się wyniki"
 
 #: src/components/marks/closed-mark-sheet.tsx
 msgctxt "6bo6PT"
@@ -8203,6 +8187,7 @@ msgstr "Odebrać rolę „{job}”: {name}?"
 
 #. Ends someone's role at a school.
 #: src/components/people/staff-jobs.tsx
+#: src/components/roles/role-areas.tsx
 msgctxt "R_8D9t"
 msgid "Take away"
 msgstr "Odbierz"
@@ -9020,6 +9005,16 @@ msgctxt "pgm8ni"
 msgid "Step {step, number} of {all, number}: {share}"
 msgstr "Etap {step, number} z {all, number}: {share}"
 
+#: src/components/roles/drop-role.tsx
+msgctxt "MCM7ET"
+msgid "Back to how it was"
+msgstr "Przywróć ustawienia początkowe"
+
+#: src/components/roles/drop-role.tsx
+msgctxt "F31Hlw"
+msgid "Delete this role"
+msgstr "Usuń tę rolę"
+
 #: src/components/roles/give-role.tsx
 msgctxt "bIZl0u"
 msgid "Invite someone who works here"
@@ -9105,6 +9100,18 @@ msgctxt "6lRIsB"
 msgid "The school"
 msgstr "Szkoła"
 
+#. Under the question of taking part of a school's records away from a role: whoever does it won't be allowed to undo it.
+#: src/components/roles/role-areas.tsx
+msgctxt "E6ZJkK"
+msgid "You may not be able to give it back."
+msgstr "Możesz nie móc dać tego z powrotem."
+
+#. Asked before a role at a school sees or changes less of one part of its records, such as Health.
+#: src/components/roles/role-areas.tsx
+msgctxt "KZOtAy"
+msgid "Take away “{part}”?"
+msgstr "Odebrać „{part}”?"
+
 #: src/components/roles/role-people.tsx
 msgctxt "HJ23uL"
 msgid "Who has it"
@@ -9117,16 +9124,6 @@ msgstr "Kto ją ma"
 msgctxt "AoZ6rD"
 msgid "Until {day}"
 msgstr "Do {day}"
-
-#: src/components/roles/role-screen.tsx
-msgctxt "MCM7ET"
-msgid "Back to how it was"
-msgstr "Przywróć ustawienia początkowe"
-
-#: src/components/roles/role-screen.tsx
-msgctxt "F31Hlw"
-msgid "Delete this role"
-msgstr "Usuń tę rolę"
 
 #: src/components/roles/role-table.tsx
 msgctxt "wvpAzz"
@@ -10628,12 +10625,6 @@ msgctxt "mE5gEO"
 msgid "Where to find them"
 msgstr "Gdzie jest ta osoba"
 
-#. How long the first adult has to answer a student before the next one is told.
-#: src/components/settings/helper-settings.tsx
-msgctxt "yG5Vw4"
-msgid "If nobody answers, tell the next one after"
-msgstr "Jeśli nikt nie odpowie, powiadom następną osobę po czasie"
-
 #: src/components/settings/helper-settings.tsx
 msgctxt "eN3B1l"
 msgid "{count, plural, one {# minute} other {# minutes}}"
@@ -10643,6 +10634,12 @@ msgstr "{count, plural, one {# min} few {# min} many {# min} other {# min}}"
 msgctxt "2RHYWa"
 msgid "Name two people. Until then no student can log in."
 msgstr "Wskaż dwie osoby. Do tego czasu żaden uczeń się nie zaloguje."
+
+#. How long the first adult has to answer a student before the next one is told.
+#: src/components/settings/helper-settings.tsx
+msgctxt "yG5Vw4"
+msgid "If nobody answers, tell the next one after"
+msgstr "Jeśli nikt nie odpowie, powiadom następną osobę po czasie"
 
 #. [toggle] When a teacher writes this kind of note about a student, this adult hears about it.
 #: src/components/settings/note-settings.tsx
@@ -10753,11 +10750,6 @@ msgctxt "9GcLXP"
 msgid "Stop the plan"
 msgstr "Zakończ pakiet"
 
-#: src/components/settings/student-sign-in-form.tsx
-msgctxt "v9WjrZ"
-msgid "Log in with pictures up to"
-msgstr "Logowanie obrazkami do poziomu"
-
 #. No grade signs in with pictures.
 #: src/components/settings/student-sign-in-form.tsx
 msgctxt "aIDru7"
@@ -10768,6 +10760,11 @@ msgstr "Żaden poziom"
 msgctxt "RoM8oi"
 msgid "Older students type the code on their card."
 msgstr "Starsi uczniowie wpisują kod ze swojej karty."
+
+#: src/components/settings/student-sign-in-form.tsx
+msgctxt "v9WjrZ"
+msgid "Log in with pictures up to"
+msgstr "Logowanie obrazkami do poziomu"
 
 #: src/components/settings/tell-families.tsx
 msgctxt "X456Ju"
@@ -14365,6 +14362,39 @@ msgctxt "xcgR05"
 msgid "Set it up"
 msgstr "Ustaw"
 
+#: src/components/year/year-choices.tsx
+msgctxt "yaVYBa"
+msgid "How the year is split"
+msgstr "Podział roku"
+
+#. A school timetable whose days take turns, whatever the weekday.
+#: src/components/year/year-choices.tsx
+msgctxt "SSU_YT"
+msgid "A and B days"
+msgstr "Dni A i B"
+
+#. A school timetable that comes round every two weeks.
+#: src/components/year/year-choices.tsx
+msgctxt "4dAuxO"
+msgid "Two weeks that alternate"
+msgstr "Dwa tygodnie na zmianę"
+
+#. A school timetable that's the same every week.
+#: src/components/year/year-choices.tsx
+msgctxt "UoyZQo"
+msgid "The same every week"
+msgstr "Co tydzień tak samo"
+
+#: src/components/year/year-choices.tsx
+msgctxt "F3Q089"
+msgid "Timetable"
+msgstr "Plan lekcji"
+
+#: src/components/year/year-choices.tsx
+msgctxt "7Msr_I"
+msgid "The hours your classes already have will be cleared."
+msgstr "Wpisane już godziny zajęć klas zostaną usunięte."
+
 #: src/components/year/year-counts.tsx
 msgctxt "o1T2SI"
 msgid "{count, plural, one {{shown} day} other {{shown} days}}"
@@ -14426,24 +14456,12 @@ msgctxt "D6b0Au"
 msgid "Dates"
 msgstr "Daty"
 
-#: src/components/year/year-details.tsx
-#: src/components/year/year-sheets.tsx
-msgctxt "yaVYBa"
-msgid "How the year is split"
-msgstr "Podział roku"
-
 #. A day of the school year with classes.
 #: src/components/year/year-details.tsx
 #: src/components/year/year-months.tsx
 msgctxt "BhVI8n"
 msgid "School day"
 msgstr "Dzień z zajęciami"
-
-#: src/components/year/year-details.tsx
-#: src/components/year/year-sheets.tsx
-msgctxt "F3Q089"
-msgid "Timetable"
-msgstr "Plan lekcji"
 
 #. A day with classes that makes up for one the school lost.
 #: src/components/year/year-months.tsx
@@ -14475,29 +14493,6 @@ msgstr "Ile trwa dzień w szkole?"
 msgctxt "j9Y9nu"
 msgid "Hours"
 msgstr "Godziny"
-
-#. A school timetable whose days take turns, whatever the weekday.
-#: src/components/year/year-sheets.tsx
-msgctxt "SSU_YT"
-msgid "A and B days"
-msgstr "Dni A i B"
-
-#. A school timetable that comes round every two weeks.
-#: src/components/year/year-sheets.tsx
-msgctxt "4dAuxO"
-msgid "Two weeks that alternate"
-msgstr "Dwa tygodnie na zmianę"
-
-#. A school timetable that's the same every week.
-#: src/components/year/year-sheets.tsx
-msgctxt "UoyZQo"
-msgid "The same every week"
-msgstr "Co tydzień tak samo"
-
-#: src/components/year/year-sheets.tsx
-msgctxt "7Msr_I"
-msgid "The hours your classes already have will be cleared."
-msgstr "Wpisane już godziny zajęć klas zostaną usunięte."
 
 #: src/components/year/year-steps.tsx
 msgctxt "9X8g_9"
