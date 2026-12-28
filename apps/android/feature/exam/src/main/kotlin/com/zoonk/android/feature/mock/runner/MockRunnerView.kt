@@ -199,6 +199,7 @@ internal fun MockRunnerView(
             // The whole pane scrolls, margins included, with the question held to a readable column.
             val noteRoom = LocalBarNoteRoom.current
             val passage = passageBeside()
+            val turn = if (passage || fold != null) StepPart.Turn else StepPart.Whole
             // The one column and the screen's page across a fold share their scroll, so the reading place keeps as the book
             // opens or closes; the turn's page has its own. A new question starts at its top.
             val readScroll = key(question.itemId) { rememberScrollState() }
@@ -257,7 +258,7 @@ internal fun MockRunnerView(
                             key(question.question.set?.id) { MockRecording(viewModel, run, question, speech) }
                             key(question.itemId) {
                                 CompositionLocalProvider(LocalPickKeys provides picks) {
-                                    MockQuestionCard(viewModel, run, question, if (passage || fold != null) StepPart.Turn else StepPart.Whole)
+                                    MockQuestionCard(viewModel, run, question, turn)
                                 }
                             }
                             MovesNote(run.moves)

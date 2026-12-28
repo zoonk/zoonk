@@ -611,15 +611,17 @@ internal fun CheckView(
 
     QuestionScene {
         if (part.showsScreen) screen.step?.let { IdeaStrip(marking, it.marks) }
-        if (part.showsScreen) {
+        // With nothing to show, an empty column would still take its gap and set the question lower than its answers.
+        val supported = screen.step?.takeIf { it.hasSupport }
+        if (part.showsScreen && supported != null) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                screen.step?.let { StepPicture(it, PictureFrame.Question) }
+                StepPicture(supported, PictureFrame.Question)
                 ContextText(check.context)
                 LessonStepVisual(check.visual, compact = true)
             }
         }
 
-        AskedQuestion(check.question, screen.step?.hasSupport == true, part)
+        AskedQuestion(check.question, supported != null, part)
 
         if (part.showsTurn) {
             val pictured = screen.step?.takeIf { check.options.any { it.picture != null } }
@@ -703,7 +705,7 @@ internal fun TypedAnswerView(
 
     QuestionScene {
         if (part.showsScreen) IdeaStrip(marking, step.marks)
-        if (part.showsScreen) {
+        if (part.showsScreen && (inOwnWords || step.hasSupport)) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (inOwnWords) Eyebrow(stringResource(R.string.player_in_your_own_words), icon = R.drawable.ic_edit)
                 ContextText(typed.context)
