@@ -89,8 +89,7 @@ async function RulesIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message:
-                "A school’s place, curriculum, grade levels, grading and terms, each open to change.",
+              message: "A school’s place, curriculum, grade levels and terms, already filled in.",
             })}
             at={[110, 60, 380, -4]}
             cut={445}

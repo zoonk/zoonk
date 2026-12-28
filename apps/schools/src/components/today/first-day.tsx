@@ -169,7 +169,7 @@ export async function FirstDay({ facts, schoolId }: { facts: FirstDayFacts; scho
         }),
         href: getSetupPath(schoolId, "people"),
         icon: UsersIcon,
-        label: t("Bring your people"),
+        label: t("Bring your students"),
       },
     facts.needsRest && {
       action: t({

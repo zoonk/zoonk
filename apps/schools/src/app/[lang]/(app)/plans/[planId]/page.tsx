@@ -6,7 +6,7 @@ import { PlanScreen } from "@/components/plan/plan-screen";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassPlanPath, getItemPath, getPlanPath } from "@/lib/school-paths";
+import { getClassPlanPath, getPlanPath } from "@/lib/school-paths";
 import { getLibraryPage } from "@zoonk/core/schools/library/get-library";
 import { getPlan } from "@zoonk/core/schools/teaching/get-plan";
 import { getNextClass } from "@zoonk/core/schools/teaching/next-class";
@@ -58,14 +58,9 @@ async function Plan({ params }: Props) {
       })
     : null;
 
-  const own = hasLessons
-    ? {
-        href: getItemPath({ itemId: page.item.id, subjectId: classSubjectId }),
-        label: page.item.title,
-      }
+  const back = seen.may.read
+    ? { href: "/plans", label: t("Plans to read") }
     : { href: getClassPlanPath(classId), label: className };
-
-  const back = seen.may.read ? { href: "/plans", label: t("Plans to read") } : own;
 
   return (
     <PlanScreen

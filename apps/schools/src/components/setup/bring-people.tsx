@@ -184,7 +184,7 @@ export function BringPeople({
         </BottomBar>
       }
       school={school}
-      title={alone ? t("Who’s in your class?") : t("Bring your people")}
+      title={alone ? t("Who’s in your class?") : t("Bring your students")}
     >
       {alone && paste}
       <DropFile busy={isReading} onDrop={bring}>

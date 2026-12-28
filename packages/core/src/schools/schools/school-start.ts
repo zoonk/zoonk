@@ -22,12 +22,6 @@ const target = ({ schoolId }: { schoolId: string }) => ({ school: schoolId });
 
 const namedSchema = z.object({ key: z.string(), name: localizedSchema });
 
-const scaleSchema = z.object({
-  /** As people there say them: "A" to "F", best first, and "0" to "10", whichever end is better. */
-  from: localizedSchema,
-  to: localizedSchema,
-});
-
 const startSchema = z.object({
   /** Every grade the place has, for choosing which ones the school teaches. None at a university. */
   allGrades: z.array(namedSchema),
@@ -43,37 +37,12 @@ const startSchema = z.object({
   place: z.string(),
   /** False when nobody read this place's own rules yet, so these are the usual ones. */
   prepared: z.boolean(),
-  scale: scaleSchema.nullable(),
   starts: z.string(),
   terms: z.number(),
   town: z.string().nullable(),
 });
 
 export type SchoolStart = z.output<typeof startSchema>;
-
-function same(text: string) {
-  return { en: text };
-}
-
-/** The scale of the oldest grades, which is the one people mean by "our marks". */
-function readScale(scales: Place["scales"]): z.input<typeof scaleSchema> | null {
-  const scale = scales.findLast(({ kind }) => kind !== "comment");
-
-  if (!scale || scale.kind === "comment") {
-    return null;
-  }
-
-  if (scale.kind === "levels") {
-    const [first, last] = [scale.levels[0], scale.levels.at(-1)];
-    return first && last ? { from: last.label, to: first.label } : null;
-  }
-
-  const [best, worst] = [scale.bands?.[0], scale.bands?.at(-1)];
-
-  return best && worst
-    ? { from: same(best.label), to: same(worst.label) }
-    : { from: same(String(scale.min)), to: same(String(scale.max)) };
-}
 
 async function readRules({
   db,
@@ -128,7 +97,6 @@ export const seeSchoolStart = defineSchoolRead({
       name: school.name,
       place: school.place,
       prepared: official.prepared,
-      scale: readScale(rules.scales),
       starts: rules.starts,
       terms: rules.terms.length,
       town,

@@ -642,9 +642,9 @@ msgstr "Noch ist niemand da"
 #: src/components/search/use-page-tasks.ts
 #: src/components/setup/bring-people.tsx
 #: src/components/today/first-day.tsx
-msgctxt "oHdI9y"
-msgid "Bring your people"
-msgstr "Personen hinzufügen"
+msgctxt "IHrjKD"
+msgid "Bring your students"
+msgstr "Lernende hinzufügen"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -1359,9 +1359,9 @@ msgstr "Klassenstufen, Noten und Abschnitte sind so eingestellt, wie es in Ihrem
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
-msgctxt "_IG4QR"
-msgid "A school’s place, curriculum, grade levels, grading and terms, each open to change."
-msgstr "Ort, Lehrplan, Klassenstufen, Noten und Abschnitte einer Schule. Alles lässt sich ändern."
+msgctxt "xqgAMA"
+msgid "A school’s place, curriculum, grade levels and terms, already filled in."
+msgstr "Ort, Lehrplan, Klassenstufen und Schuljahresabschnitte einer Schule, schon ausgefüllt."
 
 #. A school chooses, grade by grade, what artificial intelligence may do. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -6186,6 +6186,12 @@ msgstr "Code für {name} drucken"
 msgctxt "c0EA2o"
 msgid "Print their codes"
 msgstr "Codes drucken"
+
+#: src/components/invite/invite-staff.tsx
+#: src/components/town/unopened-school.tsx
+msgctxt "Fxekek"
+msgid "Invite again"
+msgstr "Erneut einladen"
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "2pDEor"
@@ -11029,12 +11035,6 @@ msgctxt "F6zB-x"
 msgid "The class’s grade"
 msgstr "Klassenstufe"
 
-#. How a school marks its students: from 0 to 10, or from F to A.
-#: src/components/setup/confirm-school.tsx
-msgctxt "2B8247"
-msgid "Marks from {lowest} to {highest}"
-msgstr "Noten von {lowest} bis {highest}"
-
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
 msgctxt "UA5NYa"
@@ -13540,11 +13540,6 @@ msgstr "Eine Schule, die hier nicht aufgeführt ist"
 msgctxt "5qskET"
 msgid "Says they work here"
 msgstr "Gibt an, hier zu arbeiten"
-
-#: src/components/town/unopened-school.tsx
-msgctxt "Fxekek"
-msgid "Invite again"
-msgstr "Erneut einladen"
 
 #: src/components/town/unopened-school.tsx
 msgctxt "nVFL_1"

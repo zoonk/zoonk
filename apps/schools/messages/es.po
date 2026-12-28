@@ -642,9 +642,9 @@ msgstr "Aún no hay nadie"
 #: src/components/search/use-page-tasks.ts
 #: src/components/setup/bring-people.tsx
 #: src/components/today/first-day.tsx
-msgctxt "oHdI9y"
-msgid "Bring your people"
-msgstr "Traer a tu gente"
+msgctxt "IHrjKD"
+msgid "Bring your students"
+msgstr "Trae a tus estudiantes"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -1359,9 +1359,9 @@ msgstr "Los grados, las calificaciones y los periodos ya vienen como en tu país
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
-msgctxt "_IG4QR"
-msgid "A school’s place, curriculum, grade levels, grading and terms, each open to change."
-msgstr "El lugar, el plan de estudios, los grados, las calificaciones y los periodos de una escuela, todo se puede cambiar."
+msgctxt "xqgAMA"
+msgid "A school’s place, curriculum, grade levels and terms, already filled in."
+msgstr "El lugar, el currículo, los grados y los periodos de una escuela, ya completados."
 
 #. A school chooses, grade by grade, what artificial intelligence may do. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -6186,6 +6186,12 @@ msgstr "Imprimir el código de {name}"
 msgctxt "c0EA2o"
 msgid "Print their codes"
 msgstr "Imprimir sus códigos"
+
+#: src/components/invite/invite-staff.tsx
+#: src/components/town/unopened-school.tsx
+msgctxt "Fxekek"
+msgid "Invite again"
+msgstr "Volver a invitar"
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "2pDEor"
@@ -11029,12 +11035,6 @@ msgctxt "F6zB-x"
 msgid "The class’s grade"
 msgstr "El grado del grupo"
 
-#. How a school marks its students: from 0 to 10, or from F to A.
-#: src/components/setup/confirm-school.tsx
-msgctxt "2B8247"
-msgid "Marks from {lowest} to {highest}"
-msgstr "Calificaciones de {lowest} a {highest}"
-
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
 msgctxt "UA5NYa"
@@ -13540,11 +13540,6 @@ msgstr "Una escuela que no aparece aquí"
 msgctxt "5qskET"
 msgid "Says they work here"
 msgstr "Dice que trabaja aquí"
-
-#: src/components/town/unopened-school.tsx
-msgctxt "Fxekek"
-msgid "Invite again"
-msgstr "Volver a invitar"
 
 #: src/components/town/unopened-school.tsx
 msgctxt "nVFL_1"

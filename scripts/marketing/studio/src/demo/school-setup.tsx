@@ -23,8 +23,6 @@ const toPerson = (name: string, className: string) => ({
   name,
 });
 
-const toEnd = (value: number) => ({ en: String(value) });
-
 /** A class list that was read, with the only questions it left. */
 export function ListRead() {
   const { language, place } = useSchoolPlace();
@@ -82,7 +80,6 @@ export function OwnRules({ code }: { code?: string }) {
   const { look, schoolName } = useCast();
   const [starts, ends] = place.code === "BR" ? SOUTHERN_YEAR : NORTHERN_YEAR;
   const [terms] = place.terms;
-  const scale = place.scales.findLast(({ kind }) => kind === "number");
 
   return (
     <SchoolProviders>
@@ -100,7 +97,6 @@ export function OwnRules({ code }: { code?: string }) {
           name: schoolName,
           place: place.code === "default" ? "GH" : place.code,
           prepared: true,
-          scale: scale?.kind === "number" ? { from: toEnd(scale.min), to: toEnd(scale.max) } : null,
           starts,
           terms: terms?.count ?? 0,
           town: null,

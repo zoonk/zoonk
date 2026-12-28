@@ -107,7 +107,7 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
         </EmptyHeader>
         <EmptyContent>
           <LearnLink className={buttonVariants()} href={getSetupPath(schoolId, "people")}>
-            {t("Bring your people")}
+            {t("Bring your students")}
           </LearnLink>
         </EmptyContent>
       </Empty>

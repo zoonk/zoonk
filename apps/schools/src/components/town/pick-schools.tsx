@@ -169,7 +169,9 @@ export function PickSchools({ first, townId }: { first: TownChoices; townId: str
               <ListRowContent>
                 <ListRowTitle className="text-base font-semibold">{choices.inTown}</ListRowTitle>
               </ListRowContent>
-              <ListRowTrailing className="font-sans">{countSchools(free.length)}</ListRowTrailing>
+              <ListRowTrailing className="font-sans">
+                {countSchools(choices.schools.length)}
+              </ListRowTrailing>
             </TickRow>
           )}
           {choices.schools.map((school) => (

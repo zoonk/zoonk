@@ -49,6 +49,7 @@ export function toInvitationCard({
   };
 }
 
+/** Their invitation is out, so there's no address to type until somebody asks to send it again. */
 function StaffRow({
   email,
   onEmail,
@@ -59,6 +60,7 @@ function StaffRow({
   person: Staff;
 }) {
   const t = useExtracted();
+  const [isAgain, setIsAgain] = useState(false);
   const nameRole = useRoleName();
   const jobs = roles.map((role) => role.name ?? nameRole(role.role));
   const formatDay = useFormatMomentDate();
@@ -73,17 +75,30 @@ function StaffRow({
             .join(" · ")}
         </ListRowDescription>
       </ListRowContent>
-      <Input
-        aria-label={t("Email of {name}", { name })}
-        autoComplete="off"
-        className="sm:w-72"
-        id={personId}
-        inputMode="email"
-        onChange={(event) => onEmail(event.target.value)}
-        placeholder={t({ description: "An empty box for an email address.", message: "Email" })}
-        type="email"
-        value={email}
-      />
+      {until && !isAgain ? (
+        <Button
+          className="self-start sm:self-center"
+          edge="start"
+          onClick={() => setIsAgain(true)}
+          type="button"
+          variant="ghost"
+        >
+          {t("Invite again")}
+        </Button>
+      ) : (
+        <Input
+          aria-label={t("Email of {name}", { name })}
+          autoComplete="off"
+          autoFocus={isAgain}
+          className="sm:w-72"
+          id={personId}
+          inputMode="email"
+          onChange={(event) => onEmail(event.target.value)}
+          placeholder={t({ description: "An empty box for an email address.", message: "Email" })}
+          type="email"
+          value={email}
+        />
+      )}
     </ListRow>
   );
 }

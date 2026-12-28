@@ -25,7 +25,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import {
   BookOpenIcon,
   CalendarDaysIcon,
-  FlagIcon,
   type LucideIcon,
   MapPinIcon,
   PencilIcon,
@@ -168,16 +167,6 @@ export function ConfirmSchool({
             onEdit={
               start.isDone || start.allGrades.length === 0 ? undefined : () => setEditing("grades")
             }
-          />
-        )}
-        {start.scale && (
-          <Fact
-            icon={FlagIcon}
-            label={t({
-              description: "How a school marks its students: from 0 to 10, or from F to A.",
-              message: "Marks from {lowest} to {highest}",
-              values: { highest: toName(start.scale.to), lowest: toName(start.scale.from) },
-            })}
           />
         )}
         <Fact

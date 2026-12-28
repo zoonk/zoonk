@@ -642,9 +642,9 @@ msgstr "まだだれもいません"
 #: src/components/search/use-page-tasks.ts
 #: src/components/setup/bring-people.tsx
 #: src/components/today/first-day.tsx
-msgctxt "oHdI9y"
-msgid "Bring your people"
-msgstr "名簿を取り込む"
+msgctxt "IHrjKD"
+msgid "Bring your students"
+msgstr "生徒の名簿を取り込む"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -1359,9 +1359,9 @@ msgstr "学年、成績の付け方、学期は、その国の一般的な形で
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
-msgctxt "_IG4QR"
-msgid "A school’s place, curriculum, grade levels, grading and terms, each open to change."
-msgstr "学校の所在地、カリキュラム、学年、成績の付け方、学期。どれも変更できます。"
+msgctxt "xqgAMA"
+msgid "A school’s place, curriculum, grade levels and terms, already filled in."
+msgstr "学校の所在地、学習指導要領、学年、学期がすでに入力されています。"
 
 #. A school chooses, grade by grade, what artificial intelligence may do. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -6186,6 +6186,12 @@ msgstr "{name}さんのコードを印刷する"
 msgctxt "c0EA2o"
 msgid "Print their codes"
 msgstr "コードを印刷する"
+
+#: src/components/invite/invite-staff.tsx
+#: src/components/town/unopened-school.tsx
+msgctxt "Fxekek"
+msgid "Invite again"
+msgstr "再度招待する"
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "2pDEor"
@@ -11029,12 +11035,6 @@ msgctxt "F6zB-x"
 msgid "The class’s grade"
 msgstr "クラスの学年"
 
-#. How a school marks its students: from 0 to 10, or from F to A.
-#: src/components/setup/confirm-school.tsx
-msgctxt "2B8247"
-msgid "Marks from {lowest} to {highest}"
-msgstr "成績は{lowest}から{highest}まで"
-
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
 msgctxt "UA5NYa"
@@ -13540,11 +13540,6 @@ msgstr "ここにない学校"
 msgctxt "5qskET"
 msgid "Says they work here"
 msgstr "ここで働いていると申告"
-
-#: src/components/town/unopened-school.tsx
-msgctxt "Fxekek"
-msgid "Invite again"
-msgstr "再度招待する"
 
 #: src/components/town/unopened-school.tsx
 msgctxt "nVFL_1"

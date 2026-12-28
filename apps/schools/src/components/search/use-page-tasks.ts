@@ -183,7 +183,7 @@ function useOfficePages({
       href: getSetupPath(schoolId, "people"),
       icon: FileSpreadsheetIcon,
       id: "bring-people",
-      label: t("Bring your people"),
+      label: t("Bring your students"),
       words: t({
         description:
           "[search-words] What people in a school's office type to bring a whole list of students from a file. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
