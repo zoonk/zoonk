@@ -14,10 +14,11 @@ import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
-import { LearnGroup, PlanGroup, PracticeGroup, ToolsGroup } from "./features-wall";
+import { LearnGroup, PlanGroup, PracticeGroup } from "./features-wall";
 import { HeroGoal } from "./hero-goal";
 import { getFeatureNames, getMarketingIndexTitles } from "./marketing-names";
 import { Cast } from "./poster-art";
+import { ToolsGroup } from "./tools-wall";
 import "@/components/public/public-features.css";
 import "@/components/public/public-site.css";
 

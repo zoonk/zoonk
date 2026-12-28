@@ -17,6 +17,25 @@ export function Bubble({
   );
 }
 
+const CV_JOBS = ["first", "second", "third"] as const;
+
+/** Somebody's CV on paper: lines for words, so it reads the same in every language. */
+export function CvSheet(placed: Placed) {
+  return (
+    <div aria-hidden="true" className="st-figure st-cv st-card" style={placeStyle(placed)}>
+      <span data-part="name" />
+      <span data-part="contact" />
+      {CV_JOBS.map((job) => (
+        <div key={job}>
+          <span data-part="job" />
+          <span data-part="line" />
+          <span data-part="line" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** A miss or a right answer, stuck on what lies under it. */
 export function Mark({ kind, ...placed }: Placed & { kind: "miss" | "right" }) {
   const Icon = kind === "right" ? CheckIcon : XIcon;
