@@ -37,7 +37,7 @@ export async function listListeningPartsToPrepareStep(input: {
 async function findUnvoicedPartSetStep(input: PartStepInput): Promise<string | null> {
   "use step";
 
-  return findUnvoicedPartSet({ ...input, mockOnly: Boolean(input.mockGoalId) });
+  return findUnvoicedPartSet({ ...input, heldFor: input.mockGoalId ? "mock" : null });
 }
 
 async function writePartSetStep(input: PartStepInput) {
@@ -46,7 +46,7 @@ async function writePartSetStep(input: PartStepInput) {
   return writePartSet({
     analytics: toAnalytics(input),
     exam: input.exam,
-    mockOnly: Boolean(input.mockGoalId),
+    heldFor: input.mockGoalId ? "mock" : null,
     part: input.part,
     serviceTier: chooseServiceTier({ wait: input.wait }),
   });

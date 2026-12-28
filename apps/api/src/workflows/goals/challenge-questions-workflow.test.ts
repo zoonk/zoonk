@@ -95,8 +95,8 @@ describe(challengeQuestionsWorkflow, () => {
     expect(generatePlacementItems).not.toHaveBeenCalled();
 
     await expect(db.query.items.findMany({ where: { skillId: skill.id } })).resolves.toMatchObject([
-      { examBlueprintId: blueprint.id, mockOnly: false },
-      { examBlueprintId: blueprint.id, mockOnly: false },
+      { examBlueprintId: blueprint.id, heldFor: null },
+      { examBlueprintId: blueprint.id, heldFor: null },
     ]);
   });
 

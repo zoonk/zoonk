@@ -633,6 +633,10 @@ export const relations = defineRelations(tables, (r) => ({
     steps: r.many.steps({ from: r.items.id, to: r.steps.itemId }),
   },
   languageConversations: {
+    skillTest: r.one.skillTests({
+      from: r.languageConversations.id,
+      to: r.skillTests.conversationId,
+    }),
     chapter: r.one.chapters({ from: r.languageConversations.chapterId, to: r.chapters.id }),
     goal: r.one.goals({ from: r.languageConversations.goalId, to: r.goals.id }),
     memoryFact: r.one.memoryFacts({
@@ -1429,6 +1433,13 @@ export const relations = defineRelations(tables, (r) => ({
     saying: r.one.learnerSayings({ from: r.teachingChanges.sayingId, to: r.learnerSayings.id }),
     user: r.one.users({ from: r.teachingChanges.userId, optional: false, to: r.users.id }),
   },
+  skillTests: {
+    user: r.one.users({ from: r.skillTests.userId, optional: false, to: r.users.id }),
+    conversation: r.one.languageConversations({
+      from: r.skillTests.conversationId,
+      to: r.languageConversations.id,
+    }),
+  },
   testOuts: {
     goal: r.one.goals({ from: r.testOuts.goalId, optional: false, to: r.goals.id }),
     user: r.one.users({ from: r.testOuts.userId, optional: false, to: r.users.id }),
@@ -1623,6 +1634,7 @@ export const relations = defineRelations(tables, (r) => ({
     studySessions: r.many.studySessions({ from: r.users.id, to: r.studySessions.userId }),
     subscriptions: r.many.subscriptions({ from: r.users.id, to: r.subscriptions.userId }),
     teachingChanges: r.many.teachingChanges({ from: r.users.id, to: r.teachingChanges.userId }),
+    skillTests: r.many.skillTests({ from: r.users.id, to: r.skillTests.userId }),
     testOuts: r.many.testOuts({ from: r.users.id, to: r.testOuts.userId }),
     usageRecords: r.many.usageRecords({ from: r.users.id, to: r.usageRecords.userId }),
     wordMeaningReviews: r.many.wordMeaningReviews({

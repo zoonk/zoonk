@@ -474,6 +474,7 @@
     "./learner/test-out/next-level-test-out": "./src/learner/test-out/next-level-test-out.ts",
     "./learner/test-out/start-test-out": "./src/learner/test-out/start-test-out.ts",
     "./learner/test-out/test-out-contract": "./src/learner/test-out/test-out-contract.ts",
+    "./skill-tests/skill-test-contract": "./src/skill-tests/skill-test-contract.ts",
     "./learner/test-out/write-test-out-questions": "./src/learner/test-out/write-test-out-questions.ts",
     "./lesson-player/answer-explanation-contract": "./src/lesson-player/answer-explanation-contract.ts",
     "./lesson-player/check-lesson-step": "./src/lesson-player/check-lesson-step.ts",

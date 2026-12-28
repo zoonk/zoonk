@@ -1,4 +1,4 @@
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TransactionClient, matching, sql, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { getActiveSubscriptionQuery } from "./active-subscription";
 
@@ -42,9 +42,13 @@ export async function issueEarnedCertificates(
     .set({ issuedAt: now })
     .where(
       matching.certificates({
+        completedOn: { isNotNull: true },
         issuedAt: { isNull: true },
         userId,
-        ...(plus !== "check" && !active && { createdAt: { lte: plus.grantedAt } }),
+        ...(plus !== "check" &&
+          !active && {
+            RAW: (row) => sql`coalesce(${row.completedAt}, ${row.createdAt}) <= ${plus.grantedAt}`,
+          }),
       }),
     );
 

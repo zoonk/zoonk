@@ -15,7 +15,7 @@ export function practicedWith({
   return {
     NOT: { steps: CURRENT_STEPS },
     examBlueprintId: { isNull: true },
-    mockOnly: false,
+    heldFor: { isNull: true },
     organizationId,
     setId: { isNull: true },
     skillId: { in: [...skillIds] },

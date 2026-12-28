@@ -58,7 +58,12 @@ export async function claimCourseCertificate(
 
   const rows = await db.query.certificates.findMany({
     ...CERTIFICATE_FACTS_INCLUDE,
-    where: { key: { in: [...claimed.keys] }, kind: "course", userId },
+    where: {
+      completedOn: { isNotNull: true },
+      key: { in: [...claimed.keys] },
+      kind: "course",
+      userId,
+    },
   });
 
   if (rows.length === 0) {

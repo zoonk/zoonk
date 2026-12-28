@@ -189,7 +189,7 @@ describe("mocks taken any time", () => {
       writes.flatMap(({ questionsPerSkill, skillIds }) =>
         skillIds.flatMap((skillId) =>
           Array.from({ length: questionsPerSkill }, () =>
-            itemFixture({ examBlueprintId: goal.examBlueprintId, mockOnly: true, skillId }),
+            itemFixture({ examBlueprintId: goal.examBlueprintId, heldFor: "mock", skillId }),
           ),
         ),
       ),
@@ -534,7 +534,11 @@ describe("mocks taken any time", () => {
       skills
         .slice(0, 2)
         .map((skill) =>
-          itemFixture({ examBlueprintId: goal.examBlueprintId, mockOnly: true, skillId: skill.id }),
+          itemFixture({
+            examBlueprintId: goal.examBlueprintId,
+            heldFor: "mock",
+            skillId: skill.id,
+          }),
         ),
     );
 
@@ -585,8 +589,8 @@ describe("mocks taken any time", () => {
       .where(
         matching.items({
           examBlueprintId: sameAs(goal.examBlueprintId),
+          heldFor: "mock",
           id: { notIn: [...running] },
-          mockOnly: true,
         }),
       );
 
@@ -678,7 +682,7 @@ describe("mocks taken any time", () => {
         .slice(0, SKILLS_PER_AREA)
         .flatMap(({ id }) =>
           Array.from({ length: 4 }, () =>
-            itemFixture({ examBlueprintId: goal.examBlueprintId, mockOnly: true, skillId: id }),
+            itemFixture({ examBlueprintId: goal.examBlueprintId, heldFor: "mock", skillId: id }),
           ),
         ),
     );
