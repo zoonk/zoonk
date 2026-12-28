@@ -7,10 +7,11 @@ import { ListCredits } from "@/components/library/official-text";
 import { QuestionBankRow } from "@/components/library/question-bank-row";
 import { TrainingRow } from "@/components/training/training-row";
 import { canUseLibrary } from "@/lib/can-open";
-import { type CurrentSchool } from "@/lib/current-school";
+import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { getGradeNames } from "@/lib/grade-names";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { COURSES_PATH } from "@/lib/school-paths";
+import { getCourseShelf } from "@zoonk/core/schools/courses/get-course-shelf";
 import { findInLibrary } from "@zoonk/core/schools/library/find-in-library";
 import { getLibraryHome } from "@zoonk/core/schools/library/get-library";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -33,6 +34,27 @@ async function Found({ find, school }: Pick<CurrentSchool, "school"> & { find: s
   const { id: schoolId, place } = school;
   const items = readyOrMissing(await findInLibrary({ place, schoolId, typed: find }));
   return <FoundItems gradeNames={getGradeNames({ language, place })} items={items} />;
+}
+
+/** Only for grades old enough for our own courses: what any class is taught has its course already. */
+async function AddCourse() {
+  const [t, current] = await Promise.all([getExtracted(), getCurrentSchool()]);
+
+  if (!current || !canUseLibrary(current.areas, current.school)) {
+    return null;
+  }
+
+  const shelf = await getCourseShelf({ schoolId: current.school.id });
+
+  return (
+    shelf.status === "ready" &&
+    shelf.data.grade && (
+      <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href={COURSES_PATH}>
+        <PlusIcon aria-hidden="true" data-icon="inline-start" />
+        {t("Add a course")}
+      </LearnLink>
+    )
+  );
 }
 
 async function Home({ areas, school }: CurrentSchool) {
@@ -80,13 +102,9 @@ export default async function LibraryPage({ searchParams }: Search) {
   return (
     <SchoolRootPage
       action={
-        <LearnLink
-          className={buttonVariants({ size: "lg", variant: "outline" })}
-          href={COURSES_PATH}
-        >
-          <PlusIcon aria-hidden="true" data-icon="inline-start" />
-          {t("Add a course")}
-        </LearnLink>
+        <Suspense fallback={null}>
+          <AddCourse />
+        </Suspense>
       }
       title={t({ description: "A school's official topics.", message: "Library" })}
     >

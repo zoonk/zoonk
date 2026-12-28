@@ -5,8 +5,10 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { inClassOn, listClassmates } from "../attendance/expected-students";
-import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
+import { roomSchema } from "../classes/class-shape";
 import { nameCourses } from "../classes/name-courses";
+import { findCourseIds } from "../courses/find-course";
+import { findFollowedCourse, followedCourseSchema } from "../courses/followed-course";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { findPlace } from "../places/find-place";
@@ -25,8 +27,8 @@ export const roomViewSchema = z.object({
   classId: z.string(),
   className: z.string(),
   classSubjectId: z.string(),
-  /** The course each grade follows here, with how old its students are. */
-  courses: z.array(z.object({ age: z.int(), courseId: z.string(), gradeKey: z.string() })),
+  /** The course each grade follows here, with how old its students are. It has no id before it's written. */
+  courses: z.array(followedCourseSchema.extend({ age: z.int(), gradeKey: z.string() })),
   day: z.iso.date(),
   /** Without our lessons, the only questions there are to ask are a test's own. */
   hasLessons: z.boolean(),
@@ -70,7 +72,18 @@ async function readLastTeams({ classId, db }: { classId: string; db: SchoolsDb }
 /** Everything a teacher needs to ask the whole room something: who's here, and where the class is. */
 export const seeRoom = defineSchoolRead({
   area: "teaching",
-  complete: async (seen) => seen && { ...seen, subjects: await nameCourses(seen.subjects) },
+  complete: async (seen) => {
+    if (!seen) {
+      return null;
+    }
+
+    const [courses, subjects] = await Promise.all([
+      findCourseIds(seen.courses),
+      nameCourses(seen.subjects),
+    ]);
+
+    return { ...seen, courses, subjects };
+  },
   forChangers: true,
   input: z.strictObject({ classId: uuidSchema(), classSubjectId: uuidSchema().optional() }),
   name: "seeRoom",
@@ -99,9 +112,14 @@ export const seeRoom = defineSchoolRead({
 
     const own = orderSubjects(subjects, given.rules).filter(({ id }) => isTheirs(id));
 
+    const { rules, schoolClass, today } = given;
+
     // Its questions come from a course, so a subject that follows one goes first.
-    const following = own.filter(({ grades }) =>
-      subjectGradesSchema.parse(grades).some(({ course }) => course),
+    const following = own.filter((subject) =>
+      schoolClass.gradeKeys.some((gradeKey) => {
+        const followed = findFollowedCourse({ gradeKey, rules, subject });
+        return followed.courseId !== null || followed.official !== null;
+      }),
     );
 
     const subject =
@@ -114,7 +132,6 @@ export const seeRoom = defineSchoolRead({
       return null;
     }
 
-    const { rules, schoolClass, today } = given;
     const day = parseIsoDay(today);
     const classSubjectId = subject.id;
     const students = await listClassmates({ db, school, where: inClassOn({ classId, day }) });

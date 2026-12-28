@@ -46,7 +46,10 @@ export function GoAheadSwitches({
 }: Pick<ClassWork, "languages" | "subjects">) {
   const t = useExtracted();
   const language = useAppLocale();
-  const withCourse = subjects.filter(({ hasCourse }) => hasCourse);
+
+  const withCourse = subjects.filter(({ courses }) =>
+    courses.some(({ courseId }) => courseId !== null),
+  );
 
   const title = t({
     description: "Over switches: students may open lessons their class hasn't reached.",

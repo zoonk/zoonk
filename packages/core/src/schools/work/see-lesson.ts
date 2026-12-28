@@ -6,6 +6,8 @@ import { loadCourseLessons } from "../../library/courses/load-course-lessons";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
 import { mayUseAi } from "../ai/may-use-ai";
+import { findCourseId, readCourseHome } from "../courses/find-course";
+import { followedCourseSchema, isCourseOf } from "../courses/followed-course";
 import { shownSigningSchema } from "../places/signing-schema";
 import { readSigning } from "../signing/read-signing";
 import { findClassCourse, readOpenLessons } from "./class-course";
@@ -20,13 +22,13 @@ const STUDENT = ["student"] as const;
 export const seeGivenWork = defineSchoolRead({
   area: "learning",
   audiences: STUDENT,
+  complete: async (given) => ({ ...given, courseId: await findCourseId(given) }),
   input: z.strictObject({ assignmentId: uuidSchema() }),
   isOnPhone: true,
   name: "seeGivenWork",
   needsLessons: true,
-  output: z.object({
+  output: followedCourseSchema.extend({
     classSubjectId: uuidSchema(),
-    courseId: uuidSchema().nullable(),
     lesson: z.object(lessonAtVersion).nullable(),
   }),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {
@@ -44,10 +46,18 @@ export const seeGivenWork = defineSchoolRead({
       school,
     });
 
+    const followed = found
+      ? await findClassCourse({
+          classSubjectId,
+          db,
+          gradeKey: found.student.gradeKey,
+          rules: found.rules,
+        })
+      : { courseId: null, official: null };
+
     return {
+      ...followed,
       classSubjectId,
-      courseId:
-        found && (await findClassCourse({ classSubjectId, db, gradeKey: found.student.gradeKey })),
       lesson: lessonId && lessonVersion ? { lessonId, version: lessonVersion } : null,
     };
   },
@@ -124,21 +134,35 @@ export const seeNextLesson = defineSchoolRead({
   audiences: STUDENT,
   input: z.strictObject({ classSubjectId: uuidSchema(), courseId: uuidSchema() }),
   isOnPhone: true,
-  load: ({ courseId }) => loadCourseLessons(courseId),
+  load: async ({ courseId }) => {
+    const [course, lessons] = await Promise.all([
+      readCourseHome(courseId),
+      loadCourseLessons(courseId),
+    ]);
+
+    return { course, lessons };
+  },
   name: "seeNextLesson",
   needsLessons: true,
   output: z.object({ lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable() }),
-  run: async (given, { classSubjectId, courseId }) => {
+  run: async (given, { classSubjectId }) => {
     const { actor, db, loaded } = given;
+    const { course, lessons } = loaded;
     const { personId } = actor;
     const found = await findSelfInClass(given);
-    const { gradeKey = "" } = found?.student ?? {};
 
-    if (!found || (await findClassCourse({ classSubjectId, db, gradeKey })) !== courseId) {
+    if (!found) {
       return { lesson: null };
     }
 
-    const { next } = await readOpenLessons({ classSubjectId, db, lessons: loaded, personId });
+    const { gradeKey } = found.student;
+    const followed = await findClassCourse({ classSubjectId, db, gradeKey, rules: found.rules });
+
+    if (!isCourseOf({ course, followed })) {
+      return { lesson: null };
+    }
+
+    const { next } = await readOpenLessons({ classSubjectId, db, followed, lessons, personId });
     return { lesson: next };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),

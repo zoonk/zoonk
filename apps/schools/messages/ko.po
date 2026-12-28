@@ -298,7 +298,9 @@ msgstr "성적표"
 #: src/components/ask/use-answer-words.ts
 #: src/components/library/library-home.tsx
 #: src/components/roles/use-area-names.ts
+#: src/components/room/room-start.tsx
 #: src/components/search/use-page-tasks.ts
+#: src/components/work/give-menu.tsx
 msgctxt "700XB0"
 msgid "Lesson plans"
 msgstr "수업 계획안"
@@ -463,22 +465,6 @@ msgctxt "xjC_4f"
 msgid "Add courses"
 msgstr "코스 추가"
 
-#: src/app/[lang]/(app)/library/courses/page.tsx
-msgctxt "eLphsq"
-msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
-msgstr "이 학년 과목의 교육과정을 고르면 여기에 코스가 나와요."
-
-#: src/app/[lang]/(app)/library/courses/page.tsx
-msgctxt "wivscR"
-msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr "{count, plural, other {성취기준 #개}}"
-
-#: src/app/[lang]/(app)/library/courses/page.tsx
-#: src/components/training/training-view.tsx
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {레슨 #개}}"
-
 #: src/app/[lang]/(app)/library/from-file/page.tsx
 #: src/components/library/library-home.tsx
 #: src/components/library/teacher-file.tsx
@@ -488,8 +474,6 @@ msgid "A lesson from your own file"
 msgstr "내 파일로 만드는 레슨"
 
 #: src/app/[lang]/(app)/library/page.tsx
-#: src/components/room/room-start.tsx
-#: src/components/search/use-page-tasks.ts
 msgctxt "7O4sLm"
 msgid "Add a course"
 msgstr "코스 추가"
@@ -3550,18 +3534,10 @@ msgid "{course} added"
 msgstr "추가함: {course}"
 
 #: src/components/courses/course-card.tsx
-msgctxt "UlEps8"
-msgid "{course} added. We’re writing its first lessons."
-msgstr "추가함: {course}. 첫 레슨을 만들고 있어요."
-
-#. A course whose lessons nobody has written.
-#. Nobody has written the class for this official code yet.
-#: src/components/courses/course-card.tsx
-#: src/components/library/found-items.tsx
-#: src/components/plan/not-written.tsx
-msgctxt "wnrcyP"
-msgid "Not written yet"
-msgstr "아직 만들지 않음"
+#: src/components/training/training-view.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, other {레슨 #개}}"
 
 #. For screen readers: the classes already have this course.
 #. The school is in this town already.
@@ -3575,11 +3551,6 @@ msgstr "추가됨"
 msgctxt "ndf4g-"
 msgid "Add {course}"
 msgstr "{course} 추가"
-
-#: src/components/courses/course-shelf.tsx
-msgctxt "MiEnAy"
-msgid "More from Zoonk"
-msgstr "Zoonk의 다른 코스"
 
 #: src/components/data/data-view.tsx
 msgctxt "_g7YwY"
@@ -6515,6 +6486,13 @@ msgctxt "LemV3-"
 msgid "{knows, number} of {tried, number}"
 msgstr "{knows, number}/{tried, number}"
 
+#. Nobody has written the class for this official code yet.
+#: src/components/library/found-items.tsx
+#: src/components/plan/not-written.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "아직 만들지 않음"
+
 #. [button] Gives the work to the students.
 #: src/components/library/found-topics.tsx
 #: src/components/tests/more-time.tsx
@@ -9414,9 +9392,9 @@ msgid "Read the cards"
 msgstr "카드 읽기"
 
 #: src/components/room/room-start.tsx
-msgctxt "vETeHr"
-msgid "Pick a course for this class first. Its questions show up here."
-msgstr "먼저 이 반의 코스를 고르세요. 그 코스의 문제가 여기에 나와요."
+msgctxt "Lf39UJ"
+msgid "Plan this class’s first lesson, and its questions show up here."
+msgstr "이 학급의 첫 수업을 계획하면 여기에 문제가 나타납니다."
 
 #: src/components/room/room-start.tsx
 msgctxt "eyYrQ7"
@@ -9974,12 +9952,6 @@ msgstr "시험, 내가 낸 시험, 시험지, 퀴즈, 지난 시험"
 msgctxt "EBKCLP"
 msgid "question bank, questions, test bank, item bank, exam questions"
 msgstr "문제 은행, 문제, 시험 문제 은행, 문항 은행, 시험 문제"
-
-#. [search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
-#: src/components/search/use-page-tasks.ts
-msgctxt "3sWwX7"
-msgid "add course, courses, programming, English course, elective"
-msgstr "코스 추가, 코스, 강좌, 코딩, 프로그래밍, 영어 코스, 선택 과목, 창체, 자유학기"
 
 #. [search-words] What teachers type to turn their own file into a lesson. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -13788,11 +13760,6 @@ msgstr "높은 학년 학생"
 msgctxt "jWNkHR"
 msgid "Pick…"
 msgstr "고르기…"
-
-#: src/components/work/give-menu.tsx
-msgctxt "PYf-8C"
-msgid "Add a course, with its lessons"
-msgstr "레슨이 있는 코스 추가"
 
 #: src/components/work/give-menu.tsx
 msgctxt "SJxfD9"

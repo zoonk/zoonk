@@ -1540,6 +1540,10 @@ msgctxt "Rc43vK"
 msgid "Alphabet: {arg1}"
 msgstr "Alphabet: {arg1}"
 
+msgctxt "Rk1lxz"
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr "{count, plural, one {# Kompetenz} other {# Kompetenzen}}"
+
 #. For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:".
 msgctxt "Rlze0X"
 msgid "Step {arg1}, you had it at {arg2}:"
@@ -2794,6 +2798,10 @@ msgstr "Sobald du deinen Plan zusammengestellt hast, erstellen wir die Lektionen
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Zoonk schickt dir eine Erinnerung pro Tag, wenn du noch nicht gelernt hast."
+
+msgctxt "o9CVcM"
+msgid "Pick a course for this class first. Its questions show up here."
+msgstr "Bitte zuerst einen Kurs für diese Klasse auswählen. Seine Fragen stehen dann hier."
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"

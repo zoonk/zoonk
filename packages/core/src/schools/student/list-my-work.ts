@@ -5,6 +5,12 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, isOpenOnDay, keepYearNow, openOn } from "../access/school-day";
 import { AWAY_MEANINGS } from "../attendance/away";
 import { nameCourses } from "../classes/name-courses";
+import { findCourseIds } from "../courses/find-course";
+import {
+  type FollowedCourse,
+  findFollowedCourse,
+  followedCourseSchema,
+} from "../courses/followed-course";
 import { type CalendarDay, buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
@@ -16,7 +22,6 @@ import { findOwnTestState } from "../tests/own-state";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
 import { assignmentKindSchema } from "../work/assignment-kind";
-import { readSubjectGrades } from "../work/class-course";
 import { toSchoolDay } from "../work/given-rows";
 import { getWorkFileName } from "../work/hand-in-task";
 import { isForWholeClass } from "../work/whole-class";
@@ -38,9 +43,8 @@ const taughtSchema = z.object({
   topicIds: z.array(z.string()),
 });
 
-export const mySubjectSchema = z.object({
+export const mySubjectSchema = followedCourseSchema.extend({
   age: z.int().nullable(),
-  courseId: z.string().nullable(),
   id: z.string(),
   /** A teacher has this class open right now. */
   isOpen: z.boolean(),
@@ -115,6 +119,8 @@ function listEvents({
     .flatMap(({ date, events }) => events.map((title) => ({ day: date, title })));
 }
 
+const NO_COURSE: FollowedCourse = { courseId: null, official: null };
+
 /** For one who's in no class yet. */
 const NOTHING = {
   awayOn: [],
@@ -163,7 +169,10 @@ function listDoneBefore({
 export const listMyWork = defineSchoolList({
   area: "learning",
   audiences: ["student"],
-  complete: async (mine) => ({ ...mine, subjects: await nameCourses(mine.subjects) }),
+  complete: async (mine) => ({
+    ...mine,
+    subjects: await findCourseIds(await nameCourses(mine.subjects)),
+  }),
   from: () => "everySchool",
   input: z.strictObject({}),
   name: "listMyWork",
@@ -264,47 +273,46 @@ export const listMyWork = defineSchoolList({
       isYearOpen: main.schoolClass.year.state === "open",
       languages: rules.languages,
       now: now.toISOString(),
-      subjects: orderSubjects(subjects, rules).map(
-        ({ classId, grades: follows, id, mayGoAhead, subjectKey }) => {
-          const gradeKey = gradeOf.get(classId) ?? "";
-          const own = sessions.filter(({ classSubjectId }) => classSubjectId === id);
+      subjects: orderSubjects(subjects, rules).map((subject) => {
+        const { classId, id, mayGoAhead, subjectKey } = subject;
+        const gradeKey = gradeOf.get(classId) ?? "";
+        const own = sessions.filter(({ classSubjectId }) => classSubjectId === id);
 
-          // The same subject in the class they came from.
-          const before = sessions.filter(
-            ({ classSubject }) =>
-              classSubject.subjectKey === subjectKey && !gradeOf.has(classSubject.classId),
-          );
+        // The same subject in the class they came from.
+        const before = sessions.filter(
+          ({ classSubject }) =>
+            classSubject.subjectKey === subjectKey && !gradeOf.has(classSubject.classId),
+        );
 
-          return {
-            age: grades.find(({ key }) => key === gradeKey)?.age ?? null,
-            courseId: isWithLessons ? (readSubjectGrades(follows).get(gradeKey) ?? null) : null,
-            id,
-            isOpen: own.some(({ openUntil }) => openUntil !== null && openUntil > now),
-            key: subjectKey,
-            mayGoAhead: isWithLessons && mayGoAhead,
-            name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
-            // Another grade of the same class was taught something else.
-            taught: [...own, ...before].flatMap((session) =>
-              session.state === "taught" &&
-              (session.gradeKey === null || session.gradeKey === gradeKey)
-                ? [
-                    {
-                      day: toIsoDay(session.day),
-                      // What leads to our lessons.
-                      itemIds: isWithLessons ? session.taughtItemIds : [],
-                      // A day before they came isn't one they missed here.
-                      photos: wasIn(session)
-                        ? session.photoUrls.map((url) => getWorkFileName(url))
-                        : [],
-                      sessionId: session.id,
-                      topicIds: wasIn(session) ? session.itemIds : [],
-                    },
-                  ]
-                : [],
-            ),
-          };
-        },
-      ),
+        return {
+          ...(isWithLessons ? findFollowedCourse({ gradeKey, rules, subject }) : NO_COURSE),
+          age: grades.find(({ key }) => key === gradeKey)?.age ?? null,
+          id,
+          isOpen: own.some(({ openUntil }) => openUntil !== null && openUntil > now),
+          key: subjectKey,
+          mayGoAhead: isWithLessons && mayGoAhead,
+          name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
+          // Another grade of the same class was taught something else.
+          taught: [...own, ...before].flatMap((session) =>
+            session.state === "taught" &&
+            (session.gradeKey === null || session.gradeKey === gradeKey)
+              ? [
+                  {
+                    day: toIsoDay(session.day),
+                    // What leads to our lessons.
+                    itemIds: isWithLessons ? session.taughtItemIds : [],
+                    // A day before they came isn't one they missed here.
+                    photos: wasIn(session)
+                      ? session.photoUrls.map((url) => getWorkFileName(url))
+                      : [],
+                    sessionId: session.id,
+                    topicIds: wasIn(session) ? session.itemIds : [],
+                  },
+                ]
+              : [],
+          ),
+        };
+      }),
       today: toIsoDay(today),
       work: assignments.map((row) => {
         const tries = triesOf.get(row.id) ?? [];

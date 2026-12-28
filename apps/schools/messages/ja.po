@@ -298,7 +298,9 @@ msgstr "通知表"
 #: src/components/ask/use-answer-words.ts
 #: src/components/library/library-home.tsx
 #: src/components/roles/use-area-names.ts
+#: src/components/room/room-start.tsx
 #: src/components/search/use-page-tasks.ts
+#: src/components/work/give-menu.tsx
 msgctxt "700XB0"
 msgid "Lesson plans"
 msgstr "授業計画"
@@ -463,22 +465,6 @@ msgctxt "xjC_4f"
 msgid "Add courses"
 msgstr "コースを追加"
 
-#: src/app/[lang]/(app)/library/courses/page.tsx
-msgctxt "eLphsq"
-msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
-msgstr "この学年の科目にカリキュラムを選ぶと、ここにコースが表示されます。"
-
-#: src/app/[lang]/(app)/library/courses/page.tsx
-msgctxt "wivscR"
-msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr "{count, plural, other {#スキル}}"
-
-#: src/app/[lang]/(app)/library/courses/page.tsx
-#: src/components/training/training-view.tsx
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {#レッスン}}"
-
 #: src/app/[lang]/(app)/library/from-file/page.tsx
 #: src/components/library/library-home.tsx
 #: src/components/library/teacher-file.tsx
@@ -488,8 +474,6 @@ msgid "A lesson from your own file"
 msgstr "自分のファイルから作るレッスン"
 
 #: src/app/[lang]/(app)/library/page.tsx
-#: src/components/room/room-start.tsx
-#: src/components/search/use-page-tasks.ts
 msgctxt "7O4sLm"
 msgid "Add a course"
 msgstr "コースを追加"
@@ -3550,18 +3534,10 @@ msgid "{course} added"
 msgstr "{course}を追加しました"
 
 #: src/components/courses/course-card.tsx
-msgctxt "UlEps8"
-msgid "{course} added. We’re writing its first lessons."
-msgstr "{course}を追加しました。最初のレッスンを作成しています。"
-
-#. A course whose lessons nobody has written.
-#. Nobody has written the class for this official code yet.
-#: src/components/courses/course-card.tsx
-#: src/components/library/found-items.tsx
-#: src/components/plan/not-written.tsx
-msgctxt "wnrcyP"
-msgid "Not written yet"
-msgstr "未作成"
+#: src/components/training/training-view.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, other {#レッスン}}"
 
 #. For screen readers: the classes already have this course.
 #. The school is in this town already.
@@ -3575,11 +3551,6 @@ msgstr "追加"
 msgctxt "ndf4g-"
 msgid "Add {course}"
 msgstr "{course}を追加する"
-
-#: src/components/courses/course-shelf.tsx
-msgctxt "MiEnAy"
-msgid "More from Zoonk"
-msgstr "Zoonkのほかのコース"
 
 #: src/components/data/data-view.tsx
 msgctxt "_g7YwY"
@@ -6515,6 +6486,13 @@ msgctxt "LemV3-"
 msgid "{knows, number} of {tried, number}"
 msgstr "{knows, number}/{tried, number}"
 
+#. Nobody has written the class for this official code yet.
+#: src/components/library/found-items.tsx
+#: src/components/plan/not-written.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "未作成"
+
 #. [button] Gives the work to the students.
 #: src/components/library/found-topics.tsx
 #: src/components/tests/more-time.tsx
@@ -9414,9 +9392,9 @@ msgid "Read the cards"
 msgstr "カードを読み取る"
 
 #: src/components/room/room-start.tsx
-msgctxt "vETeHr"
-msgid "Pick a course for this class first. Its questions show up here."
-msgstr "先に、このクラスのコースを選んでください。そのコースの問題がここに出ます。"
+msgctxt "Lf39UJ"
+msgid "Plan this class’s first lesson, and its questions show up here."
+msgstr "このクラスの最初の授業を計画すると、ここに問題が表示されます。"
 
 #: src/components/room/room-start.tsx
 msgctxt "eyYrQ7"
@@ -9974,12 +9952,6 @@ msgstr "テスト,自分のテスト,試験,小テスト,過去のテスト"
 msgctxt "EBKCLP"
 msgid "question bank, questions, test bank, item bank, exam questions"
 msgstr "問題バンク,問題,テスト問題,試験問題,出題問題"
-
-#. [search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
-#: src/components/search/use-page-tasks.ts
-msgctxt "3sWwX7"
-msgid "add course, courses, programming, English course, elective"
-msgstr "コース追加, コース, 講座, プログラミング, 英会話, 英語コース, 選択科目, 総合学習"
 
 #. [search-words] What teachers type to turn their own file into a lesson. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -13788,11 +13760,6 @@ msgstr "上の学年の生徒"
 msgctxt "jWNkHR"
 msgid "Pick…"
 msgstr "選ぶ…"
-
-#: src/components/work/give-menu.tsx
-msgctxt "PYf-8C"
-msgid "Add a course, with its lessons"
-msgstr "コースをレッスンごと追加"
 
 #: src/components/work/give-menu.tsx
 msgctxt "SJxfD9"

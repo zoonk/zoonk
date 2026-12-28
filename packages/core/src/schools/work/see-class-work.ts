@@ -7,6 +7,8 @@ import { getSchoolDay } from "../access/school-day";
 import { AWAY_MEANINGS } from "../attendance/away";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourse, nameCourses } from "../classes/name-courses";
+import { findCourseIds } from "../courses/find-course";
+import { findFollowedCourse } from "../courses/followed-course";
 import { readTheirSubjects } from "../day/their-subjects";
 import { readWorkColumns } from "../marks/work-columns";
 import { orderSubjects } from "../places/subject-order";
@@ -18,7 +20,6 @@ import { mayReadResults } from "../tests/may-read-results";
 import { findOpensOn } from "../tests/opens-on";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
-import { readSubjectGrades } from "./class-course";
 import { assignmentSchema, classWorkSchema } from "./class-work-schema";
 import { findStuck } from "./find-stuck";
 import { WORK_STATE_FIELDS, findWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
@@ -33,19 +34,24 @@ const MOST_WORK = 60;
 export const seeClassWork = defineSchoolRead({
   area: "work",
   complete: async (seen) => {
-    const [subjects, work] = await Promise.all([
+    const [subjects, work, courses] = await Promise.all([
       nameCourses(seen.subjects),
       nameLessons(seen.work),
+      Promise.all(seen.subjects.map((subject) => findCourseIds(subject.courses))),
     ]);
 
-    return { ...seen, subjects, work };
+    return {
+      ...seen,
+      subjects: subjects.map((subject, index) => ({ ...subject, courses: courses[index] ?? [] })),
+      work,
+    };
   },
   input: z.strictObject({ classId: uuidSchema() }),
   isOnPhone: true,
   name: "seeClassWork",
   output: classWorkSchema,
   run: async ({ actor, db, may, now, school }, { classId }) => {
-    const { name, subjects, year } = await db.query.schoolClasses
+    const { gradeKeys, name, subjects, year } = await db.query.schoolClasses
       .findFirst({
         where: { id: classId },
         with: { subjects: { orderBy: { id: "asc" } }, year: true },
@@ -95,12 +101,14 @@ export const seeClassWork = defineSchoolRead({
       hasLessons: hasLessons(school.plan),
       languages: rules.languages,
       mayGive: may("change", "work") && year.state === "open",
-      subjects: own.map(({ grades, id, mayGoAhead, subjectKey }) => ({
-        hasCourse: [...readSubjectGrades(grades).values()].some((course) => course !== null),
-        id,
-        key: subjectKey,
-        mayGoAhead,
-        name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
+      subjects: own.map((subject) => ({
+        courses: gradeKeys.map((gradeKey) => findFollowedCourse({ gradeKey, rules, subject })),
+        id: subject.id,
+        key: subject.subjectKey,
+        mayGoAhead: subject.mayGoAhead,
+        name: rules.subjects.find(({ key }) => key === subject.subjectKey)?.name ?? {
+          en: subject.subjectKey,
+        },
       })),
       today: toSchoolDay(now, school.timeZone),
       work: rows.map((row) => {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { followedCourseSchema } from "../courses/followed-course";
 import { shownNameSchema } from "../day/see-class";
 import { localizedSchema } from "../places/place-schema";
 import { TEST_WAYS } from "../tests/test-rules";
@@ -26,8 +27,8 @@ export const classWorkSchema = z.object({
   mayGive: z.boolean(),
   subjects: z.array(
     z.object({
-      /** There are lessons in it to go ahead to. */
-      hasCourse: z.boolean(),
+      /** What each of its grades learns from. One with an id has lessons to go ahead to. */
+      courses: z.array(followedCourseSchema),
       id: z.string(),
       key: z.string(),
       mayGoAhead: z.boolean(),

@@ -38,7 +38,7 @@ type GiveRoom = Omit<
 export type GiveMenu = GiveRoom & {
   /** The official exams this class sits, those with something to ask. */
   exams: ExamToGive[];
-  /** Lessons, practice and questions about earlier years all come from one. */
+  /** Lessons, practice and questions about earlier years all come from one. It may have none written yet. */
   hasCourse: boolean;
   lessons: { id: string; minutes: number; title: string }[];
   /** What they gave other classes in this subject, those of the same grades first. */

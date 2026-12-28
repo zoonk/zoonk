@@ -45,20 +45,14 @@ export async function followCurriculum(
     className = "6A",
     curriculum,
     meets = [classAt(1), classAt(3), classAt(FRIDAY)],
-    wantsCourse = false,
-  }: {
-    className?: string;
-    curriculum: string;
-    meets?: ReturnType<typeof classAt>[];
-    wantsCourse?: boolean;
-  },
+  }: { className?: string; curriculum: string; meets?: ReturnType<typeof classAt>[] },
 ): Promise<string> {
   const classSubjectId = school.subjectId(className, "math");
 
   await school.within((db) =>
     db
       .update(tables.classSubjects)
-      .set({ grades: [{ curriculum, grade: "6", ...(wantsCourse && { wantsCourse }) }], meets })
+      .set({ grades: [{ curriculum, grade: "6" }], meets })
       .where(eq(tables.classSubjects.id, classSubjectId))
       .returning()
       .then(foundRow),

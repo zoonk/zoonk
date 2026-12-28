@@ -1540,6 +1540,10 @@ msgctxt "Rc43vK"
 msgid "Alphabet: {arg1}"
 msgstr "알파벳: {arg1}"
 
+msgctxt "Rk1lxz"
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr "{count, plural, other {성취기준 #개}}"
+
 #. For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:".
 msgctxt "Rlze0X"
 msgid "Step {arg1}, you had it at {arg2}:"
@@ -2794,6 +2798,10 @@ msgstr "계획을 세우면 이미 아는 내용부터 이 코스의 레슨을 �
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "아직 학습하지 않았다면 Zoonk가 하루 한 번 알림을 보내요."
+
+msgctxt "o9CVcM"
+msgid "Pick a course for this class first. Its questions show up here."
+msgstr "먼저 이 반의 코스를 고르세요. 그 코스의 문제가 여기에 나와요."
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"

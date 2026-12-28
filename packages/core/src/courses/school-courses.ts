@@ -2,7 +2,6 @@ import "server-only";
 import { db, getListedCourseWhere } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
-import { WITH_READY_LESSON } from "../library/official-units/place-course";
 
 /** Zoonk's own catalog is written for grown readers. Younger grades get what's written for their curriculum. */
 const GROWN_READERS_FROM = 15;
@@ -11,14 +10,6 @@ const MOST_OTHERS = 24;
 export function readsWholeCatalog(age: number): boolean {
   return age >= GROWN_READERS_FROM;
 }
-
-export type OfficialCourse = {
-  curriculumId: string;
-  gradeKey: string;
-  id: string;
-  lessons: number;
-  subjectKey: string;
-};
 
 const WITH_LESSONS = {
   courseChapters: {
@@ -33,49 +24,13 @@ function countLessons(course: {
   return course.courseChapters.reduce((sum, { chapter }) => sum + chapter.lessons.length, 0);
 }
 
-/** The courses written for one grade by its official curricula, by their rows in the shared library. */
-export async function listOfficialCourses({
-  curriculumIds,
-  gradeKey,
-  language,
-}: {
-  curriculumIds: string[];
-  gradeKey: string;
-  language: string;
-}): Promise<OfficialCourse[]> {
-  "use cache";
-  cacheLife("catalog");
-  cacheTag(COURSE_LIST_CACHE_TAG);
-
-  const courses = await db.query.courses.findMany({
-    columns: { curriculumId: true, gradeKey: true, id: true, subjectKey: true },
-    where: {
-      ...WITH_READY_LESSON,
-      curriculumId: { in: curriculumIds },
-      gradeKey,
-      language,
-      userId: { isNull: true },
-      visibility: "public",
-    },
-    with: WITH_LESSONS,
-  });
-
-  return courses.flatMap((course) =>
-    course.curriculumId && course.subjectKey
-      ? [
-          {
-            curriculumId: course.curriculumId,
-            gradeKey,
-            id: course.id,
-            lessons: countLessons(course),
-            subjectKey: course.subjectKey,
-          },
-        ]
-      : [],
-  );
-}
-
-export type OtherCourse = { id: string; imageUrl: string | null; lessons: number; title: string };
+export type OtherCourse = {
+  categories: string[];
+  id: string;
+  imageUrl: string | null;
+  lessons: number;
+  title: string;
+};
 
 /** Zoonk's own courses in a school's language, the longest first. */
 export async function listOtherCourses(language: string): Promise<OtherCourse[]> {
@@ -92,11 +47,12 @@ export async function listOtherCourses(language: string): Promise<OtherCourse[]>
       stage: { isNull: true },
       targetLanguage: { isNull: true },
     }),
-    with: WITH_LESSONS,
+    with: { ...WITH_LESSONS, categories: { columns: { category: true } } },
   });
 
   return courses
     .map((course) => ({
+      categories: course.categories.map(({ category }) => category),
       id: course.id,
       imageUrl: course.imageUrl,
       lessons: countLessons(course),

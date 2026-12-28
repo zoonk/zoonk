@@ -255,7 +255,7 @@ async function seedUnit({
   file,
   gradeKey,
   subjectKey,
-}: SeededUnit): Promise<string> {
+}: SeededUnit): Promise<void> {
   const unit = await readUnit(file);
   const { courseId, lessonId, skillId } = await writeSeedLessons({ course, file, unit });
   const place = { curriculum, gradeKey, subjectKey };
@@ -275,8 +275,6 @@ async function seedUnit({
     plans: unit.plans,
     unit: unit.unit,
   });
-
-  return courseId;
 }
 
 /** Our own names for items whose publisher has none. */
@@ -331,10 +329,7 @@ async function seedRatios({ courseId, lessonId }: { courseId: string; lessonId: 
 }
 
 /** Two units the writer made for Brazil's grade 6 math, and one class in English. */
-export async function seedUnits(ratios: {
-  courseId: string;
-  lessonId: string;
-}): Promise<{ courseId: string }> {
+export async function seedUnits(ratios: { courseId: string; lessonId: string }): Promise<void> {
   const brazil = {
     course: { language: "pt", title: "Matemática, 6º ano" },
     curriculum: "bncc-2018",
@@ -343,8 +338,7 @@ export async function seedUnits(ratios: {
   };
 
   // Both go in one course, so they take turns.
-  const courseId = await seedUnit({ ...brazil, file: "ef06ma22" });
+  await seedUnit({ ...brazil, file: "ef06ma22" });
   await seedUnit({ ...brazil, file: "ef06ma33" });
   await seedRatios(ratios);
-  return { courseId };
 }

@@ -298,7 +298,9 @@ msgstr "Boletas"
 #: src/components/ask/use-answer-words.ts
 #: src/components/library/library-home.tsx
 #: src/components/roles/use-area-names.ts
+#: src/components/room/room-start.tsx
 #: src/components/search/use-page-tasks.ts
+#: src/components/work/give-menu.tsx
 msgctxt "700XB0"
 msgid "Lesson plans"
 msgstr "Planes de clase"
@@ -463,22 +465,6 @@ msgctxt "xjC_4f"
 msgid "Add courses"
 msgstr "Agregar cursos"
 
-#: src/app/[lang]/(app)/library/courses/page.tsx
-msgctxt "eLphsq"
-msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
-msgstr "Elige un plan de estudios para las materias de este grado y sus cursos aparecen aquí."
-
-#: src/app/[lang]/(app)/library/courses/page.tsx
-msgctxt "wivscR"
-msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr "{count, plural, one {# habilidad} other {# habilidades}}"
-
-#: src/app/[lang]/(app)/library/courses/page.tsx
-#: src/components/training/training-view.tsx
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, one {# lección} other {# lecciones}}"
-
 #: src/app/[lang]/(app)/library/from-file/page.tsx
 #: src/components/library/library-home.tsx
 #: src/components/library/teacher-file.tsx
@@ -488,8 +474,6 @@ msgid "A lesson from your own file"
 msgstr "Una lección a partir de tu archivo"
 
 #: src/app/[lang]/(app)/library/page.tsx
-#: src/components/room/room-start.tsx
-#: src/components/search/use-page-tasks.ts
 msgctxt "7O4sLm"
 msgid "Add a course"
 msgstr "Agregar un curso"
@@ -3550,18 +3534,10 @@ msgid "{course} added"
 msgstr "{course} ya está agregado"
 
 #: src/components/courses/course-card.tsx
-msgctxt "UlEps8"
-msgid "{course} added. We’re writing its first lessons."
-msgstr "{course} ya está agregado. Estamos preparando sus primeras lecciones."
-
-#. A course whose lessons nobody has written.
-#. Nobody has written the class for this official code yet.
-#: src/components/courses/course-card.tsx
-#: src/components/library/found-items.tsx
-#: src/components/plan/not-written.tsx
-msgctxt "wnrcyP"
-msgid "Not written yet"
-msgstr "Aún sin preparar"
+#: src/components/training/training-view.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# lección} other {# lecciones}}"
 
 #. For screen readers: the classes already have this course.
 #. The school is in this town already.
@@ -3575,11 +3551,6 @@ msgstr "Agregado"
 msgctxt "ndf4g-"
 msgid "Add {course}"
 msgstr "Agregar {course}"
-
-#: src/components/courses/course-shelf.tsx
-msgctxt "MiEnAy"
-msgid "More from Zoonk"
-msgstr "Más de Zoonk"
 
 #: src/components/data/data-view.tsx
 msgctxt "_g7YwY"
@@ -6515,6 +6486,13 @@ msgctxt "LemV3-"
 msgid "{knows, number} of {tried, number}"
 msgstr "{knows, number} de {tried, number}"
 
+#. Nobody has written the class for this official code yet.
+#: src/components/library/found-items.tsx
+#: src/components/plan/not-written.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "Aún sin preparar"
+
 #. [button] Gives the work to the students.
 #: src/components/library/found-topics.tsx
 #: src/components/tests/more-time.tsx
@@ -9414,9 +9392,9 @@ msgid "Read the cards"
 msgstr "Leer las tarjetas"
 
 #: src/components/room/room-start.tsx
-msgctxt "vETeHr"
-msgid "Pick a course for this class first. Its questions show up here."
-msgstr "Primero elige un curso para este grupo. Sus preguntas aparecen aquí."
+msgctxt "Lf39UJ"
+msgid "Plan this class’s first lesson, and its questions show up here."
+msgstr "Planifica la primera clase de este grupo y sus preguntas aparecerán aquí."
 
 #: src/components/room/room-start.tsx
 msgctxt "eyYrQ7"
@@ -9974,12 +9952,6 @@ msgstr "exámenes, mis exámenes, pruebas, cuestionarios, exámenes anteriores"
 msgctxt "EBKCLP"
 msgid "question bank, questions, test bank, item bank, exam questions"
 msgstr "banco de preguntas, preguntas, banco de exámenes, banco de reactivos, preguntas de examen"
-
-#. [search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
-#: src/components/search/use-page-tasks.ts
-msgctxt "3sWwX7"
-msgid "add course, courses, programming, English course, elective"
-msgstr "agregar curso, cursos, programación, curso inglés, taller, optativa, electiva"
 
 #. [search-words] What teachers type to turn their own file into a lesson. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -13788,11 +13760,6 @@ msgstr "Los mayores"
 msgctxt "jWNkHR"
 msgid "Pick…"
 msgstr "Elegir…"
-
-#: src/components/work/give-menu.tsx
-msgctxt "PYf-8C"
-msgid "Add a course, with its lessons"
-msgstr "Agregar un curso, con sus lecciones"
 
 #: src/components/work/give-menu.tsx
 msgctxt "SJxfD9"
