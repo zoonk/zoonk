@@ -27,7 +27,6 @@
     "Keep going" : {},
     "Keep talking" : {},
     "Leave the test?" : {},
-    "Listening" : {},
     "More time" : {
       "comment" : "Switch to double the test time."
     },
@@ -49,13 +48,11 @@
     "Pass for a ✓ on your page" : {},
     "Pick a level to test" : {},
     "Read and listen" : {},
-    "Reading" : {},
     "See result" : {},
     "Show on my page" : {},
     "Show where you used it" : {},
     "skill to go" : {},
     "skills to go" : {},
-    "Speaking" : {},
     "Start" : {
       "comment" : "[start-button] Start the test."
     },
@@ -68,24 +65,26 @@
     },
     "That didn’t go through. Try again in a moment." : {},
     "That’s everything" : {},
-    "The call didn’t connect" : {},
-    "The call dropped" : {},
     "The clock keeps running. Come back before it ends to go on." : {},
     "Time’s up" : {},
     "topic to go" : {},
     "topics to go" : {},
-    "We didn’t hear you. Check your microphone, then call again." : {},
     "We had a problem, so your time stopped." : {},
     "Write" : {
       "comment" : "Writing part of a language test."
     },
-    "Writing" : {},
     "You can’t call again, and there’s still time to talk." : {},
     "You passed" : {},
     "Your answers are saved." : {},
     "Your next try" : {},
     "Your text is kept on this device." : {},
-    "Your time is stopped. Come back any time to finish it." : {}
+    "Your time is stopped. Come back any time to finish it." : {},
+    "Call again to go on from where you were." : {},
+    "Check your microphone, then call again." : {},
+    "Finish here" : {},
+    "We didn’t hear you" : {},
+    "What you said so far counts." : {},
+    "Your call time is up" : {}
   },
   "version" : "1.0"
 }

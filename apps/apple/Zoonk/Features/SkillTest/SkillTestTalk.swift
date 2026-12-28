@@ -14,25 +14,46 @@ struct SkillTestTalk: View {
 
   var body: some View {
     let character = conversation.character
-    ScrollView {
-      VStack(alignment: .leading, spacing: 24) {
-        Text(verbatim: conversation.situation).typeStyle(.question).lineLimit(nil).fixedSize(
-          horizontal: false, vertical: true)
-        VStack(spacing: 8) {
-          Text(character.name.prefix(1).uppercased()).typeStyle(.momentReadout).frame(
-            width: 112, height: 112
-          )
-          .background(Color.muted, in: .circle)
-          .overlay {
-            Circle().strokeBorder(
-              call?.signals.isCharacterTalking == true ? Color.mutedForeground : .clear,
-              lineWidth: 3)
+    Group {
+      if let call, call.phase == .failed, let failure = call.failure {
+        let title =
+          failure == .ended
+          ? Text("Your call time is up", tableName: "SkillTest")
+          : failure == .dropped
+            ? Text("The call dropped", tableName: "Voice")
+            : CallRefusal.title(failure, limit: call.limit, now: .now)
+        GateScreen(title: title, symbol: CallRefusal.symbol(failure)) {
+          switch failure {
+          case .callsPaused:
+            Text("Your time is stopped. Come back any time to finish it.", tableName: "SkillTest")
+          case .ended: Text("What you said so far counts.", tableName: "SkillTest")
+          case .connect, .dropped:
+            Text("Call again to go on from where you were.", tableName: "SkillTest")
+          default: CallRefusal.text(failure, limit: call.limit, now: .now)
           }
-          .accessibilityHidden(true)
-          Text(verbatim: character.name).typeStyle(.section)
-          Text(verbatim: character.role).typeStyle(.meta).foregroundStyle(.mutedForeground)
-        }.frame(maxWidth: .infinity).padding(.vertical, 36)
-      }.scenePadding().readableColumn(600)
+        }
+      } else {
+        ScrollView {
+          VStack(alignment: .leading, spacing: 24) {
+            Text(verbatim: conversation.situation).typeStyle(.question).lineLimit(nil).fixedSize(
+              horizontal: false, vertical: true)
+            VStack(spacing: 8) {
+              Text(character.name.prefix(1).uppercased()).typeStyle(.momentReadout).frame(
+                width: 112, height: 112
+              )
+              .background(Color.muted, in: .circle)
+              .overlay {
+                Circle().strokeBorder(
+                  call?.signals.isCharacterTalking == true ? Color.mutedForeground : .clear,
+                  lineWidth: 3)
+              }
+              .accessibilityHidden(true)
+              Text(verbatim: character.name).typeStyle(.section)
+              Text(verbatim: character.role).typeStyle(.meta).foregroundStyle(.mutedForeground)
+            }.frame(maxWidth: .infinity).padding(.vertical, 36)
+          }.scenePadding().readableColumn(600)
+        }
+      }
     }.bottomBar {
       if let call, talking {
         HStack(spacing: 12) {
@@ -59,31 +80,33 @@ struct SkillTestTalk: View {
             }
           }.buttonStyle(.outline.round).labelStyle(.iconOnly)
         }.controlSize(.large)
+      } else if let call, call.failure == .ended {
+        PracticeMainButton(title: LocalizedStringResource("Continue", table: "Practice")) {
+          end(call)
+        }
       } else {
         if silent {
-          Text(
-            "We didn’t hear you. Check your microphone, then call again.", tableName: "SkillTest"
-          ).foregroundStyle(.destructiveText)
+          VStack {
+            Text("We didn’t hear you", tableName: "SkillTest")
+            Text("Check your microphone, then call again.", tableName: "SkillTest")
+          }.foregroundStyle(.destructiveText)
         }
-        if let call, call.phase == .failed {
-          if call.micBlocked {
-            Text("Allow the microphone. The test ends with a call.", tableName: "SkillTest")
-          } else if call.soFar != nil {
-            Text("The call dropped", tableName: "SkillTest")
-          } else {
-            Text("The call didn’t connect", tableName: "SkillTest")
-          }
+        if call?.micBlocked == true {
+          Text("Allow the microphone. The test ends with a call.", tableName: "SkillTest")
+          CallMicrophoneOff(onType: nil)
         }
         PracticeActionRow {
           if let call, call.soFar != nil {
             PracticeSecondaryButton(
-              title: LocalizedStringResource(
-                "Finish", table: "Practice",
-                comment: "[finish-button] Sends a test's answers to be graded."), icon: nil
+              title: LocalizedStringResource("Finish here", table: "SkillTest"), icon: nil
             ) { end(call) }
           }
           Button(action: connect) {
-            CallButtonTitle(callee: character.name)
+            if call?.phase == .failed {
+              Text("Call again", tableName: "Voice")
+            } else {
+              CallButtonTitle(callee: character.name)
+            }
           }.buttonStyle(.mainAction)
         }
       }
@@ -155,6 +178,7 @@ struct SkillTestTalk: View {
         soFar: soFar)
       call = created
       await created.start()
+      if created.micBlocked, !Task.isCancelled { talking = false }
       return true
     }
   }

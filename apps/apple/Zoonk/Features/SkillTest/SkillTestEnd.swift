@@ -30,9 +30,7 @@ struct SkillTestEnd: View {
       PlanDate.format(day, .rowMonth, today: day, year: .always),
     ]
     return FillingScrollView(centersContent: true) {
-      Stage(
-        title: LocalizedStringResource("You passed", table: "SkillTest"), objectSpeaks: true
-      ) {
+      VStack(spacing: 32) {
         VStack(alignment: .leading, spacing: 24) {
           HStack {
             AccountAvatar(name: name, image: person?.photoUrl ?? user?.image, size: 28)
@@ -50,10 +48,10 @@ struct SkillTestEnd: View {
         }.frame(maxWidth: .infinity, alignment: .leading).padding(20).overlay {
           RoundedRectangle(cornerRadius: 20).strokeBorder(.quaternary)
         }
-        .multilineTextAlignment(.leading).readableColumn(416)
-      } readouts: {
-        EmptyView()
-      }.scenePadding()
+        Text("You passed", tableName: "SkillTest")
+          .stageTitle(String(localized: "You passed", table: "SkillTest"), alignment: .center)
+          .multilineTextAlignment(.center)
+      }.scenePadding().readableColumn(448)
     }.bottomBar {
       if let issue = showing.outcome { PageIssueNote(issue: issue) }
       PracticeActionRow {
@@ -112,13 +110,7 @@ struct SkillTestEnd: View {
           }
           if result.topics.isEmpty {
             ForEach(skills, id: \.self) { skill in
-              switch skill {
-              case .reading: Text("Reading", tableName: "SkillTest")
-              case .listening: Text("Listening", tableName: "SkillTest")
-              case .speaking: Text("Speaking", tableName: "SkillTest")
-              case .writing: Text("Writing", tableName: "SkillTest")
-              case .unrecognized: EmptyView()
-              }
+              Text(verbatim: languageSkillName(skill.rawValue))
               Divider()
             }
           }

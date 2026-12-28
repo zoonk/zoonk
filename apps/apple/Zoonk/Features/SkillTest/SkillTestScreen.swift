@@ -9,7 +9,7 @@ struct SkillTestScreen: View {
   @State private var opened: SkillSitting?
 
   var body: some View {
-    NavigationStack { screen.navigationBarTitleDisplayMode(.inline) }.id(
+    NavigationStack { screen.lineLimit(nil).navigationBarTitleDisplayMode(.inline) }.id(
       session.authenticatedSession)
   }
 
@@ -106,7 +106,7 @@ private struct SkillTestStart: View {
                 Text(
                   "On your own. Once you start, the clock runs.", tableName: "SkillTest",
                   comment: "Take the test without help. The clock runs from Start."
-                ).foregroundStyle(.mutedForeground)
+                ).fixedSize(horizontal: false, vertical: true).foregroundStyle(.mutedForeground)
               }
             }
             if let day {
@@ -205,6 +205,7 @@ private struct SkillTestStart: View {
       if case .microphone = starting.outcome {
         Text("Allow the microphone. The test ends with a call.", tableName: "SkillTest")
           .foregroundStyle(.mutedForeground)
+        CallMicrophoneOff(onType: nil)
       }
       if case .refused(let refusal) = starting.outcome, refusal.status == 503 {
         CallGate(paused: true, limit: nil, lock: nil)
