@@ -1,8 +1,11 @@
 "use client";
 
-import { useSelectedLayoutSegment } from "next/navigation";
+import { useSelectedLayoutSegments } from "next/navigation";
 import { ClaimRoom } from "./claim-room";
 import { HomeRoom } from "./home-room";
+
+/** The company's courses, whole or narrowed to a topic. */
+const HOME_SEGMENTS = new Set([undefined, "start", "topics"]);
 
 /**
  * What a page's first HTML shows while it's read whose site this is. The company's page and its claim
@@ -10,11 +13,11 @@ import { HomeRoom } from "./home-room";
  * own shape. Next.js draws it for each route as it builds.
  */
 export function FirstShape() {
-  const segment = useSelectedLayoutSegment();
+  const segment = useSelectedLayoutSegments().find((name) => !name.startsWith("("));
 
   if (segment === "claim") {
     return <ClaimRoom />;
   }
 
-  return segment === null || segment === "start" ? <HomeRoom /> : null;
+  return HOME_SEGMENTS.has(segment) ? <HomeRoom /> : null;
 }

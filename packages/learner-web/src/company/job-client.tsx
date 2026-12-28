@@ -1,6 +1,8 @@
 "use client";
 
 import { type BrandOpeningView } from "@zoonk/core/brands/openings/contract";
+import { Page, PageTitle } from "@zoonk/learn/_components/page";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { Fact, FactList, StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { useExtracted } from "next-intl";
@@ -44,11 +46,14 @@ function JobFacts({ job }: { job: BrandOpeningView }) {
 /** One of a company's jobs, the same on its own site and on zoonk.com: apply, or get ready for it. */
 export function JobClient({
   companySlug,
+  isInApp = false,
   job,
   jobsHref,
   upgradeHref,
 }: {
   companySlug: string;
+  /** In the app's frame, whose bar over it already leads back. */
+  isInApp?: boolean;
   job: BrandOpeningView;
   /** The company's other open jobs, or null when it has none. */
   jobsHref: string | null;
@@ -86,21 +91,12 @@ export function JobClient({
     jobsHref && hasOtherJobs && <OpenJobsLink href={jobsHref} />
   );
 
-  return (
-    <StepScreen
-      actions={actions}
-      mark={<CompanyHomeLink />}
-      note={
-        isOpen && (
-          <JobNote
-            companyName={company?.name ?? ""}
-            isPaidByCompany={job.isPaidByCompany}
-            stop={stop}
-          />
-        )
-      }
-      title={job.title}
-    >
+  const note = isOpen && (
+    <JobNote companyName={company?.name ?? ""} isPaidByCompany={job.isPaidByCompany} stop={stop} />
+  );
+
+  const content = (
+    <>
       <JobFacts job={job} />
       <JobWork
         asks={job.asks}
@@ -110,6 +106,24 @@ export function JobClient({
         })}
       />
       {!isOpen && <ClosedJobNote />}
+    </>
+  );
+
+  return isInApp ? (
+    <Page>
+      <div className="max-w-column flex flex-col gap-8">
+        <PageTitle>{job.title}</PageTitle>
+        {content}
+      </div>
+      {actions && (
+        <BottomBar note={note}>
+          <BottomBarActions>{actions}</BottomBarActions>
+        </BottomBar>
+      )}
+    </Page>
+  ) : (
+    <StepScreen actions={actions} mark={<CompanyHomeLink />} note={note} title={job.title}>
+      {content}
     </StepScreen>
   );
 }

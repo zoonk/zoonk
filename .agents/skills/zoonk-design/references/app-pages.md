@@ -30,6 +30,14 @@ A settings page or a stat's page: the section's header and tabs, the page's own 
 - Plus inside the app compares its two plans side by side (`PlusPricing`): everyone not subscribed sees both, a free learner's Free card marked as theirs with what they've used today.
 - A stat's page is a dashboard that fills the room with its readouts or rows and its chart ([statistics](study-pages.md#statistics)).
 
+## Profile
+
+The page of a company or one of its products, for visitors too: who it is, then its views as tabs, each at its own address (`ProfilePage` in Main). The bar has the way back, Follow and "…". `ProfileHeader` draws the mark, the name with its blue check, one line, and one quiet row with its website and its social pages as icons. A view that's always there says what's missing with one mark and one line (`ProfileEmpty`), never by leaving. Whatever else gets a page of its own takes the same pieces.
+
+- **Its courses** are one grid of equal cards (`CourseFinder`): one field that narrows them as someone types and sends the same words to have a plan made, then the topics, once there are eight courses to choose from. A phone keeps the field behind its icon here, and open on the company's own site, where nothing comes before it.
+- **A product's page** goes through what people do with it, each thing beside the courses that teach it, then how to use it, numbered.
+- **A company's own site** shows the same pieces under a bar with its small mark, its name and its pages. The bar, the page and its foot share one pair of edges.
+
 ## Browse
 
 Explore courses: the title and its one line, the goal box for a goal no course covers ("Build my plan"), the categories that have courses as the shared tabs (`TAB_CLASS`), then the courses: one flat list on a phone (a picture or a flag, the title, its description, its size in lessons and hours), cards that fill the room and gain columns from `lg`. An empty category isn't listed; its page, reached from an old link, offers "Build my plan".

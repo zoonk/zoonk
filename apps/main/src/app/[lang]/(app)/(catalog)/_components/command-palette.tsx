@@ -40,10 +40,16 @@ import {
   searchCatalogAction,
 } from "./search-courses-action";
 
-const NO_CATALOG_RESULTS: CatalogSearchResults = { chapters: [], courses: [] };
+const NO_CATALOG_RESULTS: CatalogSearchResults = {
+  brands: [],
+  chapters: [],
+  courses: [],
+  products: [],
+};
 
 const EMPTY_SEARCH_RESULTS: PaletteSearchResults = {
-  catalog: { ...NO_CATALOG_RESULTS, showsCourse: true },
+  brands: { brands: [], products: [] },
+  catalog: { chapters: [], courses: [], showsCourse: true },
   mocks: [],
   plan: { chapters: [], showsSubject: true, subjects: [] },
 };

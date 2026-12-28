@@ -35,13 +35,13 @@ export function PrivatePageBar({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
+/** The bar, the page and its foot share one pair of edges, however wide the screen is. */
+const EDGES_CLASS = "mx-auto w-full max-w-6xl px-(--page-gutter) lg:px-8";
+
 export function CompanyPageHeader({ className, ...props }: ComponentProps<"header">) {
   return (
     <header
-      className={cn(
-        "flex h-16 shrink-0 items-center justify-between gap-4 px-(--page-gutter) lg:px-8",
-        className,
-      )}
+      className={cn(EDGES_CLASS, "flex h-16 shrink-0 items-center gap-6", className)}
       {...props}
     />
   );
@@ -50,8 +50,18 @@ export function CompanyPageHeader({ className, ...props }: ComponentProps<"heade
 export function CompanyPageMain({ className, ...props }: ComponentProps<"main">) {
   return (
     <main
+      className={cn(EDGES_CLASS, "flex flex-1 flex-col pt-5 pb-16 lg:pt-8", className)}
+      {...props}
+    />
+  );
+}
+
+export function CompanyPageFoot({ className, ...props }: ComponentProps<"footer">) {
+  return (
+    <footer
       className={cn(
-        "mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-(--page-gutter) pb-10 lg:gap-16 lg:px-8",
+        EDGES_CLASS,
+        "text-muted-foreground text-compact flex flex-wrap items-center gap-x-6 gap-y-3 pb-8",
         className,
       )}
       {...props}
@@ -59,63 +69,51 @@ export function CompanyPageMain({ className, ...props }: ComponentProps<"main">)
   );
 }
 
-/** The size of the company's mark over its academy's name. */
-export const COMPANY_PAGE_MARK_CLASS = "size-12 lg:size-14";
-
-/** The company's mark over the academy's name, with what the company offers under it. */
-export function CompanyPageOpening({ children, mark }: { children: ReactNode; mark: ReactNode }) {
+/** A page's title, and what ends its row on a computer and follows it on a phone. */
+export function CompanyPageTitle({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
-    <div
-      className="flex flex-col items-center gap-3 text-center lg:-mb-6 lg:gap-4"
-      data-slot="poster-words"
-    >
-      {mark}
-      <div className="flex flex-col gap-1.5 lg:gap-2">{children}</div>
+    <div className="flex flex-col gap-3 pb-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:pb-7">
+      <h1 className="max-w-3xl min-w-0 text-xl leading-7 font-semibold tracking-tight text-balance wrap-anywhere lg:text-2xl lg:leading-8">
+        {children}
+      </h1>
+      {end}
     </div>
   );
 }
 
-export function CompanyPageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-headline wrap-anywhere">{children}</h1>;
-}
+/** Courses listed together, all one size: four to a line on a computer, a list on a phone. */
+export const COURSE_GRID_CLASS =
+  "grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-3 xl:grid-cols-4";
 
-/** A group's courses, the first one large. */
-export const COURSE_GRID_CLASS = "grid gap-6 lg:grid-cols-3 lg:gap-y-10";
-export const LEAD_COURSE_CLASS = "lg:col-span-2 lg:row-span-2";
+export const COURSE_CARD_CLASS = "items-center gap-4 sm:flex-col sm:items-stretch sm:gap-3";
 
-const SMALL_COURSES = ["one", "two", "three", "four", "five"];
+export const COURSE_PICTURE_CLASS =
+  "h-18 w-26 rounded-lg sm:aspect-3/2 sm:h-auto sm:w-full sm:rounded-xl";
 
-function SmallCourseRoom() {
-  return (
-    <div className="flex items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3">
-      <Skeleton className="size-24 shrink-0 rounded-xl lg:aspect-3/2 lg:h-auto lg:w-full" />
-      <div className="flex w-full flex-col gap-2.5">
-        <Skeleton className="h-4 w-4/5 rounded-sm" />
-        <Skeleton className="h-3.5 w-3/5 rounded-sm" />
-      </div>
-    </div>
-  );
-}
+const FIRST_COURSES = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
 
-/** The room of the first courses, with what's being made in the place of the one that leads. */
+/** The room of the first courses, under what's being made while they're awaited. */
 export function CompanyPageCoursesRoom({ children }: { children?: ReactNode }) {
   return (
-    <div className={COURSE_GRID_CLASS}>
-      <div className={cn("flex flex-col gap-4 lg:flex-col-reverse lg:gap-5", LEAD_COURSE_CLASS)}>
-        <div className="bg-muted flex aspect-3/2 flex-col items-center justify-center rounded-xl p-5 lg:grow">
-          {children && (
-            <ol aria-live="polite" className="flex max-w-full flex-col gap-4 text-base">
-              {children}
-            </ol>
-          )}
-        </div>
-        <Skeleton className="h-7 w-3/5 rounded-md" />
+    <div className="flex flex-col gap-6">
+      {children ? (
+        <ol aria-live="polite" className="flex max-w-full flex-col gap-4 text-base">
+          {children}
+        </ol>
+      ) : (
+        <Skeleton className="h-control w-full rounded-lg lg:w-92" />
+      )}
+      <div aria-hidden="true" className={COURSE_GRID_CLASS}>
+        {FIRST_COURSES.map((course) => (
+          <div className={cn("flex", COURSE_CARD_CLASS)} key={course}>
+            <Skeleton className={cn("shrink-0", COURSE_PICTURE_CLASS)} />
+            <div className="flex w-full flex-col gap-2">
+              <Skeleton className="h-4 w-4/5 rounded-sm" />
+              <Skeleton className="h-3.5 w-2/5 rounded-sm" />
+            </div>
+          </div>
+        ))}
       </div>
-      {SMALL_COURSES.map((course) => (
-        <div aria-hidden="true" key={course}>
-          <SmallCourseRoom />
-        </div>
-      ))}
     </div>
   );
 }
@@ -149,13 +147,11 @@ export function CompanyPageRoom({ bar }: { bar?: ReactNode }) {
   return (
     <CompanyPage>
       {bar}
-      <CompanyPageHeader aria-hidden="true" />
+      <CompanyPageHeader aria-hidden="true">
+        <Skeleton className="size-7 rounded-[22%]" />
+      </CompanyPageHeader>
       <CompanyPageMain aria-hidden="true">
-        <CompanyPageOpening
-          mark={<Skeleton className={cn("rounded-[22%]", COMPANY_PAGE_MARK_CLASS)} />}
-        >
-          <Skeleton className="text-headline h-lh w-72 max-w-full rounded-lg" />
-        </CompanyPageOpening>
+        <Skeleton className="mb-6 h-7 w-96 max-w-full rounded-md lg:mb-7 lg:h-8" />
         <CompanyPageCoursesRoom />
       </CompanyPageMain>
     </CompanyPage>

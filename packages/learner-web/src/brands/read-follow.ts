@@ -1,19 +1,26 @@
 "use client";
 
 import { safeAsync } from "@zoonk/utils/error";
-import { z } from "zod";
+import { isJsonObject } from "@zoonk/utils/json";
 import { getFromBrowser } from "../lib/api/browser-api";
+import { type FollowTarget, getFollowPath } from "./follow-request";
 
-const followSchema = z.object({ following: z.boolean(), needsAgreement: z.boolean() });
-
-/** Null when it couldn't be read; a press then finds out by itself. */
-export async function readFollow(brandId: string): Promise<z.infer<typeof followSchema> | null> {
-  const response = await getFromBrowser(`/v1/me/brands/${brandId}/follow`);
+/**
+ * Null when it couldn't be read; a press then finds out by itself. Checked by hand, since a schema
+ * would have every visitor of a company's page download the library that reads it.
+ */
+export async function readFollow(
+  target: FollowTarget,
+): Promise<{ following: boolean; needsAgreement: boolean } | null> {
+  const response = await getFromBrowser(getFollowPath(target));
 
   if (!response?.ok) {
     return null;
   }
 
   const { data } = await safeAsync<unknown>(() => response.json());
-  return followSchema.safeParse(data).data ?? null;
+
+  return isJsonObject(data)
+    ? { following: data.following === true, needsAgreement: data.needsAgreement === true }
+    : null;
 }
