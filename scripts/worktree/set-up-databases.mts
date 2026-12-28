@@ -288,12 +288,13 @@ async function fillDatabases({
   source: URL;
   worktree: string;
 }): Promise<void> {
-  const copyFrom = (await canCopy({ source, worktree })) ? source : null;
   const development = databases.filter(({ mode }) => mode === "dev");
   const tests = databases.filter(({ mode }) => mode !== "dev");
 
+  // A development database that's already there doesn't need `zoonk`, so a rerun never reads it.
+  const copyFrom = development.length > 0 && (await canCopy({ source, worktree })) ? source : null;
+
   const fill = async ([first, ...others]: CheckoutDatabase[], from: URL | null) => {
-    // Complete copies need no `zoonk`, so a rerun doesn't read it.
     if (!first) {
       return;
     }

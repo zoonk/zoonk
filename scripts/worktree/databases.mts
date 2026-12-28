@@ -1,6 +1,6 @@
-import { readdir } from "node:fs/promises";
+import { glob } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { type DatabaseMode, isLinkedWorktree } from "../../packages/db/src/local-database-names.ts";
 import { getPnpmCommand } from "../dev/process.mts";
 import { localSource, ownDevelopmentDatabaseUrl } from "./environment.mts";
@@ -185,7 +185,10 @@ export async function canCopy({
 
   const [applied, known] = await Promise.all([
     readAppliedMigrations(source),
-    readdir(join(worktree, "packages/db/src/migrations")),
+    Array.fromAsync(
+      glob("*/migration.sql", { cwd: join(worktree, "packages/db/src/migrations") }),
+      (file) => dirname(file),
+    ),
   ]);
 
   return applied.every((name) => known.includes(name));
