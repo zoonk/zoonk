@@ -129,6 +129,14 @@
 
           top: 1rem;
         }
+
+        /* The header scrolled away with the page, so this one takes the window. */
+        &:is(*, [data-slot="lesson-screen"] *) {
+          @variant keyboard-fills {
+            top: 0;
+            max-height: 100dvh;
+          }
+        }
       }
     }
   }

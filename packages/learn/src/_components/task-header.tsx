@@ -43,6 +43,7 @@ export function TaskHeader({ className, ...props }: Omit<React.ComponentProps<"d
     <div
       className={cn(
         "after:from-background relative z-40 shrink-0 border-b transition-colors after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:mt-px after:h-3 after:bg-linear-to-b after:to-transparent motion-reduce:transition-none",
+        "keyboard-fills:relative",
         scrolled ? "border-border" : "border-transparent",
         className,
       )}
