@@ -8,4 +8,5 @@ export type OwnPageWriteResult =
   | RefusedUsage
   | { change: OwnPageChange; status: "saved" }
   | { ids: string[]; status: "refused" }
-  | { status: "full" | "notFound" };
+  | { status: "full" }
+  | { status: "notFound" };

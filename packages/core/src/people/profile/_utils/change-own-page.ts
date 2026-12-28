@@ -1,12 +1,11 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
-import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
-import { getPersonCacheTag } from "../../../cache/tags";
 import { getSession } from "../../../users/get-session";
+import { expirePage, owePageNotice } from "../../publish/page-notice";
+import { type PageWord, checkPageWords } from "../../safety/check-page";
 import { type OwnPageWriteResult } from "../write-result";
 import { loadOwnPage } from "./own-page";
-import { type PageWord, checkShownWords } from "./public-edits";
 
 const MAX_CHECKS = 3;
 
@@ -59,16 +58,18 @@ async function runWrite({
     await lockLearner(tx, { userId });
     const result = await write({ tx, userId });
 
-    if (result.status !== "saved" || !result.shows) {
+    if (result.status !== "saved" || !result.changed || !(await isPublic({ tx, userId }))) {
       return result;
     }
 
-    const unchecked = result.shows.filter((word) => word.text && !checked.has(getKey(word)));
+    const shows = result.shows ?? [];
+    const unchecked = shows.filter((word) => word.text && !checked.has(getKey(word)));
 
-    if (unchecked.length > 0 && (await isPublic({ tx, userId }))) {
+    if (unchecked.length > 0) {
       throw new UncheckedWordsError(unchecked);
     }
 
+    await owePageNotice(tx, { userId });
     return result;
   });
 }
@@ -96,7 +97,7 @@ async function writeChecked({
     }
 
     const { words } = error;
-    const check = await checkShownWords({ userId, words });
+    const check = await checkPageWords({ userId, words });
 
     return check.status === "passed"
       ? writeChecked({
@@ -134,7 +135,7 @@ export async function changeOwnPage(write: Write): Promise<OwnPageWriteResult> {
   const { changed, id } = result;
 
   if (changed) {
-    revalidateCacheTags([getPersonCacheTag(userId)]);
+    await expirePage({ userId });
   }
 
   return { change: { changed, id, page: await loadOwnPage(userId) }, status: "saved" };

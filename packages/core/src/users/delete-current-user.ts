@@ -10,6 +10,9 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { headers } from "next/headers";
+import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { notifyPersonTags } from "../cache/revalidate-course-content";
+import { readPublicPageTags } from "../people/publish/page-notice";
 import { getSession } from "./get-session";
 
 type AccountDeletionAuthorization = {
@@ -129,6 +132,23 @@ async function logAccountDeletion(userId: string) {
   }
 }
 
+/**
+ * After the rows went, so no visit in between keeps a copy. A closed account can owe nothing, and
+ * every app looks at a page again within minutes, so a notice nobody got is only reported.
+ */
+async function closePageEverywhere(tags: string[]): Promise<void> {
+  if (tags.length === 0) {
+    return;
+  }
+
+  revalidateCacheTags(tags);
+  const { error } = await safeAsync(() => notifyPersonTags(tags));
+
+  if (error) {
+    reportFailure("Couldn't tell the other apps that an account's page closed", { error });
+  }
+}
+
 /** Permanently deletes the session's user through Better Auth's fresh-session checks and cleanup hooks. */
 export async function deleteCurrentUser({
   appleCredentials,
@@ -144,6 +164,8 @@ export async function deleteCurrentUser({
     return { appleAuthorizationRevoked: cleanup.appleAuthorizationRevoked };
   }
 
+  const pageTags = await readPublicPageTags(session.user.id);
+
   const authorization = await getAccountDeletionAuthorization({
     appleCredentials,
     emailCredentials,
@@ -156,7 +178,7 @@ export async function deleteCurrentUser({
       operation: () => auth.api.deleteUser({ body: {}, headers: authorization.headers }),
     });
 
-    await logAccountDeletion(session.user.id);
+    await Promise.all([logAccountDeletion(session.user.id), closePageEverywhere(pageTags)]);
 
     return {
       appleAuthorizationRevoked: getAppleAuthorizationRevocationResult({

@@ -96,6 +96,7 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.documentId;
     case "endWebPlusBesideStore":
       return "webPlus";
+    case "expirePersonPage":
     case "suggestProfileTools":
       return "profile";
     case "askToCancelSecondStorePlus":
