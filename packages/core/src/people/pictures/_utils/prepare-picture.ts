@@ -52,8 +52,9 @@ export async function preparePicture({
       .webp({ quality: QUALITY })
       .toBuffer();
 
+    // A small one is enlarged, since the check's fallback model can't read it otherwise.
     const forCheck = await sharp(stored)
-      .resize({ fit: "inside", height: CHECK_EDGE, width: CHECK_EDGE, withoutEnlargement: true })
+      .resize({ fit: "inside", height: CHECK_EDGE, width: CHECK_EDGE })
       .jpeg({ quality: QUALITY })
       .toBuffer();
 

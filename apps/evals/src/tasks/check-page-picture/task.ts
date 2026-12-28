@@ -22,7 +22,7 @@ async function readPicture({ file, svg }: PagePictureInput): Promise<Uint8Array>
 
 async function checkPicture({ model, ...input }: PagePictureInput & { model: string }) {
   const data = await sharp(await readPicture(input))
-    .resize({ fit: "inside", height: LONG_EDGE, width: LONG_EDGE, withoutEnlargement: true })
+    .resize({ fit: "inside", height: LONG_EDGE, width: LONG_EDGE })
     .flatten({ background: "white" })
     .jpeg({ quality: JPEG_QUALITY })
     .toBuffer();
