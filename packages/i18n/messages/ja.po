@@ -1074,7 +1074,7 @@ msgstr "間違えた問題があったため、{arg1}を学習計画に戻しま
 #. Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”. %1$s is the number.
 msgctxt "JjOjyA"
 msgid "{count, plural, one {Practice {arg1} mistake} other {Practice {arg1} mistakes}}"
-msgstr "{count, plural, other {{arg1}個のミスを練習}}"
+msgstr "{count, plural, other {間違いを{arg1}件練習する}}"
 
 msgctxt "Jjcds_"
 msgid "Manage in App Store"

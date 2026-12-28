@@ -47,6 +47,7 @@ internal fun MistakesTally(
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Readout(
                 if (open == 0L) fixedCount else stringResource(R.string.mistakes_to_fix_count, number),
