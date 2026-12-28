@@ -130,8 +130,8 @@ extension AppRoute {
     case .ownDomain: PersonDomainScreen()
     case .brands:
       BrandsScreen()
-    case .brand(let slug, let tab):
-      BrandScreen(slug: slug, tab: tab)
+    case .brand(let slug, let tab, let topic):
+      BrandScreen(slug: slug, tab: tab, topic: topic)
     case .product(let slug, let brandSlug, let tab):
       ProductScreen(slug: slug, brandSlug: brandSlug, tab: tab)
     case .brandCourse(let slug, let brandSlug):

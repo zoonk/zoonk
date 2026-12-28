@@ -92,6 +92,7 @@ enum AppLink: Equatable {
     if path.count == 4, path[0] == "b" {
       switch path[2] {
       case "products": return .route(.product(slug: path[3], brandSlug: path[1]))
+      case "topics": return .route(.brand(slug: path[1], topic: path[3]))
       case "courses": return .route(.brandCourse(slug: path[3], brandSlug: path[1]))
       case "jobs": return .route(.job(slug: path[3], brandSlug: path[1]))
       default: break
