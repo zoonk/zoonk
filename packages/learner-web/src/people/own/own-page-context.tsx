@@ -13,6 +13,7 @@ import { showPageAgainAction } from "./show-page-again-action";
 
 const CHECK_BRANDS_MS = 4000;
 const FAILED = { status: "failed" } as const;
+const ALL_SAVED = Promise.resolve(true);
 
 export type PageEdit = (page: OwnPage) => OwnPage;
 
@@ -47,7 +48,8 @@ export function OwnPageProvider({
 }) {
   const [refused, setRefused] = useState<readonly string[]>([]);
   const [held, setHeld] = useState<readonly HeldEdit[]>([]);
-  const saving = useRef(new Set<Promise<boolean>>());
+  // One that failed counts until the last one on its way is back: only then does the screen show it.
+  const saving = useRef(ALL_SAVED);
 
   usePoll({
     active:
@@ -74,15 +76,22 @@ export function OwnPageProvider({
   };
 
   const track = (request: Promise<OwnPageOutcome>) => {
-    const isSaved = safeAsync(() => request).then(({ data }) => data?.status === "saved");
-    saving.current.add(isSaved);
-    void isSaved.then(() => saving.current.delete(isSaved));
+    const earlier = saving.current;
+
+    const all = safeAsync(() => request).then(
+      async ({ data }) => (await earlier) && data?.status === "saved",
+    );
+
+    saving.current = all;
+
+    void all.then(() => {
+      if (saving.current === all) {
+        saving.current = ALL_SAVED;
+      }
+    });
   };
 
-  const untilSaved = async () => {
-    const results = await Promise.all(saving.current);
-    return results.every(Boolean);
-  };
+  const untilSaved = () => saving.current;
 
   return (
     <OwnPageContext
