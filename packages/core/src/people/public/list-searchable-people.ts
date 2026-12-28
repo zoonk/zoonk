@@ -18,7 +18,7 @@ export async function listSearchablePeople({
 }: {
   limit: number;
 }): Promise<SearchablePerson[]> {
-  "use cache: remote";
+  "use cache";
   cacheLife("days");
   cacheTag(PEOPLE_LIST_CACHE_TAG);
 

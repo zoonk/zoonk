@@ -3,11 +3,11 @@
 import { type OwnPage } from "@zoonk/core/people/profile/contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { EditSheet } from "./edit-sheet";
 import { removePageRowAction, savePageProjectAction } from "./own-page-actions";
 import { useOwnPage, usePageSave } from "./own-page-context";
-import { sendPicture } from "./page-picture-request";
+import { sendPicture, uploadPicture } from "./page-picture-request";
 import { type ProjectDraft, ProjectFields } from "./project-fields";
 import { ProjectPictureField } from "./project-picture-field";
 import { showPageAgainAction } from "./show-page-again-action";
@@ -50,6 +50,13 @@ export function ProjectSheet({
   const [isSending, startSending] = useTransition();
   const id = useRowId(project?.id);
   const { file, preview, setFile } = usePickedFile();
+  const uploading = useRef<Promise<string | null> | null>(null);
+
+  // It's sent while they fill in the rest, so saving waits only for its check.
+  const pickFile = (picked: File | null) => {
+    uploading.current = picked && uploadPicture(picked);
+    setFile(picked);
+  };
 
   // A project keeps its first save when its picture then fails, so the next press changes it.
   const isNew = !page.projects.some((row) => row.id === id);
@@ -71,9 +78,14 @@ export function ProjectSheet({
 
     startSending(async () => {
       const { data } = await safeAsync(() =>
-        sendPicture({ file, path: `/v1/me/page/projects/${id}/picture` }),
+        sendPicture({
+          file,
+          path: `/v1/me/page/projects/${id}/picture`,
+          uploading: uploading.current,
+        }),
       );
 
+      uploading.current = null;
       const outcome = data ?? "failed";
       showPictureOutcome(outcome);
 
@@ -137,7 +149,7 @@ export function ProjectSheet({
     >
       <ProjectPictureField
         imageUrl={project?.imageUrl ?? null}
-        onPick={setFile}
+        onPick={pickFile}
         preview={preview}
       />
       <ProjectFields draft={draft} isWrongLink={isWrongLink} onChange={change} />
