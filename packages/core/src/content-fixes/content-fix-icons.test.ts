@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
-import { db, foundRow } from "@zoonk/db";
+import { type LessonIcon, db, foundRow, tables } from "@zoonk/db";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { lessonIconFixture, playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { drawnIcon, drawnImage } from "../library/icons/_test-utils/icon-images";
 import {
-  applyChanges,
   applyFix,
   proposeFix,
   proposedFix,
@@ -14,7 +15,6 @@ import {
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { drawFixIcon, listPendingFixMedia, recordFixMedia } from "./prepare-content-fix-media";
-import { proposeContentFix } from "./propose-content-fix";
 
 const reason = "The picture doesn't show what its name says.";
 
@@ -27,6 +27,37 @@ function readIcon(id: string) {
   return db.query.lessonIcons.findFirst({ where: { id } }).then(foundRow);
 }
 
+/** A lesson whose drawing keeps the icon's id, and one on a tool, which only names it. */
+async function lessonsShowing({ id, name }: LessonIcon): Promise<string[]> {
+  const [drawn, onTool] = await Promise.all([libraryLessonFixture(), libraryLessonFixture()]);
+
+  await Promise.all([
+    db
+      .insert(tables.lessonDrawings)
+      .values({
+        book: {},
+        generatedAt: new Date(),
+        icons: { [name]: id },
+        lessonId: drawn.id,
+        model: "test",
+        program: "",
+        promptVersion: "test",
+        runId: "test",
+        words: {},
+      }),
+    libraryStepFixture({
+      content: {
+        drawn: { kind: "uses", rows: [{ does: "Rises", icon: name, name: "Bread" }], text: "Air" },
+        text: "Air",
+        title: "Where bubbles are",
+      },
+      lessonId: onTool.id,
+    }),
+  ]);
+
+  return [drawn.id, onTool.id];
+}
+
 describe("lesson icon fixes", () => {
   it("draws an icon again from its name and tags, brings it to the lessons that show it once approved, and a revert puts the old drawing back", async () => {
     const icon = await lessonIconFixture({ name: uniqueName("bubble") });
@@ -36,6 +67,7 @@ describe("lesson icon fixes", () => {
       steps: ["explanation"],
     });
 
+    const others = await lessonsShowing(icon);
     await signInProposer();
 
     const fix = await proposeFix({
@@ -43,7 +75,9 @@ describe("lesson icon fixes", () => {
       reason,
     });
 
-    expect(fix.effects).toStrictEqual([{ kind: "lessonsUpdated", lessonIds: [lesson.id] }]);
+    expect(fix.effects).toStrictEqual([
+      { kind: "lessonsUpdated", lessonIds: [lesson.id, ...others].toSorted() },
+    ]);
 
     const [need] = await listPendingFixMedia(fix.id);
 
@@ -87,34 +121,5 @@ describe("lesson icon fixes", () => {
       smallUrl: icon.smallUrl,
       url: icon.url,
     });
-  });
-
-  it("renames an icon whose picture is right, which frees its old name, but never to another's or while it's redrawn", async () => {
-    const [wing, taken] = await Promise.all([
-      lessonIconFixture({ name: uniqueName("wing") }),
-      lessonIconFixture({ name: uniqueName("tail") }),
-    ]);
-
-    const rename = (name: string) => ({ id: wing.id, model: "LessonIcon", set: { name } });
-
-    await signInProposer();
-
-    await expect(
-      proposeContentFix({ changes: [rename(taken.name)], reason }),
-    ).resolves.toStrictEqual({
-      message: `Another icon has this name: ${taken.id}.`,
-      status: "invalid",
-    });
-
-    const name = `airplane ${wing.name}`;
-    const redraw = { id: wing.id, model: "LessonIcon", redraw: true };
-
-    await expect(
-      proposeContentFix({ changes: [rename(name), redraw], reason }),
-    ).resolves.toMatchObject({ status: "invalid" });
-
-    await applyChanges([rename(name)], reason);
-
-    await expect(readIcon(wing.id)).resolves.toMatchObject({ name, url: wing.url });
   });
 });

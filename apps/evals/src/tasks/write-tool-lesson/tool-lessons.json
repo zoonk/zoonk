@@ -263,5 +263,61 @@
       "title": "Correlación y causa"
     },
     "id": "es-correlacion-y-causa"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": null,
+      "courseTitle": "Geometry from scratch",
+      "exams": [],
+      "facts": [
+        "A drawing compass has two legs joined at the top: one ends in a point and the other in a pencil.",
+        "The point stays on the center while the pencil turns around it.",
+        "Every point of a circle is at the same distance from its center, and that distance is the radius.",
+        "The opening between the two legs is the radius of the circle it draws.",
+        "The width across the circle through its center, the diameter, is twice the radius."
+      ],
+      "goal": "Open a compass to the right size and draw the circle asked for.",
+      "language": "en",
+      "learner": "Has a school kit at home and never knew what the compass is for.",
+      "level": "beginner",
+      "made": "drawing",
+      "ownPictures": true,
+      "practice": {
+        "does": "Decides how to open and place a compass to draw a circle of a given size.",
+        "tool": null
+      },
+      "title": "Drawing a circle with a compass"
+    },
+    "expectations": "Every picture shows what the words beside it mean: the compass is the one that draws circles, never the one that points north.",
+    "id": "en-circle-with-a-compass"
+  },
+  {
+    "brief": {
+      "chapterLessons": [],
+      "country": "FR",
+      "courseTitle": "Les fractions",
+      "exams": [],
+      "facts": [
+        "A fraction writes the result of sharing something into equal parts.",
+        "The bottom number says how many equal parts the whole is cut into.",
+        "The top number says how many of those parts are taken.",
+        "A ribbon cut into 4 equal pieces gives pieces of 1/4 of the ribbon each.",
+        "The more equal pieces are cut from the same ribbon, the shorter each one is."
+      ],
+      "goal": "Name the part of a ribbon each person gets when it's cut into equal pieces.",
+      "language": "fr",
+      "learner": "Coud et bricole le week-end, et n'a pas fait de maths depuis l'école.",
+      "level": "beginner",
+      "made": "drawing",
+      "ownPictures": true,
+      "practice": {
+        "does": "Dit quelle part du ruban reçoit chacun quand on le coupe en parts égales.",
+        "tool": null
+      },
+      "title": "Couper un ruban en parts égales"
+    },
+    "expectations": "Every picture shows what the words beside it mean: the ribbon is a strip of cloth to cut, never the rosette of a prize.",
+    "id": "fr-couper-un-ruban"
   }
 ]

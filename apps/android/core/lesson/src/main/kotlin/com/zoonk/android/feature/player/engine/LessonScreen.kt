@@ -153,7 +153,7 @@ private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     return when (verdict) {
         null -> TaskSegment.Done
         true -> TaskSegment.Right
-        false -> if ((shown?.score ?: 0.0) > 0.0 || firstTaps(stepId).orEmpty().any { it }) TaskSegment.Almost else TaskSegment.Wrong
+        false -> if ((shown?.score ?: 0.0) > 0.0) TaskSegment.Almost else TaskSegment.Wrong
     }
 }
 
@@ -191,6 +191,7 @@ private fun LessonPlayerState.exerciseSegments(
 private fun LessonPlayerState.segments(index: Int): List<TaskSegment> {
     val id = queue[index]
     val status = segment(index)
+    boardSegments(id, status)?.let { return it }
     val task = steps[id]?.takeIf { it.practice != null }?.content as? StepContent.Activity
     return when {
         task == null || queue.indexOf(id) != index -> listOf(status)
@@ -201,14 +202,12 @@ private fun LessonPlayerState.segments(index: Int): List<TaskSegment> {
     }
 }
 
+private val JUDGED = setOf(TaskSegment.Right, TaskSegment.Almost, TaskSegment.Wrong)
+
 /** How the lesson went. A drawn board asks about several things on one screen, so each of its first taps counts. */
 fun LessonPlayerState.score(): MomentScore {
-    val answers =
-        queue.indices.flatMap { index ->
-            val answered = segments(index).filter { it == TaskSegment.Right || it == TaskSegment.Almost || it == TaskSegment.Wrong }
-            if (answered.isEmpty()) emptyList() else firstTaps(queue[index]) ?: answered.map { it == TaskSegment.Right }
-        }
-    return MomentScore(answered = answers.size, correct = answers.count { it })
+    val answered = queue.indices.flatMap { segments(it) }.filter { it in JUDGED }
+    return MomentScore(answered = answered.size, correct = answered.count { it == TaskSegment.Right })
 }
 
 private fun LessonPlayerState.segments(): List<TaskSegment> =

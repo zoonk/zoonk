@@ -45,6 +45,11 @@ const MOVES_ON_PURPOSE: readonly {
     reason: "a wrong ending stays in its cell, struck through, with the right form under it",
     within: "tbody td:last-child",
   },
+  {
+    entries: /^drawn-board$/u,
+    reason: "on a phone the endings share the room over the bar, so none is under it once it grows",
+    within: "[data-slot=drawn-board]",
+  },
 ];
 
 const BOARD = "[data-slot=activity-canvas]";

@@ -1,5 +1,6 @@
 import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
+import { LIBRARY_PICTURES } from "@zoonk/ai/tasks/drawn-lesson/library-pictures";
 import { type IconCandidate } from "@zoonk/ai/tasks/icons/icon-match";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import {
@@ -51,6 +52,11 @@ export async function searchIconCandidates(need: IconNeed): Promise<IconCandidat
 
 export type IconClaim = { claimed: boolean; iconId: string; need: IconNeed };
 
+/** A name every lesson's writer is offered, with no words of the lesson's own. */
+function isOffered({ name, searchWords }: IconNeed): boolean {
+  return searchWords.length === 0 && LIBRARY_PICTURES.has(name);
+}
+
 /**
  * Internal workflow bridge: inserts a running row for each new name, and only the run whose insert
  * won draws it, including after a retry of its claim step; the others link the row as it is, and
@@ -58,8 +64,8 @@ export type IconClaim = { claimed: boolean; iconId: string; need: IconNeed };
  * the name without an icon, as a failed draw does: no run takes the claim over or waits for it.
  *
  * Every lesson shares the library, with each icon's name, words and drawing at a public address. A
- * private lesson only takes from it: a name read from its screens could tell what its learner or
- * team works on.
+ * private lesson adds only names every lesson is offered: any other, read from its screens, could
+ * tell what its learner or team works on.
  */
 export async function claimLessonIcons({
   needs,
@@ -71,11 +77,13 @@ export async function claimLessonIcons({
   readers: PrivateTo;
   runId: string;
 }): Promise<IconClaim[]> {
-  if (!getPrivateReaderId(readers) && needs.length > 0) {
+  const added = getPrivateReaderId(readers) ? needs.filter((need) => isOffered(need)) : needs;
+
+  if (added.length > 0) {
     await db
       .insert(tables.lessonIcons)
       .values(
-        needs.map((need) => ({
+        added.map((need) => ({
           name: need.name,
           runId,
           status: "running" as const,

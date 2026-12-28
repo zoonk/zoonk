@@ -1,26 +1,24 @@
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
-import { answersOnTouch, isHandsOn, isShownFirst } from "../activities/_utils/hands-on-tools";
+import { answersOnTouch, isHandsOn } from "../activities/_utils/hands-on-tools";
 import { practiceReady } from "../activities/_utils/practice-controls";
-import { partSegments, readPlayWork } from "../activities/play/play-progress";
 import { awaitsDrawnPlay, getFirstTaps, isDrawnBoard } from "./_utils/drawn-steps";
-import { showAttemptAt } from "./_utils/lesson-attempts";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
 import { continueStopsAt } from "./_utils/lesson-flow";
 import { getHyperdriveStreak } from "./_utils/lesson-hyperdrive";
-import { exerciseDraft, practicePlace } from "./_utils/lesson-place";
+import { practicePlace } from "./_utils/lesson-place";
 import {
   type ExplainingStep,
   getExplanationsAfter,
   getQuickCheckQueue,
   isQuestionStep,
   isReadStep,
-  isSolution,
 } from "./_utils/lesson-steps";
 import { getStruggleOffer } from "./_utils/lesson-struggle";
 import { hasText, isAnswerReady } from "./_utils/ready-answer";
+import { getHeaderSegments } from "./lesson-header-segments";
 import { type LessonPlayerState, getCurrentStep } from "./lesson-player-state";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 
@@ -259,60 +257,6 @@ export function getSegments(state: LessonPlayerState): TaskSegment[] {
   });
 
   return endsOnMap(state) ? [...screens, getMapSegment(state)] : screens;
-}
-
-/** The work is one segment and its result lands on it, and a set played on an instrument one for each of its parts. */
-function exerciseSegments(
-  state: LessonPlayerState,
-  step: Extract<PlayableLibraryStep, { kind: "activity" }>,
-  segment: TaskSegment,
-): TaskSegment[] {
-  if (!step.score) {
-    return [segment];
-  }
-
-  const { parts } = step.score;
-
-  return segment === "current"
-    ? partSegments({ current: readPlayWork(exerciseDraft(state, step.id)?.work)?.part ?? 0, parts })
-    : parts.map(() => segment);
-}
-
-export function getHeaderSegments(
-  state: LessonPlayerState,
-  segments: TaskSegment[],
-): TaskSegment[] {
-  return segments.flatMap((segment, index): TaskSegment | TaskSegment[] => {
-    const id = state.queue[index];
-    const step = id && state.steps[id];
-
-    if (segment === "wrong" && id && isSolution(showAttemptAt(state, index).answers[id])) {
-      return "done";
-    }
-
-    if (
-      !step ||
-      step.kind !== "activity" ||
-      !step.content.practice ||
-      state.queue.indexOf(step.id) !== index
-    ) {
-      return segment;
-    }
-
-    const exercise = exerciseSegments(state, step, segment);
-
-    if (!isShownFirst(step.content, state.steps)) {
-      return exercise;
-    }
-
-    if (segment === "ahead") {
-      return ["ahead", ...exercise];
-    }
-
-    return segment === "current" && practicePlace(state, step)?.view === "bridge"
-      ? ["current", ...exercise.map(() => "ahead" as const)]
-      : ["done", ...exercise];
-  });
 }
 
 function getProgress(segments: TaskSegment[]): LessonScreen["progress"] {

@@ -195,7 +195,7 @@ async function loadPictures(changes: readonly StoredChange[]) {
     ),
   ];
 
-  const renamedIcons = changes.flatMap((change) =>
+  const rewordedIcons = changes.flatMap((change) =>
     change.model === "LessonIcon" && change.op === "set" ? [change.id] : [],
   );
 
@@ -206,10 +206,10 @@ async function loadPictures(changes: readonly StoredChange[]) {
           where: { id: { in: [...ids] } },
         })
       : [],
-    renamedIcons.length > 0
+    rewordedIcons.length > 0
       ? db.query.lessonIcons.findMany({
           columns: { id: true, url: true },
-          where: { id: { in: renamedIcons } },
+          where: { id: { in: rewordedIcons } },
         })
       : [],
   ]);

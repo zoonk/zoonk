@@ -238,24 +238,43 @@ struct DrawnLessonTests {
     #expect(try reopened(state, steps: [watch]).hasPlayed(watch.id))
   }
 
-  @Test func aBoardWithOneMissedFirstTapIsAlmostRightAndCountsTheRest() throws {
-    let given = try board()
-    let step = given.step
-    var placing = given.placing
-    let first = try #require(placing.inHand)
-    _ = placing.tap(try #require(placing.situations.first { $0.groupId != first.groupId }).groupId)
-    while let situation = placing.inHand { _ = placing.tap(situation.groupId) }
-
+  @Test func eachSituationHasASegmentJudgedByItsFirstTap() throws {
+    var (step, placing) = try board()
+    let (first, wrong) = try missable(placing)
+    let ahead = placing.situations.count - 1
     var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    #expect(state.segments == [.current] + Array(repeating: .ahead, count: ahead))
+
+    _ = placing.tap(wrong)
+    state.editPractice(work: placing.draft)
+    #expect(state.segments.first == .current, "it's still being asked")
+
+    _ = placing.tap(first.groupId)
+    state.editPractice(work: placing.draft)
+    let halfway = [.wrong, .current] + Array(repeating: TaskSegment.ahead, count: ahead - 1)
+    #expect(state.segments == halfway)
+    #expect(try reopened(state, steps: [step]).segments == halfway)
+
+    while let situation = placing.inHand { _ = placing.tap(situation.groupId) }
+    state.editPractice(work: placing.draft)
     let answer = LessonAnswer.activity(try #require(placing.answer))
     state.select(answer, for: step.id)
     let grade = try #require(LessonGrading.grade(answer, step: step, locale: .current))
     state.resolve(step.id, result: LessonStepResult(grade), counts: true)
 
-    #expect(state.segments.first == .almost)
+    #expect(state.segments == [.wrong] + Array(repeating: .right, count: ahead))
     let score = state.score
-    #expect(score.correct == placing.situations.count - 1)
+    #expect(score.correct == ahead)
     #expect(score.answered == placing.situations.count)
+  }
+
+  @Test func onlyPicturesThatAreAllWideAreLong() {
+    let wide = DrawingArea(x: 0, y: 0, width: 260, height: 100)
+    let tall = DrawingArea(x: 0, y: 0, width: 250, height: 100)
+
+    #expect([wide, wide].areLong)
+    #expect(![wide, tall].areLong)
+    #expect(![DrawingArea]().areLong)
   }
 
   @Test func aDrawingTellsWhatComesOutOnlyOnceItHasRun() throws {

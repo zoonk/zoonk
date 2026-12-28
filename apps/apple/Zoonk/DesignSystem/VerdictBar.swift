@@ -161,11 +161,7 @@ private struct VerdictLineLayout: Layout {
   func placeSubviews(
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
-    for (subview, frame) in zip(subviews, plan(width: bounds.width, subviews).frames) {
-      subview.place(
-        at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-        anchor: .topLeading, proposal: ProposedViewSize(frame.size))
-    }
+    subviews.place(at: plan(width: bounds.width, subviews).frames, in: bounds)
   }
 
   private func plan(width proposed: CGFloat?, _ subviews: Subviews) -> Plan {

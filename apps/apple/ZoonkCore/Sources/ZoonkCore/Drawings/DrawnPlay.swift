@@ -160,7 +160,7 @@ public struct DrawnPlacing: Equatable, Sendable {
   public private(set) var landed: Int
   /// Where the one in hand was tapped that isn't its place, the last one last.
   public private(set) var tried: [String] = []
-  private var firstTaps: [String: String] = [:]
+  private(set) var firstTaps: [String: String] = [:]
 
   /// What a draft keeps of it, as main writes it.
   private struct Progress: Codable {
