@@ -42,3 +42,15 @@ export function getPersonSiteAddress(username: string): PageAddress | null {
   const host = toPersonHost(username);
   return host ? { label: host, url: `https://${host}` } : null;
 }
+
+/** Both addresses of a username as someone types it, cut around the name. */
+export function splitPersonAddresses(username: string) {
+  const { label } = getPersonAddress(username);
+  const host = toPersonHost(username);
+  const nameEnd = host?.indexOf(".") ?? 0;
+
+  return {
+    page: { before: label.slice(0, label.length - username.length), name: username },
+    site: host ? { after: host.slice(nameEnd), name: host.slice(0, nameEnd) } : null,
+  };
+}

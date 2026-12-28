@@ -3,7 +3,6 @@
 import { AuthField, AuthForm, AuthStatus, AuthSubmit } from "@/components/auth-form";
 import { isNameChangeTooLong } from "@zoonk/auth/name-rules";
 import { useUsernameAvailability } from "@zoonk/core/auth/hooks/use-username-availability";
-import { UsernameField } from "@zoonk/learn/account/username-field";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
@@ -12,6 +11,7 @@ import { useExtracted } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useId, useState } from "react";
 import { type SetupState, setupProfileAction } from "./actions";
+import { SetupUsername } from "./setup-username";
 
 export function SetupProfileForm({
   defaultName,
@@ -80,7 +80,7 @@ export function SetupProfileForm({
       </AuthField>
 
       {suggestedUsername !== null && (
-        <UsernameField
+        <SetupUsername
           onChange={setUsername}
           savedUsername={suggestedUsername}
           status={usernameStatus}
