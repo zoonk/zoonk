@@ -44,8 +44,11 @@ export function AddAdult({
         change(
           () =>
             addGuardianAction({
-              adult: { familyName: familyName.trim() || null, givenName },
-              contact: address.trim() ? { address, language } : null,
+              adult: {
+                contact: address.trim() ? { address, language } : null,
+                familyName: familyName.trim() || null,
+                givenName,
+              },
               getsMessages: true,
               mayPickUp: false,
               maySee: true,

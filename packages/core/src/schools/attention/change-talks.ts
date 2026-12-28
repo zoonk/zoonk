@@ -215,7 +215,7 @@ export const tickTalk = defineSchoolChange({
     }
 
     const pressed = own.filter(
-      (one) => one.nextStep === nextStep && (one.lookAgainOn === null) === isDone,
+      (one) => one.nextStep === nextStep && (one.lookAgainOn === null || isForDay(one)) === isDone,
     );
 
     if (pressed.length === 0) {

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { foundRow } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -93,28 +94,36 @@ describe("the families of a class", { timeout: 60_000 }, () => {
 
     await expect(readHears()).resolves.toStrictEqual({ onList: [], onPage: [] });
 
-    const adult = {
-      adult: { familyName: "Cruz", givenName: "Dora" },
+    const addDora = (address: string) => ({
+      adult: { contact: { address }, familyName: "Cruz", givenName: "Dora" },
       getsMessages: true,
       mayPickUp: false,
       maySee: true,
       personId,
       relation: "mother",
-    };
+    });
 
     // An address nobody can read adds nobody.
-    await expect(
-      changeSchool(addGuardian, { ...adult, contact: { address: "dora at home" } }),
-    ).resolves.toMatchObject({ reason: "unreadable", status: "refused" });
-
-    await changeSchool(addGuardian, {
-      ...adult,
-      contact: { address: `${randomUUID()}@example.com` },
+    await expect(changeSchool(addGuardian, addDora("dora at home"))).resolves.toMatchObject({
+      reason: "unreadable",
+      status: "refused",
     });
+
+    const address = `${randomUUID()}@example.com`;
+    await changeSchool(addGuardian, addDora(address));
 
     await expect(readHears()).resolves.toStrictEqual({
       onList: ["Dora Cruz"],
       onPage: ["Dora Cruz"],
     });
+
+    // The history says whose messages now go where.
+    const { after } = await school.within((db) =>
+      db.query.schoolHistories
+        .findFirst({ orderBy: { createdAt: "desc" }, where: { capability: "addGuardian" } })
+        .then(foundRow),
+    );
+
+    expect(after).toMatchObject({ contact: { address, channel: "email" } });
   });
 });

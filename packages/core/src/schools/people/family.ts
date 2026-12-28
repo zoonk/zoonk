@@ -2,11 +2,10 @@ import { type Filter, asc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { type SchoolsDb } from "../access/in-schools";
 import { NAME_PARTS } from "../day/shown-name";
-import { readEmails, readPhones } from "../imports/read-contacts";
 import { liveRole } from "../roles/role-rules";
 import { readHomeAddress } from "./home-address";
+import { keepContact } from "./keep-contact";
 import { toShownName } from "./list-people";
 import { toNameFields } from "./person-fields";
 import { listPersonIds } from "./person-ids";
@@ -148,46 +147,18 @@ export const changeCustody = defineSchoolChange({
 
 const MAX_ADDRESS = 200;
 
-/** Writes how to reach an adult, as the school's country writes phones, or uses again what was stopped. */
-async function keepContact({
-  address,
-  db,
-  language,
-  personId,
-  place,
-}: {
-  address: string;
-  db: SchoolsDb;
-  language: string | null;
-  personId: string;
-  place: string;
-}) {
-  const [found] = [...readEmails(address), ...readPhones({ place, text: address }).contacts];
-
-  if (!found) {
-    return refuse("unreadable");
-  }
-
-  // The child would open their family's page with it.
-  if (await isChildsEmail(db, { address: found.address, adultId: personId })) {
-    return refuse("studentEmail");
-  }
-
-  const key = { ...found, personId };
-
-  await db
-    .insert(tables.contacts)
-    .values({ ...key, language })
-    .onConflictDoNothing();
-
-  return foundRow(
-    await db
-      .update(tables.contacts)
-      .set({ returnedAt: null, stoppedAt: null, ...(language && { language }) })
-      .where(matching.contacts(key))
-      .returning(),
-  );
-}
+/** Somebody the school doesn't have yet, with how to reach them for whoever keeps that too. */
+const newAdultSchema = z.strictObject({
+  contact: z
+    .strictObject({
+      address: z.string().trim().min(1).max(MAX_ADDRESS),
+      language: z.string().min(2).max(10).nullable().default(null),
+    })
+    .nullable()
+    .default(null),
+  familyName: name.nullable().default(null),
+  givenName: name,
+});
 
 /** Another adult for a child: someone the school has, such as a brother's mother, or someone new. */
 export const addGuardian = defineSchoolChange({
@@ -195,24 +166,16 @@ export const addGuardian = defineSchoolChange({
   area: "custody",
   input: onChild.extend({
     ...custodySchema.shape,
-    adult: z.union([
-      z.strictObject({ id: uuidSchema() }),
-      z.strictObject({ familyName: name.nullable().default(null), givenName: name }),
-    ]),
-    /** Their phone or email, for whoever keeps those too. */
-    contact: z
-      .strictObject({
-        address: z.string().trim().min(1).max(MAX_ADDRESS),
-        language: z.string().min(2).max(10).nullable().default(null),
-      })
-      .nullable()
-      .default(null),
+    adult: z.union([z.strictObject({ id: uuidSchema() }), newAdultSchema]),
     relation,
   }),
   name: "addGuardian",
   output: z.object({ adultId: z.string() }),
-  run: async ({ db, may, reach, school }, { adult, contact, personId, ...custody }) => {
-    if (contact && !may("change", "contacts")) {
+  run: async ({ db, may, reach, school }, { adult, personId, ...custody }) => {
+    // Somebody the school has gets a phone or an email on their own page, by whoever may change it there.
+    const newContact = "id" in adult ? null : adult.contact;
+
+    if (newContact && !may("change", "contacts")) {
       return refuse("notYours");
     }
 
@@ -222,7 +185,13 @@ export const addGuardian = defineSchoolChange({
         : foundRow(
             await db
               .insert(tables.schoolPeople)
-              .values(toNameFields({ ...adult, calledName: null }))
+              .values(
+                toNameFields({
+                  calledName: null,
+                  familyName: adult.familyName,
+                  givenName: adult.givenName,
+                }),
+              )
               .returning(),
           );
 
@@ -238,9 +207,15 @@ export const addGuardian = defineSchoolChange({
           .onConflictDoNothing()
       ).rowCount ?? 0;
 
-    if (contact) {
-      await keepContact({ ...contact, db, personId: known.id, place: school.place });
-    }
+    const kept =
+      newContact &&
+      (await keepContact({ ...newContact, db, personId: known.id, place: school.place }));
+
+    const contact = kept && {
+      address: kept.address,
+      channel: kept.channel,
+      language: kept.language,
+    };
 
     // This adult's email is what the child logs in with. Only somebody who knows them says whose it is.
     if ((await listSharedEmails(db, personId)).length > 0) {
@@ -248,7 +223,11 @@ export const addGuardian = defineSchoolChange({
     }
 
     return count === 1
-      ? { after: { ...custody, adultId: known.id }, before: null, output: { adultId: known.id } }
+      ? {
+          after: { ...custody, adultId: known.id, ...(contact && { contact }) },
+          before: null,
+          output: { adultId: known.id },
+        }
       : refuse("alreadyThere");
   },
   target,
