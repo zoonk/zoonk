@@ -164,6 +164,12 @@ const LAB: LabVariant[] = [
   { app: "sites", cache: false, env: { ...NOTHING, LAB_EXP: '{"turbopackSourceMaps":false}', LAB_TOP: '{"enablePrerenderSourceMaps":false}' }, label: "nothing-no-maps" },
   { app: "sites", cache: true, env: { LAB_MODE: "today" }, label: "today" },
   ...["main", "api", "admin", "brands"].flatMap(both),
+  ...["main", "api"].map((app) => ({
+    app,
+    cache: false,
+    env: { LAB_MODE: "today", LAB_TOP: '{"productionBrowserSourceMaps":true}' },
+    label: "release-from-nothing",
+  })),
 ];
 
 async function deployApp({

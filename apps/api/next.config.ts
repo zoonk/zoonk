@@ -142,6 +142,7 @@ const DRAWING_RUNTIME = [
 ];
 
 const nextConfig: NextConfig = {
+  ...JSON.parse(process.env.LAB_TOP ?? "{}"),
   cacheComponents: true,
   cacheLife: appCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",

@@ -102,6 +102,7 @@ const learner = createLearnerNextConfig({ app: "main" });
 
 const nextConfig: NextConfig = {
   ...learner.nextConfig,
+  ...JSON.parse(process.env.LAB_TOP ?? "{}"),
   cacheLife: mainCatalogCacheLife,
   experimental: {
     ...learner.nextConfig.experimental,
