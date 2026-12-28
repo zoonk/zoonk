@@ -83,7 +83,11 @@ test("a visitor finds a course by a few words or by its topic, whose address can
   await Promise.all([
     addCourse(company, { title: "Stop a lamp that flickers", topicId: wall.id }),
     ...["one", "two", "three", "four", "five", "six", "seven"].map((name) =>
-      addCourse(company, { title: `Hang lamp ${name}`, topicId: ceiling.id }),
+      addCourse(company, {
+        line: "A hook holds more than a nail.",
+        title: `Hang lamp ${name}`,
+        topicId: ceiling.id,
+      }),
     ),
   ]);
 

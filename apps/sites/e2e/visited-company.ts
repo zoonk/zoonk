@@ -32,10 +32,17 @@ export async function addCourse(
   }: Pick<Awaited<ReturnType<typeof visitedCompany>>, "organizationId" | "product">,
   {
     hiddenAt = null,
+    line = "A loose wire flickers, not the bulb.",
     title = "Hang a lamp that never flickers",
     topic,
     topicId,
-  }: { hiddenAt?: Date | null; title?: string; topic?: string; topicId?: string } = {},
+  }: {
+    hiddenAt?: Date | null;
+    line?: string;
+    title?: string;
+    topic?: string;
+    topicId?: string;
+  } = {},
 ) {
   const onTopic = topic ? await brandTopicFixture({ organizationId, words: { en: topic } }) : null;
 
@@ -61,7 +68,7 @@ export async function addCourse(
       hiddenAt,
       kind: "idea",
       language: "en",
-      line: "A loose wire flickers, not the bulb.",
+      line,
       plan: [{ does: null, title: "Find the loose wire" }],
       position: 0,
       productId: product.id,
