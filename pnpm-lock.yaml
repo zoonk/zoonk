@@ -1155,6 +1155,9 @@ importers:
       '@zoonk/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@zoonk/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
