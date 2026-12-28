@@ -29,7 +29,17 @@ const newId = uuidSchema().meta({
   description: "An id the client makes, so sending it twice adds it once",
 });
 
-const contactSchema = z.union([z.literal(""), z.email(), httpsUrlSchema]);
+function isContact(value: string): boolean {
+  return !value || z.email().safeParse(value).success || httpsUrlSchema.safeParse(value).success;
+}
+
+const contactSchema = z
+  .string()
+  .trim()
+  .max(PAGE_TEXT_LIMITS.contact)
+  .refine((value) => isContact(value), {
+    error: "must be an email address or a web address that starts with https://",
+  });
 
 export const pageDetailsInputSchema = z
   .object({

@@ -73,6 +73,8 @@ import { newsletterPaths } from "./paths/newsletter";
 import { onboardingPaths } from "./paths/onboarding";
 import { onboardingMissionPaths } from "./paths/onboarding-missions";
 import { ownMindMapPaths } from "./paths/own-mind-maps";
+import { ownPagePaths } from "./paths/own-page";
+import { peoplePaths } from "./paths/people";
 import { placementPaths } from "./paths/placement";
 import { planAdvicePaths } from "./paths/plan-advice";
 import { planChangedSincePaths } from "./paths/plan-changed-since";
@@ -223,6 +225,8 @@ const paths = withOperationDefaultsForPaths({
   ...libraryMindMapPaths,
   ...tagPaths("Mind maps", ownMindMapPaths),
   ...sharedMindMapPaths,
+  ...tagPaths("People", ownPagePaths),
+  ...tagPaths("People", peoplePaths),
   ...tagPaths("Learner", savedLessonPaths),
   ...tagPaths("Learner", skillOutlinePaths),
   ...tagPaths("Mistakes", mistakePaths),

@@ -3,10 +3,8 @@ import { type TransactionClient, db } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getPersonCacheTag } from "../../../cache/tags";
-import { type RefusedUsage } from "../../../entitlements/contract";
 import { getSession } from "../../../users/get-session";
-import { type OwnPageChange } from "../contract";
-import { type OwnPageRefusal } from "../get-own-page";
+import { type OwnPageWriteResult } from "../write-result";
 import { loadOwnPage } from "./own-page";
 import { type PageWord, checkShownWords } from "./public-edits";
 
@@ -18,13 +16,6 @@ const MAX_CHECKS = 3;
  */
 export type PageWrite =
   | { changed: boolean; id: string | null; shows?: PageWord[]; status: "saved" }
-  | { status: "full" | "notFound" };
-
-export type OwnPageWriteResult =
-  | OwnPageRefusal
-  | RefusedUsage
-  | { change: OwnPageChange; status: "saved" }
-  | { ids: string[]; status: "refused" }
   | { status: "full" | "notFound" };
 
 export type PageWriter = { tx: TransactionClient; userId: string };

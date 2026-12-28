@@ -8,7 +8,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { getPublicPerson } from "../public/get-public-person";
-import { type OwnPageWriteResult } from "./_utils/change-own-page";
 import { checkShownWords } from "./_utils/public-edits";
 import { getInterestSuggestions } from "./get-interest-suggestions";
 import { getOwnPage } from "./get-own-page";
@@ -22,6 +21,7 @@ import { addPageRole, savePageRole } from "./roles";
 import { saveOwnPageDetails } from "./save-details";
 import { addPageSkill, savePageSkill } from "./skills";
 import { setPageVisibility } from "./visibility";
+import { type OwnPageWriteResult } from "./write-result";
 
 /** What checks words is a model, which these tests don't run. */
 vi.mock("./_utils/public-edits", () => ({ checkShownWords: vi.fn() }));
