@@ -7,11 +7,11 @@ import { personFixture } from "@zoonk/testing/fixtures/people";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { OWN_JOB, hiddenJobFixture } from "../../_test-utils/own-job-fixture";
 import { getPublicPerson } from "../public/get-public-person";
 import { checkPageWords } from "../safety/check-page";
 import { getInterestSuggestions } from "./get-interest-suggestions";
 import { getOwnPage } from "./get-own-page";
-import { type RoleInput } from "./inputs";
 import { addPageInterest, savePageInterest } from "./interests";
 import { addPageLink } from "./links";
 import { orderPageRows } from "./order";
@@ -25,17 +25,6 @@ import { type OwnPageWriteResult } from "./write-result";
 
 /** What checks words is a model, which these tests don't run. */
 vi.mock("../safety/check-page", () => ({ checkPageWords: vi.fn() }));
-
-const JOB: RoleInput = {
-  ended: null,
-  isCurrent: true,
-  kind: "work",
-  line: null,
-  organizationId: null,
-  placeName: "Real Hospital Português",
-  started: { month: 3, year: 2022 },
-  title: "Nursing technician",
-};
 
 const PROJECT = { about: null, line: null, roleId: null, skillIds: [], url: null };
 
@@ -106,8 +95,8 @@ describe("one's own page", () => {
     const id = randomUUID();
 
     const [first, second] = await Promise.all([
-      addPageRole({ ...JOB, id }),
-      addPageRole({ ...JOB, id }),
+      addPageRole({ ...OWN_JOB, id }),
+      addPageRole({ ...OWN_JOB, id }),
     ]);
 
     expect(changeOf(first).changed).not.toBe(changeOf(second).changed);
@@ -134,7 +123,7 @@ describe("one's own page", () => {
     const theirCertificate = await certificateFixture({ userId: owner.id });
 
     mockSession(owner.id);
-    await addPageRole({ ...JOB, id: roleId });
+    await addPageRole({ ...OWN_JOB, id: roleId });
     await addPageProject({ ...PROJECT, id: projectId, title: "A ward guide" });
     await addPageSkill({ id: skillId, name: "Triage", projectIds: [], roleIds: [] });
 
@@ -145,8 +134,8 @@ describe("one's own page", () => {
     );
 
     const refused = await Promise.all([
-      addPageRole({ ...JOB, id: roleId }),
-      savePageRole({ id: roleId, input: { ...JOB, title: "Taken" } }),
+      addPageRole({ ...OWN_JOB, id: roleId }),
+      savePageRole({ id: roleId, input: { ...OWN_JOB, title: "Taken" } }),
       setPageVisibility({ id: roleId, isShown: false, section: "roles" }),
       setPageVisibility({ id: theirCertificate.id, isShown: true, section: "skills" }),
       addPageProject({ ...PROJECT, id: randomUUID(), roleId, title: "Mine" }),
@@ -175,7 +164,7 @@ describe("one's own page", () => {
 
     await expect(findRole({ id: roleId })).resolves.toMatchObject({
       isShown: true,
-      title: JOB.title,
+      title: OWN_JOB.title,
     });
   });
 
@@ -188,7 +177,7 @@ describe("one's own page", () => {
 
     mockSession(user.id);
     const id = randomUUID();
-    const job = { ...JOB, organizationId: organization.id };
+    const job = { ...OWN_JOB, organizationId: organization.id };
     await addPageRole({ ...job, id });
 
     const proof = { confirmedAt: new Date(), confirmedById: owner.id, emailProvedAt: new Date() };
@@ -225,7 +214,7 @@ describe("one's own page", () => {
     mockSession(user.id);
     const [roleId, projectId] = [randomUUID(), randomUUID()];
 
-    await addPageRole({ ...JOB, id: roleId });
+    await addPageRole({ ...OWN_JOB, id: roleId });
 
     const { page } = changeOf(
       await addPageProject({
@@ -295,26 +284,16 @@ describe("one's own page", () => {
   });
 });
 
-/** A job on somebody's public page, switched off. */
-async function hiddenRoleFixture() {
-  const person = await personFixture();
-  mockSession(person.id);
-  const id = randomUUID();
-  await addPageRole({ ...JOB, id });
-  await setPageVisibility({ id, isShown: false, section: "roles" });
-  return { id, person };
-}
-
 describe("a public page", () => {
   beforeEach(() => {
     vi.mocked(checkPageWords).mockReset().mockResolvedValue({ status: "passed" });
   });
 
   it("checks only the words that would show, and saves nothing it refuses", async () => {
-    const { id, person } = await hiddenRoleFixture();
+    const { id, person } = await hiddenJobFixture();
     vi.mocked(checkPageWords).mockClear();
 
-    await savePageRole({ id, input: { ...JOB, title: "Hidden words" } });
+    await savePageRole({ id, input: { ...OWN_JOB, title: "Hidden words" } });
 
     expect(checkPageWords).not.toHaveBeenCalled();
 
@@ -332,7 +311,7 @@ describe("a public page", () => {
       userId: person.id,
       words: [
         { id, text: "Hidden words" },
-        { id, text: JOB.placeName },
+        { id, text: OWN_JOB.placeName },
       ],
     });
 
@@ -375,24 +354,24 @@ describe("a public page", () => {
     const person = await personFixture();
     mockSession(person.id);
     const id = randomUUID();
-    await addPageRole({ ...JOB, id });
+    await addPageRole({ ...OWN_JOB, id });
 
     vi.mocked(checkPageWords).mockImplementationOnce(async () => {
       await setPageVisibility({ id, isShown: false, section: "roles" });
       return { status: "passed" };
     });
 
-    await savePageRole({ id, input: { ...JOB, title: "Head nurse" } });
+    await savePageRole({ id, input: { ...OWN_JOB, title: "Head nurse" } });
 
     await expect(findRole({ id })).resolves.toMatchObject({ isShown: false, title: "Head nurse" });
   });
 
   it("checks words that changed while they were hidden before they show", async () => {
-    const { id, person } = await hiddenRoleFixture();
+    const { id, person } = await hiddenJobFixture();
 
     vi.mocked(checkPageWords)
       .mockImplementationOnce(async () => {
-        await savePageRole({ id, input: { ...JOB, title: "Slipped in" } });
+        await savePageRole({ id, input: { ...OWN_JOB, title: "Slipped in" } });
         return { status: "passed" };
       })
       .mockResolvedValueOnce({ ids: [id], status: "refused", texts: ["Bad words"] });
