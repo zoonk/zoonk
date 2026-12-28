@@ -3,6 +3,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { byClassName } from "../classes/class-order";
 import { localizedSchema } from "../places/place-schema";
 import { type Comparable } from "./compare-people";
 import { openContent } from "./import-content";
@@ -63,7 +64,19 @@ const doubtsSchema = z.object({
   sharedName: nameDoubtSchema.nullable(),
 });
 
+/** Enough names of each class for whoever sent the list to know it was read right. */
+const NAMES_A_CLASS = 8;
+
+const readClassSchema = z.object({
+  key: z.string(),
+  name: z.string(),
+  /** The first of them, by first name. */
+  names: z.array(z.string()),
+  students: count,
+});
+
 const importSchema = z.object({
+  classes: z.array(readClassSchema),
   counts: countsSchema,
   doubts: doubtsSchema,
   grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
@@ -126,6 +139,13 @@ export const seeImport = defineSchoolRead({
     const { savedAt, state } = row;
 
     return {
+      classes: list.classes
+        .map(({ key, name }) => {
+          const students = list.students.filter(({ classKeys }) => classKeys.includes(key));
+          const names = students.slice(0, NAMES_A_CLASS).map(({ givenName }) => givenName);
+          return { key, name, names, students: students.length };
+        })
+        .toSorted((a, b) => byClassName(a.name, b.name)),
       counts: {
         classes: list.classes.length,
         families: list.adults.length,

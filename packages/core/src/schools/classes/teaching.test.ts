@@ -1,4 +1,4 @@
-import { tables } from "@zoonk/db";
+import { foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -87,6 +87,62 @@ describe("what one of the staff teaches", () => {
 
     await expect(readTaught(school, GRACE)).resolves.toStrictEqual(["6A Art", "7B whole"]);
     await expect(readTaught(school, THEO)).resolves.toStrictEqual(["6A Mathematics"]);
+  });
+
+  it("leaves a closed year's classes as they were", async () => {
+    const school = await makeOneSchool({ classes: CLASSES, staff: [teachesMath(GRACE)] });
+    const { schoolId } = school;
+    const personId = school.personId(GRACE);
+    await school.signInAgain();
+
+    // 2026 closes, and a new 6A opens with math in it.
+    const next = await school.within(async (db) => {
+      const { endsOn, rules, startsOn } = foundRow(await db.query.schoolYears.findFirst());
+      await db.update(tables.schoolYears).set({ state: "closed" });
+
+      const year = await db
+        .insert(tables.schoolYears)
+        .values({ endsOn, name: "Next", rules, startsOn, state: "open" })
+        .returning()
+        .then(foundRow);
+
+      const { id: classId } = await db
+        .insert(tables.schoolClasses)
+        .values({ gradeKeys: ["6"], name: "6A", yearId: year.id })
+        .returning()
+        .then(foundRow);
+
+      const { id: classSubjectId } = await db
+        .insert(tables.classSubjects)
+        .values({ classId, subjectKey: "math" })
+        .returning()
+        .then(foundRow);
+
+      return { classId, classSubjectId };
+    });
+
+    const old = { classId: school.classId("6A"), classSubjectId: null };
+    const refused = { reason: "yearClosed", status: "refused" };
+
+    await expect(
+      Promise.all([
+        changeSchool(setTeaching, { personId, places: [next, old], schoolId }),
+        changeSchool(giveRole, { places: [old], role: "teacher", schoolId, who: { personId } }),
+      ]),
+    ).resolves.toStrictEqual([refused, refused]);
+
+    await expect(
+      changeSchool(setTeaching, { personId, places: [next], schoolId }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    const roles = await school.within((db) =>
+      db.query.schoolRoles.findMany({ columns: { endsAt: true }, where: { personId } }),
+    );
+
+    expect(roles).toStrictEqual([{ endsAt: null }, { endsAt: null }]);
+
+    // Two classes with one name, and their page says this year's.
+    await expect(readTaught(school, GRACE)).resolves.toStrictEqual(["6A Mathematics"]);
   });
 
   it("is given for several classes at once, and all of it ends with the day they leave", async () => {

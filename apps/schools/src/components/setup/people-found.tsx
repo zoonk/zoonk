@@ -4,6 +4,14 @@ import { answerImportAction, saveImportAction } from "@/lib/setup-actions";
 import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
@@ -47,6 +55,23 @@ function Counts({ counts }: Pick<SeenImport, "counts">) {
         </span>
       ))}
     </div>
+  );
+}
+
+/** Each class with who's in it, so a list read wrong is seen before it's saved. */
+function Classes({ classes }: Pick<SeenImport, "classes">) {
+  return (
+    <ListGroup className="empty:hidden">
+      {classes.map(({ key, name, names, students }) => (
+        <ListRow className="items-center" key={key}>
+          <ListRowContent className="py-2.5">
+            <ListRowTitle>{name}</ListRowTitle>
+            <ListRowDescription className="truncate">{names.join(", ")}</ListRowDescription>
+          </ListRowContent>
+          <ListRowTrailing>{students}</ListRowTrailing>
+        </ListRow>
+      ))}
+    </ListGroup>
   );
 }
 
@@ -163,6 +188,7 @@ export function PeopleFound({
       title={t("We read your list")}
     >
       <Counts counts={seen.counts} />
+      {!isWaiting && <Classes classes={seen.classes} />}
       {doubts.noClass > 0 && !answered.has("rest") && (
         <NoClassDoubt {...shared} students={doubts.noClass} />
       )}

@@ -156,7 +156,7 @@ struct PhotoTile: View {
       image = await dependencies.schoolFiles.image(path)
       hasFailed = image == nil && !Task.isCancelled
     }
-    .fullScreenCover(isPresented: $isWhole) {
+    .presentsCover(isPresented: $isWhole) {
       if let image { WholePhoto(image: image, label: label) }
     }
   }

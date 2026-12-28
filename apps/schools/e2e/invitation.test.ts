@@ -5,14 +5,14 @@ import { runInCore } from "./run-in-core";
 import { signInTeacher } from "./teacher";
 
 test("an emailed invitation opens in the school's language and lets a new teacher in with one press", async ({
-  baseURL = "",
+  baseURL,
   browser,
   context,
 }) => {
   const { classId, schoolId } = await signInTeacher({ baseURL, context, isPrincipal: true });
 
   const invited: InvitedTeacher = {
-    app: baseURL,
+    app: baseURL ?? "",
     classId,
     email: `iris-${randomUUID()}@example.com`,
     familyName: "Vale",

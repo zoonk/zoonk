@@ -295,7 +295,7 @@ private struct HookStepView: View {
 
         VStack(alignment: .leading, spacing: 12) {
           if let lessonTitle {
-            Text(verbatim: lessonTitle)
+            Text(withSigns: lessonTitle)
               .typeStyle(.pageTitle)
               .foregroundStyle(Color(.foreground))
               .fixedSize(horizontal: false, vertical: true)

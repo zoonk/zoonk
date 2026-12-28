@@ -94,7 +94,7 @@ private struct TalkView: View {
     }
     .barTitleAfterHero(title)
     .offersTakingBack(isJustSent ? deliveryID : nil)
-    .bottomSafeAreaBar {
+    .bottomSafeAreaBar(holdsField: true) {
       if canWrite { WriteBar(writing: writing, deliveryID: deliveryID, name: title) }
     }
     .task(id: unread) {

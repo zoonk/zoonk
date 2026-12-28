@@ -178,7 +178,7 @@ private struct NowCard: View {
         subject: SchoolSubject.color(of: item.subject.key),
         words: Text(
           verbatim: SchoolSubject.name(item.subject.name.additionalProperties, in: languages)))
-      Text(verbatim: item.title)
+      Text(withSigns: item.title)
         .typeStyle(.section)
         .accessibilityAddTraits(.isHeader)
       if let detail = item.length ?? days { DayDetail(words: detail) }

@@ -46,6 +46,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.WordHints
+import com.zoonk.android.feature.player.steps.AskedQuestion
 import com.zoonk.android.feature.player.steps.ChoiceOption
 import com.zoonk.android.feature.player.steps.ChoiceOptions
 import com.zoonk.android.feature.player.steps.ContextText
@@ -60,7 +61,6 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.inLanguage
-import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.theme.ZoonkRadius
 
 /**
@@ -513,8 +513,8 @@ private fun MultipleChoiceView(
                 }
             }
         }
-        if (if (passageBeside()) part.showsTurn else part.showsScreen) {
-            content.question?.let { QuestionText(stripWrappingQuotes(it)) }
+        content.question?.let {
+            AskedQuestion(stripWrappingQuotes(it), hasSupport = content.image != null || !content.context.isNullOrBlank(), part)
         }
         if (part.showsTurn) {
             ChoiceOptions(

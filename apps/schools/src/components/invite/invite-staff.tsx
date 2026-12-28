@@ -45,6 +45,7 @@ export function toInvitationCard({
   name: string;
 }): CardToPrint {
   return {
+    address: `${location.host}/join`,
     code: showCode(code),
     detail,
     name,

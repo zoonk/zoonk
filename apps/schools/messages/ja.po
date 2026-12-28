@@ -11169,9 +11169,20 @@ msgid "Who’s going to use Zoonk?"
 msgstr "Zoonkを使うのは？"
 
 #: src/components/setup/name-step.tsx
+msgctxt "L2TpfH"
+msgid "Which one is yours?"
+msgstr "どの学校ですか？"
+
+#: src/components/setup/name-step.tsx
 msgctxt "2Di06q"
 msgid "Your school’s name"
 msgstr "学校の名前"
+
+#. Under the schools a country lists, for one that isn't there.
+#: src/components/setup/name-step.tsx
+msgctxt "1bBsd0"
+msgid "Add “{name}”"
+msgstr "「{name}」を追加"
 
 #. Under a full list of schools with the name somebody typed, when theirs isn't one of them.
 #: src/components/setup/name-step.tsx

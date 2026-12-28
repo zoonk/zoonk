@@ -11169,9 +11169,20 @@ msgid "Who’s going to use Zoonk?"
 msgstr "누가 Zoonk를 쓰나요?"
 
 #: src/components/setup/name-step.tsx
+msgctxt "L2TpfH"
+msgid "Which one is yours?"
+msgstr "어느 학교인가요?"
+
+#: src/components/setup/name-step.tsx
 msgctxt "2Di06q"
 msgid "Your school’s name"
 msgstr "학교 이름"
+
+#. Under the schools a country lists, for one that isn't there.
+#: src/components/setup/name-step.tsx
+msgctxt "1bBsd0"
+msgid "Add “{name}”"
+msgstr "‘{name}’ 추가"
 
 #. Under a full list of schools with the name somebody typed, when theirs isn't one of them.
 #: src/components/setup/name-step.tsx

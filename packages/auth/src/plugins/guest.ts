@@ -20,7 +20,8 @@ export function guestPlugin() {
 /**
  * Looking for a guest to link, the plugin above reads the session this browser held before the sign-in. When that
  * one is over, such as after another app logged out, the read also erases the cookie the sign-in just wrote:
- * the code was right, and the person had to log in again.
+ * the code was right, and the person had to log in again. Gone once https://github.com/better-auth/better-auth/issues/13694
+ * is fixed in a release.
  */
 const writeErasedSession = createAuthMiddleware(async (ctx) => {
   const { authCookies, newSession, responseHeaders } = ctx.context;

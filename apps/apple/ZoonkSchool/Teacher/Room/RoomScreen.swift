@@ -121,7 +121,7 @@ private struct RoomStart: View {
               ToggleChip(isOn: skill.id == room.set?.skillID, kind: .one) {
                 place.skillID = skill.id
               } label: {
-                Text(verbatim: skill.name)
+                Text(withSigns: skill.name)
               }
             }
           }
