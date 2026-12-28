@@ -45,7 +45,7 @@ struct LinkedMindMapScreen: View {
         .keyboardShortcut(.cancelAction)
       }
     }
-    .fullScreenCover(item: $zoomed) { zoomed in
+    .presentsCover(item: $zoomed) { zoomed in
       MindMapPictureZoom(picture: zoomed.picture, title: zoomed.title)
         .zoonkStyles()
     }

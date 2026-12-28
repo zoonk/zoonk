@@ -198,7 +198,7 @@ struct MistakePracticeScreen: View {
           .answerSounds(answer: draft, verdict: checked(step)?.verdict.sound)
           .environment(\.answerArrives, true)
           .practiceFlow(destination, question: step.question)
-          .sheet(isPresented: $isExplaining) {
+          .presentsSheet(isPresented: $isExplaining) {
             if let checked = checked(step) {
               PracticeExplainSheet(close: { isExplaining = false }) {
                 PracticeExplainView(checked: checked) {

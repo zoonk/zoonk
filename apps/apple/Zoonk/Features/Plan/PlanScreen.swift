@@ -329,7 +329,7 @@ private struct PlanContent: View {
     }
     .modifier(PlanToolbar(context: context))
     .planSheets($sheet, context: context, slotAnswer: $slotAnswer)
-    .sheet(item: $adjusting, onDismiss: signUpAfterAdjusting) { section in
+    .presentsSheet(item: $adjusting, onDismiss: signUpAfterAdjusting) { section in
       AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store) {
         signsUpNext = true
         adjusting = nil

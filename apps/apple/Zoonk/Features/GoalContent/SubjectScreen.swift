@@ -120,7 +120,7 @@ private struct SubjectContent: View {
       .lonePage(!beside)
     }
     .farTopicSheet($farTopic, goal: goal) { router.open($0) }
-    .sheet(isPresented: $showsTopics) {
+    .presentsSheet(isPresented: $showsTopics) {
       SubjectTopicsSheet(goal: goal, syllabus: syllabus, subject: subject, open: $openTopics)
     }
     .bottomBar(
@@ -593,7 +593,7 @@ private struct FarTopicSheets: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .sheet(item: $topic, onDismiss: doThen) { topic in
+      .presentsSheet(item: $topic, onDismiss: doThen) { topic in
         FarTopicSheet(
           goal: goal, skillId: topic.skillId, title: topic.title,
           line: farTopicLine(lessons: topic.lessons)

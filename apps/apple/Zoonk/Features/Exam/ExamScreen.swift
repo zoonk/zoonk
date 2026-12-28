@@ -82,7 +82,7 @@ struct ExamList: View {
   var body: some View {
     panes
       // Above the panes: the rows that open these move between them on a resize or a fold.
-      .sheet(item: $sheet, onDismiss: finishSheet) { sheet in
+      .presentsSheet(item: $sheet, onDismiss: finishSheet) { sheet in
         switch sheet {
         case .format:
           DetailsSheet(title: ExamFormatSection.title(days: exam.format.count)) {

@@ -424,14 +424,14 @@ private struct UnderstoodCard: View {
         rewriting = true
       }
     }
-    .sheet(isPresented: $editingMaterial, onDismiss: { replacement.leave() }) {
+    .presentsSheet(isPresented: $editingMaterial, onDismiss: { replacement.leave() }) {
       MaterialEditor(composer: replacement) {
         guard editingMaterial, !isCreating else { return }
         editingMaterial = false
         onRewrite(.material(replacement.items))
       }
     }
-    .sheet(item: $choosing, content: choices)
+    .presentsSheet(item: $choosing, content: choices)
   }
 
   @ViewBuilder

@@ -100,13 +100,13 @@ private struct OwnMindMapPage: View {
           }
         }
     }
-    .fullScreenCover(isPresented: $zoomed) {
+    .presentsCover(isPresented: $zoomed) {
       if let value, let source = value.image?.picture {
         MindMapPictureZoom(picture: source, title: value.shownTitle)
           .zoonkStyles()
       }
     }
-    .sheet(item: $shareSheet) { shown in
+    .presentsSheet(item: $shareSheet) { shown in
       MindMapShareSheet(shown: shown, stopping: stopping) {
         stopSharing()
       }

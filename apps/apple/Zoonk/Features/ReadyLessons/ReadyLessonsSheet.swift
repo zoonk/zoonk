@@ -39,7 +39,7 @@ private struct ReadyLessonsPresenter: ViewModifier {
   @State private var picked: String?
 
   func body(content: Content) -> some View {
-    content.sheet(isPresented: $isPresented, onDismiss: playPicked) {
+    content.presentsSheet(isPresented: $isPresented, onDismiss: playPicked) {
       ReadyLessonsSheet(goalID: tried.goalID) { lesson in
         picked = lesson.lesson.id
         isPresented = false

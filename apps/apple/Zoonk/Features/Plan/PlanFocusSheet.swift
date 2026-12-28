@@ -17,7 +17,7 @@ struct PlanFocusRow: View {
         SettingRowLabel(title: title, systemImage: "scope", value: Text(verbatim: names))
           .disclosureChevron()
       }
-      .sheet(isPresented: $isOpen) {
+      .presentsSheet(isPresented: $isOpen) {
         PlanFocusSheet(goal: goal, plan: plan, store: store)
           .zoonkSheet()
       }

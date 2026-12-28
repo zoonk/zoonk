@@ -125,8 +125,7 @@ final class SidebarPlaceTests: XCTestCase {
       transport: DeleExamTransport(json: json), learnerSummaryAPI: OneGoalSummary(kind: .exam))
     await dependencies.learnerSummaryStore.summary.load()
     let router = AppRouter()
-    let window = try show(
-      AppTabView().appDependencies(dependencies).environment(router).zoonkStyles())
+    let window = try showTabs(dependencies, router: router)
     let root = try XCTUnwrap(window.rootViewController)
 
     func resize(_ width: CGFloat, to size: UIUserInterfaceSizeClass) async throws {

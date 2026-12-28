@@ -403,7 +403,7 @@ private struct PlanReveal: View {
     .onDisappear {
       starting.leave()
     }
-    .sheet(isPresented: $showsPath) {
+    .presentsSheet(isPresented: $showsPath) {
       DetailsSheet(
         title: Text("Your path", tableName: "Plan", comment: "Title of the plan's phases")
       ) {

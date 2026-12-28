@@ -39,7 +39,7 @@ private struct PlanSheets: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .sheet(item: $sheet, onDismiss: doThen) { sheet in
+      .presentsSheet(item: $sheet, onDismiss: doThen) { sheet in
         Group {
           switch sheet {
           case .standing:
