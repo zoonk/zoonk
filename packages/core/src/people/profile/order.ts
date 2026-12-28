@@ -7,7 +7,7 @@ import { type PageOrderInput } from "./inputs";
 
 /** Jobs and schools have no order of their own: their dates give it. */
 export async function orderPageRows({ ids, section }: PageOrderInput) {
-  return changeOwnPage(async ({ tx, userId }) => {
+  return changeOwnPage({ about: [`${section}:order`], input: ids }, async ({ tx, userId }) => {
     if (section === "skills" && !(await claimSkillRows(tx, { ids, userId }))) {
       return { status: "notFound" };
     }

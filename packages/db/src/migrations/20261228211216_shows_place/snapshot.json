@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "261b7b17-ed1c-49fa-84b8-e439ac8a6102",
+  "prevIds": [
+    "97f9b538-9082-4d0e-8486-daeb4f1d1829"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "shows_place"
+      ],
+      "writes": [
+        "s|col|public.profiles.shows_place",
+        "n|col|public.profiles.shows_place",
+        "e|col|public.profiles.shows_place"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "shows_place",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

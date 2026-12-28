@@ -57,6 +57,10 @@ export const pageDetailsInputSchema = z
       .meta({ description: "Empty takes it off" }),
     showsBelt: z.boolean().optional(),
     showsPhoto: z.boolean().optional(),
+    showsPlace: z
+      .boolean()
+      .optional()
+      .meta({ description: "Whether others see `place`, which stays its owner's either way" }),
   })
   .strict()
   .meta({ description: "Only what's sent changes", id: "PageDetailsInput" });

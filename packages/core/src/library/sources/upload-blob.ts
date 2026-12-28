@@ -1,5 +1,6 @@
 import "server-only";
-import { del, get, put, setTtl } from "@vercel/blob";
+import { BlobNotFoundError, del, get, head, put, setTtl } from "@vercel/blob";
+import { safeAsync } from "@zoonk/utils/error";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { normalizeContentType } from "@zoonk/utils/upload";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
@@ -28,6 +29,17 @@ export async function readUploadedBlob(urlOrPathname: string): Promise<UploadedB
     contentType: normalizeContentType(result.blob.contentType),
     url: result.blob.url,
   };
+}
+
+/** When the store took it, which no client can set. Null for one that isn't there. */
+export async function readUploadTime(pathname: string): Promise<Date | null> {
+  const { data, error } = await safeAsync(() => head(pathname, getPrivateBlobStore()));
+
+  if (error && !(error instanceof BlobNotFoundError)) {
+    throw error;
+  }
+
+  return data?.uploadedAt ?? null;
 }
 
 export async function keepUploadedBlob(url: string): Promise<void> {

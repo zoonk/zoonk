@@ -222,4 +222,41 @@ describe(savePagePicture, () => {
       projects: [{ imageUrl: null }],
     });
   });
+
+  it("checks and charges once for the same upload sent twice together", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    const request = { pathname: await sendPicture(person.id), target: PHOTO };
+    const answers = await Promise.all([savePagePicture(request), savePagePicture(request)]);
+
+    expect(answers.map(({ status }) => status)).toStrictEqual(["saved", "saved"]);
+    expect(checkPagePicture).toHaveBeenCalledOnce();
+    expect([...publicFiles.keys()]).toStrictEqual([await readImage(person.id)]);
+
+    await expect(
+      db.query.usageRecords.findMany({ where: { kind: "assist", userId: person.id } }),
+    ).resolves.toHaveLength(1);
+  });
+
+  it("keeps the photo off when its owner takes it off while a new one is checked", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    await savePagePicture({ pathname: await sendPicture(person.id), target: PHOTO });
+
+    const answer = await checkPagePicture({
+      image: { data: new Uint8Array(), mediaType: "image/png" },
+    });
+
+    vi.mocked(checkPagePicture).mockImplementationOnce(async () => {
+      await removePagePicture(PHOTO);
+      return answer;
+    });
+
+    await expect(
+      savePagePicture({ pathname: await sendPicture(person.id), target: PHOTO }),
+    ).resolves.toMatchObject({ change: { page: { photoUrl: null } }, status: "saved" });
+
+    await expect(readImage(person.id)).resolves.toBeNull();
+    expect([publicFiles.size, uploads.size]).toStrictEqual([0, 0]);
+  });
 });

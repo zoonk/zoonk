@@ -5,7 +5,7 @@ import {
   type ProfileSkill,
   type Project,
 } from "@zoonk/db";
-import { type PageWord } from "../../safety/check-page";
+import { type PageWord } from "../../safety/refused-words";
 
 /** What each kind of row says in someone's own words. */
 const WORDS = {

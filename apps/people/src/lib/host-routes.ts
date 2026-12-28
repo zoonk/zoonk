@@ -28,8 +28,8 @@ const OWN_DOMAIN = String.raw`(?<domain>(?!(?:.*\.)?(?:zoonk\.me|zoonk\.dev|verc
 /** Next.js names its own files by these, so a route per person has another name. */
 const CRAWLER_FILES = { "/robots.txt": "/crawler-rules", "/sitemap.xml": "/site-map" };
 
-/** Next.js and Vercel serve the rest themselves. */
-const PAGES = String.raw`/:path((?!_next/|_vercel/|robots\.txt$|sitemap\.xml$).+)`;
+/** Next.js and Vercel serve the rest themselves, and `catalog/` is the pictures the local seed uses. */
+const PAGES = String.raw`/:path((?!_next/|_vercel/|catalog/|robots\.txt$|sitemap\.xml$).+)`;
 
 type Match = Pick<NonNullable<Rewrite>[number], "has" | "missing">;
 

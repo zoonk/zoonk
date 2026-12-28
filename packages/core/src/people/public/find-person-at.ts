@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getPersonHostCacheTag, getPersonNameCacheTag } from "../../cache/tags";
-import { getPersonAddress, readPersonHost } from "../addresses/person-addresses";
+import { getOpenAddress, readPersonHost } from "../addresses/person-addresses";
 import { findPublicPage } from "./_utils/public-page";
 import { type PublicPerson, type PublicProject } from "./contract";
 import { findMovedPage } from "./find-moved-page";
@@ -40,9 +40,7 @@ async function findMovedTo(host: string): Promise<PersonAt | null> {
   const username = left && (await findMovedPage(left));
   const page = username ? await findPublicPage({ username }) : null;
 
-  return page
-    ? { status: "moved", url: (page.person.addresses.site ?? page.person.addresses.page).url }
-    : null;
+  return page ? { status: "moved", url: getOpenAddress(page.person.addresses).url } : null;
 }
 
 /**
@@ -60,5 +58,5 @@ export async function findPersonAt(host: string): Promise<PersonAt | null> {
 
   return person.addresses.site
     ? { person, projects, status: "here" }
-    : { status: "moved", url: getPersonAddress(person.username).url };
+    : { status: "moved", url: getOpenAddress(person.addresses).url };
 }

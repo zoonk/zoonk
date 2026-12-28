@@ -5,17 +5,21 @@ import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { personFixture } from "@zoonk/testing/fixtures/people";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
+import { courseContentTagsSchema } from "../../cache/course-content-tags";
 import { banUserForAdmin, unbanUserForAdmin } from "../../staff/user-account-writes";
+import { reconcileStoreSubscription } from "../../subscriptions/reconcile-store-subscription";
 import { updateCurrentUser } from "../../users/current-user";
 import { addPageInterest } from "../profile/interests";
 import { addPageRole } from "../profile/roles";
 import { saveOwnPageDetails } from "../profile/save-details";
 import { setPageVisibility } from "../profile/visibility";
 import { getPublicPerson } from "../public/get-public-person";
+import { LATE_CHECK_MS } from "../safety/waiting-changes";
 import { deliverPageNotice } from "./page-notice";
 import { publishOwnPage, unpublishOwnPage } from "./publish-page";
 
@@ -229,18 +233,107 @@ describe("publishing one's own page", () => {
     expect(page?.skills[0]?.test).not.toBeNull();
   });
 
-  it("answers a second Publish the same way without checking again", async () => {
+  it("answers Publish sent twice together the same way, with one check and one charge", async () => {
     const person = await privatePerson();
 
     const answers = await Promise.all([publishOwnPage(ADULT), publishOwnPage(ADULT)]);
 
     expect(answers.map(({ status }) => status)).toStrictEqual(["saved", "saved"]);
+    expect(checkPageWordRows).toHaveBeenCalledOnce();
+
+    await expect(
+      db.query.usageRecords.findMany({ where: { kind: "assist", userId: person.id } }),
+    ).resolves.toHaveLength(1);
 
     vi.mocked(checkPageWordRows).mockClear();
 
     await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ change: { changed: false } });
     expect(checkPageWordRows).not.toHaveBeenCalled();
     await expect(getPublicPerson(person.username)).resolves.not.toBeNull();
+  });
+});
+
+/** Holds the next check open until it's let go. */
+function holdNextCheck() {
+  const [started, released] = [Promise.withResolvers<null>(), Promise.withResolvers<null>()];
+
+  vi.mocked(checkPageWordRows).mockImplementationOnce(async ({ rows }) => {
+    started.resolve(null);
+    await released.promise;
+    return { refused: rows.map(() => false), runs: [], systemPrompt: "" };
+  });
+
+  return { release: () => released.resolve(null), started: started.promise };
+}
+
+describe("the owner's last choice", () => {
+  beforeEach(() => {
+    vi.mocked(checkPageWordRows).mockClear();
+    refuse();
+  });
+
+  it("keeps the page private when a Publish from before ends late", async () => {
+    const person = await privatePerson();
+    const { release, started } = holdNextCheck();
+    const late = publishOwnPage(ADULT);
+    await started;
+    vi.setSystemTime(Date.now() + LATE_CHECK_MS);
+
+    await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ change: { changed: true } });
+    await expect(getPublicPerson(person.username)).resolves.not.toBeNull();
+
+    await unpublishOwnPage();
+    release();
+
+    await expect(late).resolves.toMatchObject({ change: { page: { state: "private" } } });
+    await expect(getPublicPerson(person.username)).resolves.toBeNull();
+
+    vi.useRealTimers();
+  });
+
+  it("keeps the page private when it's made private before its first check ends", async () => {
+    const person = await privatePerson();
+    const { release, started } = holdNextCheck();
+    const late = publishOwnPage(ADULT);
+    await started;
+    await unpublishOwnPage();
+    release();
+    await late;
+
+    await expect(getPublicPerson(person.username)).resolves.toBeNull();
+  });
+
+  it("keeps hidden what's switched off again before the words it would show are checked", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    const id = randomUUID();
+    await addPageRole({ ...JOB, id });
+    await setPageVisibility({ id, isShown: false, section: "roles" });
+
+    const { release, started } = holdNextCheck();
+    const late = setPageVisibility({ id, isShown: true, section: "roles" });
+    await started;
+    await setPageVisibility({ id, isShown: false, section: "roles" });
+    release();
+    await late;
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({ experience: [] });
+  });
+
+  it("saves of an earlier edit only what a later one didn't decide", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    const { release, started } = holdNextCheck();
+    const late = saveOwnPageDetails({ line: "I like boats", place: "Santos, Brazil" });
+    await started;
+    await saveOwnPageDetails({ place: "" });
+    release();
+    await late;
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({
+      line: "I like boats",
+      place: null,
+    });
   });
 });
 
@@ -323,6 +416,46 @@ describe("a page others read", () => {
     await expect(owesNotice(userId)).resolves.toBe(true);
   });
 
+  it("is told to every app when a subscription starts or ends, which moves its address", async () => {
+    const person = await personFixture();
+    const now = Date.now();
+
+    const plus = {
+      billingInterval: "month",
+      cancelAt: null,
+      cancelAtPeriodEnd: false,
+      canceledAt: null,
+      endedAt: null,
+      periodEnd: new Date(now + MS_PER_DAY),
+      periodStart: new Date(now),
+      plan: "plus",
+      provider: "apple",
+      providerEnvironment: "Production",
+      providerEventId: null,
+      providerProductId: "plus",
+      providerSignedAt: new Date(now),
+      providerSubscriptionId: randomUUID(),
+      providerTransactionId: null,
+      referenceId: person.id,
+      status: "active",
+    } as const;
+
+    await reconcileStoreSubscription(plus);
+
+    await expect(owesNotice(person.id)).resolves.toBe(true);
+
+    await forgetNotices(person.id);
+
+    await reconcileStoreSubscription({
+      ...plus,
+      endedAt: new Date(now + 1),
+      providerSignedAt: new Date(now + 1),
+      status: "canceled",
+    });
+
+    await expect(owesNotice(person.id)).resolves.toBe(true);
+  });
+
   it("loses its own address when the subscription ends, and nothing else", async () => {
     const person = await personFixture();
     const subscription = await subscriptionFixture({ referenceId: person.id, status: "active" });
@@ -379,8 +512,13 @@ describe("a page others read", () => {
 
     await expect(deliverPageNotice({ userId: person.id })).resolves.toBeUndefined();
 
-    expect(sent.find(({ host }) => host === "people.example")?.tags.toSorted()).toStrictEqual(
+    const tags = sent.find(({ host }) => host === "people.example")?.tags ?? [];
+
+    expect(courseContentTagsSchema.safeParse({ tags }).success).toBe(true);
+
+    expect(tags.toSorted()).toStrictEqual(
       [
+        "people",
         `person:${person.id}`,
         `person-name:${person.username}`,
         `person-name:${person.username}_new`,

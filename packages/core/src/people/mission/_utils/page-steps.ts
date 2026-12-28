@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { isUploadedPicture } from "../../_utils/uploaded-picture";
+import { readAge } from "../../publish/adult-day";
 import { type PageMission } from "../contract";
 
 /** What someone's page has of what the mission asks, or null when it ended or they have no account. */
@@ -27,7 +28,8 @@ export async function readPageSteps({
   }
 
   const { profile } = user;
-  const isMinor = Boolean(profile?.adultOn && profile.adultOn > now);
+  const { adultOn } = readAge({ saved: profile?.adultOn ?? null, today: now });
+  const isMinor = adultOn !== null && adultOn > now;
 
   return [
     { isDone: user.profileRoles.length > 0, key: "work" },

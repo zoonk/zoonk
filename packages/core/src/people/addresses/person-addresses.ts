@@ -41,10 +41,60 @@ export function readPersonHost(host: string): string | null {
   return /^[a-z0-9-]+$/u.test(label) && toPersonHost(username) === name ? username : null;
 }
 
-/** Someone's own address, which opens while they subscribe and their page is public. */
+/** The address on `zoonk.me` a username gives, whether or not it opens yet. */
 export function getPersonSiteAddress(username: string): PageAddress | null {
   const host = toPersonHost(username);
   return host ? { label: host, url: `https://${host}` } : null;
+}
+
+export type PersonAddresses = {
+  /** The one their page opens at, and which everything that names or lists it gives. */
+  open: PageAddress;
+  /** Their page on Zoonk, which always answers. */
+  page: PageAddress;
+  /** An address of their own, open or not. Null when their username can't be one. */
+  site: PageAddress | null;
+  siteState: "needsAnotherUsername" | "needsPlus" | "ready";
+};
+
+/**
+ * The one rule for where someone's page opens: their own domain, then `name.zoonk.me`, both part of a
+ * subscription, and else their page on Zoonk. `domain` is one that's verified.
+ */
+export function toPersonAddresses({
+  domain,
+  isSubscriber,
+  username,
+}: {
+  domain: string | null;
+  isSubscriber: boolean;
+  username: string;
+}): PersonAddresses {
+  const page = getPersonAddress(username);
+
+  const site =
+    isSubscriber && domain
+      ? { label: domain, url: `https://${domain}` }
+      : getPersonSiteAddress(username);
+
+  if (!site) {
+    return { open: page, page, site, siteState: "needsAnotherUsername" };
+  }
+
+  return isSubscriber
+    ? { open: site, page, site, siteState: "ready" }
+    : { open: page, page, site, siteState: "needsPlus" };
+}
+
+/** Where a public page opens: `site` is there only while it does. */
+export function getOpenAddress({
+  page,
+  site,
+}: {
+  page: PageAddress;
+  site: PageAddress | null;
+}): PageAddress {
+  return site ?? page;
 }
 
 /** Both addresses of a username as someone types it, cut around the name. */

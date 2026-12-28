@@ -1,17 +1,18 @@
 import "server-only";
 import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getPersonCacheTag } from "../../cache/tags";
 import { settlePageMission } from "../mission/settle-page-mission";
-import { loadOwnPage } from "../profile/_utils/own-page";
+import { type PageWriter, changeOwnPage } from "../profile/_utils/change-own-page";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
-import { type PageWord, checkPageWords } from "../safety/check-page";
 import { readPageWords } from "./_utils/page-words";
 import { findAdultDay } from "./adult-day";
 import { type PagePublicationInput } from "./contract";
-import { expirePage, owePageNotice } from "./page-notice";
 
-const MAX_CHECKS = 3;
+/** Whether the page is public: the last of Publish and Make it private decides it. */
+const PUBLICATION = ["publication"] as const;
 
 type PublishRefusal =
   | {
@@ -25,34 +26,18 @@ type PublishRefusal =
 
 export type PublishPageResult = OwnPageWriteResult | PublishRefusal;
 
-type Attempt =
-  | { status: "published" }
-  | { status: "unchanged" }
-  | { status: "unchecked"; words: PageWord[] }
-  | PublishRefusal;
-
-function getKey({ id, text }: PageWord): string {
-  return JSON.stringify([id, text]);
-}
-
 /** The first answer stands, so nobody tries years until one lets them publish. */
 async function settleAdultDay({
   input,
   now,
+  saved,
   tx,
   userId,
-}: {
+}: PageWriter & {
   input: PagePublicationInput;
   now: Date;
-  tx: TransactionClient;
-  userId: string;
-}): Promise<PublishRefusal | { adultOn: Date; status: "adult" }> {
-  const profile = await tx.query.profiles.findFirst({
-    columns: { adultOn: true },
-    where: { userId },
-  });
-
-  const saved = profile?.adultOn ?? null;
+  saved: Date | null;
+}): Promise<PublishRefusal | null> {
   const { adultOn, needs } = findAdultDay({ ...input, saved, today: now });
 
   if (adultOn && adultOn.getTime() !== saved?.getTime()) {
@@ -66,7 +51,49 @@ async function settleAdultDay({
     return { needs: needs ?? "birthYear", status: "incomplete" };
   }
 
-  return adultOn > now ? { adultOn, status: "tooYoung" } : { adultOn, status: "adult" };
+  if (adultOn > now) {
+    await settlePageMission(tx, { userId });
+    return { adultOn, status: "tooYoung" };
+  }
+
+  return null;
+}
+
+/**
+ * What keeps the page from being public, whatever its words say. Null when nothing does. Their age is
+ * kept from here on, even when the words are refused next.
+ */
+async function findRefusal({
+  input,
+  userId,
+}: {
+  input: PagePublicationInput;
+  userId: string;
+}): Promise<PublishRefusal | null> {
+  return db.transaction(async (tx): Promise<PublishRefusal | null> => {
+    await lockLearner(tx, { userId });
+
+    const user = await tx.query.users.findFirst({
+      columns: { username: true },
+      where: { id: userId },
+      with: { profile: { columns: { adultOn: true, publishedAt: true, removedAt: true } } },
+    });
+
+    if (user?.profile?.removedAt) {
+      return { status: "removed" };
+    }
+
+    if (user?.profile?.publishedAt) {
+      return null;
+    }
+
+    if (!user?.username) {
+      return { needs: "username", status: "incomplete" };
+    }
+
+    const saved = user.profile?.adultOn ?? null;
+    return settleAdultDay({ input, now: new Date(), saved, tx, userId });
+  });
 }
 
 /** The sheet they publish from says which skills were tested, so those tests show with them. */
@@ -83,109 +110,7 @@ async function showTests(tx: TransactionClient, userId: string): Promise<void> {
     );
 }
 
-async function tryPublish({
-  checked,
-  input,
-  userId,
-}: {
-  checked: ReadonlySet<string>;
-  input: PagePublicationInput;
-  userId: string;
-}): Promise<Attempt> {
-  return db.transaction(async (tx): Promise<Attempt> => {
-    await lockLearner(tx, { userId });
-
-    const user = await tx.query.users.findFirst({
-      columns: { username: true },
-      where: { id: userId },
-      with: { profile: { columns: { publishedAt: true, removedAt: true } } },
-    });
-
-    if (user?.profile?.removedAt) {
-      return { status: "removed" };
-    }
-
-    if (user?.profile?.publishedAt) {
-      return { status: "unchanged" };
-    }
-
-    if (!user?.username) {
-      return { needs: "username", status: "incomplete" };
-    }
-
-    const now = new Date();
-    const age = await settleAdultDay({ input, now, tx, userId });
-
-    if (age.status !== "adult") {
-      await settlePageMission(tx, { userId });
-      return age;
-    }
-
-    const words = (await readPageWords({ client: tx, userId })) ?? [];
-    const unchecked = words.filter((word) => !checked.has(getKey(word)));
-
-    if (unchecked.length > 0) {
-      return { status: "unchecked", words: unchecked };
-    }
-
-    await tx
-      .update(tables.profiles)
-      .set({ language: input.language, publishedAt: now })
-      .where(matching.profiles({ userId }));
-
-    await showTests(tx, userId);
-    await settlePageMission(tx, { userId });
-    await owePageNotice(tx, { userId });
-    await settlePageMission(tx, { userId });
-    return { status: "published" };
-  });
-}
-
-/** What's checked is what's published: words that changed while a check ran are checked too. */
-async function publishChecked({
-  checked = new Set(),
-  checks = 0,
-  input,
-  userId,
-}: {
-  checked?: ReadonlySet<string>;
-  checks?: number;
-  input: PagePublicationInput;
-  userId: string;
-}): Promise<
-  | Exclude<Attempt, { status: "unchecked" }>
-  | Exclude<Awaited<ReturnType<typeof checkPageWords>>, { status: "passed" }>
-> {
-  const attempt = await tryPublish({ checked, input, userId });
-
-  if (attempt.status !== "unchecked") {
-    return attempt;
-  }
-
-  if (checks === MAX_CHECKS) {
-    throw new Error("The page kept changing while it was checked");
-  }
-
-  const { words } = attempt;
-  const check = await checkPageWords({ userId, words });
-
-  return check.status === "passed"
-    ? publishChecked({
-        checked: new Set([...checked, ...words.map((word) => getKey(word))]),
-        checks: checks + 1,
-        input,
-        userId,
-      })
-    : check;
-}
-
-async function toChange({ changed, userId }: { changed: boolean; userId: string }) {
-  return {
-    change: { changed, id: null, page: await loadOwnPage(userId) },
-    status: "saved" as const,
-  };
-}
-
+/** Every word they show passes a check first. */
 export async function publishOwnPage(input: PagePublicationInput): Promise<PublishPageResult> {
   const owner = await readPageOwner();
 
@@ -193,46 +118,50 @@ export async function publishOwnPage(input: PagePublicationInput): Promise<Publi
     return owner;
   }
 
-  const { userId } = owner;
-  const result = await publishChecked({ input, userId });
+  const refusal = await findRefusal({ input, userId: owner.userId });
 
-  if (result.status !== "published" && result.status !== "unchanged") {
-    return result;
+  if (refusal) {
+    // What they answered about their age is asked no more, on their page and on Today.
+    revalidateCacheTags([getPersonCacheTag(owner.userId)]);
+    return refusal;
   }
 
-  await expirePage({ userId });
-  return toChange({ changed: result.status === "published", userId });
+  return changeOwnPage<PublishRefusal>(
+    { about: PUBLICATION, input: "public" },
+    async ({ tx, userId }) => {
+      const profile = await tx.query.profiles.findFirst({
+        columns: { publishedAt: true, removedAt: true },
+        where: { userId },
+      });
+
+      if (profile?.removedAt) {
+        return { status: "removed" };
+      }
+
+      if (profile?.publishedAt) {
+        return { changed: false, id: null, status: "saved" };
+      }
+
+      await tx
+        .update(tables.profiles)
+        .set({ language: input.language, publishedAt: new Date() })
+        .where(matching.profiles({ userId }));
+
+      await showTests(tx, userId);
+      const shows = (await readPageWords({ client: tx, userId })) ?? [];
+      return { changed: true, id: null, shows, status: "saved" };
+    },
+  );
 }
 
 /** Everything stays on it for its owner, whose next Publish checks it all again. */
 export async function unpublishOwnPage(): Promise<OwnPageWriteResult> {
-  const owner = await readPageOwner();
-
-  if (owner.status !== "ready") {
-    return owner;
-  }
-
-  const { userId } = owner;
-
-  const changed = await db.transaction(async (tx) => {
-    await lockLearner(tx, { userId });
-
+  return changeOwnPage({ about: PUBLICATION, input: "private" }, async ({ tx, userId }) => {
     const { rowCount } = await tx
       .update(tables.profiles)
       .set({ publishedAt: null })
       .where(matching.profiles({ publishedAt: { isNotNull: true }, userId }));
 
-    if (!rowCount) {
-      return false;
-    }
-
-    await owePageNotice(tx, { userId });
-    return true;
+    return { changed: Boolean(rowCount), id: null, status: "saved" };
   });
-
-  if (changed) {
-    await expirePage({ userId });
-  }
-
-  return toChange({ changed, userId });
 }

@@ -7,7 +7,7 @@ import { lockLearner } from "@zoonk/db/learner-writes";
 import { type SubscriptionPlanName } from "@zoonk/utils/subscription";
 import { isUuid } from "@zoonk/utils/uuid";
 import { expirePage, owePageNoticeIfPublic } from "../people/publish/page-notice";
-import { owePlusMocks } from "../subscriptions/owe-plus-mocks";
+import { owePlusEnd, owePlusStart } from "../subscriptions/owe-plus-change";
 import { approveStaffWrite } from "./staff-write-approval";
 import { type StaffWriteHold } from "./staff-write-hold";
 
@@ -215,6 +215,7 @@ export async function changePlanForAdmin({
           }),
         );
 
+      await owePlusEnd(tx, userId);
       return { status: "done" } as const;
     }
 
@@ -240,7 +241,7 @@ export async function changePlanForAdmin({
     await issueEarnedCertificates(tx, { now: changedAt, plus: "check", userId });
 
     if (!existing) {
-      await owePlusMocks(tx, userId);
+      await owePlusStart(tx, userId);
     }
 
     return { status: "done" } as const;

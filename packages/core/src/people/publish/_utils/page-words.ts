@@ -1,6 +1,6 @@
 import { type TransactionClient, db } from "@zoonk/db";
 import { wordsOf } from "../../profile/_utils/shown-words";
-import { type PageWord } from "../../safety/check-page";
+import { type PageWord } from "../../safety/refused-words";
 
 const SHOWN = { where: { isShown: true } } as const;
 
@@ -38,7 +38,7 @@ export async function readPageWords({
     { id: "name", text: user.name },
     { id: "username", text: user.username },
     { id: "line", text: profile?.line },
-    { id: "place", text: profile?.place },
+    { id: "place", text: profile?.showsPlace ? profile.place : null },
     { id: "contact", text: profile?.contact },
   ];
 

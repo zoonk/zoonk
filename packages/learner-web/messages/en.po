@@ -1984,6 +1984,7 @@ msgstr "People who do it"
 
 #. A switch: whether others see this on somebody's page.
 #: src/people/own/add-interest-sheet.tsx
+#: src/people/own/details-sheet.tsx
 #: src/people/own/interest-sheet.tsx
 #: src/people/own/own-list.tsx
 #: src/people/own/photo-sheet.tsx
@@ -2182,6 +2183,11 @@ msgctxt "viphxH"
 msgid "Get your own address"
 msgstr "Get your own address"
 
+#: src/people/own/own-header.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr "With a subscription"
+
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
 msgctxt "aRVbYX"
@@ -2374,9 +2380,9 @@ msgstr "Got it"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
-msgctxt "5tHtnD"
-msgid "And which month?"
-msgstr "And which month?"
+msgctxt "draYBV"
+msgid "What month were you born?"
+msgstr "What month were you born?"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx

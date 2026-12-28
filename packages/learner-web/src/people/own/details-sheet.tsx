@@ -20,7 +20,9 @@ import { EditSheet, LabeledField } from "./edit-sheet";
 import { removePageRowAction, savePageDetailsAction, savePageLinkAction } from "./own-page-actions";
 import { useOwnPage, usePageSave } from "./own-page-context";
 import { RowSwitch } from "./row-switch";
+import { SwitchRow } from "./switch-row";
 import { toWebAddress } from "./to-web-address";
+import { useShowPlace } from "./use-show-place";
 
 type Link = OwnPage["links"][number];
 
@@ -141,6 +143,7 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
   const [place, setPlace] = useState(page.place ?? "");
   const [contact, setContact] = useState(page.contact ?? "");
   const contactValue = toContact(contact);
+  const showPlace = useShowPlace([page.place]);
   const { isPending, save } = usePageSave();
 
   return (
@@ -195,24 +198,36 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
           />
         )}
       </LabeledField>
-      <LabeledField
-        value={place}
-        label={t({ description: "The field for somebody's city.", message: "Where you live" })}
-      >
-        {(field) => (
-          <Input
-            autoComplete="off"
-            {...field}
-            maxLength={PAGE_TEXT_LIMITS.place}
-            onChange={(event) => setPlace(event.target.value)}
-            placeholder={t({
-              description: "In the empty field for somebody's city.",
-              message: "City, country",
+      <div className="flex flex-col gap-1">
+        <LabeledField
+          value={place}
+          label={t({ description: "The field for somebody's city.", message: "Where you live" })}
+        >
+          {(field) => (
+            <Input
+              autoComplete="off"
+              {...field}
+              maxLength={PAGE_TEXT_LIMITS.place}
+              onChange={(event) => setPlace(event.target.value)}
+              placeholder={t({
+                description: "In the empty field for somebody's city.",
+                message: "City, country",
+              })}
+              value={place}
+            />
+          )}
+        </LabeledField>
+        {page.place && (
+          <SwitchRow
+            isOn={page.showsPlace}
+            label={t({
+              description: "A switch: whether others see this on somebody's page.",
+              message: "On your page",
             })}
-            value={place}
+            onChange={showPlace}
           />
         )}
-      </LabeledField>
+      </div>
       <LinksField />
       {page.addresses?.siteState === "ready" && (
         <LabeledField
