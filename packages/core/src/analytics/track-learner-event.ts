@@ -9,6 +9,7 @@ import {
 import { cookies } from "next/headers";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { loadPlanNextFacts } from "../goals/_utils/plan-next-facts";
+import { isAutomatedTestCall } from "./automated-test-request";
 import { type ServerAnalyticsEvent } from "./events";
 import { getRequestPlatform } from "./request-platform";
 import { trackServerEvent } from "./server";
@@ -97,7 +98,8 @@ async function readRequestUsageDataCookie(): Promise<boolean | null> {
 
 /**
  * Sends nothing once the learner turns usage data off, on their account or in the browser sending
- * the request. Lookup and analytics failures never fail the caller.
+ * the request, or when a test device sends it, since the account signed in there can be anyone's.
+ * Lookup and analytics failures never fail the caller.
  */
 export async function trackLearnerEvents({
   events,
@@ -111,6 +113,10 @@ export async function trackLearnerEvents({
   }
 
   await safeAsync(async () => {
+    if (await isAutomatedTestCall()) {
+      return;
+    }
+
     const fromRequest = platform === undefined;
 
     const [learner, eventPlatform, browser] = await Promise.all([
