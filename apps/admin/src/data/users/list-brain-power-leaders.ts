@@ -27,7 +27,10 @@ async function cachedListBrainPowerLeaders(
 
   const [brainPowerByUser, total] = await Promise.all([
     listBrainPowerByUser({ ...days, limit, offset }),
-    db.$count(tables.users, matching.users({ dailyProgress: getBrainPowerProgressWhere(days) })),
+    db.$count(
+      tables.users,
+      matching.users({ dailyProgress: getBrainPowerProgressWhere(days), storeReviewer: false }),
+    ),
   ]);
 
   const userIds = brainPowerByUser.map((row) => row.userId);
@@ -87,7 +90,12 @@ function listBrainPowerByUser({
       })
       .from(tables.dailyProgress)
       // Every day in the period, so activities and time on a day without Brain Power still count.
-      .where(matching.dailyProgress({ date: { gte: startDate, lte: endDate } }))
+      .where(
+        matching.dailyProgress({
+          date: { gte: startDate, lte: endDate },
+          user: { storeReviewer: false },
+        }),
+      )
       .groupBy(tables.dailyProgress.userId)
       .having(sql`${sum(tables.dailyProgress.brainPowerEarned)} > 0`)
       .orderBy(desc(sum(tables.dailyProgress.brainPowerEarned)), asc(tables.dailyProgress.userId))
