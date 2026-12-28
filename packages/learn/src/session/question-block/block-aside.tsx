@@ -48,7 +48,6 @@ export function useBlockAside({
   return {
     ...help,
     label: t("What the question is about"),
-    // On a spread the material is the leading page, so the aside keeps only the help.
     title:
       material.kind === "audio" ? (
         materialTitle(material.kind)
