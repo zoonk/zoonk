@@ -22,7 +22,7 @@ test("a coordinator adds two strike days and takes them back", async ({
   await page.getByRole("main").getByRole("link", { name: "School year" }).click();
 
   // 224 days, counted apart from our code against the law's 200.
-  await expect(page.getByText("224 days")).toBeVisible();
+  await expect(page.getByText("224 days").filter({ visible: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Add a day" }).click();
   await page.getByRole("textbox", { name: "What is it?" }).fill("Strike");
@@ -30,11 +30,11 @@ test("a coordinator adds two strike days and takes them back", async ({
   await page.getByLabel("Ends", { exact: true }).fill("2027-05-12");
   await page.getByRole("button", { exact: true, name: "Add" }).click();
 
-  await expect(page.getByText("222 days")).toBeVisible();
+  await expect(page.getByText("222 days").filter({ visible: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Remove Strike" }).click();
 
-  await expect(page.getByText("224 days")).toBeVisible();
+  await expect(page.getByText("224 days").filter({ visible: true })).toBeVisible();
 });
 
 test("changing what a mark needs says what it does to marks already given", async ({

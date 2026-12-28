@@ -3,16 +3,22 @@ import {
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
-  ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { FileTextIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Need } from "../app/need";
 import { getPlanName } from "./plan-words";
+import { SettingLink } from "./setting-link";
 
 /** The plan it has. What the other one adds is on its page. */
-export async function ContractRow({ schoolId }: { schoolId: string }) {
+export async function ContractRow({
+  isFirst = false,
+  schoolId,
+}: {
+  isFirst?: boolean;
+  schoolId: string;
+}) {
   const [t, answer] = await Promise.all([getExtracted(), getSchoolContract({ schoolId })]);
 
   if (answer.status !== "ready") {
@@ -24,7 +30,7 @@ export async function ContractRow({ schoolId }: { schoolId: string }) {
   const name = await getPlanName(plan);
 
   return (
-    <ListRowLink href="/settings/contract">
+    <SettingLink isFirst={isFirst} setting="contract">
       <ListRowIcon>
         <FileTextIcon aria-hidden="true" />
       </ListRowIcon>
@@ -40,6 +46,6 @@ export async function ContractRow({ schoolId }: { schoolId: string }) {
           </Need>
         )}
       </ListRowContent>
-    </ListRowLink>
+    </SettingLink>
   );
 }

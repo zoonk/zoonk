@@ -3,6 +3,7 @@
 import { GradeTabs } from "@/components/app/grade-tabs";
 import { removeCurriculumAction, setCurriculumAction } from "@/lib/grading-actions";
 import { useChange } from "@/lib/use-change";
+import { useSettingChange } from "@/lib/use-setting-change";
 import {
   ListGroup,
   ListRow,
@@ -25,7 +26,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useOptimistic, useState } from "react";
 import { NamesSkeleton } from "../student-app/list-skeleton";
 
 type Named = { key: string; name: string };
@@ -57,13 +58,15 @@ function SubjectChoice({
   yearId: string;
 }) {
   const t = useExtracted();
-  const { change, pending } = useChange();
+  const { change } = useSettingChange();
 
   const mine = followed.filter((one) => one.subject === subject.key && grades.includes(one.grade));
 
   const chosen = new Set(mine.map(({ curriculum }) => curriculum ?? NONE));
   const [only = NONE] = chosen;
-  const value = chosen.size > 1 ? MIXED : only;
+  const [value, show] = useOptimistic(chosen.size > 1 ? MIXED : only);
+  // What it followed before a pick stays on offer, so the pick can be taken back.
+  const [before, setBefore] = useState<readonly string[]>([]);
 
   const none = t({
     description: "A subject that follows no official curriculum.",
@@ -73,6 +76,7 @@ function SubjectChoice({
   const fitting = options.filter(
     ({ counts, publisherId }) =>
       chosen.has(publisherId) ||
+      before.includes(publisherId) ||
       counts.some((count) => count.subject === subject.key && grades.includes(count.grade)),
   );
 
@@ -89,17 +93,20 @@ function SubjectChoice({
   return (
     <SelectRow
       label={subject.name}
-      onChange={(next) =>
-        change(() =>
-          setCurriculumAction({
-            curriculum: next === NONE ? null : next,
-            grades: mine.map(({ grade }) => grade),
-            subject: subject.key,
-            yearId,
-          }),
-        )
-      }
-      pending={pending}
+      onChange={(next) => {
+        setBefore([...before, value]);
+
+        change(
+          () =>
+            setCurriculumAction({
+              curriculum: next === NONE ? null : next,
+              grades: mine.map(({ grade }) => grade),
+              subject: subject.key,
+              yearId,
+            }),
+          { show: () => show(next) },
+        );
+      }}
       shown={shown}
       value={value}
     >

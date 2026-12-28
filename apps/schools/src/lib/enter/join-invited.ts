@@ -1,8 +1,10 @@
 import "server-only";
 import { joinSchool } from "@zoonk/core/schools/invitations/join-school";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { rememberSchool } from "../open-school";
 import { invitationProofSchema } from "./invitation-proof";
+import { keepLanguage } from "./keep-language";
 
 const joinSchema = z.strictObject({
   /** What the school sent to the invited person's own phone or address, once it asked for one. */
@@ -10,6 +12,8 @@ const joinSchema = z.strictObject({
     .string()
     .regex(/^\d{6}$/u)
     .nullable(),
+  /** What the invitation's page is in. */
+  locale: z.enum(SUPPORTED_LOCALES),
   proof: invitationProofSchema,
 });
 export type SentInvitation = z.input<typeof joinSchema>;
@@ -25,6 +29,7 @@ export async function joinInvited(sent: unknown) {
 
   if (joined.status === "ready") {
     await rememberSchool(joined.schoolId);
+    await keepLanguage(parsed.data.locale);
     return { status: "ready" as const };
   }
 

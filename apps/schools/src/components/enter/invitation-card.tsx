@@ -55,7 +55,7 @@ export function InvitationCard({
         return;
       }
 
-      const { data: answer } = await safeAsync(() => sendInvitation({ code, proof }));
+      const { data: answer } = await safeAsync(() => sendInvitation({ code, locale, proof }));
 
       if (answer?.status === "ready") {
         location.replace(getPathname({ href: "/today", locale }));

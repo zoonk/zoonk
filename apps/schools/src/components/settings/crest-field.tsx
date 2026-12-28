@@ -1,6 +1,7 @@
 "use client";
 
 import { saveCrestAction } from "@/lib/school-look-actions";
+import { useSayItSaved } from "@/lib/use-setting-change";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { MarkField } from "@zoonk/ui/components/mark-field";
 import { safeAsync } from "@zoonk/utils/error";
@@ -20,6 +21,7 @@ export function CrestField({
 }) {
   const t = useExtracted();
   const onFailed = useChangeSaveFailed();
+  const sayItSaved = useSayItSaved();
 
   async function change(file: File | null) {
     const { data } = await safeAsync(() => saveCrestAction(schoolId, file));
@@ -28,7 +30,9 @@ export function CrestField({
       return data.status;
     }
 
-    if (data?.status !== "ready") {
+    if (data?.status === "ready") {
+      sayItSaved();
+    } else {
       onFailed();
     }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { nameGradeRange } from "@/lib/name-grades";
+import { useSettingChange } from "@/lib/use-setting-change";
 import {
   type AiSettings as Settings,
   type changeAiSettings,
@@ -9,7 +10,6 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionFooter, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
@@ -22,9 +22,8 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
-import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState } from "react";
 import { type z } from "zod";
 import { groupGrades } from "./ai-grade-groups";
 import { AiNever } from "./ai-never";
@@ -204,22 +203,14 @@ function applyChange(settings: Settings, change: Change): Settings {
 /** What AI may do, by grade and by tool, and what it never does. */
 export function AiSettings({ schoolId, settings }: { schoolId: string; settings: Settings }) {
   const t = useExtracted();
-  const failed = useChangeSaveFailed();
+  const { change: send } = useSettingChange();
   const [shown, showChange] = useOptimistic(settings, applyChange);
-  const [, startSaving] = useTransition();
 
   const save = (change: Change) =>
-    startSaving(async () => {
-      showChange(change);
-      const { data: isSaved } = await safeAsync(() => changeAiAction({ change, schoolId }));
-
-      if (!isSaved) {
-        failed();
-      }
-    });
+    send(() => changeAiAction({ change, schoolId }), { show: () => showChange(change) });
 
   return (
-    <>
+    <div className="flex flex-col gap-9">
       {shown.hasLessons && (
         <PageSection>
           <PageSectionTitle>{t("Students can use AI")}</PageSectionTitle>
@@ -248,6 +239,6 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
       )}
       <AiToolSwitches onSave={save} schoolId={schoolId} settings={shown} />
       <AiNever />
-    </>
+    </div>
   );
 }
