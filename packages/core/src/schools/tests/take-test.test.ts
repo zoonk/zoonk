@@ -628,6 +628,20 @@ describe("the year's first test", () => {
           }),
         ),
       ).resolves.toMatchObject({ next: null });
+
+      await ready(changeSchool(handInTest, { workId }));
     });
+
+    // The third one of the skill was never asked, so their teacher sees nothing missing.
+    const seen = await ready(askSchool(seeStudentTest, { assignmentId, enrollmentId }));
+
+    expect(
+      seen?.rows.map(({ choice, number }) => ({ isBlank: choice === null, number })),
+    ).toStrictEqual([
+      { isBlank: false, number: 1 },
+      { isBlank: false, number: 2 },
+    ]);
+
+    expect(seen?.score.of).toBe(seen?.rows.reduce((sum, { outOf }) => sum + outOf, 0));
   });
 });

@@ -23,7 +23,14 @@ import { roundDaysSchema, showRound, toDays } from "./show-days";
 import { showFound } from "./show-found";
 import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
-import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
+import {
+  findMostMissed,
+  listAsked,
+  scoreStudent,
+  tallyQuestion,
+  tallySkills,
+  weighFirst,
+} from "./tally-test";
 import { findTestDays } from "./test-days";
 import { TEST_WAYS, madeFromExamSchema } from "./test-rules";
 import { listWhoTakes } from "./who-takes";
@@ -310,6 +317,8 @@ export const seeTest = defineSchoolRead({
         const { isOver = false, state = "notYet", work = null } = standings.get(enrollmentId) ?? {};
         const sheet = rules.sheets.find((one) => one.enrollmentId === enrollmentId);
         const variant = work?.variant ?? sheet?.variant ?? null;
+        const own = answers.filter((one) => one.enrollmentId === enrollmentId);
+        const version = versions[variant ?? "A"] ?? [];
 
         return {
           cameAfter: cameAfter.has(enrollmentId),
@@ -319,8 +328,8 @@ export const seeTest = defineSchoolRead({
           personId,
           score: isOver
             ? scoreStudent({
-                answers: answers.filter((one) => one.enrollmentId === enrollmentId),
-                asked: (versions[variant ?? "A"] ?? []).map(({ questionId }) => questionId),
+                answers: own,
+                asked: listAsked({ answers: own, rules, version }),
                 questions,
               })
             : null,

@@ -14,7 +14,7 @@ import { askedSkillSchema, withSkillNames } from "./by-skill";
 import { readTest } from "./hold-test";
 import { mayReadResults } from "./may-read-results";
 import { toTallied } from "./tallied-answer";
-import { scoreStudent, tallyQuestion } from "./tally-test";
+import { listAsked, scoreStudent, tallyQuestion } from "./tally-test";
 import { readClock } from "./test-clock";
 
 const sheetRowSchema = z.object({
@@ -93,8 +93,13 @@ export const seeStudentTest = defineSchoolRead({
     }
 
     const { questions, versions } = test.content;
-    const asked = versions[work.variant ?? "A"] ?? [];
     const tallied = work.answers.map((answer) => toTallied(enrollmentId, answer));
+
+    const asked = listAsked({
+      answers: tallied,
+      rules: test.rules,
+      version: versions[work.variant ?? "A"] ?? [],
+    });
 
     return {
       isPaper: work.answers.some(({ via }) => via === "sheet"),
@@ -127,11 +132,7 @@ export const seeStudentTest = defineSchoolRead({
           },
         ];
       }),
-      score: scoreStudent({
-        answers: tallied,
-        asked: asked.map(({ questionId }) => questionId),
-        questions,
-      }),
+      score: scoreStudent({ answers: tallied, asked, questions }),
       wasGoneMinutes: Math.round(readClock(work).awayMs / MS_PER_MINUTE),
     };
   },

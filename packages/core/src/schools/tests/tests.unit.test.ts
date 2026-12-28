@@ -201,24 +201,24 @@ describe("what a class answered", () => {
 
     expect(findMostMissed({ questions: fixed, tallies })).toBeNull();
 
-    expect(scoreStudent({ answers, asked: ["q1", "q2"], questions: fixed })).toStrictEqual({
-      got: 2,
-      of: 2,
-      waiting: 0,
-    });
+    expect(
+      scoreStudent({
+        answers,
+        asked: [{ questionId: "q1" }, { questionId: "q2" }],
+        questions: fixed,
+      }),
+    ).toStrictEqual({ got: 2, of: 2, waiting: 0 });
   });
 
   it("scores a shorter version by its own questions, and leaves out what waits for the teacher", () => {
     const waiting = { points: null, questionId: "q2", verdict: "waiting" as const };
 
-    expect(scoreStudent({ answers: [waiting], asked: ["q2"], questions })).toStrictEqual({
-      got: 0,
-      of: 0,
-      waiting: 1,
-    });
+    expect(
+      scoreStudent({ answers: [waiting], asked: [{ questionId: "q2" }], questions }),
+    ).toStrictEqual({ got: 0, of: 0, waiting: 1 });
 
     expect(
-      scoreStudent({ answers: [answer("ana", "q1", 0)], asked: ["q1"], questions }),
+      scoreStudent({ answers: [answer("ana", "q1", 0)], asked: [{ questionId: "q1" }], questions }),
     ).toStrictEqual({ got: 1, of: 1, waiting: 0 });
   });
 });

@@ -1,6 +1,7 @@
 import { type AnswerVerdict } from "@zoonk/db/enums";
 import { type GivenQuestion } from "../work/assignment-content";
 import { TRUE_FALSE } from "../work/question-choices";
+import { type TestRules, picksItself } from "./test-rules";
 
 /** One answer as its student gave it, in the saved question's own places. */
 export type TalliedAnswer = {
@@ -106,6 +107,21 @@ export function tallySkills({
   });
 }
 
+/** What a student was asked: all of their version, or what they answered where each question follows from the last. */
+export function listAsked<Asked extends { questionId: string }>({
+  answers,
+  rules,
+  version,
+}: {
+  /** Their own. */
+  answers: readonly Pick<TalliedAnswer, "questionId">[];
+  rules: Pick<TestRules, "isFirst" | "way">;
+  version: readonly Asked[];
+}): readonly Asked[] {
+  const said = new Set(answers.map(({ questionId }) => questionId));
+  return picksItself(rules) ? version.filter(({ questionId }) => said.has(questionId)) : version;
+}
+
 /**
  * A student's points, of what their own version could give. A question with no answer gives nothing, and one
  * still waiting for the teacher isn't counted on either side.
@@ -117,10 +133,10 @@ export function scoreStudent({
 }: {
   answers: readonly Pick<TalliedAnswer, "points" | "questionId" | "verdict">[];
   /** The questions their version asks. */
-  asked: readonly string[];
+  asked: readonly { questionId: string }[];
   questions: readonly GivenQuestion[];
 }): { got: number; of: number; waiting: number } {
-  const own = questions.filter(({ id }) => asked.includes(id));
+  const own = questions.filter(({ id }) => asked.some(({ questionId }) => questionId === id));
   const waiting = answers.filter(({ verdict }) => verdict === "waiting");
   const notYet = new Set(waiting.map(({ questionId }) => questionId));
   const said = new Set(answers.map(({ questionId }) => questionId));
