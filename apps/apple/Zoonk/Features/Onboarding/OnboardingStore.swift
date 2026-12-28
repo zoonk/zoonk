@@ -434,9 +434,12 @@ final class OnboardingStore {
   }
 
   /// Start or Continue the test: opens its next sitting.
-  func startPlacementSitting(goalID: String) async throws -> GoalPlacement {
+  func startPlacementSitting(goalID: String, length: FocusTest.Length? = nil) async throws
+    -> GoalPlacement
+  {
     try await cache.onboardingWrite(invalidating: [.goals]) { [api] identity in
-      try await api.startPlacementSitting(goalID: goalID, token: identity.bearerToken)
+      try await api.startPlacementSitting(
+        goalID: goalID, length: length, token: identity.bearerToken)
     }
   }
 

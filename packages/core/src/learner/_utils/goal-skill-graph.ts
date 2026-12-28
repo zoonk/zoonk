@@ -3,6 +3,7 @@ import { type PlanItem, type TransactionClient, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
+import { countItemLessons } from "../../plans/_utils/stand-in-lessons";
 import { getFoundationSkillIds } from "../../plans/path/graph-areas";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
 import { type PlacementSkill } from "../placement/placement-graph";
@@ -38,8 +39,11 @@ export type GoalSkillNode = PlacementSkill & {
 
 export type GoalPlanItem = Pick<PlanItem, "chapterId" | "id" | "status"> & { skillIds: string[] };
 
+/** `lessonCount`: how many lessons it stands for, since one still to be laid out can hold several. */
+type CountedPlanItem = GoalPlanItem & { lessonCount: number };
+
 export type GoalPlan = {
-  items: GoalPlanItem[];
+  items: CountedPlanItem[];
   /** Its lessons are played on an instrument, which no written question can test. */
   playsInstrument?: boolean;
   skills: GoalSkillNode[];
@@ -123,6 +127,7 @@ async function loadPlan(input: PlanRead): Promise<GoalPlan> {
     items: plan.items.map((item) => ({
       chapterId: item.chapterId,
       id: item.id,
+      lessonCount: countItemLessons(item),
       skillIds: unique((itemEntries.get(item.id) ?? []).map((entry) => entry.skillId)),
       status: item.status,
     })),

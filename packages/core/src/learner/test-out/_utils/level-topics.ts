@@ -12,7 +12,7 @@ import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-set
 import { type QuestionBank } from "../../../library/items/question-bank";
 import { loadUndoneTestOuts } from "../../../plans/_utils/undone-test-outs";
 import { parsePlacementItem } from "../../placement/_utils/placement-items";
-import { pickTopicQuestions } from "./topic-questions";
+import { countMissingQuestions, pickTopicQuestions } from "./topic-questions";
 
 type TestOutLevel = (typeof levelTestOutLevelSchema.options)[number];
 
@@ -210,7 +210,7 @@ function isListeningReady(row: BankRow) {
 
 /**
  * A level is checked on one reading topic and one listening topic, each with its own questions.
- * `questions` is empty until both have theirs; `listening` says whether a recording's questions are
+ * `questions` is empty until both have theirs; `reading` and `listening` say which of them is
  * ready, and `unvoicedSetId` names a written recording still without its audio.
  */
 export async function pickLevelQuestions({
@@ -227,18 +227,15 @@ export async function pickLevelQuestions({
   const bank = await loadLevelBank({ bank: questionBank, skillIds, tx, userId });
   const bySkill = Map.groupBy(bank, ({ skillId }) => skillId);
 
+  const usable = (skillId: string, listening: boolean) =>
+    (bySkill.get(skillId) ?? []).filter(
+      (row) =>
+        parsePlacementItem(row) !== null && (listening ? isListeningReady(row) : !isListening(row)),
+    );
+
   const pick = (listening: boolean) =>
     skillIds
-      .map((skillId) => ({
-        rows: pickTopicQuestions(
-          (bySkill.get(skillId) ?? []).filter(
-            (row) =>
-              parsePlacementItem(row) !== null &&
-              (listening ? isListeningReady(row) : !isListening(row)),
-          ),
-        ),
-        skillId,
-      }))
+      .map((skillId) => ({ rows: pickTopicQuestions(usable(skillId, listening)), skillId }))
       .find(({ rows }) => rows.length > 0);
 
   const reading = pick(false);
@@ -257,5 +254,12 @@ export async function pickLevelQuestions({
       ? [...reading.rows, ...listening.rows].map(({ id, skillId }) => ({ id, skillId }))
       : [];
 
-  return { listening: Boolean(listening), questions, unvoicedSetId };
+  return {
+    listening: Boolean(listening),
+    /** How many reading questions a topic still lacks. */
+    missingIn: (skillId: string) => countMissingQuestions(usable(skillId, false)),
+    questions,
+    reading: Boolean(reading),
+    unvoicedSetId,
+  };
 }

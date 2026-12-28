@@ -224,13 +224,13 @@ const UNREAD_COUNTS = { quick: 0, suggested: [], unasked: 0 };
 export function toFocusTestSummary({
   hasResult,
   inputsKey,
-  offer,
+  offers,
   progress,
   settled,
 }: {
   hasResult: boolean;
   inputsKey: string;
-  offer: SittingOffer | null;
+  offers: readonly SittingOffer[];
   progress: TestProgress;
   settled: boolean;
 }): FocusTestSummaryRecord {
@@ -240,10 +240,14 @@ export function toFocusTestSummary({
     asked: hasResult ? subjects.filter((subject) => subject.asked > 0).length : 0,
     complete: settled,
     inputsKey,
-    offerQuestions: offer?.questions ?? null,
+    offerQuestions: offers[0]?.questions ?? null,
     ...UNREAD_COUNTS,
     total: subjects.length,
   };
+}
+
+function toOfferView({ minutes, questions }: SittingOffer) {
+  return { minutes, questions };
 }
 
 export function toFocusTestView({
@@ -251,7 +255,7 @@ export function toFocusTestView({
   colorFor,
   hasResult,
   lessonsSkipped,
-  offer,
+  offers,
   plan,
   progress,
   rows,
@@ -260,7 +264,7 @@ export function toFocusTestView({
   colorFor: ExamAreaColor;
   hasResult: boolean;
   lessonsSkipped: number;
-  offer: SittingOffer | null;
+  offers: readonly SittingOffer[];
   plan: FocusPlan;
   progress: TestProgress;
   rows: FocusRow[];
@@ -275,7 +279,11 @@ export function toFocusTestView({
           lessonsSkipped,
         }
       : null,
-    offer: offer && { minutes: offer.minutes, questions: offer.questions },
+    offer: offers[0] ? toOfferView(offers[0]) : null,
+    offers: offers.map((offer) => ({
+      ...toOfferView(offer),
+      length: offer.kind === "first" ? ("quick" as const) : ("wholeCourse" as const),
+    })),
     sitting: toSitting({ asking, progress }),
     subjects: subjects.map((subject) => toSubjectView(subject)),
     suggestsFocus: suggestsFocus(subjects.length),

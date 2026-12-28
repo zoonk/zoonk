@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.focustest
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.setup.FinishFailed
 import com.zoonk.android.feature.onboarding.setup.SetupContent
@@ -59,7 +62,7 @@ internal fun ColumnScope.FocusTestCheckpoint(
     onContinueTest: () -> Unit,
 ) {
     val checkpoint = test.checkpoint ?: return
-    val focus = checkpoint.focus?.takeIf { it.rows.isNotEmpty() }
+    val focus = checkpoint.focus?.takeIf { it.rows.isNotEmpty() }?.afterAnswer(plan?.answer)
     val proposal = focus?.waitingProposal(plan)
     if (plan != null && focus != null && proposal != null) {
         FocusProposal(focus, test.subjects, proposal, plan)
@@ -68,17 +71,24 @@ internal fun ColumnScope.FocusTestCheckpoint(
 
     val lessons = checkpoint.lessonsSkipped.toInt()
     val answer = plan?.answer
+    // "Your plan stays as it was" would deny the lessons it just skipped.
+    val said = answer?.takeUnless { it.status == PathPlanChangeDecisionInput.Status.DECLINED && lessons > 0 }
     SetupContent {
         val earlier = if (checkpoint.fromEarlierAnswers) stringResource(R.string.focustest_from_earlier_answers) else null
         TestHeader(
             title = resultTitle(focus, lessons),
-            description = answer?.let { outcomeLine(it) } ?: earlier,
-            announced = answer != null,
+            description = said?.let { outcomeLine(it) } ?: earlier,
+            announced = said != null,
         )
         if (plan != null && answer != null) Undo(answer, plan)
         if (focus != null) {
             FocusComparison(focus, test.subjects, applied = answer?.status == PathPlanChangeDecisionInput.Status.APPLIED)
-            if (lessons > 0) MutedText(pluralStringResource(R.plurals.focustest_also_skips, lessons, lessons))
+            if (lessons > 0) {
+                FocusFact(
+                    stringResource(R.string.focustest_plan_skips),
+                    pluralStringResource(R.plurals.focustest_lessons, lessons, lessons),
+                )
+            }
         }
         OtherSubjects(focus?.rows?.map { it.subject.key }.orEmpty(), test.subjects)
         if (plan != null) {
@@ -98,6 +108,26 @@ internal fun ColumnScope.FocusTestCheckpoint(
                 }
             }
         }
+    }
+}
+
+/** Once the learner says no, as the next read will say it: the plan didn't take it. */
+private fun FocusTestFocus.afterAnswer(answer: ProposalAnswer?): FocusTestFocus =
+    when {
+        answer == null || answer.status == PathPlanChangeDecisionInput.Status.APPLIED -> this
+        currentSubjects.isNullOrEmpty() -> copy(state = FocusTestFocus.State.DECLINED)
+        else -> copy(state = FocusTestFocus.State.HAND_PICKED)
+    }
+
+/** What the plan does, under its small label. */
+@Composable
+private fun FocusFact(
+    label: String,
+    fact: String,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        MutedText(label)
+        Text(fact, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -163,8 +193,7 @@ private fun ColumnScope.FocusComparison(
 ) {
     FocusSubjects(focus.rows, subjects)
     if (!applied && !focus.currentSubjects.isNullOrEmpty()) {
-        MutedText(stringResource(R.string.focustest_plan_focus))
-        Text(formatList(focus.currentSubjects.orEmpty(), currentLocale()))
+        FocusFact(stringResource(R.string.focustest_plan_focus), formatList(focus.currentSubjects.orEmpty(), currentLocale()))
     }
 }
 
@@ -259,22 +288,21 @@ private fun PlanRows(
                 }
             }
         }
-        test.offer?.let { offer ->
+        test.offers.firstOrNull()?.let { offer ->
             if (focusRow != null) ListDivider()
-            val count = offer.questions.takeIf { it > 0 }
             SheetRow(
-                R.drawable.ic_playlist_add,
-                stringResource(R.string.focustest_more_questions),
+                R.drawable.ic_timer,
+                stringResource(R.string.focustest_full),
                 trailing = { Text(stringResource(R.string.placementtest_about, formatMinutes(offer.minutes.toInt(), currentLocale()))) },
             ) {
-                count?.toInt()?.let { MutedText(pluralStringResource(R.plurals.placementtest_up_to_questions, it, it)) }
+                MutedText(stringResource(R.string.focustest_full_line))
                 OutlinedButton(
                     busy = pressed == Pressed.Other,
                     onClick = onContinueTest,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = pressed != Pressed.Main,
                     size = ButtonSize.Large,
-                ) { Text(stringResource(R.string.focustest_answer_more)) }
+                ) { Text(stringResource(R.string.placementtest_start)) }
             }
         }
     }

@@ -1,15 +1,19 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { loadQuestionBank } from "../../../library/items/load-question-bank";
+import { loadNonObjectiveSkillIds } from "../../../lookahead/placement-item-skills";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { type TestOutScope } from "../test-out-contract";
-import { pickTestOutSkills } from "../test-out-rules";
+import { TEST_OUT_QUESTIONS_PER_SKILL, pickTestOutSkills } from "../test-out-rules";
 import { getChapterTestOutSkills, loadSkillItems } from "./chapter-items";
 import { listLevelTopicIds, pickLevelQuestions } from "./level-topics";
 import { loadTestOutPlan } from "./test-out-plan";
-import { pickTopicQuestions } from "./topic-questions";
+import { countMissingQuestions, pickTopicQuestions } from "./topic-questions";
 
 type TestOutQuestionRef = { id: string; skillId: string };
+
+/** `questions` counts what isn't written yet, a recording's included. */
+export type TestOutWrite = { listening: boolean; questions: number; skillIds: string[] };
 
 export type ScopeQuestions =
   | { status: "notFound" | "nothingToSkip" }
@@ -17,8 +21,8 @@ export type ScopeQuestions =
       /** Empty until every topic it asks about has its questions. */
       questions: TestOutQuestionRef[];
       status: "ready";
-      /** What a run must write first: topics' questions, and for a level its recording's. */
-      write: { listening: boolean; skillIds: string[] } | null;
+      /** What a run must write first: a chapter's topics, or the one topic and the recording a level lacks. */
+      write: TestOutWrite | null;
     };
 
 type ScopeGoal = Pick<
@@ -69,19 +73,29 @@ async function pickChapterQuestions({
     userId,
   });
 
-  const picks = sampled.map((skillId) => ({
-    questions: pickTopicQuestions(
-      items.filter((item) => item.skillId === skillId && !item.seen),
-    ).map(({ id }) => ({ id, skillId })),
-    skillId,
-  }));
+  const picks = sampled.map((skillId) => {
+    const unseen = items.filter((item) => item.skillId === skillId && !item.seen);
 
-  const missing = picks.filter((pick) => pick.questions.length === 0).map((pick) => pick.skillId);
+    return {
+      missing: countMissingQuestions(unseen),
+      questions: pickTopicQuestions(unseen).map(({ id }) => ({ id, skillId })),
+      skillId,
+    };
+  });
+
+  const missing = picks.filter((pick) => pick.questions.length === 0);
 
   return {
     questions: missing.length > 0 ? [] : interleave(picks.map((pick) => pick.questions)),
     status: "ready",
-    write: missing.length > 0 ? { listening: false, skillIds: missing } : null,
+    write:
+      missing.length > 0
+        ? {
+            listening: false,
+            questions: missing.reduce((total, pick) => total + pick.missing, 0),
+            skillIds: missing.map((pick) => pick.skillId),
+          }
+        : null,
   };
 }
 
@@ -112,17 +126,30 @@ async function pickLevelScopeQuestions({
     return { status: "nothingToSkip" };
   }
 
-  const { listening, questions } = await pickLevelQuestions({
+  const { listening, missingIn, questions, reading, unvoicedSetId } = await pickLevelQuestions({
     bank: await loadQuestionBank({ goal, tx }),
     skillIds,
     tx,
     userId,
   });
 
+  if (questions.length > 0) {
+    return { questions, status: "ready", write: null };
+  }
+
+  const unwritten = reading ? new Set<string>() : await loadNonObjectiveSkillIds(goal.id, tx);
+  const topic = reading ? undefined : skillIds.find((skillId) => !unwritten.has(skillId));
+
   return {
     questions,
     status: "ready",
-    write: questions.length > 0 ? null : { listening: !listening, skillIds },
+    write: {
+      listening: !listening,
+      questions:
+        (topic ? missingIn(topic) : 0) +
+        (listening || unvoicedSetId ? 0 : TEST_OUT_QUESTIONS_PER_SKILL),
+      skillIds: topic ? [topic] : [],
+    },
   };
 }
 

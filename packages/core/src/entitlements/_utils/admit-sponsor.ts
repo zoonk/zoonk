@@ -40,6 +40,17 @@ export function toUsageHold({
   return work ? { id: targetId, work } : { id: `${kind}:${targetId}`, work: "call" };
 }
 
+/** The hold of a claim that sets aside a whole run's cost, which ends with its workflow. */
+export function toRunHold({
+  kind,
+  targetId,
+}: {
+  kind: UsageKind;
+  targetId: string;
+}): Pick<HoldAsk, "id" | "work"> {
+  return { id: `${kind}:${targetId}`, work: "system" };
+}
+
 /** What a claim on a company's site takes from the day of whoever makes it. */
 export function getCompanyCostMicros({
   generated,
@@ -138,7 +149,7 @@ export function listHoldAsks({
   userId: string;
 }): HoldAsk[] {
   if (runCostMicros !== undefined) {
-    return [{ costMicros: runCostMicros, id: `${kind}:${targetId}`, work: "system" }];
+    return [{ ...toRunHold({ kind, targetId }), costMicros: runCostMicros }];
   }
 
   return [
@@ -173,7 +184,7 @@ export async function admitSponsor(claim: SponsoredClaim): Promise<AdmittedSpons
   const { organizationId } = sponsor;
 
   const decision = evaluateUsage({
-    costMicros: getCompanyCostMicros({ generated, kind }),
+    costMicros: claim.runCostMicros ?? getCompanyCostMicros({ generated, kind }),
     counts: await countUsage({ client: transaction, kind, now, sponsorId: organizationId, userId }),
     generated,
     kind,
