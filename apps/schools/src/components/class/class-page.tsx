@@ -55,12 +55,16 @@ export async function ClassPage({
         .filter(({ isMine }) => isMine)
         .map((subject) => readName({ language, languages, name: subject.name })),
     ),
-    t("{count, plural, =0 {# students} one {# student} other {# students}}", {
-      count: students.length,
-    }),
+    students.length > 0 &&
+      t("{count, plural, =0 {# students} one {# student} other {# students}}", {
+        count: students.length,
+      }),
   ];
 
-  const actions = (may.askRoom || may.giveWork) && (
+  // An empty class has nobody to give anything to.
+  const mayGive = may.giveWork && students.length > 0;
+
+  const actions = (may.askRoom || mayGive) && (
     <>
       {may.askRoom && (
         <LearnLink
@@ -71,7 +75,7 @@ export async function ClassPage({
           {t({ description: "A teacher asks the whole class at once.", message: "Ask everyone" })}
         </LearnLink>
       )}
-      {may.giveWork && (
+      {mayGive && (
         <LearnLink
           className={buttonVariants({ size: "lg", variant: "outline" })}
           href={getGivePath({ classId: id })}
