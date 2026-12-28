@@ -29,12 +29,22 @@ jobs:
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
     env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+      DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+      E2E_TESTING: "true"
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
       - parallel:
           - uses: ./.github/actions/setup-workspace
           - uses: ./.github/actions/setup-playwright-browser
-      - run: pnpm turbo run e2e --filter people --log-order=stream --log-prefix=none
+      - name: Wait for Postgres
+        uses: ./.github/actions/wait-for-postgres
+      - run: pnpm --filter @zoonk/db db:setup:e2e
+      - run: pnpm turbo run e2e --filter people --env-mode=loose --log-order=stream --log-prefix=none
       - run: pnpm perf:styles --built people --dist apps/people/.next-e2e
