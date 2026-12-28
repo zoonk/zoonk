@@ -8,7 +8,7 @@ import {
   getAppRunEnvironment,
 } from "../db/src/test-environment.ts";
 
-/** Match the apps' raw-loader so prompt versions agree with production. */
+/** The apps import Markdown as its text too, so prompt versions agree with production. */
 const markdownAsText = {
   enforce: "pre" as const,
   name: "markdown-as-text",

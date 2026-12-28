@@ -236,7 +236,12 @@ export function findSheetSources(paths: {
   const scoped: string[] = [];
   const unstyled: string[] = [];
 
-  for (const { chain, document } of documentChains(app)) {
+  // Importing `full` itself settles most documents without reading the rest of what they draw.
+  const undecided = documentChains(app).filter(
+    ({ chain }) => !chain.some((file) => importsOf(file).always.includes(full)),
+  );
+
+  for (const { chain, document } of undecided) {
     const blocking = reach(chain, { lazy: false });
     // A document drawn whole inside a lazy frame (the 404, the global error) gets a sheet with that frame's code.
     const framed = reach([join(app, document)], { lazy: true });

@@ -8,7 +8,7 @@ export const stopKindSchema = z
   .enum(["lesson", "practice", "trickster", "call", "mock", "essay", "test", "review", "mistakes"])
   .meta({
     description:
-      "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: the goal's own mistakes from earlier days, ten at most, asked again as a stage starts",
+      "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: ten of the goal's own mistakes from earlier days, asked again",
     id: "GoalStopKind",
   });
 
@@ -51,7 +51,7 @@ export const stopSchema = z
       .min(1)
       .meta({
         description:
-          "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)",
+          "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), and so do the day's mistakes (`mistakes:2027-03-14`), so a request sent yesterday never reaches today's",
       }),
     kind: stopKindSchema,
     lessonId: uuidSchema().nullable(),
@@ -98,7 +98,7 @@ export const stopSchema = z
       .nullable()
       .meta({
         description:
-          "How many questions it asks. Null for a lesson, for a set played on an instrument, and until they're chosen: a stage's mistakes are chosen when it starts",
+          "How many questions it asks. Null for a lesson, for a set played on an instrument, and until they're chosen",
       }),
     sessionId: uuidSchema()
       .nullable()
@@ -147,7 +147,7 @@ const studyBlockViewSchema = z
       .min(1)
       .meta({
         description:
-          "In order, the closing one last. The stage's mistakes, the day's review and a lesson that came back aren't among them",
+          "In order, the closing one last. The day's mistakes, its review and a lesson that came back aren't among them",
       }),
     subject: z
       .string()
@@ -182,7 +182,7 @@ const mistakesSchema = stopSchema
   .nullable()
   .meta({
     description:
-      "The goal's own mistakes from earlier days, offered as its stage starts: until a lesson of the stage is started or finished, and once started until it's finished or skipped, whatever the stage then. Null before the goal's first finished lesson, beside a mock, a test or an essay, when no mistake can be asked, and once skipped or finished",
+      "Ten of the goal's own mistakes from earlier days, offered once each local day while at least ten can be asked. Once started it stays until it's finished or skipped, on any day. Null before the goal's first finished lesson, with fewer than ten, and for the rest of the day once finished or skipped, or once ten were practiced in the notebook",
   });
 
 const datedMockSchema = stopSchema
@@ -212,7 +212,7 @@ export const goalNextSchema = z
           .nullable()
           .meta({
             description:
-              "The `key` of the stop that comes next: one under way, then the dated mock, then the stage's mistakes, then the day's review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+              "The `key` of the stop that comes next: one under way, then the dated mock, then the day's mistakes, then its review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
           }),
         returning: stopSchema
           .nullable()
@@ -267,6 +267,7 @@ export const goalNextSchema = z
             description:
               "The Trickster's fights the learner lost or put off, still to win, in order",
           }),
+        mistakes: mistakesSchema,
         offer: nextLevelOfferSchema.nullable(),
         returning: stopSchema
           .nullable()
@@ -294,17 +295,3 @@ export type GoalAgenda =
 export type GoalNextResult =
   | { next: GoalNext; status: "ready" }
   | { status: "goalNotActive" | "notFound" | "planNotReady" | "unauthorized" };
-
-const REVIEW_KEY_PREFIX = "review:";
-
-/** `date` is the learner-local ISO date the review is for. */
-export function getReviewKey(date: string): string {
-  return `${REVIEW_KEY_PREFIX}${date}`;
-}
-
-/** The learner-local ISO date a review's key was made for, or null for any other stop's key. */
-export function readReviewKeyDate(key: string): string | null {
-  return key.startsWith(REVIEW_KEY_PREFIX)
-    ? (z.iso.date().safeParse(key.slice(REVIEW_KEY_PREFIX.length)).data ?? null)
-    : null;
-}

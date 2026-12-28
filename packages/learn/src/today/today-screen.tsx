@@ -108,7 +108,7 @@ function TodayMain() {
         <TodayPathStage className="mt-7" next={next} stage={next.stage} />
       )}
       {next.status === "study" && <TodaySet className="mt-7" next={next} />}
-      {next.status === "preparing" && next.mistakes && (
+      {next.status !== "study" && next.mistakes && (
         <TodayOwnStop className="mt-7" stop={next.mistakes} />
       )}
       {next.status === "preparing" && !datedMock && <TodayNextWait className="mt-5" />}

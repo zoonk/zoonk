@@ -13,20 +13,20 @@ import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
 import { answerChanged, answerOpened, answerStarted } from "./_utils/answer-start";
+import { loadStartMistakesInputs } from "./_utils/daily-mistakes";
 import { oweDatedPaper } from "./_utils/dated-mock-paper";
 import { loadNewDayMissions } from "./_utils/day-record";
 import { type PathFacts, type ReadBlueprint, startBlueprint } from "./_utils/path-facts";
 import { type Startable, planTarget, startDay } from "./_utils/plan-target";
 import { requestStopWriting } from "./_utils/request-stop-writing";
 import { loadSavedFacts } from "./_utils/save-path";
-import { loadStartMistakesInputs } from "./_utils/stage-mistakes";
 import {
   type StartedBlock,
   type StopStart,
+  startDailyMistakes,
   startDailyReview,
   startDatedMock,
   startPathStop,
-  startStageMistakes,
 } from "./_utils/start-on-path";
 import { type StopBlockPlan } from "./_utils/stop-block-plan";
 import { findStopTarget } from "./_utils/stop-target";
@@ -249,7 +249,7 @@ async function saveOwnedStop(attempt: Attempt): Promise<SaveStopResult> {
       }
 
       if (target.kind === "mistakes") {
-        return startStageMistakes(tx, { ...start, stage: target.stage });
+        return startDailyMistakes(tx, start);
       }
 
       return target.kind === "review" ? startDailyReview(tx, start) : startPathStop(tx, start);

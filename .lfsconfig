@@ -1,2 +1,2 @@
 [lfs]
-	fetchexclude = apps/evals/eval-results
+	fetchexclude = apps/evals/eval-results,apps/apple/store-listing

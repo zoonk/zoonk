@@ -13,18 +13,17 @@ import {
 } from "../../sessions/_utils/study-session-access";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { type MissionDocument } from "../../sessions/missions/catalog";
+import {
+  type MistakesInputs,
+  findActiveMistakes,
+  pickDailyMistakes,
+  toMistakesBlock,
+} from "./daily-mistakes";
 import { withTurn } from "./dated-mocks";
-import { appendBlock, ensureDayRecord } from "./day-record";
+import { appendBlock, claimForDay, ensureDayRecord } from "./day-record";
 import { oweAnotherPreparation } from "./owe-preparation";
 import { type PathFacts, countStudied, loadPathFacts } from "./path-facts";
 import { hasReturned } from "./returning-lesson";
-import {
-  type MistakesInputs,
-  findStageMistakes,
-  loadEligibleMistakes,
-  pickStageMistakes,
-  toMistakesBlock,
-} from "./stage-mistakes";
 import { type StopBlockPlan } from "./stop-block-plan";
 import { findStopTarget } from "./stop-target";
 
@@ -36,7 +35,7 @@ export type StopStart = {
   minQuestions: number;
   /** The day's missions, picked before the transaction when the day has no record yet. */
   missions: MissionDocument | null;
-  /** What picks a stage's mistakes, for a start of them. */
+  /** What picks the day's mistakes, for a start of them. */
   mistakes?: MistakesInputs;
   mockSetup?: AnytimeMockSetup;
   now: Date;
@@ -183,38 +182,38 @@ export async function startPathStop(
 }
 
 /**
- * Starts the mistakes a stage offers at its start, or goes on with the goal's run under way, whichever
- * stage it began in. The offer is checked again and its mistakes picked here, under the learner's
- * lock, and the stage's claim is unique, so two starts make one run.
+ * Starts the goal's mistakes for its local day, or goes on with its run under way, whichever day it
+ * began on. They're picked here, under the learner's lock, and the day is claimed with them, so two
+ * starts make one run.
  */
-export async function startStageMistakes(
+export async function startDailyMistakes(
   tx: TransactionClient,
-  start: StopStart & { stage: number },
+  start: StopStart,
 ): Promise<StopStartOutcome> {
-  const { goal, mistakes: inputs, stage } = start;
+  const { goal, mistakes: inputs, missions, now } = start;
   const facts = await loadStartFacts(tx, start);
-  const found = facts && (await findStageMistakes({ client: tx, facts, goal, stage }));
 
-  if (!facts || !found || !inputs) {
+  if (!facts || !inputs) {
     return { status: "changed" };
   }
 
-  if (found.active) {
-    return resumeBlock(tx, { blockId: found.active.id, facts, start });
+  const active = findActiveMistakes(facts);
+
+  if (active) {
+    return resumeBlock(tx, { blockId: active.id, facts, start });
   }
 
-  const eligible = await loadEligibleMistakes({ client: tx, facts, goal, inputs });
-  const picked = pickStageMistakes(eligible);
+  const picked = await pickDailyMistakes({ client: tx, facts, goal, inputs });
 
-  if (picked.length === 0) {
+  if (!picked) {
     return { status: "changed" };
   }
 
-  const { blockId, record } = await createBlock(tx, {
-    facts,
-    plan: { block: toMistakesBlock({ facts, picked, stage }), starts: true, status: "ready" },
-    start,
-  });
+  const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
+  await claimForDay(tx, { claim: "mistakesClaimedAt", day, now });
+
+  const record = await appendBlock(tx, { block: toMistakesBlock(picked), record: day });
+  const blockId = record.blocks.at(-1)?.id ?? "";
 
   return startBlock(tx, { blockId, facts, record, start });
 }
@@ -245,13 +244,7 @@ export async function startDailyReview(
     return { status: "changed" };
   }
 
-  foundRow(
-    await tx
-      .update(tables.studySessions)
-      .set({ reviewClaimedAt: now })
-      .where(eq(tables.studySessions.id, day.id))
-      .returning({ id: tables.studySessions.id }),
-  );
+  await claimForDay(tx, { claim: "reviewClaimedAt", day, now });
 
   const record = await appendBlock(tx, { block: plan.block, record: day });
   const blockId = record.blocks.at(-1)?.id ?? "";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixtures from "../../fixtures/goal-next.json";
-import { type GoalNext, goalNextSchema, readReviewKeyDate } from "./goal-next-contract";
+import { type GoalNext, goalNextSchema } from "./goal-next-contract";
 
 function readNextKeys(next: GoalNext) {
   return next.status === "study"
@@ -23,13 +23,5 @@ describe("goal next fixtures", () => {
 
     expect(next).toStrictEqual(fixture);
     expect(keys).toContain(nextKey);
-  });
-});
-
-describe(readReviewKeyDate, () => {
-  it("reads the date only from a review's key", () => {
-    expect(readReviewKeyDate("review:2026-12-10")).toBe("2026-12-10");
-    expect(readReviewKeyDate("review:yesterday")).toBeNull();
-    expect(readReviewKeyDate("practice:lesson:1")).toBeNull();
   });
 });
