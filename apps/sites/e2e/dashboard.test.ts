@@ -89,6 +89,12 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
       .returning()
       .then(foundRow),
     db
+      .update(tables.products)
+      .set({ name: words })
+      .where(eq(tables.products.id, product.id))
+      .returning()
+      .then(foundRow),
+    db
       .insert(tables.brandPeople)
       .values({ consentedAt: new Date(), organizationId, userId: learner.id })
       .returning()
@@ -137,6 +143,7 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
     lessonId: first.lesson.id,
     personId: learner.id,
     problemId: problem.id,
+    productId: product.id,
     sourceId: document.id,
   };
 }
@@ -201,7 +208,10 @@ test.describe("someone on the team of two companies", () => {
 
   // A read that isn't in the link's prefetch leaves a skeleton on every press.
   [
-    { links: ["problems", "courses", "sources", "people", "jobs", "settings"], page: "/dashboard" },
+    {
+      links: ["problems", "courses", "products", "sources", "people", "jobs", "settings"],
+      page: "/dashboard",
+    },
     {
       links: [
         "settings/page",

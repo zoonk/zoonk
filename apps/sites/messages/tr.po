@@ -37,6 +37,11 @@ msgid "Try the newest"
 msgstr "En yenisini dene"
 
 #: src/app/[host]/[lang]/(site)/(company)/products/page.tsx
+#: src/app/[host]/[lang]/dashboard/products/[productId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/products/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/sources/found-products.tsx
 #: src/components/site-palette.tsx
 msgctxt "7NFfmz"
@@ -199,8 +204,14 @@ msgstr "İş ilanı ekle"
 
 #. Adds a job to a company's jobs.
 #. Adds a website or a file to a company's sources.
+#. Adds a topic to a company's page.
+#. Adds something people do with a product to its page.
+#. Adds a link to a company's page.
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/your-page/links-field.tsx
 #: src/components/setup/add-questions.tsx
 #: src/components/setup/material-list.tsx
 msgctxt "2_2yg-"
@@ -1173,6 +1184,8 @@ msgstr "Açıklaması"
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/products/product-screen.tsx
+#: src/components/dashboard/products/use-drawer.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "syEQFE"
 msgid "Publish"
@@ -1191,6 +1204,9 @@ msgstr "Zihin haritasını sil"
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/product-screen.tsx
+#: src/components/dashboard/products/use-drawer.tsx
 msgctxt "xrk6zg"
 msgid "Updated"
 msgstr "Güncellendi"
@@ -1232,6 +1248,7 @@ msgstr "Sütun {number, number}"
 #. [item-name] A company's name.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
 #: src/components/dashboard/settings/record-card.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/setup/edit-company.tsx
@@ -1262,6 +1279,7 @@ msgstr "Gizle"
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/courses/topic-heading.tsx
 msgctxt "gipTS-"
 msgid "Change “{title}”"
 msgstr "“{title}” öğesini değiştir"
@@ -1283,7 +1301,6 @@ msgid "People will be able to"
 msgstr "İnsanlar şunları yapabilecek:"
 
 #: src/components/dashboard/courses/course-box.tsx
-#: src/components/dashboard/page-preview.tsx
 #: src/components/describe-page.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
@@ -1373,6 +1390,7 @@ msgstr "Ders silindi"
 
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 #: src/components/dashboard/settings/page-address.tsx
 #: src/components/setup/edit-company.tsx
@@ -1416,25 +1434,54 @@ msgid "Edit"
 msgstr "Düzenle"
 
 #: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/courses/topic-heading.tsx
 msgctxt "wmFdws"
 msgid "Move up"
 msgstr "Yukarı taşı"
 
 #: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/courses/topic-heading.tsx
 msgctxt "H_r5m6"
 msgid "Move down"
 msgstr "Aşağı taşı"
 
+#. Over the topics a course on a company's page can be on.
 #: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "courseTopic"
+msgid "Topic"
+msgstr ""
+
+#: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/your-page/links-field.tsx
 msgctxt "rGhJSn"
 msgid "Move “{title}”"
 msgstr "“{title}” kursunu taşı"
 
-#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#. Over the courses that teach how to use one of a company's products. {product} is its name.
 #: src/components/dashboard/courses/page-courses.tsx
-msgctxt "TJ_eKs"
-msgid "How to use {product}"
-msgstr "{product} nasıl kullanılır"
+msgctxt "q3MMDe"
+msgid "Start here: {product}"
+msgstr ""
+
+#. The first topic of a company's courses, which teach how to use its products, in order.
+#: src/components/dashboard/courses/page-courses.tsx
+#: src/components/dashboard/page-preview.tsx
+msgctxt "xmtnm9"
+msgid "Start here"
+msgstr ""
+
+#. Over a company's courses that aren't on any of its page's topics.
+#: src/components/dashboard/courses/page-courses.tsx
+msgctxt "Rhenwx"
+msgid "No topic"
+msgstr ""
+
+#: src/components/dashboard/courses/page-courses.tsx
+msgctxt "xJmzNe"
+msgid "Add a topic"
+msgstr ""
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1477,6 +1524,38 @@ msgctxt "UTFsoN"
 msgid "Study"
 msgstr "Çalışma"
 
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "X1JV3G"
+msgid "Topic added"
+msgstr ""
+
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "ngaVsi"
+msgid "Rename topic"
+msgstr ""
+
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "6841ph"
+msgid "New topic"
+msgstr ""
+
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "LZhyik"
+msgid "You already have this topic."
+msgstr ""
+
+#: src/components/dashboard/courses/topic-heading.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr ""
+
+#. Takes something off a company's page.
+#: src/components/dashboard/courses/topic-heading.tsx
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "G_yZLu"
+msgid "Remove"
+msgstr ""
+
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "wwN3zd"
 msgid "Chapter deleted"
@@ -1494,6 +1573,8 @@ msgstr "Bir kursta en az bir ders olmalı. Onun yerine kursu sil."
 
 #: src/components/dashboard/courses/use-course-edits.ts
 #: src/components/dashboard/courses/use-page-courses.ts
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/products/product-uses.tsx
 msgctxt "3hIC51"
 msgid "New order saved"
 msgstr "Yeni sıralama kaydedildi"
@@ -1507,6 +1588,24 @@ msgstr "Yeni sıralama kaydedildi"
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "İşlem gerçekleşmedi. Tekrar dene."
+
+#. Once a course moved to another topic of a company's page. {topic} is its name, like “Exams”.
+#: src/components/dashboard/courses/use-page-courses.ts
+msgctxt "prbqrl"
+msgid "Moved to {topic}"
+msgstr ""
+
+#. Once a course left its topic on a company's page.
+#: src/components/dashboard/courses/use-page-courses.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr ""
+
+#. Once someone took a topic off a company's page. Its courses are still there, on no topic.
+#: src/components/dashboard/courses/use-page-courses.ts
+msgctxt "9utLdp"
+msgid "Topic removed"
+msgstr ""
 
 #: src/components/dashboard/courses/use-write-course.ts
 msgctxt "W9ZMyB"
@@ -1965,10 +2064,17 @@ msgctxt "Ky0en1"
 msgid "Add tickets"
 msgstr "Talep ekle"
 
+#. The first in a row of topics over a company's courses: shows every course.
 #: src/components/dashboard/page-preview.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "Planımı oluştur"
+msgctxt "zQvVDJ"
+msgid "All"
+msgstr ""
+
+#. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
+#: src/components/dashboard/page-preview.tsx
+msgctxt "uS3qEu"
+msgid "What do you want to do?"
+msgstr ""
 
 #: src/components/dashboard/people-list.tsx
 #: src/components/dashboard/person-learning.tsx
@@ -2054,6 +2160,75 @@ msgstr "“{title}” sayfaları"
 msgctxt "JzQxyB"
 msgid "In their words"
 msgstr "Kendi sözleriyle"
+
+#: src/components/dashboard/products/no-products.tsx
+msgctxt "txkmSX"
+msgid "No products yet"
+msgstr ""
+
+#: src/components/dashboard/products/no-products.tsx
+msgctxt "83hYP9"
+msgid "We find them on your website."
+msgstr ""
+
+#: src/components/dashboard/products/no-products.tsx
+msgctxt "zUzlZG"
+msgid "Add a website"
+msgstr ""
+
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "4JthKC"
+msgid "Line under its name"
+msgstr ""
+
+#. A short text on a product's page that says what the product is.
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "gy4m8V"
+msgid "What it is"
+msgstr ""
+
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "85shNN"
+msgid "What people do with it"
+msgstr ""
+
+#. Once something left a company's page.
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/setup/source-sheet.tsx
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "Kaldırıldı"
+
+#. Which topic's courses show beside something people do with a product, on its page.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "biF5su"
+msgid "Courses shown with it"
+msgstr ""
+
+#. No course shows.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "450Fty"
+msgid "None"
+msgstr ""
+
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr ""
+
+#. Something people do with a product, such as “Get paid on time”.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "FT4a4Y"
+msgid "What they do"
+msgstr ""
+
+#. A field a person can leave empty: one sentence on how a product helps with this.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "5ue7iM"
+msgid "How it helps (optional)"
+msgstr ""
 
 #: src/components/dashboard/settings/address-list.tsx
 msgctxt "5vRdzM"
@@ -2387,12 +2562,6 @@ msgstr "Adaylar veya ekibimiz için"
 msgctxt "Hvp-_6"
 msgid "Replace"
 msgstr "Değiştir"
-
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/setup/source-sheet.tsx
-msgctxt "KGzfLt"
-msgid "Removed"
-msgstr "Kaldırıldı"
 
 #. [company-content] Takes a website or a file out of a company's sources.
 #. [company-content] Takes a company's logo off its page.
@@ -2884,6 +3053,31 @@ msgctxt "iMM4hm"
 msgid "Another color"
 msgstr "Başka bir renk"
 
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "T0e6Lh"
+msgid "Remove {name}"
+msgstr ""
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "lNx5yt"
+msgid "Social links"
+msgstr ""
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "gWgi63"
+msgid "That’s {network}’s own page. Add the address of yours."
+msgstr ""
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "_zM2tU"
+msgid "You already have {network}. Remove it first."
+msgstr ""
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "ZnD9vP"
+msgid "Add a page on a social network, such as LinkedIn or Instagram."
+msgstr ""
+
 #: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
@@ -2919,23 +3113,6 @@ msgstr "Sayfan güncellendi"
 msgctxt "DAh-fj"
 msgid "Line under your name"
 msgstr "Adının altındaki açıklama"
-
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "j0Wbhq"
-msgid "Example answer"
-msgstr "Örnek cevap"
-
-#. In a change to a company's page: what its courses are grouped by.
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "kc79d3"
-msgid "Topics"
-msgstr ""
-
-#. Names the field with one topic's name on a company's page. {number} is its place, such as 1.
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "sloaFo"
-msgid "Topic {number}"
-msgstr ""
 
 #. [language-label] Label for choosing which language of a company's page to edit.
 #. [language-label] Label for choosing the app language.

@@ -68,6 +68,12 @@ export const followedPeopleSchema = z
 
 export const personFollowSchema = z.object({ following: z.boolean() }).meta({ id: "PersonFollow" });
 
+export const personBlockSchema = z.object({ blocked: z.boolean() }).meta({ id: "PersonBlock" });
+
+export const startedGenerationSchema = z
+  .object({ generationId: z.string(), status: z.literal("generating") })
+  .meta({ id: "StartedGeneration" });
+
 export const personTieSchema = personFollowSchema
   .extend({ isOwn: z.boolean().meta({ description: "The page is the person's own" }) })
   .meta({ id: "PersonTie" });

@@ -29,7 +29,6 @@ const NOT_MOVED = new Set([
   "profile_skills",
   "profiles",
   "projects",
-  "reports",
   "sessions",
   "subscriptions",
 ]);

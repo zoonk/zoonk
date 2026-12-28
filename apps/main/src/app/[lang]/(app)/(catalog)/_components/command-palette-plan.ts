@@ -6,7 +6,8 @@ const MAX_PLAN_SUBJECTS = 4;
 const MAX_PLAN_CHAPTERS = 6;
 
 export type PaletteSearchResults = {
-  catalog: CatalogSearchResults & { showsCourse: boolean };
+  brands: Pick<CatalogSearchResults, "brands" | "products">;
+  catalog: Pick<CatalogSearchResults, "chapters" | "courses"> & { showsCourse: boolean };
   mocks: PalettePlan["mocks"];
   plan: Pick<PalettePlan, "chapters" | "subjects"> & { showsSubject: boolean };
 };
@@ -56,6 +57,7 @@ export function toPaletteSearchResults({
   const catalogChapters = catalog.chapters.filter((chapter) => !planChapterIds.has(chapter.id));
 
   return {
+    brands: { brands: catalog.brands, products: catalog.products },
     catalog: {
       chapters: catalogChapters,
       courses,

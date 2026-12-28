@@ -132,7 +132,13 @@ private fun Ask(
             company = request.company.mark,
             onClose = navigator::closeTask,
         ) {
-            CompanyBox(request.company.slug, stringResource(R.string.brands_example, request.company.name), app, navigator, sent = request) { sent ->
+            CompanyBox(
+                request.company.slug,
+                stringResource(R.string.brands_example, request.company.name),
+                app,
+                navigator,
+                sent = request,
+            ) { sent ->
                 navigator.closeTask()
                 navigator.open(AppRoute.Ask(sent))
             }

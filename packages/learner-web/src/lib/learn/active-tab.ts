@@ -2,14 +2,13 @@ import { type LearnTab } from "@zoonk/learn/shell/learn-tabs";
 
 /**
  * A tab is current on its own page and on the pages that lead back to it (a subject, a chapter, a
- * unit and Brands, to the Plan). A page the sidebar lists on its own (the notebook, mind maps, the
+ * unit, to the Plan). A page the sidebar lists on its own (the notebook, mind maps, the
  * exam, speaking, statistics) belongs to no tab, on a phone as in the sidebar, which marks that
  * page's own row.
  */
 const TAB_BY_PATH: Record<string, LearnTab> = {
   buddy: "buddy",
   content: "journey",
-  following: "journey",
   plan: "journey",
   today: "today",
 };

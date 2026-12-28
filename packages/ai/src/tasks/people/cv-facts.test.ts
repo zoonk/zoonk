@@ -6,7 +6,7 @@ const CV = `
 Dana Whitlock, (937) 555-0148, dana@example.com
 Miami Valley Hospital: Charge Nurse, March 2020 - Present. Leads 9 nurses.
 Wright State University, 2011-15. Nursing, Bachelor of Science
-github.com/danaw
+github.com/danaw wa.me/19375550148 ０７５－５５５－０１２３ 937–555–0148
 `;
 
 const role = {
@@ -62,13 +62,13 @@ describe(keepWhatCvSays, () => {
 
   it("takes off years, lines and skills that hold what the CV doesn't say, or a phone or an email", () => {
     const kept = keep({
-      links: ["dana@example.com"],
+      links: ["dana@example.com", "https://wa.me/19375550148"],
       roles: [
         { ...role, startedYear: 2018 },
         { ...role, line: "Leads 40 nurses" },
         { ...role, line: "Call (937) 555-0148" },
       ],
-      skills: ["dana@example.com", "(937) 555-0148"],
+      skills: ["dana@example.com", "(937) 555-0148", "０７５－５５５－０１２３", "937–555–0148"],
     });
 
     expect(kept.links).toStrictEqual([]);

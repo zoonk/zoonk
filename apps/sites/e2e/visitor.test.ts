@@ -5,6 +5,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attachFile } from "@zoonk/e2e/attach-file";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
+import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { createAccount } from "./site-account";
 import { expect, test } from "./test";
@@ -25,7 +26,10 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
   // The connection drops just as the reading is done: the answer still comes, with nothing to press.
   await page.route("**/v1/brand-requests/*", (route) => route.abort(), { times: 1 });
 
-  await page.getByRole("textbox", { name: "I want to" }).fill("get paid sooner by my customers");
+  await page
+    .getByRole("textbox", { name: "What do you want to do?" })
+    .fill("get paid sooner by my customers");
+
   await page.getByRole("button", { name: "Build my plan" }).click();
 
   // Their own words show while they're read.
@@ -62,13 +66,65 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
   await page.waitForURL("**/today");
 });
 
+test("a visitor finds a course by a few words or by its topic, whose address can be shared", async ({
+  page,
+}) => {
+  const company = await visitedCompany({ name: "Alder Lamps" });
+
+  const [wall, ceiling] = await Promise.all([
+    brandTopicFixture({ organizationId: company.organizationId, words: { en: "On the wall" } }),
+    brandTopicFixture({
+      organizationId: company.organizationId,
+      position: 1,
+      words: { en: "On the ceiling" },
+    }),
+  ]);
+
+  await Promise.all([
+    addCourse(company, { title: "Stop a lamp that flickers", topicId: wall.id }),
+    ...["one", "two", "three", "four", "five", "six", "seven"].map((name) =>
+      addCourse(company, { title: `Hang lamp ${name}`, topicId: ceiling.id }),
+    ),
+  ]);
+
+  await page.goto(company.url);
+
+  const courses = page
+    .getByRole("region", { name: "Courses" })
+    .getByRole("link", { name: /lamp/iu });
+
+  await expect(courses).toHaveCount(8);
+
+  const field = page.getByRole("textbox", { name: "What do you want to do?" });
+  await expectHydrated(field);
+  await field.fill("why does my lamp flicker");
+
+  await expect(courses).toHaveCount(1);
+  await expect(courses).toHaveAccessibleName(/Stop a lamp that flickers/u);
+
+  // Picking a topic is another question, so the words go.
+  await page.getByRole("link", { exact: true, name: "On the ceiling" }).click();
+  await page.waitForURL("**/topics/on-the-ceiling");
+
+  await expect(courses).toHaveCount(7);
+  await expect(field).toHaveValue("");
+
+  await page.reload();
+
+  await expect(courses).toHaveCount(7);
+
+  await page.goBack();
+
+  await expect(courses).toHaveCount(8);
+});
+
 test("a problem the company can't solve says so, and changing it keeps the words", async ({
   page,
 }) => {
   const company = await visitedCompany({ name: "Fjord Lamps" });
   const words = "do something beyond lamps";
   await page.goto(company.url);
-  await page.getByRole("textbox", { name: "I want to" }).fill(words);
+  await page.getByRole("textbox", { name: "What do you want to do?" }).fill(words);
   await page.getByRole("button", { name: "Build my plan" }).click();
 
   await expect(page.getByRole("heading", { name: "This one goes beyond Fjord Lamps" })).toBeVisible(
@@ -572,7 +628,11 @@ test("a plan someone built before signing up is the paying company's, not one of
   ]);
 
   await page.goto(`https://${hostname}`);
-  await page.getByRole("textbox", { name: "I want to" }).fill("get paid sooner by my customers");
+
+  await page
+    .getByRole("textbox", { name: "What do you want to do?" })
+    .fill("get paid sooner by my customers");
+
   await page.getByRole("button", { name: "Build my plan" }).click();
   await page.waitForURL("**/ask/*");
 

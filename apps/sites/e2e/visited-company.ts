@@ -34,7 +34,8 @@ export async function addCourse(
     hiddenAt = null,
     title = "Hang a lamp that never flickers",
     topic,
-  }: { hiddenAt?: Date | null; title?: string; topic?: string } = {},
+    topicId,
+  }: { hiddenAt?: Date | null; title?: string; topic?: string; topicId?: string } = {},
 ) {
   const onTopic = topic ? await brandTopicFixture({ organizationId, words: { en: topic } }) : null;
 
@@ -42,7 +43,7 @@ export async function addCourse(
     await db
       .insert(tables.courses)
       .values({
-        brandTopicId: onTopic?.id,
+        brandTopicId: topicId ?? onTopic?.id,
         language: "en",
         normalizedTitle: title.toLowerCase(),
         organizationId,

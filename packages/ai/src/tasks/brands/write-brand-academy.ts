@@ -22,7 +22,7 @@ const defaultReasoning: Reasoning = "low";
 const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 
 /** What the prompt asks for at most. Each course is checked and gets a picture, so more costs more. */
-const MOST = { howTo: 5, lessons: 6, shelf: 6, shelves: 3 };
+const MOST = { howTo: 5, ideas: 18, lessons: 6 };
 
 const CLOSING_MARK = /[\s.。…!！]+$/u;
 
@@ -65,8 +65,8 @@ const planFields = {
 function buildSchema(course: typeof askedCourseSchema | typeof courseSchema) {
   return z.object({
     ...planFields,
-    shelves: z.array(z.object({ for: z.string(), courses: z.array(course) })),
-    howTo: z.array(z.object({ product: z.string(), shelf: z.string(), courses: z.array(course) })),
+    ideas: z.array(z.object({ customer: z.int(), ...course.shape })),
+    howTo: z.array(z.object({ product: z.string(), courses: z.array(course) })),
     example: z.string(),
   });
 }
@@ -77,17 +77,17 @@ export type BrandAcademyCourse = z.infer<typeof courseSchema> & {
   question: number | null;
 };
 
-export type BrandAcademy = Omit<z.infer<ReturnType<typeof buildSchema>>, "howTo" | "shelves"> & {
-  howTo: { courses: BrandAcademyCourse[]; product: string; shelf: string }[];
-  shelves: { courses: BrandAcademyCourse[]; for: string }[];
+export type BrandAcademy = Omit<z.infer<ReturnType<typeof buildSchema>>, "howTo" | "ideas"> & {
+  howTo: { courses: BrandAcademyCourse[]; product: string }[];
+  ideas: BrandAcademyCourse[];
 };
 
 type Draft = z.infer<ReturnType<typeof buildSchema>>;
-type DraftCourse = Draft["shelves"][number]["courses"][number];
+type DraftCourse = Draft["howTo"][number]["courses"][number];
 
 export type WriteBrandAcademyParams = {
-  /** What the page has already, so a second website adds to it. Empty for a first one. */
-  courses: readonly { for: string; titles: readonly string[] }[];
+  /** The titles the page has already, so a second website adds to it. Empty for a first one. */
+  courses: readonly string[];
   domain: string;
   language: string;
   /** What the company publishes for its customers, as text: the only source about it. */
@@ -172,34 +172,20 @@ function repair({
     ...academy,
     example: toPlainLine(academy.example).replace(CLOSING_MARK, ""),
     howTo: lists
-      .map(({ courses, product, shelf }) => ({
-        courses: repairAll(courses, MOST.howTo),
-        product,
-        shelf: toPlainLine(shelf),
-      }))
+      .map(({ courses, product }) => ({ courses: repairAll(courses, MOST.howTo), product }))
       .filter(({ courses }) => courses.length > 0),
+    // Who it's for is worked out for the writer's sake, and nothing keeps it.
+    ideas: repairAll(
+      academy.ideas.map(({ customer: _customer, ...course }) => course),
+      MOST.ideas,
+    ),
     operated: [...operated],
     promise: toPlainLine(academy.promise),
-    shelves: academy.shelves
-      .slice(0, MOST.shelves)
-      .map((shelf) => ({
-        courses: repairAll(shelf.courses, MOST.shelf),
-        for: toPlainLine(shelf.for),
-      }))
-      .filter(({ courses }) => courses.length > 0),
   };
 }
 
-function listCourses({ howTo, shelves }: BrandAcademy): BrandAcademyCourse[] {
-  return [...shelves, ...howTo].flatMap(({ courses }) => courses);
-}
-
-function describeCourses(courses: WriteBrandAcademyParams["courses"]): string {
-  return courses
-    .map((shelf) =>
-      [`Shelf "${shelf.for}":`, ...shelf.titles.map((title) => `- ${title}`)].join("\n"),
-    )
-    .join("\n\n");
+function listCourses({ howTo, ideas }: BrandAcademy): BrandAcademyCourse[] {
+  return [...ideas, ...howTo.flatMap(({ courses }) => courses)];
 }
 
 async function draftAcademy({
@@ -228,7 +214,7 @@ async function draftAcademy({
 
   const userPrompt = [
     formatUntrustedInput({
-      COURSES: describeCourses(courses) || "There are none yet.",
+      COURSES: courses.map((title) => `- ${title}`).join("\n") || "There are none yet.",
       DOMAIN: domain,
       PAGES: pages,
       PRODUCTS: products.map(({ line, name }) => `- ${name}: ${line}`).join("\n"),

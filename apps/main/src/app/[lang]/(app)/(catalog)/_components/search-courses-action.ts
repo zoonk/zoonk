@@ -1,5 +1,6 @@
 "use server";
 
+import { searchBrandsAndProducts } from "@zoonk/core/brands/directory/list-brands";
 import { searchCatalog } from "@zoonk/core/catalog/search-catalog";
 import { getExamView } from "@zoonk/core/exams/view/get-exam-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
@@ -9,6 +10,9 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 
 const MIN_DESCRIPTION_QUERY_LENGTH = 5;
+
+/** Of each: enough to find the one someone means, above the courses that match the same words. */
+const BRAND_RESULTS = 3;
 
 /** Courses come ranked, and match titles the catalog lists under another course's. */
 function rankChapters<Result extends { title: string }>({
@@ -88,13 +92,28 @@ export async function searchCatalogAction(params: Unchecked<{ language: string; 
   const parsed = searchSchema.safeParse(params);
 
   if (!parsed.success) {
-    return { chapters: [], courses: [] };
+    return { brands: [], chapters: [], courses: [], products: [] };
   }
 
   const { query } = parsed.data;
-  const catalog = await searchCatalog(parsed.data);
 
-  return { chapters: rankChapters({ query, results: catalog.chapters }), courses: catalog.courses };
+  const [catalog, { brands, products }] = await Promise.all([
+    searchCatalog(parsed.data),
+    searchBrandsAndProducts({ ...parsed.data, limit: BRAND_RESULTS }),
+  ]);
+
+  return {
+    brands: brands.map(({ id, name, slug }) => ({ id, name, slug })),
+    chapters: rankChapters({ query, results: catalog.chapters }),
+    courses: catalog.courses,
+    products: products.map(({ brand, id, name, slug }) => ({
+      brandName: brand.name,
+      brandSlug: brand.slug,
+      id,
+      name,
+      slug,
+    })),
+  };
 }
 
 export type CatalogSearchResults = Awaited<ReturnType<typeof searchCatalogAction>>;

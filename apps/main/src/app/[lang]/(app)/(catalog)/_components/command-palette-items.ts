@@ -16,11 +16,12 @@ import {
   PlusIcon,
   TimerIcon,
 } from "lucide-react";
+import { type BrandPaletteItem, type ProductPaletteItem } from "./command-palette-brand-items";
 import { type ChapterPaletteItem, type CoursePaletteItem } from "./command-palette-catalog-items";
 
 type PaletteRoute = AppRoute<ReturnType<typeof getMenu>["url"]>;
 
-type PaletteRow = {
+export type PaletteRow = {
   /** Drawn as the buddy's face, as its tab is, in the icon's place. */
   buddy?: LearnBuddy;
   chip?: string;
@@ -63,6 +64,7 @@ type MockPaletteItem = PaletteRow & { blockId: string; kind: "mockResult" };
 
 export type PaletteItem =
   | AskPaletteItem
+  | BrandPaletteItem
   | ChapterPaletteItem
   | ContinuePaletteItem
   | CoursePaletteItem
@@ -74,6 +76,7 @@ export type PaletteItem =
   | MockPaletteItem
   | NavigationPaletteItem
   | PlanChapterPaletteItem
+  | ProductPaletteItem
   | StartGoalPaletteItem
   | SubjectPaletteItem;
 

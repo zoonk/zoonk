@@ -93,7 +93,11 @@ const RowDragContext = createContext<RowDrag | null>(null);
 function GripRow({ children, drag, id }: React.ComponentProps<typeof SortableRow>) {
   return (
     <li
-      className={cn("group/row", drag?.isDragging && "bg-background relative z-10 shadow-md")}
+      className={cn(
+        // A little past the row, whose grip hangs over its edge.
+        drag?.isDragging &&
+          "before:bg-background relative isolate z-10 before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 before:rounded-xl before:shadow-md",
+      )}
       data-slides={id}
       ref={drag?.setNodeRef}
       style={drag?.style}
@@ -103,7 +107,7 @@ function GripRow({ children, drag, id }: React.ComponentProps<typeof SortableRow
   );
 }
 
-/** What a row is dragged by. With a mouse it shows on the row being pointed at. */
+/** What a row is dragged by, first in it. */
 export function SortableGrip({ label }: { label: string }) {
   const drag = use(RowDragContext);
 
@@ -112,7 +116,8 @@ export function SortableGrip({ label }: { label: string }) {
       {...drag?.attributes}
       {...drag?.listeners}
       aria-label={label}
-      className="text-muted-foreground shrink-0 cursor-grab touch-none group-hover/row:opacity-100 focus-visible:opacity-100 active:cursor-grabbing pointer-fine:opacity-0"
+      className="text-muted-foreground shrink-0 cursor-grab touch-none active:cursor-grabbing"
+      edge="start"
       size="icon"
       variant="ghost"
     >
@@ -161,28 +166,31 @@ export function SortableRows({
   );
 }
 
-export function SortableList(props: Omit<SortableListProps, "ref">) {
-  const DraggableList = sortableDrag.useModule({ enabled: useIsMounted() })?.DraggableList;
+/** Goes on what holds the rows: the drag code replaces every one, the one in focus included. */
+export function useKeptRow() {
   const focusedRow = useRef(-1);
 
-  // The drag code replaces every row, including the one a new question just focused.
-  const keepRow = useCallback((list: HTMLOListElement | null) => {
-    if (!list) {
+  return useCallback((rows: HTMLElement | null) => {
+    if (!rows) {
       return;
     }
 
-    focusWhenLost(list.querySelectorAll("button")[focusedRow.current] ?? null);
+    focusWhenLost(rows.querySelectorAll("button")[focusedRow.current] ?? null);
 
     return () => {
       const active = document.activeElement;
 
       focusedRow.current =
         active instanceof HTMLButtonElement
-          ? [...list.querySelectorAll("button")].indexOf(active)
+          ? [...rows.querySelectorAll("button")].indexOf(active)
           : -1;
     };
   }, []);
+}
 
+export function SortableList(props: Omit<SortableListProps, "ref">) {
+  const DraggableList = sortableDrag.useModule({ enabled: useIsMounted() })?.DraggableList;
+  const keepRow = useKeptRow();
   const Rows = DraggableList ?? SortableRows;
   return <Rows {...props} ref={keepRow} />;
 }

@@ -35,6 +35,14 @@ export function getPaletteItemHref(item: PaletteItem) {
     return `/mock/${item.blockId}` as const;
   }
 
+  if (item.kind === "brand") {
+    return `/b/${item.brandSlug}` as const;
+  }
+
+  if (item.kind === "product") {
+    return `/b/${item.brandSlug}/products/${item.productSlug}` as const;
+  }
+
   if (item.kind === "course") {
     return `/b/${item.course.brandSlug}/c/${item.course.slug}` as const;
   }
