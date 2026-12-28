@@ -51,8 +51,12 @@
     "See result" : {},
     "Show on my page" : {},
     "Show where you used it" : {},
-    "skill to go" : {},
-    "skills to go" : {},
+    "skill to go" : {
+      "comment" : "[under-its-number] The count is already shown above this label."
+    },
+    "skills to go" : {
+      "comment" : "[under-its-number] The count is already shown above this label."
+    },
     "Start" : {
       "comment" : "[start-button] Start the test."
     },
@@ -67,8 +71,12 @@
     "That’s everything" : {},
     "The clock keeps running. Come back before it ends to go on." : {},
     "Time’s up" : {},
-    "topic to go" : {},
-    "topics to go" : {},
+    "topic to go" : {
+      "comment" : "[under-its-number] The count is already shown above this label."
+    },
+    "topics to go" : {
+      "comment" : "[under-its-number] The count is already shown above this label."
+    },
     "We had a problem, so your time stopped." : {},
     "Write" : {
       "comment" : "Writing part of a language test."

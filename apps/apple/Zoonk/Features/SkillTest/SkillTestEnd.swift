@@ -37,7 +37,9 @@ struct SkillTestEnd: View {
             Text(verbatim: name).typeStyle(.body)
           }
           HStack(spacing: 16) {
-            Image(systemName: "checkmark").typeStyle(.section).foregroundStyle(.background).frame(
+            Image(systemName: "checkmark").typeStyle(.section).dynamicTypeSize(
+              ...DynamicTypeSize.xxxLarge
+            ).foregroundStyle(.background).frame(
               width: 56, height: 56
             ).background(Color.success, in: .circle).settles(from: 0.92).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
@@ -51,6 +53,7 @@ struct SkillTestEnd: View {
         Text("You passed", tableName: "SkillTest")
           .stageTitle(String(localized: "You passed", table: "SkillTest"), alignment: .center)
           .multilineTextAlignment(.center)
+          .scrollsIntoSightWhenShown()
       }.frame(maxWidth: 416).scenePadding()
     }.bottomBar {
       if let issue = showing.outcome { PageIssueNote(issue: issue) }
@@ -83,15 +86,23 @@ struct SkillTestEnd: View {
           Text(count, format: .number).typeStyle(.poster(72))
           if result.topics.isEmpty {
             if count == 1 {
-              Text("skill to go", tableName: "SkillTest")
+              Text(
+                "skill to go", tableName: "SkillTest",
+                comment: "[under-its-number] The count is already shown above this label.")
             } else {
-              Text("skills to go", tableName: "SkillTest")
+              Text(
+                "skills to go", tableName: "SkillTest",
+                comment: "[under-its-number] The count is already shown above this label.")
             }
           } else {
             if count == 1 {
-              Text("topic to go", tableName: "SkillTest")
+              Text(
+                "topic to go", tableName: "SkillTest",
+                comment: "[under-its-number] The count is already shown above this label.")
             } else {
-              Text("topics to go", tableName: "SkillTest")
+              Text(
+                "topics to go", tableName: "SkillTest",
+                comment: "[under-its-number] The count is already shown above this label.")
             }
           }
         }.typeStyle(.pageTitle).accessibilityElement(children: .combine)
