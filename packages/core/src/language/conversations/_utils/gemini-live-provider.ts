@@ -19,6 +19,7 @@ export const geminiLive: LiveCallProvider = {
   getCostMicros: getGeminiLiveCostMicros,
   isAvailable: isGeminiLiveAvailable,
   isOn: null,
+  listen: null,
   model: GEMINI_LIVE_MODEL,
   async open({ instructions, pace, sdp, signal, targetLanguage, targetRegion, turns }, start) {
     const voice = getGeminiLiveVoice({ targetLanguage, targetRegion });

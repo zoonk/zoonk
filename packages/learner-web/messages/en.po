@@ -213,8 +213,10 @@ msgstr "Line"
 
 #. [item-name] The name of a company or something it has.
 #. [item-name] A DNS record's name.
+#. [item-name] What somebody likes.
 #: src/brands/review-words.ts
 #: src/own-domain/record-card.tsx
+#: src/people/own/interest-sheet.tsx
 msgctxt "itemName"
 msgid "Name"
 msgstr "Name"
@@ -925,16 +927,14 @@ msgstr "Search"
 
 #. [start-button] Starts a course from its page.
 #. [start-button] Button that starts a learning activity.
-#. When a job or a course started.
 #: src/company/course-screen.tsx
 #: src/lesson/lesson-stage.tsx
 #: src/lesson/wait-lesson-player.tsx
-#: src/people/own/role-sheet.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Start"
 
-#. The first in a row of topics over a company's courses: shows every course.
+#. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #. [catalog-filter] A filter's first choice: interests of every kind.
 #: src/company/course-topics.tsx
 #: src/people/person-tab-content.tsx
@@ -1170,15 +1170,15 @@ msgstr "People who use {product} show up once they add it to their page."
 
 #. Under “Nobody here yet”, on a company's page. {name} is the company's name.
 #: src/company/profile-empties.tsx
-msgctxt "dHiIW_"
-msgid "People at {name} show up once they add it to their page."
-msgstr "People at {name} show up once they add it to their page."
+msgctxt "IxOeC6"
+msgid "People at {name} show up once they prove they work here."
+msgstr "People at {name} show up once they prove they work here."
 
 #. Under “Nobody here yet”, on the page of a company nobody runs yet.
 #: src/company/profile-empties.tsx
-msgctxt "DJoe8e"
-msgid "If this is your company, your team can show up here."
-msgstr "If this is your company, your team can show up here."
+msgctxt "dHiIW_"
+msgid "People at {name} show up once they add it to their page."
+msgstr "People at {name} show up once they add it to their page."
 
 #: src/company/request-actions.tsx
 msgctxt "-JBw-b"
@@ -2012,6 +2012,18 @@ msgctxt "atS83s"
 msgid "Add to your page"
 msgstr "Add to your page"
 
+#. Takes the school's link off a person's education and keeps the name they entered.
+#: src/people/own/company-field.tsx
+msgctxt "p29CGg"
+msgid "Not this school"
+msgstr "Not this school"
+
+#. Takes the company's link off a job and keeps the name the person entered.
+#: src/people/own/company-field.tsx
+msgctxt "9tKkHK"
+msgid "Not this company"
+msgstr "Not this company"
+
 #. Beside a CV that's being read, once its file's name isn't known.
 #: src/people/own/cv-reading.tsx
 msgctxt "mqrshO"
@@ -2107,9 +2119,10 @@ msgctxt "USttKt"
 msgid "Email or web address"
 msgstr "Email or web address"
 
+#. [page-content] Takes something off somebody's own page.
 #: src/people/own/edit-sheet.tsx
 #: src/people/own/photo-sheet.tsx
-msgctxt "G_yZLu"
+msgctxt "removePageContent"
 msgid "Remove"
 msgstr "Remove"
 
@@ -2123,12 +2136,6 @@ msgstr "Save"
 msgctxt "tQaVgD"
 msgid "Edit interest"
 msgstr "Edit interest"
-
-#. The field for what somebody likes.
-#: src/people/own/interest-sheet.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "Name"
 
 #. The field for who wrote, made or sings something somebody likes.
 #: src/people/own/interest-sheet.tsx
@@ -2149,12 +2156,12 @@ msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "Change the order"
 
-#. Over the fields of a job, on one's own page.
+#. Over the fields of a job somebody has or had, on their own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/role-sheet.tsx
-msgctxt "vXYeQn"
-msgid "Add a job"
-msgstr "Add a job"
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr "Add your work"
 
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/own-experience.tsx
@@ -2559,6 +2566,12 @@ msgctxt "OjNboG"
 msgid "What you studied"
 msgstr "What you studied"
 
+#. When a job or a course started.
+#: src/people/own/role-sheet.tsx
+msgctxt "n5QvJy"
+msgid "Start date"
+msgstr "Start date"
+
 #. In the place of a job's end, while somebody still has it.
 #: src/people/own/role-sheet.tsx
 msgctxt "tgvES0"
@@ -2567,9 +2580,9 @@ msgstr "Now"
 
 #. When a job or a course ended.
 #: src/people/own/role-sheet.tsx
-msgctxt "3JVa6k"
-msgid "End"
-msgstr "End"
+msgctxt "Humfno"
+msgid "End date"
+msgstr "End date"
 
 #. Under the dates of a job, when its end is earlier than its start.
 #: src/people/own/role-sheet.tsx
@@ -2748,13 +2761,13 @@ msgctxt "oohpkh"
 msgid "You blocked {name}"
 msgstr "You blocked {name}"
 
-#. Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
+#. [job-at-company] Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
 #: src/people/person-headline.tsx
 msgctxt "CG-pY-"
 msgid "{title} at <place>{placeName}</place>"
 msgstr "{title} at <place>{placeName}</place>"
 
-#. Tells Zoonk that somebody's page breaks the rules.
+#. A button, as on a social network: denounces somebody's page for breaking the rules.
 #: src/people/person-menu.tsx
 #: src/people/report-sheet.tsx
 msgctxt "x5Tz6M"

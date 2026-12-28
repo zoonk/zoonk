@@ -1,12 +1,17 @@
 import "server-only";
-import { eq, foundRow, tables } from "@zoonk/db";
+import { setTimeout as delay } from "node:timers/promises";
+import { type TransactionClient, db, eq, tables } from "@zoonk/db";
+import { isCefrLevel } from "@zoonk/utils/cefr";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { countWords } from "@zoonk/utils/string";
 import { connectedTalkSeconds } from "../language/conversations/_utils/live-call-money";
-import { type LanguageConversationCompletionInput } from "../language/conversations/conversation-contract";
 import { unchanged } from "../learner/_utils/write-learner-change";
 import { type Saved, changeSitting } from "./change-sitting";
+import { readHeard, wasHeard } from "./heard-calls";
+import { ownUser } from "./levels";
+import { pauseClock } from "./pause-clock";
 import { answerRow, isBeingGraded } from "./sitting-state";
-import { type SkillTestText, passRules } from "./skill-test-contract";
+import { type SkillTestText, WRITING_WORDS, passRules } from "./skill-test-contract";
 
 const READY = { status: "ready" } as const;
 const INVALID = { status: "invalidItem" } as const;
@@ -17,13 +22,23 @@ export async function submitSkillTestText(
   { isDone, text }: SkillTestText,
 ): Promise<Saved> {
   return changeSitting(id, async (tx, state) => {
-    if (state.stage === "question" || (isDone && !text.trim())) {
+    if (state.stage === "question") {
       return unchanged(INVALID);
     }
 
     // A save landing late never replaces what's being graded.
     if (state.stage !== "writing" || isBeingGraded(state.writing?.answer)) {
       return unchanged(READY);
+    }
+
+    const { dueAt, level, pausedAt } = state.sitting;
+
+    if (
+      isDone &&
+      (pausedAt || dueAt.getTime() > Date.now()) &&
+      (!isCefrLevel(level) || countWords(text) < WRITING_WORDS[level])
+    ) {
+      return unchanged(INVALID);
     }
 
     const answer = { isDone, kind: "writing", text };
@@ -38,11 +53,56 @@ export async function submitSkillTestText(
   });
 }
 
-export async function submitSkillTestTalk(
-  id: string,
-  talk: LanguageConversationCompletionInput,
-): Promise<Saved> {
-  return changeSitting(id, async (tx, state) => {
+const LAST_WORDS_TRIES = 20;
+const LAST_WORDS_WAIT_MS = 500;
+
+/** Our line says what became of every call well before this, so one it says nothing of is our failure. */
+const REACHED_BY_MS = 10_000;
+
+type Test = { conversationId: string; userId: string };
+
+function findCalls(tx: TransactionClient, { conversationId, userId }: Test) {
+  return tx.query.liveCallConnections.findMany({
+    orderBy: { createdAt: "asc" },
+    where: { conversationId, startedAt: { isNotNull: true }, userId },
+  });
+}
+
+/** The call's last words reach our server a moment after it ends. */
+async function waitForLastWords(test: Test, tries = LAST_WORDS_TRIES): Promise<void> {
+  const [calls, sitting] = await Promise.all([
+    findCalls(db, test),
+    db.query.skillTests.findFirst({ columns: { heard: true }, where: test }),
+  ]);
+
+  if (tries > 0 && calls.some(({ id }) => sitting?.heard[id]?.state !== "closed")) {
+    await delay(LAST_WORDS_WAIT_MS);
+    await waitForLastWords(test, tries - 1);
+  }
+}
+
+/** Hands in the call from what our server heard of it: what the app says was said is never read. */
+export async function submitSkillTestTalk(id: string): Promise<Saved> {
+  const userId = await ownUser();
+
+  if (!userId) {
+    return { status: "unauthorized" };
+  }
+
+  const found = await db.query.skillTests.findFirst({
+    columns: { conversationId: true },
+    where: { id, userId },
+  });
+
+  if (!found?.conversationId) {
+    return { status: found ? "invalidItem" : "notFound" };
+  }
+
+  const test = { conversationId: found.conversationId, userId };
+  const since = new Date();
+  await waitForLastWords(test);
+
+  const handed = await changeSitting<Saved | { status: "lost" }>(id, async (tx, state) => {
     const { sitting, stage } = state;
 
     if (stage === "finish" || stage === "finished" || isBeingGraded(state.writing?.answer)) {
@@ -53,25 +113,25 @@ export async function submitSkillTestTalk(
       return unchanged(INVALID);
     }
 
-    const connections = await tx.query.liveCallConnections.findMany({
-      where: {
-        conversationId: foundRow(sitting.conversationId),
-        providerSessionId: { isNotNull: true },
-        startedAt: { isNotNull: true },
-        userId: sitting.userId,
-      },
-    });
+    const calls = await findCalls(tx, test);
+    const now = new Date();
+    const heard = calls.filter((call) => wasHeard(sitting.heard, call));
+    const last = calls.at(-1);
 
-    if (!connections.some((row) => row.id === talk.connectionId)) {
-      return unchanged(INVALID);
+    const isLost =
+      last?.startedAt &&
+      !wasHeard(sitting.heard, last) &&
+      now.getTime() - last.startedAt.getTime() >= REACHED_BY_MS;
+
+    const { spokenSeconds, turns } = readHeard(sitting.heard);
+    const spoke = turns.some((turn) => turn.speaker === "learner");
+
+    if (isLost) {
+      return unchanged({ status: "lost" as const });
     }
 
-    const connected = connectedTalkSeconds(connections, new Date());
-    const spokenSeconds = Math.min(talk.spokenSeconds, connected);
-    const spoke = spokenSeconds > 0 && talk.turns.some((turn) => turn.speaker === "learner");
-
     // Silence with time left is a microphone to fix, not an answer.
-    if (!spoke && connected < passRules.callSeconds) {
+    if (!spoke && connectedTalkSeconds(heard, now) < passRules.callSeconds) {
       return unchanged(INVALID);
     }
 
@@ -79,7 +139,7 @@ export async function submitSkillTestTalk(
       .insert(tables.attempts)
       .values({
         ...answerRow(sitting),
-        answer: { ...talk, kind: "speaking", spokenSeconds },
+        answer: { kind: "speaking", spokenSeconds, turns },
         durationMs: spokenSeconds * MS_PER_SECOND,
         isCorrect: false,
         score: spoke ? null : 0,
@@ -87,4 +147,12 @@ export async function submitSkillTestTalk(
 
     return READY;
   });
+
+  if (handed.status !== "lost") {
+    return handed;
+  }
+
+  // They talked and our server never heard it, so they call again with all their time.
+  await pauseClock({ ...test, since });
+  return READY;
 }

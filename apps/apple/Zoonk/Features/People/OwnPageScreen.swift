@@ -1,0 +1,351 @@
+import SwiftUI
+
+struct OwnPageScreen: View {
+  @Environment(PeopleStore.self) private var store
+  @Environment(SessionStore.self) private var session
+  let tab: PersonTab
+  let step: PageStep?
+  var skill: String?
+
+  var body: some View {
+    Group {
+      switch store.own.state {
+      case .loaded(let page): OwnPageView(page: page, tab: tab, step: step, skill: skill)
+      case .failed, .empty: BrandPageFailure { await store.own.refresh() }
+      default: PageLoading()
+      }
+    }.loads(store.own).id(session.authenticatedSession).barTitleAfterHero(
+      store.own.value?.name ?? "")
+  }
+}
+
+extension OwnPage {
+  var unbegun: Bool {
+    state == ._private && line == nil && experience.isEmpty && interests.isEmpty && projects.isEmpty
+      && !skills.contains(where: \.isTyped)
+  }
+  var roles: [PeopleSchema.OwnRole] { experience.flatMap(\.roles) }
+
+  func rolePlace(_ id: String) -> PeopleSchema.OwnPlace? {
+    experience.first { place in place.roles.contains { $0.id == id } }
+  }
+
+  func rows(_ tab: PersonTab) -> [PageRow] {
+    switch tab {
+    case .experience:
+      roles.map {
+        PageRow(
+          id: $0.id, title: $0.title, detail: rolePlace($0.id)?.name, shown: $0.isShown,
+          section: .roles)
+      }
+    case .projects:
+      projects.map { PageRow(id: $0.id, title: $0.title, shown: $0.isShown, section: .projects) }
+    case .skills:
+      skills.map {
+        PageRow(
+          id: $0.id, title: personSkillName($0.name, $0.targetLanguage),
+          detail: personSkillLevel($0.level?.rawValue, $0.courseLevel?.rawValue),
+          shown: $0.isShown, section: .skills)
+      }
+    case .interests:
+      interests.map {
+        PageRow(id: $0.id, title: $0.title, detail: $0.line, shown: $0.isShown, section: .interests)
+      }
+    }
+  }
+}
+
+struct PageRow: Identifiable {
+  let id: String
+  let title: String
+  var detail: String?
+  let shown: Bool
+  let section: VisibilitySection
+}
+
+private struct OwnPageView: View {
+  @Environment(PeopleStore.self) private var store
+  @Environment(AppRouter.self) private var router
+  @State private var tab: PersonTab
+  @State private var form: PageForm?
+  @State private var confirmPrivate = false
+  @State private var share = false
+  @State private var justPublished = false
+  @State private var review = VisitRequest<Bool>()
+  @State private var reading = VisitRequest<Bool>()
+  @State private var request = VisitRequest<PageIssue>()
+  let page: OwnPage
+
+  init(page: OwnPage, tab: PersonTab, step: PageStep?, skill: String?) {
+    self.page = page
+    _tab = State(initialValue: tab)
+    let opened: PageForm? =
+      switch step {
+      case .photo: .photo
+      case .line: .details
+      case .work: .job(nil)
+      case .publish where page.state == ._private: .publish
+      default: nil
+      }
+    _form = State(
+      initialValue: page.skills.first { $0.id == skill }.map { .skill($0.id) } ?? opened)
+  }
+
+  var body: some View {
+    ProfileColumns {
+      Section {
+        if page.state == .removed { RemovedPage(request: review, page: page) }
+        PersonHeader(
+          name: page.name, photo: page.photoState == .needsUpload ? nil : page.photoUrl,
+          headline: page.now?.value1, line: page.line, place: page.place,
+          belt: page.showsBelt ? page.belt?.value1 : nil,
+          links: page.links.filter(\.isShown).map(\.url), own: page
+        ) { form = $0 }
+        ProfileTabs(name: page.name, tab: $tab) {
+          ForEach(PersonTab.allCases, id: \.self) { item in item.title.tag(item) }
+        }
+      }.sectionSpacing(20)
+    } details: {
+      if page.cvGenerationId != nil && reading.outcome != false {
+        Section {
+          ProgressView {
+            Text("Reading your CV…", tableName: "People", comment: "Your document is being read.")
+          }
+          .frame(maxWidth: .infinity).listRowSeparator(.hidden)
+        }
+      } else {
+        if reading.outcome == false {
+          Text(
+            "We couldn’t find your jobs in that file. Try another one, or add them here.",
+            tableName: "People", comment: "No jobs were found in the file."
+          ).foregroundStyle(.destructiveText)
+        }
+        if let issue = request.outcome { PageIssueNote(issue: issue) }
+        rows
+      }
+    }
+    .toolbar { actions }
+    .bottomBar {
+      if page.state == ._private && page.cvGenerationId == nil {
+        Button {
+          form = page.unbegun ? .cv : .publish
+        } label: {
+          if page.unbegun {
+            Text("Add your CV", tableName: "People", comment: "Fill your page from a document.")
+          } else {
+            Text("Publish", tableName: "People", comment: "Review what will be public.")
+          }
+        }.buttonStyle(.mainAction).disabled(request.isRunning)
+      }
+    }
+    .presentsSheet(
+      item: $form,
+      onDismiss: {
+        if justPublished {
+          justPublished = false
+          share = true
+        }
+      }
+    ) { selection in
+      PageEditor(form: selection) { justPublished = true }
+    }
+    .presentsCover(isPresented: $share) {
+      PageShare()
+    }
+    .alert(
+      Text("Make your page private?", tableName: "People", comment: "Confirm unpublishing."),
+      isPresented: $confirmPrivate
+    ) {
+      Button(role: .destructive) {
+        save(.unpublish)
+      } label: {
+        Text("Make it private", tableName: "People", comment: "Stop sharing your page.")
+      }
+      Button(role: .cancel) {}
+    } message: {
+      Text(
+        "Nobody else will see it. Everything on it stays here for you.", tableName: "People",
+        comment: "Making a page private keeps all your work.")
+    }
+    .task(id: page.roles.contains(where: \.isFindingBrand)) {
+      while store.own.value?.roles.contains(where: \.isFindingBrand) == true {
+        do { try await Task.sleep(for: .seconds(4)) } catch { return }
+        await store.own.refresh()
+        if store.own.lastReadFailed { return }
+      }
+    }
+    .onChange(of: page.cvGenerationId, initial: true) { _, id in
+      if let id { reading.run { await store.followCV(id) } }
+    }
+    .onVisitEnd {
+      reading.leave()
+      review.leave()
+      request.leave()
+    }
+  }
+
+  @ToolbarContentBuilder private var actions: some ToolbarContent {
+    ToolbarItem(placement: .topBarTrailing) {
+      Button {
+        form = .details
+      } label: {
+        Label {
+          Text("Edit", tableName: "People", comment: "Edit your page.")
+        } icon: {
+          Image(systemName: "pencil")
+        }
+      }
+    }
+    if page.state == ._public {
+      ToolbarItem(placement: .topBarTrailing) {
+        Button {
+          share = true
+        } label: {
+          Label {
+            Text("Share", tableName: "People", comment: "Show your page code.")
+          } icon: {
+            Image(systemName: "square.and.arrow.up")
+          }
+        }
+      }
+    }
+    ToolbarItem(placement: .topBarTrailing) {
+      Menu {
+        Button {
+          form = .cv
+        } label: {
+          Text("Add your CV", tableName: "People")
+        }.disabled(page.cvGenerationId != nil)
+        if tab != .experience && page.rows(tab).count > 1 {
+          Button {
+            form = .order(tab)
+          } label: {
+            Text("Change the order", tableName: "People", comment: "Reorder this list.")
+          }
+        }
+        Button {
+          router.present(.account(.profile))
+        } label: {
+          Text(
+            "Name and username", tableName: "People",
+            comment: "Edit your account name and username.")
+        }
+        if page.state == ._public {
+          Button(role: .destructive) {
+            confirmPrivate = true
+          } label: {
+            Text("Make it private", tableName: "People")
+          }
+        }
+      } label: {
+        Label {
+          Text("More", tableName: "People", comment: "More page actions.")
+        } icon: {
+          Image(systemName: "ellipsis")
+        }
+      }
+    }
+  }
+
+  @ViewBuilder private var rows: some View {
+    Section {
+      switch tab {
+      case .experience:
+        ForEach(page.experience, id: \.roles.first?.id) { place in
+          PlaceRows(name: place.name, brand: place.brand?.value1, school: place.kind == .school) {
+            ForEach(place.roles, id: \.id) { role in
+              PersonRole(
+                title: role.title, line: role.line, start: role.started?.value1.year,
+                end: role.ended?.value1.year, current: role.isCurrent, confirmed: role.isConfirmed,
+                shown: role.isShown, pictures: role.projects
+              ) { picture in
+                if let picture {
+                  router.open(.ownProject(picture))
+                } else {
+                  form = place.kind == .school ? .school(role.id) : .job(role.id)
+                }
+              }
+            }
+          }
+        }
+        add(
+          .job(nil), "briefcase",
+          Text("Add a job", tableName: "People", comment: "Add work experience."))
+        add(
+          .school(nil), "graduationcap",
+          Text("Add a school", tableName: "People", comment: "Add education."))
+      case .projects:
+        ForEach(page.projects, id: \.id) { project in
+          PageLink(route: .ownProject(project.id)) {
+            VStack(alignment: .leading, spacing: 4) {
+              if !project.isShown { HiddenOnPage() }
+              ProjectTile(title: project.title, line: project.line, url: project.imageUrl)
+            }
+          }.listRowSeparator(.hidden)
+        }
+        add(
+          .project(nil), "plus",
+          Text("Add a project", tableName: "People", comment: "Add something you made."))
+      case .skills:
+        ForEach(page.skills, id: \.id) { skill in
+          let name = personSkillName(skill.name, skill.targetLanguage)
+          editable(.skill(skill.id), .skills, skill.id, skill.isShown, name) {
+            PersonSkillLabel(
+              name: name,
+              level: personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue),
+              test: skill.test, lessons: skill.lessons)
+          }
+        }
+        add(
+          .skill(nil), "plus",
+          Text("Add a skill", tableName: "People", comment: "Add something you can do."))
+      case .interests:
+        ForEach(page.interests, id: \.id) { item in
+          editable(.interest(item.id), .interests, item.id, item.isShown, item.title) {
+            InterestLabel(verb: item.verb.rawValue, title: item.title, line: item.line)
+          }
+        }
+        add(
+          .interest(nil), "plus",
+          Text("Add an interest", tableName: "People", comment: "Add something you like."))
+      }
+    } header: {
+      if (tab == .skills || tab == .interests) && !page.rows(tab).isEmpty {
+        Text("On your page", tableName: "People", comment: "Items visitors will see.").frame(
+          maxWidth: .infinity, alignment: .trailing)
+      }
+    }
+  }
+
+  private func save(_ edit: PageEdit) { request.run { await store.save(edit) } }
+
+  private func editable<Content: View>(
+    _ next: PageForm, _ section: VisibilitySection, _ id: String, _ shown: Bool, _ name: String,
+    @ViewBuilder label: () -> Content
+  ) -> some View {
+    HStack(alignment: .bottom, spacing: 12) {
+      Button {
+        form = next
+      } label: {
+        label().contentShape(.rect)
+      }.buttonStyle(.plain)
+      Toggle(
+        isOn: Binding(
+          get: { shown }, set: { save(.visibility(.init(id: id, isShown: $0, section: section))) })
+      ) { Text(verbatim: name) }.labelsHidden().disabled(request.isRunning)
+    }
+  }
+
+  private func add(_ next: PageForm, _ icon: String, _ title: Text) -> some View {
+    Button {
+      form = next
+    } label: {
+      HStack(spacing: 12) {
+        RowSymbol(icon)
+        title.typeStyle(.rowTitle)
+        Spacer()
+        if icon != "plus" { Image(systemName: "plus").foregroundStyle(.mutedForeground) }
+      }.frame(minHeight: minimumRowHeight)
+    }.foregroundStyle(.primary).listRowSeparator(.hidden)
+  }
+}

@@ -100,6 +100,7 @@ const NO_TEAM_WORDS: Record<string, readonly string[]> = {
     "memory_facts.profile_answer",
     "onboarding_drafts.clarifications",
     "onboarding_drafts.understanding",
+    "skill_tests.heard",
     "sources.structure",
   ],
 };

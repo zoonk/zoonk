@@ -123,6 +123,7 @@ function Finder({
   topics,
 }: Asking & Page) {
   const t = useExtracted();
+  const language = useAppLocale();
   const signUpHref = useSignUpHref();
   const [typed, setTyped] = useState(box.defaultValue ?? "");
   const [isOpen, setIsOpen] = useState(!isFieldFolded);
@@ -137,7 +138,11 @@ function Finder({
   const named = listCourseTopics({ courses, startName, topics });
   const topicId = useOpenTopic(named);
   const index = useMemo(() => indexCourses({ courses, topics }), [courses, topics]);
-  const shown = words ? findCourses({ index, words }) : listTopicCourses({ courses, topicId });
+
+  const shown = words
+    ? findCourses({ index, language, words })
+    : listTopicCourses({ courses, topicId });
+
   const isAsking = typed.trim() !== "" || box.attached.length > 0;
   const isInTopic = !words && topicId !== null && topicId !== START_TOPIC;
   const hasTopics = named.length > 0;

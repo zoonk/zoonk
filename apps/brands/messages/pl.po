@@ -261,7 +261,7 @@ msgstr "Wpisują problem lub dodają zdjęcie. Akademia odpowiada lekcjami, w k
 #: src/components/home-ideas.tsx
 msgctxt "AYBytf"
 msgid "A bike shop’s academy, where someone typed their problem and added a photo."
-msgstr ""
+msgstr "Akademia sklepu rowerowego, w której wpisano problem i dodano zdjęcie."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx

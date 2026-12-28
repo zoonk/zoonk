@@ -34,7 +34,14 @@ function listOpen(organizationId: string) {
   return db.query.brandOpenings.findMany({
     orderBy: { id: "asc" },
     where: { organizationId, status: "open" },
-    with: { products: true },
+    with: {
+      lines: {
+        orderBy: { position: "asc" },
+        where: { position: { isNotNull: true } },
+        with: { words: true },
+      },
+      products: true,
+    },
   });
 }
 
@@ -121,7 +128,7 @@ function toSections({
   lines,
   writtenIn,
 }: {
-  language: string;
+  language: string | null;
   lessons: ReadonlyMap<string, number>;
   lines: Awaited<ReturnType<typeof findLines>>;
   writtenIn: string | null;
@@ -183,16 +190,19 @@ export async function getBrandOpening({
   }
 
   const lines = await findLines(opening.id);
+  const languages = company.brandSite?.languages ?? [];
+  // A translation stays when the company turns its language off, for when it's back.
+  const read = languages.includes(language) ? language : opening.language;
 
   const lessons = await countLineLessons({
-    language: pickSiteLanguage({ language, languages: company.brandSite?.languages ?? [] }),
+    language: pickSiteLanguage({ language, languages }),
     lines,
     openingId: opening.id,
     organizationId,
   });
 
-  const isTranslated = lines.some(({ words }) => words.some((word) => word.language === language));
-  const sections = toSections({ language, lessons, lines, writtenIn: opening.language });
+  const isTranslated = lines.some(({ words }) => words.some((word) => word.language === read));
+  const sections = toSections({ language: read, lessons, lines, writtenIn: opening.language });
   const job = groupByJob(open).find((group) => group.some(({ id }) => id === opening.id));
 
   return {
@@ -203,7 +213,7 @@ export async function getBrandOpening({
     id: opening.id,
     isOpen: opening.status === "open",
     isPaidByCompany: Boolean(company.brandSite?.paysJobPrep && subscription),
-    language: isTranslated ? language : opening.language,
+    language: isTranslated ? read : opening.language,
     pay: toPay(opening),
     place: opening.place,
     places: toPlaces(job ?? [opening]),

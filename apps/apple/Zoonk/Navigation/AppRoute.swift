@@ -15,6 +15,12 @@ enum AppRoute: Hashable, Identifiable {
   case speaking
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
+  case ownPage(tab: PersonTab = .experience, step: PageStep? = nil, skill: String? = nil)
+  case ownProject(String)
+  case person(String, tab: PersonTab? = nil)
+  case personProject(PeopleStore.Item)
+  case personSkill(PeopleStore.Item)
+  case ownDomain
   case brands
   case brand(slug: String, tab: BrandTab = .courses)
   case product(slug: String, brandSlug: String, tab: ProductTab = .about)
@@ -110,7 +116,8 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .lessons, .speaking, .statistics, .catalog, .course, .search, .collection, .brands, .brand,
-      .brandCourse, .product, .job:
+      .brandCourse, .product, .job, .person, .personProject, .personSkill, .ownPage, .ownProject,
+      .ownDomain:
       .push
     default:
       .task
@@ -128,7 +135,9 @@ enum AppRoute: Hashable, Identifiable {
     case .subject, .exam, .mockChooser, .speaking:
       .followedGoal
     // Every learner makes maps of their own, whatever their goal.
-    case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap:
+    case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap, .ownPage,
+      .ownProject,
+      .ownDomain:
       .account
     default:
       .none

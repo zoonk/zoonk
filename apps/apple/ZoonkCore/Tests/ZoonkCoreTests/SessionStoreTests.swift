@@ -5,10 +5,7 @@ import XCTest
 final class SessionStoreTests: XCTestCase {
   @MainActor
   func testBuddyTabFollowsTheRestoredAccountAndClearsOnSignOut() async throws {
-    let suite = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString).path
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-    defer { try? FileManager.default.removeItem(atPath: suite + ".plist") }
-    let memory = BuddyTabMemory(defaults: defaults)
+    let memory = BuddyTabMemory(defaults: ownDefaults())
     let milo = buddyTab("Milo", kind: "otto", energy: 82)
     memory.remember(milo, accountID: "learner", sessionToken: "stored-session")
 
@@ -45,10 +42,7 @@ final class SessionStoreTests: XCTestCase {
 
   @MainActor
   func testBuddyTabWaitsForTheSessionWhenTheStoredCredentialIsAnotherSignIn() throws {
-    let suite = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString).path
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-    defer { try? FileManager.default.removeItem(atPath: suite + ".plist") }
-    let memory = BuddyTabMemory(defaults: defaults)
+    let memory = BuddyTabMemory(defaults: ownDefaults())
     memory.remember(buddyTab("Milo"), accountID: "learner", sessionToken: "learner-session")
 
     let session = SessionStore(

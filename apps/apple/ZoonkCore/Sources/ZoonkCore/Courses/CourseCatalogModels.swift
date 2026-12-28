@@ -472,7 +472,8 @@ public struct CatalogChapterSearchResult: Codable, Equatable, Identifiable, Send
 
 public struct CatalogSearchResults: Codable, Equatable, Sendable {
   public struct Company: Codable, Equatable, Identifiable, Sendable {
-    public let id: String
+    public var id: String { (productSlug == nil ? "brand-" : "product-") + itemID }
+    public let itemID: String
     public let name: String
     public let slug: String
     public let productSlug: String?
@@ -480,7 +481,7 @@ public struct CatalogSearchResults: Codable, Equatable, Sendable {
     public init(
       id: String, name: String, slug: String, productSlug: String? = nil, brandName: String? = nil
     ) {
-      self.id = id
+      self.itemID = id
       self.name = name
       self.slug = slug
       self.productSlug = productSlug

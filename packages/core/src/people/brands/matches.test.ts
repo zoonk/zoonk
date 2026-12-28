@@ -132,6 +132,38 @@ describe(takeLookup, () => {
     await expect(read(last.id)).resolves.toMatchObject({ lookupKey: null, organizationId: null });
   });
 
+  it("lets one later run replace a stalled search and ignores the old answer", async () => {
+    const [one, two, three, brand] = await Promise.all([
+      userFixture(),
+      userFixture(),
+      userFixture(),
+      brandFixture(),
+    ]);
+
+    const name = randomUUID();
+    const first = await add(one.id, name);
+    await takeLookup(first);
+
+    await db
+      .update(tables.brandLookups)
+      .set({ startedAt: new Date(0) })
+      .where(eq(tables.brandLookups.key, first.key));
+
+    const next = await add(two.id, name);
+    const other = await add(three.id, name);
+    const taken = await Promise.all([takeLookup(next), takeLookup(other)]);
+
+    expect(taken.filter(Boolean)).toHaveLength(1);
+
+    await finishLookup({ ...first, organizationId: null });
+    await finishLookup({ ...(taken[0] ? next : other), organizationId: brand.id });
+
+    await expect(read(first.id)).resolves.toMatchObject({
+      lookupKey: null,
+      organizationId: brand.id,
+    });
+  });
+
   it("admits the last search only once, even when two new places race", async () => {
     const { id } = await userFixture();
     const first = await add(id, randomUUID());

@@ -1,4 +1,5 @@
 import "server-only";
+import { readSocialLink } from "@zoonk/utils/social-links";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -6,12 +7,12 @@ import { type Reasoning, taskServiceTier } from "../../provider-options";
 import systemPrompt from "./find-role-brand.prompt.md";
 import { runSearchTask } from "./run-search-task";
 
-/** Luna matched all 40 sites or abstentions on 28 Dec 2026 ($5.61 per 1k). Flash Lite matched three at $7.07 and Haiku missed all three. */
+/** Luna gave the official site, or rightly none, for all 40 names on December 28, 2026. */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 const schema = z.object({ website: z.string().nullable() });
 
-export type RoleBrandHints = {
+type RoleBrandHints = {
   city: string | null;
   country: string | null;
   kind: "school" | "work";
@@ -31,6 +32,17 @@ function toHome(website: string | null, isSearched: (url: string) => boolean) {
   }
 
   const url = new URL(website);
+
+  // A hosted page identifies its tenant only by its path. Never turn it into the host's brand.
+  if (
+    !/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/?)?$/iu.test(url.pathname) ||
+    url.search ||
+    url.hash ||
+    readSocialLink(website)
+  ) {
+    return null;
+  }
+
   return url.protocol === "https:" && !url.username && !url.password && !url.port
     ? url.origin
     : null;

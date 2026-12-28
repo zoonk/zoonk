@@ -1,0 +1,382 @@
+import SwiftUI
+
+enum PersonTab: String, CaseIterable {
+  case experience, projects, skills, interests
+
+  var title: Text {
+    switch self {
+    case .experience:
+      Text("Experience", tableName: "People", comment: "Jobs and schools on a page.")
+    case .projects: Text("Projects", tableName: "People", comment: "Things someone has made.")
+    case .skills: Text("Skills", tableName: "People", comment: "What someone can do.")
+    case .interests: Text("Interests", tableName: "People", comment: "Things someone likes.")
+    }
+  }
+}
+
+enum PageStep: String, Decodable { case line, photo, work, publish }
+
+enum PageForm: Hashable, Identifiable {
+  case details, photo, publish, cv
+  case job(String?)
+  case school(String?)
+  case skill(String?)
+  case project(String?)
+  case interest(String?)
+  case order(PersonTab)
+  var id: Self { self }
+}
+
+extension PeopleSchema.ProfileBrand {
+  var mark: Brand {
+    Brand(
+      id: slug, slug: slug, name: name, kind: .company, logoURL: logo.flatMap(URL.init(string:)),
+      color: color.flatMap(BrandColor.init(hex:)))
+  }
+}
+
+struct PersonHeader: View {
+  let name: String
+  let photo: String?
+  let headline: PeopleSchema.ProfileHeadline?
+  let line: String?
+  let place: String?
+  let belt: PeopleSchema.ProfileBelt?
+  let links: [String]
+  var own: OwnPage?
+  var edit: ((PageForm) -> Void)?
+  @Environment(AppRouter.self) private var router
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      AccessibilityStack(spacing: 16) {
+        if let edit {
+          Button {
+            edit(.photo)
+          } label: {
+            avatar
+          }.buttonStyle(.plain)
+            .accessibilityLabel(
+              Text("Your photo", tableName: "People", comment: "Opens the photo editor."))
+        } else {
+          avatar.accessibilityHidden(true)
+        }
+        HeroTitle(name)
+      }
+      if let headline { PersonHeadline(value: headline) }
+      if let line {
+        Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground)
+      } else if let edit {
+        Button {
+          edit(.details)
+        } label: {
+          Text("Add a line about you", tableName: "People", comment: "Write a short introduction.")
+            .foregroundStyle(.mutedForeground)
+        }.buttonStyle(.plain)
+      }
+      FlowLayout(spacing: 14, rowSpacing: 6) {
+        if let own, own.state != ._public {
+          Label {
+            Text("Only you see this", tableName: "People", comment: "The page is private.")
+          } icon: {
+            Image(systemName: "lock")
+          }
+        }
+        if let place { Text(verbatim: place) }
+        if let belt, let color = ProgressBelt(rawValue: belt.color.rawValue) {
+          HStack(spacing: 6) {
+            Belt(belt: color).frame(width: 24, height: 17)
+            Text(color.localizedTitle)
+            Text(verbatim: String(belt.level))
+          }.accessibilityElement(children: .combine)
+        }
+        SocialLinks(links: links.compactMap(URL.init(string:)))
+      }.foregroundStyle(.mutedForeground).typeStyle(.meta)
+      if let addresses = own?.addresses {
+        FlowLayout(spacing: 16, rowSpacing: 6) {
+          Label {
+            Text(verbatim: addresses.page.label)
+          } icon: {
+            Image(systemName: "at")
+          }
+          Button {
+            router.open(.ownDomain)
+          } label: {
+            Label {
+              if let site = addresses.site?.value1 {
+                Text(verbatim: site.label)
+              } else {
+                Text(
+                  "Get your own address", tableName: "People",
+                  comment: "Set up a personal site address.")
+              }
+            } icon: {
+              Image(systemName: "globe")
+            }
+          }.buttonStyle(.plain)
+        }.typeStyle(.meta).foregroundStyle(.mutedForeground)
+      }
+    }.listBlock().listRowSeparator(.hidden)
+  }
+
+  private var avatar: some View {
+    AccountAvatar(name: name, image: photo, size: 56)
+  }
+}
+
+struct PersonHeadline: View {
+  @Environment(AppRouter.self) private var router
+  let value: PeopleSchema.ProfileHeadline
+  var hasLink = true
+  var body: some View {
+    if hasLink, let brand = value.brand?.value1 {
+      Button {
+        router.open(.brand(slug: brand.slug))
+      } label: {
+        HStack(spacing: 6) {
+          CompanyMark(brand.mark, size: 20)
+          words
+        }
+      }.buttonStyle(.plain)
+    } else {
+      words
+    }
+  }
+  private var words: Text {
+    Text(
+      "\(value.title) at \(value.placeName)", tableName: "People",
+      comment: "Current job title and company or school.")
+  }
+}
+
+struct PersonRole: View {
+  let title: String
+  let line: String?
+  let start: Int?
+  let end: Int?
+  let current: Bool
+  let confirmed: Bool
+  let shown: Bool
+  let pictures: [PeopleSchema.ProjectPicture]
+  var editable = true
+  let open: (String?) -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      if editable {
+        Button {
+          open(nil)
+        } label: {
+          summary
+        }.buttonStyle(.plain)
+      } else {
+        summary
+      }
+      if !pictures.isEmpty {
+        HorizontalScroll {
+          HStack(spacing: 8) {
+            ForEach(pictures, id: \.id) { picture in
+              Button {
+                open(picture.id)
+              } label: {
+                ProjectImage(url: picture.imageUrl).frame(width: 96, height: 64)
+              }.buttonStyle(.plain).accessibilityLabel(Text(verbatim: picture.title))
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private var summary: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      AccessibilityStack(spacing: 8) {
+        HStack(spacing: 6) {
+          Text(verbatim: title).typeStyle(.rowTitle)
+          if confirmed { VerifiedMark() }
+          if !shown { HiddenOnPage() }
+        }
+        Spacer(minLength: 0)
+        years.typeStyle(.meta).foregroundStyle(.mutedForeground)
+      }
+      if let line { Text(verbatim: line).typeStyle(.body).foregroundStyle(.mutedForeground) }
+    }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+  }
+
+  @ViewBuilder private var years: some View {
+    if current, let start {
+      Text("\(String(start)) – now", tableName: "People", comment: "A current job’s start year.")
+    } else if let start, let end, start != end {
+      Text(verbatim: "\(start) – \(end)")
+    } else if let year = start ?? end {
+      Text(verbatim: String(year))
+    }
+  }
+}
+
+struct HiddenOnPage: View {
+  var body: some View {
+    Image(systemName: "eye.slash").foregroundStyle(.mutedForeground)
+      .accessibilityLabel(
+        Text(
+          "Only you see this", tableName: "People", comment: "This item is hidden from visitors."))
+  }
+}
+
+struct PlaceRows<Content: View>: View {
+  @Environment(AppRouter.self) private var router
+  let name: String
+  let brand: PeopleSchema.ProfileBrand?
+  let school: Bool
+  @ViewBuilder let content: Content
+  var body: some View {
+    HStack(alignment: .top, spacing: 12) {
+      if let brand {
+        Button {
+          router.open(.brand(slug: brand.slug))
+        } label: {
+          CompanyMark(brand.mark, size: 44)
+        }
+        .buttonStyle(.plain).accessibilityLabel(Text(verbatim: brand.name))
+      } else {
+        Image(systemName: school ? "graduationcap" : "briefcase").frame(width: 44, height: 44)
+          .background(.muted, in: RoundedRectangle(cornerRadius: Radius.lg)).accessibilityHidden(
+            true)
+      }
+      VStack(alignment: .leading, spacing: 10) {
+        if let brand {
+          Button {
+            router.open(.brand(slug: brand.slug))
+          } label: {
+            Text(verbatim: brand.name).typeStyle(.meta)
+          }
+          .buttonStyle(.plain)
+        } else {
+          Text(verbatim: name).typeStyle(.meta).foregroundStyle(.mutedForeground)
+        }
+        content
+      }.frame(maxWidth: .infinity, alignment: .leading)
+    }.listRowSeparator(.hidden)
+  }
+}
+
+struct ProjectImage: View {
+  let url: String?
+  @Environment(\.imageLoader) private var images
+  var body: some View {
+    RoundedRectangle(cornerRadius: Radius.xl).fill(.muted)
+      .overlay {
+        if let url = url.flatMap(URL.init(string:)), let images {
+          ArtworkImage(loader: images, token: nil, url: url) { phase in
+            if case .loaded(let image) = phase {
+              image.resizable().scaledToFill()
+            } else {
+              Color.clear
+            }
+          }
+        } else {
+          Image(systemName: "photo").foregroundStyle(.mutedForeground)
+        }
+      }.clipShape(RoundedRectangle(cornerRadius: Radius.xl)).accessibilityHidden(true)
+  }
+}
+
+struct ProjectTile: View {
+  let title: String
+  let line: String?
+  let url: String?
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      if let url { ProjectImage(url: url).aspectRatio(3 / 2, contentMode: .fit) }
+      Text(verbatim: title).typeStyle(.rowTitle)
+      if let line { Text(verbatim: line).foregroundStyle(.mutedForeground).typeStyle(.body) }
+    }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+  }
+}
+
+func personSkillName(_ name: String?, _ language: String?) -> String {
+  name ?? language.map { Locale.current.languageTitle($0) } ?? ""
+}
+
+func personSkillLevel(_ level: String?, _ course: String?) -> String? {
+  level ?? course.flatMap(CourseLevel.init(rawValue:)).map { String(localized: $0.localizedTitle) }
+}
+
+struct PersonSkillLabel: View {
+  let name: String
+  let level: String?
+  let test: PeopleSchema.SkillTestPassed?
+  let lessons: PeopleSchema.SkillLessons?
+
+  var body: some View {
+    HStack(spacing: 10) {
+      if test != nil {
+        Image(systemName: "checkmark").foregroundStyle(.success).accessibilityHidden(true)
+      }
+      VStack(alignment: .leading, spacing: 4) {
+        Text(verbatim: name).typeStyle(.rowTitle)
+        if !facts.isEmpty { FactSegments(facts).typeStyle(.meta).foregroundStyle(.mutedForeground) }
+      }
+    }.frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private var facts: [String] {
+    var result = [String]()
+    if let level { result.append(level) }
+    if test != nil {
+      result.append(
+        String(localized: "Tested", table: "People", comment: "A skill backed by a passed test."))
+    } else if let lessons {
+      result.append(planLessonCount(lessons.count))
+    }
+    if let day = test?.testedOn ?? lessons?.finishedOn {
+      result.append(PlanDate.format(day, .rowMonth, today: day, year: .always))
+    }
+    return result
+  }
+}
+
+enum InterestKind: String, CaseIterable {
+  case read, watch, listen, play
+  case activity = "do"
+  case use
+  var icon: String {
+    switch self {
+    case .read: "book"
+    case .watch: "tv"
+    case .listen: "headphones"
+    case .play: "puzzlepiece"
+    case .activity: "party.popper"
+    case .use: "wrench"
+    }
+  }
+  var title: Text {
+    switch self {
+    case .read:
+      Text("Read", tableName: "People", comment: "[read-interest] A kind of interest: books.")
+    case .watch: Text("Watch", tableName: "People", comment: "What you watch.")
+    case .listen: Text("Listen", tableName: "People", comment: "What you listen to.")
+    case .play: Text("Play", tableName: "People", comment: "What you play.")
+    case .activity: Text("Do", tableName: "People", comment: "Activities you do.")
+    case .use: Text("Use", tableName: "People", comment: "Things you use.")
+    }
+  }
+}
+
+struct InterestLabel: View {
+  let verb: String
+  let title: String
+  let line: String?
+  var body: some View {
+    if let kind = InterestKind(rawValue: verb) {
+      HStack(spacing: 12) {
+        Image(systemName: kind.icon).accessibilityLabel(kind.title)
+        AccessibilityStack(spacing: 8) {
+          Text(verbatim: title).typeStyle(.rowTitle)
+          Spacer(minLength: 0)
+          if let line { Text(verbatim: line).foregroundStyle(.mutedForeground).typeStyle(.meta) }
+        }
+      }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+}

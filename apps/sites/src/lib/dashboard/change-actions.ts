@@ -63,15 +63,19 @@ export async function publishEditsAction(edits: Unchecked<SeenEdit[]>) {
   return refreshWhenNew(await publishEdits({ edits }));
 }
 
-/** Adds, archives, hides or shows something, which replaces nobody's words. */
+/** Adds, archives, hides or shows something, which replaces nobody's words, once for each `requestKey`. */
 export async function publishChangeAction(
   change: Unchecked<
     | { archive: true; id: string; model: string }
     | { create: object; model: string }
     | { hide?: true; id: string; model: "AcademyCourse"; show?: true }
   >,
+  requestKey: Unchecked<string>,
 ) {
-  const result = await publishBrandChanges({ input: { fixes: [{ changes: [change] }] } });
+  const result = await publishBrandChanges({
+    input: { fixes: [{ changes: [change] }], requestKey },
+  });
+
   return refreshWhenNew(toPublishAnswer(result));
 }
 
@@ -99,7 +103,9 @@ export async function finishChangeAction(batchId: Unchecked<string>) {
     : ({ status: "invalid" } as const);
 }
 
-export async function undoChangeAction(target: Unchecked<{ batchId: string } | { fixId: string }>) {
+export async function undoChangeAction(
+  target: Unchecked<({ batchId: string } | { fixId: string }) & { requestKey: string }>,
+) {
   return refreshWhenNew(toPublishAnswer(await undoBrandChanges({ input: target })));
 }
 

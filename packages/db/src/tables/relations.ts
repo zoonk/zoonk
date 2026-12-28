@@ -1151,6 +1151,13 @@ export const relations = defineRelations(tables, (r) => ({
   productWords: {
     product: r.one.products({ from: r.productWords.productId, optional: false, to: r.products.id }),
   },
+  postingWork: {
+    organization: r.one.organizations({
+      from: r.postingWork.organizationId,
+      optional: false,
+      to: r.organizations.id,
+    }),
+  },
   products: {
     academyCourses: r.many.academyCourses({ from: r.products.id, to: r.academyCourses.productId }),
     academyWrites: r.many.academyWrites({ from: r.products.id, to: r.academyWrites.productId }),

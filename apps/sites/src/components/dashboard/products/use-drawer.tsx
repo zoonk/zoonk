@@ -103,6 +103,11 @@ export function UseDrawer({
       return;
     }
 
+    const added = {
+      create: { productId, topicId: words.topicId, words: { [language]: said } },
+      model: "ProductUse",
+    };
+
     publish({
       message: use ? t("Updated") : t({ message: "Added" }),
       onPublished: (kept) => {
@@ -112,7 +117,7 @@ export function UseDrawer({
           onClose();
         }
       },
-      save: () =>
+      save: (keyOf) =>
         use
           ? publishPagePartAction({
               edits: [
@@ -130,10 +135,7 @@ export function UseDrawer({
                 },
               ],
             })
-          : publishChangeAction({
-              create: { productId, topicId: words.topicId, words: { [language]: said } },
-              model: "ProductUse",
-            }),
+          : publishChangeAction(added, keyOf(added)),
     });
   }
 
@@ -150,7 +152,11 @@ export function UseDrawer({
               type="button"
               variant="outline"
             >
-              {t({ description: "Takes something off a company's page.", message: "Remove" })}
+              {t({
+                description: "[company-content] Takes something off a company's page.",
+                id: "removeCompanyContent",
+                message: "Remove",
+              })}
             </Button>
           )}
           <EnterButton busy={publishing} disabled={!isReady} size="lg" type="submit">

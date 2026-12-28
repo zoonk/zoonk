@@ -1093,17 +1093,17 @@ msgstr "{item} 항목의 이동을 취소했어요. 원래 위치에 그대로 �
 #: src/_components/sortable-groups-drag.tsx
 msgctxt "a3yMk6"
 msgid "{item} dropped at position {position} of {group}."
-msgstr ""
+msgstr "{item}을(를) {group}의 {position}번째 위치에 놓았어요."
 
 #: src/_components/sortable-groups-drag.tsx
 msgctxt "InmULr"
 msgid "{item} is over position {position} of {group}."
-msgstr ""
+msgstr "{item}이(가) {group}의 {position}번째 위치에 있어요."
 
 #: src/_components/sortable-groups-drag.tsx
 msgctxt "m9PwVR"
 msgid "Picked up {item} at position {position} of {group}."
-msgstr ""
+msgstr "{group}의 {position}번째 위치에서 {item}을(를) 집었어요."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
@@ -1330,6 +1330,7 @@ msgid "Time left"
 msgstr "남은 시간"
 
 #: src/_components/task-clock.tsx
+#: src/skill-test/skill-test-paused.tsx
 msgctxt "_Romna"
 msgid "time left"
 msgstr "남은 시간"
@@ -1785,32 +1786,32 @@ msgstr "마스터"
 #: src/account/username-field.tsx
 msgctxt "R76cpj"
 msgid "{username} is already taken"
-msgstr ""
+msgstr "{username}은(는) 이미 사용 중이에요"
 
 #: src/account/username-field.tsx
 msgctxt "dJOFyo"
 msgid "3–30 characters. Letters a–z, numbers, and underscores only."
-msgstr ""
+msgstr "3~30자. 영문 소문자 a–z, 숫자, 밑줄(_)만 사용할 수 있어요."
 
 #: src/account/username-field.tsx
 msgctxt "9N4_rz"
 msgid "{username} is available"
-msgstr ""
+msgstr "{username} 사용 가능"
 
 #: src/account/username-field.tsx
 msgctxt "JCIgkj"
 msgid "Username"
-msgstr ""
+msgstr "사용자 이름"
 
 #: src/account/username-field.tsx
 msgctxt "_uOlza"
 msgid "This username can’t be a web address"
-msgstr ""
+msgstr "이 사용자 이름은 웹 주소로 사용할 수 없어요"
 
 #: src/account/username-field.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr ""
+msgstr "구독 시"
 
 #: src/appearance/appearance-screen.tsx
 msgctxt "DPBZhR"
@@ -2350,7 +2351,7 @@ msgstr "완료일"
 #: src/certificates/certificate-details.tsx
 msgctxt "gqZWKx"
 msgid "Test passed"
-msgstr ""
+msgstr "시험 통과"
 
 #: src/certificates/certificate-details.tsx
 #: src/journey/preparation/use-preparation-parts.ts
@@ -2505,7 +2506,7 @@ msgstr "이름은 신분증으로 확인하지 않아요."
 #: src/certificates/certificate-meaning.tsx
 msgctxt "p2Sy_z"
 msgid "And for passing its test alone, with a time limit and no hints."
-msgstr ""
+msgstr "시간 제한이 있고 힌트가 없는 시험만 치러서 통과한 경우에도요."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "s94wjH"
@@ -4324,7 +4325,7 @@ msgstr "궁금한 점이나 문제, 아이디어를 알려 주세요. 이메일�
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.97o2lG"
 msgid "I gave the wrong birth year. Can you clear it?"
-msgstr ""
+msgstr "생년을 잘못 입력했어요. 수정해 주실 수 있나요?"
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.fnywnK"
@@ -4836,19 +4837,19 @@ msgstr "지문을 만들고 있어요"
 #: src/generation/use-generation-copy.ts
 msgctxt "ZeAn_G"
 msgid "Reading your CV"
-msgstr ""
+msgstr "이력서를 읽고 있어요"
 
 #. While somebody's CV is read: what it said goes on their page.
 #: src/generation/use-generation-copy.ts
 msgctxt "St3-lo"
 msgid "Filling your page"
-msgstr ""
+msgstr "페이지를 채우고 있어요"
 
 #. While somebody's CV is read to fill their page.
 #: src/generation/use-generation-copy.ts
 msgctxt "85xXh-"
 msgid "Finding your jobs and schools"
-msgstr ""
+msgstr "경력과 학력을 찾고 있어요"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "xwzlmV"
@@ -5659,7 +5660,7 @@ msgstr "마이크가 연결되어 있고 다른 앱에서 사용 중이지 않�
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "F_Geut"
 msgid "Check that a microphone is connected and no other app is using it."
-msgstr ""
+msgstr "마이크가 연결되어 있고 다른 앱에서 사용 중이 아닌지 확인해 보세요."
 
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
@@ -5675,7 +5676,7 @@ msgstr "브라우저 설정에서 Zoonk의 마이크 사용을 허용해 {name}�
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "1UOdGe"
 msgid "Allow the microphone for Zoonk in your browser settings."
-msgstr ""
+msgstr "브라우저 설정에서 Zoonk의 마이크 사용을 허용해 주세요."
 
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "lLV_X_"
@@ -7881,27 +7882,27 @@ msgstr "일일 미션은 내일부터 시작해요."
 #: src/missions/page-mission-sheet.tsx
 msgctxt "Tgo-3c"
 msgid "Your page"
-msgstr ""
+msgstr "페이지 요금"
 
 #: src/missions/page-mission-words.ts
 msgctxt "cf6TJW"
 msgid "Say what you do"
-msgstr ""
+msgstr "하는 일 말하기"
 
 #: src/missions/page-mission-words.ts
 msgctxt "XoZsd5"
 msgid "Add a photo"
-msgstr ""
+msgstr "사진 추가"
 
 #: src/missions/page-mission-words.ts
 msgctxt "syEQFE"
 msgid "Publish"
-msgstr ""
+msgstr "게시하기"
 
 #: src/missions/page-mission-words.ts
 msgctxt "ljLu0h"
 msgid "Add your work"
-msgstr ""
+msgstr "경력 추가"
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "EAPzKr"
@@ -12630,188 +12631,195 @@ msgid "We couldn’t switch goals. Try again."
 msgstr "목표를 바꾸지 못했어요. 다시 시도해 보세요."
 
 #. Under “Calls are paused”, in a speaking test: a problem on our side, and the test waits for its call.
-#. Under “Leave the test?”, in a test with no time limit left.
+#. Under “Leave the test?”, in a test whose clock is stopped.
 #: src/skill-test/skill-test-call-stopped.tsx
 #: src/skill-test/skill-test-frame.tsx
-msgctxt "cPPJL5"
-msgid "What you did is saved. Come back any time to finish it."
-msgstr ""
+msgctxt "kMfSoV"
+msgid "Your time is stopped. Come back any time to finish it."
+msgstr "시험 시간이 멈췄어요. 언제든 돌아와서 마저 끝내세요."
 
 #. Under “Your call time is up”, in a speaking test whose call can't go on.
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "LjRQHQ"
 msgid "What you said so far counts."
-msgstr ""
+msgstr "지금까지 말한 내용도 반영돼요."
 
 #. In a speaking test, once the minutes its call had are used.
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "dlBddz"
 msgid "Your call time is up"
-msgstr ""
+msgstr "대화 시간이 끝났어요"
 
 #. Under “We didn’t hear you”, after a speaking test's call in which nothing was said.
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "JBFMwv"
 msgid "Check your microphone, then call again."
-msgstr ""
+msgstr "마이크를 확인한 다음 다시 대화해 보세요."
 
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "mvdYIm"
 msgid "We didn’t hear you"
-msgstr ""
+msgstr "말소리가 들리지 않았어요"
 
 #. After a speaking test's call dropped. The time they already talked isn't given back or lost.
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "NVDBks"
 msgid "Call again to go on from where you were."
-msgstr ""
+msgstr "다시 대화해서 이어서 진행해 보세요."
 
 #. After a speaking test's call dropped: hands in what was said so far instead of calling again. A button.
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "-ClKsa"
 msgid "Finish here"
-msgstr ""
+msgstr "여기서 마치기"
 
 #. On somebody's skill: they passed its test on Zoonk.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "4SfHYA"
 msgid "Tested"
-msgstr ""
+msgstr "테스트 통과"
 
 #. After somebody passed a skill's test: puts it, with its check, on their own page. A button.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "-wUvcp"
 msgid "Show on my page"
-msgstr ""
+msgstr "내 페이지에 표시"
 
 #: src/skill-test/skill-test-end.tsx
 #: src/skill-test/skill-test-start.tsx
 msgctxt "u22cr5"
 msgid "You passed"
-msgstr ""
+msgstr "통과했어요"
 
 #. Beside a date: when somebody can take a test again.
 #: src/skill-test/skill-test-end.tsx
 #: src/skill-test/skill-test-start.tsx
 msgctxt "17e32E"
 msgid "Your next try"
-msgstr ""
+msgstr "다음 도전"
 
 #. Under “Your next try”: that test won't repeat this one's questions.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "uoHx4s"
 msgid "New questions"
-msgstr ""
+msgstr "새 문제"
 
 #. After a test somebody didn't pass: opens the first lesson on what's left.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "8Orgfi"
 msgid "Start learning"
-msgstr ""
+msgstr "학습 시작"
 
 #. Under a large number: how many topics somebody still has to learn to pass a test.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "y_mpv5"
 msgid "{count, plural, one {topic to go} other {topics to go}}"
-msgstr ""
+msgstr "{count, plural, other {남은 주제 #개}}"
 
 #. Under a large number: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
-msgstr ""
+msgstr "{count, plural, other {남은 영역 #개}}"
 
 #. While a language test's text and call are being graded.
 #: src/skill-test/skill-test-finish.tsx
 msgctxt "FpyV6E"
 msgid "Checking your writing and speaking"
-msgstr ""
+msgstr "쓰기와 말하기를 확인하고 있어요"
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx
 msgctxt "MtGSwA"
 msgid "That’s everything"
-msgstr ""
+msgstr "모두 답했어요"
 
 #: src/skill-test/skill-test-frame.tsx
 msgctxt "9XajMx"
 msgid "Part {current, number} of {total, number}"
-msgstr ""
+msgstr "전체 {total, number}개 중 {current, number}번째 파트"
 
 #. Under “Leave the test?”. The test has a time limit that doesn't pause.
 #: src/skill-test/skill-test-frame.tsx
 msgctxt "fBLouu"
 msgid "The clock keeps running. Come back before it ends to go on."
-msgstr ""
+msgstr "시험 시간이 계속 흘러요. 끝나기 전에 돌아와서 이어서 하세요."
 
 #. Asked before somebody ends the call in a speaking test early.
 #: src/skill-test/skill-test-live-footer.tsx
 msgctxt "ivQdn9"
 msgid "End the call now?"
-msgstr ""
+msgstr "지금 대화를 끝낼까요?"
 
 #. Under “End the call now?”, in a speaking test.
 #: src/skill-test/skill-test-live-footer.tsx
 msgctxt "v_V1M6"
 msgid "You can’t call again, and there’s still time to talk."
-msgstr ""
+msgstr "다시 대화할 수 없고, 아직 말할 시간이 남아 있어요."
 
 #. Stays in the call of a speaking test. A button.
 #: src/skill-test/skill-test-live-footer.tsx
 msgctxt "mbFNuX"
 msgid "Keep talking"
-msgstr ""
+msgstr "계속 대화하기"
+
+#. Starts a stopped test's clock again, where it was. A button.
+#: src/skill-test/skill-test-paused.tsx
+msgctxt "RTVXrA"
+msgid "Go on"
+msgstr "계속 진행하기"
+
+#. Over the minutes left in a test that a problem on our side interrupted. Nothing they did is lost.
+#: src/skill-test/skill-test-paused.tsx
+msgctxt "zgD616"
+msgid "We had a problem, so your time stopped."
+msgstr "문제가 생겨 시험 시간이 멈췄어요."
 
 #. While the browser asks for the microphone, before a language test.
 #: src/skill-test/skill-test-start-actions.tsx
 msgctxt "nZaq1K"
 msgid "Allow the microphone. The test ends with a call."
-msgstr ""
-
-#: src/skill-test/skill-test-start.tsx
-msgctxt "UIUcbm"
-msgid "{count, plural, one {# question} other {# questions}}"
-msgstr ""
+msgstr "마이크 사용을 허용해 주세요. 시험은 대화로 마무리돼요."
 
 #. Beside “24 questions”, before a test: how many right answers pass it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "j7BpRM"
 msgid "{count, number} to pass"
-msgstr ""
+msgstr "통과 기준 {count, number}개"
 
 #: src/skill-test/skill-test-start.tsx
 msgctxt "eF6aGp"
 msgid "Read and listen"
-msgstr ""
+msgstr "읽기와 듣기"
 
 #: src/skill-test/skill-test-start.tsx
 msgctxt "zEYkgY"
 msgid "Talk"
-msgstr ""
+msgstr "말하기"
 
-#. Under a test's name, before it starts: nobody and nothing helps, and its time doesn't pause.
+#. Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "qakqev"
 msgid "On your own. Once you start, the clock runs."
-msgstr ""
+msgstr "혼자 치러요. 시작하면 시간은 멈추지 않아요."
 
 #. A switch before a test: doubles its time, for who needs it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "rdrFUn"
 msgid "More time"
-msgstr ""
+msgstr "시간 더 주기"
 
 #. After “Connection lost.”, while somebody writes a text in a test.
 #: src/skill-test/skill-test-writing.tsx
 msgctxt "0UObG8"
 msgid "Your text is kept on this device."
-msgstr ""
+msgstr "작성한 글은 이 기기에 저장돼요."
 
 #. Under a text somebody writes in a test: how many words it has, of how many it needs.
 #: src/skill-test/skill-test-writing.tsx
 msgctxt "P4LysG"
 msgid "{count, number} of {total, plural, one {# word} other {# words}}"
-msgstr ""
+msgstr "전체 {total, plural, other {단어 #개}} 중 {count, number}개"
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"

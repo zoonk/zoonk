@@ -302,7 +302,7 @@ msgstr "I tuoi robot"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.odXlk8"
 msgid "Log in"
-msgstr ""
+msgstr "Accedi"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
@@ -338,7 +338,7 @@ msgstr "Cerca"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.uS3qEu"
 msgid "What do you want to do?"
-msgstr ""
+msgstr "Cosa vuoi fare?"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
@@ -413,7 +413,7 @@ msgstr "Cambia prima della salita, non durante"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.REIuQp"
 msgid "Bikes for getting around town, and how to keep them rolling."
-msgstr ""
+msgstr "Biciclette per spostarsi in città e mantenerle in funzione."
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx

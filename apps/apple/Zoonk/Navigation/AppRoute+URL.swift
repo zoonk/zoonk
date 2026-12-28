@@ -37,6 +37,34 @@ enum AppLink: Equatable {
       query.first { $0.name == name }?.value.flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    if let first = path.first, first == "page" || first.hasPrefix("@") {
+      if path == ["page", "domain"] { return .route(.ownDomain) }
+      let name = String(first.dropFirst())
+      guard first == "page" || UsernameStatus.isWellFormed(name.lowercased()) else { return nil }
+      if path.count == 3 {
+        if first == "page" {
+          switch path[1] {
+          case "projects": return .route(.ownProject(path[2]))
+          case "skills": return .route(.ownPage(tab: .skills, skill: path[2]))
+          default: return nil
+          }
+        }
+        let item = PeopleStore.Item(name: name.lowercased(), id: path[2])
+        switch path[1] {
+        case "projects": return .route(.personProject(item))
+        case "skills": return .route(.personSkill(item))
+        default: return nil
+        }
+      }
+      let tab = path.dropFirst().first.flatMap(PersonTab.init(rawValue:))
+      guard path.count == 1 || (path.count == 2 && tab != nil) else { return nil }
+      if first == "page" {
+        return .route(
+          .ownPage(tab: tab ?? .experience, step: value("do").flatMap(PageStep.init(rawValue:))))
+      }
+      return .route(.person(name.lowercased(), tab: tab))
+    }
+
     if path.count == 3, path[0] == "b", let tab = BrandTab(rawValue: path[2]), tab != .courses {
       return .route(.brand(slug: path[1], tab: tab))
     }

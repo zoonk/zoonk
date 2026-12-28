@@ -7,8 +7,7 @@ import { BRAND_LIST_CACHE_TAG, COURSE_LIST_CACHE_TAG } from "../../cache/tags";
 import { NOT_PRIVATE } from "../sites/private-site";
 import { findSubscribedBrands } from "../sites/subscription";
 import { productsIn, toListedProduct } from "./_utils/listed-products";
-import { offersLanguage } from "./_utils/offered-language";
-import { getPageLine } from "./_utils/page-line";
+import { getPageLine, pageFactsIn } from "./_utils/page-line";
 import { getZoonkCourseWhere } from "./_utils/zoonk-courses";
 import { getBrandWords } from "./brand-words";
 import { type BrandProductSummary, type BrandSummary } from "./contract";
@@ -63,11 +62,7 @@ async function readBrands({
     orderBy: (row) => [asc(row.name), asc(row.id)],
     where: { AND: [getPublicBrandWhere(language), which] },
     with: {
-      brandOpenings: { columns: { id: true }, limit: 1, where: { status: "open" } },
-      brandPages: {
-        columns: { line: true },
-        where: { language, organization: offersLanguage(language) },
-      },
+      ...pageFactsIn(language),
       brandSite: { columns: { claimedAt: true, color: true, state: true } },
       courses: { columns: { id: true }, limit: 1, where: getListedCourseWhere({ language }) },
       products: productsIn(language),

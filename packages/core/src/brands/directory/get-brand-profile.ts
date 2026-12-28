@@ -4,8 +4,7 @@ import { cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG, companyNameTag, siteTag } from "../../cache/tags";
 import { siteUrl } from "../sites/site-url";
 import { findBrandSubscription } from "../sites/subscription";
-import { offersLanguage } from "./_utils/offered-language";
-import { getPageLine } from "./_utils/page-line";
+import { getPageLine, pageFactsIn } from "./_utils/page-line";
 import { readPageParts } from "./_utils/page-parts";
 import { type BrandProfile } from "./contract";
 import { getPublicBrandWhere } from "./list-brands";
@@ -14,14 +13,7 @@ function findBrand({ brandSlug, language }: { brandSlug: string; language: strin
   return db.query.organizations
     .findFirst({
       where: { AND: [getAddressWhere(brandSlug), getPublicBrandWhere(language)] },
-      with: {
-        brandOpenings: { columns: { id: true }, limit: 1, where: { status: "open" } },
-        brandPages: {
-          columns: { line: true },
-          where: { language, organization: offersLanguage(language) },
-        },
-        brandSite: true,
-      },
+      with: { ...pageFactsIn(language), brandSite: true },
     })
     .then((row) => row ?? null);
 }

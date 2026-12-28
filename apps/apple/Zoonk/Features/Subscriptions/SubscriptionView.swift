@@ -701,7 +701,7 @@ private struct PlanWords: View {
 }
 
 struct PlusBenefits: View {
-  static let count = 5
+  static let count = 6
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -721,6 +721,10 @@ struct PlusBenefits: View {
       CheckItem(
         title: Text(
           "A certificate for every course and level you finish", tableName: "Subscriptions"))
+      CheckItem(
+        title: Text(
+          "Your own page at name.zoonk.me", tableName: "Subscriptions",
+          comment: "A benefit of Plus. Translate name, keep .zoonk.me."))
     }
   }
 }

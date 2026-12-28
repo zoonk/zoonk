@@ -61,7 +61,7 @@ export const skillTestTextSchema = z
       .boolean()
       .meta({
         description:
-          "False keeps what's written so far, so it opens on any device; true hands it in and moves on",
+          "False saves a draft. True hands it in and requires the assigned word count unless time has run out",
       }),
     text: z.string().max(MAX_TEXT),
   })
@@ -184,13 +184,23 @@ export const skillTestShape = {
     .nullable()
     .meta({
       description:
-        "Null once the clock stopped: something of ours failed, such as every call. What they did is kept, and the rest can be done any time",
+        "Null while the clock is stopped: something of ours failed, such as every call. `secondsLeft` says what's left",
     }),
   id: uuidSchema(),
   now: z.iso.datetime().meta({ description: "The server clock at this read" }),
   profileSkillId: uuidSchema().nullable(),
   result: skillTestResultSchema.nullable(),
-  stage: z.enum(["question", "writing", "speaking", "finish", "finished"]),
+  secondsLeft: z
+    .int()
+    .positive()
+    .nullable()
+    .meta({ description: "Set while the clock is stopped" }),
+  stage: z
+    .enum(["question", "writing", "speaking", "paused", "finish", "finished"])
+    .meta({
+      description:
+        "`paused` shows nothing of what's next until the learner goes on, today or any other day. A save that goes through or a call that starts also goes on",
+    }),
   target: skillTestTargetSchema,
   title: z.string().nullable(),
   total: z

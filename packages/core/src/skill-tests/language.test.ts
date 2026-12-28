@@ -7,6 +7,10 @@ import {
   createGptLiveSession,
   isGptLiveAvailable,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+import {
+  type HeardSpeech,
+  listenToGptLiveSession,
+} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-sideband";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { type LiveCallConnection, type SkillTest, db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
@@ -14,18 +18,24 @@ import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getSpeechClipKey } from "../audio/speech-clip-key";
 import { connectLanguageConversation } from "../language/conversations/connect-language-conversation";
 import { getLanguageConversation } from "../language/conversations/get-language-conversation";
+import { redeemGptLiveSdp } from "../language/conversations/gpt-live/gpt-live-calls";
 import { redeemLiveCallSdp } from "../language/conversations/redeem-live-call-sdp";
+import { hearTestCall } from "./heard-calls";
 import { saveLanguageQuestions } from "./language-bank";
 import { pickBank } from "./question-bank";
-import { answerSkillTest, finishSkillTest, getSkillTest } from "./sitting";
+import { answerSkillTest, finishSkillTest, getSkillTest, resumeSkillTest } from "./sitting";
 import { answerRow } from "./sitting-state";
 import { startSkillTest } from "./start";
 import { submitSkillTestTalk, submitSkillTestText } from "./submissions";
+
+const TEXT = "Could I visit the apartment tomorrow? I have a few questions. ".repeat(5).trim();
 
 const input = {
   language: "pt",
@@ -137,7 +147,12 @@ async function connectionOf(conversationId: string) {
 
 /** What the app gets for its offer. */
 function answered(conversationId: string, connectionId: string) {
-  return redeemLiveCallSdp({ connectionId, conversationId, input: { sdp: "test-offer" } });
+  return redeemLiveCallSdp({
+    connectionId,
+    conversationId,
+    hearCall: async () => null,
+    input: { sdp: "test-offer" },
+  });
 }
 
 /** A call that was answered `seconds` ago. */
@@ -165,13 +180,45 @@ async function callSeconds(userId: string) {
   return record?.seconds;
 }
 
-function say(id: string, connectionId: string) {
-  return submitSkillTestTalk(id, {
-    connectionId,
-    spokenSeconds: 20,
-    timeZone: "UTC",
-    turns: [{ speaker: "learner", text: "Could I visit tomorrow?" }],
+const LEARNER = {
+  endMs: 24_000,
+  speaker: "learner",
+  startMs: 4000,
+  text: "Could I visit tomorrow?",
+} as const;
+
+/** After a breath, which is still speaking. */
+const GOES_ON = {
+  endMs: 26_000,
+  speaker: "learner",
+  startMs: 24_500,
+  text: " Or on Friday?",
+} as const;
+
+const CHARACTER = {
+  endMs: 3000,
+  speaker: "character",
+  startMs: 1000,
+  text: "Hello, who's calling?",
+} as const;
+
+/** Our server's line to the call: it joins, hears these pieces and the call ends. */
+async function hears(connectionId: string, speech: readonly HeardSpeech[]) {
+  vi.mocked(listenToGptLiveSession).mockImplementationOnce(async ({ onJoin, onSpeech }) => {
+    onJoin();
+    speech.forEach((piece) => onSpeech(piece));
   });
+
+  await hearTestCall({ connectionId });
+}
+
+async function callOf(sittingId: string) {
+  const rows = await db.query.attempts.findMany({
+    columns: { answer: true },
+    where: { focusTestId: sittingId, itemId: { isNull: true } },
+  });
+
+  return rows.find(({ answer }) => isJsonObject(answer) && answer.kind === "speaking")?.answer;
 }
 
 function callsPause() {
@@ -192,6 +239,9 @@ async function sit() {
   const sitting = foundRow(await db.query.skillTests.findFirst({ where: { userId: user.id } }));
   return { conversationId: foundRow(sitting.conversationId), id: sitting.id, sitting, user };
 }
+
+// Handing a call in waits for its last words, which these calls already had or never will.
+vi.mock("node:timers/promises", () => ({ setTimeout: async () => null }));
 
 describe("a language sitting", () => {
   it("requires two full minutes, protects the reserved call, and requires all four skills independently", async () => {
@@ -247,7 +297,7 @@ describe("a language sitting", () => {
 
     await answerAll(sitting, (index) => index < 5, sitting.questions.slice(8));
     gradesAtTheirLevel();
-    const text = "Could I visit the apartment tomorrow?";
+    const text = TEXT;
     await submitSkillTestText(id, { isDone: false, text: "Could I" });
 
     await expect(getSkillTest(id)).resolves.toMatchObject({
@@ -267,11 +317,12 @@ describe("a language sitting", () => {
 
     await expect(callSeconds(user.id)).resolves.toBe(120);
 
-    const talk = () => say(id, connectionId);
+    const talk = () => submitSkillTestTalk(id);
 
     await expect(talk()).resolves.toMatchObject({ status: "invalidItem" });
 
     await talked(connectionId, 25);
+    await hears(connectionId, [CHARACTER, LEARNER, GOES_ON]);
     const resumedId = await connectionOf(conversationId);
 
     const next = foundRow(
@@ -295,6 +346,14 @@ describe("a language sitting", () => {
     await expect(getSkillTest(id)).resolves.toMatchObject({ sitting: { stage: "speaking" } });
 
     await talk();
+
+    await expect(callOf(id)).resolves.toMatchObject({
+      spokenSeconds: 22,
+      turns: [
+        { speaker: "character", text: CHARACTER.text },
+        { speaker: "learner", text: LEARNER.text + GOES_ON.text },
+      ],
+    });
 
     await expect(getSkillTest(id)).resolves.toMatchObject({
       sitting: { result: null, stage: "finish" },
@@ -362,20 +421,44 @@ describe("a language sitting", () => {
       });
 
       await answerAll(sitting);
-      await submitSkillTestText(id, { isDone: true, text: "Could I visit tomorrow?" });
+      await submitSkillTestText(id, { isDone: true, text: TEXT });
       await fail(conversationId);
 
       await expect(callSeconds(user.id)).resolves.toBe(0);
 
       await expect(getSkillTest(id)).resolves.toMatchObject({
-        sitting: { answered: 16, dueAt: null, stage: "speaking" },
+        sitting: {
+          answered: 16,
+          conversation: null,
+          dueAt: null,
+          secondsLeft: expect.any(Number),
+          stage: "paused",
+        },
       });
 
       await expect(finishSkillTest(id)).resolves.toStrictEqual({ status: "invalidItem" });
 
       callsAreBack();
 
+      // They come back nine days later, with half an hour left.
+      const pausedAt = new Date(Date.now() - 9 * MS_PER_DAY);
+      const dueAt = new Date(pausedAt.getTime() + 30 * MS_PER_MINUTE);
+
+      await db
+        .update(tables.skillTests)
+        .set({ dueAt, pausedAt })
+        .where(eq(tables.skillTests.id, id));
+
       await expect(startSkillTest(input)).resolves.toStrictEqual({ id, status: "ready" });
+      await expect(getSkillTest(id)).resolves.toMatchObject({ sitting: { secondsLeft: 1800 } });
+
+      const now = Date.now();
+      await Promise.all([resumeSkillTest(id), resumeSkillTest(id)]);
+      const resumed = foundRow(await db.query.skillTests.findFirst({ where: { id } }));
+
+      expect(resumed.pausedAt).toBeNull();
+      expect(resumed.dueAt.getTime() - now).toBeGreaterThanOrEqual(30 * MS_PER_MINUTE);
+      expect(resumed.dueAt.getTime() - now).toBeLessThan(31 * MS_PER_MINUTE);
 
       const connectionId = await connectionOf(conversationId);
 
@@ -387,7 +470,8 @@ describe("a language sitting", () => {
 
       await expect(callSeconds(user.id)).resolves.toBe(120);
 
-      await say(id, connectionId);
+      await hears(connectionId, [CHARACTER, LEARNER]);
+      await submitSkillTestTalk(id);
 
       // A grading that fails is ours too: the test stays as it was, to be sent again.
       gradesAtTheirLevel();
@@ -411,6 +495,102 @@ describe("a language sitting", () => {
       expect(seconds).toBeLessThan(120);
     },
   );
+
+  it("never stops the clock for a refused offer, a call cut short or words nobody heard", async () => {
+    const { conversationId, id, sitting, user } = await sit();
+    await answerAll(sitting);
+    await submitSkillTestText(id, { isDone: true, text: TEXT });
+
+    const isRunning = () =>
+      expect(getSkillTest(id)).resolves.toMatchObject({
+        sitting: { dueAt: sitting.dueAt.toISOString(), stage: "speaking" },
+      });
+
+    const refused = Object.assign(new Error("invalid offer"), { statusCode: 400 });
+    vi.mocked(createGptLiveSession).mockRejectedValueOnce(refused);
+
+    await expect(
+      answered(conversationId, await connectionOf(conversationId)),
+    ).resolves.toMatchObject({ status: "retryable" });
+
+    await isRunning();
+
+    // The first store apps' way in has nobody listening, so it never takes a test's call.
+    await expect(
+      redeemGptLiveSdp({
+        connectionId: await connectionOf(conversationId),
+        conversationId,
+        input: { sdp: "test-offer" },
+      }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await isRunning();
+
+    const short = await connectionOf(conversationId);
+    await talked(short, 2);
+
+    await expect(submitSkillTestTalk(id)).resolves.toMatchObject({ status: "invalidItem" });
+
+    await isRunning();
+
+    await expect(callOf(id)).resolves.toBeUndefined();
+
+    // Gone before our line joined, with its row left open: the app's doing, so its time counts.
+    const left = await connectionOf(conversationId);
+    await talked(left, 60);
+    vi.mocked(listenToGptLiveSession).mockResolvedValueOnce();
+    await hearTestCall({ connectionId: left });
+
+    await expect(submitSkillTestTalk(id)).resolves.toMatchObject({ status: "invalidItem" });
+
+    await isRunning();
+
+    // Our line failed while the call went on, so it costs nothing and is made again.
+    const lost = await connectionOf(conversationId);
+    await talked(lost, 30);
+    vi.mocked(listenToGptLiveSession).mockRejectedValueOnce(new Error("The line dropped."));
+
+    await expect(hearTestCall({ connectionId: lost })).rejects.toThrow("The line dropped.");
+
+    await expect(submitSkillTestTalk(id)).resolves.toMatchObject({ status: "ready" });
+
+    await expect(getSkillTest(id)).resolves.toMatchObject({ sitting: { stage: "paused" } });
+    await expect(callOf(id)).resolves.toBeUndefined();
+
+    const again = foundRow(
+      await db.query.liveCallConnections.findFirst({
+        where: { id: await connectionOf(conversationId) },
+      }),
+    );
+
+    // Only the call they left spent anything, and neither the short one nor ours did.
+    expect(again.heldSeconds).toBeGreaterThan(50);
+    expect(again.heldSeconds).toBeLessThanOrEqual(60);
+    await expect(callSeconds(user.id)).resolves.toBeGreaterThanOrEqual(60);
+  });
+
+  it("goes on with a call its line dropped from, without saying anything twice", async () => {
+    const { conversationId, id, sitting } = await sit();
+    await answerAll(sitting);
+    await submitSkillTestText(id, { isDone: true, text: TEXT });
+    const connectionId = await connectionOf(conversationId);
+    await talked(connectionId, 60);
+
+    vi.mocked(listenToGptLiveSession).mockImplementationOnce(async ({ onJoin, onSpeech }) => {
+      onJoin();
+      onSpeech(CHARACTER);
+      throw new Error("The line dropped.");
+    });
+
+    await expect(hearTestCall({ connectionId })).rejects.toThrow("The line dropped.");
+
+    await hears(connectionId, [CHARACTER, LEARNER]);
+    await submitSkillTestTalk(id);
+
+    await expect(callOf(id)).resolves.toMatchObject({
+      turns: [{ speaker: "character" }, { speaker: "learner" }],
+    });
+  });
 
   it("stops the clock when a save breaks, unless what was sent broke it", async () => {
     const { id, sitting } = await sit();
@@ -437,7 +617,38 @@ describe("a language sitting", () => {
     await ask(sitting.questions);
 
     await expect(getSkillTest(id)).resolves.toMatchObject({
-      sitting: { dueAt: null, stage: "writing" },
+      sitting: { dueAt: null, stage: "paused", writing: null },
+    });
+
+    // The next save that goes through starts it again.
+    await submitSkillTestText(id, { isDone: false, text: "Could I" });
+
+    await expect(getSkillTest(id)).resolves.toMatchObject({
+      sitting: { dueAt: expect.any(String), stage: "writing", writing: { text: "Could I" } },
+    });
+  });
+
+  it("keeps a short text as a draft until time runs out and grades it against the assigned length", async () => {
+    const { id, sitting } = await sit();
+    await answerAll(sitting);
+    const handIn = () => submitSkillTestText(id, { isDone: true, text: "Hi." });
+
+    await expect(handIn()).resolves.toMatchObject({ status: "invalidItem" });
+    await expect(getSkillTest(id)).resolves.toMatchObject({ sitting: { stage: "writing" } });
+
+    await db
+      .update(tables.skillTests)
+      .set({ dueAt: new Date(Date.now() - 1000) })
+      .where(eq(tables.skillTests.id, id));
+
+    await expect(handIn()).resolves.toMatchObject({ status: "ready" });
+
+    gradesAtTheirLevel();
+    await finishSkillTest(id);
+
+    expect(vi.mocked(gradeWritingEvidence).mock.calls.at(-1)?.[0]).toMatchObject({
+      context: expect.stringMatching(/50\D+1\b/u),
+      text: "Hi.",
     });
   });
 
@@ -459,10 +670,11 @@ describe("a language sitting", () => {
 
     const early = await sit();
     await answerAll(early.sitting);
-    await submitSkillTestText(early.id, { isDone: true, text: "Could I visit tomorrow?" });
+    await submitSkillTestText(early.id, { isDone: true, text: TEXT });
     const connectionId = await connectionOf(early.conversationId);
     await talked(connectionId, 5, "live");
-    await say(early.id, connectionId);
+    await hears(connectionId, [CHARACTER, LEARNER]);
+    await submitSkillTestTalk(early.id);
     gradesAtTheirLevel();
     await finishSkillTest(early.id);
 

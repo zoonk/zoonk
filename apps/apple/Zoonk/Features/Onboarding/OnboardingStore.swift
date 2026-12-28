@@ -534,7 +534,7 @@ final class OnboardingStore {
     }
   }
 
-  static func uploadExtension(_ fileName: String) -> String {
+  nonisolated static func uploadExtension(_ fileName: String) -> String {
     let trimmed = fileName.trimmingCharacters(in: .whitespaces)
     let match = trimmed.firstMatch(of: /\.[0-9A-Za-z]{1,10}$/)
     return match.map { String($0.output).lowercased() } ?? ""

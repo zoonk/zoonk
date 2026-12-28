@@ -302,7 +302,7 @@ msgstr "ロボットメーカー"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.odXlk8"
 msgid "Log in"
-msgstr ""
+msgstr "ログイン"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
@@ -338,7 +338,7 @@ msgstr "検索"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.uS3qEu"
 msgid "What do you want to do?"
-msgstr ""
+msgstr "何をしたいですか？"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
@@ -413,7 +413,7 @@ msgstr "変速は坂の途中ではなく、坂の前で"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.REIuQp"
 msgid "Bikes for getting around town, and how to keep them rolling."
-msgstr ""
+msgstr "街を移動するための自転車と、長く乗り続けるためのお手入れ方法。"
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx

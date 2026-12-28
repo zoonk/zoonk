@@ -62,7 +62,7 @@ msgstr "Enmarcar o subrayar"
 #: src/changes/use-change-kind-words.ts
 msgctxt "lNx5yt"
 msgid "Social links"
-msgstr ""
+msgstr "Enlaces a redes sociales"
 
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts

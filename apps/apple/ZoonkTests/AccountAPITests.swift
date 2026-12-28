@@ -65,6 +65,18 @@ final class AccountAPITests: XCTestCase {
     }
   }
 
+  func testPublicNameRefusalAsksForAnotherNameInsteadOfAnotherUsername() async {
+    let api = refusing("UNPROCESSABLE_ENTITY", status: 422)
+    do {
+      _ = try await api.updateProfile(token: "test-session", name: "Alex", username: "alex")
+      XCTFail("Expected the name to be refused")
+    } catch let failure as AccountAPIError {
+      XCTAssertEqual(failure, .nameRefused)
+    } catch {
+      XCTFail("Unexpected error: \(error)")
+    }
+  }
+
   func testCancelledURLRequestIsPreservedAsCancellation() async {
     let api = AccountAPI(clients: .test(CancelledURLTransport()))
 
@@ -78,11 +90,11 @@ final class AccountAPITests: XCTestCase {
     }
   }
 
-  private func refusing(_ code: String) -> AccountAPI {
+  private func refusing(_ code: String, status: Int = 400) -> AccountAPI {
     AccountAPI(
       clients: .test(
         ContractServer(
-          json: Data(#"{"error":{"code":"\#(code)","message":"No"}}"#.utf8), status: 400)))
+          json: Data(#"{"error":{"code":"\#(code)","message":"No"}}"#.utf8), status: status)))
   }
 }
 

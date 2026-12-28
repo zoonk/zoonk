@@ -124,7 +124,7 @@ msgstr "Simulacros de examen"
 #: src/components/brands/profile-page.tsx
 msgctxt "Tpy00S"
 msgid "People"
-msgstr ""
+msgstr "Personas"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "42u92h"
@@ -424,7 +424,7 @@ msgstr "Aprende a usar {brand}"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/jobs/page.tsx
 msgctxt "xTKK7D"
 msgid "Jobs at {brand}"
-msgstr ""
+msgstr "Empleos en {brand}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
@@ -439,19 +439,19 @@ msgstr "Cursos"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
 msgctxt "7NFfmz"
 msgid "Products"
-msgstr ""
+msgstr "Productos"
 
 #. A page's title in its tab: who works at a company. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/people/page.tsx
 msgctxt "Brdcfj"
 msgid "People at {brand}"
-msgstr ""
+msgstr "Personas en {brand}"
 
 #. A search result's title for the list of what a company makes.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/products/page.tsx
 msgctxt "QduwIo"
 msgid "Products from {brand}"
-msgstr ""
+msgstr "Productos de {brand}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "s1e4Tz"
@@ -468,37 +468,37 @@ msgstr "{job} en {brand}"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/jobs/page.tsx
 msgctxt "falxcB"
 msgid "Jobs on {product}"
-msgstr ""
+msgstr "Empleos en {product}"
 
 #. A tab on a product's page: what it is and what people do with it.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
 msgctxt "g5pX-a"
 msgid "About"
-msgstr ""
+msgstr "Acerca de"
 
 #. A tab on a product's page: what's new in it.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
 msgctxt "recCg9"
 msgid "Updates"
-msgstr ""
+msgstr "Novedades"
 
 #. A search result's title for a product's page. {product} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/page.tsx
 msgctxt "gBGqT7"
 msgid "Learn to use {product}"
-msgstr ""
+msgstr "Aprende a usar {product}"
 
 #. A page's title in its tab: who works on a product. {product} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/people/page.tsx
 msgctxt "R7GKfZ"
 msgid "People who make {product}"
-msgstr ""
+msgstr "Personas que crean {product}"
 
 #. A search result's title for what's new in a product. {product} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/updates/page.tsx
 msgctxt "Lik5I_"
 msgid "What’s new in {product}"
-msgstr ""
+msgstr "Novedades de {product}"
 
 #. A search result's title for the page that lists brands.
 #: src/app/[lang]/(app)/(directory)/brands/page.tsx
@@ -569,17 +569,17 @@ msgstr "No funcionó. Inténtalo de nuevo."
 #: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
 msgctxt "BQu4S8"
 msgid "Your address"
-msgstr ""
+msgstr "Tu dirección"
 
 #: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
 msgctxt "IELpTJ"
 msgid "Open your page at an address of your own"
-msgstr ""
+msgstr "Abre tu página en una dirección propia"
 
 #: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
 msgctxt "Z2VLIQ"
 msgid "Open your page at a web address that’s yours."
-msgstr ""
+msgstr "Abre tu página en una dirección web propia."
 
 #: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
 msgctxt "l1XTI5"
@@ -754,7 +754,7 @@ msgstr "{username} ya está en uso"
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "mwoyaZ"
 msgid "Your page is public. Choose another name for it."
-msgstr ""
+msgstr "Tu página es pública. Elige otro nombre."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "D4cYHr"
@@ -2512,35 +2512,35 @@ msgstr "Reintentar"
 #: src/components/brands/brand-header.tsx
 msgctxt "DedT4t"
 msgid "Courses by Zoonk"
-msgstr ""
+msgstr "Cursos de Zoonk"
 
 #. On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over.
 #: src/components/brands/brand-header.tsx
 msgctxt "le8UtS"
 msgid "Is this your company?"
-msgstr ""
+msgstr "¿Esta empresa es tuya?"
 
 #. On the page of a company nobody runs yet, to someone who works there.
 #: src/components/brands/claim-link.tsx
 msgctxt "4obLf1"
 msgid "Claim this page"
-msgstr ""
+msgstr "Reclamar esta página"
 
 #: src/components/brands/profile-menu-open.tsx
 msgctxt "OKhRC6"
 msgid "Share"
-msgstr ""
+msgstr "Compartir"
 
 #. Opens the site where a company teaches its customers, at its own address.
 #: src/components/brands/profile-menu-open.tsx
 msgctxt "SRKiHC"
 msgid "Go to its own site"
-msgstr ""
+msgstr "Ir a su propio sitio"
 
 #: src/components/brands/profile-menu.tsx
 msgctxt "iy5gGp"
 msgid "We couldn’t open this menu. Try again."
-msgstr ""
+msgstr "No pudimos abrir este menú. Inténtalo de nuevo."
 
 #: src/components/brands/profile-page.tsx
 msgctxt "9AcATF"
@@ -6887,7 +6887,7 @@ msgstr "Crear llave de acceso"
 #: src/components/people/person-gate.tsx
 msgctxt "lpBD_A"
 msgid "Your work, your skills and what you like, to show whoever you choose."
-msgstr ""
+msgstr "Tu trabajo, tus habilidades y lo que te gusta, para mostrarlos a quien elijas."
 
 #: src/components/pricing/free-plan.tsx
 msgctxt "d82w2J"
@@ -6938,7 +6938,7 @@ msgstr "Simulacros, con el mismo límite de tiempo que el examen real"
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "BO-YFZ"
 msgid "Your own page at name.zoonk.me"
-msgstr ""
+msgstr "Tu propia página en name.zoonk.me"
 
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "J84WfZ"
@@ -7610,35 +7610,35 @@ msgctxt "ggjU2f"
 msgid "Learn it from <em>who makes it.</em>"
 msgstr "Aprende a usarlo <em>con quien lo creó.</em>"
 
-#. Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
+#. [job-at-company] Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
 #: src/lib/people/person-metadata.ts
 msgctxt "AZbJey"
 msgid "{title} at {placeName}"
-msgstr ""
+msgstr "{title} en {placeName}"
 
 #. A tab on somebody's page: where they worked and studied.
 #: src/lib/people/person-metadata.ts
 msgctxt "qmJ3Wd"
 msgid "Experience"
-msgstr ""
+msgstr "Experiencia"
 
 #. A tab on somebody's page: the work they made.
 #: src/lib/people/person-metadata.ts
 msgctxt "UxTJRa"
 msgid "Projects"
-msgstr ""
+msgstr "Proyectos"
 
 #. A tab on somebody's page: what they can do.
 #: src/lib/people/person-metadata.ts
 msgctxt "EJSVsO"
 msgid "Skills"
-msgstr ""
+msgstr "Habilidades"
 
 #. A tab on somebody's page: what they like to read, watch, listen to and do.
 #: src/lib/people/person-metadata.ts
 msgctxt "dDDm0f"
 msgid "Interests"
-msgstr ""
+msgstr "Intereses"
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

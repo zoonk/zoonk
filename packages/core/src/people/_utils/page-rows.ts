@@ -1,6 +1,13 @@
 import { type Filter, asc, db, sql } from "@zoonk/db";
 import { getPublicBrandWhere } from "../../brands/directory/list-brands";
 
+export function linkedTo(organizationId: string) {
+  return {
+    NOT: { refusedOrganizationIds: { arrayContains: [organizationId] } },
+    organizationId,
+  } satisfies Filter<"profileRoles">;
+}
+
 /** What a job says about its company. */
 export const ROLE_COMPANY = {
   columns: {

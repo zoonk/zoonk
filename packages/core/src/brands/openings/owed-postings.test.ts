@@ -11,7 +11,12 @@ import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { toOwnSections } from "./_utils/line-rows";
 import { getBrandOpening } from "./get-openings";
 import { closeMissingOpenings } from "./jobs-page";
-import { holdPostingWork, listOwedPostings, readOwedPosting } from "./owed-postings";
+import {
+  countFailedReading,
+  holdPostingWork,
+  listOwedPostings,
+  readOwedPosting,
+} from "./owed-postings";
 import { readPosting } from "./read-posting";
 import { listOwedTranslations, translateOwedPosting } from "./translate-postings";
 
@@ -433,5 +438,66 @@ describe("Postings a model still has to read", () => {
     ).resolves.toStrictEqual({ status: "gone" });
 
     expect(vi.mocked(readJobPosting)).not.toHaveBeenCalled();
+  });
+
+  it("reads a posting that keeps failing three times, until its words change", async () => {
+    const { organizationId, url } = await hiringCompany();
+    servePage("<body>Workshop Mechanic.</body>", "text/html");
+    await readPosting({ organizationId, url });
+    const [sourceId = ""] = await listOwedPostings(organizationId);
+    const fail = () => countFailedReading({ organizationId, sourceId });
+
+    await fail();
+    await fail();
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([sourceId]);
+
+    await fail();
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
+
+    servePage("<body>Workshop Mechanic, part time.</body>", "text/html");
+    await readPosting({ organizationId, url });
+
+    await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([sourceId]);
+  });
+
+  it("shows the posting's own words in a language the company turned off", async () => {
+    const { brandSlug, organizationId, url } = await hiringCompany();
+
+    const offer = (languages: string[]) =>
+      db
+        .update(tables.brandSites)
+        .set({ languages })
+        .where(eq(tables.brandSites.organizationId, organizationId));
+
+    await offer(["en", "pt"]);
+    servePage(declared("Repair brakes"), "text/html");
+    answer(does("Repair brakes"));
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+    const opening = foundRow((await listOpenings(organizationId))[0]);
+
+    vi.mocked(translateJobPosting).mockResolvedValueOnce(
+      taskResult({ lines: ["Reparar freios"] }) as unknown as Awaited<
+        ReturnType<typeof translateJobPosting>
+      >,
+    );
+
+    await translateOwedPosting({ language: "pt", openingId: opening.id });
+
+    const read = () => getBrandOpening({ brandSlug, language: "pt", openingSlug: opening.slug });
+
+    await expect(read()).resolves.toMatchObject({
+      language: "pt",
+      sections: [{ lines: [{ text: "Reparar freios" }] }],
+    });
+
+    await offer(["en"]);
+
+    await expect(read()).resolves.toMatchObject({
+      language: "en",
+      sections: [{ lines: [{ text: "Repair brakes" }] }],
+    });
   });
 });

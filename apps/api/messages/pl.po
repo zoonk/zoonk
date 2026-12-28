@@ -243,32 +243,32 @@ msgstr "Utwórz profil"
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "R76cpj"
 msgid "{username} is already taken"
-msgstr ""
+msgstr "Nazwa {username} jest już zajęta"
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "dJOFyo"
 msgid "3–30 characters. Letters a–z, numbers, and underscores only."
-msgstr ""
+msgstr "Od 3 do 30 znaków. Tylko litery a–z, cyfry i podkreślenia."
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "9N4_rz"
 msgid "{username} is available"
-msgstr ""
+msgstr "Nazwa użytkownika {username} jest dostępna"
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "JCIgkj"
 msgid "Username"
-msgstr ""
+msgstr "Nazwa użytkownika"
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "_uOlza"
 msgid "This username can’t be a web address"
-msgstr ""
+msgstr "Ta nazwa użytkownika nie może być adresem internetowym"
 
 #: src/app/auth/[locale]/setup/setup-username.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr ""
+msgstr "Z subskrypcją"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"

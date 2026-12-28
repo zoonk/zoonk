@@ -25,6 +25,7 @@ export type LanguageBatch = {
 };
 export type CourseBatch = { skillId: string; count: number; choices: number; level: CourseLevel };
 export type BankRequest = {
+  reservationId?: string;
   batches: CourseBatch[];
   languageBatches: LanguageBatch[];
   scope: string;

@@ -22,83 +22,83 @@ msgstr "Início"
 #: src/components/experience.tsx
 msgctxt "qXR2TA"
 msgid "{year} – now"
-msgstr ""
+msgstr "{year} – atual"
 
 #. What the blue check beside somebody's job means. {company} is where they worked.
 #: src/components/experience.tsx
 msgctxt "jDDdzJ"
 msgid "Confirmed by {company}"
-msgstr ""
+msgstr "Confirmado por {company}"
 
 #. [do-interest] A kind of interest: things somebody does.
 #: src/components/interests.tsx
 msgctxt "interestKinds.0ceNqw"
 msgid "Do"
-msgstr ""
+msgstr "Fazer"
 
 #. [listen-interest] A kind of interest: music and podcasts.
 #: src/components/interests.tsx
 msgctxt "interestKinds.zhvWvI"
 msgid "Listen"
-msgstr ""
+msgstr "Ouvir"
 
 #. [play-interest] A kind of interest: games, sports and instruments.
 #: src/components/interests.tsx
 msgctxt "interestKinds.J3ca41"
 msgid "Play"
-msgstr ""
+msgstr "Jogar"
 
 #. [read-interest] A kind of interest: books.
 #: src/components/interests.tsx
 msgctxt "interestKinds.filwqD"
 msgid "Read"
-msgstr ""
+msgstr "Ler"
 
 #. [use-interest] A kind of interest: tools and products somebody uses.
 #: src/components/interests.tsx
 msgctxt "interestKinds.yqpcOa"
 msgid "Use"
-msgstr ""
+msgstr "Usar"
 
 #. [watch-interest] A kind of interest: films and shows.
 #: src/components/interests.tsx
 msgctxt "interestKinds.aaiLWk"
 msgid "Watch"
-msgstr ""
+msgstr "Assistir"
 
 #. [catalog-filter] A filter's first choice: interests of every kind.
 #: src/components/interests.tsx
 msgctxt "zQvVDJ"
 msgid "All"
-msgstr ""
+msgstr "Todos"
 
 #. A tab on somebody's page: what they like to read, watch, listen to and do.
 #: src/components/interests.tsx
 #: src/lib/tab-titles.ts
 msgctxt "dDDm0f"
 msgid "Interests"
-msgstr ""
+msgstr "Interesses"
 
 #: src/components/missing-page.tsx
 msgctxt "-ybqKO"
 msgid "Nobody has this page yet"
-msgstr ""
+msgstr "Esta página ainda não existe"
 
 #: src/components/missing-page.tsx
 msgctxt "Dq5asf"
 msgid "Zoonk turns what you want to learn into short lessons, and gives you a page to show what you can do."
-msgstr ""
+msgstr "O Zoonk transforma o que você quer aprender em aulas curtas e cria uma página para você mostrar o que sabe fazer."
 
 #: src/components/missing-page.tsx
 msgctxt "h2aRXf"
 msgid "See how Zoonk works"
-msgstr ""
+msgstr "Veja como o Zoonk funciona"
 
 #. On somebody's own page: writes to them, by email or where they like.
 #: src/components/person-frame.tsx
 msgctxt "zFegDD"
 msgid "Contact"
-msgstr ""
+msgstr "Contato"
 
 #. The small Zoonk mark at the foot of somebody's own page.
 #: src/components/person-frame.tsx
@@ -121,38 +121,38 @@ msgstr "Termos"
 #: src/components/project.tsx
 msgctxt "qFHvF9"
 msgid "Skills in it"
-msgstr ""
+msgstr "Habilidades usadas"
 
 #: src/components/project.tsx
 msgctxt "uvKiid"
 msgid "More projects"
-msgstr ""
+msgstr "Mais projetos"
 
 #: src/components/skills.tsx
 msgctxt "3Rx6Qo"
 msgid "Advanced"
-msgstr ""
+msgstr "Avançado"
 
 #: src/components/skills.tsx
 msgctxt "0H9Fkb"
 msgid "Beginner"
-msgstr ""
+msgstr "Iniciante"
 
 #: src/components/skills.tsx
 msgctxt "o5_DJA"
 msgid "Intermediate"
-msgstr ""
+msgstr "Intermediário"
 
 #: src/components/skills.tsx
 msgctxt "9uOFF3"
 msgid "Overview"
-msgstr ""
+msgstr "Visão geral"
 
 #. On somebody's skill: they passed its test on Zoonk.
 #: src/components/skills.tsx
 msgctxt "4SfHYA"
 msgid "Tested"
-msgstr ""
+msgstr "Testado"
 
 #: src/components/skills.tsx
 msgctxt "n7xPkB"
@@ -163,13 +163,13 @@ msgstr "{count, plural, one {# aula} other {# aulas}}"
 #: src/lib/tab-titles.ts
 msgctxt "qmJ3Wd"
 msgid "Experience"
-msgstr ""
+msgstr "Experiência"
 
 #. A tab on somebody's page: the work they made.
 #: src/lib/tab-titles.ts
 msgctxt "UxTJRa"
 msgid "Projects"
-msgstr ""
+msgstr "Projetos"
 
 #. A tab on somebody's page: what they can do.
 #: src/lib/tab-titles.ts

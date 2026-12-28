@@ -141,6 +141,7 @@ const MODEL_NAMES = {
   planChanges: "PlanChange",
   planItems: "PlanItem",
   plans: "Plan",
+  postingWork: "PostingWork",
   productReleases: "ProductRelease",
   productUseWords: "ProductUseWord",
   productUses: "ProductUse",

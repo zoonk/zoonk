@@ -43,7 +43,8 @@ export function LessonActions({
                   publish({
                     message: t("Lesson deleted"),
                     onPublished: () => router.push(courseHref),
-                    save: () => publishChangeAction({ archive: true, id, model: "Lesson" }),
+                    save: (keyOf) =>
+                      publishChangeAction({ archive: true, id, model: "Lesson" }, keyOf({ id })),
                   })
           }
           onEdit={() => setEditing(true)}

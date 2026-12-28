@@ -9,7 +9,6 @@ import {
   type SkillTestView,
 } from "@zoonk/learn/skill-test/skill-test-types";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
-import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useMemo } from "react";
 import {
@@ -23,6 +22,7 @@ import {
   answerSkillTestAction,
   finishSkillTestAction,
   readSkillTestAction,
+  resumeSkillTestAction,
   saveSkillTestTextAction,
   sendSkillTestTalkAction,
   showPassedSkillAction,
@@ -66,9 +66,10 @@ export function SkillTestClient({
       },
       finish: () => finishSkillTestAction(id),
       read: async () => keepCall(await readSkillTestAction(id)),
+      resume: async () => keepCall(await resumeSkillTestAction(id)),
       saveText: async (text) =>
         (await saveSkillTestTextAction(id, { isDone: false, text })) !== null,
-      sendTalk: (talk) => sendSkillTestTalkAction(id, { ...talk, timeZone: getLocalTimeZone() }),
+      sendTalk: async () => keepCall(await sendSkillTestTalkAction(id)),
       sendText: async (text) => keepCall(await saveSkillTestTextAction(id, { isDone: true, text })),
     };
   }, [id, initial, locale]);

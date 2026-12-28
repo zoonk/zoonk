@@ -12,7 +12,11 @@ import { saveFoundLinks } from "../../brands/words/save-found-links";
 import { saveBrand } from "../../library/products/save-brand";
 import { type Lookup } from "./matches";
 
-type Result = { organizationId: string | null } | { site: BrandSite } | { domain: string };
+type Result =
+  | { cancelled: true }
+  | { organizationId: string | null }
+  | { site: BrandSite }
+  | { domain: string };
 
 export async function findWebsite({
   city,
@@ -28,7 +32,7 @@ export async function findWebsite({
   const none = { organizationId: null };
 
   if (!role) {
-    return none;
+    return { cancelled: true };
   }
 
   const { data } = await findRoleBrand({
@@ -81,7 +85,7 @@ export async function canMakePage({ site, runId }: { site: BrandSite; runId: str
     pages: site.pages,
   });
 
-  return decideBrandPage(kind) === "make";
+  return kind === "government" || decideBrandPage(kind) === "make";
 }
 
 export type Description = BrandDescription & { language: string };

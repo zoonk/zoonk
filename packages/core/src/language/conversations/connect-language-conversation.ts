@@ -10,14 +10,14 @@ import {
   getEntitlementViewer,
 } from "../../entitlements/_utils/entitlement-viewer";
 import { type StartStudyBlockResult, startStudyBlock } from "../../sessions/start-study-block";
-import { stopClock } from "../../skill-tests/stop-clock";
+import { pauseClock } from "../../skill-tests/pause-clock";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { getLiveCallBuilder } from "./_utils/conversation-view";
 import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
 import { getTalkEndsAt } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
 import { type LiveCallProvider } from "./_utils/live-call-provider";
-import { LIVE_CALL_PROVIDERS } from "./_utils/live-call-providers";
+import { LIVE_CALL_PROVIDERS, heardProviders } from "./_utils/live-call-providers";
 import { type LanguageConversationSetup } from "./conversation-contract";
 import { endLiveCall } from "./end-live-call";
 import { findOwnedConversation } from "./get-language-conversation";
@@ -120,7 +120,8 @@ async function connectFor({
     return { status: "plusRequired" };
   }
 
-  const provider = providers.find((candidate) => candidate.isAvailable());
+  const takers = owned.isTest ? heardProviders(providers) : providers;
+  const provider = takers.find((candidate) => candidate.isAvailable());
 
   if (!provider) {
     return { status: "callsPaused" };
@@ -186,10 +187,11 @@ export async function connectLanguageConversation(
     return { status: "unauthorized" };
   }
 
+  const since = new Date();
   const result = await connectFor({ ...input, viewer });
 
   if (result.status === "callsPaused" || result.status === "retryable") {
-    await stopClock({ conversationId: input.conversationId, userId: viewer.userId });
+    await pauseClock({ conversationId: input.conversationId, since, userId: viewer.userId });
   }
 
   return result;

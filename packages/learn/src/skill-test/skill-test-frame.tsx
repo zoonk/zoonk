@@ -1,7 +1,8 @@
 "use client";
 
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
-import { TaskClock } from "../_components/task-clock";
+import { ClockFace, TaskClock } from "../_components/task-clock";
 import { type TaskSegment } from "../_components/task-header";
 import { useOffline } from "../_utils/use-connection";
 import { getTestProgress } from "../questions/test-progress";
@@ -34,6 +35,20 @@ export function useSkillTestProgress({ answered, stage, target, total }: SkillTe
   };
 }
 
+function SittingClock({
+  deadline,
+  secondsLeft,
+}: {
+  deadline: number | null;
+  secondsLeft: number | null;
+}) {
+  return deadline === null ? (
+    <ClockFace ms={(secondsLeft ?? 0) * MS_PER_SECOND} />
+  ) : (
+    <TaskClock deadline={deadline} />
+  );
+}
+
 /**
  * A sitting's frame: the time left and its place. Its ✕ asks first, saying whether the clock runs on
  * after they leave.
@@ -50,7 +65,7 @@ export function SkillTestFrame({
 > & {
   /** A clock of its own, as the call's; else the sitting's. */
   clock?: React.ReactNode;
-  /** Null once the clock stopped for something of ours that failed. */
+  /** Null while the clock is stopped for something of ours that failed. */
   deadline: number | null;
   /** Null while leaving would lose what's being said. */
   exitHref: string | null;
@@ -71,8 +86,8 @@ export function SkillTestFrame({
         description:
           deadline === null
             ? t({
-                description: "Under “Leave the test?”, in a test with no time limit left.",
-                message: "What you did is saved. Come back any time to finish it.",
+                description: "Under “Leave the test?”, in a test whose clock is stopped.",
+                message: "Your time is stopped. Come back any time to finish it.",
               })
             : t({
                 description:
@@ -87,7 +102,7 @@ export function SkillTestFrame({
       headerTitle={
         <div className="flex min-w-0 flex-col items-center">
           <h1 className="sr-only">{`${title} ${level}`}</h1>
-          {clock ?? (deadline !== null && <TaskClock deadline={deadline} />)}
+          {clock ?? <SittingClock deadline={deadline} secondsLeft={view.secondsLeft} />}
         </div>
       }
       progress={useSkillTestProgress(view)}

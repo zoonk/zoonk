@@ -1,119 +1,131 @@
 import "server-only";
 import { matchOpeningSkills } from "@zoonk/ai/tasks/brands/match-opening-skills";
-import { type Filter, asc, db, eq, foundRow, sql, tables } from "@zoonk/db";
+import { type Filter, asc, db, tables } from "@zoonk/db";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { toProvenanceData } from "../../library/_utils/library-rows";
 import { holdBoundedCompanyWork } from "../billing/hold-company-work";
 import { sitePageTags } from "../sites/get-site";
 import { saveOnLines } from "./_utils/line-rows";
 import { getOpeningChapterKey } from "./_utils/opening-chapter";
+import {
+  countPostingFailure,
+  finishPostingWork,
+  keepOwed,
+  toRevision,
+} from "./_utils/posting-work";
 
 /** A long posting and ten lessons, read by the priciest model of the chain. */
 const MATCH_MICROS = 5000;
 
-/** What a lesson can give someone a check for. */
-const REQUIREMENT = { section: { in: ["asks", "plus"] } } satisfies Filter<"openingLines">;
-
 export type OwedMatch = { language: string; openingId: string };
 
 /**
- * The jobs whose lessons, or one of their requirements, are newer than the last time a model worked on
- * the job: a posting read again, a line the company wrote, or a run that never finished.
+ * What a model would read to tie a job's requirements to its lessons, in each language it has them
+ * in. A line tied in that language already, by the company or an earlier run, isn't asked about.
  */
-export async function listOwedMatches(organizationId: string): Promise<OwedMatch[]> {
+async function findMatches(where: Filter<"brandOpenings">) {
   const openings = await db.query.brandOpenings.findMany({
-    columns: { generatedAt: true, id: true },
-    where: { lines: REQUIREMENT, organizationId, status: "open" },
+    where,
     with: {
       lines: {
-        columns: {},
-        extras: { createdAt: (row) => sql<Date>`uuid_extract_timestamp(${row.id})` },
-        where: REQUIREMENT,
+        orderBy: (row) => [asc(row.section), asc(row.position)],
+        where: { position: { isNotNull: true }, section: { in: ["asks", "plus"] } },
+        with: { skills: { with: { skill: { columns: { language: true } } } }, words: true },
       },
     },
   });
 
-  if (openings.length === 0) {
-    return [];
-  }
-
   const chapters = await db.query.chapters.findMany({
-    columns: { generatedAt: true, identityKey: true, language: true },
+    columns: { identityKey: true, language: true },
     where: {
       identityKey: { in: openings.map(({ id }) => getOpeningChapterKey(id)) },
       outlineStatus: "completed",
     },
-  });
-
-  return openings.flatMap(({ generatedAt, id, lines }) => {
-    const isNewer = (time: Date) => !generatedAt || new Date(time) > generatedAt;
-    const hasNewLine = lines.some(({ createdAt }) => isNewer(createdAt));
-
-    return chapters
-      .filter(
-        (chapter) =>
-          chapter.identityKey === getOpeningChapterKey(id) &&
-          (hasNewLine || isNewer(chapter.generatedAt)),
-      )
-      .map(({ language }) => ({ language, openingId: id }));
-  });
-}
-
-function findLessons({ language, openingId }: OwedMatch) {
-  return db.query.chapterLessons.findMany({
-    orderBy: (row) => [asc(row.position), asc(row.lessonId)],
-    where: { chapter: { identityKey: getOpeningChapterKey(openingId), language } },
-    with: { lesson: { columns: { title: true }, with: { skills: { with: { skill: true } } } } },
-  });
-}
-
-/** The requirements no lesson in this language is tied to, so what the company tied stays as it is. */
-function findUntied({ language, openingId }: OwedMatch) {
-  return db.query.brandOpenings
-    .findFirst({
-      where: { id: openingId },
-      with: {
-        lines: {
-          orderBy: (row) => [asc(row.section), asc(row.position)],
-          where: { ...REQUIREMENT, NOT: { skills: { skill: { language } } } },
-          with: { words: true },
+    with: {
+      lessons: {
+        columns: {},
+        orderBy: (row) => [asc(row.position), asc(row.lessonId)],
+        with: {
+          lesson: {
+            columns: { title: true },
+            with: {
+              skills: { columns: {}, with: { skill: { columns: { id: true, name: true } } } },
+            },
+          },
         },
       },
-    })
-    .then((row) => row ?? null);
+    },
+  });
+
+  return openings.flatMap(({ id, language: writtenIn, lines, organizationId, title }) =>
+    chapters
+      .filter(({ identityKey }) => identityKey === getOpeningChapterKey(id))
+      .map(({ language, lessons }) => {
+        const skills = uniqueBy(
+          lessons.flatMap(({ lesson }) =>
+            lesson.skills.map(({ skill }) => ({ ...skill, lesson: lesson.title })),
+          ),
+          (skill) => skill.id,
+        );
+
+        const untied = lines.filter((line) =>
+          line.skills.every(({ skill }) => skill.language !== language),
+        );
+
+        return {
+          language,
+          lines: untied.flatMap((line) => {
+            const own = line.words.find((word) => word.language === writtenIn) ?? line.words[0];
+            return own ? [{ id: line.id, text: own.text }] : [];
+          }),
+          openingId: id,
+          skills,
+          title,
+          work: {
+            id: `match:${id}:${language}`,
+            organizationId,
+            revision: toRevision([...lines, ...skills].map((one) => one.id)),
+          },
+        };
+      })
+      .filter((match) => match.lines.length > 0 && match.skills.length > 0),
+  );
+}
+
+async function findMatch({ language, openingId }: OwedMatch) {
+  const matches = await findMatches({ id: openingId });
+  return matches.find((match) => match.language === language) ?? null;
+}
+
+/**
+ * The jobs with a requirement no model compared yet with what their lessons teach now, in each
+ * language on its own.
+ */
+export async function listOwedMatches(organizationId: string): Promise<OwedMatch[]> {
+  const owed = await keepOwed(await findMatches({ organizationId, status: "open" }));
+  return owed.map(({ language, openingId }) => ({ language, openingId }));
 }
 
 /**
  * Ties what a job asks for to the skills its lessons in this language teach, so a check beside a line
  * and its number of lessons are both true.
  */
-export async function matchOpeningLines(match: OwedMatch): Promise<void> {
-  const [opening, lessons] = await Promise.all([findUntied(match), findLessons(match)]);
+export async function matchOpeningLines(owed: OwedMatch): Promise<void> {
+  const match = await findMatch(owed);
 
-  const lines = (opening?.lines ?? []).flatMap(({ id, words }) => {
-    const own = words.find((word) => word.language === opening?.language) ?? words[0];
-    return own ? [{ id, text: own.text }] : [];
-  });
-
-  const skills = uniqueBy(
-    lessons.flatMap(({ lesson }) =>
-      lesson.skills.map(({ skill }) => ({ id: skill.id, lesson: lesson.title, name: skill.name })),
-    ),
-    (skill) => skill.id,
-  );
-
-  if (!opening || lines.length === 0 || skills.length === 0) {
+  if (!match) {
     return;
   }
 
-  const { data, provenance } = await matchOpeningSkills({
-    job: opening.title,
+  const { lines, skills, title, work } = match;
+
+  const { data } = await matchOpeningSkills({
+    job: title,
     lines: lines.map((line) => line.text),
     skills,
   });
 
-  const { organizationId } = opening;
+  const { organizationId } = work;
 
   await saveOnLines({
     lines: lines.map(({ id }, index) => ({
@@ -129,17 +141,20 @@ export async function matchOpeningLines(match: OwedMatch): Promise<void> {
           .onConflictDoNothing();
       }
 
-      foundRow(
-        await tx
-          .update(tables.brandOpenings)
-          .set(toProvenanceData(provenance))
-          .where(eq(tables.brandOpenings.id, opening.id))
-          .returning({ id: tables.brandOpenings.id }),
-      );
+      await finishPostingWork(tx, work);
     },
   });
 
   revalidateCourseContent(sitePageTags(organizationId));
+}
+
+/** Counted once a run gave up on it, so one that can't work stops being tried. */
+export async function countFailedMatch(owed: OwedMatch): Promise<void> {
+  const match = await findMatch(owed);
+
+  if (match) {
+    await countPostingFailure(match.work);
+  }
 }
 
 /**

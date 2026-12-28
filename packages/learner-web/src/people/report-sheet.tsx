@@ -141,7 +141,8 @@ export function ReportSheet({ onClose, target }: { onClose: () => void; target: 
             size="lg"
           >
             {t({
-              description: "Tells Zoonk that somebody's page breaks the rules.",
+              description:
+                "A button, as on a social network: denounces somebody's page for breaking the rules.",
               message: "Report",
             })}
           </Button>

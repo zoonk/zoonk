@@ -21,7 +21,8 @@ extension AccountFailure {
     case .emailCodeDelivery, .profileSave, .accountDeletion, .signOut:
       .change
     case .accountMismatch, .appleAccountRequired, .disposableEmail, .expiredCode, .guidedAccess,
-      .invalidCode, .lockedCode, .invalidEmail, .network, .rateLimited, .usernameTaken, .validation:
+      .invalidCode, .lockedCode, .invalidEmail, .network, .rateLimited, .nameRefused,
+      .usernameTaken, .validation:
       nil
     }
   }
@@ -51,6 +52,7 @@ enum FailureScreen: String, Sendable {
   case
     plan
   case planLink = "plan-link"
+  case page
   case pronunciation
   case score, search,
     session, settings, speaking, start, stats, subscription, support
@@ -151,6 +153,7 @@ extension AppRoute {
     case .speaking: .speaking
     case .statistics(let section): section?.failureScreen ?? .stats
     case .ask: .ask
+    case .person, .personProject, .personSkill, .ownPage, .ownProject, .ownDomain: .page
     case .brands: .following
     case .brand, .brandCourse, .product, .job: .brand
     case .catalog, .course: .catalog
