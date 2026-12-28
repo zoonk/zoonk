@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { TEST_AI_PRICE, subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { companyLesson, listCharges } from "../../_test-utils/company-learner";
@@ -424,8 +425,20 @@ describe("who pays for what somebody learns alone", () => {
 
     const [placed] = await findOwnHolds(first.user.id);
 
+    const guest = await userFixture();
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
+
+    await expect(holdLessonWriting({ lessonId, userId: guest.id })).resolves.toBe(placed?.id);
     await expect(holdLessonWriting({ lessonId, userId: joined.user.id })).resolves.toBe(placed?.id);
     await expect(findOwnHolds(joined.user.id)).resolves.toStrictEqual([]);
+
+    // Written and paid. Pulled to be written again, it's on the bill of whoever asks for it then.
+    await settleHold(placed?.id ?? "", { isMade: true });
+    await holdLessonWriting({ lessonId, userId: joined.user.id });
+
+    await expect(findOwnHolds(joined.user.id)).resolves.toMatchObject([
+      { organizationId: joined.organizationId },
+    ]);
   });
 
   it("nobody, for a lesson that failed at one job and is asked for again after it", async () => {
@@ -443,6 +456,9 @@ describe("who pays for what somebody learns alone", () => {
     await addOwner(company);
     await db.transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
     await releaseStaleLessonClaims({ lessonId, staleRunId });
+
+    await expect(readMonth(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+
     await askForLesson({ lessonId, userId: user.id });
 
     await expect(holdLessonWriting({ lessonId, userId: user.id })).resolves.toBeNull();

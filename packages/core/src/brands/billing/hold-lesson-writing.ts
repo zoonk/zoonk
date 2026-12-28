@@ -1,75 +1,57 @@
 import "server-only";
-import { type TransactionClient, db } from "@zoonk/db";
-import { findOwnHold, holdOwnAgain } from "../../entitlements/_utils/admit-cover";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
+import {
+  holdOwnAgain,
+  isPaidStart,
+  listAskedLessonHolds,
+} from "../../entitlements/_utils/admit-cover";
 import { findLessonSponsor } from "../../entitlements/_utils/find-sponsor";
 import { findPlus } from "../../plus/find-plus";
 import { LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
 import { findHold, placeHolds } from "./holds";
 
-type OwnLesson = { goalId?: string; lessonId: string; userId: string };
-
-/** The start this writing was admitted for. One at a time stands for a lesson, and it ends when its writing fails. */
-function findAdmitted(tx: TransactionClient, lessonId: string) {
-  return tx.query.usageRecords.findFirst({
-    columns: { sponsorOrganizationId: true, userId: true },
-    orderBy: { id: "desc" },
-    where: {
-      generated: true,
-      kind: "lessonStart",
-      releasedAt: { isNull: true },
-      targetId: lessonId,
-    },
-  });
-}
-
 /**
- * What the company somebody works for sets aside for a lesson of ours they picked alone. Whoever's start was admitted
- * says who pays, also when somebody who joined them got here first, or when an earlier try that failed was on another
- * company's bill. Its request placed the hold already, unless this run was started again or writes ahead for a goal.
- * One on their own free plan, as when the company's month was full, never comes to its bill.
+ * What the company somebody works for sets aside for a lesson of ours they picked alone, when no request did: this run
+ * was started again, or writes ahead for a goal. One on their own free plan, as when the company's month was full,
+ * never comes to its bill.
  */
 async function holdOwnLesson(
   tx: TransactionClient,
-  { goalId, lessonId, userId: askedById }: OwnLesson,
+  { goalId, lessonId, userId }: { goalId?: string; lessonId: string; userId: string },
 ): Promise<string | null> {
   const now = new Date();
-  const admitted = await findAdmitted(tx, lessonId);
-  const userId = admitted?.userId ?? askedById;
+  const plus = await findPlus({ db: tx, now, subject: { goalId, lessonId }, userId });
 
-  const organizationId = admitted
-    ? admitted.sponsorOrganizationId
-    : await findOwnCompany(tx, { goalId, lessonId, now, userId });
-
-  if (!organizationId) {
+  if (plus?.kind !== "company") {
     return null;
   }
 
-  const use = { kind: "lessonStart" as const, organizationId, targetId: lessonId, userId };
-  const open = await findOwnHold(tx, use);
+  const { organizationId } = plus;
 
-  if (open) {
-    return open.id;
+  const asked = await tx.$count(
+    tables.usageRecords,
+    matching.usageRecords({ kind: "lessonStart", targetId: lessonId, userId }),
+  );
+
+  const started = await isPaidStart(tx, { lessonId, organizationId, userId });
+
+  if (asked > 0 && !started) {
+    return null;
   }
 
   const held = await holdOwnAgain(tx, {
-    ...use,
     costMicros: LESSON_HOLD_MICROS,
-    goalId: userId === askedById ? goalId : null,
+    goalId,
+    kind: "lessonStart",
     lessonId,
     now,
-    started: admitted !== undefined,
+    organizationId,
+    started,
+    targetId: lessonId,
+    userId,
   });
 
   return held.status === "held" ? held.holdId : null;
-}
-
-/** For a lesson nobody asked for yet, written ahead for their goal. */
-async function findOwnCompany(
-  tx: TransactionClient,
-  { goalId, lessonId, now, userId }: OwnLesson & { now: Date },
-): Promise<string | null> {
-  const plus = await findPlus({ db: tx, now, subject: { goalId, lessonId }, userId });
-  return plus?.kind === "company" ? plus.organizationId : null;
 }
 
 /**
@@ -93,8 +75,11 @@ export async function holdLessonWriting({
     return userId || !placed.settledAt ? placed.id : null;
   }
 
-  if (!userId) {
-    return null;
+  // Whoever's request was admitted pays, also when somebody who joined them, a guest included, got here first.
+  const [asked] = await listAskedLessonHolds(db, lessonId);
+
+  if (asked || !userId) {
+    return asked?.id ?? null;
   }
 
   const now = new Date();
