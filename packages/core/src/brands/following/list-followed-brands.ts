@@ -11,7 +11,7 @@ import {
   type FollowedBrand,
   type FollowedProduct,
 } from "../directory/contract";
-import { type PublicBrand, listBrands, toSummary } from "../directory/list-brands";
+import { type PublicBrand, listBrands, readBrandsOf, toSummary } from "../directory/list-brands";
 import { LIVE_FOLLOW } from "./_utils/follows-of";
 import { findNewestNews } from "./_utils/newest-news";
 
@@ -97,9 +97,15 @@ export async function listFollowedBrands({
     }),
   );
 
-  const followed = brands.filter(({ id }) => ties.has(id));
+  const own = await readBrandsOf({
+    brandIds: follows.flatMap(({ organizationId }) => organizationId ?? []),
+    language,
+    productIds: follows.flatMap(({ productId }) => productId ?? []),
+  });
 
-  const products = brands.flatMap((brand) =>
+  const followed = own.filter(({ id }) => ties.has(id));
+
+  const products = own.flatMap((brand) =>
     brand.products
       .filter(({ id }) => ties.has(id))
       .map((product) => ({ ...product, brand: toSummary(brand) })),
