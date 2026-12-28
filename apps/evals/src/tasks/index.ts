@@ -32,6 +32,7 @@ import { courseIconTask } from "./course-icon/task";
 import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
 import { describeBrandTask } from "./describe-brand/task";
+import { describeProductTask } from "./describe-product/task";
 import { drawFigureTask } from "./draw-figure/task";
 import { drawLessonTask } from "./draw-lesson/task";
 import { examIdentityDecisionTask } from "./exam-identity-decision/task";
@@ -115,6 +116,7 @@ import { mindMapTopicTask } from "./mind-map-topic/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
+import { organizeAcademyTask } from "./organize-academy/task";
 import { ownMaterialTask } from "./own-material/task";
 import { pastQuestionsTask } from "./past-questions/task";
 import { pickCompanyPagesTask } from "./pick-company-pages/task";
@@ -185,6 +187,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkAcademyLinesTask,
       checkBrandAddressTask,
       describeBrandTask,
+      describeProductTask,
+      organizeAcademyTask,
       groupBrandTicketsTask,
       findChangedLessonsTask,
       findOnBrandSiteTask,
