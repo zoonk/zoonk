@@ -3,7 +3,6 @@ package com.zoonk.schools.classes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +18,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -201,8 +201,10 @@ private fun nameNeeds(learned: Collection<SeeClassLearningOutput>): Map<String, 
         }.groupBy({ it.first }, { it.second })
         .mapValues { (_, own) -> own.flatten() }
 
+/** Past this, two buttons side by side break their words. */
+private const val LARGE_TEXT = 1.3f
+
 /** What a teacher does with the class most. An empty one has nobody to give anything to. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ClassActions(
     seen: SeeClassOutput,
@@ -211,11 +213,16 @@ private fun ClassActions(
     val openSchoolPage = rememberOpenSchoolPage()
     val gives = seen.may.giveWork && seen.students.isNotEmpty()
     if (!seen.may.askRoom && !gives) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val perRow = if (LocalDensity.current.fontScale > LARGE_TEXT) 1 else 2
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = perRow,
+    ) {
         if (seen.may.askRoom) {
             OutlinedButton(
                 onAsk,
-                Modifier.weight(1f).fillMaxRowHeight(),
+                Modifier.weight(1f),
                 leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) },
                 size = ButtonSize.Large,
             ) {
@@ -225,7 +232,7 @@ private fun ClassActions(
         if (gives) {
             OutlinedButton(
                 { openSchoolPage("classes/${seen.id}/give") },
-                Modifier.weight(1f).fillMaxRowHeight(),
+                Modifier.weight(1f),
                 trailingIcon = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) },
                 size = ButtonSize.Large,
             ) { Text(stringResource(if (seen.hasLessons) R.string.school_class_give else R.string.school_class_new_test)) }
