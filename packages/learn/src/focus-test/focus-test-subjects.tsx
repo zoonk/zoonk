@@ -40,7 +40,11 @@ function AnswerCells({ subject }: { subject: FocusTestSubject }) {
   ];
 
   return (
-    <span aria-hidden="true" className="flex flex-wrap justify-end gap-1" data-slot="answer-cells">
+    <span
+      aria-hidden="true"
+      className="flex max-w-28 flex-wrap justify-end gap-1"
+      data-slot="answer-cells"
+    >
       {cells.map((tone, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- Cells are positions, not items.
         <span className={cn("rounded-meter size-3", tone)} key={index} />
@@ -66,7 +70,7 @@ function SubjectResult({ subject }: { subject: FocusTestSubject }) {
   return (
     <ListRowTrailing className="gap-3">
       <AnswerCells subject={subject} />
-      <span aria-hidden="true" className="text-foreground min-w-[6ch] text-right">
+      <span aria-hidden="true" className="text-foreground min-w-[6ch] text-right whitespace-nowrap">
         {known
           ? t("{right} of {total}", {
               right: String(subject.right),
@@ -81,6 +85,16 @@ function SubjectResult({ subject }: { subject: FocusTestSubject }) {
 
 function findSubject(subjects: readonly FocusTestSubject[], key: string) {
   return subjects.find((subject) => subject.key === key);
+}
+
+/** What the plan does, under its small label. */
+export function FocusFact({ children, label }: { children: React.ReactNode; label: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-muted-foreground text-sm">{label}</p>
+      <p className="font-medium">{children}</p>
+    </div>
+  );
 }
 
 export function FocusComparison({
@@ -99,12 +113,9 @@ export function FocusComparison({
     <>
       <FocusSubjects rows={focus.rows} subjects={subjects} />
       {focus.currentSubjects?.length && !applied ? (
-        <div className="flex flex-col gap-1">
-          <p className="text-muted-foreground text-sm">{t("Your plan’s focus")}</p>
-          <p className="font-medium">
-            {format.list(focus.currentSubjects, { type: "conjunction" })}
-          </p>
-        </div>
+        <FocusFact label={t("Your plan’s focus")}>
+          {format.list(focus.currentSubjects, { type: "conjunction" })}
+        </FocusFact>
       ) : null}
     </>
   );

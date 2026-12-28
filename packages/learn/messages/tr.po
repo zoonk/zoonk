@@ -359,6 +359,7 @@ msgstr "Devam et"
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
+#: src/focus-test/focus-test-plan-rows.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/mistakes/drill/drill-intro.tsx
 #: src/mock/mock-chooser-page.tsx
@@ -1277,6 +1278,7 @@ msgid "Then: {title}"
 msgstr "Sonra: {title}"
 
 #: src/_components/stop-row.tsx
+#: src/focus-test/focus-test-result.tsx
 #: src/questions/test-out-aside.tsx
 #: src/session/story/story-stage-won.tsx
 #: src/syllabus/subject-aside.tsx
@@ -4329,17 +4331,6 @@ msgctxt "B2dH8u"
 msgid "Your plan’s focus"
 msgstr "Planının odağı"
 
-#: src/focus-test/focus-test-plan-rows.tsx
-msgctxt "Ko5v76"
-msgid "More questions"
-msgstr "Daha fazla soru"
-
-#. Button on the Focus test's result: continues the test with more questions.
-#: src/focus-test/focus-test-plan-rows.tsx
-msgctxt "X1M8Kl"
-msgid "Answer more questions"
-msgstr "Daha fazla soru cevapla"
-
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-result.tsx
 #: src/focus-test/focus-test-screens.tsx
@@ -4367,10 +4358,11 @@ msgctxt "HiQp9v"
 msgid "We used your earlier answers, so you don’t need to take this test."
 msgstr "Önceki cevaplarını kullandık, bu testi yapmana gerek yok."
 
+#. On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”.
 #: src/focus-test/focus-test-result.tsx
-msgctxt "qI81MQ"
-msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
-msgstr "{count, plural, other {Planın ayrıca zaten bildiğin # dersi atlar.}}"
+msgctxt "xozkVs"
+msgid "Your plan skips"
+msgstr "Planından atlanan"
 
 #: src/focus-test/focus-test-screens.tsx
 #: src/onboarding/steps/placement-screens.tsx
@@ -4421,6 +4413,24 @@ msgstr "En çok çalışman gerekenleri bul"
 msgctxt "YSXaxI"
 msgid "Already know some of this?"
 msgstr "Bunların bir kısmını zaten biliyor musun?"
+
+#. The shorter of the Focus test's two lengths, on the card that offers it.
+#: src/focus-test/use-focus-test-texts.ts
+msgctxt "mleMdh"
+msgid "Quick test"
+msgstr "Kısa test"
+
+#. The longer of the Focus test's two lengths, on the card or row that offers it.
+#: src/focus-test/use-focus-test-texts.ts
+msgctxt "MVOTf7"
+msgid "Full test"
+msgstr "Uzun test"
+
+#. What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name.
+#: src/focus-test/use-focus-test-texts.ts
+msgctxt "VZpqzB"
+msgid "Also finds lessons you can skip"
+msgstr "Atlayabileceğin dersleri de bulur"
 
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "EZeMmG"

@@ -9,8 +9,10 @@ import {
   isQuickChoice,
 } from "../learner/_utils/placement-guess-rate";
 import { readCourseProbes } from "../learner/placement/_utils/course-placement-bank";
-import { readPlacementAttempt } from "../learner/placement/_utils/placement-attempt-record";
-import { wantsPlacementQuestions } from "../learner/placement/focus-test-state";
+import {
+  asksUnseenQuestions,
+  wantsPlacementQuestions,
+} from "../learner/placement/focus-test-state";
 import { getKnownSubjects, getOwnLevel } from "../learner/placement/placement-contract";
 import { pickPlacementItemSkillIds } from "../learner/placement/placement-item-picks";
 import { isOwnMaterialTest } from "../learner/placement/placement-material";
@@ -214,7 +216,7 @@ function getUnansweredFilter({
   forPlacement: boolean;
   goal: Pick<Goal, "details" | "userId"> | null;
 }) {
-  if (goal && (exceptAnswered || (forPlacement && readPlacementAttempt(goal).attempt))) {
+  if (goal && (exceptAnswered || (forPlacement && asksUnseenQuestions(goal)))) {
     return { NOT: { attempts: { userId: goal.userId } } } satisfies Filter<"items">;
   }
 

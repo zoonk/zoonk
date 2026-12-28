@@ -23,6 +23,7 @@ import {
   shortPlanExamGoalFixture,
   startSitting,
 } from "../_test-utils/exam-test-goal";
+import { lowGuessTapItems } from "../_test-utils/placement-tap-items";
 import * as placementWrites from "./_utils/apply-placement";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
@@ -441,11 +442,13 @@ describe("an exam goal's Focus test", () => {
     ).resolves.toStrictEqual([{ correctAnswers: 1, seconds: 30 }]);
   });
 
-  it("starts a continuation directly from an ended sitting and keeps its result", async () => {
-    const { goal, user } = await examTestGoalFixture({
+  it("starts the full test directly from an ended sitting and keeps its result", async () => {
+    const { goal, skills, user } = await examTestGoalFixture({
       goal: PLAN_SHOWN,
       subjects: [{ name: "Biologia", questions: 10, skills: 4 }],
     });
+
+    await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)));
 
     const first = await startSitting(goal.id);
     const ended = await answerTimes({ goalId: goal.id, placement: first, times: 4 });
@@ -456,7 +459,7 @@ describe("an exam goal's Focus test", () => {
 
     expect(continued).toMatchObject({
       focusTest: {
-        sitting: { answered: 0, minutes: 2, questions: 4 },
+        sitting: { answered: 0, minutes: 3, questions: 6 },
         subjects: [{ asked: 4, right: 4 }],
       },
       next: expect.anything(),
@@ -470,11 +473,13 @@ describe("an exam goal's Focus test", () => {
     ).resolves.toMatchObject([{ correctAnswers: 4, seconds: 120 }]);
   });
 
-  it("ends at its promised count; finishing it shows the result and offers to continue", async () => {
-    const { goal, user } = await examTestGoalFixture({
+  it("ends at its promised count; finishing it shows the result and offers the full test", async () => {
+    const { goal, skills, user } = await examTestGoalFixture({
       goal: PLAN_SHOWN,
       subjects: [{ name: "Biologia", questions: 10, skills: 4 }],
     });
+
+    await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)));
 
     const flush = runDeferredWork();
     const first = await startSitting(goal.id);
@@ -494,7 +499,7 @@ describe("an exam goal's Focus test", () => {
 
     expect(completion.focusTest).toMatchObject({
       checkpoint: { focus: null, lessonsSkipped: completion.testedOutPlanItemIds.length },
-      offer: { minutes: 2 },
+      offers: [{ length: "wholeCourse", minutes: 3, questions: 6 }],
       sitting: null,
       subjects: [{ asked: 4, right: 4, state: "answered" }],
     });
@@ -533,7 +538,7 @@ describe("an exam goal's Focus test", () => {
     ).resolves.toStrictEqual([{ correctAnswers: 4, seconds: 120 }]);
 
     await expect(startSitting(goal.id)).resolves.toMatchObject({
-      focusTest: { sitting: { answered: 0, questions: 4 } },
+      focusTest: { sitting: { answered: 0, questions: 6 } },
       status: "asking",
     });
 

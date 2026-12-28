@@ -2,17 +2,18 @@
 
 import {
   type FocusTestFocus,
-  type FocusTestView,
+  type FocusTestLengthOffer,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { Badge } from "@zoonk/ui/components/badge";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
-import { CrosshairIcon, ListPlusIcon } from "lucide-react";
+import { CrosshairIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ListRowIcon } from "../_components/list-group";
 import { SheetRow } from "../_components/sheet-row";
 import { LearnLink } from "../learn-link";
 import { type TestPressed } from "../placement-test/test-offer";
 import { useTestFacts } from "../placement-test/use-test-facts";
+import { useFocusTestLine, useFocusTestNames } from "./use-focus-test-texts";
 import { useResultWords } from "./use-result-line";
 
 function usePlanFocusChip() {
@@ -85,32 +86,31 @@ export function PlanFocusRow({
   );
 }
 
-export function MoreQuestionsRow({
-  focusTest,
+export function FullTestRow({
+  offer,
   onContinueTest,
   pressed,
 }: {
-  focusTest: FocusTestView;
+  offer: FocusTestLengthOffer;
   onContinueTest: () => void;
   pressed: TestPressed;
 }) {
   const t = useExtracted();
   const facts = useTestFacts();
-  const offer = focusTest.offer;
+  const line = useFocusTestLine();
+  const names = useFocusTestNames();
 
   return (
     <SheetRow
       icon={
         <ListRowIcon>
-          <ListPlusIcon />
+          <TimerIcon />
         </ListRowIcon>
       }
-      title={t("More questions")}
-      trailing={offer && facts.about(offer.minutes)}
+      title={names.wholeCourse}
+      trailing={facts.about(offer.minutes)}
     >
-      {offer && (
-        <p className="text-muted-foreground mb-4">{facts.upToQuestions(offer.questions)}</p>
-      )}
+      <p className="text-muted-foreground mb-4">{line.full}</p>
       {/* oxlint-disable-next-line zoonk/quiet-other-action -- A row's own action in the page, not the bar. */}
       <Button
         busy={pressed === "other"}
@@ -121,8 +121,8 @@ export function MoreQuestionsRow({
         variant="outline"
       >
         {t({
-          description: "Button on the Focus test's result: continues the test with more questions.",
-          message: "Answer more questions",
+          description: "[start-button] Button that starts a learning activity.",
+          message: "Start",
         })}
       </Button>
     </SheetRow>

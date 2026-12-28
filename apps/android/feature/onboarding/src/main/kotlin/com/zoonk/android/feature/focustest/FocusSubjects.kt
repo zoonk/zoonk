@@ -136,7 +136,11 @@ private fun AnswerCells(subject: FocusTestSubject) {
             List(subject.dontKnow.toInt()) { unknown }
     val scale = glyphScale()
 
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        Modifier.widthIn(max = 112.dp * scale),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         cells.forEach { Box(Modifier.size(12.dp * scale).clip(RoundedCornerShape(3.dp * scale)).background(it)) }
     }
 }

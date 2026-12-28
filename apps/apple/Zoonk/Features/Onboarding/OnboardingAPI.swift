@@ -665,10 +665,16 @@ struct OnboardingAPI: Sendable {
   }
 
   /// Opens an exam goal's next Focus test sitting; asked again, it answers with the one open.
-  func startPlacementSitting(goalID: String, token: String) async throws -> GoalPlacement {
+  func startPlacementSitting(goalID: String, length: FocusTest.Length?, token: String) async throws
+    -> GoalPlacement
+  {
     let output = try await clients.perform(token: token) { client in
       try await client.createPlacementSitting(
-        path: .init(goalId: goalID), body: .json(.init(timeZone: TimeZone.current.identifier)))
+        path: .init(goalId: goalID),
+        body: .json(
+          .init(
+            length: length.map { .init(value1: $0 == .quick ? .quick : .wholeCourse) },
+            timeZone: TimeZone.current.identifier)))
     }
 
     switch output {
