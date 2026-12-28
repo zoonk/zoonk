@@ -1984,6 +1984,7 @@ msgstr "Osoby na tym stanowisku"
 
 #. A switch: whether others see this on somebody's page.
 #: src/people/own/add-interest-sheet.tsx
+#: src/people/own/details-sheet.tsx
 #: src/people/own/interest-sheet.tsx
 #: src/people/own/own-list.tsx
 #: src/people/own/photo-sheet.tsx
@@ -2181,6 +2182,11 @@ msgstr "Dodaj miejsce pracy lub szkołę"
 msgctxt "viphxH"
 msgid "Get your own address"
 msgstr "Zdobądź własny adres"
+
+#: src/people/own/own-header.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr ""
 
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx

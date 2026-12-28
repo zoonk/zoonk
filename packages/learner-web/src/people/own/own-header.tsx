@@ -42,6 +42,9 @@ function Addresses() {
               message: "Get your own address",
             })}
         </span>
+        {addresses.siteState === "needsPlus" && (
+          <span className="shrink-0 text-xs">{t("With a subscription")}</span>
+        )}
       </Link>
     </span>
   );

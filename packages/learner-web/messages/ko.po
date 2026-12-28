@@ -1984,6 +1984,7 @@ msgstr "현재 이 일을 하는 사람"
 
 #. A switch: whether others see this on somebody's page.
 #: src/people/own/add-interest-sheet.tsx
+#: src/people/own/details-sheet.tsx
 #: src/people/own/interest-sheet.tsx
 #: src/people/own/own-list.tsx
 #: src/people/own/photo-sheet.tsx
@@ -2181,6 +2182,11 @@ msgstr "직장 또는 학교 추가하기"
 msgctxt "viphxH"
 msgid "Get your own address"
 msgstr "나만의 주소 만들기"
+
+#: src/people/own/own-header.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr ""
 
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
