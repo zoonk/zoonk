@@ -64,6 +64,12 @@ function readOpenings(organizationId: string) {
   return db.query.brandOpenings.findMany({ orderBy: { slug: "asc" }, where: { organizationId } });
 }
 
+/** Each row of the company's list, as the places it names. */
+async function listRows(brandSlug: string) {
+  const listed = (await listBrandOpenings(brandSlug)) ?? [];
+  return listed.map(({ places }) => places.map(({ slug }) => slug).join(" ")).toSorted();
+}
+
 describe("Openings from a company's jobs page", () => {
   it("adds a job once, updates it when its posting changes and closes it when it's gone", async () => {
     const { jobsUrl, mechanic, organizationId } = await hiringCompany();
@@ -318,11 +324,13 @@ describe("Openings from a company's jobs page", () => {
     );
 
     const brandSlug = organization.slug;
-    const listed = (await listBrandOpenings(brandSlug)) ?? [];
 
-    expect(
-      listed.map(({ places }) => places.map(({ slug }) => slug).join(" ")).toSorted(),
-    ).toStrictEqual(["houston chicago", "one", "sales", "two"]);
+    await expect(listRows(brandSlug)).resolves.toStrictEqual([
+      "houston chicago",
+      "one",
+      "sales",
+      "two",
+    ]);
 
     await expect(
       getBrandOpening({ brandSlug, language: "en", openingSlug: "houston" }),
@@ -371,11 +379,11 @@ describe("Openings from a company's jobs page", () => {
       }
     });
 
-    const listed = (await listBrandOpenings(brandSlug)) ?? [];
-
-    expect(
-      listed.map(({ places }) => places.map(({ slug }) => slug).join(" ")).toSorted(),
-    ).toStrictEqual(["austin", "chicago dallas", "houston"]);
+    await expect(listRows(brandSlug)).resolves.toStrictEqual([
+      "austin",
+      "chicago dallas",
+      "houston",
+    ]);
 
     await expect(
       getBrandOpening({ brandSlug, language: "en", openingSlug: "houston" }),

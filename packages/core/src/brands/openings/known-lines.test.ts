@@ -1,5 +1,5 @@
 import { matchOpeningSkills } from "@zoonk/ai/tasks/brands/match-opening-skills";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import {
@@ -26,6 +26,30 @@ import { countFailedMatch, listOwedMatches, matchOpeningLines } from "./match-li
 vi.mock("@zoonk/ai/tasks/brands/match-opening-skills", () => ({ matchOpeningSkills: vi.fn() }));
 
 const LEARNED = { recallDays: 3, reps: 5, stability: 30 };
+
+/** One written lesson of the chapter for each skill. */
+async function teach({
+  chapterId,
+  language = "en",
+  organizationId,
+  skillIds,
+}: {
+  chapterId: string;
+  language?: string;
+  organizationId: string;
+  skillIds: readonly string[];
+}) {
+  await Promise.all(
+    skillIds.map(async (skillId, position) => {
+      const { lesson } = await playableLessonFixture({ lesson: { language, organizationId } });
+
+      await Promise.all([
+        chapterLessonFixture({ chapterId, lessonId: lesson.id, position }),
+        lessonSkillFixture({ lessonId: lesson.id, skillId }),
+      ]);
+    }),
+  );
+}
 
 /** A job whose two lessons are written: reading a drawing, then programming a machine. */
 async function preparedJob() {
@@ -68,16 +92,7 @@ async function preparedJob() {
     outlineStatus: "completed",
   });
 
-  await Promise.all(
-    skillIds.map(async (skillId, position) => {
-      const { lesson } = await playableLessonFixture({ lesson: { organizationId } });
-
-      await Promise.all([
-        chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
-        lessonSkillFixture({ lessonId: lesson.id, skillId }),
-      ]);
-    }),
-  );
+  await teach({ chapterId: chapter.id, organizationId, skillIds });
 
   return { brandSlug: organization.slug, opening, organizationId, owner, skillIds };
 }
@@ -163,21 +178,19 @@ describe("what someone already has of what a job asks for", () => {
     const { opening, organizationId } = await preparedJob();
     const [en, pt] = ["en", "pt"].map((language) => ({ language, openingId: opening.id }));
 
-    const [chapter, { lesson }, skill] = await Promise.all([
+    const [chapter, drawing, machine] = await Promise.all([
       libraryChapterFixture({
         identityKey: getOpeningChapterKey(opening.id),
         language: "pt",
         organizationId,
         outlineStatus: "completed",
       }),
-      playableLessonFixture({ lesson: { language: "pt", organizationId } }),
       skillFixture({ language: "pt", name: "Ler um desenho" }),
+      skillFixture({ language: "pt", name: "Programar uma máquina" }),
     ]);
 
-    await Promise.all([
-      chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
-      lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
-    ]);
+    const portuguese = { chapterId: chapter.id, language: "pt", organizationId };
+    await teach({ ...portuguese, skillIds: [drawing.id] });
 
     await expect(listOwedMatches(organizationId)).resolves.toHaveLength(2);
 
@@ -190,9 +203,9 @@ describe("what someone already has of what a job asks for", () => {
 
     await expect(listOwedMatches(organizationId)).resolves.toStrictEqual([]);
 
-    // Another lesson teaches something else, so there's something new to compare.
-    const more = await skillFixture({ language: "pt", name: "Programar uma máquina" });
-    await lessonSkillFixture({ lessonId: lesson.id, skillId: more.id });
+    // Its lessons change, so there's something new to compare.
+    await db.delete(tables.chapterLessons).where(eq(tables.chapterLessons.chapterId, chapter.id));
+    await teach({ ...portuguese, skillIds: [drawing.id, machine.id] });
 
     await expect(listOwedMatches(organizationId)).resolves.toStrictEqual([pt]);
   });
@@ -255,16 +268,7 @@ describe("what someone already has of what a job asks for", () => {
     await courseChapterFixture({ chapterId: chapter.id, courseId: course.id });
 
     // The course teaches both, and the line asks for the first alone.
-    await Promise.all(
-      skillIds.map(async (skillId, position) => {
-        const { lesson } = await playableLessonFixture({ lesson: { organizationId } });
-
-        await Promise.all([
-          chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
-          lessonSkillFixture({ lessonId: lesson.id, skillId }),
-        ]);
-      }),
-    );
+    await teach({ chapterId: chapter.id, organizationId, skillIds });
 
     answer([[0, 1], [0], []]);
     await matchOpeningLines({ language: "en", openingId: opening.id });
