@@ -152,18 +152,34 @@ function screenContents(changes: readonly StoredChange[]): Map<string, Json> {
   );
 }
 
-/** Screens look their pictures up by name, so one the library lacks would leave an empty place. */
+/** The screens a change rewrites, as they are and as it leaves them. */
+function rewrittenScreens(change: StoredChange): { after: object[]; before: object[] } {
+  if (change.op === "setScreens") {
+    return { after: change.after.screens, before: change.before.screens };
+  }
+
+  const fields = change.model === "Step" && "fields" in change ? change.fields : [];
+
+  return {
+    after: fields.map(({ after }) => ({ content: after })),
+    before: fields.map(({ before }) => ({ content: before })),
+  };
+}
+
+/** Screens look their pictures up by name, so adding one the library lacks leaves an empty place. */
 async function missingPictureProblem(
   db: TransactionClient,
   changes: readonly StoredChange[],
 ): Promise<string | null> {
-  const names = [
-    ...[...screenContents(changes).values()].map((content) => ({ content })),
-    ...changes.flatMap((change) => (change.op === "setScreens" ? change.after.screens : [])),
-  ].flatMap((screen) => namedIcons(screen));
+  const screens = changes.map((change) => rewrittenScreens(change));
+  const shown = new Set(screens.flatMap(({ before }) => before.flatMap((one) => namedIcons(one))));
 
-  const ids = await findPictureIds(names, db);
-  const missing = names.find((name) => !ids[name]);
+  const added = screens
+    .flatMap(({ after }) => after.flatMap((one) => namedIcons(one)))
+    .filter((name) => !shown.has(name));
+
+  const ids = await findPictureIds(added, db);
+  const missing = added.find((name) => !ids[name]);
 
   return missing === undefined
     ? null
