@@ -87,7 +87,8 @@ function HelperRow({
 /** Who a student's "Need to talk?" reaches, in order, and how long each has before the next one hears. */
 export function HelperSettings({ schoolId, settings }: { schoolId: string; settings: Settings }) {
   const t = useExtracted();
-  const { change, pending } = useSettingChange();
+  const { change } = useSettingChange();
+  const { change: changePlace, pending } = useSettingChange();
   const [saved, show] = useOptimistic({ helpers: settings.helpers, minutes: settings.minutes });
   // Fewer than a school needs can't be saved, so the first one named waits here for the second.
   const [waiting, setWaiting] = useState(settings.helpers);
@@ -105,7 +106,7 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
   const toWords = (count: number) =>
     t("{count, plural, one {# minute} other {# minutes}}", { count });
 
-  function save(next: { helpers?: Helper[]; minutes?: number }) {
+  function save(next: { helpers?: Helper[]; minutes?: number }, send = change) {
     const all = { helpers, minutes, ...next };
 
     if (all.helpers.length < FEWEST) {
@@ -113,7 +114,7 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
       return;
     }
 
-    change(() => changeHelpersAction({ ...all, schoolId }), { show: () => show(all) });
+    send(() => changeHelpersAction({ ...all, schoolId }), { show: () => show(all) });
   }
 
   const moveUp = (index: number) => {
@@ -139,11 +140,14 @@ export function HelperSettings({ schoolId, settings }: { schoolId: string; setti
               name={nameOf.get(personId) ?? ""}
               number={index + 1}
               onChange={(typed) =>
-                save({
-                  helpers: helpers.map((one) =>
-                    one.personId === personId ? { ...one, place: typed } : one,
-                  ),
-                })
+                save(
+                  {
+                    helpers: helpers.map((one) =>
+                      one.personId === personId ? { ...one, place: typed } : one,
+                    ),
+                  },
+                  changePlace,
+                )
               }
               onRemove={
                 !hasEnough || helpers.length > FEWEST

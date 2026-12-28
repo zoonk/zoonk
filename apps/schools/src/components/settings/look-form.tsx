@@ -17,10 +17,11 @@ type Look = { color: string | null; crestUrl: string | null; name: string };
 export function LookForm({ look, schoolId }: { look: Look; schoolId: string }) {
   const t = useExtracted();
   const nameId = useId();
-  const { change, pending } = useSettingChange();
+  const { change: changeColor } = useSettingChange();
+  const { change: changeName, pending } = useSettingChange();
   const [{ color, crestUrl, name }, show] = useOptimistic(look);
 
-  function save(next: Partial<Pick<Look, "color" | "name">>) {
+  function save(change: typeof changeName, next: Partial<Pick<Look, "color" | "name">>) {
     change(() => saveLookAction({ color, name, schoolId, ...next }), {
       show: () => show((now) => ({ ...now, ...next })),
     });
@@ -40,12 +41,16 @@ export function LookForm({ look, schoolId }: { look: Look; schoolId: string }) {
           busy={pending}
           id={nameId}
           maxLength={MAX_NAME}
-          onSave={(typed) => save({ name: typed })}
+          onSave={(typed) => save(changeName, { name: typed })}
           required
           saved={name}
         />
       </Field>
-      <ColorField onChange={(picked) => save({ color: picked })} saved={look.color} value={color} />
+      <ColorField
+        onChange={(picked) => save(changeColor, { color: picked })}
+        saved={look.color}
+        value={color}
+      />
     </div>
   );
 }

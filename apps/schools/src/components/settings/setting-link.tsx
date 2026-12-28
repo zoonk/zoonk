@@ -15,10 +15,14 @@ type Props = {
 function MarkedLink({ children, isFirst = false, setting }: Props) {
   const picked = useSelectedLayoutSegment();
   const isBeside = useSideColumn("place");
-  const isOpen = picked === null ? isBeside && isFirst : picked === setting;
+  const isOpenByItself = picked === null && isBeside && isFirst;
 
   return (
-    <ListRowLink current={isOpen} href={`/settings/${setting}`}>
+    <ListRowLink
+      current={isOpenByItself || picked === setting}
+      // Its own address would open another copy, and lose what somebody just typed in this one.
+      href={isOpenByItself ? "/settings" : `/settings/${setting}`}
+    >
       {children}
     </ListRowLink>
   );

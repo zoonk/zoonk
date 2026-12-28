@@ -1,7 +1,8 @@
 import { type Browser, type Page } from "@playwright/test";
-import { and, db, eq, tables } from "@zoonk/db";
+import { eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { seededClassId, seededId } from "../../../packages/core/src/schools/seed/seeded-ids";
 import { signInNewPerson } from "./account";
 import { makeSchool } from "./school";
@@ -190,15 +191,12 @@ test("someone whose last role ended hears it with their next tap, and their othe
 
   await expect(menu).toBeVisible();
 
-  await db
-    .update(tables.schoolRoles)
-    .set({ endsAt: new Date() })
-    .where(
-      and(
-        eq(tables.schoolRoles.schoolId, seededId(key, "school")),
-        eq(tables.schoolRoles.role, "teacher"),
-      ),
-    );
+  await asSchool(seededId(key, "school"), (client) =>
+    client
+      .update(tables.schoolRoles)
+      .set({ endsAt: new Date() })
+      .where(eq(tables.schoolRoles.role, "teacher")),
+  );
 
   await page.reload();
 
