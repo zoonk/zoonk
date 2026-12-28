@@ -41,7 +41,7 @@ Run `pnpm --filter studio store:fixtures en-US` for the market. Match the app la
 - Practice — `lesson` change C major to minor, `earth` match numbers to layers, `exam` local lesson check. Posters at 9 / 13 s.
 - Play — `lesson`, `plan`, `earth`, `exam` (21 s, 1080 × 1920).
 
-Beside the recordings, extend `{"market":"en-US","device":"ipad","shots":{"lesson":["take.mp4",0.462,6.388]}}` with every shot for that device. Use in/out seconds or a hold like `["plan.png",0,1]`. Shorten still waits so each scene ends on its verdict. Relaunch Android first, or a leak notice can cover a shot. Check the iPad [crops](../../../../scripts/marketing/store/preview/layout.mts) remove only blank space and the buttons under the verdict.
+Beside the recordings, extend `{"market":"en-US","device":"ipad","shots":{"lesson":["take.mp4",0.462,6.388]}}` with every shot for that device. Use in/out seconds or a hold like `["plan.png",0,1]`. Shorten still waits. Relaunch Android first, or a leak notice can cover a shot. Check the iPad [crops](../../../../scripts/marketing/store/preview/layout.mts) remove only blank space and the buttons under the verdict.
 
 With the studio running, use `pnpm dev:queue pnpm --filter studio store:preview http://127.0.0.1:5199 <absolute JSON path> <new absolute folder>`. Use macOS FFmpeg with `aac_at` for Apple (H.264 High 4.0, 11 Mbps, 30 fps, stereo AAC 256 kbps, 48 kHz, under 500 MB). Watch muted and set posters after upload. App Store Connect keeps only whole seconds of a poster time, so pick a frame on a whole second.
 
