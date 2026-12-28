@@ -174,7 +174,8 @@ private struct VisitorPage: View {
         } label: {
           HStack {
             PersonSkillLabel(
-              name: personSkillName(value.name, value.targetLanguage), level: value.level?.rawValue,
+              name: personSkillName(value.name, value.targetLanguage),
+              level: personSkillLevel(value.level?.rawValue, value.courseLevel?.rawValue),
               test: value.test, lessons: value.lessons)
             ForEach(value.pictures.prefix(2), id: \.id) { picture in
               ProjectImage(url: picture.imageUrl).frame(width: 36, height: 36)

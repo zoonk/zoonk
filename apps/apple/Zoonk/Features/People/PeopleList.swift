@@ -148,9 +148,11 @@ struct FollowedPeopleSection: View {
     if let news = person.news?.value1 {
       if news.kind == .test {
         let skill = personSkillName(news.title, news.targetLanguage)
-        return String(
+        let passed = String(
           localized: "Passed the \(skill) test", table: "People",
           comment: "Someone you follow passed a test.")
+        return [passed, personSkillLevel(news.level?.rawValue, news.courseLevel?.rawValue)]
+          .compactMap { $0 }.joined(separator: " · ")
       }
       if let title = news.title { return title }
     }

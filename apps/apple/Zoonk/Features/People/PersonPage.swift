@@ -297,6 +297,10 @@ func personSkillName(_ name: String?, _ language: String?) -> String {
   name ?? language.map { Locale.current.languageTitle($0) } ?? ""
 }
 
+func personSkillLevel(_ level: String?, _ course: String?) -> String? {
+  level ?? course.flatMap(CourseLevel.init(rawValue:)).map { String(localized: $0.localizedTitle) }
+}
+
 struct PersonSkillLabel: View {
   let name: String
   let level: String?

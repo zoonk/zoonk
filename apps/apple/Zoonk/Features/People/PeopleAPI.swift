@@ -93,6 +93,10 @@ struct PeopleAPI {
       try await client.listFollowedPeople().ok.body.json.people.map { person in
         var person = person
         if person.news?.value1.kind == .unrecognized { person.news = nil }
+        if person.news?.value1.level == .unrecognized { person.news?.value1.level = nil }
+        if person.news?.value1.courseLevel == .unrecognized {
+          person.news?.value1.courseLevel = nil
+        }
         return person
       }
     }

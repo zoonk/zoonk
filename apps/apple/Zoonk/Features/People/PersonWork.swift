@@ -60,7 +60,8 @@ struct PersonProjectScreen: View {
         .init(
           id: skill.id, route: .personSkill(.init(name: item.name, id: skill.id)),
           label: PersonSkillLabel(
-            name: personSkillName(skill.name, skill.targetLanguage), level: skill.level?.rawValue,
+            name: personSkillName(skill.name, skill.targetLanguage),
+            level: personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue),
             test: skill.test, lessons: skill.lessons))
       }, person: project.person
     ).bottomBar { LearnThis(goal: goal) }
@@ -139,7 +140,10 @@ struct PersonSkillScreen: View {
           let tested = String(
             localized: "Tested on \(day)", table: "People",
             comment: "The date a person passed a test.")
-          FactSegments([skill.level?.rawValue, tested].compactMap { $0 }).foregroundStyle(
+          FactSegments(
+            [personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue), tested]
+              .compactMap { $0 }
+          ).foregroundStyle(
             .mutedForeground)
           if let questions = test.questions, questions > 0 {
             AccessibilityStack(spacing: 24) {
@@ -158,7 +162,8 @@ struct PersonSkillScreen: View {
         } else if let lessons = skill.lessons {
           FactSegments(
             [
-              skill.level?.rawValue, planLessonCount(lessons.count),
+              personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue),
+              planLessonCount(lessons.count),
               PlanDate.format(
                 lessons.finishedOn, .sentence, today: lessons.finishedOn, year: .always),
             ].compactMap { $0 })
@@ -255,7 +260,8 @@ struct OwnProjectScreen: View {
                 id: skill.id, route: .ownPage(tab: .skills, skill: skill.id),
                 label: PersonSkillLabel(
                   name: personSkillName(skill.name, skill.targetLanguage),
-                  level: skill.level?.rawValue, test: skill.test, lessons: skill.lessons))
+                  level: personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue),
+                  test: skill.test, lessons: skill.lessons))
             }, hidden: !project.isShown
           )
           .toolbar {

@@ -43,7 +43,8 @@ extension OwnPage {
     case .skills:
       skills.map {
         PageRow(
-          id: $0.id, title: personSkillName($0.name, $0.targetLanguage), detail: $0.level?.rawValue,
+          id: $0.id, title: personSkillName($0.name, $0.targetLanguage),
+          detail: personSkillLevel($0.level?.rawValue, $0.courseLevel?.rawValue),
           shown: $0.isShown, section: .skills)
       }
     case .interests:
@@ -283,7 +284,9 @@ private struct OwnPageView: View {
           let name = personSkillName(skill.name, skill.targetLanguage)
           editable(.skill(skill.id), .skills, skill.id, skill.isShown, name) {
             PersonSkillLabel(
-              name: name, level: skill.level?.rawValue, test: skill.test, lessons: skill.lessons)
+              name: name,
+              level: personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue),
+              test: skill.test, lessons: skill.lessons)
           }
         }
         add(
