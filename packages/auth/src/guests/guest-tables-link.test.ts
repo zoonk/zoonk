@@ -7,11 +7,13 @@ import { linkGuestAccount } from "./link-guest-account";
 /** Only an account has rows here, or a guest's belong to the guest's own sign-in. */
 const NOT_MOVED = new Set([
   "accounts",
+  "blocks",
   "brand_claim_disputes",
   "brand_handover_agreements",
   "brand_handover_people",
   "content_fixes",
   "instrument_waitlist_entries",
+  "interests",
   "invitations",
   "members",
   "newsletter_subscribers",
@@ -21,6 +23,13 @@ const NOT_MOVED = new Set([
   "oauth_refresh_tokens",
   "page_requests",
   "passkeys",
+  "past_usernames",
+  "profile_links",
+  "profile_roles",
+  "profile_skills",
+  "profiles",
+  "projects",
+  "reports",
   "sessions",
   "subscriptions",
 ]);
