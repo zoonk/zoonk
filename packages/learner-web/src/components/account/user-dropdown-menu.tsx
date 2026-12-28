@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
 } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
-import { CompanyDashboardItem } from "../../frame/company-links";
+import { CompanyDashboardItem } from "../../frame/company-dashboard-item";
 import { Link } from "../../i18n/navigation";
 import { type LearnerSummaryState } from "../../lib/learner/learner-snapshot";
 import { useLearnerSummary } from "../../lib/learner/use-learner-summary";

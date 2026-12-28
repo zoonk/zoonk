@@ -1,9 +1,7 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { firstCharacter } from "@zoonk/ui/lib/first-character";
-import { cn } from "@zoonk/ui/lib/utils";
 import { User } from "lucide-react";
 import { useFrameLearner } from "../learner/learner-seed-provider";
 
@@ -16,16 +14,6 @@ export function UserAvatar({ image, name }: { image?: string | null; name?: stri
       <AvatarImage src={image || undefined} />
       <AvatarFallback>{fallback}</AvatarFallback>
     </Avatar>
-  );
-}
-
-export function PendingAccountAvatar({ className }: { className?: string }) {
-  return (
-    <Skeleton
-      as="span"
-      aria-hidden="true"
-      className={cn("signed-in:flex hidden shrink-0 overflow-hidden rounded-full", className)}
-    />
   );
 }
 

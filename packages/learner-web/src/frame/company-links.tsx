@@ -1,6 +1,5 @@
 "use client";
 
-import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { SIDEBAR_ITEM_CLASS, SidebarSection } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { useExtracted } from "next-intl";
@@ -36,14 +35,14 @@ export function CompanySection({ company }: { company: SiteCompany }) {
   );
 }
 
-function useDashboardLink() {
+export function useDashboardLink() {
   const t = useExtracted();
   const { icon: Icon } = getMenu("dashboard");
   return { icon: <Icon aria-hidden="true" />, label: t("Dashboard") };
 }
 
 /** On its own domain a company has no dashboard, so the link leaves for the zoonk.app one. */
-function DashboardLink({ href, ...props }: ComponentProps<"a"> & { href: string }) {
+export function DashboardLink({ href, ...props }: ComponentProps<"a"> & { href: string }) {
   return href.startsWith("/") ? (
     <Link {...props} href={href} />
   ) : (
@@ -77,33 +76,6 @@ export function CompanyDashboardLink() {
     company && (
       <Suspense fallback={null}>
         <TeamSidebarLink href={company.dashboardHref} />
-      </Suspense>
-    )
-  );
-}
-
-function TeamMenuItem({ href: promised }: { href: Promise<string | null> }) {
-  const href = use(promised);
-  const { icon, label } = useDashboardLink();
-
-  return (
-    href && (
-      <DropdownMenuItem render={<DashboardLink href={href} />}>
-        {icon}
-        {label}
-      </DropdownMenuItem>
-    )
-  );
-}
-
-/** The same way in from the account's menu, for a phone, which has no sidebar. */
-export function CompanyDashboardItem() {
-  const { company } = useLearnerSite();
-
-  return (
-    company && (
-      <Suspense fallback={null}>
-        <TeamMenuItem href={company.dashboardHref} />
       </Suspense>
     )
   );
