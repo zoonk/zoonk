@@ -29,7 +29,7 @@ final class SessionStoreTests: XCTestCase {
 
     let other = makeAccount(userID: "other")
     api.currentAccountResult = .success(other)
-    await session.signInWithEmailCode(email: other.user.email, code: "123456")
+    _ = await session.signInWithEmailCode(email: other.user.email, code: "123456")
     XCTAssertEqual(session.account?.user.id, "other")
     XCTAssertNil(session.rememberedBuddyTab)
     XCTAssertNil(memory.last)
@@ -37,7 +37,7 @@ final class SessionStoreTests: XCTestCase {
     let noodle = buddyTab("Noodle", kind: "noodle", energy: nil)
     session.rememberBuddyTab(noodle, accountID: "other")
     XCTAssertEqual(session.rememberedBuddyTab, noodle)
-    await session.signOut()
+    _ = await session.signOut()
     XCTAssertNil(session.rememberedBuddyTab)
     XCTAssertNil(memory.last)
     XCTAssertNil(credentials.token)
@@ -73,7 +73,7 @@ final class SessionStoreTests: XCTestCase {
     let session = makeSession(api: api, credentialStore: store)
     await session.restore()
     let sent = await session.sendAccountDeletionEmailCode()
-    XCTAssertTrue(sent)
+    XCTAssertEqual(sent, .sent)
     XCTAssertEqual(api.emailCodeRequests.last, "learner@zoonk.test")
     XCTAssertEqual(store.savedTokens, [])
   }
@@ -91,8 +91,7 @@ final class SessionStoreTests: XCTestCase {
     ] {
       api.emailCodeResult = .failure(error)
       let sent = await session.sendAccountDeletionEmailCode()
-      XCTAssertFalse(sent)
-      XCTAssertEqual(session.failure, failure)
+      XCTAssertEqual(sent, .failed(failure))
       XCTAssertNotNil(session.account)
     }
   }
@@ -115,7 +114,7 @@ final class SessionStoreTests: XCTestCase {
       store.token = "replacement-session"
       gate.resume(returning: account)
       let sent = await request.value
-      XCTAssertFalse(sent)
+      XCTAssertEqual(sent, .dropped)
       XCTAssertNil(session.failure)
       XCTAssertEqual(store.token, "replacement-session")
       XCTAssertFalse(session.isWorking)
@@ -141,11 +140,11 @@ final class SessionStoreTests: XCTestCase {
       let request = Task { await session.sendAccountDeletionEmailCode() }
       await gate.waitUntilStarted()
       api.currentAccountResult = .success(replacementAccount)
-      await session.signInWithEmailCode(email: replacementAccount.user.email, code: "123456")
+      _ = await session.signInWithEmailCode(email: replacementAccount.user.email, code: "123456")
       gate.resume(returning: account)
 
       let sent = await request.value
-      XCTAssertFalse(sent)
+      XCTAssertEqual(sent, .dropped)
       XCTAssertEqual(session.state, .signedIn(replacementAccount))
       XCTAssertEqual(session.authenticatedSession?.bearerToken, "replacement-session")
       XCTAssertEqual(store.token, "replacement-session")
@@ -171,11 +170,11 @@ final class SessionStoreTests: XCTestCase {
       await session.restore()
       let request = Task { await session.sendAccountDeletionEmailCode() }
       await gate.waitUntilStarted()
-      await session.signOut()
+      _ = await session.signOut()
       gate.resume(returning: account)
 
       let sent = await request.value
-      XCTAssertFalse(sent)
+      XCTAssertEqual(sent, .dropped)
       XCTAssertEqual(session.state, .signedOut(sessionEnded: false))
       XCTAssertNil(session.authenticatedSession)
       XCTAssertNil(store.token)
@@ -186,13 +185,10 @@ final class SessionStoreTests: XCTestCase {
 
   @MainActor
   func testInterruptionsDoNotStrandDeliveryOrDeletionBusyState() async {
-    let cases: [(Bool, Bool, AccountAPIError?, AccountFailure?)] = [
-      (false, false, nil, nil), (false, true, nil, nil),
-      (false, false, .network, .network), (false, true, .network, .network),
-      (true, false, nil, .signIn), (true, true, nil, nil),
-      (true, false, .network, .signIn), (true, true, .network, .signIn),
+    let cases: [(Bool, AccountAPIError?)] = [
+      (false, nil), (true, nil), (false, .network), (true, .network),
     ]
-    for (signInFails, isDeletion, error, failure) in cases {
+    for (isDeletion, error) in cases {
       let account = makeAccount()
       let api = SessionStoreAPIStub(currentAccountResult: .success(account))
       api.appleSubscriptionResult = .success(
@@ -215,23 +211,18 @@ final class SessionStoreTests: XCTestCase {
           return await session.deleteAccount(reauthorizedEmail: account.user.email, code: "123456")
         }
         let sent = await session.sendAccountDeletionEmailCode()
-        XCTAssertEqual(sent, error == nil)
+        XCTAssertEqual(sent, error == nil ? .sent : .failed(.network))
         return nil
       }
       await gate.waitUntilStarted()
-      if signInFails {
-        session.reportSignInFailure()
-      } else {
-        let synchronized = await session.synchronizeAppleSubscription(
-          signedTransaction: "transaction", expectedAccountID: account.user.id)
-        XCTAssertEqual(synchronized, .synchronizedActive)
-      }
+      let synchronized = await session.synchronizeAppleSubscription(
+        signedTransaction: "transaction", expectedAccountID: account.user.id)
+      XCTAssertEqual(synchronized, .synchronizedActive)
       XCTAssertTrue(session.isWorking)
       gate.resume(returning: account)
       let result = await request.value
-      XCTAssertEqual(result, isDeletion ? (error == nil ? .deleted : .failed) : nil)
+      XCTAssertEqual(result, isDeletion ? (error == nil ? .deleted : .failed(.network)) : nil)
       XCTAssertFalse(session.isWorking)
-      XCTAssertEqual(session.failure, failure)
       XCTAssertEqual(
         session.state,
         isDeletion && error == nil ? .signedOut(sessionEnded: false) : .signedIn(account))
@@ -256,7 +247,7 @@ final class SessionStoreTests: XCTestCase {
     await profileGate.waitUntilStarted()
     deliveryGate.resume(returning: account)
     let sent = await delivery.value
-    XCTAssertTrue(sent)
+    XCTAssertEqual(sent, .sent)
     XCTAssertTrue(session.isWorking)
     profileGate.resume(returning: makeAccount(name: "Updated"))
     let saved = await profile.value
@@ -287,8 +278,7 @@ final class SessionStoreTests: XCTestCase {
       store.token = "replacement-session"
       gate.resume(returning: account)
       let result = await request.value
-      XCTAssertEqual(result, .failed)
-      XCTAssertNil(session.failure)
+      XCTAssertEqual(result, .dropped)
       XCTAssertEqual(store.token, "replacement-session")
       XCTAssertEqual(store.deleteCallCount, 0)
     }
@@ -331,8 +321,7 @@ final class SessionStoreTests: XCTestCase {
       await session.restore()
       let result = await session.deleteAccount(
         reauthorizedEmail: account.user.email, code: "123456")
-      XCTAssertEqual(result, .failed)
-      XCTAssertEqual(session.failure, failure)
+      XCTAssertEqual(result, .failed(failure))
       XCTAssertEqual(session.state, .signedIn(account))
       XCTAssertEqual(store.token, "old-session")
       XCTAssertEqual(store.deleteCallCount, 0)
@@ -346,8 +335,8 @@ final class SessionStoreTests: XCTestCase {
       nonce: "nonce")
     let cases: [(AccountAPIError, direct: AccountDeletionResult, apple: AccountDeletionResult)] = [
       (.reauthenticationRequired, .emailReauthenticationRequired, .emailReauthenticationRequired),
-      (.appleCredentialMismatch, .failed, .emailReauthenticationRequired),
-      (.network, .failed, .emailReauthenticationRequired),
+      (.appleCredentialMismatch, .failed(.accountDeletion), .emailReauthenticationRequired),
+      (.network, .failed(.network), .emailReauthenticationRequired),
     ]
     for (error, direct, apple) in cases {
       let account = makeAccount()
@@ -381,9 +370,8 @@ final class SessionStoreTests: XCTestCase {
     store.token = "replacement-session"
     gate.resume(returning: makeAccount(name: "Old snapshot"))
     let result = await request.value
-    XCTAssertEqual(result, .failed)
+    XCTAssertEqual(result, .dropped)
     XCTAssertEqual(session.state, .signedIn(account))
-    XCTAssertNil(session.failure)
     XCTAssertEqual(store.token, "replacement-session")
     XCTAssertEqual(store.deleteCallCount, 0)
   }
@@ -474,7 +462,7 @@ final class SessionStoreTests: XCTestCase {
 
     await session.restore()
     credentialStore.deleteError = SessionCredentialStoreSpyError.deletionFailed
-    await session.signOut()
+    _ = await session.signOut()
 
     XCTAssertEqual(session.state, .unavailable)
     XCTAssertEqual(session.failure, .network)
@@ -492,12 +480,38 @@ final class SessionStoreTests: XCTestCase {
         emailSignInResult: .success("new-session")),
       credentialStore: credentialStore)
 
-    await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
+    let failure = await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
 
     XCTAssertEqual(session.state, .signedIn(account))
     XCTAssertEqual(credentialStore.token, "new-session")
     XCTAssertEqual(credentialStore.savedTokens, ["new-session"])
-    XCTAssertNil(session.failure)
+    XCTAssertNil(failure)
+  }
+
+  /// The server may have moved the guest's plan to the account by the time the page goes away.
+  @MainActor
+  func testLeavingThePageStillFinishesASignInTheServerAnswered() async {
+    let account = makeAccount()
+    let api = SessionStoreAPIStub(emailSignInResult: .success("account-session"))
+    let gate = RequestGate<CurrentAccount>()
+    api.currentAccountHandler = { _ in
+      let account = try await gate.load()
+      try Task.checkCancellation()
+      return account
+    }
+    let credentialStore = SessionCredentialStoreSpy()
+    let session = makeSession(api: api, credentialStore: credentialStore)
+    let page = Task {
+      await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
+    }
+
+    await gate.waitUntilStarted()
+    page.cancel()
+    gate.resume(returning: account)
+    _ = await page.value
+
+    XCTAssertEqual(session.state, .signedIn(account))
+    XCTAssertEqual(credentialStore.token, "account-session")
   }
 
   @MainActor
@@ -514,7 +528,7 @@ final class SessionStoreTests: XCTestCase {
         return account
       }
 
-      await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
+      _ = await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
       return guest
     }
 
@@ -558,7 +572,7 @@ final class SessionStoreTests: XCTestCase {
       api: api, credentialStore: SessionCredentialStoreSpy(token: "guest-session"))
 
     await session.restore()
-    await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
+    _ = await session.signInWithEmailCode(email: "learner@zoonk.test", code: "123456")
 
     XCTAssertEqual(api.emailSignInGuestTokens, ["guest-session"])
     XCTAssertEqual(session.authenticatedSession?.bearerToken, "account-session")
@@ -912,10 +926,9 @@ final class SessionStoreTests: XCTestCase {
     reconciliation.resume(returning: freeAccount)
     let result = await deletionTask.value
 
-    XCTAssertEqual(result, .failed)
+    XCTAssertEqual(result, .failed(.network))
     XCTAssertEqual(synchronized, .synchronizedActive)
     XCTAssertEqual(session.state, .signedIn(subscribedAccount))
-    XCTAssertEqual(session.failure, .network)
     XCTAssertFalse(session.isWorking)
   }
 

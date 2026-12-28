@@ -15,6 +15,14 @@ import { looseRoutesIn, screenFailuresIn, sitesIn } from "./request-owners.mts";
 const OWNERS: Record<string, string> = {
   "DesignSystem/Characters/CharacterActor.swift: cueTask":
     "An animation cue the character plays, not a request.",
+  "Features/Account/AccountDeletionView.swift: request":
+    "A page of the account sheet's stack, as the profile is; the session store finishes a deletion it leaves.",
+  "Features/Account/AccountSheet.swift: signingOut":
+    "The settings list; the session store finishes the log-out, so a resize only takes its line away.",
+  "Features/Account/EmailLoginView.swift: request":
+    "A page of the account sheet's stack, as the profile is; the session store finishes a sign-in it leaves.",
+  "Features/Account/LoginView.swift: signingIn":
+    "A page of the account sheet's stack, or its root; the session store finishes a sign-in it leaves.",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Play/PlayBlock.swift: finishing, set":

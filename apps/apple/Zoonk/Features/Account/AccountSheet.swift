@@ -436,6 +436,7 @@ private struct SettingsHubView: View {
   @Environment(SettingsStore.self) private var settings
   @ScaledMetric(relativeTo: .body) private var avatarSize = 56.0
   @ScaledMetric(relativeTo: .body) private var buddySize = 28.0
+  @State private var signingOut = VisitRequest<AccountFailure>()
 
   let account: CurrentAccount?
   let sectionOpen: AccountSectionOpen?
@@ -589,9 +590,7 @@ private struct SettingsHubView: View {
       if account != nil, !isGuest {
         Section {
           BusyButton(isBusy: session.isWorking, isRow: true) {
-            Task {
-              await session.signOut()
-            }
+            signingOut.run { [session] in await session.signOut() }
           } label: {
             ListRow(
               LocalizedStringResource(
@@ -606,12 +605,13 @@ private struct SettingsHubView: View {
         }
       }
 
-      if session.failure != nil {
+      if let failure = signingOut.outcome ?? session.failure {
         Section {
-          AccountFailureMessage(failure: session.failure)
+          AccountFailureMessage(failure: failure, alignment: .leading)
         }
       }
     }
+    .onVisitEnd { signingOut.leave() }
     .loads(reminders.reminder, refreshable: false)
     .loads(settings.profileQuestions, refreshable: false)
     .loads(settings.sayings, refreshable: false)
