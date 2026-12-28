@@ -527,11 +527,6 @@ msgid "This device already has a passkey for your account."
 msgstr "Este dispositivo ya tiene una llave de acceso para tu cuenta."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "H44ZaO"
-msgid "That wasn’t confirmed with one of your passkeys."
-msgstr "Eso no se confirmó con una de tus llaves de acceso."
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
 #: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
 msgctxt "TzDg9w"
 msgid "That didn’t work. Try again in a moment."
@@ -543,49 +538,54 @@ msgid "That wasn’t confirmed with one of your passkeys. Try again."
 msgstr "No se confirmó la acción con una de tus llaves de acceso. Inténtalo de nuevo."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+msgctxt "QnlAGt"
+msgid "For your security, log in again, then add your passkey."
+msgstr "Por tu seguridad, vuelve a iniciar sesión y agrega tu llave de acceso."
+
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "jUqYir"
 msgid "Added {date}"
 msgstr "Agregada el {date}"
 
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "_IFxIZ"
 msgid "Options for “{name}”"
 msgstr "Opciones para “{name}”"
 
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "iXNbPf"
 msgid "Rename"
 msgstr "Cambiar nombre"
 
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "Eliminar"
 
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "CIHumi"
-msgid "Email me a code"
-msgstr "Enviarme un código"
-
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "aLhUxH"
 msgid "You’ll confirm with one of your passkeys first"
 msgstr "Primero confirmarás tu identidad con una de tus llaves de acceso"
 
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "Ck5euH"
 msgid "Add a passkey"
 msgstr "Agregar una llave de acceso"
 
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "2_2yg-"
 msgid "Add"
 msgstr "Agregar"
 
-#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "QnlAGt"
-msgid "For your security, log in again, then add your passkey."
-msgstr "Por tu seguridad, vuelve a iniciar sesión y agrega tu llave de acceso."
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
+msgctxt "H44ZaO"
+msgid "That wasn’t confirmed with one of your passkeys."
+msgstr "Eso no se confirmó con una de tus llaves de acceso."
+
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
+msgctxt "CIHumi"
+msgid "Email me a code"
+msgstr "Enviarme un código"
 
 #: src/app/[lang]/(app)/(settings)/profile/passkeys-section.tsx
 msgctxt "ASrBq8"

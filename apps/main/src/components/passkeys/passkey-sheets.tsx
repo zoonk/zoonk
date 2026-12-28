@@ -27,9 +27,11 @@ function PasskeySheet({ children, onClose }: { children: React.ReactNode; onClos
 }
 
 export function PasskeySetupSheet({
+  onAdded,
   onClose,
   person,
 }: {
+  onAdded: () => void;
   onClose: () => void;
   person: React.ComponentProps<typeof PasskeySetup>["person"];
 }) {
@@ -38,7 +40,7 @@ export function PasskeySetupSheet({
   return (
     <PasskeySheet onClose={onClose}>
       <PasskeySetup
-        onAdded={onClose}
+        onAdded={onAdded}
         onCancel={onClose}
         person={person}
         title={SheetTitle}

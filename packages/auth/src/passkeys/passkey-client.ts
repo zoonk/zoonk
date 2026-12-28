@@ -3,6 +3,7 @@ import { createAuthClient } from "better-auth/client";
 import { InferServerPlugin as inferServerPlugin } from "better-auth/client/plugins";
 import { type auth } from "../auth";
 import { BETTER_AUTH_BASE_PATH } from "../config";
+import { getDeviceName } from "./device-name";
 import { type PasskeyChange } from "./passkey-change-contract";
 
 const client = createAuthClient({
@@ -87,8 +88,13 @@ export async function addPasskey(): Promise<
     return { status: toFailure(added.error) };
   }
 
-  const { createdAt, id, name } = added.data;
-  return { passkey: { createdAt, id, name: name ?? null }, status: "added" };
+  const { createdAt, id } = added.data;
+  const name = getDeviceName();
+
+  // Better Auth would show a name given while it's made as the account's own in the device's prompts.
+  const renamed = name ? await renamePasskey({ id, name }) : "failed";
+
+  return { passkey: { createdAt, id, name: renamed === "renamed" ? name : null }, status: "added" };
 }
 
 export async function deletePasskey(id: string): Promise<PasskeyChangeFailure | "deleted"> {
