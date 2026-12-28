@@ -1,12 +1,11 @@
 import SwiftUI
 
-/// Main's page of one brand: a company's own courses and its box, or, for a brand Zoonk wrote about,
-/// a goal of the person's own and the courses about what it makes.
 struct BrandScreen: View {
   @Environment(BrandsStore.self) private var store
   @State private var visit = FollowVisit()
 
   let slug: String
+  var tab: BrandTab = .courses
 
   var body: some View {
     let profile = store.profile(slug: slug)
@@ -15,7 +14,7 @@ struct BrandScreen: View {
     Group {
       switch profile.state {
       case .loaded(let profile):
-        BrandPage(profile: profile)
+        BrandPage(profile: profile, tab: tab)
       case .failed(.notFound), .empty:
         NotFoundView()
       case .failed:
@@ -27,161 +26,182 @@ struct BrandScreen: View {
     .loads(profile)
     .followVisit(visit)
     .barTitleAfterHero(name ?? "")
-    .offersLogIn()
+
   }
 }
 
 private struct BrandPage: View {
   @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
-  @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(SessionStore.self) private var session
-  @State private var goal = SentGoal(words: "")
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(\.horizontalSizeClass) private var size
+  @Environment(\.dynamicTypeSize) private var typeSize
+  @State private var words = ""
   @State private var composer = MaterialComposer(guestsAttach: true)
+  @State private var tab: BrandTab
+  @State private var filter = BrandCourseFinder.Filter.all
+  @State private var expanded = false
 
   let profile: BrandProfile
-
   private var brand: Brand { profile.brand }
+  private var finder: BrandCourseFinder { profile.finder }
+  private var asking: Bool {
+    !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !composer.items.isEmpty
+  }
+  private var hasTopics: Bool { finder.hasStart || !finder.topics.isEmpty }
+  private var folded: Bool { size == .compact && hasTopics && !expanded && !asking }
+
+  init(profile: BrandProfile, tab: BrandTab) {
+    self.profile = profile
+    _tab = State(initialValue: tab)
+  }
 
   var body: some View {
-    ZoonkList {
+    ProfileColumns {
       Section {
-        Group {
-          if brand.kind == .zoonk {
-            questionHeader
-          } else {
-            companyHeader
-          }
-        }
-        .listRowSeparator(.hidden)
-        .listBlock()
-      }
-
-      BrandCourseSections(profile: profile)
-
-      if brand.kind == .company {
-        CompanyBox(
-          title: profile.ownCourses.isEmpty ? nil : Self.boxTitle, words: $goal.words,
-          composer: composer, example: example, notesFreeStart: startsFree
-        ) { words, files in
-          router.open(.ask(.send(brandSlug: brand.slug, words: words, files: files)))
-          goal.words = ""
-          composer.clear()
-        }
-      } else {
-        GoalStartEntry(
-          part: .box, goal: $goal,
-          example: LocalizedStringResource(String.LocalizationValue(example)),
-          note: brand.madeByNote)
-      }
-
-      if !profile.courses.isEmpty {
-        Section {
-          ForEach(profile.courses) { course in
-            PageLink(route: .course(courseId: course.id, title: course.title)) {
-              ListRow(Text(verbatim: course.title))
+        ProfileHeading(name: brand.name, verified: brand.isVerified, line: brand.line) {
+          CompanyMark(brand, size: 52)
+        } facts: {
+          FlowLayout(
+            spacing: brand.kind == .zoonk || typeSize.isAccessibilitySize ? 12 : 0,
+            rowSpacing: typeSize.isAccessibilitySize ? 8 : 0
+          ) {
+            if let domain = brand.domain, let url = URL(string: "https://\(domain)") {
+              ProfileWebsite(url: url)
+            }
+            SocialLinks(links: profile.links)
+            if brand.kind == .zoonk {
+              Text(
+                "Courses by Zoonk", tableName: "Brands",
+                comment: "The company has no part in these courses.")
+              if let url = ProfileEmpty.claimURL {
+                Link(destination: url) {
+                  Text(
+                    "Is this your company?", tableName: "Brands",
+                    comment: "Opens how to claim the page."
+                  ).frame(minHeight: minimumRowHeight)
+                }
+              }
             }
           }
-        } header: {
-          SectionTitle(Text("Courses", tableName: "Brands"), role: .section)
         }
       }
-
-      if let jobs = store.jobs(brandSlug: brand.slug).value {
-        Section {
-          ForEach(jobs) { job in
-            PageLink(route: .job(slug: job.slug, brandSlug: brand.slug)) {
-              ListRow(
-                Text(verbatim: job.title), description: job.place.map { Text(verbatim: $0) })
+      .sectionSpacing(12)
+      Section {
+        ProfileTabs(name: brand.name, tab: $tab) {
+          Text("Courses", tableName: "Brands").tag(BrandTab.courses)
+          Text("Products", tableName: "Brands", comment: "What a company makes.").tag(
+            BrandTab.products)
+          Text("Jobs", tableName: "Brands").tag(BrandTab.jobs)
+          Text("People", tableName: "Brands", comment: "People at a company.").tag(BrandTab.people)
+        }
+      }
+      .sectionSpacing(20)
+      if tab == .courses { controls }
+    } details: {
+      switch tab {
+      case .courses: courses
+      case .products:
+        if profile.products.isEmpty {
+          ProfileEmpty(
+            icon: "shippingbox",
+            title: Text(
+              "No products yet", tableName: "Brands", comment: "A brand with no products."))
+        } else {
+          Section {
+            ForEach(profile.products) { product in
+              PageLink(route: .product(slug: product.slug, brandSlug: brand.slug)) {
+                DirectoryCard(brand: brand, product: product, markSize: 64)
+              }.listRowSeparator(.hidden)
             }
           }
-        } header: {
-          SectionTitle(Text("Jobs", tableName: "Brands"), role: .section)
         }
+      case .jobs: CompanyJobs(brand: brand)
+      case .people: ProfileEmpty.people(brand)
       }
-
     }
-    .lonePage()
-    .loads(
-      brand.kind == .zoonk
-        ? [store.followState(id: brand.id)]
-        : [store.followState(id: brand.id), store.jobs(brandSlug: brand.slug)],
-      refreshable: false
-    )
-    // Files on their way keep going under what the box opened.
+    .toolbar { ProfileActions(brand: brand, site: profile.site) }
+    .loads(tab == .jobs ? [store.jobs(brandSlug: brand.slug)] : [], refreshable: false)
     .onDisappear { composer.leave() }
   }
 
-  private static let boxTitle = Text(
-    "Something else in mind?", tableName: "Brands",
-    comment:
-      "Under a company's courses, over a box where someone writes what they want to do instead.")
-
-  /// Whose page it is and what it offers, with Follow by the name.
-  private var companyHeader: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      HStack {
-        CompanyMark(brand, size: 56)
-        Spacer(minLength: 12)
-        FollowButton(brand: brand)
+  private var controls: some View {
+    Section {
+      if !folded {
+        CompanyBox(words: $words, composer: composer, send: send)
+          .onChange(of: expanded, initial: true) {
+            if expanded { composer.focus = .words }
+          }
       }
+      if hasTopics {
+        HStack(spacing: 8) {
+          if folded {
+            Button {
+              expanded = true
+            } label: {
+              Label {
+                Text("Search", tableName: "Brands", comment: "Open course search.")
+              } icon: {
+                Image(systemName: "magnifyingglass")
+              }
+            }.labelStyle(.iconOnly).buttonStyle(.outline)
+          }
+          HorizontalScroll {
+            HStack(spacing: 8) {
+              topic(
+                .all, Text("All", tableName: "Brands", comment: "All courses, before the topics."))
+              if finder.hasStart {
+                topic(
+                  .start,
+                  Text(
+                    "Start here", tableName: "Brands", comment: "How to use the products, in order."
+                  ))
+              }
+              ForEach(finder.topics) { item in topic(.topic(item.id), Text(verbatim: item.name)) }
+            }
+          }.scrollIndicators(.hidden)
+        }.listRowSeparator(.hidden).rowInsets(.all, 0)
+      }
+    }.sectionSpacing(12)
+  }
 
-      VStack(alignment: .leading, spacing: 8) {
-        HeroTitle(brand.name)
-
-        if let line = brand.line {
-          Text(verbatim: line)
-            .typeStyle(.lead)
-            .foregroundStyle(.mutedForeground)
-            .fixedSize(horizontal: false, vertical: true)
+  @ViewBuilder private var courses: some View {
+    let shown = finder.matches(filter, words: words)
+    if shown.isEmpty && words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      ProfileEmpty(
+        icon: "book",
+        title: Text("No courses yet", tableName: "Brands", comment: "A brand without courses."))
+    } else {
+      Section {
+        ForEach(shown) { match in
+          BrandCourseRow(course: match.course, company: brand, group: match.group, step: match.step)
+        }
+        if shown.isEmpty {
+          Text(
+            "No course on this yet.", tableName: "Brands",
+            comment: "No courses match the words in the field."
+          ).typeStyle(.body).foregroundStyle(.mutedForeground).listRowSeparator(.hidden)
         }
       }
     }
   }
 
-  private var questionHeader: some View {
-    VStack(alignment: .leading, spacing: 20) {
-      AccessibilityStack(spacing: 12) {
-        HStack(spacing: 12) {
-          CompanyMark(brand)
-
-          Text(verbatim: brand.name)
-            .typeStyle(.rowTitle.weight(.semibold))
-            .foregroundStyle(Color(.foreground))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // The list sizes the stacked row short at accessibility sizes and cuts the name.
-            .fixedSize(horizontal: false, vertical: true)
-        }
-
-        FollowButton(brand: brand)
-      }
-
-      HeroTitle(question)
+  private func topic(_ choice: BrandCourseFinder.Filter, _ label: Text) -> some View {
+    ToggleChip(isOn: (words.isEmpty ? filter : .all) == choice, kind: .one) {
+      words = ""
+      filter = choice
+    } label: {
+      label
     }
   }
 
-  private var startsFree: Bool {
-    session.state.isSignedOut || learner.summary.value?.identity.isAnonymous == true
-  }
-
-  /// What the page is about: a brand Zoonk wrote about is known by something it makes.
-  private var subject: String {
-    brand.kind == .zoonk ? profile.productNames.first ?? brand.name : brand.name
-  }
-
-  private var question: String {
-    String(
-      localized: "What do you want to do with \(subject)?", table: "Brands",
-      comment:
-        "The question on a brand's page. The value is the brand or something it makes, like “Lumen One”."
-    )
-  }
-
-  private var example: String {
-    String(
-      localized: "get started with \(subject)", table: "Brands",
-      comment:
-        "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
-    )
+  private func send(_ typed: String, _ files: [BrandRequest.File]) {
+    if brand.kind == .company {
+      router.open(.ask(.send(brandSlug: brand.slug, words: typed, files: files)))
+    } else {
+      router.startGoal(SentGoal(words: typed, material: composer.items), onboarding: onboarding)
+    }
+    words = ""
+    composer.clear()
   }
 }

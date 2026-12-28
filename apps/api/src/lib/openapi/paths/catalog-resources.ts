@@ -45,7 +45,7 @@ export const catalogResourcePaths = {
       responses: {
         "200": jsonResponse(
           catalogSearchResponseSchema,
-          "Bounded matching course and chapter resources",
+          "Bounded matching brands, products, courses and chapters",
         ),
         "400": validationErrorResponse,
       },

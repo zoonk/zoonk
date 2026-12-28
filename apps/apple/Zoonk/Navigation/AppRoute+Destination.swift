@@ -123,8 +123,10 @@ extension AppRoute {
       StatisticsScreen(section: section)
     case .brands:
       BrandsScreen()
-    case .brand(let slug):
-      BrandScreen(slug: slug)
+    case .brand(let slug, let tab):
+      BrandScreen(slug: slug, tab: tab)
+    case .product(let slug, let brandSlug, let tab):
+      ProductScreen(slug: slug, brandSlug: brandSlug, tab: tab)
     case .brandCourse(let slug, let brandSlug):
       BrandCourseScreen(slug: slug, brandSlug: brandSlug)
     case .job(let slug, let brandSlug):

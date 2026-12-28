@@ -98,6 +98,7 @@ filter:
     - createPlanBasesAdvice
     - createPlanChange
     - createPlanExamChoice
+    - createProductNewsView
     - createResearch
     - createSaying
     - createSkillOutlineGeneration
@@ -129,11 +130,13 @@ filter:
     - finishMock
     - finishTestOut
     - followBrand
+    - followProduct
     - getBaseMap
     - getBrand
     - getBrandCourse
     - getBrandFollow
     - getBrandOpening
+    - getBrandProduct
     - getBrandRequest
     - getBuddyConversationQuestionThread
     - getCallPage
@@ -180,6 +183,7 @@ filter:
     - getGoalUnderstanding
     - getHowYouLearn
     - getItemQuestionThread
+    - getKnownOpeningLines
     - getLanguageCheckpointCall
     - getLanguageConversation
     - getLanguageConversationQuestionThread
@@ -203,6 +207,7 @@ filter:
     - getOwnMindMap
     - getPlanChangedSince
     - getPlanLink
+    - getProductFollow
     - getSavedLibraryMindMap
     - getSharedMindMap
     - getSkillOutline
@@ -287,6 +292,7 @@ filter:
     - submitEssay
     - submitMockSection
     - unfollowBrand
+    - unfollowProduct
     - updateCurrentUser
     - updateCurrentUserLearningProfile
     - updateCurrentUserMemorySettings

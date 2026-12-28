@@ -180,6 +180,9 @@ const productUseSchema = z
 
 const productUpdateSchema = z
   .object({
+    courseId: uuidSchema()
+      .nullable()
+      .meta({ description: "The course at `courseSlug`, for GET /courses/{courseId}" }),
     courseSlug: z
       .string()
       .nullable()

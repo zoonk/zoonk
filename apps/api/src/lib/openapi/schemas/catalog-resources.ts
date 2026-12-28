@@ -231,6 +231,9 @@ const lessonResourceSchema = z
 
 export const catalogSearchResponseSchema = z
   .object({
+    brands: z
+      .array(z.object({ id: uuidSchema(), name: z.string(), slug: z.string() }))
+      .meta({ description: "Brands whose name matches, for GET /brands/{brandSlug}" }),
     chapters: z.array(
       z.object({
         courseId: uuidSchema(),
@@ -259,6 +262,20 @@ export const catalogSearchResponseSchema = z
         title: z.string(),
       }),
     ),
+    products: z
+      .array(
+        z.object({
+          brandName: z.string(),
+          brandSlug: z.string(),
+          id: uuidSchema(),
+          name: z.string(),
+          slug: z.string(),
+        }),
+      )
+      .meta({
+        description:
+          "What those brands and others make, by its own name, for GET /brands/{brandSlug}/products/{productSlug}",
+      }),
   })
   .meta({ id: "CatalogSearchResponse" });
 

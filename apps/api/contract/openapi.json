@@ -980,7 +980,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Bounded matching course and chapter resources",
+            "description": "Bounded matching brands, products, courses and chapters",
             "content": {
               "application/json": {
                 "schema": {
@@ -48505,6 +48505,32 @@
       "CatalogSearchResponse": {
         "type": "object",
         "properties": {
+          "brands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "slug"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Brands whose name matches, for GET /brands/{brandSlug}"
+          },
           "chapters": {
             "type": "array",
             "items": {
@@ -48604,11 +48630,47 @@
               ],
               "additionalProperties": false
             }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "brandName": {
+                  "type": "string"
+                },
+                "brandSlug": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "brandName",
+                "brandSlug",
+                "id",
+                "name",
+                "slug"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What those brands and others make, by its own name, for GET /brands/{brandSlug}/products/{productSlug}"
           }
         },
         "required": [
+          "brands",
           "chapters",
-          "courses"
+          "courses",
+          "products"
         ],
         "additionalProperties": false
       },
@@ -106477,6 +106539,13 @@
       "BrandProductUpdate": {
         "type": "object",
         "properties": {
+          "courseId": {
+            "nullable": true,
+            "description": "The course at `courseSlug`, for GET /courses/{courseId}",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "courseSlug": {
             "nullable": true,
             "description": "Zoonk's own course that teaches it, at `/c/{courseSlug}` under the brand, or null for none",
@@ -106501,6 +106570,7 @@
           }
         },
         "required": [
+          "courseId",
           "courseSlug",
           "id",
           "isMonthOnly",

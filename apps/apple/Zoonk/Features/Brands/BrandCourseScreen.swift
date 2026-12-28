@@ -17,7 +17,7 @@ struct BrandCourseScreen: View {
       switch store.opening(ofCourse: slug, brandSlug: brandSlug) {
       case .course(let course, let company):
         BrandCoursePage(course: course, company: company, start: start)
-          .companyPlanStart(start, .course(course.id), at: company)
+          .companyPlanStart(start, at: company)
           .onChange(of: start.stop) { _, stop in
             if stop == .gone { Task { await refresh(reads) } }
           }
