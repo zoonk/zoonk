@@ -7289,11 +7289,11 @@ msgctxt "jNjtlE"
 msgid "What happens if I cancel?"
 msgstr "해지하면 어떻게 되나요?"
 
-#. “Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan. “Your page” is the page other people open to read about the learner.
+#. “Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.
 #: src/components/pricing/plus-questions.tsx
-msgctxt "R4iqvv"
-msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free. Your goals and progress stay with you, and your page stays at zoonk.com."
-msgstr ""
+msgctxt "nGjhBf"
+msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you."
+msgstr "이미 결제한 기간이 끝날 때까지 Plus를 계속 이용할 수 있어요. 그 후에는 다시 무료로 이용하게 되고, 목표와 진도는 그대로 유지돼요."
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "94whIk"
