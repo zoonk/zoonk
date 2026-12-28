@@ -2,10 +2,16 @@ package com.zoonk.android.ui.scaffold
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imeAnimationTarget
+import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -48,13 +54,15 @@ internal fun Modifier.topBarLeavesForKeyboard(): Modifier {
  * A bottom bar that stays at the window's bottom, for the keyboard to cover, and gives the page above the keyboard its room.
  * [onCovered] gets how far under the keyboard's top it starts.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Modifier.behindKeyboard(onCovered: (Int) -> Unit): Modifier {
     val keyboard = WindowInsets.ime
+    var underPage by remember { mutableStateOf(WindowInsets(0)) }
 
-    return layout { measurable, constraints ->
+    return onConsumedWindowInsetsChanged { underPage = it }.layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
-        val height = keyboard.getBottom(this)
+        val height = keyboard.exclude(underPage).getBottom(this)
         val covered = height - placeable.height
         onCovered(covered)
         layout(placeable.width, height) { placeable.place(0, covered) }

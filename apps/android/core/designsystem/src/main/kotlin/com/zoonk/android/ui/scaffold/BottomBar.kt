@@ -131,7 +131,8 @@ fun BottomBar(
         Box(
             Modifier.padding(start = barStart).then(modifier).onGloballyPositioned {
                 barTop = it.positionInRoot().y
-                anchors.set(key, barTop)
+                // Behind the keyboard there's nothing for a snackbar to sit over.
+                if (leaves) anchors.remove(key) else anchors.set(key, barTop)
             },
         ) {
             // Placed before the bar, so Tab reaches the note's action before the buttons under it, as on the web, and drawn over the
