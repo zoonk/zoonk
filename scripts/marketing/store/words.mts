@@ -18,6 +18,10 @@ export function readCaptions(directory: string, market: StoreMarket) {
     captions.speaking = ["Practise speaking", "Spanish"];
   }
 
+  if (market === "es-MX" || market === "es-419") {
+    captions.intro = ["Practica cómo", "rentar un departamento"];
+  }
+
   if (market === "pt-PT") {
     captions.plan = ["O teu objetivo.", "O teu plano."];
     captions.retry = ["Tenta", "de novo"];

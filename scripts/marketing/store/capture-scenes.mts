@@ -52,12 +52,12 @@ export async function settle(page: Page) {
   await page.waitForTimeout(700);
 }
 
-export async function nameTwoLayers(page: Page) {
+export async function nameLayers(page: Page) {
   const layers = await page.locator("[data-store-scene]").getAttribute("data-layers");
 
   const labels = z
     .array(z.string())
-    .length(2)
+    .length(3)
     .parse(JSON.parse(layers ?? "[]"));
 
   const card = (name: string) => page.getByRole("button", { exact: true, name });
@@ -74,7 +74,7 @@ async function interact(page: Page, name: string) {
   }
 
   if (name === "earth") {
-    await nameTwoLayers(page);
+    await nameLayers(page);
   }
 
   const sql = page.locator("[data-slot=activity-code-editor] textarea");

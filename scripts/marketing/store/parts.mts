@@ -14,8 +14,8 @@ export function plan(
     name === "languagePlan"
       ? buddy("happy", 113, y - 31, 176, -9)
       : piece("perspective", -30, y, 166, -12, 16) +
-        piece("balance", 274, y + 8, 166, 12, 14) +
-        piece("vaccine", 99, y + 11, 206, 5, 13);
+        piece("waves", 274, y + 8, 166, 12, 14) +
+        piece("balance", 99, y + 11, 206, 5, 13);
 
   const input = y + Math.max(86, (spanHeight - y) * 0.185);
   const spanWidth = Math.min(364, (spanHeight - input - 12) * 0.625);
@@ -45,7 +45,6 @@ export function hero({ market, scene }: Request): Hero {
     mock: { height: 670, name: scene },
     reply: { height: 646, name: scene },
     retry: { height: 961, name: `${scene}.${market}` },
-    review: { cut: [55, 385], height: 385, name: "solution" },
     speaking: { height: 620, name: "call" },
     work: { height: MARKET_SAMPLES[market].practice ? 790 : 884, name: `${scene}.${market}` },
   };

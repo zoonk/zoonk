@@ -653,7 +653,7 @@ msgctxt "marketing.SiOybn"
 msgid "Mexico City"
 msgstr "멕시코시티"
 
-#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat.
+#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat. Use the feminine form where the language has one.
 #: src/demo/demo-call-story.ts
 msgctxt "marketing.B3hjRR"
 msgid "Landlord"
@@ -667,15 +667,15 @@ msgstr "대화를 이어 가고 질문도 명확하게 잘했어요."
 
 #. Why a phrasing is better, after an example practice call on a public page.
 #: src/demo/demo-call-story.ts
-msgctxt "marketing.Q_KuRT"
-msgid "A full question sounds more natural, and “please” is polite with a stranger."
-msgstr "완전한 문장이 더 자연스럽고, 모르는 사람에게는 “please”를 붙이면 더 공손해요."
+msgctxt "marketing.Ecp7fP"
+msgid "Asking this way sounds softer, and “please” is polite with a stranger."
+msgstr "이렇게 물으면 더 부드럽게 들리고, 낯선 사람에게 “주세요”라고 하면 예의 바르게 들려요."
 
-#. The situation of an example practice call on a public page.
+#. The situation of an example practice call on a public page. The landlord is a woman (Emma or Lucía): use the feminine form where the language has one.
 #: src/demo/demo-call-story.ts
 msgctxt "marketing.EsN4gR"
 msgid "You’re calling the landlord about a flat for rent."
-msgstr "임대할 아파트를 알아보려고 집주인에게 전화하고 있어요."
+msgstr "집을 빌리려고 집주인에게 전화하고 있어요."
 
 #. The title of an example practice call on a public page.
 #: src/demo/demo-call-story.ts
