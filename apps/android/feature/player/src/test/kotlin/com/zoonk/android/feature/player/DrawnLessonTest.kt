@@ -161,6 +161,21 @@ class DrawnLessonTest {
     }
 
     @Test
+    fun aBoardWhoseAnswerWasNeverKeptShowsOnlyItsLastSituationStillToDo() {
+        val taps = fields.items.joinToString(",") { """"${it.id}":"${it.groupId}"""" }
+        val made = """{"firstTaps":{$taps},"landed":${fields.items.size},"tried":[]}"""
+        val place = kept(board, LessonPlace.View.EXERCISE).copy(draft = PracticeDraft(null, 2, 0, mapOf("board" to made)))
+        harness.play(lesson.copy(steps = listOf(board), place = place)) { runPlace = place }
+
+        assertEquals(
+            fields.items.drop(1).map { TaskSegment.Right } + TaskSegment.Current + MAP,
+            harness.viewModel.state.value!!
+                .screen()
+                .segments,
+        )
+    }
+
+    @Test
     fun aDrawingAlreadyPlayedIsKeptWithThePlaceAndOpensFinished() {
         val step = lesson.steps.first { it.drawnPlay is DrawnScreen.Watch }
         val watch = step.drawnPlay as DrawnScreen.Watch

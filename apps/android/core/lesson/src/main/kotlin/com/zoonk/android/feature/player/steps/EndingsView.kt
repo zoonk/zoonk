@@ -320,7 +320,9 @@ private fun AskedSituation(
     val asked = things.getOrNull(at) ?: return
     val said = joinSentences(plainText(asked.shown.name), plainText(asked.ask))
 
-    Box(Modifier.fillMaxWidth()) {
+    // With large text the answers can be a scroll below, and the next question comes in up here.
+    val comesIntoSight = if (arrives && index == at) Modifier.revealWhenShown(at) else Modifier
+    Box(Modifier.fillMaxWidth().then(comesIntoSight)) {
         things.forEach { Situation(it, isTight, Modifier.reservesRoom()) }
         // One place that changes, so each new situation is said with its question.
         Box(

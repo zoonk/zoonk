@@ -36,9 +36,10 @@ internal fun LessonPlayerState.boardSegments(
             .value.fields.items
             .associate { it.id to it.groupId }
     val isCurrent = status == TaskSegment.Current
-    val made = BoardProgress.read(practiceWork[BoardProgress.KEY])
-    val landed = if (isCurrent) made.landed else asks.size
-    val taps = if (isCurrent) made.firstTaps else (answers[stepId] as? LessonAnswer.Activity)?.answer?.assignmentPairs
+    val sent = (answers[stepId] as? LessonAnswer.Activity)?.answer?.assignmentPairs
+    val made = if (isCurrent && sent == null) BoardProgress.read(practiceWork[BoardProgress.KEY]).reopened(asks.size) else null
+    val landed = made?.landed ?: asks.size
+    val taps = sent ?: made?.firstTaps
 
     return asks.mapIndexed { index, ask ->
         when {
