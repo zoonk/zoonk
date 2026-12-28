@@ -193,6 +193,11 @@ export const organizations = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     kind: text().default("brand").notNull(),
+    /**
+     * Its pages on social networks, in the order shown: https only, one per network. Null while nobody
+     * has looked for them; an empty list says it has none.
+     */
+    links: text().array(),
     logo: text(),
     /** Since when its own website may still give it a logo. Null once it has one or someone took it off. */
     logoOwedAt: timestamp("logo_owed_at", { precision: 3 }).defaultNow().$defaultFn(appNow),

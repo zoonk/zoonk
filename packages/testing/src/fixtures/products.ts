@@ -60,3 +60,73 @@ export async function productReleaseFixture(
     .returning()
     .then(foundRow);
 }
+
+/** What its brand's page says of a product in one language. */
+export async function productWordsFixture(attrs: {
+  about?: string;
+  editedAt?: Date;
+  language?: string;
+  line: string;
+  productId: string;
+}) {
+  await db.insert(tables.productWords).values({ language: "en", ...attrs });
+}
+
+export async function productUseFixture({
+  language = "en",
+  line = null,
+  position = 0,
+  productId,
+  title,
+  topicId = null,
+}: {
+  language?: string;
+  line?: string | null;
+  position?: number;
+  productId: string;
+  title: string;
+  topicId?: string | null;
+}) {
+  const use = await db
+    .insert(tables.productUses)
+    .values({ position, productId, topicId })
+    .returning()
+    .then(foundRow);
+
+  await db.insert(tables.productUseWords).values({ language, line, title, useId: use.id });
+  return use;
+}
+
+/** A topic of a brand's page, with its name in each language. */
+export async function brandTopicFixture({
+  organizationId,
+  position = 0,
+  words = { en: "Getting paid" },
+}: {
+  organizationId: string;
+  position?: number;
+  words?: Record<string, string>;
+}) {
+  const topic = await db
+    .insert(tables.brandTopics)
+    .values({ organizationId, position })
+    .returning()
+    .then(foundRow);
+
+  await db
+    .insert(tables.brandTopicWords)
+    .values(
+      Object.entries(words).map(([language, name]) => ({ language, name, topicId: topic.id })),
+    );
+
+  return topic;
+}
+
+export async function followFixture(
+  attrs: { followedAt?: Date; seenAt?: Date; userId: string } & (
+    | { organizationId: string }
+    | { productId: string }
+  ),
+) {
+  return db.insert(tables.follows).values(attrs).returning().then(foundRow);
+}
