@@ -5,6 +5,7 @@ export const FIELD_PARTS = [
   "applicantsKnow",
   "applyUrl",
   "audience",
+  "brandTopic",
   "canDo",
   "chapter",
   "color",
@@ -23,7 +24,6 @@ export const FIELD_PARTS = [
   "problem",
   "product",
   "question",
-  "shelf",
   "source",
   "status",
   "suggestion",
@@ -45,7 +45,15 @@ export type ReviewItem =
       after: string[];
       before: string[];
       kind: "list";
-      of: "chapters" | "courses" | "languages" | "lessons" | "products";
+      of:
+        | "chapters"
+        | "courses"
+        | "languages"
+        | "lessons"
+        | "links"
+        | "products"
+        | "topics"
+        | "uses";
     }
   | {
       change: "added" | "changed" | "removed";

@@ -1,21 +1,10 @@
-import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
-import { type Json, toJson } from "../_utils/resolved-change";
-import { idSchema } from "./fix-handler";
 import { changesField, sharedRowHandler } from "./shared-row";
 
-const MAX_PRODUCTS = 50;
-
 const line = z.string().trim().min(1).max(PAGE_LIMITS.line);
-
-const productLinesSchema = z
-  .array(z.strictObject({ line, productId: idSchema }))
-  .max(MAX_PRODUCTS)
-  .refine((lines) => new Set(lines.map(({ productId }) => productId)).size === lines.length, {
-    error: "Each product has one line",
-  });
 
 const pageFields = {
   example: line.meta({
@@ -28,72 +17,22 @@ const pageFields = {
       description:
         "Under the page's name: what the company offers and what people do with it. null for none",
     }),
-  productLines: productLinesSchema,
 };
-
-function findArchived(db: TransactionClient, lines: z.infer<typeof productLinesSchema>) {
-  return db.query.products.findMany({
-    where: { archivedAt: { isNotNull: true }, id: { in: lines.map(({ productId }) => productId) } },
-  });
-}
-
-/** An archived product's line stays, out of sight, for when it's restored. No new one is added. */
-async function productLinesProblem(
-  db: TransactionClient,
-  { next, row }: { next: Json; row: Json },
-): Promise<string | null> {
-  const kept = new Set(productLinesSchema.parse(row).map(({ productId }) => productId));
-  const archived = await findArchived(db, productLinesSchema.parse(next));
-  const added = archived.find((product) => !kept.has(product.id));
-
-  return added ? `productLines: ${added.name} is archived. Restore it, or leave it out.` : null;
-}
-
-/** A list written without an archived product, which no page shows, still keeps its line. */
-async function keepArchivedLines(
-  row: Record<string, Json>,
-  values: Record<string, Json>,
-  db: TransactionClient,
-): Promise<Record<string, Json>> {
-  if (values.productLines === undefined) {
-    return values;
-  }
-
-  const lines = productLinesSchema.parse(values.productLines);
-  const stored = productLinesSchema.parse(row.productLines);
-  const archived = await findArchived(db, stored);
-  const ids = new Set(archived.map((product) => product.id));
-
-  const hidden = stored.filter(
-    ({ productId }) => ids.has(productId) && !lines.some((entry) => entry.productId === productId),
-  );
-
-  return { ...values, productLines: [...lines, ...hidden] };
-}
 
 export const brandPageSet = sharedRowHandler({
   audience: "everyone",
-  complete: keepArchivedLines,
   fields: pageFields,
   load: async (db, id) => {
     const page = await db.query.brandPages.findFirst({ where: { id } });
 
     return (
-      page && {
-        row: { example: page.example, line: page.line, productLines: toJson(page.productLines) },
-        unit: { id, kind: "brandPage" },
-      }
+      page && { row: { example: page.example, line: page.line }, unit: { id, kind: "brandPage" } }
     );
   },
   model: "BrandPage",
-  named: ({ productLines }) => productLines,
   rules:
-    "One language's words on the company's page: the line under its name, the words that finish the box's “I want to”, and each product's one line in the page's order. Send a whole field.",
+    "One language's words on the company's page: the line under its name, and the words that finish the box's “I want to”. What it says of each product is ProductWord.",
   table: "brand_pages",
-  validate: (row, next, { db }) =>
-    changesField({ next, row }, "productLines")
-      ? productLinesProblem(db, { next: next.productLines ?? [], row: row.productLines ?? [] })
-      : null,
   write: (tx, id, values, { now }) =>
     tx
       .update(tables.brandPages)

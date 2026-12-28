@@ -3,6 +3,7 @@ import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { countPages } from "../../_utils/list-page";
+import { followsOf } from "../../following/_utils/follows-of";
 import { countFinishedLessons } from "../../people/_utils/finished-lessons";
 import {
   PEOPLE_VIEWS,
@@ -124,7 +125,12 @@ export const getPerson = defineCapability({
   run: async ({ organizationId, seesTeam }, { personId }) => {
     const person = await db.query.brandPeople.findFirst({
       where: { ...namedPeople({ organizationId, view: "everyone" }), userId: personId },
-      with: { user: { columns: { email: true, name: true, username: true } } },
+      with: {
+        user: {
+          columns: { email: true, name: true, username: true },
+          with: { follows: { columns: { id: true }, limit: 1, where: followsOf(organizationId) } },
+        },
+      },
     });
 
     if (!person) {
@@ -147,7 +153,7 @@ export const getPerson = defineCapability({
       data: {
         [CUSTOMER_TEXT_KEY]: { email, name, username },
         finishedLessons: lessons.get(personId) ?? 0,
-        following: person.followedAt !== null,
+        following: person.user.follows.length > 0,
         id: personId,
         learning: learning.map(({ done, title, total }) => ({
           [CUSTOMER_TEXT_KEY]: { title: nameOf({ title }) },

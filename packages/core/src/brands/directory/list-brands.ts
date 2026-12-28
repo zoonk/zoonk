@@ -1,28 +1,21 @@
 import "server-only";
-import { type Filter, asc, db, getListedCourseWhere } from "@zoonk/db";
+import { type Filter, asc, db } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
 import { BRAND_LIST_CACHE_TAG, COURSE_LIST_CACHE_TAG } from "../../cache/tags";
+import { PRODUCT_ORDER } from "../products/product-order";
 import { NOT_PRIVATE } from "../sites/private-site";
 import { findSubscribedBrands } from "../sites/subscription";
 import { getPageLine } from "./_utils/page-line";
+import { getZoonkCourseWhere } from "./_utils/zoonk-courses";
 import { getBrandWords } from "./brand-words";
-import { type BrandSummary } from "./contract";
+import { type BrandProductSummary, type BrandSummary } from "./contract";
 
-/** `isListed` is false for a company that doesn't subscribe: it has a page, and no list offers it. */
-export type PublicBrand = BrandSummary & { isListed: boolean; productNames: string[] };
-
-/** A course written as one problem's or one opening's answer isn't a course about the product. */
-export function getProductCourseWhere(language?: string) {
-  return getListedCourseWhere({
-    brandOpenings: false,
-    brandProblems: false,
-    ...(language && { language }),
-  });
-}
-
-const byName = { name: "asc" } as const;
+export type PublicBrand = BrandSummary & {
+  productNames: string[];
+  products: BrandProductSummary[];
+};
 
 /**
  * Brands with a page anyone can open: a company's own once it's claimed and written, or the courses
@@ -36,7 +29,7 @@ export function getPublicBrandWhere(language?: string) {
       },
       {
         OR: [{ brandSite: false }, { brandSite: { ...NOT_PRIVATE, removedAt: { isNull: true } } }],
-        courses: getProductCourseWhere(language),
+        courses: getZoonkCourseWhere(language),
       },
     ],
     kind: "brand",
@@ -44,8 +37,23 @@ export function getPublicBrandWhere(language?: string) {
   } satisfies Filter<"organizations">;
 }
 
-/** Every brand with a page: companies first, then brands Zoonk wrote about, each group by name. */
-export async function listPublicBrands({ language }: { language: string }): Promise<PublicBrand[]> {
+export function toSummary({
+  productNames: _productNames,
+  products: _products,
+  ...brand
+}: PublicBrand): BrandSummary {
+  return brand;
+}
+
+function rank({ isClaimed, isVerified }: BrandSummary): number {
+  return Number(isClaimed) + Number(isVerified);
+}
+
+/**
+ * Every brand with a page: the companies that subscribe, then the ones that only claimed theirs, then
+ * brands Zoonk wrote about, each group by name.
+ */
+export async function listBrands({ language }: { language: string }): Promise<PublicBrand[]> {
   "use cache";
   cacheTag(COURSE_LIST_CACHE_TAG, BRAND_LIST_CACHE_TAG);
 
@@ -53,62 +61,86 @@ export async function listPublicBrands({ language }: { language: string }): Prom
     orderBy: (row) => [asc(row.name), asc(row.id)],
     where: getPublicBrandWhere(language),
     with: {
-      brandPages: { where: { language } },
+      brandPages: { columns: { line: true }, where: { language } },
       brandSite: true,
       products: {
-        columns: { id: true, name: true },
-        orderBy: byName,
+        columns: { id: true, imageUrl: true, name: true, slug: true },
+        orderBy: PRODUCT_ORDER,
         where: { archivedAt: { isNull: true } },
+        with: { words: { columns: { line: true }, where: { language } } },
       },
     },
   });
 
-  const companies = brands.filter(
-    ({ brandSite }) => brandSite?.claimedAt && brandSite.state === "ready",
-  );
+  // Of a page made and not claimed yet, nothing of the company's own shows here.
+  const isClaimed = ({ brandSite }: Pick<(typeof brands)[number], "brandSite">) =>
+    Boolean(brandSite?.claimedAt && brandSite.state === "ready");
 
-  const subscribed = await findSubscribedBrands(companies.map(({ id }) => id));
-  const companyIds = new Set(companies.map(({ id }) => id));
+  const claimed = brands.filter((brand) => isClaimed(brand));
+  const subscribed = await findSubscribedBrands(claimed.map(({ id }) => id));
 
-  return [
-    ...companies.map((company) => ({
-      color: company.brandSite?.color ?? null,
-      domain: company.domain,
-      id: company.id,
-      isListed: subscribed.has(company.id),
-      kind: "company" as const,
-      line: getPageLine(company.brandPages[0], company.products),
-      logo: company.logo,
-      name: company.name,
-      productNames: company.products.map(({ name }) => name),
-      slug: company.slug,
-    })),
-    // Of a page made and not claimed yet, nothing shows here.
-    ...brands
-      .filter(({ id }) => !companyIds.has(id))
-      .map((brand) => ({
-        color: null,
-        domain: null,
+  return brands
+    .map(({ products: offered, ...brand }) => {
+      const products = offered.map(({ words: [words], ...product }) => ({
+        ...product,
+        line: words?.line ?? null,
+      }));
+
+      return {
+        color: isClaimed(brand) ? (brand.brandSite?.color ?? null) : null,
+        domain: brand.domain,
         id: brand.id,
-        isListed: !brand.brandSite?.claimedAt,
-        kind: "zoonk" as const,
-        line: null,
-        logo: null,
+        isClaimed: isClaimed(brand),
+        isVerified: brand.domain !== null && subscribed.has(brand.id),
+        line: getPageLine({ page: brand.brandPages[0], products }),
+        logo: isClaimed(brand) ? brand.logo : null,
         name: brand.name,
-        productNames: brand.products.map(({ name }) => name),
+        productNames: products.map(({ name }) => name),
+        products,
         slug: brand.slug,
-      })),
-  ];
-}
-
-/** Every brand people can find: companies that subscribe first, then brands Zoonk wrote about. */
-export async function listBrands(place: { language: string }): Promise<PublicBrand[]> {
-  const brands = await listPublicBrands(place);
-  return brands.filter(({ isListed }) => isListed);
+      };
+    })
+    .toSorted((one, other) => rank(other) - rank(one));
 }
 
 export async function searchBrands({ language, query }: { language: string; query?: string }) {
   const brands = await listBrands({ language });
   const words = normalizeString(query ?? "");
   return words ? brands.filter((brand) => getBrandWords(brand).includes(words)) : brands;
+}
+
+export type FoundProduct = BrandProductSummary & { brand: Pick<BrandSummary, "name" | "slug"> };
+
+/** What a search for a few words opens: the brands with that name, and the products with it. */
+export async function searchBrandsAndProducts({
+  language,
+  limit,
+  query,
+}: {
+  language: string;
+  limit: number;
+  query: string;
+}): Promise<{ brands: BrandSummary[]; products: FoundProduct[] }> {
+  const words = normalizeString(query);
+
+  if (!words) {
+    return { brands: [], products: [] };
+  }
+
+  const listed = await listBrands({ language });
+  const isFound = ({ name }: { name: string }) => normalizeString(name).includes(words);
+
+  return {
+    brands: listed
+      .filter((brand) => isFound(brand))
+      .slice(0, limit)
+      .map((brand) => toSummary(brand)),
+    products: listed
+      .flatMap(({ name, products, slug }) =>
+        products
+          .filter((product) => isFound(product))
+          .map((product) => ({ ...product, brand: { name, slug } })),
+      )
+      .slice(0, limit),
+  };
 }

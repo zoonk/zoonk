@@ -15,14 +15,16 @@ type BrandPageWords = {
 };
 
 export type EditableBrandPage = {
+  /** The page's courses, in its order. */
+  courses: Academy["courses"];
   company: { color: string | null; logo: string | null; name: string };
   /** The languages its words are ready in, the main one first. */
   languages: string[];
   page: BrandPageWords | null;
-  /** The page's courses by the customers they're for, whose names the page shows. */
-  shelves: Academy["shelves"];
   role: BrandRole;
   subscribed: boolean;
+  /** What the page groups them by, whose names people see. */
+  topics: Academy["topics"];
 };
 
 /** A company's page as its team edits it, in one of its languages, or in its main one. */
@@ -63,12 +65,13 @@ export async function getBrandPage({
     page && (await getAcademy({ language: page.language, organizationId: reader.organizationId }));
 
   return {
+    courses: academy?.courses ?? [],
     company: { color: brandSite?.color ?? null, logo, name },
     languages: pages.map((written) => written.language),
     page: page ?? null,
     role: reader.role,
-    shelves: academy?.shelves ?? [],
     status: "ready",
     subscribed: reader.subscribed,
+    topics: academy?.topics ?? [],
   };
 }

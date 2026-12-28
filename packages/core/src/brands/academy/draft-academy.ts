@@ -4,12 +4,12 @@ import { writeBrandAcademy } from "@zoonk/ai/tasks/brands/write-brand-academy";
 import { asc, db, foundRow } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
-import { getProductLines } from "../directory/_utils/page-line";
 import { isTrueLine } from "../pages/brand-page-claims";
 import { sitePageTags } from "../sites/get-site";
 import { formatAcademySources, gatherAcademyMaterial } from "./academy-material";
 import { type ClaimedAcademy, keepAcademyClaims, keepCheckedCourses } from "./keep-academy-claims";
 import { type AcademyWork } from "./owe-academy";
+import { topicsIn } from "./page-topics";
 import { type AcademyGroup, type SavedCourse, openAcademy, saveAcademyGroup } from "./save-academy";
 
 type Run = { organizationId: string; runId: string };
@@ -22,24 +22,34 @@ async function listWritten({
   language: string;
   organizationId: string;
 }) {
-  const shelves = await db.query.academyShelves.findMany({
-    columns: {},
-    orderBy: { position: "asc" },
-    where: { organizationId },
-    with: {
-      courses: {
-        columns: {},
-        orderBy: { position: "asc" },
-        where: { course: { archivedAt: { isNull: true } } },
-        with: { course: { columns: { title: true } } },
+  const [topics, courses] = await Promise.all([
+    db.query.brandTopics.findMany({ ...topicsIn(language), where: { organizationId } }),
+    db.query.academyCourses.findMany({
+      columns: {},
+      orderBy: { position: "asc" },
+      where: {
+        course: { archivedAt: { isNull: true }, organizationId },
+        originalId: { isNull: true },
       },
-      titles: { where: { language } },
-    },
-  });
+      with: { course: { columns: { brandTopicId: true, title: true } } },
+    }),
+  ]);
 
-  return shelves.flatMap(({ courses, titles: [name] }) =>
-    name ? [{ for: name.title, titles: courses.map(({ course }) => course.title) }] : [],
+  const named = topics.flatMap(({ id, words: [words] }) =>
+    words ? [{ for: words.name, id }] : [],
   );
+
+  const titlesOn = (isOn: (topicId: string | null) => boolean) =>
+    courses.flatMap(({ course }) => (isOn(course.brandTopicId) ? [course.title] : []));
+
+  const others = titlesOn((topicId) => named.every(({ id }) => id !== topicId));
+
+  const written = named.map((topic) => ({
+    for: topic.for,
+    titles: titlesOn((topicId) => topicId === topic.id),
+  }));
+
+  return others.length > 0 ? [...written, { for: "", titles: others }] : written;
 }
 
 async function loadProducts({ language, productIds }: AcademyWork) {
@@ -47,14 +57,14 @@ async function loadProducts({ language, productIds }: AcademyWork) {
     columns: { description: true, id: true, name: true },
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { archivedAt: { isNull: true }, id: { in: [...productIds] } },
-    with: { organization: { columns: {}, with: { brandPages: { where: { language } } } } },
+    with: { words: { columns: { line: true }, where: { language } } },
   });
 
-  return products.map(({ description, id, name, organization }) => {
-    const lines = getProductLines(organization.brandPages[0]);
-    const line = lines.find((own) => own.productId === id)?.line ?? description;
-    return { id, line, name };
-  });
+  return products.map(({ description, id, name, words: [words] }) => ({
+    id,
+    line: words?.line ?? description,
+    name,
+  }));
 }
 
 export type DraftedAcademy = {
@@ -117,7 +127,7 @@ export async function draftAcademy({
   };
 }
 
-/** Internal workflow bridge: the page's line and shelves, and a place for each group. */
+/** Internal workflow bridge: the page's line and topics, and a place for each group. */
 export async function placeAcademy({
   draft,
   language,
@@ -128,7 +138,12 @@ export async function placeAcademy({
   organizationId: string;
 }): Promise<AcademyGroup[]> {
   const groups = await db.transaction((tx) =>
-    openAcademy(tx, { academy: draft.academy, language, organizationId }),
+    openAcademy(tx, {
+      academy: draft.academy,
+      language,
+      organizationId,
+      products: new Map(draft.products.map(({ id, name }) => [name, id])),
+    }),
   );
 
   revalidateCourseContent(sitePageTags(organizationId));

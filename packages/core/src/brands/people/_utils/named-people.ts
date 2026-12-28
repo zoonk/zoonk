@@ -1,5 +1,6 @@
 import { type Filter } from "@zoonk/db";
 import { getPersonName } from "../../_utils/person-name";
+import { followsOf } from "../../following/_utils/follows-of";
 
 export const PEOPLE_VIEWS = ["everyone", "following", "team", "jobs"] as const;
 
@@ -12,7 +13,7 @@ function sharesLearning(organizationId: string): Filter<"brandPeople"> {
 
 /**
  * People who accepted that this company sees their name and email, by learning with it or by
- * following it. Nobody else is ever named. A follower shared only those two: everything about what
+ * following it or a product of its. Nobody else is ever named. A follower shared only those two: everything about what
  * someone learns is read through `sharedGoals` and `sharedRequests`, which leave followers out.
  */
 export function namedPeople({
@@ -25,17 +26,16 @@ export function namedPeople({
   organizationId: string;
   view: PeopleView;
 }): Filter<"brandPeople"> {
+  const isFollowing = { user: { follows: followsOf(organizationId) } };
+
   const isNamed = {
-    OR: [
-      sharesLearning(organizationId),
-      { followAgreedAt: { isNotNull: true }, followedAt: { isNotNull: true } },
-    ],
+    OR: [sharesLearning(organizationId), { followAgreedAt: { isNotNull: true }, ...isFollowing }],
     organizationId,
   } satisfies Filter<"brandPeople">;
 
   const views: Record<PeopleView, Filter<"brandPeople">> = {
     everyone: {},
-    following: { followedAt: { isNotNull: true } },
+    following: isFollowing,
     // Being there says what someone learns.
     jobs: {
       ...sharesLearning(organizationId),
