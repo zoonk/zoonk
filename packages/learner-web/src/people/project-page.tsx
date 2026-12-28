@@ -102,7 +102,7 @@ export function ProjectDetails({
         {skills.length > 0 && <ProjectSkills home={home} skills={skills} />}
         {by && (
           <PersonLink
-            className="focus-visible:ring-ring/50 flex items-center gap-3 self-start rounded-xl outline-none focus-visible:ring-[3px]"
+            className="focus-visible:ring-ring/50 hit-area relative flex items-center gap-3 self-start rounded-xl outline-none focus-visible:ring-[3px]"
             href={home}
           >
             <PersonPhoto className="size-9" name={by.name} photo={by.photoUrl} />
