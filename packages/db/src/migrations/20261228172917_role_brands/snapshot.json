@@ -13,13 +13,25 @@
   "footprints": [
     {
       "statementType": "alter_enum",
-      "statementTarget": ["enum", "public", "FollowUpKind"],
-      "writes": ["s|enum|public.FollowUpKind"],
-      "reads": ["n|sch|public"]
+      "statementTarget": [
+        "enum",
+        "public",
+        "FollowUpKind"
+      ],
+      "writes": [
+        "s|enum|public.FollowUpKind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "create_table",
-      "statementTarget": ["table", "public", "brand_lookups"],
+      "statementTarget": [
+        "table",
+        "public",
+        "brand_lookups"
+      ],
       "writes": [
         "s|tbl|public.brand_lookups",
         "n|tbl|public.brand_lookups",
@@ -28,51 +40,90 @@
         "n|type|public.brand_lookups",
         "n|rel|public.brand_lookups_pkey"
       ],
-      "reads": ["n|sch|public"]
+      "reads": [
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "add_column",
-      "statementTarget": ["column", "public", "organizations", "logo_color"],
+      "statementTarget": [
+        "column",
+        "public",
+        "organizations",
+        "logo_color"
+      ],
       "writes": [
         "s|col|public.organizations.logo_color",
         "n|col|public.organizations.logo_color",
         "e|col|public.organizations.logo_color"
       ],
-      "reads": ["n|tbl|public.organizations", "n|sch|public"]
+      "reads": [
+        "n|tbl|public.organizations",
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "add_column",
-      "statementTarget": ["column", "public", "profile_roles", "lookup_key"],
+      "statementTarget": [
+        "column",
+        "public",
+        "profile_roles",
+        "lookup_key"
+      ],
       "writes": [
         "s|col|public.profile_roles.lookup_key",
         "n|col|public.profile_roles.lookup_key",
         "e|col|public.profile_roles.lookup_key"
       ],
-      "reads": ["n|tbl|public.profile_roles", "n|sch|public"]
+      "reads": [
+        "n|tbl|public.profile_roles",
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "add_column",
-      "statementTarget": ["column", "public", "profiles", "brand_lookup_day"],
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "brand_lookup_day"
+      ],
       "writes": [
         "s|col|public.profiles.brand_lookup_day",
         "n|col|public.profiles.brand_lookup_day",
         "e|col|public.profiles.brand_lookup_day"
       ],
-      "reads": ["n|tbl|public.profiles", "n|sch|public"]
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "add_column",
-      "statementTarget": ["column", "public", "profiles", "brand_lookups"],
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "brand_lookups"
+      ],
       "writes": [
         "s|col|public.profiles.brand_lookups",
         "n|col|public.profiles.brand_lookups",
         "e|col|public.profiles.brand_lookups"
       ],
-      "reads": ["n|tbl|public.profiles", "n|sch|public"]
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "brand_lookups", "brand_lookups_organization_id_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "brand_lookups",
+        "brand_lookups_organization_id_idx"
+      ],
       "writes": [
         "s|idx|public.brand_lookups_organization_id_idx",
         "n|idx|public.brand_lookups_organization_id_idx",
@@ -87,7 +138,12 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "profile_roles", "profile_roles_lookup_key_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "profile_roles",
+        "profile_roles_lookup_key_idx"
+      ],
       "writes": [
         "s|idx|public.profile_roles_lookup_key_idx",
         "n|idx|public.profile_roles_lookup_key_idx",
@@ -102,7 +158,11 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": ["table", "public", "brand_lookups"],
+      "statementTarget": [
+        "table",
+        "public",
+        "brand_lookups"
+      ],
       "writes": [
         "s|fk|public.brand_lookups.brand_lookups_organization_id_fkey",
         "n|fk|public.brand_lookups.brand_lookups_organization_id_fkey",
@@ -311,10 +371,14 @@
         "table": "brand_lookups",
         "name": "brand_lookups_organization_id_fkey",
         "nameExplicit": true,
-        "columns": ["organization_id"],
+        "columns": [
+          "organization_id"
+        ],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": ["id"],
+        "columnsTo": [
+          "id"
+        ],
         "onUpdate": "CASCADE",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -326,7 +390,9 @@
         "schema": "public",
         "table": "brand_lookups",
         "name": "brand_lookups_pkey",
-        "columns": ["key"],
+        "columns": [
+          "key"
+        ],
         "nameExplicit": false,
         "entityType": "pks"
       }
