@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 // oxlint-disable-next-line import/consistent-type-specifier-style -- Node.js runs this file as it is, and an inline type would load Next.js a second time.
 import type { NextAdapter } from "next";
@@ -11,8 +10,9 @@ const uploads: Promise<void>[] = [];
 
 /**
  * React names the components above every part of a page that waits for the learner, each from an
- * error of its own. With ten lines a trace, that's a third of the work of writing Main's pages.
- * Only the processes that write pages start after this: the Vercel CLI can't run without its traces.
+ * error of its own: https://github.com/react/react/issues/38981. With ten lines a trace, that's a
+ * third of the work of writing Main's pages. Only the processes that write pages start after this:
+ * the Vercel CLI can't run without its traces.
  */
 function shortenPageWriterTraces(): void {
   process.env.NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ""} --stack-trace-limit=1`.trim();
@@ -46,8 +46,8 @@ const adapter: NextAdapter = {
   },
   async onBuildComplete({ outputs, ...build }) {
     await Promise.all(uploads);
-    // Next.js listed the browser's source maps before the upload deleted them.
-    const staticFiles = outputs.staticFiles.filter(({ filePath }) => existsSync(filePath));
+    // Next.js can list the browser's source maps before the upload deletes them.
+    const staticFiles = outputs.staticFiles.filter(({ filePath }) => !filePath.endsWith(".map"));
     await platform.onBuildComplete?.({ ...build, outputs: { ...outputs, staticFiles } });
   },
 };

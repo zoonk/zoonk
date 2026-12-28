@@ -6,9 +6,10 @@ export const SENTRY_BUILD_OPTIONS = {
   deterministicPrerenders: true,
   org: "zoonk",
   silent: true,
-  // The source map of a page's entry file is empty, and the upload would rewrite that file while
-  // Next.js loads it to write the page.
-  sourcemaps: { ignore: ["**/server/app/**"] },
+  // Files the upload would rewrite while Next.js loads them to write the pages: the entry files,
+  // whose source maps are empty, and Turbopack's own runtime. Sentry matches a pattern from the
+  // folder it uploads, here `.next/server`.
+  sourcemaps: { ignore: ["app/**", "chunks/**/*_runtime.js"] },
   widenClientFileUpload: true,
 };
 
