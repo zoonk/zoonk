@@ -2,7 +2,9 @@ package com.zoonk.android.feature.player.steps
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
@@ -18,12 +20,11 @@ fun LessonIconImage(
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val sharpFromSmall = with(LocalDensity.current) { size.toPx() <= SMALL_ICON_PIXELS }
+    val context = LocalContext.current
+    val iconSize = LessonIconSize.covering(with(LocalDensity.current) { size.toPx() })
     AsyncImage(
-        model = if (sharpFromSmall) icon.smallUrl else icon.url,
+        model = remember(context, icon, iconSize) { iconSize.request(context, icon) },
         contentDescription = null,
         modifier = modifier.size(size),
     )
 }
-
-private const val SMALL_ICON_PIXELS = 96

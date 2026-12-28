@@ -40,7 +40,7 @@ fun DrawingPart(
                 .aspectRatio(area.width / area.height)
                 .clipToBounds(),
         ) {
-            inDrawing(area) { shapes.forEach { with(ink) { draw(it, thicker = (HALF / scale).coerceIn(1f, 2f)) } } }
+            inDrawing(area) { pixels -> shapes.forEach { with(ink) { draw(it, pixels, thicker = (HALF / scale).coerceIn(1f, 2f)) } } }
         }
     }
 }

@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.TextLayoutResult
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
+import com.zoonk.android.feature.player.steps.LessonIconSize
 import com.zoonk.android.ui.theme.Geist
 import com.zoonk.android.ui.theme.GeistMono
 
@@ -44,7 +46,7 @@ import com.zoonk.android.ui.theme.GeistMono
 @Stable
 internal class DrawingInk(
     private val measurer: TextMeasurer,
-    private val icons: Map<String, Painter>,
+    private val icons: Map<String, Map<LessonIconSize, Painter>>,
 ) {
     private data class Run(
         val text: String,
@@ -57,35 +59,38 @@ internal class DrawingInk(
     private val dashes = HashMap<List<Float>, PathEffect>()
     private val path = Path()
 
-    /** The shapes in their own units; [thicker] keeps the lines of a drawing shown small from vanishing. */
+    /** The shapes in their own units, each [scale] pixels; [thicker] keeps the lines of a drawing shown small from vanishing. */
     fun DrawScope.draw(
         shape: DrawnShape,
+        scale: Float,
         thicker: Float = 1f,
     ) {
         if (shape.frame.opacity < HARDLY_THERE) return
         val clip = shape.frame.clip
         if (clip == null) {
-            drawTurned(shape, thicker)
+            drawTurned(shape, scale, thicker)
         } else {
             val cut = Path().apply { addRoundRect(RoundRect(clip.area, CornerRadius(clip.round))) }
-            clipPath(cut) { drawTurned(shape, thicker) }
+            clipPath(cut) { drawTurned(shape, scale, thicker) }
         }
     }
 
     private fun DrawScope.drawTurned(
         shape: DrawnShape,
+        scale: Float,
         thicker: Float,
     ) {
         val turn = shape.frame.turn
         if (turn == 0f) {
-            drawShape(shape, thicker)
+            drawShape(shape, scale, thicker)
         } else {
-            rotate(turn, shape.frame.pivot ?: shape.middle) { drawShape(shape, thicker) }
+            rotate(turn, shape.frame.pivot ?: shape.middle) { drawShape(shape, scale, thicker) }
         }
     }
 
     private fun DrawScope.drawShape(
         shape: DrawnShape,
+        scale: Float,
         thicker: Float,
     ) {
         val opacity = shape.frame.opacity
@@ -102,7 +107,7 @@ internal class DrawingInk(
             }
 
             is DrawnShape.Image -> {
-                drawIcon(shape, opacity)
+                drawIcon(shape, scale, opacity)
             }
 
             is DrawnShape.Words -> {
@@ -132,10 +137,11 @@ internal class DrawingInk(
 
     private fun DrawScope.drawIcon(
         image: DrawnShape.Image,
+        scale: Float,
         opacity: Float,
     ) {
-        val painter = icons[image.icon] ?: return
         val side = image.area.minDimension
+        val painter = icons[image.icon]?.get(LessonIconSize.covering(side * scale)) ?: return
         val corner = image.area.center - Offset(side / 2, side / 2)
         translate(corner.x, corner.y) {
             with(painter) { draw(Size(side, side), opacity, if (image.gray) WITHOUT_COLOR else null) }
@@ -278,24 +284,28 @@ private const val CURVE = 6
 internal fun rememberDrawingInk(drawing: Drawing): DrawingInk {
     val resolver = LocalFontFamilyResolver.current
     val locales = LocalLocaleList.current
+    val context = LocalContext.current
     val icons =
         drawing.shownIcons.mapNotNull { name ->
             val icon = drawing.icons[name] ?: return@mapNotNull null
-            name to key(name) { rememberAsyncImagePainter(icon.url) }
+            name to
+                LessonIconSize.entries.associateWith { size ->
+                    key(name, size) { rememberAsyncImagePainter(remember(context, icon) { size.request(context, icon) }) }
+                }
         }
     return remember(drawing, resolver, locales, icons) {
         DrawingInk(TextMeasurer(resolver, locales, Density(1f), LayoutDirection.Ltr, cacheSize = 0), icons.toMap())
     }
 }
 
-/** The part of a drawing [area] covers, drawn over the whole canvas. */
+/** The part of a drawing [area] covers, drawn over the whole canvas; [block] gets how many pixels each of its units takes. */
 internal inline fun DrawScope.inDrawing(
     area: Rect,
-    crossinline block: DrawScope.() -> Unit,
+    crossinline block: DrawScope.(scale: Float) -> Unit,
 ) {
     val scale = size.width / area.width
     withTransform({
         scale(scale, scale, Offset.Zero)
         translate(-area.left, -area.top)
-    }) { block() }
+    }) { block(scale) }
 }
