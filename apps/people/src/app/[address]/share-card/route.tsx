@@ -8,6 +8,7 @@ import {
   SHARE_CARD_SIZE,
   ShareCard,
 } from "@zoonk/ui/patterns/share-card/share-card";
+import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 
 const LONGEST_LARGE_LINE = 60;
@@ -19,8 +20,13 @@ export function generateStaticParams() {
 
 const MARK = { borderRadius: 36, height: 72, width: 72 };
 
-async function readPhoto(url: string | null) {
-  const image = url && (await fetchImage(url));
+/** Cached, since Next.js keeps this picture and refuses a route that fetches while it's drawn. */
+async function readPhoto(url: string) {
+  "use cache";
+
+  cacheLife("page");
+
+  const image = await fetchImage(url);
   return image ? getPngDataUrl({ image, maxEdge: MARK.width * 2 }) : null;
 }
 
@@ -55,12 +61,13 @@ export async function GET(_request: Request, { params }: RouteContext<"/[address
     return new Response(null, { status: 404 });
   }
 
+  const photo = person.photoUrl && (await readPhoto(person.photoUrl));
   const words = person.line ?? person.name;
 
   return new ImageResponse(
     <ShareCard
       address={getHost(person)}
-      mark={<Photo name={person.name} photo={await readPhoto(person.photoUrl)} />}
+      mark={<Photo name={person.name} photo={photo} />}
       name={person.name}
       titleStyle={{
         fontSize: words.length > LONGEST_LARGE_LINE ? TEXT.small : TEXT.large,

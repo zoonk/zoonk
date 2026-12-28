@@ -175,6 +175,21 @@ test("a page takes an edit the moment it's told, and only from our own apps", as
   expect(edited).not.toContain(photo);
 });
 
+test("a shared link has a picture, for someone who shows a photo and someone who doesn't", async ({
+  request,
+}) => {
+  const { name } = await subscriber();
+
+  const pictures = await Promise.all(
+    [name, NORA].map((owner) => request.get(urlOf(owner, "/share-card"))),
+  );
+
+  for (const picture of pictures) {
+    expect(picture.status()).toBe(200);
+    expect(picture.headers()["content-type"]).toBe("image/png");
+  }
+});
+
 test("a domain of their own opens their page, and is the address search engines keep", async ({
   request,
 }) => {
