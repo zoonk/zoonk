@@ -13,7 +13,7 @@ import { expirePage, owePageNotice } from "./page-notice";
 
 const MAX_CHECKS = 3;
 
-export type PublishRefusal =
+type PublishRefusal =
   | {
       /** `birthMonth` and `birthYear`: the answer that's still missing. `username`: they have none. */
       needs: "birthMonth" | "birthYear" | "username";

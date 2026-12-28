@@ -43,7 +43,6 @@ const READING: CvReading = {
 function mockReading(data: CvReading) {
   vi.mocked(openCv).mockResolvedValue("The CV's words");
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The import reads only the rows.
   vi.mocked(readCv).mockResolvedValue({ data } as Awaited<ReturnType<typeof readCv>>);
 }
 

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { del, get, put } from "@vercel/blob";
 import { checkPagePicture } from "@zoonk/ai/tasks/people/check-page-picture";
-import { type Project, db, foundRow, tables } from "@zoonk/db";
-import { personFixture } from "@zoonk/testing/fixtures/people";
+import { db } from "@zoonk/db";
+import { personFixture, projectFixture } from "@zoonk/testing/fixtures/people";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
@@ -46,14 +46,6 @@ function upload({
 
 async function sendPicture(userId: string) {
   return upload({ bytes: await phonePicture(), userId });
-}
-
-function addProject(attrs: Partial<Project> & Pick<Project, "userId">) {
-  return db
-    .insert(tables.projects)
-    .values({ isShown: true, position: 0, title: "A folding boat", ...attrs })
-    .returning()
-    .then(foundRow);
 }
 
 function readImage(userId: string) {
@@ -161,7 +153,7 @@ describe(savePagePicture, () => {
 
   it("never touches somebody else's project, or reads somebody else's upload", async () => {
     const [owner, other] = await Promise.all([personFixture(), personFixture()]);
-    const project = await addProject({ userId: owner.id });
+    const project = await projectFixture({ userId: owner.id });
     const theirs = await sendPicture(owner.id);
     mockSession(other.id);
 
@@ -202,7 +194,7 @@ describe(savePagePicture, () => {
   it("deletes a picture its owner takes off", async () => {
     const person = await personFixture();
     mockSession(person.id);
-    const project = await addProject({ userId: person.id });
+    const project = await projectFixture({ userId: person.id });
     const target = { id: project.id, kind: "project" } satisfies PictureTarget;
     await savePagePicture({ pathname: await sendPicture(person.id), target });
 
