@@ -41,8 +41,8 @@ private const val BLANK = "[BLANK]"
 /** A word with the space after it, so a space is never a stop of its own, and any mark French writes apart from it. */
 private val WORD = Regex("""\S+(?: +[:;?!»]+(?=\s|$))*\s*""")
 
-/** The punctuation right after a blank, which never starts a line without it. */
-private val MARK_AFTER_BLANK = Regex("""^ *\p{P}+(?=\s|$)""")
+/** The closing punctuation right after a blank, which never starts a line without it. */
+private val MARK_AFTER_BLANK = Regex("""^ *[\p{Pe}\p{Pf}.,:;?!…]+(?=\s|$)""")
 
 private val WORD_SPACE = 6.dp
 
