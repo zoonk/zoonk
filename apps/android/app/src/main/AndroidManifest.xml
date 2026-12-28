@@ -44,7 +44,8 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- The pages main's assetlinks.json lets the app open: shared plans, mind maps, people's and companies' pages, and the sign-in return. -->
+            <!-- The pages main's assetlinks.json lets the app open: shared plans, mind maps and the sign-in return.
+                 People's (/@) and companies' (/b/) pages join both lists once the oldest version we keep opens them. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -57,10 +58,6 @@
                 <data android:pathPattern="/.*/plan-link/.*" />
                 <data android:pathPrefix="/map/" />
                 <data android:pathPattern="/.*/map/.*" />
-                <data android:pathPrefix="/@" />
-                <data android:pathPattern="/../@.*" />
-                <data android:pathPrefix="/b/" />
-                <data android:pathPattern="/../b/.*" />
                 <data android:pathPrefix="/m/" />
                 <data android:pathPattern="/.*/m/.*" />
                 <!-- A learner's own map is a UUID, so main's `/mind-maps/study` stays on the web, as assetlinks.json says. -->
