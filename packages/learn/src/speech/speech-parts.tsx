@@ -2,6 +2,7 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { RotateCcwIcon, SquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
@@ -86,7 +87,7 @@ export function SpeechFailedNote({
 
       {text && (
         <p className="text-foreground text-base" lang={language}>
-          {text}
+          {keepSpacedMarks(text)}
         </p>
       )}
 

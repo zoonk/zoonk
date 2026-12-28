@@ -7,6 +7,7 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { watchLayout } from "@zoonk/ui/lib/watch-layout";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { SmallDrawing } from "../../drawings/small-drawing";
@@ -183,7 +184,7 @@ function MindMap({
           <p className="text-title">{title}</p>
           {what && (
             <p className="text-muted-foreground mx-auto mt-1 max-w-56 text-sm leading-snug">
-              {what}
+              {keepSpacedMarks(what)}
             </p>
           )}
         </div>

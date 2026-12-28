@@ -547,14 +547,22 @@ private struct FillBlankView: View {
     VStack(alignment: .leading, spacing: 8) {
       FlowLayout(spacing: 8, alignment: .firstTextBaseline) {
         ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
-          if !segment.isEmpty {
-            Text(segment.trimmingCharacters(in: .whitespaces))
-              .typeStyle(.section.weight(.regular))
-              .dimsOnceChecked()
+          let words = index > 0 ? Self.splitMark(segment).rest : segment
+          if !words.isEmpty {
+            sentencePart(words)
           }
 
           if index < blanks.count {
-            blank(index)
+            let mark =
+              segments.indices.contains(index + 1) ? Self.splitMark(segments[index + 1]).mark : ""
+            if mark.isEmpty {
+              blank(index)
+            } else {
+              HStack(alignment: .firstTextBaseline, spacing: 8) {
+                blank(index)
+                sentencePart(mark)
+              }
+            }
           }
         }
       }
@@ -579,6 +587,19 @@ private struct FillBlankView: View {
         }
       }
     }
+  }
+
+  private func sentencePart(_ words: String) -> some View {
+    Text(words.trimmingCharacters(in: .whitespaces))
+      .typeStyle(.section.weight(.regular))
+      .dimsOnceChecked()
+  }
+
+  /// The closing punctuation right after a blank, which never starts a line without it.
+  private static func splitMark(_ segment: String) -> (mark: String, rest: String) {
+    let match = segment.prefixMatch(of: /\s*[\p{Pe}\p{Pf}.,:;?!…]+(?=\s|$)/)
+    let mark = match.map { String($0.output) } ?? ""
+    return (mark, String(segment.dropFirst(mark.count)))
   }
 
   @ViewBuilder

@@ -107,13 +107,20 @@ if (resources.length > 0) {
   );
 }
 
-const [catalogs, englishProblems, polishProblems] = await Promise.all([
+const [catalogs, englishProblems, frenchProblems, polishProblems] = await Promise.all([
   Promise.all([readCatalogs(), readNativeEnglish()]).then((read) => read.flat()),
   checkStaticCopy("en"),
+  checkStaticCopy("fr"),
   checkStaticCopy("pl"),
 ]);
 
 const { problems, notices } = checkCatalogs(catalogs);
+
+if (frenchProblems.length > 0) {
+  fail(
+    `Use nonbreaking spaces before French ":", ";", "?", "!", "»" and "%" and after "«" in:\n${frenchProblems.join("\n")}`,
+  );
+}
 
 if (polishProblems.length > 0) {
   fail(`Use nonbreaking spaces after Polish one-letter words in:\n${polishProblems.join("\n")}`);
@@ -139,6 +146,6 @@ if (problems.length > 0) {
   fail(
     `✗ ${problems.length} translation ${noun}.\n\n${problems.map((problem) => describe(problem)).join("\n\n")}${help}`,
   );
-} else if (englishProblems.length === 0 && polishProblems.length === 0) {
+} else if (englishProblems.length + frenchProblems.length + polishProblems.length === 0) {
   process.stdout.write("✓ Every string reads the same in every catalog\n");
 }

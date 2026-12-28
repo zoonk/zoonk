@@ -48,7 +48,8 @@ struct LessonRichText: View {
       failurePolicy: .returnPartiallyParsedIfPossible)
     let parsed = CodeBreaks.inserted(
       into: (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text))
-    return RichInline(text: literalNumbers ? parsed : RichTextTypography.typesetNumbers(in: parsed))
+    let quoted = RichTextTypography.italicizingAngleQuotes(in: parsed)
+    return RichInline(text: literalNumbers ? quoted : RichTextTypography.typesetNumbers(in: quoted))
   }
 }
 
