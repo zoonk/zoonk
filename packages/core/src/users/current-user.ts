@@ -106,7 +106,10 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
 export async function getUsernameAvailability(username: string) {
   const normalizedUsername = normalizeUsername(username);
 
-  const result = await auth.api.isUsernameAvailable({ body: { username: normalizedUsername } });
+  const result = await auth.api.isUsernameAvailable({
+    body: { username: normalizedUsername },
+    headers: await headers(),
+  });
 
   return { isAvailable: result.available, username: normalizedUsername };
 }

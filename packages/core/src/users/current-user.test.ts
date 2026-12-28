@@ -8,7 +8,12 @@ import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toCookieHeaders } from "../../../auth/src/_test-utils/cookie-headers";
 import { getUserSessionCacheTag } from "../cache/tags";
-import { getCurrentUser, suggestCurrentUsername, updateCurrentUser } from "./current-user";
+import {
+  getCurrentUser,
+  getUsernameAvailability,
+  suggestCurrentUsername,
+  updateCurrentUser,
+} from "./current-user";
 
 /** Only Next's request scope is replaced; Better Auth's session, endpoint and database hooks run. */
 vi.unmock("./get-session");
@@ -24,6 +29,10 @@ async function signIn(user: User & { password: string }) {
   vi.mocked(headers).mockResolvedValue(requestHeaders);
 
   return { headers: requestHeaders, token: signedIn.response.token };
+}
+
+function newName(word: string) {
+  return `${word}_${randomUUID().slice(0, 8)}`;
 }
 
 describe("current user", () => {
@@ -173,6 +182,46 @@ describe("current user", () => {
       await expect(
         db.query.users.findFirst({ where: { id: user.id } }).then(foundRow),
       ).resolves.toMatchObject({ name: "Kept" });
+    });
+  });
+
+  describe("a username someone let go", () => {
+    it("stays theirs to take back, and nobody else's, after they rename or close the account", async () => {
+      const [owner, other] = await Promise.all([userFixture(), userFixture()]);
+      const [first, second] = [newName("first"), newName("second")];
+
+      await signIn(owner);
+      await updateCurrentUser({ input: { username: first } });
+      await updateCurrentUser({ input: { username: second } });
+
+      await expect(getUsernameAvailability(first)).resolves.toMatchObject({ isAvailable: true });
+
+      await signIn(other);
+
+      await expect(getUsernameAvailability(first)).resolves.toMatchObject({ isAvailable: false });
+
+      await expect(updateCurrentUser({ input: { username: first } })).rejects.toMatchObject({
+        body: { code: "USERNAME_IS_ALREADY_TAKEN" },
+      });
+
+      await signIn(owner);
+
+      await expect(updateCurrentUser({ input: { username: first } })).resolves.toMatchObject({
+        username: first,
+      });
+
+      await db.delete(tables.users).where(eq(tables.users.id, owner.id));
+
+      await expect(
+        db.update(tables.users).set({ username: first }).where(eq(tables.users.id, other.id)),
+      ).rejects.toThrow();
+
+      await expect(
+        db.query.pastUsernames.findMany({
+          columns: { userId: true },
+          where: { username: { in: [first, second] } },
+        }),
+      ).resolves.toStrictEqual([{ userId: null }, { userId: null }]);
     });
   });
 
