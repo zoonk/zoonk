@@ -167,6 +167,13 @@ private struct OwnPageView: View {
         "Nobody else will see it. Everything on it stays here for you.", tableName: "People",
         comment: "Making a page private keeps all your work.")
     }
+    .task(id: page.roles.contains(where: \.isFindingBrand)) {
+      while store.own.value?.roles.contains(where: \.isFindingBrand) == true {
+        do { try await Task.sleep(for: .seconds(4)) } catch { return }
+        await store.own.refresh()
+        if store.own.lastReadFailed { return }
+      }
+    }
     .onChange(of: page.cvGenerationId, initial: true) { _, id in
       if let id { reading.run { await store.followCV(id) } }
     }

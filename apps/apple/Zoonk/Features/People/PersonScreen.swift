@@ -236,7 +236,8 @@ struct BlockedPeopleSection: View {
       if let blocked = store.blocked.value?.people, !blocked.isEmpty {
         ForEach(blocked, id: \.username) { person in
           HStack {
-            AccountAvatar(name: person.name, image: nil, size: 36).accessibilityHidden(true)
+            AccountAvatar(name: person.name, image: person.photoUrl, size: 36).accessibilityHidden(
+              true)
             Text(verbatim: person.name)
             Spacer()
             Button {
