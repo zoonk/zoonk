@@ -53,7 +53,10 @@ function toKey({
   return [personId, trainingId ?? normalizeString(title), Number(doneOn)].join(" ");
 }
 
-/** Somebody on two sheets of a list, or on one that comes twice, took a training once that day. */
+/**
+ * Somebody on two sheets of a list, or on one that comes twice, took a training once that day. A correction takes the
+ * place of a record that's there, so it always comes in.
+ */
 async function dropKnown(
   db: SystemDb,
   proofs: readonly OutsideProof[],
@@ -68,10 +71,13 @@ async function dropKnown(
   });
 
   const has = new Set(known.map((proof) => toKey(proof)));
+  const listed = proofs.filter(({ correctsId }) => !correctsId);
 
-  return [...new Map(proofs.map((proof) => [toKey(proof), proof])).entries()].flatMap(
+  const added = [...new Map(listed.map((proof) => [toKey(proof), proof])).entries()].flatMap(
     ([key, proof]) => (has.has(key) ? [] : [proof]),
   );
+
+  return [...proofs.filter(({ correctsId }) => correctsId), ...added];
 }
 
 /**
