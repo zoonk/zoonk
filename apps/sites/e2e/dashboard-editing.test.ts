@@ -77,7 +77,7 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   await page.goto(`${origin}/dashboard/settings/page`);
 
   const line = page.getByRole("textbox", { name: "Line under your name" });
-  const name = page.getByRole("textbox", { name: "Name" });
+  const name = page.getByRole("textbox", { exact: true, name: "Name" });
   const publish = page.getByRole("button", { name: "Publish" });
 
   await line.fill("Which bill is late?");
