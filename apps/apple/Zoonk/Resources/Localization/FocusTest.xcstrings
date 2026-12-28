@@ -51,9 +51,6 @@
     "Already know some of this?" : {
 
     },
-    "Answer more questions" : {
-      "comment" : "Opens another Focus test sitting from its result on the plan"
-    },
     "Change focus" : {
       "comment" : "Opens the choice of the subjects the plan gives more time"
     },
@@ -95,6 +92,9 @@
     "Focus test" : {
       "comment" : "Title of an exam goal's Focus test"
     },
+    "Full test" : {
+      "comment" : "The longer of the Focus test's two lengths, on the card or row that offers it."
+    },
     "Give these subjects more time?" : {
       "comment" : "Title of the focus the Focus test proposes for a plan already there"
     },
@@ -106,9 +106,6 @@
     },
     "Listening: not in this test" : {
       "comment" : "A listening part of the exam that the Focus test can't ask about"
-    },
-    "More questions" : {
-      "comment" : "A row on the Focus test's result: more of the test's questions"
     },
     "None" : {
       "comment" : "Beside “Your plan's focus”: the plan gives no subject more time."
@@ -131,6 +128,9 @@
     "Practical part: not in this test" : {
       "comment" : "A practical part of the exam that the Focus test can't ask about"
     },
+    "Quick test" : {
+      "comment" : "The shorter of the Focus test's two lengths, on the card that offers it."
+    },
     "See my result" : {
       "comment" : "Button that ends the Focus test with the answers given so far and shows its result."
     },
@@ -145,6 +145,9 @@
     },
     "Subjects" : {
       "comment" : "Title of the Focus test's subject list"
+    },
+    "The full test also finds lessons you can skip." : {
+
     },
     "The test suggests these %lld subjects" : {
       "comment" : "Title of the Focus test's result when the plan doesn't follow it: the learner chose their own focus or said Not now",
