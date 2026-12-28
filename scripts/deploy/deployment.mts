@@ -376,7 +376,7 @@ export async function deploy(target: Target): Promise<void> {
           gitSource: {
             ref: old ? "ci/build-lab-1228-before" : requiredEnv("DEPLOY_REF"),
             repoId: requiredEnv("GITHUB_REPOSITORY_ID"),
-            sha: old ? "90ebd0156f45c38b618e59aec1e17131d6f12921" : requiredEnv("DEPLOY_SHA"),
+            sha: old ? "9d32ae0e07af874b07d2510242c5e10251569777" : requiredEnv("DEPLOY_SHA"),
             type: "github",
           },
           meta: { ciPreviewPr: requiredEnv("PR_NUMBER"), lab: `release ${label}` },

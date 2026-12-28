@@ -1,5 +1,5 @@
 // Lab only: answers like Sentry's upload API, as slowly as DELAY says, and logs what arrives. FAIL=1 refuses uploads.
-import http from "node:http"; import fs from "node:fs"; const seen = new Set(), delay = Number(process.env.DELAY ?? 0), t0 = Date.now();
+import http from "node:http"; import fs from "node:fs"; const seen = new Set(), delay = Number(process.env.DELAY ?? 450), t0 = Date.now();
 http.createServer((q, r) => { const parts = []; q.on("data", (d) => parts.push(d)); q.on("end", () => setTimeout(() => { const body = Buffer.concat(parts); const path = q.url.split("?")[0];
   
   const j = (o, code = 200) => { r.statusCode = code; r.setHeader("content-type", "application/json"); r.end(JSON.stringify(o)); };
