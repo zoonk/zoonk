@@ -335,8 +335,9 @@ private fun Shown(
     SeenGroup(title) {
         items.forEachIndexed { index, item ->
             if (index > 0) ListDivider()
-            SeenRow(item.title, item.detail, item.isShown, isRefused = item.isShown && item.id.toString() in pages.refusedIds) {
-                pages.show(section, item.id, it)
+            val row = item.id.toString()
+            SeenRow(item.title, item.detail, item.isShown, isRefused = row in pages.refusedIds) {
+                pages.show(section, item.id, it, row = row)
             }
         }
     }
@@ -374,8 +375,8 @@ private fun BesideName(
                 stringResource(R.string.people_lives),
                 place,
                 page.showsPlace,
-                isRefused = page.showsPlace && "place" in pages.refusedIds,
-            ) { pages.showPlace(it) }
+                isRefused = PLACE_ROW in pages.refusedIds,
+            ) { pages.showPlace(it, row = PLACE_ROW) }
         }
     }
 }
@@ -414,6 +415,9 @@ private fun SeenRow(
         },
     trailing = { Switch(checked = isOn, onCheckedChange = null) },
 )
+
+/** The API's own name for the city among refused words. */
+private const val PLACE_ROW = "place"
 
 private val YEAR_WIDTH = 104.dp
 private val MONTH_WIDTH = 152.dp

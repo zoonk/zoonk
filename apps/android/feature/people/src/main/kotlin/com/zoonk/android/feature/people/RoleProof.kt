@@ -1,10 +1,13 @@
 package com.zoonk.android.feature.people
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -25,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
@@ -216,7 +220,7 @@ private fun ProofSteps(
             onKeyboardAction = { proof.ask() },
             lineLimits = TextFieldLineLimits.SingleLine,
         )
-        problem?.let { InlineFailure(it) }
+        problem?.let { ProofProblem(it) }
         OutlinedButton(
             onClick = proof::ask,
             modifier = Modifier.fillMaxWidth(),
@@ -240,11 +244,19 @@ private fun ProofSteps(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
             lineLimits = TextFieldLineLimits.SingleLine,
         )
-        problem?.let { InlineFailure(it) }
+        problem?.let { ProofProblem(it) }
         TextButton(onClick = proof::useAnother, enabled = !proof.isWorking, edge = ButtonEdge.Start) {
             Text(stringResource(R.string.people_proof_other_address))
         }
     }
+}
+
+/** The sheet may end at the field above it. */
+@Composable
+private fun ProofProblem(words: String) {
+    val intoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(words) { intoView.bringIntoView() }
+    Box(Modifier.bringIntoViewRequester(intoView)) { InlineFailure(words) }
 }
 
 /** An address, the same in every language, as on the web. */

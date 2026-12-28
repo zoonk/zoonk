@@ -144,12 +144,20 @@ private fun SkillToTest(
             !isRead -> Skeleton(Modifier.fillMaxWidth().height(88.dp), RoundedCornerShape(ZoonkRadius.xl))
             tests != null -> Offers(tests, ready, picked, name) { chosen = it }
         }
+        val isUsed = skill.projectIds.isNotEmpty() || skill.roleIds.isNotEmpty()
         ListRow(
-            headline = { Text(stringResource(R.string.skilltest_where_used)) },
+            headline = { Text(stringResource(if (isUsed) R.string.people_skill_used else R.string.skilltest_where_used)) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = onEdit,
             leading = { MarkIcon(R.drawable.ic_image) },
-            trailing = { ListRowPlus() },
+            meta =
+                if (skill.pictures.isEmpty() && skill.brands.isEmpty()) {
+                    null
+                } else {
+                    { SkillWork(skill.pictures, skill.brands) }
+                },
+            chevron = isUsed,
+            trailing = if (isUsed) null else ({ ListRowPlus() }),
         )
     }
 }

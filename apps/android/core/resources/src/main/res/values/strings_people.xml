@@ -187,6 +187,8 @@
     <string name="people_job_current">I work here now</string>
     <!-- The field for a job's one line, on one's own page. -->
     <string name="people_job_line">What you do there</string>
+    <!-- The field for the one line of a job somebody left, on one's own page. -->
+    <string name="people_job_past_line">What you did there</string>
     <!-- The field for a course, a degree or a subject somebody studied. -->
     <string name="people_studied">What you studied</string>
     <!-- The field for where somebody studied. -->
@@ -210,8 +212,8 @@
     <string name="people_not_company">Not this company</string>
     <!-- Takes the school's link off a person's education and keeps the name they entered. -->
     <string name="people_not_school">Not this school</string>
-    <!-- Over how somebody proves they work at %1$s: its logo then shows on their page. -->
-    <string name="people_proof_title">Add %1$s’s logo and link</string>
+    <!-- Over the field for a work email: once it's proved, they're among the people on %1$s's page. -->
+    <string name="people_proof_title">Appear on %1$s’s page</string>
     <!-- Under the title over the field for somebody's work email. -->
     <string name="people_proof_line">We’ll email a code to your work address.</string>
     <string name="people_proof_send">Send code</string>
@@ -250,8 +252,8 @@
     <string name="people_edit_skill">Edit skill</string>
     <!-- Over somebody's projects, to pick the ones a skill was used in. -->
     <string name="people_skill_projects">Projects you used it in</string>
-    <!-- Over somebody's jobs, to pick the ones a skill was used in. -->
-    <string name="people_skill_jobs">Jobs you used it in</string>
+    <!-- On somebody's own skill, and over their jobs and schools to pick from: where they used it. -->
+    <string name="people_skill_used">Where you used it</string>
     <!-- Over the fields of something somebody likes, on their own page. -->
     <string name="people_edit_interest">Edit interest</string>
     <!-- [item-name] What somebody likes. -->

@@ -51,7 +51,9 @@ import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.api.models.ProfileBrand
 import com.zoonk.api.models.ProfileSkill
+import com.zoonk.api.models.ProjectPicture
 import com.zoonk.api.models.PublicSkill
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -74,7 +76,7 @@ internal fun LazyGridScope.skills(
                 if (skill.pictures.isEmpty() && skill.brands.isEmpty()) {
                     null
                 } else {
-                    { SkillWork(skill) }
+                    { SkillWork(skill.pictures, skill.brands) }
                 },
         )
     }
@@ -82,16 +84,18 @@ internal fun LazyGridScope.skills(
 
 /** The work a skill shows in: projects by their pictures, then companies by their marks. */
 @Composable
-private fun SkillWork(skill: ProfileSkill) =
-    Row(
-        Modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val pictures = skill.pictures.take(MAX_WORK)
-        pictures.forEach { ProjectImage(it.imageUrl, Modifier.width(WORK_PICTURE).clip(RoundedCornerShape(ZoonkRadius.md))) }
-        skill.brands.take(MAX_WORK - pictures.size).forEach { CompanyMark(it.mark, size = WORK_MARK) }
-    }
+internal fun SkillWork(
+    pictures: List<ProjectPicture>,
+    brands: List<ProfileBrand>,
+) = Row(
+    Modifier.clearAndSetSemantics {},
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    val shown = pictures.take(MAX_WORK)
+    shown.forEach { ProjectImage(it.imageUrl, Modifier.width(WORK_PICTURE).clip(RoundedCornerShape(ZoonkRadius.md))) }
+    brands.take(MAX_WORK - shown.size).forEach { CompanyMark(it.mark, size = WORK_MARK) }
+}
 
 /** Main's `SkillSheet`: what's behind a skill, over the list it's on. [listed] is what the row already says while it's read. */
 @Composable

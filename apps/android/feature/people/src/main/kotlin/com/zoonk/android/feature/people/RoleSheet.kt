@@ -160,7 +160,14 @@ internal fun RoleSheet(
             line,
             pages,
             PageLimits.ROLE_LINE,
-            label = stringResource(if (isSchool) R.string.people_more_about else R.string.people_job_line),
+            label =
+                stringResource(
+                    when {
+                        isSchool -> R.string.people_more_about
+                        isCurrent -> R.string.people_job_line
+                        else -> R.string.people_job_past_line
+                    },
+                ),
             minLines = 3,
         )
         if (role != null) {
@@ -307,15 +314,13 @@ private fun FoundCompanies(
 ) {
     val settled = settledWords(words)
     if (settled.isEmpty()) return
-    val found by app.brands.list[BrandList(currentLocale().language, settled)].collectShown()
+    val found by app.brands.suggested[BrandList(currentLocale().language, settled)].collectShown()
     // Nothing until it's for this very name.
     val brands =
         found.value
-            ?.brands
             .orEmpty()
             .takeIf { settled == words }
             .orEmpty()
-            .take(MAX_FOUND)
     if (brands.isEmpty()) return
     FoundPanel {
         brands.forEachIndexed { index, brand ->
@@ -353,5 +358,4 @@ internal fun FoundPanel(content: @Composable ColumnScope.() -> Unit) =
         content = content,
     )
 
-private const val MAX_FOUND = 4
 private val TYPING_PAUSE = 250.milliseconds

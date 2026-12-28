@@ -233,7 +233,7 @@ internal fun EditSkillSheet(
     ) {
         if (isTyped) PageField(name, pages, PageLimits.SKILL, label = stringResource(R.string.people_skill_name))
         Picks(stringResource(R.string.people_skill_projects), page.projects.map { it.id to it.title }, projectIds) { projectIds = it }
-        Picks(stringResource(R.string.people_skill_jobs), page.jobs(), roleIds) { roleIds = it }
+        Picks(stringResource(R.string.people_skill_used), page.jobs(), roleIds) { roleIds = it }
         if (skill != null) {
             SwitchLine(stringResource(R.string.people_on_your_page), skill.isShown) { pages.show(PageSection.Skills, id, it, typed) }
         }

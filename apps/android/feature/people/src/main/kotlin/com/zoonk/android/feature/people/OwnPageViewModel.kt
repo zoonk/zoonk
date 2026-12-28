@@ -98,6 +98,7 @@ internal class OwnPageViewModel(
 
     fun open(sheet: PageSheet) {
         problem = null
+        if (sheet == PageSheet.Publish || sheet == PageSheet.Seen) refusedIds = emptySet()
         opened = Json.encodeToString(PageSheet.serializer(), sheet)
     }
 
@@ -159,12 +160,19 @@ internal class OwnPageViewModel(
         change: PageChange,
         edit: PageEdit,
         typed: List<String?> = emptyList(),
+        /** The row that says its own refusal, until its switch moves again. */
+        row: String? = null,
     ) {
         val started = visit.number
         problem = null
+        if (row != null) refusedIds -= row
         viewModelScope.launch {
             val outcome = store.change(change, edit)
             if (outcome == PageOutcome.Saved) return@launch
+            if (outcome is PageOutcome.Refused && row != null && row in outcome.ids) {
+                refusedIds += row
+                return@launch
+            }
             if (outcome is PageOutcome.Refused && change is PageChange.Interest &&
                 change.isNew
             ) {
@@ -180,10 +188,12 @@ internal class OwnPageViewModel(
         id: UUID,
         isShown: Boolean,
         typed: List<String?> = emptyList(),
+        row: String? = null,
     ) = change(
         PageChange.Visibility(PageVisibilityInput(id = id, isShown = isShown, section = section.visibility)),
         showRow(section, id, isShown),
         typed,
+        row,
     )
 
     fun showPhoto(isShown: Boolean) =
@@ -196,7 +206,8 @@ internal class OwnPageViewModel(
     fun showPlace(
         isShown: Boolean,
         typed: List<String?> = emptyList(),
-    ) = change(PageChange.Details(PageDetailsInput(showsPlace = isShown)), edit = { it.copy(showsPlace = isShown) }, typed)
+        row: String? = null,
+    ) = change(PageChange.Details(PageDetailsInput(showsPlace = isShown)), edit = { it.copy(showsPlace = isShown) }, typed, row)
 
     /** Goes public, or says what's in the way: the fields of a line or a contact, or the row. */
     fun publish(
