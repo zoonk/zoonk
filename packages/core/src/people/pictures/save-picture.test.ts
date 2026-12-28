@@ -251,7 +251,7 @@ describe(savePagePicture, () => {
     });
 
     const late = savePagePicture(request);
-    await vi.waitFor(() => expect(get).toHaveBeenCalled());
+    await vi.waitFor(() => expect(get).toHaveBeenCalledWith(request.pathname, expect.anything()));
     await savePagePicture(request);
     isPut.resolve(null);
 
