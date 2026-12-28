@@ -27,8 +27,9 @@ export function isOpenCompany(company: Company | null): company is Company {
 
 export function toLinkedBrand({
   organization,
-}: Pick<RoleRow, "organization">): ProfileBrand | null {
-  if (!organization) {
+  refusedOrganizationIds,
+}: Pick<RoleRow, "organization" | "refusedOrganizationIds">): ProfileBrand | null {
+  if (!organization || refusedOrganizationIds.includes(organization.id)) {
     return null;
   }
 
@@ -75,10 +76,10 @@ export function sortRoles(roles: readonly RoleRow[]): RoleRow[] {
 
 /** Every job at one company, or time at one school, under its name once. */
 export function groupByPlace(roles: readonly RoleRow[]): RoleRow[][] {
-  const places = Map.groupBy(
-    sortRoles(roles),
-    ({ kind, organizationId, placeName }) =>
-      `${kind}:${organizationId ?? normalizeString(placeName)}`,
+  const places = Map.groupBy(sortRoles(roles), (role) =>
+    toLinkedBrand(role)
+      ? `${role.kind}:brand:${role.organizationId}`
+      : `${role.kind}:name:${normalizeString(role.placeName)}`,
   );
 
   return [...places.values()];

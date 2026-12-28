@@ -1,6 +1,6 @@
 import { type AnyPgColumn, type Filter, type SQL, asc, db, sql } from "@zoonk/db";
 import { type RoleRow, sortRoles, toHeadline } from "../../_utils/experience";
-import { IS_PUBLIC_PERSON, ROLE_COMPANY } from "../../_utils/page-rows";
+import { IS_PUBLIC_PERSON, ROLE_COMPANY, linkedTo } from "../../_utils/page-rows";
 import { toPersonSummary } from "../../_utils/person-summary";
 import { type PersonSummary } from "../contract";
 
@@ -16,15 +16,16 @@ export function worksAt(company: Company) {
     isCurrent: true,
     isShown: true,
     kind: "work",
-    organizationId: company.id,
+    ...linkedTo(company.id),
   } satisfies Filter<"profileRoles">;
 }
 
 function findJob({ company, roles }: { company: Company; roles: readonly RoleRow[] }) {
   const job = sortRoles(roles).find(
-    ({ confirmedAt, isCurrent, kind, organizationId }) =>
+    ({ confirmedAt, isCurrent, kind, organizationId, refusedOrganizationIds }) =>
       kind === "work" &&
       organizationId === company.id &&
+      !refusedOrganizationIds.includes(company.id) &&
       isCurrent &&
       (!company.brandSite?.claimedAt || confirmedAt !== null),
   );

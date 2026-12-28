@@ -16,6 +16,7 @@ type RoleWords = Omit<
   | "id"
   | "isShown"
   | "lookupKey"
+  | "refusedOrganizationIds"
   | "userId"
 >;
 
@@ -114,7 +115,9 @@ export async function savePageRole({ id, input }: { id: string; input: RoleInput
     }
 
     const renamed =
-      role.kind !== words.kind || placeKey(role.placeName) !== placeKey(words.placeName);
+      (role.lookupKey !== null && words.kind === "work" && role.isCurrent !== words.isCurrent) ||
+      role.kind !== words.kind ||
+      placeKey(role.placeName) !== placeKey(words.placeName);
 
     const [lookupKey] =
       renamed && !organizationId

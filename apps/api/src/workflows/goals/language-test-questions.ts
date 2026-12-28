@@ -1,5 +1,6 @@
 import { saveLanguageQuestions, writeTestScenario } from "@zoonk/core/skill-tests/language-bank";
 import { type LanguageBatch } from "@zoonk/core/skill-tests/question-bank";
+import { settle } from "../_shared/workflow-report";
 import { voiceSharedClip } from "../audio/voice-shared-clip";
 import {
   checkLevelTestBankQuestionsStep,
@@ -60,9 +61,10 @@ export async function fillLanguageBatch(input: {
     writeCheckedPart({ ...input, offset: index * PART }),
   );
 
-  const written = await Promise.all(parts);
+  const written = await settle("writeLanguageQuestions", parts);
 
   const selected = written
+    .flatMap((part) => (part.status === "fulfilled" ? [part.value] : []))
     .flatMap(({ questions, provenance }) => questions.map((question) => ({ provenance, question })))
     .slice(0, batch.count);
 
@@ -85,5 +87,11 @@ export async function fillLanguageBatch(input: {
     return { provenance, question, scenario };
   });
 
-  return saveLanguageStep({ batch, entries: await Promise.all(tasks), scope });
+  const results = await settle("prepareLanguageQuestion", tasks);
+
+  const entries = results.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value] : [],
+  );
+
+  return saveLanguageStep({ batch, entries, scope });
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, foundRow, tables } from "@zoonk/db";
+import { type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { isTTSSupportedLanguage, toCanonicalLanguage } from "@zoonk/utils/languages";
 import { isValidLocale } from "@zoonk/utils/locale";
@@ -10,6 +10,7 @@ import { claimUsageInWrite } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
 import { areTestCallsAvailable } from "../language/conversations/_utils/live-call-providers";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { BANK_COST_MICROS } from "./bank-spend";
 import { findTestLanguage, levelKey, ownUser, progress } from "./levels";
 import { type BankRequest, pickBank } from "./question-bank";
 import { type SkillTestStart, passRules } from "./skill-test-contract";
@@ -27,7 +28,7 @@ async function admitWriter(
   tx: TransactionClient,
   userId: string,
   request: BankRequest,
-  attempt: number,
+  targetId: string,
 ): Promise<StartResult> {
   const viewer = await getEntitlementViewerFor(userId, tx);
 
@@ -35,9 +36,8 @@ async function admitWriter(
     return { status: "unauthorized" };
   }
 
-  const targetId = getHashedUuid(`skill-test:${request.scope}:${attempt}`);
-
-  const { decision } = await claimUsageInWrite({
+  const { decision, recordId } = await claimUsageInWrite({
+    costMicros: BANK_COST_MICROS,
     kind: "assist",
     targetId,
     transaction: tx,
@@ -49,7 +49,7 @@ async function admitWriter(
   }
 
   return decision.status === "allowed"
-    ? { request, status: "write", userId }
+    ? { request: { ...request, reservationId: foundRow(recordId) }, status: "write", userId }
     : { decision, status: "refused" };
 }
 
@@ -103,11 +103,19 @@ export async function startSkillTest(asked: SkillTestStart): Promise<StartResult
     }
 
     const { request, questions } = bank;
+    const targetId = getHashedUuid(`skill-test:${request.scope}:${history.length}`);
 
     if (request.batches.length > 0 || request.languageBatches.length > 0) {
-      const admission = await admitWriter(tx, userId, request, history.length);
+      const admission = await admitWriter(tx, userId, request, targetId);
       return admission.status === "write" ? admission : unchanged(admission);
     }
+
+    // A learner who joined someone else's run owes neither its spend nor a start for writing it.
+    await tx
+      .delete(tables.usageRecords)
+      .where(
+        matching.usageRecords({ countedAt: { isNull: true }, kind: "assist", targetId, userId }),
+      );
 
     const talk =
       target.kind === "languageLevel"
@@ -144,7 +152,7 @@ export async function startSkillTest(asked: SkillTestStart): Promise<StartResult
     return { id: sitting.id, status: "ready" };
   });
 
-  if (opened.status === "write" || kind === "languageLevel") {
+  if (opened.status === "write" || opened.status === "ready") {
     revalidateCacheTags([getAllowanceCacheTag(userId)]);
   }
 

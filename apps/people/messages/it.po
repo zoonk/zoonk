@@ -70,7 +70,7 @@ msgstr "Guardare"
 #: src/components/interests.tsx
 msgctxt "zQvVDJ"
 msgid "All"
-msgstr "Tutte"
+msgstr "Tutti"
 
 #. A tab on somebody's page: what they like to read, watch, listen to and do.
 #: src/components/interests.tsx

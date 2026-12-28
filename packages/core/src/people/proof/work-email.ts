@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import { sendWorkEmailCode } from "@zoonk/auth/brand-claim-emails";
-import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { countOnceToday } from "../../brands/_utils/daily-count";
@@ -201,7 +201,10 @@ export async function proveWorkEmail({
 
     await tx
       .update(tables.profileRoles)
-      .set({ emailProvedAt: new Date() })
+      .set({
+        emailProvedAt: new Date(),
+        refusedOrganizationIds: sql`array_remove(${tables.profileRoles.refusedOrganizationIds}, ${verdict.organizationId}::uuid)`,
+      })
       .where(
         matching.profileRoles({
           emailProvedAt: { isNull: true },

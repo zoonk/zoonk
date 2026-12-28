@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { sitePageTags } from "../../brands/sites/get-site";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { startFollowUps } from "../../follow-ups/follow-up-starter";
@@ -60,13 +61,23 @@ export async function takeLookup({ key, runId, userId }: Lookup & { userId: stri
 
     const spent = profile?.brandLookupDay === day ? profile.brandLookups : 0;
 
+    const claim = { key, runId, startedAt: new Date() };
+
     const [added] =
       spent >= DAILY_LOOKUPS
         ? []
         : await tx
             .insert(tables.brandLookups)
-            .values({ key, runId })
-            .onConflictDoNothing()
+            .values(claim)
+            .onConflictDoUpdate({
+              set: claim,
+              setWhere: matching.brandLookups({
+                finishedAt: { isNull: true },
+                runId: { ne: runId },
+                startedAt: { lt: new Date(Date.now() - MS_PER_HOUR) },
+              }),
+              target: tables.brandLookups.key,
+            })
             .returning({ key: tables.brandLookups.key });
 
     if (added) {

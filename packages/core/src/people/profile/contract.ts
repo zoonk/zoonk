@@ -31,7 +31,12 @@ const ownRoleSchema = z
       .boolean()
       .meta({ description: "The company or school is still being looked up" }),
     isShown,
-    organizationId: uuidSchema().nullable().meta({ description: "The linked company or school" }),
+    organizationId: uuidSchema()
+      .nullable()
+      .meta({
+        description:
+          "The company or school selected or found. A company that declined the job stays available for work email proof without a public link",
+      }),
     placeName: z
       .string()
       .meta({ description: "The name they gave, even when the linked page uses a different one" }),

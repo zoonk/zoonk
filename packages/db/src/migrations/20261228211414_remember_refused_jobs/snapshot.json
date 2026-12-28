@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5dc413a8-efac-4d32-9e44-048f25654ce4",
+  "prevIds": [
+    "3b071ddd-fb73-43bc-a61e-85569b51a622"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profile_roles",
+        "refused_organization_ids"
+      ],
+      "writes": [
+        "s|col|public.profile_roles.refused_organization_ids",
+        "n|col|public.profile_roles.refused_organization_ids",
+        "e|col|public.profile_roles.refused_organization_ids"
+      ],
+      "reads": [
+        "n|tbl|public.profile_roles",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profile_roles",
+        "name": "refused_organization_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

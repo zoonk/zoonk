@@ -18,7 +18,7 @@ export async function loadPageExport(userId: string) {
         where: { userId },
       }),
       db.query.profileRoles.findMany({
-        columns: { ...OWN, confirmedById: false },
+        columns: { ...OWN, confirmedById: false, refusedOrganizationIds: false },
         orderBy: byCreation,
         where: { userId },
         with: { organization: { columns: { name: true, slug: true } } },
