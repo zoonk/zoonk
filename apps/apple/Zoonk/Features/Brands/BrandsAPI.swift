@@ -119,6 +119,7 @@ struct BrandsAPI: BrandsAPIClient {
 
   func follow(token: String, target: FollowTarget) async throws -> BrandFollow {
     try await clients.perform(token: token) { client in
+      // copied-on-purpose: each operation answers with types of its own.
       switch target {
       case .brand(let id):
         switch try await client.getBrandFollow(path: .init(brandId: id)) {
@@ -144,6 +145,7 @@ struct BrandsAPI: BrandsAPIClient {
 
   func setFollow(token: String, target: FollowTarget, agreed: Bool) async throws -> FollowAnswer {
     try await clients.perform(token: token) { client in
+      // copied-on-purpose: each operation answers with types of its own.
       switch target {
       case .brand(let id):
         switch try await client.followBrand(

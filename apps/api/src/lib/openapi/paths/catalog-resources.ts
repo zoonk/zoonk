@@ -1,14 +1,13 @@
 import {
   catalogLessonQuerySchema,
   catalogLessonSchema,
-  catalogSearchQuerySchema,
-  catalogSearchResponseSchema,
   chapterCourseContextQuerySchema,
   chapterLessonListResponseSchema,
   chapterResourceSchema,
   courseChapterListResponseSchema,
   courseResourceSchema,
 } from "../schemas/catalog-resources";
+import { catalogSearchQuerySchema, catalogSearchResponseSchema } from "../schemas/catalog-search";
 import {
   chapterPathParamsSchema,
   coursePathParamsSchema,

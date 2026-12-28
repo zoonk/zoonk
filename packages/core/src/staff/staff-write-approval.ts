@@ -12,6 +12,7 @@ export type StaffWrite = {
   kind:
     | "banUser"
     | "changePlan"
+    | "clearBirthYear"
     | "eraseMemoryFact"
     | "freshnessCommand"
     | "makeBrandPages"
