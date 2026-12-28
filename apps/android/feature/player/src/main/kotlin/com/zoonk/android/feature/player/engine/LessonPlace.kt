@@ -207,6 +207,28 @@ internal fun LessonPlace?.withPendingPractice(
     return place?.copy(retry = latest)
 }
 
+/** [other] is a place the server never heard of: the furthest screen of the two, with what each saw. */
+internal fun LessonPlace?.adding(
+    other: LessonPlace?,
+    steps: List<String>,
+): LessonPlace? {
+    if (other == null || other.stepId.toString() !in steps) return this
+    if (this == null) return other
+    val reached = compareBy<LessonPlace>({ it.atMap }, { it.round ?: 0 }, { steps.indexOf(it.stepId.toString()) })
+    val (ahead, behind) = if (reached.compare(other, this) > 0) other to this else this to other
+    val here = listOf(ahead, behind).filter { it.stepId == ahead.stepId && (it.round ?: 0) == (ahead.round ?: 0) }
+    val views = listOf(LessonPlace.View.BRIDGE, LessonPlace.View.EXERCISE, LessonPlace.View.DEBRIEF)
+    val view = here.mapNotNull { it.view }.maxByOrNull(views::indexOf)
+    return ahead.copy(
+        view = view,
+        draft = here.mapNotNull { it.draft }.maxByOrNull { it.revision }.takeIf { view == LessonPlace.View.EXERCISE },
+        retry = listOfNotNull(ahead.retry, behind.retry).maxByOrNull { it.revision },
+        examples = (ahead.examples + behind.examples).sortedByDescending { it.shown }.distinctBy { it.stepId },
+        guesses = (ahead.guesses + behind.guesses).distinctBy { it.stepId },
+        samples = (ahead.samples + behind.samples).distinct(),
+    )
+}
+
 private fun LessonPlace?.withPendingExercise(
     pending: LessonPlace?,
     steps: List<String>,

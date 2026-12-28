@@ -113,7 +113,10 @@ function PlayedLesson({
   waitingGoal,
 }: {
   guest: Pick<ComponentProps<typeof LazyGuestLessonPlayer>, "fit" | "tried"> | null;
-  learner: Pick<PlayerProps, "goalId" | "guestRuns" | "saved" | "startsForGoalId" | "tutorWords">;
+  learner: Pick<
+    PlayerProps,
+    "goalId" | "guestIds" | "guestRuns" | "saved" | "startsForGoalId" | "tutorWords"
+  >;
   played: Omit<PlayerProps, "studySessionId">;
   session: Pick<PlayerProps, "finishedBlockId" | "opening" | "studySessionId" | "tutorAsksWhy">;
   waitingGoal: ComponentProps<typeof LazyWaitLessonPlayer>["goal"] | null;
@@ -175,7 +178,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     goalId,
     fit,
     finishedBlockId,
-    { guestRuns, optionalStepIds, place, resume, saved },
+    { guestIds, guestRuns, optionalStepIds, place, resume, saved },
     tutor,
     [tutorWords, waiting, goalConnection],
     routing,
@@ -225,6 +228,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
           }
           learner={{
             goalId,
+            guestIds,
             guestRuns,
             saved,
             startsForGoalId: origin?.kind === "wait" ? origin.goalId : null,
@@ -232,6 +236,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
           }}
           played={{
             firstAnswer,
+            isGuest: session?.user.isAnonymous === true,
             learnerId: session?.user.id ?? null,
             leftHanded: profile?.leftHanded ?? false,
             lesson: result.lesson,

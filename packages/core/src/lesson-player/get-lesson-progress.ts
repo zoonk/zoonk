@@ -1,7 +1,10 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
-import { readLessonProgressAnswers } from "../learner/facts/lesson-progress-runs";
+import {
+  readLessonProgressAnswers,
+  readLinkedGuestIds,
+} from "../learner/facts/lesson-progress-runs";
 import { readSavedLessonIds } from "../learner/facts/saved-lessons";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { savedPlace } from "./_utils/saved-place";
@@ -14,6 +17,7 @@ export async function getLessonVisit({
 }: {
   lessonId: string;
 }): Promise<{
+  guestIds?: string[];
   guestRuns?: { guestId: string; runId: string }[];
   optionalStepIds?: string[];
   place?: LibraryLessonRun["place"];
@@ -30,12 +34,17 @@ export async function getLessonVisit({
 
   const { organizationId, userId } = learner;
 
-  const [{ attempts, completions, guestRuns, places, takes, uncheckedStepIds }, played, saved] =
-    await Promise.all([
-      readLessonProgressAnswers(userId, lessonId.toLowerCase(), organizationId),
-      getPlayableLibraryLesson({ lessonId }),
-      readSavedLessonIds(userId, organizationId),
-    ]);
+  const [
+    { attempts, completions, guestRuns, places, takes, uncheckedStepIds },
+    played,
+    saved,
+    guestIds,
+  ] = await Promise.all([
+    readLessonProgressAnswers(userId, lessonId.toLowerCase(), organizationId),
+    getPlayableLibraryLesson({ lessonId }),
+    readSavedLessonIds(userId, organizationId),
+    readLinkedGuestIds(userId),
+  ]);
 
   const lesson = played?.status === "ready" ? played.lesson : null;
 
@@ -43,6 +52,7 @@ export async function getLessonVisit({
   const optionalStepIds = readExcusedStepIds({ answers: attempts, uncheckedStepIds });
 
   return {
+    ...(lesson && guestIds.length > 0 && { guestIds }),
     ...(lesson && guestRuns.length > 0 && { guestRuns }),
     ...(optionalStepIds.length > 0 && { optionalStepIds }),
     ...savedPlace({ places, steps: lesson?.steps ?? [] }),

@@ -38,6 +38,22 @@ class PracticeTest {
         opening: String,
     ) = act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(assignmentAnswer(mapOf("subject" to subject, "opening" to opening)))))
 
+    @Test fun workKeptBeforeAStartIsNewerThanTheServersOnTheSamePracticeScreen() {
+        fun place(
+            revision: Long,
+            work: String,
+        ) = ApiJson.decodeFromString<LessonPlace>(
+            """{"atMap":false,"examples":[{"stepId":"$STEP","shown":$revision}],"guesses":[],"missing":[],"samples":[],"stepId":"$STEP","round":0,"view":"exercise",
+               "draft":{"answer":null,"revision":$revision,"shown":0,"work":{"canvas":"$work"}}}""",
+        )
+
+        val merged = place(1, "saved").adding(place(2, "kept"), listOf(STEP))
+
+        assertEquals(mapOf("canvas" to "kept"), merged?.draft?.work)
+        assertEquals("the most revealed parts of an example count", listOf(2L), merged?.examples?.map { it.shown })
+        assertEquals(mapOf("canvas" to "kept"), place(2, "kept").adding(place(1, "saved"), listOf(STEP))?.draft?.work)
+    }
+
     @Test
     fun sketchDraftKeepsPenLiftsOnReturn() {
         val step = ActivityFixtures.step(PracticeFixtures.mug, id)
@@ -214,4 +230,8 @@ class PracticeTest {
 
     private fun LessonPlayerState.tune(ohms: Double) =
         act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("R" to ohms)))))
+
+    private companion object {
+        const val STEP = "00000000-0000-4000-8000-000000000301"
+    }
 }

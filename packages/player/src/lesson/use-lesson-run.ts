@@ -2,8 +2,9 @@
 
 import { received } from "@zoonk/learn/_components/help-limit-notice";
 import { type Dispatch, useRef } from "react";
+import { moveVisitorWork } from "./_utils/device-owner";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
-import { type LessonPlayerAdapters } from "./lesson-player-types";
+import { type LessonPlayerAdapters, type LessonViewer } from "./lesson-player-types";
 import {
   type HeldAnswer,
   type HeldLesson,
@@ -19,15 +20,17 @@ export function useLessonRun({
   adapters,
   dispatch,
   lesson,
-  learnerId,
   state,
+  viewer: pageViewer,
 }: {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
   lesson: HeldLesson;
-  learnerId: string | null;
   state: LessonPlayerState;
+  viewer: LessonViewer;
 }) {
+  const madeGuest = useRef<string | null>(null);
+  const viewer = { ...pageViewer, madeGuest };
   const runRef = useRef<Promise<StartedRun | null> | null>(null);
   const beforeStartRef = useRef<(() => Promise<boolean>) | null>(null);
   const pendingRef = useRef(new Set<Promise<unknown>>());
@@ -36,18 +39,18 @@ export function useLessonRun({
   const heldRef = useRef(new Map<string, HeldAnswer>());
   const { closeClock, flushClock, resendClock, runClock } = useLessonClock(adapters);
 
-  const replayPlaces = useLessonPlace({
-    learnerId,
-    lessonId: lesson.id,
+  const { replayPlaces, startPlaces } = useLessonPlace({
+    lesson,
     place: state.localPlace,
-    runRef,
-    status: state.run.status,
     update: adapters.updateLessonPlace,
+    viewer,
     waits: state.placeWaits,
   });
 
   const startRun = async (input?: { runId: string }) => {
-    const outcome = await adapters.startLesson(input);
+    const outcome = await adapters.startLesson(input, {
+      onGuest: (guestId) => moveVisitorWork({ guestId, lessonId: lesson.id, viewer }),
+    });
 
     if (outcome.reason === "started") {
       runClock(outcome);
@@ -76,6 +79,8 @@ export function useLessonRun({
       }
 
       if (outcome.reason === "started") {
+        const place = startPlaces(outcome);
+
         dispatch({
           answers: outcome.answers,
           held: [...heldRef.current.values()].flatMap(({ check }) =>
@@ -83,7 +88,7 @@ export function useLessonRun({
           ),
           hyperdrive: outcome.hyperdrive,
           optionalStepIds: outcome.optionalStepIds,
-          place: outcome.place,
+          place,
           replay: outcome.replay,
           runId: outcome.runId,
           saved: outcome.saved,
@@ -91,7 +96,7 @@ export function useLessonRun({
           type: "runStarted",
         });
 
-        return { learnerId: outcome.learnerId, runId: outcome.runId };
+        return outcome;
       }
 
       runRef.current = null;
@@ -160,6 +165,8 @@ export function useLessonRun({
     keepPending,
     lesson,
     resendClock,
+    status: state.run.status,
+    viewer,
   });
 
   const flushUnsaved = async (): Promise<boolean> => {
@@ -182,5 +189,6 @@ export function useLessonRun({
     replayPlaces,
     resendUnsaved,
     startRun,
+    viewer,
   };
 }

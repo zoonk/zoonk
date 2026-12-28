@@ -28,6 +28,7 @@ import {
   type LessonPlayerLessonInput,
   type LessonPlayerRoutes,
   type LessonRunAnswers,
+  type LessonViewer,
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
@@ -147,7 +148,7 @@ export type LessonPlayerProviderProps = {
   track?: TrackEvent;
   tutor?: LessonTutorConfig;
   takeNavigationStart?: () => boolean;
-  viewer: { guestRuns?: { guestId: string; runId: string }[]; learnerId: string | null };
+  viewer: LessonViewer;
 };
 
 function noTracking() {
@@ -199,13 +200,13 @@ export function LessonPlayerProvider({
   const exampleLines = useExampleLines({ adapters, steps: lesson.steps });
   useFirstSceneClock({ goalId, lessonId: lesson.id, state, track });
 
-  const { actions, reopen, replayPlaces, submitRetry } = useLessonPlayerActions({
+  const { actions, reopen, replayPlaces, restoreUngraded, submitRetry } = useLessonPlayerActions({
     adapters,
     dispatch,
-    learnerId: viewer.learnerId,
     lesson,
     state,
     track,
+    viewer,
     writeExampleLines: exampleLines.write,
   });
 
@@ -218,23 +219,31 @@ export function LessonPlayerProvider({
 
   const pictureSteps = useMemo(() => Object.values(state.steps), [state.steps]);
 
-  function recoverPlaces(held?: LessonRunAnswers) {
+  /** Pending while the server takes the places it's owed, which a start waits for too. */
+  function recoverPlaces(held?: LessonRunAnswers): Promise<void> | undefined {
     const posted = replayPlaces();
 
-    if (!posted || !viewer.learnerId || state.run.status !== "idle") {
+    if (state.run.status !== "idle") {
       return;
     }
 
-    const answers = addHeldAnswers(resume, held ?? reopen(viewer.learnerId, viewer.guestRuns));
+    if (!posted) {
+      restoreUngraded();
+      return;
+    }
 
-    void posted.then((recovered) => {
+    const answers = addHeldAnswers(resume, held ?? reopen());
+
+    return posted.then((recovered) => {
       if (recovered.length > 0) {
         dispatch({ answers, recovered, type: "unsentPlaced" });
       }
+
+      restoreUngraded();
     });
   }
 
-  usePageLifecycle({ onBack: recoverPlaces });
+  usePageLifecycle({ onBack: () => void recoverPlaces() });
 
   const kept = use(KeptChoicesContext);
 
@@ -243,19 +252,16 @@ export function LessonPlayerProvider({
       dispatch({ opening: true, type: "skipWriting" });
     }
 
-    const held =
-      viewer.learnerId && state.run.status === "idle"
-        ? reopen(viewer.learnerId, viewer.guestRuns)
-        : [];
+    const held = state.run.status === "idle" ? reopen() : [];
 
     if (held.length > 0 && !(firstAnswer && !place && state.phase === "feedback")) {
       dispatch({ answers: addHeldAnswers(resume, held), type: "unsentPlaced" });
     }
 
     if (takeNavigationStart?.() && viewer.learnerId) {
-      actions.retryStart();
-    } else if (viewer.learnerId && state.run.status === "idle") {
-      recoverPlaces(held);
+      void startAfter(recoverPlaces(held), actions.retryStart);
+    } else if (state.run.status === "idle") {
+      void recoverPlaces(held);
     }
   });
 
@@ -315,6 +321,14 @@ export function LessonPlayerProvider({
       </LessonPlayerRuntimeContext>
     </LessonPlayerConfigContext>
   );
+}
+
+async function startAfter(recovering: Promise<void> | undefined, start: () => void) {
+  if (recovering) {
+    await recovering;
+  }
+
+  start();
 }
 
 function lessonDetails(lesson: LessonPlayerProviderProps["lesson"]) {

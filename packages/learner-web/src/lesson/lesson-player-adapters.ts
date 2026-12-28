@@ -84,10 +84,11 @@ export function createAdapters({
         setReadingScript: (script) => setReadingScriptAction(targetLanguage, script),
       }),
     spokenTakes: SPOKEN_TAKE_REQUESTS,
-    startLesson: (input) =>
+    startLesson: (input, options) =>
       startLibraryLesson({
         goalId: startsForGoalId,
         lessonId,
+        onGuest: options?.onGuest,
         onOpened,
         onSession: (id) => {
           visit.sessionId = id;
