@@ -1,6 +1,6 @@
 "use client";
 
-import { useRoleName } from "@/components/people/role-name";
+import { useJobWords } from "@/components/people/use-job-words";
 import { emailInvitationsAction, inviteStaffAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
 import { type seeStaffToInvite } from "@zoonk/core/schools/invitations/invite";
@@ -13,15 +13,16 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type CardSchool, type CardToPrint } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { MailIcon, PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
-import { EveryoneIsIn } from "./everyone-is-in";
 import { CardsToPrint } from "./invitation-cards";
 import { useSaySent } from "./use-say-sent";
 
@@ -33,11 +34,14 @@ export function toInvitationCard({
   code,
   detail,
   link,
+  locale,
   name,
 }: {
   code: string;
   detail?: string;
   link: string;
+  /** What the card is printed in, and so what its page opens in. */
+  locale: SupportedLocale;
   name: string;
 }): CardToPrint {
   return {
@@ -45,7 +49,7 @@ export function toInvitationCard({
     detail,
     name,
     // After the `#`, so no server ever writes down what opens it.
-    scans: `${location.origin}/join#${link}`,
+    scans: `${location.origin}/${locale}/join#${link}`,
   };
 }
 
@@ -53,7 +57,7 @@ export function toInvitationCard({
 function StaffRow({
   email,
   onEmail,
-  person: { classNames, name, personId, roles, until },
+  person: { jobs, name, personId, until },
 }: {
   email: string;
   onEmail: (email: string) => void;
@@ -61,8 +65,7 @@ function StaffRow({
 }) {
   const t = useExtracted();
   const [isAgain, setIsAgain] = useState(false);
-  const nameRole = useRoleName();
-  const jobs = roles.map((role) => role.name ?? nameRole(role.role));
+  const nameJobs = useJobWords();
   const formatDay = useFormatMomentDate();
 
   return (
@@ -70,7 +73,7 @@ function StaffRow({
       <ListRowContent className="py-2.5">
         <ListRowTitle>{name}</ListRowTitle>
         <ListRowDescription>
-          {[...jobs, ...classNames, until && t("Invited until {day}", { day: formatDay(until) })]
+          {[...nameJobs(jobs), until && t("Invited until {day}", { day: formatDay(until) })]
             .filter(Boolean)
             .join(" · ")}
         </ListRowDescription>
@@ -103,21 +106,12 @@ function StaffRow({
   );
 }
 
-/**
- * Everyone who works here and can't get in yet: by email, or on paper for the staff room. With nobody to invite
- * it's still this one, so what's being added isn't lost when the first of them joins the list.
- */
+/** Everyone who works here and can't get in yet: by email, or on paper for the staff room. */
 export function InviteStaff({
-  children,
-  hasOthers,
   school,
   schoolId,
   staff,
 }: {
-  /** Under the list, such as a way to add someone to it. */
-  children: React.ReactNode;
-  /** Somebody besides the reader works here. */
-  hasOthers: boolean;
   school: CardSchool;
   schoolId: string;
   staff: readonly Staff[];
@@ -125,6 +119,7 @@ export function InviteStaff({
   const t = useExtracted();
   const { change, pending } = useChange();
   const saySent = useSaySent();
+  const locale = useAppLocale();
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
 
   /** Only what was typed here, so somebody added to the list meanwhile takes nothing away. */
@@ -149,14 +144,13 @@ export function InviteStaff({
         }),
       {
         onDone: ({ invited }) => {
-          setPrinting(invited.map((invitation) => toInvitationCard(invitation)));
+          setPrinting(invited.map((invitation) => toInvitationCard({ ...invitation, locale })));
         },
       },
     );
 
   return (
     <>
-      {staff.length === 0 && hasOthers && <EveryoneIsIn />}
       <ListGroup>
         {staff.map((person) => (
           <StaffRow
@@ -167,38 +161,35 @@ export function InviteStaff({
           />
         ))}
       </ListGroup>
-      {children}
-      {staff.length > 0 && (
-        <BottomBar>
-          <BottomBarActions
-            secondary={
-              <Button
-                disabled={pending}
-                icon={<PrinterIcon aria-hidden="true" />}
-                onClick={print}
-                size="lg"
-                type="button"
-                variant="outline"
-              >
-                {t("Print their codes")}
-              </Button>
-            }
-          >
+      <BottomBar>
+        <BottomBarActions
+          secondary={
             <Button
-              busy={pending}
-              disabled={toEmail.length === 0}
-              icon={<MailIcon aria-hidden="true" />}
-              onClick={send}
+              disabled={pending}
+              icon={<PrinterIcon aria-hidden="true" />}
+              onClick={print}
               size="lg"
               type="button"
+              variant="outline"
             >
-              {t("{count, plural, =0 {Send emails} one {Email # person} other {Email # people}}", {
-                count: toEmail.length,
-              })}
+              {t("Print their codes")}
             </Button>
-          </BottomBarActions>
-        </BottomBar>
-      )}
+          }
+        >
+          <Button
+            busy={pending}
+            disabled={toEmail.length === 0}
+            icon={<MailIcon aria-hidden="true" />}
+            onClick={send}
+            size="lg"
+            type="button"
+          >
+            {t("{count, plural, =0 {Send emails} one {Email # person} other {Email # people}}", {
+              count: toEmail.length,
+            })}
+          </Button>
+        </BottomBarActions>
+      </BottomBar>
       <CardsToPrint
         cards={printing}
         onDone={() => setPrinting(null)}

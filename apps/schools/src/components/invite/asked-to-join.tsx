@@ -1,8 +1,8 @@
 "use client";
 
-import { type ClassChoice } from "@/components/roles/give-role";
 import { closeJoinAskAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
+import { type TeachingChoice } from "@zoonk/core/schools/classes/teaching-choices";
 import { type WhoAsked } from "@zoonk/core/schools/invitations/get-join-asks";
 import {
   ListGroup,
@@ -22,14 +22,14 @@ import { InviteWhoAsked, type JobChoice } from "./invite-who-asked";
 export function AskedToJoin({
   askedId,
   asks,
-  classes,
+  choices,
   jobs,
   schoolId,
 }: {
   /** Whose invitation opens with the page. */
   askedId: string | undefined;
   asks: readonly WhoAsked[];
-  classes: readonly ClassChoice[];
+  choices: readonly TeachingChoice[];
   jobs: readonly JobChoice[];
   schoolId: string;
 }) {
@@ -95,7 +95,7 @@ export function AskedToJoin({
       {opened && (
         <InviteWhoAsked
           ask={opened}
-          classes={classes}
+          choices={choices}
           jobs={jobs}
           key={opened.id}
           onClose={() => setOpenId(undefined)}

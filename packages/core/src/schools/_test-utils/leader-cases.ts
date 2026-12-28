@@ -158,7 +158,7 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ schoolId }) => ({ schoolId }),
   },
   seeOwnResults: {
-    can: ["coordinator", "homeroom", "mathTeacher", "office", "principal"],
+    can: ["coordinator", "mathTeacher", "office", "principal"],
     canElsewhere: ["coordinator", "office", "principal"],
     input: ({ classSubjectId }) => ({ classSubjectId, measure: "marks", termKey: null }),
   },

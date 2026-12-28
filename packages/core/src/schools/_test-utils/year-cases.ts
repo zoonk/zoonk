@@ -136,6 +136,7 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   seeSchoolData: everywhere(SETTINGS_READERS, ({ schoolId }) => ({ schoolId })),
   seeSchoolTools: everywhere(SETTINGS_READERS, ({ schoolId }) => ({ schoolId })),
   seeSchoolYear: everywhere(SCHOOL_READERS, ({ yearId }) => ({ yearId })),
+  seeTeachingChoices: everywhere(CLASS_KEEPERS, ({ schoolId }) => ({ schoolId })),
   setClassCurriculum: everywhere(CLASS_KEEPERS, ({ classSubjectId }) => ({
     classSubjectId,
     curriculum: null,
@@ -163,6 +164,12 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
     classSubjectId,
     personId: classSubjectId === home.classSubjectId ? staffId("mathTeacher") : null,
   })),
+  // At home they get what they have already, so whoever's asked after this finds them where they were.
+  setTeaching: everywhere(CLASS_KEEPERS, (place, { home, staffId }) => {
+    const { classId, classSubjectId, schoolId } = place.schoolId === home.schoolId ? home : place;
+
+    return { personId: staffId("mathTeacher"), places: [{ classId, classSubjectId }], schoolId };
+  }),
   setYearCurriculum: everywhere(PRINCIPAL, ({ yearId }) => ({
     curriculum: null,
     grades: ["6"],

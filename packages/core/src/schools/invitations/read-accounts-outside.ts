@@ -21,3 +21,9 @@ export async function readAccountsOutside({
 
   return new Map(users.map((user) => [user.id, user]));
 }
+
+/** The account an address has, whatever school it's in. */
+export async function findAccountId(email: string): Promise<string | null> {
+  const user = await db.query.users.findFirst({ columns: { id: true }, where: { email } });
+  return user?.id ?? null;
+}

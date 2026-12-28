@@ -9,7 +9,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type ClassChoice } from "./give-role";
 import { RoleAreas } from "./role-areas";
 import { RolePeople } from "./role-people";
 import { type SeenRole } from "./role-table";
@@ -23,20 +22,16 @@ function isSame(first: RoleAccess, second: RoleAccess): boolean {
 /** One role: who has it, and everything it sees and changes. */
 export function RoleScreen({
   canChange,
-  classes,
   marks,
   own,
   role,
   schoolId,
-  title,
 }: {
   canChange: boolean;
-  classes: readonly ClassChoice[];
   marks: string;
   own: RoleAccess;
   role: SeenRole;
   schoolId: string;
-  title: string;
 }) {
   const t = useExtracted();
   const router = useRouter();
@@ -74,14 +69,7 @@ export function RoleScreen({
 
   return (
     <>
-      <RolePeople
-        canChange={canChange}
-        canGive={role.role !== "townOffice"}
-        classes={classes}
-        role={role}
-        schoolId={schoolId}
-        title={title}
-      />
+      <RolePeople role={role} />
       <RoleAreas
         access={access}
         marks={marks}

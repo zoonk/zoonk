@@ -6,11 +6,13 @@ import { type WorldPlace } from "./school-world";
 const LEADS = ["coordinator", "principal"] as const;
 const TEACHES = ["homeroom", "mathTeacher", "substitute"] as const;
 const PLANS = [...LEADS, ...TEACHES] as const;
+/** What's math's names its own teacher, so whoever has the rest of the class isn't here (teaching.test.ts). */
+const PLANS_MATH = [...LEADS, "mathTeacher", "substitute"] as const;
 const SEES_CLASSES = [...PLANS, "counselor", "helper", "office", "townOffice"] as const;
 
 /** One planned class, for whoever teaches it and whoever looks after the school's classes. */
 const onPlan = {
-  can: PLANS,
+  can: PLANS_MATH,
   canElsewhere: LEADS,
   input: ({ sessionId }: WorldPlace) => ({ sessionId }),
 };
@@ -36,7 +38,7 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   askOwnLessonAgain: {
-    can: PLANS,
+    can: PLANS_MATH,
     canElsewhere: LEADS,
     input: ({ classSubjectId, ownLessonId }) => ({ classSubjectId, lessonId: ownLessonId }),
   },
@@ -49,7 +51,7 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ sessionId }) => ({ links: [], planId: randomUUID(), revision: 0, sessionId }),
   },
   keepOwnLessons: {
-    can: PLANS,
+    can: PLANS_MATH,
     canElsewhere: LEADS,
     input: ({ classSubjectId }) => ({
       classSubjectId,
@@ -98,7 +100,7 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   removePlan: { ...onPlan, input: ({ sessionId }) => ({ itemId: randomUUID(), sessionId }) },
   savePlans: {
-    can: PLANS,
+    can: PLANS_MATH,
     canElsewhere: LEADS,
     input: ({ classSubjectId }) => ({
       classSubjectId,
@@ -107,23 +109,23 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   seeClassToPlan: {
-    can: PLANS,
+    can: PLANS_MATH,
     canElsewhere: LEADS,
     input: ({ classSubjectId }) => ({ classSubjectId, gradeKey: null }),
   },
   seePlan: { ...onPlan },
   seeStanding: {
-    can: [...PLANS, "counselor"],
+    can: [...PLANS_MATH, "counselor"],
     canElsewhere: [...LEADS, "counselor"],
     input: ({ classSubjectId }) => ({ classSubjectId, skillIds: [] }),
   },
   seeWithoutNames: {
-    can: PLANS,
+    can: PLANS_MATH,
     canElsewhere: LEADS,
     input: ({ classSubjectId }) => ({ classSubjectId, message: "Step 2 is wrong" }),
   },
   sendPlans: {
-    can: PLANS,
+    can: PLANS_MATH,
     canElsewhere: LEADS,
     input: ({ classSubjectId, sessionId }) => ({ classSubjectId, sessionIds: [sessionId] }),
   },

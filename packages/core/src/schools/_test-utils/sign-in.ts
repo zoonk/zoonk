@@ -5,28 +5,34 @@ import { headers } from "next/headers";
 import { vi } from "vitest";
 import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
 import { getSession } from "../../users/get-session";
-import { recordSecondStep } from "../access/second-step";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import { type SchoolSessionInput, addSchoolSession } from "./school-session";
 
 const FAR = new Date("2099-01-01");
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type Account = Pick<User, "email" | "id" | "name">;
 
-export async function addSession(account: Account): Promise<string> {
+async function addSession(account: Account, at: Date): Promise<string> {
   const session = foundRow(
     await db
       .insert(tables.sessions)
-      .values({ expiresAt: FAR, token: randomUUID(), userId: account.id })
+      .values({ createdAt: at, expiresAt: FAR, token: randomUUID(), userId: account.id })
       .returning(),
   );
 
   return session.id;
 }
 
-/** Signs in as an account whose session row is really there, since schools read it fresh. */
-export async function signInToSchool(account: Account): Promise<string> {
-  const sessionId = await addSession(account);
+/**
+ * Signs in as an account whose session row is really there, since schools read it fresh. They logged in
+ * yesterday unless it says when, so what asks for the second step does.
+ */
+export async function signInToSchool(
+  account: Account,
+  at = new Date(Date.now() - DAY_MS),
+): Promise<string> {
+  const sessionId = await addSession(account, at);
   vi.mocked(headers).mockResolvedValue(new Headers());
   mockAccountSession({ sessionId, user: account });
   return sessionId;
@@ -69,12 +75,11 @@ export function asSomeone<T>(identity: Identity, run: () => Promise<T>): Promise
 }
 
 export async function identifyAccount(account: Account): Promise<Identity> {
-  const sessionId = await addSession(account);
-  await recordSecondStep({ sessionId, userId: account.id });
+  const sessionId = await addSession(account, new Date());
   return { account, request: new Headers(), sessionId };
 }
 
-/** Runs as an account past its second step, beside anybody else. */
+/** Runs as an account that just logged in, beside anybody else. */
 export async function asAccount<T>(account: Account, run: () => Promise<T>): Promise<T> {
   return asSomeone(await identifyAccount(account), run);
 }

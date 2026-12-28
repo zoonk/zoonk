@@ -1,19 +1,29 @@
 import "server-only";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 
+/** How long a proof that it's them lasts, on the session it was given to. */
 const SECOND_STEP_MS = 12 * 60 * 60 * 1000;
 
 function getIdentifier(sessionId: string): string {
   return `school-second-step:${sessionId}`;
 }
 
+/** Logging in is a proof too, so whoever just did isn't asked for another code minutes later. */
 export async function hasSecondStep(sessionId: string): Promise<boolean> {
-  const step = await db.query.verifications.findFirst({
-    columns: { id: true },
-    where: { expiresAt: { gt: new Date() }, identifier: getIdentifier(sessionId) },
-  });
+  const now = Date.now();
 
-  return step !== undefined;
+  const [login, step] = await Promise.all([
+    db.query.sessions.findFirst({
+      columns: { id: true },
+      where: { createdAt: { gt: new Date(now - SECOND_STEP_MS) }, id: sessionId },
+    }),
+    db.query.verifications.findFirst({
+      columns: { id: true },
+      where: { expiresAt: { gt: new Date(now) }, identifier: getIdentifier(sessionId) },
+    }),
+  ]);
+
+  return login !== undefined || step !== undefined;
 }
 
 /** After a passkey or a code by email was checked for this very session. */

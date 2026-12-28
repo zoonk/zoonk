@@ -4,7 +4,8 @@ import { getOwnTestId } from "./own-work";
 
 const OWN = { can: ["student"], canElsewhere: [] } as const;
 const LEADS = ["coordinator", "principal"] as const;
-const GIVES = [...LEADS, "homeroom", "mathTeacher"] as const;
+/** What's math's names its own teacher, so whoever has the rest of the class isn't here (teaching.test.ts). */
+const GIVES = [...LEADS, "mathTeacher"] as const;
 const SEES_WORK = [...GIVES, "substitute"] as const;
 
 /** Whoever gave it, and neither a colleague of the same class nor who leads the school. */
@@ -76,8 +77,8 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   listOwnTests: { ...GAVE_IT, input: () => ({}), shows: getOwnTestId },
   listTestsByNumber: {
-    can: SEES_WORK,
-    canElsewhere: SEES_WORK,
+    can: [...SEES_WORK, "homeroom"],
+    canElsewhere: [...SEES_WORK, "homeroom"],
     input: ({ schoolId }) => ({ number: 1, schoolId }),
   },
   rereadSheet: {

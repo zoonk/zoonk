@@ -3,7 +3,6 @@ import { RoleScreen } from "@/components/roles/role-screen";
 import { RoleTitle } from "@/components/roles/role-title";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassChoices } from "@zoonk/core/schools/people/get-people";
 import { getRoles } from "@zoonk/core/schools/roles/get-access";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
@@ -24,12 +23,11 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Role({ params, school }: Pick<Props, "params"> & { school: MySchool }) {
   const language = await getAppLocale();
 
-  const [t, { role: key }, words, answer, classes] = await Promise.all([
+  const [t, { role: key }, words, answer] = await Promise.all([
     getExtracted(),
     params,
     getSchoolWords({ language, schoolId: school.id }),
     getRoles({ schoolId: school.id }),
-    getClassChoices({ schoolId: school.id }),
   ]);
 
   const { canChange, own, roles } = readyOrMissing(answer);
@@ -46,13 +44,11 @@ async function Role({ params, school }: Pick<Props, "params"> & { school: MyScho
     >
       <RoleScreen
         canChange={canChange}
-        classes={classes.status === "ready" ? classes.data : []}
         key={`${school.id}-${role.role}-${JSON.stringify(role.access)}`}
         marks={words?.marks ?? ""}
         own={own}
         role={role}
         schoolId={school.id}
-        title={t("Add someone")}
       />
     </SettingsPage>
   );

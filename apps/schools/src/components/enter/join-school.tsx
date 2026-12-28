@@ -13,14 +13,15 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
+import { Entering } from "./entering";
 import { InvitationCard } from "./invitation-card";
 import { LetterCode } from "./letter-code";
+import { SchoolDoor } from "./school-door";
 
 export type JoinProblem =
   | "ended"
@@ -137,21 +138,23 @@ function LogInFirst() {
   );
 }
 
-function AlreadyIn({ invitation: { school } }: { invitation: SeenInvitation }) {
+function AlreadyIn({ invitation: { person, school } }: { invitation: SeenInvitation }) {
   const t = useExtracted();
 
   return (
-    <StepPage
-      bar={
-        <BottomBar>
-          <BottomBarActions>
-            <EnterLink href="/today">{t("Open")}</EnterLink>
-          </BottomBarActions>
-        </BottomBar>
+    <SchoolDoor
+      actions={
+        <EnterLink href="/today" size="lg">
+          {t("Open")}
+        </EnterLink>
       }
       school={school}
-      title={t("You’re already in")}
-    />
+    >
+      <div className="flex flex-col gap-1">
+        <p className="text-lg font-medium text-balance wrap-anywhere">{person}</p>
+        <p className="text-muted-foreground text-sm">{t("You’re already in")}</p>
+      </div>
+    </SchoolDoor>
   );
 }
 
@@ -225,13 +228,7 @@ function JoinFlow() {
 
 function Looking() {
   const t = useExtracted();
-
-  return (
-    <main className="flex min-h-dvh items-center justify-center" role="status">
-      <Spinner aria-hidden="true" className="size-10" />
-      <span className="sr-only">{t("Opening your invitation")}</span>
-    </main>
-  );
+  return <Entering label={t("Opening your invitation")} />;
 }
 
 /** Someone invited on paper or by email. It opens on who they are and where, before anything is saved. */

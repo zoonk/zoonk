@@ -6,7 +6,7 @@ import { seeStaffToInvite } from "./invite";
 import { type JoinAsk, listJoinAsks } from "./join-asks";
 
 type Listed = z.output<typeof seeStaffToInvite.output>[number];
-type Alike = Pick<Listed, "classNames" | "emails" | "name" | "personId" | "roles">;
+type Alike = Pick<Listed, "emails" | "jobs" | "name" | "personId">;
 
 export type WhoAsked = JoinAsk & {
   /**

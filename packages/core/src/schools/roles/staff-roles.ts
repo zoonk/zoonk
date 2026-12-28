@@ -7,8 +7,10 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { NAME_PARTS, getFullName } from "../day/shown-name";
+import { stopKeys } from "../keys/live-keys";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { inClassFrom } from "../people/enroll";
+import { type JobPlace, findPlaces, jobPlacesSchema } from "./job-places";
 import { type RoleReach, TOWN_ROLE, getSchoolRole, listSchoolRoles } from "./role-list";
 import {
   type May,
@@ -21,12 +23,12 @@ import {
 
 const MAX_NAME = 120;
 
-type GivenFor = { classId: string | null; studentId: string | null };
+type GivenFor = { places: readonly JobPlace[]; studentId: string | null };
 
-/** A role goes to a class, a student or the school, as it says, and to one that's really there. */
-async function findReach({
+/** A role goes to classes and subjects, a student or the school, as it says, and to ones that are really there. */
+async function findReaches({
   db,
-  givenFor: { classId, studentId },
+  givenFor: { places, studentId },
   reach,
 }: {
   db: SchoolsDb;
@@ -34,28 +36,28 @@ async function findReach({
   reach: RoleReach;
 }) {
   if (reach === "school") {
-    return { reach: "school" as const };
+    return [{ reach: "school" as const }];
   }
 
   if (reach === "classes") {
-    const found = classId && (await db.query.schoolClasses.findFirst({ where: { id: classId } }));
-    return found ? { classId: found.id, reach: "schoolClass" as const } : refuse("noClass");
+    return findPlaces({ db, places });
   }
 
   const child =
     studentId &&
     (await db.$count(tables.enrollments, eq(tables.enrollments.personId, studentId))) > 0;
 
-  return child ? { reach: "student" as const, studentId } : refuse("noStudent");
+  return child ? [{ reach: "student" as const, studentId }] : refuse("noStudent");
 }
 
 const giveRoleInput = z.strictObject({
-  classId: uuidSchema().nullable(),
   /** The last day they have it. It ends by itself after it. */
   endsOn: z.iso.date().nullable().default(null),
+  /** The classes and subjects it's for, when it's for some. */
+  places: jobPlacesSchema.default([]),
   role: z.string(),
   schoolId: uuidSchema(),
-  studentId: uuidSchema().nullable(),
+  studentId: uuidSchema().nullable().default(null),
   who: z.union([
     z.strictObject({ personId: uuidSchema() }),
     z.strictObject({
@@ -75,7 +77,7 @@ type Given = {
 /** For a change that gives a role as part of something else, with everything that keeps one from being given. */
 export async function giveRoleTo(
   { db, mayUntil, now, school }: Given,
-  { classId, endsOn, role, studentId, who }: z.output<typeof giveRoleInput>,
+  { endsOn, places, role, studentId, who }: z.output<typeof giveRoleInput>,
 ) {
   if (endsOn && endsOn < getIsoDay({ now, timeZone: school.timeZone })) {
     return refuse("pastDay");
@@ -102,7 +104,8 @@ export async function giveRoleTo(
 
   mustNotGiveMore({ after: shape.access, may, role });
 
-  const reach = await findReach({ db, givenFor: { classId, studentId }, reach: shape.reach });
+  const givenFor = { places, studentId };
+  const reaches = await findReaches({ db, givenFor, reach: shape.reach });
 
   const person =
     "personId" in who
@@ -133,32 +136,41 @@ export async function giveRoleTo(
     return refuse(isStudent ? "isStudent" : "notFound");
   }
 
-  const row = { personId: person.id, role, ...reach } satisfies Filter<"schoolRoles">;
+  const given = [];
 
-  // Given again, it's the same role with the last day said now, or with none.
-  const had = await db.query.schoolRoles.findFirst({ where: { ...row, ...liveRole(now) } });
+  for (const reach of reaches) {
+    const row = { personId: person.id, role, ...reach } satisfies Filter<"schoolRoles">;
 
-  const given = foundRow(
-    had
-      ? await db
-          .update(tables.schoolRoles)
-          .set({ endsAt })
-          .where(eq(tables.schoolRoles.id, had.id))
-          .returning()
-      : await db
-          .insert(tables.schoolRoles)
-          .values({ ...row, endsAt, startsAt: now })
-          .returning(),
-  );
+    // Given again, it's the same role with the last day said now, or with none.
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    const had = await db.query.schoolRoles.findFirst({ where: { ...row, ...liveRole(now) } });
 
-  if (had && endsAt) {
+    given.push(
+      foundRow(
+        had
+          ? // oxlint-disable-next-line no-await-in-loop -- The same.
+            await db
+              .update(tables.schoolRoles)
+              .set({ endsAt })
+              .where(eq(tables.schoolRoles.id, had.id))
+              .returning()
+          : // oxlint-disable-next-line no-await-in-loop -- The same.
+            await db
+              .insert(tables.schoolRoles)
+              .values({ ...row, endsAt, startsAt: now })
+              .returning(),
+      ),
+    );
+  }
+
+  if (endsAt) {
     await mustKeepSomeone({ db, now, school: held });
   }
 
   return {
     after: { lastDay: endsOn, person: getFullName(person), role: shape.name ?? role },
     before: { lastDay: null, person: null, role: null },
-    output: { personId: person.id, roleId: given.id },
+    output: { personId: person.id, roleIds: given.map(({ id }) => id) },
   };
 }
 
@@ -168,7 +180,7 @@ export const giveRole = defineSchoolChange({
   area: "roles",
   input: giveRoleInput,
   name: "giveRole",
-  output: z.object({ personId: z.string(), roleId: z.string() }),
+  output: z.object({ personId: z.string(), roleIds: z.array(z.string()) }),
   run: (given, asked) => giveRoleTo(given, asked),
   target: ({ schoolId }) => ({ school: schoolId }),
 });
@@ -207,6 +219,47 @@ export const endRole = defineSchoolChange({
     return {
       after: { person: getFullName(role.person), role: null },
       before: { person: getFullName(role.person), role: name },
+      output: {},
+    };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});
+
+/** Ends all that one of the staff does here. What they did stays theirs in the record, and their code opens nothing. */
+export const leaveStaff = defineSchoolChange({
+  alsoChanges: ["classes", "people"],
+  area: "roles",
+  input: z.strictObject({ personId: uuidSchema(), schoolId: uuidSchema() }),
+  name: "leaveStaff",
+  output: z.object({}),
+  run: async ({ db, now, school }, { personId }) => {
+    const held = await holdRoles({ db, school });
+
+    const roles = await db.query.schoolRoles.findMany({
+      where: { ...liveRole(now), personId },
+      with: { person: NAME_PARTS },
+    });
+
+    const [first] = roles;
+
+    if (!first) {
+      return refuse("notFound");
+    }
+
+    await db
+      .update(tables.schoolRoles)
+      .set({ endsAt: now })
+      .where(matching.schoolRoles({ id: { in: roles.map(({ id }) => id) } }));
+
+    await mustKeepSomeone({ db, now, school: held });
+    await stopKeys({ db, kind: "invitation", now, owner: { personId } });
+
+    const person = getFullName(first.person);
+    const names = roles.map(({ role }) => getSchoolRole({ role, school: held }).name ?? role);
+
+    return {
+      after: { person, role: null },
+      before: { person, role: [...new Set(names)].join(", ") },
       output: {},
     };
   },

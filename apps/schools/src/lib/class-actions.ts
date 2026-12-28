@@ -12,7 +12,11 @@ import {
 } from "@zoonk/core/schools/classes/change-class";
 import { makeClass } from "@zoonk/core/schools/classes/make-class";
 import { addNamedSubject } from "@zoonk/core/schools/classes/own-subjects";
-import { setClassTeacher, setSubjectTeacher } from "@zoonk/core/schools/classes/teachers";
+import {
+  setClassTeacher,
+  setSubjectTeacher,
+  setTeaching,
+} from "@zoonk/core/schools/classes/teachers";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
 
@@ -50,6 +54,10 @@ export async function setClassTeacherAction(
   sent: Unchecked<z.input<typeof setClassTeacher.input>>,
 ) {
   return runChange(setClassTeacher, sent);
+}
+
+export async function setTeachingAction(sent: Unchecked<z.input<typeof setTeaching.input>>) {
+  return runChange(setTeaching, sent);
 }
 
 const MOST_GRADES = 30;

@@ -34,13 +34,7 @@ async function openTyped(account: Account, name = "Oak School") {
   const add = async (givenName = "Dear customer") => {
     const { personId } = await ready(
       act(() =>
-        changeSchool(giveRole, {
-          classId: null,
-          role: "counselor",
-          schoolId,
-          studentId: null,
-          who: { familyName: "", givenName },
-        }),
+        changeSchool(giveRole, { role: "counselor", schoolId, who: { familyName: "", givenName } }),
       ),
     );
 

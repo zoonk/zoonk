@@ -97,7 +97,6 @@ describe("who sees what in a school", () => {
     const give = (studentId: string | null) =>
       world.as("principal", () =>
         changeSchool(giveRole, {
-          classId: null,
           role,
           schoolId,
           studentId,
@@ -142,10 +141,8 @@ describe("who sees what in a school", () => {
     await expect(
       world.as("office", () =>
         changeSchool(giveRole, {
-          classId: null,
           role: "principal",
           schoolId,
-          studentId: null,
           who: { personId: world.staffId("office") },
         }),
       ),
@@ -175,13 +172,7 @@ describe("who sees what in a school", () => {
     await recordSecondStep({ sessionId, userId: account.id });
 
     await expect(
-      changeSchool(giveRole, {
-        classId: null,
-        role: "townOffice",
-        schoolId: townId,
-        studentId: null,
-        who: { personId },
-      }),
+      changeSchool(giveRole, { role: "townOffice", schoolId: townId, who: { personId } }),
     ).resolves.toStrictEqual({ reason: "notYours", status: "refused" });
 
     // Somebody our team gave it to, who hasn't signed in yet.
@@ -243,10 +234,8 @@ describe("who sees what in a school", () => {
 
     await world.as("principal", () =>
       changeSchool(giveRole, {
-        classId: null,
         role: "principal",
         schoolId,
-        studentId: null,
         who: { personId: world.staffId("coordinator") },
       }),
     );
@@ -272,11 +261,9 @@ describe("who sees what in a school", () => {
     const give = (who: object, endsOn: string | null) =>
       world.as("principal", () =>
         changeSchool(giveRole, {
-          classId: null,
           endsOn,
           role: "office",
           schoolId,
-          studentId: null,
           who: { personId: world.staffId("counselor"), ...who },
         }),
       );
@@ -299,7 +286,8 @@ describe("who sees what in a school", () => {
       );
 
       const people = seen.status === "ready" ? seen.data.people : [];
-      return people.find(({ id }) => id === world.staffId("counselor"))?.about;
+      const counselor = people.find(({ id }) => id === world.staffId("counselor"));
+      return counselor?.jobs.map(({ role }) => role);
     };
 
     await expect(listStaff()).resolves.toContain("office");
@@ -319,11 +307,9 @@ describe("who sees what in a school", () => {
     const give = (persona: "coordinator" | "principal") =>
       world.as("principal", () =>
         changeSchool(giveRole, {
-          classId: null,
           endsOn,
           role: "principal",
           schoolId,
-          studentId: null,
           who: { personId: world.staffId(persona) },
         }),
       );
@@ -345,11 +331,10 @@ describe("who sees what in a school", () => {
     const give = (as: Persona, endsOn: string | null, role = "principal") =>
       world.as(as, () =>
         changeSchool(giveRole, {
-          classId: role === "teacher" ? classId : null,
           endsOn,
+          places: role === "teacher" ? [{ classId, classSubjectId: null }] : [],
           role,
           schoolId,
-          studentId: null,
           who: { personId: world.staffId("coordinator") },
         }),
       );

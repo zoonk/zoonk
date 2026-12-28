@@ -4,7 +4,8 @@ import { type CapabilityCase } from "./capability-cases";
 /** A student's own, and nobody else's: not a teacher, a parent or the principal. */
 const OWN = { can: ["student"], canElsewhere: [] } as const;
 
-const GIVES = ["coordinator", "homeroom", "mathTeacher", "principal"] as const;
+/** What's math's names its own teacher, so whoever has the rest of the class isn't here (teaching.test.ts). */
+const GIVES = ["coordinator", "mathTeacher", "principal"] as const;
 const LEADS = ["coordinator", "principal"] as const;
 
 /** Writing and reading aloud, asked about the world's lesson, which refuses what isn't for one. */
@@ -34,7 +35,7 @@ export const WRITING_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ given: { assignmentId } }) => ({ assignmentId }),
   },
   seeClassStages: {
-    can: [...GIVES, "substitute"],
+    can: [...GIVES, "homeroom", "substitute"],
     canElsewhere: LEADS,
     input: ({ classId }) => ({ classId }),
   },
@@ -57,7 +58,7 @@ export const WRITING_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ personId }) => ({ personId }),
   },
   seeWritingRoad: {
-    can: [...GIVES, "substitute"],
+    can: [...GIVES, "homeroom", "substitute"],
     canElsewhere: LEADS,
     input: ({ personId }) => ({ personId }),
   },

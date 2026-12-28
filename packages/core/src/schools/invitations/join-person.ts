@@ -26,21 +26,27 @@ export async function getAdult(): Promise<Adult | null> {
 const toNameKey = ({ familyName, givenName }: { familyName: string | null; givenName: string }) =>
   toSchoolSearch(givenName, familyName);
 
+async function getProvenAddress(): Promise<string | null> {
+  const session = await getSession();
+  return session?.user.emailVerified ? session.user.email.toLowerCase() : null;
+}
+
 /** Whether the school wrote this account's own address on the invited record. Paper and links get into other hands. */
 export async function isWrittenAsThem({
+  address: proven = null,
   db,
   personId,
 }: {
+  /** The one they just proved is theirs, when it isn't the account's that's signed in. */
+  address?: string | null;
   db: SchoolsDb;
   personId: string;
 }): Promise<boolean> {
-  const session = await getSession();
+  const address = proven ?? (await getProvenAddress());
 
-  if (!session?.user.emailVerified) {
+  if (!address) {
     return false;
   }
-
-  const address = session.user.email.toLowerCase();
 
   const where = {
     address,

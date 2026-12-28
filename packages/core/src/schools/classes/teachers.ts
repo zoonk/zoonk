@@ -11,6 +11,7 @@ import {
 import { type SchoolsDb } from "../access/in-schools";
 import { getRoleAccess } from "../access/roles";
 import { type SchoolFacts } from "../access/school-facts";
+import { findPlaces, jobPlacesSchema } from "../roles/job-places";
 import { liveRole } from "../roles/role-rules";
 
 export const teacherSchema = z.object({
@@ -45,12 +46,32 @@ export const listTeachers = defineSchoolRead({
 
 type Given = { actor: SchoolActor; db: SchoolsDb; school: SchoolFacts };
 
+type ToSomeone = Given & { now: Date; personId: string | null };
+
 /** By the role they keep classes with. Another of theirs may be for one subject, and this may be a whole class. */
 function mayMark({ actor, school }: Pick<Given, "actor" | "school">): boolean {
   return (
     actor.isLasting &&
     getRoleAccess({ role: actor.role, roles: school.settings.roles }).marks === "change"
   );
+}
+
+/** Whoever keeps the classes gives them to others. Marking one's own takes someone who may mark for good. */
+async function mustBeAbleToTeach({ actor, db, now, personId, school }: ToSomeone): Promise<void> {
+  if (personId === actor.personId && !mayMark({ actor, school })) {
+    refuse("notYourself");
+  }
+
+  const works =
+    personId === null ||
+    (await db.query.schoolRoles.findFirst({
+      columns: { id: true },
+      where: { ...liveRole(now), personId },
+    }));
+
+  if (!works) {
+    refuse("notFound");
+  }
 }
 
 type Place =
@@ -75,21 +96,7 @@ async function handOver({
   // Whoever we waited for began after this change did.
   const now = new Date();
 
-  // Whoever keeps the classes gives them to others. Marking one's own takes someone who may mark for good.
-  if (personId === actor.personId && !mayMark({ actor, school })) {
-    return refuse("notYourself");
-  }
-
-  if (personId) {
-    const works = await db.query.schoolRoles.findFirst({
-      columns: { id: true },
-      where: { ...liveRole(now), personId },
-    });
-
-    if (!works) {
-      return refuse("notFound");
-    }
-  }
+  await mustBeAbleToTeach({ actor, db, now, personId, school });
 
   const before = await db.query.schoolRoles.findMany({
     columns: { endsAt: true, id: true, personId: true },
@@ -164,4 +171,55 @@ export const setSubjectTeacher = defineSchoolChange({
       school,
     }),
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});
+
+function toKey(place: { classId?: string | null; classSubjectId?: string | null }) {
+  return place.classSubjectId ?? place.classId;
+}
+
+/** All that one of the staff teaches, in place of what they had. Whoever teaches a subject with them stays in it. */
+export const setTeaching = defineSchoolChange({
+  alsoChanges: ["roles", "people"],
+  area: "classes",
+  input: z.strictObject({
+    personId: uuidSchema(),
+    places: jobPlacesSchema.min(1),
+    schoolId: uuidSchema(),
+  }),
+  name: "setTeaching",
+  output: z.object({}),
+  run: async ({ actor, db, now, school }, { personId: teacherId, places }) => {
+    await mustBeAbleToTeach({ actor, db, now, personId: teacherId, school });
+    const wanted = await findPlaces({ db, places });
+
+    const had = await db.query.schoolRoles.findMany({
+      columns: { classId: true, classSubjectId: true, id: true },
+      where: { ...liveRole(now), personId: teacherId, role: TEACHER },
+    });
+
+    const next = new Set(wanted.map((place) => toKey(place)));
+    const kept = new Set(had.map((place) => toKey(place)));
+    const ended = had.filter((place) => !next.has(toKey(place))).map(({ id }) => id);
+    const added = wanted.filter((place) => !kept.has(toKey(place)));
+
+    await db
+      .update(tables.schoolRoles)
+      .set({ endsAt: now })
+      .where(matching.schoolRoles({ id: { in: ended } }));
+
+    if (added.length > 0) {
+      await db
+        .insert(tables.schoolRoles)
+        .values(
+          added.map((place) => ({ ...place, personId: teacherId, role: TEACHER, startsAt: now })),
+        );
+    }
+
+    return {
+      after: { places: wanted.length, teacherId },
+      before: { places: had.length, teacherId },
+      output: {},
+    };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
 });

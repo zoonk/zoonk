@@ -1,15 +1,14 @@
 import { SchoolOnly } from "@/components/app/school-only";
-import { AddStaff } from "@/components/invite/add-staff";
 import { AskedToJoin } from "@/components/invite/asked-to-join";
 import { EveryoneIsIn } from "@/components/invite/everyone-is-in";
 import { InviteFamilies } from "@/components/invite/invite-families";
 import { InviteStaff } from "@/components/invite/invite-staff";
-import { type ClassChoice } from "@/components/roles/give-role";
 import { type getCurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getTeachingChoices } from "@zoonk/core/schools/classes/get-classes";
 import { getJoinAsks } from "@zoonk/core/schools/invitations/get-join-asks";
-import { getClassChoices, getPeople } from "@zoonk/core/schools/people/get-people";
+import { getClassChoices } from "@zoonk/core/schools/people/get-people";
 import {
   getFamiliesToInvite,
   getRoles,
@@ -17,10 +16,11 @@ import {
 } from "@zoonk/core/schools/roles/get-access";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/people/invite">;
@@ -31,22 +31,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Invite people") };
 }
 
-async function Asked({
-  askedId,
-  classes,
-  schoolId,
-}: {
-  askedId: string | undefined;
-  classes: readonly ClassChoice[];
-  schoolId: string;
-}) {
-  const [asks, roles] = await Promise.all([getJoinAsks({ schoolId }), getRoles({ schoolId })]);
+async function Asked({ askedId, schoolId }: { askedId: string | undefined; schoolId: string }) {
+  const [asks, choices, roles] = await Promise.all([
+    getJoinAsks({ schoolId }),
+    getTeachingChoices({ schoolId }),
+    getRoles({ schoolId }),
+  ]);
 
   return asks.length > 0 && roles.status === "ready" ? (
     <AskedToJoin
       askedId={askedId}
       asks={asks}
-      classes={classes}
+      choices={choices.status === "ready" ? choices.data.classes : []}
       // Who helps one student is given from that student.
       jobs={roles.data.roles.filter(({ reach }) => reach !== "students")}
       key={askedId}
@@ -55,28 +51,14 @@ async function Asked({
   ) : null;
 }
 
-async function Staff({ classes, school }: { classes: readonly ClassChoice[]; school: MySchool }) {
-  const { id: schoolId } = school;
+/** Everyone on the staff who can't get in yet, such as after a list of forty teachers. */
+async function Staff({ school }: { school: MySchool }) {
+  const staff = readyOrMissing(await getStaffToInvite({ schoolId: school.id }));
 
-  const [staff, seen, everyone] = await Promise.all([
-    getStaffToInvite({ schoolId }).then(readyOrMissing),
-    getRoles({ schoolId }).then(readyOrMissing),
-    getPeople({ kind: "staff", query: "", schoolId, skip: 0 }).then(readyOrMissing),
-  ]);
-
-  return (
-    <InviteStaff
-      hasOthers={everyone.counts.staff > 1}
-      school={school}
-      schoolId={schoolId}
-      staff={staff}
-    >
-      <AddStaff
-        classes={classes}
-        roles={seen.roles.map(({ name, reach, role }) => ({ name, reach, role }))}
-        schoolId={schoolId}
-      />
-    </InviteStaff>
+  return staff.length > 0 ? (
+    <InviteStaff school={school} schoolId={school.id} staff={staff} />
+  ) : (
+    <EveryoneIsIn />
   );
 }
 
@@ -104,59 +86,68 @@ async function Families({
   );
 }
 
-/** The staff for whoever gives roles, and each class's families for whoever keeps them. */
+async function FamiliesByClass({
+  classId,
+  school,
+}: {
+  classId: string | undefined;
+  school: MySchool;
+}) {
+  const [t, found] = await Promise.all([getExtracted(), getClassChoices({ schoolId: school.id })]);
+  const classes = found.status === "ready" ? found.data : [];
+  const current = classes.find(({ id }) => id === classId) ?? classes[0];
+
+  return current ? (
+    <>
+      {classes.length > 1 && (
+        <PageTabs label={t("Who to invite")}>
+          {classes.map(({ id, name }) => (
+            <PageTab current={id === current.id} href={`/people/invite?class=${id}`} key={id}>
+              {name}
+            </PageTab>
+          ))}
+        </PageTabs>
+      )}
+      <Families classId={current.id} className={current.name} school={school} />
+    </>
+  ) : (
+    <EveryoneIsIn />
+  );
+}
+
+const isForFamilies = (params: Awaited<Props["searchParams"]>) =>
+  params.for === "families" || params.class !== undefined;
+
+/** The staff for whoever gives jobs, or each class's families for whoever keeps them. */
 async function Invite({
   areas,
   school,
   searchParams,
 }: Pick<Props, "searchParams"> & { areas: Areas; school: MySchool }) {
-  const [t, params, found] = await Promise.all([
-    getExtracted(),
-    searchParams,
-    getClassChoices({ schoolId: school.id }),
-  ]);
+  const params = await searchParams;
 
   const canInviteFamilies =
-    areas.contacts === "change" &&
-    school.keepsRecords &&
-    school.hasFamilies &&
-    found.status === "ready";
+    areas.contacts === "change" && school.keepsRecords && school.hasFamilies;
 
-  const classes = canInviteFamilies ? found.data : [];
-  const canInviteStaff = areas.roles === "change";
-  const asked = classes.find(({ id }) => id === params.class);
-  const current = asked ?? (canInviteStaff ? undefined : classes[0]);
+  if (canInviteFamilies && (isForFamilies(params) || areas.roles !== "change")) {
+    return <FamiliesByClass classId={readId(params.class)} school={school} />;
+  }
+
+  if (areas.roles !== "change") {
+    notFound();
+  }
 
   return (
     <>
-      {classes.length > 0 && (
-        <PageTabs label={t("Who to invite")}>
-          {canInviteStaff && (
-            <PageTab current={!current} href="/people/invite">
-              {t("Staff")}
-            </PageTab>
-          )}
-          {classes.map(({ id, name }) => (
-            <PageTab current={id === current?.id} href={`/people/invite?class=${id}`} key={id}>
-              {t("Families of {className}", { className: name })}
-            </PageTab>
-          ))}
-        </PageTabs>
-      )}
-      {current ? (
-        <Families classId={current.id} className={current.name} school={school} />
-      ) : (
-        <>
-          <Asked
-            askedId={readId(params.ask)}
-            classes={found.status === "ready" ? found.data : []}
-            schoolId={school.id}
-          />
-          <Staff classes={found.status === "ready" ? found.data : []} school={school} />
-        </>
-      )}
+      <Asked askedId={readId(params.ask)} schoolId={school.id} />
+      <Staff school={school} />
     </>
   );
+}
+
+async function Title({ searchParams }: Pick<Props, "searchParams">) {
+  const [t, params] = await Promise.all([getExtracted(), searchParams]);
+  return isForFamilies(params) ? t("Invite families") : t("Invite staff");
 }
 
 export default async function InvitePage({ searchParams }: Props) {
@@ -164,9 +155,13 @@ export default async function InvitePage({ searchParams }: Props) {
 
   return (
     <PlaceChildPage
-      back={{ href: "/people", label: t({ id: "schoolPeople", message: "People" }) }}
+      back={{ href: "/people?show=staff", label: t({ id: "schoolPeople", message: "People" }) }}
       measure="column"
-      title={t("Invite people")}
+      title={
+        <Suspense fallback={<PendingTitle />}>
+          <Title searchParams={searchParams} />
+        </Suspense>
+      }
     >
       <Suspense fallback={<Skeleton className="h-40 w-full rounded-lg" />}>
         <SchoolOnly

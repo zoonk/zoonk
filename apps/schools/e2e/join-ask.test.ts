@@ -23,6 +23,14 @@ test("somebody who asks to join is one press from their invitation on Today", as
   const sheet = page.getByRole("dialog", { name: "Max Stray" });
 
   await expect(sheet.getByText(asked.email)).toBeVisible();
-  await expect(sheet.getByRole("combobox", { name: "Works here as" })).toHaveValue("teacher");
-  await expect(sheet.getByRole("button", { name: "Invite" })).toBeEnabled();
+  await expect(sheet.getByRole("combobox", { name: "What do they do?" })).toHaveValue("teacher");
+
+  // A teacher has a subject before they're invited, so nobody gets every subject by accident.
+  const invite = sheet.getByRole("button", { name: "Invite" });
+
+  await expect(invite).toBeDisabled();
+
+  await sheet.getByRole("combobox", { name: "Subject" }).selectOption({ label: "Mathematics" });
+
+  await expect(invite).toBeEnabled();
 });

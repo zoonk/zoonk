@@ -1,12 +1,13 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
-import { ClassSelect } from "@/components/people/class-select";
 import { useRoleName } from "@/components/people/role-name";
-import { type ClassChoice } from "@/components/roles/give-role";
+import { useJobWords } from "@/components/people/use-job-words";
+import { JobFields, useJob } from "@/components/roles/job-fields";
 import { useRoleProblems } from "@/components/roles/use-role-problems";
 import { inviteWhoAskedAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
+import { type TeachingChoice } from "@zoonk/core/schools/classes/teaching-choices";
 import { type WhoAsked } from "@zoonk/core/schools/invitations/get-join-asks";
 import { type inviteWhoAskedInput } from "@zoonk/core/schools/invitations/invite-who-asked";
 import { isUnwritten } from "@zoonk/core/schools/invitations/is-unwritten";
@@ -24,7 +25,6 @@ type Alike = WhoAsked["alike"][number];
 
 export type JobChoice = { name: string | null; reach: RoleReach; role: string };
 
-const FIRST_JOB = "teacher";
 const NEW = "new";
 
 function WhoField({
@@ -114,58 +114,24 @@ function KnownEmailField({
   );
 }
 
-function JobField({
-  jobs,
-  onPick,
-  role,
-}: {
-  jobs: readonly JobChoice[];
-  onPick: (role: string) => void;
-  role: string;
-}) {
-  const t = useExtracted();
-  const id = useId();
-  const nameRole = useRoleName();
-
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>
-        {t({ description: "Over someone's jobs at a school.", message: "Works here as" })}
-      </FieldLabel>
-      <NativeSelect id={id} onChange={(event) => onPick(event.target.value)} value={role}>
-        {jobs.map((job) => (
-          <NativeSelectOption key={job.role} value={job.role}>
-            {job.name ?? nameRole(job.role)}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </Field>
-  );
-}
-
 /** Whom they're invited as, or null until enough is picked. */
 function toInvited({
-  classId,
   email,
-  isForClass,
+  job,
   listed,
   ownEmail,
-  role,
   who,
 }: {
-  classId: string;
   /** Where the school knows somebody on its list. */
   email: string;
-  isForClass: boolean;
+  job: ReturnType<typeof useJob>["job"];
   /** Whom the office says they are, when only the name is the same. */
   listed: Alike | undefined;
   ownEmail: string;
-  role: string;
   who: string | null;
 }): z.input<typeof inviteWhoAskedInput>["as"] | null {
   if (who === NEW) {
-    const isPicked = role !== "" && (!isForClass || classId !== "");
-    return isPicked ? { classId: isForClass ? classId : null, role } : null;
+    return job ? { places: job.places, role: job.role } : null;
   }
 
   if (!listed) {
@@ -180,13 +146,13 @@ function toInvited({
 /** Who they are and where the invitation goes are the account's own, unless the school lists somebody by that name. */
 export function InviteWhoAsked({
   ask,
-  classes,
+  choices,
   jobs,
   onClose,
   schoolId,
 }: {
   ask: WhoAsked;
-  classes: readonly ClassChoice[];
+  choices: readonly TeachingChoice[];
   jobs: readonly JobChoice[];
   onClose: () => void;
   schoolId: string;
@@ -195,10 +161,15 @@ export function InviteWhoAsked({
   const nameRole = useRoleName();
   const why = useRoleProblems();
   const { change, pending } = useChange();
-  const first = jobs.find(({ role }) => role === FIRST_JOB) ?? jobs[0];
-  const [role, setRole] = useState(first?.role ?? "");
-  const [classId, setClassId] = useState(classes[0]?.id ?? "");
-  const isForClass = jobs.find((job) => job.role === role)?.reach === "classes";
+
+  const roles = jobs.map(({ name: own, reach, role }) => ({
+    name: own ?? nameRole(role),
+    reach,
+    role,
+  }));
+
+  const state = useJob({ choices, roles });
+  const nameJobs = useJobWords();
   const { alike, email, known, name } = ask;
   // An address the school wrote down says who it is. A name is only what somebody typed.
   const [who, setWho] = useState(known?.personId ?? (alike.length > 0 ? null : NEW));
@@ -206,18 +177,9 @@ export function InviteWhoAsked({
   const listed = known ? undefined : alike.find(({ personId }) => personId === who);
   const listedEmail = typed.trim();
 
-  const invited = toInvited({
-    classId,
-    email: listedEmail,
-    isForClass,
-    listed,
-    ownEmail: email,
-    role,
-    who,
-  });
+  const invited = toInvited({ email: listedEmail, job: state.job, listed, ownEmail: email, who });
 
-  const sayJob = ({ classNames, roles }: Alike) =>
-    [...roles.map((job) => job.name ?? nameRole(job.role)), ...classNames].join(" · ");
+  const sayJob = (one: Alike) => nameJobs(one.jobs).join(", ");
 
   const pickWho = (next: string) => {
     setWho(next);
@@ -266,14 +228,8 @@ export function InviteWhoAsked({
       {listed && (
         <KnownEmailField email={typed} listed={listed} onEmail={setTyped} ownEmail={email} />
       )}
-      {who === NEW && <JobField jobs={jobs} onPick={setRole} role={role} />}
-      {who === NEW && isForClass && (
-        <ClassSelect
-          classes={classes}
-          classId={classId}
-          label={t("Which class?")}
-          onPick={setClassId}
-        />
+      {who === NEW && (
+        <JobFields choices={choices} roles={roles} schoolId={schoolId} state={state} />
       )}
     </FormSheet>
   );

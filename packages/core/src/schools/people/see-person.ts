@@ -13,7 +13,7 @@ import { NAME_PARTS, nameClassmates } from "../day/shown-name";
 import { isForGrownUps } from "../places/grown-ups";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
-import { ROLE_CLASS, getClassName } from "../roles/role-class";
+import { JOB_COLUMNS, jobSchema, nameJobs } from "../roles/jobs";
 import { liveRole } from "../roles/role-rules";
 import { BEGAN } from "./enroll";
 import { toShownName } from "./list-people";
@@ -52,6 +52,8 @@ const personSchema = z.object({
   hasLeft: z.boolean(),
   id: z.string(),
   isJoinedTo: z.string().nullable(),
+  /** What they do here. A teacher has one for each class and subject. */
+  jobs: z.array(jobSchema),
   joined: z.array(z.object({ id: z.string(), name: z.string() })),
   /** False in a practice space, which has first names and no family. */
   keepsRecords: z.boolean(),
@@ -59,7 +61,6 @@ const personSchema = z.object({
   name: z.string(),
   /** Only for whoever may change them. */
   numbers: numbersSchema,
-  roles: z.array(z.object({ className: z.string().nullable(), id: z.string(), role: z.string() })),
   schoolId: z.string(),
 });
 
@@ -118,7 +119,7 @@ export const seePerson = defineSchoolRead({
               with: { schoolClass: { columns: { id: true, name: true, yearId: true } } },
             },
             merged: NAMES,
-            roles: { columns: { id: true, role: true }, where: liveRole(now), with: ROLE_CLASS },
+            roles: { ...JOB_COLUMNS, where: liveRole(now) },
           },
         })
         .then(foundRow),
@@ -165,6 +166,7 @@ export const seePerson = defineSchoolRead({
       hasLeft: why === null || why === "held",
       id: person.id,
       isJoinedTo: person.mergedIntoId,
+      jobs: nameJobs(person.roles, school).get(personId) ?? [],
       joined: person.merged.map((other) => ({ id: other.id, name: toShownName(other) })),
       keepsRecords: school.keepsRecords,
       languages: person.languages,
@@ -173,11 +175,6 @@ export const seePerson = defineSchoolRead({
         may("change", "people") && person.officialNumbers
           ? numbersSchema.parse(JSON.parse(unseal(person.officialNumbers)))
           : [],
-      roles: person.roles.map((held) => ({
-        className: getClassName(held),
-        id: held.id,
-        role: held.role,
-      })),
       schoolId: school.id,
       student: {
         alerts: alerts.get(personId) ?? [],

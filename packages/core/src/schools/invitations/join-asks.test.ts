@@ -128,7 +128,12 @@ describe("asking to join a school", () => {
     const found = asks.find(({ name }) => name === "Ines Prado");
     const seen = { email: account.email, name: "Ines Prado" };
     const asked = { askId: found?.id ?? "", schoolId, seen };
-    const job = { classId: school.classId("6A"), role: "teacher" };
+
+    const job = {
+      places: [{ classId: school.classId("6A"), classSubjectId: null }],
+      role: "teacher",
+    };
+
     const omarId = school.personId(["Omar", "Haddad"]);
 
     await expect(
@@ -196,10 +201,9 @@ describe("asking to join a school", () => {
     const takeIn = () =>
       changeSchool(takeInWhoAsked, {
         askId,
-        classId: school.classId("6A"),
+        places: [{ classId: school.classId("6A"), classSubjectId: null }],
         role: "teacher",
         schoolId,
-        studentId: null,
         who: { familyName: "Vale", givenName: "Lena" },
       });
 

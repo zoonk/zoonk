@@ -147,7 +147,9 @@ msgid "Class record"
 msgstr "수업 기록부"
 
 #. [option] Every subject a teacher teaches in a class.
+#. [option] One teacher has a whole class, as in the first grades.
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
+#: src/components/teaching/teaching-field.tsx
 msgctxt "QoGaoN"
 msgid "All subjects"
 msgstr "모든 과목"
@@ -188,6 +190,7 @@ msgstr "반 설정"
 #: src/components/roles/use-area-names.ts
 #: src/components/rounds/given-round.tsx
 #: src/components/search/search-dialog.tsx
+#: src/components/teaching/teaching-field.tsx
 msgctxt "bl-aGA"
 msgid "Classes"
 msgstr "반"
@@ -617,15 +620,45 @@ msgid "Who to invite"
 msgstr "초대할 사람"
 
 #: src/app/[lang]/(app)/people/invite/page.tsx
-#: src/app/[lang]/(app)/people/page.tsx
-msgctxt "gFJ4sU"
-msgid "Staff"
-msgstr "교직원"
+msgctxt "6sWFQi"
+msgid "Invite families"
+msgstr "가정 초대"
 
 #: src/app/[lang]/(app)/people/invite/page.tsx
-msgctxt "qlBQIV"
-msgid "Families of {className}"
-msgstr "{className}의 가정"
+msgctxt "jOUZky"
+msgid "Invite staff"
+msgstr "교직원 초대"
+
+#. Opens the students the school's team talks about in its weekly meeting.
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "ubYml-"
+msgid "To talk about"
+msgstr "논의할 학생"
+
+#. Opens the page that lets staff and families in.
+#. Emails an invitation to one person.
+#: src/app/[lang]/(app)/people/page.tsx
+#: src/components/invite/asked-to-join.tsx
+#: src/components/invite/invite-again.tsx
+#: src/components/invite/invite-someone.tsx
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
+#: src/components/today/first-day.tsx
+#: src/components/today/use-office-lines.ts
+#: src/components/town/town-day.tsx
+msgctxt "hYOE-U"
+msgid "Invite"
+msgstr "초대"
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "JIUqsl"
+msgid "{count, plural, one {# person asked to join} other {# people asked to join}}"
+msgstr "{count, plural, other {#명이 참여를 요청했어요}}"
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "lNpyOn"
+msgid "{count, plural, one {Invite # person who can’t get in yet} other {Invite # people who can’t get in yet}}"
+msgstr "{count, plural, other {아직 들어올 수 없는 #명 초대}}"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "x-6WBL"
@@ -675,24 +708,10 @@ msgctxt "bkeZ-E"
 msgid "Families"
 msgstr "가정"
 
-#. Opens the students the school's team talks about in its weekly meeting.
 #: src/app/[lang]/(app)/people/page.tsx
-msgctxt "ubYml-"
-msgid "To talk about"
-msgstr "논의할 학생"
-
-#. Opens the page that lets staff and families in.
-#. Emails an invitation to one person.
-#: src/app/[lang]/(app)/people/page.tsx
-#: src/components/invite/asked-to-join.tsx
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-#: src/components/today/first-day.tsx
-#: src/components/today/use-office-lines.ts
-#: src/components/town/town-day.tsx
-msgctxt "hYOE-U"
-msgid "Invite"
-msgstr "초대"
+msgctxt "gFJ4sU"
+msgid "Staff"
+msgstr "교직원"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "JJNc3c"
@@ -940,14 +959,6 @@ msgctxt "J8y4uJ"
 msgid "Who sees what"
 msgstr "누가 무엇을 볼 수 있는지"
 
-#: src/app/[lang]/(app)/settings/roles/[role]/page.tsx
-#: src/components/family/family-details.tsx
-#: src/components/roles/role-people.tsx
-#: src/components/settings/helper-settings.tsx
-msgctxt "LyQse5"
-msgid "Add someone"
-msgstr "사람 추가"
-
 #. The page where someone starts.
 #: src/app/[lang]/(app)/settings/school/page.tsx
 #: src/app/[lang]/(setup)/new/page.tsx
@@ -996,10 +1007,12 @@ msgid "School years"
 msgstr "학년도"
 
 #. A school subject, such as math.
+#. What a teacher teaches, over a list.
 #. Over a column of school subjects.
 #: src/app/[lang]/(app)/subjects/[subjectId]/page.tsx
 #: src/components/grading/sheet-columns.tsx
 #: src/components/rounds/add-round-tests.tsx
+#: src/components/teaching/teaching-field.tsx
 #: src/lib/records/record-words.ts
 msgctxt "LLtKhp"
 msgid "Subject"
@@ -1191,6 +1204,7 @@ msgstr "이름"
 
 #. An empty box for an email address.
 #: src/app/[lang]/(site)/contact/page.tsx
+#: src/components/invite/invite-again.tsx
 #: src/components/invite/invite-staff.tsx
 #: src/components/people/person-facts.tsx
 #: src/components/roles/give-role.tsx
@@ -2322,7 +2336,6 @@ msgstr "이 기기를 포함해 모든 휴대전화와 컴퓨터에서 로그아
 #: src/components/grading/curriculum-choices.tsx
 #: src/components/grading/use-grading-change.tsx
 #: src/components/people/undo-import.tsx
-#: src/components/roles/role-people.tsx
 #: src/components/search/search-dialog.tsx
 #: src/components/year/year-steps.tsx
 msgctxt "47FYwb"
@@ -3081,7 +3094,6 @@ msgstr "목록에서 뺐어요"
 #: src/components/notes/quick-note.tsx
 #: src/components/people/person-classes.tsx
 #: src/components/people/same-person.tsx
-#: src/components/people/undo-import.tsx
 #: src/components/plan/change-it.tsx
 #: src/components/plan/use-plan-actions.ts
 #: src/components/plan/use-plan-links.ts
@@ -3290,6 +3302,7 @@ msgstr "칠판만"
 #: src/components/people/person-facts.tsx
 #: src/components/plan/sheet-pages.tsx
 #: src/components/roles/find-person.tsx
+#: src/components/roles/give-role.tsx
 #: src/components/roles/new-role.tsx
 #: src/components/settings/look-form.tsx
 #: src/components/setup/start-forms.tsx
@@ -3353,6 +3366,7 @@ msgid "Add a subject"
 msgstr "과목 추가"
 
 #: src/components/classes/class-setup.tsx
+#: src/components/people/add-people.tsx
 msgctxt "DnJbWK"
 msgid "Add students"
 msgstr "학생 추가"
@@ -3864,7 +3878,6 @@ msgstr "그 전화번호로는 코드를 보낼 수 없습니다. 이메일 주�
 #: src/components/enter/join-school.tsx
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "0Dh2VO"
 msgid "Too many tries today. Try again tomorrow."
 msgstr "오늘은 너무 여러 번 시도했어요. 내일 다시 시도해 보세요."
@@ -3885,7 +3898,6 @@ msgstr "이메일 주소를 써 주세요."
 #: src/components/enter/join-school.tsx
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "문제가 생겼어요. 다시 시도해 보세요."
@@ -3924,7 +3936,6 @@ msgstr "카드에 적힌 코드"
 #: src/components/enter/card-code-step.tsx
 #: src/components/enter/join-school.tsx
 #: src/components/family/family-code.tsx
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "egXm40"
 msgid "That code isn’t right. Try again."
 msgstr "코드가 맞지 않아요. 다시 시도해 보세요."
@@ -4004,19 +4015,32 @@ msgctxt "a_Ltf5"
 msgid "I’m not a student"
 msgstr "학생이 아니에요"
 
+#. Who an adult is to a child, such as “Ava · Mother”.
 #: src/components/enter/invitation-card.tsx
-#: src/components/family/add-to-family.tsx
-#: src/components/family/family-code.tsx
-msgctxt "PBstrR"
-msgid "Type the code we sent to {address}"
-msgstr "{address}에 보낸 코드를 입력하세요"
+msgctxt "OTqyJ5"
+msgid "{child} · {relation}"
+msgstr "{child} · {relation}"
 
-#. The invitation is for someone else.
 #: src/components/enter/invitation-card.tsx
-#: src/components/family/account-here.tsx
-msgctxt "5Yf-cs"
-msgid "That’s not me"
-msgstr "제가 아니에요"
+msgctxt "GCCBs6"
+msgid "Opening {school}"
+msgstr "{school} 여는 중"
+
+#: src/components/enter/invitation-card.tsx
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "이메일을 확인하세요"
+
+#: src/components/enter/invitation-card.tsx
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "PyqAXi"
+msgid "Type the code we sent to {email}."
+msgstr "{email}에 보낸 코드를 입력하세요."
+
+#: src/components/enter/invitation-card.tsx
+msgctxt "lNg-rE"
+msgid "Log in to join"
+msgstr "로그인하고 참여하기"
 
 #. Joins the school named on this screen.
 #: src/components/enter/invitation-card.tsx
@@ -4024,22 +4048,12 @@ msgctxt "P6PLpi"
 msgid "Join"
 msgstr "참여하기"
 
-#: src/components/enter/invitation-card.tsx
-msgctxt "lNg-rE"
-msgid "Log in to join"
-msgstr "로그인하고 참여하기"
-
+#. The invitation is for someone else.
 #: src/components/enter/invitation-card.tsx
 #: src/components/family/account-here.tsx
-msgctxt "EqpYXR"
-msgid "Are you {name}?"
-msgstr "{name}님인가요?"
-
-#. Who an adult is to a child, such as “Ava · Mother”.
-#: src/components/enter/invitation-card.tsx
-msgctxt "OTqyJ5"
-msgid "{child} · {relation}"
-msgstr "{child} · {relation}"
+msgctxt "5Yf-cs"
+msgid "That’s not me"
+msgstr "제가 아니에요"
 
 #: src/components/enter/join-school.tsx
 msgctxt "hjVRJF"
@@ -4071,7 +4085,6 @@ msgstr "초대장에 적힌 코드"
 #: src/components/enter/join-school.tsx
 #: src/components/grading/bring-curriculum.tsx
 #: src/components/roles/new-role.tsx
-#: src/components/second-step/second-step-sheet.tsx
 #: src/components/setup/agreement-step.tsx
 #: src/components/setup/class-doubts.tsx
 #: src/components/setup/grade-doubts.tsx
@@ -4150,10 +4163,21 @@ msgctxt "SE3ahN"
 msgid "This code opens another page. If it’s yours too, ask the school to join both."
 msgstr "이 코드는 다른 페이지를 열어요. 그 페이지도 본인 것이라면 학교에 하나로 합쳐 달라고 하세요."
 
+#: src/components/family/account-here.tsx
+msgctxt "EqpYXR"
+msgid "Are you {name}?"
+msgstr "{name}님인가요?"
+
 #: src/components/family/add-to-family.tsx
 msgctxt "i_qPE-"
 msgid "We can’t send a code there yet. Ask the school’s office to add it."
 msgstr "그 연락처로는 아직 코드를 보내 드릴 수 없습니다. 학교 행정실에 등록을 요청해 주세요."
+
+#: src/components/family/add-to-family.tsx
+#: src/components/family/family-code.tsx
+msgctxt "PBstrR"
+msgid "Type the code we sent to {address}"
+msgstr "{address}에 보낸 코드를 입력하세요"
 
 #: src/components/family/add-to-family.tsx
 msgctxt "AA4gr5"
@@ -4257,7 +4281,6 @@ msgid "We don’t know yet"
 msgstr "아직 알 수 없습니다"
 
 #: src/components/family/family-code.tsx
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "jXVVEG"
 msgid "That code no longer works."
 msgstr "이제 쓸 수 없는 코드입니다."
@@ -4271,6 +4294,11 @@ msgstr "이제 열리지 않는 링크입니다."
 msgctxt "jbUdVP"
 msgid "Your code"
 msgstr "인증 코드"
+
+#: src/components/family/family-code.tsx
+msgctxt "lTleCS"
+msgid "Checking"
+msgstr "확인 중"
 
 #: src/components/family/family-code.tsx
 msgctxt "5vuFcA"
@@ -4361,6 +4389,12 @@ msgstr "{name}님 삭제 요청하기"
 msgctxt "YToTyN"
 msgid "Waiting for the office"
 msgstr "행정실 답을 기다리는 중"
+
+#: src/components/family/family-details.tsx
+#: src/components/settings/helper-settings.tsx
+msgctxt "LyQse5"
+msgid "Add someone"
+msgstr "사람 추가"
 
 #: src/components/family/family-door.tsx
 msgctxt "KK1uU3"
@@ -6130,11 +6164,6 @@ msgctxt "go0hw7"
 msgid "Course taken back"
 msgstr "코스 배정 취소"
 
-#: src/components/invite/add-staff.tsx
-msgctxt "bIZl0u"
-msgid "Invite someone who works here"
-msgstr "교직원 초대"
-
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
 msgctxt "hk0ctN"
@@ -6163,6 +6192,14 @@ msgctxt "7GnrXR"
 msgid "Everyone here can already log in."
 msgstr "모두 이미 로그인할 수 있어요."
 
+#: src/components/invite/invite-again.tsx
+#: src/components/people/people-list.tsx
+#: src/components/roles/role-people.tsx
+msgctxt "xSarup"
+msgid "Hasn’t joined yet"
+msgstr "아직 참여하지 않음"
+
+#: src/components/invite/invite-again.tsx
 #: src/components/invite/invite-families.tsx
 #: src/components/invite/invite-staff.tsx
 #: src/components/town/leader-row.tsx
@@ -6170,6 +6207,13 @@ msgstr "모두 이미 로그인할 수 있어요."
 msgctxt "KgM2SB"
 msgid "Invited until {day}"
 msgstr "{day}까지 초대됨"
+
+#: src/components/invite/invite-again.tsx
+#: src/components/invite/invite-staff.tsx
+#: src/components/town/unopened-school.tsx
+msgctxt "Fxekek"
+msgid "Invite again"
+msgstr "다시 초대하기"
 
 #: src/components/invite/invite-families.tsx
 msgctxt "_aI-1v"
@@ -6186,12 +6230,6 @@ msgstr "{name}님의 코드 인쇄"
 msgctxt "c0EA2o"
 msgid "Print their codes"
 msgstr "코드 인쇄"
-
-#: src/components/invite/invite-staff.tsx
-#: src/components/town/unopened-school.tsx
-msgctxt "Fxekek"
-msgid "Invite again"
-msgstr "다시 초대하기"
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "2pDEor"
@@ -6240,13 +6278,6 @@ msgctxt "i3_EHA"
 msgid "They asked from this address. If it’s {name}’s, add it on their page first."
 msgstr "이 이메일로 참여 요청이 왔어요. {name}님의 이메일이 맞다면 먼저 {name}님 페이지에 추가하세요."
 
-#. Over someone's jobs at a school.
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/people/adult-parts.tsx
-msgctxt "d7YYDC"
-msgid "Works here as"
-msgstr "학교에서 맡은 역할"
-
 #: src/components/invite/invite-who-asked.tsx
 msgctxt "4gXpPi"
 msgid "Invitation sent to {email}"
@@ -6270,13 +6301,6 @@ msgstr "다른 분이 이미 답했어요."
 msgctxt "6SD8zX"
 msgid "Their name or email changed. Look again."
 msgstr "이름이나 이메일이 바뀌었어요. 다시 확인하세요."
-
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-#: src/components/search/search-dialog.tsx
-msgctxt "bHpDGi"
-msgid "Which class?"
-msgstr "어느 반인가요?"
 
 #: src/components/invite/use-say-sent.ts
 #: src/components/town/invite-leaders.tsx
@@ -7410,7 +7434,9 @@ msgid "Add an answer"
 msgstr "답변 추가"
 
 #. What a message to families asks back.
+#. In a list with nothing picked yet.
 #: src/components/messages/new-message.tsx
+#: src/components/teaching/teaching-field.tsx
 msgctxt "uC6AEf"
 msgid "Pick one"
 msgstr "하나 고르기"
@@ -7723,24 +7749,19 @@ msgid "{name} is in"
 msgstr "{name}님을 추가했어요"
 
 #: src/components/people/add-people.tsx
-msgctxt "Y8lhVt"
-msgid "Add people"
-msgstr "사람 추가"
-
-#: src/components/people/add-people.tsx
 msgctxt "PJLXUR"
 msgid "One student"
 msgstr "학생 한 명"
 
 #: src/components/people/add-people.tsx
-msgctxt "XGvmYx"
-msgid "Someone who works here"
-msgstr "교직원"
-
-#: src/components/people/add-people.tsx
 msgctxt "OfM-mo"
 msgid "A list"
 msgstr "명단"
+
+#: src/components/people/add-people.tsx
+msgctxt "jLxSG7"
+msgid "Take the last list back"
+msgstr "지난 명단 취소"
 
 #: src/components/people/adult-parts.tsx
 msgctxt "riCszk"
@@ -7841,6 +7862,16 @@ msgstr "성"
 msgctxt "oyIJgz"
 msgid "Home phone"
 msgstr "집 전화"
+
+#: src/components/people/people-list.tsx
+msgctxt "sjdyQ0"
+msgid "Invitation sent"
+msgstr "초대 보냄"
+
+#: src/components/people/people-list.tsx
+msgctxt "lyjlg-"
+msgid "Not invited yet"
+msgstr "아직 초대하지 않음"
 
 #: src/components/people/people-search.tsx
 #: src/components/people/same-person.tsx
@@ -7968,6 +7999,7 @@ msgstr "쓰는 언어"
 
 #. Opens someone's name and details to change them.
 #: src/components/people/person-facts.tsx
+#: src/components/people/staff-jobs.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "수정"
@@ -8159,6 +8191,50 @@ msgctxt "-D-AuX"
 msgid "Who else is {name}?"
 msgstr "{name}님의 다른 기록은 무엇인가요?"
 
+#: src/components/people/staff-jobs.tsx
+msgctxt "s7ki3n"
+msgid "They lose the access it gives right away."
+msgstr "이 역할로 볼 수 있던 것은 바로 볼 수 없게 돼요."
+
+#: src/components/people/staff-jobs.tsx
+msgctxt "nz2Iqk"
+msgid "Take “{job}” from {name}?"
+msgstr "{name} 님의 ‘{job}’ 역할을 뺄까요?"
+
+#. Ends someone's role at a school.
+#: src/components/people/staff-jobs.tsx
+msgctxt "R_8D9t"
+msgid "Take away"
+msgstr "빼기"
+
+#. Over someone's jobs at a school.
+#: src/components/people/staff-jobs.tsx
+msgctxt "bqiDiN"
+msgid "What they do here"
+msgstr "학교에서 하는 일"
+
+#. Gives one of the staff one more job.
+#: src/components/people/staff-jobs.tsx
+#: src/components/roles/give-role.tsx
+msgctxt "47qUa-"
+msgid "Add another job"
+msgstr "다른 역할 추가"
+
+#: src/components/people/staff-jobs.tsx
+msgctxt "_SnsJS"
+msgid "They can’t get in anymore, from now on. What they did here stays."
+msgstr "지금부터 들어올 수 없어요. 여기서 한 일은 그대로 남아요."
+
+#: src/components/people/staff-jobs.tsx
+msgctxt "Fb9UVS"
+msgid "Remove {name} from the school?"
+msgstr "{name} 님을 학교에서 제외할까요?"
+
+#: src/components/people/staff-jobs.tsx
+msgctxt "IXlst6"
+msgid "Remove from the school"
+msgstr "학교에서 제외하기"
+
 #: src/components/people/undo-import.tsx
 #: src/components/work/take-back-menu.tsx
 msgctxt "J2RR_D"
@@ -8166,14 +8242,9 @@ msgid "Taken back"
 msgstr "철회됨"
 
 #: src/components/people/undo-import.tsx
-msgctxt "TknpVI"
-msgid "{count, plural, one {# person} other {# people}} from your last list"
-msgstr "{count, plural, other {지난 명단의 #명}}"
-
-#: src/components/people/undo-import.tsx
-msgctxt "iN0oQ6"
-msgid "Take the whole list back?"
-msgstr "명단 전체를 취소할까요?"
+msgctxt "CDyauu"
+msgid "{count, plural, one {Take back the list with # person?} other {Take back the list with # people?}}"
+msgstr "{count, plural, other {#명의 명단을 취소할까요?}}"
 
 #: src/components/people/undo-import.tsx
 msgctxt "mA_HFx"
@@ -8950,30 +9021,25 @@ msgid "Step {step, number} of {all, number}: {share}"
 msgstr "{all, number}단계 중 {step, number}단계: {share}"
 
 #: src/components/roles/give-role.tsx
-msgctxt "Z_t_BM"
-msgid "Pick someone else"
-msgstr "다른 사람 고르기"
-
-#: src/components/roles/give-role.tsx
-msgctxt "3SPxxF"
-msgid "Who?"
-msgstr "누구인가요?"
-
-#: src/components/roles/give-role.tsx
-msgctxt "SKadSf"
-msgid "What do they do?"
-msgstr "어떤 일을 하나요?"
-
-#: src/components/roles/give-role.tsx
-msgctxt "VAqLVa"
-msgid "Which student?"
-msgstr "어느 학생인가요?"
+msgctxt "bIZl0u"
+msgid "Invite someone who works here"
+msgstr "교직원 초대"
 
 #. Until when someone has a role at a school. It can be left empty.
 #: src/components/roles/give-role.tsx
 msgctxt "3fyL_c"
 msgid "Last day, if it ends"
 msgstr "마지막 날(정해져 있으면)"
+
+#: src/components/roles/job-fields.tsx
+msgctxt "SKadSf"
+msgid "What do they do?"
+msgstr "어떤 일을 하나요?"
+
+#: src/components/roles/job-fields.tsx
+msgctxt "VAqLVa"
+msgid "Which student?"
+msgstr "어느 학생인가요?"
 
 #. What a role may do with part of a school's records.
 #: src/components/roles/level-choice.tsx
@@ -9012,6 +9078,11 @@ msgctxt "kW6ZiM"
 msgid "Whose records?"
 msgstr "누구의 기록인가요?"
 
+#: src/components/roles/person-field.tsx
+msgctxt "Z_t_BM"
+msgid "Pick someone else"
+msgstr "다른 사람 고르기"
+
 #. What happens in the classroom.
 #: src/components/roles/role-areas.tsx
 msgctxt "ziKFKD"
@@ -9034,6 +9105,11 @@ msgctxt "6lRIsB"
 msgid "The school"
 msgstr "학교 운영"
 
+#: src/components/roles/role-people.tsx
+msgctxt "HJ23uL"
+msgid "Who has it"
+msgstr "이 역할을 맡은 사람"
+
 #. The last day someone has a role at a school.
 #. How long a test stays open. {day} is a weekday or a date.
 #: src/components/roles/role-people.tsx
@@ -9041,37 +9117,6 @@ msgstr "학교 운영"
 msgctxt "AoZ6rD"
 msgid "Until {day}"
 msgstr "{day}까지"
-
-#: src/components/roles/role-people.tsx
-msgctxt "xSarup"
-msgid "Hasn’t joined yet"
-msgstr "아직 참여하지 않음"
-
-#: src/components/roles/role-people.tsx
-msgctxt "l2fQLk"
-msgid "Take away this role from {name}"
-msgstr "{name}님에게서 이 역할 빼기"
-
-#. Ends someone's role at a school.
-#: src/components/roles/role-people.tsx
-msgctxt "R_8D9t"
-msgid "Take away"
-msgstr "빼기"
-
-#: src/components/roles/role-people.tsx
-msgctxt "HJ23uL"
-msgid "Who has it"
-msgstr "이 역할을 맡은 사람"
-
-#: src/components/roles/role-people.tsx
-msgctxt "ZRFjJL"
-msgid "Invite them"
-msgstr "초대하기"
-
-#: src/components/roles/role-people.tsx
-msgctxt "8cL096"
-msgid "Take away this role from {name}? They’re out of what it opens right away."
-msgstr "{name}님에게서 이 역할을 뺄까요? 이 역할로 보던 내용을 바로 볼 수 없게 돼요."
 
 #: src/components/roles/role-screen.tsx
 msgctxt "MCM7ET"
@@ -9773,6 +9818,11 @@ msgid "Go to a page, run an action or ask a question."
 msgstr "페이지로 이동하거나 기능을 실행하거나 질문해 보세요."
 
 #: src/components/search/search-dialog.tsx
+msgctxt "bHpDGi"
+msgid "Which class?"
+msgstr "어느 반인가요?"
+
+#: src/components/search/search-dialog.tsx
 msgctxt "BSij1a"
 msgid "close"
 msgstr "닫기"
@@ -10136,11 +10186,6 @@ msgid "invite principal, principals, head teacher, director, invitation, print c
 msgstr "교장 초대, 교장, 학교장, 교장 선생님, 초대장, 코드 출력"
 
 #: src/components/second-step/second-step-sheet.tsx
-msgctxt "5UeJRL"
-msgid "Code from the email"
-msgstr "이메일로 받은 코드"
-
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "CIHumi"
 msgid "Email me a code"
 msgstr "이메일로 코드 받기"
@@ -10154,11 +10199,6 @@ msgstr "패스키 사용하기"
 msgctxt "xeS9wb"
 msgid "Confirm it’s you"
 msgstr "본인 확인"
-
-#: src/components/second-step/second-step-sheet.tsx
-msgctxt "PyqAXi"
-msgid "Type the code we sent to {email}."
-msgstr "{email}에 보낸 코드를 입력하세요."
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "qfssby"
@@ -12158,6 +12198,21 @@ msgstr "메모 추가"
 msgctxt "lTGyNy"
 msgid "Their family can read it"
 msgstr "가정에서도 읽을 수 있어요"
+
+#: src/components/teaching/teaching-field.tsx
+msgctxt "h2B9vl"
+msgid "Remove this subject"
+msgstr "이 과목 빼기"
+
+#: src/components/teaching/teaching-field.tsx
+msgctxt "JBwV5H"
+msgid "Add another subject"
+msgstr "다른 과목 추가"
+
+#: src/components/teaching/teaching-sheet.tsx
+msgctxt "hIQZ0f"
+msgid "Subjects and classes"
+msgstr "과목과 반"
 
 #. [test-question] Puts one more question in a test.
 #: src/components/tests/add-question-button.tsx

@@ -2,7 +2,12 @@
 
 import { Toggle } from "@zoonk/ui/components/toggle";
 
-type Option = { key: string; name: string };
+type Option = {
+  /** Quieter, after the name, such as who has it now. */
+  detail?: string;
+  key: string;
+  name: string;
+};
 
 /** One or more of a few short names, such as grades or subjects. */
 export function PickChips({
@@ -23,7 +28,7 @@ export function PickChips({
     <fieldset className="flex min-w-0 flex-col">
       <legend className={isTitled ? "sr-only" : "mb-3 text-sm font-medium"}>{label}</legend>
       <div className="flex flex-wrap gap-2">
-        {options.map(({ key, name }) => (
+        {options.map(({ detail, key, name }) => (
           <Toggle
             key={key}
             onPressedChange={(pressed) => {
@@ -38,6 +43,7 @@ export function PickChips({
             variant="outline"
           >
             {name}
+            {detail && <span className="text-muted-foreground font-normal">{detail}</span>}
           </Toggle>
         ))}
       </div>

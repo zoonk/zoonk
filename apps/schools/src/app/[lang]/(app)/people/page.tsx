@@ -1,17 +1,21 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { InviteSomeone } from "@/components/invite/invite-someone";
 import { AddPeople } from "@/components/people/add-people";
 import { type PeopleKind, PeopleList } from "@/components/people/people-list";
 import { getPeoplePath } from "@/components/people/people-path";
 import { PeopleSearch } from "@/components/people/people-search";
-import { UndoImport } from "@/components/people/undo-import";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSetupPath } from "@/lib/setup-paths";
 import { getSignedInPerson } from "@/lib/signed-in-person";
+import { getTeachingChoices } from "@zoonk/core/schools/classes/get-classes";
 import { getLastImport } from "@zoonk/core/schools/imports/get-import";
+import { getJoinAsks } from "@zoonk/core/schools/invitations/get-join-asks";
 import { getClassChoices, getPeople } from "@zoonk/core/schools/people/get-people";
+import { getRoles, getStaffToInvite } from "@zoonk/core/schools/roles/get-access";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
+import { ListGroup, ListRowIconLink } from "@zoonk/learn/_components/list-group";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -23,7 +27,7 @@ import {
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { UsersIcon } from "lucide-react";
+import { HandIcon, MailIcon, UsersIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -43,20 +47,136 @@ function readKind(show: unknown): PeopleKind {
   return show === "families" || show === "staff" ? show : "students";
 }
 
-async function Undo({ schoolId }: { schoolId: string }) {
-  const last = await getLastImport({ schoolId });
+type Areas = NonNullable<Awaited<ReturnType<typeof getCurrentSchool>>>["areas"];
+type Shown = { areas: Areas; school: MySchool };
 
-  return last.status === "ready" && last.data ? (
-    <UndoImport last={last.data} schoolId={schoolId} />
+async function StudentActions({ areas, school }: Shown) {
+  const { id: schoolId } = school;
+
+  const [t, classes, last] = await Promise.all([
+    getExtracted(),
+    getClassChoices({ schoolId }),
+    getLastImport({ schoolId }),
+  ]);
+
+  return (
+    <>
+      {areas.care && (
+        <LearnLink
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+          href={`/people/talks?school=${schoolId}`}
+        >
+          {t({
+            description: "Opens the students the school's team talks about in its weekly meeting.",
+            message: "To talk about",
+          })}
+        </LearnLink>
+      )}
+      {areas.people === "change" && classes.status === "ready" && (
+        <AddPeople
+          classes={classes.data}
+          last={last.status === "ready" ? last.data : null}
+          school={school}
+        />
+      )}
+    </>
+  );
+}
+
+async function StaffActions({ school, startsOpen }: { school: MySchool; startsOpen: boolean }) {
+  const { id: schoolId } = school;
+
+  const [choices, roles] = await Promise.all([
+    getTeachingChoices({ schoolId }),
+    getRoles({ schoolId }),
+  ]);
+
+  return roles.status === "ready" ? (
+    <InviteSomeone
+      choices={choices.status === "ready" ? choices.data.classes : []}
+      roles={roles.data.roles.map(({ name, reach, role }) => ({ name, reach, role }))}
+      schoolId={schoolId}
+      startsOpen={startsOpen}
+    />
   ) : null;
 }
 
-async function Add({ mayInvite, school }: { mayInvite: boolean; school: MySchool }) {
-  const classes = await getClassChoices({ schoolId: school.id });
+/** What can be done with the list that's open, and with no other. */
+async function Actions({
+  areas,
+  kind,
+  school,
+  startsOpen,
+}: Shown & { kind: PeopleKind; startsOpen: boolean }) {
+  if (kind === "students") {
+    return <StudentActions areas={areas} school={school} />;
+  }
 
-  return classes.status === "ready" ? (
-    <AddPeople classes={classes.data} mayInvite={mayInvite} school={school} />
-  ) : null;
+  if (kind === "staff") {
+    return areas.roles === "change" && <StaffActions school={school} startsOpen={startsOpen} />;
+  }
+
+  const t = await getExtracted();
+
+  return (
+    areas.contacts === "change" && (
+      <LearnLink
+        className={buttonVariants({ size: "lg", variant: "outline" })}
+        href="/people/invite?for=families"
+      >
+        {t({ description: "Opens the page that lets staff and families in.", message: "Invite" })}
+      </LearnLink>
+    )
+  );
+}
+
+/** The staff who can't get in yet, for whoever invites them. */
+async function readNotIn({ areas, school }: Shown) {
+  const notIn = areas.roles === "change" ? await getStaffToInvite({ schoolId: school.id }) : null;
+
+  if (notIn?.status !== "ready") {
+    return null;
+  }
+
+  const invited = notIn.data.filter(({ until }) => until !== null);
+
+  return {
+    invited: new Set(invited.map(({ personId }) => personId)),
+    uninvited: notIn.data.length - invited.length,
+  };
+}
+
+/** Several who can't get in yet are invited together, and whoever asked to join waits for an answer. */
+async function StaffWaiting({ schoolId, uninvited }: { schoolId: string; uninvited: number }) {
+  const [t, asks] = await Promise.all([getExtracted(), getJoinAsks({ schoolId })]);
+
+  if (asks.length === 0 && uninvited === 0) {
+    return null;
+  }
+
+  return (
+    <ListGroup>
+      {asks.length > 0 && (
+        <ListRowIconLink
+          href="/people/invite"
+          icon={<HandIcon />}
+          title={t("{count, plural, one {# person asked to join} other {# people asked to join}}", {
+            count: asks.length,
+          })}
+        />
+      )}
+      {uninvited > 0 && (
+        <ListRowIconLink
+          href="/people/invite"
+          icon={<MailIcon />}
+          title={t(
+            "{count, plural, one {Invite # person who can’t get in yet} other {Invite # people who can’t get in yet}}",
+            { count: uninvited },
+          )}
+        />
+      )}
+    </ListGroup>
+  );
 }
 
 async function NobodyHere({ query }: { query: string }) {
@@ -92,9 +212,10 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
   const found = readyOrMissing(await getPeople({ kind, query, schoolId, skip }));
   const { counts, hasMore, people } = found;
   const canChange = current.areas.people === "change";
-  const isEmpty = !query && counts.students + counts.families === 0 && counts.staff <= 1;
+  const waiting = kind === "staff" ? await readNotIn(current) : null;
+  const isEmpty = !query && kind === "students" && counts.students + counts.families === 0;
 
-  if (isEmpty && canChange) {
+  if (isEmpty && canChange && counts.staff <= 1) {
     return (
       <Empty>
         <EmptyHeader>
@@ -118,37 +239,10 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
     { count: counts.students, id: "students" as const, label: t("Students") },
     { count: counts.families, id: "families" as const, label: t("Families") },
     { count: counts.staff, id: "staff" as const, label: t("Staff") },
-  ].filter((tab) => tab.id === kind || tab.id === "students" || tab.count > 0);
+  ].filter((tab) => tab.id === kind || tab.id !== "families" || tab.count > 0);
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1 basis-full sm:max-w-sm sm:basis-48">
-          <PeopleSearch key={kind} kind={kind} query={query} />
-        </div>
-        {canChange && <Add mayInvite={current.areas.roles === "change"} school={current.school} />}
-        {current.areas.care && (
-          <LearnLink
-            className={buttonVariants({ variant: "outline" })}
-            href={`/people/talks?school=${schoolId}`}
-          >
-            {t({
-              description:
-                "Opens the students the school's team talks about in its weekly meeting.",
-              message: "To talk about",
-            })}
-          </LearnLink>
-        )}
-        {(current.areas.roles === "change" || current.areas.contacts === "change") && (
-          <LearnLink className={buttonVariants({ variant: "outline" })} href="/people/invite">
-            {t({
-              description: "Opens the page that lets staff and families in.",
-              message: "Invite",
-            })}
-          </LearnLink>
-        )}
-      </div>
-      {canChange && <Undo schoolId={schoolId} />}
       <PageTabs label={t({ id: "schoolPeople", message: "People" })}>
         {tabs.map(({ count, id, label }) => (
           <PageTab
@@ -161,8 +255,23 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
           </PageTab>
         ))}
       </PageTabs>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1 basis-44 sm:me-auto sm:max-w-sm">
+          <PeopleSearch key={kind} kind={kind} query={query} />
+        </div>
+        <div className="flex flex-wrap gap-2 empty:hidden">
+          <Actions
+            areas={current.areas}
+            key={kind}
+            kind={kind}
+            school={current.school}
+            startsOpen={params.invite !== undefined}
+          />
+        </div>
+      </div>
+      {waiting && !query && <StaffWaiting schoolId={schoolId} uninvited={waiting.uninvited} />}
       {people.length > 0 ? (
-        <PeopleList kind={kind} people={people} />
+        <PeopleList invited={waiting?.invited} kind={kind} people={people} />
       ) : (
         <NobodyHere query={query} />
       )}

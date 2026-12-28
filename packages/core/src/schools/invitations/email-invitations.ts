@@ -18,25 +18,27 @@ export async function emailInvitations({
   school: string;
   schoolId: string;
 }): Promise<SchoolAnswer<{ sent: number; unsent: string[] }>> {
+  const emails = new Map(people.map(({ email, personId }) => [personId, email.toLowerCase()]));
+
   const answer = await changeSchool(inviteStaff, {
+    emails: Object.fromEntries(emails),
     isNew: false,
-    personIds: people.map(({ personId }) => personId),
+    personIds: [...emails.keys()],
     schoolId,
-    toEmail: true,
   });
 
   if (answer.status !== "ready") {
     return answer;
   }
 
-  const emails = new Map(people.map(({ email, personId }) => [personId, email]));
-  const { invited } = answer.data;
+  const { invited, language } = answer.data;
 
   const data = await sendInvitations({
     app: getBaseUrl(),
     by: await readAccount(),
     emails,
     invited,
+    language,
     school,
     schoolId,
   });

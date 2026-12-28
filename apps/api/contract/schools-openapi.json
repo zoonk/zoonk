@@ -37467,6 +37467,67 @@
           "$ref": "#/components/schemas/SchoolAreaAction"
         }
       },
+      "SchoolJob": {
+        "type": "object",
+        "properties": {
+          "class": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "subject": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "class",
+          "id",
+          "name",
+          "role",
+          "subject"
+        ],
+        "additionalProperties": false
+      },
       "ScreenPicture": {
         "nullable": true,
         "description": "The screen's own picture, drawn or not (`image` once it's drawn). Null when the screen has none; option pictures are in `content`",
@@ -39419,6 +39480,12 @@
             "nullable": true,
             "type": "string"
           },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolJob"
+            }
+          },
           "joined": {
             "type": "array",
             "items": {
@@ -39455,30 +39522,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonNumber"
-            }
-          },
-          "roles": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "className": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "id": {
-                  "type": "string"
-                },
-                "role": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "className",
-                "id",
-                "role"
-              ],
-              "additionalProperties": false
             }
           },
           "schoolId": {
@@ -39564,12 +39607,12 @@
           "hasLeft",
           "id",
           "isJoinedTo",
+          "jobs",
           "joined",
           "keepsRecords",
           "languages",
           "name",
           "numbers",
-          "roles",
           "schoolId",
           "student"
         ],

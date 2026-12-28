@@ -1,14 +1,22 @@
 import "server-only";
-import { type SchoolKey, eq, foundRow, matching, sql, tables } from "@zoonk/db";
-import { returnTry, takeTry } from "../access/daily-tries";
+import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { beginTrialOnEntry } from "../billing/start-trial";
 import { NAME_PARTS, getFirstName, getFullName } from "../day/shown-name";
-import { findKeyByCode, findKeyByLink } from "../keys/find-key";
-import { getSchoolRole } from "../roles/role-list";
+import { JOB_COLUMNS, type SchoolJob, nameJobs } from "../roles/jobs";
 import { liveRole } from "../roles/role-rules";
+import { findSchoolPlace } from "../schools/school-place";
+import { enterMailbox, keepOwner } from "./enter-mailbox";
+import {
+  type Invitation,
+  type InvitationProof,
+  type NotOpen,
+  findInvitation,
+  isStillTheirs,
+} from "./find-invitation";
 import { type HolderAnswer, checkHolder, findHolder } from "./holder-code";
+import { nameNewAccount } from "./invited-name";
 import {
   type Adult,
   clearJoined,
@@ -17,131 +25,43 @@ import {
   isWrittenAsThem,
   joinPerson,
 } from "./join-person";
-import { type Offers, readOffers } from "./offers";
 
-/** A printed code as it was typed, or what the square or the email's link holds. */
-export type InvitationProof = { code: string } | { link: string };
-
-type Invitation = { keyId: string; personId: string; schoolId: string } & Offers;
-
-type NotOpen = "ended" | "notFound" | "otherPerson" | "signedOut" | "tooMany" | "used";
-
-/** Six typed letters can be guessed, so an account gets only so many wrong ones a day. */
-const WRONG_CODES_A_DAY = 10;
-
-/** A typed code is looked up only for an account, and only while it has tries left. */
-async function findTyped({
-  adult,
-  code,
-}: {
-  adult: Adult | null;
-  code: string;
-}): Promise<SchoolKey | "signedOut" | "tooMany" | null> {
-  if (!adult) {
-    return "signedOut";
-  }
-
-  const key = `school-invitation-tries:${adult.userId}`;
-  const tryId = await takeTry({ key, limit: WRONG_CODES_A_DAY });
-
-  if (!tryId) {
-    return "tooMany";
-  }
-
-  const found = await findKeyByCode({ code, kind: "invitation" });
-
-  if (found) {
-    await returnTry(tryId);
-  }
-
-  return found;
-}
-
-/** Someone's own code, still open. */
-async function findInvitation({
-  adult,
-  proof,
-}: {
-  adult: Adult | null;
-  proof: InvitationProof;
-}): Promise<Invitation | NotOpen> {
-  const key =
-    "code" in proof
-      ? await findTyped({ adult, code: proof.code })
-      : await findKeyByLink({ kind: "invitation", link: proof.link });
-
-  if (typeof key === "string") {
-    return key;
-  }
-
-  if (!key?.personId) {
-    return "notFound";
-  }
-
-  if (key.usedAt) {
-    return "used";
-  }
-
-  if (key.stoppedAt || !key.endsAt || key.endsAt <= new Date()) {
-    return "ended";
-  }
-
-  const { id: keyId, personId, schoolId } = key;
-  const invitation = { keyId, personId, schoolId, ...readOffers(key.offers) };
-
-  // It needed a code when it was made, and there's nowhere left to send that one.
-  return invitation.holderId && !(await findHolder(invitation)) ? "ended" : invitation;
-}
-
-/**
- * What the person has now is what the invitation was made for. Anyone given a role since needs a new one,
- * made by somebody who may give that role: the old code may be in other hands.
- */
-async function isStillTheirs({
-  db,
-  invitation: { personId, roleIds },
-}: {
-  db: SchoolsDb;
-  invitation: Invitation;
-}): Promise<boolean> {
-  const person = await db.query.schoolPeople.findFirst({
-    columns: { mergedIntoId: true },
-    where: { id: personId },
-    with: { roles: { columns: { id: true }, where: liveRole(new Date()) } },
-  });
-
-  return (
-    person !== undefined &&
-    person.mergedIntoId === null &&
-    // All it was for has ended meanwhile, so it opens nothing.
-    (roleIds.length === 0 || person.roles.length > 0) &&
-    person.roles.every(({ id }) => roleIds.includes(id))
-  );
-}
+export { type InvitationProof } from "./find-invitation";
 
 export type SeenInvitation = {
   /** Adults see whose family they're in. */
   children: { name: string; relation: string }[];
   /** This account is already that person here, so there's nothing to join. */
   isIn: boolean;
-  isSignedIn: boolean;
+  /** Nothing says whose account joins: nobody is signed in, and it wasn't opened from the email it went in. */
+  needsLogin: boolean;
   person: string;
-  roles: { name: string | null; role: string }[];
+  jobs: SchoolJob[];
   school: { color: string | null; crestUrl: string | null; name: string };
 };
+
+/** The invitation, and whoever is here for it, when somebody is. */
+async function openInvitation(proof: InvitationProof) {
+  const signedIn = await getAdult();
+  const found = await findInvitation({ adult: signedIn, proof });
+
+  return typeof found === "string"
+    ? found
+    : { adult: await keepOwner({ adult: signedIn, mailbox: found.mailbox }), found };
+}
 
 /** Who an invitation is for and where, before anything is saved. */
 export async function seeInvitation(
   proof: InvitationProof,
 ): Promise<{ invitation: SeenInvitation; status: "ready" } | { status: NotOpen }> {
-  const adult = await getAdult();
-  const found = await findInvitation({ adult, proof });
+  const opened = await openInvitation(proof);
 
-  if (typeof found === "string") {
-    return { status: found };
+  if (typeof opened === "string") {
+    return { status: opened };
   }
 
-  const { personId, schoolId } = found;
+  const { adult, found } = opened;
+  const { mailbox, personId, schoolId } = found;
 
   const ownId = adult?.places.find((place) => place.schoolId === schoolId)?.personId ?? personId;
   const holder = ownId === personId ? null : await findHolder(found);
@@ -164,7 +84,7 @@ export async function seeInvitation(
         where: { id: personId },
         with: {
           children: { where: { maySee: true }, with: { child: NAME_PARTS } },
-          roles: { columns: { role: true }, where: liveRole(new Date()) },
+          roles: { ...JOB_COLUMNS, where: liveRole(new Date()) },
         },
       }),
     );
@@ -175,12 +95,9 @@ export async function seeInvitation(
         relation,
       })),
       isIn: adult?.places.some((place) => place.personId === personId) ?? false,
-      isSignedIn: adult !== null,
+      jobs: nameJobs(person.roles, school).get(personId) ?? [],
+      needsLogin: adult === null && mailbox === null,
       person: getFullName(person),
-      roles: [...new Set(person.roles.map(({ role }) => role))].map((role) => ({
-        name: getSchoolRole({ role, school }).name,
-        role,
-      })),
       school: { color: school.color, crestUrl: school.crestUrl, name: school.name },
     };
   });
@@ -234,52 +151,74 @@ async function takeInvitation({
   return joined;
 }
 
-/** Joins the invited person to the account that's signed in. */
+/** Joins the invited person to their account: whoever is signed in, or the mailbox its email went to. */
 export async function joinSchool(
   proof: InvitationProof,
   /** What was sent to the person's own phone or address, once it's asked for. */
   code: string | null = null,
 ): Promise<
   | Extract<HolderAnswer, { status: "codeGone" | "codeNeeded" | "codeWrong" }>
-  | { schoolId: string; status: "ready" }
+  | {
+      /** What the school writes in. */
+      language: string;
+      schoolId: string;
+      status: "ready";
+    }
   | { status: NotOpen }
 > {
-  const adult = await getAdult();
+  const opened = await openInvitation(proof);
 
-  if (!adult) {
-    return { status: "signedOut" };
+  if (typeof opened === "string") {
+    return { status: opened };
   }
 
-  const found = await findInvitation({ adult, proof });
+  const { adult: owner, found } = opened;
+  const { holderId, isUsed, keyId, mailbox, personId, schoolId } = found;
 
-  if (typeof found === "string") {
-    return { status: found };
+  const entered = owner
+    ? { adult: owner, status: "entered" as const }
+    : await enterMailbox({ code, invitation: found });
+
+  if (entered.status !== "entered") {
+    return entered;
   }
 
-  const { holderId, keyId, personId, schoolId } = found;
+  const { adult } = entered;
 
   // The school wrote this very account's address on them, which is what a code would prove.
-  const isWritten = await workInSchool(schoolId, ({ db }) => isWrittenAsThem({ db, personId }));
+  const isWritten = await workInSchool(schoolId, ({ db }) =>
+    isWrittenAsThem({ address: mailbox, db, personId }),
+  );
 
-  const holder: HolderAnswer = isWritten
-    ? { status: "notNeeded" }
-    : await checkHolder({ code, holderId, keyId, personId, schoolId });
+  const holder: HolderAnswer =
+    isWritten || isUsed
+      ? { status: "notNeeded" }
+      : // The one they typed was their account's.
+        await checkHolder({ code: owner && code, holderId, keyId, personId, schoolId });
 
   if (holder.status !== "notNeeded" && holder.status !== "proven") {
     return holder;
   }
 
-  const isProven = holder.status === "proven";
+  const isProven = holder.status === "proven" || mailbox !== null;
 
-  const taken = await workInSchool(schoolId, ({ db }) =>
-    takeInvitation({ adult, db, invitation: found, isProven }),
-  );
+  const done = await workInSchool(schoolId, async ({ db, school }) => ({
+    language: findSchoolPlace(school).languages[0] ?? "en",
+    taken: isUsed
+      ? ("ready" as const)
+      : await takeInvitation({ adult, db, invitation: found, isProven }),
+  }));
 
-  if (taken !== "ready") {
-    return { status: taken ?? "notFound" };
+  if (done?.taken !== "ready") {
+    return { status: done?.taken ?? "notFound" };
   }
 
   await beginTrialOnEntry({ schoolId, userId: adult.userId });
   clearJoined(schoolId);
-  return { schoolId, status: "ready" };
+
+  if (owner) {
+    await nameNewAccount({ personId, schoolId });
+  }
+
+  return { language: done.language, schoolId, status: "ready" };
 }

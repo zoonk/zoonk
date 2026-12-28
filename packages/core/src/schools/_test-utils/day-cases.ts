@@ -8,6 +8,8 @@ const TAKES_ATTENDANCE = [...SCHOOL_TEACHERS, "homeroom", "mathTeacher", "substi
 const SEES_ATTENDANCE = [...TAKES_ATTENDANCE, "counselor"] as const;
 
 const TEACHES = ["homeroom", "mathTeacher", "substitute"] as const;
+/** What's math's names its own teacher, so whoever has the rest of the class isn't here (teaching.test.ts). */
+const TEACHES_MATH = ["mathTeacher", "substitute"] as const;
 
 const LEADS_TEACHING = ["coordinator", "principal"] as const;
 
@@ -23,7 +25,7 @@ const onLateChange = {
 /** The teacher's day: a class's attendance, its learning, and what's said about a student. */
 export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
   addBoardPhoto: {
-    can: [...LEADS_TEACHING, ...TEACHES],
+    can: [...LEADS_TEACHING, ...TEACHES_MATH],
     canElsewhere: LEADS_TEACHING,
     input: ({ classSubjectId }) => ({
       classSubjectId,
@@ -41,7 +43,7 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     shows: ({ schoolId }) => schoolId,
   },
   removeBoardPhoto: {
-    can: [...LEADS_TEACHING, ...TEACHES],
+    can: [...LEADS_TEACHING, ...TEACHES_MATH],
     canElsewhere: LEADS_TEACHING,
     input: ({ sessionId }) => ({ name: "board.webp", sessionId }),
   },
@@ -61,7 +63,7 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   sayHowItWent: {
-    can: [...LEADS_TEACHING, ...TEACHES],
+    can: [...LEADS_TEACHING, ...TEACHES_MATH],
     canElsewhere: LEADS_TEACHING,
     input: ({ classSubjectId }) => ({
       classSubjectId,
@@ -77,7 +79,7 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ enrollmentId }) => ({ besideId: null, enrollmentId }),
   },
   seeBoardPhoto: {
-    can: [...LEADS_TEACHING, ...TEACHES, "student"],
+    can: [...LEADS_TEACHING, ...TEACHES_MATH, "student"],
     canElsewhere: LEADS_TEACHING,
     input: ({ sessionId }) => ({ name: "board.webp", sessionId }),
   },
@@ -102,7 +104,7 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ classId }) => ({ classId }),
   },
   seeClassLearning: {
-    can: [...LEADS_TEACHING, ...TEACHES, "counselor"],
+    can: [...LEADS_TEACHING, ...TEACHES_MATH, "counselor"],
     canElsewhere: [...LEADS_TEACHING, "counselor"],
     input: ({ classSubjectId }) => ({ classSubjectId }),
   },

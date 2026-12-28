@@ -58,7 +58,7 @@ export async function sendLeader({
   return {
     code,
     name,
-    scans: getInvitationUrl({ app, link }),
+    scans: getInvitationUrl({ app, language, link }),
     school: {
       color: school.color,
       crestUrl: school.crestUrl,

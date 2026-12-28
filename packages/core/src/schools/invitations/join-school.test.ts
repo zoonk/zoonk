@@ -42,10 +42,9 @@ describe("an invitation", () => {
 
     return world.as("principal", async () => {
       const given = await changeSchool(giveRole, {
-        classId: role === "teacher" ? classId : null,
+        places: role === "teacher" ? [{ classId, classSubjectId: null }] : [],
         role,
         schoolId,
-        studentId: null,
         who: { familyName: "Vale", givenName },
       });
 
@@ -70,9 +69,9 @@ describe("an invitation", () => {
       invitation: {
         children: [],
         isIn: false,
-        isSignedIn: false,
+        jobs: [{ class: { name: "6A" }, role: "teacher", subject: null }],
+        needsLogin: true,
         person: "Iris Vale",
-        roles: [{ name: null, role: "teacher" }],
         school: { name: "Riverside Middle School" },
       },
       status: "ready",
@@ -88,7 +87,7 @@ describe("an invitation", () => {
       db.$count(tables.schoolLogins, eq(tables.schoolLogins.userId, iris.id)),
     ).resolves.toBe(0);
 
-    await expect(joinSchool({ code: invited.code.toLowerCase() })).resolves.toStrictEqual({
+    await expect(joinSchool({ code: invited.code.toLowerCase() })).resolves.toMatchObject({
       schoolId,
       status: "ready",
     });
@@ -184,7 +183,7 @@ describe("an invitation", () => {
       invitation: { children: [{ name: "Ava", relation: "mother" }], isIn: false },
     });
 
-    await expect(joinSchool({ code })).resolves.toStrictEqual({ schoolId, status: "ready" });
+    await expect(joinSchool({ code })).resolves.toMatchObject({ schoolId, status: "ready" });
 
     const rows = await workInSchool(schoolId, async ({ db: client }) => ({
       children: await client.$count(
@@ -256,7 +255,7 @@ describe("an invitation", () => {
 
     const hana = await signInNew();
 
-    await expect(joinSchool({ link })).resolves.toStrictEqual({ schoolId, status: "ready" });
+    await expect(joinSchool({ link })).resolves.toMatchObject({ schoolId, status: "ready" });
 
     await expect(
       db.query.schoolLogins.findMany({ where: { userId: hana.id } }),
@@ -379,13 +378,7 @@ describe("an invitation", () => {
     const invited = await inviteNewPerson({ givenName: "Rui", role: "finance" });
 
     await world.as("principal", () =>
-      changeSchool(giveRole, {
-        classId: null,
-        role: "principal",
-        schoolId,
-        studentId: null,
-        who: { personId: invited.personId },
-      }),
+      changeSchool(giveRole, { role: "principal", schoolId, who: { personId: invited.personId } }),
     );
 
     await signInNew();
@@ -403,7 +396,7 @@ describe("an invitation", () => {
 
     await signInNew();
 
-    await expect(joinSchool({ code })).resolves.toStrictEqual({ schoolId, status: "ready" });
+    await expect(joinSchool({ code })).resolves.toMatchObject({ schoolId, status: "ready" });
   });
 
   it("is only for the staff who can't sign in yet, and made up for nobody", async () => {
@@ -414,7 +407,7 @@ describe("an invitation", () => {
     const people = staff.status === "ready" ? staff.data : [];
 
     expect(people.find(({ personId }) => personId === waiting.personId)).toMatchObject({
-      classNames: ["6A"],
+      jobs: [{ class: { name: "6A" }, role: "teacher" }],
       name: "Wren Vale",
       until: waiting.until,
     });

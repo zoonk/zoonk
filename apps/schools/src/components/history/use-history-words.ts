@@ -90,6 +90,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     joinSchool: t("Joined the school"),
     keepTestOpen: t("Test kept open longer"),
     leaveSchool: t("Left the school"),
+    leaveStaff: t("Left the school"),
     letGoAhead: t("Students can go ahead"),
     makeClass: t("Class added"),
     makeClassCards: t("Cards printed"),
@@ -138,6 +139,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     setStagePhoto: t("Photo of what a child wrote"),
     setSubjectHours: setup,
     setSubjectTeacher: teacher,
+    setTeaching: teacher,
     setYearCurriculum: grading,
     setYearDates: calendar,
     showOnBoard: t({

@@ -12,7 +12,7 @@ import { closeJoinAsk } from "@zoonk/core/schools/invitations/join-asks";
 import { changeSignInSettings } from "@zoonk/core/schools/keys/sign-in-settings";
 import { getPeople } from "@zoonk/core/schools/people/get-people";
 import { dropRole, saveRole } from "@zoonk/core/schools/roles/school-roles";
-import { endRole, giveRole } from "@zoonk/core/schools/roles/staff-roles";
+import { endRole, giveRole, leaveStaff } from "@zoonk/core/schools/roles/staff-roles";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
@@ -32,6 +32,10 @@ export async function dropRoleAction(sent: Unchecked<z.input<typeof dropRole.inp
 
 export async function endRoleAction(sent: Unchecked<z.input<typeof endRole.input>>) {
   return runChange(endRole, sent);
+}
+
+export async function leaveStaffAction(sent: Unchecked<z.input<typeof leaveStaff.input>>) {
+  return runChange(leaveStaff, sent);
 }
 
 export async function exportHistoryAction(sent: Unchecked<z.input<typeof exportHistory.input>>) {
@@ -151,7 +155,6 @@ export async function sendAgreementAction(sent: Unchecked<z.input<typeof agreeme
   const given = await changeSchool(
     giveRole,
     {
-      classId: null,
       role: "principal",
       schoolId,
       studentId: null,

@@ -104,11 +104,8 @@ describe("what someone reaches", () => {
 
   it.each<[Persona, string[], string[]]>([
     ["mathTeacher", ["math for Ben", "math for all"], ["math for Ben", "math for all"]],
-    [
-      "homeroom",
-      ["math for Ben", "math for all", "science for all"],
-      ["math for Ben", "math for all", "science for all"],
-    ],
+    // The whole class is theirs, but for the subject that names its own teacher.
+    ["homeroom", ["science for all"], ["science for all"]],
     // What was given to somebody else is that student's business.
     ["student", ["math for all", "science for all"], ["math for all", "science for all"]],
     ["mother", ["math for all", "science for all"], ["math for all", "science for all"]],

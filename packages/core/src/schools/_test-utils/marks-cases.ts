@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type CapabilityCase } from "./capability-cases";
 
-/** A subject's marks: who teaches it, and who has the whole class or the school. */
-const MARKS = ["coordinator", "homeroom", "mathTeacher", "principal"] as const;
+/** What's math's names its own teacher, so whoever has the rest of the class isn't here (teaching.test.ts). */
+const MARKS = ["coordinator", "mathTeacher", "principal"] as const;
 /** Every subject at once, which who teaches one of them doesn't have. */
 const WHOLE_CLASS = ["coordinator", "homeroom", "principal"] as const;
 const LEADS = ["coordinator", "principal"] as const;
@@ -132,7 +132,11 @@ export const MARKS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ schoolId }) => ({ schoolId }),
   },
   seeCouncil: { can: WHOLE_CLASS, canElsewhere: LEADS, input: ofClass },
-  seeDiary: { can: [...MARKS, "office"], canElsewhere: [...LEADS, "office"], input: ofClass },
+  seeDiary: {
+    can: [...MARKS, "homeroom", "office"],
+    canElsewhere: [...LEADS, "office"],
+    input: ofClass,
+  },
   seeDiaryToPrint: {
     can: [...WHOLE_CLASS, "office"],
     canElsewhere: [...LEADS, "office"],

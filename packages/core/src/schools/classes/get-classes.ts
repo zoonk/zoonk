@@ -6,6 +6,7 @@ import { readCourseTitles } from "./name-courses";
 import { seeClassSetup } from "./see-class-setup";
 import { seeNewClass } from "./see-new-class";
 import { listTeachers } from "./teachers";
+import { seeTeachingChoices } from "./teaching-choices";
 
 /** A teacher's classes with how far each subject is through its year, or every class of the school. */
 export async function getClasses({ schoolId }: { schoolId: string }) {
@@ -53,4 +54,10 @@ export async function getNewClass({ schoolId }: { schoolId: string }) {
   "use cache: private";
 
   return askSchool(seeNewClass, { schoolId });
+}
+
+export async function getTeachingChoices({ schoolId }: { schoolId: string }) {
+  "use cache: private";
+
+  return askSchool(seeTeachingChoices, { schoolId });
 }

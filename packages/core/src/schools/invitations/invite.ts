@@ -6,10 +6,12 @@ import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { NAME_PARTS, getFullName } from "../day/shown-name";
-import { ROLE_CLASS, getClassName } from "../roles/role-class";
+import { JOB_COLUMNS, jobSchema, nameJobs } from "../roles/jobs";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
+import { findSchoolPlace } from "../schools/school-place";
 import { claimEmails } from "./claim-emails";
+import { keepEmail } from "./keep-email";
 import { invitedSchema, listOpenInvitations, makeInvitations } from "./make-invitations";
 import { listHandedOver } from "./may-go-home";
 
@@ -37,23 +39,28 @@ function listStaffNotIn({
         columns: { address: true },
         where: { channel: "email", stoppedAt: { isNull: true } },
       },
-      roles: { where: liveRole(now), with: ROLE_CLASS },
+      roles: { ...JOB_COLUMNS, where: liveRole(now) },
     },
   });
 }
 
-const roleNameSchema = z.object({ name: z.string().nullable(), role: z.string() });
-
 const staffSchema = z.object({
-  classNames: z.array(z.string()),
   /** Every address the school wrote on their page. */
   emails: z.array(z.string()),
+  jobs: z.array(jobSchema),
   name: z.string(),
   personId: z.string(),
-  roles: z.array(roleNameSchema),
   /** Until when their code opens. Null for someone nobody invited, or whose code ended. */
   until: z.iso.datetime().nullable(),
 });
+
+type NotIn = Parameters<typeof getFullName>[0] & { id: string };
+
+/** What's said of anybody who can't sign in yet. */
+function toInvite(person: NotIn, keys: Awaited<ReturnType<typeof listOpenInvitations>>) {
+  const endsAt = keys.find(({ personId }) => personId === person.id)?.endsAt;
+  return { name: getFullName(person), personId: person.id, until: endsAt?.toISOString() ?? null };
+}
 
 /** The staff who can't sign in yet, and whether each was invited. */
 export const seeStaffToInvite = defineSchoolRead({
@@ -67,16 +74,15 @@ export const seeStaffToInvite = defineSchoolRead({
     const personIds = people.map(({ id }) => id);
     const keys = await listOpenInvitations({ db, now, personIds });
 
+    const jobs = nameJobs(
+      people.flatMap(({ roles }) => roles),
+      school,
+    );
+
     return people.map((person) => ({
-      classNames: [...new Set(person.roles.flatMap((role) => getClassName(role) ?? []))],
       emails: person.contacts.map(({ address }) => address),
-      name: getFullName(person),
-      personId: person.id,
-      roles: [...new Set(person.roles.map(({ role }) => role))].map((role) => ({
-        name: getSchoolRole({ role, school }).name,
-        role,
-      })),
-      until: keys.find(({ personId }) => personId === person.id)?.endsAt?.toISOString() ?? null,
+      jobs: jobs.get(person.id) ?? [],
+      ...toInvite(person, keys),
     }));
   },
   target: ({ schoolId }) => ({ school: schoolId }),
@@ -112,24 +118,40 @@ function mustHaveTheirRoles({
 
 /** One code each for people the school already lists, to email or to print. */
 export const inviteStaff = defineSchoolChange({
+  alsoChanges: ["contacts", "people"],
   area: "roles",
   input: z.strictObject({
+    /** By person, where theirs goes by email next, which a school nobody confirmed does only so often. */
+    emails: z.record(z.string(), z.email().toLowerCase()).default({}),
     isNew: z.boolean(),
     personIds: personIdsSchema,
     schoolId: uuidSchema(),
-    /** They go by email next, which a school nobody confirmed does only so often. */
-    toEmail: z.boolean().default(false),
   }),
   name: "inviteStaff",
-  output: z.object({ invited: z.array(invitedSchema) }),
-  run: async ({ actor, db, may, now, school }, { isNew, personIds, toEmail }) => {
+  output: z.object({
+    invited: z.array(invitedSchema),
+    /** What the school writes in, since whoever is invited may have no account yet. */
+    language: z.string(),
+  }),
+  run: async ({ actor, db, may, now, school }, { emails, isNew, personIds }) => {
     const people = await listStaffNotIn({ db, now, personIds });
+    const toEmail = people.filter(({ id }) => emails[id]);
 
     // Whoever holds the code gets everything that person's roles open.
     mustHaveTheirRoles({ may, people, school });
 
-    if (toEmail && !school.isConfirmed) {
-      await claimEmails(db, { count: people.length, personId: actor.personId });
+    if (toEmail.length > 0 && !school.isConfirmed) {
+      await claimEmails(db, { count: toEmail.length, personId: actor.personId });
+    }
+
+    for (const { contacts, id } of toEmail) {
+      const email = emails[id] ?? null;
+
+      // It's how to reach them from now on, in place of one that didn't.
+      if (!contacts.some(({ address }) => address === email)) {
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        await keepEmail({ db, email, personId: id });
+      }
     }
 
     const invited = await makeInvitations({
@@ -137,16 +159,17 @@ export const inviteStaff = defineSchoolChange({
       isNew,
       now,
       people: people.map((person) => ({
+        email: emails[person.id],
         id: person.id,
         name: getFullName(person),
-        roleIds: person.roles.map(({ id }) => id),
+        roles: person.roles.map(({ role }) => role),
       })),
     });
 
     return {
       after: { people: invited.map(({ name }) => name) },
       before: null,
-      output: { invited },
+      output: { invited, language: findSchoolPlace(school).languages[0] ?? "en" },
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
@@ -220,9 +243,7 @@ export const seeFamiliesToInvite = defineSchoolRead({
         relation,
       })),
       goesHome: !handedOver.has(person.id),
-      name: getFullName(person),
-      personId: person.id,
-      until: keys.find(({ personId }) => personId === person.id)?.endsAt?.toISOString() ?? null,
+      ...toInvite(person, keys),
     }));
   },
   target: ({ classId }) => ({ class: classId }),
@@ -252,7 +273,7 @@ export const inviteFamilies = defineSchoolChange({
       db,
       isNew,
       now,
-      people: people.map((person) => ({ id: person.id, name: getFullName(person), roleIds: [] })),
+      people: people.map((person) => ({ id: person.id, name: getFullName(person), roles: [] })),
     });
 
     return {

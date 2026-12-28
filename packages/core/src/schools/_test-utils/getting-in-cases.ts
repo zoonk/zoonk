@@ -80,13 +80,7 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
   giveRole: {
     can: ["principal"],
     canElsewhere: ["principal"],
-    input: ({ personId, schoolId }) => ({
-      classId: null,
-      role: "finance",
-      schoolId,
-      studentId: null,
-      who: { personId },
-    }),
+    input: ({ personId, schoolId }) => ({ role: "finance", schoolId, who: { personId } }),
   },
   holdRecords: {
     can: ["office", "principal"],
@@ -108,6 +102,11 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ personId, schoolId }) => ({ isNew: false, personIds: [personId], schoolId }),
+  },
+  leaveStaff: {
+    can: ["principal"],
+    canElsewhere: ["principal"],
+    input: ({ personId, schoolId }) => ({ personId, schoolId }),
   },
   listJoinAsks: {
     can: ["principal"],
@@ -196,10 +195,8 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ personId, schoolId }) => ({
       askId: randomUUID(),
-      classId: null,
       role: "finance",
       schoolId,
-      studentId: null,
       who: { personId },
     }),
   },

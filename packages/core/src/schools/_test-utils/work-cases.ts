@@ -5,7 +5,8 @@ import { type Persona } from "./school-world";
 /** A student's own, and nobody else's: not a teacher, a parent or the principal. */
 const OWN = { can: ["student"], canElsewhere: [] } as const;
 
-const GIVES = ["coordinator", "homeroom", "mathTeacher", "principal"] as const;
+/** What's math's names its own teacher, so whoever has the rest of the class isn't here (teaching.test.ts). */
+const GIVES = ["coordinator", "mathTeacher", "principal"] as const;
 const SEES_WORK = [...GIVES, "substitute"] as const;
 const LEADS = ["coordinator", "principal"] as const;
 const SEES_SETTINGS = ["finance", "office", "principal", "townOffice"] as const;
@@ -127,7 +128,11 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: LEADS,
     input: ({ given: { assignmentId } }) => ({ assignmentId }),
   },
-  seeClassWork: { can: SEES_WORK, canElsewhere: LEADS, input: ({ classId }) => ({ classId }) },
+  seeClassWork: {
+    can: [...SEES_WORK, "homeroom"],
+    canElsewhere: LEADS,
+    input: ({ classId }) => ({ classId }),
+  },
   seeHandIn: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   seeHelperSettings: {
     can: SEES_SETTINGS,

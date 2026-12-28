@@ -1,7 +1,8 @@
 "use client";
 
 import { useRoleName } from "@/components/people/role-name";
-import { type ClassChoice, GiveRoleSheet } from "@/components/roles/give-role";
+import { InviteStaffSheet } from "@/components/roles/give-role";
+import { type TeachingChoice } from "@zoonk/core/schools/classes/teaching-choices";
 import { type SchoolRoleShape } from "@zoonk/core/schools/roles/role-list";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
@@ -9,42 +10,44 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 
 /** Somebody who works here and isn't in the records yet. Without an email they join the list, and get a code on paper. */
-export function AddStaff({
-  classes,
+export function InviteSomeone({
+  choices,
   roles,
   schoolId,
+  startsOpen = false,
 }: {
-  classes: readonly ClassChoice[];
+  choices: readonly TeachingChoice[];
   roles: readonly Pick<SchoolRoleShape, "name" | "reach" | "role">[];
   schoolId: string;
+  /** Whoever came to invite somebody types their name at once. */
+  startsOpen?: boolean;
 }) {
   const t = useExtracted();
   const nameRole = useRoleName();
-  const [isAdding, setIsAdding] = useState(false);
-  const choices = roles.filter(({ reach }) => reach !== "classes" || classes.length > 0);
+  const [isOpen, setIsOpen] = useState(startsOpen);
+  const known = roles.filter(({ reach }) => reach !== "classes" || choices.length > 0);
 
   return (
     <>
       <Button
-        className="self-start"
         icon={<PlusIcon aria-hidden="true" />}
-        onClick={() => setIsAdding(true)}
+        onClick={() => setIsOpen(true)}
+        size="lg"
+        type="button"
         variant="outline"
       >
-        {t("Invite someone who works here")}
+        {t({ description: "Opens the page that lets staff and families in.", message: "Invite" })}
       </Button>
-      {isAdding && (
-        <GiveRoleSheet
-          classes={classes}
-          invites
-          onClose={() => setIsAdding(false)}
-          roles={choices.map(({ name, reach, role }) => ({
+      {isOpen && (
+        <InviteStaffSheet
+          choices={choices}
+          onClose={() => setIsOpen(false)}
+          roles={known.map(({ name, reach, role }) => ({
             name: name ?? nameRole(role),
             reach,
             role,
           }))}
           schoolId={schoolId}
-          title={t("Invite someone who works here")}
         />
       )}
     </>

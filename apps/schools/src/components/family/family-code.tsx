@@ -7,6 +7,7 @@ import { type getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { CODE_LENGTH, CodeInput } from "@zoonk/ui/components/code-input";
+import { Spinner } from "@zoonk/ui/components/spinner";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
@@ -45,9 +46,10 @@ export function CodeBoxes({
   const [code, setCode] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const shown = isTyping ? null : problem;
+  const problemWords = shown && words[shown];
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       <CodeInput
         aria-describedby={problemId}
         aria-label={t("Your code")}
@@ -68,7 +70,7 @@ export function CodeBoxes({
         value={code.slice(0, CODE_LENGTH)}
       />
       <p className="text-destructive-text min-h-5 text-sm" id={problemId} role="status">
-        {shown && words[shown]}
+        {busy ? <Spinner aria-label={t("Checking")} className="text-foreground" /> : problemWords}
       </p>
     </div>
   );

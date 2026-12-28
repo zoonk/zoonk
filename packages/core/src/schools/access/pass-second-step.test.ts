@@ -68,6 +68,12 @@ describe("the second step", () => {
     });
   });
 
+  it("isn't asked of someone who just logged in", async () => {
+    await signInToSchool(world.accounts.principal, new Date());
+
+    await expect(write()).resolves.toMatchObject({ status: "ready" });
+  });
+
   it("takes five wrong codes and then not even the right one", async () => {
     await signInToSchool(world.accounts.principal);
     await askSecondStep({ byEmail: true });

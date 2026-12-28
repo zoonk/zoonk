@@ -20,7 +20,8 @@ import { makeClass } from "./classes/make-class";
 import { addNamedSubject } from "./classes/own-subjects";
 import { seeClassSetup } from "./classes/see-class-setup";
 import { seeNewClass } from "./classes/see-new-class";
-import { listTeachers, setClassTeacher, setSubjectTeacher } from "./classes/teachers";
+import { listTeachers, setClassTeacher, setSubjectTeacher, setTeaching } from "./classes/teachers";
+import { seeTeachingChoices } from "./classes/teaching-choices";
 import { listCourseGrades } from "./courses/course-shelf";
 import {
   giveCourseToClass,
@@ -86,7 +87,7 @@ import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
 import { saveStudentEmails } from "./people/student-emails";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
-import { endRole, giveRole } from "./roles/staff-roles";
+import { endRole, giveRole, leaveStaff } from "./roles/staff-roles";
 import { ROOM_CAPABILITIES } from "./room/room-capabilities";
 import { ROUND_CAPABILITIES } from "./rounds/round-capabilities";
 import { askForPerson, goToStudent, sayWeTalked, seeTalk } from "./safety/asks";
@@ -199,6 +200,8 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   listTeachers,
   setClassTeacher,
   setSubjectTeacher,
+  seeTeachingChoices,
+  setTeaching,
   listCourseGrades,
   giveCourseToClass,
   giveCourseToGrade,
@@ -251,6 +254,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   dropRole,
   endRole,
   giveRole,
+  leaveStaff,
   listLockedOut,
   makeClassCards,
   openClassCode,

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, foundRow, matching, sql, tables } from "@zoonk/db";
+import { foundRow, matching, sql, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
@@ -11,6 +11,7 @@ import { toSchoolSearch } from "../official-schools/official-school";
 import { LEADER_ROLES, listLeaders } from "../roles/leaders";
 import { canSomeoneGiveRoles, liveRole } from "../roles/role-rules";
 import { findSchoolPlace } from "../schools/school-place";
+import { keepEmail } from "./keep-email";
 import { type Invited, makeInvitations } from "./make-invitations";
 
 const MAX_NAME = 120;
@@ -42,59 +43,14 @@ async function addLeader({ db: client, kind, language, name }: NewPerson) {
       .returning(),
   );
 
-  const role = foundRow(
+  const { role } = foundRow(
     await client
       .insert(tables.schoolRoles)
       .values({ personId: person.id, reach: kind, role: LEADER_ROLES[kind] })
       .returning(),
   );
 
-  return { id: person.id, name: getFullName(person), roleIds: [role.id] };
-}
-
-/**
- * The address we were given last is the only one their school keeps, or none for a printed code. Says whether
- * it changed: a code is only for whom it went to, so another address, or paper, gets another.
- */
-async function keepEmail({
-  db: client,
-  email,
-  personId,
-}: {
-  db: SchoolsDb;
-  email: string | null;
-  personId: string;
-}): Promise<boolean> {
-  const own = { channel: "email", personId } satisfies Filter<"contacts">;
-
-  const live = await client.query.contacts.findMany({
-    columns: { address: true },
-    where: { ...own, stoppedAt: { isNull: true } },
-  });
-
-  if (live.length <= 1 && (live[0]?.address ?? null) === email) {
-    return false;
-  }
-
-  await client
-    .update(tables.contacts)
-    .set({ stoppedAt: new Date() })
-    .where(matching.contacts({ ...own, stoppedAt: { isNull: true } }));
-
-  if (email) {
-    await client
-      .insert(tables.contacts)
-      .values({ ...own, address: email })
-      .onConflictDoNothing();
-
-    // One they had before comes back.
-    await client
-      .update(tables.contacts)
-      .set({ stoppedAt: null })
-      .where(matching.contacts({ ...own, address: email }));
-  }
-
-  return true;
+  return { id: person.id, name: getFullName(person), roles: [role] };
 }
 
 /** Whoever we invited before somebody else: their code opens nothing, and they run nothing. */
@@ -148,7 +104,7 @@ function findKnown(people: readonly Person[], name: string) {
   );
 
   return (
-    known && { id: known.id, name: getFullName(known), roleIds: known.roles.map(({ id }) => id) }
+    known && { id: known.id, name: getFullName(known), roles: known.roles.map(({ role }) => role) }
   );
 }
 
@@ -196,7 +152,13 @@ export async function giveLeader({
 
   await takeBack({ db: client, now, people: people.filter(({ id }) => id !== person.id) });
   const isNew = await keepEmail({ db: client, email, personId: person.id });
-  const [invitation] = await makeInvitations({ db: client, isNew, now, people: [person] });
+
+  const [invitation] = await makeInvitations({
+    db: client,
+    isNew,
+    now,
+    people: [{ ...person, email }],
+  });
 
   if (!invitation) {
     throw new Error(`No invitation was made for who runs ${school.id}`);

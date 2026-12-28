@@ -169,7 +169,11 @@ function coversPlace({
       ? openClassIds.includes(reach.classId)
       : target.classId === reach.classId;
 
+  if (!inClass || target.classSubjectId === null) {
+    return inClass;
+  }
+
   return reach.kind === "class"
-    ? inClass
-    : inClass && (target.classSubjectId === null || target.classSubjectId === reach.classSubjectId);
+    ? !reach.exceptIds.includes(target.classSubjectId)
+    : target.classSubjectId === reach.classSubjectId;
 }

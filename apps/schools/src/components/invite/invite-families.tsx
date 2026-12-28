@@ -14,6 +14,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type CardSchool, type CardToPrint } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
@@ -68,6 +69,7 @@ export function InviteFamilies({
 }) {
   const t = useExtracted();
   const { change, pending } = useChange();
+  const locale = useAppLocale();
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
 
   const toTakeHome = families.filter(({ goesHome }) => goesHome);
@@ -86,7 +88,7 @@ export function InviteFamilies({
         onDone: ({ invited }) => {
           setPrinting(
             invited.map(({ children, ...invitation }) =>
-              toInvitationCard({ ...invitation, detail: children[0]?.name }),
+              toInvitationCard({ ...invitation, detail: children[0]?.name, locale }),
             ),
           );
         },

@@ -147,7 +147,9 @@ msgid "Class record"
 msgstr "Klassenbuch"
 
 #. [option] Every subject a teacher teaches in a class.
+#. [option] One teacher has a whole class, as in the first grades.
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
+#: src/components/teaching/teaching-field.tsx
 msgctxt "QoGaoN"
 msgid "All subjects"
 msgstr "Alle Fächer"
@@ -188,6 +190,7 @@ msgstr "Klasse einrichten"
 #: src/components/roles/use-area-names.ts
 #: src/components/rounds/given-round.tsx
 #: src/components/search/search-dialog.tsx
+#: src/components/teaching/teaching-field.tsx
 msgctxt "bl-aGA"
 msgid "Classes"
 msgstr "Klassen"
@@ -617,15 +620,45 @@ msgid "Who to invite"
 msgstr "Wen einladen"
 
 #: src/app/[lang]/(app)/people/invite/page.tsx
-#: src/app/[lang]/(app)/people/page.tsx
-msgctxt "gFJ4sU"
-msgid "Staff"
-msgstr "Personal"
+msgctxt "6sWFQi"
+msgid "Invite families"
+msgstr "Familien einladen"
 
 #: src/app/[lang]/(app)/people/invite/page.tsx
-msgctxt "qlBQIV"
-msgid "Families of {className}"
-msgstr "Familien der Klasse {className}"
+msgctxt "jOUZky"
+msgid "Invite staff"
+msgstr "Personal einladen"
+
+#. Opens the students the school's team talks about in its weekly meeting.
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "ubYml-"
+msgid "To talk about"
+msgstr "Zu besprechen"
+
+#. Opens the page that lets staff and families in.
+#. Emails an invitation to one person.
+#: src/app/[lang]/(app)/people/page.tsx
+#: src/components/invite/asked-to-join.tsx
+#: src/components/invite/invite-again.tsx
+#: src/components/invite/invite-someone.tsx
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
+#: src/components/today/first-day.tsx
+#: src/components/today/use-office-lines.ts
+#: src/components/town/town-day.tsx
+msgctxt "hYOE-U"
+msgid "Invite"
+msgstr "Einladen"
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "JIUqsl"
+msgid "{count, plural, one {# person asked to join} other {# people asked to join}}"
+msgstr "{count, plural, one {# Person möchte dazukommen} other {# Personen möchten dazukommen}}"
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "lNpyOn"
+msgid "{count, plural, one {Invite # person who can’t get in yet} other {Invite # people who can’t get in yet}}"
+msgstr "{count, plural, one {# Person ohne Zugang einladen} other {# Personen ohne Zugang einladen}}"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "x-6WBL"
@@ -675,24 +708,10 @@ msgctxt "bkeZ-E"
 msgid "Families"
 msgstr "Familien"
 
-#. Opens the students the school's team talks about in its weekly meeting.
 #: src/app/[lang]/(app)/people/page.tsx
-msgctxt "ubYml-"
-msgid "To talk about"
-msgstr "Zu besprechen"
-
-#. Opens the page that lets staff and families in.
-#. Emails an invitation to one person.
-#: src/app/[lang]/(app)/people/page.tsx
-#: src/components/invite/asked-to-join.tsx
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-#: src/components/today/first-day.tsx
-#: src/components/today/use-office-lines.ts
-#: src/components/town/town-day.tsx
-msgctxt "hYOE-U"
-msgid "Invite"
-msgstr "Einladen"
+msgctxt "gFJ4sU"
+msgid "Staff"
+msgstr "Personal"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "JJNc3c"
@@ -940,14 +959,6 @@ msgctxt "J8y4uJ"
 msgid "Who sees what"
 msgstr "Wer was sehen kann"
 
-#: src/app/[lang]/(app)/settings/roles/[role]/page.tsx
-#: src/components/family/family-details.tsx
-#: src/components/roles/role-people.tsx
-#: src/components/settings/helper-settings.tsx
-msgctxt "LyQse5"
-msgid "Add someone"
-msgstr "Jemanden hinzufügen"
-
 #. The page where someone starts.
 #: src/app/[lang]/(app)/settings/school/page.tsx
 #: src/app/[lang]/(setup)/new/page.tsx
@@ -996,10 +1007,12 @@ msgid "School years"
 msgstr "Schuljahre"
 
 #. A school subject, such as math.
+#. What a teacher teaches, over a list.
 #. Over a column of school subjects.
 #: src/app/[lang]/(app)/subjects/[subjectId]/page.tsx
 #: src/components/grading/sheet-columns.tsx
 #: src/components/rounds/add-round-tests.tsx
+#: src/components/teaching/teaching-field.tsx
 #: src/lib/records/record-words.ts
 msgctxt "LLtKhp"
 msgid "Subject"
@@ -1191,6 +1204,7 @@ msgstr "Ihr Name"
 
 #. An empty box for an email address.
 #: src/app/[lang]/(site)/contact/page.tsx
+#: src/components/invite/invite-again.tsx
 #: src/components/invite/invite-staff.tsx
 #: src/components/people/person-facts.tsx
 #: src/components/roles/give-role.tsx
@@ -2322,7 +2336,6 @@ msgstr "Auf allen Handys und Computern, auch auf diesem."
 #: src/components/grading/curriculum-choices.tsx
 #: src/components/grading/use-grading-change.tsx
 #: src/components/people/undo-import.tsx
-#: src/components/roles/role-people.tsx
 #: src/components/search/search-dialog.tsx
 #: src/components/year/year-steps.tsx
 msgctxt "47FYwb"
@@ -3081,7 +3094,6 @@ msgstr "Von der Liste entfernt"
 #: src/components/notes/quick-note.tsx
 #: src/components/people/person-classes.tsx
 #: src/components/people/same-person.tsx
-#: src/components/people/undo-import.tsx
 #: src/components/plan/change-it.tsx
 #: src/components/plan/use-plan-actions.ts
 #: src/components/plan/use-plan-links.ts
@@ -3290,6 +3302,7 @@ msgstr "Nur eine Tafel"
 #: src/components/people/person-facts.tsx
 #: src/components/plan/sheet-pages.tsx
 #: src/components/roles/find-person.tsx
+#: src/components/roles/give-role.tsx
 #: src/components/roles/new-role.tsx
 #: src/components/settings/look-form.tsx
 #: src/components/setup/start-forms.tsx
@@ -3353,6 +3366,7 @@ msgid "Add a subject"
 msgstr "Fach hinzufügen"
 
 #: src/components/classes/class-setup.tsx
+#: src/components/people/add-people.tsx
 msgctxt "DnJbWK"
 msgid "Add students"
 msgstr "Schülerinnen und Schüler hinzufügen"
@@ -3864,7 +3878,6 @@ msgstr "An diese Telefonnummer können wir keinen Code schicken. Geben Sie Ihre 
 #: src/components/enter/join-school.tsx
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "0Dh2VO"
 msgid "Too many tries today. Try again tomorrow."
 msgstr "Zu viele Versuche heute. Morgen geht es wieder."
@@ -3885,7 +3898,6 @@ msgstr "Bitte eine E-Mail-Adresse eingeben."
 #: src/components/enter/join-school.tsx
 #: src/components/family/add-to-family.tsx
 #: src/components/family/family-code.tsx
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "Das hat nicht geklappt. Bitte noch einmal versuchen."
@@ -3924,7 +3936,6 @@ msgstr "Der Code auf deiner Karte"
 #: src/components/enter/card-code-step.tsx
 #: src/components/enter/join-school.tsx
 #: src/components/family/family-code.tsx
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "egXm40"
 msgid "That code isn’t right. Try again."
 msgstr "Der Code stimmt nicht. Bitte noch einmal versuchen."
@@ -4004,19 +4015,32 @@ msgctxt "a_Ltf5"
 msgid "I’m not a student"
 msgstr "Ich gehe hier nicht zur Schule"
 
+#. Who an adult is to a child, such as “Ava · Mother”.
 #: src/components/enter/invitation-card.tsx
-#: src/components/family/add-to-family.tsx
-#: src/components/family/family-code.tsx
-msgctxt "PBstrR"
-msgid "Type the code we sent to {address}"
-msgstr "Geben Sie den Code ein, den wir an {address} geschickt haben"
+msgctxt "OTqyJ5"
+msgid "{child} · {relation}"
+msgstr "{child} · {relation}"
 
-#. The invitation is for someone else.
 #: src/components/enter/invitation-card.tsx
-#: src/components/family/account-here.tsx
-msgctxt "5Yf-cs"
-msgid "That’s not me"
-msgstr "Das bin nicht ich"
+msgctxt "GCCBs6"
+msgid "Opening {school}"
+msgstr "{school} wird geöffnet"
+
+#: src/components/enter/invitation-card.tsx
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "Sehen Sie in Ihr E-Mail-Postfach"
+
+#: src/components/enter/invitation-card.tsx
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "PyqAXi"
+msgid "Type the code we sent to {email}."
+msgstr "Geben Sie den Code ein, den wir an {email} geschickt haben."
+
+#: src/components/enter/invitation-card.tsx
+msgctxt "lNg-rE"
+msgid "Log in to join"
+msgstr "Anmelden und beitreten"
 
 #. Joins the school named on this screen.
 #: src/components/enter/invitation-card.tsx
@@ -4024,22 +4048,12 @@ msgctxt "P6PLpi"
 msgid "Join"
 msgstr "Beitreten"
 
-#: src/components/enter/invitation-card.tsx
-msgctxt "lNg-rE"
-msgid "Log in to join"
-msgstr "Anmelden und beitreten"
-
+#. The invitation is for someone else.
 #: src/components/enter/invitation-card.tsx
 #: src/components/family/account-here.tsx
-msgctxt "EqpYXR"
-msgid "Are you {name}?"
-msgstr "Sind Sie {name}?"
-
-#. Who an adult is to a child, such as “Ava · Mother”.
-#: src/components/enter/invitation-card.tsx
-msgctxt "OTqyJ5"
-msgid "{child} · {relation}"
-msgstr "{child} · {relation}"
+msgctxt "5Yf-cs"
+msgid "That’s not me"
+msgstr "Das bin nicht ich"
 
 #: src/components/enter/join-school.tsx
 msgctxt "hjVRJF"
@@ -4071,7 +4085,6 @@ msgstr "Der Code auf Ihrer Einladung"
 #: src/components/enter/join-school.tsx
 #: src/components/grading/bring-curriculum.tsx
 #: src/components/roles/new-role.tsx
-#: src/components/second-step/second-step-sheet.tsx
 #: src/components/setup/agreement-step.tsx
 #: src/components/setup/class-doubts.tsx
 #: src/components/setup/grade-doubts.tsx
@@ -4150,10 +4163,21 @@ msgctxt "SE3ahN"
 msgid "This code opens another page. If it’s yours too, ask the school to join both."
 msgstr "Dieser Code öffnet eine andere Seite. Ist das auch Ihre, bitten Sie die Schule, beide zusammenzulegen."
 
+#: src/components/family/account-here.tsx
+msgctxt "EqpYXR"
+msgid "Are you {name}?"
+msgstr "Sind Sie {name}?"
+
 #: src/components/family/add-to-family.tsx
 msgctxt "i_qPE-"
 msgid "We can’t send a code there yet. Ask the school’s office to add it."
 msgstr "Dorthin können wir noch keinen Code schicken. Das Sekretariat der Schule kann es eintragen."
+
+#: src/components/family/add-to-family.tsx
+#: src/components/family/family-code.tsx
+msgctxt "PBstrR"
+msgid "Type the code we sent to {address}"
+msgstr "Geben Sie den Code ein, den wir an {address} geschickt haben"
 
 #: src/components/family/add-to-family.tsx
 msgctxt "AA4gr5"
@@ -4257,7 +4281,6 @@ msgid "We don’t know yet"
 msgstr "Wissen wir noch nicht"
 
 #: src/components/family/family-code.tsx
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "jXVVEG"
 msgid "That code no longer works."
 msgstr "Dieser Code funktioniert nicht mehr."
@@ -4271,6 +4294,11 @@ msgstr "Dieser Link funktioniert nicht mehr."
 msgctxt "jbUdVP"
 msgid "Your code"
 msgstr "Ihr Code"
+
+#: src/components/family/family-code.tsx
+msgctxt "lTleCS"
+msgid "Checking"
+msgstr "Wird geprüft"
 
 #: src/components/family/family-code.tsx
 msgctxt "5vuFcA"
@@ -4361,6 +4389,12 @@ msgstr "Entfernen von {name} anfragen"
 msgctxt "YToTyN"
 msgid "Waiting for the office"
 msgstr "Wartet auf das Sekretariat"
+
+#: src/components/family/family-details.tsx
+#: src/components/settings/helper-settings.tsx
+msgctxt "LyQse5"
+msgid "Add someone"
+msgstr "Jemanden hinzufügen"
 
 #: src/components/family/family-door.tsx
 msgctxt "KK1uU3"
@@ -6130,11 +6164,6 @@ msgctxt "go0hw7"
 msgid "Course taken back"
 msgstr "Kurs zurückgenommen"
 
-#: src/components/invite/add-staff.tsx
-msgctxt "bIZl0u"
-msgid "Invite someone who works here"
-msgstr "Jemanden einladen, der hier arbeitet"
-
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
 msgctxt "hk0ctN"
@@ -6163,6 +6192,14 @@ msgctxt "7GnrXR"
 msgid "Everyone here can already log in."
 msgstr "Alle hier können sich schon anmelden."
 
+#: src/components/invite/invite-again.tsx
+#: src/components/people/people-list.tsx
+#: src/components/roles/role-people.tsx
+msgctxt "xSarup"
+msgid "Hasn’t joined yet"
+msgstr "Noch nicht dabei"
+
+#: src/components/invite/invite-again.tsx
 #: src/components/invite/invite-families.tsx
 #: src/components/invite/invite-staff.tsx
 #: src/components/town/leader-row.tsx
@@ -6170,6 +6207,13 @@ msgstr "Alle hier können sich schon anmelden."
 msgctxt "KgM2SB"
 msgid "Invited until {day}"
 msgstr "Eingeladen bis {day}"
+
+#: src/components/invite/invite-again.tsx
+#: src/components/invite/invite-staff.tsx
+#: src/components/town/unopened-school.tsx
+msgctxt "Fxekek"
+msgid "Invite again"
+msgstr "Erneut einladen"
 
 #: src/components/invite/invite-families.tsx
 msgctxt "_aI-1v"
@@ -6186,12 +6230,6 @@ msgstr "Code für {name} drucken"
 msgctxt "c0EA2o"
 msgid "Print their codes"
 msgstr "Codes drucken"
-
-#: src/components/invite/invite-staff.tsx
-#: src/components/town/unopened-school.tsx
-msgctxt "Fxekek"
-msgid "Invite again"
-msgstr "Erneut einladen"
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "2pDEor"
@@ -6240,13 +6278,6 @@ msgctxt "i3_EHA"
 msgid "They asked from this address. If it’s {name}’s, add it on their page first."
 msgstr "Die Anfrage kam von dieser Adresse. Wenn sie {name} gehört, tragen Sie sie zuerst auf der Seite dieser Person ein."
 
-#. Over someone's jobs at a school.
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/people/adult-parts.tsx
-msgctxt "d7YYDC"
-msgid "Works here as"
-msgstr "Arbeitet hier als"
-
 #: src/components/invite/invite-who-asked.tsx
 msgctxt "4gXpPi"
 msgid "Invitation sent to {email}"
@@ -6270,13 +6301,6 @@ msgstr "Das hat schon jemand beantwortet."
 msgctxt "6SD8zX"
 msgid "Their name or email changed. Look again."
 msgstr "Name oder E-Mail-Adresse hat sich geändert. Bitte noch einmal prüfen."
-
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-#: src/components/search/search-dialog.tsx
-msgctxt "bHpDGi"
-msgid "Which class?"
-msgstr "Welche Klasse?"
 
 #: src/components/invite/use-say-sent.ts
 #: src/components/town/invite-leaders.tsx
@@ -7410,7 +7434,9 @@ msgid "Add an answer"
 msgstr "Antwort hinzufügen"
 
 #. What a message to families asks back.
+#. In a list with nothing picked yet.
 #: src/components/messages/new-message.tsx
+#: src/components/teaching/teaching-field.tsx
 msgctxt "uC6AEf"
 msgid "Pick one"
 msgstr "Eine Auswahl"
@@ -7723,24 +7749,19 @@ msgid "{name} is in"
 msgstr "{name} ist jetzt dabei"
 
 #: src/components/people/add-people.tsx
-msgctxt "Y8lhVt"
-msgid "Add people"
-msgstr "Hinzufügen"
-
-#: src/components/people/add-people.tsx
 msgctxt "PJLXUR"
 msgid "One student"
 msgstr "Ein Kind"
 
 #: src/components/people/add-people.tsx
-msgctxt "XGvmYx"
-msgid "Someone who works here"
-msgstr "Jemand, der hier arbeitet"
-
-#: src/components/people/add-people.tsx
 msgctxt "OfM-mo"
 msgid "A list"
 msgstr "Eine Liste"
+
+#: src/components/people/add-people.tsx
+msgctxt "jLxSG7"
+msgid "Take the last list back"
+msgstr "Letzte Liste zurücknehmen"
 
 #: src/components/people/adult-parts.tsx
 msgctxt "riCszk"
@@ -7841,6 +7862,16 @@ msgstr "Nachname"
 msgctxt "oyIJgz"
 msgid "Home phone"
 msgstr "Telefon zu Hause"
+
+#: src/components/people/people-list.tsx
+msgctxt "sjdyQ0"
+msgid "Invitation sent"
+msgstr "Einladung gesendet"
+
+#: src/components/people/people-list.tsx
+msgctxt "lyjlg-"
+msgid "Not invited yet"
+msgstr "Noch nicht eingeladen"
 
 #: src/components/people/people-search.tsx
 #: src/components/people/same-person.tsx
@@ -7968,6 +7999,7 @@ msgstr "Spricht"
 
 #. Opens someone's name and details to change them.
 #: src/components/people/person-facts.tsx
+#: src/components/people/staff-jobs.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Bearbeiten"
@@ -8159,6 +8191,50 @@ msgctxt "-D-AuX"
 msgid "Who else is {name}?"
 msgstr "Welcher Eintrag ist auch {name}?"
 
+#: src/components/people/staff-jobs.tsx
+msgctxt "s7ki3n"
+msgid "They lose the access it gives right away."
+msgstr "Der Zugang, der dazugehört, endet sofort."
+
+#: src/components/people/staff-jobs.tsx
+msgctxt "nz2Iqk"
+msgid "Take “{job}” from {name}?"
+msgstr "{name} „{job}“ entziehen?"
+
+#. Ends someone's role at a school.
+#: src/components/people/staff-jobs.tsx
+msgctxt "R_8D9t"
+msgid "Take away"
+msgstr "Entziehen"
+
+#. Over someone's jobs at a school.
+#: src/components/people/staff-jobs.tsx
+msgctxt "bqiDiN"
+msgid "What they do here"
+msgstr "Aufgaben hier"
+
+#. Gives one of the staff one more job.
+#: src/components/people/staff-jobs.tsx
+#: src/components/roles/give-role.tsx
+msgctxt "47qUa-"
+msgid "Add another job"
+msgstr "Weitere Aufgabe hinzufügen"
+
+#: src/components/people/staff-jobs.tsx
+msgctxt "_SnsJS"
+msgid "They can’t get in anymore, from now on. What they did here stays."
+msgstr "Der Zugang endet sofort. Was die Person hier gemacht hat, bleibt."
+
+#: src/components/people/staff-jobs.tsx
+msgctxt "Fb9UVS"
+msgid "Remove {name} from the school?"
+msgstr "{name} aus der Schule entfernen?"
+
+#: src/components/people/staff-jobs.tsx
+msgctxt "IXlst6"
+msgid "Remove from the school"
+msgstr "Aus der Schule entfernen"
+
 #: src/components/people/undo-import.tsx
 #: src/components/work/take-back-menu.tsx
 msgctxt "J2RR_D"
@@ -8166,14 +8242,9 @@ msgid "Taken back"
 msgstr "Zurückgenommen"
 
 #: src/components/people/undo-import.tsx
-msgctxt "TknpVI"
-msgid "{count, plural, one {# person} other {# people}} from your last list"
-msgstr "{count, plural, one {# Person} other {# Personen}} aus Ihrer letzten Liste"
-
-#: src/components/people/undo-import.tsx
-msgctxt "iN0oQ6"
-msgid "Take the whole list back?"
-msgstr "Die ganze Liste zurücknehmen?"
+msgctxt "CDyauu"
+msgid "{count, plural, one {Take back the list with # person?} other {Take back the list with # people?}}"
+msgstr "{count, plural, one {Liste mit # Person zurücknehmen?} other {Liste mit # Personen zurücknehmen?}}"
 
 #: src/components/people/undo-import.tsx
 msgctxt "mA_HFx"
@@ -8950,30 +9021,25 @@ msgid "Step {step, number} of {all, number}: {share}"
 msgstr "Schritt {step, number} von {all, number}: {share}"
 
 #: src/components/roles/give-role.tsx
-msgctxt "Z_t_BM"
-msgid "Pick someone else"
-msgstr "Jemand anderen auswählen"
-
-#: src/components/roles/give-role.tsx
-msgctxt "3SPxxF"
-msgid "Who?"
-msgstr "Wer?"
-
-#: src/components/roles/give-role.tsx
-msgctxt "SKadSf"
-msgid "What do they do?"
-msgstr "Was macht die Person?"
-
-#: src/components/roles/give-role.tsx
-msgctxt "VAqLVa"
-msgid "Which student?"
-msgstr "Welches Kind?"
+msgctxt "bIZl0u"
+msgid "Invite someone who works here"
+msgstr "Jemanden einladen, der hier arbeitet"
 
 #. Until when someone has a role at a school. It can be left empty.
 #: src/components/roles/give-role.tsx
 msgctxt "3fyL_c"
 msgid "Last day, if it ends"
 msgstr "Letzter Tag, falls befristet"
+
+#: src/components/roles/job-fields.tsx
+msgctxt "SKadSf"
+msgid "What do they do?"
+msgstr "Was macht die Person?"
+
+#: src/components/roles/job-fields.tsx
+msgctxt "VAqLVa"
+msgid "Which student?"
+msgstr "Welches Kind?"
 
 #. What a role may do with part of a school's records.
 #: src/components/roles/level-choice.tsx
@@ -9012,6 +9078,11 @@ msgctxt "kW6ZiM"
 msgid "Whose records?"
 msgstr "Wessen Daten?"
 
+#: src/components/roles/person-field.tsx
+msgctxt "Z_t_BM"
+msgid "Pick someone else"
+msgstr "Jemand anderen auswählen"
+
 #. What happens in the classroom.
 #: src/components/roles/role-areas.tsx
 msgctxt "ziKFKD"
@@ -9034,6 +9105,11 @@ msgctxt "6lRIsB"
 msgid "The school"
 msgstr "Die Schule"
 
+#: src/components/roles/role-people.tsx
+msgctxt "HJ23uL"
+msgid "Who has it"
+msgstr "Wer sie hat"
+
 #. The last day someone has a role at a school.
 #. How long a test stays open. {day} is a weekday or a date.
 #: src/components/roles/role-people.tsx
@@ -9041,37 +9117,6 @@ msgstr "Die Schule"
 msgctxt "AoZ6rD"
 msgid "Until {day}"
 msgstr "Bis {day}"
-
-#: src/components/roles/role-people.tsx
-msgctxt "xSarup"
-msgid "Hasn’t joined yet"
-msgstr "Noch nicht dabei"
-
-#: src/components/roles/role-people.tsx
-msgctxt "l2fQLk"
-msgid "Take away this role from {name}"
-msgstr "{name} diese Rolle entziehen"
-
-#. Ends someone's role at a school.
-#: src/components/roles/role-people.tsx
-msgctxt "R_8D9t"
-msgid "Take away"
-msgstr "Entziehen"
-
-#: src/components/roles/role-people.tsx
-msgctxt "HJ23uL"
-msgid "Who has it"
-msgstr "Wer sie hat"
-
-#: src/components/roles/role-people.tsx
-msgctxt "ZRFjJL"
-msgid "Invite them"
-msgstr "Einladen"
-
-#: src/components/roles/role-people.tsx
-msgctxt "8cL096"
-msgid "Take away this role from {name}? They’re out of what it opens right away."
-msgstr "{name} diese Rolle entziehen? Der Zugriff darüber endet sofort."
 
 #: src/components/roles/role-screen.tsx
 msgctxt "MCM7ET"
@@ -9773,6 +9818,11 @@ msgid "Go to a page, run an action or ask a question."
 msgstr "Seite öffnen, Aktion ausführen oder Frage stellen."
 
 #: src/components/search/search-dialog.tsx
+msgctxt "bHpDGi"
+msgid "Which class?"
+msgstr "Welche Klasse?"
+
+#: src/components/search/search-dialog.tsx
 msgctxt "BSij1a"
 msgid "close"
 msgstr "schließen"
@@ -10136,11 +10186,6 @@ msgid "invite principal, principals, head teacher, director, invitation, print c
 msgstr "Schulleitung einladen, Schulleitungen, Schulleiter, Schulleiterin, Rektor, Rektorin, Direktor, Direktorin, Einladung, Code drucken"
 
 #: src/components/second-step/second-step-sheet.tsx
-msgctxt "5UeJRL"
-msgid "Code from the email"
-msgstr "Code aus der E-Mail"
-
-#: src/components/second-step/second-step-sheet.tsx
 msgctxt "CIHumi"
 msgid "Email me a code"
 msgstr "Code per E-Mail schicken"
@@ -10154,11 +10199,6 @@ msgstr "Passkey verwenden"
 msgctxt "xeS9wb"
 msgid "Confirm it’s you"
 msgstr "Kurz bestätigen, dass Sie es sind"
-
-#: src/components/second-step/second-step-sheet.tsx
-msgctxt "PyqAXi"
-msgid "Type the code we sent to {email}."
-msgstr "Geben Sie den Code ein, den wir an {email} geschickt haben."
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "qfssby"
@@ -12158,6 +12198,21 @@ msgstr "Notiz hinzufügen"
 msgctxt "lTGyNy"
 msgid "Their family can read it"
 msgstr "Die Familie kann sie lesen"
+
+#: src/components/teaching/teaching-field.tsx
+msgctxt "h2B9vl"
+msgid "Remove this subject"
+msgstr "Dieses Fach entfernen"
+
+#: src/components/teaching/teaching-field.tsx
+msgctxt "JBwV5H"
+msgid "Add another subject"
+msgstr "Weiteres Fach hinzufügen"
+
+#: src/components/teaching/teaching-sheet.tsx
+msgctxt "hIQZ0f"
+msgid "Subjects and classes"
+msgstr "Fächer und Klassen"
 
 #. [test-question] Puts one more question in a test.
 #: src/components/tests/add-question-button.tsx

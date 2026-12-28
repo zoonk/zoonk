@@ -10,9 +10,12 @@ export function keepJoining(proof: InvitationProof): void {
   tabStorage.set(KEPT, toKey(proof));
 }
 
-/** Whether this tab was waiting to join with this very invitation. Only the first to ask is told. */
-export function takeJoining(proof: InvitationProof): boolean {
-  const kept = tabStorage.get(KEPT);
+/** Whether this tab is waiting to join with this very invitation. */
+export function isJoining(proof: InvitationProof): boolean {
+  return tabStorage.get(KEPT) === toKey(proof);
+}
+
+/** Only once: a reload or the link alone joins nothing. */
+export function forgetJoining(): void {
   tabStorage.remove(KEPT);
-  return kept === toKey(proof);
 }

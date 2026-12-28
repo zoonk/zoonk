@@ -7,7 +7,12 @@ import { type SchoolCaller } from "./who";
 
 type StaffReach =
   | { classId: string; classSubjectId: string; kind: "classSubject" }
-  | { classId: string; kind: "class" }
+  | {
+      classId: string;
+      /** Its subjects that name another teacher, which are that one's. */
+      exceptIds: string[];
+      kind: "class";
+    }
   | { kind: "school"; schoolIds: string[] }
   | { kind: "student"; studentId: string };
 
@@ -60,6 +65,8 @@ type RoleRow = {
   classId: string | null;
   classSubjectId: string | null;
   endsAt: number | null;
+  /** In a class they have whole, the subjects somebody else is named for. */
+  exceptIds: string[];
   id: string;
   personId: string;
   reach: SchoolReachKind;
@@ -93,7 +100,7 @@ function getStaffReach(role: RoleRow, schools: readonly SchoolFacts[]): StaffRea
   }
 
   if (role.classId) {
-    return { classId: role.classId, kind: "class" };
+    return { classId: role.classId, exceptIds: role.exceptIds, kind: "class" };
   }
 
   return role.studentId ? { kind: "student", studentId: role.studentId } : null;
@@ -119,7 +126,18 @@ async function readRows({
           'id', role.id, 'schoolId', role.school_id, 'personId', role.person_id, 'role', role.role,
           'reach', role.reach, 'classId', COALESCE(role.class_id, subject.class_id),
           'classSubjectId', role.class_subject_id, 'studentId', role.student_id,
-          'endsAt', extract(epoch FROM role.ends_at) * 1000
+          'endsAt', extract(epoch FROM role.ends_at) * 1000,
+          'exceptIds', CASE WHEN role.role = 'teacher' AND role.class_id IS NOT NULL THEN COALESCE((
+            SELECT jsonb_agg(DISTINCT other.class_subject_id)
+            FROM class_subjects of_class JOIN school_roles other ON other.class_subject_id = of_class.id
+            WHERE of_class.class_id = role.class_id AND other.role = 'teacher'
+              AND other.starts_at <= ${now}::timestamp
+              AND (other.ends_at IS NULL OR other.ends_at > ${now}::timestamp)
+              AND NOT EXISTS (
+                SELECT 1 FROM school_roles own WHERE own.class_subject_id = of_class.id
+                  AND own.person_id = role.person_id AND own.starts_at <= ${now}::timestamp
+                  AND (own.ends_at IS NULL OR own.ends_at > ${now}::timestamp))
+          ), '[]') ELSE '[]' END
         ) ORDER BY role.id)
         FROM school_roles role LEFT JOIN class_subjects subject ON subject.id = role.class_subject_id
         WHERE role.person_id = ANY (${sql.param(personIds)}::uuid[]) AND role.starts_at <= ${now}::timestamp

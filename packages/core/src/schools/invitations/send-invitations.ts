@@ -2,14 +2,31 @@ import "server-only";
 import { type Inviter, sendSchoolInvitation } from "@zoonk/auth/school-emails";
 import { matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { getContentLocale } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
 import { workInSchool } from "../access/work-in-school";
+import { signMailbox } from "../keys/derive-key";
 import { type Invited } from "./make-invitations";
 
-/** After the `#`, so the address book of no server ever holds what opens it. */
-export function getInvitationUrl({ app, link }: { app: string; link: string }): string {
-  const url = new URL("/join", app);
-  url.hash = link;
+/**
+ * After the `#`, so the address book of no server ever holds what opens it. The page is in the language the
+ * invitation is written in, whatever the browser's own.
+ */
+export function getInvitationUrl({
+  app,
+  email,
+  language,
+  link,
+}: {
+  app: string;
+  /** Where it's sent, when it's sent. One that's printed proves nobody's mailbox. */
+  email?: string;
+  language: string;
+  link: string;
+}): string {
+  const locale = getContentLocale(language);
+  const url = new URL(locale ? `/${locale}/join` : "/join", app);
+  url.hash = email ? `${link}.${signMailbox({ email, link })}` : link;
   return url.toString();
 }
 
@@ -52,8 +69,8 @@ export async function sendInvitations({
   /** By person. */
   emails: ReadonlyMap<string, string>;
   invited: readonly Invited[];
-  /** The reader's own language, or the inviter's when it's left out. */
-  language?: string;
+  /** What the school writes in. */
+  language: string;
   school: string;
   schoolId: string;
 }): Promise<{ sent: number; unsent: string[] }> {
@@ -63,9 +80,10 @@ export async function sendInvitations({
         sendSchoolInvitation({
           by,
           email: emails.get(personId) ?? "",
-          language,
+          // The inviter's own, for a school that writes in one we don't.
+          language: getContentLocale(language) ?? undefined,
           school,
-          url: getInvitationUrl({ app, link }),
+          url: getInvitationUrl({ app, email: emails.get(personId), language, link }),
         }),
       );
 

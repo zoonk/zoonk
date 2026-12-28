@@ -4,6 +4,7 @@ import { z } from "zod";
 import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { splitName } from "../people/split-name";
+import { jobPlacesSchema } from "../roles/job-places";
 import { getMySchools } from "../schools/my-schools";
 import { emailInvitations } from "./email-invitations";
 import { type WhoAsked, getJoinAsks } from "./get-join-asks";
@@ -19,7 +20,7 @@ export const inviteWhoAskedInput = z.strictObject({
      * typed, so for one with only the same name `email` is where the school knows it reaches them.
      */
     z.strictObject({ email: z.email().nullable(), personId: uuidSchema() }),
-    z.strictObject({ classId: uuidSchema().nullable(), role: z.string() }),
+    z.strictObject({ places: jobPlacesSchema, role: z.string() }),
   ]),
   askId: uuidSchema(),
   schoolId: uuidSchema(),
@@ -75,13 +76,7 @@ export async function inviteWhoAsked({
   const taken =
     "personId" in as
       ? await changeSchool(closeJoinAsk, { askId, isClosed: true, schoolId })
-      : await changeSchool(takeInWhoAsked, {
-          ...as,
-          askId,
-          schoolId,
-          studentId: null,
-          who: toName(ask.name),
-        });
+      : await changeSchool(takeInWhoAsked, { ...as, askId, schoolId, who: toName(ask.name) });
 
   if (taken.status !== "ready") {
     return taken;

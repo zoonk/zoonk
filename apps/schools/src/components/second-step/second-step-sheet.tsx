@@ -5,7 +5,6 @@ import { type PasskeyApprovalOptions } from "@zoonk/auth/passkeys/passkey-approv
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
-import { CODE_LENGTH, CodeInput } from "@zoonk/ui/components/code-input";
 import {
   Drawer,
   DrawerContent,
@@ -17,15 +16,14 @@ import {
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { CodeBoxes, type CodeProblem, useCodeProblems } from "../family/family-code";
 
 /** What we're asking for. `failed`: the question itself didn't come. */
 type Asked =
   | { email: string; round: number; status: "code" }
   | { options: PasskeyApprovalOptions; status: "passkey" }
   | { status: "failed" | "loading" | "tooMany" };
-
-type Problem = "failed" | "gone" | "tooMany" | "wrong" | null;
 
 async function ask(byEmail: boolean): Promise<Asked> {
   const { data } = await safeAsync(() => askSecondStepAction(byEmail));
@@ -41,35 +39,21 @@ async function ask(byEmail: boolean): Promise<Asked> {
   return { status: data?.status === "tooMany" ? "tooMany" : "failed" };
 }
 
-function ProblemLine({ id, problem }: { id?: string; problem: Problem }) {
-  const t = useExtracted();
-
-  const words = {
-    failed: t("That didn’t work. Try again."),
-    gone: t("That code no longer works."),
-    tooMany: t("Too many tries today. Try again tomorrow."),
-    wrong: t("That code isn’t right. Try again."),
-  };
-
+function Problem({ of }: { of: CodeProblem }) {
   return (
-    <p className="text-destructive-text text-sm empty:hidden" id={id} role="status">
-      {problem && words[problem]}
+    <p className="text-destructive-text text-sm" role="status">
+      {useCodeProblems()[of]}
     </p>
   );
 }
 
 function CodeStep({ onAsk, onPassed }: { onAsk: () => Promise<void>; onPassed: () => void }) {
   const t = useExtracted();
-  const problemId = useId();
-  const formRef = useRef<HTMLFormElement>(null);
-  const [code, setCode] = useState("");
-  const [problem, setProblem] = useState<Problem>(null);
+  const [problem, setProblem] = useState<CodeProblem | null>(null);
   const [isChecking, startCheck] = useTransition();
   const [isSending, startSend] = useTransition();
-  /** This code opens nothing anymore. */
-  const isOver = problem === "gone";
 
-  function check() {
+  function check(code: string) {
     startCheck(async () => {
       const { data } = await safeAsync(() => passSecondStepAction({ code }));
 
@@ -77,59 +61,23 @@ function CodeStep({ onAsk, onPassed }: { onAsk: () => Promise<void>; onPassed: (
         onPassed();
       } else {
         setProblem(!data || data.status === "signedOut" ? "failed" : data.status);
-        // Empty boxes, so the next try starts by typing.
-        setCode("");
       }
     });
   }
 
   return (
-    <form
-      className="contents"
-      onSubmit={(event) => {
-        event.preventDefault();
-        check();
-      }}
-      ref={formRef}
-    >
-      <DrawerContent className="flex flex-col gap-3 pt-2">
-        <CodeInput
-          aria-describedby={problemId}
-          aria-label={t("Code from the email")}
-          autoFocus
-          disabled={isOver}
-          invalid={problem === "wrong"}
-          onChange={(next) => {
-            setCode(next);
-            setProblem(null);
-          }}
-          onComplete={() => formRef.current?.requestSubmit()}
-          value={code}
-        />
-        <ProblemLine id={problemId} problem={problem} />
-      </DrawerContent>
-      <DrawerFooter>
-        <Button
-          busy={isSending}
-          onClick={() => startSend(onAsk)}
-          size="lg"
-          type="button"
-          variant={isOver ? "default" : "ghost"}
-        >
-          {t("Send a new code")}
-        </Button>
-        {!isOver && (
-          <EnterButton
-            busy={isChecking}
-            disabled={code.length < CODE_LENGTH}
-            size="lg"
-            type="submit"
-          >
-            {t("Continue")}
-          </EnterButton>
-        )}
-      </DrawerFooter>
-    </form>
+    <DrawerContent className="flex flex-col items-start gap-2 pt-6">
+      <CodeBoxes busy={isChecking} onTyped={check} problem={problem} />
+      <Button
+        busy={isSending}
+        edge="start"
+        onClick={() => startSend(onAsk)}
+        type="button"
+        variant="ghost"
+      >
+        {t("Send a new code")}
+      </Button>
+    </DrawerContent>
   );
 }
 
@@ -168,9 +116,11 @@ function PasskeyStep({
 
   return (
     <>
-      <DrawerContent className="empty:hidden">
-        <ProblemLine problem={hasFailed ? "failed" : null} />
-      </DrawerContent>
+      {hasFailed && (
+        <DrawerContent>
+          <Problem of="failed" />
+        </DrawerContent>
+      )}
       <DrawerFooter>
         <Button
           busy={isSending}
@@ -211,7 +161,7 @@ function AskedStep({
   if (asked.status === "tooMany") {
     return (
       <DrawerContent className="pt-2">
-        <ProblemLine problem="tooMany" />
+        <Problem of="tooMany" />
       </DrawerContent>
     );
   }
@@ -223,7 +173,8 @@ function AskedStep({
       </Button>
     </DrawerFooter>
   ) : (
-    <DrawerContent className="pt-2">
+    // As tall as what comes, so nothing jumps under a hand already typing.
+    <DrawerContent className="pt-6 pb-24">
       <Skeleton className="h-14 w-full rounded-lg" />
     </DrawerContent>
   );
@@ -261,6 +212,7 @@ export function SecondStepSheet({
       <DrawerPopup>
         <SheetHeader>
           <DrawerTitle>{t("Confirm it’s you")}</DrawerTitle>
+          {asked.status === "loading" && <Skeleton className="h-5 w-2/3 rounded-md" />}
           {asked.status === "code" && (
             <DrawerDescription className="wrap-anywhere">
               {t("Type the code we sent to {email}.", { email: asked.email })}

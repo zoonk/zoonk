@@ -1,4 +1,5 @@
 import "server-only";
+import { type SchoolKey, eq, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
@@ -19,7 +20,14 @@ export const invitedSchema = z.object({
 
 export type Invited = z.infer<typeof invitedSchema>;
 
-type Invitee = { id: string; name: string; roleIds: readonly string[] };
+type Invitee = {
+  /** Where it goes by email next. */
+  email?: string | null;
+  id: string;
+  name: string;
+  /** The jobs they have here. */
+  roles: readonly string[];
+};
 
 /** Live codes that still open. One made for a phone or address that stopped since is over. */
 export async function listOpenInvitations({
@@ -42,8 +50,8 @@ export async function listOpenInvitations({
 }
 
 /**
- * Whoever got another role since their code was made needs a new one: the old one doesn't open it. So does whoever
- * has one that's over.
+ * Whoever got another job since their code was made needs a new one: the old one doesn't open it. So does whoever has
+ * one that's over, or that went to another address: that may have been a slip, and a stranger has its link.
  */
 async function stopOutdated({
   db,
@@ -59,15 +67,48 @@ async function stopOutdated({
   const personIds = people.map(({ id }) => id);
   const keys = await listOpenInvitations({ db, now, personIds });
 
-  const outdated = people.filter(({ id, roleIds }) => {
-    const own = keys.filter(({ personId }) => personId === id);
-    const offered = new Set(own.flatMap((key) => readOffers(key.offers).roleIds));
-    return isNew || own.length === 0 || roleIds.some((roleId) => !offered.has(roleId));
+  const outdated = people.filter(({ email, id, roles }) => {
+    const own = keys
+      .filter(({ personId }) => personId === id)
+      .map(({ offers }) => readOffers(offers));
+
+    const offered = new Set(own.flatMap((offers) => offers.roles));
+
+    return (
+      isNew ||
+      own.length === 0 ||
+      (email && own.some(({ emailedTo }) => emailedTo && emailedTo !== email)) ||
+      roles.some((role) => !offered.has(role))
+    );
   });
 
   for (const { id } of outdated) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
     await stopKeys({ db, kind: "invitation", now, owner: { personId: id } });
+  }
+}
+
+/** One that was printed first and goes by email now is the same one, and knows where it went from then on. */
+async function addressKeys({
+  db,
+  keys,
+  people,
+}: {
+  db: SchoolsDb;
+  keys: readonly SchoolKey[];
+  people: readonly Invitee[];
+}): Promise<void> {
+  for (const { id, offers, personId } of keys) {
+    const email = people.find((person) => person.id === personId)?.email;
+    const own = readOffers(offers);
+
+    if (email && own.emailedTo !== email) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await db
+        .update(tables.schoolKeys)
+        .set({ offers: { ...own, emailedTo: email } satisfies Offers })
+        .where(eq(tables.schoolKeys.id, id));
+    }
   }
 }
 
@@ -96,16 +137,18 @@ export async function makeInvitations({
 
   const opensChild = new Set(parents.map(({ adultId }) => adultId));
 
-  const owners = people.map(({ id, roleIds }) => ({
+  const owners = people.map(({ email = null, id, roles }) => ({
     offers: {
+      emailedTo: email,
       holderId: opensChild.has(id) ? (ways.get(id)?.[0]?.id ?? null) : null,
-      roleIds: [...roleIds],
+      roles: [...new Set(roles)],
     } satisfies Offers,
     personId: id,
   }));
 
   await ensureKeys({ db, endsAt, kind: "invitation", now, owners });
   const keys = await listLiveKeys({ db, kind: "invitation", now, owners });
+  await addressKeys({ db, keys, people });
 
   return people.flatMap(({ id, name }) => {
     const key = keys.find(({ personId }) => personId === id);

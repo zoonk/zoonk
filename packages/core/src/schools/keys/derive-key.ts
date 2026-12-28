@@ -81,6 +81,16 @@ export function makeKeyLink(key: Key): string {
   );
 }
 
+/**
+ * What the link in an email adds to the one a school prints: whoever holds it has the mailbox it went to. It's never
+ * shown to the school, which could otherwise sign in as anybody whose address it types.
+ */
+export function signMailbox({ email, link }: { email: string; link: string }): string {
+  return Buffer.from(digestSecret(`mailbox:${link}:${email}`), "hex")
+    .subarray(0, SIGNATURE_BYTES)
+    .toString("base64url");
+}
+
 /** Which key a link names, or null for one nobody signed. */
 export function readKeyLink({ kind, link }: { kind: SchoolKeyKind; link: string }): string | null {
   const bytes = Buffer.from(link, "base64url");

@@ -7,6 +7,7 @@ import { digestSecret } from "../access/seal";
 import { NAME_PARTS } from "../day/shown-name";
 import { toNumberKey } from "../imports/compare-people";
 import { toSchoolSearch } from "../official-schools/official-school";
+import { JOB_COLUMNS, jobSchema, nameJobs } from "../roles/jobs";
 import { liveRole } from "../roles/role-rules";
 
 const PAGE = 60;
@@ -23,11 +24,15 @@ export function toShownName({ calledName, familyName, givenName }: Named): strin
 }
 
 const personSchema = z.object({
-  /** A student's class, a parent's children, or what someone does here. */
+  /** A student's class, or a parent's children. */
   about: z.array(z.string()),
   /** A student's first adult. */
   family: z.string().nullable(),
+  /** Whether one of the staff has got in. */
+  hasLogin: z.boolean(),
   id: z.string(),
+  /** What one of the staff does here. */
+  jobs: z.array(jobSchema),
   name: z.string(),
   number: z.number().nullable(),
 });
@@ -117,7 +122,8 @@ export const listPeople = defineSchoolList({
                 where: enrolled,
                 with: { schoolClass: { columns: { name: true } } },
               },
-              roles: { columns: { role: true }, where: liveRole(now) },
+              logins: { columns: { id: true }, limit: 1 },
+              roles: { ...JOB_COLUMNS, where: liveRole(now) },
             },
           }),
     ]);
@@ -156,23 +162,33 @@ export const listPeople = defineSchoolList({
             .filter(({ adultId }) => adultId === adult.id)
             .map(({ child }) => toShownName(child)),
           family: null,
+          hasLogin: false,
           id: adult.id,
+          jobs: [],
           name: toShownName(adult),
           number: null,
         })),
       };
     }
 
+    const [school] = schools;
+
+    const jobs = school
+      ? nameJobs(
+          people.flatMap(({ roles }) => roles),
+          school,
+        )
+      : null;
+
     return {
       counts,
       hasMore,
-      people: people.map(({ adults, enrollments, roles, ...person }) => ({
-        about:
-          kind === "staff"
-            ? [...new Set(roles.map(({ role }) => role))]
-            : enrollments.map(({ schoolClass }) => schoolClass.name),
+      people: people.map(({ adults, enrollments, logins, roles: _roles, ...person }) => ({
+        about: kind === "staff" ? [] : enrollments.map(({ schoolClass }) => schoolClass.name),
         family: adults[0] ? toShownName(adults[0].adult) : null,
+        hasLogin: logins.length > 0,
         id: person.id,
+        jobs: (kind === "staff" && jobs?.get(person.id)) || [],
         name: toShownName(person),
         number: kind === "staff" ? null : (enrollments[0]?.number ?? null),
       })),

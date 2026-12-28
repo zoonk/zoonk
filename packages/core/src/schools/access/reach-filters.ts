@@ -12,6 +12,8 @@ import { type SchoolFacts } from "./school-facts";
 type Scope = {
   area: SchoolArea;
   classIds: string[];
+  /** Subjects of those classes that name another teacher. */
+  exceptIds: string[];
   /** Students a member of the staff helps one by one. */
   helpedIds: string[];
   now: Date;
@@ -47,6 +49,7 @@ export function toScope({
   return {
     area,
     classIds: staff.flatMap((reach) => (reach.kind === "class" ? [reach.classId] : [])),
+    exceptIds: staff.flatMap((reach) => (reach.kind === "class" ? reach.exceptIds : [])),
     helpedIds,
     now,
     own: grants.flatMap((grant) => ("enrollments" in grant ? grant.enrollments : [])),
@@ -121,14 +124,23 @@ function byClass(scope: Scope): ({ classId: OneOf } | { schoolId: OneOf })[] {
   return [{ schoolId: { in: scope.schoolIds } }, { classId: { in: taughtClassIds(scope) } }];
 }
 
+type OfClass = {
+  /** What's about no subject is everybody's who teaches the class. */
+  OR: [{ classSubjectId: { isNull: true } }, { classSubjectId: { notIn: string[] } }];
+  classId: OneOf;
+};
+
 /** What belongs to one subject, which a teacher of another in the same class doesn't see. */
 function bySubject<Where>(
-  { classIds, schoolIds, subjects }: Scope,
-  path: (where: { classId: OneOf } | { classSubjectId: OneOf }) => Where,
+  { classIds, exceptIds, schoolIds, subjects }: Scope,
+  path: (where: OfClass | { classSubjectId: OneOf }) => Where,
 ): (Where | { schoolId: OneOf })[] {
   return [
     { schoolId: { in: schoolIds } },
-    path({ classId: { in: classIds } }),
+    path({
+      OR: [{ classSubjectId: { isNull: true } }, { classSubjectId: { notIn: exceptIds } }],
+      classId: { in: classIds },
+    }),
     path({ classSubjectId: { in: subjects.map(({ classSubjectId }) => classSubjectId) } }),
   ];
 }
@@ -256,7 +268,11 @@ export const REACH_FILTERS: { [Name in Listed]: (scope: Scope) => Filter<Name>[]
   attendanceRolls: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
   certificates: ({ schoolIds }) => [{ issuerId: { in: schoolIds } }],
   classSessions: (scope) => [
-    ...bySubject(scope, (where) => ("classId" in where ? { classSubject: where } : where)),
+    ...bySubject(scope, (where) =>
+      "classId" in where
+        ? { classSubject: { classId: where.classId, id: { notIn: scope.exceptIds } } }
+        : where,
+    ),
     { classSubject: { classId: { in: ownClassIds(scope) } } },
     ...wasThere(scope),
   ],
