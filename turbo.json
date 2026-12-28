@@ -35,6 +35,7 @@
       "ZOONK_NO_AI_SPEND"
     ],
     "passThroughEnv": [
+      "SENTRY_URL",
       "ANDROID_*",
       "APP_CACHE_SECRET",
       "APP_FOLLOW_UP_SECRET",
