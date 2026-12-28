@@ -6,7 +6,7 @@ import { UNLISTED_ADDRESS } from "./unlisted";
 
 /** A page's copy is kept until a write says it changed, and checked again every 15 minutes in case nobody did. */
 async function readAddress(host: string): Promise<PersonAt | null> {
-  "use cache";
+  "use cache: remote";
 
   cacheLife("page");
 

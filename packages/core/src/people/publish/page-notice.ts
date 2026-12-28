@@ -1,6 +1,9 @@
 import "server-only";
 import { deletePagePictures } from "@zoonk/auth/user-blobs";
 import { type TransactionClient, db } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
+import { after } from "next/server";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { notifyPersonTags } from "../../cache/revalidate-course-content";
 import {
@@ -59,6 +62,17 @@ export async function readPublicPageTags(userId: string): Promise<string[]> {
   return profile ? readPageTags(userId) : [];
 }
 
+/** Right after the answer, since the owed notice waits its turn in a queue for seconds. */
+function tellOtherApps(userId: string): void {
+  after(async () => {
+    const { error } = await safeAsync(async () => notifyPersonTags(await readPageTags(userId)));
+
+    if (error) {
+      logWarning("The other apps hear of a page's change from its owed notice:", error);
+    }
+  });
+}
+
 /**
  * Call it in the transaction of every write that changes what others see. The other apps are told
  * until they answer, so what someone took back never stays up because one of them was down.
@@ -68,6 +82,7 @@ export async function owePageNotice(
   { userId }: { userId: string },
 ): Promise<void> {
   await oweFollowUps({ db: tx, followUps: [{ input: {}, kind: "expirePersonPage" }], userId });
+  tellOtherApps(userId);
 }
 
 /** The same for a page staff took down, whose pictures are deleted too, whatever becomes of it next. */
@@ -77,6 +92,7 @@ export async function owePageRemoval(
 ): Promise<void> {
   const input = { picturesBefore: removedAt.toISOString() };
   await oweFollowUps({ db: tx, followUps: [{ input, kind: "expirePersonPage" }], userId });
+  tellOtherApps(userId);
 }
 
 /**
