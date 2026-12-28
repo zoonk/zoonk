@@ -100,7 +100,7 @@ When you're:
 - **Cropping, enlarging or joining pictures:** `pnpm picture`, not Pillow or ImageMagick
 - **Running Vitest or E2E, or a test database is in the way:** [Running tests locally](.agents/guides/local-tests.md)
 - **Running a heavy command, booting a device, or handing back a worktree:** [Sharing one machine](.agents/guides/shared-machine.md)
-- **Using the owner's signed-in Chrome (store consoles):** [Signed-in browser](.agents/guides/signed-in-browser.md)
+- **Using the owner's signed-in Chrome:** [Signed-in browser](.agents/guides/signed-in-browser.md)
 - **Setting up a cloud agent:** [Cloud agents](.agents/guides/cloud-agents.md)
 - **Starting a subagent, or splitting a task into lanes:** [Orchestration](.agents/guides/orchestration.md), [lanes](.agents/guides/lanes.md)
 - **Picking a model for an agent:** [Models](.agents/guides/models.md)
