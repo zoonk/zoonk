@@ -99,7 +99,7 @@ private struct SkillTitle: View {
   }
 
   private var title: Text {
-    questions.first?.skill.map { Text(verbatim: $0.value1.name) }
+    questions.first?.skill.map { Text(withSigns: $0.value1.name) }
       ?? Text(
         "Other questions", tableName: "Study",
         comment: "Over a test's questions that don't belong to any skill.")

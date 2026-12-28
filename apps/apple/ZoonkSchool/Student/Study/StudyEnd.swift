@@ -71,7 +71,7 @@ struct StudyEndMarks: View {
         Text("Next lesson", tableName: "Player")
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-        Text(verbatim: next)
+        Text(withSigns: next)
           .typeStyle(.rowTitle)
       }
       .accessibilityElement(children: .combine)

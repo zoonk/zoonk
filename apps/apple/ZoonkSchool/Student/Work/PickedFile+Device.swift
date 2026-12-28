@@ -144,7 +144,7 @@ private struct PicksFiles: ViewModifier {
         photos = []
         add(picked.map { item in { await PickedFile.photo(item) } })
       }
-      .fullScreenCover(isPresented: isChoosing(.camera)) {
+      .presentsCover(isPresented: isChoosing(.camera)) {
         CameraPicker { image in
           add([{ await PickedFile.photo(image) }])
         }

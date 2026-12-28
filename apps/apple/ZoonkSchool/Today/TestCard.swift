@@ -22,7 +22,7 @@ struct TestCard<Beside: View>: View {
         .typeStyle(.body)
         beside
       }
-      Text(verbatim: title).typeStyle(.heroTitle)
+      Text(withSigns: title).typeStyle(.heroTitle)
       about.typeStyle(.body).foregroundStyle(.mutedForeground)
       WebPageButton(words: action, page: page)
         .buttonStyle(.mainAction)

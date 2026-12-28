@@ -93,7 +93,7 @@ struct CardsView: View {
     }
     // Its bar keeps the page's column, where the question's list had it, not a task's narrower one.
     .environment(\.isTaskScreen, false)
-    .sheet(item: $tapping) { start in
+    .presentsSheet(item: $tapping) { start in
       TapStudents(
         students: here, answered: Set(asked.answers.keys), words: run.question.choiceWords,
         startID: start.studentID

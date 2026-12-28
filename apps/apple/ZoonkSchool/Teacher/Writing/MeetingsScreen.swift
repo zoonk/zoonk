@@ -37,7 +37,7 @@ private struct MeetingsScreen: View {
     }
     .barTitleAfterHero(String(localized: title))
     .bottomBar(note: note) {}
-    .sheet(isPresented: $isOffering) {
+    .presentsSheet(isPresented: $isOffering) {
       OfferTimes(schoolID: schoolID, timeZone: zone) { wasOffered = true }
     }
     .task(id: wasOffered) {

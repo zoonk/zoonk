@@ -88,7 +88,7 @@ private struct SchoolLayer: ViewModifier {
   func body(content: Content) -> some View {
     content
       .environment(\.isCoveredByTask, router.tasks.count > depth)
-      .fullScreenCover(item: router.task(over: depth)) { task in
+      .presentsCover(item: router.task(over: depth)) { task in
         AnyView(task.screen.modifier(SchoolLayer(depth: depth + 1)))
           .environment(router)
           .environment(\.isTaskScreen, true)
@@ -96,7 +96,7 @@ private struct SchoolLayer: ViewModifier {
           // Without one of its own, a sheet closing over a task takes the task's background with it.
           .presentationBackground(Color(.background))
       }
-      .sheet(item: router.sheet(over: depth)) { sheet in
+      .presentsSheet(item: router.sheet(over: depth)) { sheet in
         sheet.screen
           .environment(router)
           .zoonkSheet()
