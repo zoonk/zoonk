@@ -1182,6 +1182,7 @@
     "./spoken-takes/share-disputed-take": "./src/spoken-takes/share-disputed-take.ts",
     "./spoken-takes/spoken-take-contract": "./src/spoken-takes/spoken-take-contract.ts",
     "./spoken-takes/spoken-take-sweeps": "./src/spoken-takes/spoken-take-sweeps.ts",
+    "./staff/clear-birth-year": "./src/staff/clear-birth-year.ts",
     "./staff/decide-cli-login": "./src/staff/decide-cli-login.ts",
     "./staff/drawn-lesson": "./src/staff/drawn-lesson.ts",
     "./staff/drawn-lessons-to-fix": "./src/staff/drawn-lessons-to-fix.ts",
