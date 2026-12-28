@@ -6301,6 +6301,18 @@ msgid "Invite again"
 msgstr "Zaproś ponownie"
 
 #: src/components/invite/invite-families.tsx
+#: src/components/town/invite-leaders.tsx
+msgctxt "EyyiYH"
+msgid "{count, plural, one {Print # code} other {Print # codes}}"
+msgstr "{count, plural, one {Wydrukuj # kod} few {Wydrukuj # kody} many {Wydrukuj # kodów} other {Wydrukuj # kodu}}"
+
+#. [button] Sends the parents of a class their invitations. {count} is how many get one.
+#: src/components/invite/invite-families.tsx
+msgctxt "kH-GWW"
+msgid "{count, plural, one {Email # invitation} other {Email # invitations}}"
+msgstr "{count, plural, one {Wyślij # zaproszenie e-mailem} few {Wyślij # zaproszenia e-mailem} many {Wyślij # zaproszeń e-mailem} other {Wyślij # zaproszenia e-mailem}}"
+
+#: src/components/invite/invite-families.tsx
 msgctxt "xdLCTl"
 msgid "Add a phone or email for {name}"
 msgstr "Dodaj telefon lub e-mail: {name}"
@@ -6318,16 +6330,15 @@ msgctxt "lyjlg-"
 msgid "Not invited yet"
 msgstr "Jeszcze bez zaproszenia"
 
-#: src/components/invite/invite-families.tsx
-#: src/components/invite/invite-staff.tsx
-msgctxt "c0EA2o"
-msgid "Print their codes"
-msgstr "Drukuj kody"
-
 #: src/components/invite/invite-staff.tsx
 msgctxt "2pDEor"
 msgid "Email of {name}"
 msgstr "E-mail: {name}"
+
+#: src/components/invite/invite-staff.tsx
+msgctxt "c0EA2o"
+msgid "Print their codes"
+msgstr "Drukuj kody"
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "ykqWOp"
@@ -13511,11 +13522,6 @@ msgstr "Wciąż sprawdzamy, kto odpowiada za twoją gminę."
 msgctxt "yL937G"
 msgid "{count, plural, one {# school already has somebody. They invite the rest.} other {# schools already have somebody. They invite the rest.}}"
 msgstr "{count, plural, one {W # szkole ktoś już jest. Ta osoba zaprosi pozostałych.} few {W # szkołach ktoś już jest. Te osoby zaproszą pozostałych.} many {W # szkołach ktoś już jest. Te osoby zaproszą pozostałych.} other {W # szkole ktoś już jest. Te osoby zaproszą pozostałych.}}"
-
-#: src/components/town/invite-leaders.tsx
-msgctxt "EyyiYH"
-msgid "{count, plural, one {Print # code} other {Print # codes}}"
-msgstr "{count, plural, one {Wydrukuj # kod} few {Wydrukuj # kody} many {Wydrukuj # kodów} other {Wydrukuj # kodu}}"
 
 #: src/components/town/invite-leaders.tsx
 msgctxt "0v4kYi"

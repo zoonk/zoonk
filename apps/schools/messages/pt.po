@@ -6301,6 +6301,18 @@ msgid "Invite again"
 msgstr "Convidar de novo"
 
 #: src/components/invite/invite-families.tsx
+#: src/components/town/invite-leaders.tsx
+msgctxt "EyyiYH"
+msgid "{count, plural, one {Print # code} other {Print # codes}}"
+msgstr "{count, plural, one {Imprimir # código} other {Imprimir # códigos}}"
+
+#. [button] Sends the parents of a class their invitations. {count} is how many get one.
+#: src/components/invite/invite-families.tsx
+msgctxt "kH-GWW"
+msgid "{count, plural, one {Email # invitation} other {Email # invitations}}"
+msgstr "{count, plural, one {Enviar # convite por e-mail} other {Enviar # convites por e-mail}}"
+
+#: src/components/invite/invite-families.tsx
 msgctxt "xdLCTl"
 msgid "Add a phone or email for {name}"
 msgstr "Adicionar telefone ou e-mail de {name}"
@@ -6318,16 +6330,15 @@ msgctxt "lyjlg-"
 msgid "Not invited yet"
 msgstr "Falta convidar"
 
-#: src/components/invite/invite-families.tsx
-#: src/components/invite/invite-staff.tsx
-msgctxt "c0EA2o"
-msgid "Print their codes"
-msgstr "Imprimir os códigos"
-
 #: src/components/invite/invite-staff.tsx
 msgctxt "2pDEor"
 msgid "Email of {name}"
 msgstr "E-mail de {name}"
+
+#: src/components/invite/invite-staff.tsx
+msgctxt "c0EA2o"
+msgid "Print their codes"
+msgstr "Imprimir os códigos"
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "ykqWOp"
@@ -13511,11 +13522,6 @@ msgstr "A gente ainda está confirmando quem responde pelo seu município."
 msgctxt "yL937G"
 msgid "{count, plural, one {# school already has somebody. They invite the rest.} other {# schools already have somebody. They invite the rest.}}"
 msgstr "{count, plural, one {Já há alguém em # escola. Essa pessoa convida as demais.} other {Já há alguém em # escolas. Essas pessoas convidam as demais.}}"
-
-#: src/components/town/invite-leaders.tsx
-msgctxt "EyyiYH"
-msgid "{count, plural, one {Print # code} other {Print # codes}}"
-msgstr "{count, plural, one {Imprimir # código} other {Imprimir # códigos}}"
 
 #: src/components/town/invite-leaders.tsx
 msgctxt "0v4kYi"

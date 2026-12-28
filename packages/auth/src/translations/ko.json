@@ -52,6 +52,8 @@
   "schoolFirstPaymentCount": "결제 전마다 학생 수를 다시 세기 때문에 금액이 달라질 수 있어요. 같은 페이지에서 어느 달이든 그만둘 수 있어요.",
   "schoolFirstPaymentIntro": "{school}: 무료 체험이 곧 끝나요. {day}에 오늘 학생 수({students}명)로 계산한 {amount} 금액이 카드로 결제되고, 그 뒤로는 매달 결제돼요.",
   "schoolFirstPaymentSubject": "{school}: 첫 결제일은 {day}이에요",
+  "schoolFamilyIntro": "{school}: {child} 학생이 학교에서 어떻게 지내는지 보고 선생님께 메시지를 보내세요.",
+  "schoolFamilySubject": "{school}: {child}",
   "schoolInvitationAction": "참여하기",
   "schoolInvitationExpiry": "이 초대는 본인만 쓸 수 있고, 14일 동안 유효해요.",
   "schoolInvitationIntro": "{school}: {person} 님이 학교용 Zoonk에 초대했어요.",

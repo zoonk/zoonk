@@ -51,6 +51,8 @@
   "schoolConfirmedAction": "Abrir minha escola",
   "schoolConfirmedIntro": "Agora você pode trazer a lista completa, com sobrenomes, datas de nascimento e famílias. Os alunos também já podem entrar.",
   "schoolConfirmedSubject": "{school}: escola confirmada",
+  "schoolFamilyIntro": "{school}: veja como {child} está indo na escola e escreva para os professores.",
+  "schoolFamilySubject": "{school}: {child}",
   "schoolInvitationAction": "Entrar",
   "schoolInvitationExpiry": "Este convite é só para você e vale por 14 dias.",
   "schoolInvitationIntro": "{school}: {person} convidou você para o Zoonk para escolas.",

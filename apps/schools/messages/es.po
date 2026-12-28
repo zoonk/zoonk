@@ -6301,6 +6301,18 @@ msgid "Invite again"
 msgstr "Volver a invitar"
 
 #: src/components/invite/invite-families.tsx
+#: src/components/town/invite-leaders.tsx
+msgctxt "EyyiYH"
+msgid "{count, plural, one {Print # code} other {Print # codes}}"
+msgstr "{count, plural, one {Imprimir # código} many {Imprimir # códigos} other {Imprimir # códigos}}"
+
+#. [button] Sends the parents of a class their invitations. {count} is how many get one.
+#: src/components/invite/invite-families.tsx
+msgctxt "kH-GWW"
+msgid "{count, plural, one {Email # invitation} other {Email # invitations}}"
+msgstr "{count, plural, one {Enviar # invitación por correo} other {Enviar # invitaciones por correo}}"
+
+#: src/components/invite/invite-families.tsx
 msgctxt "xdLCTl"
 msgid "Add a phone or email for {name}"
 msgstr "Añadir teléfono o correo de {name}"
@@ -6318,16 +6330,15 @@ msgctxt "lyjlg-"
 msgid "Not invited yet"
 msgstr "Falta invitar"
 
-#: src/components/invite/invite-families.tsx
-#: src/components/invite/invite-staff.tsx
-msgctxt "c0EA2o"
-msgid "Print their codes"
-msgstr "Imprimir sus códigos"
-
 #: src/components/invite/invite-staff.tsx
 msgctxt "2pDEor"
 msgid "Email of {name}"
 msgstr "Correo de {name}"
+
+#: src/components/invite/invite-staff.tsx
+msgctxt "c0EA2o"
+msgid "Print their codes"
+msgstr "Imprimir sus códigos"
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "ykqWOp"
@@ -13511,11 +13522,6 @@ msgstr "Seguimos comprobando quién responde por tu municipio."
 msgctxt "yL937G"
 msgid "{count, plural, one {# school already has somebody. They invite the rest.} other {# schools already have somebody. They invite the rest.}}"
 msgstr "{count, plural, one {# escuela ya tiene a alguien. Esa persona invita al resto.} many {# escuelas ya tienen a alguien. Invitan al resto.} other {# escuelas ya tienen a alguien. Invitan al resto.}}"
-
-#: src/components/town/invite-leaders.tsx
-msgctxt "EyyiYH"
-msgid "{count, plural, one {Print # code} other {Print # codes}}"
-msgstr "{count, plural, one {Imprimir # código} many {Imprimir # códigos} other {Imprimir # códigos}}"
 
 #: src/components/town/invite-leaders.tsx
 msgctxt "0v4kYi"

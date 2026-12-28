@@ -8,6 +8,7 @@ import { listClassmates, readInClassNow } from "../attendance/expected-students"
 import { byClassName } from "../classes/class-order";
 import { getFullName } from "../day/shown-name";
 import { liveRole } from "../roles/role-rules";
+import { findEmail } from "./find-email";
 import { listOpenInvitations } from "./make-invitations";
 import { listHandedOver } from "./may-go-home";
 
@@ -16,6 +17,8 @@ const adultSchema = z.object({
   goesHome: z.boolean(),
   /** A phone or an email the school may still use. */
   hasContact: z.boolean(),
+  /** Their invitation can go by email. */
+  hasEmail: z.boolean(),
   /** They get in already, with an account or with the code sent to their phone or email. */
   isIn: z.boolean(),
   /** They also have a job here, and one invitation for both. */
@@ -96,6 +99,7 @@ export const seeClassFamilies = defineSchoolRead({
         .map(({ adult, isIn, relation }) => ({
           goesHome: !handedOver.has(adult.id),
           hasContact: adult.contacts.some(({ stoppedAt }) => stoppedAt === null),
+          hasEmail: findEmail(adult.contacts) !== null,
           isIn,
           isStaff: adult.roles.length > 0,
           name: getFullName(adult),

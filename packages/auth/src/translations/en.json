@@ -65,6 +65,8 @@
   "schoolFirstPaymentCount": "We count your students again before each payment, so the amount can change. You can stop any month, on the same page.",
   "schoolFirstPaymentIntro": "{school}’s trial is ending. On {day} your card pays {amount} for today’s {students} students, and then every month.",
   "schoolFirstPaymentSubject": "{school}: the first payment is on {day}",
+  "schoolFamilyIntro": "See how {child} is doing at {school}, and write to the teachers.",
+  "schoolFamilySubject": "{school}: {child}",
   "schoolInvitationAction": "Join",
   "schoolInvitationExpiry": "This invitation is for you alone and works for 14 days.",
   "schoolInvitationIntro": "{person} invited you to {school} on Zoonk for Schools.",

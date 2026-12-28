@@ -6301,6 +6301,18 @@ msgid "Invite again"
 msgstr "Invite again"
 
 #: src/components/invite/invite-families.tsx
+#: src/components/town/invite-leaders.tsx
+msgctxt "EyyiYH"
+msgid "{count, plural, one {Print # code} other {Print # codes}}"
+msgstr "{count, plural, one {Print # code} other {Print # codes}}"
+
+#. [button] Sends the parents of a class their invitations. {count} is how many get one.
+#: src/components/invite/invite-families.tsx
+msgctxt "kH-GWW"
+msgid "{count, plural, one {Email # invitation} other {Email # invitations}}"
+msgstr "{count, plural, one {Email # invitation} other {Email # invitations}}"
+
+#: src/components/invite/invite-families.tsx
 msgctxt "xdLCTl"
 msgid "Add a phone or email for {name}"
 msgstr "Add a phone or email for {name}"
@@ -6318,16 +6330,15 @@ msgctxt "lyjlg-"
 msgid "Not invited yet"
 msgstr "Not invited yet"
 
-#: src/components/invite/invite-families.tsx
-#: src/components/invite/invite-staff.tsx
-msgctxt "c0EA2o"
-msgid "Print their codes"
-msgstr "Print their codes"
-
 #: src/components/invite/invite-staff.tsx
 msgctxt "2pDEor"
 msgid "Email of {name}"
 msgstr "Email of {name}"
+
+#: src/components/invite/invite-staff.tsx
+msgctxt "c0EA2o"
+msgid "Print their codes"
+msgstr "Print their codes"
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "ykqWOp"
@@ -13511,11 +13522,6 @@ msgstr "We’re still checking who answers for your town."
 msgctxt "yL937G"
 msgid "{count, plural, one {# school already has somebody. They invite the rest.} other {# schools already have somebody. They invite the rest.}}"
 msgstr "{count, plural, one {# school already has somebody. They invite the rest.} other {# schools already have somebody. They invite the rest.}}"
-
-#: src/components/town/invite-leaders.tsx
-msgctxt "EyyiYH"
-msgid "{count, plural, one {Print # code} other {Print # codes}}"
-msgstr "{count, plural, one {Print # code} other {Print # codes}}"
 
 #: src/components/town/invite-leaders.tsx
 msgctxt "0v4kYi"

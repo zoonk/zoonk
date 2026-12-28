@@ -52,6 +52,8 @@
   "schoolFirstPaymentCount": "Przed każdą płatnością znów liczymy uczniów, więc kwota może się zmienić. Możesz przestać w dowolnym miesiącu, na tej samej stronie.",
   "schoolFirstPaymentIntro": "{school}: okres próbny się kończy. {day} karta zapłaci {amount} za dzisiejszą liczbę uczniów ({students}), a potem co miesiąc.",
   "schoolFirstPaymentSubject": "{school}: pierwsza płatność {day}",
+  "schoolFamilyIntro": "{school}: zobacz, jak radzi sobie {child}, i napisz do nauczycieli.",
+  "schoolFamilySubject": "{school}: {child}",
   "schoolInvitationAction": "Dołącz",
   "schoolInvitationExpiry": "To zaproszenie jest tylko dla ciebie i działa przez 14 dni.",
   "schoolInvitationIntro": "{school}: {person} zaprasza do Zoonk dla szkół.",

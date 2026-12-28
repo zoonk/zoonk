@@ -6301,6 +6301,18 @@ msgid "Invite again"
 msgstr "再度招待する"
 
 #: src/components/invite/invite-families.tsx
+#: src/components/town/invite-leaders.tsx
+msgctxt "EyyiYH"
+msgid "{count, plural, one {Print # code} other {Print # codes}}"
+msgstr "{count, plural, other {コードを#件印刷}}"
+
+#. [button] Sends the parents of a class their invitations. {count} is how many get one.
+#: src/components/invite/invite-families.tsx
+msgctxt "kH-GWW"
+msgid "{count, plural, one {Email # invitation} other {Email # invitations}}"
+msgstr "{count, plural, other {招待メールを#件送る}}"
+
+#: src/components/invite/invite-families.tsx
 msgctxt "xdLCTl"
 msgid "Add a phone or email for {name}"
 msgstr "{name}さんの電話番号かメールを追加"
@@ -6318,16 +6330,15 @@ msgctxt "lyjlg-"
 msgid "Not invited yet"
 msgstr "未招待"
 
-#: src/components/invite/invite-families.tsx
-#: src/components/invite/invite-staff.tsx
-msgctxt "c0EA2o"
-msgid "Print their codes"
-msgstr "コードを印刷する"
-
 #: src/components/invite/invite-staff.tsx
 msgctxt "2pDEor"
 msgid "Email of {name}"
 msgstr "{name}さんのメールアドレス"
+
+#: src/components/invite/invite-staff.tsx
+msgctxt "c0EA2o"
+msgid "Print their codes"
+msgstr "コードを印刷する"
 
 #: src/components/invite/invite-staff.tsx
 msgctxt "ykqWOp"
@@ -13511,11 +13522,6 @@ msgstr "市区町村の責任者を確認しているところです。"
 msgctxt "yL937G"
 msgid "{count, plural, one {# school already has somebody. They invite the rest.} other {# schools already have somebody. They invite the rest.}}"
 msgstr "{count, plural, other {すでに利用している人がいる学校が#校あります。ほかの人は、その人が招待します。}}"
-
-#: src/components/town/invite-leaders.tsx
-msgctxt "EyyiYH"
-msgid "{count, plural, one {Print # code} other {Print # codes}}"
-msgstr "{count, plural, other {コードを#件印刷}}"
 
 #: src/components/town/invite-leaders.tsx
 msgctxt "0v4kYi"

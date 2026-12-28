@@ -95,9 +95,11 @@ async function holdPage({
   subjectId: string;
 }) {
   await db.execute(sql`SELECT id FROM class_subjects WHERE id = ${subjectId}::uuid FOR UPDATE`);
+
   const early = classId
     ? await readEarlyClass({ action: "change", actor, classId, db, now, school })
     : null;
+
   const student = early?.enrollments.find(({ id }) => id === enrollmentId);
 
   if (!early || !student || early.subject.id !== subjectId) {

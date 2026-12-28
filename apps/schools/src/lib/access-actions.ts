@@ -2,7 +2,7 @@
 
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { exportHistory } from "@zoonk/core/schools/history/see-history";
-import { emailInvitations } from "@zoonk/core/schools/invitations/email-invitations";
+import { emailFamilies, emailInvitations } from "@zoonk/core/schools/invitations/email-invitations";
 import { inviteFamilies, inviteStaff } from "@zoonk/core/schools/invitations/invite";
 import {
   inviteWhoAsked,
@@ -94,6 +94,17 @@ export async function emailInvitationsAction(sent: Unchecked<z.input<typeof emai
   return parsed.success && school
     ? emailInvitations({ ...parsed.data, school: school.name })
     : { status: "notFound" as const };
+}
+
+const classFamiliesSchema = z.strictObject({
+  classId: uuidSchema(),
+  personIds: z.array(uuidSchema()).min(1).max(MOST_EMAILS),
+});
+
+/** Emails the adults of a class their way in. */
+export async function emailFamiliesAction(sent: Unchecked<z.input<typeof classFamiliesSchema>>) {
+  const parsed = classFamiliesSchema.safeParse(sent);
+  return parsed.success ? emailFamilies(parsed.data) : { status: "invalid" as const };
 }
 
 export async function inviteWhoAskedAction(sent: Unchecked<z.input<typeof inviteWhoAskedInput>>) {

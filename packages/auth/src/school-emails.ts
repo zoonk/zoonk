@@ -76,6 +76,27 @@ export async function sendSchoolInvitation({
   });
 }
 
+/** To an adult of these children, from their school. */
+export async function sendSchoolFamilyInvitation({
+  children,
+  email,
+  language,
+  school,
+  url,
+}: ToSchool & { children: readonly string[] }): Promise<void> {
+  const t = await getTranslation(language);
+  const child = new Intl.ListFormat(language).format(children.map((name) => showTyped(name)));
+
+  await sendLetter({
+    action: { label: t.schoolInvitationAction, url },
+    email,
+    intro: t.schoolFamilyIntro,
+    note: t.schoolInvitationExpiry,
+    subject: t.schoolFamilySubject,
+    values: { child, school: showTyped(school) },
+  });
+}
+
 /** To whoever leads a school, from a town that says it's one of its own. */
 export async function sendSchoolTownAsk({
   email,

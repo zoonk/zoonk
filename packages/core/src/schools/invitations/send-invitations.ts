@@ -49,42 +49,31 @@ async function keepSent(schoolId: string, personIds: readonly string[]): Promise
   }
 }
 
+/** One invitation on its way: whom it's for, and the letter's address, language and link. */
+type Letter = { email: string; language: string; link: string; name: string; personId: string };
+
 /**
- * Emails each person their own invitation, and answers with the names whose didn't go. The codes stay as they
+ * Sends each person their own invitation, and answers with the names whose didn't go. The codes stay as they
  * are, so asking again sends the same ones.
  */
-export async function sendInvitations({
+export async function sendLetters({
   app,
-  by,
-  emails,
-  invited,
-  language,
-  school,
+  letters,
   schoolId,
+  send,
 }: {
   /** The address of the schools app. */
   app: string;
-  /** Who invites them, as their account says. */
-  by: Inviter;
-  /** By person. */
-  emails: ReadonlyMap<string, string>;
-  invited: readonly Invited[];
-  /** What the school writes in. */
-  language: string;
-  school: string;
+  letters: readonly Letter[];
   schoolId: string;
+  send: (letter: Letter & { url: string }) => Promise<void>;
 }): Promise<{ sent: number; unsent: string[] }> {
   const results = await Promise.all(
-    invited.map(async ({ link, name, personId }) => {
+    letters.map(async (letter) => {
+      const { name, personId } = letter;
+
       const { error } = await safeAsync(() =>
-        sendSchoolInvitation({
-          by,
-          email: emails.get(personId) ?? "",
-          // The inviter's own, for a school that writes in one we don't.
-          language: getContentLocale(language) ?? undefined,
-          school,
-          url: getInvitationUrl({ app, email: emails.get(personId), language, link }),
-        }),
+        send({ ...letter, url: getInvitationUrl({ app, ...letter }) }),
       );
 
       if (error) {
@@ -102,4 +91,47 @@ export async function sendInvitations({
 
   const unsent = results.flatMap(({ isSent, name }) => (isSent ? [] : [name]));
   return { sent: results.length - unsent.length, unsent };
+}
+
+/** Emails each of the staff their invitation. */
+export function sendInvitations({
+  app,
+  by,
+  emails,
+  invited,
+  language,
+  school,
+  schoolId,
+}: {
+  app: string;
+  /** Who invites them, as their account says. */
+  by: Inviter;
+  /** By person. */
+  emails: ReadonlyMap<string, string>;
+  invited: readonly Invited[];
+  /** What the school writes in. */
+  language: string;
+  school: string;
+  schoolId: string;
+}): Promise<{ sent: number; unsent: string[] }> {
+  return sendLetters({
+    app,
+    letters: invited.map(({ link, name, personId }) => ({
+      email: emails.get(personId) ?? "",
+      language,
+      link,
+      name,
+      personId,
+    })),
+    schoolId,
+    send: ({ email, url }) =>
+      sendSchoolInvitation({
+        by,
+        email,
+        // The inviter's own, for a school that writes in one we don't.
+        language: getContentLocale(language) ?? undefined,
+        school,
+        url,
+      }),
+  });
 }

@@ -8,8 +8,9 @@ import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
 import { changeSchool } from "../access/run-school-capability";
+import { addGuardian } from "../people/family";
 import { giveRole } from "../roles/staff-roles";
-import { emailInvitations } from "./email-invitations";
+import { emailFamilies, emailInvitations } from "./email-invitations";
 import { inviteStaff } from "./invite";
 import { joinSchool, seeInvitation } from "./join-school";
 
@@ -162,6 +163,42 @@ describe("an invitation opened from its email", () => {
       // oxlint-disable-next-line no-await-in-loop -- One after the other.
       await expect(joinSchool({ link: sent })).resolves.toStrictEqual({ status: "signedOut" });
     }
+  });
+
+  it("lets a parent in the same way, and leaves out whoever the school has no address for", async () => {
+    const { classId, personId: childId } = world.home;
+    const email = someAddress();
+
+    const addParent = async (givenName: string, address: string | null) => {
+      const { adultId } = await ready(
+        world.as("office", () =>
+          changeSchool(addGuardian, {
+            adult: { contact: address ? { address } : null, familyName: "Moss", givenName },
+            getsMessages: true,
+            mayPickUp: true,
+            maySee: true,
+            personId: childId,
+            relation: "guardian",
+          }),
+        ),
+      );
+
+      return adultId;
+    };
+
+    const personIds = [await addParent("Rosa", email), await addParent("Otto", null)];
+    const sent = await ready(world.as("office", () => emailFamilies({ classId, personIds })));
+
+    expect(sent).toStrictEqual({ sent: 1, unsent: [] });
+    expect(vi.mocked(sendEmail).mock.calls.at(-1)?.[0].subject).toContain("Ava Moss");
+
+    signOutOfSchool();
+
+    await expect(
+      joinSchool({ link: readLastMail().url?.hash.slice(1) ?? "" }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(findLogin(email)).resolves.toMatchObject({ personId: personIds[0] });
   });
 
   it("ends the link that went to a wrong address once it's sent to the right one", async () => {

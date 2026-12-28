@@ -52,6 +52,8 @@
   "schoolFirstPaymentCount": "お支払いの前に毎回生徒数を数え直すため、金額が変わることがあります。同じページで、どの月でもやめられます。",
   "schoolFirstPaymentIntro": "{school}：無料期間がまもなく終わります。{day}に、今日の生徒数（{students}人）分の{amount}がカードで支払われ、その後は毎月のお支払いになります。",
   "schoolFirstPaymentSubject": "{school}：最初のお支払いは{day}です",
+  "schoolFamilyIntro": "{school}：{child}さんの学校での様子を見たり、先生にメッセージを送ったりできます。",
+  "schoolFamilySubject": "{school}：{child}さん",
   "schoolInvitationAction": "参加する",
   "schoolInvitationExpiry": "この招待はあなた専用で、14日間有効です。",
   "schoolInvitationIntro": "{person}さんから、学校向けZoonkの{school}に招待されました。",

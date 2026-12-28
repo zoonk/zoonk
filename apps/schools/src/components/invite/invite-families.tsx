@@ -2,8 +2,9 @@
 
 import { AddAdult } from "@/components/people/add-adult";
 import { AddContact } from "@/components/people/contact-rows";
-import { inviteFamiliesAction } from "@/lib/access-actions";
+import { emailFamiliesAction, inviteFamiliesAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -25,6 +26,64 @@ import {
 } from "./family-rows";
 import { CardsToPrint } from "./invitation-cards";
 import { toInvitationCard } from "./invite-staff";
+import { useSaySent } from "./use-say-sent";
+
+/** Everyone nobody invited yet, in one press: by email, and on paper for whoever the school can't email. */
+function InviteAll({
+  adults,
+  classId,
+  isPrinting,
+  onPrint,
+}: {
+  adults: readonly Adult[];
+  classId: string;
+  isPrinting: boolean;
+  onPrint: (adults: readonly Adult[]) => void;
+}) {
+  const t = useExtracted();
+  const saySent = useSaySent();
+  const { change, pending } = useChange();
+  const toEmail = adults.filter(({ hasEmail }) => hasEmail);
+  const toPrint = adults.filter(({ hasEmail }) => !hasEmail);
+  const personIds = toEmail.map(({ personId }) => personId);
+
+  return (
+    <BottomBar>
+      <BottomBarActions>
+        {toPrint.length > 0 && (
+          <Button
+            busy={isPrinting}
+            icon={<PrinterIcon aria-hidden="true" />}
+            onClick={() => onPrint(toPrint)}
+            size="lg"
+            type="button"
+            variant={toEmail.length > 0 ? "outline" : "default"}
+          >
+            {t("{count, plural, one {Print # code} other {Print # codes}}", {
+              count: toPrint.length,
+            })}
+          </Button>
+        )}
+        {toEmail.length > 0 && (
+          <EnterButton
+            busy={pending}
+            onClick={() =>
+              change(() => emailFamiliesAction({ classId, personIds }), { onDone: saySent })
+            }
+            size="lg"
+          >
+            {t({
+              description:
+                "[button] Sends the parents of a class their invitations. {count} is how many get one.",
+              message: "{count, plural, one {Email # invitation} other {Email # invitations}}",
+              values: { count: toEmail.length },
+            })}
+          </EnterButton>
+        )}
+      </BottomBarActions>
+    </BottomBar>
+  );
+}
 
 /** Everybody's family in one class: whom the school has nobody for, who still has no code, and who got in. */
 export function InviteFamilies({
@@ -127,19 +186,12 @@ export function InviteFamilies({
         />
       )}
       {toTakeHome.length > 0 && (
-        <BottomBar>
-          <BottomBarActions>
-            <Button
-              busy={pending}
-              icon={<PrinterIcon aria-hidden="true" />}
-              onClick={() => print(toTakeHome)}
-              size="lg"
-              type="button"
-            >
-              {t("Print their codes")}
-            </Button>
-          </BottomBarActions>
-        </BottomBar>
+        <InviteAll
+          adults={toTakeHome}
+          classId={classId}
+          isPrinting={pending}
+          onPrint={(adults) => print(adults)}
+        />
       )}
       {adding?.to === "child" && (
         <AddAdult

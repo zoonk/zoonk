@@ -6,11 +6,13 @@ import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { NAME_PARTS, getFullName } from "../day/shown-name";
+import { pickLanguage } from "../messages/read-message";
 import { JOB_COLUMNS, jobSchema, nameJobs } from "../roles/jobs";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
 import { findSchoolPlace } from "../schools/school-place";
 import { claimEmails } from "./claim-emails";
+import { findEmail } from "./find-email";
 import { keepEmail } from "./keep-email";
 import { invitedSchema, listOpenInvitations, makeInvitations } from "./make-invitations";
 import { listHandedOver } from "./may-go-home";
@@ -214,10 +216,12 @@ async function listFamiliesNotIn({
   });
 }
 
-/** One code each for the adults of a class, printed as letters to take home. */
+/** One code each for the adults of a class: emailed to whoever has an address, or printed as letters to take home. */
 export const inviteFamilies = defineSchoolChange({
   area: "contacts",
   input: z.strictObject({
+    /** It goes by email next, so only for the ones the school has an address for. */
+    byEmail: z.boolean().default(false),
     classId: uuidSchema(),
     /** Printed for one adult who's here to take it, and not to go home in a bag. */
     inPerson: z.boolean().default(false),
@@ -225,32 +229,69 @@ export const inviteFamilies = defineSchoolChange({
     personIds: personIdsSchema,
   }),
   name: "inviteFamilies",
-  output: z.object({ invited: z.array(invitedSchema.extend({ children: z.array(childSchema) })) }),
-  run: async ({ db, now, school }, { classId, inPerson, isNew, personIds }) => {
+  output: z.object({
+    invited: z.array(
+      invitedSchema.extend({
+        children: z.array(childSchema),
+        /** Where it goes, when it goes by email. */
+        email: z.string().nullable(),
+        /** What this adult reads. */
+        language: z.string(),
+      }),
+    ),
+    school: z.object({ id: z.string(), name: z.string() }),
+  }),
+  run: async ({ actor, db, now, school }, { byEmail, classId, inPerson, isNew, personIds }) => {
     const asked = new Set(personIds);
 
     const everyone = await listFamiliesNotIn({ classId, db, now, school });
 
     const handedOver = inPerson ? new Set<string>() : await listHandedOver(db, everyone);
-    const people = everyone.filter(({ id }) => asked.has(id) && !handedOver.has(id));
+
+    const people = everyone.flatMap((person) => {
+      const email = byEmail ? findEmail(person.contacts) : null;
+      const isAsked = asked.has(person.id) && !handedOver.has(person.id);
+      return isAsked && (email || !byEmail) ? [{ ...person, email }] : [];
+    });
+
+    if (byEmail && people.length > 0 && !school.isConfirmed) {
+      await claimEmails(db, { count: people.length, personId: actor.personId });
+    }
 
     const invited = await makeInvitations({
       db,
       isNew,
       now,
-      people: people.map((person) => ({ id: person.id, name: getFullName(person), roles: [] })),
+      people: people.map((person) => ({
+        email: person.email,
+        id: person.id,
+        name: getFullName(person),
+        roles: [],
+      })),
     });
 
     return {
       after: { people: invited.map(({ name }) => name) },
       before: null,
       output: {
-        invited: invited.map((invitation) => ({
-          ...invitation,
-          children: (people.find(({ id }) => id === invitation.personId)?.children ?? []).map(
-            ({ child, relation }) => ({ name: getFullName(child), relation }),
-          ),
-        })),
+        invited: invited.flatMap((invitation) => {
+          const person = people.find(({ id }) => id === invitation.personId);
+
+          return person
+            ? [
+                {
+                  ...invitation,
+                  children: person.children.map(({ child, relation }) => ({
+                    name: getFullName(child),
+                    relation,
+                  })),
+                  email: person.email,
+                  language: pickLanguage({ contacts: person.contacts, person, school }),
+                },
+              ]
+            : [];
+        }),
+        school: { id: school.id, name: school.name },
       },
     };
   },
