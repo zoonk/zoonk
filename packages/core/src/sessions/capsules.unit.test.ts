@@ -165,6 +165,7 @@ describe(getCapsuleFormat, () => {
 const capsule = (key: string, count: number, recordings: readonly number[] = []) => ({
   itemIds: Array.from({ length: count }, (_, index) => `${key}${index + 1}`),
   key,
+  latelyIds: [] as string[],
   recordings: recordings.map((size, set) =>
     Array.from({ length: size }, (_, index) => `${key}-heard${set + 1}.${index + 1}`),
   ),
@@ -187,6 +188,18 @@ describe(fillCapsules, () => {
     ).toStrictEqual([4, 3, 3]);
 
     expect(count(fillCapsules({ cap: 10, capsules: [capsule("a", 4)] }))).toStrictEqual([4]);
+  });
+
+  it("asks one answered this week only once every topic's others run out", () => {
+    const recent = { ...capsule("a", 0), latelyIds: ["a1", "a2"] };
+
+    expect(count(fillCapsules({ cap: 10, capsules: [recent, capsule("b", 10)] }))).toStrictEqual([
+      10,
+    ]);
+
+    expect(count(fillCapsules({ cap: 10, capsules: [recent, capsule("b", 8)] }))).toStrictEqual([
+      2, 8,
+    ]);
   });
 
   it("asks a recording whole or not at all", () => {

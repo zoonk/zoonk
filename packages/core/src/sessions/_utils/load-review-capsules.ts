@@ -270,13 +270,19 @@ export async function loadReviewCapsules({
       ),
   );
 
+  const latelyAnswered = new Set(
+    candidates.flatMap((item) => (item.answeredLately ? [item.id] : [])),
+  );
+
   const fillable = groups.map((group, index) => {
+    const ordered = orderCapsuleItems({ candidates, netScoring, skillIds: group.skillIds });
     const heardSets = [...(first[index] ? [first[index]] : []), ...(spare.get(group) ?? [])];
 
     return {
       ...group,
       heardSets,
-      itemIds: orderCapsuleItems({ candidates, netScoring, skillIds: group.skillIds }),
+      itemIds: ordered.filter((id) => !latelyAnswered.has(id)),
+      latelyIds: ordered.filter((id) => latelyAnswered.has(id)),
       recordings: heardSets.map((set) => set.items.map((item) => item.id)),
     };
   });

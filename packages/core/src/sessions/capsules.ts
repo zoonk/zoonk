@@ -203,6 +203,8 @@ export function getCapsuleFormat({
 
 type FillableCapsule = {
   itemIds: readonly string[];
+  /** The ones answered in the last week, asked only when every capsule's others run out. */
+  latelyIds: readonly string[];
   /** Each one's questions, asked together or not at all. */
   recordings: readonly (readonly string[])[];
 };
@@ -234,14 +236,17 @@ export function fillCapsules<Capsule extends FillableCapsule>({
 
   const taken = new Set(opening.map(({ id }) => id));
 
-  const single = interleave(
-    capsules.map((capsule) =>
-      toEntries(
-        capsule,
-        capsule.itemIds.filter((id) => !taken.has(id)),
+  const single = [
+    ...interleave(
+      capsules.map((capsule) =>
+        toEntries(
+          capsule,
+          capsule.itemIds.filter((id) => !taken.has(id)),
+        ),
       ),
     ),
-  );
+    ...interleave(capsules.map((capsule) => toEntries(capsule, capsule.latelyIds))),
+  ];
 
   const heard: typeof opening = [];
 
