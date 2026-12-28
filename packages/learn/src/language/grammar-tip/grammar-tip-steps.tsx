@@ -2,6 +2,7 @@
 
 import { type GrammarTip } from "@zoonk/core/library/steps/contract/step-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { NumberedLine, listNumber } from "../../_components/numbered-line";
 import { getChangedWords } from "../../_utils/changed-words";
@@ -20,10 +21,10 @@ function TipSentence({ language, parts }: { language: string; parts: TipStep["pa
 
           return part.mark ? (
             <span className="hand-underline" data-slot="underline" key={key}>
-              {part.text}
+              {keepSpacedMarks(part.text)}
             </span>
           ) : (
-            <span key={key}>{part.text}</span>
+            <span key={key}>{keepSpacedMarks(part.text)}</span>
           );
         })}
       </span>
@@ -87,7 +88,7 @@ function TipStepLines({
 
   return (
     <>
-      <span>{step.text}</span>
+      <span>{keepSpacedMarks(step.text)}</span>
       <div className="flex flex-col">
         <div className="font-medium">
           {step.mistake ? (
@@ -109,7 +110,7 @@ function TipStepLines({
           </p>
         )}
       </div>
-      {step.translation && <p className={quiet}>{step.translation}</p>}
+      {step.translation && <p className={quiet}>{keepSpacedMarks(step.translation)}</p>}
     </>
   );
 }
