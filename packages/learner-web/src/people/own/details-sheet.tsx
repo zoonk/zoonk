@@ -143,7 +143,7 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
   const [place, setPlace] = useState(page.place ?? "");
   const [contact, setContact] = useState(page.contact ?? "");
   const contactValue = toContact(contact);
-  const showPlace = useShowPlace([page.place]);
+  const showPlace = useShowPlace({ typed: [page.place] });
   const { isPending, save } = usePageSave();
 
   return (

@@ -2033,6 +2033,7 @@ msgstr "Seu currículo"
 
 #. Fills somebody's page from their CV. A button.
 #: src/people/own/cv-sheet.tsx
+#: src/people/own/own-menu.tsx
 #: src/people/own/own-profile.tsx
 msgctxt "WrXqn8"
 msgid "Add your CV"
@@ -2152,7 +2153,7 @@ msgstr "Na página de {product}"
 
 #. Over a list somebody puts in the order they want.
 #: src/people/own/order-sheet.tsx
-#: src/people/own/own-profile.tsx
+#: src/people/own/own-menu.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "Alterar a ordem"
@@ -2206,6 +2207,26 @@ msgctxt "pnfMtJ"
 msgid "What you like to read, watch and do"
 msgstr "O que você gosta de ler, assistir e fazer"
 
+#. Opens the settings where somebody changes both.
+#: src/people/own/own-menu.tsx
+msgctxt "Xpyb1b"
+msgid "Name and username"
+msgstr "Nome e nome de usuário"
+
+#. Opens, and is over, everything on somebody's own public page.
+#: src/people/own/own-menu.tsx
+#: src/people/own/publish-sheet.tsx
+msgctxt "lfhu6B"
+msgid "What people see"
+msgstr ""
+
+#. Takes somebody's own page back from others.
+#: src/people/own/own-menu.tsx
+#: src/people/own/unpublish-dialog.tsx
+msgctxt "hIbP7A"
+msgid "Make it private"
+msgstr "Tornar privada"
+
 #. When words somebody wrote for their public page break the rules, such as an insult.
 #: src/people/own/own-page-context.tsx
 msgctxt "RdcLnI"
@@ -2224,19 +2245,6 @@ msgstr "Sua página está cheia. Remova alguma coisa primeiro."
 msgctxt "lpJH5Z"
 msgid "That’s a lot of changes for one day. Try again tomorrow."
 msgstr "Você fez muitas mudanças em um dia. Tente de novo amanhã."
-
-#. Opens the settings where somebody changes both.
-#: src/people/own/own-profile.tsx
-msgctxt "Xpyb1b"
-msgid "Name and username"
-msgstr "Nome e nome de usuário"
-
-#. Takes somebody's own page back from others.
-#: src/people/own/own-profile.tsx
-#: src/people/own/unpublish-dialog.tsx
-msgctxt "hIbP7A"
-msgid "Make it private"
-msgstr "Tornar privada"
 
 #. Makes somebody's own page public. A button.
 #: src/people/own/own-profile.tsx

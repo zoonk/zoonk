@@ -2033,6 +2033,7 @@ msgstr "내 이력서"
 
 #. Fills somebody's page from their CV. A button.
 #: src/people/own/cv-sheet.tsx
+#: src/people/own/own-menu.tsx
 #: src/people/own/own-profile.tsx
 msgctxt "WrXqn8"
 msgid "Add your CV"
@@ -2152,7 +2153,7 @@ msgstr "{product} 페이지에 표시"
 
 #. Over a list somebody puts in the order they want.
 #: src/people/own/order-sheet.tsx
-#: src/people/own/own-profile.tsx
+#: src/people/own/own-menu.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "순서 변경"
@@ -2206,6 +2207,26 @@ msgctxt "pnfMtJ"
 msgid "What you like to read, watch and do"
 msgstr "좋아하는 책, 영상, 활동"
 
+#. Opens the settings where somebody changes both.
+#: src/people/own/own-menu.tsx
+msgctxt "Xpyb1b"
+msgid "Name and username"
+msgstr "이름 및 사용자 이름"
+
+#. Opens, and is over, everything on somebody's own public page.
+#: src/people/own/own-menu.tsx
+#: src/people/own/publish-sheet.tsx
+msgctxt "lfhu6B"
+msgid "What people see"
+msgstr ""
+
+#. Takes somebody's own page back from others.
+#: src/people/own/own-menu.tsx
+#: src/people/own/unpublish-dialog.tsx
+msgctxt "hIbP7A"
+msgid "Make it private"
+msgstr "비공개로 전환"
+
 #. When words somebody wrote for their public page break the rules, such as an insult.
 #: src/people/own/own-page-context.tsx
 msgctxt "RdcLnI"
@@ -2224,19 +2245,6 @@ msgstr "페이지가 가득 찼어요. 먼저 항목을 삭제해 주세요."
 msgctxt "lpJH5Z"
 msgid "That’s a lot of changes for one day. Try again tomorrow."
 msgstr "하루에 변경이 너무 많아요. 내일 다시 시도해 보세요."
-
-#. Opens the settings where somebody changes both.
-#: src/people/own/own-profile.tsx
-msgctxt "Xpyb1b"
-msgid "Name and username"
-msgstr "이름 및 사용자 이름"
-
-#. Takes somebody's own page back from others.
-#: src/people/own/own-profile.tsx
-#: src/people/own/unpublish-dialog.tsx
-msgctxt "hIbP7A"
-msgid "Make it private"
-msgstr "비공개로 전환"
 
 #. Makes somebody's own page public. A button.
 #: src/people/own/own-profile.tsx
