@@ -25,19 +25,10 @@ type ReadPage = PublicPage & {
   title: string;
 };
 
-/** The HTML the build wrote for each page in a language, by its route. For Vercel, Next.js keeps it in a folder of its route's own. */
-function findHtmlFiles({
-  app,
-  dist,
-  locale,
-}: {
-  app: string;
-  dist: string;
-  locale: string | undefined;
-}): Map<string, string> {
+/** The HTML the build wrote for each page, by its route. For Vercel, Next.js keeps it in a folder of its route's own. */
+function findHtmlFiles(app: string, dist: string): Map<string, string> {
   const server = join(app, dist, "server");
-  const pages = locale ? `${locale}{.html,/**/*.html}` : "**/*.html";
-  const files = globSync([`app/${pages}`, `route-cache/APP_PAGE/*/$/${pages}`], { cwd: server });
+  const files = globSync(["app/**/*.html", "route-cache/APP_PAGE/*/$/**/*.html"], { cwd: server });
 
   return new Map(
     files.map((file) => [
@@ -201,7 +192,7 @@ export async function writeMarkdown({
   site: MarkdownSite;
 }): Promise<void> {
   const dist = process.env.E2E_TESTING === "true" ? ".next-e2e" : ".next";
-  const build = { app, dist, htmlFiles: findHtmlFiles({ app, dist, locale }), site };
+  const build = { app, dist, htmlFiles: findHtmlFiles(app, dist), site };
   const isFirst = locale === site.locales?.[0];
 
   const pages = await Promise.all(

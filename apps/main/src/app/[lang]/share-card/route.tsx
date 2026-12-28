@@ -2,7 +2,6 @@ import { NARROW_EM, ShareCardField, TitleHalf } from "@/lib/metadata/catalog-ope
 import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
 import { getOpenGraphTitleWeight } from "@/lib/metadata/open-graph-title-weight";
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
-import { ShadowedBox, drawShadow } from "@/lib/metadata/shadowed-box";
 import { ShareCardFigure } from "@/lib/metadata/share-card-art";
 import { shareCardFonts } from "@/lib/metadata/share-card-fonts";
 import { OWN_PICTURES_RENDERER, SHARE_CARD_SIZE } from "@/lib/metadata/share-card-image";
@@ -21,17 +20,6 @@ const TONE = "blue";
 
 const LARGEST_GOAL_SIZE = 36;
 const ACTION_SCALE = 0.83;
-
-const GOAL_RADIUS = 32;
-
-const GOAL_SHADOW = await drawShadow({
-  blur: 60,
-  color: "rgba(0, 16, 61, 0.26)",
-  height: 124,
-  offset: 24,
-  radius: GOAL_RADIUS,
-  width: 1000,
-});
 
 /** What the goal box leaves its words, between its paddings, its gaps and its button's own. */
 const GOAL_WORDS_WIDTH = 836;
@@ -53,68 +41,70 @@ function GoalField({ action, example, lead }: { action: string; example: string;
   const size = getGoalSize({ action, example, lead });
 
   return (
-    <ShadowedBox shadow={GOAL_SHADOW} style={{ bottom: 72, left: 100 }}>
-      <div
+    <div
+      style={{
+        alignItems: "center",
+        background: PAPER_COLORS.paper,
+        borderRadius: 32,
+        bottom: 72,
+        boxShadow: "0 24px 60px rgba(0, 16, 61, 0.26)",
+        color: SHARE_CARD_TONES.sky.ink,
+        display: "flex",
+        gap: 14,
+        height: 124,
+        left: 100,
+        padding: "0 22px 0 42px",
+        position: "absolute",
+        width: 1000,
+      }}
+    >
+      <span
         style={{
-          alignItems: "center",
-          background: PAPER_COLORS.paper,
-          borderRadius: GOAL_RADIUS,
-          color: SHARE_CARD_TONES.sky.ink,
-          display: "flex",
-          gap: 14,
-          height: "100%",
-          padding: "0 22px 0 42px",
-          width: "100%",
+          flexShrink: 0,
+          fontSize: size,
+          fontWeight: getOpenGraphTitleWeight(lead),
+          letterSpacing: "-0.03em",
+          whiteSpace: "nowrap",
         }}
       >
-        <span
-          style={{
-            flexShrink: 0,
-            fontSize: size,
-            fontWeight: getOpenGraphTitleWeight(lead),
-            letterSpacing: "-0.03em",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {lead}
-        </span>
+        {lead}
+      </span>
 
-        <span
-          style={{
-            alignItems: "center",
-            color: SHARE_CARD_TONES.sky.muted,
-            display: "flex",
-            flexGrow: 1,
-            fontSize: size,
-            letterSpacing: "-0.03em",
-            minWidth: 0,
-            overflow: "hidden",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {example}
-        </span>
+      <span
+        style={{
+          alignItems: "center",
+          color: SHARE_CARD_TONES.sky.muted,
+          display: "flex",
+          flexGrow: 1,
+          fontSize: size,
+          letterSpacing: "-0.03em",
+          minWidth: 0,
+          overflow: "hidden",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {example}
+      </span>
 
-        <span
-          style={{
-            alignItems: "center",
-            background: PAPER_COLORS.ink,
-            borderRadius: 18,
-            color: PAPER_COLORS.paper,
-            display: "flex",
-            flexShrink: 0,
-            fontSize: Math.round(size * ACTION_SCALE),
-            fontWeight: 500,
-            height: 82,
-            letterSpacing: "-0.015em",
-            padding: "0 30px",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {action}
-        </span>
-      </div>
-    </ShadowedBox>
+      <span
+        style={{
+          alignItems: "center",
+          background: PAPER_COLORS.ink,
+          borderRadius: 18,
+          color: PAPER_COLORS.paper,
+          display: "flex",
+          flexShrink: 0,
+          fontSize: Math.round(size * ACTION_SCALE),
+          fontWeight: 500,
+          height: 82,
+          letterSpacing: "-0.015em",
+          padding: "0 30px",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {action}
+      </span>
+    </div>
   );
 }
 
