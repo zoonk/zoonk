@@ -1,6 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   chapterSkillFixture,
   courseChapterFixture,
@@ -42,7 +43,7 @@ async function setup() {
       ),
     );
 
-  return { fill, input, skill, user };
+  return { chapter, course, fill, input, skill, user };
 }
 
 async function open(input: Parameters<typeof startSkillTest>[0]) {
@@ -71,7 +72,58 @@ const report = (contentId: string) =>
     message: "The two answers say the same thing.",
   });
 
+function studied(chapterId: string, day: number) {
+  return { chapterId, completedAt: new Date(Date.UTC(2030, 0, day)), status: "done" as const };
+}
+
 describe("skill tests", () => {
+  it("tests a course at its levels but its overview, opening on the one last studied", async () => {
+    const { chapter, course, user } = await setup();
+
+    const add = async (level: "overview" | "intermediate") => {
+      const added = await libraryChapterFixture();
+      const { id: skillId } = await skillFixture();
+      await courseChapterFixture({ chapterId: added.id, courseId: course.id, level });
+      await chapterSkillFixture({ chapterId: added.id, skillId });
+      return added;
+    };
+
+    const [overview, intermediate] = await Promise.all([add("overview"), add("intermediate")]);
+
+    const levels = async () => {
+      const tests = await listSkillTests({ courseId: course.id, language: "en" });
+
+      return tests?.options.map(({ isSuggested, target }) => [
+        target.kind === "course" && target.courseLevel,
+        isSuggested,
+      ]);
+    };
+
+    await expect(levels()).resolves.toStrictEqual([
+      ["beginner", true],
+      ["intermediate", false],
+    ]);
+
+    const goal = await goalFixture({ userId: user.id });
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      items: [studied(chapter.id, 1), studied(intermediate.id, 2)],
+    });
+
+    await expect(levels()).resolves.toStrictEqual([
+      ["beginner", false],
+      ["intermediate", true],
+    ]);
+
+    await planItemFixture({ ...studied(overview.id, 3), planId: plan.id });
+
+    await expect(levels()).resolves.toStrictEqual([
+      ["beginner", true],
+      ["intermediate", false],
+    ]);
+  });
+
   it("retires a reported question only when the reporter received it", async () => {
     const { input, fill } = await setup();
     const items = await fill();
@@ -97,7 +149,7 @@ describe("skill tests", () => {
   });
 
   it("starts once across two devices, grades the shown order and keeps the result separate from lesson credit", async () => {
-    const { user, input, fill } = await setup();
+    const { chapter, course, user, input, fill } = await setup();
     await fill();
     const options = await listSkillTests({ courseId: input.target.courseId, language: "en" });
 
@@ -155,8 +207,10 @@ describe("skill tests", () => {
     expect(certificate).toMatchObject({
       completedAt: null,
       completedOn: null,
+      details: { topics: [chapter.title] },
       issuedAt: null,
       testedAt: new Date(finished.result?.testedAt ?? ""),
+      title: course.title,
     });
 
     mockSession((await userFixture()).id);
@@ -181,12 +235,12 @@ describe("skill tests", () => {
     const id = await open(request);
     const first = foundRow(await db.query.skillTests.findFirst({ where: { id } }));
 
-    expect(first.dueAt.getTime() - first.startedAt.getTime()).toBe(90 * MS_PER_MINUTE);
+    expect(first.dueAt).toStrictEqual(new Date(first.startedAt.getTime() + 90 * MS_PER_MINUTE));
 
     const expire = async (testId: string) => {
       await db
         .update(tables.skillTests)
-        .set({ dueAt: new Date(Date.now() - 1000) })
+        .set({ dueAt: new Date(Date.now() - MS_PER_MINUTE) })
         .where(eq(tables.skillTests.id, testId));
 
       const next = foundRow(first.questions[0]);

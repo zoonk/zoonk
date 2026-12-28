@@ -58,10 +58,13 @@ export function NoPeople({
   action,
   isClaimed,
   name,
+  product,
 }: {
   action?: React.ReactNode;
   isClaimed: boolean;
   name: string;
+  /** On the page of one of its products, which names whoever says they use it. */
+  product?: string;
 }) {
   const t = useExtracted();
 
@@ -74,17 +77,25 @@ export function NoPeople({
         message: "Nobody here yet",
       })}
     >
-      {isClaimed
-        ? t({
-            description:
-              "Under “Nobody here yet”, on a company's page or one of its products'. {name} is the company's name.",
-            message: "People at {name} show up once they add it to their profile.",
-            values: { name },
-          })
-        : t({
-            description: "Under “Nobody here yet”, on the page of a company nobody runs yet.",
-            message: "If this is your company, your team can show up here.",
-          })}
+      {product &&
+        t({
+          description:
+            "Under “Nobody here yet”, on a product's page. {product} is its name, and “Interests” the part of somebody's page it goes in.",
+          message: "People who use {product} show up once they add it to their page.",
+          values: { product },
+        })}
+      {!product &&
+        (isClaimed
+          ? t({
+              description:
+                "Under “Nobody here yet”, on a company's page. {name} is the company's name.",
+              message: "People at {name} show up once they add it to their page.",
+              values: { name },
+            })
+          : t({
+              description: "Under “Nobody here yet”, on the page of a company nobody runs yet.",
+              message: "If this is your company, your team can show up here.",
+            }))}
     </ProfileEmpty>
   );
 }

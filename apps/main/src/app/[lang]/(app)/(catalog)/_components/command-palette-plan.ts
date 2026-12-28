@@ -1,5 +1,5 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { matchesPaletteSearch } from "./command-palette-items";
+import { matchesPaletteSearch } from "./command-palette-search";
 import { type CatalogSearchResults, type PalettePlan } from "./search-courses-action";
 
 const MAX_PLAN_SUBJECTS = 4;
@@ -9,6 +9,7 @@ export type PaletteSearchResults = {
   brands: Pick<CatalogSearchResults, "brands" | "products">;
   catalog: Pick<CatalogSearchResults, "chapters" | "courses"> & { showsCourse: boolean };
   mocks: PalettePlan["mocks"];
+  people: CatalogSearchResults["people"];
   plan: Pick<PalettePlan, "chapters" | "subjects"> & { showsSubject: boolean };
 };
 
@@ -67,6 +68,7 @@ export function toPaletteSearchResults({
       }),
     },
     mocks: plan.mocks,
+    people: catalog.people,
     plan: {
       chapters,
       showsSubject: !isSaidOnce({

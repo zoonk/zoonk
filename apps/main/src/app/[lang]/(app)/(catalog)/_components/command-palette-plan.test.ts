@@ -30,6 +30,7 @@ describe(toPaletteSearchResults, () => {
       brands: [],
       chapters: [catalogChapter("c1", "Funções"), catalogChapter("c9", "Funções orgânicas")],
       courses: [],
+      people: [],
       products: [],
     };
 

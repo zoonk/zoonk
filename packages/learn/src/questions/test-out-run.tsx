@@ -13,13 +13,10 @@ import { useExtracted } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { createOnDemandTaskScreen } from "../shell/on-demand-task-screen";
-import {
-  type ChoiceQuestionAnswer,
-  type ChoiceQuestionView,
-  ChoiceQuestionsRun,
-} from "./choice-questions-run";
+import { ChoiceQuestionsRun } from "./choice-questions-run";
 import { ItemSetStimulus } from "./item-set-stimulus";
 import { useTestOutAside, useTestOutRule } from "./test-out-aside";
+import { type ChoiceQuestionAnswer, type ChoiceQuestionView } from "./test-question";
 
 /** The questions come first, so the result's code loads after the page and is in before they end. */
 const testOutResult = createOnDemand(() => import("./test-out-result"));

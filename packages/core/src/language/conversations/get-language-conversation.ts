@@ -17,12 +17,13 @@ export type OwnedConversation = {
 };
 
 export async function findOwnedConversation({
-  connecting = false,
+  inTest = false,
   conversationId,
   organizationId,
   userId,
 }: {
-  connecting?: boolean;
+  /** Finds a skill test's own call too, which only its sitting shows. */
+  inTest?: boolean;
   conversationId: string;
   organizationId?: string;
   userId: string;
@@ -33,7 +34,7 @@ export async function findOwnedConversation({
 
   const found = await db.query.languageConversations.findFirst({
     where: {
-      ...(connecting ? {} : { skillTest: false }),
+      ...(inTest ? {} : { skillTest: false }),
       id: conversationId,
       ...(organizationId && { goal: { organizationId } }),
       userId,
@@ -53,6 +54,25 @@ export async function findOwnedConversation({
     row,
     settledBrainPower: studyBlock?.status === "completed" ? studyBlock.brainPower : undefined,
   };
+}
+
+export async function readConversation({
+  owned,
+  userId,
+}: {
+  owned: OwnedConversation | null;
+  userId: string;
+}): Promise<LanguageConversationView | null> {
+  const conversation = await deliverConversationView({ owned, userId });
+
+  return (
+    conversation &&
+    inLearnerScript(conversation, {
+      language: conversation.targetLanguage,
+      learnerText: conversationLearnerText,
+      userId,
+    })
+  );
 }
 
 export type LanguageConversationResult =
@@ -76,18 +96,6 @@ export async function getLanguageConversation(
     userId,
   });
 
-  const conversation = await deliverConversationView({ owned, userId });
-
-  if (!conversation) {
-    return { status: "notFound" };
-  }
-
-  return {
-    conversation: await inLearnerScript(conversation, {
-      language: conversation.targetLanguage,
-      learnerText: conversationLearnerText,
-      userId: session.user.id,
-    }),
-    status: "ready",
-  };
+  const conversation = await readConversation({ owned, userId });
+  return conversation ? { conversation, status: "ready" } : { status: "notFound" };
 }

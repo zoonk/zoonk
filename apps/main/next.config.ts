@@ -61,6 +61,15 @@ const copyRouteRedirects = localePrefixes.map((prefix) => ({
   source: `${prefix}/copy/b/:page*`,
 }));
 
+/** `/@name` is rewritten to one of these, which have no address of their own. */
+const personRouteRedirects = localePrefixes.flatMap((prefix) =>
+  ["people", "readers"].map((route) => ({
+    destination: `${prefix}/@:username/:page*`,
+    permanent: true,
+    source: `${prefix}/${route}/:username/:page*`,
+  })),
+);
+
 /** Link previews made before share cards moved still hold their old addresses. */
 const oldShareCardRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/share-card`, permanent: true, source: `${prefix}/opengraph-image` },
@@ -132,6 +141,7 @@ const nextConfig: NextConfig = {
     ...movedPageRedirects,
     ...oldShareCardRedirects,
     ...copyRouteRedirects,
+    ...personRouteRedirects,
   ],
   rewrites: async () => {
     const { beforeFiles, ...rewrites } = await learner.nextConfig.rewrites();

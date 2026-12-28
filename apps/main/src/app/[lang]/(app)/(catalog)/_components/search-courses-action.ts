@@ -3,6 +3,8 @@
 import { searchBrandsAndProducts } from "@zoonk/core/brands/directory/list-brands";
 import { searchCatalog } from "@zoonk/core/catalog/search-catalog";
 import { getExamView } from "@zoonk/core/exams/view/get-exam-view";
+import { searchPeople } from "@zoonk/core/people/public/list-people";
+import { withoutHidden } from "@zoonk/core/people/safety/hidden-people";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { normalizeString } from "@zoonk/utils/string";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -12,6 +14,7 @@ import { z } from "zod";
 const MIN_DESCRIPTION_QUERY_LENGTH = 5;
 
 /** Of each: enough to find the one someone means, above the courses that match the same words. */
+const PEOPLE_RESULTS = 4;
 const BRAND_RESULTS = 3;
 
 /** Courses come ranked, and match titles the catalog lists under another course's. */
@@ -92,20 +95,22 @@ export async function searchCatalogAction(params: Unchecked<{ language: string; 
   const parsed = searchSchema.safeParse(params);
 
   if (!parsed.success) {
-    return { brands: [], chapters: [], courses: [], products: [] };
+    return { brands: [], chapters: [], courses: [], people: [], products: [] };
   }
 
   const { query } = parsed.data;
 
-  const [catalog, { brands, products }] = await Promise.all([
+  const [catalog, { brands, products }, people] = await Promise.all([
     searchCatalog(parsed.data),
     searchBrandsAndProducts({ ...parsed.data, limit: BRAND_RESULTS }),
+    searchPeople({ limit: PEOPLE_RESULTS, query }).then(withoutHidden),
   ]);
 
   return {
     brands: brands.map(({ id, name, slug }) => ({ id, name, slug })),
     chapters: rankChapters({ query, results: catalog.chapters }),
     courses: catalog.courses,
+    people: people.map(({ name, now, username }) => ({ job: now?.title ?? null, name, username })),
     products: products.map(({ brand, id, name, slug }) => ({
       brandName: brand.name,
       brandSlug: brand.slug,

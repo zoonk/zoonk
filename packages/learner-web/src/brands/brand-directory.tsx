@@ -6,6 +6,7 @@ import {
   type FollowedBrand,
   type FollowedProduct,
 } from "@zoonk/core/brands/directory/contract";
+import { type FollowedPerson } from "@zoonk/core/people/following/contract";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
@@ -18,6 +19,7 @@ import { useExtracted } from "next-intl";
 import { type ReactNode, createContext, use, useDeferredValue, useState } from "react";
 import { PROFILE_CARD_LINK_CLASS, PROFILE_CARD_TITLE_CLASS } from "../company/course-card";
 import { Link } from "../i18n/navigation";
+import { FollowedPersonCard } from "../people/followed-person-card";
 import { VerifiedMark } from "../profile/verified-mark";
 import { BrandMark } from "./brand-mark";
 import { NewMark, getNewsHref, useNewsTitle } from "./brand-row";
@@ -80,19 +82,22 @@ function BrandCard({
 }
 
 /**
- * What someone follows, the newest news first, each with that news in the place of its line. It
- * comes apart from the list of every brand, which is the same for everyone.
+ * What someone follows, people after companies and the newest news first, each with that news in the
+ * place of its line. It comes apart from the list of every brand, which is the same for everyone.
  */
 export function FollowedBrands({
   brands,
+  people,
   products,
 }: {
   brands: readonly FollowedBrand[];
+  people: readonly FollowedPerson[];
   products: readonly FollowedProduct[];
 }) {
   const t = useExtracted();
   const toNewsTitle = useNewsTitle();
   const isFound = useIsFound();
+  const metPeople = people.filter(({ name }) => isFound({ name, productNames: [] }));
 
   const cards = [
     ...brands
@@ -118,11 +123,11 @@ export function FollowedBrands({
   ];
 
   return (
-    cards.length > 0 && (
+    (cards.length > 0 || metPeople.length > 0) && (
       <section className="flex flex-col gap-5" data-followed="">
         <PageSectionTitle>
           {t({
-            description: "Over the brands and products the person follows.",
+            description: "Over the brands, products and people the person follows.",
             message: "Following",
           })}
         </PageSectionTitle>
@@ -138,6 +143,11 @@ export function FollowedBrands({
                 name={name}
                 onClick={isNew ? () => sendNewsSeen(target) : undefined}
               />
+            </li>
+          ))}
+          {metPeople.map((person) => (
+            <li key={person.username}>
+              <FollowedPersonCard person={person} />
             </li>
           ))}
         </ul>

@@ -121,6 +121,12 @@ msgid "Mock exams"
 msgstr "Mock exams"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/components/brands/profile-page.tsx
+msgctxt "Tpy00S"
+msgid "People"
+msgstr "People"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "42u92h"
 msgid "In the catalog"
 msgstr "In the catalog"
@@ -283,8 +289,18 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Settings"
 
+#. Somebody's own page about themselves.
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+#: src/components/people/person-gate.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "Your page"
+
+#. A page's title in its tab: somebody's page about themselves.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
+#: src/lib/people/reader-metadata.ts
 msgctxt "itPgxd"
 msgid "Profile"
 msgstr "Profile"
@@ -564,11 +580,6 @@ msgstr "Open your page at an address of your own"
 msgctxt "Z2VLIQ"
 msgid "Open your page at a web address that’s yours."
 msgstr "Open your page at a web address that’s yours."
-
-#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
-msgctxt "Tgo-3c"
-msgid "Your page"
-msgstr "Your page"
 
 #: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
 msgctxt "l1XTI5"
@@ -2530,11 +2541,6 @@ msgstr "Go to its own site"
 msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "Jobs"
-
-#: src/components/brands/profile-page.tsx
-msgctxt "Tpy00S"
-msgid "People"
-msgstr "People"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -6872,6 +6878,12 @@ msgctxt "passkeys.M1PHRw"
 msgid "Create passkey"
 msgstr "Create passkey"
 
+#. Under “Your page”, to somebody who has no account to keep one yet.
+#: src/components/people/person-gate.tsx
+msgctxt "lpBD_A"
+msgid "Your work, your skills and what you like, to show whoever you choose."
+msgstr "Your work, your skills and what you like, to show whoever you choose."
+
 #: src/components/pricing/free-plan.tsx
 msgctxt "d82w2J"
 msgid "Create a free account"
@@ -7592,6 +7604,36 @@ msgstr "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgctxt "ggjU2f"
 msgid "Learn it from <em>who makes it.</em>"
 msgstr "Learn it from <em>who makes it.</em>"
+
+#. Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
+#: src/lib/people/person-metadata.ts
+msgctxt "AZbJey"
+msgid "{title} at {placeName}"
+msgstr "{title} at {placeName}"
+
+#. A tab on somebody's page: where they worked and studied.
+#: src/lib/people/person-metadata.ts
+msgctxt "qmJ3Wd"
+msgid "Experience"
+msgstr "Experience"
+
+#. A tab on somebody's page: the work they made.
+#: src/lib/people/person-metadata.ts
+msgctxt "UxTJRa"
+msgid "Projects"
+msgstr "Projects"
+
+#. A tab on somebody's page: what they can do.
+#: src/lib/people/person-metadata.ts
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "Skills"
+
+#. A tab on somebody's page: what they like to read, watch, listen to and do.
+#: src/lib/people/person-metadata.ts
+msgctxt "dDDm0f"
+msgid "Interests"
+msgstr "Interests"
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

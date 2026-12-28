@@ -29,10 +29,11 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { usePaletteGroups } from "./command-palette-groups";
 import { keepsRowsThrough } from "./command-palette-highlight";
-import { type PaletteItem, getPaletteItemSearchValue } from "./command-palette-items";
+import { type PaletteItem } from "./command-palette-items";
 import { type LearnerPalette, UNREAD_LEARNER_PALETTE } from "./command-palette-learner-groups";
 import { PaletteResultGroup } from "./command-palette-options";
 import { type PaletteSearchResults, toPaletteSearchResults } from "./command-palette-plan";
+import { getPaletteItemSearchValue } from "./command-palette-search";
 import {
   type CatalogSearchResults,
   type PalettePlan,
@@ -44,6 +45,7 @@ const NO_CATALOG_RESULTS: CatalogSearchResults = {
   brands: [],
   chapters: [],
   courses: [],
+  people: [],
   products: [],
 };
 
@@ -51,6 +53,7 @@ const EMPTY_SEARCH_RESULTS: PaletteSearchResults = {
   brands: { brands: [], products: [] },
   catalog: { chapters: [], courses: [], showsCourse: true },
   mocks: [],
+  people: [],
   plan: { chapters: [], showsSubject: true, subjects: [] },
 };
 

@@ -1,0 +1,1 @@
+ALTER TABLE "skill_tests" ALTER COLUMN "due_at" DROP NOT NULL;

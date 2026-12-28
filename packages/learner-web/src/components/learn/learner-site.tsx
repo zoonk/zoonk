@@ -16,6 +16,7 @@ export type SitePlace =
   | "energy"
   | "level"
   | "mindMaps"
+  | "page"
   | "patterns"
   | "pricing"
   | "profile"

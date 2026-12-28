@@ -8,12 +8,14 @@ import { refreshLiveCallViewer } from "../../entitlements/_utils/live-call-viewe
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readCallNote } from "../../memory/call-fact";
+import { stopClock } from "../../skill-tests/stop-clock";
+import { holdTalk } from "../../skill-tests/talk-charge";
 import { getReaderScript, loadReadingScripts } from "../reading-script/_utils/reader-script";
 import { getLiveCallBuilder } from "./_utils/conversation-view";
-import { isWithinConnectWindow } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
 import { type LiveCallProvider, type StartingLiveCall } from "./_utils/live-call-provider";
 import { LIVE_CALL_PROVIDERS, getLiveCallProvider } from "./_utils/live-call-providers";
+import { unusableReservation } from "./_utils/unusable-reservation";
 import { type LiveCallProtocol, type LiveCallSdpInput } from "./conversation-contract";
 import { endLiveCall } from "./end-live-call";
 
@@ -49,24 +51,6 @@ type Prepared =
       status: "prepared";
     };
 
-function unusableReservation({
-  connection,
-  now,
-}: {
-  connection: LiveCallConnection;
-  now: Date;
-}): Refusal | null {
-  if (connection.state === "reserved") {
-    return isWithinConnectWindow({ connection, now }) && connection.deadlineAt > now
-      ? null
-      : { status: "connectionExpired" };
-  }
-
-  return connection.state === "ended" && connection.startedAt === null
-    ? { status: "connectionExpired" }
-    : { status: "connectionUsed" };
-}
-
 async function prepareCreation({
   connectionId,
   conversationId,
@@ -93,7 +77,7 @@ async function prepareCreation({
       }),
       transaction.query.languageConversations.findFirst({
         where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
-        with: { skillTest: { columns: { dueAt: true, finishedAt: true } } },
+        with: { skillTest: { columns: { finishedAt: true } } },
       }),
       readCallNote({ conversationId, now, transaction, userId }),
     ]);
@@ -107,7 +91,7 @@ async function prepareCreation({
 
     const test = conversation.skillTest;
 
-    if (test && (test.dueAt <= now || test.finishedAt)) {
+    if (test?.finishedAt) {
       return unchanged({ status: "conversationEnded" as const });
     }
 
@@ -144,6 +128,10 @@ async function prepareCreation({
 
     if (unusable) {
       return unchanged(unusable);
+    }
+
+    if (test) {
+      await holdTalk(transaction, { ...conversation, userId });
     }
 
     const starting = foundRow(
@@ -337,6 +325,10 @@ export async function redeemLiveCallSdp({
     userId: viewer.userId,
   });
 
+  if (prepared.status === "callsPaused") {
+    await stopClock({ conversationId, userId: viewer.userId });
+  }
+
   if (prepared.status !== "prepared") {
     return prepared;
   }
@@ -356,7 +348,10 @@ export async function redeemLiveCallSdp({
 
   await abandonStart({ connectionId });
 
-  return connected.error
-    ? { error: connected.error, status: "retryable" }
-    : { status: "previousConnectionClosing" };
+  if (connected.error) {
+    await stopClock({ conversationId, userId: viewer.userId });
+    return { error: connected.error, status: "retryable" };
+  }
+
+  return { status: "previousConnectionClosing" };
 }

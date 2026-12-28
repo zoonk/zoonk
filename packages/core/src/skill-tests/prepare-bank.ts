@@ -66,6 +66,7 @@ async function activeLevel(goal: Goal, lessons: PathItem[]): Promise<SkillTestTa
   const courseLevel = levels.get(current.chapterId ?? "");
 
   return courseLevel &&
+    courseLevel !== "overview" &&
     nearEnd(lessons.filter((row) => levels.get(row.chapterId ?? "") === courseLevel))
     ? { courseId, courseLevel, kind: "course" }
     : null;

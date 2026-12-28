@@ -13,14 +13,14 @@ import {
   createLogoutPaletteItem,
   createMockPaletteItem,
   createNavigationPaletteItem,
+  createPersonPaletteItem,
   createPlanChapterPaletteItem,
   createStartGoalPaletteItem,
   createSubjectPaletteItem,
-  getVisiblePaletteGroups,
-  matchesPaletteSearch,
 } from "./command-palette-items";
 import { type LearnerPalette, useLearnerPaletteGroups } from "./command-palette-learner-groups";
 import { type PaletteSearchResults } from "./command-palette-plan";
+import { getVisiblePaletteGroups, matchesPaletteSearch } from "./command-palette-search";
 import { useSettingsPaletteItems } from "./command-palette-settings";
 
 const MAX_MOCK_RESULTS = 6;
@@ -174,6 +174,11 @@ export function usePaletteGroups({
   const searched: PaletteGroup[] = [
     plan,
     ...mocks,
+    {
+      id: "people",
+      items: results.people.map((person) => createPersonPaletteItem(person)),
+      label: t("People"),
+    },
     { id: "brands", items: createBrandPaletteItems(results.brands), label: t("Brands") },
     {
       id: "catalog",

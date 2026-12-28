@@ -9,22 +9,27 @@ const MAX_WORK = 3;
 /** What someone can do. A check is a test they passed here, alone. */
 export function SkillWords({
   detail,
+  hasMarks,
   isMuted = false,
   isTested,
   name,
 }: {
   detail: string;
+  /** Whether any skill in the list has a check, so every name starts at one edge. */
+  hasMarks: boolean;
   isMuted?: boolean;
   isTested: boolean;
   name: string;
 }) {
   return (
     <>
-      <span className={cn("flex w-5 shrink-0 justify-center", isMuted && "opacity-50")}>
-        {isTested && (
-          <CheckIcon aria-hidden="true" className="text-success size-4 translate-y-[2.0833%]" />
-        )}
-      </span>
+      {hasMarks && (
+        <span className={cn("flex w-5 shrink-0 justify-center", isMuted && "opacity-50")}>
+          {isTested && (
+            <CheckIcon aria-hidden="true" className="text-success size-4 translate-y-[2.0833%]" />
+          )}
+        </span>
+      )}
       <PersonRowWords detail={detail} isMuted={isMuted} title={name} />
     </>
   );
