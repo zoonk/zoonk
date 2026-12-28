@@ -173,6 +173,7 @@ export function PublishSheet({
   onPublished: () => void;
 }) {
   const { page } = useOwnPage();
+  const isSignedUp = Boolean(page.username && page.name.trim());
   // Whoever heard their day already hears it first.
   const [adultOn, setAdultOn] = useState(() => (isAhead(page.adultOn) ? page.adultOn : null));
 
@@ -180,8 +181,8 @@ export function PublishSheet({
     <Drawer onOpenChange={(open) => !open && onClose()} open>
       <DrawerPopup initialFocus={false}>
         {adultOn && <NotYet adultOn={adultOn} onClose={onClose} />}
-        {!adultOn && !page.username && <UsernameStep />}
-        {!adultOn && page.username && (
+        {!adultOn && !isSignedUp && <UsernameStep />}
+        {!adultOn && isSignedUp && (
           <PublishStep onFix={onFix} onPublished={onPublished} onTooYoung={setAdultOn} />
         )}
       </DrawerPopup>
