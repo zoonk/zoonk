@@ -141,8 +141,13 @@ test("adds a job from another posting's list, a line each, with the place typed 
   await page.getByRole("button", { name: "Add job" }).click();
   await page.getByRole("link", { name: "Bookkeeper Porto, Portugal" }).click();
 
-  await expect(page.getByRole("button", { name: "Close the books each month" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Match payments to invoices" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { exact: true, name: "Close the books each month" }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("button", { exact: true, name: "Match payments to invoices" }),
+  ).toBeVisible();
 });
 
 test("drags a course to the top of another topic and hides another, with the keyboard alone, before any plan", async ({
