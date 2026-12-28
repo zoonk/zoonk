@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";

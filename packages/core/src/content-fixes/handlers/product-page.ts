@@ -1,4 +1,5 @@
 import { type TransactionClient, eq, foundRow, matching, max, tables } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
@@ -23,9 +24,7 @@ function mergeLanguages(row: Record<string, Json>, values: Record<string, Json>)
   return Object.fromEntries(
     Object.entries(values).map(([field, value]) => {
       const had = row[field];
-      const isPart = languages.safeParse(field).success && value !== null;
-      const kept = isPart && typeof had === "object" && !Array.isArray(had) ? had : null;
-      return [field, isPart && typeof value === "object" ? { ...kept, ...value } : value];
+      return [field, isJsonObject(value) && isJsonObject(had) ? { ...had, ...value } : value];
     }),
   );
 }
@@ -49,21 +48,17 @@ function languageProblem(
 /** A product's words by the product, since they have no id of their own. */
 export const productWordSet = sharedRowHandler({
   audience: "everyone",
-  complete: (row, values) =>
-    Promise.resolve(
-      mergeLanguages(
-        row,
-        // Nothing said about it stays told, as every language it's written in is.
-        Object.fromEntries(
-          Object.entries(values).map(([field, value]) => [
-            field,
-            value !== null && !row[field] && typeof value === "object"
-              ? { about: null, ...value }
-              : value,
-          ]),
-        ),
-      ),
-    ),
+  complete: (row, values) => {
+    // A language it isn't written in yet has no text about it, unless this says one.
+    const written = Object.fromEntries(
+      Object.entries(values).map(([language, value]) => [
+        language,
+        isJsonObject(value) && !row[language] ? { about: null, ...value } : value,
+      ]),
+    );
+
+    return Promise.resolve(mergeLanguages(row, written));
+  },
   fields: byLanguage(wordsSchema.nullable()),
   load: async (db, id) => {
     const product = await db.query.products.findFirst({
