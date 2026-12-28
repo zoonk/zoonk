@@ -297,6 +297,8 @@ private struct LandedMark: View {
       .onAppear {
         withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: .settle)) { hasArrived = true }
       }
+      // It flies over the other answers, which can be tapped already.
+      .allowsHitTesting(false)
   }
 }
 

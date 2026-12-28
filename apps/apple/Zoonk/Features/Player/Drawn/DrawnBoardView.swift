@@ -165,6 +165,7 @@ private struct AskedSituations: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+    .scrollsIntoSight(onChange: shownId)
   }
 
   private func icon(of situation: DrawnPlacing.Situation, isShown: Bool) -> some View {
