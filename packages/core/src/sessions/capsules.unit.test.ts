@@ -64,20 +64,21 @@ describe(orderCapsuleItems, () => {
     ).toStrictEqual(["long"]);
   });
 
-  it("keeps the learner's field questions first, long ones included", () => {
-    const fieldLong = {
-      ...item("field-long", "a"),
+  it("puts the goal's own questions first among those as quick to read, and long ones last", () => {
+    const ownLong = {
+      ...item("own-long", "a"),
       content: { context: "A".repeat(320), options: [{ text: "Yes" }], question: "Why?" },
-      inField: true,
+      forGoal: true,
     };
 
-    const candidates = [item("short1", "a"), item("short2", "a"), item("short3", "a"), fieldLong];
+    const own = { ...item("own", "a"), forGoal: true };
+    const candidates = [item("short1", "a"), item("short2", "a"), ownLong, own];
 
     expect(orderCapsuleItems({ candidates, netScoring: false, skillIds: ["a"] })).toStrictEqual([
-      "field-long",
+      "own",
       "short1",
       "short2",
-      "short3",
+      "own-long",
     ]);
   });
 
@@ -119,7 +120,7 @@ describe(orderCapsuleItems, () => {
 
     expect(
       orderCapsuleItems({
-        candidates: [{ ...pairs, inField: true }, choice],
+        candidates: [{ ...pairs, forGoal: true }, choice],
         netScoring: false,
         skillIds: ["a", "b"],
       }),

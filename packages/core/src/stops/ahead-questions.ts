@@ -6,7 +6,8 @@ import {
   type UpcomingChallengeQuestionsRequest,
 } from "../checkpoints/challenge-questions";
 import { FIGHT_QUESTIONS } from "../checkpoints/checkpoint-rules";
-import { planReviewQuestions, planStopQuestions } from "../checkpoints/stop-questions";
+import { planReviewQuestions } from "../checkpoints/review-questions";
+import { planStopQuestions } from "../checkpoints/stop-questions";
 import { loadSkillsToConfirm } from "../learner/_utils/load-skill-claims";
 import { findGoalFor } from "../learner/_utils/owned-goal";
 import { loadQuestionBank } from "../library/items/load-question-bank";

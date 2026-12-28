@@ -33,8 +33,8 @@ export type CapsuleItemCandidate = {
   id: string;
   /** Answered in the last week: asked again only when nothing else is left. */
   answeredLately?: boolean;
-  /** Set in the learner's field (work and career goals): asked before general questions. */
-  inField?: boolean;
+  /** Written for the learner's field or exam: asked before general questions. */
+  forGoal?: boolean;
   lastAnsweredAt: Date | null;
   skillId: string;
 };
@@ -104,10 +104,13 @@ function isLight(item: CapsuleItemCandidate): boolean {
   return RAPID_FIRE_FORMATS.has(item.format) && isLightQuestion(item.content);
 }
 
-/** Questions not asked this week first, then the learner's field, then the ones read at a glance. */
+/**
+ * Questions not asked this week first, then the ones read at a glance, so a Review takes minutes,
+ * then those written for the learner's field or exam.
+ */
 const REVIEW_RANKS = [false, true].flatMap((answeredLately) =>
-  [true, false].flatMap((inField) =>
-    [true, false].map((light) => ({ answeredLately, inField, light })),
+  [true, false].flatMap((light) =>
+    [true, false].map((forGoal) => ({ answeredLately, forGoal, light })),
   ),
 );
 
@@ -117,7 +120,7 @@ function getReviewRank(item: CapsuleItemCandidate): number {
   return REVIEW_RANKS.findIndex(
     (rank) =>
       rank.answeredLately === Boolean(item.answeredLately) &&
-      rank.inField === Boolean(item.inField) &&
+      rank.forGoal === Boolean(item.forGoal) &&
       rank.light === light,
   );
 }

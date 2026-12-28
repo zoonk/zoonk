@@ -210,7 +210,14 @@ export async function loadReviewCapsules({
   const [sources, items, sets] = await Promise.all([
     loadCapsuleSources({ bank, planLessons, skillIds: reviewed }),
     db.query.items.findMany({
-      columns: { content: true, field: true, format: true, id: true, skillId: true },
+      columns: {
+        content: true,
+        examBlueprintId: true,
+        field: true,
+        format: true,
+        id: true,
+        skillId: true,
+      },
       orderBy: { id: "asc" },
       where: {
         format: { in: [...SESSION_ITEM_FORMATS] },
@@ -250,9 +257,11 @@ export async function loadReviewCapsules({
     .map(({ item, lastAnsweredAt }) => ({
       answeredLately: lastAnsweredAt !== null && lastAnsweredAt >= lately,
       content: item.content,
+      forGoal:
+        (field !== null && item.field === field) ||
+        (examBlueprintId !== null && item.examBlueprintId === examBlueprintId),
       format: item.format,
       id: item.id,
-      inField: field !== null && item.field === field,
       lastAnsweredAt,
       skillId: item.skillId,
     }));

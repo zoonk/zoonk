@@ -1,6 +1,7 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getCheckpoint } from "../checkpoints/get-checkpoint";
@@ -316,6 +317,31 @@ describe(requestAheadQuestionsFor, () => {
         { later: true, writes: [{ questionsPerSkill: 4, skillIds: [studied.id], target: 14 }] },
       ],
       status: "start",
+    });
+  });
+
+  it("counts for an exam only its own questions a learner reads at a glance", async () => {
+    freezeClock(PATH_NOW);
+    const { id: examBlueprintId } = await examBlueprintFixture();
+    const { goal, skills } = await pathGoalFixture({ goal: { examBlueprintId, kind: "exam" } });
+    const studied = pick(skills, 0);
+
+    await emptyBank(skills);
+    await dueSkillFixture({ skillId: studied.id, userId: goal.userId });
+    await skillQuestionsFixture(studied.id);
+
+    const own = (content: ReturnType<typeof choiceItemContent>) =>
+      itemFixture({ content, examBlueprintId, skillId: studied.id });
+
+    await Promise.all([
+      own(choiceItemContent()),
+      own({ ...choiceItemContent(), question: "A long case. ".repeat(60) }),
+    ]);
+
+    await expect(
+      requestAheadQuestionsFor({ goalId: goal.id, userId: goal.userId }),
+    ).resolves.toMatchObject({
+      challenges: [{ writes: [{ questionsPerSkill: 11, skillIds: [studied.id] }] }],
     });
   });
 
