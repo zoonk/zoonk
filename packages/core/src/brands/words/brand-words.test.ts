@@ -179,6 +179,22 @@ describe("Putting a page's courses on topics", () => {
     ).resolves.toMatchObject({ topicAttempts: 0, topicsOwedAt: expect.any(Date) });
   });
 
+  it("leaves owed a course whose topic the company took off while it was read", async () => {
+    const { organizationId, place } = await company();
+    const topic = await brandTopicFixture({ organizationId });
+    const course = await place("Ask for a deposit");
+
+    vi.mocked(organizeAcademy).mockImplementation(async () => {
+      await db.delete(tables.brandTopics).where(eq(tables.brandTopics.id, topic.id));
+      return toRun({ topics: [{ courses: [0], existing: 0, names: { en: "Getting paid" } }] });
+    });
+
+    await organize(organizationId);
+
+    await expect(topicOf(course)).resolves.toBeNull();
+    await expect(takeTopicWork(organizationId)).resolves.toBeInstanceOf(Date);
+  });
+
   it("leaves owed a course that came while the others were read", async () => {
     const { organizationId, place } = await company();
     await place("Ask for a deposit");
