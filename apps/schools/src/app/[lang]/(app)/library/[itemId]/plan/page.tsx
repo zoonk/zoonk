@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Lesson plan") };
 }
 
-/** The day somebody came from, or the class's next free one. */
+/** The day somebody came from, or the class's next free one. Null where nobody said when it meets: they pick it. */
 function pickTime({
   day,
   slot,
@@ -31,7 +31,8 @@ function pickTime({
 }): PlanTime | null {
   const free = times.filter(({ itemId }) => itemId === null);
   const asked = free.find((time) => time.day === day && time.slot === Number(slot ?? 1));
-  return asked ?? free[0] ?? null;
+  const isTimed = times.some(({ starts }) => starts !== null);
+  return asked ?? (isTimed ? (free[0] ?? null) : null);
 }
 
 async function Draft({ params, searchParams }: Props) {

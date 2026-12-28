@@ -84,7 +84,7 @@ export function usePlanActions(view: PlanView) {
     return answer;
   };
 
-  const saveDraft = () => planDraft(time ?? { day: "", slot: 1 });
+  const saveDraft = (on: Place = time ?? { day: "", slot: 1 }) => planDraft(on);
 
   /** Saved first when it's still a draft, and then that's the page to be on, whatever the answer. */
   const askFor = async (said: string) => {
@@ -145,7 +145,7 @@ export function usePlanActions(view: PlanView) {
       }
 
       run("print", () =>
-        change(saveDraft, {
+        change(() => saveDraft(), {
           onDone: ({ sessionIds: [id = null] }) => {
             setSavedId(id);
             setIsPrinting(true);
@@ -167,9 +167,10 @@ export function usePlanActions(view: PlanView) {
           },
         }),
       ),
-    save: () =>
+    /** `on`: the day they just picked, for a class nobody gave a timetable. */
+    save: (on?: PlanTime) =>
       run("save", () =>
-        change(saveDraft, {
+        change(() => saveDraft(on), {
           onDone: ({ sessionIds: [id] }) => {
             if (id) {
               router.replace(getPlanPath(id));

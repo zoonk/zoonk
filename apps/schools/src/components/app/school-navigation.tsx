@@ -35,6 +35,31 @@ export type SchoolMenu = {
 
 const NOWHERE: SchoolAreas = {};
 
+/**
+ * A phone fits five. Search is one of them, and finds a person or a topic sooner than their pages, so those are the
+ * ones that go behind More. Without messages there's room for one: what a teacher alone takes to class, or what a
+ * town's office comes for.
+ */
+function pickTabs({
+  areas,
+  hasLibrary,
+  hasMessages,
+  hasResults,
+}: {
+  areas: SchoolAreas;
+  hasLibrary: boolean;
+  hasMessages: boolean;
+  hasResults: boolean;
+}) {
+  const isLong = hasResults || (areas.people === "change" && areas.teaching === "change");
+
+  return {
+    library: !isLong || !hasMessages,
+    people: !isLong,
+    results: !hasMessages && !hasLibrary,
+  };
+}
+
 /** Everyone has Today. The rest is what this person may open at the school the menu shows. */
 export function useSchoolPlaces({
   areas = NOWHERE,
@@ -47,9 +72,8 @@ export function useSchoolPlaces({
 }: SchoolMenu): FramePlace[] {
   const t = useExtracted();
 
-  // A phone fits five. Search is one of them, and finds a person or a topic sooner than their pages, so
-  // those are the ones that go behind More.
-  const isLong = hasResults || (areas.people === "change" && areas.teaching === "change");
+  const hasLibrary = hasLessons && areas.teaching === "change";
+  const { library, people, results } = pickTabs({ areas, hasLibrary, hasMessages, hasResults });
 
   const places: (FramePlace | undefined)[] = [
     { covers: ["/schools"], href: "/today", icon: SunIcon, label: t("Today"), tab: true },
@@ -71,12 +95,12 @@ export function useSchoolPlaces({
           tab: true,
         }
       : undefined,
-    hasLessons && areas.teaching === "change"
+    hasLibrary
       ? {
           href: "/library",
           icon: BookOpenIcon,
           label: t({ description: "A school's official topics.", message: "Library" }),
-          tab: !isLong,
+          tab: library,
         }
       : undefined,
     hasMessages
@@ -92,7 +116,7 @@ export function useSchoolPlaces({
             id: "schoolPeople",
             message: "People",
           }),
-          tab: !isLong,
+          tab: people,
         }
       : undefined,
     hasResults
@@ -100,8 +124,7 @@ export function useSchoolPlaces({
           href: "/results",
           icon: ChartColumnIcon,
           label: t({ description: "How the whole school is doing.", message: "Results" }),
-          // A town's office has no messages, so there's room for what it comes for.
-          tab: !hasMessages,
+          tab: results,
         }
       : undefined,
   ];

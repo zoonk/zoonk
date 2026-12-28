@@ -196,6 +196,7 @@ msgstr "音読"
 #: src/components/rounds/new-round.tsx
 #: src/components/search/use-class-tasks.ts
 #: src/components/tests/give-test.tsx
+#: src/components/tests/new-test.tsx
 #: src/components/tests/test-draft.tsx
 msgctxt "hvqCl4"
 msgid "New test"
@@ -310,6 +311,13 @@ msgctxt "700XB0"
 msgid "Lesson plans"
 msgstr "授業計画"
 
+#. [heading] The lessons a teacher asked for, on a topic or from a file.
+#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
+#: src/components/library/library-home.tsx
+msgctxt "b7CrPG"
+msgid "Written for you"
+msgstr "あなたのために作成"
+
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 #: src/app/[lang]/(app)/plans/page.tsx
 msgctxt "130sMe"
@@ -317,9 +325,11 @@ msgid "Taught"
 msgstr "実施済み"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
-msgctxt "64qmvT"
-msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
-msgstr "クラスの各科目にカリキュラムを設定すると、次の予定がここに表示されます。"
+#: src/app/[lang]/(app)/plans/page.tsx
+#: src/components/plan/start-own.tsx
+msgctxt "sM_Mtx"
+msgid "Nothing planned yet"
+msgstr "まだ計画はありません"
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -486,7 +496,7 @@ msgid "Add courses"
 msgstr "コースを追加"
 
 #: src/app/[lang]/(app)/library/from-file/page.tsx
-#: src/components/library/library-home.tsx
+#: src/components/library/own-lesson-rows.tsx
 #: src/components/library/teacher-file.tsx
 #: src/components/search/use-page-tasks.ts
 msgctxt "NHhqXK"
@@ -520,10 +530,9 @@ msgid "Tests"
 msgstr "テスト"
 
 #: src/app/[lang]/(app)/library/tests/page.tsx
-#: src/components/work/class-work-list.tsx
-msgctxt "WyFVT8"
-msgid "Nothing given yet"
-msgstr "まだ課題を出していません"
+msgctxt "Delbps"
+msgid "No tests yet"
+msgstr "テストはまだありません"
 
 #. Courses teachers take for themselves.
 #: src/app/[lang]/(app)/library/training/page.tsx
@@ -741,11 +750,6 @@ msgctxt "4f_ooP"
 msgid "Plans to read"
 msgstr "読む授業計画"
 
-#: src/app/[lang]/(app)/plans/page.tsx
-msgctxt "sM_Mtx"
-msgid "Nothing planned yet"
-msgstr "まだ計画はありません"
-
 #: src/app/[lang]/(app)/results/page.tsx
 #: src/components/results/results-view.tsx
 #: src/components/results/town-view.tsx
@@ -880,6 +884,7 @@ msgid "Students’ data"
 msgstr "生徒のデータ"
 
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
+#: src/components/plan/start-own.tsx
 msgctxt "SFAIXZ"
 msgid "Bring your own curriculum"
 msgstr "学校独自のカリキュラムを使う"
@@ -2527,6 +2532,7 @@ msgstr "今週"
 #. Since the school year began.
 #. Over a grade's average in a subject, a row for each term.
 #: src/components/ask/ask-screen.tsx
+#: src/components/plan/year-progress.tsx
 #: src/components/results/square-view.tsx
 msgctxt "lPShsT"
 msgid "This year"
@@ -4968,12 +4974,6 @@ msgctxt "mSv8MB"
 msgid "Doesn’t decide who passes"
 msgstr "進級には関係しない"
 
-#. Opens the page where a school picks the curriculum of its subjects.
-#: src/components/grading/no-curriculum.tsx
-msgctxt "-zKSU0"
-msgid "Pick a curriculum"
-msgstr "カリキュラムを選ぶ"
-
 #. The smallest number a mark can be.
 #: src/components/grading/number-fields.tsx
 msgctxt "hDlB8r"
@@ -6588,15 +6588,17 @@ msgctxt "ysUGRF"
 msgid "Only at your school"
 msgstr "この学校だけ"
 
+#. Throws away a school year that was being prepared, to make it again.
 #: src/components/library/found-topics.tsx
-msgctxt "uKQy1M"
-msgid "Take this file out"
-msgstr "このファイルを外す"
+#: src/components/year/year-steps.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "最初からやり直す"
 
 #: src/components/library/found-topics.tsx
-msgctxt "SDIFOv"
-msgid "We didn’t find anything to teach in this file."
-msgstr "このファイルには、教えられる内容が見つかりませんでした。"
+msgctxt "Z9tpnN"
+msgid "We didn’t find anything to teach here."
+msgstr "ここには教えられる内容が見つかりませんでした。"
 
 #: src/components/library/found-topics.tsx
 #: src/components/library/ready-list.tsx
@@ -6630,6 +6632,7 @@ msgstr "この問題を追加する"
 #. A new test's name. {subject} is a school subject, such as Math.
 #: src/components/library/item-questions.tsx
 #: src/components/tests/give-test.tsx
+#: src/components/tests/new-test.tsx
 msgctxt "r8u-F4"
 msgid "{subject} test"
 msgstr "{subject}のテスト"
@@ -6664,12 +6667,6 @@ msgctxt "OI47Qf"
 msgid "Made by you"
 msgstr "自分で作ったもの"
 
-#. [heading] The lessons a teacher asked for by bringing a file.
-#: src/components/library/library-home.tsx
-msgctxt "umEeIA"
-msgid "From your files"
-msgstr "自分のファイルから"
-
 #. A lesson from a teacher's own file waits until the school picks a plan.
 #: src/components/library/own-lesson-list.tsx
 msgctxt "7NAJV5"
@@ -6689,6 +6686,12 @@ msgstr "作成できませんでした"
 msgctxt "4essyn"
 msgid "Being written"
 msgstr "作成中"
+
+#: src/components/library/own-lesson-rows.tsx
+#: src/components/library/teacher-file.tsx
+msgctxt "OWpbTs"
+msgid "A lesson on a topic you type"
+msgstr "入力したテーマの授業"
 
 #: src/components/library/question-shelf.tsx
 msgctxt "z4ShuL"
@@ -6786,6 +6789,17 @@ msgstr "ファイルを読み取っています…"
 msgctxt "FmCBLE"
 msgid "Your notes, a handout or a photo of a page"
 msgstr "メモ、配布プリント、ページの写真"
+
+#: src/components/library/teacher-file.tsx
+msgctxt "0MaXxG"
+msgid "What’s the lesson about?"
+msgstr "何についての授業ですか？"
+
+#. [button] Looks for lessons on a topic.
+#: src/components/library/teacher-file.tsx
+msgctxt "tc366P"
+msgid "Find lessons"
+msgstr "授業を探す"
 
 #. [button] Asks for the lessons a teacher picked from their file.
 #: src/components/library/teacher-file.tsx
@@ -8652,6 +8666,12 @@ msgctxt "uHmZ4B"
 msgid "Looks good"
 msgstr "問題なし"
 
+#: src/components/plan/plan-bar.tsx
+#: src/components/plan/plan-screen.tsx
+msgctxt "EaiPPM"
+msgid "Pick a day"
+msgstr "日を選ぶ"
+
 #. [button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.
 #: src/components/plan/plan-bar.tsx
 msgctxt "6pUTgf"
@@ -8684,13 +8704,13 @@ msgctxt "kp0NPF"
 msgid "Planned"
 msgstr "計画済み"
 
-#. What a class would do next, that nobody planned yet.
 #: src/components/plan/plan-rows.tsx
-#: src/components/week/print-week.tsx
-#: src/components/week/week-class.tsx
-msgctxt "a0lFbM"
-msgid "Suggested"
-msgstr "おすすめ"
+#: src/components/student-app/student-day.tsx
+#: src/components/today/coming-lessons.tsx
+#: src/components/work/give-menu.tsx
+msgctxt "cD9Yz0"
+msgid "Next lessons"
+msgstr "次のレッスン"
 
 #: src/components/plan/plan-rows.tsx
 msgctxt "Jn4CuW"
@@ -8758,6 +8778,12 @@ msgstr "日付"
 msgctxt "ZvXBcc"
 msgid "Answers: {title}"
 msgstr "解答：{title}"
+
+#. Opens the page where a school picks the curriculum of its subjects.
+#: src/components/plan/start-own.tsx
+msgctxt "-zKSU0"
+msgid "Pick a curriculum"
+msgstr "カリキュラムを選ぶ"
 
 #. How long it was before a change.
 #: src/components/plan/step-list.tsx
@@ -8904,6 +8930,12 @@ msgstr "この授業はもう終わっています。"
 msgctxt "vMCfnB"
 msgid "That’s all for today. You can change plans again tomorrow."
 msgstr "今日はここまでです。明日、また変更できます。"
+
+#. How much of a year's topics a class was taught, such as “21 of 34 topics taught”.
+#: src/components/plan/year-progress.tsx
+msgctxt "TD04Qh"
+msgid "{taught, number} of {of, number} topics taught"
+msgstr "{of, number}テーマ中{taught, number}テーマ実施"
 
 #. Words several students misread.
 #: src/components/reading/class-reading.tsx
@@ -12279,13 +12311,6 @@ msgctxt "vwqEeH"
 msgid "To do"
 msgstr "やること"
 
-#: src/components/student-app/student-day.tsx
-#: src/components/today/coming-lessons.tsx
-#: src/components/work/give-menu.tsx
-msgctxt "cD9Yz0"
-msgid "Next lessons"
-msgstr "次のレッスン"
-
 #: src/components/student-app/subject-units.tsx
 msgctxt "bOMlw8"
 msgid "Your class isn’t there yet"
@@ -12425,6 +12450,46 @@ msgstr "成績を締めたあとに届きました"
 msgctxt "3091EZ"
 msgid "Count it"
 msgstr "成績に入れる"
+
+#. Over the tests a class still has to take.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "DlsWmI"
+msgid "To come"
+msgstr "これから"
+
+#. Over the tests a class took.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "UC3HjI"
+msgid "Already taken"
+msgstr "実施済み"
+
+#. Over the tests nobody gave the class yet.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "2PhBbA"
+msgid "To finish"
+msgstr "作成中"
+
+#. Over the tests a teacher still has to grade.
+#: src/components/tests/class-test-rows.tsx
+msgctxt "7-ASZK"
+msgid "To grade"
+msgstr "採点待ち"
+
+#: src/components/tests/class-test-rows.tsx
+#: src/components/work/class-work-list.tsx
+msgctxt "syznXi"
+msgid "{done, number} of {all, number} did it"
+msgstr "{all, number}人中{done, number}人が完了"
+
+#: src/components/tests/draft-body.tsx
+msgctxt "LvaB_y"
+msgid "See the questions"
+msgstr "問題を見る"
+
+#: src/components/tests/draft-body.tsx
+msgctxt "PjWWAn"
+msgid "See it on paper"
+msgstr "紙面で見る"
 
 #: src/components/tests/draft-questions.tsx
 msgctxt "o9zWRO"
@@ -13850,6 +13915,13 @@ msgctxt "iteS1w"
 msgid "More courses"
 msgstr "ほかのコース"
 
+#. What a class would do next, that nobody planned yet.
+#: src/components/week/print-week.tsx
+#: src/components/week/week-class.tsx
+msgctxt "a0lFbM"
+msgid "Suggested"
+msgstr "おすすめ"
+
 #. [button] Moves a class to another time. {title} is its topic.
 #: src/components/week/week-class.tsx
 msgctxt "VoDM1p"
@@ -13962,14 +14034,14 @@ msgid "By {day}"
 msgstr "{day}まで"
 
 #: src/components/work/class-work-list.tsx
+msgctxt "WyFVT8"
+msgid "Nothing given yet"
+msgstr "まだ課題を出していません"
+
+#: src/components/work/class-work-list.tsx
 msgctxt "X7ESCB"
 msgid "{count, plural, one {# to check} other {# to check}}"
 msgstr "{count, plural, other {確認待ち#件}}"
-
-#: src/components/work/class-work-list.tsx
-msgctxt "syznXi"
-msgid "{done, number} of {all, number} did it"
-msgstr "{all, number}人中{done, number}人が完了"
 
 #. The day work is due by.
 #: src/components/work/give-choices.tsx
@@ -14724,12 +14796,6 @@ msgstr "年度を始める"
 msgctxt "HazYaU"
 msgid "Someone already planned a class in it, so it stays."
 msgstr "もう授業の計画があるため、削除できません。"
-
-#. Throws away a school year that was being prepared, to make it again.
-#: src/components/year/year-steps.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "最初からやり直す"
 
 #: src/components/year/year-steps.tsx
 msgctxt "iaud7v"

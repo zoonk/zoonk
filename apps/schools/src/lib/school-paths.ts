@@ -304,6 +304,10 @@ export function getNewPlanPath({
   return `/library/${itemId}/plan${toQuery({ again: again ? 1 : null, class: subjectId, day, grade: gradeKey, mine: versionId, slot })}` as const;
 }
 
+/** A lesson on what a teacher types or brings, for one of their classes. */
+export const getOwnLessonPath = (asked: { classId?: string; from?: "topic" } = {}) =>
+  `/library/from-file${toQuery({ class: asked.classId, from: asked.from })}` as const;
+
 /** A class somebody planned. */
 export function getPlanPath(planId: string) {
   return `/plans/${planId}` as const;

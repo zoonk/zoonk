@@ -1,7 +1,7 @@
 import { DEFAULT_LOCALE, getContentLocale } from "@zoonk/utils/locale";
 import { type ListedItem } from "../library/library-contract";
 import { type ClassTime, type PlannedClass, type TeachingTrack } from "./list-teaching";
-import { suggestPlans } from "./suggest-plans";
+import { listLeft, suggestPlans } from "./suggest-plans";
 
 /** The language a school's classes are taught in, as our content names it. */
 export function getTeachingLanguage(languages: readonly string[]): string {
@@ -31,6 +31,29 @@ export function listSuggestions({
     const time = ahead.find((one) => one.day === day && one.slot === slot);
     return item && time ? [{ item, time }] : [];
   });
+}
+
+/** What comes next for a class. `time` is null in one nobody gave a timetable, where any day would be made up. */
+export type NextItem = { item: ListedItem; time: ClassTime | null };
+
+export function listNextItems({
+  items,
+  track,
+}: {
+  items: readonly ListedItem[];
+  track: Pick<TeachingTrack, "isOver" | "isTimed" | "planned" | "taughtItemIds" | "times">;
+}): NextItem[] {
+  if (track.isOver) {
+    return [];
+  }
+
+  if (track.isTimed) {
+    return listSuggestions({ items, track });
+  }
+
+  const { planned, taughtItemIds } = track;
+  const left = new Set(listLeft({ itemIds: items.map(({ id }) => id), planned, taughtItemIds }));
+  return items.filter(({ id }) => left.has(id)).map((item) => ({ item, time: null }));
 }
 
 /** The next time a class is free, which is where a new plan goes. */

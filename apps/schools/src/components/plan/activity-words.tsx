@@ -28,10 +28,7 @@ export function ActivityWords({
   return (
     <div className="flex max-w-[62ch] flex-col gap-3 text-sm leading-6">
       <p>
-        <b className="font-medium" lang="">
-          {line}
-        </b>{" "}
-        {groups}
+        <b className="font-medium">{line}</b> {groups}
       </p>
       <Labeled label={t("Before class")} text={prepare} />
       <ol className="flex flex-col gap-2">

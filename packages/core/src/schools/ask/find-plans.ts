@@ -1,5 +1,5 @@
 import "server-only";
-import { getPlanList } from "../teaching/get-plan-list";
+import { byTime, getPlanList } from "../teaching/get-plan-list";
 import { type PlansAnswer, type QueryContext } from "./query-answer";
 import { type QuestionClass, type QuestionFacts } from "./question-facts";
 
@@ -43,7 +43,7 @@ export async function findPlans({ facts, query }: QueryContext): Promise<PlansAn
     query,
     suggested: lists
       .flatMap(({ suggested }) => suggested.filter((one) => isAsked(one)))
-      .toSorted((a, b) => a.time.day.localeCompare(b.time.day))
+      .toSorted(byTime)
       .slice(0, MOST_ROWS),
     today: facts.today,
   };

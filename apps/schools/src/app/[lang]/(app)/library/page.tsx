@@ -82,8 +82,8 @@ async function Library({ areas, school, searchParams }: CurrentSchool & Search) 
             <Home areas={areas} school={school} />
           </Suspense>
           <div className="flex flex-col">
-            <QuestionBankRow />
             <Suspense fallback={null}>
+              <QuestionBankRow school={school} />
               <TrainingRow schoolId={school.id} />
             </Suspense>
           </div>

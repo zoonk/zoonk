@@ -40,39 +40,45 @@ type Props = Pick<PlanView, "draft" | "next" | "page" | "schoolClass" | "seen"> 
   actions: PlanActions;
   /** After what was written is sent. */
   onDone: () => void;
+  /** Asks which day it's for. */
+  onPick: () => void;
   words: string;
 };
 
-function MainAction({
-  actions,
-  draft,
-  onDone,
-  page: { content },
-  schoolClass,
-  seen,
-  words,
-}: Props) {
+function DraftAction({
+  actions: { busyWith, save, time },
+  onPick,
+  schoolClass: { today },
+}: Pick<Props, "actions" | "onPick" | "schoolClass">) {
   const t = useExtracted();
-  const nameTime = useTimeName(schoolClass.today);
-  const { busyWith, time } = actions;
+  const nameTime = useTimeName(today);
+
+  if (!time) {
+    return <EnterButton onClick={onPick}>{t("Pick a day")}</EnterButton>;
+  }
+
+  return (
+    <EnterButton busy={busyWith === "save"} disabled={busyWith !== null} onClick={() => save()}>
+      {t({
+        description:
+          "[button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.",
+        message: "Save to {when}",
+        values: { when: nameTime(time) },
+      })}
+    </EnterButton>
+  );
+}
+
+function MainAction({ actions, draft, onDone, onPick, page, schoolClass, seen, words }: Props) {
+  const t = useExtracted();
+  const { busyWith } = actions;
 
   if (seen?.may.read && seen.review?.state !== "approved") {
     return <ReaderActions actions={actions} onDone={onDone} words={words} />;
   }
 
   if (draft) {
-    return (
-      time && (
-        <EnterButton busy={busyWith === "save"} disabled={busyWith !== null} onClick={actions.save}>
-          {t({
-            description:
-              "[button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.",
-            message: "Save to {when}",
-            values: { when: nameTime(time) },
-          })}
-        </EnterButton>
-      )
-    );
+    return <DraftAction actions={actions} onPick={onPick} schoolClass={schoolClass} />;
   }
 
   if (isToSend({ schoolClass, seen })) {
@@ -88,7 +94,7 @@ function MainAction({
 
   return (
     seen?.may.change &&
-    content &&
+    page.content &&
     seen.day === schoolClass.today && (
       <EnterLink href={getTeachPath(seen.id)}>
         {t({
@@ -100,14 +106,15 @@ function MainAction({
   );
 }
 
-function hasAction({ actions, draft, page, schoolClass, seen }: Props): boolean {
+function hasAction({ draft, page, schoolClass, seen }: Props): boolean {
   const isRead = seen !== null && seen.may.read && seen.review?.state !== "approved";
 
   const isOn =
     seen !== null && seen.may.change && page.content !== null && seen.day === schoolClass.today;
 
-  const isSaved = draft !== null && actions.time !== null && !isToCreate({ draft, page });
-  return isRead || isSaved || isToSend({ schoolClass, seen }) || isOn;
+  const canSave = draft !== null && schoolClass.times.length > 0 && !isToCreate({ draft, page });
+
+  return isRead || canSave || isToSend({ schoolClass, seen }) || isOn;
 }
 
 /**

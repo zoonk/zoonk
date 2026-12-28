@@ -22,7 +22,8 @@ export function PlanMenu({
   const mayRemove = Boolean(seen?.may.change);
 
   const canMove =
-    (draft !== null || mayRemove) &&
+    // A class with no day yet asks for one where it's saved.
+    (Boolean(draft?.time) || mayRemove) &&
     schoolClass.times.length > 1 &&
     // Its day is beside the button that creates it.
     !isToCreate({ draft, page });

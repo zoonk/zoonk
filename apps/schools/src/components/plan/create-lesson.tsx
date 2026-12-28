@@ -8,7 +8,10 @@ import { useExtracted } from "next-intl";
 import { useTimeName } from "./pick-time";
 import { type PlanActions } from "./use-plan-actions";
 
-/** Has a lesson nobody wrote yet written, for the day beside it, which can be another. */
+/**
+ * Has a lesson nobody wrote yet written, for the day beside it, which can be another. A class nobody gave a
+ * timetable has no day of its own, so it asks for one.
+ */
 export function CreateLesson({
   actions: { busyWith, save, time },
   onPick,
@@ -22,21 +25,23 @@ export function CreateLesson({
   const nameTime = useTimeName(today);
 
   return (
-    time && (
+    times.length > 0 && (
       <div className="flex flex-wrap gap-2 max-sm:*:flex-1">
-        <Button
-          disabled={busyWith !== null || times.length < 2}
-          onClick={onPick}
-          size="lg"
-          variant="outline"
-        >
-          <CalendarDaysIcon aria-hidden="true" data-icon="inline-start" />
-          <span className="block first-letter:uppercase">{nameTime(time)}</span>
-        </Button>
+        {time && (
+          <Button
+            disabled={busyWith !== null || times.length < 2}
+            onClick={onPick}
+            size="lg"
+            variant="outline"
+          >
+            <CalendarDaysIcon aria-hidden="true" data-icon="inline-start" />
+            <span className="block first-letter:uppercase">{nameTime(time)}</span>
+          </Button>
+        )}
         <EnterButton
           busy={busyWith === "save"}
           disabled={busyWith !== null}
-          onClick={save}
+          onClick={() => (time ? save() : onPick())}
           size="lg"
         >
           {t({

@@ -11,6 +11,26 @@ function toKey({ day, slot }: OpenTime): string {
   return `${day}:${slot}`;
 }
 
+const isLive = ({ itemIds, state }: PlannedTime) => itemIds.length > 0 && state !== "skipped";
+
+/** What a class has left of its curriculum, in its order: neither taught nor planned. */
+export function listLeft({
+  itemIds,
+  planned,
+  taughtItemIds,
+}: {
+  itemIds: readonly string[];
+  planned: readonly PlannedTime[];
+  taughtItemIds: readonly string[];
+}): string[] {
+  const settled = new Set([
+    ...taughtItemIds,
+    ...planned.filter((one) => isLive(one)).flatMap((one) => one.itemIds),
+  ]);
+
+  return itemIds.filter((id) => !settled.has(id));
+}
+
 /**
  * The next items of the curriculum for the times nobody planned, in its order. What was taught or is
  * planned isn't suggested again. A class that didn't happen gives its item back, so it comes next, and a
@@ -29,9 +49,6 @@ export function suggestPlans({
   /** From now on. */
   times: readonly OpenTime[];
 }): (OpenTime & { itemId: string })[] {
-  const live = planned.filter(({ itemIds: own, state }) => own.length > 0 && state !== "skipped");
-  const settled = new Set([...taughtItemIds, ...live.flatMap(({ itemIds: own }) => own)]);
-
   // A skipped class is over: its time isn't free, and neither is one with a plan.
   const full = new Set(
     planned
@@ -39,7 +56,7 @@ export function suggestPlans({
       .map((time) => toKey(time)),
   );
 
-  const next = itemIds.filter((id) => !settled.has(id));
+  const next = listLeft({ itemIds, planned, taughtItemIds });
 
   return times
     .filter((time) => !full.has(toKey(time)))

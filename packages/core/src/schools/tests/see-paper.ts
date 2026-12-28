@@ -4,10 +4,14 @@ import { getPaper } from "@zoonk/utils/paper-size";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
 import { shownNameSchema } from "../day/see-class";
+import { FIRST_VERSION } from "../work/assignment-content";
+import { makeVersion } from "../work/make-version";
 import { showQuestion } from "../work/show-question";
-import { readPaperTest } from "./hold-test";
+import { type ReadTest, limitDraft, readTest } from "./hold-test";
 import { layoutsSchema, toLayouts } from "./paper-layouts";
 import { getTestNumber, sheetSchema } from "./test-rules";
 import { listWhoTakes } from "./who-takes";
@@ -35,7 +39,43 @@ const paperSchema = z.object({
 
 export type TestOnPaper = z.output<typeof paperSchema>;
 
-/** A given test as paper: what to print for each student. */
+/**
+ * One given on paper as it was, and one still being made as its first version would be, which `makeVersion` lays out
+ * the same when it's given: so what a teacher sees before is what comes out.
+ */
+async function readPaper({
+  assignmentId,
+  db,
+  school,
+}: {
+  assignmentId: string;
+  db: SchoolsDb;
+  school: SchoolFacts;
+}): Promise<ReadTest | null> {
+  const found = await readTest(db, assignmentId);
+  const test = found && limitDraft(school, found);
+
+  if (test?.rules.way !== "paper") {
+    return null;
+  }
+
+  const { content, isGiven, rules } = test;
+  const { questions } = content;
+  const letter = FIRST_VERSION;
+
+  return isGiven
+    ? test
+    : {
+        ...test,
+        content: {
+          ...content,
+          versions: { [letter]: makeVersion({ assignmentId, letter, questions }) },
+        },
+        rules: { ...rules, sheets: [] },
+      };
+}
+
+/** A test as paper: what to print for each student, or what it looks like while nobody was given it. */
 export const seeTestPaper = defineSchoolRead({
   area: "work",
   forChangers: true,
@@ -43,7 +83,7 @@ export const seeTestPaper = defineSchoolRead({
   name: "seeTestPaper",
   output: paperSchema.nullable(),
   run: async ({ db, now, school }, { assignmentId }) => {
-    const test = await readPaperTest(db, assignmentId);
+    const test = await readPaper({ assignmentId, db, school });
 
     if (!test) {
       return null;

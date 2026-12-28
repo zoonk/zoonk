@@ -11,7 +11,7 @@ import { isAiToolOn } from "../ai/ai-tools";
 import { roomThingSchema } from "../classes/class-shape";
 import { findFollowed } from "../classes/find-followed";
 import { nameCoursesOf } from "../classes/name-courses";
-import { listMeetings } from "../day/class-meets";
+import { classMeetsSchema, listMeetings } from "../day/class-meets";
 import { MOST_AHEAD } from "../day/most-ahead";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
@@ -19,6 +19,7 @@ import { type TaughtSubject, listTaughtSubjects, sortTaught } from "../day/taugh
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
+import { getDayAhead } from "./day-ahead";
 import { readReview } from "./plan-review";
 
 const rangeSchema = z.discriminatedUnion("kind", [
@@ -75,6 +76,9 @@ const trackSchema = z
     gradeName: localizedSchema,
     /** True in a class with several grades, whose plans are each for one of them. */
     isOneOfSeveral: z.boolean(),
+    isOver: z.boolean(),
+    /** Somebody said when it meets. Without that its `times` are every school day. */
+    isTimed: z.boolean(),
     /** Everything it has this year, planned or over, first to last. */
     planned: z.array(plannedSchema),
     room: z.array(roomThingSchema),
@@ -125,20 +129,6 @@ const teachingSchema = z.object({
   tracks: z.array(trackSchema),
 });
 export type Teaching = z.output<typeof teachingSchema>;
-
-/** So many days from today, or from the first day of a year still to come: schools plan it in the holidays before. */
-export function getDayAhead({
-  days,
-  starts,
-  today,
-}: {
-  days: number;
-  /** The year's first day. */
-  starts: string;
-  today: string;
-}): string {
-  return addIsoDays({ day: starts > today ? starts : today, days });
-}
 
 function findRange({
   asked,
@@ -327,6 +317,8 @@ export const listTeaching = defineSchoolList({
             className,
             classSubjectId: subject.id,
             isOneOfSeveral: gradeKeys.length > 1,
+            isOver: rules.ends < ownToday,
+            isTimed: classMeetsSchema.parse(subject.meets).length > 0,
             planned,
             room: one.room.has ?? [],
             schoolId: school.id,

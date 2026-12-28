@@ -1509,6 +1509,10 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "건너뜀"
 
+msgctxt "QcJRai"
+msgid "Write to a teacher"
+msgstr "선생님께 메시지 쓰기"
+
 #. An answer with no language errors
 msgctxt "QhYiRa"
 msgid "0 errors"
@@ -1654,6 +1658,11 @@ msgstr "전체 {arg2}개 중 **{arg1}**개 남음"
 msgctxt "TLQP9p"
 msgid "Attendance not taken, {arg1}"
 msgstr "출석을 아직 안 불렀어요: {arg1}"
+
+#. A family's page, when no school asks them anything.
+msgctxt "TZ5-_r"
+msgid "Nothing to do today"
+msgstr "오늘은 하실 일이 없습니다"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.

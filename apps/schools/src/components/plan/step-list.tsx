@@ -20,6 +20,7 @@ import {
   ScissorsIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { InLanguage } from "../app/in-language";
 import { ActivityWords } from "./activity-words";
 
 type Content = NonNullable<PlanPage["content"]>;
@@ -80,27 +81,22 @@ function Minutes({ before, now }: { before: number | null; now: number }) {
   );
 }
 
-function StepWords({
+/** What a step says, all of it in the language it's written in. */
+function WrittenStep({
   activity,
   change,
-  language,
-  links,
-  ownLinks,
   step: { board, kind, say, watch },
   students,
 }: {
   activity: Content["plan"]["activity"];
   change: string | null;
-  language: string;
-  links: React.ReactNode;
-  ownLinks: React.ReactNode;
   step: Step;
   students: number;
 }) {
   const t = useExtracted();
 
   return (
-    <div className="flex flex-col gap-4 pt-3" lang={language}>
+    <>
       {say && (
         <p className="text-base leading-6 font-medium text-pretty">
           <q>{say}</q>
@@ -108,7 +104,7 @@ function StepWords({
       )}
       {board && (
         <div className="bg-background ring-border/70 flex flex-col gap-1 rounded-lg p-3 text-sm ring-1 ring-inset">
-          <span className="text-muted-foreground text-xs" lang="">
+          <span className="text-muted-foreground text-xs">
             {t({ description: "The classroom's chalkboard.", message: "On the board" })}
           </span>
           <BoardText text={board} />
@@ -125,6 +121,25 @@ function StepWords({
         {watch}
       </p>
       {kind === "activity" && <ActivityWords activity={activity} students={students} />}
+    </>
+  );
+}
+
+function StepWords({
+  language,
+  links,
+  ownLinks,
+  ...written
+}: React.ComponentProps<typeof WrittenStep> & {
+  language: string;
+  links: React.ReactNode;
+  ownLinks: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-4 pt-3" lang={language}>
+      <InLanguage language={language}>
+        <WrittenStep {...written} />
+      </InLanguage>
       {links}
       {ownLinks && <div lang="">{ownLinks}</div>}
     </div>

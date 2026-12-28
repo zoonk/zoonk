@@ -1472,6 +1472,7 @@
     "./schools/teaching/save-plan": "./src/schools/teaching/save-plan.ts",
     "./schools/teaching/see-plan": "./src/schools/teaching/see-plan.ts",
     "./schools/tests/by-skill": "./src/schools/tests/by-skill.ts",
+    "./schools/tests/class-tests": "./src/schools/tests/class-tests.ts",
     "./schools/tests/correct-given-tests": "./src/schools/tests/correct-given-tests.ts",
     "./schools/tests/count-late": "./src/schools/tests/count-late.ts",
     "./schools/tests/draft-test": "./src/schools/tests/draft-test.ts",

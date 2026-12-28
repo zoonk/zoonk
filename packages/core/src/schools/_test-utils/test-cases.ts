@@ -75,6 +75,7 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
     ...MAKES,
     input: ({ given: { assignmentId } }) => ({ assignmentId, day: "2030-01-01", ends: null }),
   },
+  listClassTests: { ...SEES, input: () => ({}), shows: getOwnTestId },
   listOwnTests: { ...GAVE_IT, input: () => ({}), shows: getOwnTestId },
   listTestsByNumber: {
     can: [...SEES_WORK, "homeroom"],

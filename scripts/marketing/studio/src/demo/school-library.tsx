@@ -83,6 +83,8 @@ function useTrack(className: string): NonNullable<LibraryPage["track"]> {
     gradeKey: "6",
     gradeName: {},
     isOneOfSeveral: false,
+    isOver: false,
+    isTimed: true,
     planned: [],
     room: [],
     schoolId: toId(1),

@@ -22,7 +22,10 @@ import { BookOpenIcon, FileTextIcon, LockIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "./item-code";
 
-export type Found = Extract<ReadTeacherFile, { status: "ready" }>["data"] & { fileName: string };
+export type Found = Extract<ReadTeacherFile, { status: "ready" }>["data"] & {
+  /** The file's, or the topic they typed. */
+  name: string;
+};
 
 /** A lesson we have that teaches what's in the file: it opens to look at, or goes to the class. */
 function ReadyRow({
@@ -120,7 +123,7 @@ export function FoundTopics({
   subjectId: string;
 }) {
   const t = useExtracted();
-  const { fileName, topics } = found;
+  const { name, topics } = found;
 
   const ready = [
     ...new Map(topics.flatMap(({ lessons }) => lessons).map((one) => [one.id, one])).values(),
@@ -134,19 +137,12 @@ export function FoundTopics({
     <div className="flex max-w-162 flex-col gap-9">
       <div className="bg-muted/60 flex items-center gap-2.5 self-start rounded-xl py-1.5 ps-4 pe-1.5 text-sm">
         <FileTextIcon aria-hidden="true" className="size-4 shrink-0" />
-        <span className="min-w-0 truncate">{fileName}</span>
-        <Button
-          aria-label={t("Take this file out")}
-          onClick={onDrop}
-          size="icon-sm"
-          variant="ghost"
-        >
+        <span className="min-w-0 truncate">{name}</span>
+        <Button aria-label={t("Start over")} onClick={onDrop} size="icon-sm" variant="ghost">
           <XIcon aria-hidden="true" />
         </Button>
       </div>
-      {topics.length === 0 && (
-        <p role="status">{t("We didn’t find anything to teach in this file.")}</p>
-      )}
+      {topics.length === 0 && <p role="status">{t("We didn’t find anything to teach here.")}</p>}
       {ready.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Ready to use")}</PageSectionTitle>

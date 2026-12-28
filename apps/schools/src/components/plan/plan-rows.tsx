@@ -36,7 +36,8 @@ function RowInside({
   title,
   track,
 }: {
-  day: string;
+  /** Null for what has no day yet. */
+  day: string | null;
   end?: React.ReactNode;
   note?: string | null;
   showsClass: boolean;
@@ -58,7 +59,7 @@ function RowInside({
         <ListRowTrailing className="font-sans">
           {end}
           {showsClass && <span>{track.className}</span>}
-          <span className="inline-block first-letter:uppercase">{day}</span>
+          {day && <span className="inline-block first-letter:uppercase">{day}</span>}
         </ListRowTrailing>
       </ListRowBody>
     </>
@@ -75,7 +76,7 @@ function PlanRow({ href, ...row }: { href: string } & React.ComponentProps<typeo
   );
 }
 
-/** What's planned, and then what would come next where nothing is, which one tap plans. */
+/** What's planned, and then what comes next where nothing is, which one tap opens. */
 export function ComingPlans({
   plans: { coming, suggested, today },
   showsClass,
@@ -116,24 +117,19 @@ export function ComingPlans({
       )}
       {suggested.length > 0 && (
         <PageSection>
-          <PageSectionTitle>
-            {t({
-              description: "What a class would do next, that nobody planned yet.",
-              message: "Suggested",
-            })}
-          </PageSectionTitle>
+          <PageSectionTitle>{t("Next lessons")}</PageSectionTitle>
           <ListGroup as="ul">
             {suggested.map(({ item, time, track }) => (
               <PlanRow
-                day={showNearDay({ day: time.day, locale, today })}
+                day={time && showNearDay({ day: time.day, locale, today })}
                 href={getNewPlanPath({
-                  day: time.day,
+                  day: time?.day,
                   gradeKey: track.isOneOfSeveral ? track.gradeKey : null,
                   itemId: item.id,
-                  slot: time.slot,
+                  slot: time?.slot,
                   subjectId: track.classSubjectId,
                 })}
-                key={`${track.classSubjectId}:${track.gradeKey}:${time.day}:${time.slot}`}
+                key={`${track.classSubjectId}:${track.gradeKey}:${item.id}`}
                 note={nameSubject(track)}
                 showsClass={showsClass}
                 title={item.title}

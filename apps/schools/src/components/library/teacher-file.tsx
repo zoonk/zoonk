@@ -1,23 +1,29 @@
 "use client";
 
 import { DropFile } from "@/components/app/drop-file";
+import { TextField } from "@/components/app/text-field";
 import { fitFile } from "@/lib/fit-file";
+import { type getClassPlanPath } from "@/lib/school-paths";
 import { readTeacherFileAction, writeOwnLessonsAction } from "@/lib/teacher-file-actions";
 import { useChange } from "@/lib/use-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
+import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { type Found, FoundTopics, hasOwn } from "./found-topics";
 
+/** A topic, not a text. */
+const MOST_TYPED = 200;
 const ACCEPT = ".pdf,.docx,.pptx,.txt,.md,image/jpeg,image/png,image/webp";
 
 export type FileClass = {
@@ -69,8 +75,63 @@ function PickFile({ busy, onPick }: { busy: boolean; onPick: (file: File) => voi
   );
 }
 
-/** From a teacher's own notes to lessons on them: those there are, and those to be written. */
-export function TeacherFile({ classes }: { classes: readonly [FileClass, ...FileClass[]] }) {
+/** A topic in the teacher's own words, for what they have no file about. */
+function TypeTopic({
+  busy,
+  isFirst,
+  onFind,
+}: {
+  busy: boolean;
+  isFirst: boolean;
+  onFind: (topic: string) => void;
+}) {
+  const t = useExtracted();
+  const [topic, setTopic] = useState("");
+  const typed = topic.trim();
+
+  return (
+    <form
+      className="flex max-w-162 items-end gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+
+        if (typed) {
+          onFind(typed);
+        }
+      }}
+    >
+      <TextField
+        autoFocus={isFirst}
+        disabled={busy}
+        label={t("What’s the lesson about?")}
+        maxLength={MOST_TYPED}
+        onChange={setTopic}
+        value={topic}
+      />
+      <Button
+        busy={busy}
+        className="shrink-0 whitespace-nowrap"
+        disabled={!typed}
+        size="lg"
+        type="submit"
+      >
+        {t({ description: "[button] Looks for lessons on a topic.", message: "Find lessons" })}
+      </Button>
+    </form>
+  );
+}
+
+/** From a teacher's topic or notes to lessons on them: those there are, and those to be written. */
+export function TeacherFile({
+  back,
+  classes,
+  startsWith,
+}: {
+  /** The class it was opened from, where its lessons show up. */
+  back?: { href: ReturnType<typeof getClassPlanPath>; label: string };
+  classes: readonly [FileClass, ...FileClass[]];
+  startsWith: "file" | "topic";
+}) {
   const t = useExtracted();
   const router = useRouter();
   const reasons = useFileReasons();
@@ -82,7 +143,7 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
   const [mayUse, setMayUse] = useState(false);
   const { classSubjectId, gradeKey } = chosen;
 
-  const read = (given: File) => {
+  const read = (given: File, name = given.name) => {
     startReading(async () => {
       const { data } = await safeAsync(async () => {
         const file = await fitFile(given);
@@ -98,7 +159,7 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
       }
 
       const { topics } = data.data;
-      setFound({ ...data.data, fileName: given.name });
+      setFound({ ...data.data, name });
       // What only their school would have waits for them to pick it, unless there's nothing else.
       const first = topics.some(({ is }) => is === "shared") ? "shared" : "own";
       setPicked(topics.flatMap(({ is }, index) => (is === first ? [index] : [])));
@@ -113,16 +174,18 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
 
     change(
       () => writeOwnLessonsAction({ mayUse, picked, sealed: found.sealed, text: found.text }),
-      { onDone: () => router.push("/library") },
+      { onDone: () => router.push(back?.href ?? "/library") },
     );
   };
 
   return (
     <PlaceChildPage
-      back={{
-        href: "/library",
-        label: t({ description: "A school's official topics.", message: "Library" }),
-      }}
+      back={
+        back ?? {
+          href: "/library",
+          label: t({ description: "A school's official topics.", message: "Library" }),
+        }
+      }
       bar={
         found?.topics.some(({ is }) => is !== "ready") && (
           <BottomBar>
@@ -142,7 +205,12 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
           </BottomBar>
         )
       }
-      title={found?.title || t("A lesson from your own file")}
+      title={
+        found?.title ||
+        (startsWith === "topic"
+          ? t("A lesson on a topic you type")
+          : t("A lesson from your own file"))
+      }
     >
       <div className="flex flex-col gap-9">
         {!found && classes.length > 1 && (
@@ -176,7 +244,17 @@ export function TeacherFile({ classes }: { classes: readonly [FileClass, ...File
             subjectId={classSubjectId}
           />
         ) : (
-          <PickFile busy={reading} onPick={read} />
+          <div className={cn("flex flex-col gap-9", startsWith === "file" && "flex-col-reverse")}>
+            <TypeTopic
+              busy={reading}
+              isFirst={startsWith === "topic"}
+              // It's read as a file that says only this, so both find the same lessons.
+              onFind={(topic) =>
+                read(new File([topic], "topic.txt", { type: "text/plain" }), topic)
+              }
+            />
+            <PickFile busy={reading} onPick={(file) => read(file)} />
+          </div>
         )}
       </div>
     </PlaceChildPage>

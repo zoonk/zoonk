@@ -15,7 +15,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 import { AddQuestion } from "./add-question";
 import { AddQuestionButton } from "./add-question-button";
-import { DraftQuestions } from "./draft-questions";
+import { DraftBody } from "./draft-body";
 import { DraftTestMenu } from "./draft-test-menu";
 import { FitStudents } from "./fit-students";
 import { TestWays } from "./test-ways";
@@ -167,12 +167,19 @@ export function TestDraft({
           </EnterButton>
         </BottomBar>
       }
-      action={making && <AddQuestionButton onClick={() => setIsAdding(true)} />}
+      action={
+        making && questions.length > 0 && <AddQuestionButton onClick={() => setIsAdding(true)} />
+      }
       subtitle={showAbout(test)}
       title={title}
     >
       <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-16">
-        <DraftQuestions making={making} questions={questions} skillNames={test.skillNames} />
+        <DraftBody
+          assignmentId={assignmentId}
+          making={making}
+          onAdd={() => setIsAdding(true)}
+          test={test}
+        />
         <div className={cn("flex flex-col gap-9", round && "max-lg:order-first")}>
           <TestWays
             assignmentId={assignmentId}
