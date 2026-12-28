@@ -284,17 +284,10 @@ private struct PlanLinkReadout: View {
   let lessons: Int
 
   var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .lastTextBaseline) {
-        lessonCount
-        Spacer(minLength: 16)
-        duration
-      }
-
-      VStack(alignment: .leading, spacing: 4) {
-        lessonCount
-        duration
-      }
+    ReadoutRow {
+      lessonCount
+    } end: {
+      duration
     }
     .accessibilityElement(children: .combine)
   }

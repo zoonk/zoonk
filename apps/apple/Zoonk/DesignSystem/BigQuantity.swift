@@ -109,3 +109,25 @@ struct LeadReadout: View {
     .foregroundStyle(Color(.foreground))
   }
 }
+
+/// A readout with a second fact at its line's end, both on one baseline, as main's
+/// `flex-wrap items-baseline justify-between`: the fact goes under the readout when both don't fit.
+struct ReadoutRow<Readout: View, End: View>: View {
+  @ViewBuilder let readout: Readout
+  @ViewBuilder let end: End
+
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .lastTextBaseline, spacing: 0) {
+        readout
+        Spacer(minLength: 16)
+        end
+      }
+
+      VStack(alignment: .leading, spacing: 4) {
+        readout
+        end
+      }
+    }
+  }
+}
