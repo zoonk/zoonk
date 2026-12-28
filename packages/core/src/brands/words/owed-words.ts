@@ -44,9 +44,12 @@ const WRITING = {
   academyWrites: { status: { in: ["pending", "running"] } },
 } satisfies Filter<"products">;
 
-/** One whose courses are being written waits for them, since its uses say which topics teach them. */
+/**
+ * Its uses say which topics teach them, and they're written once, so it waits for its courses to be
+ * written and for the page's topics, unless those failed too often.
+ */
 const OWED_PRODUCT = {
-  NOT: WRITING,
+  NOT: { OR: [WRITING, { organization: OWED_TOPICS }] },
   archivedAt: { isNull: true },
   wordAttempts: { lt: MAX_ATTEMPTS },
   wordsOwedAt: { isNotNull: true },

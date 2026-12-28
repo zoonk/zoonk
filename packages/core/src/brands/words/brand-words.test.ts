@@ -334,6 +334,21 @@ describe("Writing what a product's page says", () => {
     await expect(findProductWork(product.id)).resolves.toBeNull();
   });
 
+  it("waits for the page's topics, and goes on without them once they failed three times", async () => {
+    const { organizationId, place, product } = await company();
+    await place("Ask for a deposit");
+    vi.mocked(organizeAcademy).mockRejectedValue(new Error("busy"));
+
+    for (let run = 0; run < 3; run += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- One day after another.
+      await expect(takeProducts(organizationId)).resolves.toStrictEqual([]);
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await expect(organize(organizationId)).rejects.toThrow("busy");
+    }
+
+    await expect(takeProducts(organizationId)).resolves.toMatchObject([{ productId: product.id }]);
+  });
+
   it("waits for a product's courses, then takes it once", async () => {
     const { organizationId, product } = await company();
 
