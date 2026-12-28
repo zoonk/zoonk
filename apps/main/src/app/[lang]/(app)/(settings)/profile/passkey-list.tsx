@@ -16,7 +16,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, currentVisit, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import dynamic from "next/dynamic";
-import { useState, useTransition } from "react";
+import { Suspense, useState, useTransition } from "react";
 import { SignInAgainDialog } from "../_components/sign-in-again-dialog";
 import { DeleteDialog, RenameDialog } from "./passkey-dialogs";
 import { AddPasskeyRow, PasskeyRow, UnconfirmedChange } from "./passkey-rows";
@@ -195,28 +195,31 @@ export function PasskeyList({
         </SignInAgainDialog>
       )}
 
-      {waitsForCode?.action === "add" && (
-        <PasskeySetupSheet
-          onAdded={() => {
-            keepFocus(findAddPasskey);
-            setUnconfirmed(null);
-            setWaitsForCode(null);
-          }}
-          onClose={() => setWaitsForCode(null)}
-          person={person}
-        />
-      )}
+      {/* Its code loads as it opens, which would hide the page around it, focus and all. */}
+      <Suspense>
+        {waitsForCode?.action === "add" && (
+          <PasskeySetupSheet
+            onAdded={() => {
+              keepFocus(findAddPasskey);
+              setUnconfirmed(null);
+              setWaitsForCode(null);
+            }}
+            onClose={() => setWaitsForCode(null)}
+            person={person}
+          />
+        )}
 
-      {waitsForCode?.action === "delete" && (
-        <PasskeyCodeSheet
-          email={person.email}
-          onClose={() => setWaitsForCode(null)}
-          onSignedIn={() => {
-            setWaitsForCode(null);
-            remove(waitsForCode.id);
-          }}
-        />
-      )}
+        {waitsForCode?.action === "delete" && (
+          <PasskeyCodeSheet
+            email={person.email}
+            onClose={() => setWaitsForCode(null)}
+            onSignedIn={() => {
+              setWaitsForCode(null);
+              remove(waitsForCode.id);
+            }}
+          />
+        )}
+      </Suspense>
 
       {dialog?.kind === "rename" && (
         <RenameDialog
