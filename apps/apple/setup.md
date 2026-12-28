@@ -130,7 +130,7 @@ To change a simulator's language, boot it, run `xcrun simctl spawn <udid> defaul
 
 ## Crash reports
 
-Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sentry. A hang is the main thread stuck for 750 ms or more, the same bar as Android. Debug builds and tests don't report. App Review's phones run Apple's internal iOS (a `DEVELOPMENT` kernel), where a first launch takes seconds, so they report crashes, errors and hangs that end the app, but no slow launches or hangs the app recovers from. When iOS kills the app, for a watchdog or its memory limit, Sentry's report of it gets the stack trace and Apple's reason from MetricKit when MetricKit's diagnostic arrives within 30 seconds of the next launch; one that comes later is its own event. MetricKit also reports CPU and disk overuse and slow launches. The app links Sentry's source-built `SentrySPM` product (`import SentrySwift`): the prebuilt `Sentry` binary is built with an older Xcode and can't receive iOS 27's memory diagnostics. Simulators get no MetricKit reports: on an iPhone, Xcode's Debug > Simulate MetricKit Payloads sends a sample.
+Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sentry. A hang is the main thread stuck for 750 ms or more, the same bar as Android. Debug builds and tests don't report. On a simulator the environment is `release-test`; on every device, TestFlight's copy on a Mac included, it's `production`. App Review's phones run Apple's internal iOS (a `DEVELOPMENT` kernel), where a first launch takes seconds, so they report crashes, errors and hangs that end the app, but no slow launches or hangs the app recovers from. When iOS kills the app, for a watchdog or its memory limit, Sentry's report of it gets the stack trace and Apple's reason from MetricKit when MetricKit's diagnostic arrives within 30 seconds of the next launch; one that comes later is its own event. MetricKit also reports CPU and disk overuse and slow launches. The app links Sentry's source-built `SentrySPM` product (`import SentrySwift`): the prebuilt `Sentry` binary is built with an older Xcode and can't receive iOS 27's memory diagnostics. Simulators get no MetricKit reports: on an iPhone, Xcode's Debug > Simulate MetricKit Payloads sends a sample.
 
 ## Store builds
 
@@ -142,7 +142,7 @@ Release builds send their version on every API request (`Zoonk-Client: ios/2.14.
 
 ## Usage analytics
 
-Release builds send usage analytics to the "Zoonk" project in PostHog, the one the web uses, only while the learner's summary says they share usage data (`analytics.usageDataSharing`). Debug builds and tests name no project, so they never start PostHog. To check what the app sends, add `ZoonkPostHogProjectToken` and `ZoonkPostHogHost` (a local listener's address) to `Zoonk/Info-Debug.plist` for one build, and don't commit them.
+Release builds send usage analytics to the "Zoonk" project in PostHog, the one the web uses, only while the learner's summary says they share usage data (`analytics.usageDataSharing`). Debug builds and tests name no project, so they never start PostHog. Neither does a release build on a simulator, and it sends `Zoonk-Automated-Test`, so the API keeps the accounts it makes out of stats. To check what the app sends, add `ZoonkPostHogProjectToken` and `ZoonkPostHogHost` (a local listener's address) to `Zoonk/Info-Debug.plist` for one build, and don't commit them.
 
 ## Continuous Integration
 
