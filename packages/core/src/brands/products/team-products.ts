@@ -49,7 +49,11 @@ export async function listTeamProducts({
   };
 }
 
+type ProductWords = { about: string | null; line: string };
 type UseWords = { line: string | null; title: string };
+
+const toSaid = (row: ProductWords | undefined): ProductWords | null =>
+  row ? { about: row.about, line: row.line } : null;
 
 const toWords = (row: UseWords | undefined): UseWords | null =>
   row ? { line: row.line, title: row.title } : null;
@@ -64,12 +68,14 @@ export type TeamProductUse = {
 
 export type TeamProduct = Place & {
   product: {
+    /** What its page says in another of its languages, until it's written in this one. */
+    elsewhere: ProductWords | null;
     id: string;
     imageUrl: string | null;
     name: string;
     slug: string;
     /** What its page says of it in this language, or null until it's written. */
-    words: { about: string | null; line: string } | null;
+    words: ProductWords | null;
   };
   topics: TeamTopic[];
   /** What people do with it, in its page's order. */
@@ -108,7 +114,10 @@ export async function getTeamProduct({
               orderBy: (row) => [asc(row.position), asc(row.id)],
               with: { words: { orderBy: { language: "asc" } } },
             },
-            words: { columns: { about: true, language: true, line: true } },
+            words: {
+              columns: { about: true, language: true, line: true },
+              orderBy: { language: "asc" },
+            },
           },
         })
       : undefined,
@@ -125,7 +134,7 @@ export async function getTeamProduct({
     language,
     languages,
     pageId,
-    product: { ...product, words: said ? { about: said.about, line: said.line } : null },
+    product: { ...product, elsewhere: said ? null : toSaid(words[0]), words: toSaid(said) },
     status: "ready",
     topics: await listTeamTopics({ language, organizationId }),
     uses: uses.map(({ id, topicId, words: written }) => {

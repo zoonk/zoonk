@@ -113,6 +113,7 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
             label={t("Line under its name")}
             maxLength={PAGE_LIMITS.line}
             onChange={(line) => edit({ line })}
+            placeholder={product.elsewhere?.line}
             theirs={toTheirs("line")}
             value={words.line ?? ""}
           />
@@ -124,6 +125,7 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
             })}
             maxLength={PAGE_LIMITS.about}
             onChange={(about) => edit({ about })}
+            placeholder={product.elsewhere?.about ?? undefined}
             theirs={toTheirs("about")}
             value={words.about ?? ""}
           />
