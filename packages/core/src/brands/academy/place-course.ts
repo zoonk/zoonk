@@ -3,16 +3,15 @@ import {
   type Course,
   type Filter,
   type TransactionClient,
-  asc,
   foundRow,
   matching,
-  max,
   tables,
 } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
-import { getProductLines } from "../directory/_utils/page-line";
+import { PRODUCT_ORDER } from "../products/product-order";
 import { type AcademyPlan } from "./academy-plan";
 import { COURSE_LESSONS_SELECT, listLessonTitles } from "./course-lessons";
+import { findLastPlace } from "./last-place";
 
 type Placed = Pick<Course, "description" | "id" | "language" | "title"> & {
   organizationId: string;
@@ -22,14 +21,14 @@ type Placed = Pick<Course, "description" | "id" | "language" | "title"> & {
 /** The product a course is shown with: its own, the one its problem is about, or the page's first. */
 async function findProductId(
   db: TransactionClient,
-  { id, language, organizationId, productId }: Placed,
+  { id, organizationId, productId }: Placed,
 ): Promise<string | null> {
   const offered = { archivedAt: { isNull: true }, organizationId } satisfies Filter<"products">;
 
-  const [products, asked, page] = [
+  const [products, asked] = [
     await db.query.products.findMany({
       columns: { id: true },
-      orderBy: { id: "asc" },
+      orderBy: PRODUCT_ORDER,
       where: offered,
     }),
     await db.query.brandProblemProducts.findMany({
@@ -37,17 +36,12 @@ async function findProductId(
       orderBy: { position: "asc" },
       where: { problem: { courseId: id } },
     }),
-    await db.query.brandPages.findFirst({
-      columns: { productLines: true },
-      where: { language, organizationId },
-    }),
   ];
 
   const ids = products.map((product) => product.id);
   const wanted = [productId, ...asked.map((row) => row.productId)];
-  const listed = getProductLines(page).map((line) => line.productId);
 
-  return [...wanted, ...listed, ...ids].find((found) => found && ids.includes(found)) ?? null;
+  return [...wanted, ...ids].find((found) => found && ids.includes(found)) ?? null;
 }
 
 /** Why a course can't be on the page yet. */
@@ -67,21 +61,8 @@ export async function placeProblem(db: TransactionClient, course: Placed): Promi
   return productId ? null : "A course on the page is about a product. Add one first.";
 }
 
-async function findFirstShelf(tx: TransactionClient, organizationId: string): Promise<string> {
-  const shelf =
-    (await tx.query.academyShelves.findFirst({
-      orderBy: (row) => [asc(row.position), asc(row.id)],
-      where: { organizationId },
-    })) ??
-    foundRow(
-      await tx.insert(tables.academyShelves).values({ organizationId, position: 0 }).returning(),
-    );
-
-  return shelf.id;
-}
-
 /**
- * Puts a course the company already has on its page, last on the first shelf, so nothing there moves.
+ * Puts a course the company already has on its page, last and on no topic, so nothing there moves.
  * It promises the lessons it has. False when there's no product to show it with.
  */
 export async function placeCourse(tx: TransactionClient, course: Placed): Promise<boolean> {
@@ -93,14 +74,10 @@ export async function placeCourse(tx: TransactionClient, course: Placed): Promis
     return false;
   }
 
-  const shelfId = await findFirstShelf(tx, organizationId);
   const kind = "idea" as const;
 
-  const [[last], outline] = [
-    await tx
-      .select({ position: max(tables.academyCourses.position) })
-      .from(tables.academyCourses)
-      .where(matching.academyCourses({ kind, shelfId })),
+  const [last, outline] = [
+    await findLastPlace(tx, { kind, organizationId }),
     await tx.query.courses.findFirst({ ...COURSE_LESSONS_SELECT, where: { id } }).then(foundRow),
   ];
 
@@ -117,9 +94,8 @@ export async function placeCourse(tx: TransactionClient, course: Placed): Promis
       language,
       line: description ?? title,
       plan,
-      position: (last?.position ?? -1) + 1,
+      position: last + 1,
       productId,
-      shelfId,
     });
 
   return true;

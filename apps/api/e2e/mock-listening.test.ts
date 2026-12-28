@@ -94,8 +94,8 @@ async function createListeningExamGoal(userId: string) {
       return listeningSetFixture({
         content: { ...listeningContent({ plays: 1 }), task },
         examBlueprintId: blueprint.id,
+        heldFor: "mock",
         mediaAssetId: audio.id,
-        mockOnly: true,
       });
     }),
   );
@@ -106,7 +106,7 @@ async function createListeningExamGoal(userId: string) {
         itemFixture({
           content: choiceItemContent(),
           examBlueprintId: blueprint.id,
-          mockOnly: true,
+          heldFor: "mock",
           setId: recording.id,
           setPosition,
           skillId: skill.id,

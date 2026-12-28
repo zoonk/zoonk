@@ -19,6 +19,7 @@ const ownIds = {
 /** Strict, so a field added to one of these fails here until the approver sees it. */
 const createdParts = {
   AnswerExplanation: z.strictObject({ ...ownIds, answer: z.string(), explanation: z.string() }),
+  BrandTopic: z.strictObject({ names: z.record(z.string(), z.string()) }),
   Item: z.strictObject({
     content: z.json(),
     lessonId: z.string(),
@@ -27,10 +28,15 @@ const createdParts = {
     question: z.unknown(),
     skillId: z.string(),
   }),
+  ProductUse: z.strictObject({
+    productId: z.string(),
+    topicId: z.string().nullable(),
+    words: z.record(z.string(), z.strictObject({ line: z.string().nullable(), title: z.string() })),
+  }),
   TutorSharedAnswer: z.strictObject({ ...ownIds, answer: z.string(), suggestion: z.string() }),
 };
 
-/** Something added beside a lesson's screens; null for what has a title of its own. */
+/** Something added beside a lesson's screens, or to the page; null for what has a title of its own. */
 export function createdPart(
   change: Extract<StoredChange, { op: "create" }>,
   names: ReviewNames,
@@ -40,6 +46,28 @@ export function createdPart(
     case "AnswerExplanation": {
       const { answer, explanation } = createdParts.AnswerExplanation.parse(change.row);
       return [{ change: "created", kind: "presence" }, said(answer), said(explanation)];
+    }
+    case "BrandTopic": {
+      const { names: topic } = createdParts.BrandTopic.parse(change.row);
+
+      return [
+        { change: "created", kind: "presence" },
+        ...Object.values(topic).map((name) => said(name, "brandTopic")),
+      ];
+    }
+    case "ProductUse": {
+      const { productId, topicId, words } = createdParts.ProductUse.parse(change.row);
+      const [product, topic] = [names.titles.get(productId), names.titles.get(topicId ?? "")];
+
+      return [
+        { change: "created", kind: "presence" },
+        ...(product ? [said(product, "product")] : []),
+        ...(topic ? [said(topic, "brandTopic")] : []),
+        ...Object.values(words).flatMap(({ line, title }) => [
+          said(title, "title"),
+          ...(line ? [said(line, "line")] : []),
+        ]),
+      ];
     }
     case "TutorSharedAnswer": {
       const { answer, suggestion } = createdParts.TutorSharedAnswer.parse(change.row);

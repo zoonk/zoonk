@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "eb86addf-8fa6-403a-8be8-5a2a2c5a82f0",
+  "prevIds": ["3275d631-d802-43d4-b380-8b2cefc08b38", "de929e37-f235-406f-9fad-9b626928622e"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "profile_roles", "created_at"],
+      "writes": [
+        "s|col|public.profile_roles.created_at",
+        "n|col|public.profile_roles.created_at",
+        "e|col|public.profile_roles.created_at"
+      ],
+      "reads": ["n|tbl|public.profile_roles", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "projects", "created_at"],
+      "writes": [
+        "s|col|public.projects.created_at",
+        "n|col|public.projects.created_at",
+        "e|col|public.projects.created_at"
+      ],
+      "reads": ["n|tbl|public.projects", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profile_roles",
+        "name": "created_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "projects",
+        "name": "created_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

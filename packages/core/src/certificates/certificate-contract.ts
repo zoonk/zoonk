@@ -94,6 +94,13 @@ const certificateFactsShape = {
         "The learner's profile name, read live, so fixing it fixes every certificate; null when empty: ask for a name before they share, print or download",
     }),
   targetLanguage: z.string().nullable().meta({ description: "Language kinds: the language" }),
+  testedAt: z.iso
+    .datetime()
+    .nullable()
+    .optional()
+    .meta({
+      description: "When the learner passed the independent test for this level, if they did",
+    }),
   title: z
     .string()
     .nullable()

@@ -13,6 +13,11 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
     applicantsKnow: t("What applicants already know"),
     applyUrl: t("Apply link"),
     audience: t("Who can open it"),
+    brandTopic: t({
+      description:
+        "In a change to a company's page: what its courses are grouped by, such as “Exams”.",
+      message: "Topic",
+    }),
     canDo: t({
       description: "In a change to a course: what someone who finishes it is able to do.",
       message: "What people learn to do",
@@ -65,10 +70,6 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
         "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
       message: "Your page’s question",
     }),
-    shelf: t({
-      description: "In a change to a company's page: the name of a group of courses.",
-      message: "Group of courses",
-    }),
     source: t({
       description: "In a change to a lesson: where what a screen says comes from.",
       message: "Source",
@@ -111,7 +112,20 @@ export async function getReviewWords(): Promise<ReviewWords> {
         message: "Languages",
       }),
       lessons: t("Lessons"),
+      links: t({
+        description: "In a change to a company's page: its pages on social networks.",
+        message: "Social links",
+      }),
       products: t("Products"),
+      topics: t({
+        description: "In a change to a company's page: what its courses are grouped by.",
+        message: "Topics",
+      }),
+      uses: t({
+        description:
+          "In a change to a product's page: the things people do with it, such as “Get paid on time”.",
+        message: "What people do with it",
+      }),
     },
     merges: { into: t("Counted together with"), out: t("No longer counted together with") },
     mistakes: {

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, asc, db } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import {
   BrandDocumentAudience,
   BrandDocumentOrigin,
@@ -11,6 +11,7 @@ import { z } from "zod";
 import { documentsSeenBy } from "../../_utils/team-only";
 import { countSources } from "../../documents/_utils/count-sources";
 import { countPreparing } from "../../openings/_utils/count-preparing";
+import { PRODUCT_ORDER } from "../../products/product-order";
 import { readFindings } from "../../websites/findings";
 import { listOwnWebsites } from "../../websites/own-websites";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
@@ -29,9 +30,23 @@ function whereArchived(archived: boolean) {
   } satisfies Filter<"products">;
 }
 
+const useWordsSchema = z.object({ line: z.string().nullable(), title: z.string() });
+
+const useSchema = z.object({
+  id: uuidSchema().meta({ description: "The ProductUse id" }),
+  topicId: uuidSchema()
+    .nullable()
+    .meta({ description: "The BrandTopic whose courses about this product teach it" }),
+  words: z.record(z.string(), useWordsSchema),
+});
+
+const saidSchema = z.object({ about: z.string().nullable(), line: z.string() });
+const productWordsSchema = z.record(z.string(), saidSchema);
+
 export const listProducts = defineCapability({
   command: "products",
-  description: "The company's products, with the ids other tools take.",
+  description:
+    "The company's products in its page's order, with the ids other tools take, what the page says of each and what people do with it.",
   effect: "read",
   input: listInput,
   name: "list_products",
@@ -49,7 +64,13 @@ export const listProducts = defineCapability({
         description: z.string(),
         id: uuidSchema(),
         name: z.string(),
+        uses: z
+          .array(useSchema)
+          .meta({ description: "What people do with it, by language, in its page's order" }),
         website: z.string(),
+        words: productWordsSchema.meta({
+          description: "What the page says of it, by language: ProductWord",
+        }),
       }),
     ),
   }),
@@ -57,13 +78,29 @@ export const listProducts = defineCapability({
   role: "member",
   run: async ({ organizationId }, { archived, page }) => {
     const found = await db.query.products.findMany({
-      orderBy: (row) => [asc(row.name), asc(row.id)],
+      orderBy: PRODUCT_ORDER,
       where: { organizationId, ...whereArchived(archived) },
       ...readPage(page),
+      with: { uses: { orderBy: { position: "asc" }, with: { words: true } }, words: true },
     });
 
     const { nextPage, rows } = toPage(found, page);
-    return { data: { nextPage, products: rows }, status: "ok" };
+
+    const products = rows.map(({ uses, words, ...product }) => ({
+      ...product,
+      uses: uses.map((use) => ({
+        id: use.id,
+        topicId: use.topicId,
+        words: Object.fromEntries(
+          use.words.map(({ language, line, title }) => [language, { line, title }]),
+        ),
+      })),
+      words: Object.fromEntries(
+        words.map(({ about, language, line }) => [language, { about, line }]),
+      ),
+    }));
+
+    return { data: { nextPage, products }, status: "ok" };
   },
   summary: "Your products",
   title: "Products",

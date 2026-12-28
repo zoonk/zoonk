@@ -12,7 +12,7 @@
   {
     "arguments": [],
     "command": "page",
-    "description": "The words on the company's page, one entry per language: the line under its name, an example answer and each product's line. Its courses are in get_academy.",
+    "description": "The words on the company's page, one entry per language: the line under its name and an example answer. Its courses and topics are in get_academy, and what it says of each product in list_products.",
     "file": false,
     "method": "GET",
     "options": [],
@@ -22,7 +22,7 @@
   {
     "arguments": [],
     "command": "academy",
-    "description": "The courses on the company's page in the page's order: a group for each kind of customer, how to use each product after the group it's for, a few first courses together at the end, and the ones the company hid. Read it before changing their order, words or whether they show.",
+    "description": "The courses on the company's page: the ones for what customers want to do, by topic, then how to use each product, and the ones the company hid. Read it before changing their order, topic, words or whether they show.",
     "file": false,
     "method": "GET",
     "options": [
@@ -38,7 +38,7 @@
   {
     "arguments": [],
     "command": "products",
-    "description": "The company's products, with the ids other tools take.",
+    "description": "The company's products in its page's order, with the ids other tools take, what the page says of each and what people do with it.",
     "file": false,
     "method": "GET",
     "options": [

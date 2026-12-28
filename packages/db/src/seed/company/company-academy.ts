@@ -1,8 +1,36 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { type TransactionClient, tables } from "../../index";
+import { type TransactionClient, eq, tables } from "../../index";
 import { SEED_PROVENANCE } from "../_utils/provenance";
 
-type AcademyCourse = { lessons: string[]; line: string; title: string };
+type AcademyCourse = { lessons: string[]; line: string; title: string; topic?: Topic };
+
+/** What the page groups its courses by, in its order. */
+const TOPICS = [
+  { key: "paid", name: "Getting paid" },
+  { key: "money", name: "Steady money" },
+  { key: "prices", name: "Prices" },
+] as const;
+
+type Topic = (typeof TOPICS)[number]["key"];
+
+/** What people do with the product, in its page's order. */
+const USES: { line: string; title: string; topic: Topic | null }[] = [
+  {
+    line: "It reminds your customer before the invoice is due.",
+    title: "Get paid on time",
+    topic: "paid",
+  },
+  {
+    line: "See what each month left, before you spend it.",
+    title: "Keep money for slow months",
+    topic: "money",
+  },
+  {
+    line: "Send the year’s invoices in one file.",
+    title: "Hand it all to an accountant",
+    topic: null,
+  },
+];
 
 /** After the course whose lessons are written, which leads the page. */
 const IDEAS: AcademyCourse[] = [
@@ -15,6 +43,7 @@ const IDEAS: AcademyCourse[] = [
     ],
     line: "Move a share of each payment the day it lands.",
     title: "Set aside tax before you spend it",
+    topic: "money",
   },
   {
     lessons: [
@@ -25,6 +54,7 @@ const IDEAS: AcademyCourse[] = [
     ],
     line: "Tell customers the new price and the date. Reasons invite a debate.",
     title: "Raise your price without the speech",
+    topic: "prices",
   },
   {
     lessons: [
@@ -35,6 +65,7 @@ const IDEAS: AcademyCourse[] = [
     ],
     line: "Name what’s outside the price before you start.",
     title: "The job that grew while you worked",
+    topic: "prices",
   },
   {
     lessons: [
@@ -45,6 +76,7 @@ const IDEAS: AcademyCourse[] = [
     ],
     line: "Pay yourself the same amount each month from what the good ones left.",
     title: "A slow month doesn’t have to hurt",
+    topic: "money",
   },
 ];
 
@@ -86,21 +118,53 @@ export async function writeAcademy({
   db: TransactionClient;
   productId: string;
 }): Promise<void> {
-  const shelfId = companyId("shelf");
+  const topicId = (topic: Topic) => companyId(`topic:${topic}`);
+
+  await Promise.all(
+    TOPICS.map(async ({ key, name }, position) => {
+      const id = topicId(key);
+
+      await db
+        .insert(tables.brandTopics)
+        .values({ id, organizationId, position })
+        .onConflictDoUpdate({ set: { position }, target: tables.brandTopics.id });
+
+      await db
+        .insert(tables.brandTopicWords)
+        .values({ language, name, topicId: id })
+        .onConflictDoUpdate({
+          set: { name },
+          target: [tables.brandTopicWords.topicId, tables.brandTopicWords.language],
+        });
+    }),
+  );
+
+  await Promise.all(
+    USES.map(async ({ line, title, topic }, position) => {
+      const id = companyId(`use:${title}`);
+      const use = { position, productId, topicId: topic && topicId(topic) };
+
+      await db
+        .insert(tables.productUses)
+        .values({ ...use, id })
+        .onConflictDoUpdate({ set: use, target: tables.productUses.id });
+
+      await db
+        .insert(tables.productUseWords)
+        .values({ language, line, title, useId: id })
+        .onConflictDoUpdate({
+          set: { line, title },
+          target: [tables.productUseWords.useId, tables.productUseWords.language],
+        });
+    }),
+  );
 
   await db
-    .insert(tables.academyShelves)
-    .values({ id: shelfId, organizationId, position: 0 })
-    .onConflictDoNothing({ target: tables.academyShelves.id });
+    .update(tables.courses)
+    .set({ brandTopicId: topicId("paid") })
+    .where(eq(tables.courses.id, leadId));
 
-  await db
-    .insert(tables.academyShelfTitles)
-    .values({ language, shelfId, title: "People who work for themselves" })
-    .onConflictDoNothing({
-      target: [tables.academyShelfTitles.shelfId, tables.academyShelfTitles.language],
-    });
-
-  const place = { language, productId, shelfId };
+  const place = { language, productId };
 
   const lead = {
     ...place,
@@ -124,12 +188,13 @@ export async function writeAcademy({
   ];
 
   await Promise.all(
-    listed.map(async ({ course: { lessons, line, title }, kind, position }) => {
+    listed.map(async ({ course: { lessons, line, title, topic }, kind, position }) => {
       const id = companyId(`academy:${title}`);
       const plan = lessons.map((lesson) => ({ does: null, title: lesson }));
       const row = { ...place, kind, line, plan, position };
 
       const course = {
+        brandTopicId: topic ? topicId(topic) : null,
         description: line,
         language,
         normalizedTitle: normalizeString(title),

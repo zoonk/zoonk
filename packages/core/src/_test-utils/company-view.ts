@@ -1,5 +1,6 @@
 import { db, foundRow } from "@zoonk/db";
 import { getAcademy } from "../brands/academy/get-academy";
+import { PRODUCT_ORDER } from "../brands/products/product-order";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { type CompanyWorld } from "./company-world";
 
@@ -10,14 +11,17 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
       getAcademy({ language: "en", organizationId }),
       db.query.organizations
         .findFirst({
-          columns: { name: true },
+          columns: { links: true, name: true },
           where: { id: organizationId },
           with: {
-            brandPages: {
-              columns: { example: true, line: true, productLines: true },
-              orderBy: { language: "asc" },
-            },
+            brandPages: { columns: { example: true, line: true }, orderBy: { language: "asc" } },
             brandSite: { columns: { color: true, languages: true } },
+            // One without a course too, which only the team sees.
+            brandTopics: {
+              columns: {},
+              orderBy: { position: "asc" },
+              with: { words: { columns: { language: true, name: true } } },
+            },
           },
         })
         .then(foundRow),
@@ -68,8 +72,19 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
       }),
       db.query.products.findMany({
         columns: { description: true, name: true },
-        orderBy: { name: "asc" },
+        orderBy: PRODUCT_ORDER,
         where: { archivedAt: { isNull: true }, organizationId },
+        with: {
+          uses: {
+            columns: {},
+            orderBy: { position: "asc" },
+            with: {
+              topic: { columns: {}, with: { words: { columns: { name: true } } } },
+              words: { columns: { language: true, line: true, title: true } },
+            },
+          },
+          words: { columns: { about: true, language: true, line: true } },
+        },
       }),
       db.query.brandDocuments.findMany({
         columns: { title: true },
@@ -94,10 +109,14 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
       }),
     ]);
 
-  const onPage = shown.shelves.map(({ courses: listed, title }) => ({
-    courses: listed.map((course) => [course.title, course.line, course.lessons]),
+  const topicOf = new Map(shown.topics.map(({ id, name }) => [id, name]));
+
+  const onPage = shown.courses.map(({ lessons, line, title, topicId }) => [
     title,
-  }));
+    line,
+    lessons,
+    topicOf.get(topicId ?? "") ?? null,
+  ]);
 
   return { courses, documents, items, onPage, openings, organization, problems, products };
 }

@@ -9,13 +9,14 @@ const PROPOSABLE = new Set(
 
 /** Rows another model's operation rewrites as one collection. */
 const FIXED_THROUGH: Record<string, string> = {
-  AcademyShelfTitle: "AcademyShelf set",
+  BrandTopicWord: "BrandTopic set",
   ChapterLesson: "Chapter setLessons",
   ChapterSkill: "Chapter setSkills",
   CourseCategory: "Course setCategories",
   CourseChapter: "Course setChapters",
   LessonDrawing: "Lesson setDrawing",
   LessonSkill: "Lesson setSkills",
+  ProductUseWord: "ProductUse set",
   SkillPrerequisite: "Skill setPrerequisites",
   StepOptionPicture: "Step setOptions",
 };
@@ -73,6 +74,7 @@ const NOT_FIXED: Record<string, string> = {
   EvaluationRun: BOOKKEEPING,
   ExamResult: ONE_LEARNERS,
   Feedback: ONE_LEARNERS,
+  Follow: ONE_LEARNERS,
   FollowUp: BOOKKEEPING,
   Goal: ONE_LEARNERS,
   GoalSource: ONE_LEARNERS,

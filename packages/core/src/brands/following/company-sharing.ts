@@ -7,6 +7,7 @@ import { getAllowanceCacheTag, getFollowedBrandsCacheTag } from "../../cache/tag
 import { getSession } from "../../users/get-session";
 import { type SharedCompany } from "../directory/contract";
 import { lockTeam } from "../team/lock-team";
+import { endFollows } from "./_utils/follows-of";
 
 const AGREED = {
   OR: [{ consentedAt: { isNotNull: true } }, { followAgreedAt: { isNotNull: true } }],
@@ -79,8 +80,10 @@ export async function stopSharingWithCompany({
 
     await tx
       .update(tables.brandPeople)
-      .set({ consentedAt: null, followAgreedAt: null, followedAt: null, newsSeenAt: null })
+      .set({ consentedAt: null, followAgreedAt: null })
       .where(matching.brandPeople({ organizationId: brandId, userId }));
+
+    await endFollows(tx, { organizationId: brandId, userId });
 
     const domain = await tx.query.siteDomains.findFirst({
       columns: { hostname: true, verifiedAt: true },

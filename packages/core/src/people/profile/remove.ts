@@ -1,0 +1,22 @@
+import "server-only";
+import { and, eq } from "@zoonk/db";
+import { changeOwnPage } from "./_utils/change-own-page";
+import { SECTION_TABLES } from "./_utils/page-writes";
+import { type PageSection } from "./inputs";
+
+/**
+ * Takes one thing off for good, and out of whatever it was tied to. What they learned here goes back
+ * to never having been chosen. One that's gone already answers the same.
+ */
+export async function removePageRow({ id, section }: { id: string; section: PageSection }) {
+  return changeOwnPage(async ({ tx, userId }) => {
+    const table = SECTION_TABLES[section];
+
+    const removed = await tx
+      .delete(table)
+      .where(and(eq(table.id, id), eq(table.userId, userId)))
+      .returning({ id: table.id });
+
+    return { changed: removed.length > 0, id, status: "saved" };
+  });
+}

@@ -79,6 +79,15 @@ const setExtrasOperationSchema = z
     "Sets the optional exam skills the learner chose. New skills must be offered by the current plan.",
   );
 
+export const retiredPracticeSchema = z
+  .object({
+    amount: z.enum(["off", "less", "usual", "more"]),
+    kind: z.literal("setPractice"),
+    until: untilSchema,
+  })
+  .strict()
+  .meta({ deprecated: true, description: "Changes nothing: apps built from v2.13.0 send it." });
+
 export const contentOperationSchemas = [
   z
     .object({
@@ -118,14 +127,6 @@ export const contentOperationSchemas = [
     })
     .strict(),
   z.object({ activities: activitiesSchema, kind: z.literal("restoreActivities") }).strict(),
-  z
-    .object({
-      amount: z.enum(["off", "less", "usual", "more"]),
-      kind: z.literal("setPractice"),
-      until: untilSchema,
-    })
-    .strict()
-    .meta({ deprecated: true, description: "Changes nothing: apps built from v2.13.0 send it." }),
   z
     .object({
       kind: z.literal("setReview"),
@@ -285,6 +286,7 @@ export const extraOperationSchemas = [
 
 export const anyPlanOperationSchema = z.union([
   ...contentOperationSchemas,
+  retiredPracticeSchema,
   savedDateOperationSchema,
   ...extraOperationSchemas,
 ]);

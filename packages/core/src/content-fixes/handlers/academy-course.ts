@@ -6,7 +6,7 @@ import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
-import { sharedRowHandler } from "./shared-row";
+import { changesField, sharedRowHandler } from "./shared-row";
 
 const MODEL = "AcademyCourse";
 const NOT_ON_PAGE = "This course was never on the page. Put it there with show first.";
@@ -19,7 +19,32 @@ const wordFields = {
     .max(PAGE_LIMITS.line)
     .meta({ description: "The first useful thing it teaches, given away under its title" }),
   title: outlineTitle,
+  topicId: idSchema
+    .nullable()
+    .meta({ description: "The BrandTopic people find it under, or null for none" }),
 };
+
+/** A course and every translation of it stand in one place, on one of its own page's topics. */
+async function topicProblem(
+  db: TransactionClient,
+  { id, topicId }: { id: string; topicId: string | null },
+): Promise<string | null> {
+  const course = await db.query.courses.findFirst({ where: { id }, with: { academyCourse: true } });
+  const originalId = course?.academyCourse?.originalId;
+
+  if (originalId) {
+    return `This is a translation. Name the course it comes from: ${originalId}.`;
+  }
+
+  const topic =
+    topicId && course?.organizationId
+      ? await db.query.brandTopics.findFirst({
+          where: { id: topicId, organizationId: course.organizationId },
+        })
+      : null;
+
+  return topicId && !topic ? `No BrandTopic with id ${topicId}.` : null;
+}
 
 export const academyCourseSet = sharedRowHandler({
   audience: "everyone",
@@ -33,17 +58,26 @@ export const academyCourseSet = sharedRowHandler({
     return (
       course && {
         problem: course.academyCourse ? undefined : NOT_ON_PAGE,
-        row: { line: course.academyCourse?.line ?? null, title: course.title },
+        row: {
+          line: course.academyCourse?.line ?? null,
+          title: course.title,
+          topicId: course.brandTopicId,
+        },
         unit: { id, kind: "course" },
       }
     );
   },
   model: MODEL,
+  named: ({ topicId }) => topicId,
   rules:
-    "A course on the company's page, by its course id: its title and the line under it, in its own language. Its address never changes, so a printed link keeps working. Its lessons change with Chapter and Lesson.",
+    "A course on the company's page, by its course id: its title and the line under it, in its own language, and the topic it's on, which the course in the page's main language decides for every one. Its address never changes, so a printed link keeps working. Its lessons change with Chapter and Lesson.",
   table: "courses",
+  validate: async (row, next, { db, id }) =>
+    changesField({ next, row }, "topicId")
+      ? topicProblem(db, { id, topicId: wordFields.topicId.parse(next.topicId ?? null) })
+      : null,
   write: async (tx, id, values) => {
-    const { line, title } = z.object(wordFields).partial().parse(values);
+    const { line, title, topicId } = z.object(wordFields).partial().parse(values);
 
     foundRow(
       await tx
@@ -51,9 +85,9 @@ export const academyCourseSet = sharedRowHandler({
         .set({
           ...(title && { normalizedTitle: normalizeString(title), title }),
           ...(line && { description: line }),
+          ...(topicId !== undefined && { brandTopicId: topicId }),
           // No model's anymore, as for any part people wrote.
-          model: null,
-          promptVersion: null,
+          ...((line || title) && { model: null, promptVersion: null }),
         })
         .where(eq(tables.courses.id, id))
         .returning({ id: tables.courses.id }),
@@ -154,5 +188,5 @@ export const academyCourseHide = shownHandler(
 
 export const academyCourseShow = shownHandler(
   "show",
-  "A hidden course goes back to its place. One of your public courses that was never on the page, such as the answer to a customer's problem, goes last in the first group.",
+  "A hidden course goes back to its place. One of your public courses that was never on the page, such as the answer to a customer's problem, goes last, on no topic.",
 );

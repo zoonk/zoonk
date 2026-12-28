@@ -1,4 +1,5 @@
 import { isJsonObject } from "@zoonk/utils/json";
+import { COMPANY_PAGE_CHANGES } from "./company-page-change-cases";
 import { type CompanyWorld } from "./company-world";
 
 function fieldsOf(content: unknown) {
@@ -22,6 +23,7 @@ const lesson = { description: "Remind a customer without sounding rude.", title:
 
 /** A valid change for every operation a company's team can propose. */
 export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = {
+  ...COMPANY_PAGE_CHANGES,
   "AcademyCourse hide": ({ academy }) => ({
     hide: true,
     id: academy.courses.last.id,
@@ -30,19 +32,13 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
   "AcademyCourse set": ({ academy }) => ({
     id: academy.courses.last.id,
     model: "AcademyCourse",
-    set: { line: "Give them a name to call instead.", title: "Turn down a job" },
+    set: {
+      line: "Give them a name to call instead.",
+      title: "Turn down a job",
+      topicId: academy.topics.second.id,
+    },
   }),
   "AcademyCourse show": ({ courseId }) => ({ id: courseId, model: "AcademyCourse", show: true }),
-  "AcademyShelf set": ({ academy }) => ({
-    id: academy.shelves.first.id,
-    model: "AcademyShelf",
-    set: { en: "People who work alone" },
-  }),
-  "AcademyShelf setCourses": ({ academy }) => ({
-    id: academy.shelves.first.id,
-    model: "AcademyShelf",
-    setCourses: [academy.courses.last.id, academy.courses.lead.id],
-  }),
   "AnswerExplanation create": ({ screens }) => ({
     create: { answer: "never", explanation: "They pay once you ask.", stepId: screens.check.id },
     model: "AnswerExplanation",
@@ -98,13 +94,10 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       status: "closed",
     },
   }),
-  "BrandPage set": ({ page, product }) => ({
+  "BrandPage set": ({ page }) => ({
     id: page.id,
     model: "BrandPage",
-    set: {
-      line: "Get paid without asking twice.",
-      productLines: [{ line: "Chases late payers for you.", productId: product.id }],
-    },
+    set: { line: "Get paid without asking twice." },
   }),
   "BrandProblem set": ({ otherProblem, problem }) => ({
     id: otherProblem.id,
@@ -202,7 +195,11 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
   "Organization set": ({ organization, organizationId }) => ({
     id: organizationId,
     model: "Organization",
-    set: { name: "Papertrail", website: `https://${organization.domain ?? ""}/home` },
+    set: {
+      links: ["https://www.linkedin.com/company/papertrail", "https://x.com/papertrail"],
+      name: "Papertrail",
+      website: `https://${organization.domain ?? ""}/home`,
+    },
   }),
   "Product archive": ({ product }) => ({ archive: true, id: product.id, model: "Product" }),
   "Product create": ({ organization }) => ({

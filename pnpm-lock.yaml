@@ -1574,6 +1574,9 @@ importers:
       pyodide:
         specifier: 314.0.8
         version: 314.0.8
+      qr:
+        specifier: 0.7.2
+        version: 0.7.2
       quickjs-wasi:
         specifier: 3.11.0
         version: 3.11.0

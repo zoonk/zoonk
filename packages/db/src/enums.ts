@@ -744,3 +744,28 @@ export type BuddyGlasses = (typeof BuddyGlasses)[keyof typeof BuddyGlasses];
 /** Written like ISO 15924 codes, as `Intl.Locale` names scripts. */
 export const ReadingScript = { Cyrl: "Cyrl", Latn: "Latn" } as const;
 export type ReadingScript = (typeof ReadingScript)[keyof typeof ReadingScript];
+
+export const ProfileRoleKind = { work: "work", school: "school" } as const;
+export type ProfileRoleKind = (typeof ProfileRoleKind)[keyof typeof ProfileRoleKind];
+
+export const InterestVerb = {
+  read: "read",
+  watch: "watch",
+  listen: "listen",
+  play: "play",
+  do: "do",
+  use: "use",
+} as const;
+export type InterestVerb = (typeof InterestVerb)[keyof typeof InterestVerb];
+
+/** Why someone reported a page, and why staff took one down. */
+export const ReportReason = {
+  impersonation: "impersonation",
+  offensive: "offensive",
+  spam: "spam",
+  other: "other",
+} as const;
+export type ReportReason = (typeof ReportReason)[keyof typeof ReportReason];
+
+export const ReportOutcome = { removed: "removed", kept: "kept" } as const;
+export type ReportOutcome = (typeof ReportOutcome)[keyof typeof ReportOutcome];

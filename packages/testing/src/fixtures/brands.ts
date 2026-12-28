@@ -6,7 +6,7 @@ import { courseFixture } from "./courses";
 import { courseChapterFixture, libraryChapterFixture } from "./library-chapters";
 import { chapterLessonFixture, lessonSkillFixture } from "./library-lessons";
 import { playableLessonFixture } from "./playable-lessons";
-import { brandFixture, productFixture } from "./products";
+import { brandFixture, productFixture, productWordsFixture } from "./products";
 import { itemFixture, skillsFixture } from "./skills";
 import { userFixture } from "./users";
 
@@ -115,12 +115,7 @@ export async function brandSiteFixture({
   const [page, problem] = await Promise.all([
     db
       .insert(tables.brandPages)
-      .values({
-        example: "get paid by my customers on time",
-        language: "en",
-        organizationId,
-        productLines: [{ line: "Sends an invoice in a minute.", productId: product.id }],
-      })
+      .values({ example: "get paid by my customers on time", language: "en", organizationId })
       .returning()
       .then(foundRow),
     db
@@ -137,6 +132,7 @@ export async function brandSiteFixture({
       })
       .returning()
       .then(foundRow),
+    productWordsFixture({ line: "Sends an invoice in a minute.", productId: product.id }),
   ]);
 
   await db

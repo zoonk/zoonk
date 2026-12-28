@@ -31,6 +31,35 @@ function readQuestionText(content: unknown): string | null {
   return typeof asked === "string" ? asked : (readScreenTexts(content)[0] ?? null);
 }
 
+/** The topics of the company's page and what people do with its products, each by a name it has. */
+async function loadPageNames({
+  ids,
+  organizationId,
+}: {
+  ids: readonly string[];
+  organizationId: string;
+}): Promise<[string, string][]> {
+  const id = { in: [...ids] };
+
+  const [topics, uses] = await Promise.all([
+    db.query.brandTopics.findMany({
+      columns: { id: true },
+      where: { id, organizationId },
+      with: { words: { columns: { name: true }, limit: 1, orderBy: { language: "asc" } } },
+    }),
+    db.query.productUses.findMany({
+      columns: { id: true },
+      where: { id, product: { organizationId } },
+      with: { words: { columns: { title: true }, limit: 1, orderBy: { language: "asc" } } },
+    }),
+  ]);
+
+  return [
+    ...topics.flatMap((topic) => topic.words.map(({ name }): [string, string] => [topic.id, name])),
+    ...uses.flatMap((use) => use.words.map(({ title }): [string, string] => [use.id, title])),
+  ];
+}
+
 /** Every name and picture the changes refer to, read among the company's own rows only. */
 export async function loadReviewNames({
   changes,
@@ -70,6 +99,7 @@ export async function loadReviewNames({
     items,
     sources,
     skills,
+    pageNames,
   ] = await Promise.all([
     db.query.courses.findMany({
       columns: { description: true, id: true, title: true },
@@ -129,6 +159,7 @@ export async function loadReviewNames({
       where: { ...ownLesson, skillId: { in: [...ids] } },
       with: { lesson: { columns: { title: true } } },
     }),
+    loadPageNames({ ids, organizationId }),
   ]);
 
   const stepPictures = steps.flatMap((step) => step.mediaAssetId ?? []);
@@ -185,6 +216,7 @@ export async function loadReviewNames({
         ...sources,
       ].map((row): [string, string] => [row.id, row.title]),
       ...products.map((row): [string, string] => [row.id, row.name]),
+      ...pageNames,
     ]),
   };
 }

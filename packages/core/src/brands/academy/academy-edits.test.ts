@@ -27,9 +27,7 @@ async function team({ paid = false }: { paid?: boolean } = {}) {
   return { ...world, ...own(world) };
 }
 
-function own({ academy, organizationId }: CompanyWorld) {
-  const { first } = academy.shelves;
-
+function own({ organizationId, page }: CompanyWorld) {
   const change = (...changes: object[]) =>
     publishBrandChanges({
       input: { fixes: changes.map((entry) => ({ changes: [entry] })) },
@@ -42,12 +40,10 @@ function own({ academy, organizationId }: CompanyWorld) {
       organizationId,
     });
 
-  /** Moves the courses of the first group from what someone saw to what they want. */
+  /** Moves some of the page's courses from what someone saw to what they want. */
   const reorder = (seen: readonly string[], wanted: readonly string[]) =>
     publishEdits({
-      edits: [
-        { id: first.id, model: "AcademyShelf", setCourses: wanted, was: { setCourses: seen } },
-      ],
+      edits: [{ id: page.id, model: "BrandPage", setCourses: wanted, was: { setCourses: seen } }],
       organizationId,
     });
 
@@ -60,16 +56,15 @@ function own({ academy, organizationId }: CompanyWorld) {
 
     return {
       hidden: answer.hidden.map(({ title }) => title),
-      shelves: answer.shelves.map(({ courses }) =>
-        courses.flatMap((list) => list.courses.map(({ title }) => title)),
-      ),
+      loose: answer.loose.map(({ title }) => title),
+      topics: answer.topics.map(({ courses }) => courses.map(({ title }) => title)),
     };
   };
 
   return { change, reorder, show, undo };
 }
 
-/** Courses written for the first group, whose place is kept until `save` puts them there. */
+/** Courses written for the first topic, whose place is kept until `save` puts them there. */
 async function write({
   organizationId,
   product,
@@ -90,6 +85,7 @@ async function write({
     openAcademy(tx, {
       ...place,
       academy: { example: "", howTo: [], promise: "", shelves: [{ courses, for: "Freelancers" }] },
+      products: new Map([[product.name, product.id]]),
     }),
   );
 
@@ -130,7 +126,8 @@ describe("a company putting its page right", () => {
 
     await expect(show()).resolves.toStrictEqual({
       hidden: ["Raise your price"],
-      shelves: [["Say no kindly", "Ask for a deposit"], ["Close the month"]],
+      loose: [],
+      topics: [["Say no kindly", "Ask for a deposit"], ["Close the month"]],
     });
   });
 
@@ -149,14 +146,14 @@ describe("a company putting its page right", () => {
 
     await expect(show()).resolves.toMatchObject({
       hidden: ["Raise your price", "Ask for a deposit"],
-      shelves: [["Say no kindly", "New"], ["Close the month"]],
+      topics: [["Say no kindly", "New"], ["Close the month"]],
     });
 
     await change(display(hidden.id), display(lead.id));
 
     await expect(show()).resolves.toMatchObject({
       hidden: [],
-      shelves: [
+      topics: [
         ["Say no kindly", "Raise your price", "Ask for a deposit", "New"],
         ["Close the month"],
       ],
@@ -172,7 +169,7 @@ describe("a company putting its page right", () => {
     await expect(save()).resolves.toStrictEqual(saved);
 
     await expect(show()).resolves.toMatchObject({
-      shelves: [["Ask for a deposit", "Say no kindly", "Newer", "New"], ["Close the month"]],
+      topics: [["Ask for a deposit", "Say no kindly", "Newer", "New"], ["Close the month"]],
     });
   });
 
@@ -214,6 +211,82 @@ describe("a company putting its page right", () => {
     );
   });
 
+  it("puts a topic back with its courses, but not one moved to another since", async () => {
+    const { academy, change, show, undo } = await team();
+    const { first, second } = academy.topics;
+    const { last, lead } = academy.courses;
+    const removed = await change({ id: first.id, model: "BrandTopic", remove: true });
+
+    await expect(show()).resolves.toMatchObject({
+      loose: ["Ask for a deposit", "Say no kindly"],
+      topics: [["Close the month"]],
+    });
+
+    await change({ id: last.id, model: "AcademyCourse", set: { topicId: second.id } });
+
+    await expect(undo(removed)).resolves.toMatchObject({ status: "published" });
+
+    await expect(show()).resolves.toMatchObject({
+      loose: [],
+      topics: [["Ask for a deposit"], ["Say no kindly", "Close the month"]],
+    });
+
+    await expect(
+      change({ id: lead.id, model: "AcademyCourse", set: { topicId: null } }),
+    ).resolves.toMatchObject({ status: "published" });
+  });
+
+  it("saves courses whose topic was taken off while they were written", async () => {
+    const { academy, change, organizationId, product, show } = await team();
+    const { save } = await write({ organizationId, product, titles: ["New"] });
+
+    await change({ id: academy.topics.first.id, model: "BrandTopic", remove: true });
+    await save();
+
+    await expect(show()).resolves.toMatchObject({
+      loose: ["Ask for a deposit", "Say no kindly", "New"],
+    });
+  });
+
+  it("keeps the topic a colleague moved a course to, and never takes another company's", async () => {
+    const [{ academy, organizationId, show }, elsewhere] = await Promise.all([
+      team(),
+      companyWorld(),
+    ]);
+
+    const { id } = academy.courses.lead;
+    const { first, second } = academy.topics;
+
+    const move = (topicId: string | null) =>
+      publishEdits({
+        edits: [{ id, model: "AcademyCourse", set: { topicId }, was: { topicId: first.id } }],
+        organizationId,
+      });
+
+    await expect(move(elsewhere.academy.topics.first.id)).resolves.toMatchObject({
+      status: "invalid",
+    });
+
+    await expect(move(second.id)).resolves.toMatchObject({ status: "published" });
+    await expect(move(null)).resolves.toMatchObject({ status: "changed" });
+
+    await expect(show()).resolves.toMatchObject({
+      topics: [["Say no kindly"], ["Ask for a deposit", "Close the month"]],
+    });
+  });
+
+  it("never names two topics of a page the same", async () => {
+    const { academy, change } = await team();
+
+    await expect(
+      change({ create: { names: { en: "freelancers" } }, model: "BrandTopic" }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    await expect(
+      change({ id: academy.topics.second.id, model: "BrandTopic", set: { en: "Freelancers" } }),
+    ).resolves.toMatchObject({ status: "invalid" });
+  });
+
   it("takes a plan to change a lesson, alone or beside the page's own words", async () => {
     const { academy, change, lessonId, organizationId } = await team();
     const lesson = { id: lessonId, model: "Lesson", set: { title: "Send it today" } };
@@ -238,7 +311,7 @@ describe("a company putting its page right", () => {
     });
   });
 
-  it("puts a course it already wrote last in the first group, and never the team's own", async () => {
+  it("puts a course it already wrote last, on no topic, and never the team's own", async () => {
     const { change, courseId, organizationId, show, undo } = await team();
 
     await db
@@ -259,7 +332,8 @@ describe("a company putting its page right", () => {
     const shown = await change(display(courseId));
 
     await expect(show()).resolves.toMatchObject({
-      shelves: [["Ask for a deposit", "Say no kindly", title], ["Close the month"]],
+      loose: [title],
+      topics: [["Ask for a deposit", "Say no kindly"], ["Close the month"]],
     });
 
     await undo(shown);

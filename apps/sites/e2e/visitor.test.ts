@@ -626,8 +626,8 @@ test("Back from a course returns to the group a visitor jumped to", async ({ pag
   const company = await visitedCompany({ name: "Halden Lamps" });
 
   const [course] = await Promise.all([
-    addCourse(company, { group: "Hotels", title: "Light a hallway all night" }),
-    addCourse(company, { group: "Homes" }),
+    addCourse(company, { title: "Light a hallway all night", topic: "Hotels" }),
+    addCourse(company, { topic: "Homes" }),
   ]);
 
   await page.goto(company.url);

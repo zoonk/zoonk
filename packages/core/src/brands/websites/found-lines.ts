@@ -1,41 +1,28 @@
-import { type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
-import { getProductLines } from "../directory/_utils/page-line";
+import { type TransactionClient, matching, sql, tables } from "@zoonk/db";
+import { placeProducts } from "../products/product-order";
 import { type FoundProduct } from "./findings";
 
 type FoundWithId = FoundProduct & { id: string };
 
-/** Two websites' products can be added at once, and each writes a page's whole list. */
-async function lockPages(tx: TransactionClient, organizationId: string) {
-  await tx.execute(sql`
-    SELECT id FROM brand_pages WHERE organization_id = ${organizationId}::uuid
-    ORDER BY id FOR NO KEY UPDATE
-  `);
+/** Each line the website gave, one row a language, as rows a statement can join. */
+function toRows(products: readonly FoundWithId[]) {
+  const rows = products.flatMap(({ id, lines }) =>
+    Object.entries(lines).map(([language, line]) => ({ id, language, line })),
+  );
 
-  return tx.query.brandPages.findMany({ where: { organizationId } });
+  return sql`jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS found (id uuid, language text, line text)`;
 }
 
 /** A line the company wrote itself stays, out of sight, for when its product comes back. */
 export async function dropFoundLines(
   tx: TransactionClient,
-  { organizationId, products }: { organizationId: string; products: readonly FoundWithId[] },
+  { products }: { products: readonly FoundWithId[] },
 ): Promise<void> {
-  const pages = await lockPages(tx, organizationId);
-  const found = new Map(products.map(({ id, lines }) => [id, lines]));
-
-  await Promise.all(
-    pages.map((page) =>
-      tx
-        .update(tables.brandPages)
-        .set({
-          productLines: getProductLines(page).filter(
-            ({ line, productId }) => found.get(productId)?.[page.language] !== line,
-          ),
-        })
-        .where(eq(tables.brandPages.id, page.id))
-        .returning()
-        .then(foundRow),
-    ),
-  );
+  await tx.execute(sql`
+    DELETE FROM product_words words USING ${toRows(products)}
+    WHERE words.product_id = found.id AND words.language = found.language
+      AND words.line = found.line AND words.edited_at IS NULL
+  `);
 }
 
 /**
@@ -51,36 +38,35 @@ export async function addFoundLines(
     rewritten,
   }: { organizationId: string; products: readonly FoundWithId[]; rewritten: ReadonlySet<string> },
 ): Promise<void> {
-  const pages = await lockPages(tx, organizationId);
+  if (rewritten.size > 0) {
+    await tx
+      .delete(tables.productWords)
+      .where(matching.productWords({ productId: { in: [...rewritten] } }));
+  }
 
-  const shown = await tx.query.products.findMany({
-    columns: { id: true },
-    where: {
-      archivedAt: { isNull: true },
-      id: { notIn: products.map(({ id }) => id) },
-      organizationId,
+  await tx.execute(sql`
+    INSERT INTO product_words (product_id, language, line)
+    SELECT found.id, found.language, found.line FROM ${toRows(products)}
+    WHERE EXISTS (
+      SELECT 1 FROM brand_pages page
+      WHERE page.organization_id = ${organizationId}::uuid AND page.language = found.language
+    )
+    ON CONFLICT DO NOTHING
+  `);
+
+  const found = new Set(products.map(({ id }) => id));
+
+  await placeProducts(tx, {
+    arrange: (all) => {
+      // One that comes back keeps its place too.
+      const added = all
+        .filter(({ id, position }) => found.has(id) && (position === null || rewritten.has(id)))
+        .map(({ id }) => id);
+
+      const rest = all.filter(({ id }) => !added.includes(id));
+      const second = rest.findIndex(({ archivedAt }) => archivedAt === null) + 1;
+      return rest.map(({ id }) => id).toSpliced(second, 0, ...added);
     },
+    organizationId,
   });
-
-  const shownIds = new Set(shown.map(({ id }) => id));
-
-  await Promise.all(
-    pages.map((page) => {
-      const lines = getProductLines(page).filter(({ productId }) => !rewritten.has(productId));
-      const written = new Set(lines.map(({ productId }) => productId));
-      const second = lines.findIndex(({ productId }) => shownIds.has(productId)) + 1;
-
-      const added = products.flatMap(({ id, lines: found }) => {
-        const line = found[page.language];
-        return line && !written.has(id) ? [{ line, productId: id }] : [];
-      });
-
-      return tx
-        .update(tables.brandPages)
-        .set({ productLines: lines.toSpliced(second, 0, ...added) })
-        .where(eq(tables.brandPages.id, page.id))
-        .returning()
-        .then(foundRow);
-    }),
-  );
 }

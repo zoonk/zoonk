@@ -17,7 +17,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, subscriptions, users } from "./accounts";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { courses } from "./courses";
 import {
   academyCourseKind,
@@ -105,8 +105,7 @@ export const brandSites = pgTable(
 export type BrandSite = typeof brandSites.$inferSelect;
 
 /**
- * `productLines` is `[{ productId, line }]`, in the page's order. `example` finishes the box's label,
- * "I want to", and is empty until the academy is written.
+ * `example` finishes the box's label, "I want to", and is empty until the academy is written.
  */
 export const brandPages = pgTable(
   "brand_pages",
@@ -124,7 +123,6 @@ export const brandPages = pgTable(
     line: text(),
     model: text(),
     organizationId: uuid("organization_id").notNull(),
-    productLines: jsonb("product_lines").default([]).notNull(),
     promptVersion: text("prompt_version"),
     runId: text("run_id"),
     updatedAt: timestamp("updated_at", { precision: 3 })
@@ -132,6 +130,7 @@ export const brandPages = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({ productLines: jsonb("product_lines").default([]).notNull() }),
   },
   (t) => [
     foreignKey({
@@ -278,12 +277,9 @@ export const brandPeople = pgTable(
     currentGoalId: uuid("current_goal_id"),
     /**
      * When they accepted, while following, that the company sees their name and email, never their
-     * progress. Unfollowing clears it.
+     * progress. Unfollowing the last of the company's pages clears it.
      */
     followAgreedAt: timestamp("follow_agreed_at", { precision: 3 }),
-    followedAt: timestamp("followed_at", { precision: 3 }),
-    /** When they last opened what's new from the company they follow. */
-    newsSeenAt: timestamp("news_seen_at", { precision: 3 }),
     organizationId: uuid("organization_id").notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
@@ -291,6 +287,10 @@ export const brandPeople = pgTable(
       .notNull()
       .$onUpdate(appNow),
     userId: uuid("user_id").notNull(),
+    ...unused({
+      followedAt: timestamp("followed_at", { precision: 3 }),
+      newsSeenAt: timestamp("news_seen_at", { precision: 3 }),
+    }),
   },
   (t) => [
     primaryKey({ columns: [t.organizationId, t.userId], name: "brand_people_pkey" }),
@@ -858,10 +858,12 @@ export const brandHandoverAgreements = pgTable(
   {
     consentedAt: timestamp("consented_at", { precision: 3 }),
     followAgreedAt: timestamp("follow_agreed_at", { precision: 3 }),
-    followedAt: timestamp("followed_at", { precision: 3 }),
     handoverId: uuid("handover_id").notNull(),
-    newsSeenAt: timestamp("news_seen_at", { precision: 3 }),
     userId: uuid("user_id").notNull(),
+    ...unused({
+      followedAt: timestamp("followed_at", { precision: 3 }),
+      newsSeenAt: timestamp("news_seen_at", { precision: 3 }),
+    }),
   },
   (t) => [
     primaryKey({ columns: [t.handoverId, t.userId], name: "brand_handover_agreements_pkey" }),
@@ -884,7 +886,7 @@ export const brandHandoverAgreements = pgTable(
 );
 export type BrandHandoverAgreement = typeof brandHandoverAgreements.$inferSelect;
 
-/** The courses of one kind of customer, in the company's order. */
+/** Unused. */
 export const academyShelves = pgTable(
   "academy_shelves",
   {
@@ -911,9 +913,8 @@ export const academyShelves = pgTable(
     index("academy_shelves_organization_id_position_idx").on(t.organizationId, t.position),
   ],
 );
-export type AcademyShelf = typeof academyShelves.$inferSelect;
 
-/** Who a shelf is for, in one language. A page with one shelf doesn't show it. */
+/** Unused. */
 export const academyShelfTitles = pgTable(
   "academy_shelf_titles",
   {
@@ -932,11 +933,59 @@ export const academyShelfTitles = pgTable(
       .onDelete("cascade"),
   ],
 );
-export type AcademyShelfTitle = typeof academyShelfTitles.$inferSelect;
+
+/** What a brand's customers want to do, which its page groups courses by. */
+export const brandTopics = pgTable(
+  "brand_topics",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    organizationId: uuid("organization_id").notNull(),
+    position: smallint().notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_topics_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_topics_organization_id_position_idx").on(t.organizationId, t.position),
+  ],
+);
+export type BrandTopic = typeof brandTopics.$inferSelect;
+
+export const brandTopicWords = pgTable(
+  "brand_topic_words",
+  {
+    language: varchar({ length: 10 }).notNull(),
+    name: text().notNull(),
+    topicId: uuid("topic_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.topicId, t.language], name: "brand_topic_words_pkey" }),
+    foreignKey({
+      columns: [t.topicId],
+      foreignColumns: [brandTopics.id],
+      name: "brand_topic_words_topic_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+  ],
+);
 
 /**
  * A course on a company's page. Its words are in the course's own language; where it stands comes
- * from `original`, so every language shows one order.
+ * from `original`, so every language shows one order: ideas by `position`, and how-to courses by
+ * their product and then `position`.
  */
 export const academyCourses = pgTable(
   "academy_courses",
@@ -958,12 +1007,12 @@ export const academyCourses = pgTable(
     plan: jsonb().notNull(),
     position: smallint(),
     productId: uuid("product_id"),
-    shelfId: uuid("shelf_id"),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    ...unused({ shelfId: uuid("shelf_id") }),
   },
   (t) => [
     foreignKey({
@@ -994,17 +1043,9 @@ export const academyCourses = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("set null"),
-    foreignKey({
-      columns: [t.shelfId],
-      foreignColumns: [academyShelves.id],
-      name: "academy_courses_shelf_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("set null"),
     index("academy_courses_asked_id_idx").on(t.askedId),
     uniqueIndex("academy_courses_original_id_language_key").on(t.originalId, t.language),
     index("academy_courses_product_id_idx").on(t.productId),
-    index("academy_courses_shelf_id_position_idx").on(t.shelfId, t.position),
   ],
 );
 export type AcademyCourse = typeof academyCourses.$inferSelect;
