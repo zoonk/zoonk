@@ -79,7 +79,7 @@ export function SkillTestTimeUp({
   view: SkillTestView;
 }) {
   const t = useExtracted();
-  const progress = useSkillTestProgress(view);
+  const progress = useSkillTestProgress(view, { isComplete: !isTimeUp });
 
   return (
     <TaskFrame
