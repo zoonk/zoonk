@@ -1,7 +1,7 @@
 import "server-only";
 import { type Profile, eq, tables } from "@zoonk/db";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
-import { type PageWord } from "../safety/check-page";
+import { type PageWord } from "../safety/refused-words";
 import { type PageWriter, changeOwnPage } from "./_utils/change-own-page";
 import { differs } from "./_utils/page-writes";
 import { type PageDetailsInput } from "./inputs";
@@ -38,8 +38,12 @@ async function canShowPhoto({ tx, userId }: PageWriter): Promise<boolean> {
 
 /** The words and switches at the top of one's own page. Only what's sent changes. */
 export async function saveOwnPageDetails(input: PageDetailsInput) {
-  return changeOwnPage(async ({ tx, userId }) => {
-    const details = toDetails(input);
+  return changeOwnPage({ about: Object.keys(input), input }, async ({ about, tx, userId }) => {
+    const kept = Object.fromEntries(
+      Object.entries(input).filter(([field]) => about.includes(field)),
+    );
+
+    const details = toDetails(kept);
     const canShow = !details.showsPhoto || (await canShowPhoto({ tx, userId }));
     const next = canShow ? details : { ...details, showsPhoto: false };
 

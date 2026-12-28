@@ -7,6 +7,7 @@ import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { claimAssist } from "../../entitlements/claim-usage";
+import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { uploadImage } from "../../images/upload-image";
 import { isOwnUploadPathname } from "../../library/sources/create-upload-token";
 import { matchesSourceImageSignature } from "../../library/sources/source-image-signature";
@@ -16,6 +17,16 @@ import { loadOwnPage } from "../profile/_utils/own-page";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
 import { expirePage, owePageNotice } from "../publish/page-notice";
+import {
+  type PageChange,
+  askForCheck,
+  endWaiting,
+  findWaitingChange,
+  followCheck,
+  overtakeWaiting,
+  runOwnCheck,
+  toPageChange,
+} from "../safety/waiting-changes";
 import { dropPicture } from "./_utils/drop-picture";
 import { preparePicture } from "./_utils/prepare-picture";
 
@@ -59,14 +70,41 @@ async function showNewPhoto({ tx, userId }: { tx: TransactionClient; userId: str
     .onConflictDoUpdate({ set: { showsPhoto: true }, target: tables.profiles.userId });
 }
 
-/** Puts `url` there, or takes the picture off. Returns the one it replaced, or null when it's gone. */
-async function replacePicture({ target, url, userId }: Place & { url: string | null }) {
-  return db.transaction(async (tx) => {
+/** What's decided when a picture is chosen or taken off. */
+function toPictureChange({ input, target, userId }: Place & { input: string | null }): PageChange {
+  const about = [target.kind === "photo" ? "photo" : `${target.id}:picture`];
+  return toPageChange({ about, input, userId });
+}
+
+type Replaced =
+  | { status: "gone" }
+  | { status: "overtaken" }
+  | { status: "put"; was: string | null };
+
+/**
+ * Puts `url` there, or takes the picture off. `gone`: there's no such project anymore. `overtaken`:
+ * they chose another picture, or took it off, while this one was being checked.
+ */
+async function replacePicture({
+  change,
+  isChecked,
+  target,
+  url,
+  userId,
+}: Place & { change: PageChange; isChecked: boolean; url: string | null }): Promise<Replaced> {
+  return db.transaction(async (tx): Promise<Replaced> => {
     await lockLearner(tx, { userId });
+
+    if (isChecked && !(await findWaitingChange(change, tx))) {
+      return { status: "overtaken" };
+    }
+
     const current = await readCurrent({ target, userId }, tx);
+    await overtakeWaiting(tx, change);
+    await endWaiting(tx, change);
 
     if (!current) {
-      return null;
+      return { status: "gone" };
     }
 
     const profile = await tx.query.profiles.findFirst({
@@ -87,14 +125,12 @@ async function replacePicture({ target, url, userId }: Place & { url: string | n
         .where(eq(tables.projects.id, target.id));
     }
 
-    await settlePageMission(tx, { userId });
-
     if (profile?.publishedAt) {
       await owePageNotice(tx, { userId });
     }
 
     await settlePageMission(tx, { userId });
-    return current;
+    return { status: "put", was: current.url };
   });
 }
 
@@ -117,21 +153,32 @@ function isMadeFrom({ name, url }: { name: string; url: string | null }): boolea
   return Boolean(url?.includes(name.replace(/\.webp$/u, "")));
 }
 
-async function storePicture({
-  forCheck,
-  name,
-  stored,
-  userId,
-}: {
+type Checked = Place & {
+  change: PageChange;
+  /** Its two sizes: one for the check and one to keep. */
   forCheck: Buffer;
   name: string;
   stored: Buffer;
-  userId: string;
-}) {
+};
+
+type PutPicture = RefusedUsage | Replaced | { status: "pictureRefused" };
+
+async function checkAndPut({
+  change,
+  forCheck,
+  name,
+  stored,
+  target,
+  userId,
+}: Checked): Promise<PutPicture> {
   const usage = await claimAssist();
 
-  if (usage.status !== "allowed") {
+  if (isRefusedUsage(usage)) {
     return usage;
+  }
+
+  if (usage.status !== "allowed") {
+    throw new Error("Only a signed-in person's pictures are checked");
   }
 
   const { refused } = await checkPagePicture({
@@ -140,7 +187,7 @@ async function storePicture({
   });
 
   if (refused) {
-    return { status: "pictureRefused" as const };
+    return { status: "pictureRefused" };
   }
 
   const { data: url, error } = await uploadImage({ fileName: name, image: stored });
@@ -149,7 +196,49 @@ async function storePicture({
     throw error;
   }
 
-  return { status: "stored" as const, url };
+  const replaced = await replacePicture({ change, isChecked: true, target, url, userId });
+  await dropPicture(replaced.status === "put" ? replaced.was : url);
+  return replaced;
+}
+
+/** Of one upload sent twice, the first is checked and put there, and the second waits for it. */
+async function putPicture({
+  isAgain = false,
+  ...picture
+}: Checked & { isAgain?: boolean }): Promise<PutPicture> {
+  const { change, name, userId } = picture;
+
+  const asked = await db.transaction(async (tx) => {
+    await lockLearner(tx, { userId });
+
+    if (isAgain && !(await findWaitingChange(change, tx))) {
+      return null;
+    }
+
+    await overtakeWaiting(tx, change);
+    return askForCheck(tx, { change, subject: name });
+  });
+
+  if (!asked) {
+    return { status: "overtaken" };
+  }
+
+  if (asked.status === "answered") {
+    return { status: "pictureRefused" };
+  }
+
+  if (asked.status === "theirs") {
+    await followCheck(change, asked.checkId);
+    return putPicture({ ...picture, isAgain: true });
+  }
+
+  return runOwnCheck({
+    check: () => checkAndPut(picture),
+    checkId: asked.checkId,
+    // Only a refusal is left to tell: once it's put there, nothing waits for it.
+    toAnswer: ({ status }) => (status === "pictureRefused" ? [true] : null),
+    userId,
+  });
 }
 
 /**
@@ -206,24 +295,22 @@ export async function savePagePicture({
     return { status: "unreadable" };
   }
 
-  const result = await storePicture({ ...picture, name, userId });
+  const change = toPictureChange({ ...place, input: pathname });
+  const result = await putPicture({ ...place, ...picture, change, name });
 
-  if (result.status !== "stored") {
-    if (result.status === "pictureRefused") {
-      await deleteUploadedBlob(blob.url);
-    }
-
+  if (isRefusedUsage(result)) {
     return result;
   }
 
-  const replaced = await replacePicture({ ...place, url: result.url });
+  await deleteUploadedBlob(blob.url);
 
-  await Promise.all([
-    deleteUploadedBlob(blob.url),
-    dropPicture(replaced ? replaced.url : result.url),
-  ]);
+  if (result.status === "pictureRefused") {
+    return result;
+  }
 
-  return replaced ? finish({ ...place, changed: true }) : { status: "notFound" };
+  return result.status === "gone"
+    ? { status: "notFound" }
+    : finish({ ...place, changed: result.status === "put" });
 }
 
 /** The file goes too, not only its address. */
@@ -235,12 +322,13 @@ export async function removePagePicture(target: PictureTarget): Promise<OwnPageW
   }
 
   const place = { target, userId: owner.userId };
-  const removed = await replacePicture({ ...place, url: null });
+  const change = toPictureChange({ ...place, input: null });
+  const removed = await replacePicture({ ...place, change, isChecked: false, url: null });
 
-  if (!removed) {
+  if (removed.status !== "put") {
     return { status: "notFound" };
   }
 
-  await dropPicture(removed.url);
-  return finish({ ...place, changed: removed.url !== null });
+  await dropPicture(removed.was);
+  return finish({ ...place, changed: removed.was !== null });
 }

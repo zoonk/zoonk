@@ -16,6 +16,7 @@ import { addPageRole } from "../profile/roles";
 import { saveOwnPageDetails } from "../profile/save-details";
 import { setPageVisibility } from "../profile/visibility";
 import { getPublicPerson } from "../public/get-public-person";
+import { LATE_CHECK_MS } from "../safety/waiting-changes";
 import { deliverPageNotice } from "./page-notice";
 import { publishOwnPage, unpublishOwnPage } from "./publish-page";
 
@@ -229,18 +230,107 @@ describe("publishing one's own page", () => {
     expect(page?.skills[0]?.test).not.toBeNull();
   });
 
-  it("answers a second Publish the same way without checking again", async () => {
+  it("answers Publish sent twice together the same way, with one check and one charge", async () => {
     const person = await privatePerson();
 
     const answers = await Promise.all([publishOwnPage(ADULT), publishOwnPage(ADULT)]);
 
     expect(answers.map(({ status }) => status)).toStrictEqual(["saved", "saved"]);
+    expect(checkPageWordRows).toHaveBeenCalledOnce();
+
+    await expect(
+      db.query.usageRecords.findMany({ where: { kind: "assist", userId: person.id } }),
+    ).resolves.toHaveLength(1);
 
     vi.mocked(checkPageWordRows).mockClear();
 
     await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ change: { changed: false } });
     expect(checkPageWordRows).not.toHaveBeenCalled();
     await expect(getPublicPerson(person.username)).resolves.not.toBeNull();
+  });
+});
+
+/** Holds the next check open until it's let go. */
+function holdNextCheck() {
+  const [started, released] = [Promise.withResolvers<null>(), Promise.withResolvers<null>()];
+
+  vi.mocked(checkPageWordRows).mockImplementationOnce(async ({ rows }) => {
+    started.resolve(null);
+    await released.promise;
+    return { refused: rows.map(() => false), runs: [], systemPrompt: "" };
+  });
+
+  return { release: () => released.resolve(null), started: started.promise };
+}
+
+describe("the owner's last choice", () => {
+  beforeEach(() => {
+    vi.mocked(checkPageWordRows).mockClear();
+    refuse();
+  });
+
+  it("keeps the page private when a Publish from before ends late", async () => {
+    const person = await privatePerson();
+    const { release, started } = holdNextCheck();
+    const late = publishOwnPage(ADULT);
+    await started;
+    vi.setSystemTime(Date.now() + LATE_CHECK_MS);
+
+    await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ change: { changed: true } });
+    await expect(getPublicPerson(person.username)).resolves.not.toBeNull();
+
+    await unpublishOwnPage();
+    release();
+
+    await expect(late).resolves.toMatchObject({ change: { page: { state: "private" } } });
+    await expect(getPublicPerson(person.username)).resolves.toBeNull();
+
+    vi.useRealTimers();
+  });
+
+  it("keeps the page private when it's made private before its first check ends", async () => {
+    const person = await privatePerson();
+    const { release, started } = holdNextCheck();
+    const late = publishOwnPage(ADULT);
+    await started;
+    await unpublishOwnPage();
+    release();
+    await late;
+
+    await expect(getPublicPerson(person.username)).resolves.toBeNull();
+  });
+
+  it("keeps hidden what's switched off again before the words it would show are checked", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    const id = randomUUID();
+    await addPageRole({ ...JOB, id });
+    await setPageVisibility({ id, isShown: false, section: "roles" });
+
+    const { release, started } = holdNextCheck();
+    const late = setPageVisibility({ id, isShown: true, section: "roles" });
+    await started;
+    await setPageVisibility({ id, isShown: false, section: "roles" });
+    release();
+    await late;
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({ experience: [] });
+  });
+
+  it("saves of an earlier edit only what a later one didn't decide", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    const { release, started } = holdNextCheck();
+    const late = saveOwnPageDetails({ line: "I like boats", place: "Santos, Brazil" });
+    await started;
+    await saveOwnPageDetails({ place: "" });
+    release();
+    await late;
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({
+      line: "I like boats",
+      place: null,
+    });
   });
 });
 

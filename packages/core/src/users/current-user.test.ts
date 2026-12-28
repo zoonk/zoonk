@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { checkPageWordRows } from "@zoonk/ai/tasks/people/check-page-words";
 import { auth } from "@zoonk/auth";
 import { NAME_MAX_LENGTH, NAME_TOO_LONG_ERROR_CODE } from "@zoonk/auth/name-rules";
 import { type User, db, eq, foundRow, tables } from "@zoonk/db";
@@ -30,6 +31,10 @@ async function signIn(user: User & { password: string }) {
   vi.mocked(headers).mockResolvedValue(requestHeaders);
 
   return { headers: requestHeaders, token: signedIn.response.token };
+}
+
+function passAll(rows: readonly string[]) {
+  return { refused: rows.map(() => false), runs: [], systemPrompt: "" };
 }
 
 function newName(word: string) {
@@ -160,6 +165,27 @@ describe("current user", () => {
 
       await expect(updateCurrentUser({ input: { name: longestName } })).resolves.toMatchObject({
         name: longestName,
+      });
+    });
+
+    it("keeps the name chosen last, whatever order their checks end in", async () => {
+      const user = await userFixture({ name: "Before" });
+
+      await db
+        .insert(tables.profiles)
+        .values({ adultOn: new Date(0), publishedAt: new Date(), userId: user.id });
+
+      await signIn(user);
+
+      vi.mocked(checkPageWordRows)
+        .mockImplementation(async ({ rows }) => passAll(rows))
+        .mockImplementationOnce(async ({ rows }) => {
+          await updateCurrentUser({ input: { name: "Later" } });
+          return passAll(rows);
+        });
+
+      await expect(updateCurrentUser({ input: { name: "Earlier" } })).resolves.toMatchObject({
+        name: "Later",
       });
     });
 

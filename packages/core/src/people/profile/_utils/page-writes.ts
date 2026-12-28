@@ -42,6 +42,15 @@ export async function findNextPosition(
   return last?.position ?? 0;
 }
 
+/** What a write to one row decides: what it says, or whether others see it. */
+export function wordsAbout(id: string): string {
+  return `${id}:words`;
+}
+
+export function shownAbout(id: string): string {
+  return `${id}:shown`;
+}
+
 export type OwnedRow = { id: string; userId: string };
 
 export function ownedRow({ id, userId }: OwnedRow) {

@@ -10,7 +10,8 @@ import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../cache/tags";
 import { expirePage, owePageNotice, recordPageNotice } from "../people/publish/page-notice";
-import { checkPageWords } from "../people/safety/check-page";
+import { checkChangedWords } from "../people/safety/check-change";
+import { toPageChange } from "../people/safety/waiting-changes";
 import { getSession } from "./get-session";
 import { NameRefusedError } from "./name-refused-error";
 
@@ -75,26 +76,34 @@ function hasSessionUserUpdate(input: ProfileUpdate): boolean {
 
 /**
  * The name and the username of someone with a public page are on it, so they pass the check its other
- * words do. Whether there is one.
+ * words do. `overtaken`: they chose others while these were being checked.
  */
-async function checkPublicName({ update, userId }: { update: ProfileUpdate; userId: string }) {
+async function checkPublicName({
+  update,
+  userId,
+}: {
+  update: ProfileUpdate;
+  userId: string;
+}): Promise<"overtaken" | "passed" | "private"> {
   const profile = await db.query.profiles.findFirst({
     columns: { userId: true },
     where: { publishedAt: { isNotNull: true }, userId },
   });
 
   if (!profile) {
-    return false;
+    return "private";
   }
 
-  const words = Object.entries(update).flatMap(([id, text]) => (text ? [{ id, text }] : []));
-  const { status } = await checkPageWords({ userId, words });
+  const { status } = await checkChangedWords({
+    change: toPageChange({ about: Object.keys(update), input: update, userId }),
+    words: Object.entries(update).flatMap(([id, text]) => (text ? [{ id, text }] : [])),
+  });
 
-  if (status !== "passed") {
+  if (status !== "passed" && status !== "overtaken") {
     throw new NameRefusedError();
   }
 
-  return true;
+  return status;
 }
 
 /**
@@ -136,7 +145,13 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
     return currentUser;
   }
 
-  const isPublic = await checkPublicName({ update, userId: currentUser.id });
+  const check = await checkPublicName({ update, userId: currentUser.id });
+
+  if (check === "overtaken") {
+    return findCurrentUser(currentUser.id);
+  }
+
+  const isPublic = check === "passed";
 
   if (isPublic) {
     await recordPageNotice(currentUser.id);

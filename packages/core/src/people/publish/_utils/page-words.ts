@@ -1,6 +1,6 @@
 import { type TransactionClient, db } from "@zoonk/db";
 import { wordsOf } from "../../profile/_utils/shown-words";
-import { type PageWord } from "../../safety/check-page";
+import { type PageWord } from "../../safety/refused-words";
 
 const SHOWN = { where: { isShown: true } } as const;
 

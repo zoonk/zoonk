@@ -1091,6 +1091,7 @@ export const relations = defineRelations(tables, (r) => ({
     sources: r.many.sources({ from: r.organizations.id, to: r.sources.organizationId }),
     words: r.many.words({ from: r.organizations.id, to: r.words.organizationId }),
   },
+  pageChecks: { user: r.one.users({ from: r.pageChecks.userId, optional: false, to: r.users.id }) },
   pageRequests: {
     course: r.one.courses({ from: r.pageRequests.courseId, to: r.courses.id }),
     requestedBy: r.one.users({ from: r.pageRequests.requestedById, to: r.users.id }),
@@ -1638,6 +1639,7 @@ export const relations = defineRelations(tables, (r) => ({
     ownedMediaAssets: r.many.mediaAssets({ from: r.users.id, to: r.mediaAssets.ownerId }),
     ownedSkills: r.many.skills({ from: r.users.id, to: r.skills.ownerId }),
     ownedSources: r.many.sources({ from: r.users.id, to: r.sources.ownerId }),
+    pageChecks: r.many.pageChecks({ from: r.users.id, to: r.pageChecks.userId }),
     passkeys: r.many.passkeys({ from: r.users.id, to: r.passkeys.userId }),
     pastUsernames: r.many.pastUsernames({ from: r.users.id, to: r.pastUsernames.userId }),
     profile: r.one.profiles({ from: r.users.id, to: r.profiles.userId }),

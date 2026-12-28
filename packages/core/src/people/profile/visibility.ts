@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient, eq, tables } from "@zoonk/db";
 import { type PageWrite, type PageWriter, changeOwnPage } from "./_utils/change-own-page";
-import { SECTION_TABLES, differs, ownedRow } from "./_utils/page-writes";
+import { SECTION_TABLES, differs, ownedRow, shownAbout } from "./_utils/page-writes";
 import { wordsOf } from "./_utils/shown-words";
 import { claimSkillRows } from "./_utils/skill-rows";
 import { type PageVisibilityInput } from "./inputs";
@@ -125,9 +125,9 @@ async function findShowable({
 
 /** One thing's switch. It never carries words, so a late answer can't bring back what they hid. */
 export async function setPageVisibility(input: PageVisibilityInput) {
-  return changeOwnPage(async (writer) => {
-    const { id, isShown, section } = input;
+  const { id, isShown, section } = input;
 
+  return changeOwnPage({ about: [shownAbout(id)], input }, async (writer) => {
     if (section === "skills") {
       return setSkillVisibility(input, writer);
     }

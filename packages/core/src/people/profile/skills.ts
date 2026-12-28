@@ -2,7 +2,7 @@ import "server-only";
 import { type TransactionClient, eq, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { changeOwnPage } from "./_utils/change-own-page";
-import { findNextPosition, hasRoom, ownedRow } from "./_utils/page-writes";
+import { findNextPosition, hasRoom, ownedRow, wordsAbout } from "./_utils/page-writes";
 import { editedWords, wordsOf } from "./_utils/shown-words";
 import { claimSkillRows, ownsWork, setSkillWork } from "./_utils/skill-rows";
 import { type NewSkill, type SkillInput } from "./inputs";
@@ -20,8 +20,10 @@ async function findSameSkill(
   );
 }
 
-export async function addPageSkill({ id, name, projectIds, roleIds }: NewSkill) {
-  return changeOwnPage(async ({ tx, userId }) => {
+export async function addPageSkill({ id, ...input }: NewSkill) {
+  const { name, projectIds, roleIds } = input;
+
+  return changeOwnPage({ about: [wordsAbout(id)], input }, async ({ tx, userId }) => {
     const same = await findSameSkill(tx, { id, name, userId });
 
     if (same) {
@@ -55,7 +57,7 @@ export async function addPageSkill({ id, name, projectIds, roleIds }: NewSkill) 
 
 /** Where a skill shows, and its name when they typed it. */
 export async function savePageSkill({ id, input }: { id: string; input: SkillInput }) {
-  return changeOwnPage(async ({ tx, userId }) => {
+  return changeOwnPage({ about: [wordsAbout(id)], input }, async ({ tx, userId }) => {
     const { name, projectIds, roleIds } = input;
 
     const isTheirs =
