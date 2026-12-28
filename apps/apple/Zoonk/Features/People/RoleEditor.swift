@@ -217,25 +217,17 @@ struct RoleEditor: View {
   }
 
   private func save() async -> PageIssue? {
-    if let id {
-      return await store.save(
-        .saveRole(
-          id,
-          .init(
-            ended: current ? nil : end.number.map { .init(month: end.selectedMonth, year: $0) },
-            isCurrent: current, kind: school ? .school : .work, line: line.pageWords,
-            organizationId: organization, placeName: place.pageWords,
-            started: start.number.map { .init(month: start.selectedMonth, year: $0) },
-            title: title.pageWords)))
+    let role = PeopleSchema.NewPageRole(
+      ended: current ? nil : end.number.map { .init(month: end.selectedMonth, year: $0) },
+      isCurrent: current, kind: school ? .school : .work, line: line.pageWords,
+      organizationId: organization, placeName: place.pageWords,
+      started: start.number.map { .init(month: start.selectedMonth, year: $0) },
+      title: title.pageWords, id: rowID)
+    guard let id else { return await store.save(.addRole(role)) }
+    guard let changes = try? PracticeJSON.recode(role, as: PeopleSchema.PageRoleInput.self) else {
+      return .failed
     }
-    return await store.save(
-      .addRole(
-        .init(
-          ended: current ? nil : end.number.map { .init(month: end.selectedMonth, year: $0) },
-          isCurrent: current, kind: school ? .school : .work, line: line.pageWords,
-          organizationId: organization, placeName: place.pageWords,
-          started: start.number.map { .init(month: start.selectedMonth, year: $0) },
-          title: title.pageWords, id: rowID)))
+    return await store.save(.saveRole(id, changes))
   }
 }
 

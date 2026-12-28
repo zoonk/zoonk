@@ -151,11 +151,8 @@ private struct VisitorPage: View {
       ForEach(person.experience, id: \.roles.first?.id) { place in
         PlaceRows(name: place.name, brand: place.brand?.value1, school: place.kind == .school) {
           ForEach(place.roles, id: \.id) { role in
-            PersonRole(
-              title: role.title, line: role.line, start: role.started?.value1.year,
-              end: role.ended?.value1.year, current: role.isCurrent, confirmed: role.isConfirmed,
-              shown: true, pictures: role.projects, editable: false
-            ) { picture in
+            PersonRole(role, start: role.started?.value1.year, end: role.ended?.value1.year) {
+              picture in
               if let picture { router.open(.personProject(.init(name: name, id: picture))) }
             }
           }
@@ -173,10 +170,7 @@ private struct VisitorPage: View {
           skill = .init(name: name, id: value.id)
         } label: {
           HStack {
-            PersonSkillLabel(
-              name: personSkillName(value.name, value.targetLanguage),
-              level: personSkillLevel(value.level?.rawValue, value.courseLevel?.rawValue),
-              test: value.test, lessons: value.lessons)
+            PersonSkillLabel(value)
             ForEach(value.pictures.prefix(2), id: \.id) { picture in
               ProjectImage(url: picture.imageUrl).frame(width: 36, height: 36)
             }

@@ -132,7 +132,7 @@ final class PeopleStore {
         do {
           let edit = try await prepare(userID, token)
           guard cache.session.authenticatedSession == session else { throw CancellationError() }
-          let page = try await api.clients.perform(token: token) { try await edit.send($0) }
+          let page = try await edit.send(api.clients, token: token)
           return .success(page)
         } catch let issue as PageIssue { return .failure(issue) }
       }

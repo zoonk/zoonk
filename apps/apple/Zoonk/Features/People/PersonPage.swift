@@ -154,7 +154,34 @@ struct PersonHeadline: View {
   }
 }
 
+protocol ExperienceRole {
+  var title: String { get }
+  var line: String? { get }
+  var isCurrent: Bool { get }
+  var isConfirmed: Bool { get }
+  var projects: [PeopleSchema.ProjectPicture] { get }
+}
+
+extension PeopleSchema.OwnRole: ExperienceRole {}
+extension PeopleSchema.ProfileRole: ExperienceRole {}
+
 struct PersonRole: View {
+  init(
+    _ role: some ExperienceRole, start: Int?, end: Int?, shown: Bool? = nil,
+    open: @escaping (String?) -> Void
+  ) {
+    title = role.title
+    line = role.line
+    self.start = start
+    self.end = end
+    current = role.isCurrent
+    confirmed = role.isConfirmed
+    self.shown = shown ?? true
+    pictures = role.projects
+    editable = shown != nil
+    self.open = open
+  }
+
   let title: String
   let line: String?
   let start: Int?
@@ -163,7 +190,7 @@ struct PersonRole: View {
   let confirmed: Bool
   let shown: Bool
   let pictures: [PeopleSchema.ProjectPicture]
-  var editable = true
+  let editable: Bool
   let open: (String?) -> Void
 
   var body: some View {
@@ -309,6 +336,13 @@ func personSkillLevel(_ level: String?, _ course: String?) -> String? {
 }
 
 struct PersonSkillLabel: View {
+  init(_ skill: some PageSkill) {
+    name = personSkillName(skill.name, skill.targetLanguage)
+    level = personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue)
+    test = skill.test
+    lessons = skill.lessons
+  }
+
   let name: String
   let level: String?
   let test: PeopleSchema.SkillTestPassed?

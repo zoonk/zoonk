@@ -45,11 +45,12 @@ struct APIClientFactory {
   /// `headers` go out as written.
   func makeClient(
     token: String? = nil, sendingNull keys: [String] = [], body: Data? = nil,
-    headers: HTTPFields = [:]
+    headers: HTTPFields = [:],
+    onRefusal: (@Sendable (Int, Components.Schemas._Error?) throws -> Void)? = nil
   ) -> Client {
     makeClient(
       token: token, transport: transport, sendingNull: keys, body: body,
-      extra: headers.isEmpty ? [] : [HeaderFieldsMiddleware(fields: headers)])
+      onRefusal: onRefusal, extra: headers.isEmpty ? [] : [HeaderFieldsMiddleware(fields: headers)])
   }
 
   /// Also for a write slower than the one-minute cap, such as grading an essay. `serverClock` hears
@@ -64,14 +65,17 @@ struct APIClientFactory {
 
   private func makeClient(
     token: String?, transport: any ClientTransport, sendingNull keys: [String] = [],
-    body: Data? = nil, extra: [any ClientMiddleware] = []
+    body: Data? = nil,
+    onRefusal: (@Sendable (Int, Components.Schemas._Error?) throws -> Void)? = nil,
+    extra: [any ClientMiddleware] = []
   ) -> Client {
     Client(
       serverURL: serverURL,
       configuration: .init(dateTranscoder: .iso8601WithFractionalSeconds),
       transport: transport,
       middlewares: [
-        RefusalMiddleware(failures: .shared), APIRequestMiddleware(token: token),
+        RefusalMiddleware(failures: .shared, onRefusal: onRefusal),
+        APIRequestMiddleware(token: token),
         BaseMapMiddleware(requests: baseMaps),
       ]
         + (keys.isEmpty ? [] : [ExplicitNullMiddleware(keys: keys)])

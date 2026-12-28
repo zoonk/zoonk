@@ -257,9 +257,8 @@ private struct OwnPageView: View {
           PlaceRows(name: place.name, brand: place.brand?.value1, school: place.kind == .school) {
             ForEach(place.roles, id: \.id) { role in
               PersonRole(
-                title: role.title, line: role.line, start: role.started?.value1.year,
-                end: role.ended?.value1.year, current: role.isCurrent, confirmed: role.isConfirmed,
-                shown: role.isShown, pictures: role.projects
+                role, start: role.started?.value1.year, end: role.ended?.value1.year,
+                shown: role.isShown
               ) { picture in
                 if let picture {
                   router.open(.ownProject(picture))
@@ -327,10 +326,7 @@ private struct OwnPageView: View {
           editable(.skills, skill.id, skill.isShown, name) {
             form = .skill(skill.id)
           } label: {
-            PersonSkillLabel(
-              name: name,
-              level: personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue),
-              test: skill.test, lessons: skill.lessons)
+            PersonSkillLabel(skill)
           }
         }
         add(
