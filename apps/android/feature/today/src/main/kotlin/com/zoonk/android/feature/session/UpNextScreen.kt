@@ -111,17 +111,6 @@ internal fun LessonLimitAction(
     }
 }
 
-@Composable
-internal fun PracticeInsteadButton(
-    busy: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    OutlinedButton(onClick = onClick, busy = busy, enabled = enabled) {
-        Text(stringResource(R.string.today_practice_instead))
-    }
-}
-
 private enum class StopLesson { Ready, Writing, Failed }
 
 /**
@@ -151,7 +140,6 @@ internal fun UpNextScreen(
     ResultScreen {
         val goalId = shown.goalId
         val stop = shown.stop
-        val practiceKey = stop.practiceKey
         val cap = shown.limit ?: stop.hold
         val limit = cap.takeUnless { limitLifted(it) }
         val known = viewModel.lesson?.takeIf { it.id == stop.lessonId }
@@ -197,12 +185,11 @@ internal fun UpNextScreen(
                     null
                 }
             }
-        // A practice and a test wait for questions as a fight does, each under its own name.
+        // A test waits for questions as a fight does, under its own name.
         val writingLabel =
             stringResource(
                 when {
                     waitKind != GenerationKind.ChallengeQuestions -> waitKind.label
-                    stop.kind == StopKind.Practice -> R.string.challenge_writing_practice
                     stop.kind == StopKind.Test -> R.string.challenge_writing_test
                     else -> waitKind.label
                 },
@@ -257,7 +244,7 @@ internal fun UpNextScreen(
             onClose = onClose,
             modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus },
             title = { story?.let { StoryDots(it) } },
-            actions = { if (stop.canSkip && practiceKey == null) TaskBlockMenu(skip, stop = stop) },
+            actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
             // A wait with no step of its own keeps Start in its place, disabled, so nothing moves when the stop is ready.
             bottomBar = {
                 TaskActionBar {
@@ -273,13 +260,7 @@ internal fun UpNextScreen(
                         if (limit != null) {
                             LessonLimitAction(limit, main, navigator::open, enabled = !busy)
                         }
-                        if (ready && practiceKey != null) {
-                            PracticeInsteadButton(
-                                busy = viewModel.starting == practiceKey,
-                                enabled = !busy,
-                                onClick = { viewModel.start(StopRef(goalId, practiceKey)) },
-                            )
-                        } else if (failed && stop.canSkip) {
+                        if (failed && stop.canSkip) {
                             OutlinedButton(
                                 onClick = { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
                                 enabled = !busy,

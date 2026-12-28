@@ -230,8 +230,7 @@ struct StopStageWords: View {
 }
 
 /// Up next's bar: the way back to the story it ends, then Start, or Continue once the stop began.
-/// A call offers its practice beside Start; after a write that failed, Skip and Try again share one
-/// row.
+/// After a write that failed, Skip and Try again share one row.
 struct UpNextActions: View {
   @Environment(\.studySkip) private var skip
 
@@ -241,32 +240,18 @@ struct UpNextActions: View {
   var failed = false
   /// The stop is being written: Start keeps its place, disabled, so nothing moves when it's ready.
   var isWaiting = false
-  /// A call's practice in its place, and whether it's the start on its way.
-  var instead: (isBusy: Bool, start: () -> Void)?
   let start: () -> Void
 
-  private var isStarting: Bool { isBusy || instead?.isBusy == true }
-
   var body: some View {
-    if let back, !(failed && skip != nil && instead == nil) {
+    if let back, !(failed && skip != nil) {
       StepBackButton(
         label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),
         action: back
       )
-      .disabled(isStarting)
+      .disabled(isBusy)
     }
 
-    if let instead {
-      BusyButton(isBusy: instead.isBusy, action: instead.start) {
-        Text(
-          "Practice instead", tableName: "Session",
-          comment:
-            "A button beside Start on a unit's call: starts the unit's practice in the call's place."
-        )
-      }
-      .buttonStyle(.outline)
-      .disabled(isStarting || isWaiting)
-    } else if failed, let skip {
+    if failed, let skip {
       BusyButton(isBusy: skip.isRunning, action: skip.run) {
         Text(
           "Skip", tableName: "Today",
@@ -290,7 +275,7 @@ struct UpNextActions: View {
       }
     }
     .buttonStyle(.mainAction)
-    .disabled(isWaiting || skip?.isRunning == true || instead?.isBusy == true)
+    .disabled(isWaiting || skip?.isRunning == true)
   }
 }
 

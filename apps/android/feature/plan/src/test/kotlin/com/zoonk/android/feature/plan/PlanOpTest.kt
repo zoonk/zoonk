@@ -24,8 +24,6 @@ class PlanOpTest {
                 PlanOp.RestoreAreas(listOf("Math")) to """{"kind":"restoreAreas","areas":["Math"]}""",
                 PlanOp.SkipActivities(listOf("listening")) to """{"kind":"skipActivities","activities":["listening"]}""",
                 PlanOp.RestoreActivities(listOf("speaking")) to """{"kind":"restoreActivities","activities":["speaking"]}""",
-                PlanOp.Practice("off") to """{"kind":"setPractice","amount":"off","until":null}""",
-                PlanOp.Practice("less", LocalDate.of(2026, 12, 17)) to """{"kind":"setPractice","amount":"less","until":"2026-12-17"}""",
                 PlanOp.Review(true, LocalDate.of(2026, 12, 17)) to """{"kind":"setReview","off":true,"until":"2026-12-17"}""",
                 PlanOp.MockCadence("weekly") to """{"kind":"setMockCadence","cadence":"weekly"}""",
                 PlanOp.WrittenCadence("finalWeeks") to """{"kind":"setWrittenCadence","cadence":"finalWeeks"}""",

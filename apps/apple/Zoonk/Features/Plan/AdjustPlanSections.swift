@@ -19,10 +19,10 @@ struct AdjustPlanSections<Language: View>: View {
     }
 
     let bases = plan.bases.flatMap { $0.items.isEmpty ? nil : $0 }
-    // An exam lists these rows with its own settings, beside its mock exams.
-    let hasStudyRows = goal.kind != .exam
+    // An exam lists its review with its own settings, beside its mock exams.
+    let hasReview = goal.kind != .exam
 
-    if bases != nil || hasStudyRows {
+    if bases != nil || hasReview {
       Section {
         if let bases {
           Button(action: changeBases) {
@@ -36,8 +36,7 @@ struct AdjustPlanSections<Language: View>: View {
           }
         }
 
-        if hasStudyRows {
-          PlanPracticeRow(editor: editor, plan: plan)
+        if hasReview {
           PlanReviewRow(editor: editor, plan: plan)
         }
       }

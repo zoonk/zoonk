@@ -504,7 +504,7 @@ private fun PlanWaitsForSetup(
 
 /** A plan's lessons in order, still to come: what the Plan holds once setup is done. */
 private val COMING_STOPS =
-    listOf(LineStop(LearnKind.Lesson), LineStop(LearnKind.Lesson), LineStop(LearnKind.Practice), LineStop(LearnKind.Lesson))
+    listOf(LineStop(LearnKind.Lesson), LineStop(LearnKind.Lesson), LineStop(LearnKind.Lesson), LineStop(LearnKind.Lesson))
 
 /** A phone's width, so the line sits by the title's edge on a wide window too. */
 private val COMING_LINE_WIDTH = 384.dp

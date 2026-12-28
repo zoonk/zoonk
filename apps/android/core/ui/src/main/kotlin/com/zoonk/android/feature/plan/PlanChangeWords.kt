@@ -172,15 +172,6 @@ private fun operationQuestion(op: PlanOp): String? =
             stringResource(if (op.fullCourse) R.string.plan_ask_keep_studying else R.string.plan_ask_end_at_exam)
         }
 
-        is PlanOp.Practice -> {
-            when (op.amount) {
-                "off" -> datedWords(op.until, R.string.plan_ask_practice_off, R.string.plan_ask_practice_off_until)
-                "less" -> datedWords(op.until, R.string.plan_ask_practice_less, R.string.plan_ask_practice_less_until)
-                "more" -> datedWords(op.until, R.string.plan_ask_practice_more, R.string.plan_ask_practice_more_until)
-                else -> datedWords(op.until, R.string.plan_ask_practice_usual, R.string.plan_ask_practice_usual_until)
-            }
-        }
-
         is PlanOp.Review -> {
             if (op.off) {
                 datedWords(op.until, R.string.plan_ask_review_off, R.string.plan_ask_review_off_until)
@@ -284,15 +275,6 @@ private fun operationStatement(op: PlanOp): String =
 
         is PlanOp.RestoreActivities -> {
             stringResource(R.string.plan_change_activities_back, activityList(op.activities))
-        }
-
-        is PlanOp.Practice -> {
-            when (op.amount) {
-                "off" -> datedWords(op.until, R.string.plan_change_practice_off, R.string.plan_change_practice_off_until)
-                "less" -> datedWords(op.until, R.string.plan_change_practice_less, R.string.plan_change_practice_less_until)
-                "more" -> datedWords(op.until, R.string.plan_change_practice_more, R.string.plan_change_practice_more_until)
-                else -> datedWords(op.until, R.string.plan_change_practice_usual, R.string.plan_change_practice_usual_until)
-            }
         }
 
         is PlanOp.Review -> {

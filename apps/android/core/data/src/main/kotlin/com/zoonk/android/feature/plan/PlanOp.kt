@@ -70,11 +70,6 @@ sealed interface PlanOp {
         val activities: List<String>,
     ) : PlanOp
 
-    data class Practice(
-        val amount: String,
-        val until: LocalDate? = null,
-    ) : PlanOp
-
     data class Review(
         val off: Boolean,
         val until: LocalDate?,
@@ -211,10 +206,6 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
             PlanOp.RestoreActivities(json.strings("activities"))
         }
 
-        "setPractice" -> {
-            PlanOp.Practice(json.string("amount").orEmpty(), json.string("until")?.let(LocalDate::parse))
-        }
-
         "setReview" -> {
             PlanOp.Review(json.boolean("off"), json.string("until")?.let(LocalDate::parse))
         }
@@ -314,16 +305,6 @@ fun PlanOp.toOperation(): PathPlanOperation? =
                         contractEnum(it)
                     },
                     PathPlanOperationRestoreActivities.Kind.RESTORE_ACTIVITIES,
-                ),
-            )
-        }
-
-        is PlanOp.Practice -> {
-            PathPlanOperation.PathPlanOperationSetPracticeValue(
-                PathPlanOperationSetPractice(
-                    contractEnum(amount),
-                    PathPlanOperationSetPractice.Kind.SET_PRACTICE,
-                    until?.toKotlinLocalDate(),
                 ),
             )
         }

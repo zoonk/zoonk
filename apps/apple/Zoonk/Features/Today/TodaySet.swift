@@ -308,16 +308,7 @@ struct TodayActions: View {
         .keyboardShortcut(.defaultAction)
         .disabled(busy != nil)
     } else {
-      if stop.practiceInstead != nil {
-        button(.practiceInstead) {
-          Text(
-            "Practice instead", tableName: "Today",
-            comment:
-              "A button beside Start on a unit's call: starts the unit's practice in the call's place."
-          )
-        }
-        .buttonStyle(.outline)
-      } else if stop.isLongTask, stop.canSkip {
+      if stop.isLongTask || stop.kind == .call, stop.canSkip {
         button(.skip) {
           Text(
             "Skip", tableName: "Today",

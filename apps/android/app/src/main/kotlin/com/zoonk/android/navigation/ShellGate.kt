@@ -96,7 +96,7 @@ private fun StartGoalGate(
                 stops =
                     listOf(
                         LineStop(LearnKind.Lesson),
-                        LineStop(LearnKind.Practice),
+                        LineStop(LearnKind.Lesson),
                         LineStop(LearnKind.Review),
                         LineStop(LearnKind.Challenge),
                     ),

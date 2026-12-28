@@ -329,7 +329,6 @@ internal fun ColumnScope.PlanEditorBody(
             PlanExamSettings(page, edits, drafts) { Modifier.section(it) }
         } else {
             Column(Modifier.bleed(LIST_ITEM_INSET)) {
-                PlanPractice(page, edits)
                 ListDivider()
                 PlanReview(page, edits)
             }
@@ -491,7 +490,7 @@ internal fun SaveFailedText(modifier: Modifier = Modifier) {
 }
 
 /** The rows for what comes between lessons, which say a failed save once under their list. */
-private val studyParts = listOf(PlanPart.Practice, PlanPart.Review, PlanPart.Mocks, PlanPart.Writing)
+private val studyParts = listOf(PlanPart.Review, PlanPart.Mocks, PlanPart.Writing)
 
 internal fun hasPlanChoices(page: PlanEditorState): Boolean = page.plan.state != Plan.State.FINISHED
 
@@ -518,7 +517,6 @@ private fun PlanExamSettings(
             if (page.plan.examDate != null) add { PlanExamDate(page, edits, drafts, section(PlanSection.Date)) }
             if (canChooseFocus(page.plan)) add { FocusRow(page, edits) }
             ofOne.forEach { choice -> add { key(choice.group) { ExamChoiceRow(choice, edits, choiceModifier(choice)) } } }
-            add { PlanPractice(page, edits) }
             add { PlanReview(page, edits) }
             if (page.plan.steering.mocks != null) add { PlanMockCadence(page, edits) }
             if (page.plan.writtenPractice != null) add { PlanWrittenPractice(page, edits) }
