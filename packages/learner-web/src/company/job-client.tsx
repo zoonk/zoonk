@@ -79,6 +79,22 @@ function ApplyAction({ places }: { places: readonly BrandOpeningPlace[] }) {
   );
 }
 
+/** Whose job it is, where no company's own site says so around it. */
+function JobCompanyMark() {
+  const { company } = useLearnerSite();
+
+  return (
+    company && (
+      <CompanyMark
+        className="size-11 sm:size-14"
+        color={company.color}
+        logo={company.logo}
+        name={company.name}
+      />
+    )
+  );
+}
+
 /** One of a company's jobs, the same on its own site and on zoonk.com: apply, or get ready for it. */
 export function JobClient({
   companySlug,
@@ -149,7 +165,7 @@ export function JobClient({
         actions && (
           <BottomBar
             className={isInApp ? undefined : COMPANY_BAR_CLASS}
-            note={isOpen && stop && <JobNote stop={stop} />}
+            note={isOpen && <JobNote companyName={company?.name ?? ""} job={job} stop={stop} />}
           >
             <BottomBarActions>{actions}</BottomBarActions>
           </BottomBar>
@@ -160,17 +176,7 @@ export function JobClient({
     >
       <ProfileHeader
         facts={<JobFacts job={job} />}
-        mark={
-          isInApp &&
-          company && (
-            <CompanyMark
-              className="size-11 sm:size-14"
-              color={company.color}
-              logo={company.logo}
-              name={company.name}
-            />
-          )
-        }
+        mark={isInApp && <JobCompanyMark />}
         name={job.title}
       />
       {!isOpen && <ClosedJobNote />}

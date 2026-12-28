@@ -7,7 +7,7 @@ import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { OPENS_PAGE_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
-import { ChartNoAxesColumnIcon, MailIcon, MessageCircleIcon } from "lucide-react";
+import { BriefcaseIcon, ChartNoAxesColumnIcon, MailIcon, MessageCircleIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -42,7 +42,7 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
     redirect(action);
   }
 
-  const { site, user } = consent;
+  const { isHiring, site, user } = consent;
   const brand = site.name;
   // An account just made with an emailed code has no name yet.
   const [name] = user.name.trim().split(" ");
@@ -66,6 +66,16 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
         values: { brand },
       }),
       mark: <MessageCircleIcon />,
+    },
+    {
+      label: isHiring
+        ? t({
+            description:
+              "In the list of what a company sees about someone: which of its jobs they're getting ready for.",
+            message: "The jobs you prepare for",
+          })
+        : null,
+      mark: <BriefcaseIcon />,
     },
     { label: t("Your progress here"), mark: <ChartNoAxesColumnIcon /> },
   ].filter((row) => row.label);
