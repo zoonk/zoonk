@@ -3,6 +3,7 @@ import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { type BrandDescription } from "@zoonk/ai/tasks/brands/describe-brand";
 import { findRoleBrand } from "@zoonk/ai/tasks/research/find-role-brand";
 import { db, tables } from "@zoonk/db";
+import { getPublicSuffix } from "tldts";
 import { getPublicBrandWhere } from "../../brands/directory/list-brands";
 import { companyAddress } from "../../brands/pages/address";
 import { isTrueLine } from "../../brands/pages/brand-page-claims";
@@ -78,6 +79,32 @@ export async function findWebsite({
   return reading.status === "read" ? { site: reading.site } : { domain: address.domain };
 }
 
+const PUBLIC_BODY_LABELS = new Set(["gob", "gouv", "gov", "govt", "gub", "mil"]);
+
+const PUBLIC_BODY_SUFFIXES = new Set([
+  "def.br",
+  "gc.ca",
+  "go.jp",
+  "go.kr",
+  "gv.at",
+  "jus.br",
+  "kommune.no",
+  "leg.br",
+  "lg.jp",
+  "mp.br",
+  "police.uk",
+]);
+
+/** Whether a country keeps this ending for its public bodies, so nobody there is posing as one. */
+function isPublicBody(domain: string) {
+  const suffix = getPublicSuffix(domain) ?? "";
+
+  return (
+    PUBLIC_BODY_SUFFIXES.has(suffix) ||
+    suffix.split(".").some((label) => PUBLIC_BODY_LABELS.has(label))
+  );
+}
+
 export async function canMakePage({ site, runId }: { site: BrandSite; runId: string }) {
   const { kind } = await judgeBrandSite({
     analytics: { traceId: runId },
@@ -85,7 +112,7 @@ export async function canMakePage({ site, runId }: { site: BrandSite; runId: str
     pages: site.pages,
   });
 
-  return kind === "government" || decideBrandPage(kind) === "make";
+  return kind === "government" ? isPublicBody(site.domain) : decideBrandPage(kind) === "make";
 }
 
 export type Description = BrandDescription & { language: string };
