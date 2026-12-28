@@ -5,8 +5,17 @@ import { type SkillToGrade } from "@zoonk/core/schools/marks/get-marks";
 import { type PackedGrades, unpackGrades } from "@zoonk/core/schools/marks/pack-grades";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
+import {
+  ListGroup,
+  ListRowButton,
+  ListRowContent,
+  ListRowIcon,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { CircleAlertIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 import { GradesBar } from "./grades-bar";
 import { applyMine, findFirstMissing } from "./sheet-view";
@@ -14,6 +23,30 @@ import { TermSheets } from "./term-sheets";
 import { type OpenedSheet, TermTable, focusMark } from "./term-table";
 import { useMarkSaver } from "./use-mark-saver";
 import { YearTable } from "./year-table";
+
+/** An earlier term with marks that nobody closed, and the way to it. */
+function WaitingTerm({ name, onOpen }: { name: string; onOpen: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <ListGroup>
+      <ListRowButton onClick={onOpen}>
+        <ListRowIcon>
+          <CircleAlertIcon aria-hidden="true" className="text-warning" />
+        </ListRowIcon>
+        <ListRowContent>
+          <ListRowTitle>
+            {t({
+              description: "A school term whose grades a teacher didn't close. {term} is its name.",
+              message: "{term} isn’t closed yet",
+              values: { term: name },
+            })}
+          </ListRowTitle>
+        </ListRowContent>
+      </ListRowButton>
+    </ListGroup>
+  );
+}
 
 /** The address follows the term, so a reload or a link shows the same one. */
 function rememberTerm(termKey: string): void {
@@ -51,14 +84,16 @@ export function GradeSheet({
   const nameTerm = ({ name }: (typeof terms)[number]) =>
     readName({ language: locale, languages, name });
 
+  function openTerm(key: string) {
+    setTermKey(key);
+    rememberTerm(key);
+  }
+
   const picker = (
     <NativeSelect
       aria-label={words.term}
       className="min-w-max"
-      onChange={({ target: { value } }) => {
-        setTermKey(value);
-        rememberTerm(value);
-      }}
+      onChange={({ target: { value } }) => openTerm(value)}
       size="sm"
       value={term?.key ?? WHOLE_YEAR}
     >
@@ -79,9 +114,12 @@ export function GradeSheet({
 
   const columns = grades.columns.filter((one) => one.termKey === term.key && !one.isRecovery);
   const missing = findFirstMissing({ columns, students });
+  const mayAddFirst = grades.may.changeMarks && !term.hasClosed && columns.length === 0;
+  const waiting = terms.find(({ key }) => key === grades.waitingTerm && key !== term.key);
 
   return (
     <>
+      {waiting && <WaitingTerm name={nameTerm(waiting)} onOpen={() => openTerm(waiting.key)} />}
       <TermTable {...shared} columns={columns} onOpen={setSheet} table={table} term={term} />
       <TermSheets
         columns={columns}
@@ -97,6 +135,7 @@ export function GradeSheet({
       <GradesBar
         columns={columns}
         grades={grades}
+        onAdd={mayAddFirst ? () => setSheet({ is: "add" }) : null}
         onFindMissing={missing && (() => focusMark(table.current, missing))}
         students={students}
         term={term}

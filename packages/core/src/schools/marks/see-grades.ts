@@ -13,7 +13,6 @@ import { assignmentKindSchema } from "../work/assignment-kind";
 import { toSchoolDay } from "../work/given-rows";
 import { COLUMN_KINDS, type Cell } from "./cell";
 import { cellSchema } from "./cell-schema";
-import { findTermToFinish } from "./hold-subject";
 import { judgeYear, readSavedYears, readYearAttendance, waitsForAttendance } from "./judge-year";
 import { HOMEWORK_KINDS } from "./mark-columns";
 import { listOpenTests, openTestSchema } from "./open-tests";
@@ -21,6 +20,7 @@ import { listScales } from "./paper-facts";
 import { showShown, shownSchema } from "./plan-sharing";
 import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
+import { findPapers, findTerms } from "./sheet-around";
 import { listSkillGrades } from "./skill-columns";
 import { isTermEnding } from "./term-days";
 
@@ -82,10 +82,14 @@ const gradesSchema = z.object({
     changeClosed: z.boolean(),
     changeMarks: z.boolean(),
     giveWork: z.boolean(),
-    seePapers: z.boolean(),
   }),
   /** No year ends here without attendance, and nobody took any of somebody in the class. */
   needsAttendance: z.boolean(),
+  /**
+   * What the class's report cards are, for whoever has the whole of it: some to print, or in the year's last week
+   * only what's left before it's closed. Null while there's nothing.
+   */
+  papers: z.enum(["left", "print"]).nullable(),
   /** By grade: these students' own, and the ones they earned a term in. */
   scales: z.record(z.string(), scaleSchema),
   shownTerm: z.string(),
@@ -122,6 +126,8 @@ const gradesSchema = z.object({
     }),
   ),
   timeZone: z.string(),
+  /** An earlier term with marks that nobody closed. Null for whoever can't, or when there's none. */
+  waitingTerm: z.string().nullable(),
 });
 
 export type SeenGrades = z.output<typeof gradesSchema>;
@@ -252,6 +258,8 @@ export const seeGrades = defineSchoolRead({
 
     const isOpen = year.state !== "closed";
     const mayMark = isOpen && may("change", "marks");
+    const { shown, waitingTerm } = await findTerms({ book, db, mayMark, subjectKey: subject.key });
+    const mayClose = mayMark && may("see", "results") && terms.at(-1)?.isEnding === true;
 
     const cellsOf = ({ enrollmentId }: BookStudent) =>
       Object.fromEntries(
@@ -280,7 +288,6 @@ export const seeGrades = defineSchoolRead({
         changeMarks: mayMark,
         // Asking for what's missing puts it on a student's screen.
         giveWork: mayMark && hasLessons(school.plan) && may("change", "work"),
-        seePapers: hasWholeClass(""),
       },
       needsAttendance: students.some(
         (student) =>
@@ -288,7 +295,8 @@ export const seeGrades = defineSchoolRead({
           !years.get(student.enrollmentId)?.calculated &&
           waitsForAttendance(judgeYear({ attendance, book, student })),
       ),
-      shownTerm: findTermToFinish({ book, subjectKey: subject.key })?.key ?? "",
+      papers: hasWholeClass("") ? await findPapers({ classId: book.classId, db, mayClose }) : null,
+      shownTerm: shown?.key ?? "",
       skillGrades: listSkillGrades(book),
       students: students.map((student) => {
         const saved = years
@@ -312,6 +320,7 @@ export const seeGrades = defineSchoolRead({
       subjectName: subject.name,
       terms,
       timeZone: school.timeZone,
+      waitingTerm,
     };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),

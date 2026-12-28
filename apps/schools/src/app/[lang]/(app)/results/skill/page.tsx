@@ -1,23 +1,14 @@
 import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { Face } from "@/components/class/face";
 import { getSquarePath, readMeasure, readSquare } from "@/components/results/results-path";
+import { StudentRows } from "@/components/results/student-rows";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getStudentPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import {
   getResultSkills,
   getResults,
   getStuckStudents,
 } from "@zoonk/core/schools/results/get-results";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -33,7 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t({ description: "How the whole school is doing.", message: "Results" }) };
 }
 
-/** By class and by name, with no number beside anybody: it's whom to help, never who's worst. */
 async function Students({ searchParams }: Pick<Props, "searchParams">) {
   const search = await searchParams;
   const asked = readSquare(search) ?? notFound();
@@ -68,19 +58,7 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
       {students.length > 0 ? (
         <PageSection>
           <PageSectionTitle>{t("Got half or more wrong")}</PageSectionTitle>
-          <ListGroup>
-            {students.map(({ className, initials, name, personId }) => (
-              <ListRowLink href={getStudentPath(personId)} key={personId}>
-                <ListRowLeading>
-                  <Face initials={initials} />
-                </ListRowLeading>
-                <ListRowContent>
-                  <ListRowTitle>{name}</ListRowTitle>
-                </ListRowContent>
-                <ListRowTrailing className="font-mono text-xs">{className}</ListRowTrailing>
-              </ListRowLink>
-            ))}
-          </ListGroup>
+          <StudentRows students={students} />
         </PageSection>
       ) : (
         <p className="text-muted-foreground text-sm">{t("Nobody got half or more wrong")}</p>

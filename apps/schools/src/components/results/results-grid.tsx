@@ -1,7 +1,6 @@
 "use client";
 
 import { type Results } from "@zoonk/core/schools/results/see-results";
-import { useFormatShare } from "@zoonk/learn/_utils/percent";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PenLineIcon } from "lucide-react";
@@ -19,8 +18,6 @@ function toFill(share: number): string {
 }
 
 export type GridCell = {
-  /** Beside its number, where there's room. */
-  change?: string;
   gradeKey: string;
   href: string;
   /** Nothing was answered there, and it opens on how they write. */
@@ -29,25 +26,37 @@ export type GridCell = {
   label: string;
   share: number | null;
   subjectKey: string;
+  /** Its number. Empty where too few students would be behind it. */
+  value: string;
+  /** What it was before, in gray beside it. */
+  was?: string;
 };
 
 function Square({
-  cell: { change, href, isWriting, label, share },
+  cell: { href, isWriting, label, share, value, was },
+  isWide,
   name,
 }: {
   cell: GridCell;
+  /** Words fit in it on a phone too. */
+  isWide: boolean;
   name: string;
 }) {
-  const toShare = useFormatShare();
-
   const box = (
     <span
       className="bg-muted text-foreground flex h-14 flex-col justify-end gap-x-2 rounded-lg px-1.5 py-1.5 font-mono text-xs tabular-nums forced-color-adjust-none sm:h-16 sm:flex-row sm:items-end sm:justify-start sm:px-3 sm:py-2.5"
       style={share === null ? undefined : { background: toFill(share) }}
     >
-      {share !== null && <span className="font-medium">{toShare(share)}</span>}
-      {isWriting && <PenLineIcon aria-hidden="true" className="size-4" />}
-      {change && <span className="max-sm:hidden">{change}</span>}
+      {value && <span className="font-medium">{value}</span>}
+      {was && <span className="text-foreground/65">{was}</span>}
+      {isWriting && !isWide && <PenLineIcon aria-hidden="true" className="size-4 sm:hidden" />}
+      {!value && (
+        <span
+          className={cn("text-muted-foreground line-clamp-2 font-sans", !isWide && "max-sm:hidden")}
+        >
+          {label}
+        </span>
+      )}
     </span>
   );
 
@@ -86,7 +95,9 @@ export function ResultsGrid({
 }) {
   const isFew = grades.length <= FEW_GRADES;
   const byPlace = new Map(cells.map((cell) => [`${cell.gradeKey}:${cell.subjectKey}`, cell]));
-  const columns = { gridTemplateColumns: `repeat(${grades.length}, minmax(2.5rem, 1fr))` };
+  // A few would be bars across the page, and look like how much of something is done.
+  const widest = isFew ? "14rem" : "1fr";
+  const columns = { gridTemplateColumns: `repeat(${grades.length}, minmax(2.5rem, ${widest}))` };
   const row = "sm:grid sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center sm:gap-4";
 
   return (
@@ -118,6 +129,7 @@ export function ResultsGrid({
               return cell ? (
                 <Square
                   cell={cell}
+                  isWide={isFew}
                   key={grade.key}
                   name={[say(name), say(grade.name)].join(", ")}
                 />

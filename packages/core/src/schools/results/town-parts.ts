@@ -30,6 +30,21 @@ const countCompared = (rows: readonly Counted[]) =>
 
 const idOf = ({ schoolId }: Counted) => schoolId;
 
+/**
+ * How many students some numbers are from. One is in several subjects, so of each school's grade it's the subject
+ * with the most. Null for a handful.
+ */
+export function countWhoTook(rows: readonly Counted[]): number | null {
+  const byGrade = Map.groupBy(rows, ({ gradeKey, schoolId }) => `${schoolId}:${gradeKey}`);
+
+  const students = [...byGrade.values()].reduce(
+    (sum, own) => sum + Math.max(...own.map(({ now }) => now.students)),
+    0,
+  );
+
+  return students < FEWEST_STUDENTS ? null : students;
+}
+
 function add(sides: readonly { asked: number; right: number }[]) {
   return sides.reduce(
     (sum, { asked, right }) => ({ asked: sum.asked + asked, right: sum.right + right }),

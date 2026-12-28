@@ -143,6 +143,11 @@ export const MARKS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ofClass,
   },
   seeGrades: { can: [...MARKS, "office"], canElsewhere: [...LEADS, "office"], input: ofSubject },
+  seeHasDiary: {
+    can: [...MARKS, "homeroom", "office"],
+    canElsewhere: [...LEADS, "office"],
+    input: ofClass,
+  },
   seeOwnTest: {
     can: ["student"],
     canElsewhere: [],

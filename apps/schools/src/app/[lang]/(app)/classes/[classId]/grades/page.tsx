@@ -60,13 +60,22 @@ async function Grades({ params, searchParams }: Props) {
   return (
     <ClassPage
       action={
-        seen.may.seePapers && (
+        sheet.papers && (
           <LearnLink
             className={buttonVariants({ size: "lg", variant: "outline" })}
             href={getPapersPath(classId)}
           >
-            <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-            {words?.reportCard ?? t("Print")}
+            {sheet.papers === "print" ? (
+              <>
+                <PrinterIcon aria-hidden="true" data-icon="inline-start" />
+                {words?.reportCard ?? t("Print")}
+              </>
+            ) : (
+              t({
+                description: "Over what a class still misses before its school year can be closed.",
+                message: "Before the year closes",
+              })
+            )}
           </LearnLink>
         )
       }

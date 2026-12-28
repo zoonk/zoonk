@@ -9,6 +9,7 @@ import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPlanPath, getDiaryPath } from "@/lib/school-paths";
 import { getBoardPhotos } from "@zoonk/core/schools/day/get-board-photos";
 import { getClass } from "@zoonk/core/schools/day/get-day";
+import { getHasDiary } from "@zoonk/core/schools/diary/get-diary";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { addBoards, getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -52,7 +53,9 @@ async function ClassPlans({ params }: Props) {
     schoolId: schoolClass.schoolId,
   });
 
-  const mayPrint = schoolClass.may.seeMarks && schoolClass.may.seeAttendance;
+  const mayPrint =
+    schoolClass.may.seeMarks && schoolClass.may.seeAttendance && (await getHasDiary({ classId }));
+
   const { coming, past: diary, suggested, today } = readyOrMissing(answer);
   const photos = boards.status === "ready" ? boards.data.boards : [];
 

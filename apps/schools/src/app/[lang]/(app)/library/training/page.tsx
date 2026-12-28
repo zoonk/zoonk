@@ -3,6 +3,7 @@ import { LibraryRowsSkeleton } from "@/components/library/library-home";
 import { TrainingView } from "@/components/training/training-view";
 import { canUseLibrary } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getCertificateUrl } from "@/lib/training/certificate-url";
 import { getTraining } from "@zoonk/core/schools/training/get-training";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -25,7 +26,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Courses({ schoolId }: { schoolId: string }) {
   const language = await getAppLocale();
-  return <TrainingView {...readyOrMissing(await getTraining({ language, schoolId }))} />;
+  const { certificates, courses } = readyOrMissing(await getTraining({ language, schoolId }));
+
+  return (
+    <TrainingView
+      certificates={certificates.map((one) => ({ ...one, href: getCertificateUrl(one.code) }))}
+      courses={courses}
+    />
+  );
 }
 
 export default async function TrainingPage() {

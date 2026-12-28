@@ -8,6 +8,7 @@ import {
   ListRowContent,
   ListRowDescription,
   ListRowTitle,
+  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -82,6 +83,11 @@ export function SchoolClasses({ school }: { school: SeenTownSchool }) {
                   </ListRowDescription>
                 </ListRowContent>
                 {here && <CameToday came={here} />}
+                {students === null && (
+                  <ListRowTrailing className="font-sans">
+                    {t("Too few students to say")}
+                  </ListRowTrailing>
+                )}
               </ListRow>
             ))}
         </ListGroup>

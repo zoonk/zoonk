@@ -78,26 +78,13 @@ function ColumnHead({
   );
 }
 
-/** The first column says what it is, and the ones after it have a column beside them that does. */
-function AddColumn({ isFirst, onOpen }: { isFirst: boolean; onOpen: () => void }) {
+function AddColumn({ onOpen }: { onOpen: () => void }) {
   const t = useExtracted();
-  const label = t({ description: "Adds a column to a class's marks.", message: "Add a column" });
 
-  return isFirst ? (
+  return (
     <Button
       aria-haspopup="dialog"
-      className="whitespace-nowrap"
-      onClick={onOpen}
-      size="sm"
-      variant="outline"
-    >
-      <PlusIcon aria-hidden="true" data-icon="inline-start" />
-      {label}
-    </Button>
-  ) : (
-    <Button
-      aria-haspopup="dialog"
-      aria-label={label}
+      aria-label={t({ description: "Adds a column to a class's marks.", message: "Add a column" })}
       icon={<PlusIcon aria-hidden="true" />}
       onClick={onOpen}
       size="icon-sm"
@@ -162,9 +149,19 @@ export function TermTable({
   words: Words;
 }) {
   const { may, scales } = grades;
-  const mayChangeColumns = may.changeMarks && !term.hasClosed;
+  const mayChangeColumns = may.changeMarks && !term.hasClosed && columns.length > 0;
+
   // Where each skill has its own level, there's nothing for them to add up to.
-  const hasResult = !isAllBySkill(grades) || columns.some(({ weight }) => weight > 0);
+  const addsUp = !isAllBySkill(grades) || columns.some(({ weight }) => weight > 0);
+
+  // Before the first mark there's only the class.
+  const hasResult =
+    addsUp &&
+    (columns.length > 0 ||
+      students.some(({ terms }) => {
+        const own = terms[term.key];
+        return own && (own.hasComment || own.value !== null);
+      }));
 
   /** Words take more room than a number, or than a habit's letter. */
   const isWide = ({ kind }: GradeColumn) =>
@@ -269,7 +266,7 @@ export function TermTable({
           ))}
           {mayChangeColumns && (
             <MarksHead className="w-11 ps-1 text-end font-medium">
-              <AddColumn isFirst={columns.length === 0} onOpen={() => onOpen({ is: "add" })} />
+              <AddColumn onOpen={() => onOpen({ is: "add" })} />
             </MarksHead>
           )}
           {hasResult && <MarksHead>{words.term}</MarksHead>}

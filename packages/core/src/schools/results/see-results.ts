@@ -7,7 +7,7 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { byClassName } from "../classes/class-order";
 import { nameCourses } from "../classes/name-courses";
-import { localizedSchema } from "../places/place-schema";
+import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
 import { isMarked, toShare } from "../places/scale-values";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
@@ -16,12 +16,19 @@ import { type ResultRow, countAnswers, countMarks, hasResults } from "./count-re
 import { POINT_COLUMNS, addWriting, pointsBetween } from "./read-points";
 import { FEWEST_STUDENTS, listShown } from "./small-groups";
 
+/** How a grade writes has no number beside it. */
+const NO_NUMBER = { average: null, averageBefore: null, before: null, students: null };
+
 /** The first is what a page opens with. */
 const MEASURES = ["marks", "answers"] as const;
 const measure = z.enum(MEASURES).meta({ id: "ResultsMeasure" });
 export type Measure = z.output<typeof measure>;
 
 const shareSchema = z.object({
+  /** The marks' average as the school writes it, from its worst mark to its best. Null for answers and for levels. */
+  average: z.number().nullable(),
+  /** The same the term before. */
+  averageBefore: z.number().nullable(),
   /** The term before by the same measure. Null when there's nothing to compare with. */
   before: z.number().nullable(),
   /** From 0 to 1: of the scale for marks, and of the questions for answers. Null for a handful of students. */
@@ -56,6 +63,8 @@ const resultsSchema = z.object({
   measure,
   /** What this term can be looked at by. */
   measures: z.array(measure),
+  /** By grade: what its marks are on. */
+  scales: z.record(z.string(), scaleSchema),
   subjects: z.array(namedSchema),
   termKey: z.string(),
   /** The terms that began, first to last. */
@@ -100,31 +109,42 @@ const PERCENT = 100;
 /** A whole percent, as it's shown: a finer number says more about who's in the group than about how it is. */
 const toWhole = (share: number) => Math.round(share * PERCENT) / PERCENT;
 
-/** Adds up rows that are one group, as one share of the best there could be. Null for a handful of students. */
-export function toShareOf({
-  measure: by,
-  rows,
-  rules,
-}: {
-  measure: Measure;
-  rows: readonly ResultRow[];
-  rules: YearRules;
-}): number | null {
+const TENTHS = 10;
+
+/** An average to a tenth, as finely as a mark is written and no finer. */
+export const toShownAverage = (average: number) => Math.round(average * TENTHS) / TENTHS;
+
+type Group = { measure: Measure; rows: readonly ResultRow[]; rules: YearRules };
+
+/** Rows that are one group added up, with the scale of its marks. Null for a handful of students. */
+function addUp({ rows, rules }: Pick<Group, "rows" | "rules">) {
   const [first] = rows;
   const count = rows.reduce((total, row) => total + row.count, 0);
 
-  if (!first || count === 0 || countStudents(rows) < FEWEST_STUDENTS) {
-    return null;
+  return !first || count === 0 || countStudents(rows) < FEWEST_STUDENTS
+    ? null
+    : {
+        average: rows.reduce((total, row) => total + row.sum, 0) / count,
+        scale: ruleFor({ grade: first.gradeKey, rules: rules.scales, stages: rules.stages }),
+      };
+}
+
+/** One share of the best there could be. */
+export function toShareOf({ measure: by, ...group }: Group): number | null {
+  const added = addUp(group);
+
+  if (!added || by === "answers") {
+    return added && toWhole(added.average);
   }
 
-  const average = rows.reduce((total, row) => total + row.sum, 0) / count;
-
-  if (by === "answers") {
-    return toWhole(average);
-  }
-
-  const scale = ruleFor({ grade: first.gradeKey, rules: rules.scales, stages: rules.stages });
+  const { average, scale } = added;
   return isMarked(scale) ? toWhole(toShare({ scale, value: average })) : null;
+}
+
+/** The same as a mark on the grade's own scale. Null where a number says nothing to who marks there. */
+function toAverageOf({ measure: by, ...group }: Group): number | null {
+  const added = by === "marks" ? addUp(group) : null;
+  return added?.scale?.kind === "number" ? toShownAverage(added.average) : null;
 }
 
 const keyOf = ({ gradeKey, subjectKey }: ResultRow) => `${gradeKey}:${subjectKey}`;
@@ -220,6 +240,7 @@ export async function readResults({
   const names = new Map(classes.map(({ id, name }) => [id, name]));
 
   const share = (some: readonly ResultRow[]) => toShareOf({ measure: by, rows: some, rules });
+  const average = (some: readonly ResultRow[]) => toAverageOf({ measure: by, rows: some, rules });
   const beforeOf = Map.groupBy(before, keyOf);
 
   const shown = listClasses(rows);
@@ -232,6 +253,8 @@ export async function readResults({
       return one
         ? [
             {
+              average: average(own),
+              averageBefore: average(beforeOf.get(key) ?? []),
               before: share(beforeOf.get(key) ?? []),
               gradeKey: one.gradeKey,
               share: share(own),
@@ -252,19 +275,25 @@ export async function readResults({
   const known = new Set(rules.subjects.map(({ key }) => key));
 
   return {
-    cells: [...writing.map((one) => ({ ...one, before: null, students: null })), ...squares],
+    cells: [...writing.map((one) => ({ ...one, ...NO_NUMBER })), ...squares],
     classes: rows
-      .map((row) => ({
-        before: share(
-          shownBefore.filter((one) => one.classId === row.classId && keyOf(one) === keyOf(row)),
-        ),
-        gradeKey: row.gradeKey,
-        id: row.classId,
-        name: names.get(row.classId) ?? "",
-        share: shown.includes(row) ? share([row]) : null,
-        students: shown.includes(row) ? row.people.length : null,
-        subjectKey: row.subjectKey,
-      }))
+      .map((row) => {
+        const was = shownBefore.filter(
+          (one) => one.classId === row.classId && keyOf(one) === keyOf(row),
+        );
+
+        return {
+          average: shown.includes(row) ? average([row]) : null,
+          averageBefore: average(was),
+          before: share(was),
+          gradeKey: row.gradeKey,
+          id: row.classId,
+          name: names.get(row.classId) ?? "",
+          share: shown.includes(row) ? share([row]) : null,
+          students: shown.includes(row) ? row.people.length : null,
+          subjectKey: row.subjectKey,
+        };
+      })
       .toSorted((a, b) => byClassName(a.name, b.name)),
     grades: rules.stages
       .flatMap(({ grades }) => grades)
@@ -272,6 +301,12 @@ export async function readResults({
     languages: rules.languages,
     measure: by,
     measures,
+    scales: Object.fromEntries(
+      [...present.grades].flatMap((grade) => {
+        const scale = ruleFor({ grade, rules: rules.scales, stages: rules.stages });
+        return scale ? [[grade, scale]] : [];
+      }),
+    ),
     subjects: [
       ...rules.subjects.filter(({ key }) => present.subjects.has(key)),
       // A course that's a subject goes by its title, which is read outside the school's records.

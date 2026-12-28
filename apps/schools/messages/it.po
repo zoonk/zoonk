@@ -232,6 +232,14 @@ msgctxt "CXRlIo"
 msgid "Print"
 msgstr "Stampa"
 
+#. Over what a class still misses before its school year can be closed.
+#: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
+#: src/components/marks/year-left.tsx
+#: src/components/year/year-steps.tsx
+msgctxt "b76dyk"
+msgid "Before the year closes"
+msgstr "Prima di chiudere l’anno"
+
 #. [school-need] A school that brought no list of its students yet.
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
 #: src/app/[lang]/(app)/classes/[classId]/page.tsx
@@ -276,7 +284,6 @@ msgstr "Classe"
 #: src/components/library/page-skeleton.tsx
 #: src/components/results/square-view.tsx
 #: src/components/roles/use-area-names.ts
-#: src/components/rounds/given-round.tsx
 #: src/components/search/search-dialog.tsx
 #: src/components/teaching/teaching-field.tsx
 #: src/components/today/coming-lessons.tsx
@@ -782,6 +789,29 @@ msgstr "Hanno sbagliato almeno la metà"
 msgctxt "FPnzoA"
 msgid "Nobody got half or more wrong"
 msgstr "Nessuno ha sbagliato almeno la metà"
+
+#: src/app/[lang]/(app)/results/square/page.tsx
+#: src/app/[lang]/(app)/results/town/page.tsx
+#: src/components/ask/use-answer-words.ts
+#: src/components/classes/names-field.tsx
+#: src/components/history/history-rows.tsx
+#: src/components/setup/class-doubts.tsx
+#: src/components/today/late-changes.tsx
+#: src/components/today/use-waiting-lines.ts
+#: src/components/year/next-year.tsx
+msgctxt "jWH4Ql"
+msgid "{count, plural, one {# student} other {# students}}"
+msgstr "{count, plural, one {# studente} other {# studenti}}"
+
+#. What a school's results are counted by: the questions its students got right.
+#: src/app/[lang]/(app)/results/town/page.tsx
+#: src/components/ask/use-answer-words.ts
+#: src/components/results/results-view.tsx
+#: src/components/results/square-view.tsx
+#: src/components/rounds/round-test.tsx
+msgctxt "xVAxAz"
+msgid "Questions right"
+msgstr "Risposte giuste"
 
 #. A page about one school of a town.
 #. The name of the plan that runs a school, without lessons for students.
@@ -2459,6 +2489,7 @@ msgstr "Resta"
 #: src/components/ask/use-answer-words.ts
 #: src/components/results/share-row.tsx
 #: src/components/results/use-change-text.ts
+#: src/components/town/school-classes.tsx
 msgctxt "S6WCG6"
 msgid "Too few students to say"
 msgstr "Troppo pochi studenti per dirlo"
@@ -2494,7 +2525,9 @@ msgid "This week"
 msgstr "Questa settimana"
 
 #. Since the school year began.
+#. Over a grade's average in a subject, a row for each term.
 #: src/components/ask/ask-screen.tsx
+#: src/components/results/square-view.tsx
 msgctxt "lPShsT"
 msgid "This year"
 msgstr "Quest’anno"
@@ -2660,14 +2693,6 @@ msgctxt "9P7vKf"
 msgid "Next free class"
 msgstr "Prossima ora libera"
 
-#. What a school's results are counted by: the questions its students got right.
-#: src/components/ask/use-answer-words.ts
-#: src/components/results/results-view.tsx
-#: src/components/results/square-view.tsx
-msgctxt "xVAxAz"
-msgid "Questions right"
-msgstr "Risposte giuste"
-
 #. Somebody asked if attendance is changing, and the school year just began.
 #: src/components/ask/use-answer-words.ts
 msgctxt "iPQWkE"
@@ -2733,17 +2758,6 @@ msgstr "È rimasta a {value}"
 msgctxt "2_F2DH"
 msgid "It stayed between {low} and {high}"
 msgstr "È rimasta tra {low} e {high}"
-
-#: src/components/ask/use-answer-words.ts
-#: src/components/classes/names-field.tsx
-#: src/components/history/history-rows.tsx
-#: src/components/setup/class-doubts.tsx
-#: src/components/today/late-changes.tsx
-#: src/components/today/use-waiting-lines.ts
-#: src/components/year/next-year.tsx
-msgctxt "jWH4Ql"
-msgid "{count, plural, one {# student} other {# students}}"
-msgstr "{count, plural, one {# studente} other {# studenti}}"
 
 #. How many students are away today without anybody saying why.
 #: src/components/ask/use-answer-words.ts
@@ -6942,6 +6956,12 @@ msgctxt "nextStudent"
 msgid "Next"
 msgstr "Avanti"
 
+#. A school term whose grades a teacher didn't close. {term} is its name.
+#: src/components/marks/grade-sheet.tsx
+msgctxt "zgdwQ-"
+msgid "{term} isn’t closed yet"
+msgstr "{term}: non ancora chiuso"
+
 #. Puts work a student still owes on their page. {names} is one or two first names.
 #: src/components/marks/grades-bar.tsx
 msgctxt "EXLQI7"
@@ -7000,6 +7020,12 @@ msgstr "Qualcuno sta ancora facendo una verifica."
 msgctxt "MtjqTP"
 msgid "It’s on their Today to hand in"
 msgstr "È già nella loro pagina di oggi, da consegnare"
+
+#. [button] Starts a class's sheet of grades, which is still blank.
+#: src/components/marks/grades-bar.tsx
+msgctxt "Z21R4X"
+msgid "Enter grades"
+msgstr "Inserisci voti"
 
 #. Goes to the first mark a student still owes.
 #: src/components/marks/grades-bar.tsx
@@ -7353,12 +7379,6 @@ msgstr "{count, plural, one {Decidi per # studente} other {Decidi per # studenti
 msgctxt "RTKTjr"
 msgid "Close the year"
 msgstr "Chiudi l’anno"
-
-#. Over what a class still misses before its school year can be closed.
-#: src/components/marks/year-left.tsx
-msgctxt "b76dyk"
-msgid "Before the year closes"
-msgstr "Prima di chiudere l’anno"
 
 #: src/components/marks/year-left.tsx
 msgctxt "_FtoSv"
@@ -9030,27 +9050,62 @@ msgctxt "NTFIAO"
 msgid "It’s closed. Why change it?"
 msgstr "È chiuso. Perché modificarlo?"
 
+#. Over a school's results by grade and subject, each a share with an older one in gray beside it. {term} is an earlier term, such as “2nd quarter”.
+#: src/components/results/results-view.tsx
+msgctxt "hxvpk7"
+msgid "Questions right. In gray, {term}."
+msgstr "Risposte giuste. In grigio, {term}."
+
+#. Over a school's average grades by grade and subject, each with an older one in gray beside it. {term} is an earlier term, such as “2nd quarter”.
+#: src/components/results/results-view.tsx
+msgctxt "flMUCl"
+msgid "Average grade. In gray, {term}."
+msgstr "Media dei voti. In grigio, {term}."
+
+#. Over a school's average grades by grade and subject.
+#: src/components/results/results-view.tsx
+msgctxt "XUsG0_"
+msgid "Average grade"
+msgstr "Media dei voti"
+
 #: src/components/results/results-view.tsx
 #: src/components/results/town-view.tsx
 msgctxt "u265U-"
 msgid "Counted by"
 msgstr "Cosa si conta"
 
-#. What a grade's result in a subject was the term before. A share.
-#: src/components/results/square-readout.tsx
-msgctxt "Mi_UKs"
-msgid "{share} before"
-msgstr "{share} prima"
+#. Over the students whose grade is short of the pass mark. {mark} is the mark, such as “6.0”.
+#: src/components/results/square-view.tsx
+msgctxt "28zD1O"
+msgid "Didn’t reach {mark}"
+msgstr "Non hanno raggiunto {mark}"
+
+#. Under a grade's results in a test: what each “+2” beside a school or a skill is against. {title} is the test before.
+#: src/components/results/town-square-view.tsx
+msgctxt "khJ8fj"
+msgid "+ and – compare with {title}, on the questions both asked."
+msgstr "+ e – confrontano con “{title}”, sulle domande in comune."
+
+#. Under a grade's results in the last three months: what each “+2” beside a school or a skill is against.
+#: src/components/results/town-square-view.tsx
+msgctxt "vUKN-5"
+msgid "+ and – compare with the three months before."
+msgstr "+ e – confrontano con i tre mesi precedenti."
 
 #. The schools of a town.
 #: src/components/results/town-square-view.tsx
 #: src/components/roles/use-area-names.ts
-#: src/components/rounds/given-round.tsx
 #: src/components/rounds/round-schools.tsx
 #: src/components/town/town-schools.tsx
 msgctxt "ofuGfT"
 msgid "Schools"
 msgstr "Scuole"
+
+#. Beside a school that didn't take a test its town gave.
+#: src/components/results/town-square-view.tsx
+msgctxt "6ASuta"
+msgid "Didn’t take it"
+msgstr "Non l’ha fatta"
 
 #. What a town's students answer in ordinary lessons, beside the tests it gave.
 #: src/components/results/town-view.tsx
@@ -9058,7 +9113,19 @@ msgctxt "1ooK0d"
 msgid "Every day"
 msgstr "Ogni giorno"
 
-#. A grade's result in a subject, and what it was the term before. Shares.
+#. Over a school's results by grade and subject: what the numbers are, and of how many students.
+#: src/components/results/town-view.tsx
+msgctxt "fCYkuc"
+msgid "Questions right, {count, plural, one {# student} other {# students}}"
+msgstr "Risposte giuste, {count, plural, one {# studente} other {# studenti}}"
+
+#. Over a town's results by grade and subject: what the numbers are, and of how many students in how many schools.
+#: src/components/results/town-view.tsx
+msgctxt "p9vHbe"
+msgid "Questions right, {count, plural, one {# student} other {# students}} in {schools, plural, one {# school} other {# schools}}"
+msgstr "Risposte giuste, {count, plural, one {# studente} other {# studenti}} in {schools, plural, one {# scuola} other {# scuole}}"
+
+#. A grade's result in a subject, and what it was the term before.
 #: src/components/results/use-change-text.ts
 msgctxt "Qk5MST"
 msgid "{share}, after {before}"
@@ -9571,17 +9638,29 @@ msgctxt "OiPVqi"
 msgid "{count, plural, one {# school} other {# schools}}"
 msgstr "{count, plural, one {# scuola} other {# scuole}}"
 
-#. How many are done, of how many there are.
-#: src/components/rounds/given-round.tsx
-msgctxt "7WAf__"
-msgid "{done, number} of {of, number}"
-msgstr "{done, number} su {of, number}"
-
 #. What a test for many classes is called at first. {month} is a whole month's name.
 #: src/components/rounds/new-round.tsx
 msgctxt "E2LwH9"
 msgid "{month} test"
 msgstr "Verifica di {month}"
+
+#. Over the classes that didn't give a test everyone was asked to give.
+#: src/components/rounds/round-classes.tsx
+msgctxt "A_w53E"
+msgid "Haven’t given it yet"
+msgstr "Non l’hanno ancora assegnata"
+
+#. Over the classes or schools that gave a test everyone was asked to give.
+#: src/components/rounds/round-classes.tsx
+msgctxt "WonxGX"
+msgid "Gave it"
+msgstr "L’hanno assegnata"
+
+#. Over the schools of a town that a test isn't for, or with no class of its grades.
+#: src/components/rounds/round-classes.tsx
+msgctxt "8UMNUR"
+msgid "Not taking part"
+msgstr "Non partecipano"
 
 #: src/components/rounds/round-days.tsx
 #: src/components/rounds/round-menu.tsx
@@ -14454,6 +14533,24 @@ msgctxt "6eDjAY"
 msgid "{year} is already there."
 msgstr "{year} c’è già."
 
+#. Under how many students nobody placed in a class for next year yet.
+#: src/components/year/next-year.tsx
+msgctxt "ygw0e7"
+msgid "to place"
+msgstr "da assegnare"
+
+#. Under how many students go on to the next school year. {year} is 2027.
+#: src/components/year/next-year.tsx
+msgctxt "DrhfbN"
+msgid "go on to {year}"
+msgstr "passano al {year}"
+
+#. Under how many students won't be at this school next year.
+#: src/components/year/next-year.tsx
+msgctxt "CQ9qYj"
+msgid "finish here"
+msgstr "finiscono qui"
+
 #. [create] Makes the next school year with the classes shown.
 #: src/components/year/next-year.tsx
 msgctxt "kdN-vC"
@@ -14546,23 +14643,17 @@ msgctxt "PPeWv2"
 msgid "with class"
 msgstr "con lezione"
 
-#. Over a school year's dates, terms and timetable.
 #: src/components/year/year-details.tsx
-msgctxt "DTcxmX"
-msgid "How it’s set up"
-msgstr "Com’è organizzato"
+#: src/components/year/year-sheets.tsx
+msgctxt "D6b0Au"
+msgid "Dates"
+msgstr "Date"
 
 #. Beside a holiday whose date isn't announced.
 #: src/components/year/year-details.tsx
 msgctxt "WSlITd"
 msgid "No date yet"
 msgstr "Ancora senza data"
-
-#: src/components/year/year-details.tsx
-#: src/components/year/year-sheets.tsx
-msgctxt "D6b0Au"
-msgid "Dates"
-msgstr "Date"
 
 #. A day of the school year with classes.
 #: src/components/year/year-details.tsx

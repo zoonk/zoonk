@@ -140,6 +140,7 @@ export async function seedRound(
           actorRole: giver.role ?? "",
           after: toJson({ title }),
           area: "rounds",
+          before: toJson({}),
           capability: "giveRound",
           createdAt: now,
           id: seededId(roundId, "history"),

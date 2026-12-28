@@ -2,6 +2,7 @@ import "server-only";
 import { cacheTag } from "next/cache";
 import { askSchool } from "../access/run-school-capability";
 import { getSchoolTag } from "../access/school-tags";
+import { listQuestionShares } from "./see-question-shares";
 import { type Measure, seeResults } from "./see-results";
 import { seeResultSkills, seeStuckStudents } from "./see-skills";
 import { seeTownResults } from "./see-town";
@@ -38,7 +39,11 @@ export async function getResults({
 export async function getResultSkills(asked: AskedSquare) {
   "use cache: private";
 
-  cacheTag(getSchoolTag({ area: "work", schoolId: asked.schoolId }));
+  cacheTag(
+    getSchoolTag({ area: "marks", schoolId: asked.schoolId }),
+    getSchoolTag({ area: "work", schoolId: asked.schoolId }),
+  );
+
   return askSchool(seeResultSkills, asked);
 }
 
@@ -82,4 +87,16 @@ export async function getTownSquare({
   "use cache: private";
 
   return askSchool(seeTownSquare, { gradeKey, insideId, schoolId, source, subjectKey });
+}
+
+/** By question. Empty while the test isn't over or for whoever has no results to see. */
+export async function getQuestionShares(asked: {
+  isTown: boolean;
+  roundTestId: string;
+  schoolId: string;
+}): Promise<Record<string, number>> {
+  "use cache: private";
+
+  const answer = await askSchool(listQuestionShares, asked);
+  return answer.status === "ready" ? answer.data.shares : {};
 }

@@ -18,6 +18,16 @@ const SEVEN_B = nameStudents("7B", 8);
 /** In the last of Brazil's four terms, where marks go to 10. */
 const NOW = new Date("2026-12-10T18:00:00Z");
 
+const math = (gradeKey: string) => ({
+  average: null,
+  averageBefore: null,
+  before: null,
+  gradeKey,
+  share: null,
+  students: null,
+  subjectKey: "math",
+});
+
 describe("a school's results in one picture", () => {
   let school: OneSchool;
 
@@ -77,17 +87,17 @@ describe("a school's results in one picture", () => {
       data: {
         cells: expect.arrayContaining([
           // Six at 9 and five at 7.9 is 8.5, by student and not by class.
-          { before: 0.7, gradeKey: "6", share: 0.85, students: 11, subjectKey: "math" },
-          { before: null, gradeKey: "7", share: 0.7, students: 12, subjectKey: "math" },
-          { before: null, gradeKey: "8", share: null, students: null, subjectKey: "math" },
+          { ...math("6"), average: 8.5, averageBefore: 7, before: 0.7, share: 0.85, students: 11 },
+          { ...math("7"), average: 7, share: 0.7, students: 12 },
+          math("8"),
         ]),
         classes: [
-          { before: 0.7, name: "6A", share: 0.9 },
-          { before: null, name: "6B", share: 0.79 },
+          { average: 9, averageBefore: 7, before: 0.7, name: "6A", share: 0.9 },
+          { average: 7.9, before: null, name: "6B", share: 0.79 },
           // With the grade's 70% beside it, 7B's own number would give 7A's four students away.
-          { name: "7A", share: null },
-          { name: "7B", share: null },
-          { name: "8A", share: null },
+          { average: null, name: "7A", share: null },
+          { average: null, name: "7B", share: null },
+          { average: null, name: "8A", share: null },
         ],
         measure: "marks",
         measures: ["marks"],

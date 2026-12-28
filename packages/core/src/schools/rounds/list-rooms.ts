@@ -1,7 +1,13 @@
+import { type Filter } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
+import { getFullName } from "../day/shown-name";
+import { liveRole } from "../roles/role-rules";
+
+/** A null subject is the whole class. */
+const teacherSchema = z.object({ name: z.string(), subjectKey: z.string().nullable() });
 
 const roomsSchema = z.object({
   /** Classes of the office's schools in a year that's open, with what they learn. */
@@ -12,6 +18,8 @@ const roomsSchema = z.object({
       name: z.string(),
       schoolId: z.string(),
       subjectKeys: z.array(z.string()),
+      /** Whoever teaches it now, for the office to know whom to ask. */
+      teachers: z.array(teacherSchema),
     }),
   ),
   /** The office's schools, by name. Its own alone for a school. */
@@ -31,7 +39,14 @@ export const listRoundRooms = defineSchoolList({
   }),
   name: "listRoundRooms",
   output: roomsSchema,
-  run: async ({ reach, schools }, { days, schoolId }) => {
+  run: async ({ now, reach, schools }, { days, schoolId }) => {
+    const isTeaching = {
+      ...liveRole(now),
+      role: { in: ["substitute", "teacher", "teacherAlone"] },
+    } satisfies Filter<"schoolRoles">;
+
+    const person = { columns: { calledName: true, familyName: true, givenName: true } } as const;
+
     const own = schools
       .filter(({ id, kind, parentId }) =>
         id === schoolId ? kind !== "network" : parentId === schoolId,
@@ -50,13 +65,25 @@ export const listRoundRooms = defineSchoolList({
           }),
         },
       },
-      with: { subjects: { columns: { subjectKey: true } } },
+      with: {
+        roles: { columns: {}, where: isTeaching, with: { person } },
+        subjects: {
+          columns: { subjectKey: true },
+          with: { roles: { columns: {}, where: isTeaching, with: { person } } },
+        },
+      },
     });
 
     return {
-      classes: classes.map(({ subjects, ...one }) => ({
+      classes: classes.map(({ roles, subjects, ...one }) => ({
         ...one,
         subjectKeys: subjects.map(({ subjectKey }) => subjectKey),
+        teachers: [
+          ...roles.map((role) => ({ name: getFullName(role.person), subjectKey: null })),
+          ...subjects.flatMap(({ roles: teaching, subjectKey }) =>
+            teaching.map((role) => ({ name: getFullName(role.person), subjectKey })),
+          ),
+        ],
       })),
       schools: own.map(({ id, name }) => ({ id, name })),
     };

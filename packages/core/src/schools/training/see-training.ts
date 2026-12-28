@@ -4,7 +4,6 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { toStudiedMinutes } from "../../progress/studied-minutes";
 import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
 import { getFullName } from "../day/shown-name";
@@ -141,8 +140,9 @@ export const seeTrainingLesson = defineSchoolRead({
 });
 
 /**
- * How long a school's teachers learned in the last year, or a town's by school. Of one teacher it says only
- * what they finished: never how far they are, how long a lesson took them or what they answered.
+ * The training a school's teachers finished in the last year, by person, or a town's by school. The time is what
+ * these courses took, so it adds up to what's listed. Of one teacher it says only what they finished: never how far
+ * they are, how long a lesson took them or what they answered.
  */
 export const listTrainingHours = defineSchoolList({
   area: "results",
@@ -177,39 +177,38 @@ export const listTrainingHours = defineSchoolList({
     const own = schools.filter(({ id }) => ids.includes(id));
     const since = new Date(now.getTime() - DAYS_COUNTED * MS_PER_DAY);
 
-    const lessons = await reach.trainingLessons.findMany({
-      columns: { schoolId: true, seconds: true },
-      where: { finishedAt: { gte: since }, schoolId: { in: ids } },
+    const given = await reach.certificates.findMany({
+      orderBy: { completedOn: "desc" },
+      where: { completedOn: { gte: since }, issuerId: { in: ids } },
     });
 
-    const bySchool = Map.groupBy(lessons, (lesson) => lesson.schoolId);
-
-    const given = isFromTown
-      ? []
-      : await reach.certificates.findMany({
-          orderBy: { completedOn: "desc" },
-          where: { completedOn: { gte: since }, issuerId: schoolId },
-        });
-
+    // The same ones for both, so a school and its town read one number. A student's certificate is no training.
     const people = await reach.schoolPeople.findMany({
       where: { id: { in: given.flatMap(({ holderId }) => holderId ?? []) }, trainingLessons: true },
     });
 
-    return {
-      finished: given.flatMap((row) => {
-        const person = people.find(({ id }) => id === row.holderId);
+    const finished = given.flatMap((row) => {
+      const person = people.find(({ id }) => id === row.holderId);
+      return person ? [{ person, schoolId: row.issuerId, ...toCertificate(row) }] : [];
+    });
 
-        return person
-          ? [{ ...toCertificate(row), name: getFullName(person), personId: person.id }]
-          : [];
-      }),
+    const bySchool = Map.groupBy(finished, (one) => one.schoolId);
+
+    return {
+      finished: isFromTown
+        ? []
+        : finished
+            .map(({ person, ...one }) => ({
+              ...one,
+              name: getFullName(person),
+              personId: person.id,
+            }))
+            .toSorted((a, b) => a.name.localeCompare(b.name)),
       isTown,
       schools: own
         .map(({ id, name }) => ({
           id,
-          minutes: toStudiedMinutes(
-            (bySchool.get(id) ?? []).reduce((sum, { seconds }) => sum + seconds, 0),
-          ),
+          minutes: (bySchool.get(id) ?? []).reduce((sum, { minutes }) => sum + minutes, 0),
           name,
         }))
         .filter(({ id, minutes }) => !isTown || id !== schoolId || minutes > 0)

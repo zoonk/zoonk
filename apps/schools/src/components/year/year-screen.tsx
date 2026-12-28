@@ -11,7 +11,7 @@ import { MonthsLegend, YearMonths } from "./year-months";
 import { NextYearLink, YearStep } from "./year-steps";
 import { type YearView } from "./year-view";
 
-/** A year at a glance. Grades whose year is counted apart take turns under the same squares. */
+/** A year at a glance: what it waits for, its dates, then its days. Grades whose year is counted apart take turns under the same squares. */
 export function YearScreen({
   canClose,
   hasNext,
@@ -30,6 +30,8 @@ export function YearScreen({
     calendar && (
       <div className="flex flex-col gap-9">
         <YearStep canClose={canClose} year={year} />
+        <YearDetails calendar={calendar} canChange={canChange} year={year} />
+        {!hasNext && year.isEnding && year.state !== "draft" && <NextYearLink yearId={year.id} />}
         <div className="flex flex-col gap-7">
           <GradeTabs
             groups={year.calendars.map(({ name }, index) => ({ key: String(index), name }))}
@@ -45,8 +47,6 @@ export function YearScreen({
           groups={listSpecialDays({ calendar, ownDays: year.ownDays })}
           yearId={year.id}
         />
-        {canChange && <YearDetails calendar={calendar} year={year} />}
-        {!hasNext && year.state !== "draft" && <NextYearLink yearId={year.id} />}
       </div>
     )
   );

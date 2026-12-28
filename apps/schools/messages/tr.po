@@ -232,6 +232,14 @@ msgctxt "CXRlIo"
 msgid "Print"
 msgstr "Yazdır"
 
+#. Over what a class still misses before its school year can be closed.
+#: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
+#: src/components/marks/year-left.tsx
+#: src/components/year/year-steps.tsx
+msgctxt "b76dyk"
+msgid "Before the year closes"
+msgstr "Yıl kapanmadan önce"
+
 #. [school-need] A school that brought no list of its students yet.
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
 #: src/app/[lang]/(app)/classes/[classId]/page.tsx
@@ -276,7 +284,6 @@ msgstr "Sınıf"
 #: src/components/library/page-skeleton.tsx
 #: src/components/results/square-view.tsx
 #: src/components/roles/use-area-names.ts
-#: src/components/rounds/given-round.tsx
 #: src/components/search/search-dialog.tsx
 #: src/components/teaching/teaching-field.tsx
 #: src/components/today/coming-lessons.tsx
@@ -782,6 +789,29 @@ msgstr "Yarısını ya da fazlasını yanlış yapanlar"
 msgctxt "FPnzoA"
 msgid "Nobody got half or more wrong"
 msgstr "Yarısını ya da fazlasını yanlış yapan yok"
+
+#: src/app/[lang]/(app)/results/square/page.tsx
+#: src/app/[lang]/(app)/results/town/page.tsx
+#: src/components/ask/use-answer-words.ts
+#: src/components/classes/names-field.tsx
+#: src/components/history/history-rows.tsx
+#: src/components/setup/class-doubts.tsx
+#: src/components/today/late-changes.tsx
+#: src/components/today/use-waiting-lines.ts
+#: src/components/year/next-year.tsx
+msgctxt "jWH4Ql"
+msgid "{count, plural, one {# student} other {# students}}"
+msgstr "{count, plural, other {# öğrenci}}"
+
+#. What a school's results are counted by: the questions its students got right.
+#: src/app/[lang]/(app)/results/town/page.tsx
+#: src/components/ask/use-answer-words.ts
+#: src/components/results/results-view.tsx
+#: src/components/results/square-view.tsx
+#: src/components/rounds/round-test.tsx
+msgctxt "xVAxAz"
+msgid "Questions right"
+msgstr "Doğru cevaplar"
 
 #. A page about one school of a town.
 #. The name of the plan that runs a school, without lessons for students.
@@ -2459,6 +2489,7 @@ msgstr "Kal"
 #: src/components/ask/use-answer-words.ts
 #: src/components/results/share-row.tsx
 #: src/components/results/use-change-text.ts
+#: src/components/town/school-classes.tsx
 msgctxt "S6WCG6"
 msgid "Too few students to say"
 msgstr "Bir şey söylemek için öğrenci sayısı çok az"
@@ -2494,7 +2525,9 @@ msgid "This week"
 msgstr "Bu hafta"
 
 #. Since the school year began.
+#. Over a grade's average in a subject, a row for each term.
 #: src/components/ask/ask-screen.tsx
+#: src/components/results/square-view.tsx
 msgctxt "lPShsT"
 msgid "This year"
 msgstr "Bu yıl"
@@ -2660,14 +2693,6 @@ msgctxt "9P7vKf"
 msgid "Next free class"
 msgstr "Planlanmamış ilk ders"
 
-#. What a school's results are counted by: the questions its students got right.
-#: src/components/ask/use-answer-words.ts
-#: src/components/results/results-view.tsx
-#: src/components/results/square-view.tsx
-msgctxt "xVAxAz"
-msgid "Questions right"
-msgstr "Doğru cevaplar"
-
 #. Somebody asked if attendance is changing, and the school year just began.
 #: src/components/ask/use-answer-words.ts
 msgctxt "iPQWkE"
@@ -2733,17 +2758,6 @@ msgstr "Değişmedi: {value}"
 msgctxt "2_F2DH"
 msgid "It stayed between {low} and {high}"
 msgstr "{low} ile {high} arasında kaldı"
-
-#: src/components/ask/use-answer-words.ts
-#: src/components/classes/names-field.tsx
-#: src/components/history/history-rows.tsx
-#: src/components/setup/class-doubts.tsx
-#: src/components/today/late-changes.tsx
-#: src/components/today/use-waiting-lines.ts
-#: src/components/year/next-year.tsx
-msgctxt "jWH4Ql"
-msgid "{count, plural, one {# student} other {# students}}"
-msgstr "{count, plural, other {# öğrenci}}"
 
 #. How many students are away today without anybody saying why.
 #: src/components/ask/use-answer-words.ts
@@ -6942,6 +6956,12 @@ msgctxt "nextStudent"
 msgid "Next"
 msgstr "Sonraki"
 
+#. A school term whose grades a teacher didn't close. {term} is its name.
+#: src/components/marks/grade-sheet.tsx
+msgctxt "zgdwQ-"
+msgid "{term} isn’t closed yet"
+msgstr "{term} henüz kapatılmadı"
+
 #. Puts work a student still owes on their page. {names} is one or two first names.
 #: src/components/marks/grades-bar.tsx
 msgctxt "EXLQI7"
@@ -7000,6 +7020,12 @@ msgstr "Hâlâ sınavda olan biri var."
 msgctxt "MtjqTP"
 msgid "It’s on their Today to hand in"
 msgstr "Bugün sayfalarında teslim edilecek olarak görünüyor"
+
+#. [button] Starts a class's sheet of grades, which is still blank.
+#: src/components/marks/grades-bar.tsx
+msgctxt "Z21R4X"
+msgid "Enter grades"
+msgstr "Not gir"
 
 #. Goes to the first mark a student still owes.
 #: src/components/marks/grades-bar.tsx
@@ -7353,12 +7379,6 @@ msgstr "{count, plural, one {# öğrenci için karar ver} other {# öğrenci iç
 msgctxt "RTKTjr"
 msgid "Close the year"
 msgstr "Yılı kapat"
-
-#. Over what a class still misses before its school year can be closed.
-#: src/components/marks/year-left.tsx
-msgctxt "b76dyk"
-msgid "Before the year closes"
-msgstr "Yıl kapanmadan önce"
 
 #: src/components/marks/year-left.tsx
 msgctxt "_FtoSv"
@@ -9030,27 +9050,62 @@ msgctxt "NTFIAO"
 msgid "It’s closed. Why change it?"
 msgstr "Bu kapatıldı. Neden değişsin?"
 
+#. Over a school's results by grade and subject, each a share with an older one in gray beside it. {term} is an earlier term, such as “2nd quarter”.
+#: src/components/results/results-view.tsx
+msgctxt "hxvpk7"
+msgid "Questions right. In gray, {term}."
+msgstr "Doğru cevaplar. Gri olan: {term}."
+
+#. Over a school's average grades by grade and subject, each with an older one in gray beside it. {term} is an earlier term, such as “2nd quarter”.
+#: src/components/results/results-view.tsx
+msgctxt "flMUCl"
+msgid "Average grade. In gray, {term}."
+msgstr "Not ortalaması. Gri olan: {term}."
+
+#. Over a school's average grades by grade and subject.
+#: src/components/results/results-view.tsx
+msgctxt "XUsG0_"
+msgid "Average grade"
+msgstr "Not ortalaması"
+
 #: src/components/results/results-view.tsx
 #: src/components/results/town-view.tsx
 msgctxt "u265U-"
 msgid "Counted by"
 msgstr "Neye göre sayılıyor"
 
-#. What a grade's result in a subject was the term before. A share.
-#: src/components/results/square-readout.tsx
-msgctxt "Mi_UKs"
-msgid "{share} before"
-msgstr "önceki {share}"
+#. Over the students whose grade is short of the pass mark. {mark} is the mark, such as “6.0”.
+#: src/components/results/square-view.tsx
+msgctxt "28zD1O"
+msgid "Didn’t reach {mark}"
+msgstr "{mark} notuna ulaşamayanlar"
+
+#. Under a grade's results in a test: what each “+2” beside a school or a skill is against. {title} is the test before.
+#: src/components/results/town-square-view.tsx
+msgctxt "khJ8fj"
+msgid "+ and – compare with {title}, on the questions both asked."
+msgstr "+ ve –, “{title}” ile ortak sorulara göre karşılaştırır."
+
+#. Under a grade's results in the last three months: what each “+2” beside a school or a skill is against.
+#: src/components/results/town-square-view.tsx
+msgctxt "vUKN-5"
+msgid "+ and – compare with the three months before."
+msgstr "+ ve –, önceki üç ayla karşılaştırır."
 
 #. The schools of a town.
 #: src/components/results/town-square-view.tsx
 #: src/components/roles/use-area-names.ts
-#: src/components/rounds/given-round.tsx
 #: src/components/rounds/round-schools.tsx
 #: src/components/town/town-schools.tsx
 msgctxt "ofuGfT"
 msgid "Schools"
 msgstr "Okullar"
+
+#. Beside a school that didn't take a test its town gave.
+#: src/components/results/town-square-view.tsx
+msgctxt "6ASuta"
+msgid "Didn’t take it"
+msgstr "Sınava girmedi"
 
 #. What a town's students answer in ordinary lessons, beside the tests it gave.
 #: src/components/results/town-view.tsx
@@ -9058,7 +9113,19 @@ msgctxt "1ooK0d"
 msgid "Every day"
 msgstr "Her gün"
 
-#. A grade's result in a subject, and what it was the term before. Shares.
+#. Over a school's results by grade and subject: what the numbers are, and of how many students.
+#: src/components/results/town-view.tsx
+msgctxt "fCYkuc"
+msgid "Questions right, {count, plural, one {# student} other {# students}}"
+msgstr "Doğru cevaplar, {count, plural, other {# öğrenci}}"
+
+#. Over a town's results by grade and subject: what the numbers are, and of how many students in how many schools.
+#: src/components/results/town-view.tsx
+msgctxt "p9vHbe"
+msgid "Questions right, {count, plural, one {# student} other {# students}} in {schools, plural, one {# school} other {# schools}}"
+msgstr "Doğru cevaplar, {schools, plural, other {# okulda}} {count, plural, other {# öğrenci}}"
+
+#. A grade's result in a subject, and what it was the term before.
 #: src/components/results/use-change-text.ts
 msgctxt "Qk5MST"
 msgid "{share}, after {before}"
@@ -9571,17 +9638,29 @@ msgctxt "OiPVqi"
 msgid "{count, plural, one {# school} other {# schools}}"
 msgstr "{count, plural, other {# okul}}"
 
-#. How many are done, of how many there are.
-#: src/components/rounds/given-round.tsx
-msgctxt "7WAf__"
-msgid "{done, number} of {of, number}"
-msgstr "{done, number} / {of, number}"
-
 #. What a test for many classes is called at first. {month} is a whole month's name.
 #: src/components/rounds/new-round.tsx
 msgctxt "E2LwH9"
 msgid "{month} test"
 msgstr "{month} sınavı"
+
+#. Over the classes that didn't give a test everyone was asked to give.
+#: src/components/rounds/round-classes.tsx
+msgctxt "A_w53E"
+msgid "Haven’t given it yet"
+msgstr "Henüz yapmayanlar"
+
+#. Over the classes or schools that gave a test everyone was asked to give.
+#: src/components/rounds/round-classes.tsx
+msgctxt "WonxGX"
+msgid "Gave it"
+msgstr "Yapanlar"
+
+#. Over the schools of a town that a test isn't for, or with no class of its grades.
+#: src/components/rounds/round-classes.tsx
+msgctxt "8UMNUR"
+msgid "Not taking part"
+msgstr "Katılmayanlar"
 
 #: src/components/rounds/round-days.tsx
 #: src/components/rounds/round-menu.tsx
@@ -14454,6 +14533,24 @@ msgctxt "6eDjAY"
 msgid "{year} is already there."
 msgstr "{year} zaten var."
 
+#. Under how many students nobody placed in a class for next year yet.
+#: src/components/year/next-year.tsx
+msgctxt "ygw0e7"
+msgid "to place"
+msgstr "sınıfı belli değil"
+
+#. Under how many students go on to the next school year. {year} is 2027.
+#: src/components/year/next-year.tsx
+msgctxt "DrhfbN"
+msgid "go on to {year}"
+msgstr "{year} yılına geçiyor"
+
+#. Under how many students won't be at this school next year.
+#: src/components/year/next-year.tsx
+msgctxt "CQ9qYj"
+msgid "finish here"
+msgstr "burada bitiriyor"
+
 #. [create] Makes the next school year with the classes shown.
 #: src/components/year/next-year.tsx
 msgctxt "kdN-vC"
@@ -14546,23 +14643,17 @@ msgctxt "PPeWv2"
 msgid "with class"
 msgstr "dersli"
 
-#. Over a school year's dates, terms and timetable.
 #: src/components/year/year-details.tsx
-msgctxt "DTcxmX"
-msgid "How it’s set up"
-msgstr "Yılın düzeni"
+#: src/components/year/year-sheets.tsx
+msgctxt "D6b0Au"
+msgid "Dates"
+msgstr "Tarihler"
 
 #. Beside a holiday whose date isn't announced.
 #: src/components/year/year-details.tsx
 msgctxt "WSlITd"
 msgid "No date yet"
 msgstr "Henüz tarihi belli değil"
-
-#: src/components/year/year-details.tsx
-#: src/components/year/year-sheets.tsx
-msgctxt "D6b0Au"
-msgid "Dates"
-msgstr "Tarihler"
 
 #. A day of the school year with classes.
 #: src/components/year/year-details.tsx

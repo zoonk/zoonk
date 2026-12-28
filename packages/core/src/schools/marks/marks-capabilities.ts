@@ -1,5 +1,5 @@
 import { type SchoolCapability } from "../access/define-school-capability";
-import { seeDiary, seeDiaryToPrint } from "../diary/see-diary";
+import { seeDiary, seeDiaryToPrint, seeHasDiary } from "../diary/see-diary";
 import { changeCalmTime, seeCalmTime } from "./calm-time";
 import {
   changeClosedMark,
@@ -39,6 +39,7 @@ export const MARKS_CAPABILITIES = [
   seeCouncil,
   seeDiary,
   seeDiaryToPrint,
+  seeHasDiary,
   seeGrades,
   seeOwnTest,
   seePapers,

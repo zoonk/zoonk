@@ -1,5 +1,6 @@
 import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { ComparedReadout } from "@/components/results/compared-readout";
 import {
   getResultsPath,
   getStuckPath,
@@ -7,13 +8,13 @@ import {
   readSquare,
 } from "@/components/results/results-path";
 import { getResultsTitle } from "@/components/results/results-title";
-import { SquareReadout } from "@/components/results/square-readout";
 import { SquareView } from "@/components/results/square-view";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getResultSkills, getResults } from "@zoonk/core/schools/results/get-results";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/results/square">;
@@ -25,7 +26,8 @@ async function Square({ searchParams }: Pick<Props, "searchParams">) {
   const asked = readSquare(search) ?? notFound();
   const { gradeKey, schoolId, subjectKey, termKey } = asked;
 
-  const [answer, seen, label, locale] = await Promise.all([
+  const [t, answer, seen, label, locale] = await Promise.all([
+    getExtracted(),
     getResults({ measure: readMeasure(search), schoolId, termKey }),
     getResultSkills(asked),
     getResultsTitle(),
@@ -47,18 +49,31 @@ async function Square({ searchParams }: Pick<Props, "searchParams">) {
   const grade = results.grades.find(({ key }) => key === gradeKey) ?? notFound();
   const subject = results.subjects.find(({ key }) => key === subjectKey) ?? notFound();
   const say = (name: typeof grade.name) => readName({ language: locale, languages, name });
+  const terms = results.terms.map(({ key, name }) => ({ key, name: say(name) }));
+  const at = terms.findIndex(({ key }) => key === results.termKey);
+  const scale = results.scales[gradeKey] ?? null;
 
   return (
     <PlaceChildPage
       back={{ href: getResultsPath({ measure, termKey: results.termKey }), label }}
-      readout={<SquareReadout cell={cell} />}
-      subtitle={say(grade.name)}
+      readout={<ComparedReadout before={terms[at - 1]?.name ?? ""} cell={cell} scale={scale} />}
+      subtitle={[
+        say(grade.name),
+        terms[at]?.name,
+        cell.students &&
+          t("{count, plural, one {# student} other {# students}}", { count: cell.students }),
+      ]
+        .filter(Boolean)
+        .join(" · ")}
       title={say(subject.name)}
     >
       <SquareView
         classes={results.classes.filter((one) => isHere(one))}
         languages={languages}
+        marks={measure === "marks" ? skills.marks : null}
+        scale={scale}
         skills={skills}
+        terms={terms}
         toPath={Object.fromEntries(
           skills.skills.map(({ skillId }) => [
             skillId,

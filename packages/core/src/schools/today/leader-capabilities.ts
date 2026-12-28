@@ -16,6 +16,7 @@ import { remindReader } from "../messages/remind-reader";
 import { changeNoteKinds, seeNoteSettings } from "../notes/note-settings";
 import { exportResults } from "../results/export-results";
 import { exportTownResults, listTownRows } from "../results/export-town";
+import { listQuestionShares } from "../results/see-question-shares";
 import { seeResults } from "../results/see-results";
 import { seeResultSkills, seeStuckStudents } from "../results/see-skills";
 import { seeTownResults } from "../results/see-town";
@@ -33,6 +34,7 @@ export const LEADER_CAPABILITIES = [
   endTalk,
   exportResults,
   exportTownResults,
+  listQuestionShares,
   listTownRows,
   listMySteps,
   planTalk,

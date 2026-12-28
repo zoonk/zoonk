@@ -58,8 +58,9 @@ describe("a class's marks on their way to the page", () => {
       hasHomework: false,
       hasRecovery: false,
       languages: ["en"],
-      may: { changeClosed: false, changeMarks: true, giveWork: true, seePapers: true },
+      may: { changeClosed: false, changeMarks: true, giveWork: true },
       needsAttendance: false,
+      papers: "print",
       scales: {},
       shownTerm: "1",
       skillGrades: [],
@@ -101,6 +102,7 @@ describe("a class's marks on their way to the page", () => {
       subjectName: { en: "Math" },
       terms: [term("1"), term("2")],
       timeZone: "UTC",
+      waitingTerm: null,
     };
 
     expect(unpackGrades(packGrades(grades))).toStrictEqual(grades);

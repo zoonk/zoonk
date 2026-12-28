@@ -368,7 +368,27 @@ describe("a school's year", () => {
     ]);
   });
 
-  it("makes the class a growing school doesn't have yet, and ends where the school's last stage does", async () => {
+  it("asks where the last grade of a stage goes when the school has the next one, and counts who finishes", async () => {
+    const school = await makeOneSchool({
+      classes: [
+        { grade: "EM3", name: "3ª série A", students: [["Aline", "Peixoto"]], subjects: ["math"] },
+        { grade: "6", name: "6º A", students: [["Lia", "Fontes"]], subjects: ["math"] },
+        { grade: "9", name: "9º A", students: [["Breno", "Cardim"]], subjects: ["math"] },
+      ],
+      place: "BR",
+      timeZone: "America/Sao_Paulo",
+    });
+
+    const { groups } = await ready(askSchool(seeNextYear, { yearId: school.yearId }));
+
+    expect(groups.map(({ className, newClass, to }) => [className, newClass, to])).toStrictEqual([
+      ["6º A", "7º A", "new"],
+      ["9º A", "1ª série A", "unclear"],
+      ["3ª série A", null, "leaves"],
+    ]);
+  });
+
+  it("makes the class a growing school doesn't have yet, and asks where a stage ends", async () => {
     const school = await makeOneSchool({
       classes: [
         { grade: "5", name: "5A", students: [["Ben", "Ito"]], subjects: ["math"] },
@@ -380,7 +400,7 @@ describe("a school's year", () => {
     const { groups } = await ready(askSchool(seeNextYear, { yearId }));
 
     expect(groups.map(({ newClass, to }) => [newClass, to])).toStrictEqual([
-      ["6A", "leaves"],
+      ["6A", "unclear"],
       ["8B", "new"],
     ]);
 

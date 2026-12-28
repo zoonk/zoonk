@@ -2,12 +2,14 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolList } from "../access/define-school-capability";
+import { type SchoolReach } from "../access/reach";
 import { nameCourses } from "../classes/name-courses";
 import { findPlace } from "../places/find-place";
 import { localizedSchema } from "../places/place-schema";
 import { pointSchema, toWritingPoints } from "./read-points";
 import { askedTownSchema, readTown } from "./read-town";
-import { isWhole, nameTown, partSchema, toPart, toParts } from "./town-parts";
+import { type TownSquare } from "./read-town-counts";
+import { countWhoTook, isWhole, nameTown, partSchema, toPart, toParts } from "./town-parts";
 import { EVERY_DAY } from "./town-source";
 
 const MOST_SKILLS = 40;
@@ -17,6 +19,8 @@ const nameSchema = z.object({ key: z.string(), name: localizedSchema });
 const squareSchema = partSchema.extend({
   grade: nameSchema,
   languages: z.array(z.string()),
+  /** By name: the schools a test was for that have this grade and subject, and where nobody took it. */
+  notTaken: z.array(z.string()),
   /** How they write, point by point. */
   points: z.array(pointSchema),
   /** The one it's about. Null for the whole town. */
@@ -33,10 +37,55 @@ const squareSchema = partSchema.extend({
   /** The least known first, since that's what to teach again. */
   skills: z.array(partSchema.extend({ name: z.string(), share: z.number(), skillId: z.string() })),
   source: z.string(),
+  /** How many the number is from. Null with it. */
+  students: z.int().nullable(),
   subject: nameSchema,
+  /** The test it's from, and the one before it that asked some of the same. Null for every day. */
+  test: z.object({ beforeTitle: z.string().nullable(), title: z.string() }).nullable(),
 });
 
 const NOTHING = { change: null, share: null };
+
+type Read = Awaited<ReturnType<typeof readTown>>;
+
+const findTitleBefore = ({ round, rounds }: Pick<Read, "round" | "rounds">): string | null =>
+  rounds.find(({ id }) => id === round?.beforeId)?.title ?? null;
+
+/** By name, the schools a test was for that have a class of this grade and subject, where nobody took it. */
+async function listNotTaken(
+  reach: SchoolReach,
+  {
+    inside,
+    round: { forSchoolIds },
+    square: { gradeKey, subjectKey },
+    whole,
+  }: Pick<Read, "inside"> & {
+    round: NonNullable<Read["round"]>;
+    square: TownSquare;
+    whole: Read["counted"];
+  },
+): Promise<string[]> {
+  const took = new Set(whole.map(({ schoolId }) => schoolId));
+  const isFor = (id: string) => forSchoolIds.length === 0 || forSchoolIds.includes(id);
+  const others = inside.filter(({ id }) => !took.has(id) && isFor(id));
+
+  const classes = await reach.schoolClasses.findMany({
+    columns: { schoolId: true },
+    where: {
+      gradeKeys: { arrayContains: [gradeKey] },
+      schoolId: { in: others.map(({ id }) => id) },
+      subjects: { subjectKey },
+      year: { state: "open" },
+    },
+  });
+
+  const have = new Set(classes.map(({ schoolId }) => schoolId));
+
+  return others
+    .filter(({ id }) => have.has(id))
+    .map(({ name }) => name)
+    .toSorted((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
 
 /** One grade in one subject in the whole town, or in one of its schools. Null for one too small to say. */
 export const seeTownSquare = defineSchoolList({
@@ -105,6 +154,8 @@ export const seeTownSquare = defineSchoolList({
       ...part,
       grade,
       languages,
+      notTaken:
+        round && !school ? await listNotTaken(reading.reach, { inside, round, square, whole }) : [],
       points,
       school: school ? { id: school.id, name: school.name } : null,
       schools: school
@@ -118,16 +169,21 @@ export const seeTownSquare = defineSchoolList({
             .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
       skills: [...bySkill]
         .flatMap(([skillId, rows]) => {
-          const own = school ? toParts(rows).get(school.id) : toPart(rows);
+          const known = school ? toParts(rows).get(school.id) : toPart(rows);
 
-          return skillId && own && own.share !== null
-            ? [{ ...own, name: "", share: own.share, skillId }]
+          return skillId && known && known.share !== null
+            ? [{ ...known, name: "", share: known.share, skillId }]
             : [];
         })
         .toSorted((a, b) => a.share - b.share || a.skillId.localeCompare(b.skillId))
         .slice(0, MOST_SKILLS),
       source: round?.id ?? EVERY_DAY,
+      students:
+        part.share === null
+          ? null
+          : countWhoTook(whole.filter(({ schoolId }) => !school || schoolId === school.id)),
       subject,
+      test: round && { beforeTitle: findTitleBefore(read), title: round.title },
     };
   },
 });

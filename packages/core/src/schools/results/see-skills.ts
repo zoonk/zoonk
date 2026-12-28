@@ -12,6 +12,7 @@ import { countSkills, countStudentsOfSkill } from "./count-results";
 import { POINT_COLUMNS, pointSchema, pointsBetween, toWritingPoints } from "./read-points";
 import { readResultsYear } from "./see-results";
 import { FEWEST_STUDENTS } from "./small-groups";
+import { readSquareMarks, squareMarksSchema, studentRowSchema } from "./square-marks";
 
 const square = z.strictObject({
   gradeKey: z.string().min(1),
@@ -42,6 +43,8 @@ export const seeResultSkills = defineSchoolRead({
   output: z.object({
     /** Whether this person may also see who. */
     canSeeStudents: z.boolean(),
+    /** What teachers closed there. Null while there's none, and where marks are words or levels. */
+    marks: squareMarksSchema.nullable(),
     /** How they write, point by point. */
     points: z.array(pointSchema),
     skills: z.array(
@@ -77,6 +80,17 @@ export const seeResultSkills = defineSchoolRead({
 
     return {
       canSeeStudents: may("see", "learning") && may("see", "people"),
+      marks:
+        year && term
+          ? await readSquareMarks({
+              canSeeStudents: may("see", "marks") && may("see", "people"),
+              db,
+              gradeKey,
+              subjectKey,
+              termKey: term.key,
+              year,
+            })
+          : null,
       points: toWritingPoints(written, {
         places: [findPlace({ changes: school.settings.place, code: school.place })],
       }),
@@ -107,16 +121,7 @@ export const seeStuckStudents = defineSchoolRead({
   input: square.extend({ skillId: uuidSchema() }),
   name: "seeStuckStudents",
   needsLessons: true,
-  output: z.object({
-    students: z.array(
-      z.object({
-        className: z.string(),
-        initials: z.string(),
-        name: z.string(),
-        personId: z.string(),
-      }),
-    ),
-  }),
+  output: z.object({ students: z.array(studentRowSchema) }),
   run: async ({ db, may, now, school }, { gradeKey, skillId, subjectKey, termKey }) => {
     const year = await readResultsYear({ db, now, school });
     const term = year?.terms.find(({ key }) => key === termKey) ?? year?.terms.at(-1);

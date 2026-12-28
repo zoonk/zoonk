@@ -1,5 +1,6 @@
 "use client";
 
+import { getPapersPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { closeYearAction, dropDraftAction, openYearAction } from "@/lib/year-actions";
 import {
@@ -12,10 +13,12 @@ import {
   NoticeCard,
   NoticeCardActions,
   NoticeCardContent,
+  NoticeCardDescription,
   NoticeCardTitle,
 } from "@zoonk/learn/_components/notice-card";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
   AlertDialog,
@@ -28,14 +31,44 @@ import {
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
 import { Button } from "@zoonk/ui/components/button";
+import { formatIsoDateRange } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type YearView } from "./year-view";
 
-type Year = Pick<YearView, "ends" | "id" | "name" | "state">;
+type Year = Pick<YearView, "ends" | "id" | "name" | "openClasses" | "starts" | "state">;
 
-function CloseYear({ year: { id, name } }: { year: Year }) {
+/** The classes whose marks somebody still has to close, each a tap from where that's done. */
+function OpenClasses({ classes }: { classes: Year["openClasses"] }) {
   const t = useExtracted();
+
+  return (
+    classes.length > 0 && (
+      <PageSection className="max-w-column">
+        <PageSectionTitle>
+          {t({
+            description: "Over what a class still misses before its school year can be closed.",
+            message: "Before the year closes",
+          })}
+        </PageSectionTitle>
+        <ListGroup>
+          {classes.map(({ id, name }) => (
+            <ListRowLink href={getPapersPath(id)} key={id}>
+              <ListRowContent>
+                <ListRowTitle>{name}</ListRowTitle>
+              </ListRowContent>
+            </ListRowLink>
+          ))}
+        </ListGroup>
+      </PageSection>
+    )
+  );
+}
+
+function CloseYear({ year: { ends, id, name, starts } }: { year: Year }) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const today = useIsoToday();
   const { change, pending } = useChange();
   const [asking, setAsking] = useState(false);
 
@@ -43,6 +76,9 @@ function CloseYear({ year: { id, name } }: { year: Year }) {
     <NoticeCard>
       <NoticeCardContent>
         <NoticeCardTitle>{t("{year} is over", { year: name })}</NoticeCardTitle>
+        <NoticeCardDescription>
+          {formatIsoDateRange({ end: ends, locale, start: starts, today })}
+        </NoticeCardDescription>
         <NoticeCardActions>
           <Button onClick={() => setAsking(true)} size="sm" variant="outline">
             {t({ description: "Ends a school year for good.", message: "Close the year" })}
@@ -129,7 +165,16 @@ export function YearStep({ canClose, year }: { canClose: boolean; year: Year }) 
     return <DraftYear year={year} />;
   }
 
-  return canClose && year.state === "open" && year.ends < today && <CloseYear year={year} />;
+  return (
+    canClose &&
+    year.state === "open" &&
+    year.ends < today && (
+      <>
+        <CloseYear year={year} />
+        <OpenClasses classes={year.openClasses} />
+      </>
+    )
+  );
 }
 
 export function NextYearLink({ yearId }: { yearId: string }) {

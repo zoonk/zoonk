@@ -1,18 +1,22 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
+import { byClassName } from "../classes/class-order";
 import { buildCalendar } from "../places/calendar";
 import { matchTermChoice } from "../places/open-year";
-import { type Localized, cycleSchema, localizedSchema } from "../places/place-schema";
+import { type Localized, type Stage, cycleSchema, localizedSchema } from "../places/place-schema";
 import { countTerms, getWords } from "../places/place-words";
 import { ruleFor } from "../places/rule-for";
 import { type YearRules, schoolDaySchema } from "../places/year-schema";
 import { findSchoolPlace } from "../schools/school-place";
 import { countSchoolYear } from "./count-year";
 import { pickCurrentYear } from "./current-year";
+import { isInLastTerm } from "./last-term";
 import { readYear } from "./saved-year";
 
 const stateSchema = z.enum(["draft", "open", "closed"]);
@@ -110,6 +114,30 @@ function listCalendars(rules: YearRules): z.infer<typeof calendarSchema>[] {
   });
 }
 
+/** Classes with somebody whose year has no result written down yet. */
+async function listOpenClasses({ db, id, stages }: { db: SchoolsDb; id: string; stages: Stage[] }) {
+  const isDone = { classSubjectId: { isNull: true }, closedAt: { isNotNull: true } } as const;
+
+  const order = stages.flatMap(({ grades }) => grades.map(({ key }) => key));
+  const placeOf = ({ gradeKeys: [first = ""] }: { gradeKeys: string[] }) => order.indexOf(first);
+
+  return db.query.schoolClasses
+    .findMany({
+      columns: { gradeKeys: true, id: true, name: true },
+      where: {
+        enrollments: {
+          NOT: { results: { ...isDone, termKey: { isNull: true } } },
+          endsOn: { isNull: true },
+          kind: "main",
+        },
+        yearId: id,
+      },
+    })
+    .then((classes) =>
+      classes.toSorted((a, b) => placeOf(a) - placeOf(b) || byClassName(a.name, b.name)),
+    );
+}
+
 /** A year at a glance, with what the law asks counted for each stage. */
 export const seeSchoolYear = defineSchoolRead({
   area: "classes",
@@ -124,8 +152,12 @@ export const seeSchoolYear = defineSchoolRead({
     cycle: cycleSchema,
     ends: z.string(),
     id: z.string(),
+    /** Its last term began, so what comes after it can be prepared. */
+    isEnding: z.boolean(),
     languages: z.array(z.string()),
     name: z.string(),
+    /** Once it's over: the classes whose marks nobody closed yet, for whoever sees them. */
+    openClasses: z.array(z.object({ id: z.string(), name: z.string() })),
     ownDays: z.array(schoolDaySchema),
     /** The ways this place splits a year, and the one this year uses. */
     splits: z.array(z.object({ isUsed: z.boolean(), key: z.string(), name: z.string() })),
@@ -138,18 +170,25 @@ export const seeSchoolYear = defineSchoolRead({
     /** Holidays whose date this place hasn't announced yet. */
     undated: z.array(z.object({ key: z.string(), name: localizedSchema })),
   }),
-  run: async ({ db, school, target }, { language }) => {
+  run: async ({ db, may, now, school, target }, { language }) => {
     const { id, name, rules, state } = await readYear(db, target.id);
     const place = findSchoolPlace(school);
     const used = matchTermChoice({ place, rules });
+    const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
+    const isOver = state === "open" && rules.ends < today;
 
     return {
       calendars: listCalendars(rules),
       cycle: rules.cycle,
       ends: rules.ends,
       id,
+      isEnding: isInLastTerm({ now, rules, timeZone: school.timeZone }),
       languages: rules.languages,
       name,
+      openClasses:
+        isOver && may("see", "marks")
+          ? await listOpenClasses({ db, id, stages: rules.stages })
+          : [],
       ownDays: rules.days.toSorted((a, b) => a.date.localeCompare(b.date)),
       splits: place.terms.map((choice) => ({
         isUsed: choice.key === used?.key,

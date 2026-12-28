@@ -9,6 +9,7 @@ import { asSchool } from "../../_test-utils/school-class";
 import { getPublicCertificate } from "../../certificates/get-public-certificate";
 import { loadCatalogCourse } from "../../courses/training-courses";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { ready } from "../_test-utils/test-school";
 import { changeSchool } from "../access/run-school-capability";
 import { takeRecords } from "../data/take-records";
 import { changePerson } from "../people/change-person";
@@ -246,6 +247,12 @@ describe("a teacher's own training", () => {
       },
     });
 
+    const own = await ready(world.as("principal", () => getTrainingHours({ schoolId })));
+    const finished = own.finished.reduce((sum, { minutes }) => sum + minutes, 0);
+
+    // The total is what's listed, for the school and for its town.
+    expect(own.schools).toStrictEqual([expect.objectContaining({ minutes: finished })]);
+
     const { parentId } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
 
     const town = await world.as("townOffice", () => getTrainingHours({ schoolId: parentId ?? "" }));
@@ -255,7 +262,7 @@ describe("a teacher's own training", () => {
         finished: [],
         isTown: true,
         schools: expect.arrayContaining([
-          expect.objectContaining({ id: schoolId, minutes: expect.any(Number) }),
+          expect.objectContaining({ id: schoolId, minutes: finished }),
           expect.objectContaining({ id: world.sibling.schoolId, minutes: 0 }),
         ]),
       },
@@ -267,7 +274,7 @@ describe("a teacher's own training", () => {
     await expect(
       world.as("townOffice", () => getTrainingHours({ schoolId })),
     ).resolves.toMatchObject({
-      data: { finished: [], schools: [{ id: schoolId, minutes: expect.any(Number) }] },
+      data: { finished: [], schools: [{ id: schoolId, minutes: finished }] },
     });
   });
 

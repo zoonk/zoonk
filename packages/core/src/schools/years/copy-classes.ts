@@ -80,7 +80,13 @@ function listNewClasses({
       getNextGrade({ grade: group.gradeKey, stages: rules.stages }) ?? refuse("wrongGrade");
 
     const name =
-      nameNextClass({ from: from.name, grade: group.gradeKey, next, taken }) ?? refuse("nameTaken");
+      nameNextClass({
+        from: from.name,
+        grade: group.gradeKey,
+        next,
+        stages: rules.stages,
+        taken,
+      }) ?? refuse("nameTaken");
 
     taken.add(name);
 
