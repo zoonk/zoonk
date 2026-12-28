@@ -4,6 +4,7 @@ import { getNextIntlOptions } from "@zoonk/i18n/next-intl-options";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { BUILD_ADAPTER_PATH, SENTRY_BUILD_OPTIONS } from "@zoonk/utils/build-options";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -15,6 +16,7 @@ writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV ===
 const isE2E = process.env.E2E_TESTING === "true";
 
 const nextConfig: NextConfig = {
+  adapterPath: BUILD_ADAPTER_PATH,
   cacheComponents: true,
   distDir: isE2E ? ".next-e2e" : ".next",
   // The build writes the API's address into the code, so tests build with their stand-in's.
@@ -39,6 +41,8 @@ const nextConfig: NextConfig = {
   ],
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   partialPrefetching: true,
+  // Sentry runs only on the server here, so nothing would read the browser's source maps.
+  productionBrowserSourceMaps: false,
   reactCompiler: true,
   rewrites: async () => ({
     afterFiles: [],
@@ -56,9 +60,6 @@ const withNextIntl = createNextIntlPlugin(
 const withMDX = createMDX();
 
 export default withSentryConfig(withNextIntl(withMDX(nextConfig)), {
-  bundleSizeOptimizations: { excludeDebugStatements: true },
-  deterministicPrerenders: true,
-  org: "zoonk",
+  ...SENTRY_BUILD_OPTIONS,
   project: "zoonk-brands",
-  silent: true,
 });
