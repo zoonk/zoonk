@@ -5,6 +5,7 @@ import coil3.ImageLoader
 import coil3.annotation.ExperimentalCoilApi
 import coil3.memory.MemoryCache
 import coil3.network.CacheStrategy
+import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.network.NetworkHeaders
 import coil3.network.NetworkRequest
 import coil3.network.NetworkResponse
@@ -93,6 +94,7 @@ fun imageLoader(
                 OkHttpNetworkFetcherFactory(
                     callFactory = { http.newBuilder().build() },
                     cacheStrategy = { KeepPicturesOnly },
+                    concurrentRequestStrategy = { DeDupeConcurrentRequestStrategy() },
                 ),
             )
         }.build()
