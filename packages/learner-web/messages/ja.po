@@ -1273,7 +1273,7 @@ msgid "Plus"
 msgstr "Plus"
 
 #: src/components/account/user-dropdown-menu.tsx
-#: src/frame/learn-sidebar-learner.tsx
+#: src/frame/learner-sections.tsx
 msgctxt "H3eDAS"
 msgid "Statistics"
 msgstr "統計"
@@ -1450,7 +1450,7 @@ msgid "Writing practice"
 msgstr "文章を書く練習"
 
 #: src/exam/exam-page.tsx
-#: src/frame/learn-sidebar-learner.tsx
+#: src/frame/learner-sections.tsx
 #: src/mock/mock-chooser-page.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
@@ -1512,41 +1512,6 @@ msgid "New goal"
 msgstr "新しい目標"
 
 #: src/frame/learn-sidebar-learner.tsx
-#: src/mistakes/mistakes-page.tsx
-msgctxt "g3GlDw"
-msgid "Mistakes notebook"
-msgstr "間違いノート"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/mind-maps/mind-map-study-page.tsx
-msgctxt "Z9Sg5E"
-msgid "Mind maps"
-msgstr "マインドマップ"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/mock/mock-page.tsx
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "模試"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/speaking/speaking-page.tsx
-msgctxt "ONqlu6"
-msgid "Speaking"
-msgstr "スピーキング"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/your-lessons/lessons-page.tsx
-msgctxt "cSY-ZN"
-msgid "Your lessons"
-msgstr "レッスン一覧"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "学習"
-
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "メニュー"
@@ -1585,6 +1550,41 @@ msgstr "レベル{level}"
 msgctxt "zF7Cth"
 msgid "Guest"
 msgstr "ゲスト"
+
+#: src/frame/learner-sections.tsx
+#: src/mistakes/mistakes-page.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr "間違いノート"
+
+#: src/frame/learner-sections.tsx
+#: src/mind-maps/mind-map-study-page.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "マインドマップ"
+
+#: src/frame/learner-sections.tsx
+#: src/mock/mock-page.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "模試"
+
+#: src/frame/learner-sections.tsx
+#: src/speaking/speaking-page.tsx
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "スピーキング"
+
+#: src/frame/learner-sections.tsx
+#: src/your-lessons/lessons-page.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "レッスン一覧"
+
+#: src/frame/learner-sections.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "学習"
 
 #: src/frame/stats-pages.ts
 msgctxt "y1Qr81"

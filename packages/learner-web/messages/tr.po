@@ -1273,7 +1273,7 @@ msgid "Plus"
 msgstr "Plus"
 
 #: src/components/account/user-dropdown-menu.tsx
-#: src/frame/learn-sidebar-learner.tsx
+#: src/frame/learner-sections.tsx
 msgctxt "H3eDAS"
 msgid "Statistics"
 msgstr "İstatistikler"
@@ -1450,7 +1450,7 @@ msgid "Writing practice"
 msgstr "Yazma alıştırması"
 
 #: src/exam/exam-page.tsx
-#: src/frame/learn-sidebar-learner.tsx
+#: src/frame/learner-sections.tsx
 #: src/mock/mock-chooser-page.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
@@ -1512,41 +1512,6 @@ msgid "New goal"
 msgstr "Yeni hedef"
 
 #: src/frame/learn-sidebar-learner.tsx
-#: src/mistakes/mistakes-page.tsx
-msgctxt "g3GlDw"
-msgid "Mistakes notebook"
-msgstr "Yanlış defteri"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/mind-maps/mind-map-study-page.tsx
-msgctxt "Z9Sg5E"
-msgid "Mind maps"
-msgstr "Zihin haritaları"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/mock/mock-page.tsx
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "Deneme sınavı"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/speaking/speaking-page.tsx
-msgctxt "ONqlu6"
-msgid "Speaking"
-msgstr "Konuşma"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/your-lessons/lessons-page.tsx
-msgctxt "cSY-ZN"
-msgid "Your lessons"
-msgstr "Derslerin"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "Çalışma"
-
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menü"
@@ -1585,6 +1550,41 @@ msgstr "Seviye {level}"
 msgctxt "zF7Cth"
 msgid "Guest"
 msgstr "Misafir"
+
+#: src/frame/learner-sections.tsx
+#: src/mistakes/mistakes-page.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr "Yanlış defteri"
+
+#: src/frame/learner-sections.tsx
+#: src/mind-maps/mind-map-study-page.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "Zihin haritaları"
+
+#: src/frame/learner-sections.tsx
+#: src/mock/mock-page.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Deneme sınavı"
+
+#: src/frame/learner-sections.tsx
+#: src/speaking/speaking-page.tsx
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "Konuşma"
+
+#: src/frame/learner-sections.tsx
+#: src/your-lessons/lessons-page.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Derslerin"
+
+#: src/frame/learner-sections.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "Çalışma"
 
 #: src/frame/stats-pages.ts
 msgctxt "y1Qr81"

@@ -1324,7 +1324,7 @@ msgctxt "fnihsY"
 msgid "Leave"
 msgstr "Çık"
 
-#: src/_components/task-header-menu.tsx
+#: src/_components/task-header-menu-button.tsx
 msgctxt "y7b8vA"
 msgid "Screen options"
 msgstr "Ekran seçenekleri"
