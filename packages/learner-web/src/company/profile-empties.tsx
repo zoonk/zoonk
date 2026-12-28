@@ -22,18 +22,22 @@ export function NoCourses() {
   );
 }
 
-/** `name` is the company or the product someone can follow to hear of the first one. */
-export function NoJobs({ name }: { name: string }) {
+/**
+ * `name` is the company or the product someone can follow to hear of the first one, unless there's
+ * something to open now: `action`, the jobs of the company that makes the product.
+ */
+export function NoJobs({ action, name }: { action?: React.ReactNode; name: string }) {
   const t = useExtracted();
 
   return (
-    <ProfileEmpty icon={BriefcaseIcon} title={t("No jobs here yet")}>
-      {t({
-        description:
-          "Under “No jobs here yet”, on the page of a company or a product, which has a Follow button. {name} is its name.",
-        message: "Follow {name} to hear about the next one.",
-        values: { name },
-      })}
+    <ProfileEmpty action={action} icon={BriefcaseIcon} title={t("No jobs here yet")}>
+      {!action &&
+        t({
+          description:
+            "Under “No jobs here yet”, on the page of a company or a product, which has a Follow button. {name} is its name.",
+          message: "Follow {name} to hear about the next one.",
+          values: { name },
+        })}
     </ProfileEmpty>
   );
 }
