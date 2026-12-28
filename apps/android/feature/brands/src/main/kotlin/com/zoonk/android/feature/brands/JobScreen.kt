@@ -180,7 +180,7 @@ private fun JobActions(
     plan: CompanyPlanViewModel,
     onApply: (BrandOpeningPlace) -> Unit,
     navigate: (AppRoute) -> Unit,
-    main: Modifier,
+    modifier: Modifier,
 ) {
     val only = job.places.singleOrNull()
     val ready = stringResource(R.string.brands_job_ready)
@@ -192,9 +192,9 @@ private fun JobActions(
     }
     val hasFirstStep = plan.stop == CompanyPlanStop.Subscribe || plan.stop.needsAccount
     if (only != null || plan.isStarting || hasFirstStep) {
-        CompanyPlanAction(plan, ready, navigate, main)
+        CompanyPlanAction(plan, ready, navigate, modifier)
     } else {
-        PlacesMenu(job, onPick = { plan.start(place = it.slug) }, main) { open ->
+        PlacesMenu(job, onPick = { plan.start(place = it.slug) }, modifier) { open ->
             Button(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(ready) }
         }
     }
