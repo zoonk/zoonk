@@ -22,6 +22,17 @@ export type PageWriter = { tx: TransactionClient; userId: string };
 
 type Write = (writer: PageWriter) => Promise<PageWrite>;
 
+/** Takes back whatever a write did before it found out it can't be done. */
+class RefusedWriteError extends Error {
+  readonly refusal: Exclude<PageWrite, { status: "saved" }>;
+
+  constructor(refusal: Exclude<PageWrite, { status: "saved" }>) {
+    super(`The page refused a write: ${refusal.status}`);
+    this.name = "RefusedWriteError";
+    this.refusal = refusal;
+  }
+}
+
 /** Takes the write back: a public page would have shown words nothing checked. */
 class UncheckedWordsError extends Error {
   readonly words: PageWord[];
@@ -59,11 +70,13 @@ async function runWrite({
     await lockLearner(tx, { userId });
     const result = await write({ tx, userId });
 
-    if (result.status !== "saved" || !result.shows) {
-      return result;
+    if (result.status !== "saved") {
+      throw new RefusedWriteError(result);
     }
 
-    const unchecked = result.shows.filter((word) => word.text && !checked.has(getKey(word)));
+    const unchecked = (result.shows ?? []).filter(
+      (word) => word.text && !checked.has(getKey(word)),
+    );
 
     if (unchecked.length > 0 && (await isPublic({ tx, userId }))) {
       throw new UncheckedWordsError(unchecked);
@@ -91,6 +104,10 @@ async function writeChecked({
   try {
     return await runWrite({ checked, userId, write });
   } catch (error) {
+    if (error instanceof RefusedWriteError) {
+      return error.refusal;
+    }
+
     if (!(error instanceof UncheckedWordsError) || checks === MAX_CHECKS) {
       throw error;
     }

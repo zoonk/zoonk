@@ -158,6 +158,17 @@ describe("one's own page", () => {
 
     expect(new Set(refused.map(({ status }) => status))).toStrictEqual(new Set(["notFound"]));
 
+    const mine = await certificateFixture({ userId: other.id });
+
+    await expect(
+      addPageProject({ ...PROJECT, id: projectId, skillIds: [mine.id], title: "Theirs" }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    // A refused write leaves nothing it had started.
+    await expect(
+      db.query.profileSkills.findFirst({ where: { id: mine.id } }),
+    ).resolves.toBeUndefined();
+
     const removed = changeOf(await removePageRow({ id: roleId, section: "roles" }));
 
     expect(removed.changed).toBe(false);
