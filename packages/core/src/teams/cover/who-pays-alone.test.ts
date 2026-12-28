@@ -370,7 +370,9 @@ describe("who pays for what somebody learns alone", () => {
 
   it("each run of a lesson of ours, so one that failed never stops the next company", async () => {
     const lesson = await companyLesson({ organizationId: null, written: false });
-    const [first, second] = await Promise.all([coveredLearner(), coveredLearner()]);
+
+    const company = await payingTeam({ limit: 1 });
+    const [first, second] = await Promise.all([coveredLearner({ company }), coveredLearner()]);
 
     const write = async ({ user }: { user: { id: string } }) => {
       await askForLesson({ lessonId: lesson.id, userId: user.id });
@@ -388,6 +390,14 @@ describe("who pays for what somebody learns alone", () => {
     const again = await holdLessonWriting({ lessonId: lesson.id, userId: first.user.id });
 
     expect(again).not.toBe(failed);
+
+    // Written once more after the month filled, it's on nobody's bill.
+    await settleHold(again ?? "");
+    await fillMonth(first.organizationId);
+
+    await expect(
+      holdLessonWriting({ lessonId: lesson.id, userId: first.user.id }),
+    ).resolves.toBeNull();
 
     const written = await write(second);
 

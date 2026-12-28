@@ -1,12 +1,13 @@
 import "server-only";
 import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import {
-  holdOwnAgain,
   isPaidStart,
   listAskedLessonHolds,
+  listOwnAsks,
 } from "../../entitlements/_utils/admit-cover";
 import { findLessonSponsor } from "../../entitlements/_utils/find-sponsor";
 import { findPlus } from "../../plus/find-plus";
+import { holdOwnLearning } from "../../teams/cover/hold-own-learning";
 import { LESSON_HOLD_MICROS } from "./_utils/bill-amounts";
 import { findHold, placeHolds } from "./holds";
 
@@ -33,21 +34,23 @@ async function holdOwnLesson(
     matching.usageRecords({ kind: "lessonStart", targetId: lessonId, userId }),
   );
 
-  const started = await isPaidStart(tx, { lessonId, organizationId, userId });
-
-  if (asked > 0 && !started) {
+  if (asked > 0 && !(await isPaidStart(tx, { lessonId, organizationId, userId }))) {
     return null;
   }
 
-  const held = await holdOwnAgain(tx, {
-    costMicros: LESSON_HOLD_MICROS,
+  // A full month has no room for it, whoever admitted it before: it's written all the same, on Zoonk's.
+  const held = await holdOwnLearning(tx, {
+    asks: listOwnAsks({
+      costMicros: LESSON_HOLD_MICROS,
+      generated: true,
+      kind: "lessonStart",
+      targetId: lessonId,
+    }),
     goalId,
     kind: "lessonStart",
     lessonId,
     now,
     organizationId,
-    started,
-    targetId: lessonId,
     userId,
   });
 
