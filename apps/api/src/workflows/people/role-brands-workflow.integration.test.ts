@@ -19,36 +19,43 @@ vi.mock("@zoonk/ai/tasks/brands/brand-site-kind", () => ({
 vi.mock("@zoonk/ai/tasks/brands/search-brand-site", () => ({ searchBrandSite: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/brands/describe-brand", () => ({
-  describeBrand: vi.fn(async () =>
-    taskResult({ line: "An art school for adults.", name: "Harbor School" }),
-  ),
+  describeBrand: vi.fn(async ({ domain }: { domain: string }) => {
+    if (domain.startsWith("unavailable-")) {
+      throw new Error("Unavailable");
+    }
+
+    return taskResult({ line: "An art school for adults.", name: "Harbor School" });
+  }),
 }));
 
 vi.mock("@zoonk/core/follow-ups/follow-up-starter", () => ({ startFollowUps: vi.fn() }));
 
 describe(startRoleBrands, () => {
-  it("links a government school by its website in a batch that also has an ambiguous employer", async () => {
+  it("links a government school and caches an ambiguous employer but not a failed description", async () => {
     const { id: userId } = await userFixture();
     const domain = `harbor-${randomUUID()}.org`;
     const school = randomUUID();
     const employer = randomUUID();
+    const failed = randomUUID();
     const common = { isCurrent: true, isShown: true, title: "Private title", userId };
 
     await db.insert(tables.profileRoles).values([
       { ...common, kind: "school", lookupKey: school, placeName: "Harbor" },
+      { ...common, kind: "work", lookupKey: failed, placeName: "West Harbor" },
       { ...common, kind: "work", lookupKey: employer, placeName: "Central Hospital" },
     ]);
 
     const site = "Harbor School teaches drawing and painting in evening classes for adults. ";
     servePage(`<title>Harbor School</title><p>${site.repeat(8)}</p>`, "text/html");
 
-    vi.mocked(findRoleBrand).mockImplementation(async ({ kind }) =>
-      taskResult({ website: kind === "school" ? `https://${domain}` : null }),
-    );
+    vi.mocked(findRoleBrand).mockImplementation(async ({ kind, name }) => {
+      const website = name === "West Harbor" ? `https://unavailable-${domain}` : null;
+      return taskResult({ website: kind === "school" ? `https://${domain}` : website });
+    });
 
     const run = await startRoleBrands({
       id: randomUUID(),
-      input: { city: null, country: null, keys: [school, employer] },
+      input: { city: null, country: null, keys: [school, employer, failed] },
       key: randomUUID(),
       kind: "findRoleBrands",
       revision: 1,
@@ -72,7 +79,14 @@ describe(startRoleBrands, () => {
     expect(roles).toMatchObject([
       { lookupKey: null, organizationId: null, placeName: "Central Hospital" },
       { lookupKey: null, organizationId: place.id, placeName: "Harbor" },
+      { lookupKey: null, organizationId: null, placeName: "West Harbor" },
     ]);
+
+    const cached = await db.query.brandLookups.findMany({
+      where: { key: { in: [failed, employer] } },
+    });
+
+    expect(cached).toMatchObject([{ key: employer, organizationId: null }]);
 
     expect(findRoleBrand).toHaveBeenCalledWith({
       analytics: { contentScope: "personal", traceId: run },

@@ -78,6 +78,10 @@ async function makeBrandIfFound({ runId, site }: { runId: string; site: Reading[
 async function resolveWebsite({ key, runId }: Lookup, { city, country }: Request["input"]) {
   const result = await findWebsiteStep({ city, country, key, runId });
 
+  if ("cancelled" in result) {
+    return;
+  }
+
   const site = "domain" in result ? await searchStep({ domain: result.domain, runId }) : null;
 
   const organizationId =
@@ -98,10 +102,14 @@ async function findOne(lookup: Lookup, { input, userId }: Request) {
   }
 
   const [result] = await settle("findRoleBrand", [resolveWebsite(lookup, input)] as const);
-  const organizationId = result.status === "fulfilled" ? result.value : null;
+  const organizationId = result.status === "fulfilled" ? result.value : undefined;
 
   await deliverCourseContent(
-    finishLookupStep({ ...lookup, failed: result.status === "rejected", organizationId }),
+    finishLookupStep({
+      ...lookup,
+      failed: organizationId === undefined,
+      organizationId: organizationId ?? null,
+    }),
   );
 }
 
