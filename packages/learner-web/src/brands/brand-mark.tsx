@@ -7,12 +7,12 @@ export function BrandMark({
   brand,
   className,
 }: {
-  brand: Pick<BrandSummary, "color" | "kind" | "logo" | "name">;
+  brand: Pick<BrandSummary, "color" | "isClaimed" | "logo" | "name">;
   className?: string;
 }) {
   return (
     <CompanyMark
-      className={cn(brand.kind === "zoonk" && "bg-muted text-foreground", className)}
+      className={cn(!brand.isClaimed && "bg-muted text-foreground", className)}
       color={brand.color}
       logo={brand.logo}
       name={brand.name}

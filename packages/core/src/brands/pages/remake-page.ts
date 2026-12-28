@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";

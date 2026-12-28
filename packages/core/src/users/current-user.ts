@@ -7,7 +7,7 @@ import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
-import { getUserSessionCacheTag } from "../cache/tags";
+import { getPersonCacheTag, getPersonNameCacheTag, getUserSessionCacheTag } from "../cache/tags";
 import { getSession } from "./get-session";
 
 async function findCurrentUser(userId: string) {
@@ -97,7 +97,11 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
     return null;
   }
 
-  revalidateCacheTags([getUserSessionCacheTag(user.id)]);
+  revalidateCacheTags([
+    getUserSessionCacheTag(user.id),
+    getPersonCacheTag(user.id),
+    ...(user.username ? [getPersonNameCacheTag(user.username)] : []),
+  ]);
 
   return user;
 }

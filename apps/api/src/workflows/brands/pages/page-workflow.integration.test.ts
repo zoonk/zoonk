@@ -361,20 +361,20 @@ describe("Reading a company's website", () => {
 
     const place = { language: "en", organizationId };
 
-    const showsShelves = (titles: string[]) =>
+    const showsTopics = (names: string[]) =>
       vi.waitFor(
         async () => {
-          const { shelves } = await getAcademy(place);
+          const { topics } = await getAcademy(place);
 
-          expect(shelves.map((shelf) => shelf.title)).toStrictEqual(titles);
+          expect(topics.map((topic) => topic.name)).toStrictEqual(names);
         },
         { timeout: START_TIMEOUT_MS },
       );
 
     // One group is up while another is still being checked.
-    await showsShelves(["Potters"]);
+    await showsTopics(["Potters"]);
     teachers.resolve(null);
-    await showsShelves(["Potters", "Teachers"]);
+    await showsTopics(["Potters", "Teachers"]);
 
     await expect(getSitePage(place)).resolves.toMatchObject({
       example: ACADEMY.example,

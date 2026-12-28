@@ -1,6 +1,6 @@
 "use client";
 
-import { type Academy } from "@zoonk/core/brands/academy/get-academy";
+import { type AcademyCourse } from "@zoonk/core/brands/academy/get-academy";
 import { WantLabel } from "@zoonk/learn/company/want-label";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -11,12 +11,18 @@ import { useExtracted } from "next-intl";
 
 const COURSES_SHOWN = 3;
 
+type Shelf = {
+  courses: readonly Pick<AcademyCourse, "id" | "imageUrl" | "title">[];
+  id: string;
+  title: string | null;
+};
+
 function PreviewShelf({
   color,
   shelf: { courses, title },
 }: {
   color: string | null;
-  shelf: Pick<Academy["shelves"][number], "courses" | "title">;
+  shelf: Pick<Shelf, "courses" | "title">;
 }) {
   return (
     <span className="flex w-full flex-col gap-3">
@@ -53,7 +59,7 @@ export function PagePreview({
   logo: string | null;
   /** The company's, which its mark is made from. */
   name: string;
-  shelves: Academy["shelves"];
+  shelves: readonly Shelf[];
   title: string;
 }) {
   const t = useExtracted();

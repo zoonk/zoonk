@@ -10,7 +10,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture, milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
-import { brandFixture } from "@zoonk/testing/fixtures/products";
+import { brandFixture, followFixture } from "@zoonk/testing/fixtures/products";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -173,14 +173,12 @@ describe(exportCurrentUserData, () => {
 
     const followedAt = new Date("2026-12-01T10:00:00.000Z");
 
-    await db
-      .insert(tables.brandPeople)
-      .values({
-        followAgreedAt: followedAt,
-        followedAt,
-        organizationId: company.id,
-        userId: user.id,
-      });
+    await Promise.all([
+      db
+        .insert(tables.brandPeople)
+        .values({ followAgreedAt: followedAt, organizationId: company.id, userId: user.id }),
+      followFixture({ followedAt, organizationId: company.id, userId: user.id }),
+    ]);
 
     mockSession(user.id);
 
@@ -189,10 +187,10 @@ describe(exportCurrentUserData, () => {
         {
           consentedAt: null,
           followAgreedAt: followedAt,
-          followedAt,
           organization: { name: "Harbor Kayaks", slug: company.slug },
         },
       ],
+      follows: [{ followedAt, organization: { name: "Harbor Kayaks" }, product: null }],
     });
   });
 

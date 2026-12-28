@@ -128,7 +128,7 @@ export type BrandProductSummary = z.infer<typeof brandProductSummarySchema>;
 
 export const brandProfileSchema = brandSummarySchema
   .extend({
-    courses: z
+    allCourses: z
       .array(brandCourseSchema)
       .meta({
         description:
@@ -145,7 +145,7 @@ export const brandProfileSchema = brandSummarySchema
       .array(brandTopicSchema)
       .meta({
         description:
-          "What its `courses` are grouped by, in the page's order. Only those with a course in the language asked for",
+          "What its `allCourses` are grouped by, in the page's order. Only those with a course in the language asked for",
       }),
     url: z
       .string()

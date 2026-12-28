@@ -25520,7 +25520,7 @@
     },
     "/brands": {
       "get": {
-        "description": "Companies that subscribe, then brands with a public course Zoonk wrote about their products, each group by name.",
+        "description": "Every brand with a public page: companies that subscribe, then the others that run theirs, then brands with a public course Zoonk wrote about their products, each group by name.",
         "operationId": "listBrands",
         "security": [],
         "summary": "List brands",
@@ -26231,9 +26231,99 @@
         }
       }
     },
+    "/brands/{brandSlug}/products/{productSlug}": {
+      "get": {
+        "description": "One of a brand's products, with what people do with it and the courses about it. Found while the brand is.",
+        "operationId": "getBrandProduct",
+        "security": [],
+        "summary": "Get a brand's product",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "path",
+            "name": "productSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The product's name in its address"
+            },
+            "required": true,
+            "description": "The product's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandProduct"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/brands": {
       "get": {
-        "description": "The brands the person follows, newest news first, and the others they could.",
+        "description": "The brands and products the person follows, newest news first, and the other brands they could.",
         "operationId": "listFollowedBrands",
         "security": [
           {
@@ -26443,7 +26533,7 @@
     },
     "/me/brands/{brandId}/follow": {
       "delete": {
-        "description": "Stops following. A company that saw the person only as a follower no longer sees them.",
+        "description": "Stops following. A company that saw the person only as a follower no longer sees them, unless they follow one of its products.",
         "operationId": "unfollowBrand",
         "security": [
           {
@@ -26788,7 +26878,7 @@
     },
     "/me/brands/{brandId}/sharing": {
       "delete": {
-        "description": "Takes back everything the person agreed to with this company: it stops seeing them at once, they stop following it, and they're logged out of its own address. Their plans stay. Safe to repeat. Not available on a company's site.",
+        "description": "Takes back everything the person agreed to with this company: it stops seeing them at once, they stop following it and its products, and they're logged out of its own address. Their plans stay. Safe to repeat. Not available on a company's site.",
         "operationId": "stopSharingWithCompany",
         "security": [
           {
@@ -26832,6 +26922,351 @@
           },
           "401": {
             "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/products/{productId}/follow": {
+      "delete": {
+        "description": "Stops following. A company that saw the person only as a follower no longer sees them once they follow neither it nor its other products.",
+        "operationId": "unfollowProduct",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Unfollow a product",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "productId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Product ID"
+            },
+            "required": true,
+            "description": "Product ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Not followed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandFollow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "description": "Whether the person follows this product.",
+        "operationId": "getProductFollow",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get a product follow",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "productId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Product ID"
+            },
+            "required": true,
+            "description": "Product ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's follow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandFollowState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Follows a brand's product. The company that makes it sees the name and email of an account that follows it when it subscribes, on the one agreement for all its pages, so without `agreed` the first follow answers 409 and saves nothing. Guests share neither and never need it.",
+        "operationId": "followProduct",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Follow a product",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "productId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Product ID"
+            },
+            "required": true,
+            "description": "Product ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowBrandInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Followed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandFollow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`AGREEMENT_NEEDED`: send `agreed` once the person accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/products/{productId}/news-views": {
+      "post": {
+        "description": "Records that the person opened what's new from a product they follow.",
+        "operationId": "createProductNewsView",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Mark a product's news as opened",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "productId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Product ID"
+            },
+            "required": true,
+            "description": "Product ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Recorded"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -35026,41 +35461,6 @@
           {
             "type": "object",
             "properties": {
-              "amount": {
-                "type": "string",
-                "enum": [
-                  "off",
-                  "less",
-                  "usual",
-                  "more"
-                ]
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "setPractice"
-                ]
-              },
-              "until": {
-                "nullable": true,
-                "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              }
-            },
-            "required": [
-              "amount",
-              "kind",
-              "until"
-            ],
-            "additionalProperties": false,
-            "deprecated": true,
-            "description": "Changes nothing: apps built from v2.13.0 send it."
-          },
-          {
-            "type": "object",
-            "properties": {
               "kind": {
                 "type": "string",
                 "enum": [
@@ -35410,6 +35810,41 @@
             ],
             "additionalProperties": false,
             "description": "Sets the optional exam skills the learner chose. New skills must be offered by the current plan."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "less",
+                  "usual",
+                  "more"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "setPractice"
+                ]
+              },
+              "until": {
+                "nullable": true,
+                "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "amount",
+              "kind",
+              "until"
+            ],
+            "additionalProperties": false,
+            "deprecated": true,
+            "description": "Changes nothing: apps built from v2.13.0 send it."
           },
           {
             "type": "object",
@@ -49568,41 +50003,6 @@
               "kind"
             ],
             "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "amount": {
-                "type": "string",
-                "enum": [
-                  "off",
-                  "less",
-                  "usual",
-                  "more"
-                ]
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "setPractice"
-                ]
-              },
-              "until": {
-                "nullable": true,
-                "description": "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              }
-            },
-            "required": [
-              "amount",
-              "kind",
-              "until"
-            ],
-            "additionalProperties": false,
-            "deprecated": true,
-            "description": "Changes nothing: apps built from v2.13.0 send it."
           },
           {
             "type": "object",
@@ -96857,7 +97257,7 @@
           },
           "domain": {
             "nullable": true,
-            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "description": "Its website's domain, such as `acme.com`. The company proved it's its own when `isClaimed`, unlike its name, which it writes itself",
             "type": "string"
           },
           "id": {
@@ -96865,17 +97265,22 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "kind": {
-            "$ref": "#/components/schemas/BrandKind"
+          "isClaimed": {
+            "type": "boolean",
+            "description": "The company runs its page. Otherwise Zoonk wrote courses about its products and the company has no part in them"
+          },
+          "isVerified": {
+            "type": "boolean",
+            "description": "The company runs its page, proved its website is its own, and subscribes"
           },
           "line": {
             "nullable": true,
-            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "description": "What the company offers, in the language asked for",
             "type": "string"
           },
           "logo": {
             "nullable": true,
-            "description": "Null for a `zoonk` brand",
+            "description": "Null for a brand nobody claimed",
             "type": "string"
           },
           "name": {
@@ -96883,27 +97288,30 @@
           },
           "slug": {
             "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "company",
+              "zoonk"
+            ],
+            "deprecated": true,
+            "description": "`company` when `isClaimed`, otherwise `zoonk`: apps built from v2.16.0 read it."
           }
         },
         "required": [
           "color",
           "domain",
           "id",
-          "kind",
+          "isClaimed",
+          "isVerified",
           "line",
           "logo",
           "name",
-          "slug"
+          "slug",
+          "kind"
         ],
         "additionalProperties": false
-      },
-      "BrandKind": {
-        "type": "string",
-        "enum": [
-          "company",
-          "zoonk"
-        ],
-        "description": "`company` when the brand runs its own page, `zoonk` when Zoonk wrote courses about its products and the brand has no part in them"
       },
       "BrandProfile": {
         "type": "object",
@@ -96915,7 +97323,7 @@
           },
           "domain": {
             "nullable": true,
-            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "description": "Its website's domain, such as `acme.com`. The company proved it's its own when `isClaimed`, unlike its name, which it writes itself",
             "type": "string"
           },
           "id": {
@@ -96923,17 +97331,22 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "kind": {
-            "$ref": "#/components/schemas/BrandKind"
+          "isClaimed": {
+            "type": "boolean",
+            "description": "The company runs its page. Otherwise Zoonk wrote courses about its products and the company has no part in them"
+          },
+          "isVerified": {
+            "type": "boolean",
+            "description": "The company runs its page, proved its website is its own, and subscribes"
           },
           "line": {
             "nullable": true,
-            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "description": "What the company offers, in the language asked for",
             "type": "string"
           },
           "logo": {
             "nullable": true,
-            "description": "Null for a `zoonk` brand",
+            "description": "Null for a brand nobody claimed",
             "type": "string"
           },
           "name": {
@@ -96941,6 +97354,52 @@
           },
           "slug": {
             "type": "string"
+          },
+          "allCourses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandCourse"
+            },
+            "description": "Every course on its page in the language asked for, in the page's order: the ones that help with what customers want to do, then the ones on how to use each product, then Zoonk's own, newest first"
+          },
+          "hasJobs": {
+            "type": "boolean",
+            "description": "The company takes applications for a job now"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Its pages on social networks, one per network, in the order it chose"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandProductSummary"
+            },
+            "description": "In the page's order"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandTopic"
+            },
+            "description": "What its `allCourses` are grouped by, in the page's order. Only those with a course in the language asked for"
+          },
+          "url": {
+            "nullable": true,
+            "description": "The company's own page, or null for a brand nobody claimed",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "company",
+              "zoonk"
+            ],
+            "deprecated": true,
+            "description": "`company` when `isClaimed`, otherwise `zoonk`: apps built from v2.16.0 read it."
           },
           "courses": {
             "type": "array",
@@ -96966,11 +97425,13 @@
               ],
               "additionalProperties": false
             },
-            "description": "Public courses Zoonk wrote about its products in the language asked for, newest first. The company's own are in `shelves`"
+            "deprecated": true,
+            "description": "The ones of `allCourses` that are `byZoonk`: apps built from v2.16.0 read it."
           },
           "example": {
             "nullable": true,
-            "description": "The rest of a sentence that starts with \"I want to\": something its customers get done",
+            "deprecated": true,
+            "description": "Always null: apps built from v2.16.0 read it.",
             "type": "string"
           },
           "firstCourses": {
@@ -96978,106 +97439,115 @@
             "items": {
               "$ref": "#/components/schemas/BrandCourse"
             },
-            "description": "The first courses of the products with too few for a guide of their own, for someone who just got one"
-          },
-          "products": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "name": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "name"
-              ],
-              "additionalProperties": false
-            }
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.16.0 read it."
           },
           "shelves": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BrandShelf"
             },
-            "description": "The courses on the company's page in its order. Empty for a `zoonk` brand, before the company has courses, and in a language its page isn't in"
-          },
-          "url": {
-            "nullable": true,
-            "description": "The company's own page, or null for a `zoonk` brand",
-            "type": "string"
+            "deprecated": true,
+            "description": "The company's own of `allCourses` in one group without a title, how to use each product in its `guides`: apps built from v2.16.0 read it."
           }
         },
         "required": [
           "color",
           "domain",
           "id",
-          "kind",
+          "isClaimed",
+          "isVerified",
           "line",
           "logo",
           "name",
           "slug",
+          "allCourses",
+          "hasJobs",
+          "links",
+          "products",
+          "topics",
+          "url",
+          "kind",
           "courses",
           "example",
           "firstCourses",
-          "products",
-          "shelves",
-          "url"
+          "shelves"
         ],
         "additionalProperties": false
       },
       "BrandCourse": {
         "type": "object",
         "properties": {
+          "byZoonk": {
+            "type": "boolean",
+            "description": "Zoonk's own course about the product, which opens from the catalog, at `/c/{slug}` under the brand. The others are the company's, at `/courses/{slug}`"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The `courseId` POST /brands/{brandSlug}/courses/{courseId}/goals takes"
+            "description": "The `courseId` POST /brands/{brandSlug}/courses/{courseId}/goals takes, unless `byZoonk`"
           },
           "imageUrl": {
             "nullable": true,
             "description": "Null while its picture is being drawn",
             "type": "string"
           },
+          "isHowTo": {
+            "type": "boolean",
+            "description": "It teaches how to use its product. These come one product after another, each product's in the order someone needs them"
+          },
+          "lessonCount": {
+            "nullable": true,
+            "description": "Null while the lessons of a course `byZoonk` aren't all listed yet",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "lessons": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "The lessons it promises, in order"
+            "description": "The titles of the lessons it promises, in order. Empty when `byZoonk`, whose catalog page lists them"
           },
           "line": {
-            "type": "string"
+            "type": "string",
+            "description": "The first useful thing it teaches"
           },
           "product": {
             "$ref": "#/components/schemas/BrandCourseProduct"
           },
           "slug": {
             "type": "string",
-            "description": "Its address on the company's page, `/courses/{slug}`, never changes"
+            "description": "Its address under the brand, which never changes"
           },
           "title": {
             "type": "string"
+          },
+          "topicId": {
+            "nullable": true,
+            "description": "The one of the brand's `topics` it's in, or null for none",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
+          "byZoonk",
           "id",
           "imageUrl",
+          "isHowTo",
+          "lessonCount",
           "lessons",
           "line",
           "product",
           "slug",
-          "title"
+          "title",
+          "topicId"
         ],
         "additionalProperties": false,
-        "description": "A course on a company's page"
+        "description": "A course on a brand's page"
       },
       "BrandCourseProduct": {
         "type": "object",
@@ -97101,6 +97571,58 @@
         ],
         "additionalProperties": false,
         "description": "What the course is about"
+      },
+      "BrandProductSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What it is, in the language asked for, or null until it's written",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "imageUrl",
+          "line",
+          "name",
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "BrandTopic": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string",
+            "description": "What a customer wants to do, in one or two words, such as “Exams”"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
       },
       "BrandShelf": {
         "type": "object",
@@ -97131,8 +97653,7 @@
                 "product"
               ],
               "additionalProperties": false
-            },
-            "description": "How to use each product these customers have, its courses in the order someone needs them"
+            }
           },
           "id": {
             "type": "string",
@@ -97141,7 +97662,6 @@
           },
           "title": {
             "nullable": true,
-            "description": "Who the courses are for, such as “Accountants”",
             "type": "string"
           }
         },
@@ -97151,8 +97671,7 @@
           "id",
           "title"
         ],
-        "additionalProperties": false,
-        "description": "A company's courses for one kind of customer"
+        "additionalProperties": false
       },
       "BrandPlan": {
         "type": "object",
@@ -97223,6 +97742,163 @@
         ],
         "additionalProperties": false
       },
+      "BrandProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What it is, in the language asked for, or null until it's written",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "about": {
+            "nullable": true,
+            "description": "A short text on what it is, or null until it's written",
+            "type": "string"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/BrandSummary"
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandCourse"
+            },
+            "description": "The brand's courses about this product, in its page's order"
+          },
+          "helpUrl": {
+            "nullable": true,
+            "description": "Its official documentation or help",
+            "type": "string"
+          },
+          "howTo": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Which of `courses` teach how to use it, in the order to take them"
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandProductUpdate"
+            },
+            "description": "Its releases, newest first"
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandProductUse"
+            },
+            "description": "What people do with it"
+          },
+          "website": {
+            "type": "string",
+            "description": "Its own page on the web"
+          }
+        },
+        "required": [
+          "id",
+          "imageUrl",
+          "line",
+          "name",
+          "slug",
+          "about",
+          "brand",
+          "courses",
+          "helpUrl",
+          "howTo",
+          "updates",
+          "uses",
+          "website"
+        ],
+        "additionalProperties": false
+      },
+      "BrandProductUpdate": {
+        "type": "object",
+        "properties": {
+          "courseSlug": {
+            "nullable": true,
+            "description": "Zoonk's own course that teaches it, at `/c/{courseSlug}` under the brand, or null for none",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isMonthOnly": {
+            "type": "boolean",
+            "description": "Its pages say only which month, and `publishedAt` is its first day"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "courseSlug",
+          "id",
+          "isMonthOnly",
+          "publishedAt",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "BrandProductUse": {
+        "type": "object",
+        "properties": {
+          "courseIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Which of `courses` teach it, in the page's order. Empty for none"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "line": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Something people do with the product, such as “Get ready for an exam”"
+          }
+        },
+        "required": [
+          "courseIds",
+          "id",
+          "line",
+          "title"
+        ],
+        "additionalProperties": false
+      },
       "FollowedBrandList": {
         "type": "object",
         "properties": {
@@ -97238,11 +97914,19 @@
               "$ref": "#/components/schemas/FollowableBrand"
             },
             "description": "Brands the person doesn't follow, companies that subscribe first"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowedProduct"
+            },
+            "description": "Products the person follows, the newest news first"
           }
         },
         "required": [
           "following",
-          "more"
+          "more",
+          "products"
         ],
         "additionalProperties": false
       },
@@ -97256,7 +97940,7 @@
           },
           "domain": {
             "nullable": true,
-            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "description": "Its website's domain, such as `acme.com`. The company proved it's its own when `isClaimed`, unlike its name, which it writes itself",
             "type": "string"
           },
           "id": {
@@ -97264,17 +97948,22 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "kind": {
-            "$ref": "#/components/schemas/BrandKind"
+          "isClaimed": {
+            "type": "boolean",
+            "description": "The company runs its page. Otherwise Zoonk wrote courses about its products and the company has no part in them"
+          },
+          "isVerified": {
+            "type": "boolean",
+            "description": "The company runs its page, proved its website is its own, and subscribes"
           },
           "line": {
             "nullable": true,
-            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "description": "What the company offers, in the language asked for",
             "type": "string"
           },
           "logo": {
             "nullable": true,
-            "description": "Null for a `zoonk` brand",
+            "description": "Null for a brand nobody claimed",
             "type": "string"
           },
           "name": {
@@ -97302,20 +97991,31 @@
               "type": "string"
             },
             "description": "What it makes, so a search on this list finds it by a product's name too"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "company",
+              "zoonk"
+            ],
+            "deprecated": true,
+            "description": "`company` when `isClaimed`, otherwise `zoonk`: apps built from v2.16.0 read it."
           }
         },
         "required": [
           "color",
           "domain",
           "id",
-          "kind",
+          "isClaimed",
+          "isVerified",
           "line",
           "logo",
           "name",
           "slug",
           "isNew",
           "news",
-          "productNames"
+          "productNames",
+          "kind"
         ],
         "additionalProperties": false
       },
@@ -97361,7 +98061,7 @@
           },
           "domain": {
             "nullable": true,
-            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "description": "Its website's domain, such as `acme.com`. The company proved it's its own when `isClaimed`, unlike its name, which it writes itself",
             "type": "string"
           },
           "id": {
@@ -97369,17 +98069,22 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "kind": {
-            "$ref": "#/components/schemas/BrandKind"
+          "isClaimed": {
+            "type": "boolean",
+            "description": "The company runs its page. Otherwise Zoonk wrote courses about its products and the company has no part in them"
+          },
+          "isVerified": {
+            "type": "boolean",
+            "description": "The company runs its page, proved its website is its own, and subscribes"
           },
           "line": {
             "nullable": true,
-            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "description": "What the company offers, in the language asked for",
             "type": "string"
           },
           "logo": {
             "nullable": true,
-            "description": "Null for a `zoonk` brand",
+            "description": "Null for a brand nobody claimed",
             "type": "string"
           },
           "name": {
@@ -97398,19 +98103,82 @@
               "type": "string"
             },
             "description": "What it makes, so a search on this list finds it by a product's name too"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "company",
+              "zoonk"
+            ],
+            "deprecated": true,
+            "description": "`company` when `isClaimed`, otherwise `zoonk`: apps built from v2.16.0 read it."
           }
         },
         "required": [
           "color",
           "domain",
           "id",
-          "kind",
+          "isClaimed",
+          "isVerified",
           "line",
           "logo",
           "name",
           "slug",
           "needsAgreement",
-          "productNames"
+          "productNames",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What it is, in the language asked for, or null until it's written",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/BrandSummary"
+          },
+          "isNew": {
+            "type": "boolean",
+            "description": "`news` came out after the person followed the product, and they haven't opened it"
+          },
+          "news": {
+            "nullable": true,
+            "description": "The product's newest course or release",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandNews"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "imageUrl",
+          "line",
+          "name",
+          "slug",
+          "brand",
+          "isNew",
+          "news"
         ],
         "additionalProperties": false
       },

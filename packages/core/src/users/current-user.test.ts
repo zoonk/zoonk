@@ -7,7 +7,7 @@ import { revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toCookieHeaders } from "../../../auth/src/_test-utils/cookie-headers";
-import { getUserSessionCacheTag } from "../cache/tags";
+import { getPersonNameCacheTag, getUserSessionCacheTag } from "../cache/tags";
 import {
   getCurrentUser,
   getUsernameAvailability,
@@ -77,9 +77,8 @@ describe("current user", () => {
 
       expect(result).toMatchObject({ id: user.id, name: "After", username });
 
-      expect(revalidateTag).toHaveBeenCalledExactlyOnceWith(getUserSessionCacheTag(user.id), {
-        expire: 0,
-      });
+      expect(revalidateTag).toHaveBeenCalledWith(getUserSessionCacheTag(user.id), { expire: 0 });
+      expect(revalidateTag).toHaveBeenCalledWith(getPersonNameCacheTag(username), { expire: 0 });
     });
 
     it("keeps the core actor and production auth writer on bearer B when cookie A is present", async () => {

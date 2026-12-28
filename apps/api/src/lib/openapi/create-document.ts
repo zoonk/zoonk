@@ -26,6 +26,7 @@ import { accountPaths } from "./paths/account";
 import { activityHintPaths } from "./paths/activity-hints";
 import { appAttestPaths } from "./paths/app-attest";
 import { baseMapPaths } from "./paths/base-maps";
+import { brandProductPaths } from "./paths/brand-products";
 import { brandRequestPaths } from "./paths/brand-requests";
 import { brandPaths } from "./paths/brands";
 import { buddyTeachingPaths } from "./paths/buddy-teaching";
@@ -73,6 +74,8 @@ import { newsletterPaths } from "./paths/newsletter";
 import { onboardingPaths } from "./paths/onboarding";
 import { onboardingMissionPaths } from "./paths/onboarding-missions";
 import { ownMindMapPaths } from "./paths/own-mind-maps";
+import { ownPagePaths } from "./paths/own-page";
+import { peoplePaths } from "./paths/people";
 import { placementPaths } from "./paths/placement";
 import { planAdvicePaths } from "./paths/plan-advice";
 import { planChangedSincePaths } from "./paths/plan-changed-since";
@@ -223,13 +226,15 @@ const paths = withOperationDefaultsForPaths({
   ...libraryMindMapPaths,
   ...tagPaths("Mind maps", ownMindMapPaths),
   ...sharedMindMapPaths,
+  ...tagPaths("People", ownPagePaths),
+  ...tagPaths("People", peoplePaths),
   ...tagPaths("Learner", savedLessonPaths),
   ...tagPaths("Learner", skillOutlinePaths),
   ...tagPaths("Mistakes", mistakePaths),
   ...tagPaths("Exams", mockPaths),
   ...tagPaths("Exams", mockSittingPaths),
   ...tagPaths("Onboarding", onboardingPaths),
-  ...tagPaths("Brands", brandPaths),
+  ...tagPaths("Brands", { ...brandPaths, ...brandProductPaths }),
   ...tagPaths("Brands", brandRequestPaths),
   ...tagPaths("Learner", onboardingMissionPaths),
   ...tagPaths("Sources", researchSourcePaths),

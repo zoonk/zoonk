@@ -1,4 +1,5 @@
-import { type AcademyCourse, OWN_LIST_COURSES } from "@zoonk/core/brands/academy/get-academy";
+import { OWN_LIST_COURSES } from "@zoonk/core/brands/academy/own-list";
+import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import { CourseCards } from "@zoonk/learner-web/company/course-cards";
 import { HowToList } from "@zoonk/learner-web/company/how-to-list";
 
@@ -8,10 +9,10 @@ export function ProductCourses({
   courses,
 }: {
   color: string | null;
-  courses: readonly AcademyCourse[];
+  courses: readonly BrandCourse[];
 }) {
-  const guides = courses.filter(({ kind }) => kind === "howTo");
-  const ideas = courses.filter(({ kind }) => kind === "idea");
+  const guides = courses.filter(({ isHowTo }) => isHowTo);
+  const ideas = courses.filter(({ isHowTo }) => !isHowTo);
 
   // As on the company's page, only a product with enough of them to have an order numbers them.
   const isNumbered = guides.length >= OWN_LIST_COURSES;
