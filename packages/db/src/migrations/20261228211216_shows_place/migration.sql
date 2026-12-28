@@ -1,1 +1,0 @@
-ALTER TABLE "profiles" ADD COLUMN "shows_place" boolean DEFAULT true NOT NULL;
