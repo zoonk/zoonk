@@ -12,8 +12,10 @@ on:
       - .github/workflows/apple.yml
       - .github/actions/apple-last-build/**
       - .github/actions/apple-packages/**
+      - .github/actions/apple-store-app/**
       - .github/actions/last-build/**
       - .github/actions/save-build/**
+      - .github/actions/setup-sentry-cli/**
       - .github/actions/setup-workspace/**
   pull_request:
     branches: [main]
@@ -146,10 +148,13 @@ jobs:
   # Pull requests check formatting and run the native ZoonkCore unit suite: on this runner, a change
   # to the API contract or to many files recompiles the whole app. Agents run the hosted Mac unit
   # tests locally.
+  #
+  # This compiles the app the stores get and saves it, so apps-build.yml only has to package it.
   build:
     if: github.event_name != 'pull_request'
     runs-on: xcode-27
-    timeout-minutes: 30
+    # A new Xcode or Swift package compiles everything.
+    timeout-minutes: 60
     steps:
       # Many of the files are results the evals saved, and a Mac is slow to write them. The filter
       # keeps Git from fetching the rest in a second, slower download.
@@ -179,7 +184,12 @@ jobs:
             id: last
             uses: ./.github/actions/apple-last-build
             with:
-              build: device
+              build: store
+          - name: Look for this app from an earlier run
+            id: app
+            uses: ./.github/actions/apple-store-app
+          - name: Set up sentry-cli
+            uses: ./.github/actions/setup-sentry-cli
           - *core
 
       - &reuse
@@ -196,14 +206,21 @@ jobs:
           - *core-tests
           - name: Build iPhone and iPad app
             env:
-              # CI only checks that the app compiles, so it skips debug info.
               XCODEBUILD_ARGUMENTS: >-
                 -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
                 -onlyUsePackageVersionsFromResolvedFile
                 -skipPackageUpdates
                 COMPILER_INDEX_STORE_ENABLE=NO
-                GCC_GENERATE_DEBUGGING_SYMBOLS=NO
-            run: make -C apps/apple build
+            run: make -C apps/apple store-app store-sources
+
+      - name: Save the app for a release
+        if: steps.app.outputs.save-app == 'true'
+        uses: ./.github/actions/save-build
+        with:
+          retention-days: 14
+          path: apps/apple/DerivedData/StoreApp
+          name: ${{ steps.app.outputs.name }}
+          fingerprint: ${{ steps.app.outputs.fingerprint }}
 
       - name: Save ZoonkCore's build
         if: steps.core.outputs.publish == 'true'
@@ -243,19 +260,16 @@ jobs:
           path: ~/.cache/zoonk/api-client
           name: ${{ steps.packages.outputs.api-client-key }}
 
-      - parallel:
-          - name: Check String Catalogs
-            run: make -C apps/apple strings-check
-          - &save
-            name: Save this build
-            if: steps.last.outputs.save-build == 'true'
-            uses: ./.github/actions/save-build
-            with:
-              retention-days: 2
-              path: apps/apple/DerivedData/Make
-              exclude: Logs Index.noindex Build/ProfileData
-              name: ${{ steps.last.outputs.build-key }}
-              fingerprint: ${{ steps.last.outputs.build-fingerprint }}
+      - &save
+        name: Save this build
+        if: steps.last.outputs.save-build == 'true'
+        uses: ./.github/actions/save-build
+        with:
+          retention-days: 2
+          path: apps/apple/DerivedData/Make
+          exclude: Logs Index.noindex Build/ProfileData
+          name: ${{ steps.last.outputs.build-key }}
+          fingerprint: ${{ steps.last.outputs.build-fingerprint }}
 
   test:
     if: github.event_name != 'pull_request'
@@ -298,6 +312,8 @@ jobs:
             env:
               XCODEBUILD_ARGUMENTS: -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
             run: make -C apps/apple run-mac-tests
+          - name: Check String Catalogs
+            run: make -C apps/apple strings-check
           - *save
 
       - name: Report unit test results
