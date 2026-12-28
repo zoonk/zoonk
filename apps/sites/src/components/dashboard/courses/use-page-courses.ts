@@ -6,10 +6,13 @@ import { type SeenEdit } from "@zoonk/core/brands/changes/publish-edits";
 import { type SortableMove } from "@zoonk/learn/_components/sortable-groups";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
+import { orderEdit } from "../order-edit";
 import { useShowOnPage } from "../show-on-page";
 import { usePublish } from "../use-publish";
-import { orderEdit } from "../order-edit";
 import { type PageCoursesState, changeLists, moveCourse } from "./move-course";
+
+const toPlaces = (courses: readonly TeamCourse[]) => courses.map(({ placeId }) => placeId);
+const toIds = (topics: PageCoursesState["topics"]) => topics.map(({ id }) => id);
 
 /** The page's courses and topics, drawn as someone puts them before the server answers. */
 export function usePageCourses({ language, saved }: { language: string; saved: PageCoursesState }) {
@@ -39,20 +42,22 @@ export function usePageCourses({ language, saved }: { language: string; saved: P
 
   function move(place: SortableMove) {
     const result = moveCourse(state, place);
-    const topic = topics.find(({ id }) => id === place.groupId);
-    const isNewTopic = topic && topic.courses.every(({ id }) => id !== place.id);
 
     if (result) {
+      const topic = topics.find(({ id }) => id === place.groupId);
+
+      const moved = topic
+        ? t({
+            description:
+              "Once a course moved to another topic of a company's page. {topic} is its name, like “Exams”.",
+            message: "Moved to {topic}",
+            values: { topic: topic.name ?? topic.elsewhere ?? "" },
+          })
+        : t({ description: "Once a course left its topic on a company's page.", message: "Moved" });
+
       save({
         edits: result.edits,
-        message: isNewTopic
-          ? t({
-              description:
-                "Once a course moved to another topic of a company's page. {topic} is its name, like “Exams”.",
-              message: "Moved to {topic}",
-              values: { topic: topic.name ?? topic.elsewhere ?? "" },
-            })
-          : t("New order saved"),
+        message: result.changesTopic ? moved : t("New order saved"),
         next: result.moved,
       });
     }
@@ -61,7 +66,6 @@ export function usePageCourses({ language, saved }: { language: string; saved: P
   /** How to use one product, whose courses trade places on their own. */
   function reorderHowTo(list: readonly TeamCourse[], ids: readonly string[]) {
     const courses = ids.flatMap((id) => list.find((course) => course.id === id) ?? []);
-    const toPlaces = (rows: readonly TeamCourse[]) => rows.map(({ placeId }) => placeId);
 
     save({
       edits: pageId
@@ -80,12 +84,20 @@ export function usePageCourses({ language, saved }: { language: string; saved: P
 
   function moveTopic(id: string, by: -1 | 1) {
     const index = topics.findIndex((topic) => topic.id === id);
-    const moved = topics.toSpliced(index, 1).toSpliced(index + by, 0, ...topics.slice(index, index + 1));
-    const toIds = (rows: typeof topics) => rows.map((topic) => topic.id);
+
+    const moved = topics
+      .toSpliced(index, 1)
+      .toSpliced(index + by, 0, ...topics.slice(index, index + 1));
 
     save({
       edits: pageId
-        ? orderEdit({ id: pageId, model: "BrandPage", op: "setTopics", saved: toIds(topics), wanted: toIds(moved) })
+        ? orderEdit({
+            id: pageId,
+            model: "BrandPage",
+            op: "setTopics",
+            saved: toIds(topics),
+            wanted: toIds(moved),
+          })
         : [],
       message: t("New order saved"),
       next: { ...state, topics: moved },

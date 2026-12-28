@@ -21,6 +21,57 @@ function clean({ line, title, topicId }: Words): Words {
   return { line: line?.trim() || null, title: title?.trim() || null, topicId };
 }
 
+function toWords(use?: TeamProductUse): Words {
+  return {
+    line: use?.words?.line ?? null,
+    title: use?.words?.title ?? null,
+    topicId: use?.topicId ?? null,
+  };
+}
+
+/** Which topic's courses the product's page shows beside it. */
+function TopicField({
+  onChange,
+  onTake,
+  topics,
+  value,
+}: Pick<TeamProduct, "topics"> & {
+  onChange: (topicId: string | null) => void;
+  /** Takes the one someone else picked meanwhile. */
+  onTake?: () => void;
+  value: string | null;
+}) {
+  const t = useExtracted();
+  const id = useId();
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id}>
+        {t({
+          description:
+            "Which topic's courses show beside something people do with a product, on its page.",
+          message: "Courses shown with it",
+        })}
+      </Label>
+      <NativeSelect
+        id={id}
+        onChange={(event) => onChange(event.target.value || null)}
+        value={value ?? ""}
+      >
+        <NativeSelectOption value="">
+          {t({ description: "No course shows.", message: "None" })}
+        </NativeSelectOption>
+        {topics.map((topic) => (
+          <NativeSelectOption key={topic.id} value={topic.id}>
+            {topic.name ?? topic.elsewhere}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+      {onTake && <TheirChange onTake={onTake} />}
+    </div>
+  );
+}
+
 /** Something people do with a product, in one language: one its page has, or a new one. */
 export function UseDrawer({
   language,
@@ -36,15 +87,9 @@ export function UseDrawer({
   use?: TeamProductUse;
 }) {
   const t = useExtracted();
-  const topicFieldId = useId();
   const { publish, publishing } = usePublish();
 
-  const saved: Words = {
-    line: use?.words?.line ?? null,
-    title: use?.words?.title ?? null,
-    topicId: use?.topicId ?? null,
-  };
-
+  const saved = toWords(use);
   const { edit, isTheirs, keep, ready, set, takeTheirs, words } = useDraft<Words>({ clean, saved });
   const isReady = ready.title !== null && Object.keys(set).length > 0;
   const said = { line: ready.line ?? null, title: ready.title ?? null };
@@ -141,30 +186,12 @@ export function UseDrawer({
         value={words.line ?? ""}
       />
       {topics.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={topicFieldId}>
-            {t({
-              description:
-                "Which topic's courses show beside something people do with a product, on its page.",
-              message: "Courses shown with it",
-            })}
-          </Label>
-          <NativeSelect
-            id={topicFieldId}
-            onChange={(event) => edit({ topicId: event.target.value || null })}
-            value={words.topicId ?? ""}
-          >
-            <NativeSelectOption value="">
-              {t({ description: "No course shows.", message: "None" })}
-            </NativeSelectOption>
-            {topics.map(({ elsewhere, id, name }) => (
-              <NativeSelectOption key={id} value={id}>
-                {name ?? elsewhere}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-          {isTheirs("topicId") && <TheirChange onTake={() => takeTheirs("topicId")} />}
-        </div>
+        <TopicField
+          onChange={(topicId) => edit({ topicId })}
+          onTake={isTheirs("topicId") ? () => takeTheirs("topicId") : undefined}
+          topics={topics}
+          value={words.topicId}
+        />
       )}
     </PartDrawer>
   );

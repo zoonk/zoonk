@@ -118,10 +118,10 @@ export async function readTeamAcademy(place: {
 
   return {
     hidden,
-    ideas: toTeam(ideas).map(({ placeId }) => placeId),
     howTo: [...Map.groupBy(howTo, ({ product }) => product.id).values()].flatMap((courses) =>
       courses[0] ? [{ courses: toTeam(courses), product: courses[0].product }] : [],
     ),
+    ideas: toTeam(ideas).map(({ placeId }) => placeId),
     loose: toTeam(ideas.filter(({ topicId }) => topicId === null)),
     topics: topics.map((topic) => ({
       ...topic,

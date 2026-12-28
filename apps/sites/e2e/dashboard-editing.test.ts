@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
 import { type Filter, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { siteAccount } from "./site-account";
 import { expect, test } from "./test";
 import { subscribeCompany } from "./visited-company";
@@ -109,7 +110,7 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
     .toMatchObject({ line: "Which bill is late?" });
 });
 
-test("puts a course first by dragging and hides another, with the keyboard alone, before any plan", async ({
+test("drags a course to the top of another topic and hides another, with the keyboard alone, before any plan", async ({
   page,
   visitSite,
 }) => {
@@ -117,7 +118,9 @@ test("puts a course first by dragging and hides another, with the keyboard alone
   const organizationId = organization.id;
   await db.delete(tables.subscriptions).where(eq(tables.subscriptions.referenceId, organizationId));
 
+  const topic = await brandTopicFixture({ organizationId, words: { en: "Getting paid" } });
   const titles = ["Ask for a deposit", "Say no kindly", "Close the month"];
+  const alone = titles.length - 1;
 
   await Promise.all(
     titles.map(async (title, position) => {
@@ -125,6 +128,7 @@ test("puts a course first by dragging and hides another, with the keyboard alone
         await db
           .insert(tables.courses)
           .values({
+            brandTopicId: position === alone ? null : topic.id,
             language: "en",
             normalizedTitle: title,
             organizationId,
@@ -152,10 +156,10 @@ test("puts a course first by dragging and hides another, with the keyboard alone
   const origin = await visitSite({ cookie, host });
   await page.goto(`${origin}/dashboard/courses`);
 
-  const rows = page.getByRole("list", { name: "Courses" }).getByRole("listitem");
+  const rows = page.getByRole("list", { name: "Getting paid" }).getByRole("listitem");
   const said = page.locator("[data-slot=toast-title]");
 
-  await expect(rows).toHaveCount(titles.length);
+  await expect(rows).toHaveCount(alone);
 
   const grip = page.getByRole("button", { name: "Move “Close the month”" });
 
@@ -164,20 +168,21 @@ test("puts a course first by dragging and hides another, with the keyboard alone
   await grip.focus();
   await page.keyboard.press("Space");
 
-  await expect(page.getByText("Close the month is over position 3")).toBeAttached();
+  await expect(page.getByText("Close the month is over position 1 of No topic")).toBeAttached();
 
   // A key sent within milliseconds of the pickup is dropped. One more at the top changes nothing.
   await expect(async () => {
     await page.keyboard.press("ArrowUp");
 
-    await expect(page.getByText("Close the month is over position 1")).toBeAttached({
-      timeout: 500,
-    });
+    await expect(page.getByText("Close the month is over position 1 of Getting paid")).toBeAttached(
+      { timeout: 500 },
+    );
   }).toPass();
 
   await page.keyboard.press("Space");
 
-  await expect(said.first()).toHaveText("New order saved");
+  await expect(said.first()).toHaveText("Moved to Getting paid");
+  await expect(rows).toHaveCount(titles.length);
   await expect(rows.first()).toContainText("Close the month");
 
   await page.getByRole("button", { name: "Change “Say no kindly”" }).focus();
@@ -193,11 +198,11 @@ test("puts a course first by dragging and hides another, with the keyboard alone
         columns: { hiddenAt: true },
         orderBy: { position: "asc" },
         where: { course: { organizationId }, position: { isNotNull: true } },
-        with: { course: { columns: { title: true } } },
+        with: { course: { columns: { brandTopicId: true, title: true } } },
       }),
     )
     .toMatchObject([
-      { course: { title: "Close the month" }, hiddenAt: null },
+      { course: { brandTopicId: topic.id, title: "Close the month" }, hiddenAt: null },
       { course: { title: "Ask for a deposit" }, hiddenAt: null },
       { course: { title: "Say no kindly" }, hiddenAt: expect.any(Date) },
     ]);

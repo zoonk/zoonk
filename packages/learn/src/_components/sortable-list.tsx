@@ -93,7 +93,11 @@ const RowDragContext = createContext<RowDrag | null>(null);
 function GripRow({ children, drag, id }: React.ComponentProps<typeof SortableRow>) {
   return (
     <li
-      className={cn(drag?.isDragging && "bg-background relative z-10 rounded-xl shadow-md")}
+      className={cn(
+        // A little past the row, whose grip hangs over its edge.
+        drag?.isDragging &&
+          "before:bg-background relative isolate z-10 before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 before:rounded-xl before:shadow-md",
+      )}
       data-slides={id}
       ref={drag?.setNodeRef}
       style={drag?.style}

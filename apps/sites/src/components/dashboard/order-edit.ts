@@ -17,10 +17,11 @@ export function orderEdit({
   saved: readonly string[];
   wanted: readonly string[];
 }): SeenEdit[] {
-  const isMoved = (entry: string, index: number) => entry !== saved[index];
-  const [first, last] = [wanted.findIndex(isMoved), wanted.findLastIndex(isMoved) + 1];
+  const moved = wanted.flatMap((entry, index) => (entry === saved[index] ? [] : [index]));
+  const [first] = moved;
+  const last = (moved.at(-1) ?? 0) + 1;
 
-  return first === -1
+  return first === undefined
     ? []
     : [{ id, model, [op]: wanted.slice(first, last), was: { [op]: saved.slice(first, last) } }];
 }

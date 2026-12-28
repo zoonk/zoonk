@@ -80,9 +80,7 @@ export function LinksField({
   const title = t("Social links");
 
   const words = problem && {
-    noPage: t("That’s {network}’s own page. Add the address of yours.", {
-      network: problem.label,
-    }),
+    noPage: t("That’s {network}’s own page. Add the address of yours.", { network: problem.label }),
     taken: t("You already have {network}. Remove it first.", { network: problem.label }),
     unknown: t("Add a page on a social network, such as LinkedIn or Instagram."),
   };

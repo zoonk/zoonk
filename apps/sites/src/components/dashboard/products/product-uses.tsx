@@ -21,16 +21,47 @@ import { orderEdit } from "../order-edit";
 import { usePublish } from "../use-publish";
 import { UseDrawer } from "./use-drawer";
 
+function UseRow({
+  canMove,
+  language,
+  onOpen,
+  topic,
+  use: { elsewhere, words },
+}: {
+  canMove: boolean;
+  language: string;
+  onOpen: () => void;
+  topic?: TeamProduct["topics"][number];
+  use: TeamProduct["uses"][number];
+}) {
+  const t = useExtracted();
+  const { line, title } = words ?? elsewhere ?? { line: null, title: "" };
+
+  return (
+    <div className="flex items-center gap-1.5">
+      {canMove && <SortableGrip label={t("Move “{title}”", { title })} />}
+      <ListRowButton className="min-w-0 flex-1" onClick={onOpen}>
+        <ListRowBody lang={words ? language : undefined}>
+          <ListRowContent>
+            <ListRowTitle className={cn(!words && "text-muted-foreground")}>{title}</ListRowTitle>
+            {line && <ListRowDescription>{line}</ListRowDescription>}
+          </ListRowContent>
+          {topic && (
+            <ListRowTrailing className="font-sans">{topic.name ?? topic.elsewhere}</ListRowTrailing>
+          )}
+        </ListRowBody>
+      </ListRowButton>
+    </div>
+  );
+}
+
 /** What people do with a product, each opening its words and the topic whose courses teach it. */
 export function ProductUses({
   language,
   productId,
   saved,
   topics,
-}: Pick<TeamProduct, "language" | "topics"> & {
-  productId: string;
-  saved: TeamProduct["uses"];
-}) {
+}: Pick<TeamProduct, "language" | "topics"> & { productId: string; saved: TeamProduct["uses"] }) {
   const t = useExtracted();
   const { publish } = usePublish();
   const [uses, draw] = useOptimistic(saved);
@@ -82,30 +113,19 @@ export function ProductUses({
           }))}
           label={title}
           onReorder={reorder}
-          renderItem={({ id, label }) => {
+          renderItem={({ id }) => {
             const use = uses.find((row) => row.id === id);
-            const topic = topics.find((row) => row.id === use?.topicId);
-            const said = use?.words ?? use?.elsewhere;
 
             return (
-              <div className="flex items-center gap-1.5">
-                {uses.length > 1 && <SortableGrip label={t("Move “{title}”", { title: label })} />}
-                <ListRowButton className="min-w-0 flex-1" onClick={() => setOpen({ useId: id })}>
-                  <ListRowBody lang={use?.words ? language : undefined}>
-                    <ListRowContent>
-                      <ListRowTitle className={cn(!use?.words && "text-muted-foreground")}>
-                        {label}
-                      </ListRowTitle>
-                      {said?.line && <ListRowDescription>{said.line}</ListRowDescription>}
-                    </ListRowContent>
-                    {topic && (
-                      <ListRowTrailing className="font-sans">
-                        {topic.name ?? topic.elsewhere}
-                      </ListRowTrailing>
-                    )}
-                  </ListRowBody>
-                </ListRowButton>
-              </div>
+              use && (
+                <UseRow
+                  canMove={uses.length > 1}
+                  language={language}
+                  onOpen={() => setOpen({ useId: id })}
+                  topic={topics.find((row) => row.id === use.topicId)}
+                  use={use}
+                />
+              )
             );
           }}
           variant="rows"
@@ -118,10 +138,7 @@ export function ProductUses({
         onClick={() => setOpen({ useId: null })}
         variant="ghost"
       >
-        {t({
-          description: "Adds something people do with a product to its page.",
-          message: "Add",
-        })}
+        {t({ description: "Adds something people do with a product to its page.", message: "Add" })}
       </Button>
       {open && (
         <UseDrawer

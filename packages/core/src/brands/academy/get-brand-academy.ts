@@ -11,9 +11,9 @@ export type { TeamCourse } from "./read-team-academy";
 
 export type BrandAcademy = TeamAcademy &
   TeamPage & {
-  /** The courses with a change someone proposed, to them or to anything in them. */
-  waiting: string[];
-};
+    /** The courses with a change someone proposed, to them or to anything in them. */
+    waiting: string[];
+  };
 
 async function findWaiting(organizationId: string): Promise<string[]> {
   const proposed = await db

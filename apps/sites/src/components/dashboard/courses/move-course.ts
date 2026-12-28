@@ -1,5 +1,5 @@
-import { type SeenEdit } from "@zoonk/core/brands/changes/publish-edits";
 import { type BrandAcademy, type TeamCourse } from "@zoonk/core/brands/academy/get-brand-academy";
+import { type SeenEdit } from "@zoonk/core/brands/changes/publish-edits";
 import { type SortableMove } from "@zoonk/learn/_components/sortable-groups";
 import { orderEdit } from "../order-edit";
 
@@ -13,10 +13,7 @@ export const NO_TOPIC = "none";
 
 /** Every list a course can move between: each topic's, then the courses on none. */
 export function listTopicCourses({ loose, topics }: PageCoursesState) {
-  return [
-    ...topics.map(({ courses, id }) => ({ courses, id })),
-    { courses: loose, id: NO_TOPIC },
-  ];
+  return [...topics.map(({ courses, id }) => ({ courses, id })), { courses: loose, id: NO_TOPIC }];
 }
 
 /** Each list of courses changed, on every topic, on none and in how to use each product. */
@@ -32,6 +29,22 @@ export function changeLists(
   };
 }
 
+const toTopicId = (list: string) => (list === NO_TOPIC ? null : list);
+
+/** The page's order with one course beside its new neighbors. On an empty topic it stays where it was. */
+function placeAmong(
+  ideas: readonly string[],
+  { after, before, placeId }: { after?: TeamCourse; before?: TeamCourse; placeId: string },
+): string[] {
+  const rest = ideas.filter((place) => place !== placeId);
+
+  if (after) {
+    return rest.toSpliced(rest.indexOf(after.placeId), 0, placeId);
+  }
+
+  return before ? rest.toSpliced(rest.indexOf(before.placeId) + 1, 0, placeId) : [...ideas];
+}
+
 /**
  * A course put at a place on a topic. The page keeps its courses in one order whatever topic each is
  * on, so only this one moves there, beside its new neighbor.
@@ -39,7 +52,7 @@ export function changeLists(
 export function moveCourse(
   state: PageCoursesState,
   { groupId, id, index }: SortableMove,
-): { edits: SeenEdit[]; moved: PageCoursesState } | null {
+): { changesTopic: boolean; edits: SeenEdit[]; moved: PageCoursesState } | null {
   const lists = listTopicCourses(state);
   const from = lists.find(({ courses }) => courses.some((course) => course.id === id));
   const to = lists.find((list) => list.id === groupId);
@@ -51,30 +64,28 @@ export function moveCourse(
 
   const { placeId } = course;
   const others = to.courses.filter((row) => row.id !== id);
-  const [before, after] = [others[index - 1], others[index]];
-  const rest = state.ideas.filter((place) => place !== placeId);
 
-  const place = after
-    ? rest.indexOf(after.placeId)
-    : before
-      ? rest.indexOf(before.placeId) + 1
-      : state.ideas.indexOf(placeId);
+  const ideas = placeAmong(state.ideas, {
+    after: others[index],
+    before: others[index - 1],
+    placeId,
+  });
 
-  const ideas = rest.toSpliced(place, 0, placeId);
-  const toTopicId = (list: string) => (list === NO_TOPIC ? null : list);
+  const changesTopic = from.id !== to.id;
 
   return {
+    changesTopic,
     edits: [
-      ...(from.id === to.id
-        ? []
-        : [
+      ...(changesTopic
+        ? [
             {
               id: placeId,
               model: "AcademyCourse",
               set: { topicId: toTopicId(to.id) },
               was: { topicId: toTopicId(from.id) },
             },
-          ]),
+          ]
+        : []),
       ...orderEdit({
         id: state.pageId,
         model: "BrandPage",

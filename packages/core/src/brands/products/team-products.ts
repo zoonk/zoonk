@@ -51,6 +51,9 @@ export async function listTeamProducts({
 
 type UseWords = { line: string | null; title: string };
 
+const toWords = (row: UseWords | undefined): UseWords | null =>
+  row ? { line: row.line, title: row.title } : null;
+
 export type TeamProductUse = {
   /** What another of the page's languages says, until it's written in this one. */
   elsewhere: UseWords | null;
@@ -126,9 +129,6 @@ export async function getTeamProduct({
     status: "ready",
     topics: await listTeamTopics({ language, organizationId }),
     uses: uses.map(({ id, topicId, words: written }) => {
-      const toWords = (row: UseWords | undefined) =>
-        row ? { line: row.line, title: row.title } : null;
-
       const own = toWords(written.find((row) => row.language === language));
       return { elsewhere: own ? null : toWords(written[0]), id, topicId, words: own };
     }),

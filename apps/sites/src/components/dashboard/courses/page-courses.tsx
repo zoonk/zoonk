@@ -17,6 +17,11 @@ import { usePageCourses } from "./use-page-courses";
 
 type Look = Pick<BrandAcademy, "color" | "language" | "waiting">;
 
+type HowToEdits = {
+  onHide: (id: string) => void;
+  onReorder: (courses: readonly TeamCourse[], ids: readonly string[]) => void;
+};
+
 /** How to use one product, in the order people take its courses. */
 function HowToRows({
   courses,
@@ -25,12 +30,7 @@ function HowToRows({
   onReorder,
   waiting,
   ...look
-}: Look & {
-  courses: readonly TeamCourse[];
-  name: string;
-  onHide: (id: string) => void;
-  onReorder: (courses: readonly TeamCourse[], ids: readonly string[]) => void;
-}) {
+}: HowToEdits & Look & { courses: readonly TeamCourse[]; name: string }) {
   const ids = courses.map(({ id }) => id);
 
   return (
@@ -66,6 +66,35 @@ function HowToRows({
   );
 }
 
+/** The page's first topic, which teaches how to use each product. It isn't one a team names. */
+function StartHere({ howTo, ...rows }: HowToEdits & Look & Pick<PageCoursesState, "howTo">) {
+  const t = useExtracted();
+  const taught = howTo.filter(({ courses }) => courses.length > 0);
+
+  return taught.map(({ courses, product }) => {
+    const name =
+      taught.length > 1
+        ? t({
+            description:
+              "Over the courses that teach how to use one of a company's products. {product} is its name.",
+            message: "Start here: {product}",
+            values: { product: product.name },
+          })
+        : t({
+            description:
+              "The first topic of a company's courses, which teach how to use its products, in order.",
+            message: "Start here",
+          });
+
+    return (
+      <PageSection key={product.id}>
+        <PageSectionTitle>{name}</PageSectionTitle>
+        <HowToRows {...rows} courses={courses} name={name} />
+      </PageSection>
+    );
+  });
+}
+
 /**
  * The page's own courses, as customers find them: how to use each product first, then each topic's,
  * and what's hidden at the end.
@@ -90,13 +119,7 @@ export function PageCourses({
 
   /** The topic being named, or a new one. */
   const [naming, setNaming] = useState<{ topicId: string | null } | null>(null);
-  const { hidden, howTo, loose, topics } = state;
-
-  const startName = t({
-    description:
-      "The first topic of a company's courses, which teach how to use its products, in order.",
-    message: "Start here",
-  });
+  const { hidden, howTo, topics } = state;
 
   const otherName =
     topics.length > 0
@@ -112,7 +135,10 @@ export function PageCourses({
   ];
 
   const lists = listTopicCourses(state);
-  const place = new Map(lists.flatMap(({ courses }) => courses.map((course) => [course.id, course])));
+
+  const place = new Map(
+    lists.flatMap(({ courses }) => courses.map((course) => [course.id, course])),
+  );
 
   const groups = lists
     .filter(({ courses, id }) => id !== NO_TOPIC || courses.length > 0)
@@ -124,33 +150,7 @@ export function PageCourses({
 
   return (
     <>
-      {howTo
-        .filter(({ courses }) => courses.length > 0)
-        .map(({ courses, product }) => {
-          const name =
-            howTo.length > 1
-              ? t({
-                  description:
-                    "Over the courses that teach how to use one of a company's products. {product} is its name.",
-                  message: "Start here: {product}",
-                  values: { product: product.name },
-                })
-              : startName;
-
-          return (
-            <PageSection key={product.id}>
-              <PageSectionTitle>{name}</PageSectionTitle>
-              <HowToRows
-                {...look}
-                courses={courses}
-                name={name}
-                onHide={hide}
-                onReorder={reorderHowTo}
-                waiting={waiting}
-              />
-            </PageSection>
-          );
-        })}
+      <StartHere {...look} howTo={howTo} onHide={hide} onReorder={reorderHowTo} waiting={waiting} />
       <SortableGroups
         className="flex flex-col gap-10"
         groups={groups}
