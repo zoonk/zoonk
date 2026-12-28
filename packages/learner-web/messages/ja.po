@@ -991,12 +991,6 @@ msgid "Posted in {language}"
 msgstr ""
 
 #: src/company/job-plan.tsx
-#: src/company/start-academy-course.ts
-msgctxt "DLxv8Z"
-msgid "We couldn’t start your plan. Try again."
-msgstr "学習計画を開始できませんでした。もう一度お試しください。"
-
-#: src/company/job-plan.tsx
 #: src/components/course-start/course-start-failure.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
@@ -1010,6 +1004,12 @@ msgstr "登録する"
 msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "無料アカウントを作成する"
+
+#: src/company/job-plan.tsx
+#: src/company/start-academy-course.ts
+msgctxt "DLxv8Z"
+msgid "We couldn’t start your plan. Try again."
+msgstr "学習計画を開始できませんでした。もう一度お試しください。"
 
 #. Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe.
 #: src/company/job-plan.tsx
