@@ -49,10 +49,6 @@ His fights come where [the path](plan-and-progress.md#the-path-and-its-stages) s
 - **One button with words per row.** On a phone the bar's row holds the main action and icons (the way back, replay, the buddy). Any other button with words takes its own line above that row, so it never narrows the main action. Only a bar of exactly two buttons and no icon puts both words in one row. An action off the main path (such as "Skip") goes in the header's ⋯ menu instead.
 - **A control used over and over stays in the thumb's reach.** A listening or speaking step keeps replay in the bar on a phone, after Check too, beside the controls at the top. Before moving or removing a control, ask what a learner holding a phone in one hand loses.
 
-## While an answer is typed
-
-What's being typed is always in sight, with as much of its question as fits. Where the keyboard leaves less than 240px of height, as on a phone held sideways, the top bar and the bottom bar give their room to the question and its field and come back when the keyboard goes. The keyboard's ✓ checks a short answer meanwhile, and a failure still shows over the keyboard. A bar that holds the field itself, as a typed call's does, stays. With large text on an upright phone, the bar keeps only its main action over the keyboard. One piece on each platform decides it: `keyboard-fills` on the web, `keyboardFillsWindow` in both apps.
-
 ## What holds these
 
 | Rule                                            | Held by                                                                  |
