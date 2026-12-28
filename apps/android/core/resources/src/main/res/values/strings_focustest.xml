@@ -91,5 +91,6 @@
     <string name="focustest_quick">Quick test</string>
     <!-- The longer of the Focus test's two lengths, on the card or row that offers it. -->
     <string name="focustest_full">Full test</string>
-    <string name="focustest_full_line">The full test also finds lessons you can skip.</string>
+    <!-- What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name. -->
+    <string name="focustest_full_line">Also finds lessons you can skip</string>
 </resources>

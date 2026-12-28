@@ -187,16 +187,15 @@ struct FocusTestFlow: View {
 
     return TestOffer(
       cards: offers.map { offer in
-        TestCopy.testCard(
-          offer.length.row,
-          label: String(
-            localized: isChoice ? FocusTestCopy.name(of: offer.length) : FocusTestCopy.name),
-          questions: offer.questions, minutes: offer.minutes)
+        isChoice
+          ? FocusTestCopy.choiceCard(offer)
+          : TestCopy.testCard(
+            label: String(localized: FocusTestCopy.name), questions: offer.questions,
+            minutes: offer.minutes)
       },
       title: Text(FocusTestCopy.title(findsFocus: findsFocus)),
-      description: onboarding
-        ? nil
-        : Text(isChoice ? FocusTestCopy.fullLine : FocusTestCopy.offerLine(findsFocus: findsFocus)),
+      description: onboarding || isChoice
+        ? nil : Text(FocusTestCopy.offerLine(findsFocus: findsFocus)),
       says: onboarding ? Text(FocusTestCopy.offerLine(findsFocus: findsFocus)) : nil,
       preselected: offers.first?.length.row ?? .quick, context: context(questions: questions),
       isSaving: pressed != nil, failed: failed,

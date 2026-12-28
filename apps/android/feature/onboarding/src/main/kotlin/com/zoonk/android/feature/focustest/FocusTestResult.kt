@@ -262,7 +262,7 @@ private fun PlanRows(
         test.offers.firstOrNull()?.let { offer ->
             if (focusRow != null) ListDivider()
             SheetRow(
-                R.drawable.ic_playlist_add,
+                R.drawable.ic_timer,
                 stringResource(R.string.focustest_full),
                 trailing = { Text(stringResource(R.string.placementtest_about, formatMinutes(offer.minutes.toInt(), currentLocale()))) },
             ) {

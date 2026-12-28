@@ -81,7 +81,11 @@ export function useFocusTestLine() {
   const formatDuration = useFormatDuration();
 
   return {
-    full: t("The full test also finds lessons you can skip."),
+    full: t({
+      description:
+        "What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name.",
+      message: "Also finds lessons you can skip",
+    }),
     offer: (suggestsFocus: boolean): string =>
       suggestsFocus
         ? t("A test shows what you already know, so more of your time goes to what you need most.")

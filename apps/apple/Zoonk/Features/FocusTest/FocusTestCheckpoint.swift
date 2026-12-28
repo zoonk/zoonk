@@ -297,7 +297,7 @@ struct FocusTestCheckpoint: View {
 
       if let offer = focusTest.offers.first {
         ExamSheetRow(
-          title: Text(FocusTestCopy.name(of: .wholeCourse)), systemImage: "text.badge.plus",
+          title: Text(FocusTestCopy.name(of: .wholeCourse)), systemImage: "timer",
           trailing: Text(verbatim: TestCopy.about(minutes: offer.minutes))
         ) {
           sheet = .fullTest

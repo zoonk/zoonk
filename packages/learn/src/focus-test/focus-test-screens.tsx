@@ -49,8 +49,18 @@ export function FocusTestInvitation({
     return null;
   }
 
-  const toCard = ({ length, minutes, questions }: FocusTestLengthOffer, label: string) =>
-    texts.test<OfferChoice>({ label, minutes, questions, value: length });
+  const loneCard = texts.test<OfferChoice>({
+    label: t("Focus test"),
+    minutes: first.minutes,
+    questions: first.questions,
+    value: first.length,
+  });
+
+  // Beside each other, the minutes say the size and the full one's line says what it adds.
+  const choiceCards = offers.map(({ length, minutes }) => ({
+    ...texts.test<OfferChoice>({ label: names[length], minutes, questions: null, value: length }),
+    line: length === "wholeCourse" ? line.full : null,
+  }));
 
   const start = (choice: OfferChoice) => (choice === "firstLesson" ? onSkip() : onStart(choice));
 
@@ -59,10 +69,8 @@ export function FocusTestInvitation({
   if (host === "plan") {
     return (
       <TestOffer<OfferChoice>
-        cards={offers.map((offer) =>
-          toCard(offer, isChoice ? names[offer.length] : t("Focus test")),
-        )}
-        description={isChoice ? line.full : line.offer(suggestsFocus)}
+        cards={isChoice ? choiceCards : [loneCard]}
+        description={isChoice ? undefined : line.offer(suggestsFocus)}
         failed={failed}
         initial={first.length}
         onShown={onShown}
@@ -76,7 +84,7 @@ export function FocusTestInvitation({
 
   return (
     <TestOffer<OfferChoice>
-      cards={[toCard(first, t("Focus test")), texts.firstLesson(firstLessonTitle)]}
+      cards={[loneCard, texts.firstLesson(firstLessonTitle)]}
       description={line.offer(suggestsFocus)}
       failed={failed}
       initial={first.length}

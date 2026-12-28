@@ -40,7 +40,18 @@ enum FocusTestCopy {
   }
 
   static let fullLine = LocalizedStringResource(
-    "The full test also finds lessons you can skip.", table: "FocusTest")
+    "Also finds lessons you can skip", table: "FocusTest",
+    comment:
+      "What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name."
+  )
+
+  /// One of the two lengths: the minutes say its size, and the full one's line what it adds.
+  static func choiceCard(_ offer: FocusTest.Offer) -> TestOfferCard {
+    TestOfferCard(
+      id: offer.length.row, label: String(localized: name(of: offer.length)),
+      line: offer.length == .wholeCourse ? String(localized: fullLine) : nil,
+      minutes: offer.minutes)
+  }
 
   static let start = LocalizedStringResource("Start the test", table: "FocusTest")
 

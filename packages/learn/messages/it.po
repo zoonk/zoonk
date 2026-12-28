@@ -4424,10 +4424,11 @@ msgctxt "MVOTf7"
 msgid "Full test"
 msgstr "Test completo"
 
+#. What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name.
 #: src/focus-test/use-focus-test-texts.ts
-msgctxt "CUZ1Mu"
-msgid "The full test also finds lessons you can skip."
-msgstr "Il test completo trova anche le lezioni che puoi saltare."
+msgctxt "VZpqzB"
+msgid "Also finds lessons you can skip"
+msgstr "Trova anche lezioni che puoi saltare"
 
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "EZeMmG"

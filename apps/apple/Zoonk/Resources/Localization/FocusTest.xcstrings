@@ -51,6 +51,9 @@
     "Already know some of this?" : {
 
     },
+    "Also finds lessons you can skip" : {
+      "comment" : "What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name."
+    },
     "Change focus" : {
       "comment" : "Opens the choice of the subjects the plan gives more time"
     },
@@ -145,9 +148,6 @@
     },
     "Subjects" : {
       "comment" : "Title of the Focus test's subject list"
-    },
-    "The full test also finds lessons you can skip." : {
-
     },
     "The test suggests these %lld subjects" : {
       "comment" : "Title of the Focus test's result when the plan doesn't follow it: the learner chose their own focus or said Not now",

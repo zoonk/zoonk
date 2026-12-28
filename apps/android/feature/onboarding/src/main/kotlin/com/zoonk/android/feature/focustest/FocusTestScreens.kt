@@ -20,6 +20,7 @@ import com.zoonk.android.feature.onboarding.setup.FinishFailed
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
+import com.zoonk.android.feature.placementtest.OfferCard
 import com.zoonk.android.feature.placementtest.TestOffer
 import com.zoonk.android.feature.placementtest.firstLessonCard
 import com.zoonk.android.feature.placementtest.testCard
@@ -27,6 +28,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.api.models.FocusTest
+import com.zoonk.api.models.FocusTestLengthOffer
 import com.zoonk.api.models.PlacementLength
 
 /**
@@ -65,11 +67,7 @@ internal fun ColumnScope.FocusTestOffer(
     val focus = test.suggestsFocus
     val offers = if (onPlan) test.offers else test.offers.take(1)
     val isChoice = offers.size > 1
-    val cards =
-        offers.map {
-            val name = if (isChoice) lengthName(it.length) else R.string.focustest_title
-            testCard(it.length.row, stringResource(name), it.questions.toInt(), it.minutes.toInt())
-        }
+    val cards = offers.map { if (isChoice) choiceCard(it) else loneCard(it) }
     TestOffer(
         title =
             when {
@@ -78,13 +76,8 @@ internal fun ColumnScope.FocusTestOffer(
                 else -> stringResource(R.string.focustest_find_start)
             },
         sentence =
-            stringResource(
-                when {
-                    isChoice -> R.string.focustest_full_line
-                    focus -> R.string.focustest_offer_sentence
-                    else -> R.string.focustest_offer_line
-                },
-            ),
+            stringResource(if (focus) R.string.focustest_offer_sentence else R.string.focustest_offer_line)
+                .takeIf { !isChoice },
         cards = if (onPlan) cards else cards + firstLessonCard(firstLesson),
         initial = cards.first().id,
         pressed = pressed,
@@ -93,6 +86,17 @@ internal fun ColumnScope.FocusTestOffer(
         test = analytics,
         onNotNow = onSkip.takeIf { onPlan },
     )
+}
+
+@Composable
+private fun loneCard(offer: FocusTestLengthOffer) =
+    testCard(offer.length.row, stringResource(R.string.focustest_title), offer.questions.toInt(), offer.minutes.toInt())
+
+/** One of the two lengths: the minutes say its size, and the full one's line what it adds. */
+@Composable
+private fun choiceCard(offer: FocusTestLengthOffer): OfferCard {
+    val card = testCard(offer.length.row, stringResource(lengthName(offer.length)), questions = null, offer.minutes.toInt())
+    return if (offer.length == PlacementLength.WHOLE_COURSE) card.copy(line = stringResource(R.string.focustest_full_line)) else card
 }
 
 @StringRes
