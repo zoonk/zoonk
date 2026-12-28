@@ -56,7 +56,7 @@ describe(readLibrarySource, () => {
     const before = await readLibrarySource(root);
 
     write("packages/db/src/seed-database.ts", "await seed({ learners: true });");
-    write("packages/db/src/migrations/migration_lock.toml", 'provider = "postgresql"');
+    write("packages/db/src/migrations/20260101000000_first/snapshot.json", '{ "version": "8" }');
     write("packages/utils/src/identity-key.test.ts", 'export const test = "utility test";');
 
     await expect(readLibrarySource(root)).resolves.toBe(before);

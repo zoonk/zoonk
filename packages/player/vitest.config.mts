@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { assertBrowserLaunchAllowed } from "@zoonk/testing/browser-preflight";
+import { REFUSE_LIVE_ZOONK_ARG } from "@zoonk/testing/live-zoonk";
 import { stalledRunReporter } from "@zoonk/testing/stalled-run-reporter";
 import { type BrowserContext, type CDPSession, type Page, type Route } from "playwright";
 import { configDefaults, defineConfig } from "vitest/config";
@@ -25,7 +26,7 @@ const STALLED_RUN_TIMEOUT_MS = 120_000;
  * frame, so the page's next resize or scroll waits forever. Without best-effort tasks, no tile runs
  * in that job. Remove once https://issues.chromium.org/issues/590693531 ships in Playwright's Chromium.
  */
-const launchOptions = { args: ["--disable-best-effort-tasks"] };
+const launchOptions = { args: ["--disable-best-effort-tasks", REFUSE_LIVE_ZOONK_ARG] };
 
 const nextImageShim = fileURLToPath(
   new URL("src/_test-utils/shims/next-image.tsx", import.meta.url),
