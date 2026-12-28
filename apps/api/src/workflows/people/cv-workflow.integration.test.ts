@@ -8,10 +8,17 @@ import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun } from "workflow/api";
+import { hydrateResourceIO, observabilityRevivers } from "workflow/observability";
 import { getWorld } from "workflow/runtime";
 import { startCvReading } from "./cv-workflow";
 
 const WORDS = "Nursing technician at Real Hospital Português";
+
+vi.mock("@vercel/blob", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  del: vi.fn(),
+  get: vi.fn(),
+}));
 
 vi.mock("../../../../../packages/core/src/people/import/open-cv", () => ({
   openCv: vi.fn(async () => WORDS),
@@ -40,6 +47,19 @@ async function readEvents(runId: string): Promise<string> {
   }
 
   return chunks.join("");
+}
+
+/** Everything the run's steps took and gave, which stays stored with it. */
+async function readKept(runId: string): Promise<string> {
+  const world = await getWorld();
+  const steps = await world.steps.list({ resolveData: "all", runId });
+
+  return JSON.stringify(
+    steps.data.map((step) => {
+      const { input, output } = hydrateResourceIO(step, observabilityRevivers);
+      return { input, output };
+    }),
+  );
 }
 
 async function expectLetGo({ pathname, userId }: Awaited<ReturnType<typeof sentCv>>) {
@@ -110,11 +130,10 @@ describe("reading a CV", () => {
 
     await expect(readEvents(runId)).resolves.toContain('"cvReady"');
 
-    const world = await getWorld();
-    const steps = JSON.stringify(await world.steps.list({ runId }));
+    const kept = await readKept(runId);
 
-    expect(steps).toContain("importCvStep");
-    expect(steps).not.toContain("Nursing");
+    expect(kept).toContain("filled");
+    expect(kept).not.toContain("Nursing");
   });
 
   it("lets go of the page and the file when the reading fails", async () => {

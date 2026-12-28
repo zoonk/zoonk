@@ -1,6 +1,5 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { deletePagePictures } from "@zoonk/auth/user-blobs";
 import {
   type Filter,
   type Report,
@@ -23,7 +22,7 @@ import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
 import { readPageWords } from "../publish/_utils/page-words";
-import { expirePage, owePageNotice } from "../publish/page-notice";
+import { expirePage, owePageNotice, owePageRemoval } from "../publish/page-notice";
 
 const OPEN = { resolvedAt: { isNull: true } } satisfies Filter<"reports">;
 
@@ -201,8 +200,8 @@ async function dropPictureAddresses(tx: TransactionClient, userId: string): Prom
 }
 
 /**
- * Takes someone's whole page away from everyone but them, and deletes its pictures, whose addresses
- * people may have kept. They read why, and can ask staff to look again.
+ * Takes someone's whole page away from everyone but them. The notice it owes deletes its pictures,
+ * whose addresses people may have kept. They read why, and can ask staff to look again.
  */
 export async function takeDownPersonPage({
   approval,
@@ -233,10 +232,12 @@ export async function takeDownPersonPage({
 
   await db.transaction(async (tx) => {
     await lockLearner(tx, { userId: personId });
+    // Under the lock, so it's after every picture already saved.
+    const removedAt = new Date();
 
     await tx
       .update(tables.profiles)
-      .set({ removedAt: new Date(), removedReason: reason })
+      .set({ removedAt, removedReason: reason })
       .where(eq(tables.profiles.userId, personId));
 
     await dropPictureAddresses(tx, personId);
@@ -247,12 +248,11 @@ export async function takeDownPersonPage({
       where: aboutPerson(personId),
     });
 
-    await owePageNotice(tx, { userId: personId });
+    await owePageRemoval(tx, { removedAt, userId: personId });
   });
 
   revalidateCacheTags([getUserSessionCacheTag(personId)]);
   await expirePage({ userId: personId });
-  await deletePagePictures(personId);
   return { status: "done" };
 }
 

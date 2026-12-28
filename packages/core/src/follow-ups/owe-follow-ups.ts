@@ -96,7 +96,9 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.documentId;
     case "endWebPlusBesideStore":
       return "webPlus";
+    // Apart, so a later notice never replaces a deletion that's still owed.
     case "expirePersonPage":
+      return followUp.input.picturesBefore ? "pictures" : "page";
     case "suggestProfileTools":
       return "profile";
     case "askToCancelSecondStorePlus":

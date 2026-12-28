@@ -1,4 +1,5 @@
 import "server-only";
+import { deletePagePictures } from "@zoonk/auth/user-blobs";
 import { type TransactionClient, db } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { notifyPersonTags } from "../../cache/revalidate-course-content";
@@ -43,6 +44,15 @@ export async function owePageNotice(
   await oweFollowUps({ db: tx, followUps: [{ input: {}, kind: "expirePersonPage" }], userId });
 }
 
+/** The same for a page staff took down, whose pictures are deleted too, whatever becomes of it next. */
+export async function owePageRemoval(
+  tx: TransactionClient,
+  { removedAt, userId }: { removedAt: Date; userId: string },
+): Promise<void> {
+  const input = { picturesBefore: removedAt.toISOString() };
+  await oweFollowUps({ db: tx, followUps: [{ input, kind: "expirePersonPage" }], userId });
+}
+
 /**
  * For a write somebody else's transaction makes, such as Better Auth's: owed before it, so a crash in
  * between leaves the notice for the daily sweep. `owePageNotice` after it starts the delivery.
@@ -71,9 +81,22 @@ export async function expirePage({ userId }: { userId: string }): Promise<void> 
   revalidateCacheTags(await readPageTags(userId));
 }
 
-/** Internal, for the follow-ups workflow. Throws until every app answers. */
-export async function deliverPageNotice(userId: string): Promise<void> {
+/**
+ * Internal, for the follow-ups workflow, which only the API runs: it alone reaches the pictures'
+ * store. Throws until the pictures are gone and every app answers.
+ */
+export async function deliverPageNotice({
+  picturesBefore,
+  userId,
+}: {
+  picturesBefore?: string;
+  userId: string;
+}): Promise<void> {
   const tags = await readPageTags(userId);
   revalidateCacheTags(tags);
-  await notifyPersonTags(tags);
+
+  await Promise.all([
+    notifyPersonTags(tags),
+    picturesBefore && deletePagePictures(userId, { before: new Date(picturesBefore) }),
+  ]);
 }

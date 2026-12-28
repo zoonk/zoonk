@@ -21,7 +21,11 @@ vi.mock("./providers/apple-revocation", () => ({
   revokeStoredAppleAuthorization: mocks.revokeStoredAppleAuthorization,
 }));
 
-vi.mock("@vercel/blob", () => ({ del: vi.fn(), list: vi.fn() }));
+// copied-on-purpose: Vitest lifts a mock above its file's imports, so another package can't share it.
+vi.mock("@vercel/blob", () => ({
+  del: vi.fn(),
+  list: vi.fn(async () => ({ blobs: [], hasMore: false })),
+}));
 
 vi.mock("./stripe/client", () => ({
   stripeClient: { subscriptions: { cancel: mocks.cancelStripeSubscription } },

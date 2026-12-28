@@ -365,11 +365,13 @@ describe("a page others read", () => {
 
     vi.stubGlobal("fetch", post);
 
-    await expect(deliverPageNotice(person.id)).rejects.toThrow("People cache notification");
+    await expect(deliverPageNotice({ userId: person.id })).rejects.toThrow(
+      "People cache notification",
+    );
 
     post.mockImplementation(async () => new Response(null, { status: 200 }));
 
-    await expect(deliverPageNotice(person.id)).resolves.toBeUndefined();
+    await expect(deliverPageNotice({ userId: person.id })).resolves.toBeUndefined();
 
     expect(sent.find(({ host }) => host === "people.example")?.tags.toSorted()).toStrictEqual(
       [

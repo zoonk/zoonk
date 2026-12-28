@@ -123,7 +123,13 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ goalId: uuidSchema(), testOutId: uuidSchema() }),
     kind: z.literal("settleTestOutPlans"),
   }),
-  z.object({ input: z.object({}), kind: z.literal("expirePersonPage") }),
+  z.object({
+    input: z.object({
+      /** Staff took the page down then, so every picture it had is deleted, even if it's back up. */
+      picturesBefore: z.iso.datetime().optional(),
+    }),
+    kind: z.literal("expirePersonPage"),
+  }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("refreshPath") }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("researchGoal") }),
   z.object({

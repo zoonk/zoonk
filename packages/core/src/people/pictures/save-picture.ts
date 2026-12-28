@@ -2,24 +2,21 @@ import "server-only";
 import { checkPagePicture } from "@zoonk/ai/tasks/people/check-page-picture";
 import { type TransactionClient, db, eq, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
-import { safeAsync } from "@zoonk/utils/error";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
-import { logWarning } from "@zoonk/utils/logger";
 import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { claimAssist } from "../../entitlements/claim-usage";
-import { deleteStoredFile } from "../../files/delete-stored-file";
 import { uploadImage } from "../../images/upload-image";
 import { isOwnUploadPathname } from "../../library/sources/create-upload-token";
 import { matchesSourceImageSignature } from "../../library/sources/source-image-signature";
 import { deleteUploadedBlob, readUploadedBlob } from "../../library/sources/upload-blob";
-import { isUploadedPicture } from "../_utils/uploaded-picture";
 import { settlePageMission } from "../mission/settle-page-mission";
 import { loadOwnPage } from "../profile/_utils/own-page";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
 import { expirePage, owePageNotice } from "../publish/page-notice";
+import { dropPicture } from "./_utils/drop-picture";
 import { preparePicture } from "./_utils/prepare-picture";
 
 export type PictureTarget = { kind: "photo" } | { id: string; kind: "project" };
@@ -99,19 +96,6 @@ async function replacePicture({ target, url, userId }: Place & { url: string | n
     await settlePageMission(tx, { userId });
     return current;
   });
-}
-
-/** A picture nobody can reach anymore. A failure leaves a file with no address, never a page undone. */
-async function dropPicture(url: string | null): Promise<void> {
-  if (!isUploadedPicture(url)) {
-    return;
-  }
-
-  const { error } = await safeAsync(() => deleteStoredFile({ url }));
-
-  if (error) {
-    logWarning("A replaced page picture couldn't be deleted", error.name);
-  }
 }
 
 async function finish({ changed, target, userId }: Place & { changed: boolean }) {

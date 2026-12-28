@@ -114,7 +114,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "settleSessionDay":
       return settleSessionDayStep({ ...followUp.input, userId });
     case "expirePersonPage":
-      return expirePersonPageStep(userId);
+      return expirePersonPageStep({ ...followUp.input, userId });
     case "settleTestOutPlans":
       return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":
