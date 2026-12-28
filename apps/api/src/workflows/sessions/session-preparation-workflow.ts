@@ -4,6 +4,7 @@ import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
+import { settleQuestionWritingStep } from "../_shared/settle-question-writing-step";
 import { settle } from "../_shared/workflow-report";
 import { settleHoldStep } from "../brands/steps/hold-steps";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
@@ -118,10 +119,12 @@ async function writeClaimQuestions({
     return;
   }
 
-  const { holdId, skillIds } = request;
+  const { claim, holdId, skillIds } = request;
+  // A run that breaks may have stored some, so only one that says it wrote none returns its use.
+  const outcome = { written: true };
 
   try {
-    await preparePlacementItems({
+    const { written } = await preparePlacementItems({
       analytics: { ...analytics, holdId },
       exceptAnswered: true,
       formats: ["tap"],
@@ -130,10 +133,13 @@ async function writeClaimQuestions({
       skillIds,
       workflowRunId: getWorkflowMetadata().workflowRunId,
     });
+
+    outcome.written = written > 0;
   } finally {
-    if (holdId) {
-      await settleHoldStep(holdId);
-    }
+    await Promise.all([
+      claim ? settleQuestionWritingStep({ ...claim, ...outcome }) : null,
+      holdId ? settleHoldStep(holdId) : null,
+    ]);
   }
 }
 

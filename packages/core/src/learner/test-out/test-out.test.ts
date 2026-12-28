@@ -11,6 +11,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { analytics } from "../../_test-utils/test-boundaries";
+import { QUESTION_COST_MICROS, RECORDING_COST_MICROS } from "../../entitlements/limits";
 import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
 import { getGoalPath } from "../../plans/get-goal-plan";
 import { decidePathChange } from "../../plans/path/decide-path-change";
@@ -479,17 +480,22 @@ describe("a language level's test-out", () => {
     ).resolves.toBe(0);
   });
 
-  it("claims AI help for a level's missing questions and recording", async () => {
+  it("claims what one reading topic and the recording a level lacks cost", async () => {
     const { goal, user } = await levelGoal();
 
     await expect(startTestOut({ goalId: goal.id, scope: { level: "C2" } })).resolves.toMatchObject({
       status: "write",
-      write: { listening: true },
+      write: { listening: true, skillIds: [expect.any(String)] },
     });
 
     await expect(
-      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
-    ).resolves.toBe(1);
+      db.query.usageRecords.findMany({
+        columns: { costMicros: true, kind: true },
+        where: { userId: user.id },
+      }),
+    ).resolves.toStrictEqual([
+      { costMicros: 8 * QUESTION_COST_MICROS + RECORDING_COST_MICROS, kind: "assist" },
+    ]);
   });
 
   it("keeps offering a level its learner left open, even after today's misses", async () => {

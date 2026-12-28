@@ -260,7 +260,7 @@ describe(requestAheadQuestionsFor, () => {
     await expect(
       db.$count(
         tables.usageRecords,
-        matching.usageRecords({ targetId: fight.id, userId: goal.userId }),
+        matching.usageRecords({ kind: "assist", userId: goal.userId }),
       ),
     ).resolves.toBe(1);
   });

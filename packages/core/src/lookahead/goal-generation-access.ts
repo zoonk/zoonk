@@ -1,8 +1,10 @@
+import { randomUUID } from "node:crypto";
 import "server-only";
 import { type Goal, type GoalKind, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { claimAssist } from "../entitlements/claim-usage";
+import { claimUsage } from "../entitlements/claim-usage";
 import { type RefusedUsage, type UsageDecision } from "../entitlements/contract";
+import { NEW_ATTEMPT_COST_MICROS } from "../entitlements/limits";
 import { claimNewAttempt } from "../goals/claim-new-attempt";
 import { type GoalRebuildFollowUp, requestGoalRebuild } from "../goals/goal-rebuild-follow-up";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
@@ -32,7 +34,7 @@ async function claimBuildAfterFailure(goal: Goal): Promise<UsageDecision> {
 
 /**
  * Requires ownership. A rebuild that's owed is admitted by its own run; a build after one that
- * failed, and newer research, claim small AI help.
+ * failed, and fitting the plan to newer research, each claim what they cost.
  */
 export async function getGoalGenerationAccess({
   goalId,
@@ -78,7 +80,11 @@ export async function getGoalGenerationAccess({
     return ready();
   }
 
-  const usage = await claimAssist();
+  const usage = await claimUsage({
+    costMicros: NEW_ATTEMPT_COST_MICROS.build,
+    kind: "assist",
+    targetId: randomUUID(),
+  });
 
   if (usage.status === "unauthorized") {
     return usage;

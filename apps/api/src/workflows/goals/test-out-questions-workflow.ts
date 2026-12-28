@@ -1,4 +1,5 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type QuestionWritingClaim } from "@zoonk/core/entitlements/question-writing";
 import {
   fillTestOut,
   readTestOutListening,
@@ -22,12 +23,12 @@ import { type QuestionWritingResult, runQuestionWriting } from "./question-writi
 
 export type TestOutQuestionsInput = {
   analytics?: ContentAnalytics;
+  claim?: QuestionWritingClaim;
   goalId: string;
   /** A level's test-out also needs a recording with its questions. */
   listening: boolean;
   skillIds: string[];
   testOutId: string;
-  usageId?: string;
 };
 
 const TEST_OUT_FORMATS = ["multipleChoice", "tap"] as const;
@@ -75,12 +76,12 @@ async function writeListeningStep({
 /** One recording for the level's first shared topic; a run already writing it for another learner is left to finish. */
 async function writeListening({
   analytics,
+  onStored,
   testOutId,
   workflowRunId,
-  usageId,
 }: {
-  usageId?: string;
   analytics: ContentAnalytics;
+  onStored: () => void;
   testOutId: string;
   workflowRunId: string;
 }) {
@@ -118,10 +119,7 @@ async function writeListening({
       : null);
 
   if (setId) {
-    if (usageId) {
-      await settleWritingStep({ testOutId, usageId, written: true });
-    }
-
+    onStored();
     await voiceListeningRecording({ analytics, setId, wait, workflowRunId });
   }
 }
@@ -141,6 +139,7 @@ export async function testOutQuestionsWorkflow(
   const { goalId, listening, skillIds, testOutId } = input;
   const { workflowRunId } = getWorkflowMetadata();
   const analytics = input.analytics ?? { distinctId: goalId, goalId };
+  const recording = { stored: false };
 
   try {
     return await runQuestionWriting<TestOutQuestionsStepName>({
@@ -157,7 +156,14 @@ export async function testOutQuestionsWorkflow(
             workflowRunId,
           }),
           listening
-            ? writeListening({ analytics, testOutId, usageId: input.usageId, workflowRunId })
+            ? writeListening({
+                analytics,
+                onStored: () => {
+                  recording.stored = true;
+                },
+                testOutId,
+                workflowRunId,
+              })
             : null,
         ]);
 
@@ -169,11 +175,11 @@ export async function testOutQuestionsWorkflow(
 
         const [items] = results;
 
-        if (input.usageId) {
+        if (input.claim) {
           await settleWritingStep({
+            claim: input.claim,
             testOutId,
-            usageId: input.usageId,
-            written: items.status === "fulfilled" && items.value.written > 0,
+            written: recording.stored || (items.status === "fulfilled" && items.value.written > 0),
           });
         }
 

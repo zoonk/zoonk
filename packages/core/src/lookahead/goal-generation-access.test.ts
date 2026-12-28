@@ -1,4 +1,4 @@
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -31,7 +31,7 @@ describe(getGoalGenerationAccess, () => {
     ).resolves.toBe(0);
   });
 
-  it("counts reconciling a built plan with newer research as small AI help, up to the free plan's cap", async () => {
+  it("claims what fitting a built plan to newer research costs, up to the free plan's cap", async () => {
     freezeClock();
 
     const { goal, user } = await learnerGoal({ built: true });
@@ -41,8 +41,11 @@ describe(getGoalGenerationAccess, () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
-    ).resolves.toBe(1);
+      db.query.usageRecords.findMany({
+        columns: { costMicros: true, kind: true },
+        where: { userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ costMicros: NEW_ATTEMPT_COST_MICROS.build, kind: "assist" }]);
 
     await usageRecordsFixture({ count: 99, kind: "assist", userId: user.id });
 

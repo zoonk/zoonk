@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import "server-only";
 import { type Goal, db, matching, tables } from "@zoonk/db";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
-import { claimUsageFor } from "../entitlements/claim-usage";
+import { claimQuestionWritingFor } from "../entitlements/question-writing";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
 import { loadQuestionBank } from "../library/items/load-question-bank";
@@ -133,54 +134,36 @@ export function toKey(parts: readonly unknown[]): string {
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, KEY_LENGTH);
 }
 
-async function claimWriting({
-  goalId,
-  planItemId,
-  userId,
-}: {
-  goalId: string;
-  planItemId: string;
-  userId: string;
-}): Promise<
-  | Extract<ChallengeQuestionsRequest, { status: "refused" | "unauthorized" }>
-  | { holdId?: string; status: "allowed" }
-> {
-  const decision = await claimUsageFor({
-    kind: "assist",
-    subject: { goalId },
-    targetId: planItemId,
-    userId,
-  });
-
-  return decision.status === "allowed" || decision.status === "unauthorized"
-    ? decision
-    : { decision, status: "refused" };
-}
-
 export async function admitWriting({
   goal,
   key,
   platform,
-  targetId,
   writes,
-}: Pick<StopQuestions, "goal" | "platform" | "targetId"> & {
+}: Pick<StopQuestions, "goal" | "platform"> & {
   key: string;
   writes: ChallengeQuestionWrite[];
 }): Promise<ChallengeQuestionsRequest> {
-  const { userId } = goal;
-  const claim = await claimWriting({ goalId: goal.id, planItemId: targetId, userId });
+  const { id: goalId, userId } = goal;
 
-  if (claim.status !== "allowed") {
-    return claim;
+  const admission = await claimQuestionWritingFor({
+    goalId,
+    questions: writes.reduce(
+      (total, write) => total + write.questionsPerSkill * write.skillIds.length,
+      0,
+    ),
+    targetId: getHashedUuid(`stop-questions:${goalId}:${key}`),
+    userId,
+  });
+
+  if (admission.status !== "allowed") {
+    return admission;
   }
 
+  const { claim, holdId } = admission;
+
   return {
-    analytics: {
-      distinctId: userId,
-      goalId: goal.id,
-      ...(claim.holdId && { holdId: claim.holdId }),
-      platform,
-    },
+    analytics: { distinctId: userId, goalId, ...(holdId && { holdId }), platform },
+    claim,
     key,
     quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
     status: "start",
@@ -194,7 +177,6 @@ export type StopQuestions = {
   platform: AnalyticsPlatform | null;
   skillIds: readonly string[];
   target: number;
-  targetId: string;
 };
 
 /** The questions a stop's fight or practice still needs written; `ready` when there's nothing to write. */
@@ -203,7 +185,6 @@ export async function planStopQuestions({
   platform,
   skillIds,
   target,
-  targetId,
 }: StopQuestions): Promise<ChallengeQuestionsRequest> {
   const written = await listWrittenSkills({ goal, skillIds });
 
@@ -232,7 +213,7 @@ export async function planStopQuestions({
     return { status: "ready" };
   }
 
-  return admitWriting({ goal, key: toKey(written.toSorted()), platform, targetId, writes });
+  return admitWriting({ goal, key: toKey(written.toSorted()), platform, writes });
 }
 
 /**

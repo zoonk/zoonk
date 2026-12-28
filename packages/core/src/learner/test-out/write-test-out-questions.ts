@@ -6,11 +6,15 @@ import {
   toListeningItem,
 } from "@zoonk/ai/tasks/listening/listening-set-schema";
 import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
-import { type Skill, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Skill, db, eq, foundRow, tables } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
+import {
+  type QuestionWritingClaim,
+  settleQuestionWritingInWrite,
+} from "../../entitlements/question-writing";
 import { levelTestOutLevelSchema } from "../../language/level-test/level-test-contract";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { toListeningContent } from "../../library/listening/listening-content";
@@ -189,23 +193,17 @@ export async function fillTestOut(
   return filled.ready;
 }
 
-/** A retry keeps already written questions. Only a run that saved nothing can return its assist. */
+/** Ends the claim of a run that left the test without all its questions; a retry writes the rest. */
 export async function settleTestOutWriting({
+  claim,
   testOutId,
-  usageId,
   written,
 }: {
+  claim: QuestionWritingClaim;
   testOutId: string;
-  usageId: string;
   written: boolean;
 }) {
-  const sitting = await loadOpenSitting(testOutId);
-
-  if (!sitting) {
-    return;
-  }
-
-  const { userId } = sitting;
+  const { userId } = claim;
 
   const changed = await writeLearnerChange({ userId }, async (tx) => {
     const current = await tx.query.testOuts.findFirst({ where: { id: testOutId } });
@@ -214,23 +212,9 @@ export async function settleTestOutWriting({
       return unchanged(false);
     }
 
-    const { rowCount } = await tx
-      .update(tables.usageRecords)
-      .set(written ? { countedAt: new Date() } : { releasedAt: new Date(), targetId: usageId })
-      .where(
-        matching.usageRecords({
-          countedAt: { isNull: true },
-          id: usageId,
-          kind: "assist",
-          releasedAt: { isNull: true },
-          targetId: testOutId,
-          userId,
-        }),
-      );
-
-    const count = rowCount ?? 0;
-
-    return count ? true : unchanged(false);
+    return (await settleQuestionWritingInWrite(tx, { ...claim, written }))
+      ? true
+      : unchanged(false);
   });
 
   if (changed && !written) {

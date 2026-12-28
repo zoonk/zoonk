@@ -210,7 +210,7 @@ function isListeningReady(row: BankRow) {
 
 /**
  * A level is checked on one reading topic and one listening topic, each with its own questions.
- * `questions` is empty until both have theirs; `listening` says whether a recording's questions are
+ * `questions` is empty until both have theirs; `reading` and `listening` say which of them is
  * ready, and `unvoicedSetId` names a written recording still without its audio.
  */
 export async function pickLevelQuestions({
@@ -257,5 +257,5 @@ export async function pickLevelQuestions({
       ? [...reading.rows, ...listening.rows].map(({ id, skillId }) => ({ id, skillId }))
       : [];
 
-  return { listening: Boolean(listening), questions, unvoicedSetId };
+  return { listening: Boolean(listening), questions, reading: Boolean(reading), unvoicedSetId };
 }

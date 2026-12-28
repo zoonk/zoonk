@@ -41,6 +41,7 @@ async function createChallengeGeneration(
     [
       {
         analytics: result.analytics,
+        claim: result.claim,
         goalId: result.analytics.goalId,
         key: result.key,
         later: false,

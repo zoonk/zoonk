@@ -26,7 +26,6 @@ export async function requestStopWriting({
     platform: await getRequestPlatform(),
     skillIds,
     target: questions,
-    targetId: (target.kind === "path" && target.item.id) || goal.id,
   });
 
   return request && { status: "writingNeeded", writing: { kind: "questions", request } };

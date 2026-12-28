@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { loadQuestionBank } from "../../../library/items/load-question-bank";
+import { loadNonObjectiveSkillIds } from "../../../lookahead/placement-item-skills";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { type TestOutScope } from "../test-out-contract";
 import { pickTestOutSkills } from "../test-out-rules";
@@ -17,7 +18,7 @@ export type ScopeQuestions =
       /** Empty until every topic it asks about has its questions. */
       questions: TestOutQuestionRef[];
       status: "ready";
-      /** What a run must write first: topics' questions, and for a level its recording's. */
+      /** What a run must write first: a chapter's topics, or the one topic and the recording a level lacks. */
       write: { listening: boolean; skillIds: string[] } | null;
     };
 
@@ -112,17 +113,24 @@ async function pickLevelScopeQuestions({
     return { status: "nothingToSkip" };
   }
 
-  const { listening, questions } = await pickLevelQuestions({
+  const { listening, questions, reading } = await pickLevelQuestions({
     bank: await loadQuestionBank({ goal, tx }),
     skillIds,
     tx,
     userId,
   });
 
+  if (questions.length > 0) {
+    return { questions, status: "ready", write: null };
+  }
+
+  const unwritten = reading ? new Set<string>() : await loadNonObjectiveSkillIds(goal.id, tx);
+  const topic = reading ? undefined : skillIds.find((skillId) => !unwritten.has(skillId));
+
   return {
     questions,
     status: "ready",
-    write: questions.length > 0 ? null : { listening: !listening, skillIds },
+    write: { listening: !listening, skillIds: topic ? [topic] : [] },
   };
 }
 

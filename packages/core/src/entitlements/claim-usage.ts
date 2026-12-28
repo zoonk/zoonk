@@ -78,11 +78,6 @@ export async function claimUsageFor({
   });
 }
 
-/** Claim immediately before starting a small AI call. */
-export function claimAssist(subject?: ClaimSubject): Promise<UsageDecision> {
-  return claimUsage({ kind: "assist", subject, targetId: randomUUID() });
-}
-
 /**
  * Claims inside the caller's learner write, after the write's own checks, so it's charged only if
  * that write commits. `recorded` says the claim wrote a row the write must keep. The caller expires
@@ -92,6 +87,7 @@ export async function claimUsageInWrite({
   tutorRevision,
   costMicros,
   kind,
+  paysEachRun,
   runCostMicros,
   subject,
   targetId,
@@ -101,6 +97,7 @@ export async function claimUsageInWrite({
   tutorRevision?: number;
   costMicros?: number;
   kind: UsageKind;
+  paysEachRun?: boolean;
   runCostMicros?: number;
   subject?: ClaimSubject;
   targetId: string;
@@ -114,6 +111,7 @@ export async function claimUsageInWrite({
     generated: false,
     kind,
     now: new Date(),
+    paysEachRun,
     runCostMicros,
     subject,
     targetId,
@@ -125,17 +123,20 @@ export async function claimUsageInWrite({
 
 /** Claims a small AI call inside the caller's learner write, as `claimUsageInWrite` does. */
 export async function claimAssistInWrite({
+  costMicros,
   runCostMicros,
   subject,
   transaction,
   viewer,
 }: {
+  costMicros?: number;
   runCostMicros?: number;
   subject?: ClaimSubject;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<UsageDecision> {
   const { decision } = await claimUsageInWrite({
+    costMicros,
     kind: "assist",
     runCostMicros,
     subject,

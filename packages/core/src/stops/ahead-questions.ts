@@ -59,13 +59,7 @@ async function askForFight({
   const { skillIds } = plan.block.payload;
 
   return {
-    request: await planStopQuestions({
-      goal,
-      platform: null,
-      skillIds,
-      target: FIGHT_QUESTIONS,
-      targetId,
-    }),
+    request: await planStopQuestions({ goal, platform: null, skillIds, target: FIGHT_QUESTIONS }),
     targetId,
   };
 }
@@ -119,7 +113,6 @@ async function askForReview({
       picks,
       since: getLatelySince(horizon.todayStart),
       skillIds: skills.map(({ skillId }) => skillId),
-      targetId,
     }),
     targetId,
   };
@@ -133,7 +126,7 @@ function toChallenges(asked: Asked | null, later: boolean) {
 
 /**
  * Internal, for a goal's preparation: what its next fight and its coming Reviews still need written.
- * `userId` must come from the learner's own write. Each claims AI help once, and a guest asks for a
+ * `userId` must come from the learner's own write. Each claims what it costs, and a guest asks for a
  * fight's on Start instead.
  */
 export async function requestAheadQuestionsFor({
