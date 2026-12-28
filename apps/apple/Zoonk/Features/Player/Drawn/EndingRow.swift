@@ -206,6 +206,7 @@ struct EndingRow: View {
           .transition(.identity)
         }
       }
+      .transition(.identity)
     }
   }
 }
