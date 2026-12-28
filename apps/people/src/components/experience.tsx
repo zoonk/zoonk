@@ -79,6 +79,7 @@ export function Experience({ person }: { person: PublicPerson }) {
 
   return (
     <Timeline className="max-w-form">
+      {/* copied-on-purpose: this page sends no script, so its rows and links are its own. */}
       {person.experience.map(({ brand, name, roles }) => (
         <TimelinePlace
           brand={brand}
