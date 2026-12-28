@@ -6,7 +6,7 @@ import { useExtracted } from "next-intl";
 import { type ComponentProps, Suspense, use } from "react";
 import { type SiteCompany, useLearnerSite } from "../components/learn/learner-site";
 import { Link } from "../i18n/navigation";
-import { getMenu } from "../lib/menu";
+import { OPEN_MENU } from "../lib/open-menu";
 import { SidebarLink } from "./sidebar-link";
 
 /** A company's own pages, named alike in the sidebar, its page's menu and search. */
@@ -15,7 +15,7 @@ export function useCompanyPages() {
   const { company } = useLearnerSite();
   const labels = { jobs: t("Jobs"), products: t("Products") } as const;
 
-  return (company?.pages ?? []).map((page) => ({ ...getMenu(page), label: labels[page], page }));
+  return (company?.pages ?? []).map((page) => ({ ...OPEN_MENU[page], label: labels[page], page }));
 }
 
 /** In the sidebar's second place, where zoonk.com has the study pages. */
@@ -28,8 +28,8 @@ export function CompanySection({ company }: { company: SiteCompany }) {
 
   return (
     <SidebarSection aria-label={company.name} label={company.name}>
-      {pages.map(({ label, page, url }) => (
-        <SidebarLink href={url} key={page} label={label} menu={page} />
+      {pages.map(({ icon: Icon, label, page, url }) => (
+        <SidebarLink href={url} icon={<Icon aria-hidden="true" />} key={page} label={label} />
       ))}
     </SidebarSection>
   );
@@ -37,7 +37,7 @@ export function CompanySection({ company }: { company: SiteCompany }) {
 
 export function useDashboardLink() {
   const t = useExtracted();
-  const { icon: Icon } = getMenu("dashboard");
+  const { icon: Icon } = OPEN_MENU.dashboard;
   return { icon: <Icon aria-hidden="true" />, label: t("Dashboard") };
 }
 

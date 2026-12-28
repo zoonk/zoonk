@@ -1,140 +1,55 @@
 "use client";
 
-import { type LearnerSummaryPlaces } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { SidebarSection } from "@zoonk/ui/components/sidebar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
-import { type ReactNode, Suspense } from "react";
+import { Suspense } from "react";
 import { PendingAccountAvatar } from "../components/account/pending-account-avatar";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { SignedInOnly } from "../components/learner/signed-in-only";
 import { VisitorLook } from "../components/learner/visitor-look";
-import { usePathname } from "../i18n/navigation";
-import { getMenu } from "../lib/menu";
-import { useListedPlaces } from "../lib/saved-lessons/saved-lessons-place";
+import { type LearnerSummaryState } from "../lib/learner/learner-snapshot";
+import { OPEN_MENU } from "../lib/open-menu";
 import { CompanySection } from "./company-links";
-import { LearnSidebarLink, LearnSidebarPlace } from "./learn-sidebar-links";
-import { useLearnerParts } from "./learner-parts";
-import { useStatsPages } from "./stats-pages";
+import { useDrawnLearnerParts, useLearnerParts } from "./learner-parts";
+import { SidebarLink } from "./sidebar-link";
 
-function StudyLinksList({ places }: { places?: Partial<LearnerSummaryPlaces> }) {
-  const t = useExtracted();
+const UNREAD: LearnerSummaryState = { status: "not-loaded" };
 
-  return (
-    <>
-      <LearnSidebarLink label={t("Mistakes notebook")} menu="mistakes" />
-      {(places?.mindMaps ?? true) && <LearnSidebarPlace label={t("Mind maps")} menu="mindMaps" />}
-      {places?.exam && <LearnSidebarLink label={t("Mock exam")} menu="mock" />}
-      {places?.exam && <LearnSidebarLink label={t("Your exam")} menu="exam" />}
-      {places?.speaking && <LearnSidebarLink label={t("Speaking")} menu="speaking" />}
-      {places?.lessons && <LearnSidebarLink label={t("Your lessons")} menu="lessons" />}
-    </>
-  );
-}
-
-function ListedStudyLinks({ places }: { places: LearnerSummaryPlaces }) {
-  return <StudyLinksList places={useListedPlaces(places)} />;
-}
-
-/** The chooser links back to the exam through the sidebar even before its options arrive. */
-function PendingStudyLinks() {
-  const path = usePathname();
-
-  return (
-    <StudyLinksList
-      places={{
-        exam: path === getMenu("mock").url || path === getMenu("exam").url,
-        lessons: path === getMenu("lessons").url,
-        speaking: path === getMenu("speaking").url,
-      }}
-    />
-  );
-}
-
-/** The page shown can add its own row, and a dynamic route's path is known only at request time. */
-function StudyLinksView({ places }: { places?: LearnerSummaryPlaces }) {
-  return (
-    <Suspense fallback={<StudyLinksList places={places} />}>
-      {places ? <ListedStudyLinks places={places} /> : <PendingStudyLinks />}
-    </Suspense>
-  );
-}
-
-/** Every number on these pages covers all of the learner's goals, so the group never changes with the goal. */
-function StatsLinks({ levelIcon }: { levelIcon: ReactNode }) {
-  const t = useExtracted();
-  const { places } = useLearnerSite();
-  const pages = useStatsPages().filter((page) => places[page.menu]);
-
-  if (pages.length === 0) {
-    return null;
-  }
-
-  return (
-    <SidebarSection className="mt-auto" aria-label={t("Statistics")} label={t("Statistics")}>
-      {pages.map((page) => (
-        <LearnSidebarPlace
-          icon={page.menu === "level" ? levelIcon : undefined}
-          key={page.menu}
-          label={page.label}
-          menu={page.menu}
-        />
-      ))}
-    </SidebarSection>
-  );
-}
-
-function StudySectionView({
-  levelIcon,
-  places,
-}: {
-  /** In place of the page's own icon, which a learner without a level keeps. */
-  levelIcon: ReactNode;
-  places?: LearnerSummaryPlaces;
-}) {
-  const t = useExtracted();
-
-  return (
-    <>
-      <SidebarSection aria-label={t("Study")} label={t("Study")}>
-        <StudyLinksView places={places} />
-      </SidebarSection>
-      <StatsLinks levelIcon={levelIcon} />
-    </>
-  );
+/** What the server draws for someone with a session until they're read. A visitor's stays as it came. */
+function UnreadSections() {
+  const { LearnerSections } = useDrawnLearnerParts();
+  return <LearnerSections learner={UNREAD} />;
 }
 
 function PendingSections() {
   return (
     <SignedInOnly>
-      <StudySectionView
-        levelIcon={<Skeleton aria-hidden="true" as="span" className="size-4 shrink-0 rounded-sm" />}
-      />
+      <Suspense>
+        <UnreadSections />
+      </Suspense>
     </SignedInOnly>
   );
 }
 
-/** Every link here opens a learner's own page, so someone without a session gets none of them. */
-function FrameStudySection() {
+function FrameSections() {
   const learner = useFrameLearner();
   const parts = useLearnerParts(learner);
 
-  if (learner.status === "ready" && parts) {
-    const { level, places } = learner.summary;
-
-    return (
-      <StudySectionView
-        levelIcon={level && <parts.Belt className="size-4" color={level.color} />}
-        places={places}
-      />
-    );
+  if (learner.status === "visitor") {
+    return null;
   }
 
-  return learner.status === "visitor" ? null : <PendingSections />;
+  return learner.status === "ready" && parts ? (
+    <parts.LearnerSections learner={learner} />
+  ) : (
+    <PendingSections />
+  );
 }
 
-export function LearnerSections() {
+/** The sidebar's second place: a company's own pages, or what a learner studies and their numbers. */
+export function SidebarSections() {
   const { company } = useLearnerSite();
 
   if (company) {
@@ -143,24 +58,41 @@ export function LearnerSections() {
 
   return (
     <Suspense fallback={<PendingSections />}>
-      <FrameStudySection />
+      <FrameSections />
     </Suspense>
   );
 }
+
+const VISITOR_PLACES = ["courses", "pricing"] as const;
 
 /** What someone without a session can use: the catalog and the prices. */
 export function VisitorSideLinks() {
   const t = useExtracted();
   const { places } = useLearnerSite();
+  const labels = { courses: t("Courses"), pricing: t("Pricing") };
+  const shown = VISITOR_PLACES.filter((place) => places[place]);
 
-  if (!places.courses && !places.pricing) {
+  if (shown.length === 0) {
     return null;
   }
 
   return (
     <SidebarSection aria-label={t("Menu")}>
-      <LearnSidebarPlace label={t("Courses")} menu="courses" />
-      <LearnSidebarPlace label={t("Pricing")} menu="pricing" />
+      {VISITOR_PLACES.map((place) => {
+        const href = places[place];
+        const { icon: Icon } = OPEN_MENU[place];
+
+        return (
+          href && (
+            <SidebarLink
+              href={href}
+              icon={<Icon aria-hidden="true" />}
+              key={place}
+              label={labels[place]}
+            />
+          )
+        );
+      })}
     </SidebarSection>
   );
 }
