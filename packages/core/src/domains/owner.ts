@@ -2,7 +2,9 @@ import "server-only";
 import { type SiteDomain, type TransactionClient, db } from "@zoonk/db";
 import { findActiveSubscriptionForUser } from "../auth/subscription";
 import { findBrandSubscription } from "../brands/sites/subscription";
-import { getPersonCacheTag, siteHostTag, siteTag } from "../cache/tags";
+import { revalidateCourseContent } from "../cache/revalidate-course-content";
+import { siteHostTag, siteTag } from "../cache/tags";
+import { expirePage, owePageNoticeIfPublic } from "../people/publish/page-notice";
 
 /** Whose address it is: a company's opens its site, a person's their page. */
 export type DomainOwner = { organizationId: string } | { userId: string };
@@ -17,13 +19,33 @@ export function getDomainApp({ organizationId }: Owned): DomainApp {
   return organizationId ? "sites" : "people";
 }
 
-/** What was read through this address, and as its owner's canonical one. */
-export function getDomainTags({ hostname, organizationId, userId }: Owned & { hostname: string }) {
-  return [
-    siteHostTag(hostname),
-    ...(organizationId ? [siteTag(organizationId)] : []),
-    ...(userId ? [getPersonCacheTag(userId)] : []),
-  ];
+/**
+ * Call it in the transaction of every write that starts or stops an address opening. A person's page
+ * names its one address everywhere, so the other apps are told until they answer. None for a closed
+ * account, whose page is gone already.
+ */
+export async function oweDomainNotice(
+  tx: TransactionClient,
+  { userId }: Pick<Owned, "userId">,
+): Promise<void> {
+  if (userId) {
+    await owePageNoticeIfPublic(tx, { userId });
+  }
+}
+
+/** The same for this app, once it's committed. */
+export async function expireDomain({
+  hostname,
+  organizationId,
+  userId,
+}: Owned & { hostname: string }): Promise<void> {
+  if (organizationId) {
+    revalidateCourseContent([siteTag(organizationId), siteHostTag(hostname)]);
+  }
+
+  if (userId) {
+    await expirePage({ userId });
+  }
 }
 
 /** An own domain is part of a subscription, a company's or a person's. */

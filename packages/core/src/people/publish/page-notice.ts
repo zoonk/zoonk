@@ -2,12 +2,13 @@ import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { notifyPersonTags } from "../../cache/revalidate-course-content";
-import { getPersonCacheTag, getPersonNameCacheTag } from "../../cache/tags";
+import { getPersonCacheTag, getPersonHostCacheTag, getPersonNameCacheTag } from "../../cache/tags";
 import { oweFollowUps, recordFollowUps } from "../../follow-ups/owe-follow-ups";
 
-/** Everything cached of a person: by who they are, and by every name they have or had. */
+/** Everything cached of a person: by who they are, by every name they have or had, and by their domain. */
 export async function readPageTags(userId: string): Promise<string[]> {
-  const [user, past] = await Promise.all([
+  const [domain, user, past] = await Promise.all([
+    db.query.siteDomains.findFirst({ columns: { hostname: true }, where: { userId } }),
     db.query.users.findFirst({ columns: { username: true }, where: { id: userId } }),
     db.query.pastUsernames.findMany({ columns: { username: true }, where: { userId } }),
   ]);
@@ -16,6 +17,7 @@ export async function readPageTags(userId: string): Promise<string[]> {
 
   return [
     getPersonCacheTag(userId),
+    ...(domain ? [getPersonHostCacheTag(domain.hostname)] : []),
     ...names.flatMap((username) => (username ? [getPersonNameCacheTag(username)] : [])),
   ];
 }

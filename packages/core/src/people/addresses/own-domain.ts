@@ -47,7 +47,9 @@ export async function disconnectOwnDomain(id: string) {
   const owned = uuidSchema().safeParse(id);
 
   const row = owned.success
-    ? await takeDomainDown(db, { id: owned.data, owner: { userId: owner.userId } })
+    ? await db.transaction((tx) =>
+        takeDomainDown(tx, { id: owned.data, owner: { userId: owner.userId } }),
+      )
     : null;
 
   if (!row) {

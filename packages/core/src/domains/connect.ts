@@ -14,7 +14,7 @@ import { customHostname } from "../brands/pages/address";
 import { hasTxt } from "../brands/pages/proofs";
 import { toRegistrableDomain } from "../library/products/registrable-domain";
 import { domainProof } from "./lifecycle";
-import { type DomainOwner, getDomainApp, isDomainPaid } from "./owner";
+import { type DomainOwner, getDomainApp, isDomainPaid, oweDomainNotice } from "./owner";
 import { inspectDomain } from "./vercel";
 
 const TOKEN_BYTES = 32;
@@ -64,14 +64,18 @@ export async function addDomainOnce(input: {
 
 /** It stops opening the site here. `finishDomain` then lets go of it at the provider. */
 export async function takeDomainDown(
-  client: TransactionClient,
+  tx: TransactionClient,
   { id, owner }: { id: string; owner: DomainOwner },
 ): Promise<SiteDomain | null> {
-  const [row] = await client
+  const [row] = await tx
     .update(tables.siteDomains)
     .set({ removeOwedAt: new Date(), verifiedAt: null })
     .where(matching.siteDomains({ id, ...owner, removeOwedAt: { isNull: true } }))
     .returning();
+
+  if (row) {
+    await oweDomainNotice(tx, row);
+  }
 
   return row ?? null;
 }

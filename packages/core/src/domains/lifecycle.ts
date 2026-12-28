@@ -14,8 +14,13 @@ import { MS_PER_DAY, MS_PER_SECOND, MS_PER_WEEK } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { hasTxt } from "../brands/pages/proofs";
-import { revalidateCourseContent } from "../cache/revalidate-course-content";
-import { type DomainOwner, getDomainApp, getDomainTags, isDomainPaid } from "./owner";
+import {
+  type DomainOwner,
+  expireDomain,
+  getDomainApp,
+  isDomainPaid,
+  oweDomainNotice,
+} from "./owner";
 import { detach, inspectDomain } from "./vercel";
 
 const GRACE = 2 * MS_PER_DAY;
@@ -48,22 +53,27 @@ export async function oweDomain(
 }
 
 export async function finishDomain(row: SiteDomain): Promise<void> {
-  expireDomain(row);
+  await expireDomain(row);
   await tryRemoval(row.id);
 }
 
-function expireDomain(row: SiteDomain) {
-  revalidateCourseContent(getDomainTags(row));
-}
-
 async function removeDomain(row: SiteDomain) {
-  const removed = await db
-    .update(tables.siteDomains)
-    .set({ removeOwedAt: new Date(), verifiedAt: null })
-    .where(matching.siteDomains({ id: row.id, removeOwedAt: { isNull: true } }));
+  const isRemoved = await db.transaction(async (tx) => {
+    const removed = await tx
+      .update(tables.siteDomains)
+      .set({ removeOwedAt: new Date(), verifiedAt: null })
+      .where(matching.siteDomains({ id: row.id, removeOwedAt: { isNull: true } }));
 
-  if (removed.rowCount ?? 0) {
-    expireDomain(row);
+    if (!removed.rowCount) {
+      return false;
+    }
+
+    await oweDomainNotice(tx, row);
+    return true;
+  });
+
+  if (isRemoved) {
+    await expireDomain(row);
   }
 
   await finishRemoval(row.id);
@@ -171,6 +181,10 @@ async function checkAddress(row: SiteDomain, now: Date) {
             .returning({ id: tables.siteDomains.id }),
         );
 
+        if (!fresh.verifiedAt) {
+          await oweDomainNotice(tx, fresh);
+        }
+
         return "live";
       }
 
@@ -194,13 +208,17 @@ async function checkAddress(row: SiteDomain, now: Date) {
           .returning({ id: tables.siteDomains.id }),
       );
 
+      if (suspend) {
+        await oweDomainNotice(tx, fresh);
+      }
+
       return suspend ? "removed" : "failing";
     },
     { timeoutMs: PROVIDER_TIMEOUT },
   );
 
   if (status === "removed" || (status === "live" && !row.verifiedAt)) {
-    expireDomain(row);
+    await expireDomain(row);
   }
 
   if (status === "removed") {

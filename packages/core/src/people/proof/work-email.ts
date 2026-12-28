@@ -13,8 +13,7 @@ import { getSession } from "../../users/get-session";
 import { isOpenCompany } from "../_utils/experience";
 import { ROLE_COMPANY } from "../_utils/page-rows";
 import { loadOwnPage } from "../profile/_utils/own-page";
-import { type OwnPageRefusal } from "../profile/write-result";
-import { type OwnPageWriteResult } from "../profile/write-result";
+import { type OwnPageRefusal, type OwnPageWriteResult } from "../profile/write-result";
 import { expirePage, owePageNotice } from "../publish/page-notice";
 import { WORK_CODE_LENGTH, type WorkEmailProofInput } from "./contract";
 

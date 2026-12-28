@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
-import { getPersonNameCacheTag, siteHostTag } from "../../cache/tags";
+import { getPersonHostCacheTag, getPersonNameCacheTag } from "../../cache/tags";
 import { getPersonAddress, readPersonHost } from "../addresses/person-addresses";
 import { findPublicPage } from "./_utils/public-page";
 import { type PublicPerson, type PublicProject } from "./contract";
@@ -13,7 +13,7 @@ export type PersonAt =
   | { status: "moved"; url: string };
 
 async function findDomainOwner(hostname: string): Promise<string | null> {
-  cacheTag(siteHostTag(hostname));
+  cacheTag(getPersonHostCacheTag(hostname));
 
   const domain = await db.query.siteDomains.findFirst({
     columns: { userId: true },
