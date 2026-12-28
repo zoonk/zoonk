@@ -148,6 +148,28 @@ export async function cancelBuilds({ runId }: { runId?: string } = {}): Promise<
   await Promise.all(PROJECTS.map((project) => cancelProject(project)));
 }
 
+/**
+ * Without a build of its own, a branch would continue from the last release's. That one is days
+ * older, which takes longer than starting over.
+ */
+async function hasPreview(project: Project): Promise<boolean> {
+  const { deployments } = z
+    .object({ deployments: z.array(z.unknown()) })
+    .parse(
+      await vercel({
+        path: "/v6/deployments",
+        query: {
+          branch: requiredEnv("DEPLOY_REF"),
+          limit: "1",
+          projectId: project.id,
+          state: "READY",
+        },
+      }),
+    );
+
+  return deployments.length > 0;
+}
+
 async function deployApp({
   access,
   project,
@@ -167,12 +189,12 @@ async function deployApp({
 
   const env = getAppEnv({ access, project, target, urls });
 
-  // The last build a release or staging could continue from is days older, which takes longer than starting over.
-  const continues = target === "preview" && !project.fromNothing;
+  const saves = target === "preview" && !project.fromNothing;
+  const continues = saves && (await hasPreview(project));
 
   const response = await vercel({
     body: {
-      build: { env: { ...env, ...getBuildEnv(project) } },
+      build: { env: { ...env, ...getBuildEnv({ saves }) } },
       env,
       gitSource: {
         ref: requiredEnv("DEPLOY_REF"),

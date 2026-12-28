@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": { "deploymentEnabled": false },
   "buildCommand": "cd ../.. && pnpm site-pictures:pull brands && pnpm turbo run build --only --filter=brands",
-  "installCommand": "cd ../.. && pnpm install --frozen-lockfile --filter brands...",
+  "installCommand": "cd ../.. && rm -rf node_modules apps/*/node_modules packages/*/node_modules && pnpm install --frozen-lockfile --filter brands...",
   "ignoreCommand": "exit 1"
 }

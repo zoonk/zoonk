@@ -17,7 +17,7 @@ export async function deployBlog(target: "preview" | "production"): Promise<void
 
   const response = await vercel({
     body: {
-      build: { env: { ...getBuildEnv({ fromNothing: true }), ...env } },
+      build: { env: { ...getBuildEnv({ saves: false }), ...env } },
       env,
       gitSource: {
         ref: requiredEnv("DEPLOY_REF"),

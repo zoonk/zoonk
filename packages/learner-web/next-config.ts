@@ -102,9 +102,8 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
-      // Vercel builds Sites from nothing (`fromNothing` in `scripts/deploy/config.mts`), so none would read it.
       turbopackFileSystemCacheForBuild:
-        !isThrowawayBuild && (app === "main" || !process.env.VERCEL),
+        !isThrowawayBuild && !process.env.VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD,
       turbopackRustReactCompiler: true,
       typedEnv: true,
       // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as

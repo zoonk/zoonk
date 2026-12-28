@@ -100,6 +100,7 @@ describe(deploy, () => {
       });
 
       expect(call.url.searchParams.has("withCache")).toBe(false);
+      expect(call.body.build).toMatchObject({ env: { VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD: "1" } });
 
       expect(call.body).toHaveProperty("autoAssignCustomDomains", false);
       expect(call.body).not.toHaveProperty("buildMachine");
@@ -188,6 +189,11 @@ describe(deploy, () => {
         return {};
       }
 
+      if (call.url.pathname === "/v6/deployments") {
+        const isFirst = call.url.searchParams.get("projectId") === "admin-project";
+        return { deployments: isFirst ? [] : [{}] };
+      }
+
       if (call.method === "POST") {
         submissions.push(call);
 
@@ -220,15 +226,18 @@ describe(deploy, () => {
       expect(call.body).not.toHaveProperty("buildMachine");
     }
 
-    const continuing = submissions.filter((call) => call.url.searchParams.get("withCache") === "1");
+    const continuing = PROJECTS.filter((project) =>
+      submissions.some(
+        (call) =>
+          call.body.project === project.id && call.url.searchParams.get("withCache") === "1",
+      ),
+    );
 
-    expect(continuing.map((call) => call.body.project)).toStrictEqual([
-      "api-project",
-      "main-project",
-      "admin-project",
-    ]);
+    expect(continuing.map(({ app }) => app)).toStrictEqual(["api", "main"]);
 
-    const [api, main, admin] = submissions;
+    const [api, main, admin] = PROJECTS.map((project) =>
+      submissions.find((call) => call.body.project === project.id),
+    );
 
     expect(api?.body.env).toMatchObject({
       ADMIN_APP_URL: "https://zoonk-admin-pr-42-zoonk.vercel.app",
@@ -283,7 +292,12 @@ describe(deploy, () => {
         return { state: "open" };
       }
 
-      return { aliasAssigned: true, readyState: "READY", url: "preview.vercel.app" };
+      return {
+        aliasAssigned: true,
+        deployments: [],
+        readyState: "READY",
+        url: "preview.vercel.app",
+      };
     });
 
     await expect(deploy("preview")).rejects.toThrow("1 preview deployment(s) failed");
@@ -404,7 +418,7 @@ describe("preview course cache access", () => {
         return { id: String(call.body.project) };
       }
 
-      return { readyState: "READY", url: "preview.vercel.app" };
+      return { deployments: [], readyState: "READY", url: "preview.vercel.app" };
     });
 
     await deploy("preview");
