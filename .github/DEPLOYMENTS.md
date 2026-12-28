@@ -69,7 +69,7 @@ Production and local development retain direct API requests and omit these OIDC 
 
 Vercel project settings select the build machine for every environment, including production. Admin and Blog use Standard. Main, the API, Sites and Brands use Elastic, which Vercel sizes from each app's last builds, since Main's can run out of memory on Standard.
 
-Only a repeat preview of Main, the API or Admin continues from a saved build, the branch's last one. Every other build starts from nothing: releases, staging, a branch's first preview, and Sites, Brands and Blog always (`fromNothing` in `scripts/deploy/config.mts`). Turbopack holds the saved build's work in memory beside its own, so continuing from an old build is slower than starting over and can run out of memory.
+Only a repeat preview of Main, the API or Admin continues from a saved build, the branch's last one. Every other build starts from nothing: releases, staging, a branch's first preview, the one after a failed preview (a saved build can crash Turbopack, and a failed build doesn't replace it), and Sites, Brands and Blog always (`fromNothing` in `scripts/deploy/config.mts`). Turbopack holds the saved build's work in memory beside its own, so continuing from an old build is slower than starting over and can run out of memory.
 
 `VERCEL_FORCE_NO_BUILD_CACHE_UPLOAD` tells Vercel not to save a build that nothing will continue from, since it bills the saving like the build. Each app's `next.config.ts` reads it too, and then writes no Turbopack cache. A saved build leaves out the packages no function needs (`scripts/deploy/trim-build-cache.mts`), and a `node_modules` trimmed that way can't be installed over, so the installs remove a restored one first.
 
