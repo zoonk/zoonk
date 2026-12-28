@@ -62,7 +62,7 @@ msgstr "Cornice o sottolineatura"
 #: src/changes/use-change-kind-words.ts
 msgctxt "lNx5yt"
 msgid "Social links"
-msgstr ""
+msgstr "Link social"
 
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts

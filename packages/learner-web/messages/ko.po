@@ -41,7 +41,7 @@ msgstr "브랜드 검색"
 #: src/brands/brand-directory.tsx
 msgctxt "eOps07"
 msgid "Brand or product"
-msgstr ""
+msgstr "기업 또는 제품"
 
 #: src/brands/brand-directory.tsx
 msgctxt "jWfWEA"
@@ -52,7 +52,7 @@ msgstr "브랜드"
 #: src/brands/brand-directory.tsx
 msgctxt "7YWPvj"
 msgid "All brands"
-msgstr ""
+msgstr "모든 브랜드"
 
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #: src/brands/brand-newness.tsx
@@ -65,7 +65,7 @@ msgstr "신규"
 #: src/brands/brand-newness.tsx
 msgctxt "FZVmD6"
 msgid "New job: {job}"
-msgstr ""
+msgstr "새 채용 공고: {job}"
 
 #: src/brands/follow-agreement.tsx
 msgctxt "DoRoGn"
@@ -142,7 +142,7 @@ msgstr "챕터"
 #: src/brands/review-words.ts
 msgctxt "BfgPvD"
 msgid "Last day to apply"
-msgstr ""
+msgstr "지원 마감일"
 
 #: src/brands/review-words.ts
 msgctxt "uMhpKe"
@@ -175,7 +175,7 @@ msgstr "이미지 요청 내용"
 #: src/brands/review-words.ts
 msgctxt "j9Y9nu"
 msgid "Hours"
-msgstr ""
+msgstr "근무 시간"
 
 #: src/brands/review-words.ts
 msgctxt "j0Wbhq"
@@ -229,30 +229,30 @@ msgstr "출처"
 #: src/brands/review-words.ts
 msgctxt "lD3-8a"
 msgid "Pay"
-msgstr ""
+msgstr "급여"
 
 #: src/brands/review-words.ts
 msgctxt "55hdQy"
 msgid "Currency"
-msgstr ""
+msgstr "통화"
 
 #. The most a job pays.
 #: src/brands/review-words.ts
 msgctxt "pEgH6o"
 msgid "Pay, up to"
-msgstr ""
+msgstr "최고 급여"
 
 #. The least a job pays.
 #: src/brands/review-words.ts
 msgctxt "TNrydW"
 msgid "Pay, from"
-msgstr ""
+msgstr "최저 급여"
 
 #. What a job's pay is for: an hour, a month or a year.
 #: src/brands/review-words.ts
 msgctxt "xv8edp"
 msgid "Paid by"
-msgstr ""
+msgstr "급여 지급 기준"
 
 #. Where a job is, such as a city.
 #: src/brands/review-words.ts
@@ -264,7 +264,7 @@ msgstr "근무지"
 #: src/brands/review-words.ts
 msgctxt "KT-fHU"
 msgid "Posted on"
-msgstr ""
+msgstr "게시일"
 
 #. In a change that adds a course: what customers struggle with that it answers.
 #: src/brands/review-words.ts
@@ -325,7 +325,7 @@ msgstr "웹사이트"
 #: src/brands/review-words.ts
 msgctxt "CRsjEl"
 msgid "On site or remote"
-msgstr ""
+msgstr "근무 방식"
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
@@ -366,13 +366,13 @@ msgstr "이 레슨의 개념"
 #: src/company/job-sections.tsx
 msgctxt "xvKlMX"
 msgid "About the job"
-msgstr ""
+msgstr "직무 소개"
 
 #. [job-asks-company] Over what a company asks of whoever takes its job, read by the company.
 #: src/brands/review-words.ts
 msgctxt "jobAsksCompany"
 msgid "You ask for"
-msgstr ""
+msgstr "요구 사항"
 
 #: src/brands/review-words.ts
 msgctxt "Do1Pfd"
@@ -384,7 +384,7 @@ msgstr "챕터"
 #: src/company/job-sections.tsx
 msgctxt "44aBGX"
 msgid "About the company"
-msgstr ""
+msgstr "기업 소개"
 
 #. Names a company's list of courses.
 #: src/brands/review-words.ts
@@ -399,7 +399,7 @@ msgstr "코스"
 #: src/company/job-sections.tsx
 msgctxt "ZvzB0J"
 msgid "What you’ll do"
-msgstr ""
+msgstr "담당 업무"
 
 #. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
@@ -416,20 +416,20 @@ msgstr "레슨"
 #: src/brands/review-words.ts
 msgctxt "lNx5yt"
 msgid "Social links"
-msgstr ""
+msgstr "소셜 링크"
 
 #. Over what a company gives whoever takes its job, read by the company.
 #: src/brands/review-words.ts
 msgctxt "yno5EH"
 msgid "What they get"
-msgstr ""
+msgstr "제공 사항"
 
 #. Over what helps to get a job and isn't required.
 #: src/brands/review-words.ts
 #: src/company/job-sections.tsx
 msgctxt "rJ4fmQ"
 msgid "Nice to have"
-msgstr ""
+msgstr "우대 사항"
 
 #: src/brands/review-words.ts
 #: src/frame/company-links.tsx
@@ -442,7 +442,7 @@ msgstr "제품"
 #: src/company/job-sections.tsx
 msgctxt "b3hUio"
 msgid "How hiring works"
-msgstr ""
+msgstr "채용 절차"
 
 #. In a change to a company's page: what its courses are grouped by.
 #. Names the row of topics a company's courses can be narrowed to.
@@ -456,7 +456,7 @@ msgstr "주제"
 #: src/brands/review-words.ts
 msgctxt "85shNN"
 msgid "What people do with it"
-msgstr ""
+msgstr "제품 사용 방식"
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
@@ -628,53 +628,53 @@ msgstr "내 팀만"
 #: src/company/job-facts.tsx
 msgctxt "nV7Cv-"
 msgid "Contract"
-msgstr ""
+msgstr "계약직"
 
 #. [employment] A job's hours.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "Lxd1L6"
 msgid "Full time"
-msgstr ""
+msgstr "정규직"
 
 #. [employment] A kind of job.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "RRu1ll"
 msgid "Internship"
-msgstr ""
+msgstr "인턴십"
 
 #. [employment] A job's hours.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "7TBrAO"
 msgid "Part time"
-msgstr ""
+msgstr "시간제"
 
 #. [employment] A job that ends.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "ahBCor"
 msgid "Temporary"
-msgstr ""
+msgstr "임시직"
 
 #: src/brands/review-words.ts
 msgctxt "b11WUZ"
 msgid "Hour"
-msgstr ""
+msgstr "시간"
 
 #. The empty choice in a list of the year's months.
 #: src/brands/review-words.ts
 #: src/people/own/month-select.tsx
 msgctxt "TBovrx"
 msgid "Month"
-msgstr ""
+msgstr "월"
 
 #: src/brands/review-words.ts
 #: src/people/own/date-field.tsx
 msgctxt "IFo1oo"
 msgid "Year"
-msgstr ""
+msgstr "년"
 
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
@@ -702,21 +702,21 @@ msgstr "제품 관련 도움말"
 #: src/company/job-facts.tsx
 msgctxt "P9wcwt"
 msgid "Hybrid"
-msgstr ""
+msgstr "하이브리드 근무"
 
 #. [work-mode] At the company's place.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "bC-TWQ"
 msgid "On site"
-msgstr ""
+msgstr "출근 근무"
 
 #. [work-mode] From home.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "JJBzhX"
 msgid "Remote"
-msgstr ""
+msgstr "원격 근무"
 
 #: src/brands/review-words.ts
 msgctxt "FjohA5"
@@ -897,25 +897,25 @@ msgstr "오늘"
 #: src/people/use-skill-words.ts
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr ""
+msgstr "{count, plural, other {레슨 #개}}"
 
 #. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
 #: src/company/course-finder.tsx
 msgctxt "HO9CY2"
 msgid "No course on this yet."
-msgstr ""
+msgstr "아직 이 주제에 관한 코스가 없어요."
 
 #. On the page of a company that has no courses yet.
 #: src/company/course-finder.tsx
 msgctxt "BDHWkf"
 msgid "No courses yet"
-msgstr ""
+msgstr "아직 코스가 없어요"
 
 #. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
 #: src/company/course-finder.tsx
 msgctxt "xmtnm9"
 msgid "Start here"
-msgstr ""
+msgstr "여기서 시작하기"
 
 #: src/company/course-finder.tsx
 #: src/frame/learn-sidebar-links.tsx
@@ -940,28 +940,28 @@ msgstr "시작"
 #: src/people/person-tab-content.tsx
 msgctxt "zQvVDJ"
 msgid "All"
-msgstr ""
+msgstr "전체"
 
 #: src/company/course-topics.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
-msgstr ""
+msgstr "왼쪽으로 스크롤하기"
 
 #: src/company/course-topics.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
-msgstr ""
+msgstr "오른쪽으로 스크롤하기"
 
 #. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
 #: src/company/finder-field.tsx
 msgctxt "uS3qEu"
 msgid "What do you want to do?"
-msgstr ""
+msgstr "무엇을 하고 싶으세요?"
 
 #: src/company/finder-field.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
-msgstr ""
+msgstr "파일 또는 링크 추가"
 
 #: src/company/finder-field.tsx
 #: src/company/job-understood.tsx
@@ -983,31 +983,31 @@ msgstr "지원하기"
 #: src/company/job-client.tsx
 msgctxt "EFQqvm"
 msgid "Get ready"
-msgstr ""
+msgstr "준비하기"
 
 #. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "PlRdRn"
 msgid "{amounts} an hour"
-msgstr ""
+msgstr "시간당 {amounts}"
 
 #. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "O4dKQ9"
 msgid "{amounts} a month"
-msgstr ""
+msgstr "월급 {amounts}"
 
 #. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "wAzSH0"
 msgid "{amounts} a year"
-msgstr ""
+msgstr "연봉 {amounts}"
 
 #. On a company's job shown in the reader's language: opens it as the company wrote it. {language} is a language's name.
 #: src/company/job-facts.tsx
 msgctxt "tTbhbJ"
 msgid "Posted in {language}"
-msgstr ""
+msgstr "원문은 {language}로 게시됐어요"
 
 #: src/company/job-plan.tsx
 #: src/components/course-start/course-start-failure.tsx
@@ -1059,13 +1059,13 @@ msgstr "필요한 역량"
 #: src/company/job-sections.tsx
 msgctxt "AVXjrv"
 msgid "What you get"
-msgstr ""
+msgstr "받을 수 있는 혜택"
 
 #. Beside a check: marks what a job asks for that the person learned on Zoonk.
 #: src/company/job-sections.tsx
 msgctxt "6-_dOC"
 msgid "Learned here"
-msgstr ""
+msgstr "Zoonk에서 배움"
 
 #. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
 #: src/company/job-understood.tsx
@@ -1119,7 +1119,7 @@ msgstr "{company}에서 {date}부터 레슨을 다시 이용할 수 있어요"
 #: src/company/product-uses.tsx
 msgctxt "iteS1w"
 msgid "More courses"
-msgstr ""
+msgstr "더 많은 코스"
 
 #. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
 #: src/company/product-uses.tsx
@@ -1130,55 +1130,55 @@ msgstr "{product} 사용 방법"
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"
 msgid "No jobs here yet"
-msgstr ""
+msgstr "아직 채용 공고가 없어요"
 
 #. Under “No jobs here yet”, on the page of a company or a product, which has a Follow button. {name} is its name.
 #: src/company/profile-empties.tsx
 msgctxt "NRW35v"
 msgid "Follow {name} to hear about the next one."
-msgstr ""
+msgstr "다음 채용 소식을 받아보려면 {name}을(를) 팔로우하세요."
 
 #. On a product's page, when its maker hasn't released anything we know of.
 #: src/company/profile-empties.tsx
 msgctxt "T8WScR"
 msgid "Nothing new yet"
-msgstr ""
+msgstr "아직 새 소식이 없어요"
 
 #. Under “Nothing new yet”, on the page of a product, which has a Follow button. {name} is its name.
 #: src/company/profile-empties.tsx
 msgctxt "aborcy"
 msgid "Follow {name} to hear what comes out next."
-msgstr ""
+msgstr "다음 출시 소식을 받아보려면 {name}을(를) 팔로우하세요."
 
 #. On a company's page, when it hasn't added anything it makes.
 #: src/company/profile-empties.tsx
 msgctxt "txkmSX"
 msgid "No products yet"
-msgstr ""
+msgstr "아직 제품이 없어요"
 
 #. Where the people who work at a company will be, while there are none.
 #: src/company/profile-empties.tsx
 msgctxt "AX3juQ"
 msgid "Nobody here yet"
-msgstr ""
+msgstr "아직 등록된 이용자가 없어요"
 
 #. Under “Nobody here yet”, on a product's page. {product} is its name, and “Interests” the part of somebody's page it goes in.
 #: src/company/profile-empties.tsx
 msgctxt "wRgfjf"
 msgid "People who use {product} show up once they add it to their page."
-msgstr ""
+msgstr "{product}을(를) 페이지에 추가하면 이용자가 여기에 표시돼요."
 
 #. Under “Nobody here yet”, on a company's page. {name} is the company's name.
 #: src/company/profile-empties.tsx
-msgctxt "dHiIW_"
-msgid "People at {name} show up once they add it to their page."
-msgstr ""
+msgctxt "IxOeC6"
+msgid "People at {name} show up once they prove they work here."
+msgstr "{name}에서 일한다는 사실을 인증하면 해당 기업의 이용자가 여기에 표시돼요."
 
 #. Under “Nobody here yet”, on the page of a company nobody runs yet.
 #: src/company/profile-empties.tsx
-msgctxt "DJoe8e"
-msgid "If this is your company, your team can show up here."
-msgstr ""
+msgctxt "dHiIW_"
+msgid "People at {name} show up once they add it to their page."
+msgstr "페이지에 {name}을(를) 추가하면 해당 기업의 이용자가 여기에 표시돼요."
 
 #: src/company/request-actions.tsx
 msgctxt "-JBw-b"
@@ -1867,7 +1867,7 @@ msgstr "{hostname} 연결 해제"
 #: src/own-domain/domain-row.tsx
 msgctxt "5RjByw"
 msgid "Links to it stop working. Your page stays at {address}."
-msgstr ""
+msgstr "이 주소로 연결되는 링크는 작동하지 않아요. 내 페이지 주소는 {address}로 유지돼요."
 
 #: src/own-domain/domain-row.tsx
 msgctxt "6eX0Ms"
@@ -1887,12 +1887,12 @@ msgstr "연결 해제 중"
 #: src/own-domain/domain-steps.tsx
 msgctxt "8RplvC"
 msgid "We couldn’t load the next record. Come back in a few minutes."
-msgstr ""
+msgstr "다음 레코드를 불러오지 못했어요. 몇 분 후에 다시 와 주세요."
 
 #: src/own-domain/domain-steps.tsx
 msgctxt "owdZS7"
 msgid "Your records are there. It opens in a few minutes."
-msgstr ""
+msgstr "레코드가 등록됐어요. 몇 분 후에 열려요."
 
 #: src/own-domain/domain-steps.tsx
 msgctxt "_ia19C"
@@ -1907,7 +1907,7 @@ msgstr "다른 페이지에서 이미 이 주소를 사용하고 있어요."
 #: src/own-domain/domain-steps.tsx
 msgctxt "ZsyLbG"
 msgid "We can’t see it yet. It can take an hour to show."
-msgstr ""
+msgstr "아직 확인되지 않아요. 표시되기까지 한 시간이 걸릴 수 있어요."
 
 #. Looks for the DNS record somebody added.
 #: src/own-domain/domain-steps.tsx
@@ -1931,56 +1931,56 @@ msgstr "값"
 #: src/people/block-dialog.tsx
 msgctxt "GMmP4g"
 msgid "Block {name}?"
-msgstr ""
+msgstr "{name}님을 차단할까요?"
 
 #. What blocking somebody does. They aren't told.
 #: src/people/block-dialog.tsx
 msgctxt "tSW6WT"
 msgid "You won’t see each other on Zoonk. We don’t tell them."
-msgstr ""
+msgstr "서로 Zoonk에서 볼 수 없게 돼요. 상대에게 알리지 않아요."
 
 #. Keeps the reader and somebody else from seeing each other.
 #: src/people/block-dialog.tsx
 #: src/people/person-menu.tsx
 msgctxt "Up5U7K"
 msgid "Block"
-msgstr ""
+msgstr "차단"
 
 #. Lets the reader and somebody they blocked see each other again.
 #: src/people/blocked-people-section.tsx
 msgctxt "DWm9JM"
 msgid "Unblock {name}"
-msgstr ""
+msgstr "{name}님 차단 해제"
 
 #. Lets the reader and somebody they blocked see each other again. A button.
 #: src/people/blocked-people-section.tsx
 msgctxt "nDejmx"
 msgid "Unblock"
-msgstr ""
+msgstr "차단 해제"
 
 #. Over the people the reader blocked, in Settings, Privacy.
 #: src/people/blocked-people-section.tsx
 msgctxt "aQIYnF"
 msgid "Blocked people"
-msgstr ""
+msgstr "차단한 사람"
 
 #. The newest thing about somebody the person follows: a test they passed. {skill} is what it was on.
 #: src/people/followed-person-card.tsx
 msgctxt "KqokXw"
 msgid "Passed the {skill} test"
-msgstr ""
+msgstr "{skill} 테스트 통과"
 
 #. Under somebody's work or skill: starts a plan to learn to do the same. A button.
 #: src/people/learn-this.tsx
 msgctxt "mEmPw-"
 msgid "Learn this"
-msgstr ""
+msgstr "이것 배우기"
 
 #. On a company's job, over the people who have that job there now.
 #: src/people/opening-people.tsx
 msgctxt "5YFs0H"
 msgid "People who do it"
-msgstr ""
+msgstr "현재 이 일을 하는 사람"
 
 #. A switch: whether others see this on somebody's page.
 #: src/people/own/add-interest-sheet.tsx
@@ -1990,13 +1990,13 @@ msgstr ""
 #: src/people/own/shown-row.tsx
 msgctxt "fVnpDM"
 msgid "On your page"
-msgstr ""
+msgstr "내 페이지에서"
 
 #. Over things somebody told Zoonk about themselves, which they can add to their page.
 #: src/people/own/add-interest-sheet.tsx
 msgctxt "dXRodb"
 msgid "From what you told Zoonk"
-msgstr ""
+msgstr "Zoonk에 알려 준 내용"
 
 #. Beside something on one's own page that nobody else can see.
 #: src/people/own/add-interest-sheet.tsx
@@ -2004,82 +2004,94 @@ msgstr ""
 #: src/people/own/own-project.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
-msgstr ""
+msgstr "비공개"
 
 #. Over the ways to add an interest to one's own page.
 #: src/people/own/add-interest-sheet.tsx
 msgctxt "atS83s"
 msgid "Add to your page"
-msgstr ""
+msgstr "페이지에 추가"
+
+#. Takes the school's link off a person's education and keeps the name they entered.
+#: src/people/own/company-field.tsx
+msgctxt "p29CGg"
+msgid "Not this school"
+msgstr "이 학교 아님"
+
+#. Takes the company's link off a job and keeps the name the person entered.
+#: src/people/own/company-field.tsx
+msgctxt "9tKkHK"
+msgid "Not this company"
+msgstr "이 기업 아님"
 
 #. Beside a CV that's being read, once its file's name isn't known.
 #: src/people/own/cv-reading.tsx
 msgctxt "mqrshO"
 msgid "Your CV"
-msgstr ""
+msgstr "내 이력서"
 
 #. Fills somebody's page from their CV. A button.
 #: src/people/own/cv-sheet.tsx
 #: src/people/own/own-profile.tsx
 msgctxt "WrXqn8"
 msgid "Add your CV"
-msgstr ""
+msgstr "내 이력서 추가"
 
 #. Opens the files on the device.
 #: src/people/own/cv-sheet.tsx
 msgctxt "h_ftND"
 msgid "Choose a file"
-msgstr ""
+msgstr "파일 선택"
 
 #. Under “Choose a file”: which files fill somebody's page. LinkedIn is the site.
 #: src/people/own/cv-sheet.tsx
 msgctxt "x_N2Xf"
 msgid "Your CV, or your LinkedIn page saved as a PDF"
-msgstr ""
+msgstr "내 이력서 또는 PDF로 저장한 LinkedIn 페이지"
 
 #. Takes one web address off somebody's page. {name} is the site.
 #: src/people/own/details-sheet.tsx
 msgctxt "T0e6Lh"
 msgid "Remove {name}"
-msgstr ""
+msgstr "{name} 제거"
 
 #. Over somebody's other web addresses.
 #: src/people/own/details-sheet.tsx
 #: src/people/own/what-people-see.tsx
 msgctxt "qCcwo3"
 msgid "Links"
-msgstr ""
+msgstr "링크"
 
 #: src/people/own/details-sheet.tsx
 #: src/people/own/typed-interest.tsx
 msgctxt "2_2yg-"
 msgid "Add"
-msgstr ""
+msgstr "추가"
 
 #. Over what's at the top of one's own page.
 #: src/people/own/details-sheet.tsx
 msgctxt "X9-yui"
 msgid "Edit your page"
-msgstr ""
+msgstr "내 페이지 수정"
 
 #. Opens the pictures on the device.
 #: src/people/own/details-sheet.tsx
 #: src/people/own/photo-sheet.tsx
 msgctxt "I-JbXe"
 msgid "Choose a photo"
-msgstr ""
+msgstr "사진 선택"
 
 #. Changes one's own photo.
 #: src/people/own/details-sheet.tsx
 msgctxt "xLs7Jb"
 msgid "Change photo"
-msgstr ""
+msgstr "사진 변경"
 
 #. The field for what somebody says about themselves.
 #: src/people/own/details-sheet.tsx
 msgctxt "KAfWsI"
 msgid "A line about you"
-msgstr ""
+msgstr "한 줄 소개"
 
 #. The field for somebody's city.
 #. A switch over what others see.
@@ -2087,221 +2099,221 @@ msgstr ""
 #: src/people/own/what-people-see.tsx
 msgctxt "h4cg3V"
 msgid "Where you live"
-msgstr ""
+msgstr "사는 나라"
 
 #. In the empty field for somebody's city.
 #: src/people/own/details-sheet.tsx
 msgctxt "s3gfjg"
 msgid "City, country"
-msgstr ""
+msgstr "도시, 국가"
 
 #. The field for how people reach somebody, from the button on their own site.
 #: src/people/own/details-sheet.tsx
 msgctxt "zFegDD"
 msgid "Contact"
-msgstr ""
+msgstr "연락처"
 
 #. In the empty field for how people reach somebody.
 #: src/people/own/details-sheet.tsx
 msgctxt "USttKt"
 msgid "Email or web address"
-msgstr ""
+msgstr "이메일 또는 웹 주소"
 
 #: src/people/own/edit-sheet.tsx
 #: src/people/own/photo-sheet.tsx
 msgctxt "G_yZLu"
 msgid "Remove"
-msgstr ""
+msgstr "제거"
 
 #: src/people/own/edit-sheet.tsx
 msgctxt "jvo0vs"
 msgid "Save"
-msgstr ""
+msgstr "저장"
 
 #. Over the fields of something somebody likes, on their own page.
 #: src/people/own/interest-sheet.tsx
 msgctxt "tQaVgD"
 msgid "Edit interest"
-msgstr ""
+msgstr "관심사 수정"
 
 #. The field for what somebody likes.
 #: src/people/own/interest-sheet.tsx
 msgctxt "HAlOn1"
 msgid "Name"
-msgstr ""
+msgstr "이름"
 
 #. The field for who wrote, made or sings something somebody likes.
 #: src/people/own/interest-sheet.tsx
 msgctxt "iSbzVe"
 msgid "Who it’s by"
-msgstr ""
+msgstr "만든 사람"
 
 #. A switch: whether the page of a product somebody uses names them there. {product} is the product.
 #: src/people/own/interest-sheet.tsx
 msgctxt "1ElZiD"
 msgid "On {product}’s page"
-msgstr ""
+msgstr "{product} 페이지에 표시"
 
 #. Over a list somebody puts in the order they want.
 #: src/people/own/order-sheet.tsx
 #: src/people/own/own-profile.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
-msgstr ""
+msgstr "순서 변경"
 
 #. Over the fields of a job, on one's own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/role-sheet.tsx
 msgctxt "vXYeQn"
 msgid "Add a job"
-msgstr ""
+msgstr "채용 공고 추가"
 
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/role-sheet.tsx
 msgctxt "Tr1V9V"
 msgid "Add a school"
-msgstr ""
+msgstr "학교 추가하기"
 
 #. On one's own page, under the jobs and schools that are there.
 #: src/people/own/own-experience.tsx
 msgctxt "6DKanM"
 msgid "Add a job or school"
-msgstr ""
+msgstr "직장 또는 학교 추가하기"
 
 #. Beside the address of somebody's page: opens where they get one of their own, such as yourname.com.
 #: src/people/own/own-header.tsx
 msgctxt "viphxH"
 msgid "Get your own address"
-msgstr ""
+msgstr "나만의 주소 만들기"
 
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
 msgctxt "aRVbYX"
 msgid "Add a line about you"
-msgstr ""
+msgstr "내 소개 한 줄 추가"
 
 #. Adds something somebody likes to their page.
 #: src/people/own/own-interests.tsx
 msgctxt "fLdtNG"
 msgid "Add an interest"
-msgstr ""
+msgstr "관심사 추가"
 
 #. On one's own page with no interests yet.
 #: src/people/own/own-interests.tsx
 msgctxt "pnfMtJ"
 msgid "What you like to read, watch and do"
-msgstr ""
+msgstr "좋아하는 책, 영상, 활동"
 
 #. When words somebody wrote for their public page break the rules, such as an insult.
 #: src/people/own/own-page-context.tsx
 msgctxt "RdcLnI"
 msgid "Those words can’t go on a public page. Try different ones."
-msgstr ""
+msgstr "이 문구는 공개 페이지에 올릴 수 없어요. 다른 문구를 사용해 보세요."
 
 #. When somebody's page already holds as many things as it can.
 #: src/people/own/own-page-context.tsx
 msgctxt "5mbg5_"
 msgid "Your page is full. Remove something first."
-msgstr ""
+msgstr "페이지가 가득 찼어요. 먼저 항목을 삭제해 주세요."
 
 #. When somebody changed their public page too many times today.
 #: src/people/own/own-page-context.tsx
 #: src/people/own/use-picture-outcome.ts
 msgctxt "lpJH5Z"
 msgid "That’s a lot of changes for one day. Try again tomorrow."
-msgstr ""
+msgstr "하루에 변경이 너무 많아요. 내일 다시 시도해 보세요."
 
 #. Opens the settings where somebody changes both.
 #: src/people/own/own-profile.tsx
 msgctxt "Xpyb1b"
 msgid "Name and username"
-msgstr ""
+msgstr "이름 및 사용자 이름"
 
 #. Takes somebody's own page back from others.
 #: src/people/own/own-profile.tsx
 #: src/people/own/unpublish-dialog.tsx
 msgctxt "hIbP7A"
 msgid "Make it private"
-msgstr ""
+msgstr "비공개로 전환"
 
 #. Makes somebody's own page public. A button.
 #: src/people/own/own-profile.tsx
 #: src/people/own/publish-sheet.tsx
 msgctxt "syEQFE"
 msgid "Publish"
-msgstr ""
+msgstr "게시하기"
 
 #. Over somebody's own page while they hold a file over it.
 #: src/people/own/own-profile.tsx
 msgctxt "xO3Qii"
 msgid "Drop your CV here"
-msgstr ""
+msgstr "이력서를 여기에 놓으세요"
 
 #: src/people/own/own-profile.tsx
 #: src/people/own/own-project.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
-msgstr ""
+msgstr "수정"
 
 #: src/people/own/own-profile.tsx
 #: src/people/own/share-sheet.tsx
 #: src/people/person-menu.tsx
 msgctxt "OKhRC6"
 msgid "Share"
-msgstr ""
+msgstr "공유"
 
 #. Adds something somebody made to their page.
 #: src/people/own/own-projects.tsx
 #: src/people/own/project-sheet.tsx
 msgctxt "kJVA4l"
 msgid "Add a project"
-msgstr ""
+msgstr "프로젝트 추가"
 
 #. On one's own page with no projects yet: what a project can be.
 #: src/people/own/own-projects.tsx
 msgctxt "WjE1qJ"
 msgid "Something you made or did"
-msgstr ""
+msgstr "직접 만든 것 또는 해 본 일"
 
 #. Under “Something you made or did”, over the button that adds one.
 #: src/people/own/own-projects.tsx
 msgctxt "PjlkNK"
 msgid "A photo and a sentence are enough."
-msgstr ""
+msgstr "사진 한 장과 문장 하나면 충분해요."
 
 #. Adds something somebody can do.
 #: src/people/own/own-skills.tsx
 #: src/people/own/skill-sheets.tsx
 msgctxt "cs_WX-"
 msgid "Add a skill"
-msgstr ""
+msgstr "기술 추가"
 
 #. Chooses another picture.
 #: src/people/own/photo-sheet.tsx
 #: src/people/own/project-picture-field.tsx
 msgctxt "BY343C"
 msgid "Change"
-msgstr ""
+msgstr "바꾸기"
 
 #. The choice for something somebody made on their own, not at a job.
 #: src/people/own/project-fields.tsx
 msgctxt "5Exud6"
 msgid "On my own"
-msgstr ""
+msgstr "개인 작업"
 
 #. One of somebody's jobs in a list to choose from.
 #: src/people/own/project-fields.tsx
 #: src/people/own/skill-sheets.tsx
 msgctxt "rOaPMv"
 msgid "{title}, {place}"
-msgstr ""
+msgstr "{title}, {place}"
 
 #. The field for what a project was, in one sentence.
 #: src/people/own/project-fields.tsx
 msgctxt "2zOwGP"
 msgid "In one line"
-msgstr ""
+msgstr "한 줄 소개"
 
 #. The field for the whole story of a project.
 #. The field for one line about what somebody studied.
@@ -2309,145 +2321,145 @@ msgstr ""
 #: src/people/own/role-sheet.tsx
 msgctxt "Xzo5uj"
 msgid "More about it"
-msgstr ""
+msgstr "자세히"
 
 #. The field for a project's web address.
 #: src/people/own/project-fields.tsx
 msgctxt "JBWS0c"
 msgid "Link"
-msgstr ""
+msgstr "링크"
 
 #. The field for which of their jobs somebody made something at.
 #: src/people/own/project-fields.tsx
 msgctxt "vp3G_f"
 msgid "Made at"
-msgstr ""
+msgstr "만든 곳"
 
 #. Over the skills somebody used in a project of theirs.
 #: src/people/own/project-fields.tsx
 #: src/people/project-page.tsx
 msgctxt "qFHvF9"
 msgid "Skills in it"
-msgstr ""
+msgstr "사용한 역량"
 
 #. Chooses a picture of something somebody made.
 #: src/people/own/project-picture-field.tsx
 msgctxt "x7-IxE"
 msgid "Add a picture"
-msgstr ""
+msgstr "이미지 추가"
 
 #. Over the fields of something somebody made.
 #: src/people/own/project-sheet.tsx
 msgctxt "qwCflo"
 msgid "Edit project"
-msgstr ""
+msgstr "프로젝트 수정"
 
 #. To somebody under 18 who tried to make their page public.
 #: src/people/own/publish-age.tsx
 msgctxt "n2hlIm"
 msgid "Just for you, for now"
-msgstr ""
+msgstr "지금은 나만 볼 수 있어요"
 
 #. To somebody under 18 who tried to make their page public. The day is drawn beside it.
 #: src/people/own/publish-age.tsx
 msgctxt "sdj_yX"
 msgid "Public pages are for people 18 and over. You can publish yours from this day."
-msgstr ""
+msgstr "공개 페이지는 만 18세 이상만 이용할 수 있어요. 이 날짜부터 내 페이지를 공개할 수 있어요."
 
 #. Under the day somebody can publish their page from: it opens a message that says they gave the wrong year of birth.
 #: src/people/own/publish-age.tsx
 msgctxt "OG95yJ"
 msgid "Wrong year?"
-msgstr ""
+msgstr "태어난 연도가 잘못됐나요?"
 
 #: src/people/own/publish-age.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
-msgstr ""
+msgstr "확인"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
 msgctxt "5tHtnD"
 msgid "And which month?"
-msgstr ""
+msgstr "몇 월에 태어났나요?"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
 msgctxt "wqPXuM"
 msgid "What year were you born?"
-msgstr ""
+msgstr "몇 년도에 태어났나요?"
 
 #. Under the question for somebody's birth year: nobody sees the answer.
 #: src/people/own/publish-age.tsx
 msgctxt "DyZbLk"
 msgid "Never shown"
-msgstr ""
+msgstr "아무에게도 표시되지 않아요"
 
 #. In the empty field for a year: four letters that stand for its digits.
 #: src/people/own/publish-age.tsx
 msgctxt "tmu18x"
 msgid "YYYY"
-msgstr ""
+msgstr "YYYY"
 
 #. Over everything on somebody's page, before it's public.
 #: src/people/own/publish-sheet.tsx
 msgctxt "OW1ysV"
 msgid "What people will see"
-msgstr ""
+msgstr "공개될 내용"
 
 #. Under words somebody wrote for their public page, such as an insult, that break the rules.
 #: src/people/own/refused-note.tsx
 msgctxt "4nN9co"
 msgid "These words can’t go on a public page."
-msgstr ""
+msgstr "이 문구는 공개 페이지에 올릴 수 없어요."
 
 #. On one's own page, after Zoonk hid it from others for breaking a rule.
 #: src/people/own/removed-page.tsx
 msgctxt "h9NFMQ"
 msgid "We took your page down"
-msgstr ""
+msgstr "페이지를 내렸어요"
 
 #. Why Zoonk took somebody's page down.
 #: src/people/own/removed-page.tsx
 msgctxt "ClUs3q"
 msgid "It looks like it’s about someone else."
-msgstr ""
+msgstr "다른 사람에 관한 내용으로 보여요."
 
 #. Why Zoonk took somebody's page down.
 #: src/people/own/removed-page.tsx
 msgctxt "Z_RW1B"
 msgid "Something on it is offensive."
-msgstr ""
+msgstr "페이지에 불쾌감을 주는 내용이 있어요."
 
 #. Why Zoonk took somebody's page down.
 #: src/people/own/removed-page.tsx
 msgctxt "qIlkbM"
 msgid "It looks like spam."
-msgstr ""
+msgstr "스팸으로 보여요."
 
 #. Why Zoonk took somebody's page down.
 #: src/people/own/removed-page.tsx
 msgctxt "qYBclK"
 msgid "Something on it breaks our rules."
-msgstr ""
+msgstr "페이지에 규칙을 어기는 내용이 있어요."
 
 #. After somebody asks Zoonk to look again at a page it took down.
 #: src/people/own/removed-page.tsx
 msgctxt "GZFrRg"
 msgid "Thanks. We’ll look at it again."
-msgstr ""
+msgstr "감사해요. 다시 살펴볼게요."
 
 #. In the place of a button somebody pressed to ask for another look.
 #: src/people/own/removed-page.tsx
 msgctxt "H2IP9u"
 msgid "Asked for a review"
-msgstr ""
+msgstr "검토 요청함"
 
 #. Asks Zoonk to look again at a page it took down. A button.
 #: src/people/own/removed-page.tsx
 msgctxt "SQsxV5"
 msgid "Ask for a review"
-msgstr ""
+msgstr "검토 요청"
 
 #. Under a work email that isn't at the company's own domain.
 #: src/people/own/role-proof.tsx
@@ -2469,7 +2481,7 @@ msgstr ""
 #: src/people/own/role-proof.tsx
 msgctxt "5ZwYlU"
 msgid "That code isn’t right."
-msgstr ""
+msgstr "코드가 올바르지 않아요."
 
 #. Over how somebody proves they work at {company}: its logo then shows on their page.
 #: src/people/own/role-proof.tsx
@@ -2485,7 +2497,7 @@ msgstr ""
 #: src/people/own/role-proof.tsx
 msgctxt "h2vipu"
 msgid "Code"
-msgstr ""
+msgstr "코드"
 
 #. Under the title over the field for somebody's work email.
 #: src/people/own/role-proof.tsx
@@ -2514,7 +2526,7 @@ msgstr ""
 #: src/people/use-role-words.ts
 msgctxt "jDDdzJ"
 msgid "Confirmed by {company}"
-msgstr ""
+msgstr "{company}에서 확인"
 
 #. A switch in a job's fields: the person still has it.
 #: src/people/own/role-sheet.tsx
@@ -2563,13 +2575,13 @@ msgstr ""
 #: src/people/own/role-sheet.tsx
 msgctxt "tgvES0"
 msgid "Now"
-msgstr ""
+msgstr "현재"
 
 #. When a job or a course ended.
 #: src/people/own/role-sheet.tsx
 msgctxt "3JVa6k"
 msgid "End"
-msgstr ""
+msgstr "끝내기"
 
 #. Under the dates of a job, when its end is earlier than its start.
 #: src/people/own/role-sheet.tsx
@@ -2647,13 +2659,13 @@ msgstr ""
 #: src/people/own/unpublish-dialog.tsx
 msgctxt "716lLy"
 msgid "Make your page private?"
-msgstr ""
+msgstr "페이지를 비공개로 전환할까요?"
 
 #. What happens when somebody takes their own page back from others.
 #: src/people/own/unpublish-dialog.tsx
 msgctxt "KORJ09"
 msgid "Nobody else will see it. Everything on it stays here for you."
-msgstr ""
+msgstr "다른 사람은 이 페이지를 볼 수 없어요. 페이지의 모든 내용은 여기 그대로 남아 있어요."
 
 #. When a file somebody gave as their CV had no job, school or skill in it.
 #: src/people/own/use-cv-import.ts
@@ -2682,7 +2694,7 @@ msgstr ""
 #: src/people/own/username-step.tsx
 msgctxt "R76cpj"
 msgid "{username} is already taken"
-msgstr ""
+msgstr "{username}은(는) 이미 사용 중이에요"
 
 #. To somebody with no username, before their page is public: its address needs one.
 #: src/people/own/username-step.tsx
@@ -2723,7 +2735,7 @@ msgstr ""
 #: src/people/people-list.tsx
 msgctxt "hjea_j"
 msgid "That didn’t load. Try again."
-msgstr ""
+msgstr "불러오지 못했어요. 다시 시도해 보세요."
 
 #. When nobody at a company has the name or the job somebody searched for.
 #: src/people/people-list.tsx
@@ -2734,7 +2746,7 @@ msgstr ""
 #: src/people/people-list.tsx
 msgctxt "aWpBzj"
 msgid "Show more"
-msgstr ""
+msgstr "더 보기"
 
 #. A belt's color and the level reached on it, beside the belt itself: “Blue 8” is the eighth level of the blue belt.
 #: src/people/person-belt.tsx
@@ -2752,21 +2764,21 @@ msgstr ""
 #: src/people/person-headline.tsx
 msgctxt "CG-pY-"
 msgid "{title} at <place>{placeName}</place>"
-msgstr ""
+msgstr "<place>{placeName}</place>의 {title}"
 
 #. Tells Zoonk that somebody's page breaks the rules.
 #: src/people/person-menu.tsx
 #: src/people/report-sheet.tsx
 msgctxt "x5Tz6M"
 msgid "Report"
-msgstr ""
+msgstr "문제 신고"
 
 #. A tab on somebody's page: what they like to read, watch, listen to and do.
 #: src/people/person-tab-content.tsx
 #: src/people/use-person-tab-names.ts
 msgctxt "dDDm0f"
 msgid "Interests"
-msgstr ""
+msgstr "관심사"
 
 #. A reason to report somebody's page: it says it's another person's.
 #: src/people/report-sheet.tsx
@@ -2784,7 +2796,7 @@ msgstr ""
 #: src/people/report-sheet.tsx
 msgctxt "qm_eL5"
 msgid "Something else"
-msgstr ""
+msgstr "다른 이유가 있어요"
 
 #. A reason to report somebody's page.
 #: src/people/report-sheet.tsx
@@ -2808,7 +2820,7 @@ msgstr ""
 #: src/people/report-sheet.tsx
 msgctxt "AkCxS_"
 msgid "Reason"
-msgstr ""
+msgstr "이유"
 
 #. The field where somebody says what's wrong with a page.
 #: src/people/report-sheet.tsx
@@ -2820,31 +2832,31 @@ msgstr ""
 #: src/people/skill-sheet.tsx
 msgctxt "-efHnQ"
 msgid "Tested on {date}"
-msgstr ""
+msgstr "테스트 통과일: {date}"
 
 #. Under a number: how many questions somebody's test had.
 #: src/people/skill-sheet.tsx
 msgctxt "kMa1fw"
 msgid "{count, plural, one {question} other {questions}}"
-msgstr ""
+msgstr "{count, plural, other {문제}}"
 
 #. Under a zero: nobody gets hints in a test.
 #: src/people/skill-sheet.tsx
 msgctxt "4hLwZk"
 msgid "hints"
-msgstr ""
+msgstr "힌트"
 
 #. Over what the test somebody passed, or the lessons they finished, covered.
 #: src/people/skill-sheet.tsx
 msgctxt "4E5HkY"
 msgid "What it covered"
-msgstr ""
+msgstr "다룬 내용"
 
 #. Over the work and jobs a skill of somebody's went into. {name} is theirs.
 #: src/people/skill-sheet.tsx
 msgctxt "3-TVrd"
 msgid "Where {name} did it"
-msgstr ""
+msgstr "{name}님이 활용한 곳"
 
 #. The goal somebody's plan starts from, in the learner's own voice. {skill} is what they want to learn.
 #: src/people/skill-sheet.tsx
@@ -2852,61 +2864,61 @@ msgstr ""
 #: src/skill-test/skill-test-client.tsx
 msgctxt "DWiuWa"
 msgid "Learn {skill}"
-msgstr ""
+msgstr "{skill} 배우기"
 
 #. [do-interest] A kind of interest: things somebody does.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.0ceNqw"
 msgid "Do"
-msgstr ""
+msgstr "하기"
 
 #. [listen-interest] A kind of interest: music and podcasts.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.zhvWvI"
 msgid "Listen"
-msgstr ""
+msgstr "듣기"
 
 #. [play-interest] A kind of interest: games, sports and instruments.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.J3ca41"
 msgid "Play"
-msgstr ""
+msgstr "즐기기"
 
 #. [read-interest] A kind of interest: books.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.filwqD"
 msgid "Read"
-msgstr ""
+msgstr "읽기"
 
 #. [use-interest] A kind of interest: tools and products somebody uses.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.yqpcOa"
 msgid "Use"
-msgstr ""
+msgstr "사용하기"
 
 #. [watch-interest] A kind of interest: films and shows.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.aaiLWk"
 msgid "Watch"
-msgstr ""
+msgstr "보기"
 
 #. A tab on somebody's page: where they worked and studied.
 #: src/people/use-person-tab-names.ts
 msgctxt "qmJ3Wd"
 msgid "Experience"
-msgstr ""
+msgstr "경험"
 
 #. A tab on somebody's page: the work they made.
 #: src/people/use-person-tab-names.ts
 msgctxt "UxTJRa"
 msgid "Projects"
-msgstr ""
+msgstr "프로젝트"
 
 #. A tab on somebody's page: what they can do.
 #: src/people/use-person-tab-names.ts
 msgctxt "EJSVsO"
 msgid "Skills"
-msgstr ""
+msgstr "스킬"
 
 #. The goal somebody's plan starts from, in the learner's own voice: to do work like somebody else's. {title} and {line} are that work's title and one line about it.
 #: src/people/use-project-goal.ts
@@ -2924,13 +2936,13 @@ msgstr ""
 #: src/people/use-role-years.ts
 msgctxt "qXR2TA"
 msgid "{year} – now"
-msgstr ""
+msgstr "{year} – 현재"
 
 #. On somebody's skill: they passed its test on Zoonk.
 #: src/people/use-skill-words.ts
 msgctxt "4SfHYA"
 msgid "Tested"
-msgstr ""
+msgstr "테스트 통과"
 
 #: src/plan/chapter-page.tsx
 msgctxt "LzFnTo"
@@ -3050,35 +3062,35 @@ msgstr "{answered}/{total}"
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "hcBgvF"
 msgid "{skill} test"
-msgstr ""
+msgstr "{skill} 테스트"
 
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "7e1aYM"
 msgid "Pass for a <check></check> on your page"
-msgstr ""
+msgstr "내 페이지에 <check></check> 표시 받기"
 
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "17e32E"
 msgid "Your next try"
-msgstr ""
+msgstr "다음 도전"
 
 #. A row on somebody's own skill: opens the projects and jobs to tie it to.
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "KV6WI8"
 msgid "Show where you used it"
-msgstr ""
+msgstr "활용한 곳 표시"
 
 #. Under a skill somebody typed, over the levels its test comes in.
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "iBwVn_"
 msgid "Pick a level to test"
-msgstr ""
+msgstr "테스트할 레벨 선택"
 
 #. Opens the test of somebody's skill. A button.
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "May4OJ"
 msgid "Take the test"
-msgstr ""
+msgstr "테스트 보기"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

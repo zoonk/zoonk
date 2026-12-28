@@ -1093,17 +1093,17 @@ msgstr "{item} için taşıma iptal edildi. Önceki yerinde kaldı."
 #: src/_components/sortable-groups-drag.tsx
 msgctxt "a3yMk6"
 msgid "{item} dropped at position {position} of {group}."
-msgstr ""
+msgstr "{item}, {group} grubunda {position}. sıraya bırakıldı."
 
 #: src/_components/sortable-groups-drag.tsx
 msgctxt "InmULr"
 msgid "{item} is over position {position} of {group}."
-msgstr ""
+msgstr "{item}, {group} grubunda {position}. sıranın üzerinde."
 
 #: src/_components/sortable-groups-drag.tsx
 msgctxt "m9PwVR"
 msgid "Picked up {item} at position {position} of {group}."
-msgstr ""
+msgstr "{item}, {group} grubunda {position}. sıradan alındı."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
@@ -1785,32 +1785,32 @@ msgstr "Tam öğrenildi"
 #: src/account/username-field.tsx
 msgctxt "R76cpj"
 msgid "{username} is already taken"
-msgstr ""
+msgstr "{username} zaten kullanılıyor"
 
 #: src/account/username-field.tsx
 msgctxt "dJOFyo"
 msgid "3–30 characters. Letters a–z, numbers, and underscores only."
-msgstr ""
+msgstr "3–30 karakter. Yalnızca a–z harfleri, rakamlar ve alt çizgi kullanılabilir."
 
 #: src/account/username-field.tsx
 msgctxt "9N4_rz"
 msgid "{username} is available"
-msgstr ""
+msgstr "{username} kullanılabilir"
 
 #: src/account/username-field.tsx
 msgctxt "JCIgkj"
 msgid "Username"
-msgstr ""
+msgstr "Kullanıcı adı"
 
 #: src/account/username-field.tsx
 msgctxt "_uOlza"
 msgid "This username can’t be a web address"
-msgstr ""
+msgstr "Bu kullanıcı adı web adresi olamaz"
 
 #: src/account/username-field.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr ""
+msgstr "Abonelikle"
 
 #: src/appearance/appearance-screen.tsx
 msgctxt "DPBZhR"
@@ -2350,7 +2350,7 @@ msgstr "Tamamlanma tarihi"
 #: src/certificates/certificate-details.tsx
 msgctxt "gqZWKx"
 msgid "Test passed"
-msgstr ""
+msgstr "Sınavı geçti"
 
 #: src/certificates/certificate-details.tsx
 #: src/journey/preparation/use-preparation-parts.ts
@@ -2505,7 +2505,7 @@ msgstr "İsimler kimlik belgesiyle doğrulanmaz."
 #: src/certificates/certificate-meaning.tsx
 msgctxt "p2Sy_z"
 msgid "And for passing its test alone, with a time limit and no hints."
-msgstr ""
+msgstr "Bir de, süre sınırı varken ve ipucu olmadan sınavını geçmek için."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "s94wjH"
@@ -4324,7 +4324,7 @@ msgstr "Bir soru sor, sorun bildir veya fikrini paylaş. E-postayla cevap veriyo
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.97o2lG"
 msgid "I gave the wrong birth year. Can you clear it?"
-msgstr ""
+msgstr "Doğum yılımı yanlış girdim. Düzeltebilir misiniz?"
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.fnywnK"
@@ -4836,19 +4836,19 @@ msgstr "Metinler hazırlanıyor"
 #: src/generation/use-generation-copy.ts
 msgctxt "ZeAn_G"
 msgid "Reading your CV"
-msgstr ""
+msgstr "CV’n okunuyor"
 
 #. While somebody's CV is read: what it said goes on their page.
 #: src/generation/use-generation-copy.ts
 msgctxt "St3-lo"
 msgid "Filling your page"
-msgstr ""
+msgstr "Sayfan dolduruluyor"
 
 #. While somebody's CV is read to fill their page.
 #: src/generation/use-generation-copy.ts
 msgctxt "85xXh-"
 msgid "Finding your jobs and schools"
-msgstr ""
+msgstr "İşlerin ve okulların bulunuyor"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "xwzlmV"
@@ -5659,7 +5659,7 @@ msgstr "Mikrofonunun bağlı olduğunu ve başka bir uygulamada kullanılmadığ
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "F_Geut"
 msgid "Check that a microphone is connected and no other app is using it."
-msgstr ""
+msgstr "Mikrofonun bağlı olduğunu ve başka bir uygulamanın mikrofonu kullanmadığını kontrol et."
 
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
@@ -5675,7 +5675,7 @@ msgstr "{name} ile konuşmak için tarayıcı ayarlarından Zoonk’a mikrofon i
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "1UOdGe"
 msgid "Allow the microphone for Zoonk in your browser settings."
-msgstr ""
+msgstr "Tarayıcı ayarlarından Zoonk için mikrofona izin ver."
 
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "lLV_X_"
@@ -7881,27 +7881,27 @@ msgstr "Günlük görevler yarın başlıyor."
 #: src/missions/page-mission-sheet.tsx
 msgctxt "Tgo-3c"
 msgid "Your page"
-msgstr ""
+msgstr "Sayfan"
 
 #: src/missions/page-mission-words.ts
 msgctxt "cf6TJW"
 msgid "Say what you do"
-msgstr ""
+msgstr "Ne iş yaptığını söyle"
 
 #: src/missions/page-mission-words.ts
 msgctxt "XoZsd5"
 msgid "Add a photo"
-msgstr ""
+msgstr "Fotoğraf ekle"
 
 #: src/missions/page-mission-words.ts
 msgctxt "syEQFE"
 msgid "Publish"
-msgstr ""
+msgstr "Yayımla"
 
 #: src/missions/page-mission-words.ts
 msgctxt "ljLu0h"
 msgid "Add your work"
-msgstr ""
+msgstr "İş deneyimini ekle"
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "EAPzKr"
@@ -12635,183 +12635,183 @@ msgstr "Hedefini değiştiremedik. Tekrar dene."
 #: src/skill-test/skill-test-frame.tsx
 msgctxt "cPPJL5"
 msgid "What you did is saved. Come back any time to finish it."
-msgstr ""
+msgstr "Yaptıkların kaydedildi. Tamamlamak için istediğin zaman geri dönebilirsin."
 
 #. Under “Your call time is up”, in a speaking test whose call can't go on.
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "LjRQHQ"
 msgid "What you said so far counts."
-msgstr ""
+msgstr "Şimdiye kadar söylediklerin sayılır."
 
 #. In a speaking test, once the minutes its call had are used.
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "dlBddz"
 msgid "Your call time is up"
-msgstr ""
+msgstr "Sohbet süren doldu"
 
 #. Under “We didn’t hear you”, after a speaking test's call in which nothing was said.
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "JBFMwv"
 msgid "Check your microphone, then call again."
-msgstr ""
+msgstr "Mikrofonunu kontrol et, sonra tekrar sohbet et."
 
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "mvdYIm"
 msgid "We didn’t hear you"
-msgstr ""
+msgstr "Seni duyamadık"
 
 #. After a speaking test's call dropped. The time they already talked isn't given back or lost.
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "NVDBks"
 msgid "Call again to go on from where you were."
-msgstr ""
+msgstr "Kaldığın yerden devam etmek için tekrar sohbet et."
 
 #. After a speaking test's call dropped: hands in what was said so far instead of calling again. A button.
 #: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "-ClKsa"
 msgid "Finish here"
-msgstr ""
+msgstr "Burada bitir"
 
 #. On somebody's skill: they passed its test on Zoonk.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "4SfHYA"
 msgid "Tested"
-msgstr ""
+msgstr "Test edildi"
 
 #. After somebody passed a skill's test: puts it, with its check, on their own page. A button.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "-wUvcp"
 msgid "Show on my page"
-msgstr ""
+msgstr "Sayfamda göster"
 
 #: src/skill-test/skill-test-end.tsx
 #: src/skill-test/skill-test-start.tsx
 msgctxt "u22cr5"
 msgid "You passed"
-msgstr ""
+msgstr "Geçtin"
 
 #. Beside a date: when somebody can take a test again.
 #: src/skill-test/skill-test-end.tsx
 #: src/skill-test/skill-test-start.tsx
 msgctxt "17e32E"
 msgid "Your next try"
-msgstr ""
+msgstr "Bir sonraki denemen"
 
 #. Under “Your next try”: that test won't repeat this one's questions.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "uoHx4s"
 msgid "New questions"
-msgstr ""
+msgstr "Yeni sorular"
 
 #. After a test somebody didn't pass: opens the first lesson on what's left.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "8Orgfi"
 msgid "Start learning"
-msgstr ""
+msgstr "Öğrenmeye başla"
 
 #. Under a large number: how many topics somebody still has to learn to pass a test.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "y_mpv5"
 msgid "{count, plural, one {topic to go} other {topics to go}}"
-msgstr ""
+msgstr "{count, plural, one {# öğrenilecek konu} other {# öğrenilecek konu}}"
 
 #. Under a large number: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
-msgstr ""
+msgstr "{count, plural, one {# öğrenilecek beceri} other {# öğrenilecek beceri}}"
 
 #. While a language test's text and call are being graded.
 #: src/skill-test/skill-test-finish.tsx
 msgctxt "FpyV6E"
 msgid "Checking your writing and speaking"
-msgstr ""
+msgstr "Yazdıkların ve konuştukların kontrol ediliyor"
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx
 msgctxt "MtGSwA"
 msgid "That’s everything"
-msgstr ""
+msgstr "Hepsi bu kadar"
 
 #: src/skill-test/skill-test-frame.tsx
 msgctxt "9XajMx"
 msgid "Part {current, number} of {total, number}"
-msgstr ""
+msgstr "{total, number} parçanın {current, number}. parçası"
 
 #. Under “Leave the test?”. The test has a time limit that doesn't pause.
 #: src/skill-test/skill-test-frame.tsx
 msgctxt "fBLouu"
 msgid "The clock keeps running. Come back before it ends to go on."
-msgstr ""
+msgstr "Sayaç işlemeye devam eder. Devam etmek için süre dolmadan geri dön."
 
 #. Asked before somebody ends the call in a speaking test early.
 #: src/skill-test/skill-test-live-footer.tsx
 msgctxt "ivQdn9"
 msgid "End the call now?"
-msgstr ""
+msgstr "Sohbeti şimdi bitirmek istiyor musun?"
 
 #. Under “End the call now?”, in a speaking test.
 #: src/skill-test/skill-test-live-footer.tsx
 msgctxt "v_V1M6"
 msgid "You can’t call again, and there’s still time to talk."
-msgstr ""
+msgstr "Tekrar sohbet edemezsin ve konuşmak için hâlâ süren var."
 
 #. Stays in the call of a speaking test. A button.
 #: src/skill-test/skill-test-live-footer.tsx
 msgctxt "mbFNuX"
 msgid "Keep talking"
-msgstr ""
+msgstr "Konuşmaya devam et"
 
 #. While the browser asks for the microphone, before a language test.
 #: src/skill-test/skill-test-start-actions.tsx
 msgctxt "nZaq1K"
 msgid "Allow the microphone. The test ends with a call."
-msgstr ""
+msgstr "Mikrofona izin ver. Test bir sohbetle tamamlanır."
 
 #: src/skill-test/skill-test-start.tsx
 msgctxt "UIUcbm"
 msgid "{count, plural, one {# question} other {# questions}}"
-msgstr ""
+msgstr "{count, plural, one {# soru} other {# soru}}"
 
 #. Beside “24 questions”, before a test: how many right answers pass it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "j7BpRM"
 msgid "{count, number} to pass"
-msgstr ""
+msgstr "Geçmek için {count, number} doğru cevap"
 
 #: src/skill-test/skill-test-start.tsx
 msgctxt "eF6aGp"
 msgid "Read and listen"
-msgstr ""
+msgstr "Oku ve dinle"
 
 #: src/skill-test/skill-test-start.tsx
 msgctxt "zEYkgY"
 msgid "Talk"
-msgstr ""
+msgstr "Konuş"
 
 #. Under a test's name, before it starts: nobody and nothing helps, and its time doesn't pause.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "qakqev"
 msgid "On your own. Once you start, the clock runs."
-msgstr ""
+msgstr "Tek başınasın. Başlayınca süre işlemeye başlar."
 
 #. A switch before a test: doubles its time, for who needs it.
 #: src/skill-test/skill-test-start.tsx
 msgctxt "rdrFUn"
 msgid "More time"
-msgstr ""
+msgstr "Daha fazla süre"
 
 #. After “Connection lost.”, while somebody writes a text in a test.
 #: src/skill-test/skill-test-writing.tsx
 msgctxt "0UObG8"
 msgid "Your text is kept on this device."
-msgstr ""
+msgstr "Metnin bu cihazda saklanır."
 
 #. Under a text somebody writes in a test: how many words it has, of how many it needs.
 #: src/skill-test/skill-test-writing.tsx
 msgctxt "P4LysG"
 msgid "{count, number} of {total, plural, one {# word} other {# words}}"
-msgstr ""
+msgstr "{count, number} / {total, plural, one {# kelime} other {# kelime}}"
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"

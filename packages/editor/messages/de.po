@@ -62,7 +62,7 @@ msgstr "Rahmen oder Unterstreichung"
 #: src/changes/use-change-kind-words.ts
 msgctxt "lNx5yt"
 msgid "Social links"
-msgstr ""
+msgstr "Social-Media-Links"
 
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts

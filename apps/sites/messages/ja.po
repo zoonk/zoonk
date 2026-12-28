@@ -172,7 +172,7 @@ msgstr "コースのページ"
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 msgctxt "aE2rmH"
 msgid "People preparing"
-msgstr ""
+msgstr "準備中の利用者"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
@@ -1043,13 +1043,13 @@ msgstr "承認待ちの変更"
 #: src/components/dashboard/claimed-jobs.tsx
 msgctxt "oUWADl"
 msgid "No"
-msgstr ""
+msgstr "いいえ"
 
 #. A company's answer about somebody who says they had a job there: they did, with that title and those years.
 #: src/components/dashboard/claimed-jobs.tsx
 msgctxt "N2IrpM"
 msgid "Confirm"
-msgstr ""
+msgstr "確定する"
 
 #: src/components/dashboard/claimed-jobs.tsx
 #: src/components/dashboard/use-brand-action.ts
@@ -1061,7 +1061,7 @@ msgstr "ページを開いてから内容が変わりました。もう一度お
 #: src/components/dashboard/claimed-jobs.tsx
 msgctxt "2-N4qB"
 msgid "Did they do this job?"
-msgstr ""
+msgstr "この職種で働いていましたか？"
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
@@ -1436,7 +1436,7 @@ msgstr "編集"
 #: src/components/dashboard/courses/page-course-row.tsx
 msgctxt "courseTopic"
 msgid "Topic"
-msgstr ""
+msgstr "トピック"
 
 #: src/components/dashboard/courses/page-course-row.tsx
 #: src/components/dashboard/jobs/job-lines.tsx
@@ -1451,25 +1451,25 @@ msgstr "「{title}」を移動"
 #: src/components/dashboard/courses/page-courses.tsx
 msgctxt "q3MMDe"
 msgid "Start here: {product}"
-msgstr ""
+msgstr "まずは{product}から"
 
 #. The first topic of a company's courses, which teach how to use its products, in order.
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/page-preview.tsx
 msgctxt "xmtnm9"
 msgid "Start here"
-msgstr ""
+msgstr "ここで始める"
 
 #. Over a company's courses that aren't on any of its page's topics.
 #: src/components/dashboard/courses/page-courses.tsx
 msgctxt "Rhenwx"
 msgid "No topic"
-msgstr ""
+msgstr "トピックなし"
 
 #: src/components/dashboard/courses/page-courses.tsx
 msgctxt "xJmzNe"
 msgid "Add a topic"
-msgstr ""
+msgstr "トピックを追加"
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1515,34 +1515,34 @@ msgstr "学習"
 #: src/components/dashboard/courses/topic-drawer.tsx
 msgctxt "X1JV3G"
 msgid "Topic added"
-msgstr ""
+msgstr "トピックを追加しました"
 
 #: src/components/dashboard/courses/topic-drawer.tsx
 msgctxt "ngaVsi"
 msgid "Rename topic"
-msgstr ""
+msgstr "トピック名を変更"
 
 #: src/components/dashboard/courses/topic-drawer.tsx
 msgctxt "6841ph"
 msgid "New topic"
-msgstr ""
+msgstr "新しいトピック"
 
 #: src/components/dashboard/courses/topic-drawer.tsx
 msgctxt "LZhyik"
 msgid "You already have this topic."
-msgstr ""
+msgstr "このトピックはすでにあります。"
 
 #: src/components/dashboard/courses/topic-heading.tsx
 msgctxt "iXNbPf"
 msgid "Rename"
-msgstr ""
+msgstr "名前を変更する"
 
 #. Takes something off a company's page.
 #: src/components/dashboard/courses/topic-heading.tsx
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "G_yZLu"
 msgid "Remove"
-msgstr ""
+msgstr "取り除く"
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "wwN3zd"
@@ -1581,19 +1581,19 @@ msgstr "うまくいきませんでした。もう一度お試しください。
 #: src/components/dashboard/courses/use-page-courses.ts
 msgctxt "prbqrl"
 msgid "Moved to {topic}"
-msgstr ""
+msgstr "「{topic}」に移動しました"
 
 #. Once a course left its topic on a company's page.
 #: src/components/dashboard/courses/use-page-courses.ts
 msgctxt "tJD2B0"
 msgid "Moved"
-msgstr ""
+msgstr "移動しました"
 
 #. Once someone took a topic off a company's page. Its courses are still there, on no topic.
 #: src/components/dashboard/courses/use-page-courses.ts
 msgctxt "9utLdp"
 msgid "Topic removed"
-msgstr ""
+msgstr "トピックを削除しました"
 
 #: src/components/dashboard/courses/use-write-course.ts
 msgctxt "W9ZMyB"
@@ -1767,7 +1767,7 @@ msgstr "{title}を非表示にする"
 #: src/components/dashboard/jobs/fact-row.tsx
 msgctxt "p5ubmC"
 msgid "Not said"
-msgstr ""
+msgstr "未設定"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
@@ -1792,47 +1792,47 @@ msgstr "再開"
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "1VZVgJ"
 msgid "See on your page"
-msgstr ""
+msgstr "ページで見る"
 
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "xvKlMX"
 msgid "About the job"
-msgstr ""
+msgstr "職種について"
 
 #. [job-asks-company] Over what a company asks of whoever takes its job, read by the company.
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "jobAsksCompany"
 msgid "You ask for"
-msgstr ""
+msgstr "求める条件"
 
 #. Over what a company says of itself, at the end of its job.
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "44aBGX"
 msgid "About the company"
-msgstr ""
+msgstr "企業について"
 
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "ZvzB0J"
 msgid "What you’ll do"
-msgstr ""
+msgstr "仕事内容"
 
 #. Over what a company gives whoever takes its job, read by the company.
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "yno5EH"
 msgid "What they get"
-msgstr ""
+msgstr "待遇"
 
 #. Over what helps to get a job and isn't required.
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "rJ4fmQ"
 msgid "Nice to have"
-msgstr ""
+msgstr "歓迎条件"
 
 #. Over the steps a company takes to hire someone, in order.
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "b3hUio"
 msgid "How hiring works"
-msgstr ""
+msgstr "採用の流れ"
 
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "ryqytZ"
@@ -1853,46 +1853,46 @@ msgstr "求人を追加"
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "e6IHxb"
 msgid "Add the pay"
-msgstr ""
+msgstr "給与を追加"
 
 #. What a job pays.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "lD3-8a"
 msgid "Pay"
-msgstr ""
+msgstr "給与"
 
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "BfgPvD"
 msgid "Last day to apply"
-msgstr ""
+msgstr "応募締切日"
 
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "WpSK5m"
 msgid "Add a date"
-msgstr ""
+msgstr "日付を追加"
 
 #. Adds a job's hours or where it's done from.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "TuQ18m"
 msgid "Choose"
-msgstr ""
+msgstr "選ぶ"
 
 #. Whether a job is at the company's place, from home or both.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "CRsjEl"
 msgid "On site or remote"
-msgstr ""
+msgstr "勤務形態"
 
 #. Whether a job is full time or part time.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "j9Y9nu"
 msgid "Hours"
-msgstr ""
+msgstr "勤務時間"
 
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "mw9jVA"
 msgid "Add a title"
-msgstr ""
+msgstr "タイトルを追加"
 
 #. The name of a job, such as “Designer”.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
@@ -1903,24 +1903,24 @@ msgstr "求人タイトル"
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "D6w2LC"
 msgid "Add a place"
-msgstr ""
+msgstr "勤務地を追加"
 
 #. Where a job is, such as a city.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "VfktxJ"
 msgid "Place"
-msgstr ""
+msgstr "勤務地"
 
 #. Adds the team a job is in, such as Support.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "QYwZK4"
 msgid "Add a team"
-msgstr ""
+msgstr "チームを追加"
 
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "ipADu4"
 msgid "Add an address"
-msgstr ""
+msgstr "住所を追加"
 
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "9Bc4py"
@@ -1948,7 +1948,7 @@ msgstr "{count, plural, other {#レッスン}}"
 #: src/components/dashboard/jobs/job-lines.tsx
 msgctxt "wG3DMI"
 msgid "Add a line"
-msgstr ""
+msgstr "行を追加"
 
 #. A job that no longer takes applications.
 #: src/components/dashboard/jobs/job-rows.tsx
@@ -2065,56 +2065,56 @@ msgstr "求人を自分で追加する"
 #: src/components/dashboard/jobs/pay-fields.tsx
 msgctxt "TNrydW"
 msgid "Pay, from"
-msgstr ""
+msgstr "給与（下限）"
 
 #. The most a job pays.
 #: src/components/dashboard/jobs/pay-fields.tsx
 msgctxt "pEgH6o"
 msgid "Pay, up to"
-msgstr ""
+msgstr "給与（上限）"
 
 #: src/components/dashboard/jobs/pay-fields.tsx
 msgctxt "55hdQy"
 msgid "Currency"
-msgstr ""
+msgstr "通貨"
 
 #. What a job's pay is for: an hour, a month or a year.
 #: src/components/dashboard/jobs/pay-fields.tsx
 msgctxt "xv8edp"
 msgid "Paid by"
-msgstr ""
+msgstr "支給単位"
 
 #: src/components/dashboard/jobs/pay-fields.tsx
 msgctxt "b11WUZ"
 msgid "Hour"
-msgstr ""
+msgstr "時間"
 
 #: src/components/dashboard/jobs/pay-fields.tsx
 msgctxt "TBovrx"
 msgid "Month"
-msgstr ""
+msgstr "月"
 
 #: src/components/dashboard/jobs/pay-fields.tsx
 msgctxt "IFo1oo"
 msgid "Year"
-msgstr ""
+msgstr "年"
 
 #. Before the names of the courses that teach what a job asks for.
 #: src/components/dashboard/jobs/taught-in.tsx
 msgctxt "3rTMRY"
 msgid "Taught in"
-msgstr ""
+msgstr "学べるコース"
 
 #: src/components/dashboard/jobs/taught-in.tsx
 msgctxt "zIrg-X"
 msgid "Remove “{title}”"
-msgstr ""
+msgstr "「{title}」を削除"
 
 #. [lesson-course] A company's course of lessons.
 #: src/components/dashboard/jobs/taught-in.tsx
 msgctxt "lessonCourse"
 msgid "Course"
-msgstr ""
+msgstr "コース"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -2230,13 +2230,13 @@ msgstr "チケットを追加"
 #: src/components/dashboard/page-preview.tsx
 msgctxt "zQvVDJ"
 msgid "All"
-msgstr ""
+msgstr "すべて"
 
 #. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
 #: src/components/dashboard/page-preview.tsx
 msgctxt "uS3qEu"
 msgid "What do you want to do?"
-msgstr ""
+msgstr "何をしたいですか？"
 
 #: src/components/dashboard/people-list.tsx
 #: src/components/dashboard/person-learning.tsx
@@ -2276,7 +2276,7 @@ msgstr "応募準備中"
 #: src/components/dashboard/people-views.tsx
 msgctxt "QPH1XJ"
 msgid "Work here"
-msgstr ""
+msgstr "ここで働く"
 
 #: src/components/dashboard/person-facts.tsx
 msgctxt "JCIgkj"
@@ -2334,34 +2334,34 @@ msgstr "本人の言葉"
 #: src/components/dashboard/products/no-products.tsx
 msgctxt "txkmSX"
 msgid "No products yet"
-msgstr ""
+msgstr "商品はまだありません"
 
 #: src/components/dashboard/products/no-products.tsx
 msgctxt "83hYP9"
 msgid "We find them on your website."
-msgstr ""
+msgstr "ウェブサイトから商品を見つけます。"
 
 #: src/components/dashboard/products/no-products.tsx
 msgctxt "zUzlZG"
 msgid "Add a website"
-msgstr ""
+msgstr "ウェブサイトを追加"
 
 #: src/components/dashboard/products/product-screen.tsx
 msgctxt "4JthKC"
 msgid "Line under its name"
-msgstr ""
+msgstr "名前の下の一文"
 
 #. A short text on a product's page that says what the product is.
 #: src/components/dashboard/products/product-screen.tsx
 msgctxt "gy4m8V"
 msgid "What it is"
-msgstr ""
+msgstr "商品の説明"
 
 #: src/components/dashboard/products/product-uses.tsx
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "85shNN"
 msgid "What people do with it"
-msgstr ""
+msgstr "商品でできること"
 
 #. Once something left a company's page.
 #: src/components/dashboard/products/product-uses.tsx
@@ -2375,30 +2375,30 @@ msgstr "削除"
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "biF5su"
 msgid "Courses shown with it"
-msgstr ""
+msgstr "一緒に表示するコース"
 
 #. No course shows.
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "450Fty"
 msgid "None"
-msgstr ""
+msgstr "なし"
 
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "rIAJlE"
 msgid "Added"
-msgstr ""
+msgstr "追加"
 
 #. Something people do with a product, such as “Get paid on time”.
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "FT4a4Y"
 msgid "What they do"
-msgstr ""
+msgstr "できること"
 
 #. A field a person can leave empty: one sentence on how a product helps with this.
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "5ue7iM"
 msgid "How it helps (optional)"
-msgstr ""
+msgstr "どのように役立つか（任意）"
 
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "ipTA5m"
@@ -3134,27 +3134,27 @@ msgstr "別の色"
 #: src/components/dashboard/your-page/links-field.tsx
 msgctxt "T0e6Lh"
 msgid "Remove {name}"
-msgstr ""
+msgstr "{name}を取り除く"
 
 #: src/components/dashboard/your-page/links-field.tsx
 msgctxt "lNx5yt"
 msgid "Social links"
-msgstr ""
+msgstr "SNSリンク"
 
 #: src/components/dashboard/your-page/links-field.tsx
 msgctxt "gWgi63"
 msgid "That’s {network}’s own page. Add the address of yours."
-msgstr ""
+msgstr "それは{network}自身のページです。自社のページのURLを追加してください。"
 
 #: src/components/dashboard/your-page/links-field.tsx
 msgctxt "_zM2tU"
 msgid "You already have {network}. Remove it first."
-msgstr ""
+msgstr "{network}はすでに登録されています。先に削除してください。"
 
 #: src/components/dashboard/your-page/links-field.tsx
 msgctxt "ZnD9vP"
 msgid "Add a page on a social network, such as LinkedIn or Instagram."
-msgstr ""
+msgstr "LinkedInやInstagramなど、SNSのページを追加してください。"
 
 #: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"

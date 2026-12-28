@@ -261,7 +261,7 @@ msgstr "고객이 문제를 입력하거나 사진을 첨부하면, 아카데미
 #: src/components/home-ideas.tsx
 msgctxt "AYBytf"
 msgid "A bike shop’s academy, where someone typed their problem and added a photo."
-msgstr ""
+msgstr "자전거 가게 아카데미에서 누군가 문제를 입력하고 사진을 추가한 장면"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx

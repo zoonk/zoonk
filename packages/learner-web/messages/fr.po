@@ -41,7 +41,7 @@ msgstr "Rechercher des marques"
 #: src/brands/brand-directory.tsx
 msgctxt "eOps07"
 msgid "Brand or product"
-msgstr ""
+msgstr "Marque ou produit"
 
 #: src/brands/brand-directory.tsx
 msgctxt "jWfWEA"
@@ -52,7 +52,7 @@ msgstr "Marques"
 #: src/brands/brand-directory.tsx
 msgctxt "7YWPvj"
 msgid "All brands"
-msgstr ""
+msgstr "Toutes les marques"
 
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #: src/brands/brand-newness.tsx
@@ -65,7 +65,7 @@ msgstr "Nouveau"
 #: src/brands/brand-newness.tsx
 msgctxt "FZVmD6"
 msgid "New job: {job}"
-msgstr ""
+msgstr "Nouvelle offre d’emploi : {job}"
 
 #: src/brands/follow-agreement.tsx
 msgctxt "DoRoGn"
@@ -142,7 +142,7 @@ msgstr "Chapitre"
 #: src/brands/review-words.ts
 msgctxt "BfgPvD"
 msgid "Last day to apply"
-msgstr ""
+msgstr "Date limite de candidature"
 
 #: src/brands/review-words.ts
 msgctxt "uMhpKe"
@@ -175,7 +175,7 @@ msgstr "Ce que l’image devait montrer"
 #: src/brands/review-words.ts
 msgctxt "j9Y9nu"
 msgid "Hours"
-msgstr ""
+msgstr "Temps de travail"
 
 #: src/brands/review-words.ts
 msgctxt "j0Wbhq"
@@ -229,30 +229,30 @@ msgstr "Source"
 #: src/brands/review-words.ts
 msgctxt "lD3-8a"
 msgid "Pay"
-msgstr ""
+msgstr "Rémunération"
 
 #: src/brands/review-words.ts
 msgctxt "55hdQy"
 msgid "Currency"
-msgstr ""
+msgstr "Devise"
 
 #. The most a job pays.
 #: src/brands/review-words.ts
 msgctxt "pEgH6o"
 msgid "Pay, up to"
-msgstr ""
+msgstr "Rémunération maximale"
 
 #. The least a job pays.
 #: src/brands/review-words.ts
 msgctxt "TNrydW"
 msgid "Pay, from"
-msgstr ""
+msgstr "Rémunération minimale"
 
 #. What a job's pay is for: an hour, a month or a year.
 #: src/brands/review-words.ts
 msgctxt "xv8edp"
 msgid "Paid by"
-msgstr ""
+msgstr "Période de rémunération"
 
 #. Where a job is, such as a city.
 #: src/brands/review-words.ts
@@ -264,7 +264,7 @@ msgstr "Lieu"
 #: src/brands/review-words.ts
 msgctxt "KT-fHU"
 msgid "Posted on"
-msgstr ""
+msgstr "Publiée le"
 
 #. In a change that adds a course: what customers struggle with that it answers.
 #: src/brands/review-words.ts
@@ -325,7 +325,7 @@ msgstr "Site web"
 #: src/brands/review-words.ts
 msgctxt "CRsjEl"
 msgid "On site or remote"
-msgstr ""
+msgstr "Sur site ou à distance"
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
@@ -366,13 +366,13 @@ msgstr "Idées dans cette leçon"
 #: src/company/job-sections.tsx
 msgctxt "xvKlMX"
 msgid "About the job"
-msgstr ""
+msgstr "À propos du poste"
 
 #. [job-asks-company] Over what a company asks of whoever takes its job, read by the company.
 #: src/brands/review-words.ts
 msgctxt "jobAsksCompany"
 msgid "You ask for"
-msgstr ""
+msgstr "Ce que vous demandez"
 
 #: src/brands/review-words.ts
 msgctxt "Do1Pfd"
@@ -384,7 +384,7 @@ msgstr "Chapitres"
 #: src/company/job-sections.tsx
 msgctxt "44aBGX"
 msgid "About the company"
-msgstr ""
+msgstr "À propos de l’entreprise"
 
 #. Names a company's list of courses.
 #: src/brands/review-words.ts
@@ -399,7 +399,7 @@ msgstr "Cours"
 #: src/company/job-sections.tsx
 msgctxt "ZvzB0J"
 msgid "What you’ll do"
-msgstr ""
+msgstr "Ce que tu feras"
 
 #. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
@@ -416,20 +416,20 @@ msgstr "Leçons"
 #: src/brands/review-words.ts
 msgctxt "lNx5yt"
 msgid "Social links"
-msgstr ""
+msgstr "Liens vers les réseaux sociaux"
 
 #. Over what a company gives whoever takes its job, read by the company.
 #: src/brands/review-words.ts
 msgctxt "yno5EH"
 msgid "What they get"
-msgstr ""
+msgstr "Ce qu’ils obtiennent"
 
 #. Over what helps to get a job and isn't required.
 #: src/brands/review-words.ts
 #: src/company/job-sections.tsx
 msgctxt "rJ4fmQ"
 msgid "Nice to have"
-msgstr ""
+msgstr "Un plus"
 
 #: src/brands/review-words.ts
 #: src/frame/company-links.tsx
@@ -442,7 +442,7 @@ msgstr "Produits"
 #: src/company/job-sections.tsx
 msgctxt "b3hUio"
 msgid "How hiring works"
-msgstr ""
+msgstr "Comment se passe le recrutement"
 
 #. In a change to a company's page: what its courses are grouped by.
 #. Names the row of topics a company's courses can be narrowed to.
@@ -456,7 +456,7 @@ msgstr "Sujets"
 #: src/brands/review-words.ts
 msgctxt "85shNN"
 msgid "What people do with it"
-msgstr ""
+msgstr "Ce que les gens en font"
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
@@ -628,53 +628,53 @@ msgstr "Ton équipe uniquement"
 #: src/company/job-facts.tsx
 msgctxt "nV7Cv-"
 msgid "Contract"
-msgstr ""
+msgstr "Freelance"
 
 #. [employment] A job's hours.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "Lxd1L6"
 msgid "Full time"
-msgstr ""
+msgstr "Temps plein"
 
 #. [employment] A kind of job.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "RRu1ll"
 msgid "Internship"
-msgstr ""
+msgstr "Stage"
 
 #. [employment] A job's hours.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "7TBrAO"
 msgid "Part time"
-msgstr ""
+msgstr "Temps partiel"
 
 #. [employment] A job that ends.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "ahBCor"
 msgid "Temporary"
-msgstr ""
+msgstr "Temporaire"
 
 #: src/brands/review-words.ts
 msgctxt "b11WUZ"
 msgid "Hour"
-msgstr ""
+msgstr "Heure"
 
 #. The empty choice in a list of the year's months.
 #: src/brands/review-words.ts
 #: src/people/own/month-select.tsx
 msgctxt "TBovrx"
 msgid "Month"
-msgstr ""
+msgstr "Mois"
 
 #: src/brands/review-words.ts
 #: src/people/own/date-field.tsx
 msgctxt "IFo1oo"
 msgid "Year"
-msgstr ""
+msgstr "Année"
 
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
@@ -702,21 +702,21 @@ msgstr "Aide sur tes produits"
 #: src/company/job-facts.tsx
 msgctxt "P9wcwt"
 msgid "Hybrid"
-msgstr ""
+msgstr "Hybride"
 
 #. [work-mode] At the company's place.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "bC-TWQ"
 msgid "On site"
-msgstr ""
+msgstr "Sur site"
 
 #. [work-mode] From home.
 #: src/brands/review-words.ts
 #: src/company/job-facts.tsx
 msgctxt "JJBzhX"
 msgid "Remote"
-msgstr ""
+msgstr "À distance"
 
 #: src/brands/review-words.ts
 msgctxt "FjohA5"
@@ -897,25 +897,25 @@ msgstr "Aujourd’hui"
 #: src/people/use-skill-words.ts
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr ""
+msgstr "{count, plural, one {# leçon} other {# leçons}}"
 
 #. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
 #: src/company/course-finder.tsx
 msgctxt "HO9CY2"
 msgid "No course on this yet."
-msgstr ""
+msgstr "Aucun cours ne traite encore ce sujet."
 
 #. On the page of a company that has no courses yet.
 #: src/company/course-finder.tsx
 msgctxt "BDHWkf"
 msgid "No courses yet"
-msgstr ""
+msgstr "Pas encore de cours"
 
 #. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
 #: src/company/course-finder.tsx
 msgctxt "xmtnm9"
 msgid "Start here"
-msgstr ""
+msgstr "Commencer ici"
 
 #: src/company/course-finder.tsx
 #: src/frame/learn-sidebar-links.tsx
@@ -940,28 +940,28 @@ msgstr "Commencer"
 #: src/people/person-tab-content.tsx
 msgctxt "zQvVDJ"
 msgid "All"
-msgstr ""
+msgstr "Tout"
 
 #: src/company/course-topics.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
-msgstr ""
+msgstr "Faire défiler vers la gauche"
 
 #: src/company/course-topics.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
-msgstr ""
+msgstr "Faire défiler vers la droite"
 
 #. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
 #: src/company/finder-field.tsx
 msgctxt "uS3qEu"
 msgid "What do you want to do?"
-msgstr ""
+msgstr "Que veux-tu faire ?"
 
 #: src/company/finder-field.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
-msgstr ""
+msgstr "Fichier ou lien"
 
 #: src/company/finder-field.tsx
 #: src/company/job-understood.tsx
@@ -983,31 +983,31 @@ msgstr "Postuler"
 #: src/company/job-client.tsx
 msgctxt "EFQqvm"
 msgid "Get ready"
-msgstr ""
+msgstr "Te préparer"
 
 #. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "PlRdRn"
 msgid "{amounts} an hour"
-msgstr ""
+msgstr "{amounts} de l’heure"
 
 #. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "O4dKQ9"
 msgid "{amounts} a month"
-msgstr ""
+msgstr "{amounts} par mois"
 
 #. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "wAzSH0"
 msgid "{amounts} a year"
-msgstr ""
+msgstr "{amounts} par an"
 
 #. On a company's job shown in the reader's language: opens it as the company wrote it. {language} is a language's name.
 #: src/company/job-facts.tsx
 msgctxt "tTbhbJ"
 msgid "Posted in {language}"
-msgstr ""
+msgstr "Publiée en {language}"
 
 #: src/company/job-plan.tsx
 #: src/components/course-start/course-start-failure.tsx
@@ -1059,13 +1059,13 @@ msgstr "Ce qu’il faut savoir faire"
 #: src/company/job-sections.tsx
 msgctxt "AVXjrv"
 msgid "What you get"
-msgstr ""
+msgstr "Ce que tu obtiens"
 
 #. Beside a check: marks what a job asks for that the person learned on Zoonk.
 #: src/company/job-sections.tsx
 msgctxt "6-_dOC"
 msgid "Learned here"
-msgstr ""
+msgstr "Appris ici"
 
 #. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
 #: src/company/job-understood.tsx
@@ -1119,7 +1119,7 @@ msgstr "Les leçons de {company} reprennent le {date}"
 #: src/company/product-uses.tsx
 msgctxt "iteS1w"
 msgid "More courses"
-msgstr ""
+msgstr "Plus de cours"
 
 #. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
 #: src/company/product-uses.tsx
@@ -1130,55 +1130,55 @@ msgstr "Comment utiliser {product}"
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"
 msgid "No jobs here yet"
-msgstr ""
+msgstr "Pas encore d’offres d’emploi ici"
 
 #. Under “No jobs here yet”, on the page of a company or a product, which has a Follow button. {name} is its name.
 #: src/company/profile-empties.tsx
 msgctxt "NRW35v"
 msgid "Follow {name} to hear about the next one."
-msgstr ""
+msgstr "Suis {name} pour être au courant de la prochaine offre."
 
 #. On a product's page, when its maker hasn't released anything we know of.
 #: src/company/profile-empties.tsx
 msgctxt "T8WScR"
 msgid "Nothing new yet"
-msgstr ""
+msgstr "Rien de nouveau pour l’instant"
 
 #. Under “Nothing new yet”, on the page of a product, which has a Follow button. {name} is its name.
 #: src/company/profile-empties.tsx
 msgctxt "aborcy"
 msgid "Follow {name} to hear what comes out next."
-msgstr ""
+msgstr "Suis {name} pour savoir ce qui sortira ensuite."
 
 #. On a company's page, when it hasn't added anything it makes.
 #: src/company/profile-empties.tsx
 msgctxt "txkmSX"
 msgid "No products yet"
-msgstr ""
+msgstr "Pas encore de produits"
 
 #. Where the people who work at a company will be, while there are none.
 #: src/company/profile-empties.tsx
 msgctxt "AX3juQ"
 msgid "Nobody here yet"
-msgstr ""
+msgstr "Personne pour l’instant"
 
 #. Under “Nobody here yet”, on a product's page. {product} is its name, and “Interests” the part of somebody's page it goes in.
 #: src/company/profile-empties.tsx
 msgctxt "wRgfjf"
 msgid "People who use {product} show up once they add it to their page."
-msgstr ""
+msgstr "Les personnes qui utilisent {product} apparaîtront ici une fois qu’elles l’auront ajouté à leur page."
 
 #. Under “Nobody here yet”, on a company's page. {name} is the company's name.
 #: src/company/profile-empties.tsx
-msgctxt "dHiIW_"
-msgid "People at {name} show up once they add it to their page."
-msgstr ""
+msgctxt "IxOeC6"
+msgid "People at {name} show up once they prove they work here."
+msgstr "Les personnes qui travaillent chez {name} apparaîtront ici une fois qu’elles auront confirmé qu’elles y travaillent."
 
 #. Under “Nobody here yet”, on the page of a company nobody runs yet.
 #: src/company/profile-empties.tsx
-msgctxt "DJoe8e"
-msgid "If this is your company, your team can show up here."
-msgstr ""
+msgctxt "dHiIW_"
+msgid "People at {name} show up once they add it to their page."
+msgstr "Les personnes qui travaillent chez {name} apparaîtront ici une fois qu’elles l’auront ajouté à leur page."
 
 #: src/company/request-actions.tsx
 msgctxt "-JBw-b"
@@ -1867,7 +1867,7 @@ msgstr "Déconnecter {hostname}"
 #: src/own-domain/domain-row.tsx
 msgctxt "5RjByw"
 msgid "Links to it stop working. Your page stays at {address}."
-msgstr ""
+msgstr "Les liens vers cette adresse ne fonctionneront plus. Ta page restera à l’adresse {address}."
 
 #: src/own-domain/domain-row.tsx
 msgctxt "6eX0Ms"
@@ -1887,12 +1887,12 @@ msgstr "Déconnexion en cours"
 #: src/own-domain/domain-steps.tsx
 msgctxt "8RplvC"
 msgid "We couldn’t load the next record. Come back in a few minutes."
-msgstr ""
+msgstr "Impossible de charger l’enregistrement suivant. Reviens dans quelques minutes."
 
 #: src/own-domain/domain-steps.tsx
 msgctxt "owdZS7"
 msgid "Your records are there. It opens in a few minutes."
-msgstr ""
+msgstr "Tes enregistrements sont là. La page s’ouvrira dans quelques minutes."
 
 #: src/own-domain/domain-steps.tsx
 msgctxt "_ia19C"
@@ -1907,7 +1907,7 @@ msgstr "Une autre page utilise déjà cette adresse."
 #: src/own-domain/domain-steps.tsx
 msgctxt "ZsyLbG"
 msgid "We can’t see it yet. It can take an hour to show."
-msgstr ""
+msgstr "On ne le voit pas encore. Ça peut prendre une heure."
 
 #. Looks for the DNS record somebody added.
 #: src/own-domain/domain-steps.tsx
@@ -1931,56 +1931,56 @@ msgstr "Valeur"
 #: src/people/block-dialog.tsx
 msgctxt "GMmP4g"
 msgid "Block {name}?"
-msgstr ""
+msgstr "Bloquer {name} ?"
 
 #. What blocking somebody does. They aren't told.
 #: src/people/block-dialog.tsx
 msgctxt "tSW6WT"
 msgid "You won’t see each other on Zoonk. We don’t tell them."
-msgstr ""
+msgstr "Vous ne vous verrez plus sur Zoonk. On ne le lui dira pas."
 
 #. Keeps the reader and somebody else from seeing each other.
 #: src/people/block-dialog.tsx
 #: src/people/person-menu.tsx
 msgctxt "Up5U7K"
 msgid "Block"
-msgstr ""
+msgstr "Bloquer"
 
 #. Lets the reader and somebody they blocked see each other again.
 #: src/people/blocked-people-section.tsx
 msgctxt "DWm9JM"
 msgid "Unblock {name}"
-msgstr ""
+msgstr "Débloquer {name}"
 
 #. Lets the reader and somebody they blocked see each other again. A button.
 #: src/people/blocked-people-section.tsx
 msgctxt "nDejmx"
 msgid "Unblock"
-msgstr ""
+msgstr "Débloquer"
 
 #. Over the people the reader blocked, in Settings, Privacy.
 #: src/people/blocked-people-section.tsx
 msgctxt "aQIYnF"
 msgid "Blocked people"
-msgstr ""
+msgstr "Personnes bloquées"
 
 #. The newest thing about somebody the person follows: a test they passed. {skill} is what it was on.
 #: src/people/followed-person-card.tsx
 msgctxt "KqokXw"
 msgid "Passed the {skill} test"
-msgstr ""
+msgstr "A réussi le test de {skill}"
 
 #. Under somebody's work or skill: starts a plan to learn to do the same. A button.
 #: src/people/learn-this.tsx
 msgctxt "mEmPw-"
 msgid "Learn this"
-msgstr ""
+msgstr "Apprendre ça"
 
 #. On a company's job, over the people who have that job there now.
 #: src/people/opening-people.tsx
 msgctxt "5YFs0H"
 msgid "People who do it"
-msgstr ""
+msgstr "Personnes qui font ce métier"
 
 #. A switch: whether others see this on somebody's page.
 #: src/people/own/add-interest-sheet.tsx
@@ -1990,13 +1990,13 @@ msgstr ""
 #: src/people/own/shown-row.tsx
 msgctxt "fVnpDM"
 msgid "On your page"
-msgstr ""
+msgstr "Sur ta page"
 
 #. Over things somebody told Zoonk about themselves, which they can add to their page.
 #: src/people/own/add-interest-sheet.tsx
 msgctxt "dXRodb"
 msgid "From what you told Zoonk"
-msgstr ""
+msgstr "D’après ce que tu as dit à Zoonk"
 
 #. Beside something on one's own page that nobody else can see.
 #: src/people/own/add-interest-sheet.tsx
@@ -2004,82 +2004,94 @@ msgstr ""
 #: src/people/own/own-project.tsx
 msgctxt "ShnU8G"
 msgid "Only you see this"
-msgstr ""
+msgstr "Privée"
 
 #. Over the ways to add an interest to one's own page.
 #: src/people/own/add-interest-sheet.tsx
 msgctxt "atS83s"
 msgid "Add to your page"
-msgstr ""
+msgstr "Ajouter à ta page"
+
+#. Takes the school's link off a person's education and keeps the name they entered.
+#: src/people/own/company-field.tsx
+msgctxt "p29CGg"
+msgid "Not this school"
+msgstr "Pas cette école"
+
+#. Takes the company's link off a job and keeps the name the person entered.
+#: src/people/own/company-field.tsx
+msgctxt "9tKkHK"
+msgid "Not this company"
+msgstr "Pas cette entreprise"
 
 #. Beside a CV that's being read, once its file's name isn't known.
 #: src/people/own/cv-reading.tsx
 msgctxt "mqrshO"
 msgid "Your CV"
-msgstr ""
+msgstr "Ton CV"
 
 #. Fills somebody's page from their CV. A button.
 #: src/people/own/cv-sheet.tsx
 #: src/people/own/own-profile.tsx
 msgctxt "WrXqn8"
 msgid "Add your CV"
-msgstr ""
+msgstr "Ajouter ton CV"
 
 #. Opens the files on the device.
 #: src/people/own/cv-sheet.tsx
 msgctxt "h_ftND"
 msgid "Choose a file"
-msgstr ""
+msgstr "Choisir un fichier"
 
 #. Under “Choose a file”: which files fill somebody's page. LinkedIn is the site.
 #: src/people/own/cv-sheet.tsx
 msgctxt "x_N2Xf"
 msgid "Your CV, or your LinkedIn page saved as a PDF"
-msgstr ""
+msgstr "Ton CV ou ta page LinkedIn enregistrée en PDF"
 
 #. Takes one web address off somebody's page. {name} is the site.
 #: src/people/own/details-sheet.tsx
 msgctxt "T0e6Lh"
 msgid "Remove {name}"
-msgstr ""
+msgstr "Retirer {name}"
 
 #. Over somebody's other web addresses.
 #: src/people/own/details-sheet.tsx
 #: src/people/own/what-people-see.tsx
 msgctxt "qCcwo3"
 msgid "Links"
-msgstr ""
+msgstr "Liens"
 
 #: src/people/own/details-sheet.tsx
 #: src/people/own/typed-interest.tsx
 msgctxt "2_2yg-"
 msgid "Add"
-msgstr ""
+msgstr "Ajouter"
 
 #. Over what's at the top of one's own page.
 #: src/people/own/details-sheet.tsx
 msgctxt "X9-yui"
 msgid "Edit your page"
-msgstr ""
+msgstr "Modifier ta page"
 
 #. Opens the pictures on the device.
 #: src/people/own/details-sheet.tsx
 #: src/people/own/photo-sheet.tsx
 msgctxt "I-JbXe"
 msgid "Choose a photo"
-msgstr ""
+msgstr "Choisir une photo"
 
 #. Changes one's own photo.
 #: src/people/own/details-sheet.tsx
 msgctxt "xLs7Jb"
 msgid "Change photo"
-msgstr ""
+msgstr "Changer de photo"
 
 #. The field for what somebody says about themselves.
 #: src/people/own/details-sheet.tsx
 msgctxt "KAfWsI"
 msgid "A line about you"
-msgstr ""
+msgstr "Quelques mots sur toi"
 
 #. The field for somebody's city.
 #. A switch over what others see.
@@ -2087,221 +2099,221 @@ msgstr ""
 #: src/people/own/what-people-see.tsx
 msgctxt "h4cg3V"
 msgid "Where you live"
-msgstr ""
+msgstr "Là où tu vis"
 
 #. In the empty field for somebody's city.
 #: src/people/own/details-sheet.tsx
 msgctxt "s3gfjg"
 msgid "City, country"
-msgstr ""
+msgstr "Ville, pays"
 
 #. The field for how people reach somebody, from the button on their own site.
 #: src/people/own/details-sheet.tsx
 msgctxt "zFegDD"
 msgid "Contact"
-msgstr ""
+msgstr "Contact"
 
 #. In the empty field for how people reach somebody.
 #: src/people/own/details-sheet.tsx
 msgctxt "USttKt"
 msgid "Email or web address"
-msgstr ""
+msgstr "Adresse e-mail ou site web"
 
 #: src/people/own/edit-sheet.tsx
 #: src/people/own/photo-sheet.tsx
 msgctxt "G_yZLu"
 msgid "Remove"
-msgstr ""
+msgstr "Retirer"
 
 #: src/people/own/edit-sheet.tsx
 msgctxt "jvo0vs"
 msgid "Save"
-msgstr ""
+msgstr "Enregistrer"
 
 #. Over the fields of something somebody likes, on their own page.
 #: src/people/own/interest-sheet.tsx
 msgctxt "tQaVgD"
 msgid "Edit interest"
-msgstr ""
+msgstr "Modifier un centre d’intérêt"
 
 #. The field for what somebody likes.
 #: src/people/own/interest-sheet.tsx
 msgctxt "HAlOn1"
 msgid "Name"
-msgstr ""
+msgstr "Nom"
 
 #. The field for who wrote, made or sings something somebody likes.
 #: src/people/own/interest-sheet.tsx
 msgctxt "iSbzVe"
 msgid "Who it’s by"
-msgstr ""
+msgstr "Par qui"
 
 #. A switch: whether the page of a product somebody uses names them there. {product} is the product.
 #: src/people/own/interest-sheet.tsx
 msgctxt "1ElZiD"
 msgid "On {product}’s page"
-msgstr ""
+msgstr "Sur la page de {product}"
 
 #. Over a list somebody puts in the order they want.
 #: src/people/own/order-sheet.tsx
 #: src/people/own/own-profile.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
-msgstr ""
+msgstr "Modifier l’ordre"
 
 #. Over the fields of a job, on one's own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/role-sheet.tsx
 msgctxt "vXYeQn"
 msgid "Add a job"
-msgstr ""
+msgstr "Ajouter une offre d’emploi"
 
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/role-sheet.tsx
 msgctxt "Tr1V9V"
 msgid "Add a school"
-msgstr ""
+msgstr "Ajouter une école"
 
 #. On one's own page, under the jobs and schools that are there.
 #: src/people/own/own-experience.tsx
 msgctxt "6DKanM"
 msgid "Add a job or school"
-msgstr ""
+msgstr "Ajouter un emploi ou une école"
 
 #. Beside the address of somebody's page: opens where they get one of their own, such as yourname.com.
 #: src/people/own/own-header.tsx
 msgctxt "viphxH"
 msgid "Get your own address"
-msgstr ""
+msgstr "Obtenir ta propre adresse"
 
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
 msgctxt "aRVbYX"
 msgid "Add a line about you"
-msgstr ""
+msgstr "Ajouter une phrase sur toi"
 
 #. Adds something somebody likes to their page.
 #: src/people/own/own-interests.tsx
 msgctxt "fLdtNG"
 msgid "Add an interest"
-msgstr ""
+msgstr "Ajouter un centre d’intérêt"
 
 #. On one's own page with no interests yet.
 #: src/people/own/own-interests.tsx
 msgctxt "pnfMtJ"
 msgid "What you like to read, watch and do"
-msgstr ""
+msgstr "Ce que tu aimes lire, regarder et faire"
 
 #. When words somebody wrote for their public page break the rules, such as an insult.
 #: src/people/own/own-page-context.tsx
 msgctxt "RdcLnI"
 msgid "Those words can’t go on a public page. Try different ones."
-msgstr ""
+msgstr "Ces mots ne peuvent pas apparaître sur une page publique. Essaie autre chose."
 
 #. When somebody's page already holds as many things as it can.
 #: src/people/own/own-page-context.tsx
 msgctxt "5mbg5_"
 msgid "Your page is full. Remove something first."
-msgstr ""
+msgstr "Ta page est pleine. Supprime d’abord quelque chose."
 
 #. When somebody changed their public page too many times today.
 #: src/people/own/own-page-context.tsx
 #: src/people/own/use-picture-outcome.ts
 msgctxt "lpJH5Z"
 msgid "That’s a lot of changes for one day. Try again tomorrow."
-msgstr ""
+msgstr "Ça fait beaucoup de changements en une journée. Réessaie demain."
 
 #. Opens the settings where somebody changes both.
 #: src/people/own/own-profile.tsx
 msgctxt "Xpyb1b"
 msgid "Name and username"
-msgstr ""
+msgstr "Nom et nom d’utilisateur"
 
 #. Takes somebody's own page back from others.
 #: src/people/own/own-profile.tsx
 #: src/people/own/unpublish-dialog.tsx
 msgctxt "hIbP7A"
 msgid "Make it private"
-msgstr ""
+msgstr "La rendre privée"
 
 #. Makes somebody's own page public. A button.
 #: src/people/own/own-profile.tsx
 #: src/people/own/publish-sheet.tsx
 msgctxt "syEQFE"
 msgid "Publish"
-msgstr ""
+msgstr "Publier"
 
 #. Over somebody's own page while they hold a file over it.
 #: src/people/own/own-profile.tsx
 msgctxt "xO3Qii"
 msgid "Drop your CV here"
-msgstr ""
+msgstr "Dépose ton CV ici"
 
 #: src/people/own/own-profile.tsx
 #: src/people/own/own-project.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
-msgstr ""
+msgstr "Modifier"
 
 #: src/people/own/own-profile.tsx
 #: src/people/own/share-sheet.tsx
 #: src/people/person-menu.tsx
 msgctxt "OKhRC6"
 msgid "Share"
-msgstr ""
+msgstr "Partager"
 
 #. Adds something somebody made to their page.
 #: src/people/own/own-projects.tsx
 #: src/people/own/project-sheet.tsx
 msgctxt "kJVA4l"
 msgid "Add a project"
-msgstr ""
+msgstr "Ajouter un projet"
 
 #. On one's own page with no projects yet: what a project can be.
 #: src/people/own/own-projects.tsx
 msgctxt "WjE1qJ"
 msgid "Something you made or did"
-msgstr ""
+msgstr "Quelque chose que tu as créé ou fait"
 
 #. Under “Something you made or did”, over the button that adds one.
 #: src/people/own/own-projects.tsx
 msgctxt "PjlkNK"
 msgid "A photo and a sentence are enough."
-msgstr ""
+msgstr "Une photo et une phrase suffisent."
 
 #. Adds something somebody can do.
 #: src/people/own/own-skills.tsx
 #: src/people/own/skill-sheets.tsx
 msgctxt "cs_WX-"
 msgid "Add a skill"
-msgstr ""
+msgstr "Ajouter une compétence"
 
 #. Chooses another picture.
 #: src/people/own/photo-sheet.tsx
 #: src/people/own/project-picture-field.tsx
 msgctxt "BY343C"
 msgid "Change"
-msgstr ""
+msgstr "Modifier"
 
 #. The choice for something somebody made on their own, not at a job.
 #: src/people/own/project-fields.tsx
 msgctxt "5Exud6"
 msgid "On my own"
-msgstr ""
+msgstr "À titre personnel"
 
 #. One of somebody's jobs in a list to choose from.
 #: src/people/own/project-fields.tsx
 #: src/people/own/skill-sheets.tsx
 msgctxt "rOaPMv"
 msgid "{title}, {place}"
-msgstr ""
+msgstr "{title}, {place}"
 
 #. The field for what a project was, in one sentence.
 #: src/people/own/project-fields.tsx
 msgctxt "2zOwGP"
 msgid "In one line"
-msgstr ""
+msgstr "En une ligne"
 
 #. The field for the whole story of a project.
 #. The field for one line about what somebody studied.
@@ -2309,464 +2321,464 @@ msgstr ""
 #: src/people/own/role-sheet.tsx
 msgctxt "Xzo5uj"
 msgid "More about it"
-msgstr ""
+msgstr "Quelques détails"
 
 #. The field for a project's web address.
 #: src/people/own/project-fields.tsx
 msgctxt "JBWS0c"
 msgid "Link"
-msgstr ""
+msgstr "Lien"
 
 #. The field for which of their jobs somebody made something at.
 #: src/people/own/project-fields.tsx
 msgctxt "vp3G_f"
 msgid "Made at"
-msgstr ""
+msgstr "Réalisé chez"
 
 #. Over the skills somebody used in a project of theirs.
 #: src/people/own/project-fields.tsx
 #: src/people/project-page.tsx
 msgctxt "qFHvF9"
 msgid "Skills in it"
-msgstr ""
+msgstr "Compétences mobilisées"
 
 #. Chooses a picture of something somebody made.
 #: src/people/own/project-picture-field.tsx
 msgctxt "x7-IxE"
 msgid "Add a picture"
-msgstr ""
+msgstr "Ajouter une image"
 
 #. Over the fields of something somebody made.
 #: src/people/own/project-sheet.tsx
 msgctxt "qwCflo"
 msgid "Edit project"
-msgstr ""
+msgstr "Modifier le projet"
 
 #. To somebody under 18 who tried to make their page public.
 #: src/people/own/publish-age.tsx
 msgctxt "n2hlIm"
 msgid "Just for you, for now"
-msgstr ""
+msgstr "Pour toi seulement, pour l’instant"
 
 #. To somebody under 18 who tried to make their page public. The day is drawn beside it.
 #: src/people/own/publish-age.tsx
 msgctxt "sdj_yX"
 msgid "Public pages are for people 18 and over. You can publish yours from this day."
-msgstr ""
+msgstr "Les pages publiques sont réservées aux personnes de 18 ans et plus. Tu pourras publier la tienne à partir de cette date."
 
 #. Under the day somebody can publish their page from: it opens a message that says they gave the wrong year of birth.
 #: src/people/own/publish-age.tsx
 msgctxt "OG95yJ"
 msgid "Wrong year?"
-msgstr ""
+msgstr "Tu t’es trompé·e d’année ?"
 
 #: src/people/own/publish-age.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
-msgstr ""
+msgstr "Compris"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
 msgctxt "5tHtnD"
 msgid "And which month?"
-msgstr ""
+msgstr "Et quel mois ?"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
 msgctxt "wqPXuM"
 msgid "What year were you born?"
-msgstr ""
+msgstr "En quelle année es-tu né·e ?"
 
 #. Under the question for somebody's birth year: nobody sees the answer.
 #: src/people/own/publish-age.tsx
 msgctxt "DyZbLk"
 msgid "Never shown"
-msgstr ""
+msgstr "Jamais affiché"
 
 #. In the empty field for a year: four letters that stand for its digits.
 #: src/people/own/publish-age.tsx
 msgctxt "tmu18x"
 msgid "YYYY"
-msgstr ""
+msgstr "AAAA"
 
 #. Over everything on somebody's page, before it's public.
 #: src/people/own/publish-sheet.tsx
 msgctxt "OW1ysV"
 msgid "What people will see"
-msgstr ""
+msgstr "Ce que les autres verront"
 
 #. Under words somebody wrote for their public page, such as an insult, that break the rules.
 #: src/people/own/refused-note.tsx
 msgctxt "4nN9co"
 msgid "These words can’t go on a public page."
-msgstr ""
+msgstr "Ces mots ne peuvent pas apparaître sur une page publique."
 
 #. On one's own page, after Zoonk hid it from others for breaking a rule.
 #: src/people/own/removed-page.tsx
 msgctxt "h9NFMQ"
 msgid "We took your page down"
-msgstr ""
+msgstr "Nous avons retiré ta page"
 
 #. Why Zoonk took somebody's page down.
 #: src/people/own/removed-page.tsx
 msgctxt "ClUs3q"
 msgid "It looks like it’s about someone else."
-msgstr ""
+msgstr "Elle semble parler de quelqu’un d’autre."
 
 #. Why Zoonk took somebody's page down.
 #: src/people/own/removed-page.tsx
 msgctxt "Z_RW1B"
 msgid "Something on it is offensive."
-msgstr ""
+msgstr "Son contenu est offensant."
 
 #. Why Zoonk took somebody's page down.
 #: src/people/own/removed-page.tsx
 msgctxt "qIlkbM"
 msgid "It looks like spam."
-msgstr ""
+msgstr "Elle ressemble à du spam."
 
 #. Why Zoonk took somebody's page down.
 #: src/people/own/removed-page.tsx
 msgctxt "qYBclK"
 msgid "Something on it breaks our rules."
-msgstr ""
+msgstr "Son contenu ne respecte pas nos règles."
 
 #. After somebody asks Zoonk to look again at a page it took down.
 #: src/people/own/removed-page.tsx
 msgctxt "GZFrRg"
 msgid "Thanks. We’ll look at it again."
-msgstr ""
+msgstr "Merci. Nous allons la réexaminer."
 
 #. In the place of a button somebody pressed to ask for another look.
 #: src/people/own/removed-page.tsx
 msgctxt "H2IP9u"
 msgid "Asked for a review"
-msgstr ""
+msgstr "Réexamen demandé"
 
 #. Asks Zoonk to look again at a page it took down. A button.
 #: src/people/own/removed-page.tsx
 msgctxt "SQsxV5"
 msgid "Ask for a review"
-msgstr ""
+msgstr "Demander un réexamen"
 
 #. Under a work email that isn't at the company's own domain.
 #: src/people/own/role-proof.tsx
 msgctxt "vSHSLB"
 msgid "Use your own address at {domain}."
-msgstr ""
+msgstr "Utilise ta propre adresse sur {domain}."
 
 #: src/people/own/role-proof.tsx
 msgctxt "pmnIjP"
 msgid "That code expired. Send a new one."
-msgstr ""
+msgstr "Ce code a expiré. Envoie-en un nouveau."
 
 #. When somebody asked for too many emailed codes today.
 #: src/people/own/role-proof.tsx
 msgctxt "GDOCcD"
 msgid "That’s a lot of codes for one day. Try again tomorrow."
-msgstr ""
+msgstr "Tu as demandé beaucoup de codes aujourd’hui. Réessaie demain."
 
 #: src/people/own/role-proof.tsx
 msgctxt "5ZwYlU"
 msgid "That code isn’t right."
-msgstr ""
+msgstr "Ce code n’est pas correct."
 
 #. Over how somebody proves they work at {company}: its logo then shows on their page.
 #: src/people/own/role-proof.tsx
 msgctxt "msHPod"
 msgid "Add {company}’s logo and link"
-msgstr ""
+msgstr "Ajoute le logo de {company} et un lien"
 
 #: src/people/own/role-proof.tsx
 msgctxt "zTpKYz"
 msgid "Enter the code we sent to {email}"
-msgstr ""
+msgstr "Saisis le code envoyé à {email}"
 
 #: src/people/own/role-proof.tsx
 msgctxt "h2vipu"
 msgid "Code"
-msgstr ""
+msgstr "Code"
 
 #. Under the title over the field for somebody's work email.
 #: src/people/own/role-proof.tsx
 msgctxt "zzplqH"
 msgid "We’ll email a code to your work address."
-msgstr ""
+msgstr "On t’enverra un code à ton adresse professionnelle."
 
 #: src/people/own/role-proof.tsx
 msgctxt "MTwUmz"
 msgid "Send code"
-msgstr ""
+msgstr "Envoyer le code"
 
 #: src/people/own/role-proof.tsx
 msgctxt "oxxGx5"
 msgid "Use another address"
-msgstr ""
+msgstr "Utiliser une autre adresse"
 
 #. In a job's fields: they showed they work there with an address there.
 #: src/people/own/role-proof.tsx
 msgctxt "0aWOI2"
 msgid "Proved with your work email"
-msgstr ""
+msgstr "Vérifié avec ton adresse e-mail professionnelle"
 
 #. What the blue check beside somebody's job means. {company} is where they worked.
 #: src/people/own/role-proof.tsx
 #: src/people/use-role-words.ts
 msgctxt "jDDdzJ"
 msgid "Confirmed by {company}"
-msgstr ""
+msgstr "Vérifié par {company}"
 
 #. A switch in a job's fields: the person still has it.
 #: src/people/own/role-sheet.tsx
 msgctxt "a-5hfv"
 msgid "I work here now"
-msgstr ""
+msgstr "J’y travaille toujours"
 
 #. Over the fields of a job, on one's own page.
 #: src/people/own/role-sheet.tsx
 msgctxt "i_wj7z"
 msgid "Edit job"
-msgstr ""
+msgstr "Modifier l’offre d’emploi"
 
 #. The field for a job's one line, on one's own page.
 #: src/people/own/role-sheet.tsx
 msgctxt "cgZ1SZ"
 msgid "What you do there"
-msgstr ""
+msgstr "Ce que tu y fais"
 
 #. A switch in a school's fields: the person still studies there.
 #: src/people/own/role-sheet.tsx
 msgctxt "bFIPof"
 msgid "I study here now"
-msgstr ""
+msgstr "J’y étudie toujours"
 
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/role-sheet.tsx
 msgctxt "AQ9i33"
 msgid "Edit school"
-msgstr ""
+msgstr "Modifier l’établissement"
 
 #. The field for where somebody studied.
 #. One of two kinds of thing to add: somewhere they studied.
 #: src/people/own/role-sheet.tsx
 msgctxt "c9n6Sh"
 msgid "School"
-msgstr ""
+msgstr "Établissement"
 
 #. The field for a course, a degree or a subject somebody studied.
 #: src/people/own/role-sheet.tsx
 msgctxt "OjNboG"
 msgid "What you studied"
-msgstr ""
+msgstr "Ce que tu as étudié"
 
 #. In the place of a job's end, while somebody still has it.
 #: src/people/own/role-sheet.tsx
 msgctxt "tgvES0"
 msgid "Now"
-msgstr ""
+msgstr "Maintenant"
 
 #. When a job or a course ended.
 #: src/people/own/role-sheet.tsx
 msgctxt "3JVa6k"
 msgid "End"
-msgstr ""
+msgstr "Terminer"
 
 #. Under the dates of a job, when its end is earlier than its start.
 #: src/people/own/role-sheet.tsx
 msgctxt "s8D9E7"
 msgid "This ends before it starts."
-msgstr ""
+msgstr "La date de fin précède la date de début."
 
 #. Read by screen readers for a code that opens an address when scanned.
 #: src/people/own/share-sheet.tsx
 msgctxt "BbiBVX"
 msgid "Code for {address}"
-msgstr ""
+msgstr "Code pour {address}"
 
 #. Over somebody's projects, to pick the ones a skill was used in.
 #: src/people/own/skill-sheets.tsx
 msgctxt "T9hImB"
 msgid "Projects you used it in"
-msgstr ""
+msgstr "Projets où tu l’as utilisée"
 
 #. Over somebody's jobs, to pick the ones a skill was used in.
 #: src/people/own/skill-sheets.tsx
 msgctxt "Tz9t87"
 msgid "Jobs you used it in"
-msgstr ""
+msgstr "Offres d’emploi où tu l’as utilisée"
 
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx
 msgctxt "rTFm2h"
 msgid "What you can do"
-msgstr ""
+msgstr "Ce que tu sais faire"
 
 #. Over the fields of something somebody can do.
 #: src/people/own/skill-sheets.tsx
 msgctxt "xsrj8z"
 msgid "Edit skill"
-msgstr ""
+msgstr "Modifier la compétence"
 
 #. In the empty field for something somebody does for fun.
 #: src/people/own/typed-interest.tsx
 msgctxt "ujwUYm"
 msgid "A sport or a hobby"
-msgstr ""
+msgstr "Un sport ou un loisir"
 
 #. In the empty field for something somebody listens to.
 #: src/people/own/typed-interest.tsx
 msgctxt "kOU9Ee"
 msgid "An artist or a podcast"
-msgstr ""
+msgstr "Un artiste ou un podcast"
 
 #. In the empty field for something somebody plays.
 #: src/people/own/typed-interest.tsx
 msgctxt "dtiG6N"
 msgid "A game or an instrument"
-msgstr ""
+msgstr "Un jeu ou un instrument"
 
 #. In the empty field for something somebody reads.
 #: src/people/own/typed-interest.tsx
 msgctxt "GWPG04"
 msgid "A book or a writer"
-msgstr ""
+msgstr "Un livre ou un auteur"
 
 #. In the empty field for something somebody uses.
 #: src/people/own/typed-interest.tsx
 msgctxt "KKjD9f"
 msgid "An app or a tool"
-msgstr ""
+msgstr "Une appli ou un outil"
 
 #. In the empty field for something somebody watches.
 #: src/people/own/typed-interest.tsx
 msgctxt "7IKSTq"
 msgid "A show or a film"
-msgstr ""
+msgstr "Une série ou un film"
 
 #. Asked before somebody takes their own page back from others.
 #: src/people/own/unpublish-dialog.tsx
 msgctxt "716lLy"
 msgid "Make your page private?"
-msgstr ""
+msgstr "Rendre ta page privée ?"
 
 #. What happens when somebody takes their own page back from others.
 #: src/people/own/unpublish-dialog.tsx
 msgctxt "KORJ09"
 msgid "Nobody else will see it. Everything on it stays here for you."
-msgstr ""
+msgstr "Personne d’autre ne la verra. Tout ce qu’elle contient restera ici pour toi."
 
 #. When a file somebody gave as their CV had no job, school or skill in it.
 #: src/people/own/use-cv-import.ts
 msgctxt "auYlZI"
 msgid "We couldn’t find your jobs in that file. Try another one, or add them here."
-msgstr ""
+msgstr "On n’a trouvé aucun de tes emplois dans ce fichier. Essaie un autre ou ajoute-les ici."
 
 #. When somebody gave too many CVs to read today.
 #: src/people/own/use-cv-import.ts
 msgctxt "GpjBkm"
 msgid "That’s a lot of files for one day. Try again tomorrow."
-msgstr ""
+msgstr "Ça fait beaucoup de fichiers pour une seule journée. Réessaie demain."
 
 #. When a picture somebody chose for their public page breaks the rules.
 #: src/people/own/use-picture-outcome.ts
 msgctxt "AtLBJ6"
 msgid "That picture can’t go on a public page. Try another one."
-msgstr ""
+msgstr "Cette image ne peut pas apparaître sur une page publique. Essaie-en une autre."
 
 #. When a file somebody chose as a picture isn't one we can open.
 #: src/people/own/use-picture-outcome.ts
 msgctxt "E-828k"
 msgid "We couldn’t open that file. Use a JPEG, PNG or WebP picture."
-msgstr ""
+msgstr "On n’a pas pu ouvrir ce fichier. Utilise une image JPEG, PNG ou WebP."
 
 #: src/people/own/username-step.tsx
 msgctxt "R76cpj"
 msgid "{username} is already taken"
-msgstr ""
+msgstr "{username} est déjà pris"
 
 #. To somebody with no username, before their page is public: its address needs one.
 #: src/people/own/username-step.tsx
 msgctxt "Erqvf0"
 msgid "Choose your address"
-msgstr ""
+msgstr "Choisis ton adresse"
 
 #. A switch over what others see.
 #: src/people/own/what-people-see.tsx
 msgctxt "Oz3WOE"
 msgid "Your belt"
-msgstr ""
+msgstr "Ta ceinture"
 
 #. Over the switches for what shows at the top of somebody's page.
 #: src/people/own/what-people-see.tsx
 msgctxt "hthlBR"
 msgid "Beside your name"
-msgstr ""
+msgstr "À côté de ton nom"
 
 #. A switch: whether Google and other search engines may list somebody's page.
 #: src/people/own/what-people-see.tsx
 msgctxt "a1xT35"
 msgid "On Google and other searches"
-msgstr ""
+msgstr "Sur Google et les autres moteurs"
 
 #. Over the switch for whether search engines may list somebody's page.
 #: src/people/own/what-people-see.tsx
 msgctxt "9z0wY1"
 msgid "Who can find it"
-msgstr ""
+msgstr "Qui peut la trouver"
 
 #. In the empty field that searches the people who work at a company.
 #: src/people/people-list.tsx
 msgctxt "KVAf3a"
 msgid "Name or job"
-msgstr ""
+msgstr "Nom ou métier"
 
 #: src/people/people-list.tsx
 msgctxt "hjea_j"
 msgid "That didn’t load. Try again."
-msgstr ""
+msgstr "Le chargement a échoué. Réessaie."
 
 #. When nobody at a company has the name or the job somebody searched for.
 #: src/people/people-list.tsx
 msgctxt "9qlqHq"
 msgid "Nobody by that name or job."
-msgstr ""
+msgstr "Personne ne correspond à ce nom ou à ce métier."
 
 #: src/people/people-list.tsx
 msgctxt "aWpBzj"
 msgid "Show more"
-msgstr ""
+msgstr "Afficher plus"
 
 #. A belt's color and the level reached on it, beside the belt itself: “Blue 8” is the eighth level of the blue belt.
 #: src/people/person-belt.tsx
 msgctxt "64x-Qy"
 msgid "{color, select, white {White {level}} yellow {Yellow {level}} orange {Orange {level}} green {Green {level}} blue {Blue {level}} purple {Purple {level}} brown {Brown {level}} red {Red {level}} gray {Gray {level}} black {Black {level}} other {{level}}}"
-msgstr ""
+msgstr "{color, select, white {Blanche {level}} yellow {Jaune {level}} orange {Orange {level}} green {Verte {level}} blue {Bleue {level}} purple {Violette {level}} brown {Marron {level}} red {Rouge {level}} gray {Grise {level}} black {Noire {level}} other {{level}}}"
 
 #. In the place of the page of somebody the reader blocked.
 #: src/people/person-blocked.tsx
 msgctxt "oohpkh"
 msgid "You blocked {name}"
-msgstr ""
+msgstr "Tu as bloqué {name}"
 
 #. Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
 #: src/people/person-headline.tsx
 msgctxt "CG-pY-"
 msgid "{title} at <place>{placeName}</place>"
-msgstr ""
+msgstr "{title} chez <place>{placeName}</place>"
 
 #. Tells Zoonk that somebody's page breaks the rules.
 #: src/people/person-menu.tsx
 #: src/people/report-sheet.tsx
 msgctxt "x5Tz6M"
 msgid "Report"
-msgstr ""
+msgstr "Signaler"
 
 #. A tab on somebody's page: what they like to read, watch, listen to and do.
 #: src/people/person-tab-content.tsx
 #: src/people/use-person-tab-names.ts
 msgctxt "dDDm0f"
 msgid "Interests"
-msgstr ""
+msgstr "Centres d’intérêt"
 
 #. A reason to report somebody's page: it says it's another person's.
 #: src/people/report-sheet.tsx
@@ -2784,7 +2796,7 @@ msgstr ""
 #: src/people/report-sheet.tsx
 msgctxt "qm_eL5"
 msgid "Something else"
-msgstr ""
+msgstr "Autre chose"
 
 #. A reason to report somebody's page.
 #: src/people/report-sheet.tsx
@@ -2808,7 +2820,7 @@ msgstr ""
 #: src/people/report-sheet.tsx
 msgctxt "AkCxS_"
 msgid "Reason"
-msgstr ""
+msgstr "Motivation"
 
 #. The field where somebody says what's wrong with a page.
 #: src/people/report-sheet.tsx
@@ -2820,31 +2832,31 @@ msgstr ""
 #: src/people/skill-sheet.tsx
 msgctxt "-efHnQ"
 msgid "Tested on {date}"
-msgstr ""
+msgstr "Testée le {date}"
 
 #. Under a number: how many questions somebody's test had.
 #: src/people/skill-sheet.tsx
 msgctxt "kMa1fw"
 msgid "{count, plural, one {question} other {questions}}"
-msgstr ""
+msgstr "{count, plural, one {question} other {questions}}"
 
 #. Under a zero: nobody gets hints in a test.
 #: src/people/skill-sheet.tsx
 msgctxt "4hLwZk"
 msgid "hints"
-msgstr ""
+msgstr "indices"
 
 #. Over what the test somebody passed, or the lessons they finished, covered.
 #: src/people/skill-sheet.tsx
 msgctxt "4E5HkY"
 msgid "What it covered"
-msgstr ""
+msgstr "Ce qui a été abordé"
 
 #. Over the work and jobs a skill of somebody's went into. {name} is theirs.
 #: src/people/skill-sheet.tsx
 msgctxt "3-TVrd"
 msgid "Where {name} did it"
-msgstr ""
+msgstr "Où {name} l’a mise en pratique"
 
 #. The goal somebody's plan starts from, in the learner's own voice. {skill} is what they want to learn.
 #: src/people/skill-sheet.tsx
@@ -2852,61 +2864,61 @@ msgstr ""
 #: src/skill-test/skill-test-client.tsx
 msgctxt "DWiuWa"
 msgid "Learn {skill}"
-msgstr ""
+msgstr "Apprendre {skill}"
 
 #. [do-interest] A kind of interest: things somebody does.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.0ceNqw"
 msgid "Do"
-msgstr ""
+msgstr "Faire"
 
 #. [listen-interest] A kind of interest: music and podcasts.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.zhvWvI"
 msgid "Listen"
-msgstr ""
+msgstr "Écouter"
 
 #. [play-interest] A kind of interest: games, sports and instruments.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.J3ca41"
 msgid "Play"
-msgstr ""
+msgstr "Jouer"
 
 #. [read-interest] A kind of interest: books.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.filwqD"
 msgid "Read"
-msgstr ""
+msgstr "Lire"
 
 #. [use-interest] A kind of interest: tools and products somebody uses.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.yqpcOa"
 msgid "Use"
-msgstr ""
+msgstr "Utiliser"
 
 #. [watch-interest] A kind of interest: films and shows.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.aaiLWk"
 msgid "Watch"
-msgstr ""
+msgstr "Regarder"
 
 #. A tab on somebody's page: where they worked and studied.
 #: src/people/use-person-tab-names.ts
 msgctxt "qmJ3Wd"
 msgid "Experience"
-msgstr ""
+msgstr "Expérience"
 
 #. A tab on somebody's page: the work they made.
 #: src/people/use-person-tab-names.ts
 msgctxt "UxTJRa"
 msgid "Projects"
-msgstr ""
+msgstr "Projets"
 
 #. A tab on somebody's page: what they can do.
 #: src/people/use-person-tab-names.ts
 msgctxt "EJSVsO"
 msgid "Skills"
-msgstr ""
+msgstr "Compétences"
 
 #. The goal somebody's plan starts from, in the learner's own voice: to do work like somebody else's. {title} and {line} are that work's title and one line about it.
 #: src/people/use-project-goal.ts
@@ -2924,13 +2936,13 @@ msgstr ""
 #: src/people/use-role-years.ts
 msgctxt "qXR2TA"
 msgid "{year} – now"
-msgstr ""
+msgstr "{year} – aujourd’hui"
 
 #. On somebody's skill: they passed its test on Zoonk.
 #: src/people/use-skill-words.ts
 msgctxt "4SfHYA"
 msgid "Tested"
-msgstr ""
+msgstr "Testée"
 
 #: src/plan/chapter-page.tsx
 msgctxt "LzFnTo"
@@ -3050,35 +3062,35 @@ msgstr "{answered} sur {total}"
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "hcBgvF"
 msgid "{skill} test"
-msgstr ""
+msgstr "Test de {skill}"
 
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "7e1aYM"
 msgid "Pass for a <check></check> on your page"
-msgstr ""
+msgstr "Réussis un <check></check> sur ta page"
 
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "17e32E"
 msgid "Your next try"
-msgstr ""
+msgstr "Ton prochain essai"
 
 #. A row on somebody's own skill: opens the projects and jobs to tie it to.
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "KV6WI8"
 msgid "Show where you used it"
-msgstr ""
+msgstr "Montrer où tu l’as utilisée"
 
 #. Under a skill somebody typed, over the levels its test comes in.
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "iBwVn_"
 msgid "Pick a level to test"
-msgstr ""
+msgstr "Choisis un niveau à tester"
 
 #. Opens the test of somebody's skill. A button.
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "May4OJ"
 msgid "Take the test"
-msgstr ""
+msgstr "Passer le test"
 
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"

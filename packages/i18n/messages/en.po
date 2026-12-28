@@ -6,11 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. Reports a save that keeps failing
-msgctxt "-MRAvz"
-msgid "Report"
-msgstr "Report"
-
 #. VoiceOver: the meter while a mind map is read, written and drawn
 msgctxt "-SL0T2"
 msgid "Making your mind map"
@@ -218,11 +213,6 @@ msgctxt "2uPZr-"
 msgid "{arg1} wins"
 msgstr "{arg1} wins"
 
-#. Over the list of brands when the person follows none yet.
-msgctxt "2w5QJU"
-msgid "Brands to follow"
-msgstr "Brands to follow"
-
 #. A badge's ceremony
 msgctxt "2xPnu0"
 msgid "A new badge!"
@@ -308,11 +298,6 @@ msgstr "Account"
 msgctxt "4Wmggd"
 msgid "Allow notifications?"
 msgstr "Allow notifications?"
-
-#. Over the main things someone would do in a company's job.
-msgctxt "4c0TQj"
-msgid "What you’d do"
-msgstr "What you’d do"
 
 #. How the learner did in mock exams on the answers they were sure of and on those they marked "Not sure". %1$s and %2$s are counts like "8 of 10 right".
 msgctxt "4cMm1u"
@@ -454,11 +439,6 @@ msgstr "Sure: {arg1}. Not sure: {arg2}."
 msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "Allow the microphone in Settings, then press Record."
-
-#. The question on a brand's page. %1$s is the brand or something it makes, like “Lumen One”.
-msgctxt "7-jK46"
-msgid "What do you want to do with {arg1}?"
-msgstr "What do you want to do with {arg1}?"
 
 msgctxt "72POJ7"
 msgid "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
@@ -844,11 +824,6 @@ msgstr "Microphone on"
 msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "speak Spanish to live in Mexico City"
-
-#. The list's next page didn't load
-msgctxt "Dlievc"
-msgid "That didn’t load. Try again."
-msgstr "That didn’t load. Try again."
 
 msgctxt "DzOSw0"
 msgid "About your answer to “{arg1}”"
@@ -1301,11 +1276,6 @@ msgctxt "N37KRv"
 msgid "Continue with email"
 msgstr "Continue with email"
 
-#. Over the list of brands the person follows.
-msgctxt "N3aGKL"
-msgid "Brands you follow"
-msgstr "Brands you follow"
-
 #. Text the learner can post with their certificate. %1$s is the course's title, %2$s the lessons they studied, such as "12 lessons", and %3$d about how many minutes they studied, under an hour.
 msgctxt "N6RGzd"
 msgid "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # minute of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # minutes of study.}}"
@@ -1448,19 +1418,6 @@ msgctxt "PcXU2d"
 msgid "Valves {arg1}"
 msgstr "Valves {arg1}"
 
-#. Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”
-#. The chapters done, then the ones the learner already knew, on the line they fold under
-#. Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)".
-#. Read by TalkBack for a goal started with a company, whose mark is beside it: %1$s is the goal's title, %2$s the company's name.
-#. TalkBack reads a row's state, then whether it's open: "Studied, Expanded".
-#. TalkBack reads the certificate's picture: what it certifies, then the day it was earned, such as "Ana Souza completed Python, November 3, 2026".
-#. Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose".
-#. Joins "3 chapters done" and "2 skipped because you already know them".
-#. What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started".
-msgctxt "PhKe5F"
-msgid "{arg1}, {arg2}"
-msgstr "{arg1}, {arg2}"
-
 msgctxt "Psjpz0"
 msgid "Guitar frets"
 msgstr "Guitar frets"
@@ -1524,24 +1481,9 @@ msgctxt "QrIceh"
 msgid "It takes a minute or two. Your first lessons open here as soon as they’re ready."
 msgstr "It takes a minute or two. Your first lessons open here as soon as they’re ready."
 
-#. [catalog-filter] Category option that shows courses from every category.
-#. [catalog-filter] Shows courses from all categories in the course catalog.
-msgctxt "Qs5x5k"
-msgid "All"
-msgstr "All"
-
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Choose a mock exam"
-
-#. The button on a company's job that makes a short plan to get ready for it.
-msgctxt "RN8Yqg"
-msgid "Prepare for it"
-msgstr "Prepare for it"
-
-msgctxt "RVfP8P"
-msgid "Keep talking"
-msgstr "Keep talking"
 
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
@@ -1635,6 +1577,7 @@ msgid "For normal study, yes. Lessons, goals and the AI study buddy only have li
 msgstr "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 
 #. A product’s help site.
+#. A link on a product's page to its maker's help.
 msgctxt "Sj6ID3"
 msgid "Help"
 msgstr "Help"
@@ -1709,6 +1652,11 @@ msgstr "Zoonk couldn’t connect. Check your connection and try again."
 msgctxt "UP2tDz"
 msgid "{count, plural, one {{arg1} answer, needs {arg2} to count} other {{arg1} answers, needs {arg2} to count}}"
 msgstr "{count, plural, one {{arg1} answer, needs {arg2} to count} other {{arg1} answers, needs {arg2} to count}}"
+
+#. On the page of a company that has no courses yet.
+msgctxt "URJYNi"
+msgid "No courses yet."
+msgstr "No courses yet."
 
 #. Dismisses a subscription status message
 msgctxt "URtgic"
@@ -1823,6 +1771,7 @@ msgid "You know this"
 msgstr "You know this"
 
 #. The value is the company name.
+#. Under “Nobody here yet”, on a company's page or one of its products'. %1$s is the company's name.
 msgctxt "Vg_n8x"
 msgid "People at {arg1} show up once they add it to their profile."
 msgstr "People at {arg1} show up once they add it to their profile."
@@ -1978,11 +1927,6 @@ msgstr "{count, plural, one {{arg1} lesson} other {{arg1} lessons}}"
 msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "Previous week"
-
-#. Under the name of a brand whose courses Zoonk wrote on its own. “Zoonk” is our name.
-msgctxt "Z4sNSK"
-msgid "Made by Zoonk"
-msgstr "Made by Zoonk"
 
 msgctxt "Z77HOL"
 msgid "Ask {arg1} about this mock exam"
@@ -2293,11 +2237,6 @@ msgstr "{count, plural, one {{arg1} pair of glasses} other {{arg1} pairs of glas
 msgctxt "c9VWAw"
 msgid "Practice stays in each exam’s style."
 msgstr "Practice stays in each exam’s style."
-
-#. Over the first courses for people who just got one of a company's products, one card for each.
-msgctxt "cEG6yN"
-msgid "Get started"
-msgstr "Get started"
 
 #. Stops a listening question's message while it loads or plays
 msgctxt "cFa008"
@@ -2616,6 +2555,7 @@ msgctxt "iHChtF"
 msgid "{count, plural, one {{arg1} lesson map} other {{arg1} lesson maps}}"
 msgstr "{count, plural, one {{arg1} lesson map} other {{arg1} lesson maps}}"
 
+#. Read by screen readers for the button that opens what else there is to do with a company's page.
 #. The study screen's menu of other ways to go.
 msgctxt "iHdnVj"
 msgid "More options"
@@ -2662,6 +2602,12 @@ msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 
+#. People tab of a brand nobody claimed.
+#. Under “Nobody here yet”, on the page of a company nobody runs yet.
+msgctxt "jZGA7n"
+msgid "If this is your company, your team can show up here."
+msgstr "If this is your company, your team can show up here."
+
 #. On one exam's plan. The name is the learner's other exam that tests some of the same topics
 msgctxt "jf0uvm"
 msgid "Topics shared with {arg1} count for both exams, so you study them once."
@@ -2676,11 +2622,6 @@ msgstr "**{arg1}** study progress"
 msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
 msgstr "{arg1} needs {arg2} and isn’t in this mock exam."
-
-#. Under a company's courses, over a box where someone writes what they want to do instead.
-msgctxt "k4yFjo"
-msgid "Something else in mind?"
-msgstr "Something else in mind?"
 
 #. Accessibility status while the course catalog loads.
 msgctxt "kC7jRA"
@@ -2876,11 +2817,6 @@ msgstr "{arg1} are back in your plan: you missed questions on them."
 msgctxt "paezBO"
 msgid "We couldn’t find the official notice"
 msgstr "We couldn’t find the official notice"
-
-#. Over the brands the person doesn't follow yet, under the ones they do.
-msgctxt "pdQHQi"
-msgid "More to follow"
-msgstr "More to follow"
 
 #. The buddy, under the question of which country the lessons are about
 msgctxt "phIYTU"
