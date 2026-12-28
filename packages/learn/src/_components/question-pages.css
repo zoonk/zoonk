@@ -11,12 +11,6 @@
   display: none;
 }
 
-/* The two don't inherit, so a bar that grows restyles only what leads to the pages, not the whole page. */
-:is(:has(.question-pages), .question-pages, .question-reading) {
-  --bottom-bar-cover: inherit;
-  --task-header-cover: inherit;
-}
-
 :is(
   [data-slot="task-body"],
   [data-slot="question-block"],
