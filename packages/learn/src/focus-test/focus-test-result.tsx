@@ -15,7 +15,7 @@ import {
   type ProposalAnswer,
   useProposalAnswer,
 } from "./focus-test-proposal";
-import { FocusComparison, OtherSubjects } from "./focus-test-subjects";
+import { FocusComparison, OtherSubjects, PlanFact } from "./focus-test-subjects";
 import { useResultWords } from "./use-result-line";
 
 export type FocusTestHost = "onboarding" | "plan";
@@ -118,12 +118,15 @@ function FocusTestResult({
         />
       )}
       {focus && lessonsSkipped > 0 && (
-        <p className="text-muted-foreground text-sm">
-          {t(
-            "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}",
-            { count: lessonsSkipped },
-          )}
-        </p>
+        <PlanFact
+          label={t({
+            description:
+              "On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”.",
+            message: "Your plan skips",
+          })}
+        >
+          {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonsSkipped })}
+        </PlanFact>
       )}
 
       <OtherSubjects
@@ -143,6 +146,18 @@ function FocusTestResult({
       )}
     </TestOutcome>
   );
+}
+
+/** The result as its next read will say it: the plan didn't take the suggested focus. */
+function withFocusLeftOut(focusTest: FocusTestView): FocusTestView {
+  const { checkpoint } = focusTest;
+
+  if (!checkpoint?.focus) {
+    return focusTest;
+  }
+
+  const state = checkpoint.focus.currentSubjects?.length ? "handPicked" : "declined";
+  return { ...focusTest, checkpoint: { ...checkpoint, focus: { ...checkpoint.focus, state } } };
 }
 
 /**
@@ -206,7 +221,7 @@ export function FocusTestCheckpoint({
     <FocusTestResult
       answer={deniesSkips ? null : answer}
       failed={failed || answerFailed}
-      focusTest={focusTest}
+      focusTest={answer && answer.decision !== "applied" ? withFocusLeftOut(focusTest) : focusTest}
       host={host}
       onContinueTest={onContinueTest}
       onDone={onDone}

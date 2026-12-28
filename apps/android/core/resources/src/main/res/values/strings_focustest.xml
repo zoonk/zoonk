@@ -12,9 +12,11 @@
     <string name="focustest_see_my_result">See my result</string>
     <string name="focustest_many_unknown">Haven’t studied most of this yet? That’s fine. You can stop here and start learning.</string>
     <string name="focustest_answers_saved_title">Your answers are saved</string>
-    <plurals name="focustest_also_skips">
-        <item quantity="one">Your plan also skips %d lesson you already know.</item>
-        <item quantity="other">Your plan also skips %d lessons you already know.</item>
+    <!-- On the Focus test's result, a small label over how many lessons the plan skips, such as "193 lessons". -->
+    <string name="focustest_plan_skips">Your plan skips</string>
+    <plurals name="focustest_lessons">
+        <item quantity="one">%d lesson</item>
+        <item quantity="other">%d lessons</item>
     </plurals>
     <string name="focustest_result_current">Your plan gives these subjects more time.</string>
     <string name="focustest_result_hand_picked">Your plan keeps the focus you chose.</string>

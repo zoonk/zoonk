@@ -44,7 +44,18 @@ struct FocusTestCheckpoint: View {
     }
   }
 
-  private var focus: FocusTest.Focus? { focusTest.checkpoint?.focus }
+  /// Once the learner says no, as the next read will say it: the plan didn't take it.
+  private var focus: FocusTest.Focus? {
+    guard let focus = focusTest.checkpoint?.focus, decision == .declined || decision == .undone
+    else {
+      return focusTest.checkpoint?.focus
+    }
+
+    return FocusTest.Focus(
+      currentSubjects: focus.currentSubjects, rows: focus.rows,
+      state: focus.currentSubjects?.isEmpty == false ? .handPicked : .declined,
+      proposal: focus.proposal)
+  }
 
   /// "Your plan stays as it was" would deny the lessons it just skipped.
   private var saidDecision: PlanChangeDecision? {
@@ -121,12 +132,14 @@ struct FocusTestCheckpoint: View {
         if lessonsSkipped > 0 {
           Section {
             Text(
-              "Your plan also skips \(lessonsSkipped) lessons you already know.",
-              tableName: "FocusTest",
-              comment: "Under the Focus test's suggested subjects, when its answers skip lessons"
+              "\(lessonsSkipped) lessons", tableName: "FocusTest",
+              comment: "Under “Your plan skips”: how many lessons the test's answers took out")
+          } header: {
+            Text(
+              "Your plan skips", tableName: "FocusTest",
+              comment:
+                "On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”."
             )
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
           }
         }
       }

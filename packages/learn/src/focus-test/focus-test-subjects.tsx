@@ -87,6 +87,16 @@ function findSubject(subjects: readonly FocusTestSubject[], key: string) {
   return subjects.find((subject) => subject.key === key);
 }
 
+/** What the plan does, under its small label. */
+export function PlanFact({ children, label }: { children: React.ReactNode; label: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-muted-foreground text-sm">{label}</p>
+      <p className="font-medium">{children}</p>
+    </div>
+  );
+}
+
 export function FocusComparison({
   applied = false,
   focus,
@@ -103,12 +113,9 @@ export function FocusComparison({
     <>
       <FocusSubjects rows={focus.rows} subjects={subjects} />
       {focus.currentSubjects?.length && !applied ? (
-        <div className="flex flex-col gap-1">
-          <p className="text-muted-foreground text-sm">{t("Your plan’s focus")}</p>
-          <p className="font-medium">
-            {format.list(focus.currentSubjects, { type: "conjunction" })}
-          </p>
-        </div>
+        <PlanFact label={t("Your plan’s focus")}>
+          {format.list(focus.currentSubjects, { type: "conjunction" })}
+        </PlanFact>
       ) : null}
     </>
   );

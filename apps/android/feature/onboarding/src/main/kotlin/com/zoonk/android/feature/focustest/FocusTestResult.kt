@@ -59,7 +59,7 @@ internal fun ColumnScope.FocusTestCheckpoint(
     onContinueTest: () -> Unit,
 ) {
     val checkpoint = test.checkpoint ?: return
-    val focus = checkpoint.focus?.takeIf { it.rows.isNotEmpty() }
+    val focus = checkpoint.focus?.takeIf { it.rows.isNotEmpty() }?.afterAnswer(plan?.answer)
     val proposal = focus?.waitingProposal(plan)
     if (plan != null && focus != null && proposal != null) {
         FocusProposal(focus, test.subjects, proposal, plan)
@@ -80,7 +80,9 @@ internal fun ColumnScope.FocusTestCheckpoint(
         if (plan != null && answer != null) Undo(answer, plan)
         if (focus != null) {
             FocusComparison(focus, test.subjects, applied = answer?.status == PathPlanChangeDecisionInput.Status.APPLIED)
-            if (lessons > 0) MutedText(pluralStringResource(R.plurals.focustest_also_skips, lessons, lessons))
+            if (lessons > 0) {
+                PlanFact(stringResource(R.string.focustest_plan_skips), pluralStringResource(R.plurals.focustest_lessons, lessons, lessons))
+            }
         }
         OtherSubjects(focus?.rows?.map { it.subject.key }.orEmpty(), test.subjects)
         if (plan != null) {
@@ -101,6 +103,24 @@ internal fun ColumnScope.FocusTestCheckpoint(
             }
         }
     }
+}
+
+/** Once the learner says no, as the next read will say it: the plan didn't take it. */
+private fun FocusTestFocus.afterAnswer(answer: ProposalAnswer?): FocusTestFocus =
+    when {
+        answer == null || answer.status == PathPlanChangeDecisionInput.Status.APPLIED -> this
+        currentSubjects.isNullOrEmpty() -> copy(state = FocusTestFocus.State.DECLINED)
+        else -> copy(state = FocusTestFocus.State.HAND_PICKED)
+    }
+
+/** What the plan does, under its small label. */
+@Composable
+private fun PlanFact(
+    label: String,
+    fact: String,
+) {
+    MutedText(label)
+    Text(fact)
 }
 
 /** Main's `useResultWords().title`: the headline is the result; a plan that doesn't follow the focus only hears the test's suggestion. */
@@ -165,8 +185,7 @@ private fun ColumnScope.FocusComparison(
 ) {
     FocusSubjects(focus.rows, subjects)
     if (!applied && !focus.currentSubjects.isNullOrEmpty()) {
-        MutedText(stringResource(R.string.focustest_plan_focus))
-        Text(formatList(focus.currentSubjects.orEmpty(), currentLocale()))
+        PlanFact(stringResource(R.string.focustest_plan_focus), formatList(focus.currentSubjects.orEmpty(), currentLocale()))
     }
 }
 

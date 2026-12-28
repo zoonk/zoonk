@@ -1278,6 +1278,7 @@ msgid "Then: {title}"
 msgstr "Then: {title}"
 
 #: src/_components/stop-row.tsx
+#: src/focus-test/focus-test-result.tsx
 #: src/questions/test-out-aside.tsx
 #: src/session/story/story-stage-won.tsx
 #: src/syllabus/subject-aside.tsx
@@ -4357,10 +4358,11 @@ msgctxt "HiQp9v"
 msgid "We used your earlier answers, so you don’t need to take this test."
 msgstr "We used your earlier answers, so you don’t need to take this test."
 
+#. On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”.
 #: src/focus-test/focus-test-result.tsx
-msgctxt "qI81MQ"
-msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
-msgstr "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
+msgctxt "xozkVs"
+msgid "Your plan skips"
+msgstr "Your plan skips"
 
 #: src/focus-test/focus-test-screens.tsx
 #: src/onboarding/steps/placement-screens.tsx

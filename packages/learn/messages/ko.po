@@ -1278,6 +1278,7 @@ msgid "Then: {title}"
 msgstr "다음: {title}"
 
 #: src/_components/stop-row.tsx
+#: src/focus-test/focus-test-result.tsx
 #: src/questions/test-out-aside.tsx
 #: src/session/story/story-stage-won.tsx
 #: src/syllabus/subject-aside.tsx
@@ -4357,10 +4358,11 @@ msgctxt "HiQp9v"
 msgid "We used your earlier answers, so you don’t need to take this test."
 msgstr "이전에 답한 내용을 반영했으니 이 테스트는 안 봐도 돼요."
 
+#. On the Focus test's result, a small label over how many lessons the plan skips, such as “193 lessons”.
 #: src/focus-test/focus-test-result.tsx
-msgctxt "qI81MQ"
-msgid "{count, plural, one {Your plan also skips # lesson you already know.} other {Your plan also skips # lessons you already know.}}"
-msgstr "{count, plural, other {계획에서 이미 아는 레슨 #개도 건너뛰어요.}}"
+msgctxt "xozkVs"
+msgid "Your plan skips"
+msgstr "계획에서 건너뛴 레슨"
 
 #: src/focus-test/focus-test-screens.tsx
 #: src/onboarding/steps/placement-screens.tsx
