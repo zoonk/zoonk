@@ -335,11 +335,11 @@ async function promote(deployments: { id: string; project: Project }[]): Promise
   process.stdout.write("Every production app now serves this release\n");
 }
 
+type LabBuild = { app: Project["app"]; label: string; ref?: string; sha?: string };
+
+/** Lab only: every version of an app, built like a release, on the same request. */
 export async function deploy(target: Target): Promise<void> {
-  const [teamSlug, access] = await Promise.all([
-    target === "preview" ? getTeamSlug() : "",
-    target === "preview" ? getPreviewAccess() : null,
-  ]);
+  const [teamSlug, access] = await Promise.all([getTeamSlug(), getPreviewAccess()]);
 
   const urls = {
     adminAppUrl: getAppUrl({ app: "admin", target, teamSlug }),
@@ -348,12 +348,46 @@ export async function deploy(target: Target): Promise<void> {
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
   };
 
-  const deployments = await finishAll({
-    failure: `${target} deployment(s) failed`,
-    tasks: PROJECTS.map((project) => deployApp({ access, project, target, teamSlug, urls })),
-  });
+  const builds: LabBuild[] = Array.from({ length: 3 }, () => [
+    { app: "main" as const, label: "s1 now" },
+    { app: "main" as const, label: "s1 tile", ref: "ci/build-lab-1228-tile", sha: "95b67294ad872eda2dd98b8b2517d51a26abd1b3" },
+    { app: "main" as const, label: "s1 css", ref: "ci/build-lab-1228-css", sha: "b811d338986ba6f16c3e0aa5d4a9495ed34a41b8" },
+  ]).flat();
 
-  if (target === "production") {
-    await promote(deployments);
-  }
+  await Promise.allSettled(
+    builds.map(async ({ app, label, ref, sha }) => {
+      const project = getProject(app);
+      const env = getAppEnv({ access, project, target, urls });
+
+      const response = await vercel({
+        body: {
+          build: {
+            env: {
+              ...env,
+              ...getBuildEnv({ saves: false }),
+              SENTRY_AUTH_TOKEN: "sntrys_lab",
+              SENTRY_URL: "http://127.0.0.1:9100",
+            },
+          },
+          env,
+          gitSource: {
+            ref: ref ?? requiredEnv("DEPLOY_REF"),
+            repoId: requiredEnv("GITHUB_REPOSITORY_ID"),
+            sha: sha ?? requiredEnv("DEPLOY_SHA"),
+            type: "github",
+          },
+          meta: { ciPreviewPr: requiredEnv("PR_NUMBER"), lab: `release ${label}` },
+          name: project.name,
+          project: project.id,
+        },
+        method: "POST",
+        path: "/v13/deployments",
+        query: { forceNew: "1" },
+      });
+
+      const { id } = z.object({ id: z.string() }).parse(response);
+      process.stdout.write(`LAB ${app} | ${label} | ${id}\n`);
+      await waitForDeployment({ app: `${app} ${label}`, id, onDomain: false, target });
+    }),
+  );
 }
