@@ -24720,7 +24720,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -24793,7 +24794,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -24874,7 +24876,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -24955,7 +24958,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -25038,7 +25042,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -25107,7 +25112,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -25183,7 +25189,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,

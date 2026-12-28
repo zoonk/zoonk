@@ -1,3 +1,4 @@
+import { USERNAME_ALLOWED_CHARACTERS, USERNAME_MAX_LENGTH } from "@zoonk/auth/username-rules";
 import { followedPersonSchema } from "@zoonk/core/people/following/contract";
 import { personSummarySchema } from "@zoonk/core/people/public/contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -13,7 +14,13 @@ export const pageRowPathParamsSchema = z
   .meta({ id: "PageRowPathParams" });
 
 export const personPathParamsSchema = z
-  .object({ username: z.string().min(1).meta({ description: "Without its `@`" }) })
+  .object({
+    username: z
+      .string()
+      .regex(USERNAME_ALLOWED_CHARACTERS)
+      .max(USERNAME_MAX_LENGTH)
+      .meta({ description: "Without its `@`" }),
+  })
   .meta({ id: "PersonPathParams" });
 
 export const personProjectPathParamsSchema = personPathParamsSchema
