@@ -220,11 +220,18 @@ export async function saveTranslatedAcademy({
   await db.transaction(async (tx) => {
     await lockCourseHome({ homeId: organizationId, transaction: tx });
 
-    if (topics.length > 0) {
-      await tx
-        .insert(tables.brandTopicWords)
-        .values(topics.map(({ id, name }) => ({ language, name, topicId: id })))
-        .onConflictDoNothing();
+    // The company can take a topic off while its name is being translated.
+    const kept = await tx.query.brandTopics.findMany({
+      columns: { id: true },
+      where: { id: { in: topics.map(({ id }) => id) }, organizationId },
+    });
+
+    const words = topics.flatMap(({ id, name }) =>
+      kept.some((topic) => topic.id === id) ? [{ language, name, topicId: id }] : [],
+    );
+
+    if (words.length > 0) {
+      await tx.insert(tables.brandTopicWords).values(words).onConflictDoNothing();
     }
 
     if (page) {

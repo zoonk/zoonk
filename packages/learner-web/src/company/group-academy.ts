@@ -3,7 +3,7 @@ import { type BrandCourse, type BrandProfile } from "@zoonk/core/brands/director
 
 export type Guide = { courses: BrandCourse[]; product: BrandCourse["product"] };
 
-export type Shelf = { courses: BrandCourse[]; guides: Guide[]; id: string; title: string | null };
+type Shelf = { courses: BrandCourse[]; guides: Guide[]; id: string; title: string | null };
 
 /** What a company teaches, as its own page and its page on zoonk.com both read it. */
 export type Academy = { firstCourses: readonly BrandCourse[]; shelves: readonly Shelf[] };

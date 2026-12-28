@@ -29,8 +29,7 @@ function mergeLanguages(
   return Object.fromEntries(
     Object.entries(values).map(([field, value]) => {
       const had = row[field];
-      const isPart = languages.safeParse(field).success && isJsonObject(value);
-      return [field, isPart ? { ...(isJsonObject(had) ? had : blank), ...value } : value];
+      return [field, isJsonObject(value) ? { ...(isJsonObject(had) ? had : blank), ...value } : value];
     }),
   );
 }

@@ -402,7 +402,7 @@ private fun MoreBrandRow(
     onFollow: () -> Unit,
     onOpen: () -> Unit,
 ) {
-    val line = if (brand.isByZoonk) stringResource(R.string.brands_made_by_zoonk) else brand.line
+    val line = brand.line ?: if (brand.isByZoonk) stringResource(R.string.brands_made_by_zoonk) else null
     val follow = brand.follow
     if (follow == null) {
         ListRow(

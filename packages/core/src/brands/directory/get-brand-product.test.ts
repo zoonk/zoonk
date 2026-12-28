@@ -15,6 +15,7 @@ const language = "en";
 describe(getBrandProduct, () => {
   it("shows what people do with a product beside the courses about it on that topic", async () => {
     const { brandSlug, course, organizationId, product } = await academyCompany();
+
     const [topic, other] = await Promise.all([
       brandTopicFixture({ organizationId, words: { en: "Repairs" } }),
       productFixture({ name: "Halden Pump", organizationId }),

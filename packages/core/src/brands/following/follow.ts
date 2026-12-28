@@ -52,8 +52,8 @@ async function readTie(target: FollowTarget) {
   }
 
   return {
-    follow: { ...toFollow(target), userId: learner.user.id },
     isGuest: Boolean(learner.user.isAnonymous),
+    row: { ...toFollow(target), userId: learner.user.id },
     status: "ready" as const,
     tie: { organizationId, userId: learner.user.id },
   };
@@ -109,14 +109,14 @@ export async function getFollow(target: FollowTarget): Promise<FollowState> {
     return found;
   }
 
-  const { follow, isGuest, tie } = found;
+  const { isGuest, row, tie } = found;
   cacheTag(getFollowedBrandsCacheTag(tie.userId));
 
   const [page, subscription, person, followed] = await Promise.all([
     findPage({ organizationId: tie.organizationId, target }),
     findBrandSubscription({ organizationId: tie.organizationId }),
     db.query.brandPeople.findFirst({ where: { ...tie } }),
-    db.query.follows.findFirst({ columns: { id: true }, where: { ...follow, ...LIVE_FOLLOW } }),
+    db.query.follows.findFirst({ columns: { id: true }, where: { ...row, ...LIVE_FOLLOW } }),
   ]);
 
   return page
@@ -186,7 +186,7 @@ export async function follow({
       return false;
     }
 
-    await tx.insert(tables.follows).values(found.follow).onConflictDoNothing();
+    await tx.insert(tables.follows).values(found.row).onConflictDoNothing();
 
     if (agreed && subscription && !isGuest) {
       await agree(tx, tie);
@@ -220,7 +220,7 @@ export async function unfollow(target: FollowTarget): Promise<FollowResult> {
     await lockTeam(tx, tie.organizationId);
 
     // The one kept for a last team goes with it.
-    await tx.delete(tables.follows).where(matching.follows(found.follow));
+    await tx.delete(tables.follows).where(matching.follows(found.row));
     await endAgreementWithoutFollows(tx, tie);
   });
 
@@ -239,7 +239,7 @@ export async function markNewsSeen(target: FollowTarget): Promise<FollowResult> 
   const seen = await db
     .update(tables.follows)
     .set({ seenAt: new Date() })
-    .where(matching.follows({ ...found.follow, ...LIVE_FOLLOW }));
+    .where(matching.follows({ ...found.row, ...LIVE_FOLLOW }));
 
   if ((seen.rowCount ?? 0) === 0) {
     return { status: "notFound" };

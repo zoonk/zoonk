@@ -2,6 +2,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { type FixUnit, type Json, type Resolution, refuse } from "../_utils/resolved-change";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
+import { removalProposal } from "./removal-proposal";
 
 type Loaded<State> = {
   /** What it says now, which goes with it. */
@@ -123,12 +124,7 @@ export function pageRowRemoval<Model extends string, State>(spec: {
         await spec.remove(tx, { id, state });
       },
       op: "remove",
-      proposal: {
-        rules: `{ model: "${spec.model}", id, remove: true }. ${spec.rules}`,
-        schema: z
-          .strictObject({ id: idSchema, model: z.literal(spec.model), remove: z.literal(true) })
-          .transform(({ id }) => ({ id: idSchema.parse(id) })),
-      },
+      proposal: removalProposal(spec),
       resolve: (db, proposed) => remove(db, proposed),
       revert: (db, stored) => putBack(db, stored),
       stored: removal,

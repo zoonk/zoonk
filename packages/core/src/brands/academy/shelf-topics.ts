@@ -40,14 +40,13 @@ export async function openShelfTopics(
   for (const { courses, for: name } of shelves) {
     const key = normalizeString(name);
 
-    if (!key) {
-      topics.push({ courses, topicId: null });
-      continue;
+    // oxlint-disable-next-line no-await-in-loop -- Topics take their places in order.
+    const topicId = key ? (known.get(key) ?? (await addTopic(tx, { ...page, name }))) : null;
+
+    if (topicId) {
+      known.set(key, topicId);
     }
 
-    // oxlint-disable-next-line no-await-in-loop -- Topics take their places in order.
-    const topicId = known.get(key) ?? (await addTopic(tx, { ...page, name }));
-    known.set(key, topicId);
     topics.push({ courses, topicId });
   }
 

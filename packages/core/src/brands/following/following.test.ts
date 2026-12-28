@@ -87,6 +87,11 @@ async function readFollowed(brandId: string) {
   return result.status === "ready" ? result.following.find(({ id }) => id === brandId) : null;
 }
 
+async function readProducts() {
+  const result = await listFollowedBrands({ language });
+  return result.status === "ready" ? result.products : [];
+}
+
 describe(follow, () => {
   it("shares a name and an email only once the person agrees, and never their progress", async () => {
     const [user, company] = await Promise.all([signIn(), subscribedCompany()]);
@@ -280,12 +285,7 @@ describe(listFollowedBrands, () => {
       productReleaseFixture({ name: "Pens 9", productId: other.id, releasedAt: daysAgo(1) }),
     ]);
 
-    const read = async () => {
-      const result = await listFollowedBrands({ language });
-      return result.status === "ready" ? result.products : [];
-    };
-
-    await expect(read()).resolves.toMatchObject([
+    await expect(readProducts()).resolves.toMatchObject([
       {
         brand: { id: brand.id },
         id: product.id,
@@ -296,7 +296,7 @@ describe(listFollowedBrands, () => {
 
     await markNewsSeen(productOf(product.id));
 
-    await expect(read()).resolves.toMatchObject([{ isNew: false }]);
+    await expect(readProducts()).resolves.toMatchObject([{ isNew: false }]);
   });
 
   it("marks what came out after the follow as new until it's opened", async () => {

@@ -1,13 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import {
-  type AcademyCourseKind,
-  type TransactionClient,
-  eq,
-  foundRow,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type AcademyCourseKind, type TransactionClient, matching, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
@@ -171,6 +164,9 @@ export async function saveAcademyGroup(
   const home = { organizationId };
   const saved: SavedCourse[] = [];
 
+  // The company can take the topic off while its courses are being checked.
+  const topic = topicId ? await tx.query.brandTopics.findFirst({ where: { id: topicId } }) : null;
+
   for (const [index, course] of courses.entries()) {
     const { id, lessons, line, picture, product, question, title } = course;
     const productId = products.get(product);
@@ -185,7 +181,7 @@ export async function saveAcademyGroup(
       await tx.insert(tables.courses).values({
         ...home,
         ...toProvenanceData(provenance),
-        brandTopicId: topicId,
+        brandTopicId: topic?.id,
         description: line,
         id,
         isPublished: false,

@@ -1,11 +1,11 @@
 import {
   brandCourseSchema,
+  followableBrandSchema as coreFollowableSchema,
+  followedProductSchema as coreFollowedProductSchema,
+  followedBrandSchema as coreFollowedSchema,
   brandProductSchema as coreProductSchema,
   brandProfileSchema as coreProfileSchema,
   brandSummarySchema as coreSummarySchema,
-  followableBrandSchema as coreFollowableSchema,
-  followedBrandSchema as coreFollowedSchema,
-  followedProductSchema as coreFollowedProductSchema,
   sharedCompanySchema,
 } from "@zoonk/core/brands/directory/contract";
 import { brandOpeningSummarySchema } from "@zoonk/core/brands/openings/contract";
