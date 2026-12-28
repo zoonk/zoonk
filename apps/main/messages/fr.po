@@ -3676,7 +3676,7 @@ msgstr "Une liste de compétences, avec une coche à côté de celles pour lesqu
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.3oeb62"
 msgid "A data analyst’s page: where they worked and pictures of what they made."
-msgstr ""
+msgstr "La page d’un analyste de données : ses expériences professionnelles et des photos de ses réalisations."
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.kdu-Oo"
@@ -5044,13 +5044,13 @@ msgstr "Tu choisis <em>ce qui s’affiche.</em>"
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.4uWm45"
 msgid "Add your CV and we fill in your page, or write it yourself. Nobody sees it until you publish it."
-msgstr ""
+msgstr "Ajoute ton CV et on complète ta page, ou écris-la toi-même. Personne ne la voit avant que tu la publies."
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.ygDy-4"
 msgid "Where they worked and what they can do, each with a switch, two of them off."
-msgstr ""
+msgstr "Les postes occupés et les compétences, avec un interrupteur pour chacun, dont deux sont désactivés."
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -5068,7 +5068,7 @@ msgstr "Présente le code quand tu rencontres quelqu’un, ou envoie le lien."
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.82LxrZ"
 msgid "A name, what they do for a living and a code that opens the page."
-msgstr ""
+msgstr "Un nom, le métier exercé et un code qui ouvre la page."
 
 #. Answers “Can I use it as my resume?”
 #: src/components/marketing/pages/personal-page-questions.ts

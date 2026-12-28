@@ -3676,7 +3676,7 @@ msgstr "Una lista de habilidades, con una marca en las que aprobaron."
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.3oeb62"
 msgid "A data analyst’s page: where they worked and pictures of what they made."
-msgstr ""
+msgstr "Página de una persona analista de datos: dónde trabajó y fotos de lo que creó."
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.kdu-Oo"
@@ -5044,13 +5044,13 @@ msgstr "Tú eliges <em>qué mostrar.</em>"
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.4uWm45"
 msgid "Add your CV and we fill in your page, or write it yourself. Nobody sees it until you publish it."
-msgstr ""
+msgstr "Agrega tu currículum y completamos tu página, o escribe la información tú. Nadie la verá hasta que la publiques."
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.ygDy-4"
 msgid "Where they worked and what they can do, each with a switch, two of them off."
-msgstr ""
+msgstr "Dónde trabajó y qué sabe hacer, cada opción con un interruptor; dos están apagados."
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -5068,7 +5068,7 @@ msgstr "Muestra el código cuando conozcas a alguien o envíale el enlace."
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.82LxrZ"
 msgid "A name, what they do for a living and a code that opens the page."
-msgstr ""
+msgstr "Un nombre, a qué se dedica y un código que abre la página."
 
 #. Answers “Can I use it as my resume?”
 #: src/components/marketing/pages/personal-page-questions.ts

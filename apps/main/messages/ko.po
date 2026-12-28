@@ -3676,7 +3676,7 @@ msgstr "시험에 통과한 기술에 체크 표시가 있는 기술 목록"
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.3oeb62"
 msgid "A data analyst’s page: where they worked and pictures of what they made."
-msgstr ""
+msgstr "데이터 분석가의 페이지: 일한 곳과 만든 것들의 이미지"
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.kdu-Oo"
@@ -5044,13 +5044,13 @@ msgstr "무엇을 보여 줄지 <em>직접 선택해요.</em>"
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.4uWm45"
 msgid "Add your CV and we fill in your page, or write it yourself. Nobody sees it until you publish it."
-msgstr ""
+msgstr "이력서를 추가하면 페이지를 채워 드려요. 직접 작성해도 돼요. 페이지를 공개하기 전까지는 아무도 볼 수 없어요."
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.ygDy-4"
 msgid "Where they worked and what they can do, each with a switch, two of them off."
-msgstr ""
+msgstr "일한 곳과 할 수 있는 일, 각각 표시 여부를 바꾸는 스위치가 있고 두 개는 꺼져 있어요."
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -5068,7 +5068,7 @@ msgstr "누군가를 만나면 코드를 보여 주거나 링크를 보내세요
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.82LxrZ"
 msgid "A name, what they do for a living and a code that opens the page."
-msgstr ""
+msgstr "이름, 하는 일, 페이지를 여는 QR 코드"
 
 #. Answers “Can I use it as my resume?”
 #: src/components/marketing/pages/personal-page-questions.ts

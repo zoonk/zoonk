@@ -3676,7 +3676,7 @@ msgstr "スキルの一覧。テストに合格したスキルにはチェック
 #: src/components/marketing/pages/personal-page.tsx
 msgctxt "marketing.3oeb62"
 msgid "A data analyst’s page: where they worked and pictures of what they made."
-msgstr ""
+msgstr "データアナリストのページ：働いた企業と、作成したものの写真"
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.kdu-Oo"
@@ -5044,13 +5044,13 @@ msgstr "<em>見せるものは</em>自分で選べます。"
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.4uWm45"
 msgid "Add your CV and we fill in your page, or write it yourself. Nobody sees it until you publish it."
-msgstr ""
+msgstr "履歴書を追加するとページを作成します。自分で書くこともできます。公開するまで誰にも見られません。"
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.ygDy-4"
 msgid "Where they worked and what they can do, each with a switch, two of them off."
-msgstr ""
+msgstr "働いた企業とできること。それぞれにスイッチがあり、うち2つはオフ"
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -5068,7 +5068,7 @@ msgstr "会った人にコードを見せるか、リンクを送ります。"
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.82LxrZ"
 msgid "A name, what they do for a living and a code that opens the page."
-msgstr ""
+msgstr "名前、職業、ページを開くQRコード"
 
 #. Answers “Can I use it as my resume?”
 #: src/components/marketing/pages/personal-page-questions.ts
