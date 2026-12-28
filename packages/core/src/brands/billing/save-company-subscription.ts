@@ -91,14 +91,15 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
     return null;
   }
 
-  await lockBill(tx, organizationId);
-
   const saved = await tx.query.subscriptions.findFirst({
     where: { provider: "stripe", stripeSubscriptionId: subscription.id },
   });
 
-  // Kept for the plan's life, so a new price in Stripe is only for plans that start after it.
+  // Kept for the plan's life, so a new price in Stripe is only for plans that start after it. Asked
+  // before the bill's lock, which learners' starts wait for.
   const aiPriceMicros = saved?.aiPriceMicros ?? (await fetchAiPriceMicros(subscription));
+
+  await lockBill(tx, organizationId);
 
   await (saved
     ? tx

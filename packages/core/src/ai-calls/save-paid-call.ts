@@ -46,7 +46,7 @@ async function saveCall(
   await chargeHold(tx, {
     holdId,
     kind: "ai",
-    micros: Math.floor(row.costUsd * aiPriceMicros),
+    micros: Math.round(row.costUsd * aiPriceMicros),
     occurredAt: new Date(row.createdAt ?? Date.now()),
     sourceKey: row.runId,
   });

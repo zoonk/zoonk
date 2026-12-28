@@ -214,6 +214,7 @@
     "zoonk/one-stage": "error",
     "zoonk/shortcut-keys": "error",
     "zoonk/static-failure-operation": "error",
+    "zoonk/stripe-price-lookup-key": "error",
     "unicorn/no-await-expression-member": "off",
     "zoonk/ordered-sort": "error",
     "zoonk/padding-around-multiline-statements": "error",
