@@ -1,6 +1,6 @@
 "use client";
 
-import { type PageMissionLinks } from "@zoonk/learn/missions/page-mission-row";
+import { type PageMissionLinks } from "@zoonk/learn/missions/page-mission-links";
 import { useRouter } from "../i18n/navigation";
 import { skipPageMissionAction } from "./skip-page-mission-action";
 
