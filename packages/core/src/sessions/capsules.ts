@@ -40,7 +40,7 @@ export type CapsuleItemCandidate = {
 };
 
 /** The questions a Review asks one after another. */
-export const RAPID_FIRE_ITEM_FORMATS = [
+const RAPID_FIRE_ITEM_FORMATS = [
   "multipleChoice",
   "trueFalse",
   "numeric",

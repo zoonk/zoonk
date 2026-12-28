@@ -266,17 +266,14 @@ describe(requestAheadQuestionsFor, () => {
 
   it("asks for the ten questions tomorrow's Review is short of, and for others once those were asked", async () => {
     freezeClock(PATH_NOW);
-    const { chapters, goal, lessons, skills } = await pathGoalFixture();
+    const { chapters, goal, skills } = await pathGoalFixture();
     const ask = () => requestAheadQuestionsFor({ goalId: goal.id, userId: goal.userId });
     const studied = pick(skills, 0);
 
     await emptyBank(skills);
-    await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(lessons, 0).id}` });
-
-    await playLesson({
-      lessonId: pick(lessons, 0).id,
-      steps: pick(chapters, 0).rows[0]?.steps ?? [],
-    });
+    const { lesson, steps } = pick(pick(chapters, 0).rows, 0);
+    await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
+    await playLesson({ lessonId: lesson.id, steps });
 
     // The learner may leave after one lesson, so its finish asks for the writing.
     await expect(
