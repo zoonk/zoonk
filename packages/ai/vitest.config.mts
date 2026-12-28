@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
+import { refuseLiveZoonk } from "../testing/src/live-zoonk.ts";
 
 /** Match the apps' raw-loader, so a test reads the prompt production sends. */
 const markdownAsText = {
@@ -23,6 +24,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    env: refuseLiveZoonk(),
     environment: "node",
     projects: [
       {

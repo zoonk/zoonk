@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
+import { refuseLiveZoonk } from "../../testing/src/live-zoonk.ts";
 import { getLocalDatabaseUrl } from "./local-database.ts";
 
 function readEnvironment(path: string): Record<string, string> {
@@ -28,9 +29,21 @@ function pairDatabaseUrls(
   };
 }
 
-function withRunApi(environment: TestEnvironment): TestEnvironment {
-  const apiUrl = process.env.E2E_API_URL;
-  return apiUrl ? { ...environment, NEXT_PUBLIC_API_URL: apiUrl } : environment;
+/**
+ * Nothing on any machine answers here: port 0 can't be listened on, and browsers refuse it as a bad
+ * port (https://fetch.spec.whatwg.org/#bad-port). Without an address, an app takes the live one.
+ */
+const NO_APP_URL = "http://localhost:0";
+
+/** `pnpm e2e:main` and `pnpm e2e:sites` start an API beside the app and name both addresses. */
+function withRunApps(environment: TestEnvironment): TestEnvironment {
+  const { E2E_API_URL: api, MAIN_APP_URL: main } = process.env;
+
+  return {
+    ...environment,
+    ...refuseLiveZoonk(),
+    ...(api && { MAIN_APP_URL: main || NO_APP_URL, NEXT_PUBLIC_API_URL: api }),
+  };
 }
 
 /** Overrides a development URL in the shell, so migrations, Vitest, Playwright and E2E share one. */
@@ -41,13 +54,14 @@ export function getTestEnvironment(mode: "test" | "e2e"): TestEnvironment {
   const defaults = {
     DATABASE_URL: url,
     DATABASE_URL_UNPOOLED: url,
+    MAIN_APP_URL: NO_APP_URL,
     // An invented price, so a company can pay in the browser suites. Other tests set their own.
     ...(mode === "e2e" && { BRAND_AI_PRICE: "2" }),
     ...readEnvironment(resolve(directory, `.env.${mode}`)),
   };
 
   if (process.env.CI) {
-    return withRunApi({
+    return withRunApps({
       ...Object.fromEntries(
         Object.entries(defaults).map(([key, value]) => [key, process.env[key] ?? value]),
       ),
@@ -57,7 +71,7 @@ export function getTestEnvironment(mode: "test" | "e2e"): TestEnvironment {
 
   const local = readEnvironment(resolve(directory, `.env.${mode}.local`));
 
-  return withRunApi({
+  return withRunApps({
     // An app's own `.env` names its development address, which a build would bake in: as in CI, a
     // server's address is the port it listens on.
     ...(mode === "e2e" && { NEXT_PUBLIC_APP_DOMAIN: "" }),
