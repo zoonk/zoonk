@@ -35,8 +35,8 @@ function WorkPicks({ onChange, work }: { onChange: (work: Work) => void; work: W
       />
       <Picks
         label={t({
-          description: "Over somebody's jobs, to pick the ones a skill was used in.",
-          message: "Jobs you used it in",
+          description: "Over somebody's jobs and schools, to pick the ones a skill was used in.",
+          message: "Where you used it",
         })}
         onChange={(roleIds) => onChange({ ...work, roleIds })}
         options={page.experience.flatMap(({ name, roles }) =>

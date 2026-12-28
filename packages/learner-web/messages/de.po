@@ -1094,9 +1094,7 @@ msgid "Here’s what we understood"
 msgstr "So haben wir dich verstanden"
 
 #. Over the title of a job.
-#. One of two kinds of thing to add: somewhere they worked.
 #: src/company/job-understood.tsx
-#: src/people/own/role-sheet.tsx
 msgctxt "MEvKnW"
 msgid "Job"
 msgstr "Stelle"
@@ -2555,6 +2553,12 @@ msgctxt "cgZ1SZ"
 msgid "What you do there"
 msgstr "Was du dort machst"
 
+#. The field for the one line of a job somebody left, on one's own page.
+#: src/people/own/role-sheet.tsx
+msgctxt "SQ9Wfa"
+msgid "What you did there"
+msgstr ""
+
 #. A switch in a school's fields: the person still studies there.
 #: src/people/own/role-sheet.tsx
 msgctxt "bFIPof"
@@ -2579,6 +2583,12 @@ msgstr "Schule"
 msgctxt "OjNboG"
 msgid "What you studied"
 msgstr "Was du gelernt hast"
+
+#. One of two kinds of thing to add: somewhere they worked.
+#: src/people/own/role-sheet.tsx
+msgctxt "GcPFLS"
+msgid "Work"
+msgstr ""
 
 #. When a job or a course started.
 #: src/people/own/role-sheet.tsx
@@ -2616,11 +2626,13 @@ msgctxt "T9hImB"
 msgid "Projects you used it in"
 msgstr "Projekte, in denen du es eingesetzt hast"
 
-#. Over somebody's jobs, to pick the ones a skill was used in.
+#. Over somebody's jobs and schools, to pick the ones a skill was used in.
+#. On somebody's own skill: the jobs, schools and projects it's tied to.
 #: src/people/own/skill-sheets.tsx
-msgctxt "Tz9t87"
-msgid "Jobs you used it in"
-msgstr "Jobs, in denen du es eingesetzt hast"
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "WlVj5q"
+msgid "Where you used it"
+msgstr ""
 
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx

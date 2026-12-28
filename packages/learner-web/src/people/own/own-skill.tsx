@@ -1,7 +1,7 @@
 "use client";
 
 import { type SkillTestOptions } from "@zoonk/core/skill-tests/skill-test-contract";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { OwnSkillSheet } from "../../skill-test/own-skill-sheet";
 import { useCloseTo } from "../use-close-to";
 import { useOwnPage } from "./own-page-context";
@@ -12,6 +12,7 @@ export function OwnSkill({ skillId, tests }: { skillId: string; tests: SkillTest
   const { home, page } = useOwnPage();
   const { close, isOpen } = useCloseTo(`${home}/skills`);
   const [isEditing, setIsEditing] = useState(false);
+  useLayoutEffect(() => () => setIsEditing(false), []);
   const skill = page.skills.find(({ id }) => id === skillId);
 
   if (!isOpen || !skill) {
