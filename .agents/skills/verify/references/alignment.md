@@ -39,13 +39,13 @@ These hold on every capture, declared pieces or not, and fail like a relationshi
 
 ## Between sizes
 
-Where a line breaks and what a box cuts change with the window's width, so a page that passes at 390 px and 1440 px can end a headline on one word at 1280 px. Each load therefore opens the page in a second window, resizes it through the widths its size stands for and judges every relationship and page rule at each: every 32 px, and the widths most windows have, from 320 px with touch (WCAG's reflow width) and from 1024 px with keys. A fault found there fails like any other and prints the widths it showed at (`laptop keys pt at 1280, 1366 px`): resize a window to one of them to see it.
+Where a line breaks and what a box cuts change with the window's width, so a page that passes at 390 px and 1440 px can end a headline on one word at 1280 px. Each load therefore also judges every relationship and page rule at the widths between sizes. A fault found there fails like any other and prints the widths it showed at (`laptop keys pt at 1280, 1366 px`): resize a window to one of them to see it.
 
-`pnpm verify:widths` makes only that pass, so it reads a page in seconds. With no path it reads every page in the sitemap, which is every public page in every language; `verify:diff --plan` asks for it when the public site's words or layout change, since a translation moves line breaks on pages nobody opened. Give it paths, and `--email` for a signed-in page, to read other pages the same way.
+`pnpm verify:widths` makes only that pass, so it's quick. With no path it reads every page in the sitemap, which is every public page in every language; `verify:diff --plan` asks for it when the public site's words or layout change, since a translation moves line breaks on pages nobody opened. Give it paths, and `--email` for a signed-in page, to read other pages the same way.
 
 ## Scenarios
 
-`pnpm verify:scenarios --help` reaches named states on `pnpm start` and judges them. The list is `scripts/verify/scenarios/scenarios.mts`: an id the three platforms share (`session.lesson-wait.failed`), its screen, who sees it, its steps in the words a learner sees, the words that prove the state, and its sizes (with a `locale` or a `textScale` where that size matters).
+`pnpm verify:scenarios --help` reaches named states on `pnpm start` and judges them. The list is `scripts/verify/scenarios/scenarios.mts`, by an id the three platforms share (`session.lesson-wait.failed`).
 
 - When you add a branch to a screen (a gate, a limit, a notice, a wait), add its scenario. Choose proof text specific to the state, and set `proofWithin` when the same words appear elsewhere.
 - [Scenario fixtures](scenario-fixtures.md) covers study blocks without AI.

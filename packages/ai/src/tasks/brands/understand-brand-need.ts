@@ -10,8 +10,8 @@ import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./understand-brand-need.prompt.md";
 
 /**
- * On 19 requests in 5 languages (22 Dec 2026), Luna without reasoning passed every code check,
- * Haiku 5.5 17 and Flash Lite 16. On 200 reworded needs it counted 8 twice to Haiku's 17.
+ * In its eval, Luna without reasoning passed every code check, which Haiku 5.5 and Flash Lite
+ * didn't, and counted fewer reworded needs twice.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "none";

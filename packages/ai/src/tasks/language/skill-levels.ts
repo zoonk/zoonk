@@ -8,9 +8,9 @@ import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./skill-levels.prompt.md";
 
 /**
- * In the `skill-levels` eval, Luna at medium placed 96% of skills right for a fraction of what the
- * few more accurate models cost, and 90% at low (2 Dec 2026). Gemini Helium at low matched Neon for
- * a third of the price (21 Dec 2026).
+ * In the `skill-levels` eval, Luna at medium placed nearly every skill right for a fraction of what
+ * the few more accurate models cost, and did worse at low. Gemini Helium at low matched Neon for
+ * less.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "medium";

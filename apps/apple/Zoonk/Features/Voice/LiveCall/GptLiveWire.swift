@@ -24,7 +24,7 @@ struct GptLiveWire: LiveCallWire {
   }
 
   /// GPT-Live never says a turn ended, so the character's is over once words stopped this long. The
-  /// learner's come back 1.3 to 1.8 s late (measured), and an exchange isn't over without them.
+  /// learner's come back up to two seconds late, and an exchange isn't over without them.
   private static let turnSettledMs = 2000
   /// Words said after a pause this long come without the space that parts them from the last ones.
   private static let utterancePauseMs = 1000.0

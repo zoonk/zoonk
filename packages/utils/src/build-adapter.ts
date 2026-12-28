@@ -11,8 +11,8 @@ const uploads: Promise<void>[] = [];
 /**
  * React names the components above every part of a page that waits for the learner, each from an
  * error of its own: https://github.com/react/react/issues/38981. With ten lines a trace, that's a
- * third of the work of writing Main's pages. Only the processes that write pages start after this:
- * the Vercel CLI can't run without its traces.
+ * large part of the work of writing Main's pages. Only the processes that write pages start after
+ * this: the Vercel CLI can't run without its traces.
  */
 function shortenPageWriterTraces(): void {
   process.env.NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ""} --stack-trace-limit=1`.trim();

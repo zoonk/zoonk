@@ -18,7 +18,7 @@ const OPENAI_EXPLICIT_MODE = { mode: "explicit" } as const;
 
 /**
  * Through the AI Gateway, a Google call whose system prompt carries the Anthropic marker reads
- * nothing from Google's implicit cache (7 Oct 2026).
+ * nothing from Google's implicit cache.
  */
 function getMarker(modelId: string): typeof ANTHROPIC_MARKER | typeof OPENAI_BREAKPOINT | null {
   if (modelId.startsWith("anthropic/")) {

@@ -10,11 +10,9 @@ import { type CourseLevel } from "./_utils/course-levels";
 import template from "./teaching-chapters.prompt.md";
 
 /**
- * On 5 cases (8 Nov 2026), Luna and Flash Lite placed all 34 skills where expected, Luna at
- * $0.52/1k against Terra's $3.10; Haiku 5.5 also scored 10.00 but appended continued skills after
- * the last chapter, which the scorer misses. On 8 cases x 2 runs (21 Dec 2026), Sonnet 5.6 scored
- * 10.00 on every run at $12.34/1k and 4.6 s p50, against $13.70 and 7.2 s for Sonnet 5.5 on the 5
- * cases both ran.
+ * In its eval, Luna and Flash Lite placed every skill where expected, Luna for less than Terra.
+ * Haiku 5.5 appended continued skills after the last chapter, which the scorer misses. Sonnet 5.6
+ * was also right on every run, cheaper and faster than 5.5.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite", "anthropic/claude-sonnet-5.6"] as const;

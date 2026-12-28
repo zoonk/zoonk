@@ -22,17 +22,16 @@ outputs:
 runs:
   using: composite
   steps:
-    # The build is a workflow artifact and not an Actions cache entry: the repository's cache storage
-    # is full, so an entry nothing read for a few hours is evicted, and the first pull request after
-    # a quiet stretch would build from scratch. A pull request, a fork's included, can upload an
-    # artifact under any name, so the build is looked up through the runs main itself started. The
-    # newest of them may still be running or may have failed this job.
+    # The build is a workflow artifact and not an Actions cache entry: the repository's cache
+    # storage is full, so an entry nothing read for a few hours is evicted, and the first pull
+    # request after a quiet stretch would build from scratch. A pull request, a fork's included, can
+    # upload an artifact under any name, so the build is looked up through the runs main itself
+    # started. The newest of them may still be running or may have failed this job.
     #
     # Gradle decides what is up to date from each task's recorded inputs and outputs, by content, so
     # a fresh checkout on another runner reuses them. The API answers with a short-lived link to the
     # artifact, and aria2 reads it over several connections at once: over one, as the download
-    # action does, the same gigabyte took anywhere from 10 seconds to over a minute. It lands in
-    # memory, which takes a third of the time the disk does.
+    # action does, it can crawl. It lands in memory, which is faster than the disk.
     - name: Restore the last build
       id: restore
       if: inputs.save != 'true'
@@ -97,8 +96,8 @@ runs:
         mkdir -p "$RUNNER_TEMP/android-build"
         rm -rf apps/android/build/reports
 
-        # Files of the same name go side by side, where `--long` finds the many copies Gradle keeps of
-        # a jar. That halves the archive.
+        # Files of the same name go side by side, where `--long` finds the many copies Gradle keeps
+        # of a jar.
         pack() {
           find "${@:2}" -printf '%f\t%s\t%p\0' | sort -z | cut -z -f3- \
             | tar --null --no-recursion --files-from=- -cf - \

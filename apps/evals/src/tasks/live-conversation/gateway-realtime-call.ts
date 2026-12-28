@@ -18,9 +18,9 @@ import {
 } from "./live-call";
 
 /**
- * What an audio token costs against a text token, from AI Gateway's list (21 Dec 2026). The eval
- * prices a run from one input and one output rate, the text ones. Duplex and Muse bill audio by the
- * second, so their audio tokens cost nothing more.
+ * What an audio token costs against a text token, from AI Gateway's list. The eval prices a run
+ * from one input and one output rate, the text ones. Duplex and Muse bill audio by the second, so
+ * their audio tokens cost nothing more.
  */
 const AUDIO_TOKEN_PRICE_RATIOS: Record<string, { input: number; output: number }> = {
   "google/gemini-live-1": { input: 3 / 0.75, output: 12 / 4.5 },

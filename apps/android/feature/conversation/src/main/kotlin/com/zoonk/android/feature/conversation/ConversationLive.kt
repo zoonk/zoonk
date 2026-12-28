@@ -750,7 +750,7 @@ private fun Control(
     }
 }
 
-/** A call's feedback takes a few seconds, an exam's grade 13 to 33 s (about 23 for most). */
+/** A call's feedback takes a few seconds, an exam's grade about half a minute. */
 @Composable
 private fun EndedStatus(ended: EndedCall) {
     if (ended.save == CallSave.Saving) {

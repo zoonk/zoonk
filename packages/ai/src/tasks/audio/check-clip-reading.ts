@@ -8,10 +8,9 @@ import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./check-clip-reading.prompt.md";
 
 /**
- * On 50 labeled clips, three runs each (4 Dec 2026), Gemini 3.8 Flash passed all 90 good runs and
- * caught 53 of 60 misreads (every other word and translation; it missed a Mandarin tone, "Recule"
- * and "Sim" read "Cem"), at $1.24/1k. Two catches took over 20 s, where the audit's step retries. Gemini 3.5 Flash Lite caught 31 ($0.18/1k). MiMo V2.6 Pro, the
- * other provider, caught 52 but flagged 21 good runs, so it's only an outage route.
+ * In its eval, Gemini 3.8 Flash passed every good clip and caught most misreads. A slow catch times
+ * out and the audit's step retries. Gemini 3.5 Flash Lite missed far more misreads, and MiMo V2.6
+ * Pro, the other provider, flagged good clips, so it's only an outage route.
  */
 const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["xiaomi/mimo-v2.6-pro"] as const;

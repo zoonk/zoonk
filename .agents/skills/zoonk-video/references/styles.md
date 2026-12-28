@@ -21,4 +21,4 @@ After a film ships, bring what it taught back into its `style.md` and replace th
 - Cuts every half to two and a half seconds, with one hard stop just before the biggest moment.
 - Two or three strong colors, real materials, strict type.
 - Playful comes from dry jokes and adult stakes (rent, a career, an exam), never from cuteness.
-- The app must belong to the film's world. A beautiful film that cuts to a plain screen drops there, and viewers say so.
+- The app must belong to the film's world. A beautiful film that cuts to a plain screen drops there.

@@ -1,6 +1,6 @@
 import { type ClipAddition, type ClipEnding } from "./hear-clip-ending";
 
-/** Two listens, since one let a half-English "time" through that another caught (11 Oct 2026). */
+/** Two listens, since one can let a half-English clip through that another catches. */
 export const PRONUNCIATION_LISTENS = 2;
 
 /** How one listen heard a look-alike word: `noAnswer` can't overrule another listen. */
@@ -33,8 +33,7 @@ function countEnglishListens({ readings }: ClipHearing): number {
 /**
  * When no clip passed, the one to keep anyway, since no audio is worse: the one the fewest listens
  * heard the English way, then one that says only its text, then the earliest. Listens disagree on
- * the same clip: on 23 Dec 2026, Flash Lite heard one Dutch word's clip as English in 5 of 5
- * listens where Gemini 3.8 Flash heard Dutch in 4 of 5, and production vetoed all three clips.
+ * the same clip, so a veto can be wrong about every clip of a word.
  */
 export function pickFallbackClip<Clip>(
   hearings: readonly (ClipHearing & { clip: Clip })[],

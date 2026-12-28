@@ -103,13 +103,12 @@ ${JSON.stringify(jsonSchema)}`;
 }
 
 /**
- * Strict decoding didn't take the lesson writer's schema everywhere: Claude Opus 5.5 refused each
- * whole-lesson variant we sent, first for its 49 nullable or union fields (the limit is 16) and,
- * with none, as a grammar too large to compile, and Gemini 3.8 Flash refused its array bounds (3 Nov
- * 2026). So the schema goes in the system prompt (`outputRules`), the request asks for JSON without
- * one, which every provider accepts, and code checks the answer: a key left out reads as null when
- * null is a value it takes, `repair` fixes what code can, and any other flaw fails the call for the
- * step to retry.
+ * Not every provider takes the lesson writer's schema in strict decoding: Claude refuses it for its
+ * nullable and union fields (the limit is 16) and as a grammar too large to compile, and Gemini
+ * refuses its array bounds. So the schema goes in the system prompt (`outputRules`), the request
+ * asks for JSON without one, which every provider accepts, and code checks the answer: a key left
+ * out reads as null when null is a value it takes, `repair` fixes what code can, and any other flaw
+ * fails the call for the step to retry.
  */
 export function schemaInPrompt<OBJECT>(
   schema: z.ZodType<OBJECT>,

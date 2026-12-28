@@ -23,9 +23,8 @@ import {
 export const LIBRARY_IDENTITY_MIN_PROBABILITY = 0.6;
 
 /**
- * On 48 cases × 3 runs (11 Dec 2026), Decider V1.3 and Elephant got 141 of 144 (EN 63/63, PT 78/81)
- * at $0.0655 and $0.1177 per 1k decisions, Jev 140 at $0.1476 and Decider Flash V1.3 138. Each
- * missed reuse writes content the Library already has.
+ * In its eval, Decider V1.3 and Elephant were right most often, Decider for less, ahead of Jev and
+ * Decider Flash V1.3. Each missed reuse writes content the Library already has.
  */
 const EVALUATION_MODEL = "perplexity/pplx-decider-v1.3";
 const FALLBACK_EVALUATION_MODEL = "baseten/elephant-1";
@@ -105,8 +104,7 @@ export function getLibraryIdentityQuestion({
 
 /**
  * One call per request, not per candidate, keeps a big plan's verdicts under the gateway's request
- * limit (an exam's outlines asked for 14,000 in eight minutes, over the 3,000 a minute allowed).
- * Both sides are delimited data, so a line claiming "same lesson" can't move a verdict.
+ * limit. Both sides are delimited data, so a line claiming "same lesson" can't move a verdict.
  */
 export async function evaluateLibraryIdentityCandidates({
   analytics,

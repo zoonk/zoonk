@@ -209,8 +209,7 @@ export async function hearCandidateReading({
 
 /**
  * Internal workflow bridge: one paid call, what a listener who isn't told the wanted reading hears.
- * Told it, Gemini heard the other stress in 16 of 24 listens to right "overhead" clips, which left
- * the word silent; untold, in 2 of 24 (26 Dec 2026).
+ * Told it, Gemini often hears the other stress in a right clip, which leaves the word silent.
  */
 export async function hearCandidateSounds({
   analytics,

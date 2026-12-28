@@ -583,7 +583,7 @@ class LiveCall(
     private fun now() = answeredAt?.let { (timeSource.markNow() - it).inWholeMilliseconds }
 
     companion object {
-        /** A call takes two to seven seconds to connect, and one that falls back to another model longer. */
+        /** A call takes a few seconds to connect, and one that falls back to another model longer. */
         val CONNECT_TIMEOUT = 30.seconds
 
         val TICK = 250.milliseconds

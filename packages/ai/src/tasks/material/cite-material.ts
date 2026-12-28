@@ -8,10 +8,7 @@ import officialPrompt from "./cite-material-official.prompt.md";
 import ownMaterialPrompt from "./cite-material-own-material.prompt.md";
 import basePrompt from "./cite-material.prompt.md";
 
-/**
- * On 6 cases × 2 runs (9 Dec 2026), Luna, Haiku 5.5 and Flash Lite cited every screen right, at
- * $0.20, $0.31 and $0.60 per 1k.
- */
+/** In its eval, Luna, Haiku 5.5 and Flash Lite cited every screen right, Luna for the least. */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5", "google/gemini-3.5-flash-lite"] as const;
 

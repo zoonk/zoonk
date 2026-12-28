@@ -13,7 +13,7 @@ import {
 import promptTemplate from "./memory-extraction.prompt.md";
 import { type MemoryFactCategory, memoryCategorySchema } from "./memory-facts";
 
-/** Luna tied Gemini 3.8 Flash on the memory-extraction eval at a sixteenth of the cost. */
+/** Luna tied Gemini 3.8 Flash on the memory-extraction eval for far less. */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 

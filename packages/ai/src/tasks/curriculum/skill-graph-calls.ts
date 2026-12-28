@@ -23,8 +23,8 @@ import { type ExamOutline, formatExamOutline, hasWrittenOptions } from "./exam-o
 import { buildSkillGraphSystemPrompt } from "./skill-graph-system-prompt";
 
 /**
- * In the `skill-graph` eval (8 Nov 2026), Terra kept foundations of huge goals that Luna, at a
- * ninth of the cost, dropped. Gemini 4 Hydrogen scored no better at four times the price.
+ * In the `skill-graph` eval, Terra kept foundations of huge goals that the far cheaper Luna
+ * dropped. Gemini 4 Hydrogen scored no better at several times the price.
  */
 export const skillGraphModel = "openai/gpt-6.1-terra";
 export const skillGraphFallbackModels = [

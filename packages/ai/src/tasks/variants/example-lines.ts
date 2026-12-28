@@ -10,8 +10,8 @@ import { toBullets } from "../_utils/to-bullets";
 import promptTemplate from "./example-lines.prompt.md";
 
 /**
- * In the `example-lines` eval (20 Nov 2026), Terra scored highest and left the fewest fitting lines
- * empty, where Luna and Muse Ember often wrote nothing for a developer's coding lesson.
+ * In the `example-lines` eval, Terra scored highest and left the fewest fitting lines empty, where
+ * Luna and Muse Ember often wrote nothing for a developer's coding lesson.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.5-flash-lite"] as const;

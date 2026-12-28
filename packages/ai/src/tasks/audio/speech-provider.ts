@@ -6,9 +6,7 @@ import { type ServiceTier, getOfferedServiceTier } from "../../provider-options"
 import { type SpeechModelName } from "./speech-models";
 import { getSpeechRequest } from "./speech-request";
 
-/**
- * No provider reads the AI SDK's `language` option (8 Oct 2026), so it isn't sent.
- */
+/** No provider reads the AI SDK's `language` option, so it isn't sent. */
 export async function generateSpeechWithProvider({
   instructions,
   language,

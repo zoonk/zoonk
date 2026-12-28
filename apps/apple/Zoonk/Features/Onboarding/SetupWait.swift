@@ -71,8 +71,8 @@ enum SetupWait: Equatable {
     }
   }
 
-  /// Main's `LESSON_ONE_SECONDS`: how long each kind's lesson 1 takes after its goal is made, the
-  /// measured medians.
+  /// Main's `LESSON_ONE_SECONDS`: how long each kind's lesson 1 usually takes after its goal is
+  /// made.
   static func lessonOneSeconds(_ kind: Components.Schemas.PathGoal.KindPayload) -> Double {
     switch kind {
     case .exam: 240

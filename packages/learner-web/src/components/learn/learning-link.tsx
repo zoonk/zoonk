@@ -13,7 +13,10 @@ import { preloadToday } from "../../today/today-client-code";
 
 const LESSON_PATH = /^\/learn\/(?<lessonId>[\da-f-]{36})$/u;
 
-/** Next marks a link pending for every navigation, and a prefetched page takes up to ~300 ms on a slow phone. */
+/**
+ * Next marks a link pending for every navigation, and a prefetched page takes a moment to show on a
+ * slow phone.
+ */
 const PENDING_MARK_DELAY_MS = 400;
 
 /** `data-busy` from the tap, for a link drawn with `BusyContent`; `data-link-pending` once late, for a tab's look. */
