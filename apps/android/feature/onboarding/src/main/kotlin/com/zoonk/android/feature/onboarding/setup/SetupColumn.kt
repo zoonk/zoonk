@@ -56,6 +56,8 @@ import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.barNoteAlignment
 import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.leadingPage
+import com.zoonk.android.ui.scaffold.leadingPageScroll
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 
@@ -327,9 +329,8 @@ internal fun ColumnScope.QuestionPages(
                 Column(
                     Modifier
                         .width(leading)
-                        .fillMaxHeight()
-                        .semantics { isTraversalGroup = true }
-                        .verticalScroll(requireNotNull(page).scroll)
+                        .leadingPage()
+                        .leadingPageScroll(requireNotNull(page).scroll)
                         .padding(horizontal = pageMargin(), vertical = EDGE),
                     verticalArrangement = Arrangement.spacedBy(GAP),
                     content = read,

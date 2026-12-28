@@ -44,6 +44,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -107,17 +108,19 @@ fun BottomBar(
     SideEffect { room.show(note) }
     FollowNoteIntoPage(room)
 
-    Box(
-        modifier
-            .onGloballyPositioned {
+    BoxWithConstraints(Modifier.reportsHeight(edge).onPageSpan { span = it }) {
+        val split = screenSplit(maxWidth, span)
+        // Beside a [leadingPage] the bar is only the page's after the split, so the other one is read and scrolled down to the
+        // window's bottom.
+        val barStart = split?.start?.takeIf { edge?.runsBesidePage == true } ?: 0.dp
+        val foldEnd = (split?.end ?: 0.dp) - barStart
+
+        Box(
+            Modifier.padding(start = barStart).then(modifier).onGloballyPositioned {
                 barTop = it.positionInRoot().y
                 anchors.set(key, barTop)
-            }.onPageSpan { span = it },
-    ) {
-        BoxWithConstraints {
-            val split = screenSplit(maxWidth, span)
-            val foldEnd = split?.end ?: 0.dp
-
+            },
+        ) {
             // Placed before the bar, so Tab reaches the note's action before the buttons under it, as on the web, and drawn over the
             // bar's hairline.
             Box(
@@ -153,7 +156,7 @@ fun BottomBar(
             Surface {
                 Box {
                     // The verdict is the answer's, so across two pages only the answer's page takes its color, as on the web.
-                    val answerPage = Modifier.padding(start = split?.start ?: 0.dp)
+                    val answerPage = Modifier.padding(start = (split?.start ?: 0.dp) - barStart)
                     tone?.let { Box(Modifier.matchParentSize().then(answerPage).background(it.barColor())) }
                     Column {
                         Box {
@@ -208,6 +211,22 @@ class BarEdge {
     // A scroll state no scroller has measured yet (a page not shown) reads as endless, so only measured ones count.
     val hasMoreBelow: Boolean get() = scrolls.any { it.canScrollForward && (it as? ScrollState)?.maxValue != Int.MAX_VALUE }
 
+    private var leadingPages by mutableIntStateOf(0)
+
+    /** Whether a [leadingPage] shows, so the bar keeps to the page after the split. */
+    internal val runsBesidePage: Boolean get() = leadingPages > 0
+
+    /** The bar's height in pixels, the keyboard or the system's bar under it included; 0 without a bar. */
+    internal var barHeight by mutableIntStateOf(0)
+
+    internal fun addLeadingPage() {
+        leadingPages++
+    }
+
+    internal fun removeLeadingPage() {
+        leadingPages--
+    }
+
     internal fun add(scroll: ScrollableState) {
         scrolls += scroll
     }
@@ -232,6 +251,19 @@ fun ProvideBarEdge(content: @Composable () -> Unit) {
 @Composable
 fun rememberBarScrollState(): ScrollState = rememberScrollState().also { TrackBarEdge(it) }
 
+/**
+ * Tells the page's [BottomBar] whether the page goes on under it, for a screen whose one column scrolls with [column] and whose page
+ * after the split with [turn]: while it splits, [column] scrolls its [leadingPage], which runs beside the bar.
+ */
+@Composable
+fun TrackBarEdge(
+    column: ScrollableState,
+    turn: ScrollableState,
+) {
+    if (!spreadShows()) TrackBarEdge(column)
+    TrackBarEdge(turn)
+}
+
 /** Tells the page's [BottomBar] whether [scroll], the page's own (a lazy list's, say), goes on under it. */
 @Composable
 fun TrackBarEdge(scroll: ScrollableState) {
@@ -239,6 +271,18 @@ fun TrackBarEdge(scroll: ScrollableState) {
     DisposableEffect(edge, scroll) {
         edge.add(scroll)
         onDispose { edge.remove(scroll) }
+    }
+}
+
+/** Measured before the page beside it, in the same pass, so the two never disagree while the bar grows. */
+@Composable
+private fun Modifier.reportsHeight(edge: BarEdge?): Modifier {
+    if (edge == null) return this
+    DisposableEffect(edge) { onDispose { edge.barHeight = 0 } }
+    return layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        edge.barHeight = placeable.height
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
 }
 

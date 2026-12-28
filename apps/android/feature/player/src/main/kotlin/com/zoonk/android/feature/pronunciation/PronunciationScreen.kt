@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.pronunciation
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -144,6 +142,8 @@ import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
+import com.zoonk.android.ui.scaffold.leadingPage
+import com.zoonk.android.ui.scaffold.leadingPageScroll
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.zoonkType
@@ -427,8 +427,7 @@ private fun SentencePages(
     // The one column and the sentence's page share their scroll, so the reading place keeps as the book opens or closes.
     val scroll = rememberScrollState()
     val turnScroll = rememberScrollState()
-    TrackBarEdge(scroll)
-    TrackBarEdge(turnScroll)
+    TrackBarEdge(column = scroll, turn = turnScroll)
     var span by remember { mutableStateOf<PageSpan?>(null) }
 
     BoxWithConstraints(modifier.onPageSpan { span = it }) {
@@ -444,8 +443,7 @@ private fun SentencePages(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val turnPage = if (fold == null) Modifier else Modifier.padding(start = fold.end).semantics { isTraversalGroup = true }
                 SentencePage(
-                    Modifier.fillMaxSize().then(turnPage),
-                    if (fold == null) scroll else turnScroll,
+                    Modifier.fillMaxSize().then(turnPage).verticalScroll(if (fold == null) scroll else turnScroll),
                     if (fold == null) Alignment.CenterHorizontally else Alignment.Start,
                 ) {
                     if (fold == null) sentence()
@@ -453,8 +451,7 @@ private fun SentencePages(
                 }
                 if (fold != null) {
                     SentencePage(
-                        Modifier.width(fold.start).fillMaxHeight().semantics { isTraversalGroup = true },
-                        scroll,
+                        Modifier.width(fold.start).leadingPage().leadingPageScroll(scroll),
                         Alignment.End,
                     ) {
                         sentence()
@@ -468,13 +465,11 @@ private fun SentencePages(
 @Composable
 private fun SentencePage(
     modifier: Modifier,
-    scroll: ScrollState,
     align: Alignment.Horizontal,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier
-            .verticalScroll(scroll)
             .padding(bottom = 16.dp)
             .wrapContentWidth(align)
             .taskColumn(),

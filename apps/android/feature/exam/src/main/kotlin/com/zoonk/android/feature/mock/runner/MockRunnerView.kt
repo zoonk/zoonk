@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -101,6 +100,8 @@ import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.leadingPage
+import com.zoonk.android.ui.scaffold.leadingPageScroll
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.spreadFold
@@ -205,14 +206,11 @@ internal fun MockRunnerView(
             val readScroll = key(question.itemId) { rememberScrollState() }
             val turnScroll = key(question.itemId) { rememberScrollState() }
             val answerScroll = if (passage || fold != null) turnScroll else readScroll
-            TrackBarEdge(readScroll)
-            TrackBarEdge(turnScroll)
+            TrackBarEdge(column = readScroll, turn = turnScroll)
             Row(Modifier.padding(padding).fillMaxSize()) {
                 if (passage || fold != null) {
                     Column(
-                        (if (fold != null) Modifier.width(fold.start) else Modifier.weight(1f))
-                            .fillMaxHeight()
-                            .semantics { isTraversalGroup = true },
+                        (if (fold != null) Modifier.width(fold.start) else Modifier.weight(1f)).leadingPage(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         if (fold != null) {
@@ -222,7 +220,7 @@ internal fun MockRunnerView(
                             Modifier
                                 .weight(1f)
                                 .fillMaxWidth()
-                                .verticalScroll(readScroll)
+                                .leadingPageScroll(readScroll)
                                 .taskColumn()
                                 .padding(vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),

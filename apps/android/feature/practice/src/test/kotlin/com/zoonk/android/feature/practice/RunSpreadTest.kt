@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -27,6 +28,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.practice.block.Runner
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.scaffold.ProvideBarEdge
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -34,6 +36,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -66,8 +69,10 @@ class RunSpreadTest {
         val read = viewModel.started()
         val content: @Composable () -> Unit = {
             ZoonkTheme {
-                val run by viewModel.state.collectAsStateWithLifecycle()
-                run?.let { Runner(read, it, viewModel, app, rememberAppNavigator(), onClose = {}) }
+                ProvideBarEdge {
+                    val run by viewModel.state.collectAsStateWithLifecycle()
+                    run?.let { Runner(read, it, viewModel, app, rememberAppNavigator(), onClose = {}) }
+                }
             }
         }
 
@@ -148,6 +153,19 @@ class RunSpreadTest {
         assertTrue("the options face the passage", text("Mars").left >= TABLET_MIDDLE)
     }
 
+    /** The answers' bar isn't the text's: on a phone's side it would hide a third of the lines the learner reads. */
+    @Test
+    @Config(qualifiers = SIDEWAYS)
+    fun aLongTextRunsBesideTheAnswersBarToTheBottomOfTheWindow() {
+        show(planet("set" to longPassage()), star())
+
+        val bar = rule.onNodeWithText(appString(R.string.practice_check)).getBoundsInRoot()
+        val shown = rule.onNodeWithText("Mars is a planet.", substring = true).getBoundsInRoot()
+        assertTrue("the text goes on past the bar's button: $shown, $bar", shown.bottom > bar.bottom)
+    }
+
+    private fun longPassage() = JsonObject(PASSAGE + ("text" to JsonPrimitive("Mars is a planet.\n".repeat(80))))
+
     private fun planet(vararg fields: Pair<String, Any?>) =
         blockQuestion(FIRST, "question" to "Which is a planet?", "options" to strings("Mars", "Moon"), *fields)
 
@@ -163,6 +181,8 @@ class RunSpreadTest {
         /** A Galaxy Z Fold's inner display, whose fold runs down its middle: without one it's one column, as a narrower book. */
         const val BOOK = "w707dp-h823dp"
         val FOLD: Dp = 353.5.dp
+
+        const val SIDEWAYS = "w891dp-h411dp-land"
 
         const val TABLET = "w1280dp-h800dp-land"
         val TABLET_MIDDLE: Dp = 640.dp

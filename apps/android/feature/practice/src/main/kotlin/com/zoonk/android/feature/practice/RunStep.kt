@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -126,6 +125,8 @@ import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
+import com.zoonk.android.ui.scaffold.leadingPage
+import com.zoonk.android.ui.scaffold.leadingPageScroll
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.spreadFold
@@ -196,8 +197,6 @@ internal fun RunFrame(
     // or closes; the turn's page has its own.
     val scroll = rememberScrollState()
     val turnScroll = rememberScrollState()
-    TrackBarEdge(scroll)
-    TrackBarEdge(turnScroll)
     var span by remember { mutableStateOf<PageSpan?>(null) }
     // A new question starts at its top; the same one recreated (the book folding, a rotation) stays where it was.
     var scrolledTo by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -269,6 +268,7 @@ internal fun RunFrame(
                         else -> aside?.let { TaskAside(content = it) }
                     },
             ) { padding ->
+                TrackBarEdge(column = scroll, turn = turnScroll)
                 val inlineSet = set == null || fold != null || !taskAsideBeside()
                 val shown = asideShown(hasAside, fold)
 
@@ -299,9 +299,10 @@ internal fun RunFrame(
 
                             if (fold != null) {
                                 ScrollingPage(
-                                    Modifier.width(fold.start).fillMaxHeight().semantics { isTraversalGroup = true },
+                                    Modifier.width(fold.start).leadingPage(),
                                     scroll,
                                     Alignment.End,
+                                    leads = true,
                                 ) {
                                     content(StepPart.Screen, inlineSet, shown)
                                     if (shown) {
@@ -349,11 +350,13 @@ private fun ScrollingPage(
     modifier: Modifier,
     scroll: ScrollState,
     align: Alignment.Horizontal,
+    leads: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val page = remember(scroll) { RevealPage(scroll) }
+    val scrolls = if (leads) Modifier.leadingPageScroll(scroll) else Modifier.verticalScroll(scroll)
     CompositionLocalProvider(LocalRevealPage provides page) {
-        Column(modifier.revealPage(page).verticalScroll(scroll).padding(vertical = PAGE_PADDING), horizontalAlignment = align) {
+        Column(modifier.revealPage(page).then(scrolls).padding(vertical = PAGE_PADDING), horizontalAlignment = align) {
             Column(Modifier.taskColumn(), verticalArrangement = Arrangement.spacedBy(PAGE_SPACING), content = content)
             Spacer(Modifier.height(with(LocalDensity.current) { page.extraRoom.toDp() }))
         }
