@@ -35,7 +35,7 @@ export async function recordBundle(
   if (rewritten.length > 0) {
     await transaction
       .update(tables.usageRecords)
-      .set({ generated: true })
+      .set({ generated: true, sponsorOrganizationId: sponsorId })
       .where(matching.usageRecords({ kind: "lessonStart", targetId: { in: rewritten }, userId }));
   }
 

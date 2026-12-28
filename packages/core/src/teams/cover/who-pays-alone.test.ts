@@ -16,9 +16,11 @@ import { claimUsageFor } from "../../entitlements/claim-usage";
 import { holdHelp } from "../../entitlements/hold-help";
 import { goalCallFixture } from "../../language/conversations/_test-utils/live-call-fixture";
 import { getLanguageCallOwner } from "../../language/conversations/_utils/language-call-owner";
+import { releaseStaleLessonClaims } from "../../library/generation/lesson-generation-state";
 import { geminiLive } from "../../live-calls/_utils/gemini-live-provider";
 import { reserveLiveCall } from "../../live-calls/_utils/reserve-live-call";
 import { endLiveCall } from "../../live-calls/end-live-call";
+import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { addOwner, coveredLearner, findOwnHolds, ownGoals } from "../_test-utils/covered-learner";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { endStay } from "../people/stays";
@@ -405,6 +407,45 @@ describe("who pays for what somebody learns alone", () => {
     await expect(listCharges(second.organizationId)).resolves.toMatchObject([
       { amountMicros: 500_000n, work: "newLesson" },
     ]);
+  });
+
+  it("whoever's start was admitted, when somebody who joined them gets there first", async () => {
+    const lesson = await companyLesson({ organizationId: null, written: false });
+    const [first, joined] = await Promise.all([coveredLearner(), coveredLearner()]);
+    const lessonId = lesson.id;
+
+    // One after the other: both are told to start it, and only one start is admitted.
+    const starts = [
+      await requestLessonGenerationFor({ lessonId, userId: first.user.id }),
+      await requestLessonGenerationFor({ lessonId, userId: joined.user.id }),
+    ];
+
+    expect(starts).toMatchObject([{ status: "start" }, { status: "start" }]);
+
+    const [placed] = await findOwnHolds(first.user.id);
+
+    await expect(holdLessonWriting({ lessonId, userId: joined.user.id })).resolves.toBe(placed?.id);
+    await expect(findOwnHolds(joined.user.id)).resolves.toStrictEqual([]);
+  });
+
+  it("nobody, for a lesson that failed at one job and is asked for again after it", async () => {
+    const { organizationId, personId, user, ...company } = await coveredLearner();
+    const lesson = await companyLesson({ organizationId: null, written: false });
+    const lessonId = lesson.id;
+    const staleRunId = randomUUID();
+    await askForLesson({ lessonId, userId: user.id });
+
+    await db
+      .update(tables.lessons)
+      .set({ contentRunId: staleRunId, contentStatus: "running" })
+      .where(eq(tables.lessons.id, lessonId));
+
+    await addOwner(company);
+    await db.transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
+    await releaseStaleLessonClaims({ lessonId, staleRunId });
+    await askForLesson({ lessonId, userId: user.id });
+
+    await expect(holdLessonWriting({ lessonId, userId: user.id })).resolves.toBeNull();
   });
 
   it("small help in a lesson it pays for, even once its month is full", async () => {
