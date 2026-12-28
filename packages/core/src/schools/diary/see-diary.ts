@@ -10,7 +10,7 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { nameCourses } from "../classes/name-courses";
 import { readTheirSubjects } from "../day/their-subjects";
-import { findCurrentTerm } from "../marks/term-days";
+import { findPrintedTerm } from "../marks/shown-term";
 import { yearRulesSchema } from "../places/year-schema";
 import { diaryFactsSchema } from "./diary-schema";
 import { readDiary } from "./read-diary";
@@ -63,7 +63,7 @@ export const seeDiary = defineSchoolRead({
     classId: uuidSchema(),
     /** Every subject this person may read when it's left out. */
     classSubjectId: uuidSchema().optional(),
-    /** A term's key, or `year` for all of them so far. The one it is now when it's left out. */
+    /** A term's key, or `year` for all of them so far. The last one with anything in it when it's left out. */
     term: z.string().optional(),
   }),
   name: "seeDiary",
@@ -90,7 +90,7 @@ export const seeDiary = defineSchoolRead({
 
     const { terms } = yearRulesSchema.parse(year.rules);
     const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
-    const term = asked ?? findCurrentTerm({ terms, today })?.key ?? WHOLE_YEAR;
+    const term = asked ?? (await findPrintedTerm({ classId, db, terms, today }))?.key ?? WHOLE_YEAR;
 
     const facts = await readDiary({
       classId,
@@ -112,6 +112,28 @@ export const seeDiary = defineSchoolRead({
       shownSubjectId: classSubjectId ?? null,
       shownTerm: term,
     };
+  },
+  target: ({ classId }) => ({ class: classId }),
+});
+
+/** Whether a class did anything its record can print, so nobody is sent to an empty paper. */
+export const seeHasDiary = defineSchoolRead({
+  area: "marks",
+  input: z.strictObject({ classId: uuidSchema() }),
+  name: "seeHasDiary",
+  output: z.object({ hasDiary: z.boolean() }),
+  run: async ({ db, now, school }, { classId }) => {
+    const { year } = foundRow(
+      await db.query.schoolClasses.findFirst({
+        columns: {},
+        where: { id: classId },
+        with: { year: { columns: { rules: true } } },
+      }),
+    );
+
+    const { terms } = yearRulesSchema.parse(year.rules);
+    const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
+    return { hasDiary: (await findPrintedTerm({ classId, db, terms, today })) !== null };
   },
   target: ({ classId }) => ({ class: classId }),
 });

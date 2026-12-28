@@ -11,7 +11,7 @@ const PASTED = "80\n\nabs\n91,4";
 const countMarks = (schoolId: string) => asSchool(schoolId, (db) => db.$count(tables.marks));
 
 async function addColumn(page: Page, title: string) {
-  await page.getByRole("button", { name: "Add a column" }).click();
+  await page.getByRole("button", { name: /^(?:Enter grades|Add a column)$/u }).click();
   await page.getByRole("textbox", { name: "Name" }).fill(title);
   await page.getByRole("button", { exact: true, name: "Add" }).click();
 

@@ -142,12 +142,14 @@ function SharingBar({
 }
 
 /**
- * The one thing left to do with a term: ask for what's missing, go to it, close the term in its last week,
+ * The one thing left to do with a term: write its first grade, ask for what's missing, go to it, close the term in
+ * its last week,
  * then share it. Nothing is asked of a teacher in between, so there's no bar.
  */
 export function GradesBar({
   columns,
   grades,
+  onAdd,
   onFindMissing,
   students,
   term,
@@ -155,6 +157,8 @@ export function GradesBar({
 }: {
   columns: readonly GradeColumn[];
   grades: SeenGrades;
+  /** Starts a sheet that's still blank. */
+  onAdd: (() => void) | null;
   onFindMissing: (() => void) | null;
   students: readonly GradeStudent[];
   term: Term;
@@ -216,8 +220,17 @@ export function GradesBar({
     </LearnLink>
   );
 
+  const first = onAdd && !hasOnlyComments && (
+    <EnterButton aria-haspopup="dialog" onClick={onAdd}>
+      {t({
+        description: "[button] Starts a class's sheet of grades, which is still blank.",
+        message: "Enter grades",
+      })}
+    </EnterButton>
+  );
+
   if (!term.isEnding) {
-    return null;
+    return first && <BottomBar>{first}</BottomBar>;
   }
 
   if (
@@ -245,14 +258,21 @@ export function GradesBar({
     <BottomBar>
       <BottomBarActions>
         {reports}
-        {onFindMissing ? (
+        {first && (
+          <Button busy={pending} onClick={close} size="xl" variant="outline">
+            {words.closeTerm}
+          </Button>
+        )}
+        {first}
+        {onFindMissing && (
           <EnterButton onClick={onFindMissing}>
             {t({
               description: "Goes to the first mark a student still owes.",
               message: "See what’s missing",
             })}
           </EnterButton>
-        ) : (
+        )}
+        {!first && !onFindMissing && (
           <EnterButton busy={pending} onClick={close}>
             {words.closeTerm}
           </EnterButton>

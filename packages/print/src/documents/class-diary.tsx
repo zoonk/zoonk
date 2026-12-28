@@ -204,6 +204,8 @@ function MarksTable({
   words: DiaryWords;
 }) {
   const shown = columns.slice(from, to);
+  // Until the term is closed nobody has one, and an empty column would look like something is missing.
+  const hasResult = isLast && rows.some(({ result }) => result);
 
   return (
     <table data-slot="diary-marks">
@@ -217,7 +219,7 @@ function MarksTable({
               {column.weight && <small>{column.weight}</small>}
             </th>
           ))}
-          {isLast && (
+          {hasResult && (
             <th data-total="" scope="col">
               {words.result}
             </th>
@@ -232,7 +234,7 @@ function MarksTable({
               // oxlint-disable-next-line react/no-array-index-key -- Paper never reorders.
               <td key={index}>{cell}</td>
             ))}
-            {isLast && <td data-total="">{result}</td>}
+            {hasResult && <td data-total="">{result}</td>}
           </tr>
         ))}
       </tbody>

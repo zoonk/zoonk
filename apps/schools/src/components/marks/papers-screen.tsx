@@ -44,10 +44,12 @@ export function PapersScreen({
   const isYearly = template.every === "year";
   const [picked, setPicked] = useState<string | null>(null);
 
-  // One teacher's grades are there to print before the others close theirs.
-  const lastWithGrades = terms.findLast(({ key }) =>
+  // One teacher's grades are there to print before the others close theirs. A term nobody closed has no card.
+  const withGrades = terms.filter(({ key }) =>
     students.some(({ subjects }) => subjects.some((one) => one.terms[key])),
   );
+
+  const lastWithGrades = withGrades.at(-1);
 
   const first = isYearly || papers.year.isClosed ? WHOLE_YEAR : (lastWithGrades?.key ?? WHOLE_YEAR);
   const termKey = picked ?? first;
@@ -111,7 +113,7 @@ export function PapersScreen({
             size="sm"
             value={termKey}
           >
-            {terms.map(({ key, name }) => (
+            {withGrades.map(({ key, name }) => (
               <NativeSelectOption key={key} value={key}>
                 {readName({ language: locale, languages, name })}
               </NativeSelectOption>
