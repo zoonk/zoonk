@@ -11,12 +11,14 @@ import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useTransition } from "react";
+import { useFrameLearner } from "../../components/learner/learner-seed-provider";
 import { saveUsernameAction, suggestUsernameAction } from "./username-actions";
 
 /** Before publishing, for whoever has no username: a public page's address needs one. */
 export function UsernameStep() {
   const t = useExtracted();
   const saveFailed = useChangeSaveFailed();
+  const learner = useFrameLearner();
   const { setUsername, status, username } = useUsernameAvailability();
   const [isPending, startTransition] = useTransition();
   const isRefused = status === "taken" || status === "invalid" || status === "checking";
@@ -64,6 +66,7 @@ export function UsernameStep() {
       </SheetHeader>
       <DrawerContent className="pt-2">
         <UsernameField
+          hasPlus={learner.status === "ready" && learner.summary.tier === "plus"}
           onChange={setUsername}
           savedUsername=""
           status={status}

@@ -80,6 +80,7 @@ export default async function JobsPage({ searchParams }: Props) {
           <AddAction searchParams={searchParams} />
         </Suspense>
       }
+      measure="column"
       title={t("Jobs")}
     >
       <Suspense fallback={<RowsSkeleton />}>

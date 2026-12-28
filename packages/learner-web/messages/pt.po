@@ -2185,7 +2185,7 @@ msgstr "Tenha seu próprio endereço"
 #: src/people/own/own-header.tsx
 msgctxt "vpxZRA"
 msgid "With a subscription"
-msgstr ""
+msgstr "Com uma assinatura"
 
 #. On one's own page, in the place of a line they haven't written yet.
 #: src/people/own/own-header.tsx
@@ -2216,7 +2216,7 @@ msgstr "Nome e nome de usuário"
 #: src/people/own/publish-sheet.tsx
 msgctxt "lfhu6B"
 msgid "What people see"
-msgstr ""
+msgstr "O que as pessoas veem"
 
 #. Takes somebody's own page back from others.
 #: src/people/own/own-menu.tsx
@@ -2388,7 +2388,7 @@ msgstr "Entendi"
 #: src/people/own/publish-age.tsx
 msgctxt "draYBV"
 msgid "What month were you born?"
-msgstr ""
+msgstr "Em que mês você nasceu?"
 
 #. Asked once before somebody's page is public, to know they're 18.
 #: src/people/own/publish-age.tsx
@@ -2490,11 +2490,11 @@ msgctxt "5ZwYlU"
 msgid "That code isn’t right."
 msgstr "Esse código não está certo."
 
-#. Over how somebody proves they work at {company}: its logo then shows on their page.
+#. Over the field for a work email: once it's proved, they're among the people on {company}'s page.
 #: src/people/own/role-proof.tsx
-msgctxt "msHPod"
-msgid "Add {company}’s logo and link"
-msgstr "Adicione o logo e o link de {company}"
+msgctxt "ZdogJh"
+msgid "Appear on {company}’s page"
+msgstr ""
 
 #: src/people/own/role-proof.tsx
 msgctxt "zTpKYz"
@@ -2557,7 +2557,7 @@ msgstr "O que você faz lá"
 #: src/people/own/role-sheet.tsx
 msgctxt "SQ9Wfa"
 msgid "What you did there"
-msgstr ""
+msgstr "O que você fazia lá"
 
 #. A switch in a school's fields: the person still studies there.
 #: src/people/own/role-sheet.tsx
@@ -2588,7 +2588,7 @@ msgstr "O que você estudou"
 #: src/people/own/role-sheet.tsx
 msgctxt "GcPFLS"
 msgid "Work"
-msgstr ""
+msgstr "Trabalho"
 
 #. When a job or a course started.
 #: src/people/own/role-sheet.tsx
@@ -2632,7 +2632,7 @@ msgstr "Projetos em que você usou"
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "WlVj5q"
 msgid "Where you used it"
-msgstr ""
+msgstr "Onde você usou"
 
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx

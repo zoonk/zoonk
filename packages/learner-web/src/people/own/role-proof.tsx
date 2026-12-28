@@ -21,11 +21,16 @@ import { type AskedCode, askWorkCodeAction, proveWorkAction } from "./role-proof
 type Role = OwnPage["experience"][number]["roles"][number];
 type Problem = "address" | "expired" | "mailLimited" | "wrong";
 
+/** The sheet may end at the field above it. */
+function showProblem(problem: HTMLElement | null) {
+  problem?.scrollIntoView({ block: "nearest" });
+}
+
 function ProofProblem({ domain, problem }: { domain: string; problem: Problem }) {
   const t = useExtracted();
 
   return (
-    <p className="text-destructive-text text-sm" role="alert">
+    <p className="text-destructive-text text-sm" ref={showProblem} role="alert">
       {problem === "address" &&
         t({
           description: "Under a work email that isn't at the company's own domain.",
@@ -119,8 +124,8 @@ function ProofSteps({
       <h3 className="text-base font-medium">
         {t({
           description:
-            "Over how somebody proves they work at {company}: its logo then shows on their page.",
-          message: "Add {company}’s logo and link",
+            "Over the field for a work email: once it's proved, they're among the people on {company}'s page.",
+          message: "Appear on {company}’s page",
           values: { company },
         })}
       </h3>
