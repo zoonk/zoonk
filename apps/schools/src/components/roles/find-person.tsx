@@ -11,7 +11,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { Input } from "@zoonk/ui/components/input";
 import { safeAsync } from "@zoonk/utils/error";
-import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 
 const PAUSE_MS = 200;
@@ -65,7 +64,6 @@ export function FindPerson({
   query: string;
   schoolId: string;
 }) {
-  const t = useExtracted();
   const nameRole = useRoleName();
   const found = useFound({ kind, query, schoolId });
 
@@ -75,10 +73,6 @@ export function FindPerson({
         autoComplete="off"
         id={id}
         onChange={(event) => onType(event.target.value)}
-        placeholder={t({
-          description: "[profile-or-buddy-name] What a person, a class or a role is called.",
-          message: "Name",
-        })}
         value={query}
       />
       {found.length > 0 && (

@@ -20,7 +20,10 @@ export const seeSchoolTools = defineSchoolRead({
   name: "seeSchoolTools",
   output: toolsSchema,
   run: async ({ school: { kind, plan, settings } }) => {
-    const has = (area: SchoolArea) => checkPlan(plan, { action: "see", area }) === "open";
+    // A teacher alone writes to no family.
+    const has = (area: SchoolArea) =>
+      checkPlan(plan, { action: "see", area }) === "open" &&
+      (area !== "messages" || kind !== "solo");
 
     return {
       tools: [

@@ -76,6 +76,7 @@ async function readFamilies(schoolId: string): Promise<Pick<WaitingSchool, "abse
     absent: {
       count: missing + (alarms.status === "ready" ? alarms.data.waiting : 0),
       isAlarm: missing > 0,
+      only: alarms.status === "ready" ? alarms.data.only : null,
     },
     families: {
       count: asked + (families?.families ?? 0),
@@ -172,7 +173,7 @@ export async function readWaiting(mine: Mine): Promise<{
     counts,
     day: days[working.findIndex(({ id }) => id === mine.current?.id)] ?? null,
     schools: working.map(({ color, crestUrl, id, name, roles }, index) => ({
-      absent: families[index]?.absent ?? { count: 0, isAlarm: false },
+      absent: families[index]?.absent ?? { count: 0, isAlarm: false, only: null },
       crest: { color, crestUrl, name },
       families: families[index]?.families ?? { count: 0, only: null, today: "" },
       goneHelper: null,

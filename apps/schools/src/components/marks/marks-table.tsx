@@ -2,6 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { StudentNumber } from "../class/student-number";
 import { type GradeStudent } from "./sheet-view";
 
 /** Names that stay at the start while the columns go by under them. */
@@ -12,7 +13,7 @@ export function MarksHead(props: React.ComponentProps<"th">) {
   return <th className={HEAD} scope="col" {...props} />;
 }
 
-function NameCell({ student: { hasLeft, name } }: { student: GradeStudent }) {
+function NameCell({ student: { hasLeft, name, number } }: { student: GradeStudent }) {
   const t = useExtracted();
 
   return (
@@ -21,6 +22,7 @@ function NameCell({ student: { hasLeft, name } }: { student: GradeStudent }) {
       scope="row"
       title={name.full}
     >
+      {number !== null && <StudentNumber number={number} />}
       {name.full}
       {hasLeft && <span className="sr-only">{t("Left the class")}</span>}
     </th>

@@ -180,6 +180,7 @@ export function OfficialExams() {
             subjectName: math?.name ?? {},
             testDrafts: [],
             today: TODAY,
+            topics: [],
           }}
         />
       </PlaceChildPage>

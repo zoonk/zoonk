@@ -1125,6 +1125,7 @@
     "./schools/absences/look-for-child": "./src/schools/absences/look-for-child.ts",
     "./schools/absences/raise-alarm": "./src/schools/absences/raise-alarm.ts",
     "./schools/absences/said-away": "./src/schools/absences/said-away.ts",
+    "./schools/absences/see-alarms": "./src/schools/absences/see-alarms.ts",
     "./schools/absences/tell-absence": "./src/schools/absences/tell-absence.ts",
     "./schools/access/areas": "./src/schools/access/areas.ts",
     "./schools/access/define-school-capability": "./src/schools/access/define-school-capability.ts",

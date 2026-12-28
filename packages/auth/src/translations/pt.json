@@ -53,7 +53,7 @@
   "schoolConfirmedSubject": "{school}: escola confirmada",
   "schoolInvitationAction": "Entrar",
   "schoolInvitationExpiry": "Este convite é só para você e vale por 14 dias.",
-  "schoolInvitationIntro": "{person} convidou você para o Zoonk para escolas ({school}).",
+  "schoolInvitationIntro": "{school}: {person} convidou você para o Zoonk para escolas.",
   "schoolInvitationSubject": "Seu convite: {school}",
   "schoolJoinAction": "Adicionar",
   "schoolJoinIgnore": "Não conhece essa pessoa? Não precisa fazer nada: ela fica de fora.",

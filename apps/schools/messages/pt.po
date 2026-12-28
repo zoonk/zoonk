@@ -396,7 +396,6 @@ msgstr "{day} às {time}"
 
 #. A subject that has no teacher.
 #: src/app/[lang]/(app)/classes/page.tsx
-#: src/components/class/class-subjects.tsx
 #: src/components/classes/subject-sheet.tsx
 #: src/components/classes/subjects-setup.tsx
 msgctxt "u3HDMR"
@@ -885,6 +884,7 @@ msgstr "Dados dos alunos"
 
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
 #: src/components/plan/start-own.tsx
+#: src/components/today/first-day.tsx
 msgctxt "SFAIXZ"
 msgid "Bring your own curriculum"
 msgstr "Use seu próprio currículo"
@@ -3350,7 +3350,6 @@ msgstr "Só lousa"
 #: src/components/marks/column-sheets.tsx
 #: src/components/people/person-facts.tsx
 #: src/components/plan/sheet-pages.tsx
-#: src/components/roles/find-person.tsx
 #: src/components/roles/give-role.tsx
 #: src/components/roles/new-role.tsx
 #: src/components/settings/look-form.tsx
@@ -8192,7 +8191,6 @@ msgid "Office"
 msgstr "Secretaria"
 
 #. A job at a school.
-#. An example of someone's job at a school, in an empty box.
 #: src/components/people/role-name.ts
 #: src/components/setup/agreement-step.tsx
 msgctxt "SRhWkB"
@@ -10889,6 +10887,18 @@ msgctxt "5jjIcY"
 msgid "No plan"
 msgstr "Sem plano"
 
+#. [plan-has] What the plan School and lessons adds to the plan School, for a teacher who works alone.
+#: src/components/settings/plan-words.ts
+msgctxt "zWaJfw"
+msgid "Everything in School, with lesson plans, worksheets, questions, and AI."
+msgstr "Tudo do plano Escola, mais planos de aula, folhas de atividades, perguntas e IA."
+
+#. [plan-has] What the plan School has, for a teacher who works alone.
+#: src/components/settings/plan-words.ts
+msgctxt "GtEbCH"
+msgid "Attendance, grades, and your own tests on paper."
+msgstr "Chamada, notas e suas próprias provas em papel."
+
 #. [plan-has] What the plan School and lessons adds to the plan School.
 #: src/components/settings/plan-words.ts
 msgctxt "QZcSES"
@@ -13115,9 +13125,9 @@ msgid "Say when your classes meet, and who teaches them"
 msgstr "Diga quando as turmas têm aula e quem dá aula nelas"
 
 #: src/components/today/first-day.tsx
-msgctxt "JyJQyD"
-msgid "Say who answers when a student asks for someone. Students log in only after that."
-msgstr "Diga quem responde quando um aluno pede para falar com alguém. Só depois disso os alunos podem entrar."
+msgctxt "LzT7qN"
+msgid "Pick two people students can ask for. Students log in only after that."
+msgstr "Escolha duas pessoas que os alunos podem procurar. Só depois disso eles podem entrar."
 
 #: src/components/today/first-day.tsx
 msgctxt "93yYjx"
@@ -13167,9 +13177,9 @@ msgid "Your school is confirmed. Bring your whole list."
 msgstr "Sua escola foi confirmada. Importe a lista completa."
 
 #: src/components/today/first-day.tsx
-msgctxt "3pUEC8"
-msgid "Say who answers for your students’ records"
-msgstr "Diga quem responde pelos registros dos seus alunos"
+msgctxt "8mb6jo"
+msgid "Confirm your school. Students log in only after that."
+msgstr "Confirme sua escola. Só depois disso os alunos podem entrar."
 
 #: src/components/today/first-day.tsx
 msgctxt "2SWzEs"
@@ -13177,9 +13187,9 @@ msgid "When you’re ready"
 msgstr "Quando quiser"
 
 #: src/components/today/first-day.tsx
-msgctxt "qzo7q8"
-msgid "We’re checking with your school. Until then it keeps first names only."
-msgstr "Estamos confirmando com a sua escola. Até lá, ela mantém só os primeiros nomes."
+msgctxt "XcCi8l"
+msgid "We’re checking with your school. Until then it keeps first names only, and students can’t log in."
+msgstr "Estamos confirmando com a sua escola. Até lá, ela guarda só os primeiros nomes e os alunos não podem entrar."
 
 #: src/components/today/how-it-went.tsx
 msgctxt "yMXlRJ"
@@ -13380,6 +13390,12 @@ msgstr "{count, plural, one {# turma} other {# turmas}}"
 msgctxt "AdhnsI"
 msgid "{count, plural, one {A student needs you} other {# students need you}}"
 msgstr "{count, plural, one {# aluno precisa de você} other {# alunos precisam de você}}"
+
+#. The one student the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.
+#: src/components/today/use-waiting-lines.ts
+msgctxt "wI3fyc"
+msgid "{name} isn’t here"
+msgstr "{name} não está aqui"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "qiVSxk"
@@ -14065,6 +14081,11 @@ msgstr "Alunos mais velhos"
 msgctxt "jWNkHR"
 msgid "Pick…"
 msgstr "Escolher…"
+
+#: src/components/work/give-menu.tsx
+msgctxt "_LahAb"
+msgid "Create a lesson"
+msgstr "Criar uma aula"
 
 #: src/components/work/give-menu.tsx
 msgctxt "SJxfD9"

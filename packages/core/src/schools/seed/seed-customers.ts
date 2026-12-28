@@ -258,9 +258,12 @@ function toUse(students: number, monthsAgo: number): MonthlyUse {
   };
 }
 
+/** What every customer's class practiced once. */
+type Practice = Pick<Parameters<typeof seedPractice>[0], "itemIds" | "skillName">;
+
 async function writeCustomer(
   { payer, schools, talks = [], ...customer }: Customer,
-  itemIds: readonly string[],
+  practice: Practice,
 ): Promise<void> {
   const shared = {
     confirmed: true,
@@ -285,9 +288,9 @@ async function writeCustomer(
   await Promise.all(
     own.classes.map(({ name: className }) =>
       seedPractice({
+        ...practice,
         className,
         daysAgo: 75,
-        itemIds,
         school: own,
         subject: "math",
         teacher: payer?.name ?? ["", ""],
@@ -395,9 +398,13 @@ async function writeWaitingSchool(): Promise<void> {
 }
 
 /** What our team would find in Admin: somebody asking, somebody late, somebody ending. */
-export async function seedCustomers({ itemIds }: { itemIds: readonly string[] }): Promise<void> {
+export async function seedCustomers({ itemIds, skillName }: Practice): Promise<void> {
   await writeOfficialSchools();
-  await Promise.all([writeWaitingSchool(), ...CUSTOMERS.map((one) => writeCustomer(one, itemIds))]);
+
+  await Promise.all([
+    writeWaitingSchool(),
+    ...CUSTOMERS.map((one) => writeCustomer(one, { itemIds, skillName })),
+  ]);
 
   await db
     .insert(tables.organizationContracts)

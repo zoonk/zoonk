@@ -10,6 +10,7 @@ import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getCalmTime } from "@zoonk/core/schools/marks/get-marks";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
+import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { getCurricula, getGrading } from "@zoonk/core/schools/settings/get-settings";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
@@ -28,14 +29,18 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function Grading({ hasFamilies, schoolId }: { hasFamilies: boolean; schoolId: string }) {
-  const [language, yearId] = await Promise.all([getAppLocale(), readCurrentYearId(schoolId)]);
+async function Grading({
+  school: { hasFamilies, id, kind },
+}: {
+  school: Pick<MySchool, "hasFamilies" | "id" | "kind">;
+}) {
+  const [language, yearId] = await Promise.all([getAppLocale(), readCurrentYearId(id)]);
 
   const [curricula, grading, words, calm] = await Promise.all([
     getCurricula({ yearId }),
     getGrading({ yearId }),
-    getSchoolWords({ language, schoolId }),
-    getCalmTime({ schoolId }),
+    getSchoolWords({ language, schoolId: id }),
+    getCalmTime({ schoolId: id }),
   ]);
 
   if (!words) {
@@ -74,12 +79,15 @@ async function Grading({ hasFamilies, schoolId }: { hasFamilies: boolean; school
         words={words}
         yearId={yearId}
       />
-      <CalmTime
-        calmTime={readyOrMissing(calm).calmTime}
-        canChange={canChange}
-        hasFamilies={hasFamilies}
-        schoolId={schoolId}
-      />
+      {/* A teacher alone tells their class the results, since nobody else logs in there. */}
+      {kind !== "solo" && (
+        <CalmTime
+          calmTime={readyOrMissing(calm).calmTime}
+          canChange={canChange}
+          hasFamilies={hasFamilies}
+          schoolId={id}
+        />
+      )}
     </SettingsSections>
   );
 }
@@ -96,7 +104,7 @@ export default async function GradingPage() {
     >
       <Suspense fallback={<GradingScreenSkeleton />}>
         <SchoolOnly can={canChangeRules} next="/settings/grading">
-          {({ school }) => <Grading hasFamilies={school.hasFamilies} schoolId={school.id} />}
+          {({ school }) => <Grading school={school} />}
         </SchoolOnly>
       </Suspense>
     </SettingsPage>

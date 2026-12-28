@@ -46,6 +46,7 @@ async function getMenu(): Promise<SchoolMenu> {
     hasMessages:
       hasFamily || (current?.school.keepsRecords && current.areas.messages !== undefined),
     hasResults: current?.areas.results !== undefined,
+    isAlone: current?.school.kind === "solo",
     isStudent,
     isTown: current?.school.kind === "network",
     myMarks:
@@ -69,6 +70,7 @@ async function getChildMenus(): Promise<Record<string, SchoolMenu>> {
           hasLessons,
           hasMessages: true,
           hasResults: areas.results !== undefined,
+          isAlone: kind === "solo",
           isTown: kind === "network",
         };
 

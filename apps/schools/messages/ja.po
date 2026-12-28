@@ -396,7 +396,6 @@ msgstr "{day} {time}"
 
 #. A subject that has no teacher.
 #: src/app/[lang]/(app)/classes/page.tsx
-#: src/components/class/class-subjects.tsx
 #: src/components/classes/subject-sheet.tsx
 #: src/components/classes/subjects-setup.tsx
 msgctxt "u3HDMR"
@@ -885,6 +884,7 @@ msgstr "生徒のデータ"
 
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
 #: src/components/plan/start-own.tsx
+#: src/components/today/first-day.tsx
 msgctxt "SFAIXZ"
 msgid "Bring your own curriculum"
 msgstr "学校独自のカリキュラムを使う"
@@ -3350,7 +3350,6 @@ msgstr "黒板だけ"
 #: src/components/marks/column-sheets.tsx
 #: src/components/people/person-facts.tsx
 #: src/components/plan/sheet-pages.tsx
-#: src/components/roles/find-person.tsx
 #: src/components/roles/give-role.tsx
 #: src/components/roles/new-role.tsx
 #: src/components/settings/look-form.tsx
@@ -8192,7 +8191,6 @@ msgid "Office"
 msgstr "事務"
 
 #. A job at a school.
-#. An example of someone's job at a school, in an empty box.
 #: src/components/people/role-name.ts
 #: src/components/setup/agreement-step.tsx
 msgctxt "SRhWkB"
@@ -10889,6 +10887,18 @@ msgctxt "5jjIcY"
 msgid "No plan"
 msgstr "プランなし"
 
+#. [plan-has] What the plan School and lessons adds to the plan School, for a teacher who works alone.
+#: src/components/settings/plan-words.ts
+msgctxt "zWaJfw"
+msgid "Everything in School, with lesson plans, worksheets, questions, and AI."
+msgstr "「学校」のすべてに加えて、授業案、プリント、質問、AIが使えます。"
+
+#. [plan-has] What the plan School has, for a teacher who works alone.
+#: src/components/settings/plan-words.ts
+msgctxt "GtEbCH"
+msgid "Attendance, grades, and your own tests on paper."
+msgstr "出欠、成績、紙で行う自作のテスト。"
+
 #. [plan-has] What the plan School and lessons adds to the plan School.
 #: src/components/settings/plan-words.ts
 msgctxt "QZcSES"
@@ -13115,9 +13125,9 @@ msgid "Say when your classes meet, and who teaches them"
 msgstr "授業の時間と担当の先生を決める"
 
 #: src/components/today/first-day.tsx
-msgctxt "JyJQyD"
-msgid "Say who answers when a student asks for someone. Students log in only after that."
-msgstr "生徒がだれかを呼んだときに対応する人を決めてください。生徒がログインできるのは、そのあとです。"
+msgctxt "LzT7qN"
+msgid "Pick two people students can ask for. Students log in only after that."
+msgstr "生徒が相談できる人を2人選んでください。選ぶと、生徒がログインできるようになります。"
 
 #: src/components/today/first-day.tsx
 msgctxt "93yYjx"
@@ -13167,9 +13177,9 @@ msgid "Your school is confirmed. Bring your whole list."
 msgstr "学校の確認が終わりました。名簿をすべて取り込めます。"
 
 #: src/components/today/first-day.tsx
-msgctxt "3pUEC8"
-msgid "Say who answers for your students’ records"
-msgstr "生徒の記録に責任を持つ人を決める"
+msgctxt "8mb6jo"
+msgid "Confirm your school. Students log in only after that."
+msgstr "学校を確認してください。確認が済むと、生徒がログインできるようになります。"
 
 #: src/components/today/first-day.tsx
 msgctxt "2SWzEs"
@@ -13177,9 +13187,9 @@ msgid "When you’re ready"
 msgstr "準備ができたら"
 
 #: src/components/today/first-day.tsx
-msgctxt "qzo7q8"
-msgid "We’re checking with your school. Until then it keeps first names only."
-msgstr "学校に確認しています。終わるまでは、名前（姓なし）だけを保存します。"
+msgctxt "XcCi8l"
+msgid "We’re checking with your school. Until then it keeps first names only, and students can’t log in."
+msgstr "学校に確認しています。確認が済むまでは名前だけを保存し、生徒はログインできません。"
 
 #: src/components/today/how-it-went.tsx
 msgctxt "yMXlRJ"
@@ -13380,6 +13390,12 @@ msgstr "{count, plural, other {#クラス}}"
 msgctxt "AdhnsI"
 msgid "{count, plural, one {A student needs you} other {# students need you}}"
 msgstr "{count, plural, other {#人の生徒が呼んでいます}}"
+
+#. The one student the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.
+#: src/components/today/use-waiting-lines.ts
+msgctxt "wI3fyc"
+msgid "{name} isn’t here"
+msgstr "{name}さんが来ていません"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "qiVSxk"
@@ -14065,6 +14081,11 @@ msgstr "上の学年の生徒"
 msgctxt "jWNkHR"
 msgid "Pick…"
 msgstr "選ぶ…"
+
+#: src/components/work/give-menu.tsx
+msgctxt "_LahAb"
+msgid "Create a lesson"
+msgstr "授業を作る"
 
 #: src/components/work/give-menu.tsx
 msgctxt "SJxfD9"

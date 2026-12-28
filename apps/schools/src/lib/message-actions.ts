@@ -1,11 +1,11 @@
 "use server";
 
-import { seeAlarms } from "@zoonk/core/schools/absences/list-absences";
 import {
   callFamily,
   sayWhereTheyAre,
   sayWhoAnswered,
 } from "@zoonk/core/schools/absences/look-for-child";
+import { seeAlarms } from "@zoonk/core/schools/absences/see-alarms";
 import { askSchoolNow } from "@zoonk/core/schools/access/run-school-capability";
 import { cancelMeeting, offerMeetings } from "@zoonk/core/schools/meetings/offer-times";
 import { openMessage } from "@zoonk/core/schools/messages/open-message";

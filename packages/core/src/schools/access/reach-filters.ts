@@ -276,7 +276,17 @@ export const REACH_FILTERS: { [Name in Listed]: (scope: Scope) => Filter<Name>[]
     { classSubject: { classId: { in: ownClassIds(scope) } } },
     ...wasThere(scope),
   ],
-  classSubjects: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
+  // Anyone who teaches in a class reads what it has and who teaches each. What's planned in one is its teacher's.
+  classSubjects: (scope) => [
+    ...(scope.area === "teaching"
+      ? bySubject(scope, (where) =>
+          "classId" in where
+            ? { classId: where.classId, id: { notIn: scope.exceptIds } }
+            : { id: where.classSubjectId },
+        )
+      : byClass(scope)),
+    { classId: { in: ownClassIds(scope) } },
+  ],
   // Who asked for someone is read by the people the school named, in a query of their own.
   // In a teacher's own list, only what the team left with them, about a student they still have.
   concerns: (scope) => {

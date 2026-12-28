@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
 import { findFollowed } from "../classes/find-followed";
 import { getFullName } from "../day/shown-name";
 import { inClassFrom } from "../people/enroll";
@@ -140,6 +141,19 @@ async function hasTeam({ db, now }: { db: SchoolsDb; now: Date }): Promise<boole
   return people > 1 || invited > 0;
 }
 
+/** Where its records stand. A teacher alone keeps first names, and is never asked for a signature. */
+function readRecords({
+  agreements,
+  school: { isConfirmed, kind },
+}: {
+  agreements: number;
+  school: Pick<SchoolFacts, "isConfirmed" | "kind">;
+}): Pick<FirstDay, "isChecking" | "needsAgreement"> {
+  const isOpen = kind !== "solo" && !isConfirmed;
+  const isAccepted = agreements > 0;
+  return { isChecking: isOpen && isAccepted, needsAgreement: isOpen && !isAccepted };
+}
+
 /** What's still to do before a school runs by itself, each gone once it's done. */
 export const seeFirstDay = defineSchoolRead({
   area: "settings",
@@ -203,15 +217,13 @@ export const seeFirstDay = defineSchoolRead({
       school.kind === "school" &&
       (!confirmedAt || now.getTime() - confirmedAt.getTime() < NEW_FOR_DAYS * MS_PER_DAY);
 
-    const isAccepted = agreements > 0;
     const isSolo = school.kind === "solo";
 
     return {
+      ...readRecords({ agreements, school }),
       hasYear: newest !== undefined,
-      isChecking: !school.isConfirmed && isAccepted,
       isSolo,
       isYearOver: newest !== undefined && newest.endsOn < today,
-      needsAgreement: !school.isConfirmed && !isAccepted,
       needsCurriculum: (isNew || isSolo) && hasNoTopics,
       needsHelperFor,
       needsHelpers:

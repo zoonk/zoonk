@@ -54,7 +54,7 @@
   "schoolFirstPaymentSubject": "{school}: İlk ödeme {day} tarihinde",
   "schoolInvitationAction": "Katıl",
   "schoolInvitationExpiry": "Bu davet yalnızca sizin içindir ve 14 gün geçerlidir.",
-  "schoolInvitationIntro": "{person} sizi Okullar için Zoonk’a davet etti ({school}).",
+  "schoolInvitationIntro": "{school}: {person} sizi Okullar için Zoonk’a davet etti.",
   "schoolInvitationSubject": "Davetiniz: {school}",
   "schoolJoinAction": "Ekle",
   "schoolJoinIgnore": "Bu kişiyi tanımıyor musunuz? Hiçbir şey yapmanız gerekmez, erişim almaz.",

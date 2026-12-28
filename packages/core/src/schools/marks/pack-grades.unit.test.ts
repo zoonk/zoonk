@@ -41,6 +41,7 @@ const student = (enrollmentId: string) => ({
   gradeKey: "6",
   hasLeft: false,
   name: { full: enrollmentId, initials: "A", kept: enrollmentId, short: enrollmentId },
+  number: null,
   personId: enrollmentId,
   year: null,
 });

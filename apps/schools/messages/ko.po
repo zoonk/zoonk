@@ -396,7 +396,6 @@ msgstr "{day} {time}"
 
 #. A subject that has no teacher.
 #: src/app/[lang]/(app)/classes/page.tsx
-#: src/components/class/class-subjects.tsx
 #: src/components/classes/subject-sheet.tsx
 #: src/components/classes/subjects-setup.tsx
 msgctxt "u3HDMR"
@@ -885,6 +884,7 @@ msgstr "학생 데이터"
 
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
 #: src/components/plan/start-own.tsx
+#: src/components/today/first-day.tsx
 msgctxt "SFAIXZ"
 msgid "Bring your own curriculum"
 msgstr "우리 학교 교육과정 가져오기"
@@ -3350,7 +3350,6 @@ msgstr "칠판만"
 #: src/components/marks/column-sheets.tsx
 #: src/components/people/person-facts.tsx
 #: src/components/plan/sheet-pages.tsx
-#: src/components/roles/find-person.tsx
 #: src/components/roles/give-role.tsx
 #: src/components/roles/new-role.tsx
 #: src/components/settings/look-form.tsx
@@ -8192,7 +8191,6 @@ msgid "Office"
 msgstr "행정실"
 
 #. A job at a school.
-#. An example of someone's job at a school, in an empty box.
 #: src/components/people/role-name.ts
 #: src/components/setup/agreement-step.tsx
 msgctxt "SRhWkB"
@@ -10889,6 +10887,18 @@ msgctxt "5jjIcY"
 msgid "No plan"
 msgstr "요금제 없음"
 
+#. [plan-has] What the plan School and lessons adds to the plan School, for a teacher who works alone.
+#: src/components/settings/plan-words.ts
+msgctxt "zWaJfw"
+msgid "Everything in School, with lesson plans, worksheets, questions, and AI."
+msgstr "학교 요금제의 모든 것에 수업 계획, 활동지, 질문, AI까지 들어 있습니다."
+
+#. [plan-has] What the plan School has, for a teacher who works alone.
+#: src/components/settings/plan-words.ts
+msgctxt "GtEbCH"
+msgid "Attendance, grades, and your own tests on paper."
+msgstr "출석, 성적, 직접 만든 종이 시험."
+
 #. [plan-has] What the plan School and lessons adds to the plan School.
 #: src/components/settings/plan-words.ts
 msgctxt "QZcSES"
@@ -13115,9 +13125,9 @@ msgid "Say when your classes meet, and who teaches them"
 msgstr "수업 시간과 가르칠 선생님 정하기"
 
 #: src/components/today/first-day.tsx
-msgctxt "JyJQyD"
-msgid "Say who answers when a student asks for someone. Students log in only after that."
-msgstr "학생이 누군가를 찾을 때 누가 답할지 정해 주세요. 그다음에야 학생이 로그인할 수 있어요."
+msgctxt "LzT7qN"
+msgid "Pick two people students can ask for. Students log in only after that."
+msgstr "학생이 찾을 수 있는 사람을 두 명 고르세요. 그다음부터 학생이 로그인할 수 있습니다."
 
 #: src/components/today/first-day.tsx
 msgctxt "93yYjx"
@@ -13167,9 +13177,9 @@ msgid "Your school is confirmed. Bring your whole list."
 msgstr "학교 확인이 끝났어요. 전체 명단을 가져오세요."
 
 #: src/components/today/first-day.tsx
-msgctxt "3pUEC8"
-msgid "Say who answers for your students’ records"
-msgstr "학생 기록을 책임질 사람 정하기"
+msgctxt "8mb6jo"
+msgid "Confirm your school. Students log in only after that."
+msgstr "학교를 확인해 주세요. 그다음부터 학생이 로그인할 수 있습니다."
 
 #: src/components/today/first-day.tsx
 msgctxt "2SWzEs"
@@ -13177,9 +13187,9 @@ msgid "When you’re ready"
 msgstr "준비되면"
 
 #: src/components/today/first-day.tsx
-msgctxt "qzo7q8"
-msgid "We’re checking with your school. Until then it keeps first names only."
-msgstr "학교에 확인하고 있어요. 그때까지는 성을 뺀 이름만 보관해요."
+msgctxt "XcCi8l"
+msgid "We’re checking with your school. Until then it keeps first names only, and students can’t log in."
+msgstr "학교에 확인하고 있습니다. 확인될 때까지는 이름만 보관하고 학생은 로그인할 수 없습니다."
 
 #: src/components/today/how-it-went.tsx
 msgctxt "yMXlRJ"
@@ -13380,6 +13390,12 @@ msgstr "{count, plural, other {#개 반}}"
 msgctxt "AdhnsI"
 msgid "{count, plural, one {A student needs you} other {# students need you}}"
 msgstr "{count, plural, other {학생 #명이 찾고 있어요}}"
+
+#. The one student the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.
+#: src/components/today/use-waiting-lines.ts
+msgctxt "wI3fyc"
+msgid "{name} isn’t here"
+msgstr "{name} 학생이 없습니다"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "qiVSxk"
@@ -14065,6 +14081,11 @@ msgstr "높은 학년 학생"
 msgctxt "jWNkHR"
 msgid "Pick…"
 msgstr "고르기…"
+
+#: src/components/work/give-menu.tsx
+msgctxt "_LahAb"
+msgid "Create a lesson"
+msgstr "수업 만들기"
 
 #: src/components/work/give-menu.tsx
 msgctxt "SJxfD9"

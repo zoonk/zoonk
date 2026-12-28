@@ -1,5 +1,6 @@
 import "server-only";
 import { foundRow } from "@zoonk/db";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -18,6 +19,7 @@ import { listClassCourses } from "./class-course";
 import { listAskedItems, listClassLessons } from "./class-place";
 import { listDueDays } from "./due-days";
 import { readClassToGive } from "./given-to";
+import { readLastItems } from "./last-items";
 
 const toGiveSchema = z.object({
   /** The bank's questions this class was already asked in this subject. */
@@ -36,6 +38,8 @@ const toGiveSchema = z.object({
   languages: z.array(z.string()),
   /** The last day of the year. */
   lastDay: z.iso.date(),
+  /** The official topics it had last in this subject. */
+  lastItemIds: z.array(z.string()),
   /** Lessons the class was given or taught. */
   lessonIds: z.array(z.string()),
   /** Its students may open lessons the class hasn't reached. */
@@ -143,6 +147,7 @@ export const seeToGive = defineSchoolRead({
       hasLessons: hasLessons(school.plan),
       languages: rules.languages,
       lastDay: rules.ends,
+      lastItemIds: await readLastItems({ classSubjectId, day: parseIsoDay(today), db }),
       lessonIds: await listClassLessons({ classSubjectId, db }),
       mayGoAhead,
       newLessonIds: await listClassLessons({ classSubjectId, db, since: last?.createdAt }),

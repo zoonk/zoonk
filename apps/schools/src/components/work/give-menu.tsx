@@ -1,6 +1,6 @@
 "use client";
 
-import { getClassPlanPath, getGivePath } from "@/lib/school-paths";
+import { getClassPlanPath, getGivePath, getNewPlanPath } from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type GiveMenu as Menu } from "@zoonk/core/schools/work/get-to-give";
@@ -34,7 +34,7 @@ export function GiveMenu({
 }) {
   const t = useExtracted();
   const language = useAppLocale();
-  const { canListen, goAhead, hasLessons, languages, lessons, skills } = menu;
+  const { canListen, goAhead, hasLessons, languages, lessons, skills, topics } = menu;
 
   const to = (what: Partial<Parameters<typeof getGivePath>[0]>) =>
     getGivePath({ classId, subjectId: current, ...what });
@@ -54,7 +54,24 @@ export function GiveMenu({
           ))}
         </PageTabs>
       )}
-      {hasLessons && lessons.length === 0 && (
+      {topics.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>{t("Create a lesson")}</PageSectionTitle>
+          <ListGroup>
+            {topics.map(({ id, title }) => (
+              <ListRowLink href={getNewPlanPath({ itemId: id, subjectId: current })} key={id}>
+                <ListRowIcon>
+                  <BookOpenIcon />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>{title}</ListRowTitle>
+                </ListRowContent>
+              </ListRowLink>
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+      {hasLessons && lessons.length + topics.length === 0 && (
         <ListGroup>
           <ListRowLink href={getClassPlanPath(classId)}>
             <ListRowIcon>

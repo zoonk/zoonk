@@ -8,9 +8,9 @@ import { type Grant, HELPER_ROLE } from "../access/grants";
 import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
 import { toClassTarget } from "../access/targets";
-import { isForGrownUps } from "../places/grown-ups";
 import { hasLessons } from "../plans/school-plan";
 import { getSchoolRole } from "../roles/role-list";
+import { hasFamilies } from "./has-families";
 
 /** Which school's lists someone sees first. Never who may see them, and never what a change is for. */
 export const CURRENT_SCHOOL_COOKIE = "zoonk-current-school";
@@ -21,7 +21,7 @@ export type MySchool = Pick<
 > & {
   /** Its plan has our lessons, and all that comes with them. */
   hasLessons: boolean;
-  /** False at a university, whose students are grown-ups. */
+  /** False at a university and for a teacher alone. */
   hasFamilies: boolean;
 };
 
@@ -52,7 +52,7 @@ function toMySchool({
   return {
     color,
     crestUrl,
-    hasFamilies: !isForGrownUps(settings.place),
+    hasFamilies: hasFamilies({ kind, settings }),
     hasLessons: hasLessons(plan),
     id,
     keepsRecords,

@@ -14,7 +14,7 @@ import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 
-/** Who teaches what in a class, for everybody who opens it and doesn't keep it. */
+/** Who teaches what in a class, for everybody who opens it and doesn't keep it: the subjects that name somebody. */
 export function ClassSubjects({ languages, taught }: Pick<SeenClass, "languages" | "taught">) {
   const t = useExtracted();
   const language = useAppLocale();
@@ -30,10 +30,7 @@ export function ClassSubjects({ languages, taught }: Pick<SeenClass, "languages"
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{readName({ language, languages, name })}</ListRowTitle>
-              <ListRowDescription>
-                {teachers ??
-                  t({ description: "A subject that has no teacher.", message: "Nobody yet" })}
-              </ListRowDescription>
+              <ListRowDescription>{teachers}</ListRowDescription>
             </ListRowContent>
           </ListRow>
         ))}

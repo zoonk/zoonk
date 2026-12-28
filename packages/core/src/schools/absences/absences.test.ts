@@ -30,9 +30,10 @@ import { readDeliveryLink } from "../sessions/delivery-link";
 import { toJson } from "../work/to-json";
 import { readStory } from "./absence-story";
 import { announceAbsence, takeBackAbsence } from "./announce-absence";
-import { seeAbsences, seeAlarms } from "./list-absences";
+import { seeAbsences } from "./list-absences";
 import { callFamily, sayWhereTheyAre, sayWhoAnswered } from "./look-for-child";
 import { seeSaidAway } from "./said-away";
+import { seeAlarms } from "./see-alarms";
 import { noteFamilyWords } from "./settle-absence";
 
 const channels = vi.hoisted(() => ({ open: new Map() }));

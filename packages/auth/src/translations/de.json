@@ -54,7 +54,7 @@
   "schoolFirstPaymentSubject": "{school}: Die erste Zahlung ist am {day}",
   "schoolInvitationAction": "Beitreten",
   "schoolInvitationExpiry": "Diese Einladung ist nur für Sie und gilt 14 Tage.",
-  "schoolInvitationIntro": "{person} lädt Sie zu Zoonk für Schulen ein ({school}).",
+  "schoolInvitationIntro": "{school}: {person} lädt Sie zu Zoonk für Schulen ein.",
   "schoolInvitationSubject": "Ihre Einladung: {school}",
   "schoolJoinAction": "Hinzufügen",
   "schoolJoinIgnore": "Sie kennen diese Person nicht? Dann müssen Sie nichts tun: Sie erhält keinen Zugang.",

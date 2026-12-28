@@ -26,6 +26,8 @@ export type SchoolMenu = {
   hasResults?: boolean;
   /** Our team offers teachers a course in this language. */
   hasTraining?: boolean;
+  /** A teacher alone, whose classes hold everyone and everything there is. */
+  isAlone?: boolean;
   isStudent?: boolean;
   /** What a student's own marks are called here, where they have no lessons and so no subjects to find them in. */
   myMarks?: string;
@@ -66,6 +68,7 @@ export function useSchoolPlaces({
   hasLessons = false,
   hasMessages = false,
   hasResults = false,
+  isAlone = false,
   isStudent = false,
   myMarks,
   isTown = false,
@@ -107,7 +110,7 @@ export function useSchoolPlaces({
       ? { href: "/messages", icon: MessageCircleIcon, label: t("Messages"), tab: true }
       : undefined,
     // A teacher finds their own students in their classes.
-    areas.people === "change"
+    areas.people === "change" && !isAlone
       ? {
           href: "/people",
           icon: UsersIcon,
@@ -119,7 +122,7 @@ export function useSchoolPlaces({
           tab: people,
         }
       : undefined,
-    hasResults
+    hasResults && !isAlone
       ? {
           href: "/results",
           icon: ChartColumnIcon,

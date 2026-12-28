@@ -1,7 +1,7 @@
 "use client";
 
 import { lookForAlarmsAction } from "@/lib/message-actions";
-import { type seeAlarms } from "@zoonk/core/schools/absences/list-absences";
+import { type seeAlarms } from "@zoonk/core/schools/absences/see-alarms";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { safeAsync } from "@zoonk/utils/error";

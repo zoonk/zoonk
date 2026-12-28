@@ -11,11 +11,11 @@ import { readAlerts } from "../day/read-alerts";
 import { shownNameSchema } from "../day/see-class";
 import { NAME_PARTS, getFullName, nameClassmates } from "../day/shown-name";
 import { listReached } from "../messages/list-reached";
-import { isForGrownUps } from "../places/grown-ups";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { JOB_COLUMNS, jobSchema, nameJobs } from "../roles/jobs";
 import { liveRole } from "../roles/role-rules";
+import { hasFamilies } from "../schools/has-families";
 import { BEGAN } from "./enroll";
 import { toShownName } from "./list-people";
 import { numbersSchema } from "./person-fields";
@@ -106,9 +106,9 @@ export const seePerson = defineSchoolRead({
   output: personSchema.extend({ student: studentSchema }),
   run: async ({ db, may, now, school }, { personId }) => {
     const ids = await listPersonIds(db, personId);
-    const hasFamilies = !isForGrownUps(school.settings.place);
+    const isWithFamilies = hasFamilies(school);
 
-    const mayWrite = hasFamilies && school.keepsRecords && may("change", "messages");
+    const mayWrite = isWithFamilies && school.keepsRecords && may("change", "messages");
 
     // None needs another, so they share a trip.
     const [person, enrollments, alerts, why, reached] = await Promise.all([
@@ -168,7 +168,7 @@ export const seePerson = defineSchoolRead({
       })),
       familyName: person.familyName,
       givenName: person.givenName,
-      hasFamilies,
+      hasFamilies: isWithFamilies,
       hasLeft: why === null || why === "held",
       id: person.id,
       isJoinedTo: person.mergedIntoId,
@@ -191,7 +191,7 @@ export const seePerson = defineSchoolRead({
         hears: reached && (reached.get(personId) ?? []).map((adult) => getFullName(adult)),
         may: {
           seeAttendance: may("see", "attendance"),
-          seeFamily: hasFamilies && may("see", "contacts"),
+          seeFamily: isWithFamilies && may("see", "contacts"),
           seeLearning: may("see", "learning"),
           seeNotes: may("see", "notes"),
           writeNotes: may("change", "notes"),

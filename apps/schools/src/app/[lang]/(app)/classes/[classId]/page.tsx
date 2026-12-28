@@ -78,8 +78,9 @@ async function Class({ params }: Props) {
 
   const setup = may.changeClass ? await readSetup({ classId, schoolId }) : null;
 
-  // A teacher whose class has one subject reads it under the class's name.
-  const isSaid = taught.length < 2 && taught.every(({ isMine }) => isMine);
+  // Whoever keeps the class names its teachers there. Anybody else came for a colleague, once there is one.
+  const named = taught.filter(({ teachers }) => teachers !== null);
+  const hasColleagues = named.some(({ isMine }) => !isMine);
 
   // On a phone, whoever keeps the class came for who teaches it, and its teacher for the students.
   const subjectList = setup ? (
@@ -87,7 +88,7 @@ async function Class({ params }: Props) {
       <SubjectsSetup {...setup} />
     </div>
   ) : (
-    !isSaid && <ClassSubjects {...seen} />
+    hasColleagues && <ClassSubjects languages={seen.languages} taught={named} />
   );
 
   // One at a time, whichever of their subjects it's in.

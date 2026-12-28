@@ -1,3 +1,4 @@
+import { hasCurriculumToPick } from "@/components/grading/read-grading";
 import { getClassSetupPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type FirstDay as FirstDayFacts } from "@zoonk/core/schools/schools/first-day";
@@ -70,14 +71,12 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
  * class is, and somebody to answer a student, which no student logs in before.
  */
 async function listTeamJobs({
-  isSolo,
-  needsCurriculum,
-  needsHelpers,
-  needsHours,
-  needsTeam,
-  onlyClassId,
-  students,
-}: FirstDayFacts): Promise<Job[]> {
+  facts: { isSolo, needsCurriculum, needsHelpers, needsHours, needsTeam, onlyClassId, students },
+  schoolId,
+}: {
+  facts: FirstDayFacts;
+  schoolId: string;
+}): Promise<Job[]> {
   const t = await getExtracted();
 
   if (students === 0) {
@@ -85,6 +84,7 @@ async function listTeamJobs({
   }
 
   const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
+  const canPick = needsCurriculum && (await hasCurriculumToPick(schoolId));
 
   return [
     needsTeam && {
@@ -108,13 +108,15 @@ async function listTeamJobs({
       action: t("Pick them"),
       href: "/settings/talk",
       icon: HeartHandshakeIcon,
-      label: t("Say who answers when a student asks for someone. Students log in only after that."),
+      label: t("Pick two people students can ask for. Students log in only after that."),
     },
     needsCurriculum && {
       action: open,
-      href: "/settings/grading/curriculum",
+      href: canPick ? "/settings/grading/curriculum" : "/settings/grading/bring",
       icon: BookOpenIcon,
-      label: t("Pick the curriculum your lessons follow"),
+      label: canPick
+        ? t("Pick the curriculum your lessons follow")
+        : t("Bring your own curriculum"),
     },
   ].filter((job) => job !== false);
 }
@@ -187,12 +189,12 @@ export async function FirstDay({
       icon: UsersIcon,
       label: t("Your school is confirmed. Bring your whole list."),
     },
-    ...(await listTeamJobs(facts)),
+    ...(await listTeamJobs({ facts, schoolId })),
     facts.needsAgreement && {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       href: getSetupPath(schoolId, "agreement"),
       icon: ShieldCheckIcon,
-      label: t("Say who answers for your students’ records"),
+      label: t("Confirm your school. Students log in only after that."),
     },
   ].filter((job) => job !== false);
 
@@ -225,7 +227,9 @@ export async function FirstDay({
       {facts.isChecking && (
         <p className="text-muted-foreground flex items-center gap-3 text-sm">
           <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
-          {t("We’re checking with your school. Until then it keeps first names only.")}
+          {t(
+            "We’re checking with your school. Until then it keeps first names only, and students can’t log in.",
+          )}
         </p>
       )}
     </div>

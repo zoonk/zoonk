@@ -9,6 +9,7 @@ import { readTheirSubjects } from "../day/their-subjects";
 import { findPassing } from "../places/passing-rule";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
+import { findSchoolPlace } from "../schools/school-place";
 import { assignmentKindSchema } from "../work/assignment-kind";
 import { toSchoolDay } from "../work/given-rows";
 import { COLUMN_KINDS, type Cell } from "./cell";
@@ -102,6 +103,8 @@ const gradesSchema = z.object({
       gradeKey: z.string(),
       hasLeft: z.boolean(),
       name: shownNameSchema,
+      /** Theirs in the class. Null where schools keep their lists by name. */
+      number: z.int().nullable(),
       personId: z.string(),
       terms: z.record(z.string(), studentTermSchema),
       year: z.object({ outcome: z.enum(YEAR_OUTCOMES), value: z.number().nullable() }).nullable(),
@@ -256,6 +259,7 @@ export const seeGrades = defineSchoolRead({
       }),
     ]);
 
+    const isByNumber = findSchoolPlace(school).rollOrder === "number";
     const isOpen = year.state !== "closed";
     const mayMark = isOpen && may("change", "marks");
     const { shown, waitingTerm } = await findTerms({ book, db, mayMark, subjectKey: subject.key });
@@ -311,6 +315,7 @@ export const seeGrades = defineSchoolRead({
           gradeKey: student.gradeKey,
           hasLeft: student.hasLeft,
           name: student.name,
+          number: isByNumber ? student.number : null,
           personId: student.personId,
           terms: toStudentTerms({ book, student, subjectKey: subject.key }),
           year: own ? { outcome: own.outcome, value: own.mark } : null,

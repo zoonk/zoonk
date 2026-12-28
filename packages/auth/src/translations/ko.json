@@ -54,7 +54,7 @@
   "schoolFirstPaymentSubject": "{school}: 첫 결제일은 {day}이에요",
   "schoolInvitationAction": "참여하기",
   "schoolInvitationExpiry": "이 초대는 본인만 쓸 수 있고, 14일 동안 유효해요.",
-  "schoolInvitationIntro": "{person} 님이 학교용 Zoonk({school})에 초대했어요.",
+  "schoolInvitationIntro": "{school}: {person} 님이 학교용 Zoonk에 초대했어요.",
   "schoolInvitationSubject": "초대장: {school}",
   "schoolJoinAction": "추가하기",
   "schoolJoinIgnore": "모르는 사람인가요? 아무것도 하지 않으면 들어올 수 없어요.",

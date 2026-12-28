@@ -7,6 +7,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { seeGrades } from "../marks/see-grades";
 import { seePerson } from "../people/see-person";
 import { giveRole, leaveStaff } from "../roles/staff-roles";
+import { listTeaching } from "../teaching/list-teaching";
 import { listClasses } from "./list-classes";
 import { setSubjectTeacher, setTeaching } from "./teachers";
 
@@ -69,6 +70,39 @@ describe("what one of the staff teaches", () => {
     });
 
     await expect(openGrades()).resolves.toStrictEqual(["ready", "ready"]);
+  });
+
+  it("opens a class's plans on the subjects they teach there, and on all of them for whoever leads the school", async () => {
+    const [grace, theo] = await Promise.all([userFixture(), userFixture()]);
+
+    const school = await makeOneSchool({
+      classes: CLASSES,
+      staff: [
+        { ...teachesMath(GRACE), email: grace.email },
+        { email: theo.email, name: THEO, place: { inClass: "6A" }, role: "teacher" },
+      ],
+    });
+
+    const listPlanned = async () => {
+      const seen = await askSchool(listTeaching, {
+        classId: school.classId("6A"),
+        range: { days: 0, kind: "ahead" },
+      });
+
+      return seen.status === "ready" ? seen.data.tracks.map(({ subjectKey }) => subjectKey) : null;
+    };
+
+    await signInToSchool(grace, new Date());
+
+    await expect(listPlanned()).resolves.toStrictEqual(["math"]);
+
+    await signInToSchool(theo, new Date());
+
+    await expect(listPlanned()).resolves.toStrictEqual(["art"]);
+
+    await school.signIn();
+
+    await expect(listPlanned()).resolves.toStrictEqual(["math", "art"]);
   });
 
   it("changes in one go, and takes nothing from whoever teaches it with them", async () => {

@@ -16,13 +16,16 @@ import { makeVersion } from "../work/make-version";
 import { getYoungest } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
 import { pickStage } from "../work/practice-to-give";
-import { CARD_FORMATS, listRoomSkills } from "./list-room-skills";
+import { listSkillsNow } from "../work/skills-now";
 import { pickRoomItems } from "./pick-room-items";
 import { toRoomQuestions } from "./plan-questions";
 import { fitsCard, fitsChalk, listAsked, sealRoomSet, toRoomQuestion } from "./room-set";
 import { roomViewSchema, seeRoom } from "./see-room";
 import { listTopicLessons, listTopicsNow } from "./topics-now";
 
+/** What a paper card can answer. */
+const CARD_FORMATS = ["multipleChoice", "trueFalse"] as const;
+const MOST_SKILLS = 4;
 const RECENT_LESSONS = 6;
 const NEXT_LESSONS = 3;
 const MOST_TOPICS = 3;
@@ -250,7 +253,16 @@ export async function getRoom({
 
       const [names, skills] = await Promise.all([
         getLessonNameRows(toIdKey(lessonIds)),
-        age === null ? [] : listRoomSkills({ age, askedId: skillId, lessonIds, topics }),
+        age === null
+          ? []
+          : listSkillsNow({
+              age,
+              askedId: skillId,
+              formats: CARD_FORMATS,
+              lessonIds,
+              most: MOST_SKILLS,
+              topics,
+            }),
       ]);
 
       const skill = skills.find(({ id }) => id === skillId) ?? skills[0];

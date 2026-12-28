@@ -54,7 +54,7 @@
   "schoolFirstPaymentSubject": "{school}: il primo pagamento è il {day}",
   "schoolInvitationAction": "Unisciti",
   "schoolInvitationExpiry": "Questo invito è solo per te e vale 14 giorni.",
-  "schoolInvitationIntro": "{person} ti ha invitato su Zoonk per le scuole ({school}).",
+  "schoolInvitationIntro": "{school}: {person} ti ha invitato su Zoonk per le scuole.",
   "schoolInvitationSubject": "Il tuo invito: {school}",
   "schoolJoinAction": "Aggiungi",
   "schoolJoinIgnore": "Non conosci questa persona? Non fare nulla e resterà fuori.",

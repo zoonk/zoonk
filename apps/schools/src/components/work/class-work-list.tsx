@@ -1,6 +1,6 @@
 "use client";
 
-import { showNearDay } from "@/lib/school-clock";
+import { showNearDay, showPastDay } from "@/lib/school-clock";
 import { getGivenPath, getTestPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { readName } from "@zoonk/core/schools/places/read-name";
@@ -32,15 +32,20 @@ export function ClassWorkList({
   const locale = useAppLocale();
   const showDays = useTestDays();
 
-  /** Work is due by a day, and a test is on it. */
-  const sayDue = ({ dueOn, kind, opensOn }: ClassWork["work"][number] & { dueOn: string }) =>
-    kind === "test"
+  /** Work is due by a day, and a test is on it. What's over says its day alone, which tells two alike apart. */
+  const sayDay = ({ dueOn, givenOn, kind, opensOn }: ClassWork["work"][number]) => {
+    if (!dueOn || dueOn < today) {
+      return showPastDay({ day: dueOn ?? givenOn, locale, today });
+    }
+
+    return kind === "test"
       ? showDays({ day: dueOn, opensOn, today })
       : t({
           description: "When work is due. {day} is a weekday or a date.",
           message: "By {day}",
           values: { day: showNearDay({ day: dueOn, locale, today }) },
         });
+  };
 
   if (work.length === 0) {
     return <p className="text-muted-foreground text-sm">{t("Nothing given yet")}</p>;
@@ -49,14 +54,14 @@ export function ClassWorkList({
   return (
     <ListGroup>
       {work.map((given) => {
-        const { classSubjectId, done, dueOn, id, kind, of, subjectKey, title, toCheck } = given;
+        const { classSubjectId, done, id, kind, of, subjectKey, title, toCheck } = given;
         const subject = subjects.find((one) => one.id === classSubjectId);
 
         const about = [
           subjects.length > 1 && subject
             ? readName({ language: locale, languages, name: subject.name })
             : null,
-          dueOn && dueOn >= today ? sayDue({ ...given, dueOn }) : null,
+          sayDay(given),
         ].filter(Boolean);
 
         // Questions asked out loud, with nobody's hands counted.
@@ -69,18 +74,14 @@ export function ClassWorkList({
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{title}</ListRowTitle>
-              {(about.length > 0 || toCheck > 0) && (
-                <ListRowDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  {toCheck > 0 && (
-                    <Badge className="mt-1" variant="secondary">
-                      {t("{count, plural, one {# to check} other {# to check}}", {
-                        count: toCheck,
-                      })}
-                    </Badge>
-                  )}
-                  {about.join(" · ")}
-                </ListRowDescription>
-              )}
+              <ListRowDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {toCheck > 0 && (
+                  <Badge className="mt-1" variant="secondary">
+                    {t("{count, plural, one {# to check} other {# to check}}", { count: toCheck })}
+                  </Badge>
+                )}
+                {about.join(" · ")}
+              </ListRowDescription>
             </ListRowContent>
             {!isUncounted && (
               <ListRowTrailing>

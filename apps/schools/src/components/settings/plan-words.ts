@@ -1,3 +1,4 @@
+import { getCurrentSchool } from "@/lib/current-school";
 import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import { type SchoolContract } from "@zoonk/core/schools/plans/see-contract";
 import { getExtracted } from "next-intl/server";
@@ -21,12 +22,32 @@ export async function getPlanName(plan: SchoolContract["plan"]): Promise<string>
     : t({ description: "A school that has no paid plan.", message: "No plan" });
 }
 
+/** What a teacher alone gets of it: with no families and no student logins there, those aren't said. */
+async function getPlanHasAlone(plan: SchoolPlanName): Promise<string> {
+  const t = await getExtracted();
+
+  return plan === "schoolAndLessons"
+    ? t({
+        description:
+          "[plan-has] What the plan School and lessons adds to the plan School, for a teacher who works alone.",
+        message: "Everything in School, with lesson plans, worksheets, questions, and AI.",
+      })
+    : t({
+        description: "[plan-has] What the plan School has, for a teacher who works alone.",
+        message: "Attendance, grades, and your own tests on paper.",
+      });
+}
+
 /**
  * What's in a plan, in one line. It's only on the page about the plan, for whoever handles the money: on every
  * other page, what a plan doesn't have isn't there.
  */
 export async function getPlanHas(plan: SchoolPlanName): Promise<string> {
-  const t = await getExtracted();
+  const [t, current] = await Promise.all([getExtracted(), getCurrentSchool()]);
+
+  if (current?.school.kind === "solo") {
+    return getPlanHasAlone(plan);
+  }
 
   return plan === "schoolAndLessons"
     ? t({

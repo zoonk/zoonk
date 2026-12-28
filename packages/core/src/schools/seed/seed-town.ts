@@ -233,11 +233,13 @@ async function giveOne(
     daysAgo,
     questions,
     round,
+    title,
     what,
   }: {
     daysAgo: number;
     questions: readonly GivenQuestion[];
     round: typeof EARLIER | null;
+    title: string;
     what: string;
   },
 ): Promise<void> {
@@ -262,7 +264,7 @@ async function giveOne(
         roundTestId: toId("test", round.key, grade, subject),
         rules: { way: "paper", window: toWindow(round, timeZone) },
       }),
-      title: round?.title ?? "Para praticar",
+      title,
     })
     .onConflictDoNothing();
 
@@ -305,13 +307,22 @@ async function giveToSchool(
               daysAgo: round.daysAgo,
               questions: ask(round.key),
               round,
+              title: round.title,
               what: round.key,
             });
           }
 
-          for (const { daysAgo, key: when } of EVERY_DAY) {
+          const skills = written.filter((one) => one.subject === subject).map(({ skill }) => skill);
+
+          for (const [index, { daysAgo, key: when }] of EVERY_DAY.entries()) {
             // oxlint-disable-next-line no-await-in-loop -- As above.
-            await giveOne(giving, { daysAgo, questions: ask(when), round: null, what: when });
+            await giveOne(giving, {
+              daysAgo,
+              questions: ask(when),
+              round: null,
+              title: skills[index] ?? "",
+              what: when,
+            });
           }
         }
       }

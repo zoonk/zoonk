@@ -23,6 +23,8 @@ export type Setting =
  */
 export function groupSettings(areas: SchoolAreas): Setting[][] {
   const isTheirs = canChangeRules(areas);
+  // A teacher alone takes class with cards and paper, and no student logs in there.
+  const hasLogins = isTheirs && areas.keys !== undefined;
 
   const groups: (Setting | false)[][] = [
     [
@@ -31,7 +33,7 @@ export function groupSettings(areas: SchoolAreas): Setting[][] {
       isTheirs && "grading",
       isTheirs && "tools",
     ],
-    [areas.roles !== undefined && "roles", isTheirs && "students", isTheirs && "talk"],
+    [areas.roles !== undefined && "roles", hasLogins && "students", hasLogins && "talk"],
     [isTheirs && areas.messages !== undefined && "messages", isTheirs && "notes"],
     [isTheirs && "ai"],
     [canTakeRecords(areas) && "data", areas.history !== undefined && "history"],

@@ -6,8 +6,8 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { getSchoolDay } from "../access/school-day";
 import { seal, unseal } from "../access/seal";
 import { startTellingHelpers } from "../due/start-due-work";
-import { isForGrownUps } from "../places/grown-ups";
 import { reportNote, unreportNote } from "../safety/open-asks";
+import { hasFamilies } from "../schools/has-families";
 import { nameWriters } from "./name-writers";
 import { listNoteKinds } from "./note-kinds";
 
@@ -62,7 +62,7 @@ export const seeNotes = defineSchoolRead({
     const mayFix = isStaff && may("change", "notes");
 
     return {
-      hasFamilies: !isForGrownUps(school.settings.place),
+      hasFamilies: hasFamilies(school),
       kinds,
       notes: notes.map(({ familySees, happenedOn, id, kind, words, writtenById }) => ({
         canRemove: mayFix && writtenById === actor.personId,

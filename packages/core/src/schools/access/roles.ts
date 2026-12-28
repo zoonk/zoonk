@@ -2,29 +2,6 @@ import { type SchoolAction, type SchoolArea } from "./areas";
 
 export type RoleAccess = Partial<Record<SchoolArea, SchoolAction>>;
 
-const EVERYTHING: RoleAccess = {
-  attendance: "change",
-  care: "change",
-  classes: "change",
-  contacts: "change",
-  custody: "change",
-  exports: "change",
-  health: "change",
-  history: "see",
-  keys: "change",
-  learning: "see",
-  marks: "change",
-  messages: "change",
-  money: "change",
-  notes: "change",
-  people: "change",
-  results: "change",
-  roles: "change",
-  settings: "change",
-  teaching: "change",
-  work: "change",
-};
-
 const TEACHING: RoleAccess = {
   attendance: "change",
   classes: "see",
@@ -77,7 +54,29 @@ const READY_ROLES = {
     people: "change",
     settings: "see",
   },
-  principal: { ...EVERYTHING, rounds: "change" },
+  principal: {
+    attendance: "change",
+    care: "change",
+    classes: "change",
+    contacts: "change",
+    custody: "change",
+    exports: "change",
+    health: "change",
+    history: "see",
+    keys: "change",
+    learning: "see",
+    marks: "change",
+    messages: "change",
+    money: "change",
+    notes: "change",
+    people: "change",
+    results: "change",
+    roles: "change",
+    rounds: "change",
+    settings: "change",
+    teaching: "change",
+    work: "change",
+  },
   substitute: {
     attendance: "change",
     classes: "see",
@@ -89,8 +88,21 @@ const READY_ROLES = {
     work: "see",
   },
   teacher: TEACHING,
-  /** A teacher alone answers for everything in their own space. */
-  teacherAlone: EVERYTHING,
+  /** A teacher alone answers for all of their own space, which has no staff, no families and no student logins. */
+  teacherAlone: {
+    attendance: "change",
+    classes: "change",
+    exports: "change",
+    learning: "see",
+    marks: "change",
+    money: "change",
+    notes: "change",
+    people: "change",
+    results: "change",
+    settings: "change",
+    teaching: "change",
+    work: "change",
+  },
   /** The education office of a town, over its schools. */
   townOffice: {
     classes: "see",

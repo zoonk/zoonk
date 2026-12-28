@@ -1,8 +1,9 @@
 import "server-only";
 import { askSchool } from "../access/run-school-capability";
 import { seeFamilyRequests } from "../families/family-people";
-import { seeAbsences, seeAlarms } from "./list-absences";
+import { seeAbsences } from "./list-absences";
 import { seeSaidAway } from "./said-away";
+import { seeAlarms } from "./see-alarms";
 
 /** The children nobody has heard about, as the office's page draws them. */
 export async function getAbsences({ schoolId }: { schoolId: string }) {

@@ -5,13 +5,13 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourses } from "../classes/name-courses";
 import { nameTeachers } from "../classes/name-teachers";
-import { isForGrownUps } from "../places/grown-ups";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { hasLessons } from "../plans/school-plan";
 import { liveRole } from "../roles/role-rules";
 import { hasToAsk } from "../room/has-to-ask";
+import { hasFamilies } from "../schools/has-families";
 import { isToolOn } from "../settings/tools";
 import { readAlerts } from "./read-alerts";
 import { isTaughtBy } from "./taught-subjects";
@@ -149,7 +149,7 @@ export const seeClass = defineSchoolRead({
     const alerts = await readAlerts({ db, personIds: students.map(({ personId }) => personId) });
 
     return {
-      hasFamilies: !isForGrownUps(school.settings.place),
+      hasFamilies: hasFamilies(school),
       hasLessons: hasLessons(school.plan),
       id: classId,
       languages,

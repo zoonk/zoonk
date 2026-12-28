@@ -1,5 +1,5 @@
 import "server-only";
-import { type Absence, type MessageDelivery, asc, desc, matching, tables } from "@zoonk/db";
+import { type Absence, type MessageDelivery, asc, desc } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -15,11 +15,9 @@ import { nameAnswerFile } from "../messages/message-files";
 import { findPlace } from "../places/find-place";
 import { type StoryStep, readStory } from "./absence-story";
 import { WITH_PLACES, findPlaceOn } from "./find-place-on";
-import { NEXT_PERSON_MS } from "./plan-alarm";
 import { listWaiting } from "./waiting-absences";
 import { WITH_MESSAGES } from "./who-heard";
 
-const inSchool = z.strictObject({ schoolId: uuidSchema() });
 const PHONES = new Set(["call", "text", "whatsapp"]);
 
 const waitingSchema = z.object({
@@ -197,7 +195,7 @@ function listHeard({
 /** The children nobody has heard about, with everything their families said. */
 export const seeAbsences = defineSchoolRead({
   area: "attendance",
-  input: inSchool,
+  input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeAbsences",
   output: z.object({
     absences: z.array(waitingSchema),
@@ -295,63 +293,6 @@ export const seeAbsences = defineSchoolRead({
       mayOpenFiles: mayOpenSickNotes(may),
       timeZone,
       today: toIsoDay(today),
-    };
-  },
-  target: ({ schoolId }) => ({ school: schoolId }),
-});
-
-/**
- * Whether a child is missing right now, for the frame of whoever answers for the school. It rings on every open
- * page of theirs, so it's asked often and answers little.
- */
-export const seeAlarms = defineSchoolRead({
-  area: "attendance",
-  input: inSchool,
-  name: "seeAlarms",
-  output: z.object({
-    alarms: z.array(
-      z.object({
-        absenceId: z.string(),
-        className: z.string().nullable(),
-        isTaken: z.boolean(),
-        name: z.string(),
-      }),
-    ),
-    /**
-     * Children whose family nobody could reach, hasn't answered, or wrote what nobody settled, and whoever was to
-     * come later and isn't here yet.
-     */
-    waiting: z.int(),
-  }),
-  run: async ({ db, now, school }) => {
-    const today = getSchoolDay({ now, timeZone: school.timeZone });
-
-    const alarms = await db.query.absences.findMany({
-      orderBy: { day: "desc" },
-      where: { AND: [listWaiting(today)], state: "alarm" },
-      with: { person: WITH_PLACES },
-    });
-
-    // A child missing since yesterday is one child.
-    const byChild = [...new Map(alarms.toReversed().map((one) => [one.personId, one])).values()];
-
-    return {
-      alarms: byChild.map(({ day, id, person, story }) => {
-        const calling = readStory(story).findLast(({ step }) => step === "calling");
-
-        return {
-          absenceId: id,
-          className: findPlaceOn(person, day)?.schoolClass.name ?? null,
-          // Taken, it stops ringing for the time a call takes.
-          isTaken:
-            calling !== undefined && now.getTime() - calling.at.getTime() < 3 * NEXT_PERSON_MS,
-          name: getFullName(person),
-        };
-      }),
-      waiting: await db.$count(
-        tables.absences,
-        matching.absences({ AND: [listWaiting(today)], state: { ne: "alarm" } }),
-      ),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),

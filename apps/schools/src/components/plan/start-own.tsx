@@ -1,10 +1,9 @@
-import { readCurrentYearId } from "@/components/grading/read-grading";
+import { hasCurriculumToPick } from "@/components/grading/read-grading";
 import { OwnLessonRows } from "@/components/library/own-lesson-rows";
 import { canChangeRules } from "@/lib/can-open";
 import { getCurrentSchool } from "@/lib/current-school";
 import { getFileClasses } from "@zoonk/core/schools/library/get-library";
 import { readName } from "@zoonk/core/schools/places/read-name";
-import { getCurricula } from "@zoonk/core/schools/settings/get-settings";
 import { type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import {
   ListGroup,
@@ -19,12 +18,6 @@ import { LandmarkIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
 
 const NONE: Pick<PlanList["uncharted"][number], "subjectName">[] = [];
-
-/** Whether there's a curriculum to pick. In a country nobody prepared there's none, and a school brings its own. */
-async function hasCurriculumToPick(schoolId: string): Promise<boolean> {
-  const seen = await getCurricula({ yearId: await readCurrentYearId(schoolId) });
-  return seen.status === "ready" && seen.data.curricula.length + seen.data.own.length > 0;
-}
 
 /** How a subject with no curriculum gets its lessons: from a topic or a file, and a curriculum for whoever may pick one. */
 export async function StartOwn({

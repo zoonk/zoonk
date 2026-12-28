@@ -45,7 +45,8 @@ export function AgreementStep({
   const id = useId();
   const onFailed = useChangeSaveFailed();
   const [name, setName] = useState(ownName);
-  const [job, setJob] = useState("");
+  // Whoever opens a school runs it, nearly always, and can write something else.
+  const [job, setJob] = useState(t({ description: "A job at a school.", message: "Principal" }));
   const [isSaving, startTransition] = useTransition();
   const next = "/today";
 
@@ -154,10 +155,6 @@ export function AgreementStep({
             label={t("Your job at the school")}
             maxLength={MAX_LENGTH}
             onChange={setJob}
-            placeholder={t({
-              description: "An example of someone's job at a school, in an empty box.",
-              message: "Principal",
-            })}
             required
             value={job}
           />

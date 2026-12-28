@@ -1,5 +1,4 @@
 import "server-only";
-import { desc } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -19,6 +18,7 @@ import { hasLessons } from "../plans/school-plan";
 import { listClassCourses } from "../work/class-course";
 import { listAskedItems, listClassLessons } from "../work/class-place";
 import { readClassToGive } from "../work/given-to";
+import { readLastItems } from "../work/last-items";
 import { listAway } from "./list-away";
 import { readRoomRules } from "./room-rules";
 
@@ -70,34 +70,6 @@ async function readLastTeams({ classId, db }: { classId: string; db: SchoolsDb }
   });
 
   return checks.map(({ rules }) => readRoomRules(rules).teams).find((teams) => teams.length > 0);
-}
-
-/** What the class had last, by what was taught or, before anybody said so, by what was planned. */
-async function readLastItems({
-  classSubjectId,
-  day,
-  db,
-}: {
-  classSubjectId: string;
-  day: Date;
-  db: SchoolsDb;
-}): Promise<string[]> {
-  const last = await db.query.classSessions.findFirst({
-    columns: { itemIds: true, taughtItemIds: true },
-    orderBy: (row) => [desc(row.day), desc(row.slot)],
-    where: {
-      OR: [{ itemIds: { ne: [] } }, { taughtItemIds: { ne: [] } }],
-      classSubjectId,
-      day: { lte: day },
-      state: { ne: "skipped" },
-    },
-  });
-
-  if (!last) {
-    return [];
-  }
-
-  return last.taughtItemIds.length > 0 ? last.taughtItemIds : last.itemIds;
 }
 
 /** Everything a teacher needs to ask the whole room something: who's here, and where the class is. */

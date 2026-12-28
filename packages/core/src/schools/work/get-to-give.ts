@@ -1,30 +1,28 @@
 import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
 import { type z } from "zod";
-import {
-  getLessonNameRows,
-  getLessonSkillRows,
-  getSkillNameRows,
-  toIdKey,
-} from "../../library/_utils/shared-rows";
-import { listSkillsToPractice } from "../../library/items/practice-bank";
+import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { isSharedLesson, readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
 import { type TextToRead, listTextsFor, readReadingText } from "../reading/reading-texts";
+import { listTopicsNow } from "../room/topics-now";
 import { getCourseUnits } from "../student/get-my-day";
 import { type ExamToGive, listExamsToGive } from "../tests/official-exams";
 import { type OwnTest, listOwnTests } from "../tests/own-tests";
 import { seeRubrics } from "../writing/see-rubrics";
-import { STAGES, isOldEnough } from "./old-enough";
+import { isOldEnough } from "./old-enough";
 import { type PracticeToGive, getPracticeToGive } from "./practice-to-give";
 import { seeToGive } from "./see-to-give";
+import { listSkillsNow } from "./skills-now";
 
 const MOST_LESSONS = 3;
 /** Practice is offered on what the class did lately, newest first. */
 const RECENT_LESSONS = 6;
 const MOST_SKILLS = 6;
+/** With no lesson to give, the next topics are each a press from having one. */
+const MOST_TOPICS = 3;
 
 type Room = NonNullable<z.output<typeof seeToGive.output>>;
 
@@ -34,6 +32,7 @@ type GiveRoom = Omit<
   | "askedItemIds"
   | "courses"
   | "gradeKeys"
+  | "lastItemIds"
   | "lessonIds"
   | "mayGoAhead"
   | "newLessonIds"
@@ -52,13 +51,17 @@ export type GiveMenu = GiveRoom & {
   lessons: { id: string; minutes: number; title: string }[];
   /** What they gave other classes in this subject, those of the same grades first. */
   ownTests: OwnTest[];
+  /** Practice there are questions for: on what the class did lately, and then on what it's at. */
   skills: { id: string; name: string }[];
+  /** What the class is at, with no lesson yet. Empty once there's one to give. */
+  topics: { id: string; title: string }[];
 };
 
 function toRoom({
   askedItemIds: _asked,
   courses: _courses,
   gradeKeys: _grades,
+  lastItemIds: _last,
   lessonIds: _lessons,
   mayGoAhead: _goAhead,
   newLessonIds: _new,
@@ -116,8 +119,8 @@ function keepOldEnough({ stage, students }: { stage: ContentStage | null; studen
 }
 
 /**
- * What a teacher could give next: the course's next lessons, and practice on what they did lately. Without our
- * lessons, only a test of their own.
+ * What a teacher could give next: the course's next lessons, and practice on what they did lately or are at.
+ * Without our lessons, only a test of their own.
  */
 export async function getGiveMenu({
   classSubjectId,
@@ -139,6 +142,7 @@ export async function getGiveMenu({
           lessons: [],
           ownTests,
           skills: [],
+          topics: [],
         },
         status: "ready",
       };
@@ -161,42 +165,40 @@ export async function getGiveMenu({
 
     const own = await listWrittenLessons(room.ownLessonIds.filter((id) => !given.has(id)));
 
-    const recent = room.lessonIds.slice(-RECENT_LESSONS);
-    const taught = await getLessonSkillRows(toIdKey(recent));
-    const skillIds = toIdKey(taught.map(({ skillId }) => skillId));
+    const topics = await listTopicsNow(room);
 
-    const [exams, ownTests, names, askable] = await Promise.all([
+    const [exams, ownTests, skills] = await Promise.all([
       listExamsToGive(room),
       listTestsFor({ classSubjectId, room }),
-      getSkillNameRows(skillIds),
       age === null
-        ? new Set<string>()
-        : listSkillsToPractice({
-            skillIds,
-            stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
+        ? []
+        : listSkillsNow({
+            age,
+            lessonIds: room.lessonIds.slice(-RECENT_LESSONS).toReversed(),
+            most: MOST_SKILLS,
+            topics,
           }),
     ]);
 
-    const newest = taught.toSorted(
-      (a, b) => recent.indexOf(b.lessonId) - recent.indexOf(a.lessonId),
-    );
+    const lessons = [
+      ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
+      ...ahead.flat(),
+    ];
 
     return {
       data: {
         ...toRoom(room),
         exams,
         // The next one opens for everybody by itself.
-        goAhead: ahead.some((lessons) => lessons.length > 1) ? room.mayGoAhead : null,
+        goAhead: ahead.some((next) => next.length > 1) ? room.mayGoAhead : null,
         hasCourse: room.courses.length > 0,
-        lessons: [
-          ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
-          ...ahead.flat(),
-        ],
+        lessons,
         ownTests,
-        skills: [...new Set(newest.map(({ skillId }) => skillId))]
-          .filter((id) => askable.has(id))
-          .slice(0, MOST_SKILLS)
-          .map((id) => ({ id, name: names.find((row) => row.id === id)?.name ?? "" })),
+        skills,
+        topics:
+          lessons.length === 0
+            ? topics.slice(0, MOST_TOPICS).map(({ id, title }) => ({ id, title }))
+            : [],
       },
       status: "ready",
     };

@@ -331,6 +331,7 @@ export async function seedPractice({
   daysAgo,
   itemIds,
   school: { classes, key },
+  skillName,
   subject,
   teacher,
 }: {
@@ -338,6 +339,7 @@ export async function seedPractice({
   daysAgo: number;
   itemIds: readonly string[];
   school: SeededSchool;
+  skillName: string;
   subject: string;
   teacher: SeededName;
 }): Promise<void> {
@@ -363,7 +365,7 @@ export async function seedPractice({
         givenById: teacherId,
         id: assignmentId,
         kind: "practice",
-        title: "Practice",
+        title: skillName,
       })
       .onConflictDoNothing();
 
