@@ -190,8 +190,13 @@ describe(deploy, () => {
       }
 
       if (call.url.pathname === "/v6/deployments") {
-        const isFirst = call.url.searchParams.get("projectId") === "admin-project";
-        return { deployments: isFirst ? [] : [{}] };
+        const project = call.url.searchParams.get("projectId");
+
+        if (project === "admin-project") {
+          return { deployments: [] };
+        }
+
+        return { deployments: [{ state: project === "main-project" ? "ERROR" : "READY" }] };
       }
 
       if (call.method === "POST") {
@@ -233,7 +238,7 @@ describe(deploy, () => {
       ),
     );
 
-    expect(continuing.map(({ app }) => app)).toStrictEqual(["api", "main"]);
+    expect(continuing.map(({ app }) => app)).toStrictEqual(["api"]);
 
     const [api, main, admin] = PROJECTS.map((project) =>
       submissions.find((call) => call.body.project === project.id),

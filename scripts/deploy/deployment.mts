@@ -150,11 +150,12 @@ export async function cancelBuilds({ runId }: { runId?: string } = {}): Promise<
 
 /**
  * Without a build of its own, a branch would continue from the last release's. That one is days
- * older, which takes longer than starting over.
+ * older, which takes longer than starting over. After a failed build it starts over too: a saved
+ * build can crash Turbopack, and a failed one saves nothing, so every retry would crash on the same one.
  */
-async function hasPreview(project: Project): Promise<boolean> {
+async function hasGoodPreview(project: Project): Promise<boolean> {
   const { deployments } = z
-    .object({ deployments: z.array(z.unknown()) })
+    .object({ deployments: z.array(z.object({ state: z.string() })) })
     .parse(
       await vercel({
         path: "/v6/deployments",
@@ -162,12 +163,12 @@ async function hasPreview(project: Project): Promise<boolean> {
           branch: requiredEnv("DEPLOY_REF"),
           limit: "1",
           projectId: project.id,
-          state: "READY",
+          state: "READY,ERROR",
         },
       }),
     );
 
-  return deployments.length > 0;
+  return deployments[0]?.state === "READY";
 }
 
 async function deployApp({
@@ -190,7 +191,7 @@ async function deployApp({
   const env = getAppEnv({ access, project, target, urls });
 
   const saves = target === "preview" && !project.fromNothing;
-  const continues = saves && (await hasPreview(project));
+  const continues = saves && (await hasGoodPreview(project));
 
   const response = await vercel({
     body: {
