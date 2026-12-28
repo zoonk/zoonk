@@ -114,6 +114,37 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
     .toMatchObject({ line: "Which bill is late?" });
 });
 
+test("adds a job from another posting's list, a line each, with the place typed as its row is pressed", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookie, host } = await ownCompany();
+  const origin = await visitSite({ cookie, host });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(`${origin}/dashboard/jobs/new`);
+
+  await page.getByRole("textbox", { name: "Job title" }).fill("Bookkeeper");
+  await page.getByRole("textbox", { name: "Where people apply" }).fill("papertrail.example/jobs");
+  await page.getByText("Add a place").click();
+  await page.keyboard.type("Porto, Portugal");
+
+  await page
+    .locator("section", { has: page.getByRole("heading", { name: "What you’ll do" }) })
+    .getByRole("button", { name: "Add a line" })
+    .click();
+
+  await page.evaluate(() =>
+    navigator.clipboard.writeText("- Close the books each month\n- Match payments to invoices"),
+  );
+
+  await page.keyboard.press("ControlOrMeta+V");
+  await page.getByRole("button", { name: "Add job" }).click();
+  await page.getByRole("link", { name: "Bookkeeper Porto, Portugal" }).click();
+
+  await expect(page.getByRole("button", { name: "Close the books each month" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Match payments to invoices" })).toBeVisible();
+});
+
 test("drags a course to the top of another topic and hides another, with the keyboard alone, before any plan", async ({
   page,
   visitSite,
