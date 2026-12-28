@@ -78,7 +78,7 @@ function BlankSlot({
               })
         }
         className={cn(
-          "text-foreground inline-flex min-w-16 items-center justify-center border-b-2 px-1 whitespace-normal transition-colors select-none",
+          "text-foreground inline-flex min-w-16 items-center justify-center border-b-2 px-1 transition-colors select-none",
           isLocked && "pointer-events-none",
           !resultState && "border-foreground/40",
           resultState === "correct" && "border-success",
@@ -144,7 +144,7 @@ function TemplateText({
           {index === 0 ? segment : splitMarkAtStart(segment).rest}
 
           {index < segments.length - 1 && (
-            <span className="whitespace-nowrap">
+            <span className="inline-flex max-w-full items-baseline">
               <BlankSlot
                 index={index}
                 isLocked={isLocked}

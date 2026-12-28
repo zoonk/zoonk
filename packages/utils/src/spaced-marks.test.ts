@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepSpacedMarks } from "./spaced-marks";
+import { keepSpacedMarks, splitMarkAtStart } from "./spaced-marks";
 
 const NBSP = "\u00A0";
 
@@ -19,5 +19,22 @@ describe(keepSpacedMarks, () => {
     expect(keepSpacedMarks("color: red !important ?q :root")).toBe(
       "color: red !important ?q :root",
     );
+  });
+});
+
+describe(splitMarkAtStart, () => {
+  it("takes the closing marks after a box, with or without a space, and never part of a word", () => {
+    const marks = [`${NBSP}: trois`, "\u202F? Oui", ".", "), puis", "’s", ".5", " « oui »", " et"];
+
+    expect(marks.map((text) => splitMarkAtStart(text).mark)).toStrictEqual([
+      `${NBSP}:`,
+      "\u202F?",
+      ".",
+      "),",
+      "",
+      "",
+      "",
+      "",
+    ]);
   });
 });

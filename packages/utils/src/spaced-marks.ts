@@ -18,13 +18,14 @@ export function keepSpacedMarks(text: string): string {
   return text.replaceAll(SPACED_MARK_GAP, "\u00A0");
 }
 
-const MARK_AT_START = /^\u00A0[:;?!»]+/u;
+const MARK_AT_START = /^[\u00A0\u202F]?[\p{Pe}\p{Pf}.,:;?!…%]+(?![\p{L}\p{N}])/u;
 
 /**
- * The mark a kept text starts with, and what follows it. CSS lets a line break beside an inline box,
- * such as a formula or a blank to fill, even at a no-break space, so the mark has to join the box.
+ * The closing marks a text starts with, and what follows them. CSS lets a line break beside an
+ * inline box, such as a formula or a blank to fill, even with no space between, so a mark after one
+ * has to join the box.
  */
-export function splitMarkAtStart(kept: string): { mark: string; rest: string } {
-  const mark = MARK_AT_START.exec(kept)?.[0] ?? "";
-  return { mark, rest: kept.slice(mark.length) };
+export function splitMarkAtStart(text: string): { mark: string; rest: string } {
+  const mark = MARK_AT_START.exec(text)?.[0] ?? "";
+  return { mark, rest: text.slice(mark.length) };
 }

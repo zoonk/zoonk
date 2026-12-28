@@ -15,11 +15,11 @@ type HastNode = {
   value?: string;
 };
 
-/** A formula is still `<code class="math-inline">` here, since this runs before it's drawn. */
+/** A formula is still `<code class="language-math">` here, since this runs before it's drawn. */
 function isBox({ children, properties, tagName }: HastNode): boolean {
   return (
     tagName === "code" &&
-    (properties?.className?.includes("math-inline") === true ||
+    (properties?.className?.includes("language-math") === true ||
       isBoxedInlineCode(children?.[0]?.value ?? ""))
   );
 }
@@ -52,7 +52,7 @@ function keepMarks(node: HastNode): void {
 
     return {
       children: [child, { type: "text", value: mark }],
-      properties: { className: ["whitespace-nowrap"] },
+      properties: { className: ["inline-flex", "max-w-full", "items-baseline"] },
       tagName: "span",
       type: "element",
     };
