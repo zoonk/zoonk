@@ -72,7 +72,7 @@ class AccountStore(
     ): AccountFailure? =
         cache.save {
             val result =
-                cache.mutate(invalidating = setOf(DataDomain.UserSession), explained = { it.code == USERNAME_TAKEN }) { session ->
+                cache.mutate(invalidating = setOf(DataDomain.UserSession), explained = { it.code == USERNAME_TAKEN || it.status == WORDS_REFUSED }) { session ->
                     session to
                         api.updateProfile(session, name, username)
                 }
@@ -86,6 +86,7 @@ class AccountStore(
                 is MutationResult.Failed -> {
                     when {
                         result.code == USERNAME_TAKEN -> AccountFailure.UsernameTaken
+                        result.status == WORDS_REFUSED -> AccountFailure.NameRefused
                         result.error == ApiError.Network -> AccountFailure.Network
                         else -> AccountFailure.Save
                     }
@@ -219,6 +220,9 @@ enum class AccountFailure {
     CodeExpired,
     CodeLocked,
     UsernameTaken,
+
+    /** Their page is public, and the name or the username can't be on it. */
+    NameRefused,
     Save,
     SignIn,
     CodeNotSent,
@@ -279,3 +283,4 @@ fun accountFailure(
     }
 
 private const val USERNAME_TAKEN = "CONFLICT"
+private const val WORDS_REFUSED = 422

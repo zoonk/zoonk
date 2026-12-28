@@ -25,7 +25,6 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.brands.BrandMark
 import com.zoonk.android.feature.brands.BrandsStore
 import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.ui.ActOn
@@ -103,7 +102,7 @@ internal fun SharedCompanyList(
 ) = SettingsSection(stringResource(R.string.settings_companies)) {
     companies.forEach { company ->
         val spoken = stringResource(R.string.settings_stop_sharing_named, company.name)
-        CompanyActionRow(company.mark) {
+        ActionRow(company.name, mark = { CompanyMark(company.mark) }) {
             OutlinedButton(
                 onClick = { onStop(company.id) },
                 modifier = Modifier.semantics { contentDescription = spoken },
@@ -114,20 +113,21 @@ internal fun SharedCompanyList(
 }
 
 /**
- * A company with the one thing to do about it ([action], a button) at its end. At large text the button goes under the
- * words, so a long name keeps its words whole.
+ * A company or a person with the one thing to do about them ([action], a button) at its end. At large text the button goes
+ * under the words, so a long name keeps its words whole.
  */
 @Composable
-private fun CompanyActionRow(
-    company: BrandMark,
+internal fun ActionRow(
+    name: String,
+    mark: @Composable () -> Unit,
     action: @Composable () -> Unit,
 ) {
     val stacked = isLargeText()
-    // A row's footer starts after a symbol, and a company's mark is wider.
+    // A row's footer starts after a symbol, and a mark is wider.
     val wordsStart = companyMarkSize() - rowMarkSize()
     ListRow(
-        headline = { Text(company.name) },
-        leading = { CompanyMark(company) },
+        headline = { Text(name) },
+        leading = mark,
         leadingIsGlyph = false,
         footer = if (stacked) ({ Box(Modifier.padding(start = wordsStart)) { action() } }) else null,
         trailing = action.takeUnless { stacked },

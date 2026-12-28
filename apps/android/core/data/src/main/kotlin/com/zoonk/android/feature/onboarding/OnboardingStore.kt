@@ -572,13 +572,7 @@ class OnboardingStore(
             return WriteOutcome.Refused(Refusal.Unsupported)
         }
         return attach { session ->
-            val extension =
-                UPLOAD_EXTENSION
-                    .find(sent.name.trim())
-                    ?.value
-                    ?.lowercase()
-                    .orEmpty()
-            val pathname = "sources/${session.accountId}/${UUID.randomUUID()}$extension"
+            val pathname = sent.uploadPathname(session)
             api.uploadFile(session, pathname, sent)
             api.attach(
                 session,
@@ -975,4 +969,15 @@ internal fun courseStartBody(
         null -> {}
     }
     put("timeZone", timeZone)
+}
+
+/** A new name in the learner's own folder, with the file's extension. */
+internal fun PickedFile.uploadPathname(session: AuthenticatedSession): String {
+    val extension =
+        UPLOAD_EXTENSION
+            .find(name.trim())
+            ?.value
+            ?.lowercase()
+            .orEmpty()
+    return "sources/${session.accountId}/${UUID.randomUUID()}$extension"
 }

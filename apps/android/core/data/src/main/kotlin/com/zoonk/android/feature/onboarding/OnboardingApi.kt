@@ -537,8 +537,9 @@ internal suspend fun ApiClients.uploadPrivateFile(
     pathname: String,
     file: PickedFile,
     sketch: SketchUpload? = null,
+    purpose: UploadTokenRequestPayload.Purpose? = null,
 ) {
-    val signed = perform { uploadToken(session, pathname, sketch) }.presignedUrlPayload
+    val signed = perform { uploadToken(session, pathname, sketch, purpose) }.presignedUrlPayload
     putBlob(pathname, file, signed.delegationToken, signed.signature, signed.params)
 }
 
@@ -546,9 +547,16 @@ private suspend fun ApiClients.uploadToken(
     session: AuthenticatedSession,
     pathname: String,
     sketch: SketchUpload?,
+    purpose: UploadTokenRequestPayload.Purpose?,
 ) = clients(session).sources.createUploadToken(
     UploadTokenRequest(
-        payload = UploadTokenRequestPayload(clientPayload = null, multipart = false, pathname = pathname, sketch = sketch),
+        payload = UploadTokenRequestPayload(
+                clientPayload = null,
+                multipart = false,
+                pathname = pathname,
+                purpose = purpose,
+                sketch = sketch,
+            ),
         type = UploadTokenRequest.Type.BLOB_PERIOD_GENERATE_PRESIGNED_URL,
     ),
 )

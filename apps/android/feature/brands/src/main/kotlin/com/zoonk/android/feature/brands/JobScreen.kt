@@ -28,6 +28,8 @@ import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.people.PeopleList
+import com.zoonk.android.feature.people.PersonRow
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -35,6 +37,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BarNoteInPage
@@ -52,6 +55,7 @@ import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.BrandOpening
 import com.zoonk.api.models.BrandOpeningPlace
+import com.zoonk.api.models.PersonSummary
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -86,6 +90,7 @@ fun JobScreen(
                 }
             }
         val known by app.brands.knownLines[shown.id].collectShown()
+        val people by app.people.list[PeopleList.Job(job.brandSlug, job.slug)].collectShown()
         CompanyPlanVisit(plan, company, app, navigator)
         val isOpen = shown.isOpen && plan.stop != CompanyPlanStop.Closed
         JobPage(
@@ -94,6 +99,7 @@ fun JobScreen(
             company = company,
             plan = plan,
             known = known.value.orEmpty(),
+            people = people.value?.people.orEmpty(),
             onApply = { openWebPage(context, it.applyUrl) },
             onOtherJobs = otherJobs(job, isOpen, app, navigator),
             navigate = navigator::open,
@@ -122,6 +128,8 @@ internal fun JobPage(
     onApply: (BrandOpeningPlace) -> Unit,
     navigate: (AppRoute) -> Unit,
     onBack: () -> Unit,
+    /** Whom the company confirmed in this job, for whoever wants to see where it leads. */
+    people: List<PersonSummary> = emptyList(),
     /** Opens the company's page at its other open jobs, when this one is closed and it has any. */
     onOtherJobs: (() -> Unit)? = null,
     actions: @Composable () -> Unit = {},
@@ -156,6 +164,12 @@ internal fun JobPage(
         ) { JobFacts(job) }
         if (!isOpen) ClosedJobNote()
         JobSections(job.sections, known)
+        if (people.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionHeader(stringResource(R.string.people_who_do_it))
+                people.forEach { person -> PersonRow(person, isAmongOthers = false) { navigate(AppRoute.Person(person.username)) } }
+            }
+        }
     }
 }
 

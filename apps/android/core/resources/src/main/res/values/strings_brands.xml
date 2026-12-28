@@ -87,10 +87,12 @@
     <string name="brands_updates_empty_follow">Follow %1$s to hear what comes out next.</string>
     <!-- Where the people who work at a company will be, while there are none. -->
     <string name="brands_people_empty">Nobody here yet</string>
-    <!-- Under “Nobody here yet”, on a company's page or one of its products'. %1$s is the company's name. -->
-    <string name="brands_people_empty_claimed">People at %1$s show up once they add it to their profile.</string>
+    <!-- Under “Nobody here yet”, on a company's page. %1$s is the company's name. -->
+    <string name="brands_people_empty_claimed">People at %1$s show up once they prove they work here.</string>
     <!-- Under “Nobody here yet”, on the page of a company nobody runs yet. -->
-    <string name="brands_people_empty_unclaimed">If this is your company, your team can show up here.</string>
+    <string name="brands_people_empty_unclaimed">People at %1$s show up once they add it to their page.</string>
+    <!-- Under “Nobody here yet”, on a product's page. %1$s is its name. -->
+    <string name="brands_people_empty_product">People who use %1$s show up once they add it to their page.</string>
     <!-- Over the numbered courses that teach one product to someone who has it. %1$s is its name, like “Halden Pump”. -->
     <string name="brands_how_to_use">How to use %1$s</string>
     <!-- [start-button] Starts a course from its page. -->

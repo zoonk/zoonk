@@ -24,6 +24,26 @@ enum class ProductTab(
     People("people"),
 }
 
+/** The views of somebody's page, each at main's `/@{username}/{path}`. The first with something in it is the page itself. */
+enum class PersonTab(
+    val path: String,
+) {
+    Experience("experience"),
+    Projects("projects"),
+    Skills("skills"),
+    Interests("interests"),
+}
+
+/** What a step of the learner's somewhere else asks their own page to open, main's `/page?do={asked}`. */
+enum class PageStep(
+    val asked: String,
+) {
+    Work("work"),
+    Line("line"),
+    Photo("photo"),
+    Publish("publish"),
+}
+
 /**
  * Every page of main's app (`apps/main/src/app/[lang]`) as a typed route, plus the two screens
  * Android shows on their own where main draws them inside another page (a session's question
@@ -195,6 +215,25 @@ sealed interface AppRoute : NavKey {
     data class Job(
         val brandSlug: String,
         val slug: String,
+    ) : AppRoute
+
+    /**
+     * Somebody's page, the learner's own included, which without a [username] is main's `/page`. [skillId] opens what's behind
+     * that skill, and [step] what a step of their own asks for.
+     */
+    @Serializable
+    data class Person(
+        val username: String? = null,
+        val tab: PersonTab? = null,
+        val skillId: String? = null,
+        val step: PageStep? = null,
+    ) : AppRoute
+
+    /** Something somebody made; without a [username], the learner. */
+    @Serializable
+    data class PersonProject(
+        val username: String?,
+        val projectId: String,
     ) : AppRoute
 
     /** What the learner brought to a company from its page, answered with what it makes. */
@@ -566,6 +605,7 @@ val AppRoute.presentation: Presentation
             is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.BrandCourse, is AppRoute.Job,
+            is AppRoute.Person, is AppRoute.PersonProject,
             -> Presentation.Push
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
@@ -623,6 +663,10 @@ val AppRoute.requirement: Requirement
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates, is AppRoute.MissionDone,
             is AppRoute.Ask,
             -> Requirement.Account
+
+            is AppRoute.Person -> if (username == null) Requirement.Account else Requirement.None
+
+            is AppRoute.PersonProject -> if (username == null) Requirement.Account else Requirement.None
 
             else -> Requirement.None
         }

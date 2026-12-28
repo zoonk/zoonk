@@ -57,6 +57,10 @@ import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.brands.BrandRequestsStore
+import com.zoonk.android.feature.people.LiveOwnPageApi
+import com.zoonk.android.feature.people.LivePersonApi
+import com.zoonk.android.feature.people.OwnPageStore
+import com.zoonk.android.feature.people.PeopleStore
 import com.zoonk.android.feature.brands.BrandsStore
 import com.zoonk.android.feature.brands.LiveBrandRequestsApi
 import com.zoonk.android.feature.brands.LiveBrandsApi
@@ -417,6 +421,8 @@ class AppContainer private constructor(
         )
 
     val brands = BrandsStore(LiveBrandsApi(api), cache)
+    val people = PeopleStore(LivePersonApi(api), cache, sessions)
+    val ownPage = OwnPageStore(LiveOwnPageApi(api), cache)
     val brandRequests = BrandRequestsStore(LiveBrandRequestsApi(api), cache, onboarding::startAsGuest)
 
     val questionBlocks = QuestionBlockStore(LiveQuestionBlockApi(api, baseMaps), cache, timeZone)

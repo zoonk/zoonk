@@ -26,11 +26,13 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.people.PeopleList
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.BrandTab
 import com.zoonk.android.ui.components.CompanyMark
+import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -75,17 +77,24 @@ internal fun BrandProfileScreen(
     var tab by rememberSaveable { mutableStateOf(opensOn) }
     val finder = rememberCourseFinder(brand, app, topic)
     val jobs = openJobs(brand.slug, brand.hasJobs, app)
+    val people = rememberPeople(PeopleList.Company(brand.slug), isShown = tab == BrandTab.People, app)
 
     ProfilePage(
         name = brand.name,
-        tabs = BrandTab.entries.map { it.label() },
+        tabs = BrandTab.entries.map { CountTab(it.label()) },
         tab = tab.ordinal,
         onTab = { tab = BrandTab.entries[it] },
         onBack = { navigator.back() },
         follow = { PageFollow(FollowTarget(brand.id, FollowTarget.Kind.Brand), brand.name, brand.mark, app, navigator) },
         menu = { ProfileMenu(brand.name, "/b/${brand.slug}", site = brand.url) },
         header = { BrandHeader(brand) },
-        columns = { if (tab == BrandTab.Products) productColumns(it) else courseColumns(it) },
+        columns = {
+            when (tab) {
+                BrandTab.Products -> productColumns(it)
+                BrandTab.People -> peopleColumns(it)
+                BrandTab.Courses, BrandTab.Jobs -> courseColumns(it)
+            }
+        },
     ) { width ->
         when (tab) {
             BrandTab.Courses -> {
@@ -105,7 +114,9 @@ internal fun BrandProfileScreen(
             }
 
             BrandTab.People -> {
-                empty { NoPeople(brand.name, brand.isClaimed) }
+                people(people, peopleColumns(width), onOpen = { navigator.open(AppRoute.Person(it.username)) }) {
+                    NoPeople(brand.name, brand.isClaimed)
+                }
             }
         }
     }

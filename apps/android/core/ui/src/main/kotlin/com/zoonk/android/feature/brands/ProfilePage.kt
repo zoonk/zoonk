@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -72,13 +73,13 @@ import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.ZoonkRadius
 
 /**
- * Main's `ProfilePage`: the page of a company or one of its products. Who it is ([header]) and its views as [tabs] over the
+ * Main's `ProfilePage`: the page of a company, one of its products or a person. Who it is ([header]) and its views as [tabs] over the
  * open one's [body], which gets how wide its page is. Across an unfolded book's fold, the body faces who it is.
  */
 @Composable
 fun ProfilePage(
     name: String,
-    tabs: List<String>,
+    tabs: List<CountTab>,
     tab: Int,
     onTab: (Int) -> Unit,
     onBack: () -> Unit,
@@ -86,11 +87,13 @@ fun ProfilePage(
     menu: @Composable () -> Unit,
     header: @Composable () -> Unit,
     columns: (width: Dp) -> Int = ::courseColumns,
+    bottomBar: (@Composable ColumnScope.() -> Unit)? = null,
     body: LazyGridScope.(width: Dp) -> Unit,
 ) {
     val top: LazyGridScope.() -> Unit = {
         wide(key = "header") { header() }
-        wide(key = "tabs") { CountTabs(tabs.map { CountTab(it) }, tab, onTab, Modifier.padding(top = 20.dp)) }
+        // One alone leads nowhere else.
+        if (tabs.size > 1) wide(key = "tabs") { CountTabs(tabs, tab, onTab, Modifier.padding(top = 20.dp)) }
     }
 
     PageScaffold(
@@ -100,6 +103,7 @@ fun ProfilePage(
             follow()
             menu()
         },
+        bottomBar = bottomBar,
     ) { padding ->
         FacingLists(Modifier.padding(padding).consumeWindowInsets(padding).imePadding(), columns, top = { top() }, body)
     }
@@ -189,14 +193,21 @@ fun ProfileHeader(
     name: String,
     mark: @Composable (Dp) -> Unit,
     line: String? = null,
+    /** What somebody does and where, over their line. */
+    headline: (@Composable () -> Unit)? = null,
+    /** In the place of a line there isn't. */
+    withoutLine: (@Composable () -> Unit)? = null,
     isVerified: Boolean = false,
     phoneMark: Dp = 52.dp,
     wideMark: Dp = 80.dp,
     facts: (@Composable () -> Unit)? = null,
 ) = BoxWithConstraints {
     val words: @Composable () -> Unit = {
-        line?.let {
-            ReadingText(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+        headline?.invoke()
+        if (line == null) {
+            withoutLine?.invoke()
+        } else {
+            ReadingText(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
         }
         facts?.let { ProfileFacts(it) }
     }
@@ -236,7 +247,7 @@ private fun ProfileFacts(content: @Composable () -> Unit) =
 
 /** A page elsewhere, in the row under someone's name. Its touch target reaches past its words, as a link's does. */
 @Composable
-private fun FactLink(
+fun FactLink(
     url: String,
     label: String? = null,
     content: @Composable () -> Unit,
@@ -294,6 +305,17 @@ fun MenuItem(
     onClick = onClick,
     leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
 )
+
+/** The blue check after a company's name: it proved its website and subscribes, so the page is its own. */
+@Composable
+fun VerifiedMark(size: Dp = 18.dp) {
+    Icon(
+        painterResource(R.drawable.ic_verified_filled),
+        contentDescription = stringResource(R.string.brands_verified),
+        modifier = Modifier.size(companyMarkSize(size)),
+        tint = MaterialTheme.colorScheme.tertiary,
+    )
+}
 
 fun LazyGridScope.empty(content: @Composable () -> Unit) =
     wide(key = "empty") { Box(Modifier.fillMaxWidth().padding(top = 36.dp, bottom = 24.dp)) { content() } }

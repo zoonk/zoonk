@@ -44,6 +44,15 @@ class AppLinkTest {
             "/b/halden-bikes/products/rain-bike/updates" to AppRoute.Product("halden-bikes", "rain-bike", ProductTab.Updates),
             "/b/halden-bikes/courses/quiet-chain" to AppRoute.BrandCourse("halden-bikes", "quiet-chain"),
             "/b/halden-bikes/jobs/workshop-mechanic" to AppRoute.Job("halden-bikes", "workshop-mechanic"),
+            "/pt/@Ana_Souza" to AppRoute.Person("ana_souza"),
+            "/@ana_souza/projects" to AppRoute.Person("ana_souza", PersonTab.Projects),
+            "/@ana_souza/projects/D0000000-0000-4000-8000-000000000001" to
+                AppRoute.PersonProject("ana_souza", "d0000000-0000-4000-8000-000000000001"),
+            "/@ana_souza/skills/d0000000-0000-4000-8000-000000000001" to
+                AppRoute.Person("ana_souza", PersonTab.Skills, skillId = "d0000000-0000-4000-8000-000000000001"),
+            "/page" to AppRoute.Person(),
+            "/pt/page?do=photo" to AppRoute.Person(step = PageStep.Photo),
+            "/page/interests" to AppRoute.Person(tab = PersonTab.Interests),
             "/ask/request-1" to AppRoute.Ask("request-1"),
             "/mistakes" to AppRoute.Mistakes,
             "/lessons" to AppRoute.Lessons(),

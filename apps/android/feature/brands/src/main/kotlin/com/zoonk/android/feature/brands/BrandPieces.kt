@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,10 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
@@ -29,7 +25,6 @@ import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.shareLink
 
@@ -44,17 +39,6 @@ internal fun ZoonkFact() =
         MarkIcon(R.drawable.ic_stat_zoonk, size = FACT_ICON)
         Text(stringResource(R.string.brands_courses_by_zoonk))
     }
-
-/** The blue check after a company's name: it proved its website and subscribes, so the page is its own. */
-@Composable
-internal fun VerifiedMark(size: Dp = 18.dp) {
-    Icon(
-        painterResource(R.drawable.ic_verified_filled),
-        contentDescription = stringResource(R.string.brands_verified),
-        modifier = Modifier.size(companyMarkSize(size)),
-        tint = MaterialTheme.colorScheme.tertiary,
-    )
-}
 
 /** What else there is to do with a page: send it to someone, or open it on the company's own site. */
 @Composable
@@ -91,19 +75,21 @@ internal fun NoJobs(name: String) =
 internal fun NoPeople(
     company: String,
     isClaimed: Boolean,
+    /** What the page is about, when it's one of the company's products. */
+    product: String? = null,
 ) {
     val context = LocalContext.current
     EmptyState(
         title = stringResource(R.string.brands_people_empty),
         description =
-            if (isClaimed) {
-                stringResource(R.string.brands_people_empty_claimed, company)
-            } else {
-                stringResource(R.string.brands_people_empty_unclaimed)
+            when {
+                product != null -> stringResource(R.string.brands_people_empty_product, product)
+                isClaimed -> stringResource(R.string.brands_people_empty_claimed, company)
+                else -> stringResource(R.string.brands_people_empty_unclaimed, company)
             },
         icon = R.drawable.ic_group,
         action =
-            if (isClaimed) {
+            if (isClaimed || product != null) {
                 null
             } else {
                 {

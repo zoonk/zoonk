@@ -2,6 +2,7 @@ package com.zoonk.api
 
 import com.zoonk.api.apis.AccountApi
 import com.zoonk.api.apis.BrandsApi
+import com.zoonk.api.apis.PeopleApi
 import com.zoonk.api.apis.CertificatesApi
 import com.zoonk.api.apis.ChaptersApi
 import com.zoonk.api.apis.CodeApi
@@ -101,6 +102,7 @@ class ApiServices(
     val mindMaps: MindMapsApi by lazy { retrofit.create() }
     val mistakes: MistakesApi by lazy { retrofit.create() }
     val onboarding: OnboardingApi by lazy { retrofit.create() }
+    val people: PeopleApi by lazy { retrofit.create() }
     val plans: PlansApi by lazy { retrofit.create() }
     val progress: ProgressApi by lazy { retrofit.create() }
     val profile: ProfileApi by lazy { retrofit.create() }
