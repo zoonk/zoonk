@@ -9,6 +9,7 @@ import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { getNextIntlOptions } from "@zoonk/i18n/next-intl-options";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { BUILD_ADAPTER_PATH, SENTRY_BUILD_OPTIONS } from "@zoonk/utils/build-options";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
@@ -155,6 +156,7 @@ const DRAWING_RUNTIME = [
 ];
 
 const nextConfig: NextConfig = {
+  adapterPath: BUILD_ADAPTER_PATH,
   cacheComponents: true,
   cacheLife: appCatalogCacheLife,
   distDir: isE2E ? ".next-e2e" : ".next",
@@ -207,7 +209,7 @@ const nextConfig: NextConfig = {
       "@zoonk/ai/_utils/no-ai-spend-gateway-fetch": "./src/lib/no-ai-spend-gateway-fetch.ts",
       ...e2eAliases,
     },
-    rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
+    rules: { ...tailwindRules, ...catalogs.rules, "*.md": { type: "text" } },
   },
   typedRoutes: true,
   typescript: { ignoreBuildErrors: true },
@@ -216,10 +218,6 @@ const nextConfig: NextConfig = {
 const withNextIntl = createNextIntlPlugin(getNextIntlOptions(catalogs.paths));
 
 export default withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
-  bundleSizeOptimizations: { excludeDebugStatements: true },
-  deterministicPrerenders: true,
-  org: "zoonk",
+  ...SENTRY_BUILD_OPTIONS,
   project: "zoonk-api",
-  silent: true,
-  widenClientFileUpload: true,
 });

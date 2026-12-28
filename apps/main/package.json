@@ -17,6 +17,7 @@
     "e2e:ui": "node ../../scripts/run-test-env.mts e2e playwright test --ui",
     "i18n:lint": "eloqnt lint --strict",
     "i18n": "translate-aligned",
+    "site-pictures": "pnpm -w site-pictures:pull main",
     "start": "node ../../scripts/dev/run-service.mts main start:app",
     "start:app": "next start",
     "test": "vitest run",
@@ -66,7 +67,6 @@
     "@zoonk/i18n": "workspace:*",
     "@zoonk/testing": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
-    "raw-loader": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

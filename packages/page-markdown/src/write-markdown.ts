@@ -13,7 +13,7 @@ import {
   getPages,
 } from "./site";
 
-type Build = { app: string; dist: string; site: MarkdownSite };
+type Build = { app: string; dist: string; htmlFiles: Map<string, string>; site: MarkdownSite };
 
 type ReadPage = PublicPage & {
   content: Element;
@@ -25,12 +25,21 @@ type ReadPage = PublicPage & {
   title: string;
 };
 
-/** The HTML the build wrote for a page. For Vercel, Next.js keeps it in a folder of its route's own. */
-function findHtmlFile({ app, dist }: Build, route: string): string | null {
+/** The HTML the build wrote for each page, by its route. For Vercel, Next.js keeps it in a folder of its route's own. */
+function findHtmlFiles(app: string, dist: string): Map<string, string> {
   const server = join(app, dist, "server");
-  const name = `${route === "/" ? "/index" : route}.html`;
-  const [file] = globSync([`app${name}`, `route-cache/APP_PAGE/*/$${name}`], { cwd: server });
-  return file ? join(server, file) : null;
+  const files = globSync(["app/**/*.html", "route-cache/APP_PAGE/*/$/**/*.html"], { cwd: server });
+
+  return new Map(
+    files.map((file) => [
+      file.replace(/^(?:app|route-cache\/APP_PAGE\/[^/]+\/\$)/u, "").replace(/\.html$/u, ""),
+      join(server, file),
+    ]),
+  );
+}
+
+function getHtmlFile({ htmlFiles }: Build, route: string): string | undefined {
+  return htmlFiles.get(route === "/" ? "/index" : route);
 }
 
 /** A page as the build wrote it, with everything its Markdown needs, or an error that says what's missing. */
@@ -45,7 +54,7 @@ async function readPage({
 }): Promise<ReadPage> {
   const { site } = build;
   const route = getPagePath({ locale, path: page.path });
-  const file = findHtmlFile(build, route);
+  const file = getHtmlFile(build, route);
 
   if (!file) {
     throw new Error(
@@ -104,7 +113,7 @@ async function writePage({ app, site }: Build, read: ReadPage): Promise<void> {
   }
 
   const name = page.path === "/" ? "index" : page.path;
-  const to = join(app, "public", MARKDOWN_FOLDER, locale ?? "", `${name}.md`);
+  const to = join(getMarkdownFolder(app), locale ?? "", `${name}.md`);
   await mkdir(dirname(to), { recursive: true });
   await writeFile(to, `${getTop(read)}\n\n${words}\n[llms.txt](${site.url}/llms.txt)\n`);
 }
@@ -126,7 +135,7 @@ async function listStaticPages(build: Build): Promise<{ file: string; path: stri
     .filter(([route]) => !locale || isUnder(route, `/${locale}`))
     .map(([route]) => (locale ? route.slice(locale.length + 1) || "/" : route))
     .flatMap((path) => {
-      const file = findHtmlFile(build, getPagePath({ locale, path }));
+      const file = getHtmlFile(build, getPagePath({ locale, path }));
       return file ? [{ file, path }] : [];
     });
 
@@ -167,6 +176,10 @@ async function checkEveryPageIsListed(build: Build): Promise<void> {
   }
 }
 
+function isWrittenIn({ locales }: MarkdownPage, locale: string | undefined): boolean {
+  return !locales || (locale !== undefined && locales.includes(locale));
+}
+
 /**
  * Runs right after `next build`, and writes each public page's Markdown from the HTML that build
  * wrote, with `llms.txt`. They're static files under `public`, so answering an agent runs nothing
@@ -175,32 +188,33 @@ async function checkEveryPageIsListed(build: Build): Promise<void> {
  */
 export async function writeMarkdown({
   app,
+  locale,
   site,
 }: {
   app: string;
+  locale: string | undefined;
   site: MarkdownSite;
 }): Promise<void> {
   const dist = process.env.E2E_TESTING === "true" ? ".next-e2e" : ".next";
-  const build = { app, dist, site };
-  const folder = join(app, "public", MARKDOWN_FOLDER);
-  const [first] = site.locales ?? [];
-
-  await checkEveryPageIsListed(build);
+  const build = { app, dist, htmlFiles: findHtmlFiles(app, dist), site };
+  const isFirst = locale === site.locales?.[0];
 
   const pages = await Promise.all(
-    getPages(site).flatMap((page) => {
-      const locales = page.oneLanguage ? [first] : (page.locales ?? site.locales ?? [undefined]);
-      return locales.map(async (locale) => readPage({ build, locale, page }));
-    }),
+    getPages(site)
+      .filter((page) => (page.oneLanguage ? isFirst : isWrittenIn(page, locale)))
+      .map((page) => readPage({ build, locale, page })),
   );
 
-  await rm(folder, { force: true, recursive: true });
-  await mkdir(folder, { recursive: true });
+  await Promise.all(pages.filter(({ page }) => !page.file).map((page) => writePage(build, page)));
 
-  const written = pages.filter(({ page }) => !page.file);
-  await Promise.all(written.map(async (page) => writePage(build, page)));
+  if (isFirst) {
+    await checkEveryPageIsListed(build);
+    await writeLlmsTxt(build, pages);
+  }
+}
 
-  const listed = pages.filter(({ locale, page }) => locale === first && !page.variantOf);
+async function writeLlmsTxt({ app, site }: Build, pages: ReadPage[]): Promise<void> {
+  const listed = pages.filter(({ page }) => !page.variantOf);
 
   const llmsTxt = getLlmsTxt({
     getListed: (group) =>
@@ -211,6 +225,15 @@ export async function writeMarkdown({
     summary: listed.find(({ page }) => page.path === "/")?.description ?? "",
   });
 
-  await writeFile(join(folder, "llms.txt"), llmsTxt);
-  process.stdout.write(`Wrote ${written.length} pages as Markdown for AI agents.\n`);
+  await writeFile(join(getMarkdownFolder(app), "llms.txt"), llmsTxt);
+}
+
+function getMarkdownFolder(app: string): string {
+  return join(app, "public", MARKDOWN_FOLDER);
+}
+
+export async function emptyMarkdownFolder(app: string): Promise<void> {
+  const folder = getMarkdownFolder(app);
+  await rm(folder, { force: true, recursive: true });
+  await mkdir(folder, { recursive: true });
 }

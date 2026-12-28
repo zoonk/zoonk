@@ -1,5 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { createLearnerNextConfig, withSiteSheet } from "@zoonk/learner-web/next-config";
+import { BUILD_ADAPTER_PATH, SENTRY_BUILD_OPTIONS } from "@zoonk/utils/build-options";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { MAIN_URL } from "@zoonk/utils/url";
@@ -39,6 +40,7 @@ const learner = createLearnerNextConfig({
 
 const nextConfig: NextConfig = {
   ...learner.nextConfig,
+  adapterPath: BUILD_ADAPTER_PATH,
   // Every company's site is its own origin, and local ones are `<name>.localhost`.
   allowedDevOrigins: ["*.localhost"],
   cacheLife: appCatalogCacheLife,
@@ -52,12 +54,8 @@ const nextConfig: NextConfig = {
 };
 
 const config = withSentryConfig(learner.withNextIntl(nextConfig), {
-  bundleSizeOptimizations: { excludeDebugStatements: true },
-  deterministicPrerenders: true,
-  org: "zoonk",
+  ...SENTRY_BUILD_OPTIONS,
   project: "zoonk-sites",
-  silent: true,
-  widenClientFileUpload: true,
 });
 
 export default withSiteSheet(config, writeSiteSheetSources);

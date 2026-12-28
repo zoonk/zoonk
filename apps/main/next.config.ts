@@ -2,6 +2,7 @@ import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { createLearnerNextConfig, withSiteSheet } from "@zoonk/learner-web/next-config";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
+import { BUILD_ADAPTER_PATH, SENTRY_BUILD_OPTIONS } from "@zoonk/utils/build-options";
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
@@ -100,6 +101,7 @@ const learner = createLearnerNextConfig({ app: "main" });
 
 const nextConfig: NextConfig = {
   ...learner.nextConfig,
+  adapterPath: BUILD_ADAPTER_PATH,
   cacheLife: mainCatalogCacheLife,
   experimental: {
     ...learner.nextConfig.experimental,
@@ -137,12 +139,8 @@ const nextConfig: NextConfig = {
 const withMDX = createMDX();
 
 const config = withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
-  bundleSizeOptimizations: { excludeDebugStatements: true },
-  deterministicPrerenders: true,
-  org: "zoonk",
+  ...SENTRY_BUILD_OPTIONS,
   project: "zoonk",
-  silent: true,
-  widenClientFileUpload: true,
 });
 
 export default withSiteSheet(config, writeSiteSheetSources);

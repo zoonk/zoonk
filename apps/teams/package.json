@@ -14,6 +14,7 @@
     "e2e": "node ../../scripts/run-test-env.mts e2e playwright test",
     "i18n:lint": "eloqnt lint --strict",
     "i18n": "translate-aligned",
+    "site-pictures": "pnpm -w site-pictures:pull teams",
     "start": "node ../../scripts/dev/run-service.mts teams start:app",
     "start:app": "next start",
     "typecheck": "node ../../scripts/dev/typegen.mts teams && tsrs --noEmit",
@@ -53,7 +54,6 @@
     "@zoonk/e2e": "workspace:*",
     "@zoonk/i18n": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
-    "raw-loader": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

@@ -32,7 +32,7 @@ export async function getPngDataUrl({
   image: Buffer;
   maxEdge?: number;
 }): Promise<string | null> {
-  const { data, error } = await optimizeImage({ format: "png", image, maxEdge, quality: 92 });
+  const { data, error } = await optimizeImage({ format: "png", image, maxEdge });
 
   if (error) {
     logWarning("Share card image couldn't be converted; drawing without it:", error);
