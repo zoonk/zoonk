@@ -13,7 +13,7 @@ import { SCALE, captureLayouts, spreadOnly } from "./capture-layouts.mts";
 const samples = [
   ["goal.plan", 692],
   ["ready.plan", 692],
-  ["lesson", 726],
+  ["lesson", 526],
   ["tutor", 692],
   ["call", 620],
   ["earth", 810],
@@ -32,7 +32,7 @@ function marketScenes(id: StoreMarket): [string, number][] {
     [`ready.${id}`, 692],
     [`exam.${id}`, 961],
     [`retry.${id}`, 961],
-    [`work.${id}`, MARKET_SAMPLES[id].practice ? 790 : 1020],
+    [`work.${id}`, MARKET_SAMPLES[id].practice ? 790 : 884],
   ];
 }
 
@@ -52,12 +52,12 @@ export async function settle(page: Page) {
   await page.waitForTimeout(700);
 }
 
-export async function nameTwoLayers(page: Page) {
+export async function nameLayers(page: Page) {
   const layers = await page.locator("[data-store-scene]").getAttribute("data-layers");
 
   const labels = z
     .array(z.string())
-    .length(2)
+    .length(3)
     .parse(JSON.parse(layers ?? "[]"));
 
   const card = (name: string) => page.getByRole("button", { exact: true, name });
@@ -74,7 +74,7 @@ async function interact(page: Page, name: string) {
   }
 
   if (name === "earth") {
-    await nameTwoLayers(page);
+    await nameLayers(page);
   }
 
   const sql = page.locator("[data-slot=activity-code-editor] textarea");
@@ -83,7 +83,6 @@ async function interact(page: Page, name: string) {
     await sql.fill("SELECT id, price\nFROM orders\nWHERE price > 50;");
     await sql.press("Control+Enter");
     await page.locator("[data-slot=activity-canvas] table").nth(1).waitFor({ timeout: 9000 });
-    await page.locator("[data-slot=question-main-action]:visible").click();
   }
 
   await blurFocus(page);

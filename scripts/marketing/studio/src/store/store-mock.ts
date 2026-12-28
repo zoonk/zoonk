@@ -45,7 +45,7 @@ export function timed({ review, sections }: DemoReviewStory, locale?: SupportedL
       number,
       options:
         index === 0
-          ? [learnerAnswer ?? "20%", correctAnswer ?? "25%", "30%", "35%"]
+          ? [20, 25, 30, 35].map((value) => (learnerAnswer ?? "20%").replace("20", String(value)))
           : [correctAnswer ?? "", "42", "50", "75"],
       question,
       select: null,

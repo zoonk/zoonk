@@ -12,7 +12,8 @@ export function earthStep({ earth: sample }: StoreExamples) {
     check: { explanation: sample.labels.join(" → "), kind: "interaction" },
     fields: {
       pairs: sample.labels.map((label, index) => ({
-        id: `layer-${index}`,
+        // The ids set the cards' order. These put 1, 2 and 3 in order, so a pair's badge has the picture's number.
+        id: `earth-layer-${index}`,
         left: String(index + 1),
         right: label,
       })),

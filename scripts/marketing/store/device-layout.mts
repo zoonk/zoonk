@@ -72,7 +72,7 @@ function studyPlan(
   const art = language
     ? buddy("happy", 360 - size / 2, y - size * 0.87, size, -7)
     : piece("perspective", -100, y - size * 0.74, size, -13) +
-      piece("vaccine", 415, y - size * 0.68, size, 9) +
+      piece("balance", 415, y - size * 0.68, size, 9) +
       buddy("cheer", 360 - size * 0.5, y - size * 0.86, size, 8);
 
   return (
