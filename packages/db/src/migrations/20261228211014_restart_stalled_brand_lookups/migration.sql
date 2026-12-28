@@ -1,1 +1,0 @@
-ALTER TABLE "brand_lookups" ADD COLUMN "started_at" timestamp(3) DEFAULT now() NOT NULL;

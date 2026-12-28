@@ -1,1 +1,0 @@
-ALTER TABLE "profile_roles" ADD COLUMN "refused_organization_ids" uuid[] DEFAULT '{}'::uuid[] NOT NULL;
