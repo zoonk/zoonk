@@ -16,7 +16,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import {
   cefrLevel,
   contentAudience,
@@ -234,7 +234,6 @@ export const items = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({ discrimination: doublePrecision() }),
   },
   (t) => [
     foreignKey({

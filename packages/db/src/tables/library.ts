@@ -15,7 +15,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { courses } from "./courses";
 import {
   contentStage,
@@ -817,7 +817,6 @@ export const lessonIcons = pgTable(
     tags: text().array().notNull().default([]),
     /** 256 px WebP with its sticker border. */
     url: text(),
-    ...unused({ description: text() }),
   },
   (t) => [
     uniqueIndex("lesson_icons_name_key").on(t.name),

@@ -1,0 +1,104 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1cae2449-57b6-41b5-8425-10d75ff77a82",
+  "prevIds": [
+    "6b5dcd94-067e-4e78-bad6-04756b517165",
+    "f80a1d3d-2ae7-463e-b2fa-207f0dc3f62c",
+    "2b14aa21-ab02-42fd-86b4-8a9913ab7d6f",
+    "d454bc72-7310-4a44-a891-0186123d7e7b"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_pages", "question"],
+      "writes": [
+        "s|col|public.brand_pages.question",
+        "n|col|public.brand_pages.question",
+        "e|col|public.brand_pages.question"
+      ],
+      "reads": ["n|tbl|public.brand_pages", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_pages", "explorer"],
+      "writes": [
+        "s|col|public.brand_pages.explorer",
+        "n|col|public.brand_pages.explorer",
+        "e|col|public.brand_pages.explorer"
+      ],
+      "reads": ["n|tbl|public.brand_pages", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_problems", "starter_position"],
+      "writes": [
+        "s|col|public.brand_problems.starter_position",
+        "n|col|public.brand_problems.starter_position",
+        "e|col|public.brand_problems.starter_position"
+      ],
+      "reads": ["n|tbl|public.brand_problems", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "brand_problems", "published_at"],
+      "writes": [
+        "s|col|public.brand_problems.published_at",
+        "n|col|public.brand_problems.published_at",
+        "e|col|public.brand_problems.published_at"
+      ],
+      "reads": ["n|tbl|public.brand_problems", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "attempts", "weekday"],
+      "writes": [
+        "s|col|public.attempts.weekday",
+        "n|col|public.attempts.weekday",
+        "e|col|public.attempts.weekday"
+      ],
+      "reads": ["n|tbl|public.attempts", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "lesson_icons", "description"],
+      "writes": [
+        "s|col|public.lesson_icons.description",
+        "n|col|public.lesson_icons.description",
+        "e|col|public.lesson_icons.description"
+      ],
+      "reads": ["n|tbl|public.lesson_icons", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "items", "discrimination"],
+      "writes": [
+        "s|col|public.items.discrimination",
+        "n|col|public.items.discrimination",
+        "e|col|public.items.discrimination"
+      ],
+      "reads": ["n|tbl|public.items", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "learning_events", "weekday"],
+      "writes": [
+        "s|col|public.learning_events.weekday",
+        "n|col|public.learning_events.weekday",
+        "e|col|public.learning_events.weekday"
+      ],
+      "reads": ["n|tbl|public.learning_events", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_pages\",\"question\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_pages\",\"explorer\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_problems\",\"starter_position\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_problems\",\"published_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"attempts\",\"weekday\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"lesson_icons\",\"description\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"items\",\"discrimination\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"learning_events\",\"weekday\"]" }
+  ]
+}
