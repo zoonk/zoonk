@@ -48,7 +48,8 @@ function readImports(file: string) {
     return { always, lazy: [] };
   }
 
-  const { module, program } = parseSync(file, text);
+  const parsed = parseSync(file, text);
+  const { module } = parsed;
 
   const imported = module.staticImports
     .filter(({ entries }) => entries.length === 0 || entries.some((entry) => !entry.isType))
@@ -63,7 +64,7 @@ function readImports(file: string) {
   const warmed = new Set<number>();
 
   if (module.dynamicImports.length > 0 && text.includes("void ")) {
-    findWarmedImports(program, false, warmed);
+    findWarmedImports(parsed.program, false, warmed);
   }
 
   const lazy = module.dynamicImports.flatMap(({ moduleRequest, start }) => {
