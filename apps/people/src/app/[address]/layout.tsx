@@ -5,8 +5,9 @@ import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import "../globals.css";
 
 /**
- * The folder is `[address]`, never `[host]`: Vercel reads `$host` in a prefetch's path as the request's
- * own host and answers 404, so every tab would load twice.
+ * The folder is `[address]`, never `[host]`: Vercel's router puts the request's own host in place of
+ * `$host` in a prefetch's path and answers 404, so every tab would load twice
+ * (https://github.com/vercel/vercel/issues/17942).
  *
  * Written on its first visit and served from the edge after it, so nothing here reads a request.
  */
