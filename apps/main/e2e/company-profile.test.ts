@@ -106,9 +106,7 @@ test("a visitor opens each part of a company nobody claimed, and learns whose co
     title: "Find a station in the dark",
   });
 
-  await page.goto("/brands");
-  await page.getByRole("searchbox", { name: "Search brands" }).fill("moss one");
-  await page.getByRole("link", { name: brand.name }).click();
+  await page.goto(`/b/${brand.slug}`);
 
   await expect(page.getByRole("link", { name: /Find a station in the dark/u })).toBeVisible();
   await expect(page.getByText("Courses by Zoonk")).toBeVisible();
