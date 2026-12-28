@@ -15,9 +15,9 @@ import {
 } from "./session-preparation";
 
 /**
- * Written past the one being studied. A lesson takes about 2.4 minutes to write and 3.5 to finish
- * (medians, 28 Dec 2026), so two are ready in time, and one further ahead is paid for whether or not
- * the learner gets there.
+ * Written past the one being studied. A lesson took about 2.4 minutes to write, and the lesson after
+ * next was reached in 9 (medians, 28 Dec 2026), so two are ready in time. One further ahead is paid
+ * for whether or not the learner gets there.
  */
 const LESSONS_AHEAD = 2;
 
@@ -49,14 +49,14 @@ function listUnoutlinedSkills(lessons: readonly PathItem[]): string[] {
   );
 }
 
-/** Every lesson start asks for the next ones, so before the first start only two are written. */
+/** The lesson being studied, if any, and the next ones. Every start asks for them again. */
 function listNextLessons(facts: PathFacts): PathItem[] {
-  const isStudying =
-    countStudied(facts.items) > 0 || facts.active.some((block) => block.startedAt !== null);
+  const started = new Set(facts.active.flatMap(({ payload }) => payload.planItemId ?? []));
+  const left = facts.items.filter((item) => isPathLesson(item) && isTodo(item));
+  const ahead = left.filter((item) => !(item.id && started.has(item.id)));
+  const last = ahead[LESSONS_AHEAD - 1];
 
-  return facts.items
-    .filter((item) => isPathLesson(item) && isTodo(item))
-    .slice(0, LESSONS_AHEAD + Number(isStudying));
+  return last ? left.slice(0, left.indexOf(last) + 1) : left;
 }
 
 function isMockAhead({ block, facts }: { block: PathBlock<PathItem>; facts: PathFacts }): boolean {

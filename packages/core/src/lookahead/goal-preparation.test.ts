@@ -16,7 +16,7 @@ function unwrite(lessonIds: string[]) {
 }
 
 describe(listGoalPreparation, () => {
-  it("writes two lessons before the first start, and two past the one being studied after it", async () => {
+  it("writes two lessons past the one being studied, and no more when none is", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, lessons } = await pathGoalFixture({
