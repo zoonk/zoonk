@@ -111,7 +111,7 @@ function RemoveDocument({ document, lessons }: { document: DocumentSummary; less
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} size="bar" variant="outline">
+      <Button aria-haspopup="dialog" onClick={() => setOpen(true)} size="bar" variant="outline">
         {label}
       </Button>
       <ConfirmDialog
