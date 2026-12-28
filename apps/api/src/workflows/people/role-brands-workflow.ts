@@ -68,6 +68,10 @@ async function makeBrandIfFound({ runId, site }: { runId: string; site: Reading[
     result.status === "fulfilled" ? [result.value] : [],
   );
 
+  if (descriptions.length === 0) {
+    throw new Error("No company description completed");
+  }
+
   return saveWebsiteStep({ descriptions, site });
 }
 
