@@ -9,6 +9,7 @@ import { type Account, signInToSchool, signInWithSchoolSession } from "../_test-
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { listChildren } from "../families/list-children";
+import { oweTallies } from "../results/owe-tallies";
 import { seeResults } from "../results/see-results";
 import { seeResultSkills } from "../results/see-skills";
 import { tallyResults } from "../results/tally-results";
@@ -324,10 +325,36 @@ describe("how a grade writes, in Results", () => {
       { gradeKey: "1", isWriting: true, share: null, subjectKey: "portuguese" },
     ]);
 
-    const square = await ready(
-      askSchool(seeResultSkills, { ...asked, gradeKey: "1", subjectKey: "portuguese" }),
-    );
+    const seePoints = async () => {
+      const square = await ready(
+        askSchool(seeResultSkills, { ...asked, gradeKey: "1", subjectKey: "portuguese" }),
+      );
 
-    expect(square.points).toMatchObject([{ levels: [33, 50, 0, 17], name: null, up: 4 }]);
+      return square.points;
+    };
+
+    const stands = [{ levels: [33, 50, 0, 17], name: null, up: 4 }];
+
+    await expect(seePoints()).resolves.toMatchObject(stands);
+
+    // What they did last counts last, whichever was set first.
+    await school.within(async (db) => {
+      const [first, second] = await db.query.assignments.findMany({
+        columns: { createdAt: true, id: true },
+        orderBy: { createdAt: "asc" },
+        where: { classSubjectId },
+      });
+
+      await db
+        .update(tables.assignments)
+        .set({ createdAt: new Date((second?.createdAt.getTime() ?? 0) + DAY) })
+        .where(eq(tables.assignments.id, first?.id ?? ""));
+
+      await oweTallies(db, { assignmentIds: [first?.id ?? ""] });
+    });
+
+    await tallyResults({ rowIds: [classSubjectId], schoolId: school.schoolId });
+
+    await expect(seePoints()).resolves.toMatchObject(stands);
   });
 });

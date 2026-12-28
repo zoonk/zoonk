@@ -37,14 +37,14 @@ export async function countPoints(
       (count(*) FILTER (WHERE stood.level < stood.before))::int
     FROM (
       SELECT read.*,
-        lag(read.level) OVER (PARTITION BY read.person_id, read.key ORDER BY read.created_at, read.id) AS before,
+        lag(read.level) OVER (PARTITION BY read.person_id, read.key ORDER BY read.finished_at, read.id) AS before,
         row_number() OVER (
-          PARTITION BY read.person_id, read.key, read.month ORDER BY read.created_at DESC, read.id DESC
+          PARTITION BY read.person_id, read.key, read.month ORDER BY read.finished_at DESC, read.id DESC
         ) AS place
       FROM (
-        SELECT given.id, given.created_at, point.key, point.steps, own.*
+        SELECT given.id, point.key, point.steps, own.*
         FROM (
-          SELECT given.id, given.created_at, given.content
+          SELECT given.id, given.content
           FROM school_years year
             JOIN school_classes class ON class.year_id = year.id AND class.grade_keys && ${grades}::text[]
             JOIN class_subjects subject ON subject.class_id = class.id AND subject.subject_key = ${subjectKey}
@@ -60,7 +60,8 @@ export async function countPoints(
             WHERE row->>'key' IS NOT NULL
           ) point
           CROSS JOIN LATERAL (
-            SELECT DISTINCT ON (work.person_id) work.person_id, enrollment.grade_key, (said->>'level')::int AS level,
+            SELECT DISTINCT ON (work.person_id) work.person_id, work.finished_at, enrollment.grade_key,
+              (said->>'level')::int AS level,
               date_trunc('month', work.finished_at AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone})::date AS month
             FROM works work
               JOIN enrollments enrollment ON enrollment.id = work.enrollment_id
