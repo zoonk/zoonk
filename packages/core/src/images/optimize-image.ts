@@ -38,8 +38,9 @@ export async function optimizeImage({
         return pipeline.webp({ quality }).toBuffer();
       case "jpeg":
         return pipeline.jpeg({ quality }).toBuffer();
+      // With `quality`, sharp cuts a PNG down to a palette: slow, and it loses colors.
       case "png":
-        return pipeline.png({ quality }).toBuffer();
+        return pipeline.png().toBuffer();
       default:
         return pipeline.webp({ quality }).toBuffer();
     }

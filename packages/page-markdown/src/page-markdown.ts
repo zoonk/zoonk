@@ -20,8 +20,11 @@ export type PublicPage = {
   title: string | null;
 };
 
+/** Half of a page's HTML is Next.js's data for the browser, in scripts. */
+const SCRIPTS = /<script\b.*?<\/script>/gsu;
+
 export function readPublicPage(html: string): PublicPage {
-  const tree = fromHtml(html);
+  const tree = fromHtml(html.replaceAll(SCRIPTS, ""));
   const byTag = (tag: string) => findAll(tree, ({ tagName }) => tagName === tag);
   const metas = byTag("meta");
 
