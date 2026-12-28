@@ -60,7 +60,7 @@ function TestedCard({
     <div
       className={cn(
         SURFACE_CLASS,
-        "flex w-full max-w-80 flex-col gap-6 p-5 text-left lg:max-w-104 lg:gap-7 lg:p-7",
+        "flex w-full max-w-84 flex-col gap-6 p-5 text-left lg:max-w-104 lg:gap-7 lg:p-7",
       )}
     >
       <span className="flex items-center gap-2.5">
