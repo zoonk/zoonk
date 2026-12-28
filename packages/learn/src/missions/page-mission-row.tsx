@@ -6,7 +6,7 @@ import { DrawerContent, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BriefcaseIcon, CameraIcon, type LucideIcon, PenLineIcon } from "lucide-react";
+import { BriefcaseIcon, CameraIcon, type LucideProps, PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ListRow, ListRowContent, ListRowLeading, ListRowTitle } from "../_components/list-group";
 import { useChangeSaveFailed } from "../_components/save-error";
@@ -21,7 +21,7 @@ export type PageMissionLinks = {
   skip: () => Promise<boolean>;
 };
 
-const STEP_ICON: Readonly<Record<PageMissionStepKey, LucideIcon>> = {
+const STEP_ICON: Readonly<Record<PageMissionStepKey, React.ComponentType<LucideProps>>> = {
   line: PenLineIcon,
   photo: CameraIcon,
   publish: SendIcon,
