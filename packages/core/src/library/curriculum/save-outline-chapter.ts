@@ -20,6 +20,7 @@ import {
   type CurriculumScope,
   type GoalSkillRef,
 } from "./curriculum-scope";
+import { releaseFailedChapter } from "./release-failed-chapter";
 import { resolveScopeLessons } from "./resolve-lesson-skills";
 
 export type CourseOutline = Awaited<ReturnType<typeof generateCourseOutline>>["data"];
@@ -314,12 +315,7 @@ export async function saveOutlineChapter(input: ChapterInput): Promise<SavedOutl
 
     return await finishOutlineChapter({ chapterId, kept, lessonIds, plan });
   } catch (error) {
-    await finishLibraryGeneration({
-      id: chapterId,
-      status: "failed",
-      target: "chapterOutline",
-      workflowRunId,
-    });
+    await releaseFailedChapter({ chapterId, courseId: input.courseId, kept, workflowRunId });
 
     throw error;
   }

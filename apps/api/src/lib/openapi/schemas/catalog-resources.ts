@@ -130,7 +130,7 @@ export const courseResourceSchema = z
       .array(z.object({ level: z.enum(CourseLevel), written: z.boolean() }))
       .meta({
         description:
-          "Every level the course covers, in order: a course on the path to mastery covers Beginner to Advanced, and `written` is false for a level with no chapter yet, written as learners reach it; empty until any chapter is written",
+          "Every level the course covers, in order: a course on the path to mastery covers Beginner to Advanced, and `written` is false for a level whose chapters are still being written; empty until any chapter is written",
       }),
     listedAsId: uuidSchema()
       .nullable()

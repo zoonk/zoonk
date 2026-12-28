@@ -96,10 +96,10 @@ describe(courseOutlineWorkflow, () => {
       privateScope(),
     ]);
 
-    await courseChapterFixture({ chapterId: chapter.id, courseId: course.id });
+    await courseChapterFixture({ chapterId: chapter.id, courseId: course.id, level: "overview" });
 
     const run = await start(courseOutlineWorkflow, [
-      { bands: [{ level: "beginner", skills: [] }], courseId: course.id, scope },
+      { bands: [{ level: "overview", skills: [] }], courseId: course.id, scope },
     ]);
 
     await expect(run.returnValue).resolves.toMatchObject({ bandsWritten: 0, status: "written" });

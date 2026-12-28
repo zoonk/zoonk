@@ -19,7 +19,7 @@ import {
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
-import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import {
   brandFixture,
@@ -44,6 +44,7 @@ import { assert, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
+import { courseLevelsWorkflow } from "../courses/course-outline-workflow";
 import { followUpsWorkflow } from "../follow-ups/follow-ups-workflow";
 import { freshnessWorkflow } from "../freshness/freshness-workflow";
 import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
@@ -634,6 +635,17 @@ describe(dailySweepsWorkflow, () => {
       .filter((id) => [recent.lesson.id, older.lesson.id, unplayed.lesson.id].includes(id));
 
     expect(started).toStrictEqual([recent.lesson.id, older.lesson.id, unplayed.lesson.id]);
+  });
+
+  it("starts one run for a course people can open with a level left to write", async () => {
+    const { id: organizationId } = await aiOrganizationFixture();
+    const course = await courseFixture({ isPublished: true, organizationId, runId: null });
+
+    await dailySweepsWorkflow(scheduledRun());
+
+    expect(start).toHaveBeenCalledWith(courseLevelsWorkflow, [{ courseId: course.id }], {
+      hook: { token: `course-levels:${course.id}` },
+    });
   });
 
   it("starts one repair for a lesson an old writer finishes after migration", async () => {

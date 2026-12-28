@@ -7,6 +7,7 @@ import { listExamPageSubjects } from "../../exams/page/exam-page-subjects";
 import { uploadOptimizedImage } from "../../images/upload-optimized-image";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { isBlank } from "../media/_utils/draw-image";
+import { hasLegacyIcon } from "./legacy-details";
 
 type IconAnalytics = CourseIconParams["analytics"];
 
@@ -19,6 +20,10 @@ function toIconProvenanceData(provenance: LibraryProvenance) {
     iconPromptVersion: provenance.promptVersion,
     iconRunId: provenance.runId,
   };
+}
+
+function needsIcon(course: Course): boolean {
+  return !course.imageUrl || hasLegacyIcon(course);
 }
 
 /**
@@ -44,7 +49,7 @@ export async function drawCourseIcon({
 }): Promise<DrawnIcon | null> {
   const course = await db.query.courses.findFirst({ where: { id: courseId } });
 
-  if (!course || course.imageUrl || course.visibility !== "public" || course.targetLanguage) {
+  if (!course || !needsIcon(course) || course.visibility !== "public" || course.targetLanguage) {
     return null;
   }
 
@@ -73,7 +78,7 @@ export async function saveCourseIcon({
 }): Promise<string | null> {
   const course = await db.query.courses.findFirst({ where: { id: courseId } });
 
-  if (!course || course.imageUrl || !icon) {
+  if (!course || !needsIcon(course) || !icon) {
     return course?.imageUrl ?? null;
   }
 
@@ -85,7 +90,12 @@ export async function saveCourseIcon({
   await db
     .update(tables.courses)
     .set({ imageUrl: url, ...toIconProvenanceData(icon.provenance) })
-    .where(matching.courses({ id: courseId, imageUrl: { isNull: true } }));
+    .where(
+      matching.courses({
+        id: courseId,
+        imageUrl: course.imageUrl === null ? { isNull: true } : course.imageUrl,
+      }),
+    );
 
   revalidateCourseContent([getCourseCacheTag(courseId), COURSE_LIST_CACHE_TAG]);
 

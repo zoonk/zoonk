@@ -84,7 +84,7 @@ export async function makeCoursePage({
 
     // oxlint-disable-next-line no-await-in-loop -- Each level is outlined after the one before it.
     const outline = await start(courseOutlineWorkflow, [
-      { background: true, bands, courseId, scope },
+      { ahead: true, background: true, bands, courseId, scope },
     ]);
 
     // oxlint-disable-next-line no-await-in-loop -- The next level reads the chapters this one saved.
