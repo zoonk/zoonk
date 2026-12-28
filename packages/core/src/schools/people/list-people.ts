@@ -9,6 +9,7 @@ import { toNumberKey } from "../imports/compare-people";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { JOB_COLUMNS, jobSchema, nameJobs } from "../roles/jobs";
 import { liveRole } from "../roles/role-rules";
+import { findSchoolPlace } from "../schools/school-place";
 
 const PAGE = 60;
 const MAX_QUERY = 80;
@@ -26,8 +27,8 @@ export function toShownName({ calledName, familyName, givenName }: Named): strin
 const personSchema = z.object({
   /** A student's class, or a parent's children. */
   about: z.array(z.string()),
-  /** A student's first adult. */
-  family: z.string().nullable(),
+  /** A student's adults, the first one added first. */
+  family: z.array(z.string()),
   /** Whether one of the staff has got in. */
   hasLogin: z.boolean(),
   id: z.string(),
@@ -95,6 +96,16 @@ export const listPeople = defineSchoolList({
     const staff = { ...found, roles: liveRole(now) };
     const parents = { adult: { ...hasWords(query), ...isOne }, child: isOne };
     const { guardians, schoolPeople } = tables;
+    const [school] = schools;
+
+    // The order its classes' lists go by, so a name is where they'd look for it.
+    const isByLastName = school !== undefined && findSchoolPlace(school).rollOrder === "last-name";
+
+    const inOrder = (row: Pick<typeof schoolPeople, "familyName" | "id" | "searchName">) => [
+      ...(isByLastName ? [asc(row.familyName)] : []),
+      asc(row.searchName),
+      asc(row.id),
+    ];
 
     // The page itself, unless it's of families: the counts don't need it, so they share its trip.
     const [families, staffCount, studentCount, people] = await Promise.all([
@@ -107,15 +118,10 @@ export const listPeople = defineSchoolList({
             ...NAMES,
             limit: PAGE,
             offset: skip,
-            orderBy: (row) => [asc(row.searchName), asc(row.id)],
+            orderBy: kind === "staff" ? (row) => [asc(row.searchName), asc(row.id)] : inOrder,
             where: kind === "staff" ? staff : students,
             with: {
-              adults: {
-                columns: {},
-                limit: 1,
-                orderBy: { createdAt: "asc" },
-                with: { adult: NAMES },
-              },
+              adults: { columns: {}, orderBy: { createdAt: "asc" }, with: { adult: NAMES } },
               enrollments: {
                 columns: { number: true },
                 orderBy: (row) => [asc(row.kind), asc(row.startsOn)],
@@ -144,7 +150,7 @@ export const listPeople = defineSchoolList({
         )
         .innerJoin(schoolPeople, eq(schoolPeople.id, guardians.adultId))
         .groupBy(schoolPeople.id)
-        .orderBy(asc(schoolPeople.searchName), asc(schoolPeople.id))
+        .orderBy(...inOrder(schoolPeople))
         .limit(PAGE)
         .offset(skip);
 
@@ -161,7 +167,7 @@ export const listPeople = defineSchoolList({
           about: links
             .filter(({ adultId }) => adultId === adult.id)
             .map(({ child }) => toShownName(child)),
-          family: null,
+          family: [],
           hasLogin: false,
           id: adult.id,
           jobs: [],
@@ -170,8 +176,6 @@ export const listPeople = defineSchoolList({
         })),
       };
     }
-
-    const [school] = schools;
 
     const jobs = school
       ? nameJobs(
@@ -185,7 +189,7 @@ export const listPeople = defineSchoolList({
       hasMore,
       people: people.map(({ adults, enrollments, logins, roles: _roles, ...person }) => ({
         about: kind === "staff" ? [] : enrollments.map(({ schoolClass }) => schoolClass.name),
-        family: adults[0] ? toShownName(adults[0].adult) : null,
+        family: adults.map(({ adult }) => toShownName(adult)),
         hasLogin: logins.length > 0,
         id: person.id,
         jobs: (kind === "staff" && jobs?.get(person.id)) || [],

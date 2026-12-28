@@ -4,19 +4,17 @@ import {
   getQuestions,
 } from "@zoonk/core/schools/families/get-family";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { getExtracted } from "next-intl/server";
+import { ChildParts } from "./child-parts";
 import { ChildSection } from "./child-section";
 import { MeetingsTogether } from "./meetings-together";
 import { QuestionCard } from "./question-card";
 
 /**
- * A family's Today: what needs an answer, then each child, from every school they go to. Someone who also
- * works at a school finds it under their own day.
+ * A family's Today: what needs an answer, then each child, from every school they go to. A parent with one child has all
+ * there is about them right here, and someone who also works at a school finds each under their own day.
  */
 export async function FamilyDay({ isOnly }: { isOnly: boolean }) {
-  const [t, mine, children, questions, meetings] = await Promise.all([
-    getExtracted(),
+  const [mine, children, questions, meetings] = await Promise.all([
     getMySchools(),
     getChildren(),
     getQuestions(),
@@ -41,23 +39,18 @@ export async function FamilyDay({ isOnly }: { isOnly: boolean }) {
       {[...Map.groupBy(together, ({ schoolId }) => schoolId)].map(([id, picks]) => (
         <MeetingsTogether key={id} picks={picks} />
       ))}
-      {isOnly && asked.length === 0 && together.length === 0 && (
-        <p className="flex items-center gap-2.5 text-lg">
-          <DoneMark className="size-6" />
-          {t({
-            description: "A family's page, when no school asks them anything.",
-            message: "Nothing to do today",
-          })}
-        </p>
-      )}
-      {children.data.map((child) => (
-        <ChildSection
-          child={child}
-          key={child.id}
-          school={schools.get(child.schoolId)}
-          timeZone={schools.get(child.schoolId)?.timeZone ?? "UTC"}
-        />
-      ))}
+      {children.data.map((child) => {
+        const school = schools.get(child.schoolId);
+        const timeZone = school?.timeZone ?? "UTC";
+
+        return (
+          <ChildSection child={child} key={child.id} school={school} timeZone={timeZone}>
+            {isOnly && children.data.length === 1 && (
+              <ChildParts child={child} timeZone={timeZone} />
+            )}
+          </ChildSection>
+        );
+      })}
     </div>
   );
 }

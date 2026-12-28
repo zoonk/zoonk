@@ -9,7 +9,8 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { saveRole, seeRoles } from "../roles/school-roles";
 import { giveRole } from "../roles/staff-roles";
-import { inviteFamilies, inviteStaff, seeFamiliesToInvite, seeStaffToInvite } from "./invite";
+import { seeClassFamilies } from "./class-families";
+import { inviteFamilies, inviteStaff, seeStaffToInvite } from "./invite";
 import { joinSchool, seeInvitation } from "./join-school";
 
 const DAY_MS = 86_400_000;
@@ -167,10 +168,13 @@ describe("an invitation", () => {
     const parentId = parent?.id ?? "";
 
     const letters = await world.as("office", async () => {
-      const seen = await askSchool(seeFamiliesToInvite, { classId });
+      const seen = await askSchool(seeClassFamilies, { classId });
+      const ava = seen.status === "ready" && seen.data.find(({ name }) => name === "Ava Moss");
 
-      expect(seen).toMatchObject({
-        data: [{ children: [{ name: "Ava Moss", relation: "mother" }], personId: parentId }],
+      expect(ava).toMatchObject({
+        adults: expect.arrayContaining([
+          expect.objectContaining({ isIn: false, personId: parentId, relation: "mother" }),
+        ]),
       });
 
       return changeSchool(inviteFamilies, { classId, isNew: false, personIds: [parentId] });

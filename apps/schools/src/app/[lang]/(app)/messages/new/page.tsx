@@ -1,13 +1,15 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { NewMessage } from "@/components/messages/new-message";
+import { NobodyToWrite } from "@/components/messages/nobody-to-write";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getStudentPath } from "@/lib/school-paths";
 import { getRecipients } from "@zoonk/core/schools/messages/get-messages";
 import { getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
+import { getExtracted, getFormatter } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -21,9 +23,11 @@ export async function generateMetadata(): Promise<Metadata> {
 const toOne = (value: string | string[] | undefined) =>
   typeof value === "string" && isUuid(value) ? value : null;
 
+/** Every way in names whom it's for: one family by its adults' names, a class, or the whole school. */
 async function Writing({ searchParams }: Pick<Props, "searchParams">) {
-  const [t, { class: asked, for: forPerson, school, welcome }, mine] = await Promise.all([
+  const [t, format, { class: asked, for: forPerson, school, welcome }, mine] = await Promise.all([
     getExtracted(),
+    getFormatter(),
     searchParams,
     getMySchools(),
   ]);
@@ -31,43 +35,86 @@ async function Writing({ searchParams }: Pick<Props, "searchParams">) {
   const classId = toOne(asked);
   const schoolId = toOne(school);
 
+  const page = {
+    back: { href: "/messages", label: t("Messages") },
+    className: "gap-8",
+    measure: "column" as const,
+    title: t({ description: "[button] Writes to families.", message: "New message" }),
+  };
+
   if (!mine) {
-    return <SignInGate next="/messages" />;
+    return (
+      <PlaceChildPage {...page}>
+        <SignInGate next="/messages" />
+      </PlaceChildPage>
+    );
   }
 
-  if (classId) {
-    const recipients = readyOrMissing(await getRecipients({ classId }));
+  if (!classId) {
+    const areas = schoolId ? await getMyAreas({ schoolId }) : {};
 
-    const forPersonId = toOne(forPerson) ?? undefined;
-    const newcomer = recipients.students.find(({ personId }) => personId === forPersonId);
+    return schoolId && areas.messages === "change" ? (
+      <PlaceChildPage {...page}>
+        <NewMessage classId={null} recipients={null} schoolId={schoolId} />
+      </PlaceChildPage>
+    ) : (
+      notFound()
+    );
+  }
+
+  const recipients = readyOrMissing(await getRecipients({ classId }));
+  const forPersonId = toOne(forPerson);
+
+  if (!forPersonId) {
+    return (
+      <PlaceChildPage {...page}>
+        <NewMessage classId={classId} recipients={recipients} schoolId={recipients.schoolId} />
+      </PlaceChildPage>
+    );
+  }
+
+  // Somebody who left the class since has their family's talk, and nothing new to get from it.
+  const student =
+    recipients.students.find(({ personId }) => personId === forPersonId) ?? notFound();
+
+  const { className } = recipients;
+  const back = { href: getStudentPath(forPersonId), label: student.name };
+
+  if (student.adults.length === 0) {
+    const areas = await getMyAreas({ schoolId: recipients.schoolId });
 
     return (
+      <PlaceChildPage {...page} back={back} subtitle={className} title={student.name}>
+        <NobodyToWrite canAdd={areas.contacts === "change"} />
+      </PlaceChildPage>
+    );
+  }
+
+  return (
+    <PlaceChildPage
+      {...page}
+      back={back}
+      subtitle={`${student.name} · ${className}`}
+      title={format.list(student.adults)}
+    >
       <NewMessage
         classId={classId}
         forPersonId={forPersonId}
         recipients={recipients}
         schoolId={recipients.schoolId}
         startsWith={
-          welcome && newcomer
+          welcome
             ? t({
                 description:
                   "A message a school may send the family of a new student. {name} is the student and {className} the class.",
                 message:
                   "Welcome! {name} is in {className} from now on. Write to me here whenever you need to.",
-                values: { className: recipients.className, name: newcomer.name },
+                values: { className, name: student.name },
               })
             : undefined
         }
       />
-    );
-  }
-
-  const areas = schoolId ? await getMyAreas({ schoolId }) : {};
-
-  return schoolId && areas.messages === "change" ? (
-    <NewMessage classId={null} recipients={null} schoolId={schoolId} />
-  ) : (
-    notFound()
+    </PlaceChildPage>
   );
 }
 
@@ -75,22 +122,22 @@ export default async function NewMessagePage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: "/messages", label: t("Messages") }}
-      className="gap-8"
-      measure="column"
-      title={t({ description: "[button] Writes to families.", message: "New message" })}
-    >
-      <Suspense
-        fallback={
+    <Suspense
+      fallback={
+        <PlaceChildPage
+          back={{ href: "/messages", label: t("Messages") }}
+          className="gap-8"
+          measure="column"
+          title={<PendingTitle />}
+        >
           <div aria-hidden="true" className="flex flex-col gap-6">
             <Skeleton className="h-10 w-72 max-w-full rounded-lg" />
             <Skeleton className="h-36 rounded-2xl" />
           </div>
-        }
-      >
-        <Writing searchParams={searchParams} />
-      </Suspense>
-    </PlaceChildPage>
+        </PlaceChildPage>
+      }
+    >
+      <Writing searchParams={searchParams} />
+    </Suspense>
   );
 }

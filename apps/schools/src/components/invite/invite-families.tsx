@@ -1,81 +1,62 @@
 "use client";
 
-import { useRelationName } from "@/components/people/role-name";
+import { AddAdult } from "@/components/people/add-adult";
+import { AddContact } from "@/components/people/contact-rows";
 import { inviteFamiliesAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
-import { type seeFamiliesToInvite } from "@zoonk/core/schools/invitations/invite";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type CardSchool, type CardToPrint } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { PrinterIcon } from "lucide-react";
+import { PlusIcon, PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type z } from "zod";
+import {
+  type Adult,
+  AdultRow,
+  HandOver,
+  Invited,
+  type Student,
+  WhoIsIn,
+  WithoutAdult,
+  listAdults,
+} from "./family-rows";
 import { CardsToPrint } from "./invitation-cards";
 import { toInvitationCard } from "./invite-staff";
 
-type Family = z.output<typeof seeFamiliesToInvite.output>[number];
-
-function FamilyRow({
-  children: action,
-  family: { children, name, until },
-}: {
-  /** What this one alone needs. */
-  children?: React.ReactNode;
-  family: Family;
-}) {
-  const t = useExtracted();
-  const nameRelation = useRelationName();
-  const formatDay = useFormatMomentDate();
-
-  return (
-    <ListRow className="items-center">
-      <ListRowContent className="py-2.5">
-        <ListRowTitle>{name}</ListRowTitle>
-        <ListRowDescription>
-          {children.map((child) => `${child.name} · ${nameRelation(child.relation)}`).join(", ")}
-        </ListRowDescription>
-      </ListRowContent>
-      {until && (
-        <ListRowTrailing>{t("Invited until {day}", { day: formatDay(until) })}</ListRowTrailing>
-      )}
-      {action}
-    </ListRow>
-  );
-}
-
-/** A slip for each adult of a class to take home in a child's bag. */
+/** Everybody's family in one class: whom the school has nobody for, who still has no code, and who got in. */
 export function InviteFamilies({
   classId,
   className,
-  families,
   school,
+  students,
 }: {
   classId: string;
   className: string;
-  families: readonly Family[];
   school: CardSchool;
+  students: readonly Student[];
 }) {
   const t = useExtracted();
   const { change, pending } = useChange();
   const locale = useAppLocale();
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
 
-  const toTakeHome = families.filter(({ goesHome }) => goesHome);
-  const toHandOver = families.filter(({ goesHome }) => !goesHome);
+  const [adding, setAdding] = useState<{
+    name: string;
+    personId: string;
+    to: "adult" | "child";
+  } | null>(null);
 
-  const print = (people: readonly Family[], inPerson = false) =>
+  const alone = students.filter(({ adults }) => adults.length === 0);
+  const entered = students.filter(({ adults }) => adults.some(({ isIn }) => isIn));
+  const out = listAdults(students).filter(({ isIn }) => !isIn);
+  const toTakeHome = out.filter(({ goesHome, isStaff, until }) => goesHome && !isStaff && !until);
+  const toHandOver = out.filter(({ goesHome, isStaff, until }) => !goesHome && !isStaff && !until);
+  const invited = out.filter(({ until }) => until);
+
+  const print = (people: readonly Adult[], inPerson = false) =>
     change(
       () =>
         inviteFamiliesAction({
@@ -85,9 +66,9 @@ export function InviteFamilies({
           personIds: people.map(({ personId }) => personId),
         }),
       {
-        onDone: ({ invited }) => {
+        onDone: ({ invited: made }) => {
           setPrinting(
-            invited.map(({ children, ...invitation }) =>
+            made.map(({ children, ...invitation }) =>
               toInvitationCard({ ...invitation, detail: children[0]?.name, locale }),
             ),
           );
@@ -95,49 +76,82 @@ export function InviteFamilies({
       },
     );
 
+  const addContact = ({ hasContact, name, personId }: Adult) =>
+    !hasContact && (
+      <Button
+        aria-label={t("Add a phone or email for {name}", { name })}
+        edge="end"
+        icon={<PlusIcon aria-hidden="true" />}
+        onClick={() => setAdding({ name, personId, to: "adult" })}
+        size="sm"
+        variant="ghost"
+      >
+        {t("Phone or email")}
+      </Button>
+    );
+
   return (
     <>
+      <WhoIsIn all={students.length} count={entered.length} />
       {toTakeHome.length > 0 && (
-        <ListGroup>
-          {toTakeHome.map((family) => (
-            <FamilyRow family={family} key={family.personId} />
-          ))}
-        </ListGroup>
-      )}
-      {toHandOver.length > 0 && (
         <PageSection>
-          <PageSectionTitle>{t("Hand these over in person")}</PageSectionTitle>
+          <PageSectionTitle>{t("Not invited yet")}</PageSectionTitle>
           <ListGroup>
-            {toHandOver.map((family) => (
-              <FamilyRow family={family} key={family.personId}>
-                <Button
-                  aria-label={t("Print the code for {name}", { name: family.name })}
-                  disabled={pending}
-                  onClick={() => print([family], true)}
-                  size="icon-lg"
-                  variant="ghost"
-                >
-                  <PrinterIcon aria-hidden="true" />
-                </Button>
-              </FamilyRow>
+            {toTakeHome.map((adult) => (
+              <AdultRow adult={adult} key={adult.personId}>
+                {addContact(adult)}
+              </AdultRow>
             ))}
           </ListGroup>
         </PageSection>
       )}
-      <BottomBar>
-        <BottomBarActions>
-          <Button
-            busy={pending}
-            icon={<PrinterIcon aria-hidden="true" />}
-            disabled={toTakeHome.length === 0}
-            onClick={() => print(toTakeHome)}
-            size="lg"
-            type="button"
-          >
-            {t("Print their codes")}
-          </Button>
-        </BottomBarActions>
-      </BottomBar>
+      {toHandOver.length > 0 && (
+        <HandOver
+          adults={toHandOver}
+          contactOf={addContact}
+          disabled={pending}
+          onPrint={(adult) => print([adult], true)}
+        />
+      )}
+      {alone.length > 0 && (
+        <WithoutAdult
+          onAdd={({ name, personId }) => setAdding({ name, personId, to: "child" })}
+          students={alone}
+        />
+      )}
+      {invited.length > 0 && (
+        <Invited
+          adults={invited}
+          disabled={pending}
+          onPrint={(adult) => print([adult], !adult.goesHome)}
+        />
+      )}
+      {toTakeHome.length > 0 && (
+        <BottomBar>
+          <BottomBarActions>
+            <Button
+              busy={pending}
+              icon={<PrinterIcon aria-hidden="true" />}
+              onClick={() => print(toTakeHome)}
+              size="lg"
+              type="button"
+            >
+              {t("Print their codes")}
+            </Button>
+          </BottomBarActions>
+        </BottomBar>
+      )}
+      {adding?.to === "child" && (
+        <AddAdult
+          hasContact
+          name={adding.name}
+          onClose={() => setAdding(null)}
+          personId={adding.personId}
+        />
+      )}
+      {adding?.to === "adult" && (
+        <AddContact onClose={() => setAdding(null)} personId={adding.personId} />
+      )}
       <CardsToPrint
         cards={printing}
         onDone={() => setPrinting(null)}

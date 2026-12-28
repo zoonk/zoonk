@@ -1,11 +1,11 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { OfficialPaper } from "@/components/family/official-paper";
 import { getReportPath } from "@/lib/family-paths";
+import { mustBeId } from "@/lib/must-be-id";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -21,9 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Paper({ params }: Pick<Props, "params">) {
   const { personId } = await params;
 
-  if (!isUuid(personId)) {
-    notFound();
-  }
+  mustBeId(personId);
 
   const answer = await getSharedMarks({ personId });
 

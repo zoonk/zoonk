@@ -144,7 +144,10 @@ function OpenedLink({ link }: { link: string }) {
             onAnswered={read}
             onOpen={() => setGoingTo(message.reportOf ? getReportPath(message.reportOf) : "/today")}
           />
-          <div className="flex flex-col items-start gap-1 border-t pt-5">
+          <div
+            className="flex flex-col items-start gap-1 border-t pt-5"
+            dir={getTextDirection(message.language)}
+          >
             <Button edge="start" onClick={() => setGoingTo("/today")} size="lg" variant="ghost">
               <span dir={getTextDirection(message.language)} lang={message.language}>
                 {message.ours.allChildren}

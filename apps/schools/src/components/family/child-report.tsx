@@ -2,7 +2,6 @@
 
 import { type getReport } from "@zoonk/core/schools/families/get-family";
 import { pickScale } from "@zoonk/core/schools/marks/kind-scale";
-import { saysYear } from "@zoonk/core/schools/marks/report-card";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { isMarked, toShare } from "@zoonk/core/schools/places/scale-values";
@@ -34,6 +33,7 @@ import { FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ResultText, useMarkText } from "../marks/mark-text";
 import { MyYear } from "../marks/my-year";
+import { TermHeading, TermMarks } from "../marks/term-marks";
 import { SkillLine } from "../tests/skill-heading";
 import { ReadAloudButton } from "./read-aloud-button";
 import { SubjectName } from "./report-lines";
@@ -165,16 +165,19 @@ function TestRow({ test: { outOf, points, skills, title } }: { test: Report["tes
 
 /** How a child is doing, for a tired parent to read or hear: the newest term, and the paper. */
 export function ChildReport({
-  backTo,
+  back,
   name,
   personId,
   report,
+  school,
   wordsHere,
 }: {
-  backTo: string;
+  back: { href: string; label: string };
   name: string;
   personId: string;
   report: Report;
+  /** Which school it's from. */
+  school: React.ReactNode;
   /** What marks and terms are called, in the reader's language. */
   wordsHere: Words | null;
 }) {
@@ -185,7 +188,7 @@ export function ChildReport({
     atHome,
     paper: { languages, students, subjects: taught, words },
     scale,
-    terms: [term],
+    terms: [term, ...earlier],
     tests,
   } = report;
 
@@ -204,9 +207,10 @@ export function ChildReport({
           />
         )
       }
-      back={{ href: backTo, label: name }}
+      back={back}
       className="gap-10"
       measure="column"
+      subtitle={school}
       title={t({
         description: "The title of a family's page with how their child is doing at school.",
         message: "How {name} is doing",
@@ -222,10 +226,8 @@ export function ChildReport({
       />
       {term && (
         <PageSection>
-          {students.some((student) => saysYear(student)) && (
-            <PageSectionTitle>{nameOf(term.name)}</PageSectionTitle>
-          )}
-          <ul className="flex flex-col gap-8">
+          <TermHeading shared={report} term={term} words={wordsHere ?? words} />
+          <ul className="flex flex-col gap-8 pt-2">
             {subjects.map((subject) => (
               <SubjectReport
                 key={subject.id}
@@ -251,6 +253,9 @@ export function ChildReport({
           </div>
         </PageSection>
       )}
+      {earlier.map((one) => (
+        <TermMarks key={one.key} shared={report} term={one} words={null} />
+      ))}
       {tests.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Tests")}</PageSectionTitle>

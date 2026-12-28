@@ -1,6 +1,7 @@
 "use client";
 
 import { useRoleName } from "@/components/people/role-name";
+import { pickByChild } from "@/lib/pick-by-child";
 import { switchSchoolAction } from "@/lib/switch-school-action";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -31,8 +32,12 @@ type MenuSchool = {
   roles: { name: string | null; role: string }[];
 };
 
+type ShownSchool = Pick<MenuSchool, "color" | "crestUrl" | "id" | "name">;
+
 type Props = {
-  current: Pick<MenuSchool, "color" | "crestUrl" | "id" | "name">;
+  /** Where a child studies, by child, when it isn't the one that's open. */
+  childSchools: Partial<Record<string, ShownSchool>>;
+  current: ShownSchool;
   /** False for a family's phone, which joins by what the school sends it. */
   hasAccount: boolean;
   /** A school opened here would be on its own, and a town's office wants one in the town, which our team adds. */
@@ -62,7 +67,8 @@ function SchoolOption({ school }: { school: MenuSchool }) {
 }
 
 function Menu({
-  current,
+  childSchools,
+  current: opened,
   hasAccount,
   isTown,
   pathname,
@@ -72,6 +78,7 @@ function Menu({
   const router = useRouter();
   const onFailed = useChangeSaveFailed();
   const [isSwitching, startTransition] = useTransition();
+  const current = pickByChild(pathname, childSchools) ?? opened;
 
   function open(schoolId: string) {
     if (schoolId === current.id) {

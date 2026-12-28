@@ -1,23 +1,33 @@
 import { canOpenSettings, canSearch } from "@/lib/can-open";
+import { getChildSchools } from "@/lib/child-schools";
 import { getCurrentSchool } from "@/lib/current-school";
 import { listTrainingCourses } from "@zoonk/core/courses/training-courses";
 import { getAlarms } from "@zoonk/core/schools/absences/get-absences";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
-import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Suspense } from "react";
 import { AlarmBar } from "../absences/alarm-bar";
 import { SchoolSearch } from "../search/school-search";
 import { SearchButton } from "../search/search-button";
+import { OwnSchoolOnly } from "./own-school-only";
 import { SchoolSideAccount } from "./school-account";
 import { SchoolIdentity } from "./school-identity";
 import { type SchoolMenu, SchoolSideNavigation, SchoolTabBar } from "./school-navigation";
 import { SettingsSideLink } from "./settings-link";
 
 async function Settings() {
-  const current = await getCurrentSchool();
-  return current && canOpenSettings(current.areas) && <SettingsSideLink />;
+  const [current, childSchools] = await Promise.all([getCurrentSchool(), getChildSchools()]);
+
+  return (
+    current &&
+    canOpenSettings(current.areas) && (
+      <OwnSchoolOnly childIds={Object.keys(childSchools)}>
+        <SettingsSideLink />
+      </OwnSchoolOnly>
+    )
+  );
 }
 
 async function readMyMarks(schoolId: string): Promise<string | undefined> {
@@ -45,13 +55,49 @@ async function getMenu(): Promise<SchoolMenu> {
   };
 }
 
+/** What this person may open at each school a child of theirs goes to, for that child's pages. */
+async function getChildMenus(): Promise<Record<string, SchoolMenu>> {
+  const childSchools = await getChildSchools();
+
+  return Object.fromEntries(
+    await Promise.all(
+      Object.entries(childSchools).map(async ([childId, { hasLessons, id, kind }]) => {
+        const areas = await getMyAreas({ schoolId: id });
+
+        const menu: SchoolMenu = {
+          areas,
+          hasLessons,
+          hasMessages: true,
+          hasResults: areas.results !== undefined,
+          isTown: kind === "network",
+        };
+
+        return [childId, menu] as const;
+      }),
+    ),
+  );
+}
+
 async function Navigation({ at }: { at: "side" | "tabs" }) {
-  const menu = await getMenu();
-  return at === "side" ? <SchoolSideNavigation {...menu} /> : <SchoolTabBar {...menu} />;
+  const [menu, byChild] = await Promise.all([getMenu(), getChildMenus()]);
+
+  return at === "side" ? (
+    <SchoolSideNavigation {...menu} byChild={byChild} />
+  ) : (
+    <SchoolTabBar {...menu} byChild={byChild} />
+  );
 }
 
 async function SideSearch() {
-  return canSearch(await getMenu()) && <SearchButton />;
+  const [menu, childSchools] = await Promise.all([getMenu(), getChildSchools()]);
+
+  return (
+    canSearch(menu) && (
+      <OwnSchoolOnly childIds={Object.keys(childSchools)}>
+        <SearchButton />
+      </OwnSchoolOnly>
+    )
+  );
 }
 
 async function Search() {

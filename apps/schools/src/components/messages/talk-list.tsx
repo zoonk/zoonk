@@ -6,16 +6,16 @@ import {
   CURRENT_ROW_CLASS,
   ListGroup,
   ListRowContent,
-  ListRowDescription,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { UsersIcon } from "lucide-react";
-import { getExtracted, getFormatter } from "next-intl/server";
+import { getFormatter } from "next-intl/server";
 import { Face } from "../class/face";
 import { AudienceName } from "./audience-name";
+import { LastWhen, LastWords } from "./last-said";
 
 /** The other person, a class for a message to many, or the school when it wrote itself. */
 function Who({
@@ -45,7 +45,7 @@ function Who({
   );
 }
 
-/** Everyone this person is writing with, the last one first. A dot is something they haven't read. */
+/** Everyone this person is writing with, the last one first: what was said last, by whom and when. */
 export async function TalkList({
   currentId,
   schools,
@@ -56,12 +56,13 @@ export async function TalkList({
   schools: readonly MySchool[];
   talks: readonly ListedTalk[];
 }) {
-  const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
+  const format = await getFormatter();
   const isSeveral = new Set(talks.map(({ schoolId }) => schoolId)).size > 1;
 
   return (
     <ListGroup>
-      {talks.map(({ audience, children, id, initials, isNew, language, name, schoolId, words }) => {
+      {talks.map((talk) => {
+        const { at, audience, children, id, isMine, isNew, language, name, schoolId, words } = talk;
         const school = schools.find((one) => one.id === schoolId);
 
         return (
@@ -72,7 +73,7 @@ export async function TalkList({
             key={id}
           >
             <ListRowLeading>
-              <Who initials={initials} isToMany={audience !== null} school={school} />
+              <Who initials={talk.initials} isToMany={audience !== null} school={school} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>
@@ -83,19 +84,15 @@ export async function TalkList({
                   </span>
                 )}
               </ListRowTitle>
-              <ListRowDescription className="line-clamp-1" lang={language}>
-                {words}
-              </ListRowDescription>
-              {isSeveral && name && <SchoolLine school={school} />}
+              <LastWords
+                isMine={isMine && !audience}
+                isNew={isNew}
+                language={language}
+                words={words}
+              />
+              {isSeveral && <SchoolLine isInRow school={school} />}
             </ListRowContent>
-            {isNew && (
-              <span className="flex self-center">
-                <span aria-hidden="true" className="bg-foreground size-2.5 rounded-full" />
-                <span className="sr-only">
-                  {t({ description: "A message nobody read yet.", message: "New" })}
-                </span>
-              </span>
-            )}
+            <LastWhen at={at} isNew={isNew} timeZone={school?.timeZone ?? "UTC"} />
           </ListRowLink>
         );
       })}

@@ -1497,6 +1497,10 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "Saltado"
 
+msgctxt "QcJRai"
+msgid "Write to a teacher"
+msgstr "Escribir a un docente"
+
 #. An answer with no language errors
 msgctxt "QhYiRa"
 msgid "0 errors"
@@ -1633,6 +1637,11 @@ msgstr "Recién terminé {arg1} en Zoonk: {arg2}."
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** de {arg2} disponibles"
+
+#. A family's page, when no school asks them anything.
+msgctxt "TZ5-_r"
+msgid "Nothing to do today"
+msgstr "Nada que hacer hoy"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.

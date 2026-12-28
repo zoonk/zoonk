@@ -1,13 +1,6 @@
 "use client";
 
-import { FormSheet } from "@/components/app/form-sheet";
-import { TextField } from "@/components/app/text-field";
-import {
-  addGuardianAction,
-  changeCustodyAction,
-  openCustodyAction,
-  removeGuardianAction,
-} from "@/lib/people-actions";
+import { changeCustodyAction, openCustodyAction, removeGuardianAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
 import { type seeCustody } from "@zoonk/core/schools/people/family";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
@@ -20,9 +13,10 @@ import { LockIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { type z } from "zod";
+import { NobodyToWrite } from "../messages/nobody-to-write";
 import { useSecondStep } from "../second-step/second-step-provider";
+import { AddAdult } from "./add-adult";
 import { type SeenContacts } from "./contact-rows";
-import { NameFields } from "./name-fields";
 import { RelativeRow } from "./relative-row";
 import { useRelationName } from "./role-name";
 import { usePersonReasons } from "./use-person-reasons";
@@ -110,70 +104,6 @@ function CustodyRows({
   );
 }
 
-function AddAdult({
-  onClose,
-  open,
-  personId,
-}: {
-  onClose: () => void;
-  open: boolean;
-  personId: string;
-}) {
-  const t = useExtracted();
-  const { change, pending } = useChange(usePersonReasons());
-  const [givenName, setGivenName] = useState("");
-  const [familyName, setFamilyName] = useState("");
-  const [relation, setRelation] = useState("");
-
-  return (
-    <FormSheet
-      action={t("Add")}
-      busy={pending}
-      canSave={givenName.trim() !== "" && relation.trim() !== ""}
-      onClose={onClose}
-      onSubmit={() =>
-        change(
-          () =>
-            addGuardianAction({
-              adult: { familyName: familyName.trim() || null, givenName },
-              getsMessages: true,
-              mayPickUp: false,
-              maySee: true,
-              personId,
-              relation: relation.trim(),
-            }),
-          {
-            onDone: () => {
-              setGivenName("");
-              setFamilyName("");
-              setRelation("");
-              onClose();
-            },
-          },
-        )
-      }
-      open={open}
-      title={t("Add an adult")}
-    >
-      <NameFields
-        family={{ onChange: setFamilyName, value: familyName }}
-        given={{ onChange: setGivenName, value: givenName }}
-      />
-      <TextField
-        autoComplete="off"
-        label={t("Who they are to the child")}
-        onChange={setRelation}
-        placeholder={t({
-          description: "An example of who an adult is to a child, in an empty box.",
-          message: "Grandmother",
-        })}
-        required
-        value={relation}
-      />
-    </FormSheet>
-  );
-}
-
 /**
  * Who takes care of a student. What each adult may do opens on a press, because it's private: few may read
  * it and each reading is written down.
@@ -181,11 +111,19 @@ function AddAdult({
 export function PersonFamily({
   adults,
   canChange,
+  canReach,
+  isReached,
   personId,
+  studentName,
 }: {
   adults: SeenContacts["adults"];
   canChange: boolean;
+  /** Whether they keep the family's phones and emails too. */
+  canReach: boolean;
+  /** Somebody in it gets what the school writes. */
+  isReached: boolean;
   personId: string;
+  studentName: string;
 }) {
   const t = useExtracted();
   const toRelation = useRelationName();
@@ -210,6 +148,7 @@ export function PersonFamily({
   return (
     <PageSection>
       <PageSectionTitle>{t("Family")}</PageSectionTitle>
+      {!isReached && <NobodyToWrite canAdd />}
       {adults.length > 0 && (
         <ListGroup>
           {adults.map(({ contacts, id, name, relation }) => {
@@ -269,7 +208,14 @@ export function PersonFamily({
           </Button>
         </div>
       )}
-      <AddAdult onClose={() => setIsAdding(false)} open={isAdding} personId={personId} />
+      {isAdding && (
+        <AddAdult
+          hasContact={canReach}
+          name={studentName}
+          onClose={() => setIsAdding(false)}
+          personId={personId}
+        />
+      )}
     </PageSection>
   );
 }

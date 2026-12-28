@@ -14,13 +14,11 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { MailIcon, PhoneIcon, PlusIcon, SmartphoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { type z } from "zod";
+import { LanguageField } from "./language-field";
 import { usePersonReasons } from "./use-person-reasons";
 
 export type SeenContacts = z.output<typeof seeContacts.output>;
@@ -28,22 +26,20 @@ type Contact = SeenContacts["own"][number];
 
 const ICONS = { call: PhoneIcon, email: MailIcon, text: SmartphoneIcon, whatsapp: SmartphoneIcon };
 
-function AddContact({
+export function AddContact({
   onClose,
-  open,
+  open = true,
   personId,
 }: {
   onClose: () => void;
-  open: boolean;
+  open?: boolean;
   personId: string;
 }) {
   const t = useExtracted();
-  const id = useId();
   const locale = useAppLocale();
   const { change, pending } = useChange(usePersonReasons());
   const [address, setAddress] = useState("");
   const [language, setLanguage] = useState<string>(locale);
-  const names = new Intl.DisplayNames(locale, { type: "language" });
 
   return (
     <FormSheet
@@ -68,20 +64,7 @@ function AddContact({
         required
         value={address}
       />
-      <Field>
-        <FieldLabel htmlFor={`${id}-language`}>{t("They read")}</FieldLabel>
-        <NativeSelect
-          id={`${id}-language`}
-          onChange={(event) => setLanguage(event.target.value)}
-          value={language}
-        >
-          {SUPPORTED_LOCALES.map((code) => (
-            <NativeSelectOption key={code} value={code}>
-              {names.of(code)}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
+      <LanguageField onChange={setLanguage} value={language} />
     </FormSheet>
   );
 }

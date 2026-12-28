@@ -2,6 +2,7 @@ import { type Filter, asc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { NAME_PARTS } from "../day/shown-name";
 import { readEmails, readPhones } from "../imports/read-contacts";
 import { liveRole } from "../roles/role-rules";
@@ -145,9 +146,52 @@ export const changeCustody = defineSchoolChange({
   target,
 });
 
+const MAX_ADDRESS = 200;
+
+/** Writes how to reach an adult, as the school's country writes phones, or uses again what was stopped. */
+async function keepContact({
+  address,
+  db,
+  language,
+  personId,
+  place,
+}: {
+  address: string;
+  db: SchoolsDb;
+  language: string | null;
+  personId: string;
+  place: string;
+}) {
+  const [found] = [...readEmails(address), ...readPhones({ place, text: address }).contacts];
+
+  if (!found) {
+    return refuse("unreadable");
+  }
+
+  // The child would open their family's page with it.
+  if (await isChildsEmail(db, { address: found.address, adultId: personId })) {
+    return refuse("studentEmail");
+  }
+
+  const key = { ...found, personId };
+
+  await db
+    .insert(tables.contacts)
+    .values({ ...key, language })
+    .onConflictDoNothing();
+
+  return foundRow(
+    await db
+      .update(tables.contacts)
+      .set({ returnedAt: null, stoppedAt: null, ...(language && { language }) })
+      .where(matching.contacts(key))
+      .returning(),
+  );
+}
+
 /** Another adult for a child: someone the school has, such as a brother's mother, or someone new. */
 export const addGuardian = defineSchoolChange({
-  alsoChanges: ["contacts", "people"],
+  alsoChanges: ["contacts", "messages", "people"],
   area: "custody",
   input: onChild.extend({
     ...custodySchema.shape,
@@ -155,11 +199,23 @@ export const addGuardian = defineSchoolChange({
       z.strictObject({ id: uuidSchema() }),
       z.strictObject({ familyName: name.nullable().default(null), givenName: name }),
     ]),
+    /** Their phone or email, for whoever keeps those too. */
+    contact: z
+      .strictObject({
+        address: z.string().trim().min(1).max(MAX_ADDRESS),
+        language: z.string().min(2).max(10).nullable().default(null),
+      })
+      .nullable()
+      .default(null),
     relation,
   }),
   name: "addGuardian",
   output: z.object({ adultId: z.string() }),
-  run: async ({ db, reach }, { adult, personId, ...custody }) => {
+  run: async ({ db, may, reach, school }, { adult, contact, personId, ...custody }) => {
+    if (contact && !may("change", "contacts")) {
+      return refuse("notYours");
+    }
+
     const known =
       "id" in adult
         ? await reach.schoolPeople.findFirst({ where: { id: adult.id } })
@@ -181,6 +237,10 @@ export const addGuardian = defineSchoolChange({
           .values({ ...custody, adultId: known.id, childId: personId })
           .onConflictDoNothing()
       ).rowCount ?? 0;
+
+    if (contact) {
+      await keepContact({ ...contact, db, personId: known.id, place: school.place });
+    }
 
     // This adult's email is what the child logs in with. Only somebody who knows them says whose it is.
     if ((await listSharedEmails(db, personId)).length > 0) {
@@ -225,8 +285,6 @@ export const removeGuardian = defineSchoolChange({
   target,
 });
 
-const MAX_ADDRESS = 200;
-
 /** A phone or an address, read as the school's country writes them. */
 export const addContact = defineSchoolChange({
   alsoChanges: ["messages"],
@@ -247,37 +305,10 @@ export const addContact = defineSchoolChange({
       return refuse("practiceSpace");
     }
 
-    const [found] = [
-      ...readEmails(address),
-      ...readPhones({ place: school.place, text: address }).contacts,
-    ];
-
-    if (!found) {
-      return refuse("unreadable");
-    }
-
-    // The child would open their family's page with it.
-    if (await isChildsEmail(db, { address: found.address, adultId: personId })) {
-      return refuse("studentEmail");
-    }
-
-    const key = { ...found, personId };
-
-    await db
-      .insert(tables.contacts)
-      .values({ ...key, language })
-      .onConflictDoNothing();
-
-    const contact = foundRow(
-      await db
-        .update(tables.contacts)
-        .set({ returnedAt: null, stoppedAt: null, ...(language && { language }) })
-        .where(matching.contacts(key))
-        .returning(),
-    );
+    const contact = await keepContact({ address, db, language, personId, place: school.place });
 
     return {
-      after: { address: found.address, channel: found.channel, language },
+      after: { address: contact.address, channel: contact.channel, language },
       before: null,
       output: { contactId: contact.id },
     };

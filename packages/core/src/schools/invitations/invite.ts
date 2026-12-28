@@ -214,41 +214,6 @@ async function listFamiliesNotIn({
   });
 }
 
-export const seeFamiliesToInvite = defineSchoolRead({
-  area: "contacts",
-  input: z.strictObject({ classId: uuidSchema() }),
-  name: "seeFamiliesToInvite",
-  output: z.array(
-    z.object({
-      children: z.array(childSchema),
-      /** False for a letter the office hands over itself, and never says why. */
-      goesHome: z.boolean(),
-      name: z.string(),
-      personId: z.string(),
-      until: z.iso.datetime().nullable(),
-    }),
-  ),
-  run: async ({ db, may, now, school }, { classId }) => {
-    const people = may("change", "contacts")
-      ? await listFamiliesNotIn({ classId, db, now, school })
-      : [];
-
-    const personIds = people.map(({ id }) => id);
-    const keys = await listOpenInvitations({ db, now, personIds });
-    const handedOver = await listHandedOver(db, people);
-
-    return people.map((person) => ({
-      children: person.children.map(({ child, relation }) => ({
-        name: getFullName(child),
-        relation,
-      })),
-      goesHome: !handedOver.has(person.id),
-      ...toInvite(person, keys),
-    }));
-  },
-  target: ({ classId }) => ({ class: classId }),
-});
-
 /** One code each for the adults of a class, printed as letters to take home. */
 export const inviteFamilies = defineSchoolChange({
   area: "contacts",

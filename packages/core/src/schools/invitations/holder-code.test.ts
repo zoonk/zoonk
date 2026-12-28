@@ -9,7 +9,8 @@ import { type SchoolsDb } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
-import { inviteFamilies, seeFamiliesToInvite } from "./invite";
+import { seeClassFamilies } from "./class-families";
+import { inviteFamilies } from "./invite";
 import { joinSchool, seeInvitation } from "./join-school";
 
 const channels = vi.hoisted(() => ({ open: new Map() }));
@@ -185,8 +186,8 @@ describe("a letter that goes home in a child's bag", () => {
 
     const list = (classId: string) =>
       world.as("office", async () => {
-        const seen = await askSchool(seeFamiliesToInvite, { classId });
-        const people = seen.status === "ready" ? seen.data : [];
+        const seen = await askSchool(seeClassFamilies, { classId });
+        const people = seen.status === "ready" ? seen.data.flatMap(({ adults }) => adults) : [];
         return new Map(people.map(({ goesHome, personId }) => [personId, goesHome]));
       });
 

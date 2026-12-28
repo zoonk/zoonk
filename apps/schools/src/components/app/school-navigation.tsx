@@ -1,6 +1,7 @@
 "use client";
 
 import { canSearch } from "@/lib/can-open";
+import { pickByChild } from "@/lib/pick-by-child";
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceSideNavigation, PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { type FramePlace } from "@zoonk/learn/shell/places";
@@ -117,30 +118,47 @@ function useNavigationLabel() {
   });
 }
 
-export function SchoolSideNavigation(props: SchoolMenu) {
-  const label = useNavigationLabel();
-  const places = useSchoolPlaces(props);
+/** On the pages of a child who studies at another school, what this person may open there. */
+type MenuProps = SchoolMenu & { byChild?: Partial<Record<string, SchoolMenu>> };
 
+const NO_CHILD: Partial<Record<string, SchoolMenu>> = {};
+
+function SidePlaces({ menu, pathname }: { menu: SchoolMenu; pathname: string | null }) {
+  return (
+    <PlaceSideNavigation
+      label={useNavigationLabel()}
+      pathname={pathname}
+      places={useSchoolPlaces(menu)}
+    />
+  );
+}
+
+export function SchoolSideNavigation({ byChild = NO_CHILD, ...menu }: MenuProps) {
   return (
     <WithPathname>
-      {(pathname) => <PlaceSideNavigation label={label} pathname={pathname} places={places} />}
+      {(pathname) => (
+        <SidePlaces menu={pickByChild(pathname, byChild) ?? menu} pathname={pathname} />
+      )}
     </WithPathname>
   );
 }
 
-export function SchoolTabBar(props: SchoolMenu) {
-  const label = useNavigationLabel();
-  const places = useSchoolPlaces(props);
+function TabPlaces({ menu, pathname }: { menu: SchoolMenu; pathname: string | null }) {
+  return (
+    <PlaceTabBar
+      label={useNavigationLabel()}
+      onSearch={canSearch(menu) ? openCommandPalette : undefined}
+      pathname={pathname}
+      places={useSchoolPlaces(menu)}
+    />
+  );
+}
 
+export function SchoolTabBar({ byChild = NO_CHILD, ...menu }: MenuProps) {
   return (
     <WithPathname>
       {(pathname) => (
-        <PlaceTabBar
-          label={label}
-          onSearch={canSearch(props) ? openCommandPalette : undefined}
-          pathname={pathname}
-          places={places}
-        />
+        <TabPlaces menu={pickByChild(pathname, byChild) ?? menu} pathname={pathname} />
       )}
     </WithPathname>
   );

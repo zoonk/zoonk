@@ -12,15 +12,6 @@ const LETS_STUDENTS_IN = [
 
 const LETS_ANY_STUDENT_IN = ["coordinator", "office", "principal"] as const;
 
-const READS_CONTACTS = [
-  "coordinator",
-  "counselor",
-  "homeroom",
-  "mathTeacher",
-  "office",
-  "principal",
-] as const;
-
 const READS_HISTORY = ["coordinator", "office", "principal", "townOffice"] as const;
 
 /** Keys, invitations, roles and the history of all of it. */
@@ -35,6 +26,11 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
     can: ["principal"],
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ askId: randomUUID(), isClosed: true, schoolId }),
+  },
+  countFamiliesLeft: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ schoolId }) => ({ schoolId }),
   },
   dropRole: {
     can: ["principal"],
@@ -155,14 +151,14 @@ export const GETTING_IN_CASES: Partial<Record<string, CapabilityCase>> = {
       schoolId,
     }),
   },
+  seeClassFamilies: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ classId }) => ({ classId }),
+  },
   seeClassKeys: {
     can: LETS_STUDENTS_IN,
     canElsewhere: LETS_ANY_STUDENT_IN,
-    input: ({ classId }) => ({ classId }),
-  },
-  seeFamiliesToInvite: {
-    can: READS_CONTACTS,
-    canElsewhere: ["coordinator", "counselor", "office", "principal"],
     input: ({ classId }) => ({ classId }),
   },
   seeHistory: {

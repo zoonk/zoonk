@@ -3,6 +3,7 @@
 import { FormSheet } from "@/components/app/form-sheet";
 import { Face } from "@/components/class/face";
 import { KeptNote } from "@/components/messages/kept-note";
+import { LastWhen, LastWords } from "@/components/messages/last-said";
 import { getTalkPath } from "@/lib/family-paths";
 import { writeToTeacherAction } from "@/lib/message-actions";
 import { useChange } from "@/lib/use-change";
@@ -12,6 +13,7 @@ import {
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
+  ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -22,15 +24,58 @@ import { useState } from "react";
 
 type Teacher = { id: string; initials: string; name: string; subject: string | null };
 
+type Written = Pick<Teacher, "id" | "initials" | "name"> & {
+  at: string;
+  isMine: boolean;
+  isNew: boolean;
+  language: string;
+  talkId: string;
+  words: string;
+};
+
 const MAX_WORDS = 2000;
 
-/** Whom a family can write to about this child. A tap opens the writing, in the family's own language. */
-export function TheirTeachers({
+/** A conversation there is already, with the last thing said in it. */
+function WrittenRow({
+  subject,
+  timeZone,
+  written: { at, initials, isMine, isNew, language, name, talkId, words },
+}: {
+  subject: string | null;
+  timeZone: string;
+  written: Written;
+}) {
+  return (
+    <ListRowLink href={getTalkPath(talkId)}>
+      <ListRowLeading>
+        <Face initials={initials} />
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle>
+          {name}
+          {subject && <span className="text-muted-foreground font-normal">{` · ${subject}`}</span>}
+        </ListRowTitle>
+        <LastWords isMine={isMine} isNew={isNew} language={language} words={words} />
+      </ListRowContent>
+      <LastWhen at={at} isNew={isNew} timeZone={timeZone} />
+    </ListRowLink>
+  );
+}
+
+/**
+ * Whom a family can write to about this child: everyone they already talk with, and each teacher they didn't write to
+ * yet, whose tap opens the writing in the family's own language.
+ */
+export function WhoToWrite({
   personId,
   teachers,
+  timeZone,
+  written,
 }: {
   personId: string;
   teachers: readonly Teacher[];
+  timeZone: string;
+  written: readonly Written[];
 }) {
   const t = useExtracted();
   const router = useRouter();
@@ -38,25 +83,37 @@ export function TheirTeachers({
   const [to, setTo] = useState<Teacher | null>(null);
   const [words, setWords] = useState("");
 
-  if (teachers.length === 0) {
+  const isWritten = new Set(written.map(({ id }) => id));
+
+  if (teachers.length + written.length === 0) {
     return null;
   }
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Write to a teacher")}</PageSectionTitle>
+      <PageSectionTitle>{t("Messages")}</PageSectionTitle>
       <ListGroup>
-        {teachers.map((teacher) => (
-          <ListRowButton key={teacher.id} onClick={() => setTo(teacher)}>
-            <ListRowLeading>
-              <Face initials={teacher.initials} />
-            </ListRowLeading>
-            <ListRowContent>
-              <ListRowTitle>{teacher.name}</ListRowTitle>
-              {teacher.subject && <ListRowDescription>{teacher.subject}</ListRowDescription>}
-            </ListRowContent>
-          </ListRowButton>
+        {written.map((one) => (
+          <WrittenRow
+            key={one.id}
+            subject={teachers.find(({ id }) => id === one.id)?.subject ?? null}
+            timeZone={timeZone}
+            written={one}
+          />
         ))}
+        {teachers
+          .filter(({ id }) => !isWritten.has(id))
+          .map((teacher) => (
+            <ListRowButton key={teacher.id} onClick={() => setTo(teacher)}>
+              <ListRowLeading>
+                <Face initials={teacher.initials} />
+              </ListRowLeading>
+              <ListRowContent>
+                <ListRowTitle>{teacher.name}</ListRowTitle>
+                {teacher.subject && <ListRowDescription>{teacher.subject}</ListRowDescription>}
+              </ListRowContent>
+            </ListRowButton>
+          ))}
       </ListGroup>
       {to && (
         <FormSheet

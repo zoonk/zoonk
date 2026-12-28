@@ -48,9 +48,14 @@
               "words": "Thank you!"
             }
           ],
-          "other": { "initials": "GL", "name": "Grace Lin" },
+          "other": {
+            "initials": "GL",
+            "name": "Grace Lin",
+            "id": "4879797e-eb65-7042-8b27-a6b006cd2334"
+          },
           "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-          "timeZone": "America/Los_Angeles"
+          "timeZone": "America/Los_Angeles",
+          "isFamily": true
         }
       }
     },
@@ -241,9 +246,14 @@
               "words": "Ava left her jacket in the classroom."
             }
           ],
-          "other": { "initials": "GL", "name": "Grace Lin" },
+          "other": {
+            "initials": "GL",
+            "name": "Grace Lin",
+            "id": "4879797e-eb65-7042-8b27-a6b006cd2334"
+          },
           "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-          "timeZone": "America/Los_Angeles"
+          "timeZone": "America/Los_Angeles",
+          "isFamily": true
         }
       }
     },
@@ -262,7 +272,10 @@
             "language": "en",
             "name": "Grace Lin",
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-            "words": "Ava left her jacket in the classroom."
+            "words": "Ava left her jacket in the classroom.",
+            "childIds": ["c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d"],
+            "isMine": false,
+            "withId": "4879797e-eb65-7042-8b27-a6b006cd2334"
           },
           {
             "at": "2026-12-24T20:21:13.882Z",
@@ -274,7 +287,10 @@
             "language": "en",
             "name": "Grace Lin",
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-            "words": "Please send a photo of the signed trip paper."
+            "words": "Please send a photo of the signed trip paper.",
+            "childIds": ["c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d"],
+            "isMine": false,
+            "withId": "4879797e-eb65-7042-8b27-a6b006cd2334"
           },
           {
             "at": "2026-12-24T20:21:11.068Z",
@@ -286,7 +302,10 @@
             "language": "en",
             "name": "Grace Lin",
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
+            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
+            "childIds": ["c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d"],
+            "isMine": false,
+            "withId": "4879797e-eb65-7042-8b27-a6b006cd2334"
           }
         ]
       }
@@ -503,9 +522,14 @@
               "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
             }
           ],
-          "other": { "initials": "GL", "name": "Grace Lin" },
+          "other": {
+            "initials": "GL",
+            "name": "Grace Lin",
+            "id": "4879797e-eb65-7042-8b27-a6b006cd2334"
+          },
           "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-          "timeZone": "America/Los_Angeles"
+          "timeZone": "America/Los_Angeles",
+          "isFamily": true
         }
       }
     },
@@ -638,7 +662,10 @@
             "language": "en",
             "name": "Grace Lin",
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-            "words": "Please send a photo of the signed trip paper."
+            "words": "Please send a photo of the signed trip paper.",
+            "childIds": ["c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d"],
+            "isMine": false,
+            "withId": "4879797e-eb65-7042-8b27-a6b006cd2334"
           },
           {
             "at": "2026-12-24T20:21:11.068Z",
@@ -650,7 +677,10 @@
             "language": "en",
             "name": "Grace Lin",
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
+            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
+            "childIds": ["c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d"],
+            "isMine": false,
+            "withId": "4879797e-eb65-7042-8b27-a6b006cd2334"
           }
         ]
       }
@@ -683,9 +713,14 @@
               "words": "Please send a photo of the signed trip paper."
             }
           ],
-          "other": { "initials": "GL", "name": "Grace Lin" },
+          "other": {
+            "initials": "GL",
+            "name": "Grace Lin",
+            "id": "4879797e-eb65-7042-8b27-a6b006cd2334"
+          },
           "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-          "timeZone": "America/Los_Angeles"
+          "timeZone": "America/Los_Angeles",
+          "isFamily": true
         }
       }
     },
@@ -759,9 +794,14 @@
               "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
             }
           ],
-          "other": { "initials": "GL", "name": "Grace Lin" },
+          "other": {
+            "initials": "GL",
+            "name": "Grace Lin",
+            "id": "4879797e-eb65-7042-8b27-a6b006cd2334"
+          },
           "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-          "timeZone": "America/Los_Angeles"
+          "timeZone": "America/Los_Angeles",
+          "isFamily": true
         }
       }
     },

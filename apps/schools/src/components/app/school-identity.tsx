@@ -1,3 +1,4 @@
+import { getChildSchools } from "@/lib/child-schools";
 import { findPlace } from "@zoonk/core/schools/places/find-place";
 import { getWords } from "@zoonk/core/schools/places/place-words";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
@@ -11,7 +12,13 @@ import { SchoolMenu } from "./school-menu";
 
 /** Who this place belongs to: ours, until the person is in a school. */
 async function CurrentSchool() {
-  const [t, language, mine] = await Promise.all([getExtracted(), getAppLocale(), getMySchools()]);
+  const [t, language, mine, childSchools] = await Promise.all([
+    getExtracted(),
+    getAppLocale(),
+    getMySchools(),
+    getChildSchools(),
+  ]);
+
   const school = mine?.current;
 
   if (!school) {
@@ -48,6 +55,12 @@ async function CurrentSchool() {
 
   return (
     <SchoolMenu
+      childSchools={Object.fromEntries(
+        Object.entries(childSchools).map(([childId, { color, crestUrl, id, name }]) => [
+          childId,
+          { color, crestUrl, id, name },
+        ]),
+      )}
       current={{ color: school.color, crestUrl: school.crestUrl, id: school.id, name: school.name }}
       hasAccount={hasAccount}
       isTown={school.kind === "network"}

@@ -1497,6 +1497,10 @@ msgctxt "QWTaEu"
 msgid "Skipped"
 msgstr "Atlandı"
 
+msgctxt "QcJRai"
+msgid "Write to a teacher"
+msgstr "Bir öğretmene yaz"
+
 #. An answer with no language errors
 msgctxt "QhYiRa"
 msgid "0 errors"
@@ -1633,6 +1637,11 @@ msgstr "Zoonk’ta {arg1} kursunu az önce bitirdim: {arg2}."
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** / {arg2} kaldı"
+
+#. A family's page, when no school asks them anything.
+msgctxt "TZ5-_r"
+msgid "Nothing to do today"
+msgstr "Bugün yapılacak bir şey yok"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.

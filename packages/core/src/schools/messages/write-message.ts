@@ -42,15 +42,15 @@ type NewMessage = {
 };
 
 /**
- * Everyone who hears about these children now, once each, with which of them it's for. `heard` is the children
- * with somebody. A record joined to a child's keeps its own adults, so those are asked for too.
+ * Everyone who hears about these children now, once each, with which of them it's for. `heard` is each child with
+ * somebody, and who. A record joined to a child's keeps its own adults, so those are asked for too.
  */
 export async function listFamilies(
   db: SchoolsDb,
   children: readonly string[],
   /** For marks, only the adults who may also see the child. */
   { whoSee = false }: { whoSee?: boolean } = {},
-): Promise<{ heard: ReadonlySet<string>; recipients: Recipient[] }> {
+): Promise<{ heard: ReadonlyMap<string, string[]>; recipients: Recipient[] }> {
   const ids = [...children];
   const joined = await db.query.schoolPeople.findMany({ where: { mergedIntoId: { in: ids } } });
   const nowIs = new Map(joined.map(({ id, mergedIntoId }) => [id, mergedIntoId]));
@@ -65,7 +65,11 @@ export async function listFamilies(
   });
 
   return {
-    heard: new Set(guardians.map(({ childId }) => nowIs.get(childId) ?? childId)),
+    heard: new Map(
+      [...Map.groupBy(guardians, ({ childId }) => nowIs.get(childId) ?? childId)].map(
+        ([childId, own]) => [childId, [...new Set(own.map(({ adultId }) => adultId))]],
+      ),
+    ),
     recipients: [...Map.groupBy(guardians, ({ adultId }) => adultId)].map(([personId, own]) => ({
       childIds: own.map(({ childId }) => childId),
       personId,

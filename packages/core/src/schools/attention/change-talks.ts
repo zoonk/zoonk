@@ -11,9 +11,10 @@ import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { seal } from "../access/seal";
 import { liveRole } from "../roles/role-rules";
-import { addSaid, holdTalks, openTalks, putBack } from "./hold-talk";
+import { toJson } from "../work/to-json";
+import { FOR_DAY, addSaid, holdTalks, isForDay, openTalks, putBack, withoutDay } from "./hold-talk";
 import { DAYS_TO_HELP } from "./see-to-talk";
-import { TALKS } from "./talk-reasons";
+import { TALK, TALKS } from "./talk-reasons";
 
 const MAX_WORDS = 500;
 const MAX_STEP = 120;
@@ -66,6 +67,50 @@ export const addToTalk = defineSchoolChange({
     });
 
     return { after: { words: sealed }, before: null, output: saved };
+  },
+  target,
+});
+
+/** A promise to one student, kept by whoever made it: what to do and the day it's for, which is when it shows up. */
+export const comeBackTo = defineSchoolChange({
+  alsoChanges: ["notes"],
+  area: "care",
+  input: aboutChild.extend({ day: z.iso.date(), nextStep: z.string().trim().min(1).max(MAX_STEP) }),
+  name: "comeBackTo",
+  output,
+  run: async ({ actor, db, now, school }, { day, nextStep, personId }) => {
+    await mustBeStudent({ db, now, personId, school });
+
+    if (parseIsoDay(day) < getSchoolDay({ now, timeZone: school.timeZone })) {
+      return refuse("pastDay");
+    }
+
+    const open = await holdTalks(db, personId);
+
+    const same = open.find(
+      (one) => one.nextStep === nextStep && one.ownerId === actor.personId && isForDay(one),
+    );
+
+    if (same) {
+      await db
+        .update(tables.concerns)
+        .set({ lookAgainOn: parseIsoDay(day) })
+        .where(eq(tables.concerns.id, same.id));
+    } else {
+      await db
+        .insert(tables.concerns)
+        .values({
+          createdAt: now,
+          lookAgainOn: parseIsoDay(day),
+          nextStep,
+          ownerId: actor.personId,
+          personId,
+          seen: toJson([FOR_DAY]),
+          why: TALK,
+        });
+    }
+
+    return { after: { day, nextStep: seal(nextStep) }, before: null, output: saved };
   },
   target,
 });
@@ -179,12 +224,15 @@ export const tickTalk = defineSchoolChange({
 
     const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
 
-    await db
-      .update(tables.concerns)
-      .set({
-        lookAgainOn: isDone ? parseIsoDay(addIsoDays({ day: today, days: DAYS_TO_HELP })) : null,
-      })
-      .where(matching.concerns({ id: { in: pressed.map(({ id }) => id) } }));
+    const lookAgainOn = isDone ? parseIsoDay(addIsoDays({ day: today, days: DAYS_TO_HELP })) : null;
+
+    for (const one of pressed) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await db
+        .update(tables.concerns)
+        .set({ lookAgainOn, seen: withoutDay(one) })
+        .where(eq(tables.concerns.id, one.id));
+    }
 
     return { after: { isDone }, before: { isDone: !isDone }, output: saved };
   },

@@ -67,6 +67,10 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ kinds: [{ isSerious: false, key: "helped" }], schoolId }),
   },
+  comeBackTo: {
+    ...TALKS_ABOUT,
+    input: ({ personId }) => ({ day: "2099-01-05", nextStep: "Find them at lunch", personId }),
+  },
   countAttendanceBy: {
     ...SEES_CLASS,
     input: ({ classId, schoolId }) => ({ ...ATTENDANCE_OF, classId, schoolId }),
@@ -147,6 +151,11 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   seeAbsenceNotice: { ...TALKS_ABOUT, input: ({ personId }) => ({ personId }) },
+  seeComeBacks: {
+    can: HAS_STUDENTS,
+    canElsewhere: ["coordinator", "counselor", "principal"],
+    input: ({ personId }) => ({ personId }),
+  },
   seeFamiliesWaiting: {
     can: ["coordinator", "counselor", "office", "principal"],
     canElsewhere: ["coordinator", "counselor", "office", "principal"],

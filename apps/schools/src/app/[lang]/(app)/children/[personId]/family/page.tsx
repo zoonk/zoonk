@@ -1,16 +1,18 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { AiChoice } from "@/components/family/ai-choice";
 import { FamilyDetails } from "@/components/family/family-details";
+import { SchoolLine } from "@/components/family/school-line";
+import { getChildBack } from "@/lib/child-back";
 import { getChildPath } from "@/lib/family-paths";
+import { mustBeId } from "@/lib/must-be-id";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getAiChoice, getChildren, getFamily } from "@zoonk/core/schools/families/get-family";
 import { FAMILY_LANGUAGES } from "@zoonk/core/schools/messages/family-words/family-words";
+import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/children/[personId]/family">;
@@ -34,14 +36,14 @@ function listLanguages() {
 async function Details({ params }: Pick<Props, "params">) {
   const [t, { personId }] = await Promise.all([getExtracted(), params]);
 
-  if (!isUuid(personId)) {
-    notFound();
-  }
+  mustBeId(personId);
 
-  const [answer, children, choice] = await Promise.all([
+  const [answer, children, choice, mine, back] = await Promise.all([
     getFamily({ personId }),
     getChildren(),
     getAiChoice({ personId }),
+    getMySchools(),
+    getChildBack(personId),
   ]);
 
   if (answer.status === "signedOut") {
@@ -55,9 +57,10 @@ async function Details({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
-      back={{ href: getChildPath(personId), label: child?.name ?? t("Your child") }}
+      back={back}
       className="gap-10"
       measure="column"
+      subtitle={<SchoolLine school={mine?.schools.find(({ id }) => id === child?.schoolId)} />}
       title={t("Your family")}
     >
       <FamilyDetails family={family} languages={listLanguages()} personId={personId} />

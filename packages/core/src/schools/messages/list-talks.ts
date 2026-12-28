@@ -6,7 +6,7 @@ import { type SchoolReach } from "../access/reach";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFullName, getInitials, mapFirstNames } from "../day/shown-name";
 import { composeMessage } from "./compose-message";
-import { readAsks, readTranslations } from "./message-asks";
+import { readAnswer, readAsks, readTranslations } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
 import { getPastDay, pickLanguage } from "./read-message";
 
@@ -34,11 +34,14 @@ const talkSchema = z.object({
   at: z.iso.datetime(),
   /** Whom a message to many went to. Null for a talk with one person. */
   audience: audienceSchema.nullable(),
+  childIds: z.array(z.string()),
   /** What each child it's about is called. */
   children: z.array(z.string()),
   /** One copy of its first message, which is its address. */
   id: z.string(),
   initials: z.string().nullable(),
+  /** Whoever is asking said the last thing. */
+  isMine: z.boolean(),
   /** Someone wrote and this person hasn't seen it. */
   isNew: z.boolean(),
   /** What the words are in. */
@@ -46,6 +49,9 @@ const talkSchema = z.object({
   /** The other person. Null for the school itself, and for many at once. */
   name: z.string().nullable(),
   schoolId: z.string(),
+  /** The other person's id. */
+  withId: z.string().nullable(),
+  /** The last thing said, which may be the answer somebody tapped. */
   words: z.string(),
 });
 export type ListedTalk = z.output<typeof talkSchema>;
@@ -93,20 +99,26 @@ function toListed({
     translations: readTranslations(message.translations),
   });
 
+  const { answeredAt } = talk.row;
+  const tapped = composed.choices.find(({ key }) => key === readAnswer(talk.row.answer)?.choice);
+  const answer = answeredAt && tapped ? { at: answeredAt, words: tapped.label } : null;
+
   return {
-    at: message.createdAt.toISOString(),
+    at: (answer?.at ?? message.createdAt).toISOString(),
     audience: null,
+    childIds: talk.row.childIds,
     children,
     id: talk.id,
     initials: other && getInitials(other),
+    isMine: answer ? !isMine : isMine,
     isNew: talk.isNew,
     language: composed.language,
     name: other && getFullName(other),
     schoolId: school.id,
-    words: (message.absenceId || !composed.words ? composed.title : composed.words).slice(
-      0,
-      PREVIEW,
-    ),
+    withId: other?.id ?? null,
+    words: (
+      answer?.words ?? (message.absenceId || !composed.words ? composed.title : composed.words)
+    ).slice(0, PREVIEW),
   };
 }
 
@@ -129,13 +141,16 @@ async function listLetters({ personIds, reach }: Mine): Promise<ListedTalk[]> {
     deliveries.map(({ id }) => ({
       at: createdAt.toISOString(),
       audience: readAudience(audience),
+      childIds: [],
       children: [],
       id,
       initials: null,
+      isMine: true,
       isNew: false,
       language,
       name: null,
       schoolId,
+      withId: null,
       words: words.slice(0, PREVIEW),
     })),
   );

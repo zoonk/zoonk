@@ -91,25 +91,29 @@ export function PeopleList({
 
   return (
     <ListGroup>
-      {people.map(({ about, family, id, name }) => (
-        <ListRowLink href={`/people/${id}`} key={id}>
-          <ListRowLeading>
-            <PersonAvatar person={{ name }} size="default" />
-          </ListRowLeading>
-          <ListRowContent className="py-2">
-            <ListRowTitle>{name}</ListRowTitle>
-            {family && <ListRowDescription className="sm:hidden">{family}</ListRowDescription>}
-          </ListRowContent>
-          {family && <Aside>{family}</Aside>}
-          {kind === "students" ? (
-            <ListRowTrailing className="min-w-14 justify-end">{about.join(", ")}</ListRowTrailing>
-          ) : (
-            <span className="text-muted-foreground max-w-1/2 self-center truncate text-sm">
-              {about.join(", ")}
-            </span>
-          )}
-        </ListRowLink>
-      ))}
+      {people.map(({ about, family: adults, id, name }) => {
+        const family = adults.join(", ");
+
+        return (
+          <ListRowLink href={`/people/${id}`} key={id}>
+            <ListRowLeading>
+              <PersonAvatar person={{ name }} size="default" />
+            </ListRowLeading>
+            <ListRowContent className="py-2">
+              <ListRowTitle>{name}</ListRowTitle>
+              {family && <ListRowDescription className="sm:hidden">{family}</ListRowDescription>}
+            </ListRowContent>
+            {family && <Aside>{family}</Aside>}
+            {kind === "students" ? (
+              <ListRowTrailing className="min-w-14 justify-end">{about.join(", ")}</ListRowTrailing>
+            ) : (
+              <span className="text-muted-foreground max-w-1/2 self-center truncate text-sm">
+                {about.join(", ")}
+              </span>
+            )}
+          </ListRowLink>
+        );
+      })}
     </ListGroup>
   );
 }

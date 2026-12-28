@@ -122,8 +122,10 @@ export const seeThread = defineSchoolRead({
     /** The one class they're all in. */
     className: z.string().nullable(),
     id: z.string(),
+    /** Whoever reads it is the child's adult here, and not somebody who works at the school. */
+    isFamily: z.boolean(),
     messages: z.array(said),
-    other: z.object({ initials: z.string(), name: z.string() }).nullable(),
+    other: z.object({ id: z.string(), initials: z.string(), name: z.string() }).nullable(),
     schoolId: z.string(),
     timeZone: z.string(),
   }),
@@ -162,6 +164,7 @@ export const seeThread = defineSchoolRead({
       children: children.map((child) => ({ id: child.id, name: getFirstName(child) })),
       className: classNames.size === 1 ? className : null,
       id: deliveryId,
+      isFamily,
       messages: rows.map((row) => {
         const { message } = row;
         const isMine = message.fromFamily === isFamily && message.senderId !== null;
@@ -203,7 +206,9 @@ export const seeThread = defineSchoolRead({
           words: composed.words,
         };
       }),
-      other: other ? { initials: getInitials(other), name: getFullName(other) } : null,
+      other: other
+        ? { id: other.id, initials: getInitials(other), name: getFullName(other) }
+        : null,
       schoolId: school.id,
       timeZone: school.timeZone,
     };

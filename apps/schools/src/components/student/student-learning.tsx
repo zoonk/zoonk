@@ -1,44 +1,73 @@
 import { getStudentLearning } from "@zoonk/core/schools/day/get-day";
 import { readName } from "@zoonk/core/schools/places/read-name";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowIcon,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import {
+  PageSection,
+  PageSectionDetail,
+  PageSectionHeader,
+  PageSectionTitle,
+} from "@zoonk/learn/_components/page";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { getExtracted, getFormatter } from "next-intl/server";
+import { CircleDashedIcon } from "lucide-react";
+import { getExtracted } from "next-intl/server";
 
-/** How much of what they met in each subject they know now. */
+/** By subject, how many of the skills they met they know, and the ones they don't know yet by name. */
 export async function StudentLearning({ personId }: { personId: string }) {
-  const [t, format, language, answer] = await Promise.all([
+  const [t, language, answer] = await Promise.all([
     getExtracted(),
-    getFormatter(),
     getAppLocale(),
     getStudentLearning({ personId }),
   ]);
 
-  if (answer.status !== "ready" || answer.data.subjects.length === 0) {
+  if (answer.status !== "ready") {
     return null;
   }
 
   const { languages, subjects } = answer.data;
 
-  return (
-    <PageSection className="gap-4">
-      <PageSectionTitle>{t("What they know")}</PageSectionTitle>
-      <ul className="flex flex-col gap-4">
-        {subjects.map(({ key, known, met, name }) => (
-          <li
-            className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_2.5rem] items-center gap-4 text-sm"
-            key={key}
-          >
-            <span className="wrap-break-word">{readName({ language, languages, name })}</span>
-            <Meter>
-              <MeterFill className="bg-success" share={known / met} />
-            </Meter>
-            <span className="text-muted-foreground text-end font-mono text-xs tabular-nums">
-              {format.number(known / met, { style: "percent" })}
-            </span>
-          </li>
-        ))}
-      </ul>
+  return subjects.map(({ key, known, met, name, toLearn }) => (
+    <PageSection key={key}>
+      <PageSectionHeader>
+        <PageSectionTitle>{readName({ language, languages, name })}</PageSectionTitle>
+        <PageSectionDetail className="flex items-center gap-1.5 font-sans">
+          {known === met && <DoneMark className="size-3.5" />}
+          {t({
+            description: "How many of the skills a student met in one subject they know now.",
+            message: "Knows {known, number} of {met, number} skills",
+            values: { known, met },
+          })}
+        </PageSectionDetail>
+      </PageSectionHeader>
+      {toLearn.length > 0 && (
+        <ListGroup>
+          {toLearn.map((skill) => (
+            <ListRow key={skill.id}>
+              <ListRowIcon>
+                <CircleDashedIcon aria-hidden="true" />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle className="font-normal">
+                  <span className="sr-only">
+                    {t({
+                      description: "Before the name of a skill a student doesn't know yet.",
+                      message: "Still learning:",
+                    })}{" "}
+                  </span>
+                  <ItemLine text={skill.name} />
+                </ListRowTitle>
+              </ListRowContent>
+            </ListRow>
+          ))}
+        </ListGroup>
+      )}
     </PageSection>
-  );
+  ));
 }

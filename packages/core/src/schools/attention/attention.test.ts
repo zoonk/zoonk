@@ -6,8 +6,16 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool } from "../_test-utils/term-marks";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
-import { addToTalk, bringTalkBack, endTalk, planTalk, sayItHelped, tickTalk } from "./change-talks";
-import { listMySteps } from "./my-steps";
+import {
+  addToTalk,
+  bringTalkBack,
+  comeBackTo,
+  endTalk,
+  planTalk,
+  sayItHelped,
+  tickTalk,
+} from "./change-talks";
+import { listMySteps, seeComeBacks } from "./my-steps";
 import { seeToTalk } from "./see-to-talk";
 
 const AVA = ["Ava", "Moss"] as const;
@@ -325,5 +333,43 @@ describe("the students a team talks about in its weekly meeting", () => {
     });
 
     await expect(list()).resolves.toMatchObject([{ nextStep: "See the tutor", state: "planned" }]);
+  });
+
+  it("brings back what somebody promised a student on its day, to them alone, and not before", async () => {
+    const promise = { nextStep: "Find her at lunch", ...ofAva() };
+    const readMine = () => askSchool(listMySteps, { schoolId: school.schoolId });
+
+    const hers = [
+      { className: "6A", name: "Ava Moss", personId: ofAva().personId, step: promise.nextStep },
+    ];
+
+    await expect(
+      changeSchool(comeBackTo, { ...promise, day: "2026-11-12" }),
+    ).resolves.toMatchObject({ reason: "pastDay", status: "refused" });
+
+    await changeSchool(comeBackTo, { ...promise, day: "2026-11-16" });
+
+    await expect(readMine()).resolves.toMatchObject({ data: { steps: [] } });
+
+    await expect(askSchool(seeComeBacks, ofAva())).resolves.toMatchObject({
+      data: { canChange: true, steps: [{ day: "2026-11-16", step: promise.nextStep }] },
+    });
+
+    // Her teacher has her too, and it was promised by somebody else.
+    await signInToSchool(grace);
+
+    await expect(readMine()).resolves.toMatchObject({ data: { steps: [] } });
+    await expect(askSchool(seeComeBacks, ofAva())).resolves.toMatchObject({ data: { steps: [] } });
+
+    // A weekend later, and still there the day after nobody ticked it.
+    vi.setSystemTime(afterDays(4));
+    await school.signIn();
+
+    await expect(readMine()).resolves.toMatchObject({ data: { steps: hers } });
+
+    await changeSchool(tickTalk, { ...promise, isDone: true });
+
+    await expect(readMine()).resolves.toMatchObject({ data: { steps: [] } });
+    await expect(find(AVA, "done")).resolves.toMatchObject({ nextStep: promise.nextStep });
   });
 });

@@ -1,5 +1,5 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { Face } from "@/components/class/face";
+import { FaceHeader } from "@/components/class/face-header";
 import { AdultParts } from "@/components/people/adult-parts";
 import { OfficeParts } from "@/components/people/office-parts";
 import { PersonHealth } from "@/components/people/person-health";
@@ -26,6 +26,32 @@ type Props = PageProps<"/[lang]/people/[personId]">;
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t({ description: "A page about one person at a school.", message: "Person" }) };
+}
+
+/** Only where somebody gets it. Without that, the family's part of the page says what's missing. */
+async function WriteToFamily({
+  classId,
+  hears,
+  personId,
+}: {
+  classId: string;
+  hears: readonly string[] | null;
+  personId: string;
+}) {
+  const t = await getExtracted();
+
+  return hears === null || hears.length === 0 ? null : (
+    <LearnLink
+      className={buttonVariants({ size: "bar", variant: "outline" })}
+      href={getNewMessagePath({ classId, personId })}
+    >
+      <MessageCircleIcon aria-hidden="true" data-icon="inline-start" />
+      {t({
+        description: "[button] Writes a message to one student's family.",
+        message: "Write to their family",
+      })}
+    </LearnLink>
+  );
 }
 
 async function Person({ params, searchParams }: Props) {
@@ -62,30 +88,18 @@ async function Person({ params, searchParams }: Props) {
   return (
     <PlaceChildPage
       actions={
-        isStudent &&
-        schoolClass &&
-        areas.messages === "change" && (
-          <LearnLink
-            className={buttonVariants({ size: "bar", variant: "outline" })}
-            href={getNewMessagePath({ classId: schoolClass.id, personId })}
-          >
-            <MessageCircleIcon aria-hidden="true" data-icon="inline-start" />
-            {t({
-              description: "[button] Writes a message to one student's family.",
-              message: "Write to their family",
-            })}
-          </LearnLink>
+        schoolClass && (
+          <WriteToFamily classId={schoolClass.id} hears={student.hears} personId={personId} />
         )
       }
       back={back}
       className="gap-10"
-      measure={isStudent && hasSideColumn({ hasFamily, student }) ? undefined : "column"}
-      title={
-        <span className="flex items-center gap-4">
-          <Face className="size-12 text-base tracking-normal" initials={student.name.initials} />
-          <span className="min-w-0 wrap-break-word">{person.name}</span>
-        </span>
+      header={
+        <FaceHeader initials={student.name.initials} name={person.name}>
+          {isStudent && student.classes.map(({ name }) => name).join(", ")}
+        </FaceHeader>
       }
+      measure={isStudent && hasSideColumn({ hasFamily, student }) ? undefined : "column"}
     >
       {isStudent ? (
         <TeacherParts
@@ -108,7 +122,9 @@ async function Person({ params, searchParams }: Props) {
           {areas.health && person.keepsRecords && (
             <PersonHealth canChange={areas.health === "change"} personId={personId} />
           )}
-          {keepsPeople && <OfficeParts areas={areas} person={person} />}
+          {keepsPeople && (
+            <OfficeParts areas={areas} isReached={student.hears?.length !== 0} person={person} />
+          )}
         </TeacherParts>
       ) : (
         <AdultParts areas={areas} person={person} />

@@ -89,8 +89,9 @@ describe("the people of a school", () => {
       data: {
         counts: { families: 2, students: 3 },
         people: [
-          { about: ["6A"], name: "Ava Moss", number: 1 },
+          // By last name, as this school's classes are.
           { about: ["6A"], name: "Ben Ito" },
+          { about: ["6A"], name: "Ava Moss", number: 1 },
           { about: ["7B"], name: "Noah Reyes" },
         ],
       },

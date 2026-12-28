@@ -32,6 +32,33 @@ export type Said = z.infer<typeof saidSchema>;
 /** A step somebody took that didn't help, kept when the talk goes on to another. */
 const triedSchema = z.object({ is: z.literal("tried"), step: z.string() });
 
+/**
+ * On a step somebody left for a day of their own. Nobody took it yet, so `lookAgainOn` is the day it's to be done, and
+ * without this it's the day somebody asks if it helped.
+ */
+const forDaySchema = z.object({ is: z.literal("forDay") });
+
+export const FOR_DAY = { is: "forDay" } as const satisfies z.infer<typeof forDaySchema>;
+
+const isForDayMark = (one: unknown) => forDaySchema.safeParse(one).success;
+
+export function isForDay({ seen }: Pick<Concern, "seen">): boolean {
+  return z
+    .array(z.unknown())
+    .parse(seen)
+    .some((one) => isForDayMark(one));
+}
+
+/** What was seen, once the step isn't waiting for its day anymore. */
+export function withoutDay({ seen }: Pick<Concern, "seen">) {
+  return toJson(
+    z
+      .array(z.unknown())
+      .parse(seen)
+      .filter((one) => !isForDayMark(one)),
+  );
+}
+
 export function readSeen({ seen }: Pick<Concern, "seen">): Seen[] {
   return z
     .array(z.unknown())
@@ -55,7 +82,7 @@ export function listStepsTaken(
       .array(z.unknown())
       .parse(seen)
       .flatMap((one) => triedSchema.safeParse(one).data?.step ?? []),
-    ...(nextStep && (lookAgainOn || helped) ? [nextStep] : []),
+    ...(nextStep && ((lookAgainOn && !isForDay({ seen })) || helped) ? [nextStep] : []),
   ]);
 
   return [...new Set(steps)];

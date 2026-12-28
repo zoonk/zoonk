@@ -23,7 +23,7 @@ export default async function DataPage() {
     >
       <Suspense fallback={<DataViewSkeleton />}>
         <SchoolOnly can={canTakeRecords} next="/settings/data">
-          {({ school }) => <DataView schoolId={school.id} />}
+          {({ school }) => <DataView keepsRecords={school.keepsRecords} schoolId={school.id} />}
         </SchoolOnly>
       </Suspense>
     </SettingsPage>
