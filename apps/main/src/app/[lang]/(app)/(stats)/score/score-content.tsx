@@ -2,7 +2,7 @@ import { loadOptionalData } from "@/data/_utils/load-optional-data";
 import { getScoreHistory } from "@zoonk/core/progress/get-score-history";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { getMenu } from "@zoonk/learner-web/lib/menu";
+import { MENU_URLS } from "@zoonk/learner-web/lib/menu-urls";
 import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";
 import { ScoreChart, ScoreChartSkeleton } from "./score-chart";
@@ -17,7 +17,7 @@ export async function ScoreContent() {
   ]);
 
   if (!(history && session)) {
-    return <ProgressEmptyState isAuthenticated={Boolean(session)} next={getMenu("score").url} />;
+    return <ProgressEmptyState isAuthenticated={Boolean(session)} next={MENU_URLS.score} />;
   }
 
   return (

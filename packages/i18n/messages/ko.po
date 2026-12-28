@@ -450,7 +450,6 @@ msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "설정에서 마이크를 허용한 다음 녹음 버튼을 누르세요."
 
-#. The question on a brand's page. The value is the brand or something it makes, like “Lumen One”.
 #. The question on a brand's page. %1$s is the brand or something it makes, like “Lumen One”.
 msgctxt "7-jK46"
 msgid "What do you want to do with {arg1}?"

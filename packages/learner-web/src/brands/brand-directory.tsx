@@ -22,7 +22,7 @@ import { Link } from "../i18n/navigation";
 import { FollowedPersonCard } from "../people/followed-person-card";
 import { VerifiedMark } from "../profile/verified-mark";
 import { BrandMark } from "./brand-mark";
-import { NewMark, getNewsHref, useNewsTitle } from "./brand-row";
+import { NewMark, getNewsHref, useNewsTitle } from "./brand-newness";
 import { type FollowTarget, sendNewsSeen } from "./follow-request";
 
 type ListedBrand = BrandSummary & { productNames: string[] };

@@ -1,7 +1,7 @@
 import { type LessonQuestionAnswerCompletion } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { matching, tables } from "@zoonk/db";
 import "server-only";
-import { replaceEmDashes } from "@zoonk/utils/string";
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { toProvenanceData } from "../../library/_utils/library-rows";

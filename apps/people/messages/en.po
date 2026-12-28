@@ -128,6 +128,26 @@ msgctxt "uvKiid"
 msgid "More projects"
 msgstr "More projects"
 
+#: src/components/skills.tsx
+msgctxt "3Rx6Qo"
+msgid "Advanced"
+msgstr "Advanced"
+
+#: src/components/skills.tsx
+msgctxt "0H9Fkb"
+msgid "Beginner"
+msgstr "Beginner"
+
+#: src/components/skills.tsx
+msgctxt "o5_DJA"
+msgid "Intermediate"
+msgstr "Intermediate"
+
+#: src/components/skills.tsx
+msgctxt "9uOFF3"
+msgid "Overview"
+msgstr "Overview"
+
 #. On somebody's skill: they passed its test on Zoonk.
 #: src/components/skills.tsx
 msgctxt "4SfHYA"

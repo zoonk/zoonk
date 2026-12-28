@@ -14,6 +14,11 @@ export type OnDemand<T> = {
    */
   useModule: (options?: { enabled?: boolean; wait?: boolean }) => T | null;
   /**
+   * Suspends until something else has loaded it, and never asks for it: for what the server drew for
+   * some people alone, which stays as it is for everyone else. The server loads it.
+   */
+  useModuleOnceLoaded: () => T;
+  /**
    * Suspends until it's here. When the load it waited on fails, it throws that error to the nearest
    * error boundary; an earlier failed load, such as a preload, only makes it try again.
    */
@@ -39,6 +44,7 @@ export function createOnDemand<T>(importer: () => Promise<T>): OnDemand<T> {
         (module) => {
           state.loaded = module;
           state.failure = null;
+          arrival.resolve(null);
           state.listeners.forEach((listener) => listener());
           return module;
         },
@@ -52,6 +58,19 @@ export function createOnDemand<T>(importer: () => Promise<T>): OnDemand<T> {
     }
 
     return state.load;
+  }
+
+  const arrival = Promise.withResolvers<null>();
+
+  function useModuleOnceLoaded(): T {
+    const loaded = useSyncExternalStore(subscribe, getLoaded, getLoaded);
+
+    if (loaded) {
+      return loaded;
+    }
+
+    // oxlint-disable-next-line typescript/only-throw-error -- Suspense's contract, as in useModule.
+    throw typeof document === "undefined" ? load() : arrival.promise;
   }
 
   function getLoaded(): T | null {
@@ -104,5 +123,5 @@ export function createOnDemand<T>(importer: () => Promise<T>): OnDemand<T> {
     throw waitForLoad();
   }
 
-  return { getLoaded, load, useModule, useRequiredModule };
+  return { getLoaded, load, useModule, useModuleOnceLoaded, useRequiredModule };
 }

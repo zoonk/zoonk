@@ -2526,15 +2526,20 @@ msgctxt "4obLf1"
 msgid "Claim this page"
 msgstr ""
 
-#: src/components/brands/profile-menu.tsx
+#: src/components/brands/profile-menu-open.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr ""
 
 #. Opens the site where a company teaches its customers, at its own address.
-#: src/components/brands/profile-menu.tsx
+#: src/components/brands/profile-menu-open.tsx
 msgctxt "SRKiHC"
 msgid "Go to its own site"
+msgstr ""
+
+#: src/components/brands/profile-menu.tsx
+msgctxt "iy5gGp"
+msgid "We couldn’t open this menu. Try again."
 msgstr ""
 
 #: src/components/brands/profile-page.tsx

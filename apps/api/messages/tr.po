@@ -240,6 +240,36 @@ msgctxt "CjpGzJ"
 msgid "Create your profile"
 msgstr "Profilini oluştur"
 
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr ""
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr ""
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr ""
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr ""
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr ""
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr ""
+
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"
 msgid "Go to Zoonk and log in again."

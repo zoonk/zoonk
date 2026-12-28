@@ -116,6 +116,27 @@ test("a visitor opens each part of a company nobody claimed, and learns whose co
   await expect(page.getByRole("link", { name: /Find a station in the dark/u })).toBeVisible();
   await expect(page.getByText("Courses by Zoonk")).toBeVisible();
 
+  const more = page.getByRole("button", { name: "Screen options" });
+  const share = page.getByRole("menuitem", { name: "Share" });
+
+  await more.press("Enter");
+
+  await expect(share).toBeVisible();
+
+  await page.keyboard.press("ArrowDown");
+
+  await expect(share).toBeFocused();
+
+  await page.keyboard.press("Escape");
+
+  await expect(more).toBeFocused();
+
+  await page.reload();
+  await more.click();
+
+  await expect(share).toBeVisible();
+
+  await page.keyboard.press("Escape");
   await page.getByRole("link", { exact: true, name: "Jobs" }).click();
 
   await expect(page.getByText("No jobs here yet")).toBeVisible();

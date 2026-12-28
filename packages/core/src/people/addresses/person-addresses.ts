@@ -24,7 +24,11 @@ function canBeHost(username: string): boolean {
   return !username.startsWith("_") && !username.endsWith("_") && !username.startsWith("xn__");
 }
 
-/** The name of someone's own address, or null for a username that can't have one. */
+/**
+ * The name of someone's own address, or null for a username that can't have one.
+ *
+ * @internal
+ */
 export function toPersonHost(username: string): string | null {
   return canBeHost(username) ? `${username.replaceAll("_", "-")}.${PEOPLE_DOMAIN}` : null;
 }

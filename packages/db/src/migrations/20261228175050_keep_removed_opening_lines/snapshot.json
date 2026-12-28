@@ -14,15 +14,8 @@
   "footprints": [
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "opening_lines",
-        "position"
-      ],
-      "writes": [
-        "s|colprop|public.opening_lines.position.notNull"
-      ],
+      "statementTarget": ["column", "public", "opening_lines", "position"],
+      "writes": ["s|colprop|public.opening_lines.position.notNull"],
       "reads": [
         "n|tbl|public.opening_lines",
         "n|sch|public",
@@ -35,9 +28,7 @@
     {
       "op": "alter",
       "key": "columns\u0000[\"public\",\"opening_lines\",\"position\"]",
-      "set": {
-        "notNull": false
-      }
+      "set": { "notNull": false }
     }
   ]
 }

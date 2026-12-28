@@ -455,7 +455,6 @@ msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "Allow the microphone in Settings, then press Record."
 
-#. The question on a brand's page. The value is the brand or something it makes, like “Lumen One”.
 #. The question on a brand's page. %1$s is the brand or something it makes, like “Lumen One”.
 msgctxt "7-jK46"
 msgid "What do you want to do with {arg1}?"
@@ -501,6 +500,11 @@ msgstr "Chapter unavailable"
 msgctxt "7HhnE6"
 msgid "Your example: {arg1}"
 msgstr "Your example: {arg1}"
+
+#. Some days at home.
+msgctxt "7UwaHv"
+msgid "Hybrid"
+msgstr "Hybrid"
 
 #. Spoken value of the misses meter in a quiz duel: misses given of the misses that lose
 msgctxt "7WEHZt"
@@ -729,6 +733,11 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Get help"
 
+#. A type of job.
+msgctxt "BIBiTH"
+msgid "Internship"
+msgstr "Internship"
+
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
 msgid "optional questions"
@@ -939,6 +948,11 @@ msgctxt "GxmihP"
 msgid "Your plan already works that way."
 msgstr "Your plan already works that way."
 
+#. Job hours.
+msgctxt "H1Gd8F"
+msgid "Full time"
+msgstr "Full time"
+
 #. Tab of the mind maps the learner made or saved, with how many
 msgctxt "H2wL8h"
 msgid "Yours {arg1}"
@@ -1047,6 +1061,11 @@ msgstr "Upload the official guide"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1} start from the basics."
+
+#. Work from home.
+msgctxt "J0fg6t"
+msgid "Remote"
+msgstr "Remote"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1266,6 +1285,11 @@ msgstr "Out of"
 msgctxt "MslKIM"
 msgid "Checking…"
 msgstr "Checking…"
+
+#. Work at the company’s place.
+msgctxt "Mvclwi"
+msgid "On site"
+msgstr "On site"
 
 #. How many lessons a chapter has, and how long
 msgctxt "N0UoAg"
@@ -1610,6 +1634,11 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 
+#. A product’s help site.
+msgctxt "Sj6ID3"
+msgid "Help"
+msgstr "Help"
+
 msgctxt "SrttGO"
 msgid "{count, plural, one {# right in a row} other {# right in a row}}"
 msgstr "{count, plural, one {# right in a row} other {# right in a row}}"
@@ -1637,6 +1666,11 @@ msgstr "Move earlier"
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Not answered"
+
+#. A job that ends.
+msgctxt "Tk6TIA"
+msgid "Temporary"
+msgstr "Temporary"
 
 #. %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT).
 msgctxt "TqsqNN"
@@ -1783,6 +1817,11 @@ msgctxt "VgH7Fo"
 msgid "You know this"
 msgstr "You know this"
 
+#. The value is the company name.
+msgctxt "Vg_n8x"
+msgid "People at {arg1} show up once they add it to their profile."
+msgstr "People at {arg1} show up once they add it to their profile."
+
 msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "Ask {arg1} about this call"
@@ -1911,6 +1950,11 @@ msgstr "{arg1} in ~{arg2} days"
 msgctxt "YimScf"
 msgid "Counts toward a mission"
 msgstr "Counts toward a mission"
+
+#. Job hours.
+msgctxt "Ykh2ce"
+msgid "Part time"
+msgstr "Part time"
 
 #. VoiceOver: how many more characters a text field takes, near its limit
 #. What TalkBack reads with a text field near its length limit: how many more characters the learner can type.
@@ -3066,6 +3110,11 @@ msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
 msgstr "Upload the official guide so your plan follows the real exam."
 
+#. Menu for a brand or product page.
+msgctxt "uw8ZKR"
+msgid "More"
+msgstr "More"
+
 #. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
 msgctxt "v1zYPT"
 msgid "{arg1}, to study again"
@@ -3366,6 +3415,11 @@ msgstr "Your plan keeps your date unless you switch to the closest one."
 msgctxt "z15rKo"
 msgid "Couldn’t load your plan"
 msgstr "Couldn’t load your plan"
+
+#. A job for a freelancer.
+msgctxt "z2UAzV"
+msgid "Contract"
+msgstr "Contract"
 
 msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"

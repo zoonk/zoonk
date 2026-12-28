@@ -7,9 +7,10 @@ import {
   type PlotVisual,
 } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { wrapBareLatex } from "@zoonk/utils/bare-latex";
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { writtenFractionDigits } from "@zoonk/utils/localized-number";
 import { formatWithUnit } from "@zoonk/utils/math-answer";
-import { normalizeString, replaceEmDashes, segmentWords } from "@zoonk/utils/string";
+import { normalizeString, segmentWords } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { findUnrenderedText } from "@zoonk/utils/unrendered-text";
 import { drawWrittenVisual } from "../quality/_utils/drawn-visuals";

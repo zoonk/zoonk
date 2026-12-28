@@ -1,5 +1,5 @@
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { mapJsonStrings } from "@zoonk/utils/json";
-import { replaceEmDashes } from "@zoonk/utils/string";
 
 const malformedJsonBackslashEscape = "\u00005c";
 const postgresUnsupportedNullCharacter = "\u0000";

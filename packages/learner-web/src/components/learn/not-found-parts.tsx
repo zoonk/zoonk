@@ -1,37 +1,20 @@
 "use client";
 
-import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
-import { cn } from "@zoonk/ui/lib/utils";
+import dynamic from "next/dynamic";
 import { Suspense } from "react";
-import { useFrameLearner } from "../learner/learner-seed-provider";
 import { useLearnerSite } from "./learner-site";
+import { NotFoundBuddyRoom } from "./not-found-buddy-room";
 
-const BUDDY_CLASS = "[--buddy-height:8rem]";
-
-function LearnerBuddy() {
-  const learner = useFrameLearner();
-
-  if (learner.status === "not-loaded") {
-    return <span aria-hidden="true" className={cn(BUDDY_CLASS, "block h-(--buddy-height)")} />;
-  }
-
-  return (
-    <BuddyArt
-      buddy={learner.status === "ready" ? learner.summary.buddy : null}
-      className={BUDDY_CLASS}
-      expression="think"
-      fit="ink"
-    />
-  );
-}
+/** Every page holds what it shows when it's missing, so the drawing loads only once it is. */
+const LearnerNotFoundBuddy = dynamic(() =>
+  import("./not-found-buddy").then((module) => module.LearnerNotFoundBuddy),
+);
 
 /** The learner's buddy, puzzled; the same room stays empty until it's known which buddy. */
 export function NotFoundBuddy() {
   return (
-    <Suspense
-      fallback={<span aria-hidden="true" className={cn(BUDDY_CLASS, "block h-(--buddy-height)")} />}
-    >
-      <LearnerBuddy />
+    <Suspense fallback={<NotFoundBuddyRoom />}>
+      <LearnerNotFoundBuddy />
     </Suspense>
   );
 }

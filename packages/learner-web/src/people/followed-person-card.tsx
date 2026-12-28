@@ -2,7 +2,7 @@
 
 import { type FollowedPerson } from "@zoonk/core/people/following/contract";
 import { useExtracted } from "next-intl";
-import { NewMark } from "../brands/brand-row";
+import { NewMark } from "../brands/brand-newness";
 import { sendFromBrowser } from "../lib/api/browser-api";
 import { PersonCard } from "./person-card";
 import { useSkillLevel, useSkillName } from "./use-skill-words";
