@@ -85,6 +85,21 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
   const ownedByGuest = { ownerId: guestUserId } satisfies Filter<"skills">;
   const ownedByAccount = { ownerId: userId };
 
+  await transaction.execute(sql`
+    WITH dropped AS (
+      DELETE FROM skill_tests AS guest USING skill_tests AS account
+      WHERE guest.user_id = ${guestUserId}::uuid AND account.user_id = ${userId}::uuid
+        AND guest.finished_at IS NULL AND account.finished_at IS NULL
+        AND guest.kind = account.kind AND guest.key = account.key
+      RETURNING guest.id, guest.conversation_id
+    ), dropped_answers AS (
+      DELETE FROM attempts WHERE user_id = ${guestUserId}::uuid
+        AND focus_test_id IN (SELECT id FROM dropped)
+    )
+    DELETE FROM language_conversations WHERE user_id = ${guestUserId}::uuid
+      AND id IN (SELECT conversation_id FROM dropped)
+  `);
+
   await Promise.all([
     transaction.execute(sql`
       UPDATE users SET guest_ids = array_append(guest_ids, ${guestUserId}::uuid)
@@ -105,6 +120,7 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
       .set(toAccount)
       .where(matching.writingAdmissions(fromGuest)),
     transaction.update(tables.attempts).set(toAccount).where(matching.attempts(fromGuest)),
+    transaction.update(tables.skillTests).set(toAccount).where(matching.skillTests(fromGuest)),
     transaction.update(tables.testOuts).set(toAccount).where(matching.testOuts(fromGuest)),
     transaction.update(tables.mistakes).set(toAccount).where(matching.mistakes(fromGuest)),
     transaction.update(tables.memoryFacts).set(toAccount).where(matching.memoryFacts(fromGuest)),
