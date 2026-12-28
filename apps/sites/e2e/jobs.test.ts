@@ -156,18 +156,16 @@ test("a job in two places asks which one before it prepares anyone", async ({
 }) => {
   const { cookies, organizationId, subdomain } = await applicant({ paysJobPrep: true });
 
-  await Promise.all(
-    ["Porto", "Braga"].map((place) =>
-      openingFixture({ organizationId, place, slug: place.toLowerCase(), title: "Trainer" }),
-    ),
-  );
+  const job = { organizationId, title: "Trainer" };
+  await openingFixture({ ...job, place: "Porto", slug: "porto" });
+  await openingFixture({ ...job, place: "Braga", slug: "braga" });
 
   const origin = await visitSite({ cookie: cookies, host: subdomain });
   await page.goto(`${origin}/jobs`);
   const row = page.getByRole("link", { name: "Trainer" });
 
   await expect(row).toHaveCount(1);
-  await expect(row).toContainText("Braga · Porto");
+  await expect(row).toContainText("Porto · Braga");
 
   await row.click();
   await page.getByRole("button", { name: "Get ready" }).click();
