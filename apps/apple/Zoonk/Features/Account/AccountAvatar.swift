@@ -33,9 +33,11 @@ struct AccountAvatar: View {
     self.size = size
   }
 
+  /// "Ana Maria Souza" is "AS", as on the web.
   private static func initials(of name: String) -> String {
-    name.split(whereSeparator: \.isWhitespace).prefix(2).map { String($0.prefix(1)) }
-      .joined().uppercased()
+    let words = name.split(whereSeparator: \.isWhitespace)
+    let ends = [words.first, words.count > 1 ? words.last : nil]
+    return ends.compactMap { $0?.first.map(String.init) }.joined().uppercased()
   }
 
   var body: some View {
