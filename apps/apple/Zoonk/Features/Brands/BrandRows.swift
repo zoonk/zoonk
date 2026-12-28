@@ -92,8 +92,8 @@ extension Brand {
   /// Under its name in a list.
   var rowLine: Text? {
     switch kind {
-    case .company, .unrecognized: line.map { Text(verbatim: $0) }
-    case .zoonk: Text("Made by Zoonk", tableName: "Brands")
+    case .company: line.map { Text(verbatim: $0) }
+    case .zoonk: line.map { Text(verbatim: $0) } ?? Text("Made by Zoonk", tableName: "Brands")
     }
   }
 
