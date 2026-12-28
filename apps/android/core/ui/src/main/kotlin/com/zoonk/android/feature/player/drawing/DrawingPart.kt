@@ -39,7 +39,7 @@ fun DrawingPart(
     Canvas(modifier) {
         val scale = minOf(size.width / area.width, size.height / area.height)
         inset((size.width - area.width * scale) / 2, (size.height - area.height * scale) / 2) {
-            clipRect { inDrawing(area) { shapes.forEach { with(ink) { draw(it, thicker = lineScale(scale / density)) } } } }
+            clipRect { inDrawing(area) { shapes.forEach { with(ink) { draw(it, scale, thicker = lineScale(scale / density)) } } } }
         }
     }
 }

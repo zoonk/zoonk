@@ -165,18 +165,18 @@ fun DrawingBoard(
                 liveRegion = LiveRegionMode.Polite
             },
         ) {
-            inDrawing(Rect(Offset.Zero, drawing.size)) {
+            inDrawing(Rect(Offset.Zero, drawing.size)) { scale ->
                 val shapes = motion.shapes
                 val (over, under) = shapes.partition(hints::crosses)
                 shapes.forEach { if (it is DrawnShape.Words && it.id in marks) drawHighlight(it, highlight) }
                 under.forEach { shape ->
                     val lift = if (shape.owner in hints.nodding) nodAt(nudge()) else 0f
-                    translate(0f, lift) { with(ink) { draw(shape) } }
+                    translate(0f, lift) { with(ink) { draw(shape, scale) } }
                 }
                 hints.rings.forEach { drawRing(it, accent, panel, pulseAt(nudge() - RING_WAITS, RING_BREATH)) }
                 over.forEach { shape ->
                     val clear = (shape as DrawnShape.Words).copy(halo = shape.halo ?: DrawnLine(panel, WORDS_CLEARANCE))
-                    with(ink) { draw(clear) }
+                    with(ink) { draw(clear, scale) }
                 }
                 faded?.let { drawPath(it, panel, FADED) }
                 dragged.forEach { hint ->
