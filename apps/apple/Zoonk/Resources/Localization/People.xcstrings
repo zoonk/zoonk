@@ -5,7 +5,7 @@
       "comment" : "A current job’s start year."
     },
     "%@ at %@" : {
-      "comment" : "Current job title and company or school.",
+      "comment" : "[job-at-company] Current job title and company or school.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -20,9 +20,6 @@
     },
     "Add" : {
       "comment" : "Add a link."
-    },
-    "Add a job" : {
-      "comment" : "Add work experience."
     },
     "Add a line about you" : {
       "comment" : "Write a short introduction."
@@ -47,9 +44,6 @@
     },
     "Add your work" : {
       "comment" : "Add a job to your page."
-    },
-    "And which month?" : {
-      "comment" : "Month of birth if the year alone cannot establish eligibility."
     },
     "Ask for a review" : {
       "comment" : "Ask staff to reconsider removing your page."
@@ -124,7 +118,7 @@
       "comment" : "An edit didn’t save."
     },
     "Do" : {
-      "comment" : "Activities you do."
+      "comment" : "[do-interest] Activities you do."
     },
     "Edit" : {
       "comment" : "Edit your page."
@@ -146,9 +140,6 @@
     },
     "Edit your page" : {
       "comment" : "Edit your details and links."
-    },
-    "End" : {
-      "comment" : "When you finished."
     },
     "Enter the code we sent to %@" : {
       "comment" : "Verify your work email."
@@ -195,14 +186,11 @@
     "It looks like spam." : {
       "comment" : "Reason for a review."
     },
-    "Jobs you used it in" : {
-      "comment" : "Jobs that show a skill."
-    },
     "Just for you, for now" : {
       "comment" : "Your page stays private until you turn 18."
     },
     "Learn %@" : {
-      "comment" : "The new goal names the skill."
+      "comment" : "The new goal names the skill.\nWhat the learner wants to study."
     },
     "Learn this" : {
       "comment" : "Start learning from what someone made or can do."
@@ -228,7 +216,7 @@
       "comment" : "Web addresses on a page."
     },
     "Listen" : {
-      "comment" : "What you listen to."
+      "comment" : "[listen-interest] What you listen to."
     },
     "Made at" : {
       "comment" : "Job or school where the project was made."
@@ -246,13 +234,13 @@
       "comment" : "A month not yet chosen."
     },
     "More" : {
-      "comment" : "More page actions."
+      "comment" : "[other-options] More page actions."
     },
     "More about it" : {
       "comment" : "Additional details."
     },
     "Name" : {
-      "comment" : "Name of an interest."
+      "comment" : "[item-name] Name of an interest."
     },
     "Name and username" : {
       "comment" : "Edit your account name and username."
@@ -303,7 +291,7 @@
       "comment" : "People already doing this job."
     },
     "Play" : {
-      "comment" : "What you play."
+      "comment" : "[play-interest] What you play."
     },
     "Pretending to be someone" : {
       "comment" : "Report impersonation."
@@ -324,7 +312,7 @@
       "comment" : "Review what will be public."
     },
     "Questions" : {
-      "comment" : "Number of questions on a test."
+      "comment" : "[count-label] Number of questions on a test."
     },
     "Read" : {
       "comment" : "[read-interest] A kind of interest: books."
@@ -336,7 +324,7 @@
       "comment" : "Why you are reporting this."
     },
     "Remove" : {
-      "comment" : "Remove a row from your page."
+      "comment" : "[page-content] Remove a row from your page."
     },
     "Remove %@" : {
       "comment" : "Remove this web address."
@@ -395,9 +383,6 @@
     "Spam" : {
       "comment" : "Report spam."
     },
-    "Start" : {
-      "comment" : "When you started."
-    },
     "Tested" : {
       "comment" : "A skill backed by a passed test."
     },
@@ -438,7 +423,7 @@
       "comment" : "Unblock this person."
     },
     "Use" : {
-      "comment" : "Things you use."
+      "comment" : "[use-interest] Things you use."
     },
     "Use another address" : {
       "comment" : "Change the work email."
@@ -450,7 +435,7 @@
       "comment" : "The address needs DNS records."
     },
     "Watch" : {
-      "comment" : "What you watch."
+      "comment" : "[watch-interest] What you watch."
     },
     "We couldn’t find your jobs in that file. Try another one, or add them here." : {
       "comment" : "No jobs were found in the file."
@@ -463,6 +448,9 @@
     },
     "What it covered" : {
       "comment" : "Topics in this skill."
+    },
+    "What people see" : {
+      "comment" : "Choose what's visible on a published page."
     },
     "What people will see" : {
       "comment" : "Review the items you are about to publish."
@@ -526,6 +514,45 @@
     },
     "YYYY" : {
       "comment" : "Four digits of your birth year."
+    },
+    "A photo and a sentence are enough." : {
+      "comment" : "How to describe a project."
+    },
+    "Something you made or did" : {
+      "comment" : "A project on an empty page."
+    },
+    "What you like to read, watch and do" : {
+      "comment" : "An empty list of interests."
+    },
+    "Add a job or school" : {
+      "comment" : "Add another place to your experience."
+    },
+    "End date" : {
+      "comment" : "When you finished."
+    },
+    "Work" : {
+      "comment" : "One of two kinds of thing to add: somewhere they worked."
+    },
+    "Start date" : {
+      "comment" : "When you started."
+    },
+    "What month were you born?" : {
+      "comment" : "Month of birth if the year alone cannot establish eligibility."
+    },
+    "With a subscription" : {
+      "comment" : "The second address requires a subscription."
+    },
+    "What you did there" : {
+      "comment" : "What a past job involved."
+    },
+    "Where you used it" : {
+      "comment" : "Jobs and schools that show a skill."
+    },
+    "Appear on %@’s page" : {
+      "comment" : "A work email lets someone appear on the company’s page."
+    },
+    "This username can’t be a web address" : {
+      "comment" : "Unavailable address under a username."
     }
   },
   "version" : "1.0"

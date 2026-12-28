@@ -8,8 +8,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
-import { hiddenRoleFixture } from "../../_test-utils/hidden-role";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { OWN_JOB, hiddenJobFixture } from "../../_test-utils/own-job-fixture";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { courseContentTagsSchema } from "../../cache/course-content-tags";
 import { banUserForAdmin, unbanUserForAdmin } from "../../staff/user-account-writes";
@@ -25,17 +25,6 @@ import { deliverPageNotice } from "./page-notice";
 import { publishOwnPage, unpublishOwnPage } from "./publish-page";
 
 const ADULT = { birthYear: 1990, language: "en" } as const;
-
-const JOB = {
-  ended: null,
-  isCurrent: true,
-  kind: "work",
-  line: null,
-  organizationId: null,
-  placeName: "Real Hospital Português",
-  started: null,
-  title: "Nursing technician",
-} as const;
 
 /** The check as it stands, with these words refused. */
 function refuse(...refused: string[]) {
@@ -82,8 +71,8 @@ describe("publishing one's own page", () => {
   it("shows only what's switched on, once every word of it passed the check", async () => {
     const person = await privatePerson();
     const [shown, hidden] = [randomUUID(), randomUUID()];
-    await addPageRole({ ...JOB, id: shown });
-    await addPageRole({ ...JOB, id: hidden, title: "Night porter" });
+    await addPageRole({ ...OWN_JOB, id: shown });
+    await addPageRole({ ...OWN_JOB, id: hidden, title: "Night porter" });
     await setPageVisibility({ id: hidden, isShown: false, section: "roles" });
 
     expect(checkedRows()).toStrictEqual([]);
@@ -91,7 +80,7 @@ describe("publishing one's own page", () => {
     await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ status: "saved" });
 
     expect(checkedRows()).toStrictEqual(
-      expect.arrayContaining(["Ana Souza", person.username, JOB.title, JOB.placeName]),
+      expect.arrayContaining(["Ana Souza", person.username, OWN_JOB.title, OWN_JOB.placeName]),
     );
 
     expect(checkedRows()).not.toContain("Night porter");
@@ -99,7 +88,7 @@ describe("publishing one's own page", () => {
     const page = await getPublicPerson(person.username);
 
     expect(page?.experience.flatMap(({ roles }) => roles.map(({ title }) => title))).toStrictEqual([
-      JOB.title,
+      OWN_JOB.title,
     ]);
 
     await expect(owesNotice(person.id)).resolves.toBe(true);
@@ -108,7 +97,7 @@ describe("publishing one's own page", () => {
   it("names the things whose words can't be public, and publishes nothing", async () => {
     const person = await privatePerson();
     const id = randomUUID();
-    await addPageRole({ ...JOB, id, line: "Something hateful" });
+    await addPageRole({ ...OWN_JOB, id, line: "Something hateful" });
     refuse("Something hateful");
 
     await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({
@@ -305,7 +294,7 @@ describe("the owner's last choice", () => {
   });
 
   it("keeps hidden what's switched off again before the words it would show are checked", async () => {
-    const { id, person } = await hiddenRoleFixture(JOB);
+    const { id, person } = await hiddenJobFixture();
     const { release, started } = holdNextCheck();
     const late = setPageVisibility({ id, isShown: true, section: "roles" });
     await started;

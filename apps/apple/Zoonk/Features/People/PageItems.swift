@@ -144,8 +144,10 @@ struct ProjectEditor: View {
           about: about.pageWords, line: line.pageWords, roleId: role, skillIds: ids,
           title: title.pageWords, url: url.pageURL))
     if let issue = await store.save(edit) { return issue }
-    if let preview, !Task.isCancelled { return await store.picture(preview, project: id) }
-    return nil
+    guard let preview, !Task.isCancelled else { return nil }
+    let issue = await store.picture(preview, project: id)
+    if issue == .picture { photo = nil }
+    return issue
   }
 }
 
@@ -184,7 +186,8 @@ struct SkillEditor: View {
           "Projects you used it in", tableName: "People", comment: "Projects that show a skill."),
         rows: page.rows(.projects), selection: $projects)
       Picks(
-        title: Text("Jobs you used it in", tableName: "People", comment: "Jobs that show a skill."),
+        title: Text(
+          "Where you used it", tableName: "People", comment: "Jobs and schools that show a skill."),
         rows: page.rows(.experience), selection: $roles)
       if let skill {
         PageSwitch(skill.id, shown: skill.isShown, section: .skills, request: request)
@@ -253,7 +256,7 @@ struct InterestEditor: View {
         Text("Interest", tableName: "People", comment: "What you do with it.")
       }
       PageField(
-        title: Text("Name", tableName: "People", comment: "Name of an interest."),
+        title: Text("Name", tableName: "People", comment: "[item-name] Name of an interest."),
         value: Binding(
           get: { title },
           set: {

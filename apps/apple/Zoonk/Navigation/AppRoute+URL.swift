@@ -37,6 +37,22 @@ enum AppLink: Equatable {
       query.first { $0.name == name }?.value.flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    if path.first == "skill-test" {
+      if path.count == 2 { return .route(.skillTest(.sitting(path[1]))) }
+      guard path.count == 1, let level = value("level") else { return nil }
+      let choice: SkillChoice
+      if let id = value("course"), value("language") == nil, level != "overview" {
+        choice = .course(id)
+      } else if let language = value("language"), value("course") == nil {
+        choice = .language(language)
+      } else {
+        return nil
+      }
+      return .route(
+        .skillTest(
+          .start(choice, level: level, replacing: value("skill"), generation: value("run"))))
+    }
+
     if let first = path.first, first == "page" || first.hasPrefix("@") {
       if path == ["page", "domain"] { return .route(.ownDomain) }
       let name = String(first.dropFirst())
@@ -76,6 +92,7 @@ enum AppLink: Equatable {
     if path.count == 4, path[0] == "b" {
       switch path[2] {
       case "products": return .route(.product(slug: path[3], brandSlug: path[1]))
+      case "topics": return .route(.brand(slug: path[1], topic: path[3]))
       case "courses": return .route(.brandCourse(slug: path[3], brandSlug: path[1]))
       case "jobs": return .route(.job(slug: path[3], brandSlug: path[1]))
       default: break

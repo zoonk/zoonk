@@ -21,8 +21,9 @@ struct OwnPageScreen: View {
 
 extension OwnPage {
   var unbegun: Bool {
-    state == ._private && line == nil && experience.isEmpty && interests.isEmpty && projects.isEmpty
-      && !skills.contains(where: \.isTyped)
+    state == ._private && contact == nil && line == nil && place == nil && links.isEmpty
+      && experience.isEmpty && interests.isEmpty && projects.isEmpty && photoState != .shown
+      && !skills.contains { $0.isTyped || $0.isShown }
   }
   var roles: [PeopleSchema.OwnRole] { experience.flatMap(\.roles) }
 
@@ -42,9 +43,10 @@ extension OwnPage {
       projects.map { PageRow(id: $0.id, title: $0.title, shown: $0.isShown, section: .projects) }
     case .skills:
       skills.map {
-        PageRow(
+        let facts = $0.skillFacts
+        return PageRow(
           id: $0.id, title: personSkillName($0.name, $0.targetLanguage),
-          detail: personSkillLevel($0.level?.rawValue, $0.courseLevel?.rawValue),
+          detail: facts.isEmpty ? nil : facts.joinedFacts(),
           shown: $0.isShown, section: .skills)
       }
     case .interests:
@@ -94,16 +96,16 @@ private struct OwnPageView: View {
   var body: some View {
     ProfileColumns {
       Section {
-        if page.state == .removed { RemovedPage(request: review, page: page) }
+        if page.state == .removed { RemovedPage(page: page) }
         PersonHeader(
           name: page.name, photo: page.photoState == .needsUpload ? nil : page.photoUrl,
-          headline: page.now?.value1, line: page.line, place: page.place,
+          headline: page.now?.value1, line: page.line, place: page.showsPlace ? page.place : nil,
           belt: page.showsBelt ? page.belt?.value1 : nil,
           links: page.links.filter(\.isShown).map(\.url), own: page
         ) { form = $0 }
         ProfileTabs(name: page.name, tab: $tab) {
           ForEach(PersonTab.allCases, id: \.self) { item in item.title.tag(item) }
-        }
+        }.rowInsets(.top, 24)
       }.sectionSpacing(20)
     } details: {
       if page.cvGenerationId != nil && reading.outcome != false {
@@ -126,7 +128,9 @@ private struct OwnPageView: View {
     }
     .toolbar { actions }
     .bottomBar {
-      if page.state == ._private && page.cvGenerationId == nil {
+      if page.state == .removed {
+        ReviewButton(request: review, asked: page.isReviewAsked || review.outcome == true)
+      } else if page.state == ._private && page.cvGenerationId == nil {
         Button {
           form = page.unbegun ? .cv : .publish
         } label: {
@@ -231,6 +235,13 @@ private struct OwnPageView: View {
             comment: "Edit your account name and username.")
         }
         if page.state == ._public {
+          Button {
+            form = .publish
+          } label: {
+            Text(
+              "What people see", tableName: "People",
+              comment: "Choose what's visible on a published page.")
+          }
           Button(role: .destructive) {
             confirmPrivate = true
           } label: {
@@ -239,7 +250,7 @@ private struct OwnPageView: View {
         }
       } label: {
         Label {
-          Text("More", tableName: "People", comment: "More page actions.")
+          Text("More", tableName: "People", comment: "[other-options] More page actions.")
         } icon: {
           Image(systemName: "ellipsis")
         }
@@ -255,9 +266,8 @@ private struct OwnPageView: View {
           PlaceRows(name: place.name, brand: place.brand?.value1, school: place.kind == .school) {
             ForEach(place.roles, id: \.id) { role in
               PersonRole(
-                title: role.title, line: role.line, start: role.started?.value1.year,
-                end: role.ended?.value1.year, current: role.isCurrent, confirmed: role.isConfirmed,
-                shown: role.isShown, pictures: role.projects
+                role, start: role.started?.value1.year, end: role.ended?.value1.year,
+                shown: role.isShown
               ) { picture in
                 if let picture {
                   router.open(.ownProject(picture))
@@ -268,32 +278,64 @@ private struct OwnPageView: View {
             }
           }
         }
-        add(
-          .job(nil), "briefcase",
-          Text("Add a job", tableName: "People", comment: "Add work experience."))
-        add(
-          .school(nil), "graduationcap",
-          Text("Add a school", tableName: "People", comment: "Add education."))
+        if page.experience.isEmpty {
+          add(
+            .job(nil), "briefcase",
+            Text("Add your work", tableName: "People"))
+          add(
+            .school(nil), "graduationcap",
+            Text("Add a school", tableName: "People", comment: "Add education."))
+        } else {
+          add(
+            .job(nil), "plus",
+            Text(
+              "Add a job or school", tableName: "People",
+              comment: "Add another place to your experience."))
+        }
       case .projects:
         ForEach(page.projects, id: \.id) { project in
-          PageLink(route: .ownProject(project.id)) {
-            VStack(alignment: .leading, spacing: 4) {
-              if !project.isShown { HiddenOnPage() }
-              ProjectTile(title: project.title, line: project.line, url: project.imageUrl)
+          VStack(alignment: .leading, spacing: 12) {
+            if let image = project.imageUrl {
+              Button {
+                router.open(.ownProject(project.id))
+              } label: {
+                ProjectImage(url: image).aspectRatio(3 / 2, contentMode: .fit)
+              }.buttonStyle(.plain).accessibilityLabel(Text(verbatim: project.title))
+            }
+            editable(.projects, project.id, project.isShown, project.title) {
+              router.open(.ownProject(project.id))
+            } label: {
+              ProjectTile(title: project.title, line: project.line, url: nil)
             }
           }.listRowSeparator(.hidden)
         }
-        add(
-          .project(nil), "plus",
-          Text("Add a project", tableName: "People", comment: "Add something you made."))
+        let title = Text("Add a project", tableName: "People", comment: "Add something you made.")
+        if page.projects.isEmpty {
+          StateMessage {
+            Label {
+              Text(
+                "Something you made or did", tableName: "People",
+                comment: "A project on an empty page.")
+            } icon: {
+              Image(systemName: "photo")
+            }
+          } description: {
+            Text(
+              "A photo and a sentence are enough.", tableName: "People",
+              comment: "How to describe a project.")
+          } actions: {
+            addButton(.project(nil), title)
+          }.listRowSeparator(.hidden)
+        } else {
+          addButton(.project(nil), title).listRowSeparator(.hidden)
+        }
       case .skills:
         ForEach(page.skills, id: \.id) { skill in
           let name = personSkillName(skill.name, skill.targetLanguage)
-          editable(.skill(skill.id), .skills, skill.id, skill.isShown, name) {
-            PersonSkillLabel(
-              name: name,
-              level: personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue),
-              test: skill.test, lessons: skill.lessons)
+          editable(.skills, skill.id, skill.isShown, name) {
+            form = .skill(skill.id)
+          } label: {
+            PersonSkillLabel(skill)
           }
         }
         add(
@@ -301,13 +343,28 @@ private struct OwnPageView: View {
           Text("Add a skill", tableName: "People", comment: "Add something you can do."))
       case .interests:
         ForEach(page.interests, id: \.id) { item in
-          editable(.interest(item.id), .interests, item.id, item.isShown, item.title) {
+          editable(.interests, item.id, item.isShown, item.title) {
+            form = .interest(item.id)
+          } label: {
             InterestLabel(verb: item.verb.rawValue, title: item.title, line: item.line)
           }
         }
-        add(
-          .interest(nil), "plus",
-          Text("Add an interest", tableName: "People", comment: "Add something you like."))
+        let title = Text("Add an interest", tableName: "People", comment: "Add something you like.")
+        if page.interests.isEmpty {
+          StateMessage {
+            Label {
+              Text(
+                "What you like to read, watch and do", tableName: "People",
+                comment: "An empty list of interests.")
+            } icon: {
+              Image(systemName: "heart")
+            }
+          } actions: {
+            addButton(.interest(nil), title)
+          }.listRowSeparator(.hidden)
+        } else {
+          add(.interest(nil), "plus", title)
+        }
       }
     } header: {
       if (tab == .skills || tab == .interests) && !page.rows(tab).isEmpty {
@@ -320,14 +377,14 @@ private struct OwnPageView: View {
   private func save(_ edit: PageEdit) { request.run { await store.save(edit) } }
 
   private func editable<Content: View>(
-    _ next: PageForm, _ section: VisibilitySection, _ id: String, _ shown: Bool, _ name: String,
+    _ section: VisibilitySection, _ id: String, _ shown: Bool, _ name: String,
+    action: @escaping () -> Void,
     @ViewBuilder label: () -> Content
   ) -> some View {
-    HStack(alignment: .bottom, spacing: 12) {
-      Button {
-        form = next
-      } label: {
-        label().contentShape(.rect)
+    HStack(alignment: section == .projects ? .top : .center, spacing: 12) {
+      Button(action: action) {
+        label().foregroundStyle(shown ? Color(.foreground) : Color.mutedForeground).contentShape(
+          .rect)
       }.buttonStyle(.plain)
       Toggle(
         isOn: Binding(
@@ -336,15 +393,40 @@ private struct OwnPageView: View {
     }
   }
 
+  private func addButton(_ next: PageForm, _ title: Text) -> some View {
+    Button {
+      form = next
+    } label: {
+      Label {
+        title
+      } icon: {
+        Image(systemName: "plus")
+      }
+    }.buttonStyle(.outline)
+  }
+
   private func add(_ next: PageForm, _ icon: String, _ title: Text) -> some View {
     Button {
       form = next
     } label: {
-      HStack(spacing: 12) {
-        RowSymbol(icon)
-        title.typeStyle(.rowTitle)
-        Spacer()
-        if icon != "plus" { Image(systemName: "plus").foregroundStyle(.mutedForeground) }
+      HStack(spacing: 16) {
+        if icon != "plus" {
+          Image(systemName: icon)
+            .typeStyle(.sheetTitle)
+            .foregroundStyle(.mutedForeground)
+            .frame(width: 48, height: 48)
+            .overlay {
+              RoundedRectangle(cornerRadius: Radius.lg)
+                .strokeBorder(.input, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            }.accessibilityHidden(true)
+          title.typeStyle(.reading.weight(.semibold))
+          Spacer()
+          Image(systemName: "plus").foregroundStyle(.mutedForeground).accessibilityHidden(true)
+        } else {
+          Image(systemName: "plus").foregroundStyle(.mutedForeground).accessibilityHidden(true)
+          title.typeStyle(.rowTitle)
+          Spacer()
+        }
       }.frame(minHeight: minimumRowHeight)
     }.foregroundStyle(.primary).listRowSeparator(.hidden)
   }

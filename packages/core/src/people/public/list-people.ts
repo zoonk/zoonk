@@ -35,7 +35,7 @@ async function findCompany(brandSlug: string) {
   });
 }
 
-/** For a cached list only: a change to the company takes the list back. */
+/** For a cached list, which goes with whatever changes who works there. */
 async function findListedCompany(brandSlug: string) {
   const company = await findCompany(brandSlug);
 
@@ -54,7 +54,7 @@ export async function listCompanyPeople({
   brandSlug: string;
   page?: number;
 }): Promise<PersonSummary[]> {
-  "use cache: remote";
+  "use cache";
 
   const company = await findListedCompany(brandSlug);
 
@@ -126,7 +126,7 @@ export async function listOpeningPeople({
   brandSlug: string;
   openingSlug: string;
 }): Promise<PersonSummary[]> {
-  "use cache: remote";
+  "use cache";
 
   const company = await findListedCompany(brandSlug);
 
@@ -169,7 +169,7 @@ export async function listProductPeople({
   page?: number;
   productSlug: string;
 }): Promise<PersonSummary[]> {
-  "use cache: remote";
+  "use cache";
 
   const product = await db.query.products.findFirst({
     columns: { id: true, organizationId: true },

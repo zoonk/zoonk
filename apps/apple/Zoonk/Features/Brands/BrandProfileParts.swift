@@ -102,7 +102,9 @@ struct ProfileActions: ToolbarContent {
         }
       } label: {
         Label {
-          Text("More", tableName: "Brands", comment: "Menu for a brand or product page.")
+          Text(
+            "More", tableName: "Brands",
+            comment: "[other-options] Menu for a brand or product page.")
         } icon: {
           Image(systemName: "ellipsis")
         }
@@ -126,21 +128,25 @@ struct ProfileWebsite: View {
 
 struct SocialLinks: View {
   let links: [URL]
+  var inline = false
   @ScaledMetric(relativeTo: .body) private var side = 16.0
   var body: some View {
     ForEach(links, id: \.self) { url in
-      if let name = network(url) {
-        Link(destination: url) {
-          Image("Brands/\(name.lowercased())").resizable().scaledToFit().frame(
-            width: side, height: side
-          )
-          .frame(minWidth: minimumRowHeight, minHeight: minimumRowHeight).contentShape(.rect)
-          .accessibilityLabel(Text(verbatim: name))
+      Link(destination: url) {
+        Group {
+          if let name = network(url) {
+            Image("Brands/\(name.lowercased())").resizable().scaledToFit()
+              .accessibilityLabel(Text(verbatim: name))
+          } else {
+            Image(systemName: "globe").accessibilityLabel(
+              Text(verbatim: url.host() ?? url.absoluteString))
+          }
         }
-      } else if let host = url.host() {
-        Link(destination: url) {
-          Image(systemName: "globe").frame(minWidth: minimumRowHeight, minHeight: minimumRowHeight)
-        }.accessibilityLabel(Text(verbatim: host))
+        .frame(width: side, height: side)
+        .frame(
+          minWidth: inline ? nil : minimumRowHeight, minHeight: inline ? nil : minimumRowHeight
+        )
+        .contentShape(.rect.inset(by: inline ? min(0, (side - minimumRowHeight) / 2) : 0))
       }
     }
   }

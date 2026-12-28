@@ -132,15 +132,45 @@ final class BrandsStoreTests: XCTestCase {
     XCTAssertEqual(finder.matches(.topic("parts"), words: "").map(\.id), ["mill"])
   }
 
+  func testCourseSearchKeepsShortNamesAndProgrammingLanguagesDistinct() {
+    for (query, match) in [
+      ("AI", "Write with AI"), ("Go", "Build servers in Go"), ("car", "Repair a car"),
+      ("C++", "Pointers in C++"), ("learn C#", "Classes in C#"),
+      ("aftercare", "Aftercare for tattoos"),
+    ] {
+      let finder = BrandCourseFinder(
+        courses: ["Rest after a run", "Drawing in C", match].map(course), topics: [])
+      XCTAssertEqual(finder.matches(.all, words: query).map(\.id), [match], query)
+    }
+  }
+
+  func testNamedTopicsDoNotShareAnAddressWithStartOrOneAnother() {
+    let topics = ["Start", "C++", "C plus plus", "文章", "São Paulo", "C#", "Start", "🍎"]
+      .enumerated().map { BrandTopic(id: String($0.offset), name: $0.element) }
+    let courses = topics.map { topic in
+      BrandCourse(
+        id: topic.id, slug: topic.id, title: topic.name, line: "", imageURL: nil,
+        lessons: [], lessonCount: 0, productID: "p", productName: "", topicID: topic.id,
+        isHowTo: topic.id == "0", byZoonk: false)
+    }
+    let finder = BrandCourseFinder(courses: courses, topics: topics)
+    XCTAssertEqual(finder.filter(for: "start"), .start)
+    for (index, slug) in [
+      "start-2", "c-plus-plus", "c-plus-plus-2", "文章", "sao-paulo", "c-sharp", "start-3", "7",
+    ].enumerated() {
+      XCTAssertEqual(finder.filter(for: slug), .topic(String(index)), slug)
+    }
+  }
+
   func testWholeQuestionsFindTheCourseDespiteWordEndingsAndCommonWords() {
-    for (query, match, other) in [
-      ("pulire il paralume", "Pulisci i paralumi di stoffa", "Appendi il lampadario"),
-      ("cartões para comprar", "Compre sem usar o cartão", "Guarde para viajar"),
-      ("복도가 어두워요", "밤에 복도를 밝히기", "전구를 갈기"),
-      ("wymiana żarówek", "Wymieniaj żarówki raz na lata", "Powieś żyrandol"),
+    for (language, query, match, other) in [
+      ("it", "pulire il paralume", "Pulisci i paralumi di stoffa", "Appendi il lampadario"),
+      ("pt", "cartões para comprar", "Compre sem usar o cartão", "Guarde para viajar"),
+      ("ko", "복도가 어두워요", "밤에 복도를 밝히기", "전구를 갈기"),
+      ("pl", "wymiana żarówek", "Wymieniaj żarówki raz na lata", "Powieś żyrandol"),
     ] {
       let finder = BrandCourseFinder(courses: [course(other), course(match)], topics: [])
-      XCTAssertEqual(finder.matches(.all, words: query).first?.id, match, query)
+      XCTAssertEqual(finder.matches(.all, words: query, language: language).first?.id, match, query)
     }
 
     let gym = ["Lift at the gym", "Rest at the gym", "Eat before the gym", "Join a gym"]

@@ -1,4 +1,5 @@
 import Foundation
+import OpenAPIRuntime
 
 typealias VisibilitySection = PeopleSchema.PageVisibilityInput.SectionPayload
 
@@ -56,214 +57,61 @@ enum PageEdit: Sendable {
   case publish(PeopleSchema.PagePublicationInput)
   case prove(String, PeopleSchema.WorkEmailProofInput)
 
-  func send(_ client: Client) async throws -> OwnPage {
+  func send(_ clients: APIClientFactory, token: String) async throws -> OwnPage {
+    let client = clients.makeClient(token: token) { status, error in
+      switch status {
+      case 401: throw APIError.unauthorized
+      case 402, 429: throw PageIssue.limited
+      case 403, 409, 410, 422:
+        if let error { throw PageIssue(error) }
+      default: break
+      }
+    }
+    do {
+      return try await change(client).page.value1.supported()
+    } catch let error as ClientError where error.underlyingError is PageIssue {
+      throw error.underlyingError
+    } catch {
+      throw requestError(from: error)
+    }
+  }
+
+  private func change(_ client: Client) async throws -> PeopleSchema.OwnPageChange {
     switch self {
-    case .details(let value):
-      switch try await client.updateOwnPage(body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .addInterest(let value):
-      switch try await client.addPageInterest(body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
+    case .details(let value): try await client.updateOwnPage(body: .json(value)).ok.body.json
+    case .addInterest(let value): try await client.addPageInterest(body: .json(value)).ok.body.json
     case .removeInterest(let id):
-      switch try await client.removePageInterest(path: .init(rowId: id)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
+      try await client.removePageInterest(path: .init(rowId: id)).ok.body.json
     case .saveInterest(let id, let value):
-      switch try await client.savePageInterest(path: .init(rowId: id), body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .addLink(let value):
-      switch try await client.addPageLink(body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .removeLink(let id):
-      switch try await client.removePageLink(path: .init(rowId: id)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .order(let value):
-      switch try await client.orderPageRows(body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .addProject(let value):
-      switch try await client.addPageProject(body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
+      try await client.savePageInterest(path: .init(rowId: id), body: .json(value)).ok.body.json
+    case .addLink(let value): try await client.addPageLink(body: .json(value)).ok.body.json
+    case .removeLink(let id): try await client.removePageLink(path: .init(rowId: id)).ok.body.json
+    case .order(let value): try await client.orderPageRows(body: .json(value)).ok.body.json
+    case .addProject(let value): try await client.addPageProject(body: .json(value)).ok.body.json
     case .removeProject(let id):
-      switch try await client.removePageProject(path: .init(rowId: id)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
+      try await client.removePageProject(path: .init(rowId: id)).ok.body.json
     case .saveProject(let id, let value):
-      switch try await client.savePageProject(path: .init(rowId: id), body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .addRole(let value):
-      switch try await client.addPageRole(body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .removeRole(let id):
-      switch try await client.removePageRole(path: .init(rowId: id)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
+      try await client.savePageProject(path: .init(rowId: id), body: .json(value)).ok.body.json
+    case .addRole(let value): try await client.addPageRole(body: .json(value)).ok.body.json
+    case .removeRole(let id): try await client.removePageRole(path: .init(rowId: id)).ok.body.json
     case .saveRole(let id, let value):
-      switch try await client.savePageRole(path: .init(rowId: id), body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .addSkill(let value):
-      switch try await client.addPageSkill(body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .removeSkill(let id):
-      switch try await client.removePageSkill(path: .init(rowId: id)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
+      try await client.savePageRole(path: .init(rowId: id), body: .json(value)).ok.body.json
+    case .addSkill(let value): try await client.addPageSkill(body: .json(value)).ok.body.json
+    case .removeSkill(let id): try await client.removePageSkill(path: .init(rowId: id)).ok.body.json
     case .saveSkill(let id, let value):
-      switch try await client.savePageSkill(path: .init(rowId: id), body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .visibility(let value):
-      switch try await client.setPageVisibility(body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .removePhoto:
-      switch try await client.removePagePhoto() {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    case .photo(let value):
-      switch try await client.savePagePhoto(body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
+      try await client.savePageSkill(path: .init(rowId: id), body: .json(value)).ok.body.json
+    case .visibility(let value): try await client.setPageVisibility(body: .json(value)).ok.body.json
+    case .removePhoto: try await client.removePagePhoto().ok.body.json
+    case .photo(let value): try await client.savePagePhoto(body: .json(value)).ok.body.json
     case .removePicture(let id):
-      switch try await client.removePageProjectPicture(path: .init(rowId: id)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
+      try await client.removePageProjectPicture(path: .init(rowId: id)).ok.body.json
     case .picture(let id, let value):
-      switch try await client.savePageProjectPicture(path: .init(rowId: id), body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
-    case .unpublish:
-      switch try await client.unpublishOwnPage() {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .forbidden(let response): throw PageIssue(try response.body.json)
-      default: throw APIError.unavailable
-      }
-    case .publish(let value):
-      switch try await client.publishOwnPage(body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .conflict(let response): throw PageIssue(try response.body.json)
-      case .forbidden(let response): throw PageIssue(try response.body.json)
-      case .tooManyRequests, .code402: throw PageIssue.limited
-      default: throw APIError.unavailable
-      }
+      try await client.savePageProjectPicture(path: .init(rowId: id), body: .json(value)).ok.body
+        .json
+    case .unpublish: try await client.unpublishOwnPage().ok.body.json
+    case .publish(let value): try await client.publishOwnPage(body: .json(value)).ok.body.json
     case .prove(let id, let value):
-      switch try await client.provePageRole(path: .init(rowId: id), body: .json(value)) {
-      case .ok(let response): return try response.body.json.page.value1.supported()
-      case .unauthorized: throw APIError.unauthorized
-      case .unprocessableContent(let response): throw PageIssue(try response.body.json)
-      case .gone(let response): throw PageIssue(try response.body.json)
-      default: throw APIError.unavailable
-      }
+      try await client.provePageRole(path: .init(rowId: id), body: .json(value)).ok.body.json
     }
   }
 }

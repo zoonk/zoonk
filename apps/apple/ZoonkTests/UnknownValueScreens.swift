@@ -225,7 +225,10 @@ enum UnknownValueScreens {
   ) -> @MainActor (Any) -> Bool {
     check(
       WeeklyRecap.self, isNew: { $0.turnaround?[keyPath: field] == new },
-      isLeftOut: { recap in
+      isLeftOut: { value in
+        // The unrelated medal's gradient can vary by one color step between renders.
+        var recap = value
+        recap.badges = []
         var other = recap
         other.turnaround?[keyPath: field] = known
         return drawsAlike(recap, other) { WeekAdded(recap: $0) {} }

@@ -45,8 +45,9 @@ struct ProductScreen: View {
             if let url = product.website { ProfileWebsite(url: url) }
             if let url = product.helpURL {
               Link(destination: url) {
-                Text("Help", tableName: "Brands", comment: "A product’s help site.").frame(
-                  minHeight: minimumRowHeight)
+                Text("Help", tableName: "Brands", comment: "[support] A product’s help site.")
+                  .frame(
+                    minHeight: minimumRowHeight)
               }
             }
           }

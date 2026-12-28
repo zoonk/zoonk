@@ -6,6 +6,7 @@ struct BrandScreen: View {
 
   let slug: String
   var tab: BrandTab = .courses
+  var topic: String?
 
   var body: some View {
     let profile = store.profile(slug: slug)
@@ -14,7 +15,7 @@ struct BrandScreen: View {
     Group {
       switch profile.state {
       case .loaded(let profile):
-        BrandPage(profile: profile, tab: tab)
+        BrandPage(profile: profile, tab: tab, topic: topic)
       case .failed(.notFound), .empty:
         NotFoundView()
       case .failed:
@@ -52,7 +53,8 @@ private struct BrandPage: View {
   private var hasTopics: Bool { finder.hasStart || !finder.topics.isEmpty }
   private var folded: Bool { size == .compact && hasTopics && !expanded && !asking }
 
-  init(profile: BrandProfile, tab: BrandTab) {
+  init(profile: BrandProfile, tab: BrandTab, topic: String?) {
+    _filter = State(initialValue: profile.finder.filter(for: topic))
     self.profile = profile
     _tab = State(initialValue: tab)
   }
@@ -151,7 +153,10 @@ private struct BrandPage: View {
           HorizontalScroll {
             HStack(spacing: 8) {
               topic(
-                .all, Text("All", tableName: "Brands", comment: "All courses, before the topics."))
+                .all,
+                Text(
+                  "All", tableName: "Brands",
+                  comment: "[catalog-filter] All courses, before the topics."))
               if finder.hasStart {
                 topic(
                   .start,
@@ -168,7 +173,7 @@ private struct BrandPage: View {
   }
 
   @ViewBuilder private var courses: some View {
-    let shown = finder.matches(filter, words: words)
+    let shown = finder.matches(filter, words: words, language: OnboardingAPI.language)
     if shown.isEmpty && words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
       ProfileEmpty(
         icon: "book",
