@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -55,6 +57,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -103,12 +106,22 @@ fun BottomBar(
     val room = noteRoom ?: remember { BarNoteRoom() }
     val noteAtEnd = isWideBar()
     val edge = LocalBarEdge.current
+    var hasFocus by remember { mutableStateOf(false) }
+    // A bar that holds the field itself, such as a call's typed reply, stays over the keyboard.
+    val leaves = keyboardFillsWindow() && !hasFocus
+    var behindKeyboard by remember { mutableIntStateOf(0) }
+    val insets = if (leaves) WindowInsets.systemBars.union(WindowInsets.displayCutout) else WindowInsets.safeDrawing.union(WindowInsets.ime)
 
     DisposableEffect(anchors) { onDispose { anchors.remove(key) } }
     SideEffect { room.show(note) }
     FollowNoteIntoPage(room)
 
-    BoxWithConstraints(Modifier.onPageSpan { span = it }) {
+    BoxWithConstraints(
+        Modifier
+            .then(if (leaves) Modifier.behindKeyboard { behindKeyboard = it } else Modifier)
+            .onPageSpan { span = it }
+            .onFocusChanged { hasFocus = it.hasFocus },
+    ) {
         val split = screenSplit(maxWidth, span)
         // Beside a [leadingPage] the bar is only the page's after the split, so the other one is read and scrolled down to the
         // window's bottom.
@@ -125,7 +138,11 @@ fun BottomBar(
             // bar's hairline.
             Box(
                 Modifier
-                    .aboveBar(room, overlap = if (tone == null) (columnMargin - BAR_NOTE_GAP).coerceAtLeast(0.dp) else 0.dp) { barTop }
+                    .aboveBar(
+                        room,
+                        overlap = if (tone == null && !leaves) (columnMargin - BAR_NOTE_GAP).coerceAtLeast(0.dp) else 0.dp,
+                        behindKeyboard = { if (leaves) behindKeyboard else 0 },
+                    ) { barTop }
                     .zIndex(1f)
                     .fillMaxWidth()
                     .semantics { liveRegion = LiveRegionMode.Polite },
@@ -145,7 +162,7 @@ fun BottomBar(
                                         start = columnMargin,
                                         top = columnMargin,
                                         end = columnMargin,
-                                        bottom = if (tone == null) 0.dp else columnMargin,
+                                        bottom = if (tone == null && !leaves) 0.dp else columnMargin,
                                     ),
                                 alignment = if (noteAtEnd) Alignment.End else Alignment.Start,
                             ) { CompositionLocalProvider(LocalBarNoteAtEnd provides noteAtEnd) { it() } }
@@ -166,10 +183,7 @@ fun BottomBar(
                         BarBand(band, arrives, bandColumnWidth, columnAtStart, columnMargin, foldEnd)
                         CompositionLocalProvider(LocalButtonSize provides ButtonSize.Large, LocalBarRoom provides columnMargin) {
                             BarRow(
-                                insets =
-                                    WindowInsets.safeDrawing
-                                        .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
-                                        .union(WindowInsets.ime),
+                                insets = insets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
                                 foldEnd = foldEnd,
                                 columnWidth = columnWidth,
                                 columnAtStart = columnAtStart,
@@ -465,23 +479,25 @@ fun PaddingValues.plusBottom(extra: Dp): PaddingValues {
 /**
  * Laid out with no height of its own and drawn just above its parent's top ([barTop]), over the bar's hairline so the note's own is
  * the bar's only one, and what it holds never moves the bar; its last [overlap] covers the bar's room above its buttons. It draws only when it fits between the page's content top and the bar;
- * otherwise it sends the note into the page's scroll.
+ * otherwise it sends the note into the page's scroll. Over a bar that sits [behindKeyboard], it's drawn just above the keyboard.
  */
 private fun Modifier.aboveBar(
     room: BarNoteRoom,
     overlap: Dp,
+    behindKeyboard: () -> Int,
     barTop: () -> Float,
 ): Modifier =
     layout { measurable, constraints ->
         val placeable = measurable.measure(constraints.copy(minHeight = 0))
         val above = (placeable.height - DividerDefaults.Thickness.roundToPx() - overlap.roundToPx()).coerceAtLeast(0)
         val bar = barTop()
-        val fits = room.top.isNaN() || above <= bar - room.top
+        val lift = behindKeyboard()
+        val fits = room.top.isNaN() || above <= bar - lift - room.top
         // Until the bar has its place, nothing draws and nothing is decided.
         if (above > 0 && !bar.isNaN() && !fits) room.inPage = true
         val shown = above.takeIf { fits && !bar.isNaN() } ?: 0
         room.height = shown.toDp()
-        layout(placeable.width, 0) { if (shown > 0) placeable.place(0, -above) }
+        layout(placeable.width, 0) { if (shown > 0) placeable.place(0, -above - lift) }
     }
 
 private const val BAR_NOTE_KEY = "bar-note"

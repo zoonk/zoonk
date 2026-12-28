@@ -225,7 +225,7 @@ fun TaskScaffold(
             Scaffold(
                 topBar = {
                     Box(
-                        Modifier.pageBar(focus),
+                        Modifier.topBarLeavesForKeyboard().pageBar(focus),
                     ) { TaskTopBar(title, actions, onClose = leave.takeIf { showCloseButton }, closeHint, focus.bar, reserveActions) }
                 },
                 bottomBar = {

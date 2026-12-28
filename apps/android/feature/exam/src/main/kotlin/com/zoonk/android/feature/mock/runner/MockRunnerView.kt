@@ -99,6 +99,7 @@ import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
+import com.zoonk.android.ui.scaffold.barKeepsOnlyMain
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.leadingPage
 import com.zoonk.android.ui.scaffold.leadingPageScroll
@@ -523,7 +524,7 @@ private fun RunnerActions(
     val handingIn = run.busy == MockStep.Submit
 
     TaskActionBar {
-        if (!taskAsideBeside()) QuestionMap(run, onPick = viewModel::go)
+        if (!taskAsideBeside() && !barKeepsOnlyMain()) QuestionMap(run, onPick = viewModel::go)
         TaskActions { width ->
             UnsureButton(
                 on = unsure,
