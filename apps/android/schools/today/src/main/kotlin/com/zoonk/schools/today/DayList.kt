@@ -11,14 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.schools.R
 import com.zoonk.schools.ui.DayRows
 import java.text.Normalizer
 import java.util.Locale
@@ -31,6 +29,8 @@ private const val NEEDS = "needs"
 
 internal class DayListWords(
     /** What the list is of. */
+    val title: String,
+    /** The whole list, beside [needs]. A word for "all" has a gender in most languages, so each list brings its own. */
     val all: String,
     val find: String,
     /** The ones that need something. */
@@ -66,10 +66,10 @@ internal fun <T> ColumnScope.DayList(
         if (needs.isNotEmpty()) {
             FilterChips(
                 listOf(
-                    FilterTab(null, stringResource(R.string.school_town_all), items.size.toLong(), selected = !isCut),
+                    FilterTab(null, words.all, items.size.toLong(), selected = !isCut),
                     FilterTab(NEEDS, words.needs, needs.size.toLong(), selected = isCut),
                 ),
-                label = words.all,
+                label = words.title,
                 onSelect = { onlyNeeds = it == NEEDS },
                 modifier = Modifier.bleed(16.dp),
                 counts = true,

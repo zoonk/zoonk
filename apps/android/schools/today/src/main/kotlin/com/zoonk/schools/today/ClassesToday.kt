@@ -69,6 +69,7 @@ internal fun ClassesToday(
             hasNeed = { one -> one.untaken.any { it.lateAt.toJavaInstant() <= now } },
             words =
                 DayListWords(
+                    title = stringResource(R.string.school_place_classes),
                     all = stringResource(R.string.school_place_classes),
                     find = stringResource(R.string.school_today_find_class),
                     needs = stringResource(R.string.school_town_attendance_missing),

@@ -97,7 +97,8 @@ private fun TownSchools(
             hasNeed = { it.findNeed(now) != null },
             words =
                 DayListWords(
-                    all = stringResource(R.string.school_town_schools),
+                    title = stringResource(R.string.school_town_schools),
+                    all = stringResource(R.string.school_town_all),
                     find = stringResource(R.string.school_town_find),
                     needs = stringResource(R.string.school_town_to_look_at),
                     nothing = stringResource(R.string.school_town_not_found),
