@@ -1,9 +1,10 @@
 import { del } from "@vercel/blob";
 import { type CvReading, readCv } from "@zoonk/ai/tasks/people/read-cv";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { personFixture } from "@zoonk/testing/fixtures/people";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockUploadedFile } from "../../_test-utils/blob-uploads";
@@ -204,16 +205,24 @@ describe("a CV being read", () => {
     await expect(admitCvImport(pathname)).resolves.toStrictEqual({ status: "accountNeeded" });
   });
 
-  it("charges once for the same CV sent twice", async () => {
+  it("charges once for the same CV sent twice, and again for another under its name", async () => {
     const user = await userFixture();
     mockSession(user.id);
     const { pathname } = cvOf(user.id);
+
+    const countCharges = () =>
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id }));
+
     const answers = await Promise.all([admitCvImport(pathname), admitCvImport(pathname)]);
 
     expect(answers.map(({ status }) => status)).toStrictEqual(["ready", "ready"]);
+    await expect(countCharges()).resolves.toBe(1);
 
-    await expect(
-      db.query.usageRecords.findMany({ where: { kind: "assist", userId: user.id } }),
-    ).resolves.toHaveLength(1);
+    vi.setSystemTime(Date.now() + MS_PER_SECOND);
+    mockUploadedFile({ bytes: new Uint8Array([2]), contentType: PDF_CONTENT_TYPE, pathname });
+    vi.useRealTimers();
+    await admitCvImport(pathname);
+
+    await expect(countCharges()).resolves.toBe(2);
   });
 });

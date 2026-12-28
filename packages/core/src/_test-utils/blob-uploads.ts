@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type GetBlobResult, type PutBlobResult, get, put } from "@vercel/blob";
+import { type GetBlobResult, type PutBlobResult, get, head, put } from "@vercel/blob";
 import { vi } from "vitest";
 
 export function storedAt({ pathname, url }: { pathname: string; url: string }): PutBlobResult {
@@ -68,7 +68,9 @@ export function mockUploadedFile(file: {
   size?: number;
 }): string {
   const url = `https://store.private.blob.vercel-storage.com/${file.pathname}`;
+  const { blob } = toGetResult({ ...file, url });
   vi.mocked(get).mockImplementation(async () => toGetResult({ ...file, url }));
+  vi.mocked(head).mockResolvedValue(blob);
   return url;
 }
 

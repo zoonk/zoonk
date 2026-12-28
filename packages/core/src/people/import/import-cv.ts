@@ -7,7 +7,11 @@ import { toUsageClaimTarget } from "../../entitlements/_utils/usage-claim-target
 import { claimUsage } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { isOwnUploadPathname } from "../../library/sources/create-upload-token";
-import { deleteUploadedBlob, readUploadedBlob } from "../../library/sources/upload-blob";
+import {
+  deleteUploadedBlob,
+  readUploadTime,
+  readUploadedBlob,
+} from "../../library/sources/upload-blob";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageRefusal } from "../profile/write-result";
 import { type FilledPage, fillPageFromCv } from "./_utils/fill-page";
@@ -22,7 +26,10 @@ export type AdmitCvResult =
   | { cv: CvImport; status: "ready" }
   | { status: "notFound" };
 
-/** Claims the reading of someone's own upload, once however often it's sent: its run deletes the file. The API starts the run that does it. */
+/**
+ * Claims the reading of someone's own upload, once however often it's sent. The client names the file
+ * and can upload another under that name later, which is a reading of its own. The API starts the run.
+ */
 export async function admitCvImport(pathname: string): Promise<AdmitCvResult> {
   const owner = await readPageOwner();
 
@@ -36,7 +43,17 @@ export async function admitCvImport(pathname: string): Promise<AdmitCvResult> {
     return { status: "notFound" };
   }
 
-  const usage = await claimUsage({ kind: "assist", targetId: toUsageClaimTarget(pathname) });
+  const uploadedAt = await readUploadTime(pathname);
+
+  if (!uploadedAt) {
+    return { status: "notFound" };
+  }
+
+  const usage = await claimUsage({
+    kind: "assist",
+    targetId: toUsageClaimTarget(`${pathname}:${uploadedAt.toISOString()}`),
+  });
+
   return usage.status === "allowed" ? { cv: { pathname, userId }, status: "ready" } : usage;
 }
 
