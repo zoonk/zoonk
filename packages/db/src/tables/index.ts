@@ -13,6 +13,7 @@ export * from "./evaluation-runs";
 export * from "./exams";
 export * from "./feedback";
 export * from "./follow-ups";
+export * from "./follows";
 export * from "./goals";
 export * from "./language";
 export * from "./learner";

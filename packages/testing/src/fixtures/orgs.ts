@@ -9,6 +9,7 @@ function organizationAttrs(
     description: null,
     domain: null,
     kind: "brand",
+    links: [],
     logo: null,
     logoOwedAt: null,
     metadata: null,

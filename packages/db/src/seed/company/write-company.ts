@@ -35,6 +35,11 @@ async function writeOrganization(db: TransactionClient): Promise<string> {
   const data = {
     description: "Marlowick makes invoicing software for people who work for themselves.",
     domain: "marlowick.example",
+    links: [
+      "https://www.linkedin.com/company/marlowick",
+      "https://www.instagram.com/marlowick",
+      "https://www.youtube.com/@marlowick",
+    ],
     name: "Marlowick",
     website: WEBSITE,
   };
@@ -137,6 +142,7 @@ async function writeProduct(db: TransactionClient, organizationId: string): Prom
     name,
     normalizedName: "marlowickinvoices",
     organizationId,
+    position: 0,
     slug: "marlowick-invoices",
     website: `${WEBSITE}/invoices`,
     websiteDocumentId: await writeWebsite(db, organizationId),
@@ -148,18 +154,24 @@ async function writeProduct(db: TransactionClient, organizationId: string): Prom
     .values({ id, ...data })
     .onConflictDoUpdate({ set: data, target: tables.products.id });
 
+  const words = {
+    about:
+      "Write an invoice from a job you finished, send it from your phone and see when your customer opens it. It reminds them before the day it’s due, so you don’t have to.",
+    line: "Sends the invoice and reminds your customer for you.",
+  };
+
+  await db
+    .insert(tables.productWords)
+    .values({ ...words, language: LANGUAGE, productId: id })
+    .onConflictDoUpdate({
+      set: words,
+      target: [tables.productWords.productId, tables.productWords.language],
+    });
+
   return id;
 }
 
-async function writePage({
-  organizationId,
-  db,
-  productId,
-}: {
-  organizationId: string;
-  db: TransactionClient;
-  productId: string;
-}): Promise<void> {
+async function writePage(db: TransactionClient, organizationId: string): Promise<void> {
   const site = {
     claimProof: "dns" as const,
     claimedAt: new Date("2026-12-01T00:00:00.000Z"),
@@ -174,7 +186,6 @@ async function writePage({
   const page = {
     example: "get paid by my customers on time",
     line: "Invoices for people who work for themselves, and how to get them paid.",
-    productLines: [{ line: "Sends the invoice and reminds your customer for you.", productId }],
     ...SEED_PROVENANCE,
   };
 
@@ -289,7 +300,7 @@ export async function writeSeedCompany(
   await Promise.all([
     writeTeam(db, organizationId),
     writeSubscription({ db, now, organizationId }),
-    writePage({ db, organizationId, productId }),
+    writePage(db, organizationId),
     writeProblem({ db, organizationId, productId }),
     writeOpening(db, organizationId),
   ]);
