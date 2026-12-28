@@ -81,9 +81,6 @@ function FocusTestResult({
   const lessonsSkipped = focusTest.checkpoint?.lessonsSkipped ?? 0;
   const [next] = focusTest.offers;
 
-  // "Your plan stays as it was" would deny the lessons it just skipped.
-  const said = answer?.decision === "declined" && lessonsSkipped > 0 ? null : answer;
-
   return (
     <TestOutcome
       busy={pressed === "main"}
@@ -99,8 +96,8 @@ function FocusTestResult({
       disabled={pressed === "other"}
       failed={failed}
       lead={
-        said ? (
-          <AnswerLead answer={said} onUndo={onUndo} undoing={undoing} />
+        answer ? (
+          <AnswerLead answer={answer} onUndo={onUndo} undoing={undoing} />
         ) : (
           focusTest.checkpoint?.fromEarlierAnswers && (
             <OnboardingDescription>
@@ -201,9 +198,13 @@ export function FocusTestCheckpoint({
     }
   };
 
+  // "Your plan stays as it was" would deny the lessons it just skipped.
+  const deniesSkips =
+    answer?.decision === "declined" && (focusTest.checkpoint?.lessonsSkipped ?? 0) > 0;
+
   return (
     <FocusTestResult
-      answer={answer}
+      answer={deniesSkips ? null : answer}
       failed={failed || answerFailed}
       focusTest={focusTest}
       host={host}
