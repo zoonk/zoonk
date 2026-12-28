@@ -1094,9 +1094,7 @@ msgid "Here’s what we understood"
 msgstr "Tak rozumiemy twój cel"
 
 #. Over the title of a job.
-#. One of two kinds of thing to add: somewhere they worked.
 #: src/company/job-understood.tsx
-#: src/people/own/role-sheet.tsx
 msgctxt "MEvKnW"
 msgid "Job"
 msgstr "Stanowisko"
@@ -2571,6 +2569,12 @@ msgstr "Szkoła"
 msgctxt "OjNboG"
 msgid "What you studied"
 msgstr "Kierunek lub wykształcenie"
+
+#. One of two kinds of thing to add: somewhere they worked.
+#: src/people/own/role-sheet.tsx
+msgctxt "GcPFLS"
+msgid "Work"
+msgstr ""
 
 #. When a job or a course started.
 #: src/people/own/role-sheet.tsx

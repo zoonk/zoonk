@@ -133,7 +133,7 @@ function KindPicker({
       kind: "work",
       name: t({
         description: "One of two kinds of thing to add: somewhere they worked.",
-        message: "Job",
+        message: "Work",
       }),
     },
     {
