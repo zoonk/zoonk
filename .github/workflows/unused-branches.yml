@@ -25,6 +25,8 @@ env:
 
 jobs:
   delete:
+    # A fork's branches can hold pull requests to this repository, which the fork can't see.
+    if: github.repository == 'zoonk/zoonk'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

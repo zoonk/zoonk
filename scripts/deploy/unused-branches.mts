@@ -14,7 +14,7 @@ const HEADS = "refs/heads/";
 const NO_COMMIT = "0000000000000000000000000000000000000000";
 
 const refsSchema = z.array(z.object({ object: z.object({ sha: z.string() }), ref: z.string() }));
-const activitySchema = z.array(z.object({ timestamp: z.string() }));
+const activitySchema = z.array(z.object({ after: z.string(), timestamp: z.string() }));
 const runsSchema = z.object({ workflow_runs: z.array(z.object({ run_started_at: z.string() })) });
 const pullsSchema = z.array(z.unknown());
 
@@ -27,21 +27,27 @@ async function readBranches(): Promise<Branch[]> {
   return refs.map(({ object, ref }) => ({ name: ref.slice(HEADS.length), sha: object.sha }));
 }
 
-/** A branch GitHub has no push for yet was just made, so it counts as used now. */
-async function lastUsedAt(name: string): Promise<number> {
+/**
+ * GitHub can list a push after the branch has already moved to it, so a branch whose newest listed
+ * push isn't its commit counts as used now. Runs come newest first by when they were created, and a
+ * rerun keeps its old place, so the latest start is read from all of them.
+ */
+async function lastUsedAt({ name, sha }: Branch): Promise<number> {
   const branch = encodeURIComponent(name);
 
   const [activity, runs] = await Promise.all([
     github(`activity?ref=${branch}&per_page=1`),
-    github(`actions/runs?branch=${branch}&per_page=1`),
+    github(`actions/runs?branch=${branch}&per_page=100`),
   ]);
 
   const push = activitySchema.parse(activity)[0];
-  const run = runsSchema.parse(runs).workflow_runs[0];
 
-  return push
-    ? Math.max(Date.parse(push.timestamp), run ? Date.parse(run.run_started_at) : 0)
-    : Date.now();
+  if (push?.after !== sha) {
+    return Date.now();
+  }
+
+  const starts = runsSchema.parse(runs).workflow_runs.map((run) => Date.parse(run.run_started_at));
+  return Math.max(Date.parse(push.timestamp), ...starts);
 }
 
 async function hasOpenPullRequest(name: string): Promise<boolean> {
@@ -93,7 +99,10 @@ async function readRepositoryId(): Promise<string> {
 }
 
 async function cleanUp({ name, repositoryId, sha }: Branch & { repositoryId: string }) {
-  if (Date.now() - (await lastUsedAt(name)) < UNUSED_AFTER_MS || (await hasOpenPullRequest(name))) {
+  if (
+    Date.now() - (await lastUsedAt({ name, sha })) < UNUSED_AFTER_MS ||
+    (await hasOpenPullRequest(name))
+  ) {
     return;
   }
 
